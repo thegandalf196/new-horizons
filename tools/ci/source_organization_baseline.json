@@ -219,9 +219,9 @@
       "sha256": "e401c807b727987fdb8141f8c61900a1babb1c13a4c4f4d79df5ee14108bad8c"
     },
     "AI/BattleAI/ForecastSideTransitions.h": {
-      "sha256": "7a475edde909ed377c5fb4da042bb4cf1c4fd39b1f3ef29815a1535f3335dcee",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments, with no added inline callable. All existing callable spans are remapped.",
+      "sha256": "e341a4d0283c03c5340d620d02e3ebf1f95a497e6a0f5d186c75f83cb041ac5b",
+      "review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127",
+      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments. Bonus serialize, when present, additionally has its explicitly reviewed pre-prefix precise-damage guard. No added inline callable; all spans are remapped.",
       "functions": [
         {
           "symbol": "forecast::constexpr SideDirty operator|(SideDirty first, SideDirty second)#1",
@@ -254,7 +254,7 @@
           "end": 29
         }
       ],
-      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117"
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127"
     },
     "AI/BattleAI/HeroActionTiming.h": {
       "functions": [
@@ -289,9 +289,9 @@
       "sha256": "247cdfe27811667c1d5d4e5987d7e1fcf02f8057b6807f8d7636587248d29123"
     },
     "AI/BattleAI/HypotheticBattle.h": {
-      "sha256": "acb7a3222e9d397b5c418f4728d23b9faf154de65322112544373418561cea80",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments, with no added inline callable. All existing callable spans are remapped.",
+      "sha256": "69b0822486ddd237691d0bd5755262a34962c4c0959a29f56e7cdd7be1909d4f",
+      "review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127",
+      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments. Bonus serialize, when present, additionally has its explicitly reviewed pre-prefix precise-damage guard. No added inline callable; all spans are remapped.",
       "functions": [
         {
           "symbol": "HypotheticBattle::const auto & searchBudget() const#1",
@@ -605,22 +605,22 @@
         },
         {
           "symbol": "HypotheticBattle::void resetActiveUnit()#1",
-          "start": 603,
-          "end": 606
+          "start": 604,
+          "end": 607
         },
         {
           "symbol": "HypotheticBattle::HypotheticServerCallback::void recordExtendSpellCast(BattleSide side) override#1",
-          "start": 710,
-          "end": 710
+          "start": 711,
+          "end": 711
         },
         {
           "symbol": "HypotheticBattle::HypotheticEnvironment::void closeNativeSource() noexcept#1",
-          "start": 740,
-          "end": 740
+          "start": 741,
+          "end": 741
         }
       ],
       "review_status": "INDEPENDENT_EXACT_SOURCE_ONLY_NO_NATIVE_ACCEPTANCE",
-      "previous_review": "CLAUDE-METAMAGIC6-PHASE4-20261120"
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127"
     },
     "AI/BattleAI/HypotheticBattleTypes.h": {
       "functions": [
@@ -18996,18 +18996,18 @@
         "review_status": "INDEPENDENT_BOUNDED_EXACT_SOURCE_STRUCTURE_REVIEWED",
         "sha256": "6aa906876d99d05ab9c309c2495c36fa69984eb0aa65e687707e67dd3b9fe32b"
       },
-      "deferral": "AI engineer owns extraction of the affected hit or side-transition stage before further substantive growth; preserve accepted action identity, payment/refund order, observed source lifetime and native-versus-projected damage with parent/child/sibling tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: ai_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before another projected state family expands the header, extract the cohesive completion observation holder. Preserve exact callback lifetime, immutable packet copies, transaction reset and reverse application order. Minimum checks: failed apply has no receipt, core/shock refresh restores prior status, ordinary candidate effects/HP remain, no source/sibling/RNG change. Expanded exact review: AI engineer: subsequent snapshot-family expansion belongs in the existing HypotheticUnitSnapshots/HypotheticUnitEnvironment owners, using explicit captured side values and branch IUnitEnvironment; characterize parent/child/sibling isolation and owned-frame lifetime before adding more header logic.\nExact hash/size only. Preserve prior narrower extraction, ownership, registration, state/RNG and lifecycle obligations below; next substantive affected expansion must extract a cohesive responsibility and lower the retained bound. Owner ai_engineer.\nBefore further projection constructor/header growth, extract the next side-state capture group. Preserve capture order, historical absence and parent/child/sibling isolation. Prior stricter obligations remain in inherited_deferral, where present. Current exact-scope addendum: AI owner splits owned forecast/side/query capability declarations from legacy HypotheticBattle interface after consumers stabilize; preserve one instance/type identity and facade exports, no textual include fragments.\nAI engineer owns extraction of the root/child side-capture construction stage before further related growth, preserving native source lease, captured visibility, initialization order and parent/child/sibling isolation. Existing narrower obligations remain in inherited_deferral.",
+      "deferral": "AI engineer owns extracting a focused side-ledger query interface before further substantive growth of this class header. Preserve owned export admission, parent/child/sibling isolation, source leases, accepted receipt identity and native-versus-projected Staffbreaker values. Existing narrower obligations remain inherited.",
+      "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: ai_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before another projected state family expands the header, extract the cohesive completion observation holder. Preserve exact callback lifetime, immutable packet copies, transaction reset and reverse application order. Minimum checks: failed apply has no receipt, core/shock refresh restores prior status, ordinary candidate effects/HP remain, no source/sibling/RNG change. Expanded exact review: AI engineer: subsequent snapshot-family expansion belongs in the existing HypotheticUnitSnapshots/HypotheticUnitEnvironment owners, using explicit captured side values and branch IUnitEnvironment; characterize parent/child/sibling isolation and owned-frame lifetime before adding more header logic.\nExact hash/size only. Preserve prior narrower extraction, ownership, registration, state/RNG and lifecycle obligations below; next substantive affected expansion must extract a cohesive responsibility and lower the retained bound. Owner ai_engineer.\nBefore further projection constructor/header growth, extract the next side-state capture group. Preserve capture order, historical absence and parent/child/sibling isolation. Prior stricter obligations remain in inherited_deferral, where present. Current exact-scope addendum: AI owner splits owned forecast/side/query capability declarations from legacy HypotheticBattle interface after consumers stabilize; preserve one instance/type identity and facade exports, no textual include fragments.\nAI engineer owns extraction of the root/child side-capture construction stage before further related growth, preserving native source lease, captured visibility, initialization order and parent/child/sibling isolation. Existing narrower obligations remain in inherited_deferral.\nAI engineer owns extraction of the affected hit or side-transition stage before further substantive growth; preserve accepted action identity, payment/refund order, observed source lifetime and native-versus-projected damage with parent/child/sibling tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 765,
+      "lines": 766,
       "owner": "AI engineer",
-      "previous_review": "IR-BETA6-AI-HISTORY-CACHE-20261127",
-      "rationale": "Shared captured specialty consumers now receive the current callback, and Residual Life stays in immutable branch-local receipts after payment. Existing action search and strike order remain authoritative.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "rationale": "One virtual getter declaration exposes the existing Staffbreaker counter through the branch-owned captured ledger. State capture, accepted Order consumption and opposing manual-cast increments remain in focused ForecastSideState, ForecastSideTransitions and HypotheticWisdom components. Complete 65-callable inline inventory is remapped byte-for-byte.",
+      "review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127",
       "review_category": "component-interface-review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "acb7a3222e9d397b5c418f4728d23b9faf154de65322112544373418561cea80",
+      "sha256": "69b0822486ddd237691d0bd5755262a34962c4c0959a29f56e7cdd7be1909d4f",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-3E82D142-20261116",
         "sha256": "632547c06df7e99570e3f14c81748c9d323ad2a3cb9f425e85e3289ebce6081d",
