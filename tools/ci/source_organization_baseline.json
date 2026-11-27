@@ -6527,9 +6527,9 @@
       "previous_review": "CLAUDE-METAMAGIC6-PHASE4-20261120"
     },
     "lib/bonuses/Bonus.h": {
-      "sha256": "0498f3043b82f5b7ac9ebef89cded0143342bb785d918e5cf01edf451649e7c2",
-      "review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "rationale": "All31 bodies are included: status validators, typed serialization admission, canonical serialization, duration predicates and operators. Constructor and other out-of-line method declarations have no hidden body. The optional default-argument recovery belongs to the Description declaration, outside every body. Complete original-file callable inventory independently checked against the pinned parser and a syntax-only probe retaining every original body span. Original source and span hashes remain authoritative; this is no diagnostics waiver or content/size/runtime approval.",
+      "sha256": "7234f08406f269e88dcc5b8865c466a72051b9378bdda992105bfab0f8ce8f2c",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Complete31-callable header inventory retained and verified from its recorded preimage. Thirty bodies are byte-identical and uniquely relocated; the serialize body adds only the directly reviewed pre-prefix1172 guard for GENERAL_DAMAGE_PREMY_PERMILLE. Existing field order and all other callable bodies are preserved. No added callable or unresolved coverage gap.",
       "functions": [
         {
           "symbol": "Bonus::static bool isValidStatusTag(BonusStatusTag tag)#1",
@@ -6599,94 +6599,95 @@
         {
           "symbol": "Bonus::void serialize(Handler &h)#1",
           "start": 307,
-          "end": 396
+          "end": 399
         },
         {
           "symbol": "Bonus::static bool NDays(const Bonus *hb)#1",
-          "start": 400,
-          "end": 404
+          "start": 403,
+          "end": 407
         },
         {
           "symbol": "Bonus::static bool NTurns(const Bonus *hb)#1",
-          "start": 405,
-          "end": 409
+          "start": 408,
+          "end": 412
         },
         {
           "symbol": "Bonus::static bool OneDay(const Bonus *hb)#1",
-          "start": 410,
-          "end": 414
+          "start": 413,
+          "end": 417
         },
         {
           "symbol": "Bonus::static bool OneWeek(const Bonus *hb)#1",
-          "start": 415,
-          "end": 419
+          "start": 418,
+          "end": 422
         },
         {
           "symbol": "Bonus::static bool OneBattle(const Bonus *hb)#1",
-          "start": 420,
-          "end": 424
+          "start": 423,
+          "end": 427
         },
         {
           "symbol": "Bonus::static bool Permanent(const Bonus *hb)#1",
-          "start": 425,
-          "end": 429
+          "start": 428,
+          "end": 432
         },
         {
           "symbol": "Bonus::static bool UntilGetsTurn(const Bonus *hb)#1",
-          "start": 430,
-          "end": 434
+          "start": 433,
+          "end": 437
         },
         {
           "symbol": "Bonus::static bool UntilActivationEnds(const Bonus *hb)#1",
-          "start": 435,
-          "end": 439
+          "start": 438,
+          "end": 442
         },
         {
           "symbol": "Bonus::static bool UntilNextCreatureActivation(const Bonus *hb)#1",
-          "start": 440,
-          "end": 444
+          "start": 443,
+          "end": 447
         },
         {
           "symbol": "Bonus::static bool UntilAttack(const Bonus *hb)#1",
-          "start": 445,
-          "end": 449
+          "start": 448,
+          "end": 452
         },
         {
           "symbol": "Bonus::static bool UntilTakingIndirectDamage(const Bonus *hb)#1",
-          "start": 450,
-          "end": 454
+          "start": 453,
+          "end": 457
         },
         {
           "symbol": "Bonus::static bool untilAfterAttackSequence(const Bonus *hb)#1",
-          "start": 455,
-          "end": 459
+          "start": 458,
+          "end": 462
         },
         {
           "symbol": "Bonus::static bool UntilBeingAttacked(const Bonus *hb)#1",
-          "start": 460,
-          "end": 464
+          "start": 463,
+          "end": 467
         },
         {
           "symbol": "Bonus::static bool UntilCommanderKilled(const Bonus *hb)#1",
-          "start": 465,
-          "end": 469
+          "start": 468,
+          "end": 472
         },
         {
           "symbol": "Bonus::static bool UntilOwnAttack(const Bonus *hb)#1",
-          "start": 470,
-          "end": 474
+          "start": 473,
+          "end": 477
         },
         {
           "symbol": "Bonus::inline bool operator == (const BonusType & cf) const#1",
-          "start": 475,
-          "end": 478
+          "start": 478,
+          "end": 481
         },
         {
           "symbol": "Bonus::inline void operator += (const ui32 Val) //no return#1",
-          "start": 479,
-          "end": 482
+          "start": 482,
+          "end": 485
         }
-      ]
+      ],
+      "previous_review": "IR-NH0921-C14-1164-CODEORG-20261117"
     },
     "lib/bonuses/BonusEnum.cpp": {
       "functions": [
@@ -6723,27 +6724,27 @@
     "lib/bonuses/BonusEnum.h": {
       "functions": [
         {
-          "end": 293,
-          "start": 293,
+          "end": 294,
+          "start": 294,
           "symbol": "#define BONUS_NAME#1"
         },
         {
-          "end": 330,
-          "start": 330,
+          "end": 331,
+          "start": 331,
           "symbol": "#define BONUS_SOURCE#1"
         },
         {
-          "end": 344,
-          "start": 344,
+          "end": 345,
+          "start": 345,
           "symbol": "#define BONUS_VALUE#1"
         }
       ],
-      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments, with no added inline callable. All existing callable spans are remapped.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments. Bonus serialize, when present, additionally has its explicitly reviewed pre-prefix precise-damage guard. No added inline callable; all spans are remapped.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "912e5699c040156848260cbf36661e5bc1a630e4170392eb11ecfeb0e5915151",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116"
+      "sha256": "e8a9f1f3d9d18305d71d098721b1e09c048975f613464b0052b2ab44d0d1e571",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127"
     },
     "lib/bonuses/BonusSelector.h": {
       "functions": [
@@ -23764,15 +23765,15 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2258,
-      "sha256": "71d5b51a57a1887611aa4f0c5fda847757e9051fa8651487c560351f470ff5ac",
+      "lines": 2276,
+      "sha256": "7bdcc55c720e796c81bf4e261acb746666ecbf515a8e0a22bc35691bd3e61c50",
       "kind": "exception",
-      "review": "IR-B8-FOCUSED-MELEE-INTERFACE-20261128",
-      "rationale": "Registers focused Dungeon mechanics, creature-attack, specialty spell and rendering units without embedding gameplay policy in the source registry. B8 final preview extraction adds BattleRetaliationPreview.cpp source and BattleMeleeApproachQueries.h interface registrations to the already reviewed Dungeon mechanical registry, 2256 to 2258 lines. No executable policy added; inherited manifest extraction deferral retained.",
-      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "deferral": "Engine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Mechanical registration of focused Stronghold mechanics and appended epoch1172, preserving source/type order and existing consumers. The cumulative registry retains the reviewed Dungeon retaliation preview source and melee approach interface.",
+      "previous_review": "IR-B8-FOCUSED-MELEE-INTERFACE-20261128",
+      "deferral": "Engine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
-      "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
@@ -23970,13 +23971,13 @@
         "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
         "sha256": "cfa32a8f21db48256848b23b60aa16fded3e289599e68a2a6f67ae47f0183bef"
       },
-      "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_a1_health_deferral": "Before further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.",
-      "inherited_deferral": "Next substantive persistence expansion should extract a cohesive current passive-combat serialization group with explicit Handler/state refs; preserve exact ordered layout, current1156 validation, branch state and type IDs. No historical adapter matrix required.\nExact hash/size only. Preserve prior narrower extraction, ownership, registration, state/RNG and lifecycle obligations below; next substantive affected expansion must extract a cohesive responsibility and lower the retained bound. Owner engine_engineer.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
+      "inherited_deferral": "Next substantive persistence expansion should extract a cohesive current passive-combat serialization group with explicit Handler/state refs; preserve exact ordered layout, current1156 validation, branch state and type IDs. No historical adapter matrix required.\nExact hash/size only. Preserve prior narrower extraction, ownership, registration, state/RNG and lifecycle obligations below; next substantive affected expansion must extract a cohesive responsibility and lower the retained bound. Owner engine_engineer.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 1448,
+      "lines": 1451,
       "owner": "Engine engineer",
-      "previous_review": "CLAUDE-METAMAGIC6-PHASE4-20261120",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 1448,
@@ -23984,11 +23985,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "2d7d24c20b48746bc66101dd368361d2ef59eef7773d212e0ef605c348876646"
       },
-      "rationale": "Bounded integration of contextual Residual Life admission and Eternal Servitude cohort provenance. Rule transitions live in focused components; existing field order and historical defaults are retained.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "d5ffc2b2174164cc3e8d299e455c55b2bfa30524c77b0a55a540cce5b2b50989"
+      "sha256": "0c3c27bbe3aa5f6adeafc43ee58925b3849ea46cedb4c685f13a75b05d9bfdee"
     },
     "lib/battle/BattleInfo.h::BattleInfo::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -23998,17 +23999,17 @@
         "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
         "sha256": "763f72134255c9152ae9a301d4e2938935c7107e66fb10170bdb6a93b82c0df0"
       },
-      "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Next substantive persistence expansion should extract a cohesive current passive-combat serialization group with explicit Handler/state refs; preserve exact ordered layout, current1156 validation, branch state and type IDs. No historical adapter matrix required.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Next substantive persistence expansion should extract a cohesive current passive-combat serialization group with explicit Handler/state refs; preserve exact ordered layout, current1156 validation, branch state and type IDs. No historical adapter matrix required.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 606,
+      "lines": 607,
       "owner": "Engine engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Bounded integration of contextual Residual Life admission and Eternal Servitude cohort provenance. Rule transitions live in focused components; existing field order and historical defaults are retained.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "2d71e48992724fb21eb188b4fda12848a34c351a2018ff48b5230c86ce74f071"
+      "sha256": "cfaa8dc26aba99b26477ced4833de832f8d45be48281882cf67148d9e1c0b8e0"
     },
     "lib/battle/BattleMeleeApproachQueries.cpp::BattleHex CBattleInfoCallback::ordinaryMeleeAttackSource(const battle::Unit * attacker, const BattleHex & target, const BattleHex::EDir & direction, bool allowLongWeapon) const#1": {
       "kind": "review",
@@ -24334,18 +24335,18 @@
         "sha256": "eec8b8477d4be16c00b4f30a3426e8539be723d71229d261f58ccedf85f1e5be"
       },
       "composition_predecessor_review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-      "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
+      "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 115,
+      "lines": 117,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Bounded Dungeon integration retains existing action ownership and captured historical behavior, with substantive rules in focused components. Source review covers Running Start capture, weekly resource quotations and creature/spell specialization boundaries.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "rationale": "Bounded Stronghold consumer updates reuse accepted native mechanics and focused rule owners for level scaling, Staffbreaker, Vendetta and precise outgoing damage. Historical captures retain their prior paths.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_category": "ordinary-function-review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "613fab648e8ecc32883094817364ba49d5a2421d705839c0ef6d8d77ba44bb91",
-      "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "sha256": "9fe5fd6906b6f477e716bd75c153e8d4482e2a26ecb0c6e21c88fe19e762a73c",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Stronghold specialty stage before further substantive growth; preserve native versus projected damage, outgoing multiplier order, current controller attribution and captured state/reward lifecycles. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-3E82D142-20261116",
         "sha256": "4eff03a345c711edde887431a3bc16e2e8e7496b4b44aa19ef25987a267fa7e5",
@@ -24431,14 +24432,17 @@
       "sha256": "602a4215bcc1c149ba71d7ad9ed279c4ba3fe8b5d64d5710380d767e7c19c18a"
     },
     "lib/battle/HeroCommand.h": {
-      "deferral": "Engine: extract the issuance-efficiency save-profile preflight/append stage with an explicit feature flag; verify Order byte sequence, nested side rejection-before-prefix and historical zeros.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 511,
-      "rationale": "1158 Battle Plan issuance efficiency is guarded before enclosing Order writes, appended after existing passive state, zeroed for old reads and shape-checked; no older field reordered. Warcasting (new-horizons:warcast): the HeroOrderState gains one WarcastSnapshot field (HeroOrderWarcast.h), rider aliases and two accessors; its appended serialization lives in the snapshot. 501 to 511 lines; no future growth credit.",
-      "review": "CLAUDE-WARCAST-20261124",
-      "sha256": "b9406f1ee870e78bb6e199394a734eae5224dbf97e720a669e4dc501962f8243",
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
+      "lines": 521,
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "sha256": "920d19052c8372d4e586d10eb491f8dd705da10bb730a5ce6a8ba947286e1d6e",
+      "previous_review": "CLAUDE-WARCAST-20261124",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "owner": "Engine engineer",
+      "inherited_deferral": "Engine: extract the issuance-efficiency save-profile preflight/append stage with an explicit feature flag; verify Order byte sequence, nested side rejection-before-prefix and historical zeros.",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate."
     },
     "lib/battle/HeroCommand.h::HeroOrderState::void serialize(Handler & h)#1": {
       "completed_p_predecessor": {
@@ -24448,16 +24452,17 @@
         "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
         "sha256": "bb7bdc8dddff0ab3bf9257619d0ded6103ea0414150da8a60097beb17281b84f"
       },
-      "deferral": "Engine engineer: before another capability family expands this codec, extract non-writing capability admission into the HeroOrder state owner with explicit supported-feature booleans. Preserve the same Handler field sequence, presence bit, reused-object defaults and final validation. Minimum checks: current1156 complete roundtrip, absent optional reset, invalid passive/mixed snapshot rejection before writer prefix, and identical serialized bytes for unchanged states. Current exact Command/Authority scope: Engine: extract the issuance-efficiency save-profile preflight/append stage with an explicit feature flag; verify Order byte sequence, nested side rejection-before-prefix and historical zeros.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 140,
-      "owner": "engine_engineer",
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "rationale": "1158 Battle Plan issuance efficiency is guarded before enclosing Order writes, appended after existing passive state, zeroed for old reads and shape-checked; no older field reordered. Warcasting (new-horizons:warcast): bounded Warcasting routing into the focused owners (NewHorizonsWarcast, HeroOrderWarcast). 139 to 140 lines; no future growth credit.",
-      "review": "CLAUDE-WARCAST-20261124",
-      "review_scope": "Exact current bytes and identified interface/codec/call-routing responsibilities only. No new limits or exclusions, blanket hotspot allowance, behavior acceptance or publication authority.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "2edd76c7ce651b8cf7e2209339063cad105e28818892dee80d31482d19e05d50"
+      "lines": 146,
+      "owner": "Engine engineer",
+      "previous_review": "CLAUDE-WARCAST-20261124",
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "da7c631e8b85041f0628b41e22d4a882d51e8a433795b4afc41d354ffe08ffcd",
+      "inherited_deferral": "Engine engineer: before another capability family expands this codec, extract non-writing capability admission into the HeroOrder state owner with explicit supported-feature booleans. Preserve the same Handler field sequence, presence bit, reused-object defaults and final validation. Minimum checks: current1156 complete roundtrip, absent optional reset, invalid passive/mixed snapshot rejection before writer prefix, and identical serialized bytes for unchanged states. Current exact Command/Authority scope: Engine: extract the issuance-efficiency save-profile preflight/append stage with an explicit feature flag; verify Order byte sequence, nested side rejection-before-prefix and historical zeros."
     },
     "lib/battle/HeroCommandBattleValidation.cpp::void BattleInfo::validateFocusFireStates() const#1": {
       "kind": "review",
@@ -24502,16 +24507,17 @@
         "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
         "sha256": "fc5a1d54392bb46f36feea4e34783fed4cafa7e36ea975bce13373b8bc9cfbad"
       },
-      "deferral": "Gameplay/engine owner: before further validator growth, split pure ordered validation stages for revised/carry snapshots, recipient identities and command-specific payloads, taking const HeroOrderState and retaining current first-failure order. Minimum checks: malformed recipients, duplicate/unsorted IDs, invalid mixed passive/legacy policy, command mismatch, current codec pre-prefix rejection and no state/RNG change. Current exact Command/Authority scope: Engine: extract only the issuance-efficiency value validation with its serializer envelope into a typed Order issuance-state helper; preserve shape rejection before the Order writer prefix and existing recipient/side validation order.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 105,
-      "owner": "gameplay_engineer",
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "rationale": "Exactly two leading shape-check lines validate the 1158 Battle Plan issuance-efficiency range0-1000; full remaining validation order unchanged. The serializer invokes shape validation before saving and after decoding; this adds no packet mutation or RNG. Warcasting (new-horizons:warcast): bounded Warcasting routing into the focused owners (NewHorizonsWarcast, HeroOrderWarcast). 104 to 105 lines; no future growth credit.",
-      "review": "CLAUDE-WARCAST-20261124",
-      "review_scope": "Exact current bytes and identified interface/codec/call-routing responsibilities only. No new limits or exclusions, blanket hotspot allowance, behavior acceptance or publication authority.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "8550bef356240cc62fac6f35eeb7498b377f5df85a71b1834f323bc9e1f9b4de"
+      "lines": 107,
+      "owner": "Engine engineer",
+      "previous_review": "CLAUDE-WARCAST-20261124",
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "aecd6281143ab929e4815b91f7463adcb4d65f80ea1044661cf121a34dd49b28",
+      "inherited_deferral": "Gameplay/engine owner: before further validator growth, split pure ordered validation stages for revised/carry snapshots, recipient identities and command-specific payloads, taking const HeroOrderState and retaining current first-failure order. Minimum checks: malformed recipients, duplicate/unsorted IDs, invalid mixed passive/legacy policy, command mismatch, current codec pre-prefix rejection and no state/RNG change. Current exact Command/Authority scope: Engine: extract only the issuance-efficiency value validation with its serializer envelope into a typed Order issuance-state helper; preserve shape rejection before the Order writer prefix and existing recipient/side validation order."
     },
     "lib/battle/NewHorizonsConfusion.cpp::newHorizonsConfusion::Choices enumerateChoices(const CBattleInfoCallback & battle, const battle::Unit * unit)#1": {
       "deferral": "Before further growth, extract the unreachable-target approach step of enumerateChoices into a focused helper; exact 117-line bound, no later growth allowance.",
@@ -24584,17 +24590,17 @@
         "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
         "sha256": "dc0c6cce51836ea9988ca3d3b3c37f56448a86c9f224c9a1287fdd252b64bd4f"
       },
-      "deferral": "Engine engineer owns extraction of Dungeon combat snapshot and refund serialization before further substantive growth; preserve field order, capture timing, old-format refusal and current-versus-historical roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Engine engineer: next substantive side-state expansion should extract the cohesive Demon Gate pending/gated value types into a focused header and continue using existing typed passive/point/Wisdom owners. Preserve member defaults, exact current1156 payload order, temporary-versus-owned reserve distinction, and branch value-copy/reset behavior. Minimum checks: current battle roundtrip, invalid temporary provenance rejection, no Endless Legion restoration of temporary troops, reused reads and unchanged action/Wisdom/point histories. Current exact Command/Authority scope: Engine: factor side-owned Command envelope preflight into a typed const helper; preserve guard order before the first side prefix and compare complete side packet streams.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Engine engineer: next substantive side-state expansion should extract the cohesive Demon Gate pending/gated value types into a focused header and continue using existing typed passive/point/Wisdom owners. Preserve member defaults, exact current1156 payload order, temporary-versus-owned reserve distinction, and branch value-copy/reset behavior. Minimum checks: current battle roundtrip, invalid temporary provenance rejection, no Endless Legion restoration of temporary troops, reused reads and unchanged action/Wisdom/point histories. Current exact Command/Authority scope: Engine: factor side-owned Command envelope preflight into a typed const helper; preserve guard order before the first side prefix and compare complete side packet streams.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of Dungeon combat snapshot and refund serialization before further substantive growth; preserve field order, capture timing, old-format refusal and current-versus-historical roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 870,
+      "lines": 886,
       "owner": "Engine engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Version1171 adds the pre-effect Running Start snapshot and actual hero-Mana refund ledger, preserving old zero defaults and old-writer rejection before publication.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "f2db0535c0ceec7f23776f8c2cd25c53d7966ef3616879424ce088bb8af1a384"
+      "sha256": "66c5ba84ffbfbeeae0bec9297e86f8eae9980124d6928ce4ee7379a8f4aef583"
     },
     "lib/battle/SideInBattle.h::SideInBattle::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -24604,17 +24610,17 @@
         "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
         "sha256": "e2f79e617fa8c147cbbd923c780da3028f4680c83b6f0c50318d60014958a941"
       },
-      "deferral": "Engine engineer owns extraction of Dungeon combat snapshot and refund serialization before further substantive growth; preserve field order, capture timing, old-format refusal and current-versus-historical roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Next substantive serialization expansion should extract cohesive current side-owned passive state group, preserving ordered fields/current1156 roundtrip and native/AI reset semantics; no old-save matrix. Current exact Command/Authority scope: Engine: factor side-owned Command envelope preflight into a typed const helper; preserve guard order before the first side prefix and compare complete side packet streams.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Next substantive serialization expansion should extract cohesive current side-owned passive state group, preserving ordered fields/current1156 roundtrip and native/AI reset semantics; no old-save matrix. Current exact Command/Authority scope: Engine: factor side-owned Command envelope preflight into a typed const helper; preserve guard order before the first side prefix and compare complete side packet streams.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of Dungeon combat snapshot and refund serialization before further substantive growth; preserve field order, capture timing, old-format refusal and current-versus-historical roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 422,
+      "lines": 428,
       "owner": "Engine engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Version1171 adds the pre-effect Running Start snapshot and actual hero-Mana refund ledger, preserving old zero defaults and old-writer rejection before publication.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "eba98af81fb2c490d5f38146a02ed90a130afbc9b8fc14cdeece1c9909eeca2d"
+      "sha256": "082c252a7f86c128a5ae273ca88eae8f46ffe7c8761057f386f27240e38d8ade"
     },
     "lib/battle/SylvanLuckState.h::SylvanLuckState::void serialize(Handler & h)#1": {
       "kind": "review",
@@ -24655,17 +24661,17 @@
       "sha256": "9ae11465242a1ece901baaa8f51930868ee48e968286ca3ee789d911757d474d"
     },
     "lib/bonuses/Bonus.h::Bonus::void serialize(Handler &h)#1": {
-      "deferral": "Before further persistent Bonus fields, extract their typed nonwriting target-admission group with direct/enclosing prefix rejection and explicit absence/old-profile parity. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
-      "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Fafner bounded follow-up: Before further serialization-family growth, extract cohesive non-writing source-marker/captured-policy preflight while retaining direct/enclosing prefix rejection, typed source/reference validation, wire order, historical clear defaults and current malformed-input rejection.",
+      "deferral": "Engine engineer owns extraction of the affected Bonus compatibility guard before further substantive growth; preserve enum append order, clone-versus-transport feature masks and raw Bonus current/old serialization regressions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Fafner bounded follow-up: Before further serialization-family growth, extract cohesive non-writing source-marker/captured-policy preflight while retaining direct/enclosing prefix rejection, typed source/reference validation, wire order, historical clear defaults and current malformed-input rejection.\nBefore further persistent Bonus fields, extract their typed nonwriting target-admission group with direct/enclosing prefix rejection and explicit absence/old-profile parity. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
-      "lines": 90,
-      "owner": "engine_engineer",
-      "previous_review": "IR-SERIALIZATION-FOUNDATION-19-FINAL-EXACT-20261030",
-      "rationale": "Exact 82 to 84 physical lines: Two lines retain the current completed-battle-cast count serializer/feature admission in the Bonus codec. This proposed exception covers only the recorded hash/span, not future growth.\n\nIndependently reviewed C14 scope (84 to 90 physical lines): A typed immutable ability descriptor is appended behind the1164 gate and validated on read; nonwriting capability admission remains before the writer prefix. The90-line canonical serialization table remains cohesive. This bounds only the recorded hash and measured span; all inherited deferrals, ratchets and runtime holds remain binding, with no future growth allowance.",
-      "review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "review_scope": "Exact recorded C14 source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "6d3b93be4e608c6c2f06928f85866b6528498e2fae7ceb4c8ac57bd509a9955a"
+      "lines": 93,
+      "owner": "Engine engineer",
+      "previous_review": "IR-NH0921-C14-1164-CODEORG-20261117",
+      "rationale": "One appended precise outgoing-damage bonus preserves fractional Momentum and rejects old writers before writing its prefix. Existing Bonus field order and historical types retain their representation.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "97e3d75094814dd684732ab06b2ffdaeb429350f61776562ce297b9811baedef"
     },
     "lib/bonuses/BonusCustomTypes.cpp::EntityTypeEnum bonusSubtypeEntityType(BonusType type)#1": {
       "kind": "legacy",
@@ -25092,15 +25098,15 @@
       "inherited_rampart_deferral": "Owner: ui_developer. Before further individual-specialty dispatch growth, move hero-family presentation into cohesive captured-policy resolvers returning the existing presentation contract; preserve historical icon/text/identity and fallback behavior. Owning presentation/content specialist: before further substantive presentation branching, extract a coherent summary/description family using the existing typed presentation result. Preserve captured absence and summary/details values; keep future helpers below ceilings and verify actual rendered text separately."
     },
     "lib/entities/hero/NewHorizonsSpecialtyPresentation.cpp::newHorizonsHeroes::bool resolveIndividualPresentation(const CHero & hero, const JsonNode & development, const JsonNode & magic, const CGHeroInstance * capturedHero, SpecialtyPresentation & result)#1": {
-      "lines": 114,
-      "sha256": "9689ef82bab786ecbdf77a51f4500bcb0ce12adcbef41239ebfa4ddb16b334a0",
+      "lines": 115,
+      "sha256": "c99dc9e8648eb1ed14b272f9de6c5173c77e5896030bbc0234a0cd9f9cb44168",
       "kind": "exception",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "rationale": "Bounded Dungeon integration retains existing action ownership and captured historical behavior, with substantive rules in focused components. Source review covers Running Start capture, weekly resource quotations and creature/spell specialization boundaries.",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Bounded Stronghold consumer updates reuse accepted native mechanics and focused rule owners for level scaling, Staffbreaker, Vendetta and precise outgoing damage. Historical captures retain their prior paths.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Stronghold specialty stage before further substantive growth; preserve native versus projected damage, outgoing multiplier order, current controller attribution and captured state/reward lifecycles. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Gameplay engineer",
-      "inherited_deferral": "Content designer owns extraction of individual specialty dispatch before further identity additions; preserve ordering, historical fallback and all hero specialty presentation checks.\nGameplay engineer owns extraction of the next coherent touched specialty stage before further substantive growth; preserve current gameplay, packet and RNG order, old saves and focused consumer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Content designer owns extraction of individual specialty dispatch before further identity additions; preserve ordering, historical fallback and all hero specialty presentation checks.\nGameplay engineer owns extraction of the next coherent touched specialty stage before further substantive growth; preserve current gameplay, packet and RNG order, old saves and focused consumer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
@@ -25361,15 +25367,15 @@
       "sha256": "5b49a7ff2d4b8ae1750fecda2dd74cc753f8c985600187dc543e3d50f8d8368b"
     },
     "lib/gameState/GameStatePackVisitor.cpp": {
-      "lines": 3791,
-      "sha256": "76d36ad4b10d8877fc8d446105f64f55c91daab371aa6dffa0cc3c264c7aecca",
+      "lines": 3777,
+      "sha256": "afb84e1e7043b99bb018c52278caa3306eef87b8dd9b0276adc4ab1f41181c10",
       "kind": "exception",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "rationale": "Captures Sephinroth net Mana spending after actual refunds, retains both battle sides until reward capture and grants Crystal after normal winner/loser processing. Focused reward code owns the formula.",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "owner": "Gameplay engineer",
-      "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Existing accepted spell and Order bookkeeping is extracted into cohesive owners, reducing central handlers. Shared casualty receipt hooks capture control before injury and apply Vendetta/Spoils after validated injury.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Engine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "owner": "Engine engineer",
+      "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
@@ -25392,16 +25398,17 @@
       "sha256": "072de53cace90555618aa6a4a8046db29ff3453a1e130a95f34d56c5594abb91"
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)#1": {
-      "deferral": "Owner: engine_engineer. Isolate focused BattleAttack receipt preflight adapters under the existing typed receipt owners. Preserve malformed/stale refusal before mutation, all historical/default packet paths, validation ordering, saved resource/target identity and RNG. Require direct/enclosing prefix and no-mutation tests plus authoritative application controls before further substantive growth. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase.",
+      "deferral": "Engine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 153,
-      "owner": "engine_engineer",
-      "previous_review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-      "rationale": "Exact 149 to 153-line scope. Existing state/content/serialization responsibility integrates current captured rules and explicit native routing. Preserve independent captures, validation boundaries, deterministic order, existing ownership and saved absence.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "13d7e3aba2478f47d57734d896804615a375fda5bae1f605badf2fe1fe169dbf"
+      "lines": 156,
+      "owner": "Engine engineer",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "Existing accepted spell and Order bookkeeping is extracted into cohesive owners, reducing central handlers. Shared casualty receipt hooks capture control before injury and apply Vendetta/Spoils after validated injury.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "c7d45f25478f045512aadc414ea52e60dea6249ab52cb0d2a3f301f43477f79f",
+      "inherited_deferral": "Owner: engine_engineer. Isolate focused BattleAttack receipt preflight adapters under the existing typed receipt owners. Preserve malformed/stale refusal before mutation, all historical/default packet paths, validation ordering, saved resource/target identity and RNG. Require direct/enclosing prefix and no-mutation tests plus authoritative application controls before further substantive growth. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase."
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderStateChanged & pack)#1": {
       "kind": "legacy",
@@ -25424,14 +25431,6 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "sha256": "a538d4a6e90507347cfcde1759c0a9745f3004d3607d5c1656c1cab3260a219b",
       "inherited_deferral": "Exact source and size only; no future growth or runtime-acceptance allowance. Engine owner should extract remaining battle-completion Spell Point restoration into a focused ordered helper, retaining temporary Buffer, legacy ceiling, recovery and original cancellation snapshots with packet/state/rejection characterization before further visitor growth."
-    },
-    "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitBattleSpellCast(BattleSpellCast & pack)#1": {
-      "lines": 86,
-      "sha256": "3ba4a208be0e9ba529bff5a513ef3ed286ea3d4dc30c9569c8abc2096e9a6fca",
-      "kind": "review",
-      "review": "IR-INFERNO-BETA6-20261127",
-      "rationale": "Captured Xyron history timing guard and extraction of accepted hero spell history into its focused owner reduce this file; historical captures retain their declaration path.",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116"
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitBattleStart(BattleStart & pack)#1": {
       "kind": "review",
@@ -25462,13 +25461,17 @@
       "sha256": "ba82120d10d74f201ba7dafb8ba1e21344909c80165f8f1c1b2802ea0f2da480"
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitStartAction(StartAction & pack)#1": {
-      "lines": 361,
-      "sha256": "78985583b85eed821e5abba9ed53b93eae96847a71fae7106d104b176d0d581d",
+      "lines": 347,
+      "sha256": "a497cb2d758cd7f39a63dafb39c5d7011eb5c67117833d2109524e20c447e19a",
       "kind": "exception",
-      "review": "IR-INFERNO-BETA6-20261127",
-      "rationale": "Captured Xyron history timing guard and extraction of accepted hero spell history into its focused owner reduce this file; historical captures retain their declaration path.",
-      "previous_review": "CLAUDE-0925-DOUBLECAST-CHOSEN-PRAYERS-PHASE23-20261120",
-      "deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity."
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Existing accepted spell and Order bookkeeping is extracted into cohesive owners, reducing central handlers. Shared casualty receipt hooks capture control before injury and apply Vendetta/Spoils after validated injury.",
+      "previous_review": "IR-INFERNO-BETA6-20261127",
+      "deferral": "Engine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "owner": "Engine engineer",
+      "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)#1": {
       "deferral": "Keep this exact ordered registry/serialization/authoritative-routing seam for Fly integration. Owning gameplay/engine specialist should separately extract cohesive validation or movement stages with prefix/rejection/wire/state parity before future expansion; no blanket ceiling allowance.",
@@ -27143,18 +27146,18 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "5b0c51e7507a27401d960a4e03c6fd2429bbce6716441b41df149c62c0c68132"
       },
-      "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Preserve append-only feature values, historical aliases and explicit read/write capability tests; do not place runtime mechanics in this registry. Owner: engine_engineer. Before further serialization-family growth, extract cohesive non-writing capability preflight with explicit wire-stage boundaries; retain direct/enclosing prefix rejection, exact enum/field order, historical clear defaults and malformed-input rejection. Current exact hash/line bounds supersede historical numeric ratchets only; all inherited extraction and invariant obligations remain binding, with no future or unrelated growth allowance. Fafner bounded follow-up: Keep append-only feature values/aliases and direct/enclosing capability tests; do not add runtime mechanics to the feature registry. Keep the stable version registry coherent. Bound growth to six physical lines and this one capability; remove old versions only in a separate reviewed minimum-version migration with native historical fixtures. No future numeric ceiling increase. Future1146 hold: Root must first qualify the current1145/first19 cohort, preserve BATTLE_WIDE and all13 selected artwork bindings on rebase, review final coherent composition and execute the full direct/enclosing/history matrix including hero/map/pool/world and captured identity/default-absence controls. The nine authored central cases and two retargeted zero cases remain UNCOMPILED/UNRUN and do not discharge those obligations. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. 1148 bounded follow-up: Continue separate captured JSON and exact-marker codec admission; retain old13/four/neutral domains, no implicit policy repair, and prove direct/enclosing old-prefix rejection plus current full snapshot identity. Exact bounded1151 change only. Exact651to656 appends named1151 plus static boundary assertions and CURRENT alias update. All prior numeric values/aliases exceptCURRENT remain exact; capability facts are nonserialized and no payload field changes. No ceiling increase, coverage exclusion or unrelated/future growth allowance. Engine: preserve explicit known wire-to-Bonus profile mapping, zero-prefix policy refusal and current/default separation. Quarantine indistinguishable obsolete private experiments by provenance; no universal rejection or migration claim. Before delivery require fresh coherent2/Bonus1 native andgenuinefirstwriter/save/resave/replay/rendered acceptance plus1151historical/refusal controls. No automaticpromotion or futureformat approval. Engine engineer: retain one intended registration per target and platform/facade linkage parity; any new target-configuration algorithm needs its own focused component. Exact current registry only, with no implementation or future size allowance. Current exact Command/Authority scope: Engine: split only the Command registration/source/visitTyped subgroup into a focused registry owner on the next edit; preserve IDs310-313, no duplicate/omitted registration, same source-target linkage and dispatch order. Exception is exact current bytes/size only; build/native acceptance remains pending.\nExact enum bound only. Future format changes require independent serialized ownership and file-loader/connection compatibility evidence. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Engine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Preserve append-only feature values, historical aliases and explicit read/write capability tests; do not place runtime mechanics in this registry. Owner: engine_engineer. Before further serialization-family growth, extract cohesive non-writing capability preflight with explicit wire-stage boundaries; retain direct/enclosing prefix rejection, exact enum/field order, historical clear defaults and malformed-input rejection. Current exact hash/line bounds supersede historical numeric ratchets only; all inherited extraction and invariant obligations remain binding, with no future or unrelated growth allowance. Fafner bounded follow-up: Keep append-only feature values/aliases and direct/enclosing capability tests; do not add runtime mechanics to the feature registry. Keep the stable version registry coherent. Bound growth to six physical lines and this one capability; remove old versions only in a separate reviewed minimum-version migration with native historical fixtures. No future numeric ceiling increase. Future1146 hold: Root must first qualify the current1145/first19 cohort, preserve BATTLE_WIDE and all13 selected artwork bindings on rebase, review final coherent composition and execute the full direct/enclosing/history matrix including hero/map/pool/world and captured identity/default-absence controls. The nine authored central cases and two retargeted zero cases remain UNCOMPILED/UNRUN and do not discharge those obligations. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. 1148 bounded follow-up: Continue separate captured JSON and exact-marker codec admission; retain old13/four/neutral domains, no implicit policy repair, and prove direct/enclosing old-prefix rejection plus current full snapshot identity. Exact bounded1151 change only. Exact651to656 appends named1151 plus static boundary assertions and CURRENT alias update. All prior numeric values/aliases exceptCURRENT remain exact; capability facts are nonserialized and no payload field changes. No ceiling increase, coverage exclusion or unrelated/future growth allowance. Engine: preserve explicit known wire-to-Bonus profile mapping, zero-prefix policy refusal and current/default separation. Quarantine indistinguishable obsolete private experiments by provenance; no universal rejection or migration claim. Before delivery require fresh coherent2/Bonus1 native andgenuinefirstwriter/save/resave/replay/rendered acceptance plus1151historical/refusal controls. No automaticpromotion or futureformat approval. Engine engineer: retain one intended registration per target and platform/facade linkage parity; any new target-configuration algorithm needs its own focused component. Exact current registry only, with no implementation or future size allowance. Current exact Command/Authority scope: Engine: split only the Command registration/source/visitTyped subgroup into a focused registry owner on the next edit; preserve IDs310-313, no duplicate/omitted registration, same source-target linkage and dispatch order. Exception is exact current bytes/size only; build/native acceptance remains pending.\nExact enum bound only. Future format changes require independent serialized ownership and file-loader/connection compatibility evidence. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 696,
+      "lines": 697,
       "neutral_predecessor_review": "IR-EXTENDED-CURE-1152-COMPOSED-20261030",
-      "owner": "Gameplay engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Bounded Dungeon integration retains existing action ownership and captured historical behavior, with substantive rules in focused components. Source review covers Running Start capture, weekly resource quotations and creature/spell specialization boundaries.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "owner": "Engine engineer",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "rationale": "Mechanical registration of focused Stronghold mechanics and appended epoch1172, preserving source/type order and existing consumers.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "e8d76cbef8872ca5b6edcd0fb708d08c6fec12bc5fd73f011eac2192fab14ca3"
+      "sha256": "4f78906dbd6df6074823eeac50a6c054754775c8c4b578b2b51c14bbb14aebe0"
     },
     "lib/serializer/JsonSerializeFormat.h": {
       "kind": "legacy",
@@ -28882,15 +28885,15 @@
       "inherited_deferral": "Before extending this ranged core, extract ordered ordinary-sequence completion with typed attack/cleanup receipts. Preserve empty-area shots, first-strike ordering, ammunition, Last Stand stop, per-action Rain/Relentless state, hostile follow-up legality and native packet/RNG/reacquisition order."
     },
     "server/battles/BattleResultProcessor.cpp": {
-      "lines": 1077,
-      "sha256": "b036158275eeccc229a45567d8756a9f3e14fd69022c0be3478512777e82e0d4",
+      "lines": 1084,
+      "sha256": "f9f8ff95e4e967a4f42f4a5907bddef564c1b41cf5b0d9245976f36ae90bd2ad",
       "kind": "exception",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "rationale": "Captures Sephinroth net Mana spending after actual refunds, retains both battle sides until reward capture and grants Crystal after normal winner/loser processing. Focused reward code owns the formula.",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Focused reward owner grants nonstacking next-combat Momentum after preceding result cleanup and Gems only for deduplicated eligible enemy stacks credited to the winning army.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Gameplay engineer",
-      "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
@@ -28909,15 +28912,15 @@
       "inherited_deferral": "Inherited freeze retained: before substantive expansion, extract the affected area into a focused owner and ratchet this baseline down. This exception covers only the mechanical unit-state accessor rewrite at the exact size."
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::battleFinalize(const BattleID & battleID, const BattleResult & result)#1": {
-      "lines": 380,
-      "sha256": "0a6175194c5e46c367df41da7038fcc76aa597abf44c42556ea339a369854a6e",
+      "lines": 385,
+      "sha256": "562112378decd46fc5b0325c3941cd5bafce039af2ab878bcfd5aabdc8708d19",
       "kind": "exception",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "rationale": "Captures Sephinroth net Mana spending after actual refunds, retains both battle sides until reward capture and grants Crystal after normal winner/loser processing. Focused reward code owns the formula.",
-      "previous_review": "IR-INFERNO-BETA6-20261127",
-      "deferral": "Gameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Focused reward owner grants nonstacking next-combat Momentum after preceding result cleanup and Gems only for deduplicated eligible enemy stacks credited to the winning army.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Gameplay engineer",
-      "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.",
+      "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
@@ -28992,14 +28995,15 @@
     "server/battles/HeroOrderLog.cpp::MetaString heroOrderLogLine(const CBattleInfoCallback & battle, BattleSide side, const HeroOrderState & state)#1": {
       "deferral": "Keep Order presentation separate from authoritative calculations; future expansion should extract native cause formatting with explicit validated Order facts and preserve displayed result agreement.",
       "kind": "review",
-      "lines": 99,
-      "owner": "gameplay_engineer",
-      "previous_review": "IR-ORDER-LOG-EXTRACTION-AND-FEEDBACK-SOURCE-20261026",
-      "rationale": "Retires obsolete Warcasting amplification text and argument;104to99 with other faction/Order causes preserved.",
-      "review": "IR-ARCANE-INSPIRATION-EXACT-PRODUCTION-20261103",
-      "review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
-      "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-      "sha256": "f9c58b6c8f46f89e7b9b8e00b2635a8fdb1ebb15fe876f13dd8722f6f558c564"
+      "lines": 88,
+      "owner": "UI developer",
+      "previous_review": "IR-ARCANE-INSPIRATION-EXACT-PRODUCTION-20261103",
+      "rationale": "Staffbreaker displays authoritative side stacks and the committed Order efficiency component through existing panel/log rendering.",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "20f1307acb7226ddde890673bbb11d2e9cd95fc7e73138218cfebc51a2a27b68",
+      "inherited_deferral": "Keep Order presentation separate from authoritative calculations; future expansion should extract native cause formatting with explicit validated Order facts and preserve displayed result agreement."
     },
     "server/processors/HeroPoolProcessor.cpp::bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTypeID & heroToRecruit, const PlayerColor & player, const HeroTypeID & nextHero)#1": {
       "kind": "legacy",
@@ -29962,6 +29966,17 @@
       "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
       "rationale": "Version1171 adds the pre-effect Running Start snapshot and actual hero-Mana refund ledger, preserving old zero defaults and old-writer rejection before publication.",
       "owner": "Engine engineer",
+      "previous_review": "new scoped component",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+    },
+    "lib/nativeRules/CapturedRulePool.h::nativeRules::CapturedRulePool::void serialize(Handler & h)#1": {
+      "lines": 83,
+      "sha256": "bab4081ba387b24926c5ba7f695e6e040ff7f1995f7dadb75bee7fc76b9dd030",
+      "kind": "review",
+      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Bounded Stronghold consumer updates reuse accepted native mechanics and focused rule owners for level scaling, Staffbreaker, Vendetta and precise outgoing damage. Historical captures retain their prior paths.",
+      "owner": "Gameplay engineer",
       "previous_review": "new scoped component",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
