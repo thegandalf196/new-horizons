@@ -439,3 +439,26 @@ TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsScaledPoisonAndRefuses
 	EXPECT_EQ(copied->roots().front()->val, 60);
 	EXPECT_EQ(copied->roots().front()->parameters->toNumber(), 20);
 }
+
+TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsStrongerCrippleAndRefusesEarlierCapability)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto old = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES,
+		capabilities(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES));
+	const auto current = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
+		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES));
+	auto cripple = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_MOVEMENT_RANGE,
+		BonusSource::HERO_SPECIAL, -4, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf"))),
+		BonusSubtypeID(), BonusValueType::ADDITIVE_VALUE);
+	cripple->turnsRemain = 3;
+	cripple->stacking = "new-horizons:gerwulf:cripple";
+	cripple->statusIdentity = "cripple";
+	cripple->statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
+	cripple->abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::CRIPPLE,
+		creatureAbility::Family::CREATURE_ABILITY, PlayerColor(0));
+	EXPECT_THROW(ownedBonusPayloads::copy({cripple}, old), std::runtime_error);
+	const auto copied = ownedBonusPayloads::copy({cripple}, current);
+	ASSERT_EQ(copied->roots().size(), 1u);
+	EXPECT_NE(copied->roots().front(), cripple);
+	EXPECT_EQ(copied->roots().front()->val, -4);
+}
