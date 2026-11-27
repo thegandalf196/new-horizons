@@ -127,7 +127,9 @@ TEST_F(SephinrothRewardTest, RejectedBufferOverflowRefundPreservesAcceptedCostAn
 	const auto paid = side.acceptedHeroManaSpent;
 	const auto refunded = side.acceptedHeroManaRefunded;
 	ASSERT_GT(paid, refunded);
-	SetMana fill(attackerSideHero->id, SetMana::Operation::GRANT_BUFFER, std::numeric_limits<int32_t>::max());
+	const int bufferHeadroom = std::numeric_limits<int32_t>::max() - attackerSideHero->getBufferSpellPoints();
+	ASSERT_GT(bufferHeadroom, 0);
+	SetMana fill(attackerSideHero->id, SetMana::Operation::GRANT_BUFFER, bufferHeadroom);
 	gameHandler->sendAndApply(fill);
 	ASSERT_EQ(attackerSideHero->getBufferSpellPoints(), std::numeric_limits<int32_t>::max());
 	const auto normal = attackerSideHero->getNormalSpellPoints();
