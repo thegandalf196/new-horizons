@@ -7,9 +7,19 @@
 #include "../entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../networkPacks/PacksForClient.h"
+#include "../GameLibrary.h"
+#include "../spells/CSpellHandler.h"
+
+void validateSpellLearningIds(const std::set<SpellID> & spells)
+{
+	for(const auto spell : spells)
+		if(!spell.hasValue() || !LIBRARY->spellh->getByIndex(spell.getNum()))
+			throw std::runtime_error("Spell learning references an invalid spell");
+}
 
 void applySpellLearning(CGameState & gs, ChangeSpells & pack)
 {
+	validateSpellLearningIds(pack.spells);
 	CGHeroInstance *hero = gs.getHero(pack.hid);
 	if(!hero)
 	{

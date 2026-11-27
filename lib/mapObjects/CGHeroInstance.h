@@ -478,6 +478,21 @@ public:
 	int32_t getNewHorizonsHoarderLastWeek() const { return newHorizonsHoarderLastWeek; }
 	int32_t getBattleTestedSpellPower() const { return battleTestedSpellPower; }
 	void applyBattleTestedSpellPower(int32_t total);
+	void validateBattleTestedProgression(int32_t total, bool supported) const;
+	template<class Handler> void serializeBattleTestedProgression(Handler & h)
+	{
+		const bool supported = h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
+		if(h.saving)
+			validateBattleTestedProgression(battleTestedSpellPower, supported);
+		int32_t candidate = battleTestedSpellPower;
+		if(supported)
+			h & candidate;
+		else if(!h.saving)
+			candidate = 0;
+		validateBattleTestedProgression(candidate, supported);
+		if(!h.saving)
+			battleTestedSpellPower = candidate;
+	}
 	bool hasUsedNewHorizonsLandSurveyor(int32_t week) const { return newHorizonsLandSurveyorLastWeek == week; }
 	int32_t getNewHorizonsProspectorLastWeek() const { return newHorizonsProspectorLastWeek; }
 	bool hasUsedNewHorizonsProspector(int32_t week) const { return newHorizonsProspectorLastWeek == week; }
@@ -800,9 +815,8 @@ public:
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		if(h.saving && battleTestedSpellPower != 0
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
-			throw std::runtime_error("Cannot discard Battle-Tested permanent progression");
+		if(h.saving)
+			validateBattleTestedProgression(battleTestedSpellPower, h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES));
 		if(h.saving)
 			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
@@ -1257,12 +1271,7 @@ public:
 		else if(!h.saving)
 			newHorizonsHoarderLastWeek = -1;
 		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek, true);
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
-			h & battleTestedSpellPower;
-		else if(!h.saving)
-			battleTestedSpellPower = 0;
-		if(battleTestedSpellPower < 0)
-			throw std::runtime_error("Invalid Battle-Tested permanent progression");
+		serializeBattleTestedProgression(h);
 		if(!h.saving)
 		{
 			commandLevelEventPending = false;

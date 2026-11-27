@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CGameHandler.h"
 #include "../lib/CPlayerState.h"
+#include "../lib/gameState/SpellLearningState.h"
 #include "../lib/entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include "../lib/entities/hero/NewHorizonsPariahLearning.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
@@ -9,6 +10,7 @@
 
 void CGameHandler::prepareSpellLearning(ChangeSpells & pack)
 {
+	validateSpellLearningIds(pack.spells);
 	pack.learningGoldReward = 0;
 	const auto * hero = pack.learn ? gameInfo().getHero(pack.hid) : nullptr;
 	if(!hero)
