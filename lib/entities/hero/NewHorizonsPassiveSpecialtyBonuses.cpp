@@ -5,6 +5,7 @@
 #include "NewHorizonsCreatureSpecialtyCapabilities.h"
 #include "NewHorizonsRampartSpecialties.h"
 #include "../../battle/NewHorizonsDungeonCreatureSpecialties.h"
+#include "NewHorizonsRevisedSpecialties.h"
 #include "../../spells/NewHorizonsRunicReflection.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -50,6 +51,10 @@ public:
 		limiter->filter.includeUpgrades = true;
 		limiter->filter.relationship = relationship;
 		return limiter;
+	}
+	int scaled(const char * key, int authored) const
+	{
+		return levelScaledOrdinaryValue(hero, key, authored);
 	}
 	std::shared_ptr<Bonus> opposingAura(BonusType type, int value, const char * operation, bool spatial) const
 	{
@@ -107,12 +112,12 @@ Bundle furyOfTheHorde(const Builder & builder)
 	Bundle result;
 	for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
 	{
-		auto bonus = builder.familyBonus(BonusType::PRIMARY_SKILL, 2,
+		auto bonus = builder.familyBonus(BonusType::PRIMARY_SKILL, builder.scaled(skill == PrimarySkill::ATTACK ? "furyOfTheHordeAttack" : "furyOfTheHordeDefense", 2),
 			skill == PrimarySkill::ATTACK ? "attack" : "defense");
 		bonus->subtype = BonusSubtypeID(skill);
 		result.push_back(std::move(bonus));
 	}
-	auto damage = builder.familyBonus(BonusType::CREATURE_DAMAGE, 1, "damage");
+	auto damage = builder.familyBonus(BonusType::CREATURE_DAMAGE, builder.scaled("furyOfTheHordeDamage", 1), "damage");
 	damage->subtype = BonusSubtypeID(BonusCustomSubtype(0));
 	result.push_back(std::move(damage));
 	result.push_back(builder.familyBonus(BonusType::CANNOT_SHOOT, 1, "meleeCreature"));

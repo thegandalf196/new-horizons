@@ -9,6 +9,7 @@
 #include "../../bonuses/BonusParameters.h"
 #include "../../bonuses/Limiters.h"
 #include "../../nativeRules/NativeRulePilots.h"
+#include "../../nativeRules/CompiledDevelopmentRules.h"
 #include <string>
 namespace newHorizonsHeroes
 {
@@ -66,7 +67,9 @@ Bundle archshaman(const CGHeroInstance & hero)
 		bonus->subtype = BonusSubtypeID(spell);
 		result.push_back(std::move(bonus));
 	}
-	// CASTS and CREATURE_ENCHANT_POWER remain the creature's existing shared pool.
+	if(hero.compiledDevelopment()->levelScaling)
+		result.push_back(familyBonus(hero, mage, BonusType::CASTS, static_cast<int>(hero.level) / 10, "archshamanCharges"));
+	// The native three CASTS remain the shared base, with one extra per ten levels.
 	return result;
 }
 Bundle goldStandard(const CGHeroInstance & hero)

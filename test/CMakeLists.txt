@@ -130,6 +130,7 @@ set(test_SRCS
 		nativeDamage/HellfireBatteryDamageTest.cpp
 		server/battles/NewHorizonsHellfireBatteryTest.cpp
 		battle/VokialDamagePrecisionTest.cpp
+		nativeDamage/PreciseOutgoingDamageTest.cpp
 		hero/NewHorizonsCommandRulesTest.cpp
 		hero/NewHorizonsCommandStateTest.cpp
 		hero/NewHorizonsCommandPlacementTest.cpp
@@ -165,7 +166,10 @@ set(test_SRCS
 		server/battles/LifeDrainSpecialtyPreviewTest.cpp
 		server/battles/DungeonCreatureSpecialtyTest.cpp
 		server/battles/LongReachRetaliationPreviewTest.cpp
+		server/battles/StrongholdCombatSpecialtyTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
+		server/battles/StaffbreakerCombatTest.cpp
+		server/battles/StrongholdVictoryRewardsTest.cpp
 		server/battles/CastleQuickStudyTest.cpp
 		server/battles/MetamagicDoubleCastTest.cpp
 		server/battles/MetamagicDoubleCastPerksTest.cpp
@@ -460,6 +464,7 @@ set(test_SRCS
 		hero/RevisedSpecialtyLevelScalingTest.cpp
 		hero/CastleSpecialtyRulesTest.cpp
 		hero/RampartSpecialtyRulesTest.cpp
+		hero/StrongholdSpecialtyRulesTest.cpp
 		hero/RampartStartingProfilesTest.cpp
 		hero/DungeonSpecialtyRulesTest.cpp
 		hero/AcademySpecialtyRulesTest.cpp
@@ -793,6 +798,7 @@ set(test_SRCS
 		server/battles/NewHorizonsInfernoSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsSephinrothRewardTest.cpp
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
+		server/battles/NewHorizonsZubinSpellcraftTest.cpp
 		server/battles/NewHorizonsCrossSchoolFormulaTest.cpp
 		server/battles/NewHorizonsDefensiveSpecialtyTest.cpp
 		server/battles/NewHorizonsOffensiveSpecialtyTest.cpp
@@ -1355,6 +1361,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/CastleSpecialtyAITest.cpp
 		battleAI/RampartSpecialtyAITest.cpp
 		battleAI/AcademySpecialtyAITest.cpp
+		battleAI/StaffbreakerAITest.cpp
 		battleAI/DamageFinalizationParityTest.cpp
 		battleAI/PrimaryFortuneProducerTest.cpp
 		battleAI/AppliedStrikeFactsTest.cpp

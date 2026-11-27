@@ -170,7 +170,8 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 		+ info.bloodrageDamagePercent + info.elementalAttunementDamagePercent + info.shroudFlankingDamagePercent + info.shroudDeepFlankDamagePercent
 		+ info.newHorizonsArcheryDamagePercent + info.battlecraftWaitDamagePercent
 		+ info.relentlessAssaultDamagePercent + info.archeryCrossfireDamagePercent) / 100;
-	result[2] = attacker.value(BonusType::GENERAL_DAMAGE_PREMY) / 100;
+	result[2] = attacker.value(BonusType::GENERAL_DAMAGE_PREMY) / 100
+		+ attacker.value(BonusType::GENERAL_DAMAGE_PREMY_PERMILLE) / 1000;
 	if(info.luckyStrike && !info.newHorizonsFinalLuck && info.sylvanLuckyStrikeTotalPercent <= 0)
 		result[3] = 1.0 + attacker.value(BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE) / 100;
 	if(info.chargeDistance > 0 && attacker.has(BonusType::JOUSTING) && !defender.has(BonusType::CHARGE_IMMUNITY))

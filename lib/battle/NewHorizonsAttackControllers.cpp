@@ -12,6 +12,7 @@
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../nativeRules/CompiledDevelopmentRules.h"
 #include "../spells/AbilityCaster.h"
 #include "../spells/CSpell.h"
 #include "../spells/ISpellMechanics.h"
@@ -34,10 +35,15 @@ int value(const CBattleInfoCallback & battle, const battle::Unit & unit, const c
 	return newHorizonsSpecialtyEvents::detail::coefficient(battle, unit, hero, key);
 }
 }
-std::vector<Bonus> bloodlustBonusPlan()
+int bloodlustLevel(const CBattleInfoCallback & battle, const battle::Unit & source)
+{
+	const auto * hero = battle.battleGetOwnerHero(&source);
+	return hero && hero->compiledDevelopment()->levelScaling && hero->level >= 10 ? 3 : BLOODLUST_LEVEL;
+}
+std::vector<Bonus> bloodlustBonusPlan(int level)
 {
 	std::vector<Bonus> result;
-	SpellID(SpellID::BLOODLUST).toSpell()->getEffects(result, BLOODLUST_LEVEL, false, BLOODLUST_DURATION);
+	SpellID(SpellID::BLOODLUST).toSpell()->getEffects(result, level, false, BLOODLUST_DURATION);
 	return result;
 }
 bool barrageKillQualifies(const CBattleInfoCallback & battle, const battle::Unit & source,
@@ -148,9 +154,10 @@ PlayerColor BallistaCaster::getCasterOwner() const { return source.getCasterOwne
 void BallistaCaster::spendMana(ServerCallback *, int32_t) const {}
 std::vector<uint32_t> bloodlustRecipients(const CBattleInfoCallback & battle, const battle::Unit & source)
 {
-	spells::AbilityCaster caster(&source, BLOODLUST_LEVEL);
+	const auto level = bloodlustLevel(battle, source);
+	spells::AbilityCaster caster(&source, level);
 	spells::BattleCast cast(&battle, &caster, spells::Mode::PASSIVE, SpellID(SpellID::BLOODLUST).toSpell());
-	cast.setSpellLevel(BLOODLUST_LEVEL);
+	cast.setSpellLevel(level);
 	cast.setEffectDuration(BLOODLUST_DURATION);
 	std::vector<uint32_t> result;
 	for(const auto * unit : battle.battleGetAllUnits())

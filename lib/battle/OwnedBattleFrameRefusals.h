@@ -54,6 +54,7 @@ public:
 	bool hasCompletedHeroSpellCast(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: hasCompletedHeroSpellCast"); }
 	int32_t getExtendSpellLastRound(BattleSide) const override { throw std::logic_error("Owned battle query is outside its captured scope: getExtendSpellLastRound"); }
 	bool hasCompletedHeroSpellLevel(BattleSide side, int32_t level) const override { throw std::logic_error("Owned battle query is outside its captured scope: hasCompletedHeroSpellLevel"); }
+	uint8_t getStaffbreakerStacks(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getStaffbreakerStacks"); }
 	const newHorizonsCrossSchoolFormula::State & getCrossSchoolFormulaState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getCrossSchoolFormulaState"); }
 	int32_t getCastSpells(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getCastSpells"); }
 	int32_t getEnchanterCounter(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getEnchanterCounter"); }

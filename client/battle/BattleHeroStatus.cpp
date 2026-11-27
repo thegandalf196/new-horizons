@@ -14,10 +14,13 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/NewHorizonsStaffbreaker.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace
 {
+constexpr auto STAFFBREAKER_ICON = "newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png";
+
 std::vector<const CSkill *> appendCurrentFactionStatuses(const CGHeroInstance & hero,
 	const CBattleInfoCallback & battle, BattleSide side, std::vector<CombatStatusEntry> & entries)
 {
@@ -52,11 +55,31 @@ std::vector<const CSkill *> appendCurrentFactionStatuses(const CGHeroInstance & 
 	return displayed;
 }
 
+/// Yog's Staffbreaker stacks: count, value per stack and the total his next Order captures.
+void appendStaffbreakerStatus(const CBattleInfoCallback & battle, BattleSide side, std::vector<CombatStatusEntry> & entries)
+{
+	const auto current = newHorizonsStaffbreaker::readout(battle, side);
+	if(!current)
+		return;
+	const auto name = MetaString::createFromTextID("new-horizons.heroSpecialty.staffbreaker.name").toString(&GAME->translator());
+	MetaString details = MetaString::createFromTextID("new-horizons.heroSpecialty.staffbreaker.status");
+	details.replaceNumber(current->stacks);
+	details.replaceNumber(current->maximumStacks);
+	details.replaceNumber(current->percentPerStack);
+	details.replaceNumber(current->totalPercent());
+	// Keep stacks/cap and the total legible in the compact value column.
+	const auto value = std::to_string(current->stacks) + "/" + std::to_string(current->maximumStacks)
+		+ " +" + std::to_string(current->totalPercent()) + "%";
+	entries.push_back({STAFFBREAKER_ICON, name, value,
+		CInfoWindow::genText(name, details.toString(&GAME->translator()))});
+}
+
 std::vector<CombatStatusEntry> heroSkillStatuses(const CGHeroInstance * hero,
 	const CBattleInfoCallback * battleCallback, BattleSide side)
 {
 	std::vector<CombatStatusEntry> entries;
 	const auto * battle = battleCallback->getBattle();
+	appendStaffbreakerStatus(*battleCallback, side, entries);
 	if(const auto attunement = passiveFactionSkillPresentation::elementalAttunement(*hero, *battleCallback, side))
 		entries.push_back({{}, "Attunement", attunement->value,
 			CInfoWindow::genText("Elemental Attunement", attunement->details)});

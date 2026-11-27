@@ -22,6 +22,7 @@
 #include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsHoardedPower.h"
 #include "NewHorizonsDungeonSpecialties.h"
+#include "NewHorizonsStrongholdSpecialties.h"
 #include "../../bonuses/BonusSelector.h"
 
 #include <array>
@@ -63,7 +64,7 @@ struct ScaledCoefficient
 
 constexpr int UNCAPPED = 1000000;
 // Coefficients the 2026-11-20 faction tables put on the level rule.
-constexpr std::array<ScaledCoefficient, 18> scaledCoefficients{{
+constexpr std::array<ScaledCoefficient, 26> scaledCoefficients{{
 	{"relentlessBarrageDamagePercent", Growth::PercentOfBase, 0, UNCAPPED}, // Valeska
 	{"shieldAndSwordPhysicalReductionPercent", Growth::PercentOfBase, 0, 75}, // Sorsha
 	{"pointBlankShotDamageBonusPercent", Growth::PercentOfBase, 0, UNCAPPED}, // Christian
@@ -81,6 +82,14 @@ constexpr std::array<ScaledCoefficient, 18> scaledCoefficients{{
 	{"undyingHealingHP", Growth::PerLevel, 5, UNCAPPED}, // Straker: 100 HP, +5 HP per level
 	{"resistanceAuraPoints", Growth::PercentOfBase, 0, 75}, // Clancy
 	{"runicReflectionChancePercent", Growth::PercentOfBase, 0, 100}, // Ufretin: Dwarf 20%, Battle Dwarf 40%
+	{"heavyBatterySiegeTermBonusPercent", Growth::PercentOfBase, 0, UNCAPPED},
+	{"goblinFrenzyDamagePercent", Growth::PercentOfBase, 0, UNCAPPED},
+	{"ridersExploitDamagePercent", Growth::PercentOfBase, 0, UNCAPPED},
+	{"furyOfTheHordeAttack", Growth::PercentOfBase, 0, UNCAPPED},
+	{"furyOfTheHordeDefense", Growth::PercentOfBase, 0, UNCAPPED},
+	{"furyOfTheHordeDamage", Growth::PercentOfBase, 0, UNCAPPED},
+	{"cyclopeanStunChancePercent", Growth::PercentOfBase, 0, 100},
+	{"stormWingsDefenseIgnorePercent", Growth::PerLevel, 1, 50},
 	{"packPursuitSpeed", Growth::PerTenLevels, 1, UNCAPPED} // Fiona: +5 Speed, +1 per 10 levels
 }};
 
@@ -108,7 +117,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones",
 		"bloodScent", "soulHarvest", "ancientOathsDiscount",
 		"goldSniffer", "runningStart", "siegeSapper", "plaguebearer",
-		"soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting"});
+		"soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"});
 	detail::require(detail::integer(row["version"], 1, 1), "revised specialty version");
 	if(row.Struct().contains("levelScaling"))
 	{
@@ -130,6 +139,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 	validateNecropolisCombatSpecialtyRows(row);
 	(void)hoardedPowerRules(development);
 	validateDungeonSpecialtyRows(row);
+	validateStrongholdSpecialtyRows(row);
 }
 
 bool isRetiredRevisedSpecialtyRow(std::string_view row)
@@ -223,7 +233,7 @@ void refreshLevelScaledSpecialtyBonus(CGHeroInstance & hero)
 	const bool bloodScentScaling = bloodScentUsesPermille(hero);
 	if(!hero.compiledDevelopment()->levelScaling && !bloodScentScaling)
 		return;
-	if(isHero(hero, "core:ufretin") || rampartPassiveBundleScales(hero) || bloodScentScaling)
+	if(isHero(hero, "core:ufretin") || isHero(hero, "core:jabarkas") || isHero(hero, "core:vey") || rampartPassiveBundleScales(hero) || bloodScentScaling)
 	{
 		// Runic Endurance, Perfect Mount and Treantmoot are passive bundles; replace them as a whole.
 		const auto passive = passiveCreatureSpecialtyBonuses(hero);
@@ -292,7 +302,7 @@ bool revisedSpecialtyRetiresHistorical(const CGHeroInstance & hero)
 {
 	return castleSpecialtyRetiresHistorical(hero) || retiresHistoricalCastleSpecialty(hero)
 		|| rampartSpecialtyRetiresHistorical(hero) || academySpecialtyRetiresHistorical(hero) || infernoSpecialtyRetiresHistorical(hero)
-		|| necropolisCombatRetiresHistorical(hero) || dungeonSpecialtyRetiresHistorical(hero);
+		|| necropolisCombatRetiresHistorical(hero) || dungeonSpecialtyRetiresHistorical(hero) || strongholdSpecialtyRetiresHistorical(hero);
 }
 
 bool benefitsFromStewardship(const CGHeroInstance & hero, const CGTownInstance & town)
@@ -304,7 +314,8 @@ bool resolveRevisedSpecialtyPresentation(const CHero & hero, const JsonNode & de
 	const CGHeroInstance * capturedHero, SpecialtyPresentation & result)
 {
 	if(resolveCastleSpecialtyPresentation(hero, development, capturedHero, result)
-		|| resolveCastleAdventurePresentation(hero, development, capturedHero, result))
+		|| resolveCastleAdventurePresentation(hero, development, capturedHero, result)
+		|| resolveStrongholdSpecialtyPresentation(hero, development, capturedHero, result))
 		return true;
 	if(hero.getJsonKey() != CLAVIUS)
 		return false;

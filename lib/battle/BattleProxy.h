@@ -82,6 +82,10 @@ public:
 	{
 		return subject->getBattle()->hasCompletedHeroSpellLevel(side, level);
 	}
+	uint8_t getStaffbreakerStacks(BattleSide side) const override
+	{
+		return subject->getBattle()->getStaffbreakerStacks(side);
+	}
 	const newHorizonsCrossSchoolFormula::State & getCrossSchoolFormulaState(BattleSide side) const override
 	{
 		return subject->getBattle()->getCrossSchoolFormulaState(side);

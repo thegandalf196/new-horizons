@@ -89,6 +89,7 @@ struct DLL_LINKAGE HeroOrderState
 	static constexpr uint32_t INVALID_UNIT_ID = std::numeric_limits<uint32_t>::max();
 	static constexpr uint16_t MAX_HOLD_MAGICAL_REDUCTION_BASIS_POINTS = 5000;
 	static constexpr uint16_t BASIS_POINTS_PER_PHYSICAL_PERCENT = 50;
+	static constexpr int32_t MAX_STAFFBREAKER_EFFICIENCY_PERCENT = 2000; // the Warfare efficiency-bonus clamp
 
 	std::optional<heroCommands::RevisedOrderSnapshot> revision;
 	/// Frozen new-policy Order potency and conditional recipient riders.
@@ -144,6 +145,8 @@ struct DLL_LINKAGE HeroOrderState
 	static constexpr uint8_t WARCAST_STEEL = heroCommands::WarcastSnapshot::STEEL;
 	int warcastPercentFor(uint32_t unitId) const { return warcast.percentFor(unitId); }
 	void validateWarcastShape() const;
+	/// Yog's Staffbreaker stacks consumed by this Order, captured as percentage points.
+	int32_t staffbreakerEfficiencyBonusPercent = 0;
 	bool luckyDay() const { return heroLuck && heroLuck->has(newHorizonsHeroLuck::Proc::LuckyDay); }
 	template<typename Handler> void validateHeroLuckSerialization(Handler & h) const
 	{
@@ -214,6 +217,7 @@ struct DLL_LINKAGE HeroOrderState
 	int32_t divineMandateEfficiencyBonusPercent() const
 	{
 		return battlePlanEfficiencyBonusPercent + heroicSpiritEfficiencyBonusPercent + sacredCommandEfficiencyBonusPercent + knightlySequenceEfficiencyBonusPercent
+			+ staffbreakerEfficiencyBonusPercent
 			+ (passiveDivineMandate
 				? newHorizonsPassiveDivineMandate::orderEfficiencyPercent(*passiveDivineMandate) : 0);
 	}
@@ -294,6 +298,8 @@ struct DLL_LINKAGE HeroOrderState
 		if(h.saving && knightlySequenceEfficiencyBonusPercent != 0
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_KNIGHTLY_SEQUENCE))
 			throw std::runtime_error("Cannot discard Knightly Sequence Order snapshot");
+		if(h.saving && staffbreakerEfficiencyBonusPercent != 0 && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
+			throw std::runtime_error("Cannot discard Staffbreaker Order snapshot");
 		if(h.saving && heroicSpiritEfficiencyBonusPercent != 0
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
 			throw std::runtime_error("Cannot discard Heroic Spirit issuance efficiency");
@@ -409,6 +415,10 @@ struct DLL_LINKAGE HeroOrderState
 		else if(!h.saving)
 			battlePlanEfficiencyBonusPercent = 0;
 		warcast.serializeAppended(h);
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
+			h & staffbreakerEfficiencyBonusPercent;
+		else if(!h.saving)
+			staffbreakerEfficiencyBonusPercent = 0;
 		validateHeroLuckSerialization(h);
 		if(!h.saving)
 			validateShape();

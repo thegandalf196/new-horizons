@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "NewHorizonsLearningSpecialties.h"
 #include "NewHorizonsAdditionalSpecialties.h"
+#include "../../battle/NewHorizonsStrongholdCombatSpecialties.h"
 #include "NewHorizonsRuleValidation.h"
 #include "../../mapObjects/CGHeroInstance.h"
 namespace newHorizonsHeroes
@@ -57,12 +58,17 @@ std::optional<LearningSpecialtyRules> learningSpecialtyRules(const CGHeroInstanc
 		return std::nullopt;
 	if(hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:nimbus")))
 		return hero->compiledDevelopment()->learning.at(static_cast<size_t>(LearningSpecialtyKind::GRAVE_ARCHIVIST));
+	if(hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:oris"))
+		&& newHorizonsStrongholdCombat::spiritTeacherPermille(hero) >= 0)
+		return LearningSpecialtyRules{};
 	if(hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:oris")))
 		return hero->compiledDevelopment()->learning.at(static_cast<size_t>(LearningSpecialtyKind::SPIRIT_TEACHER));
 	return std::nullopt;
 }
 int64_t mentorSpecialtyAward(const CGHeroInstance * mentor, int64_t ordinaryAward)
 {
+	const auto revised = newHorizonsStrongholdCombat::spiritTeacherPermille(mentor);
+	if(revised >= 0) return newHorizonsStrongholdCombat::spiritTeacherAward(ordinaryAward, revised);
 	const auto rules = learningSpecialtyRules(mentor);
 	if(!rules || ordinaryAward <= 0)
 		return ordinaryAward;

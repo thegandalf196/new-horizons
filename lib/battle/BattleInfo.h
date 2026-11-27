@@ -786,6 +786,7 @@ public:
 				side.validateOrderStates();
 				side.validateDoubleCommandState();
 				side.validatePreCombatOrderState();
+				side.validateStaffbreakerSerialization(h);
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SACRED_COMMAND)
 					&& side.hasSacredCommandOrderState())
 					throw std::runtime_error("Cannot discard Sacred Command Order state in an older battle format");
@@ -1325,6 +1326,8 @@ public:
 			return false;
 		return getSide(side).hasCompletedHeroSpellLevel(level);
 	}
+	uint8_t getStaffbreakerStacks(BattleSide side) const override
+	{ return side == BattleSide::ATTACKER || side == BattleSide::DEFENDER ? getSide(side).staffbreaker.stacks : 0; }
 	int32_t getCastSpells(BattleSide side) const override;
 	int32_t getEnchanterCounter(BattleSide side) const override;
 	bool getTemporalFieldUsed(BattleSide side) const override;

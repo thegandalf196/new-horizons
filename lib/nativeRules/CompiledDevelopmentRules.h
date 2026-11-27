@@ -18,6 +18,7 @@
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
 
 #include <set>
 #include <string_view>
@@ -127,6 +128,7 @@ public:
 	newHorizonsHeroes::InfernoSpecialtyRules infernoSpecialties;
 	newHorizonsHeroes::NecropolisCombatSpecialtyRules necropolisCombatSpecialties;
 	newHorizonsHeroes::DungeonSpecialtyRules dungeonSpecialties;
+	newHorizonsHeroes::StrongholdSpecialtyRules strongholdSpecialties;
 	std::optional<int> manaLeeches;
 	std::optional<newHorizonsHeroes::LivingInfernoRules> livingInferno;
 	std::optional<newHorizonsHeroes::HerbalSurgeonRules> herbalSurgeon;

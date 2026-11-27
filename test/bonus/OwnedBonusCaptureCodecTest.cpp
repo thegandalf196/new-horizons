@@ -139,7 +139,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 	else if(Version::CURRENT == Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN
 		|| Version::CURRENT == Version::NEW_HORIZONS_COMMAND_AUTHORITY
 		|| Version::CURRENT == Version::NEW_HORIZONS_CONSECRATED_ARMS
-		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY)
+		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY
+		|| Version::CURRENT == Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION
 		|| Version::CURRENT == Version::NEW_HORIZONS_ESTATES
@@ -301,7 +302,7 @@ TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDe
 	ASSERT_EQ(revised, passive);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS, revised);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
@@ -334,7 +335,7 @@ TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFrom
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 		capabilities(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)).version(), Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
 	EXPECT_NE(OwnedBonusCaptureCodec::current().version(), codec.version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
@@ -375,7 +376,8 @@ TEST(OwnedBonusCaptureCodecTest, ActivatedOrdinaryCoefficientsAdmitAtEverySuppor
 		for(const auto version : {Version::NEW_HORIZONS_CONSECRATED_ARMS, Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS,
 			Version::NEW_HORIZONS_REVISED_SPECIALTIES, Version::CURRENT})
 			EXPECT_EQ(OwnedBonusCaptureCodec::fromCapturedSpecialties(present, capabilities(version)).version(),
-				Version::NEW_HORIZONS_CONSECRATED_ARMS);
+				version >= Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES
+					? Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES : Version::NEW_HORIZONS_CONSECRATED_ARMS);
 		EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(present,
 			capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES)), std::runtime_error);
 	}

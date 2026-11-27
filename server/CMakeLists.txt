@@ -49,6 +49,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleAcademySpecialties.cpp
 	battles/BattleInfernoRewards.cpp
 	battles/BattleInfernoRewards.h
+	battles/StrongholdVictoryRewards.cpp
+	battles/StrongholdVictoryRewards.h
 	battles/BattleRampartSpecialtyCasts.h
 	battles/BattleInfernoSpecialtyCasts.h
 	battles/BattleDungeonRewards.h

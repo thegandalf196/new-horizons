@@ -86,6 +86,28 @@ void appendRevisedOrderSnapshot(MetaString & line, const HeroOrderState & state)
 	}
 }
 
+/// The issuance-captured efficiency terms an Order carries beyond the hero's own.
+void appendCapturedEfficiencyTerms(MetaString & line, const HeroOrderState & state)
+{
+	if(state.sacredCommandEfficiencyBonusPercent > 0)
+	{
+		line.appendRawString(" Sacred Command adds +");
+		line.appendNumber(state.sacredCommandEfficiencyBonusPercent);
+		line.appendRawString(" percentage points to attribute-derived efficiency.");
+	}
+	if(state.knightlySequenceEfficiencyBonusPercent > 0)
+	{
+		line.appendRawString(" Knightly Sequence adds +");
+		line.appendNumber(state.knightlySequenceEfficiencyBonusPercent);
+		line.appendRawString(" additional percentage points to attribute-derived efficiency.");
+	}
+	if(state.staffbreakerEfficiencyBonusPercent > 0)
+	{
+		line.appendRawString(" ");
+		line.appendTextID("new-horizons.heroSpecialty.staffbreaker.orderLog");
+		line.replaceNumber(state.staffbreakerEfficiencyBonusPercent);
+	}
+}
 }
 
 MetaString heroOrderLogLine(const CBattleInfoCallback & battle, BattleSide side,
@@ -99,18 +121,7 @@ MetaString heroOrderLogLine(const CBattleInfoCallback & battle, BattleSide side,
 	line.appendRawString(heroOrderDisplayName(state.command));
 	line.appendRawString("!");
 
-	if(state.sacredCommandEfficiencyBonusPercent > 0)
-	{
-		line.appendRawString(" Sacred Command adds +");
-		line.appendNumber(state.sacredCommandEfficiencyBonusPercent);
-		line.appendRawString(" percentage points to attribute-derived efficiency.");
-	}
-	if(state.knightlySequenceEfficiencyBonusPercent > 0)
-	{
-		line.appendRawString(" Knightly Sequence adds +");
-		line.appendNumber(state.knightlySequenceEfficiencyBonusPercent);
-		line.appendRawString(" additional percentage points to attribute-derived efficiency.");
-	}
+	appendCapturedEfficiencyTerms(line, state);
 
 	switch(state.command)
 	{

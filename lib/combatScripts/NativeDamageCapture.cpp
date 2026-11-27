@@ -146,6 +146,7 @@ void captureOrdinaryFactors(const CBattleInfoCallback & battle, const DamageAtta
 		facts.damageBoost = attacker.valOfBonuses(BonusType::PERCENTAGE_DAMAGE_BOOST,
 			info.shooting ? BonusCustomSubtype::damageTypeRanged : BonusCustomSubtype::damageTypeMelee);
 	value(attacker, facts.attacker, BonusType::GENERAL_DAMAGE_PREMY);
+	value(attacker, facts.attacker, BonusType::GENERAL_DAMAGE_PREMY_PERMILLE);
 	if(info.chargeDistance > 0 && !facts.defender.has(BonusType::CHARGE_IMMUNITY))
 		value(attacker, facts.attacker, BonusType::JOUSTING);
 	if(info.doubleDamage)

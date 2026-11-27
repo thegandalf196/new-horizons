@@ -295,7 +295,8 @@ class HeroDataTest(unittest.TestCase):
                         self.assertEqual(self.rules['startingSkills']['startingPerkProfiles'][hero], [])
                         continue
                     if hero in WORKBOOK_REMAINING_STARTS:
-                        perk = WORKBOOK_REMAINING_STARTS[hero]
+                        perk = {'core:jabarkas': 'offense.encirclement',
+                                'core:dessa': 'offense.pursuit'}.get(hero, WORKBOOK_REMAINING_STARTS[hero])
                         generic_rank = faction_rank = 1
                         expected_faction = own
                     else:
@@ -328,7 +329,7 @@ class HeroDataTest(unittest.TestCase):
                        {'skill': 'new-horizons:havocMagic', 'rank': 1}],
         })
         self.assertEqual(self.rules['startingSkills']['startingPerkProfiles']['core:zubin'],
-                         [{'skill': 'new-horizons:havocMagic', 'perk': 'new-horizons:havocMagic.stormcaller'}])
+                         [{'skill': 'new-horizons:havocMagic', 'perk': 'new-horizons:havocMagic.pyromancer'}])
         self.assertEqual(self.rules['damageSpellSpecialties']['componentPercent'], 15)
 
     def test_generated_module_captures_all_163_packages_exactly(self):

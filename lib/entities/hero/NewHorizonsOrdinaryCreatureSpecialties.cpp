@@ -106,10 +106,12 @@ void validateOrdinaryCreatureSpecialtiesSerialization(const JsonNode & developme
 	if(policy->Struct().contains("packPursuitSpeed"))
 		detail::require(detail::integer((*policy)["packPursuitSpeed"], 5, 5), "Pack Pursuit Speed");
 	for(const auto & [key, value] : {std::pair{"undertowDefensePerAttack", 1},
-		std::pair{"goblinFrenzyDamagePercent", 50}, std::pair{"evasiveFlightReductionPercentPerHex", 3},
+		std::pair{"evasiveFlightReductionPercentPerHex", 3},
 		std::pair{"risingTideCreaturesPerRound", 1}, std::pair{"undyingHealingHP", 100}})
 		if(policy->Struct().contains(key))
 			detail::require(detail::integer((*policy)[key], value, value), "native event specialty coefficient");
+	if(policy->Struct().contains("goblinFrenzyDamagePercent"))
+		detail::require(detail::integer((*policy)["goblinFrenzyDamagePercent"], 1, 10000), "Goblin Frenzy damage");
 	for(const char * key : {"marshSharpshooter"})
 		detail::require(detail::integer((*policy)[key], 1, 1), "ordinary creature penalty waiver");
 	for(const char * key : {"retaliationDamagePercent", "maximumHealthPercent"})

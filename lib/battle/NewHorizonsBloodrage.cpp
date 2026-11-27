@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsStrongholdCombatSpecialties.h"
 #include "NewHorizonsBloodrage.h"
 #include "SideInBattle.h"
 #include "BattleInfo.h"
@@ -194,7 +195,9 @@ bool hasWarDrums(const CGHeroInstance * hero)
 int initialDamagePercent(const CGHeroInstance * hero)
 {
 	const int heroRank = rank(hero);
-	return heroRank > 0 && hasWarDrums(hero) ? incrementForRank(heroRank) : 0;
+	if(heroRank <= 0) return 0;
+	const int charges = newHorizonsStrongholdCombat::battleHungryCharges(hero) + (hasWarDrums(hero) ? 1 : 0);
+	return std::min(capForHero(hero), charges * incrementForRank(heroRank));
 }
 
 int advanceDamagePercent(const CGHeroInstance * hero, int currentPercent)

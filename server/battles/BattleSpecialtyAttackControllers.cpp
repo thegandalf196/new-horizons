@@ -30,9 +30,10 @@ bool apply(CGameHandler & game, const CBattleInfoCallback & battle, const newHor
 		cast.castIfPossible(game.spellcastEnvironment(), spells::Target{spells::Destination(strike.impact)});
 		return game.gameState().getBattle(battleId) == owner;
 	}
-	spells::AbilityCaster caster(source, newHorizonsAttackControllers::BLOODLUST_LEVEL);
+	const auto level = newHorizonsAttackControllers::bloodlustLevel(battle, *source);
+	spells::AbilityCaster caster(source, level);
 	spells::BattleCast cast(&battle, &caster, spells::Mode::PASSIVE, SpellID(SpellID::BLOODLUST).toSpell());
-	cast.setSpellLevel(newHorizonsAttackControllers::BLOODLUST_LEVEL);
+	cast.setSpellLevel(level);
 	cast.setEffectDuration(newHorizonsAttackControllers::BLOODLUST_DURATION);
 	const auto recipients = newHorizonsAttackControllers::bloodlustRecipients(battle, *source);
 	if(recipients.empty()) return true;

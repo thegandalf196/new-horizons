@@ -12,6 +12,8 @@
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../battle/NewHorizonsStrongholdCombatSpecialties.h"
+#include "../battle/StrongholdArmyCasualties.h"
 #include "../battle/SpellPointBattleTransitions.h"
 #include "../battle/NewHorizonsFocusMagic.h"
 #include "../battle/BattleRecallAnchors.h"
@@ -42,6 +44,8 @@
 #include "GameStatePackVisitor.h"
 #include "CombatDestructionAftermath.h"
 #include "AcceptedHeroSpellAllowance.h"
+#include "AcceptedHeroSpellRecord.h"
+#include "AcceptedOrderStates.h"
 #include "../battle/MetamagicDoubleCast.h"
 #include "../battle/GraveDustBodyCleanup.h"
 #include "../mapObjects/NewHorizonsRecruitersContacts.h"
@@ -2356,6 +2360,7 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.chainGateTriggered && !chainGateKillQualifies(*battle, pack.stackAttacking, pack.bsa))
 		throw std::runtime_error("Invalid Chain Gate attack trigger");
 	const auto bloodrageCandidates = bloodrageDeathCandidates(*battle, pack.bsa);
+	const auto strongholdCasualties = newHorizonsStrongholdCombat::prepareArmyCasualties(*battle, pack.bsa);
 	const auto crisisCandidates = crisisDeathCandidates(*battle, pack.bsa);
 	const auto solidarityCandidates = battleDestructionAftermath::solidarityDeathCandidates(*battle, pack.bsa);
 	CStack * attacker = battle->getStack(pack.stackAttacking);
@@ -2457,6 +2462,8 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.relentlessAssaultState)
 		battle->setRelentlessAssaultState(pack.relentlessAssaultSide, *pack.relentlessAssaultState);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
+	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
+	newHorizonsStrongholdCombat::applyVendettaCasualties(*battle, strongholdCasualties);
 	recordCrisisDeaths(*battle, crisisCandidates);
 	battleDestructionAftermath::recordSolidarityDeaths(*battle, solidarityCandidates);
 	refreshBloodrageLivingUnits(*battle, pack.bsa);
@@ -2740,21 +2747,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		side.heroCommandUsed = true;
 		if(targeted)
 			side.focusFire = pack.focusFire;
-		if(canonicalOrder)
-		{
-			if(pack.preserveOtherOrders)
-				commandBattle->setHeroOrderState(pack.ba.side, pack.orderState);
-			else
-				commandBattle->setHeroOrderStates(pack.ba.side,
-					pack.orderState ? std::vector<HeroOrderState>{*pack.orderState} : std::vector<HeroOrderState>{});
-			if(acceptedPreCombatOrderState)
-				commandBattle->setPreCombatOrderState(pack.ba.side, *acceptedPreCombatOrderState);
-		}
-		else
-		{
-			commandBattle->setHeroOrderStates(pack.ba.side, {});
-			side.activeOrder = pack.ba.command;
-		}
+		commitAcceptedOrderStates(*commandBattle, pack, canonicalOrder, acceptedPreCombatOrderState);
 		newHorizonsDivineMandate::applySharedPurpose(*commandBattle, *commandBattle, pack.ba.side,
 			sharedPurposeRecipients);
 		return;
@@ -3094,23 +3087,13 @@ void GameStatePackVisitor::visitBattleSpellCast(BattleSpellCast & pack)
 		auto * battle = gs.getBattle(pack.battleID);
 		if(!battle)
 			throw std::runtime_error("Accepted hero Mana expenditure references a missing battle");
-		auto & casterSide = battle->getSide(pack.side);
 		const auto * hero = battle->battleGetFightingHero(pack.side);
 		if(pack.paidHeroManaCost > 0 && !hero)
 			throw std::runtime_error("Accepted hero Mana expenditure has no fighting hero");
 		const auto [automaticHeroCast, sharedActionBudget, spendsHeroAllowance, spellTransition] =
 			prepareAndCommitAcceptedHeroSpellAllowance(*battle, hero, pack);
-
-		casterSide.castSpellsCount++;
-		if(pack.temporalFieldCast)
-			casterSide.temporalFieldUsed = true;
-		if(pack.extendedSpell)
-			battle->consumeExtendSpell(pack.side);
-
-		if(spendsHeroAllowance)
-			casterSide.heroCommandUsed = true;
-
-		recordAcceptedHeroSpellHistory(*battle, pack);
+		// Only after every accepted-cast validation above has succeeded.
+		recordAcceptedHeroSpell(*battle, pack, spendsHeroAllowance);
 	}
 }
 
@@ -3129,6 +3112,7 @@ void GameStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 		if(chainGateKillQualifies(*battle, hit.attackerID, pack.stacks))
 			chainGateSides.insert(battle->gatedDemonicStackSide(hit.attackerID));
 	const auto bloodrageCandidates = bloodrageDeathCandidates(*battle, pack.stacks);
+	const auto strongholdCasualties = newHorizonsStrongholdCombat::prepareArmyCasualties(*battle, pack.stacks);
 	const auto crisisCandidates = crisisDeathCandidates(*battle, pack.stacks);
 	const auto solidarityCandidates = battleDestructionAftermath::solidarityDeathCandidates(*battle, pack.stacks);
 	BattleStatePackVisitor battleVisitor(*battle);
@@ -3142,6 +3126,8 @@ void GameStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 	for(const auto & hit : pack.stacks)
 		removeExhaustedGuardianSpirit(*battle, hit);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
+	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
+	newHorizonsStrongholdCombat::applyVendettaCasualties(*battle, strongholdCasualties);
 	refreshBloodrageLivingUnits(*battle, pack.stacks);
 	recordCrisisDeaths(*battle, crisisCandidates);
 	battleDestructionAftermath::recordSolidarityDeaths(*battle, solidarityCandidates);

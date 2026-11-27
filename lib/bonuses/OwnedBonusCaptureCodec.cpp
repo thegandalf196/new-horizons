@@ -59,6 +59,9 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_DUNGEON_SPECIALTIES: // Side snapshots, refunds and captured rules only.
 		profile = Version::NEW_HORIZONS_CONSECRATED_ARMS;
 		break;
+	case Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES:
+		profile = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
+		break;
 	default:
 		throw std::invalid_argument("Unknown owned bonus source epoch");
 	}
@@ -92,6 +95,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 		version = Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY;
 	else if(bonusCapabilities == Context::fromHandler(CodecFeatures{Version::NEW_HORIZONS_CONSECRATED_ARMS}))
 		version = Version::NEW_HORIZONS_CONSECRATED_ARMS;
+	else if(capabilities == Context::fromHandler(CodecFeatures{Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES}))
+		version = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
 	else throw std::invalid_argument("Unknown or partial owned bonus capture capabilities");
 	return OwnedBonusCaptureCodec(version);
 }

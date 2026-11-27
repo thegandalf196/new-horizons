@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "NewHorizonsDungeonSpecialties.h"
 #include "NewHorizonsSchoolSpellcraft.h"
+#include "NewHorizonsZubinSpellcraft.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
 #include "NewHorizonsCastleSpecialties.h"
@@ -125,6 +126,8 @@ SpellcraftCastContext captureSpellcraftContext(const JsonNode & magic, const CGH
 	const auto & identity = LIBRARY->heroh->objects[heroType]->getJsonKey();
 	const auto index = identityIndex(identity);
 	const bool malekith = identity == "core:malekith";
+	if(identity == "core:zubin")
+		return captureZubinSpellcraftContext(magic, hero, spell, result);
 	if(identity == "core:cuthbert")
 		return capturePariahContext(magic, hero, spell, result);
 	if(identity == "core:solmyr" || identity == "core:astral")

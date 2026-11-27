@@ -16,6 +16,8 @@
 #include "NewHorizonsWellspringRecovery.h"
 #include "BattleAcademySpecialties.h"
 #include "BattleInfernoRewards.h"
+#include "StrongholdVictoryRewards.h"
+#include "../../lib/battle/StrongholdArmyCasualties.h"
 #include "NewHorizonsRaisedArmy.h"
 #include "../../lib/entities/hero/NewHorizonsReclaimer.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -643,6 +645,8 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 		winnerHasUnitsLeft = winnerHero ? winnerHero->stacksCount() > 0 || (winnerHero->getCommander() && winnerHero->getCommander()->alive) : true;
 	}
 
+	const auto strongholdDestroyed = finishingBattle->isDraw() ? 0
+		: newHorizonsStrongholdCombat::spoilsOfRageDestroyedStacks(**battle, finishingBattle->winnerSide);
 	BattleResultsApplied resultsApplied;
 
 	std::vector<ArtifactInstanceID> dyingArtifacts;
@@ -882,7 +886,10 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	{
 		applyWellspringVictoryRecovery(*gameHandler, battleID, winnerHero);
 		if(winnerHasUnitsLeft)
+		{
 			battleInfernoRewards::grantCutpurse(*gameHandler, winnerHero, loserHero);
+			newHorizonsStrongholdCombat::grantVictoryRewards(*gameHandler, winnerHero, strongholdDestroyed);
+		}
 		battleAcademySpecialties::grantSpoilsOfAlchemy(*gameHandler, battleID, winnerHero,
 			result.casualties[CBattleInfoEssentials::otherSide(finishingBattle->winnerSide)]);
 	}

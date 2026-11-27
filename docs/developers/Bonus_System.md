@@ -1,5 +1,15 @@
 # Bonus System
 
+## Precise general outgoing damage premium
+
+`GENERAL_DAMAGE_PREMY_PERMILLE` adds a common outgoing creature damage premium
+in permille. A value of55 contributes5.5%. It adds to
+`GENERAL_DAMAGE_PREMY` at the same stage before damage-specific multipliers,
+mitigation and the final damage cap. Forecasts and accepted damage read the same
+captured value. Its ordinary `ONE_BATTLE` duration supports a saved advantage
+that lasts through the next combat. Writers before the Stronghold specialty
+format reject this bonus type.
+
 ## Random creature enchantment targeting
 
 `RANDOM_SPELLCASTER.val` remains the creature's spell proficiency. Absent

@@ -16,6 +16,7 @@
 #include "NewHorizonsIronWill.h"
 #include "NewHorizonsSwiftRebirth.h"
 #include "NewHorizonsWarcast.h"
+#include "NewHorizonsStaffbreaker.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../bonuses/BonusSelector.h"
 
@@ -170,6 +171,7 @@ void CBattleInfoCallback::battleCaptureHeroOrderModifiers(BattleSide side, HeroO
 	const auto allowance = battleGetOrderActionAllowance(side);
 	result.heroicSpiritEfficiencyBonusPercent = newHorizonsCommand::heroicSpiritEfficiency(hero, battleGetHeroMorale(side));
 	result.battlePlanEfficiencyBonusPercent = newHorizonsWarfare::battlePlanBonus(*this, side);
+	result.staffbreakerEfficiencyBonusPercent = newHorizonsStaffbreaker::orderEfficiencyBonusPercent(*this, side);
 	const auto passive = newHorizonsPassiveDivineMandate::capturePolicy(hero);
 	if(passive.rank != 0)
 		result.passiveDivineMandate = passive;

@@ -21,6 +21,7 @@ bool heroCommands::sameIssuance(const HeroOrderState & previous, const HeroOrder
 		&& previous.revision == next.revision
 		&& previous.sacredCommandEfficiencyBonusPercent == next.sacredCommandEfficiencyBonusPercent
 		&& previous.knightlySequenceEfficiencyBonusPercent == next.knightlySequenceEfficiencyBonusPercent
+		&& previous.staffbreakerEfficiencyBonusPercent == next.staffbreakerEfficiencyBonusPercent
 		&& previous.holdMagicalReductionBasisPoints == next.holdMagicalReductionBasisPoints
 		&& previous.royalStandardRecipientUnitIds == next.royalStandardRecipientUnitIds
 		&& previous.ironWillLifetime == next.ironWillLifetime
@@ -38,6 +39,8 @@ void HeroOrderState::validateShape() const
 	if(heroicSpiritEfficiencyBonusPercent < 0 || heroicSpiritEfficiencyBonusPercent > 30
 		|| heroicSpiritEfficiencyBonusPercent % 5 != 0)
 		throw std::runtime_error("Invalid Heroic Spirit issuance efficiency");
+	if(staffbreakerEfficiencyBonusPercent < 0 || staffbreakerEfficiencyBonusPercent > MAX_STAFFBREAKER_EFFICIENCY_PERCENT)
+		throw std::runtime_error("Invalid Staffbreaker issuance efficiency");
 	if(passiveDivineMandate)
 	{
 		passiveDivineMandate->validate();

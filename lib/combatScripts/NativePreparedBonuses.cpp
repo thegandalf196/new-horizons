@@ -42,7 +42,7 @@ std::optional<PreparedUnit> prepareOwnedBonuses(const BonusList & effective,
 		if(facts.has(type)) return {};
 	result.shooting = shooting;
 	for(const auto type : {BonusType::ALWAYS_MAXIMUM_DAMAGE, BonusType::ALWAYS_MINIMUM_DAMAGE,
-		BonusType::IN_FRENZY, BonusType::KING, BonusType::GENERAL_DAMAGE_PREMY,
+		BonusType::IN_FRENZY, BonusType::KING, BonusType::GENERAL_DAMAGE_PREMY, BonusType::GENERAL_DAMAGE_PREMY_PERMILLE,
 		BonusType::JOUSTING, BonusType::FORGETFULL, BonusType::LEVEL_SPELL_IMMUNITY,
 		BonusType::VULNERABLE_FROM_BACK, BonusType::DAMAGE_RECEIVED_CAP,
 		BonusType::LUCKY_STRIKE_DAMAGE_PERCENTAGE})

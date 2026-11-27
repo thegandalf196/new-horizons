@@ -37,7 +37,7 @@
     "ghost-creature-portraits": 2,
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
-    "hero-specialty-icons": 240,
+    "hero-specialty-icons": 244,
     "mage-guild-town-art-and-ui": 87,
     "magi-and-archmagi": 348,
     "mummy-runtime": 102,
@@ -67678,6 +67678,46 @@
       "origin": "Authored group 0 frame 0 descriptor for the selected specialty icon",
       "selection": "Owner-selected Theodorus Inexhaustible Knowledge specialty icon, option B, 2026-11-25",
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+      "family": "hero-specialty-icons",
+      "origin": "Authored normal group0 frame0 animation descriptor for selected specialty artwork; no raster pixels.",
+      "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/32.json",
+      "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+      "sha256": "81cb7e6dd10d0b84ba79b3462051d74b30d02f9b65fb4d954c84f5e4770e6c8f",
+      "size": 142,
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/32.json"
+    },
+    {
+      "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+      "family": "hero-specialty-icons",
+      "origin": "Authored normal group0 frame0 animation descriptor for selected specialty artwork; no raster pixels.",
+      "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/44.json",
+      "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+      "sha256": "b8f0de205bd6120a7473b4ba3455fad54a7df4acc17e83ddfb73bad08a5feb38",
+      "size": 142,
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/44.json"
+    },
+    {
+      "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+      "family": "hero-specialty-icons",
+      "origin": "Owner-supplied illustration; square crop inside its gold frame; premultiplied-alpha native reduction with 2px clear perimeter.",
+      "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png",
+      "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+      "sha256": "a4107d204b7f9b8797b10f4864d8a22d898ee606bf9adbaa6b26dc5586869519",
+      "size": 2525,
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png"
+    },
+    {
+      "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+      "family": "hero-specialty-icons",
+      "origin": "Owner-supplied illustration; square crop inside its gold frame; premultiplied-alpha native reduction with 2px clear perimeter.",
+      "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png",
+      "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+      "sha256": "418599715d4d7b2b1d84ad357bbcf5ab8ff1a5580d426c230d8566788db3b411",
+      "size": 4730,
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png"
     }
   ]
 }

@@ -21806,6 +21806,95 @@
         }
       ],
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "baselineArchiveSha256": "71b30185648f35ba507a80d0cb184530745d2e9f79ab1574e6ca7da2eb41251c",
+      "baselineManifestSha256": "a083dfe03e8e88dd3666400bfe9f5b63570534e1ad76be3ea279c98e32559b95",
+      "baselineEntriesSha256": "1c6a2c847b5af655a227dd5c3f712665a02a8830adad576f1fdab4ef1a3bc195",
+      "baselineCount": 6763,
+      "entryCount": 6767,
+      "newArchiveSha256": "d1919175d900dbb135c491fe5df7bfdac605aaa96991ac7431a266188ca95867",
+      "resources": [
+        "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/32.json",
+        "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/44.json",
+        "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png",
+        "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "specialties": [
+        {
+          "id": "core:yog",
+          "identity": "YogStaffbreaker",
+          "version": "owner-supplied-native-v1",
+          "family": "hero-specialty-icons",
+          "normal44": "newHorizons/heroSpecialties/YogStaffbreaker/44",
+          "normal32": "newHorizons/heroSpecialties/YogStaffbreaker/32",
+          "native44Sha256": "418599715d4d7b2b1d84ad357bbcf5ab8ff1a5580d426c230d8566788db3b411",
+          "native32Sha256": "a4107d204b7f9b8797b10f4864d8a22d898ee606bf9adbaa6b26dc5586869519",
+          "selectedMasterSha256": "2e319f92a51c5fa220754f3f7f4682f97b215bffaea6a5b5939c292bc33eddd5",
+          "selectionEvidenceSha256": "abcf586bf43ad80486fbf96523a53fa91d4a034cb820824d6916c59c2eec841c",
+          "exportManifestSha256": "b0b93dc5dbb39edbc2bfd55e5a339d9363273d3e6c5d0ef1161389ca3eeeb791",
+          "authoredName": "Staffbreaker",
+          "exportProcessing": "Owner-supplied 1254x1254 RGB master; square crop just inside the pixel-detected gold frame; premultiplied float BOX pre-reduction to 4x target then LANCZOS to 40/28; centered on clear 44/32 canvas with 2px transparent perimeter; no redraw, sharpening or threshold",
+          "originalSourceOrigin": "Owner-supplied illustration (gandalf196); no imported game/template pixels",
+          "resources": [
+            "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/32.json",
+            "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/44.json",
+            "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png",
+            "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png"
+          ],
+          "origin": "Owner-supplied illustration; square crop inside its gold frame; premultiplied-alpha native reduction with 2px clear perimeter.",
+          "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+          "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+          "sourceEntries": [
+            {
+              "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Authored normal group0 frame0 animation descriptor for selected specialty artwork; no raster pixels.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/32.json",
+              "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+              "sha256": "81cb7e6dd10d0b84ba79b3462051d74b30d02f9b65fb4d954c84f5e4770e6c8f",
+              "size": 142,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/32.json"
+            },
+            {
+              "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Authored normal group0 frame0 animation descriptor for selected specialty artwork; no raster pixels.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/44.json",
+              "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+              "sha256": "b8f0de205bd6120a7473b4ba3455fad54a7df4acc17e83ddfb73bad08a5feb38",
+              "size": 142,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/44.json"
+            },
+            {
+              "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Owner-supplied illustration; square crop inside its gold frame; premultiplied-alpha native reduction with 2px clear perimeter.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png",
+              "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+              "sha256": "a4107d204b7f9b8797b10f4864d8a22d898ee606bf9adbaa6b26dc5586869519",
+              "size": 2525,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/icon-32.png"
+            },
+            {
+              "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Owner-supplied illustration; square crop inside its gold frame; premultiplied-alpha native reduction with 2px clear perimeter.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png",
+              "selection": "Provisionally selected owner-supplied Staffbreaker specialty art for Yog; 2026-11-23",
+              "sha256": "418599715d4d7b2b1d84ad357bbcf5ab8ff1a5580d426c230d8566788db3b411",
+              "size": 4730,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png"
+            }
+          ],
+          "renderedAcceptance": "Not established by this private preparation.",
+          "provenanceCohort": "current-owner-supplied-yog-staffbreaker-v1"
+        }
+      ],
+      "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending"
     }
   ]
 }

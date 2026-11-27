@@ -26,6 +26,7 @@
 #include "NewHorizonsReactiveDefense.h"
 #include "NewHorizonsRampartSpecialties.h"
 #include "NewHorizonsAcademySpecialties.h"
+#include "NewHorizonsStrongholdCombatSpecialties.h"
 #include "NewHorizonsCoordinatedMarks.h"
 #include "NewHorizonsChargeSpecialties.h"
 #include "../GameLibrary.h"
@@ -78,7 +79,9 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	// Compose the revised faction-specialty factors at the common damage boundary.
 	payload.rampartSpecialtyDamageMultiplier = newHorizonsRampart::attackDamageMultiplier(*this, info)
 		* newHorizonsAcademy::attackDamageMultiplier(*this, info)
-		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info);
+		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info)
+		* newHorizonsStrongholdCombat::strongmanMultiplier(*this, info)
+		* newHorizonsStrongholdCombat::vendettaMultiplier(*this, info);
 	payload.legacyPhysicalDamageReductionIgnorePercent = existingProtectionIgnore;
 	const bool finalLuckPolicy = getBattle()->getRawFinalDirectPhysicalLuckPolicy();
 	const bool luckEligible = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(info.attacker, info.physicalDamage);

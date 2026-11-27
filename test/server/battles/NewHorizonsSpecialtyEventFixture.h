@@ -15,6 +15,12 @@ protected:
 	{
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
+		// These event characterizations pin Yog's historical Concussive Shot, so they
+		// reproduce a capture made before his Staffbreaker row (StaffbreakerCombatTest).
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		heroes["revisedSpecialties"].Struct().erase("staffbreaker");
+		heroes.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 	}
 	void prepare(const char * hero, const char * creature, int count = 5)
 	{

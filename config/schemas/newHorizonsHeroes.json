@@ -88,6 +88,16 @@
 					"description": "Hero specialties revised on 2026-11-20; absence keeps every historical specialty.",
 					"properties": {
 						"version": {"enum": [1]},
+						"staffbreaker": {
+							"type": "object", "additionalProperties": false,
+							"description": "Yog: each enemy hero spell gives a stack, up to maximumStacks; his next Order consumes them for efficiencyPercent + efficiencyPercentPerLevel x hero level Command Efficiency per stack.",
+							"required": ["efficiencyPercent", "efficiencyPercentPerLevel", "maximumStacks"],
+							"properties": {
+								"efficiencyPercent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"efficiencyPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumStacks": {"type": "integer", "minimum": 1, "maximum": 10}
+							}
+						},
 						"lordOfTheCrypts": {
 							"type": "object", "additionalProperties": false, "required": ["skeletonGrowthPerLevel"],
 							"properties": {"skeletonGrowthPerLevel": {"type": "integer", "minimum": 1, "maximum": 10}}
@@ -423,6 +433,13 @@
 						"featheredFeint": {"type": "object", "additionalProperties": false, "required": ["attacks", "levelsPerAdditionalAttack", "maximumAttacks"], "properties": {"attacks": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerAdditionalAttack": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumAttacks": {"type": "integer", "minimum": 1, "maximum": 100}}},
 						"mutatedBrood": {"type": "object", "additionalProperties": false, "required": ["attackDefense", "levelsPerAdditionalPoint", "maximumAttackDefense", "reach"], "properties": {"attackDefense": {"type": "integer", "minimum": 1, "maximum": 100}, "levelsPerAdditionalPoint": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumAttackDefense": {"type": "integer", "minimum": 1, "maximum": 100}, "reach": {"type": "integer", "minimum": 1, "maximum": 100}}},
 						"toxicSting": {"type": "object", "additionalProperties": false, "required": ["baseChancePercent", "chancePercentPerLevel", "maximumChancePercent"], "properties": {"baseChancePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "chancePercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 100}, "maximumChancePercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
+						"fireballPower": {"type": "object", "additionalProperties": false, "required": ["powerPermille", "powerPermillePerLevel", "maximumPowerPermille"], "properties": {"powerPermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "powerPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumPowerPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"battleHungry": {"type": "object", "additionalProperties": false, "required": ["charges", "levelsPerAdditionalCharge", "maximumCharges"], "properties": {"charges": {"type": "integer", "minimum": 0, "maximum": 100}, "levelsPerAdditionalCharge": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumCharges": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"vendetta": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"strongman": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentOfBasePerLevel"], "properties": {"basePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "percentOfBasePerLevel": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"spiritTeacher": {"type": "object", "additionalProperties": false, "required": ["baseMentorPermille", "mentorPermillePerLevel", "maximumMentorPermille"], "properties": {"baseMentorPermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "mentorPermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumMentorPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"victorsMomentum": {"type": "object", "additionalProperties": false, "required": ["damagePercent", "damagePermillePerLevel", "maximumDamagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "damagePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumDamagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"spoilsOfRage": {"type": "object", "additionalProperties": false, "required": ["maximumGems", "levelsPerAdditionalGem"], "properties": {"maximumGems": {"type": "integer", "minimum": 0, "maximum": 100}, "levelsPerAdditionalGem": {"type": "integer", "minimum": 0, "maximum": 100}}},
 						"sageOfTheAges": {
 							"type": "object", "additionalProperties": false,
 							"description": "Thane: raw Spell Power and Knowledge added on each gained level; absence keeps +1/+1.",
@@ -1387,8 +1404,8 @@
 					}
 				},
 				"startingBookReplacements": {
-					"description": "Complete authored 29-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
-					"type": "object", "minProperties": 22, "maxProperties": 29,
+					"description": "Complete authored 30-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
+					"type": "object", "minProperties": 22, "maxProperties": 30,
 					"additionalProperties": {
 						"type": "object", "additionalProperties": false, "required": ["from", "to"],
 						"properties": {"from": {"type": "string", "pattern": "^[^:]+:[^:]+$"}, "to": {"type": "string", "pattern": "^[^:]+:[^:]+$"}}

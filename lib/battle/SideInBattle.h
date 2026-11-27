@@ -32,6 +32,7 @@
 #include "NewHorizonsRapidResponse.h"
 #include "HeroActionAllowanceState.h"
 #include "MetamagicDoubleCastState.h"
+#include "StaffbreakerState.h"
 #include "RelentlessAssaultState.h"
 #include "SpellResponseState.h"
 #include "WisdomCombatState.h"
@@ -255,6 +256,8 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 	WisdomCombatState wisdomCombatState;
 	newHorizonsHeroes::LeadershipComposition leadershipComposition;
 	MetamagicDoubleCastState metamagicDoubleCast; // Metamagic 6 offer and per-combat uses
+	StaffbreakerState staffbreaker; // Yog's stacks from enemy hero spells
+	std::set<uint32_t> spoilsOfRageDestroyedUnits;
 	void validatePassiveFactionSerialization(bool supported) const;
 	void validateManaLeechesSerialization(bool supported) const;
 	void validateResidualLifeShape(bool supported) const
@@ -434,6 +437,13 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 			return order.knightlySequenceEfficiencyBonusPercent != 0;
 		});
 	}
+	/// Rejects an older writer before any bytes when it would drop stacks or a captured Order term.
+	template <typename Handler> void validateStaffbreakerSerialization(Handler & h) const
+	{
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES) && (!spoilsOfRageDestroyedUnits.empty() || staffbreaker.stacks != 0
+			|| std::ranges::any_of(orderStates, [](const HeroOrderState & order) { return order.staffbreakerEfficiencyBonusPercent != 0; })))
+			throw std::runtime_error("Cannot discard Staffbreaker battle state in an older format");
+	}
 	bool hasMandateOfHeavenState() const
 	{
 		return heroActionAllowances.divineMandateCompletedPairs
@@ -446,6 +456,7 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 
 	template <typename Handler> void serialize(Handler &h)
 	{
+		validateStaffbreakerSerialization(h);
 		if(h.saving)
 			validateResidualLifeShape(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES));
 		if(h.saving)
@@ -865,6 +876,11 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		h & wisdomCombatState;
 		h & leadershipComposition;
 		h & metamagicDoubleCast; // Version-gated by the state itself.
+		h & staffbreaker; // Version-gated by the state itself.
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
+			h & spoilsOfRageDestroyedUnits;
+		else if(!h.saving)
+			spoilsOfRageDestroyedUnits.clear();
 	}
 
 };

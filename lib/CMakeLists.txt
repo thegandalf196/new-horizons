@@ -280,6 +280,8 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsForestAmbush.cpp
 	battle/NewHorizonsRampartSpecialties.cpp
 	battle/NewHorizonsAcademySpecialties.cpp
+	battle/NewHorizonsStaffbreaker.cpp
+	battle/StrongholdArmyCasualties.cpp
 	battle/NewHorizonsForestAmbushState.cpp
 	battle/NewHorizonsPetrifyingBlood.cpp
 	battle/NewHorizonsLivingInferno.cpp
@@ -298,7 +300,9 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsAcademySpecialties.cpp
 	entities/hero/NewHorizonsNecropolisCombatSpecialties.cpp
 	entities/hero/NewHorizonsDungeonSpecialties.cpp
+	entities/hero/NewHorizonsZubinSpellcraft.cpp
 		entities/hero/NewHorizonsAcademySpecialtyPresentation.cpp
+		entities/hero/NewHorizonsStrongholdSpecialties.cpp
 		entities/hero/NewHorizonsGenieSage.cpp
 		entities/hero/NewHorizonsGenieAbilities.cpp
 	battle/NewHorizonsSoulHarvest.cpp
@@ -315,6 +319,10 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsGraveDustStrike.h
 	gameState/AcceptedHeroSpellAllowance.cpp
 	gameState/AcceptedHeroSpellAllowance.h
+	gameState/AcceptedHeroSpellRecord.cpp
+	gameState/AcceptedHeroSpellRecord.h
+	gameState/AcceptedOrderStates.cpp
+	gameState/AcceptedOrderStates.h
 	gameState/CombatDestructionAftermath.cpp
 	gameState/CombatDestructionAftermath.h
 	battle/ProjectedDestructionAftermath.cpp
@@ -356,6 +364,8 @@ set(lib_MAIN_SRCS
 	battle/BattleInfoUnitUpdate.cpp
 	battle/PhysicalAffliction.cpp
 	battle/NewHorizonsFrozen.cpp
+	battle/NewHorizonsVendetta.cpp
+	battle/NewHorizonsStrongholdCombatSpecialties.cpp
 	battle/NewHorizonsBloodrage.cpp
 	battle/NewHorizonsDivineMandate.cpp
 	battle/NewHorizonsRapidResponse.cpp
@@ -727,6 +737,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsNecropolisRetainedSpecialties.cpp
 	entities/hero/NewHorizonsNecropolisSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsDungeonSpecialtyPresentation.cpp
+	entities/hero/NewHorizonsStrongholdExtendedPresentation.cpp
 	entities/hero/NewHorizonsSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsRetainedSpecialtyArtwork.cpp
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
@@ -1416,6 +1427,9 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsForestAmbush.h
 	battle/NewHorizonsRampartSpecialties.h
 	battle/NewHorizonsAcademySpecialties.h
+	battle/NewHorizonsStaffbreaker.h
+	battle/StrongholdArmyCasualties.h
+	battle/StaffbreakerState.h
 	battle/NewHorizonsForestAmbushState.h
 	battle/NewHorizonsPetrifyingBlood.h
 	battle/NewHorizonsLivingInferno.h
@@ -1435,6 +1449,9 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsDungeonSpecialties.h
 	entities/hero/NewHorizonsDungeonSpecialtyPresentation.h
 	entities/hero/NewHorizonsAcademySpecialties.h
+	entities/hero/NewHorizonsStrongholdExtendedPresentation.h
+	entities/hero/NewHorizonsZubinSpellcraft.h
+	entities/hero/NewHorizonsStrongholdSpecialties.h
 		entities/hero/NewHorizonsGenieSage.h
 	battle/NewHorizonsSoulHarvest.h
 	battle/NewHorizonsOrdinaryStrike.h
@@ -1446,6 +1463,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsFrostMantle.h
 	battle/BattleDeploymentState.h
 	battle/PhysicalAffliction.h
+	battle/NewHorizonsStrongholdCombatSpecialties.h
 	battle/NewHorizonsBloodrage.h
 	battle/NewHorizonsDivineMandate.h
 	battle/NewHorizonsRapidResponse.h

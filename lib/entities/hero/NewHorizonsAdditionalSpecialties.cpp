@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../battle/NewHorizonsStrongholdCombatSpecialties.h"
 #include "NewHorizonsGenieSage.h"
 #include "NewHorizonsAdditionalSpecialties.h"
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -42,7 +43,7 @@ bool usesConvertedCreatureSpecialty(const CGHeroInstance * hero)
 bool replacesGenericCreatureSpecialty(const CGHeroInstance * hero)
 {
 	const auto * inferno = infernoRules(hero, "core:pyre");
-	return hasOrdinaryCreatureSpecialty(hero) || hasSageOfTheAges(hero) || hasWheelOfFortune(hero)
+	return newHorizonsStrongholdCombat::hasStrongman(hero) || hasOrdinaryCreatureSpecialty(hero) || hasSageOfTheAges(hero) || hasWheelOfFortune(hero)
 		|| hasManaLeeches(hero) || hasSerpentsEmbrace(hero)
 		|| hasParalyzingGaze(hero) || hasForestAmbush(hero) || hasPetrifyingBlood(hero) || hasLivingInferno(hero) || hasAerialSupremacy(hero) || hasDreadCavalry(hero)
 		|| (inferno && inferno->hellfireBattery.has_value());

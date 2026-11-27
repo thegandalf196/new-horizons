@@ -26,6 +26,7 @@
 #include "../battle/Unit.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../battle/NewHorizonsRampartSpecialties.h"
+#include "../battle/NewHorizonsStrongholdCombatSpecialties.h"
 #include <limits>
 namespace spells
 {
@@ -44,6 +45,8 @@ int64_t Mechanics::adjustRecipientDamage(const battle::Unit * target, int64_t ra
 	const auto penetrations = hostileRecipient
 		? capturedMdrPenetrations(getCapturedMdrPenetration(), target->unitId(),
 			callback ? callback->getBattle() : nullptr) : std::vector<int>{};
+	if(callback && getUnitCaster() && !isGenuineHeroCast())
+		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*callback, *getUnitCaster(), *target, rawDamage);
 	const auto ordinary = spell->adjustRawDamage(caster, target, newHorizonsMetamagic::retainedFriendlyDamage(rawDamage,
 		newHorizonsMetamagic::recipientDamagePercent(*this, target)), 0,
 		holdReductionBasisPoints, 100, usesNewHorizonsMultiplicativeMDR(),
@@ -109,6 +112,8 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 				rawDamage += *missingHealthDamage;
 		}
 	}
+	if(cb && target && getUnitCaster() && !isGenuineHeroCast())
+		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*cb, *getUnitCaster(), *target, rawDamage);
 	int64_t adjustedDamage = owner->adjustRawDamage(caster, target, newHorizonsMetamagic::retainedFriendlyDamage(
 		scaleHeroLuckDamage(rawDamage), newHorizonsMetamagic::recipientDamagePercent(*this, target)),
 		useIndependentMagicalDamageReduction ? 0 : legacyIgnoreReduction,

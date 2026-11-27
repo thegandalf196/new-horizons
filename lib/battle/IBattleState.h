@@ -210,6 +210,8 @@ public:
 		return empty;
 	}
 	virtual int32_t getExtendSpellLastRound(BattleSide) const { return -1; }
+	/// Yog's Staffbreaker stacks on this side; zero where the state does not exist.
+	virtual uint8_t getStaffbreakerStacks(BattleSide side) const { (void)side; return 0; }
 	virtual bool hasCompletedHeroSpellLevel(BattleSide side, int32_t level) const
 	{
 		(void)side;

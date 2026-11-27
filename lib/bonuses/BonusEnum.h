@@ -252,6 +252,7 @@ class JsonNode;
 	BONUS_NAME(PHYSICAL_DEFENSE) /*additive creature defense against physical attacks only*/ \
 	BONUS_NAME(NATIVE_RESISTANCE_REFLECTION) /*native Magic Resistance share redirected on its existing resistance draw*/ \
 	BONUS_NAME(ASSIMILATION) /*intrinsic permission to occupy any unlocked permanent army slot; never changes actual creature tier*/ \
+	BONUS_NAME(GENERAL_DAMAGE_PREMY_PERMILLE) /*exact common outgoing damage premium in tenths of one percent*/ \
 
 	/* end of list */
 

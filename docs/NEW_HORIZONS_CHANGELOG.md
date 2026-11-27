@@ -7,6 +7,18 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.9
+
+Stronghold heroes receive revised specialties and starting profiles.
+
+- Yog gains Staffbreaker. Enemy hero spells build stacks that strengthen his next Order's attribute-derived effects. Staffbreaker uses the owner-supplied axe-and-staff icon.
+- Crag Hack's Battle Hungry begins combat with Bloodrage charges. Dessa's Vendetta marks stacks that kill her creatures, and Terek's Strongman strengthens Behemoths and Ancient Behemoths.
+- Gundula's Victor's Momentum rewards a victory with extra damage in her next combat. Saurug's Spoils of Rage earns Gems from enemy stacks destroyed in a won combat.
+- Krellion's Ogre Bulwark becomes Prizefighter's Roar, reaching Expert Bloodlust at level 10. Vey gains shared spell charges with level, and Shiva's Storm Wings receives its accepted scaling.
+- Oris's Spirit Teacher improves Mentor's award to other heroes. The specialty's Learning bonus is retired from new captures.
+- Jabarkas starts with Bloodrage, Offense and Spearhead. Dessa starts with Bloodrage, Offense and Pursuit. Vey takes Rally, Terek takes Tactics and Confusion, and Zubin takes Pyromancer.
+- Dessa's biography now consistently uses her authored female identity.
+
 ## 0.94.0-beta.8
 
 Dungeon heroes receive revised specialties and starting profiles.
