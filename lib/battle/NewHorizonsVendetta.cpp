@@ -55,7 +55,8 @@ void applyVendettaCasualties(BattleInfo & battle, std::span<const ArmyCasualtyRe
 	{
 		const auto * unit = battle.battleGetUnitByID(id);
 		std::vector<Bonus> previous;
-		for(const auto & old : *unit->getBonusesOfType(BonusType::NONE))
+		const auto marks = unit->getBonusesOfType(BonusType::NONE);
+		for(const auto & old : *marks)
 			if(old->stacking == bonus.stacking) previous.push_back(*old);
 		battle.removeUnitBonus(id, previous);
 		battle.addUnitBonus(id, {bonus});
@@ -70,7 +71,8 @@ double vendettaMultiplier(const CBattleInfoCallback & callback, const BattleAtta
 	const auto * rows = newHorizonsHeroes::strongholdRules(callback.battleGetFightingHero(side), "core:dessa");
 	if(!rows || !rows->vendetta) return 1.0;
 	int percent = 0;
-	for(const auto & bonus : *attack.defender->getBonusesOfType(BonusType::NONE))
+	const auto marks = attack.defender->getBonusesOfType(BonusType::NONE);
+	for(const auto & bonus : *marks)
 		if(belongsTo(*bonus, side)) percent = std::max(percent, bonus->val);
 	return 1.0 + static_cast<double>(percent) / 100;
 }
