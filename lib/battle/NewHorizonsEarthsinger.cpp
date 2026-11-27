@@ -43,7 +43,8 @@ void trap(ServerCallback & server, const CBattleInfoCallback & battle,
 	SetStackEffect packet;
 	packet.battleID = battle.getBattle()->getBattleID();
 	std::vector<Bonus> previous;
-	for(const auto & bonus : *unit.getBonusesOfType(BonusType::BIND_EFFECT))
+	const auto bindings = unit.getBonusesOfType(BonusType::BIND_EFFECT);
+	for(const auto & bonus : *bindings)
 		if(isQuicksandHold(bonus.get()))
 		{
 			hold.turnsRemain = std::max(hold.turnsRemain, bonus->turnsRemain);
