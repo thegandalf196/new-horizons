@@ -16,6 +16,7 @@ Dungeon heroes receive revised specialties and starting profiles.
 - Damacon's Gold Sniffer improves weekly Water Wheel, Mystical Garden and Windmill rewards. Sephinroth's Crystallized Mana grants Crystal from net Mana spent in combat.
 - Alamar's Plaguebearer, Jeddite's Soul Binder, Geon's Mindtap, Deemer's Stonefall and Darkstorn's Iron and Shadow replace their preceding specialties. Their specialty help displays current values and growth.
 - Alamar starts with Plague, Jeddite with Soul Chain and Deemer with Land Mine. Jaegar starts with Mysticism, Darkstorn with Intelligence and Lorelei with Scouting.
+- Saves use format 1171. Supported older saves retain their captured specialties and initialize the new combat snapshots and refund counter to zero.
 
 ## 0.94.0-beta.7
 

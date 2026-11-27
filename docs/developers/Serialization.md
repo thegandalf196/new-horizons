@@ -4,7 +4,12 @@
 
 Consecrated Arms and the replacement Metamagic profile require a new game. The
 minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`; the current
-writer is **1170**, `NEW_HORIZONS_NECROPOLIS_SPECIALTIES`. It records Residual Life's
+writer is **1171**, `NEW_HORIZONS_DUNGEON_SPECIALTIES`. It records Running Start's
+combat-entry snapshot and the actual Mana refunded during combat. Supported
+older saves initialize these fields to zero. Older writers refuse captured
+Dungeon specialty rules and the revised Alamar, Jeddite and Deemer starting books.
+
+Format 1170, `NEW_HORIZONS_NECROPOLIS_SPECIALTIES`, records Residual Life's
 combat progress and tracks creatures restored by Eternal Servitude until battle
 cleanup. Earlier supported saves start with zero progress and no creatures
 marked for permanent restoration.
