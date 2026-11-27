@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "VendettaProjection.h"
 #include "PhysicalStrikeProjection.h"
 #include "NewHorizonsHexOfPain.h"
 #include "HypotheticBattle.h"
@@ -93,12 +94,20 @@ int64_t PhysicalStrikeProjection::applyExpectedReactionDamage(HypotheticBattle &
 	auto prayerHit = prayers.prepare(battle, attack, target, amount,
 		attack.physicalDamage ? battle::DamageProvenance::PHYSICAL_CREATURE : battle::DamageProvenance::SPELL);
 	auto prayerContext = prayerHit.context();
+	const auto vendetta = vendettaAI::capture(battle, attack.attacker, target);
+	const auto countBefore = vendetta ? target.getCount() : 0;
 	int64_t postShieldDamage = 0;
 	if(prayerHit.tracked)
 		target.damageWithContext(amount, false, attack.physicalDamage ? battle::DamageProvenance::PHYSICAL_CREATURE
 			: battle::DamageProvenance::SPELL, prayerContext, &postShieldDamage);
 	else target.damage(amount, false, attack.physicalDamage ? battle::DamageProvenance::PHYSICAL_CREATURE
 		: battle::DamageProvenance::SPELL, &postShieldDamage);
+	if(vendetta && target.getCount() < countBefore)
+	{
+		auto receipt = *vendetta;
+		receipt.killedAmount = static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(), countBefore - target.getCount()));
+		vendettaAI::apply(battle, std::span(&receipt, 1));
+	}
 	prayers.record(attack, target, std::move(prayerHit));
 	if(attack.attacker) prayers.finish(attack.attacker->unitId());
 	inspiration.record(reprisal, postShieldDamage);
@@ -142,9 +151,17 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	const auto reprisal = inspiration.prepare(hit, amount);
 	auto prayerHit = consecrated.prepare(world, attack, target, amount, provenance);
 	auto prayerContext = prayerHit.context();
+	const auto vendetta = branch ? vendettaAI::capture(*branch, attack.attacker, target) : std::nullopt;
+	const auto countBefore = vendetta ? target.getCount() : 0;
 	int64_t postShieldDamage = 0;
 	sylvan.damage(world, attack, target, amount, provenance, &postShieldDamage,
 		prayerHit.tracked ? &prayerContext : nullptr);
+	if(vendetta && target.getCount() < countBefore)
+	{
+		auto receipt = *vendetta;
+		receipt.killedAmount = static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(), countBefore - target.getCount()));
+		vendettaCasualties.push_back(receipt);
+	}
 	consecrated.record(hit, target, std::move(prayerHit));
 	inspiration.record(reprisal, postShieldDamage);
 	if(!branch)
@@ -164,6 +181,11 @@ void PhysicalStrikeProjection::finish(uint32_t attackerId)
 	consecrated.finish(attackerId); // Native Judgment then deferred Redemption precede proc aftermath.
 	sylvan.finish(attackerId); // Preserve the existing Sylvan completion order.
 	if(!branch) return;
+	std::vector<newHorizonsStrongholdCombat::ArmyCasualtyReceipt> casualties;
+	for(const auto & receipt : vendettaCasualties)
+		if(receipt.sourceUnit == attackerId) casualties.push_back(receipt);
+	vendettaAI::apply(*branch, casualties);
+	std::erase_if(vendettaCasualties, [attackerId](const auto & receipt) { return receipt.sourceUnit == attackerId; });
 
 	// Earned receipts survive zero damage, lethal hits and subsequent Stasis.
 	// They are consumed before the ordinary counterstrike, including on a corpse.
@@ -213,7 +235,8 @@ void PhysicalStrikeProjection::restoreEffects(HypotheticBattle & destination,
 	consecratedArmsAI::restoreShieldState(destination, captured);
 	const CSelector effects([](const Bonus * bonus)
 	{
-		return newHorizonsSpecialtyEvents::isReceipt(bonus)
+		return bonus->statusIdentity == "vendetta"
+			|| newHorizonsSpecialtyEvents::isReceipt(bonus)
 			|| newHorizonsAttackControllers::isCripple(bonus)
 			|| arcaneInspiration::isEffect(bonus)
 			|| newHorizonsReactiveDefense::isSolidarityProtection(bonus)
@@ -240,6 +263,7 @@ void PhysicalStrikeProjection::restoreEffects(HypotheticBattle & destination,
 
 bool PhysicalStrikeProjection::needsExposureProjection(const CBattleInfoCallback & battle)
 {
+	if(vendettaAI::configured(battle)) return true;
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		if(const auto * hero = battle.battleGetFightingHero(side); hero
 			&& hero->hasActivePerk("new-horizons:shroudOfMalassa", "new-horizons:shroudOfMalassa.exposedWeakness"))

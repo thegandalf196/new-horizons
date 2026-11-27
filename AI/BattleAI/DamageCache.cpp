@@ -59,7 +59,7 @@ bool hasTemporaryCombatModifier(const battle::Unit * unit)
 	{
 		if(!bonus)
 			return false;
-		return newHorizonsSpecialtyEvents::isReceipt(bonus)
+		return bonus->statusIdentity == "vendetta" || newHorizonsSpecialtyEvents::isReceipt(bonus)
 			|| arcaneInspiration::isEffect(bonus)
 			|| newHorizonsPrismaticVanguard::isEffect(bonus)
 			|| newHorizonsShroud::isEvasiveShroudProtection(bonus)

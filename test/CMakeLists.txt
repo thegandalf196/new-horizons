@@ -1362,6 +1362,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/CastleSpecialtyAITest.cpp
 		battleAI/RampartSpecialtyAITest.cpp
 		battleAI/AcademySpecialtyAITest.cpp
+		battleAI/StrongholdCombatSpecialtyAITest.cpp
 		battleAI/StaffbreakerAITest.cpp
 		battleAI/DamageFinalizationParityTest.cpp
 		battleAI/PrimaryFortuneProducerTest.cpp

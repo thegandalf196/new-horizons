@@ -161,7 +161,8 @@ void Opportunities::observeBloodlust(const std::shared_ptr<HypotheticBattle> & b
 		auto & [chance, effect] = bloodlust[key];
 		chance += (1 - chance) / pool.size();
 		auto & incoming = effect.incoming;
-		incoming = newHorizonsAttackControllers::bloodlustBonusPlan();
+		incoming = newHorizonsAttackControllers::bloodlustBonusPlan(
+			newHorizonsAttackControllers::bloodlustLevel(*board, *source));
 		for(auto & bonus : incoming) bonus.spellCasterOwner = board->battleGetOwner(source);
 	}
 }

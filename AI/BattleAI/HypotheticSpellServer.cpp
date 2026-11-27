@@ -8,6 +8,7 @@
 	*
 	*/
 #include "StdInc.h"
+#include "VendettaProjection.h"
 #include "../../lib/networkPacks/NecropolisSpecialtyPacks.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/spells/AutomaticHeroCast.h"
@@ -294,6 +295,7 @@ void HypotheticBattle::HypotheticServerCallback::apply(SetStackEffect & pack)
 void HypotheticBattle::HypotheticServerCallback::apply(StacksInjured & pack)
 {
 	newHorizonsGraveDust::validateBodyChanges(*owner, pack.stacks);
+	const auto vendetta = vendettaAI::capture(*owner, std::span<const BattleStackAttacked>(pack.stacks));
 	const auto destroyed = PhysicalStrikeProjection::captureDamagePacket(*owner, std::span<const BattleStackAttacked>(pack.stacks));
 	std::vector<ProjectedPlagueHit> plagueHits;
 	static const SpellID plagueSpell(SpellID::decode(std::string(newHorizonsPlague::SPELL_ID)));
@@ -315,6 +317,7 @@ void HypotheticBattle::HypotheticServerCallback::apply(StacksInjured & pack)
 	pack.visit(visitor);
 	projectedInjuryLifecycle::after(*owner, pack.stacks);
 	PhysicalStrikeProjection::completeDamagePacket(*owner, destroyed);
+	vendettaAI::apply(*owner, vendetta);
 	// Publish only after successful state application.
 	owner->projectedPlagueHits.insert(owner->projectedPlagueHits.end(), plagueHits.begin(), plagueHits.end());
 }

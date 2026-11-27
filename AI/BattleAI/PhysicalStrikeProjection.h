@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "SylvanTacticsProjection.h"
+#include "../../lib/battle/StrongholdArmyCasualties.h"
 #include "ArcaneInspirationProjection.h"
 #include "ConsecratedStrikeProjection.h"
 #include "../../lib/battle/NewHorizonsFactionSpellDamage.h"
@@ -31,6 +32,7 @@ private:
 		Destruction victim;
 	};
 	std::vector<Death> deaths;
+	std::vector<newHorizonsStrongholdCombat::ArmyCasualtyReceipt> vendettaCasualties;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> exposures;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> specialtyEvents;
 public:
@@ -55,6 +57,6 @@ public:
 	bool uncertainAfflictions() const { return consecrated.uncertainAfflictions(); }
 	std::pair<float, float> reprisalValue(DamageCache & cache, const std::shared_ptr<CBattleInfoCallback> & source, PlayerColor reference) const;
 	/// Final-snapshot replay includes unharmed Demon recipients outside the
-	/// selected attack's affectedUnits. Only these two strict overlays transfer.
+	/// selected attack's affectedUnits. Only explicitly admitted effect overlays transfer.
 	static void restoreEffects(HypotheticBattle & destination, const HypotheticBattle & captured);
 };

@@ -22,6 +22,12 @@ std::vector<SpellID> HypotheticBattle::getUsedSpells(BattleSide side) const
 	return subject->getBattle()->getUsedSpells(side);
 }
 
+uint8_t HypotheticBattle::getStaffbreakerStacks(BattleSide side) const
+{
+	const auto & state = forecastSide(side);
+	return state->ledger ? state->ledger->staffbreakerStacks : subject->getBattle()->getStaffbreakerStacks(side);
+}
+
 const WisdomCombatState & HypotheticBattle::getWisdomCombatState(BattleSide side) const
 {
 	static const WisdomCombatState unknown;
@@ -45,6 +51,14 @@ void HypotheticBattle::HypotheticServerCallback::recordCompletedWisdomSpellCast(
 	if(!receipt || !owner->commitForecastSide(side, *receipt)) throw std::invalid_argument("Unknown projected Wisdom owner");
 	if(!automatic)
 	{
+		const auto opposing = owner->otherSide(side);
+		const auto & enemy = owner->forecastSide(opposing);
+		if(enemy->ledger && enemy->ledger->staffbreakerMaximum > 0)
+		{
+			const auto earned = forecast::SideTransitions::recordStaffbreaker(enemy, owner->searchBudget().get());
+			if(!earned || !owner->commitForecastSide(opposing, *earned))
+				throw std::logic_error("Stale projected Staffbreaker cast receipt");
+		}
 		if(const auto & history = owner->kindlingHistories.at(side))
 		{
 			auto next = std::make_shared<std::vector<SpellID>>(*history);

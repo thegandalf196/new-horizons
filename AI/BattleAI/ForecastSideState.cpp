@@ -5,6 +5,7 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/LiveUnitEnvironmentContext.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../../lib/nativeRules/CapturedRuleSet.h"
 #include "../../lib/nativeRules/CapturedPerkRules.h"
@@ -36,6 +37,8 @@ void SideState::validate() const
 		if(ledger->allowances.currentRound >= 0 && ledger->allowances.currentRound != round)
 			throw std::invalid_argument("Compact action ledger belongs to a different round");
 		ledger->overwhelming.validateShape();
+		if(ledger->staffbreakerStacks > ledger->staffbreakerMaximum)
+			throw std::invalid_argument("Invalid Staffbreaker forecast state");
 		if(ledger->residualLifeDamage < 0 || ledger->residualLifeThreshold < 0 || ledger->residualLifeLimit < 0)
 			throw std::invalid_argument("Invalid Residual Life forecast state");
 		if(ledger->completedLevelMask >= (1u << GameConstants::SPELL_LEVELS)
@@ -83,6 +86,9 @@ std::optional<SideState> SideState::capture(const CBattleInfoCallback & source, 
 			mana.temporaryBufferRemaining = source.getBattle()->getTemporaryBufferRemaining(side);
 			result.mana = mana;
 			HeroLedger ledger;
+			ledger.staffbreakerStacks = source.getBattle()->getStaffbreakerStacks(side);
+			if(const auto staffbreaker = newHorizonsHeroes::staffbreakerRules(hero))
+				ledger.staffbreakerMaximum = staffbreaker->maximumStacks;
 			ledger.residualLifeDamage = source.getBattle()->getResidualLifeDamage(side);
 			ledger.residualLifeThreshold = newHorizonsHeroes::residualLifeThreshold(hero);
 			ledger.residualLifeLimit = newHorizonsHeroes::residualLifeLimit(hero);

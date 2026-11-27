@@ -57,6 +57,8 @@ public:
 		battleSearch::SearchBudget * budget = nullptr);
 	static std::optional<SideReceipt> recordCompletion(const std::shared_ptr<const SideState> &, int32_t level,
 		battleSearch::SearchBudget * budget = nullptr, std::optional<SpellID> automaticSpell = {});
+	static std::optional<SideReceipt> recordStaffbreaker(const std::shared_ptr<const SideState> &,
+		battleSearch::SearchBudget * budget = nullptr);
 	static std::optional<SideReceipt> setResponse(const std::shared_ptr<const SideState> &, SpellResponseState,
 		battleSearch::SearchBudget * budget = nullptr);
 	static std::optional<SideReceipt> setOverwhelming(const std::shared_ptr<const SideState> &, OverwhelmingFormulaState,

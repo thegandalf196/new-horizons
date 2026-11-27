@@ -66,6 +66,7 @@ std::optional<SideReceipt> SideTransitions::acceptedAction(const std::shared_ptr
 		if(action.round != next.round || !next.ledger
 			|| (cost && (cost->automatic || action.action != HeroActionAllowanceState::ActionKind::SPELL)))
 			throw std::invalid_argument("Invalid compact forecast accepted action");
+		if(action.action == HeroActionAllowanceState::ActionKind::ORDER) next.ledger->staffbreakerStacks = 0;
 		auto & ledger = next.ledger->allowances;
 		if(ledger.currentRound >= 0)
 		{
@@ -169,6 +170,16 @@ std::optional<SideReceipt> SideTransitions::recordCompletion(const std::shared_p
 	}, budget);
 	if(receipt) receipt->paymentToken = token;
 	return receipt;
+}
+std::optional<SideReceipt> SideTransitions::recordStaffbreaker(const std::shared_ptr<const SideState> & current,
+	battleSearch::SearchBudget * budget)
+{
+	return stage(current, SideDirty::Actions, [](SideState & next)
+	{
+		if(!next.ledger) throw std::invalid_argument("Missing Staffbreaker ledger");
+		auto & ledger = *next.ledger;
+		if(ledger.staffbreakerStacks < ledger.staffbreakerMaximum) ++ledger.staffbreakerStacks;
+	}, budget);
 }
 std::optional<SideReceipt> SideTransitions::setResponse(const std::shared_ptr<const SideState> & current,
 	SpellResponseState value, battleSearch::SearchBudget * budget)

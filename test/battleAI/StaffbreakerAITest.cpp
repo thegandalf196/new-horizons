@@ -4,6 +4,8 @@
 #include "../server/battles/StaffbreakerFixture.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/HeroActionSelection.h"
+#include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/ISpellMechanics.h"
 
 namespace
 {
@@ -88,4 +90,47 @@ TEST_F(StaffbreakerAITest, YogFacingAnEnemyCasterIssuesAnOrderWithTheStackedBonu
 	EXPECT_EQ(orders.back().staffbreakerEfficiencyBonusPercent, 90);
 	EXPECT_EQ(stacks(), 0) << "the issued Order consumed the stacks";
 }
+
+TEST_F(StaffbreakerAITest, ProjectedOrderSpendsOnlyItsBranchStacks)
+{
+	ASSERT_NO_FATAL_FAILURE(duel(20, true));
+	ASSERT_NO_FATAL_FAILURE(gainStacks(3));
+	ASSERT_NO_FATAL_FAILURE(activate(active));
+	grantOrderAllowance();
+	board();
+	child = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	const auto allowance = child->prepareHeroOrderAllowance(ATTACKER);
+	ASSERT_TRUE(allowance);
+	const auto effects = child->beginProjectedHeroOrder(ATTACKER, HeroCommand::HOLD_THE_LINE, {}, *allowance);
+	ASSERT_TRUE(effects);
+	EXPECT_EQ(effects->order.staffbreakerEfficiencyBonusPercent, 90);
+	ASSERT_TRUE(child->projectAcceptedHeroOrder(ATTACKER, *effects, *allowance));
+	EXPECT_EQ(child->getStaffbreakerStacks(ATTACKER), 0);
+	EXPECT_EQ(parent->getStaffbreakerStacks(ATTACKER), 3);
+	EXPECT_EQ(sibling->getStaffbreakerStacks(ATTACKER), 3);
+	EXPECT_EQ(stacks(), 3);
+	const auto second = child->battlePrepareHeroOrderState(ATTACKER, HeroCommand::HOLD_THE_LINE, {});
+	ASSERT_TRUE(second);
+	EXPECT_EQ(second->staffbreakerEfficiencyBonusPercent, 0);
+}
+
+TEST_F(StaffbreakerAITest, ProjectedEnemyManualSpellEarnsLocalStacksButPassiveDoesNot)
+{
+	ASSERT_NO_FATAL_FAILURE(duel(20, true));
+	ASSERT_NO_FATAL_FAILURE(activate(enemy));
+	board();
+	child = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	spells::BattleCast cast(child.get(), defenderSideHero, spells::Mode::HERO, SpellID(SpellID::BLESS).toSpell());
+	cast.getSpell()->battleMechanics(&cast)->castEval(child->getServerCallback(),
+		{spells::Destination(child->battleGetUnitByID(enemy->unitId()))});
+	EXPECT_EQ(child->getStaffbreakerStacks(ATTACKER), 1);
+	EXPECT_EQ(parent->getStaffbreakerStacks(ATTACKER), 0);
+	EXPECT_EQ(sibling->getStaffbreakerStacks(ATTACKER), 0);
+	EXPECT_EQ(stacks(), 0);
+	child->getServerCallback()->recordCompletedWisdomSpellCast(DEFENDER, SpellID::BLESS, child->getRound(), true);
+	EXPECT_EQ(child->getStaffbreakerStacks(ATTACKER), 1);
+}
+
 #endif
