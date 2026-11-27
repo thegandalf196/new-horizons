@@ -399,6 +399,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsPlague.cpp
 	battle/NewHorizonsPuppetMaster.cpp
 	battle/NewHorizonsIronAndShadow.cpp
+	battle/NewHorizonsHydraKeeper.cpp
 	battle/NewHorizonsWindWitch.cpp
 	battle/NewHorizonsSoulChain.cpp
 	battle/NewHorizonsBattlecraft.cpp
@@ -1527,6 +1528,7 @@ set(lib_MAIN_HEADERS
 	battle/UnitStateEffectReceipts.h
 	battle/NewHorizonsDemonicGating.h
 	battle/NewHorizonsIronAndShadow.h
+	battle/NewHorizonsHydraKeeper.h
 	battle/NewHorizonsWindWitch.h
 	battle/NewHorizonsSoulChain.h
 	battle/NewHorizonsPuppetMaster.h

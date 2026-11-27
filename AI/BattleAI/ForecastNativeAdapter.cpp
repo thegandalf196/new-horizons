@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsHydraKeeper.h"
 #include "ForecastNativeAdapter.h"
 #include "../../lib/battle/UnitStateValueExchange.h"
 #include "ForecastNativePreparation.h"
@@ -324,7 +325,8 @@ Admission NativeAdapter::capture(HypotheticBattle & source, EventMask entirePlan
 			if(source.unitHasVeteranCohesion(unit.get()) || source.unitBloodragePainIncrement(unit.get()) != 0
 				|| unit->getMaxHealth() > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 				return {{}, AdmissionFailure::DynamicHealth};
-			if(newHorizonsSpecialtyEvents::needsRoundEffects(source, *unit,
+			if(newHorizonsHydraKeeper::active(source, *unit)
+				|| newHorizonsSpecialtyEvents::needsRoundEffects(source, *unit,
 				std::numeric_limits<int32_t>::max())) return {{}, AdmissionFailure::UnitLifecycle};
 			// Freezing Touch remains the existing probabilistic control value, never
 			// a guaranteed status write. Accepted Frozen expiry/shatter uses its

@@ -1291,6 +1291,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/ConsecratedArmsValueTest.cpp
 		battleAI/ConsecratedArmsChoiceAITest.cpp
 		battleAI/DispelValueTest.cpp
+		battleAI/FortressSpecialtyAITest.cpp
 		battleAI/InfernoSpellProjectionTest.cpp
 		battleAI/NecropolisSpecialtyAITest.cpp
 		battleAI/DungeonSpecialtyAITest.cpp
