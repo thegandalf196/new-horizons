@@ -4,6 +4,7 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
 #include "../../lib/GameSettings.h"
+#include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/bonuses/BonusSerializationContext.h"
@@ -48,11 +49,17 @@ TEST(FortressSpecialtyRules, ScaledPoisonRefusesHistoricalCodec)
 
 TEST(FortressSpecialtyRules, EachNewBookRequiresTheFortressWriterWithoutOptionalRows)
 {
+	JsonNode authored(JsonPath::builtin("config/newHorizonsHeroes"));
+	auto & rows = authored["revisedSpecialties"].Struct();
+	for(const auto * key : {"fortressLevelScaling", "marshSharpshooter", "holdout", "stoneGaze",
+		"witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent"})
+		rows.erase(key);
+	const auto & books = authored["startingSkills"]["startingBookReplacements"];
 	for(const auto * hero : {"core:voy", "core:merist"})
 	{
 		JsonNode book;
-		book["startingSkills"]["startingBookReplacements"][hero]["to"].String() =
-			std::string_view(hero) == "core:voy" ? "new-horizons:heavenlyGale" : "new-horizons:regeneration";
+		book["startingSkills"]["startingBookReplacements"][hero] = books[hero];
+		ASSERT_FALSE(books[hero]["from"].String().empty());
 		EXPECT_TRUE(newHorizonsHeroes::requiresFortressSpecialtyFormat(book));
 		for(const auto * kind : {"newHorizons", "newHorizonsPerks"})
 		{
@@ -60,11 +67,16 @@ TEST(FortressSpecialtyRules, EachNewBookRequiresTheFortressWriterWithoutOptional
 			overlay["heroes"][kind] = book;
 			EXPECT_TRUE(newHorizonsHeroes::requiresFortressSpecialtyFormat(overlay));
 		}
-		GameSettings settings;
-		settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, book);
-		CMemorySerializer previous;
-		previous.oser.version = ESerializationVersion::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
-		EXPECT_THROW(settings.serialize(previous.oser), std::runtime_error);
-		EXPECT_TRUE(previous.extractBuffer().empty());
 	}
+	GameSettings settings;
+	settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, authored);
+	CMemorySerializer current;
+	ASSERT_NO_THROW(settings.serialize(current.oser));
+	GameSettings restored;
+	ASSERT_NO_THROW(restored.serialize(current.iser));
+	EXPECT_EQ(settings.getValue(EGameSettings::HEROES_NEW_HORIZONS), restored.getValue(EGameSettings::HEROES_NEW_HORIZONS));
+	CMemorySerializer previous;
+	previous.oser.version = ESerializationVersion::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
+	EXPECT_THROW(settings.serialize(previous.oser), std::runtime_error);
+	EXPECT_TRUE(previous.extractBuffer().empty());
 }
