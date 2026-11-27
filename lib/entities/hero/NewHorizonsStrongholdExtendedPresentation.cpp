@@ -49,7 +49,7 @@ bool strongholdCombatPresentation(const std::string & key, const StrongholdSpeci
 	{
 		const auto & row = *rules.strongman;
 		result.name = "Strongman";
-		result.creature = CreatureID::BEHEMOTH;
+		result.creature = CreatureID(CreatureID::decode("core:behemoth"));
 		result.description = "Behemoths and Ancient Behemoths deal +"
 			+ strongholdBasisPointText(row.basePercent * (100 + (level - 1) * row.percentOfBasePerLevel))
 			+ " physical damage. Starts at +" + std::to_string(row.basePercent)
@@ -104,7 +104,7 @@ bool strongholdRetainedPresentation(const std::string & key, const JsonNode & de
 	if(key == "core:krellion")
 	{
 		result.name = "Prizefighter's Roar";
-		result.creature = CreatureID::OGRE;
+		result.creature = CreatureID(CreatureID::decode("core:ogre"));
 		result.description = "Each accepted Ogre or Ogre Magus primary strike, including ordinary retaliation, casts "
 			+ std::string(level >= 10 ? "Expert" : "Advanced")
 			+ " Bloodlust on a random legal friendly stack. Bloodlust reaches Expert mastery at hero level 10.";
@@ -112,7 +112,7 @@ bool strongholdRetainedPresentation(const std::string & key, const JsonNode & de
 	else if(key == "core:vey")
 	{
 		result.name = "Archshaman";
-		result.creature = CreatureID::OGRE_MAGE;
+		result.creature = CreatureID(CreatureID::decode("core:ogreMage"));
 		result.description = "Ogre Magi cast Berserk and Misfortune at Advanced mastery with "
 			+ std::to_string(3 + level / 10) + " shared charges. Starts at 3 charges, plus 1 per ten hero levels. "
 			"Ordinary Ogres gain neither spell.";
@@ -123,7 +123,7 @@ bool strongholdRetainedPresentation(const std::string & key, const JsonNode & de
 		const int defense = levelScaledOrdinaryValue(*scaling, "furyOfTheHordeDefense", 2, level);
 		const int damage = levelScaledOrdinaryValue(*scaling, "furyOfTheHordeDamage", 1, level);
 		result.name = "Fury of the Horde";
-		result.creature = CreatureID::ORC;
+		result.creature = CreatureID(CreatureID::decode("core:orc"));
 		result.description = "Orcs and Orc Chieftains become melee fighters with +" + std::to_string(attack)
 			+ " Attack, +" + std::to_string(defense) + " Defense and +" + std::to_string(damage)
 			+ " minimum and maximum damage. These bonuses grow by " + std::to_string(scaling->percentOfBasePerLevel)
