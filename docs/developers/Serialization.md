@@ -4,7 +4,11 @@
 
 Consecrated Arms and the replacement Metamagic profile require a new game. The
 minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`; the current
-writer is **1171**, `NEW_HORIZONS_DUNGEON_SPECIALTIES`. It records Running Start's
+writer is **1172**, `NEW_HORIZONS_STRONGHOLD_SPECIALTIES`. It preserves Staffbreaker
+stacks and Order bonuses, Stronghold combat progress, and fractional outgoing
+damage bonuses.
+
+Format 1171, `NEW_HORIZONS_DUNGEON_SPECIALTIES`, records Running Start's
 combat-entry snapshot and the actual Mana refunded during combat. Supported
 older saves initialize these fields to zero. Older writers refuse captured
 Dungeon specialty rules and the revised Alamar, Jeddite and Deemer starting books.

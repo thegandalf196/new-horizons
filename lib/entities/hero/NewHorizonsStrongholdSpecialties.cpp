@@ -48,6 +48,27 @@ int StaffbreakerRules::percentPerStack(int level) const
 	return efficiencyPercent + efficiencyPercentPerLevel * std::max(1, level);
 }
 
+bool requiresStrongholdSpecialtyFormat(const JsonNode & document)
+{
+	const auto claims = [](const JsonNode & rules)
+	{
+		if(!rules.isStruct())
+			return false;
+		const auto & books = rules["startingSkills"]["startingBookReplacements"];
+		if(books.isStruct() && books.Struct().contains("core:terek"))
+			return true;
+		const auto & rows = rules["revisedSpecialties"];
+		if(!rows.isStruct())
+			return false;
+		for(const auto * key : {"staffbreaker", "battleHungry", "vendetta", "strongman",
+			"spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"})
+			if(rows.Struct().contains(key))
+				return true;
+		return false;
+	};
+	return claims(document) || (document.isStruct() && claims(document["heroes"]["newHorizons"]));
+}
+
 void validateStrongholdSpecialtyRows(const JsonNode & row)
 {
 	if(const auto * staffbreaker = strongholdChild(row, "staffbreaker"))

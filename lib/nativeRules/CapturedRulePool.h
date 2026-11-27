@@ -6,6 +6,7 @@
 #include "../spells/NewHorizonsMetamagicDoubleCast.h"
 #include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
 #include <vector>
 #include <map>
@@ -42,6 +43,10 @@ public:
 	/// snapshot emits this table before any map/hero references are decoded.
 	template<typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Stronghold specialty rules to an older format");
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
 			for(const auto & document : documents)
 				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
@@ -81,6 +86,9 @@ public:
 			{
 				JsonNode decoded;
 				h & decoded;
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES)
+					&& newHorizonsHeroes::requiresStrongholdSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Stronghold specialty rules");
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
 					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Necropolis specialty rules");

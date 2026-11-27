@@ -73,3 +73,16 @@ TEST(StrongholdSpecialtyRules, MalformedRowsAreRejected)
 	missing["revisedSpecialties"]["staffbreaker"].Struct().erase("maximumStacks");
 	EXPECT_THROW(strongholdSpecialtyRules(missing), std::runtime_error);
 }
+
+TEST(StrongholdSpecialtyRules, RecognizesNewCapturesAndPreservesHistoricalSpiritTeacher)
+{
+	JsonNode old;
+	old["additionalSpecialties"]["spiritTeacher"]["mentorExperiencePercent"].Integer() = 25;
+	EXPECT_FALSE(requiresStrongholdSpecialtyFormat(old));
+	JsonNode world;
+	world["heroes"]["newHorizons"]["revisedSpecialties"]["spiritTeacher"]["baseMentorPermille"].Integer() = 250;
+	EXPECT_TRUE(requiresStrongholdSpecialtyFormat(world));
+	JsonNode bookOnly;
+	bookOnly["startingSkills"]["startingBookReplacements"]["core:terek"]["to"].String() = "new-horizons:confusion";
+	EXPECT_TRUE(requiresStrongholdSpecialtyFormat(bookOnly));
+}

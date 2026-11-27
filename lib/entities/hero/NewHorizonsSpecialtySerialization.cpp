@@ -26,6 +26,7 @@
 #include "NewHorizonsRevisedSpecialties.h"
 #include "NewHorizonsNecropolisCombatSpecialties.h"
 #include "NewHorizonsDungeonSpecialties.h"
+#include "NewHorizonsStrongholdSpecialties.h"
 
 namespace newHorizonsHeroes
 {
@@ -71,6 +72,8 @@ void validateCapturedSpecialtiesSerialization(const JsonNode & development,
 	validateRevisedSpecialtiesSerialization(development);
 	if(!context.necropolisSpecialties && requiresNecropolisSpecialtyFormat(development))
 		throw std::runtime_error("Captured Necropolis specialties require the Necropolis save format");
+	if(!context.preciseDamagePremium && requiresStrongholdSpecialtyFormat(development))
+		throw std::runtime_error("Stronghold specialties require their captured save format");
 	if(!context.dungeonSpecialties && requiresDungeonSpecialtyFormat(development))
 		throw std::runtime_error("Dungeon specialties require their captured save format");
 	validateOrdinaryCreatureSpecialtiesSerialization(development, context.ordinaryCreatureSpecialties);
@@ -106,6 +109,7 @@ void validateCurrentSpecialtyRules(const JsonNode & development)
 	current.dreadCavalry = true;
 	current.genieSage = true;
 	current.dungeonSpecialties = true;
+	current.preciseDamagePremium = true;
 	current.ordinaryCreatureSpecialties = true;
 	current.adjacencyFilters = true;
 	current.ordinaryCreaturePolicyExtensions = true;

@@ -64,6 +64,7 @@ struct DLL_LINKAGE StrongholdSpecialtyRules
 };
 
 /// Validates the Stronghold children of an already field-checked `revisedSpecialties` row.
+DLL_LINKAGE bool requiresStrongholdSpecialtyFormat(const JsonNode & document);
 DLL_LINKAGE void validateStrongholdSpecialtyRows(const JsonNode & row);
 DLL_LINKAGE StrongholdSpecialtyRules strongholdSpecialtyRules(const JsonNode & development);
 
