@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "nullkiller2/NullkillerTest.h"
 #include "AI/Nullkiller2/Engine/AdventureSpecialtyRewards.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
@@ -65,6 +66,7 @@ TEST_F(AdventureResourceSpecialtyAI, DamaconValuesOnlyTheSelectedWaterWheelBonus
 
 TEST(AdventureResourceSpecialtyValue, LargeAuthoredRewardsSaturateTheirGoldValue)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	TResources resources;
 	resources[EGameResID::MERCURY] = std::numeric_limits<int32_t>::max();
 	resources[EGameResID::GOLD] = 10;
