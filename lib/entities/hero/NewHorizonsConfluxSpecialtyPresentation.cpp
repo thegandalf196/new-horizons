@@ -46,7 +46,7 @@ bool confluxNewCreaturePresentation(const std::string & key, const ConfluxSpecia
 		const int protection = std::min(row.maximumProtectionPercent,
 			row.baseProtectionPercent + (level - 1) * row.protectionPercentPerLevel);
 		result.name = "Avlee's Gift";
-		result.creature = CreatureID::PIXIE;
+		result.creature = CreatureID(CreatureID::decode("core:pixie"));
 		result.description = "Pixies and Sprites gain " + std::to_string(protection)
 			+ "% physical and magical protection, "
 			+ std::to_string(std::min(row.maximumRetaliations, row.retaliations + level / row.levelsPerAdditionalRetaliation))
@@ -63,7 +63,7 @@ bool confluxNewCreaturePresentation(const std::string & key, const ConfluxSpecia
 	{
 		const auto & row = *rules.childOfFlame;
 		result.name = "Child of Flame";
-		result.creature = CreatureID::FIREBIRD;
+		result.creature = CreatureID(CreatureID::decode("core:firebird"));
 		result.description = "Firebirds gain one native Rebirth at " + std::to_string(row.firebirdRebirthPercent)
 			+ "% of their original creatures. Phoenixes add "
 			+ std::to_string(std::min(row.maximumPhoenixBonusPercent, level * row.phoenixBonusPercentPerLevel))
@@ -86,7 +86,7 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	{
 		const auto & row = *rules.stonecallerGrowth;
 		result.name = "Stonecaller";
-		result.creature = CreatureID::EARTH_ELEMENTAL;
+		result.creature = CreatureID(CreatureID::decode("core:earthElemental"));
 		result.description = "Earth and Magma Elementals become shooters with 12 shots and no melee penalty. Their ranged damage gains +"
 			+ std::to_string(std::min(row.maximumDamagePercent, level * row.damagePercentPerLevel))
 			+ "%, growing by " + std::to_string(row.damagePercentPerLevel) + "% per hero level, capped at +"
@@ -96,7 +96,7 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	{
 		const auto & row = *rules.undertowGrowth;
 		result.name = "Undertow";
-		result.creature = CreatureID::WATER_ELEMENTAL;
+		result.creature = CreatureID(CreatureID::decode("core:waterElemental"));
 		result.description = "Each ordinary creature strike that hits a Water or Ice Elemental stack grants it +"
 			+ std::to_string(level >= row.increasedLevel ? row.increasedDefensePerHit : row.defensePerHit)
 			+ " Creature Defense for the combat, without a total cap. Zero damage and ordinary retaliation qualify. Starts at +"
@@ -107,7 +107,7 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	{
 		const auto & row = *rules.earthshaper;
 		result.name = "Earthshaper";
-		result.creature = CreatureID::EARTH_ELEMENTAL;
+		result.creature = CreatureID(CreatureID::decode("core:earthElemental"));
 		result.description = "Earth and Magma Elementals gain +"
 			+ std::to_string(row.healthPercent * (100 + (level - 1) * row.percentOfBasePerLevel) / 100)
 			+ "% maximum HP and +" + std::to_string(row.defense * (100 + (level - 1) * row.percentOfBasePerLevel) / 100)
@@ -119,7 +119,7 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	{
 		const auto & row = *rules.risingTideGrowth;
 		result.name = "Rising Tide";
-		result.creature = CreatureID::WATER_ELEMENTAL;
+		result.creature = CreatureID(CreatureID::decode("core:waterElemental"));
 		result.description = "Each native Water or Ice Elemental stack gains "
 			+ std::to_string(row.creaturesPerRound + level / row.levelsPerAdditionalCreature)
 			+ " temporary creatures at each round start. Starts at " + std::to_string(row.creaturesPerRound)
