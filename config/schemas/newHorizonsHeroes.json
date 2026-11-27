@@ -472,6 +472,7 @@
 								"knowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 10}
 							}
 						},
+						"confluxLevelScaling": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"enum": [true]}}},
 						"fortressLevelScaling": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"enum": [true]}}},
 						"marshSharpshooter": {"type": "object", "additionalProperties": false, "required": ["damagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
 						"holdout": {"type": "object", "additionalProperties": false, "required": ["protectionBonusPermille"], "properties": {"protectionBonusPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},

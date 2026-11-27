@@ -2,6 +2,7 @@
 #pragma once
 #include "NewHorizonsCastleAdventureSpecialties.h"
 #include <optional>
+#include <string_view>
 class CGHeroInstance;
 class JsonNode;
 namespace newHorizonsHeroes
@@ -95,6 +96,7 @@ struct WiseBenefactorRules
 };
 struct DLL_LINKAGE ConfluxSpecialtyRules
 {
+	bool levelScaling = false;
 	std::optional<StormHeraldRules> stormHerald;
 	std::optional<AvleesGiftRules> avleesGift;
 	std::optional<ChildOfFlameRules> childOfFlame;
@@ -114,5 +116,6 @@ DLL_LINKAGE void validateConfluxSpecialtyRows(const JsonNode &);
 DLL_LINKAGE ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode &);
 DLL_LINKAGE const ConfluxSpecialtyRules * confluxRules(const CGHeroInstance *, const char * heroKey);
 DLL_LINKAGE bool confluxSpecialtyRetiresHistorical(const CGHeroInstance &);
+DLL_LINKAGE bool isConfluxScalingCoefficient(std::string_view);
 DLL_LINKAGE bool requiresConfluxSpecialtyFormat(const JsonNode &);
 }

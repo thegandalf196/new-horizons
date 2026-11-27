@@ -22,6 +22,12 @@ void confluxFields(const JsonNode & row, const char * key, std::initializer_list
 }
 void validateConfluxSpecialtyRows(const JsonNode & row)
 {
+	if(row.Struct().contains("confluxLevelScaling"))
+	{
+		detail::fields(row["confluxLevelScaling"], {"enabled"});
+		detail::require(row["confluxLevelScaling"]["enabled"].isBool() && row["confluxLevelScaling"]["enabled"].Bool(),
+			"Conflux level scaling");
+	}
 	confluxFields(row, "stormHerald", {"shots", "jumps", "levelsPerAdditionalJump", "maximumJumps"});
 	confluxFields(row, "avleesGift", {
 		"baseProtectionPercent", "protectionPercentPerLevel", "maximumProtectionPercent",
@@ -61,6 +67,7 @@ ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)
 	if(!usesRules(development) || !development.Struct().contains("revisedSpecialties")) return result;
 	const auto & row = development["revisedSpecialties"];
 	validateConfluxSpecialtyRows(row);
+	result.levelScaling = row.Struct().contains("confluxLevelScaling");
 	if(row.Struct().contains("stormHerald"))
 		result.stormHerald = StormHeraldRules{
 			static_cast<int>(row["stormHerald"]["shots"].Integer()),
@@ -157,6 +164,12 @@ bool confluxSpecialtyRetiresHistorical(const CGHeroInstance & hero)
 	if(const auto * row = confluxRules(&hero, "core:grindan"); row && row->goldNose) return true;
 	return false;
 }
+bool isConfluxScalingCoefficient(std::string_view coefficient)
+{
+	return coefficient == "prismaticScreenReductionPercent"
+		|| coefficient == "emberbrandDamagePercent"
+		|| coefficient == "prismaticVanguardPhysicalDamagePercent";
+}
 bool requiresConfluxSpecialtyFormat(const JsonNode & document)
 {
 	if(!document.isStruct()) return false;
@@ -176,7 +189,7 @@ bool requiresConfluxSpecialtyFormat(const JsonNode & document)
 			"stormHerald", "avleesGift", "childOfFlame", "stonecallerGrowth",
 			"undertowGrowth", "earthshaper", "livingInfernoGrowth", "risingTideGrowth",
 			"wallOfFlame", "earthsinger", "battleTested", "wiseBenefactor",
-			"goldNose"
+			"goldNose", "confluxLevelScaling"
 		})
 			if(found->second.Struct().contains(key)) return true;
 		return false;

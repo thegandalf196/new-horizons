@@ -814,6 +814,7 @@ set(test_SRCS
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsZubinSpellcraftTest.cpp
 		server/battles/NewHorizonsFortressAdventureSpecialtiesTest.cpp
+		server/battles/NewHorizonsConfluxRetainedScalingTest.cpp
 		server/battles/NewHorizonsConfluxSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsCrossSchoolFormulaTest.cpp
 		server/battles/NewHorizonsDefensiveSpecialtyTest.cpp

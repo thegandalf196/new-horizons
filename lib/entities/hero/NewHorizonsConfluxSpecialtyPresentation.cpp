@@ -3,6 +3,7 @@
 #include "NewHorizonsConfluxSpecialtyPresentation.h"
 #include "NewHorizonsConfluxSpecialties.h"
 #include "NewHorizonsLivingInferno.h"
+#include "NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -79,6 +80,8 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	int level, SpecialtyPresentation & result)
 {
 	const auto key = hero.getJsonKey();
+	if(rules.levelScaling && (key == "core:pasis" || key == "core:ignissa" || key == "core:monere"))
+		return resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result, level);
 	if(key == "core:thunar" && rules.stonecallerGrowth)
 	{
 		const auto & row = *rules.stonecallerGrowth;

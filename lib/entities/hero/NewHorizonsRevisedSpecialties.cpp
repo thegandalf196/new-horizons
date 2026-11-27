@@ -120,7 +120,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"almsOfTheFaithful", "useTheGround", "elusive", "patroness", "giantSlayer", "livingRemedy", "sorceressOfEnroth",
 		"brittle", "againstTheOdds", "perfectMount", "treantmoot", "forestAmbush", "hardened", "spoilsOfAlchemy",
 		"practiceMakesPerfect", "wellspringOfWealth", "stormLord", "serpentsEmbraceBound", "goldStandardDiscount",
-		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling", "stormHerald", "avleesGift", "childOfFlame",
+		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling", "confluxLevelScaling", "stormHerald", "avleesGift", "childOfFlame",
 		"stonecallerGrowth", "undertowGrowth", "earthshaper", "livingInfernoGrowth",
 		"risingTideGrowth", "wallOfFlame", "earthsinger", "battleTested",
 		"wiseBenefactor", "goldNose"});
@@ -239,6 +239,8 @@ int levelScaledOrdinaryValue(const CGHeroInstance & hero, std::string_view coeff
 	if(!hero.getHeroType() || !ordinaryLevelScalingEnabled(hero, hero.getHeroType()->getJsonKey(), coefficient))
 		return authored;
 	const auto & scaling = hero.compiledDevelopment()->levelScaling;
+	if(isConfluxScalingCoefficient(coefficient) && !hero.compiledDevelopment()->confluxSpecialties.levelScaling)
+		return authored;
  if((coefficient == "gnollHarriersDamagePercent" || coefficient == "evasiveFlightReductionPercentPerHex")
   && !hero.compiledDevelopment()->fortressSpecialties.levelScaling) return authored;
 	return scaling ? levelScaledOrdinaryValue(*scaling, coefficient, authored, static_cast<int>(hero.level)) : authored;
