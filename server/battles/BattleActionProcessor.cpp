@@ -22,6 +22,7 @@
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
 #include "BattleSylvanStrikeAftermath.h"
 #include "BattlePrimaryStrikeAftermath.h"
+#include "BattlePrimaryAftermathPublication.h"
 #include "BattleLastStandDamage.h"
 #include "BattleToxicSting.h"
 #include "BattleVoluntaryMovementHistory.h"
@@ -3880,16 +3881,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	battleFocusMagic::consumeAcceptedStrike(*gameHandler->spellEnv, battle, bat);
 	battlePrimaryStrikeAftermath::recordPrimaryMelee(primaryEffects, primaryMeleeTarget);
 
-	handlePetrifyingBlood(battle, attacker, bat);
-	if(dreadCavalry && !bat.spellLike())
-		dreadCavalryAction::observeKilled(battle, attacker, bat, *dreadCavalry);
-	battlePrimaryStrikeAftermath::apply(*gameHandler, battle, primaryEffects);
-	arcaneInspiration::publishReprisals(*gameHandler->spellEnv, battle, payload.arcaneReprisals);
-	// One event per native primary attack; collateral BSA entries never enter this hook.
-	castDivineFury(battle, attacker, defender, divineFurySide, true, divineFuryUnderOrder);
-	newHorizonsManaLeeches::apply(*gameHandler, manaLeech, attack.manaLeechSequenceSpent);
-	battleAcademySpecialties::markHardenedHits(*gameHandler, battle, bat.bsa);
-	resolveFrozenAttack(*gameHandler, frozenContext, frozenResolution);
+	publishPrimaryStrikeAftermath(battle, attacker, defender, bat,
+		{primaryEffects, payload.arcaneReprisals, divineFurySide, divineFuryUnderOrder,
+			manaLeech, attack.manaLeechSequenceSpent, frozenContext, frozenResolution}, dreadCavalry);
 	for(const BattleStackAttacked & hit : bat.bsa)
 	{
 		if(hit.armorerLastStandSide == BattleSide::NONE)

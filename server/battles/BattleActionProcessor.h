@@ -46,6 +46,7 @@ class BattleProcessor;
 class ICombatEventScript;
 namespace newHorizonsLivingInferno { struct Trail; }
 namespace battlePrimaryStrikeAftermath { struct Prepared; }
+namespace battlePrimaryAftermathPublication { struct Prepared; }
 namespace battleConsecratedArms { struct AttackContext; }
 
 /// Processes incoming battle action queries and applies requested action(s)
@@ -210,6 +211,9 @@ class BattleActionProcessor : boost::noncopyable
 	void breakSanctuary(const CBattleInfoCallback & battle, const battle::Unit * stack);
 	battlePrimaryStrikeAftermath::Prepared preparePrimaryStrikeAftermath(const CBattleInfoCallback & battle,
 		const CStack * attacker, const CStack * defender, const AttackDescriptor & attack, const BattleAttack & packet) const;
+	void publishPrimaryStrikeAftermath(const CBattleInfoCallback & battle, const CStack * attacker,
+		const CStack * defender, const BattleAttack & packet,
+		const battlePrimaryAftermathPublication::Prepared & prepared, dreadCavalryAction::Context * dreadCavalry);
 	void makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender,
 		const AttackDescriptor & attack, bool * destroyedEnemyOut = nullptr,
 		RelentlessAssaultActionContext * relentlessAssault = nullptr,

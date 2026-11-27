@@ -35,6 +35,8 @@ set(vcmiservercommon_SRCS
 		battles/NewHorizonsSerpentsEmbrace.cpp
 	battles/BattleLastStandDamage.cpp
 	battles/BattlePrimaryStrikeAftermath.cpp
+	battles/BattlePrimaryAftermathPublication.cpp
+	battles/BattlePrimaryAftermathPublication.h
 	battles/BattleSpecialtyProcs.cpp
 	battles/BattleSpecialtyAttackControllers.cpp
 	battles/BattleSpecialtyAttackControllers.h
