@@ -30,7 +30,7 @@ bool dungeonCreaturePresentation(const std::string & key, const DungeonSpecialty
 		const auto & row = *rules.featheredFeint;
 		const int attacks = std::min(row.maximumAttacks, row.attacks + level / row.levelsPerAdditionalAttack);
 		result.name = "Feathered Feint";
-		result.creature = CreatureID::HARPY;
+		result.creature = CreatureID(CreatureID::decode("core:harpy"));
 		result.description = "After a Harpy or Harpy Hag completes an attack-and-return, the next "
 			+ std::to_string(attacks) + " attacks against its victim this round by other friendly stacks receive no ordinary retaliation. "
 			"Starts at " + std::to_string(row.attacks) + " attack, plus 1 per "
@@ -41,7 +41,7 @@ bool dungeonCreaturePresentation(const std::string & key, const DungeonSpecialty
 		const auto & row = *rules.mutatedBrood;
 		const int value = std::min(row.maximumAttackDefense, row.attackDefense + level / row.levelsPerAdditionalPoint);
 		result.name = "Mutated Brood";
-		result.creature = CreatureID::BEHOLDER;
+		result.creature = CreatureID(CreatureID::decode("core:beholder"));
 		result.description = "Beholders and Evil Eyes become flying melee fighters with Reach " + std::to_string(row.reach)
 			+ ", no ammunition and no shooter melee penalty. Their reach attack hits one target and receives no ordinary retaliation. "
 			"Paralyzing Gaze still suppresses the victim's next ordinary retaliation. They gain +" + std::to_string(value)
@@ -53,7 +53,7 @@ bool dungeonCreaturePresentation(const std::string & key, const DungeonSpecialty
 		const auto & row = *rules.toxicSting;
 		const int chance = std::min(row.maximumChancePercent, row.baseChancePercent + (level - 1) * row.chancePercentPerLevel);
 		result.name = "Toxic Sting";
-		result.creature = CreatureID::MANTICORE;
+		result.creature = CreatureID(CreatureID::decode("core:manticore"));
 		result.description = "Manticores and Scorpicores have a " + std::to_string(chance)
 			+ "% chance to inflict physical Poison after a primary melee hit causes positive body Health loss, including retaliation. "
 			"Poison begins at one quarter of that loss and escalates over three activations. Native paralysis is unchanged. Starts at " + std::to_string(row.baseChancePercent)
