@@ -1528,6 +1528,7 @@ if(ENABLE_NULLKILLER2_AI)
 		nullkiller2/RampartAdventureSpecialtyAITest.cpp
 		nullkiller2/AcademyAdventureSpecialtyAITest.cpp
 		nullkiller2/AdventureResourceSpecialtyAITest.cpp
+		nullkiller2/WiseBenefactorAITest.cpp
 		nullkiller2/NewHorizonsSethRecruitmentAITest.cpp
 		nullkiller2/NewHorizonsAcademicStudyAITest.cpp
 		nullkiller2/NewHorizonsSageAITest.cpp

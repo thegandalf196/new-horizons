@@ -9,6 +9,7 @@
 */
 #include "StdInc.h"
 #include "AdventureSpecialtyRewards.h"
+#include "ConfluxAdventureRewards.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
@@ -729,16 +730,17 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 
 	if(rewardable)
 	{
-		auto goldReward = 0;
+		int64_t goldReward = 0;
 
 		for(int index : rewardable->getAvailableRewards(hero, Rewardable::EEventType::EVENT_FIRST_VISIT))
 		{
 			auto & info = rewardable->configuration.info[index];
 
 			goldReward += getResourcesGoldReward(info.reward.visitResources(hero, target->ID));
+			goldReward += wiseBenefactorTeachingReward(hero, info.reward, aiNk->cc->getResourceAmount()[EGameResID::GOLD]);
 		}
 
-		return goldReward;
+		return static_cast<int32_t>(std::min<int64_t>(goldReward, std::numeric_limits<int32_t>::max()));
 	}
 
 	return 0;
