@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsAttackControllers.h"
 #include "SpecialtyEventPolicy.h"
 #include "NewHorizonsCombatSkills.h"
@@ -92,7 +94,7 @@ bool isCripple(const Bonus * bonus)
 		|| bonus->sid != BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf")))
 		|| (!marker && bonus->type != BonusType::STACKS_MOVEMENT_RANGE) || bonus->subtype != BonusSubtypeID()
 		|| bonus->duration != BonusDuration::N_TURNS || bonus->turnsRemain < 0 || bonus->turnsRemain > 3
-		|| bonus->val != (marker ? 0 : -3)
+		|| (marker ? bonus->val != 0 : (bonus->val < -5 || bonus->val > -3))
 		|| bonus->valType != (marker ? BonusValueType::BASE_NUMBER : BonusValueType::ADDITIVE_VALUE)
 		|| (marker && (!metadata || metadata->kind != "cripple"))
 		|| bonus->statusIdentity != "cripple" || bonus->statusTags != std::vector<BonusStatusTag>{BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE}
@@ -126,16 +128,18 @@ Strike captureStrike(const CBattleInfoCallback & battle, const BattleAttackInfo 
 		if(damage > 0 && battle.battleGetOwner(&source) != battle.battleGetOwner(attack.defender)
 			&& value(battle, source, "core:gerwulf", "cripplingBoltSpeedReduction") == 3)
 		{
-			result.cripple.target = result.target;
+			const auto * hero = battle.battleGetOwnerHero(&source);
+   const int penalty = newHorizonsHeroes::fortressLevelScaling(hero) ? 3 + std::min(2, static_cast<int>(hero->level) / 10) : 3;
+   result.cripple.target = result.target;
 			result.cripple.remove = crippleRemoval(*attack.defender);
 			Bonus effect(BonusDuration::N_TURNS, BonusType::STACKS_MOVEMENT_RANGE, BonusSource::HERO_SPECIAL,
-				-3, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf"))), BonusSubtypeID(), BonusValueType::ADDITIVE_VALUE);
+				-penalty, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:gerwulf"))), BonusSubtypeID(), BonusValueType::ADDITIVE_VALUE);
 			effect.turnsRemain = value(battle, source, "core:gerwulf", "cripplingBoltDuration");
 			effect.stacking = CRIPPLE; effect.statusIdentity = "cripple";
 			effect.statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
 			effect.abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::CRIPPLE,
 				creatureAbility::Family::CREATURE_ABILITY, battle.battleGetOwner(&source));
-			effect.description.appendRawString("Cripple: -3 Speed for 3 rounds.");
+			effect.description.appendRawString("Cripple: -" + std::to_string(penalty) + " Speed for 3 rounds.");
 			result.cripple.add.push_back(effect);
 			effect.type = BonusType::PHYSICAL_AFFLICTION; effect.val = 0; effect.valType = BonusValueType::BASE_NUMBER;
 			JsonNode metadata; metadata["kind"].String() = "cripple"; metadata["applicationOrder"].Integer() = 0;

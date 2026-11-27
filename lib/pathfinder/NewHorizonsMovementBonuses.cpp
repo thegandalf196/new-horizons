@@ -9,6 +9,7 @@
 #include "../bonuses/BonusList.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsCastleAdventureSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include <array>
 #include <cstdint>
 #include <limits>
@@ -292,6 +293,8 @@ DailyMovementLimits dailyMovementLimits(const CGHeroInstance & hero,
 	if(hero.hasActivePerk("new-horizons:logistics", "new-horizons:logistics.navigation"))
 		waterModifiers.percentageToBase = saturatingAdd(waterModifiers.percentageToBase, 25);
 
+	waterModifiers.percentageToBase = saturatingAdd(waterModifiers.percentageToBase,
+		newHorizonsHeroes::windWitchSeaMovementPercent(&hero));
 	const auto growth = hero.compiledDevelopment()->levelMovementBonus(hero.level);
 	DailyMovementLimits result;
 	result.land = evaluateModifiers(landModifiers, growth);

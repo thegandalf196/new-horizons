@@ -46,6 +46,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleOpeningSpells.cpp
 	battles/BattleInfernoSpecialtyCasts.cpp
 	battles/BattleDungeonRewards.cpp
+	battles/BattleFortressSpecialties.cpp
+	battles/BattleCasualties.cpp
 	battles/BattleAcademySpecialties.cpp
 	battles/BattleInfernoRewards.cpp
 	battles/BattleInfernoRewards.h
@@ -54,6 +56,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleRampartSpecialtyCasts.h
 	battles/BattleInfernoSpecialtyCasts.h
 	battles/BattleDungeonRewards.h
+	battles/BattleFortressSpecialties.h
+	battles/BattleResultCreatureState.h
 	battles/BattleAcademySpecialties.h
 	battles/BattlePrimaryAttackCasting.cpp
 	battles/BattleStunActivation.cpp

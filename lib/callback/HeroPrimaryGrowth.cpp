@@ -5,6 +5,7 @@
 #include "../entities/hero/CHeroClass.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsGenieSage.h"
+#include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include <vstd/RNG.h>
 
 std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkillsForLevelup(const CGHeroInstance * hero)
@@ -20,7 +21,8 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 		return {};
 
 	if(view->extraGrowth.empty())
-		return newHorizonsHeroes::completeSageGrowth(*hero, view->profile.growth);
+		return newHorizonsHeroes::completeDiligentStudentGrowth(*hero,
+			newHorizonsHeroes::completeSageGrowth(*hero, view->profile.growth));
 	if(!heroSkillSeed.count(hero->getHeroTypeID()))
 		heroSkillSeed.try_emplace(hero->getHeroTypeID(), getDefault().nextInt());
 	auto & generator = heroSkillSeed.at(hero->getHeroTypeID()).seed;
@@ -31,8 +33,8 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 		opportunities.push_back({chance.attribute, chance.chancePercent});
 		draws.push_back(generator.nextInt(0, 99));
 	}
-	return newHorizonsHeroes::completeSageGrowth(*hero,
-		newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws));
+	return newHorizonsHeroes::completeDiligentStudentGrowth(*hero, newHorizonsHeroes::completeSageGrowth(*hero,
+		newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws)));
 }
 
 PrimarySkill GameRandomizer::rollPrimarySkillForLevelup(const CGHeroInstance * hero)

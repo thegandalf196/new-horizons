@@ -172,6 +172,7 @@ set(test_SRCS
 		server/battles/StaffbreakerCombatTest.cpp
 		server/battles/StrongholdVictoryRewardsTest.cpp
 		server/battles/StrongholdRewardCompletionTest.cpp
+		server/battles/NewHorizonsFortressCombatTest.cpp
 		server/battles/CastleQuickStudyTest.cpp
 		server/battles/MetamagicDoubleCastTest.cpp
 		server/battles/MetamagicDoubleCastPerksTest.cpp
@@ -475,6 +476,7 @@ set(test_SRCS
 		hero/NewHorizonsInfernoSpecialtyArtTest.cpp
 		hero/NewHorizonsHoardedPowerTest.cpp
 		hero/NewHorizonsDungeonAdventureSpecialtiesTest.cpp
+		hero/NewHorizonsFortressRulesTest.cpp
 	hero/NewHorizonsValidatedPerkRulesTest.cpp
 	hero/NewHorizonsPerkOperationTest.cpp
 	hero/PerkInitializationReference.cpp
@@ -803,6 +805,7 @@ set(test_SRCS
 		server/battles/NewHorizonsSephinrothRewardTest.cpp
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsZubinSpellcraftTest.cpp
+		server/battles/NewHorizonsFortressAdventureSpecialtiesTest.cpp
 		server/battles/NewHorizonsCrossSchoolFormulaTest.cpp
 		server/battles/NewHorizonsDefensiveSpecialtyTest.cpp
 		server/battles/NewHorizonsOffensiveSpecialtyTest.cpp

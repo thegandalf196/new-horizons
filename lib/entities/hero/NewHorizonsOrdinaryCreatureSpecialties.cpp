@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsFortressSpecialties.h"
 #include "../../nativeRules/PreparedPilotRules.h"
 #include <unordered_map>
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -313,6 +314,13 @@ int ordinaryCreatureAttackPercent(const CGHeroInstance * hero, const BattleAttac
 
 int ordinaryCreatureDamageMultiplier(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
+ if(attack.attacker && attack.defender && attack.physicalDamage && attack.shooting && !attack.secondaryAttack)
+ {
+  const auto family = CreatureID(CreatureID::decode("core:lizardman"));
+  if(attack.attacker->creatureId() == family || (attack.attacker->unitType() && family.toCreature()->isMyDirectOrIndirectUpgrade(attack.attacker->unitType())))
+   if(const int extra = marshSharpshooterDamagePercent(battle.battleGetOwnerHero(attack.attacker)); extra > 0)
+    return 100 + extra;
+ }
 	if(attack.attacker && attack.attacker->hasBonusOfType(BonusType::CASUALTY_DAMAGE_PERCENTAGE))
 		return 100 + newHorizonsPassiveSpecialties::casualtyDamagePercent(attack);
 	if(const int harriers = newHorizonsGnollHarriers::damagePercent(battle, attack); harriers > 0)

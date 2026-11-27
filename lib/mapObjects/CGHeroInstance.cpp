@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../battle/NewHorizonsSylvanTactics.h"
 #include "../entities/hero/NewHorizonsGenieSage.h"
 #include "../entities/hero/NewHorizonsPetrifyingBlood.h"
@@ -1207,6 +1208,7 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 	newHorizonsHeroes::PrimaryGrowthView result;
 	result.profile = *compiledDevelopment()->profile();
 	result.fixedSpecialtyGrowth = newHorizonsHeroes::sageGrowth(*this);
+	result.fixedSpecialtyGrowth[PrimarySkill::KNOWLEDGE] += newHorizonsHeroes::diligentStudentKnowledge(this, static_cast<int>(level) + 1);
 	for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
 	{
 		result.base[i] = getBasePrimarySkillValue(PrimarySkill(i));
