@@ -146,4 +146,7 @@ TEST_F(SephinrothRewardTest, RejectedBufferOverflowRefundPreservesAcceptedCostAn
 	const auto found = std::ranges::find_if(rewards, [](const auto & reward)
 		{ return reward.first == PlayerColor(0); });
 	EXPECT_EQ(found == rewards.end() ? 0 : found->second, expectedCrystal);
+	const auto crystalBefore = gameState()->getPlayerState(PlayerColor(0))->resources[EGameResID::CRYSTAL];
+	ASSERT_NO_FATAL_FAILURE(finish(BattleSide::ATTACKER));
+	EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources[EGameResID::CRYSTAL], crystalBefore + expectedCrystal);
 }
