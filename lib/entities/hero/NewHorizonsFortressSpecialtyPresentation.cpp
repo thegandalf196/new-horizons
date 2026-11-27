@@ -37,7 +37,7 @@ bool fortressCombatPresentation(const std::string & key, const FortressSpecialty
 	{
 		const auto & row = *rules.stoneGaze;
 		result.name = "Stone Gaze";
-		result.creature = CreatureID::GORGON;
+		result.creature = CreatureID(CreatureID::decode("core:gorgon"));
 		result.description = "Gorgons and Mighty Gorgons gain " + fortressBasisPointText(row.at(level))
 			+ " additional chance for their native Death Stare. Starts at " + fortressBasisPointText(row.base)
 			+ ", plus " + fortressBasisPointText(row.perLevel) + " per further hero level, capped at "
@@ -57,7 +57,7 @@ bool fortressCombatPresentation(const std::string & key, const FortressSpecialty
 	{
 		const auto & row = *rules.hydraKeeper;
 		result.name = "Hydra Keeper";
-		result.creature = CreatureID::HYDRA;
+		result.creature = CreatureID(CreatureID::decode("core:hydra"));
 		result.description = "At the start of each round, Merist's Hydra and Chaos Hydra stacks recover "
 			+ fortressBasisPointText(row.at(level)) + " of their starting total HP. This can restore creatures up to their battle-start count. "
 			"Starts at " + fortressBasisPointText(row.base) + ", plus " + fortressBasisPointText(row.perLevel)
@@ -111,7 +111,7 @@ bool fortressRetainedPresentation(const std::string & key, const FortressSpecial
 	if(key == "core:wystan" && rules.marshSharpshooter)
 	{
 		result.name = "Marsh Sharpshooter";
-		result.creature = CreatureID::LIZARDMAN;
+		result.creature = CreatureID(CreatureID::decode("core:lizardman"));
 		result.description = "Lizardmen and Lizard Warriors ignore the long-range penalty and deal "
 			+ fortressBasisPointText(*rules.marshSharpshooter * (100 + 3 * (level - 1)))
 			+ " more ranged damage. Starts at +10%, growing by 3% of that level-1 bonus per further hero level.";
@@ -119,7 +119,7 @@ bool fortressRetainedPresentation(const std::string & key, const FortressSpecial
 	else if(key == "core:bron" && rules.levelScaling)
 	{
 		result.name = "Petrifying Blood";
-		result.creature = CreatureID::BASILISK;
+		result.creature = CreatureID(CreatureID::decode("core:basilisk"));
 		result.description = "Once per round per Basilisk or Greater Basilisk stack, the first enemy physical melee hit that "
 			"deals damage triggers a petrification attempt on the attacker. The chance gains " + std::to_string(std::min(20, level))
 			+ " percentage points above the native chance, growing by 1 per hero level, capped at +20.";
