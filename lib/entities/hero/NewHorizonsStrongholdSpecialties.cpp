@@ -54,9 +54,13 @@ bool requiresStrongholdSpecialtyFormat(const JsonNode & document)
 	{
 		if(!rules.isStruct())
 			return false;
-		const auto & books = rules["startingSkills"]["startingBookReplacements"];
-		if(books.isStruct() && books.Struct().contains("core:terek"))
-			return true;
+		const auto & starts = rules["startingSkills"];
+		if(starts.isStruct())
+		{
+			const auto & books = starts["startingBookReplacements"];
+			if(books.isStruct() && books.Struct().contains("core:terek"))
+				return true;
+		}
 		const auto & rows = rules["revisedSpecialties"];
 		if(!rows.isStruct())
 			return false;
@@ -66,7 +70,10 @@ bool requiresStrongholdSpecialtyFormat(const JsonNode & document)
 				return true;
 		return false;
 	};
-	return claims(document) || (document.isStruct() && claims(document["heroes"]["newHorizons"]));
+	if(claims(document))
+		return true;
+	return document.isStruct() && document["heroes"].isStruct()
+		&& claims(document["heroes"]["newHorizons"]);
 }
 
 void validateStrongholdSpecialtyRows(const JsonNode & row)
