@@ -170,6 +170,7 @@ set(test_SRCS
 		server/battles/AcademyCombatSpecialtyTest.cpp
 		server/battles/StaffbreakerCombatTest.cpp
 		server/battles/StrongholdVictoryRewardsTest.cpp
+		server/battles/StrongholdRewardCompletionTest.cpp
 		server/battles/CastleQuickStudyTest.cpp
 		server/battles/MetamagicDoubleCastTest.cpp
 		server/battles/MetamagicDoubleCastPerksTest.cpp

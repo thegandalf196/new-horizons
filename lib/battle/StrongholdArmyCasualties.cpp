@@ -36,7 +36,7 @@ std::vector<ArmyCasualtyReceipt> prepareArmyCasualties(BattleInfo & battle,
 			continue;
 		result.push_back({sourceSide, targetSide, source->unitId(), target->unitId(),
 			static_cast<int32_t>(std::min<uint32_t>(hit.killedAmount, std::numeric_limits<int32_t>::max())),
-			hit.killed() && !hit.willRebirth(), !target->acquireState()->summoned && !target->isClone()});
+			hit.killed() && !hit.willRebirth(), target->base && !target->acquireState()->summoned && !target->isClone()});
 	}
 	return result;
 }

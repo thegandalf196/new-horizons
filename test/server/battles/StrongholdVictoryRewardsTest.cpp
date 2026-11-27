@@ -13,14 +13,24 @@ protected:
 	void prepareSaurug()
 	{
 		ASSERT_NO_FATAL_FAILURE(specialist("core:saurug", 1, false));
-		ASSERT_NO_FATAL_FAILURE(emptyField());
-		source = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(1, 5), 20, 1000);
-		target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(15, 5), 1, 600);
+		ASSERT_NO_FATAL_FAILURE(startBattle());
+		for(const auto * unit : battle()->battleGetAllStacks())
+		{
+			if(unit->unitSide() == BattleSide::ATTACKER && unit->base)
+				source = const_cast<CStack *>(unit);
+			if(unit->unitSide() == BattleSide::DEFENDER && unit->base)
+				target = const_cast<CStack *>(unit);
+		}
 		ASSERT_TRUE(source && target);
 		beginCombat();
 	}
 	void destroy(CStack & victim, bool rebirth = false)
 	{
+		if(rebirth)
+		{
+			victim.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::REBIRTH, BonusSource::OTHER, 100, BonusSourceID()));
+			victim.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::CASTS, BonusSource::OTHER, 1, BonusSourceID()));
+		}
 		BattleStackAttacked hit;
 		hit.attackerID = source->unitId();
 		hit.stackAttacked = victim.unitId();
@@ -28,7 +38,7 @@ protected:
 		auto state = victim.acquireState();
 		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false);
 		if(rebirth)
-			hit.flags |= BattleStackAttacked::REBIRTH;
+			ASSERT_TRUE(hit.willRebirth());
 		StacksInjured pack;
 		pack.battleID = battle()->getBattleID();
 		pack.stacks.push_back(hit);
@@ -66,6 +76,17 @@ TEST_F(StrongholdVictoryRewardsTest, SummonsRebirthAndRemovalWithoutADamageRecei
 	remove.changedStacks.emplace_back(withdrawn->unitId(), UnitChanges::EOperation::REMOVE);
 	gameHandler->sendAndApply(remove);
 	EXPECT_EQ(newHorizonsStrongholdCombat::spoilsOfRageDestroyedStacks(*battle(), BattleSide::ATTACKER), 0);
+}
+
+TEST_F(StrongholdVictoryRewardsTest, NativeRebirthCountsOnlyTheFinalDestructionOfAnOriginalStack)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareSaurug());
+	ASSERT_NO_FATAL_FAILURE(destroy(*target, true));
+	ASSERT_TRUE(target->alive());
+	EXPECT_EQ(newHorizonsStrongholdCombat::spoilsOfRageDestroyedStacks(*battle(), BattleSide::ATTACKER), 0);
+	ASSERT_NO_FATAL_FAILURE(destroy(*target));
+	ASSERT_FALSE(target->alive());
+	EXPECT_EQ(newHorizonsStrongholdCombat::spoilsOfRageDestroyedStacks(*battle(), BattleSide::ATTACKER), 1);
 }
 
 TEST_F(StrongholdVictoryRewardsTest, MomentumKeepsHalfPercentAndSaveThenClearsOnTheNextCombatResult)
