@@ -12,6 +12,7 @@ class StrongholdRewardCompletion : public HeroCommandFixture,
 protected:
 	void mapLoaded(CMap * map) override
 	{
+		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
