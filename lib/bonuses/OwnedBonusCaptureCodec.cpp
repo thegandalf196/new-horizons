@@ -62,6 +62,11 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES:
 		profile = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
 		break;
+	case Version::NEW_HORIZONS_FORTRESS_SPECIALTIES:
+		// Fortress admits stronger existing Poison and Cripple values which the
+		// previous semantic codec deliberately rejects, without new wire fields.
+		profile = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
+		break;
 	default:
 		throw std::invalid_argument("Unknown owned bonus source epoch");
 	}
@@ -104,6 +109,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 		version = Version::NEW_HORIZONS_CONSECRATED_ARMS;
 	else if(matches(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
 		version = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
+	else if(matches(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES))
+		version = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 	else throw std::invalid_argument("Unknown or partial owned bonus capture capabilities");
 	return OwnedBonusCaptureCodec(version);
 }

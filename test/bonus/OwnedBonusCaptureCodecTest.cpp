@@ -140,7 +140,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_COMMAND_AUTHORITY
 		|| Version::CURRENT == Version::NEW_HORIZONS_CONSECRATED_ARMS
 		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY
-		|| Version::CURRENT == Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES)
+		|| Version::CURRENT == Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES
+		|| Version::CURRENT == Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION
 		|| Version::CURRENT == Version::NEW_HORIZONS_ESTATES
@@ -416,4 +417,25 @@ TEST(OwnedBonusCaptureCodecTest, ShippedAndPre0931SpecialtyTablesBothAdmitAtTheC
 	auto malformed = shipped;
 	malformed["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase("stormWingsMinimumFlightDistance");
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(malformed, capabilities(Version::CURRENT)), std::runtime_error);
+}
+
+TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsScaledPoisonAndRefusesEarlierCapability)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto old = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES,
+		capabilities(Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES));
+	const auto current = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
+		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES));
+	ASSERT_EQ(current.version(), Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
+	auto poison = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::POISON,
+		BonusSource::SPELL_EFFECT, 60, BonusSourceID(SpellID(SpellID::POISON)));
+	poison->turnsRemain = 3;
+	poison->stacking = "new-horizons:broghild:scaledVenom";
+	poison->parameters = std::make_shared<BonusParameters>(20);
+	EXPECT_THROW(ownedBonusPayloads::copy({poison}, old), std::runtime_error);
+	const auto copied = ownedBonusPayloads::copy({poison}, current);
+	ASSERT_EQ(copied->roots().size(), 1u);
+	EXPECT_NE(copied->roots().front(), poison);
+	EXPECT_EQ(copied->roots().front()->val, 60);
+	EXPECT_EQ(copied->roots().front()->parameters->toNumber(), 20);
 }
