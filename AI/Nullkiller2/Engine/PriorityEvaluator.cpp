@@ -8,6 +8,7 @@
 *
 */
 #include "StdInc.h"
+#include "AdventureSpecialtyRewards.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
@@ -166,30 +167,6 @@ int32_t estimateTownIncome(CCallback * cb, const CGObjectInstance * target, cons
 	if(fortLevel == CGTownInstance::CASTLE) return booster * 750;
 
 	return booster * (town->hasFort() && town->tempOwner != PlayerColor::NEUTRAL  ? booster * 500 : 250);
-}
-
-int32_t getResourcesGoldReward(const TResources & res)
-{
-	int32_t result = 0;
-
-	for(auto r : LIBRARY->resourceTypeHandler->getAllObjects())
-	{
-		if(res[r] > 0)
-			result += r == EGameResID::GOLD ? res[r] : res[r] * 100;
-	}
-
-	return result;
-}
-
-/// Rissa's Spoils of Alchemy: the Mercury defeating the whole army would bring.
-static int32_t spoilsOfAlchemyReward(const CGHeroInstance * hero, const CGObjectInstance * target)
-{
-	const auto * army = dynamic_cast<const CCreatureSet *>(target);
-	if(!hero || !army || newHorizonsHeroes::spoilsGoldPerMercury(hero) <= 0)
-		return 0;
-	TResources mercury;
-	mercury[EGameResID::MERCURY] = newHorizonsHeroes::spoilsOfAlchemyMercury(hero, newHorizonsHeroes::spoilsRecruitmentGold(*army));
-	return getResourcesGoldReward(mercury);
 }
 
 uint64_t getDwellingArmyValue(CCallback * cb, const CGObjectInstance * target, const CGHeroInstance * buyer, bool checkGold)
@@ -709,12 +686,14 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 	case Obj::RESOURCE:
 	{
 		auto * res = dynamic_cast<const CGResource*>(target);
-		return res && res->resourceID() == GameResID::GOLD ? 600 : 100;
+		const int base = res && res->resourceID() == GameResID::GOLD ? 600 : 100;
+		const int64_t extra = res ? resourcePileSpecialtyReward(*res, hero) : 0;
+		return static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(), base + extra));
 	}
 	case Obj::TREASURE_CHEST:
 		return 1500;
 	case Obj::WATER_WHEEL:
-		return 1000;
+		return 1000 + waterWheelSpecialtyReward(*target, hero);
 	case Obj::TOWN:
 	{
 		// Jenova's Patroness: her first entry this week collects part of an own town's income.
