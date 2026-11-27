@@ -1303,6 +1303,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/InfernoSpellProjectionTest.cpp
 		battleAI/NecropolisSpecialtyAITest.cpp
 		battleAI/DungeonSpecialtyAITest.cpp
+		battleAI/ConfluxSpecialtyAITest.cpp
 		battleAI/RecoverableEvaluationTest.cpp
 		server/battles/NewHorizonsAvatarOfRageTest.cpp
 		server/battles/NewHorizonsBloodrageDeathPerksTest.cpp
