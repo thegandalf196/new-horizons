@@ -5,6 +5,7 @@
 #include "CapturedRuleSet.h"
 #include "../spells/NewHorizonsMetamagicDoubleCast.h"
 #include "../entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
 #include <vector>
 #include <map>
@@ -41,6 +42,10 @@ public:
 	/// snapshot emits this table before any map/hero references are decoded.
 	template<typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Dungeon specialty rules to an older format");
 		int64_t count = static_cast<int64_t>(documents.size());
 		h & count;
 		if(count < 0 || count > 100000)
@@ -79,6 +84,9 @@ public:
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
 					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Necropolis specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
+					&& newHorizonsHeroes::requiresDungeonSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Dungeon specialty rules");
 				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(decoded))
 					throw std::runtime_error("Older format claims Double Cast or Chosen Prayers rules");
 				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(decoded))

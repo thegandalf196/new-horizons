@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
 #include "CBattleInfoCallback.h"
 #include "DamagePayloadPreparation.h"
 #include "IBattleState.h"
@@ -143,6 +144,8 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 		if(controllerHero && controllerHero->hasActivePerk(
 			"new-horizons:warMachines", "new-horizons:warMachines.piercingBolts"))
 			p.payload.warMachinesPiercingBoltsDefenseIgnorePercent = PIERCING_BOLTS_DEFENSE_IGNORE_PERCENT;
+		p.payload.warMachinesPiercingBoltsDefenseIgnorePercent = newHorizonsHeroes::siegeSapperDefenseIgnorePercent(
+			controllerHero, p.payload.warMachinesPiercingBoltsDefenseIgnorePercent);
 	}
 	const bool ordinaryArcheryShot = info.physicalDamage && info.shooting
 		&& newHorizonsArchery::isOrdinaryPhysicalShooter(info.attacker) && archeryHero;

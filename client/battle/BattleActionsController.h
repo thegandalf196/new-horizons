@@ -392,7 +392,7 @@ public:
 	const StormOfDaggersSelectionPreview * getStormOfDaggersRenderPreview() const;
 	void confirmStormOfDaggersTargets();
 	void undoStormOfDaggersTarget();
-	/// Soul Chain selects an ordered primary followed by up to two secondary IDs.
+	/// Soul Chain selects an ordered primary followed by the captured caster's allowed secondary IDs.
 	bool soulChainTargetSelectionModeActive() const;
 	const std::vector<uint32_t> & soulChainSelectedTargetIds() const;
 	int soulChainSelectionOrder(uint32_t unitId) const;

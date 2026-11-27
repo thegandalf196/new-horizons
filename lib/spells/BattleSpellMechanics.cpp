@@ -10,6 +10,8 @@
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../networkPacks/NecropolisSpecialtyPacks.h"
+#include "NewHorizonsMindtap.h"
+#include "../battle/NewHorizonsIronAndShadow.h"
 #include "../battle/QuickStudySpecialty.h"
 #include "../battle/NewHorizonsFrostMantle.h"
 #include "../battle/NewHorizonsSylvanTacticsV2.h"
@@ -233,6 +235,7 @@ public:
 			residualLifePublished = true;
 		}
 		const auto resolved = resolvedSpellRecipientIds();
+		newHorizonsIronAndShadow::markRecipients(delegate, battle, mechanics, resolved);
 		newHorizonsMetamagic::applyGuaranteedCompletion(delegate, battle, mechanics, resolved, originalHeroInjuries);
 		arcaneInspiration::publishCompletedSpell(delegate, battle, mechanics, originalHeroInjuries, acceptedManualCaster);
 		if(!captureResolvedRecipients)
@@ -1517,7 +1520,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	if(newHorizonsSoulChain)
 	{
 		if(mode != Mode::HERO || casterSide == BattleSide::NONE
-			|| target.size() < 1 || target.size() > newHorizonsSoulChain::MAX_TARGETS
+			|| target.size() < 1 || target.size() > static_cast<size_t>(newHorizonsSoulChain::maximumTargets(*battle(), casterSide))
 			|| spellTarget.size() != target.size()
 			|| !newHorizonsSoulChain::validEnemyTargetSet(*battle(), casterSide, target)
 			|| !newHorizonsSoulChain::validEnemyTargetSet(*battle(), casterSide, spellTarget))
@@ -2167,6 +2170,8 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 			assert(otherHero);
 			otherHero->spendMana(server, -sc.manaGained);
 		}
+		if(originalHeroCast)
+			newHorizonsMindtap::apply(*server, *battle(), originalCasterSide, getSpellId(), sc.paidHeroManaCost);
 	}
 
 	if(originalHeroCast && battleRound >= 0)
@@ -2461,6 +2466,8 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 				consumeProjectedResponse, projectedResponseAfterCast}, effectRecorder ? &*effectRecorder : nullptr);
 	else if(effectRecorder)
 		effectRecorder->publishDelayedHeroDamage();
+	if(projectedOriginalHeroCast && !getAutomaticHeroCast().automatic())
+		newHorizonsMindtap::apply(*server, *battle(), projectedCasterSide, getSpellId(), evaluationCost);
 	if(effectRecorder) evaluatedOverflow = effectRecorder->overflowReceipt();
 	if(server) spellRedemption.complete(*battle(), *server);
 	// Application can load additional Lua dependencies: certify again only once

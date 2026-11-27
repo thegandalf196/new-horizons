@@ -377,51 +377,6 @@ void BattleProjectileController::createCatapultProjectile(const CStack * shooter
 	projectiles.push_back(std::shared_ptr<ProjectileBase>(catapultProjectile));
 }
 
-void BattleProjectileController::createProjectile(const CStack * shooter, Point from, Point dest, bool focusMagicRanged)
-{
-	const CCreature & shooterInfo = focusMagicRanged ? *shooter->unitType() : getShooter(shooter);
-
-	std::shared_ptr<ProjectileBase> projectile;
-	if (!focusMagicRanged && stackUsesRayProjectile(shooter) && stackUsesMissileProjectile(shooter))
-	{
-		logAnim->error("Mod error: Creature '%s' has both missile and ray projectiles configured. Mod should be fixed. Using ray projectile configuration...", shooterInfo.getNameSingularTranslated());
-	}
-
-	if(focusMagicRanged)
-		projectile = createFocusMagicProjectile(from, dest);
-	else if (stackUsesRayProjectile(shooter))
-	{
-		auto rayProjectile = new ProjectileRay();
-		projectile.reset(rayProjectile);
-
-		rayProjectile->rayConfig = shooterInfo.animation.projectileRay;
-		rayProjectile->speed     = computeProjectileFlightTime(from, dest, AnimationControls::getRayProjectileSpeed());
-	}
-	else if (stackUsesMissileProjectile(shooter))
-	{
-		auto missileProjectile = new ProjectileMissile();
-		missileProjectile->visibility.protectFirstRender();
-		projectile.reset(missileProjectile);
-
-		missileProjectile->animation = getProjectileImage(shooter);
-		missileProjectile->framesPerAngle = directionalMissileFrames::phases(
-			shooterInfo.animation.projectileFramesPerAngle, shooterInfo.animation.missileFrameAngles.size(),
-			missileProjectile->animation->size(0));
-		missileProjectile->reverse   = !owner.stacksController->facingRight(shooter);
-		missileProjectile->frameNum  = computeProjectileFrameID(from, dest, shooter);
-		missileProjectile->speed     = computeProjectileFlightTime(from, dest, AnimationControls::getProjectileSpeed());
-	}
-
-
-	projectile->from      = from;
-	projectile->dest      = dest;
-	projectile->shooterID = shooter->unitId();
-	projectile->progress  = 0;
-	projectile->playing   = false;
-
-	projectiles.push_back(projectile);
-}
-
 void BattleProjectileController::createSpellProjectile(const CStack * shooter, Point from, Point dest, const CSpell * spell)
 {
 	double projectileAngle = std::abs(atan2(dest.x - from.x, dest.y - from.y));

@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleActionProcessor.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
@@ -22,8 +24,9 @@ void BattleActionProcessor::performRelentlessBarrage(const CBattleInfoCallback &
 	const auto targetId = target->unitId();
 	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll)
 		.Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeRanged));
+	const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(source, target, 0, true));
 	const bool defenderFirst = target->hasBonus(firstStrikeSelector) && !target->hasBonusOfType(BonusType::NOT_ACTIVE);
-	if(defenderFirst) performOrdinaryRangedRetaliation(battle, target, source);
+	if(defenderFirst && !featheredDenial) performOrdinaryRangedRetaliation(battle, target, source);
 	for(int i = 0; i < shots; ++i)
 	{
 		if(gameHandler->gameState().getBattle(battleId) != nativeOwner) return;
@@ -39,6 +42,6 @@ void BattleActionProcessor::performRelentlessBarrage(const CBattleInfoCallback &
 		source = current->battleGetStackByID(sourceId, false);
 		target = current->battleGetStackByID(targetId, false);
 		if(!source || !target) return;
-		if(i == 0 && !defenderFirst) performOrdinaryRangedRetaliation(battle, target, source);
+		if(i == 0 && !defenderFirst && !featheredDenial) performOrdinaryRangedRetaliation(battle, target, source);
 	}
 }

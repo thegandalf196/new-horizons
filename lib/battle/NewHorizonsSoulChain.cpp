@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../spells/NewHorizonsMetamagicEffects.h"
 
 #include "NewHorizonsSoulChain.h"
@@ -78,10 +79,16 @@ bool isEnabled(const JsonNode & savedMagicRules)
 		&& newHorizonsMagic::spellAllowedBySavedRoster(savedMagicRules, spell);
 }
 
+int32_t maximumTargets(const CBattleInfoCallback & battle, BattleSide casterSide)
+{
+	const auto * state = battle.getBattle();
+	const auto * hero = state && validBattleSide(casterSide) ? state->getSideHero(casterSide) : nullptr;
+	return MAX_TARGETS + newHorizonsHeroes::soulBinderAdditionalVictims(hero);
+}
 bool validEnemyTargetSet(const CBattleInfoCallback & battle, const BattleSide casterSide,
 	const battle::Target & target)
 {
-	if(!validBattleSide(casterSide) || target.empty() || target.size() > MAX_TARGETS)
+	if(!validBattleSide(casterSide) || target.empty() || target.size() > static_cast<size_t>(maximumTargets(battle, casterSide)))
 		return false;
 
 	std::set<uint32_t> distinctUnitIds;

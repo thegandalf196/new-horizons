@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "KnownUtilitySpellEffectPreview.h"
 #include "HeroSpellCastContext.h"
 #include "NewHorizonsTimedUtility.h"
@@ -64,7 +65,8 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 	{
 		auto result = quantity("soulChain", newHorizonsSoulChain::echoPercentBasisPoints(
 			std::max<int32_t>(0, power), coefficient,
-			hero.hasActivePerk(std::string(SHADOW_MAGIC_SKILL), "new-horizons:shadowMagic.soulBinder")), 100);
+			hero.hasActivePerk(std::string(SHADOW_MAGIC_SKILL), "new-horizons:shadowMagic.soulBinder"))
+			* (100 + newHorizonsHeroes::soulBinderEchoPercent(&hero)), 10000);
 		result.qualificationKey = "new-horizons.spellbook.soulChainRecipient";
 		return result;
 	}

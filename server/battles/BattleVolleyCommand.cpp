@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleActionProcessor.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
@@ -61,6 +63,7 @@ void BattleActionProcessor::performVolleyCommand(const CBattleInfoCallback & bat
 		if(!shooter || !shooter->alive() || !shooter->shots.canUse()
 			|| !battle.battleCanShoot(shooter, target->getPosition()))
 			continue;
+		const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(shooter, target, 0, true));
 		const auto impact = target->getPosition();
 		auto rain = beginRainOfArrows(battle, shooter, target);
 		RelentlessAssaultActionContext relentless;
@@ -76,7 +79,7 @@ void BattleActionProcessor::performVolleyCommand(const CBattleInfoCallback & bat
 			return;
 		BonusList shooterBonuses = *shooter->getAllBonuses(Bonus::untilAfterAttackSequence);
 		BonusList targetBonuses = *target->getAllBonuses(Bonus::untilAfterAttackSequence);
-		performOrdinaryRangedRetaliation(battle, target, shooter);
+		if(!featheredDenial) performOrdinaryRangedRetaliation(battle, target, shooter);
 		if(gameHandler->gameState().getBattle(battleId) != nativeOwner)
 			return;
 		shooter = battle.battleGetStackByID(shooterId, false);

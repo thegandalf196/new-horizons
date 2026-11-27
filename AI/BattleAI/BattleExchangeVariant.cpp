@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "SearchBudget.h"
 #include "../../lib/ScopeGuard.h"
 #include "MovementExchangeTiming.h"
@@ -613,6 +614,7 @@ float BattleExchangeVariant::trackAttackWithSelectedDamage(
 	auto & petrifyingBloodPending = bloodSequence ? *bloodSequence : localBloodSequence;
 	const bool harvestEligible = !evaluateOnly && newHorizonsSoulHarvest::qualifies(*hb,
 		*attacker, *defender, projectedAttack.physicalDamage);
+	const bool feintDeniesRetaliation = newHorizonsCoordinatedMarks::deniesRetaliation(*hb, projectedAttack);
 	const bool defenderWasAlive = defender->alive();
 	const int32_t defenderHarvestCountBefore = harvestEligible ? defender->getCount() : 0;
 	const int64_t defenderHealthBeforeAttack = defender->getAvailableHealth();
@@ -824,7 +826,7 @@ float BattleExchangeVariant::trackAttackWithSelectedDamage(
 	const auto [ignoredInnate, ignoredShroud] = battleDefiantAI::projectMeleeDenials(
 		hb.get(), projectedAttack, counterAttacksBlocked,
 		!frozenBeforeHit && !evaluateOnly && allowRetaliation && !shooting, firstStrikeSelector);
-	if(!frozenBeforeHit && !evaluateOnly && allowRetaliation && attacker->alive() && defender->alive()
+	if(!feintDeniesRetaliation && !frozenBeforeHit && !evaluateOnly && allowRetaliation && attacker->alive() && defender->alive()
 		&& defender->ableToRetaliate() && !shooting
 		&& (!counterAttacksBlocked || (ignoredInnate && !hb->battleHasMagicalRetaliationBlock(attacker.get())))
 		&& (!hb->battleShroudDeniesRetaliation(projectedAttack) || defender->hasBonus(firstStrikeSelector) || ignoredShroud)

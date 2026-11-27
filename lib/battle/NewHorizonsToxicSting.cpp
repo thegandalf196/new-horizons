@@ -6,6 +6,7 @@
 #include "CUnitState.h"
 #include "NewHorizonsBulwark.h"
 #include "NewHorizonsCombatSkills.h"
+#include "NewHorizonsDungeonCreatureSpecialties.h"
 #include "../CCreatureHandler.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include <limits>
@@ -31,7 +32,8 @@ int chancePercent(const CBattleInfoCallback & battle, const BattleAttackInfo & a
 	if(!attack.attacker->unitType() || (attack.attacker->creatureId() != family
 		&& !family.toCreature()->isMyDirectOrIndirectUpgrade(attack.attacker->unitType())))
 		return 0;
-	const int chance = newHorizonsHeroes::ordinaryCreatureSpecialtyValue(battle, *attack.attacker, "core:synca");
+	const auto revised = newHorizonsDungeonCreatures::toxicStingChance(battle.battleGetOwnerHero(attack.attacker));
+	const int chance = revised >= 0 ? revised : newHorizonsHeroes::ordinaryCreatureSpecialtyValue(battle, *attack.attacker, "core:synca");
 	if(chance <= 0)
 		return 0;
 	return chance;

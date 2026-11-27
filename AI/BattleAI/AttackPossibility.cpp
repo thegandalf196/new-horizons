@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "FocusMagicProjection.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "PassiveDivineFuryValue.h"
@@ -736,6 +737,7 @@ AttackPossibility AttackPossibility::evaluate(
 			std::optional<FortuneStrikeProjection> retaliation;
 			std::optional<FortuneStrikeProjection> cleave;
 			std::vector<FortuneStrikeProjection> counterfireStrikes;
+			std::set<uint32_t> feintDenialTargets;
 			int64_t bulwarkPrimaryHealthLoss = 0;
 			int bulwarkReflectionRate = 0;
 			std::vector<std::pair<std::shared_ptr<battle::CUnitState>, int64_t>> pendingRetaliationDamage;
@@ -755,6 +757,8 @@ AttackPossibility AttackPossibility::evaluate(
 				auto victimAttack = ap.attack;
 				victimAttack.attacker = ap.attackerState.get();
 				victimAttack.defender = defenderState.get();
+				const bool feintDeniesRetaliation = newHorizonsCoordinatedMarks::deniesRetaliation(*state, victimAttack);
+				if(feintDeniesRetaliation) feintDenialTargets.insert(defenderState->unitId());
 				const bool frozenBeforeHit = newHorizonsFrozen::isFrozen(*defenderState);
 				const bool shattersFrozen = newHorizonsFrozen::qualifiesForShatter(victimAttack,
 					state->getBattle()->getMagicRules());
@@ -909,7 +913,7 @@ AttackPossibility AttackPossibility::evaluate(
 					!aerial && !frozenBeforeHit && fortunePreview && i == 0 && !attackInfo.shooting && !longReachAttack
 						&& u->unitId() == strikeDefender->unitId(), firstStrikeSelector, strike);
 
-				if(!aerial && !frozenBeforeHit && i == 0 && !attackInfo.shooting && !longReachAttack && u->unitId() == strikeDefender->unitId()
+				if(!feintDeniesRetaliation && !aerial && !frozenBeforeHit && i == 0 && !attackInfo.shooting && !longReachAttack && u->unitId() == strikeDefender->unitId()
 					&& retaliatorState->alive() && retaliatorState->ableToRetaliate()
 					&& (!counterAttacksBlocked || (ignoredInnate && !fortunePreview->battleHasMagicalRetaliationBlock(ap.attackerState.get())))
 					&& (!state->battleShroudDeniesRetaliation(victimAttack) || defenderState->hasBonus(firstStrikeSelector) || ignoredShroud)
@@ -1116,7 +1120,8 @@ AttackPossibility AttackPossibility::evaluate(
 						continue;
 					auto counterShooter = stateIt->second;
 					const auto * counterHero = state->battleGetFightingHero(counterShooter->unitSide());
-					if(!newHorizonsArchery::canUseCounterfire(counterHero, counterShooter.get())
+					if(feintDenialTargets.contains(counterShooter->unitId())
+						|| !newHorizonsArchery::canUseCounterfire(counterHero, counterShooter.get())
 						|| counterShooter->archeryCounterfireRound == state->battleGetRound()
 						|| !luckState.battleCanShoot(counterShooter.get(), ap.attackerState->getPosition()))
 						continue;

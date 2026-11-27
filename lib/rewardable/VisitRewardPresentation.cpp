@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
 #include "Interface.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/NewHorizonsEstatesPolicy.h"
@@ -24,7 +25,9 @@ void Rewardable::Interface::grantRewardWithMessage(IGameEventCallback & gameEven
 	iw.player = contextHero->tempOwner;
 	iw.text = vi.message;
 	newHorizonsEstates::appendVisitRewardBonus(iw.text, vi.reward.resources,
-		vi.reward.visitResources(contextHero, experienceRewardSource(getObject())));
+		newHorizonsEstates::visitReward(vi.reward.resources, contextHero));
+	newHorizonsHeroes::appendGoldSnifferBonus(iw.text, newHorizonsHeroes::goldSnifferBonus(vi.reward.resources,
+		contextHero, experienceRewardSource(getObject())));
 	vi.reward.loadComponents(iw.components, contextHero, experienceRewardSource(getObject()));
 	iw.type = configuration.infoWindowType;
 	configureInfoWindow(iw, contextHero, index);
@@ -94,7 +97,8 @@ void Rewardable::Reward::showVisitMessage(IGameEventCallback & gameEvents, const
 	InfoWindow window;
 	window.player = hero->tempOwner;
 	window.text = text;
-	newHorizonsEstates::appendVisitRewardBonus(window.text, resources, visitResources(hero, sourceObject));
+	newHorizonsEstates::appendVisitRewardBonus(window.text, resources, newHorizonsEstates::visitReward(resources, hero));
+	newHorizonsHeroes::appendGoldSnifferBonus(window.text, newHorizonsHeroes::goldSnifferBonus(resources, hero, sourceObject));
 	loadComponents(window.components, hero, sourceObject);
 	window.type = EInfoWindowMode::MODAL;
 	if(!window.components.empty())

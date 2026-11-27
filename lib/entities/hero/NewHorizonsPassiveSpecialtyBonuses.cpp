@@ -4,6 +4,7 @@
 #include "NewHorizonsPassiveSpecialtyBonuses.h"
 #include "NewHorizonsCreatureSpecialtyCapabilities.h"
 #include "NewHorizonsRampartSpecialties.h"
+#include "../../battle/NewHorizonsDungeonCreatureSpecialties.h"
 #include "../../spells/NewHorizonsRunicReflection.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -125,6 +126,8 @@ std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHero
 {
 	if(!hero.getHeroType())
 		return {};
+	auto dungeon = newHorizonsDungeonCreatures::mutatedBroodBonuses(hero);
+	if(!dungeon.empty()) return dungeon;
 	const auto * policy = hero.compiledDevelopment();
 	const auto has = [policy](const char * key) { return policy->hasOrdinaryField(key); };
 	// getJsonKey returns by value: a string_view of it dangles, and MSVC clears the buffer.

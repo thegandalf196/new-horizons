@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "BattleDungeonRewards.h"
 #include "BattleWisdomRecovery.h"
 #include "BattleResultProcessor.h"
 #include "../../lib/entities/hero/NewHorizonsLearning.h"
@@ -624,6 +625,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	const CGHeroInstance * winnerHero = nullptr;
 	const CGHeroInstance * loserHero = nullptr;
 
+	const auto crystalRewards = battleDungeonSpecialties::captureCrystallizedMana(**battle);
 	const auto attackerHero = (*battle)->battleGetFightingHero(BattleSide::ATTACKER);
 	const auto defenderHero = (*battle)->battleGetFightingHero(BattleSide::DEFENDER);
 	const int64_t attackerHeroManaSpent = (*battle)->getSide(BattleSide::ATTACKER).acceptedHeroManaSpent;
@@ -956,6 +958,8 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 		gameHandler->statistics->getPlayerAccumulator(finishingBattle->loser).numHeroEscaped++;
 		gameHandler->heroPool->onHeroEscaped(finishingBattle->loser, loserHero);
 	}
+
+	battleDungeonSpecialties::awardCrystallizedMana(*gameHandler, crystalRewards);
 
 	//notify all players that battle has ended after all consequences are applied
 	BattleEnded ended;

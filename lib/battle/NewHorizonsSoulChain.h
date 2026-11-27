@@ -26,6 +26,7 @@ namespace newHorizonsSoulChain
 {
 constexpr std::string_view SPELL_ID = "new-horizons:soulChain";
 constexpr int32_t MAX_TARGETS = 3;
+DLL_LINKAGE int32_t maximumTargets(const CBattleInfoCallback &, BattleSide);
 constexpr int32_t BASIS_POINTS_PER_WHOLE = 10'000;
 constexpr int32_t BASE_ECHO_CAP_BASIS_POINTS = 4'000;
 constexpr int32_t SOUL_BINDER_BONUS_BASIS_POINTS = 1'500;

@@ -21,6 +21,7 @@
 #include "NewHorizonsAcademySpecialties.h"
 #include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsHoardedPower.h"
+#include "NewHorizonsDungeonSpecialties.h"
 #include "../../bonuses/BonusSelector.h"
 
 #include <array>
@@ -105,7 +106,9 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill",
 		"bloodfire", "burnAway", "hellfireBattery",
 		"hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones",
-		"bloodScent", "soulHarvest", "ancientOathsDiscount"});
+		"bloodScent", "soulHarvest", "ancientOathsDiscount",
+		"goldSniffer", "runningStart", "siegeSapper", "plaguebearer",
+		"soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting"});
 	detail::require(detail::integer(row["version"], 1, 1), "revised specialty version");
 	if(row.Struct().contains("levelScaling"))
 	{
@@ -126,6 +129,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 	validateInfernoSpecialtyRows(row);
 	validateNecropolisCombatSpecialtyRows(row);
 	(void)hoardedPowerRules(development);
+	validateDungeonSpecialtyRows(row);
 }
 
 bool isRetiredRevisedSpecialtyRow(std::string_view row)
@@ -288,7 +292,7 @@ bool revisedSpecialtyRetiresHistorical(const CGHeroInstance & hero)
 {
 	return castleSpecialtyRetiresHistorical(hero) || retiresHistoricalCastleSpecialty(hero)
 		|| rampartSpecialtyRetiresHistorical(hero) || academySpecialtyRetiresHistorical(hero) || infernoSpecialtyRetiresHistorical(hero)
-		|| necropolisCombatRetiresHistorical(hero);
+		|| necropolisCombatRetiresHistorical(hero) || dungeonSpecialtyRetiresHistorical(hero);
 }
 
 bool benefitsFromStewardship(const CGHeroInstance & hero, const CGTownInstance & town)

@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "NewHorizonsRunningStart.h"
 #include "ConsecratedArmsOrder.h"
 #include "MetamagicDoubleCast.h"
 #include "TimedEffectValueTransitions.h"
@@ -734,6 +735,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 	for(auto i : { BattleSide::LEFT_SIDE, BattleSide::RIGHT_SIDE})
 	{
 		currentBattle->sides[i].init(heroes[i], armies[i], i == BattleSide::RIGHT_SIDE ? town : nullptr);
+		newHorizonsRunningStart::capture(currentBattle->sides[i], heroes[i], i == BattleSide::ATTACKER);
 		if(heroes[i] && currentDay >= 0
 			&& heroes[i]->getNewHorizonsForcedMarchPenaltyDay() == currentDay)
 			currentBattle->sides[i].firstRoundMoraleModifier = -1;
@@ -1401,6 +1403,8 @@ void BattleInfo::nextRound()
 	{
 		if(!isFirstRound && s->hasBattleForm() && s->getBattleFormRoundsRemaining() <= 1)
 			expiringBattleForms.push_back(s->unitId());
+		if(isFirstRound)
+			newHorizonsRunningStart::apply(*s, sides.at(s->unitSide()));
 		// new turn effects
 		if(!isFirstRound)
 		{

@@ -11,6 +11,7 @@
 #include "AcceptedHeroSpellHistory.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../battle/SpellPointBattleTransitions.h"
 #include "../battle/NewHorizonsFocusMagic.h"
 #include "../battle/BattleRecallAnchors.h"
@@ -341,6 +342,10 @@ void applySpellPointMutation(CGameState & gs, CGHeroInstance & hero, const SetMa
 			const auto temporaryRefund = std::min<int32_t>(pack.temporaryBufferAmount,
 				std::max<int32_t>(0, actualBuffer - pack.bufferAmount));
 			side->temporaryBufferRemaining += temporaryRefund;
+			const auto * rules = newHorizonsHeroes::dungeonRules(&hero, "core:sephinroth");
+			if(rules && rules->crystallizedMana)
+				side->acceptedHeroManaRefunded += std::min<int64_t>(amount + actualBuffer,
+					side->acceptedHeroManaSpent - side->acceptedHeroManaRefunded);
 			break;
 		}
 		case Operation::LEGACY:

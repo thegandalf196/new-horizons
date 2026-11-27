@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "NewHorizonsIronAndShadow.h"
 #include "../combatScripts/NativeDamageFacts.h"
 #include <cmath>
 #include "NewHorizonsSpecialtyEvents.h"
@@ -74,9 +75,10 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	payload.runicEnduranceReductionPercent = 0; // Reserved numeric envelope; the retired specialty has no producer.
 	payload.ironHideReductionPercent = newHorizonsReactiveDefense::ironHidePercent(*this, info);
 	payload.useTheGroundReductionBasisPoints = newHorizonsRampart::useTheGroundBasisPoints(*this, info);
-	// The revised-specialty factor also carries the Academy riders (Hardened, Serpent's Embrace).
+	// Compose the revised faction-specialty factors at the common damage boundary.
 	payload.rampartSpecialtyDamageMultiplier = newHorizonsRampart::attackDamageMultiplier(*this, info)
-		* newHorizonsAcademy::attackDamageMultiplier(*this, info);
+		* newHorizonsAcademy::attackDamageMultiplier(*this, info)
+		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info);
 	payload.legacyPhysicalDamageReductionIgnorePercent = existingProtectionIgnore;
 	const bool finalLuckPolicy = getBattle()->getRawFinalDirectPhysicalLuckPolicy();
 	const bool luckEligible = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(info.attacker, info.physicalDamage);

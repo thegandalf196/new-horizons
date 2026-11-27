@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "RecipientSpellEffectPreview.h"
 #include "CSpell.h"
 #include "ISpellMechanics.h"
@@ -71,7 +72,8 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 		result->effect.qualificationKey = "new-horizons.spellbook.hexTrigger";
 	}
 	else if(key == "new-horizons:soulChain")
-		result = quantity("soulChain", mechanics.getRecipientSoulChainEchoBasisPoints(recipient), 100);
+		result = quantity("soulChain", mechanics.getRecipientSoulChainEchoBasisPoints(recipient)
+			* (100 + newHorizonsHeroes::soulBinderEchoPercent(mechanics.getHeroCaster())), 10000);
 	else if(key == "new-horizons:guardianSpirit")
 		result = quantity("restorationPool", mechanics.getGuardianSpiritHitPoints(recipient));
 	else if(key == "new-horizons:frailty")

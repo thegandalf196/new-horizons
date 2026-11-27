@@ -22,6 +22,9 @@ set(vcmiclientcommon_SRCS
 	adventureMap/MapAudioPlayer.cpp
 	adventureMap/TurnTimerWidget.cpp
 
+	battle/BattleSoulChainTargeting.cpp
+	battle/BattleStackAttacks.cpp
+	battle/BattleStackProjectiles.cpp
 	battle/BattleActionsController.cpp
 	battle/BattleActionCursor.cpp
 	battle/BattlePointBlankPresentation.cpp

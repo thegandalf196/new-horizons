@@ -163,6 +163,7 @@ set(test_SRCS
 		server/battles/RampartCombatSpecialtyTest.cpp
 		server/battles/NecropolisCombatSpecialtyTest.cpp
 		server/battles/LifeDrainSpecialtyPreviewTest.cpp
+		server/battles/DungeonCreatureSpecialtyTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
 		server/battles/CastleQuickStudyTest.cpp
 		server/battles/MetamagicDoubleCastTest.cpp
@@ -459,10 +460,12 @@ set(test_SRCS
 		hero/CastleSpecialtyRulesTest.cpp
 		hero/RampartSpecialtyRulesTest.cpp
 		hero/RampartStartingProfilesTest.cpp
+		hero/DungeonSpecialtyRulesTest.cpp
 		hero/AcademySpecialtyRulesTest.cpp
 		hero/NewHorizonsInfernoAdventureSpecialtiesTest.cpp
 		hero/NewHorizonsInfernoSpecialtyArtTest.cpp
 		hero/NewHorizonsHoardedPowerTest.cpp
+		hero/NewHorizonsDungeonAdventureSpecialtiesTest.cpp
 	hero/NewHorizonsValidatedPerkRulesTest.cpp
 	hero/NewHorizonsPerkOperationTest.cpp
 	hero/PerkInitializationReference.cpp
@@ -727,6 +730,7 @@ set(test_SRCS
 		server/battles/NewHorizonsRealityWarpTest.cpp
 		server/battles/NewHorizonsPursuitMarchTest.cpp
 		server/battles/NewHorizonsCutpurseCompletionTest.cpp
+		server/battles/NewHorizonsRunningStartTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp
 		server/battles/NewHorizonsNecromancyCombatTest.cpp
 		server/battles/NewHorizonsElementalConvergenceTest.cpp
@@ -786,6 +790,7 @@ set(test_SRCS
 		server/battles/NewHorizonsWarMachinesPerksTest.cpp
 		server/battles/NewHorizonsSpellcraftTargetDurationTest.cpp
 		server/battles/NewHorizonsInfernoSpellSpecialtiesTest.cpp
+		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsCrossSchoolFormulaTest.cpp
 		server/battles/NewHorizonsDefensiveSpecialtyTest.cpp
 		server/battles/NewHorizonsOffensiveSpecialtyTest.cpp
@@ -1273,6 +1278,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/DispelValueTest.cpp
 		battleAI/InfernoSpellProjectionTest.cpp
 		battleAI/NecropolisSpecialtyAITest.cpp
+		battleAI/DungeonSpecialtyAITest.cpp
 		battleAI/RecoverableEvaluationTest.cpp
 		server/battles/NewHorizonsAvatarOfRageTest.cpp
 		server/battles/NewHorizonsBloodrageDeathPerksTest.cpp

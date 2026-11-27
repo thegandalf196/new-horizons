@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "UnitEffect.h"
 #include "StatusHelpers.h"
 #include "../../ISpellMechanics.h"
@@ -154,7 +155,8 @@ public:
 			status::refresh(context, *unit, BonusType::COMBAT_EVENT_TRIGGER, key, "core:soulChainStatus");
 			auto record = status::bonus("COMBAT_EVENT_TRIGGER", mechanics->getRecipientSoulChainEchoBasisPoints(unit), key, duration, "core:soulChainStatus", true);
 			record["addInfo"]["mdrPenetration"] = mechanics->getCapturedMdrPenetration();
-			record["addInfo"]["damageMultiplierPercent"].Integer() = mechanics->getHeroLuckDamageMultiplierPercent();
+			record["addInfo"]["damageMultiplierPercent"].Integer() = mechanics->getHeroLuckDamageMultiplierPercent()
+				* (100 + newHorizonsHeroes::soulBinderEchoPercent(mechanics->getHeroCaster())) / 100;
 			record["addInfo"]["primaryUnitId"].Integer() = primary->unitId();
 			record["addInfo"]["casterSide"].Integer() = static_cast<int>(mechanics->getCasterSide());
 			record["description"].String() = "New Horizons: Soul Chain";

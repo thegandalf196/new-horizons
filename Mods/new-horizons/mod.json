@@ -3410,6 +3410,75 @@
 						"basePercent": 10,
 						"percentPerLevel": 1,
 						"maximumPercent": 30
+					},
+					"plaguebearer": {
+						"damagePercentPerLevel": 3,
+						"maximumDamagePercent": 60
+					},
+					"soulBinder": {
+						"levelsPerVictim": 5,
+						"echoPercentPerLevel": 3,
+						"maximumEchoPercent": 60
+					},
+					"mindtap": {
+						"manaPermille": 250,
+						"manaPermillePerLevel": 25,
+						"maximumManaPermille": 750
+					},
+					"stonefall": {
+						"damagePercentPerLevel": 3,
+						"maximumDamagePercent": 60,
+						"meteorShowerLevel": 10
+					},
+					"crystallizedMana": {
+						"manaPerCrystalPermille": 20000,
+						"manaReductionPermillePerLevel": 500,
+						"minimumManaPerCrystalPermille": 10000,
+						"maximumCrystal": 5
+					},
+					"ironAndShadow": {
+						"damagePercent": 10,
+						"damagePercentPerLevel": 1,
+						"maximumDamagePercent": 30
+					},
+					"goldSniffer": {
+						"goldBonusPercent": 25,
+						"goldBonusBasisPointsPerLevel": 125,
+						"maximumGoldBonusPercent": 50,
+						"otherResources": 1,
+						"levelsPerAdditionalResource": 10
+					},
+					"runningStart": {
+						"movementStepPercent": 25,
+						"speedPerStep": 1,
+						"initiativePerStepPercent": 5,
+						"initiativePerStepBasisPointsPerLevel": 50,
+						"maximumInitiativePerStepPercent": 15
+					},
+					"siegeSapper": {
+						"defenseIgnorePercent": 25,
+						"defenseIgnorePercentPerLevel": 1,
+						"maximumDefenseIgnorePercent": 50,
+						"maximumCombinedDefenseIgnorePercent": 75,
+						"structuralDamagePercent": 25,
+						"structuralDamagePercentPerLevel": 1,
+						"maximumStructuralDamagePercent": 50
+					},
+					"featheredFeint": {
+						"attacks": 1,
+						"levelsPerAdditionalAttack": 10,
+						"maximumAttacks": 3
+					},
+					"mutatedBrood": {
+						"attackDefense": 3,
+						"levelsPerAdditionalPoint": 5,
+						"maximumAttackDefense": 9,
+						"reach": 2
+					},
+					"toxicSting": {
+						"baseChancePercent": 20,
+						"chancePercentPerLevel": 1,
+						"maximumChancePercent": 40
 					}
 				},
 				"creatureLineSpecialties": {
@@ -3738,6 +3807,18 @@
 				"startingSkills": {
 					"startingPerksPolicyVersion": 4,
 					"startingBookReplacements": {
+						"core:alamar": {
+							"from": "core:resurrection",
+							"to": "new-horizons:plague"
+						},
+						"core:jeddite": {
+							"from": "core:resurrection",
+							"to": "new-horizons:soulChain"
+						},
+						"core:deemer": {
+							"from": "core:meteorShower",
+							"to": "core:landMine"
+						},
 						"core:rion": {
 							"from": "core:stoneSkin",
 							"to": "new-horizons:guardianSpirit"
@@ -3883,7 +3964,7 @@
 						"core:jaegar": [
 							{
 								"skill": "new-horizons:wisdom",
-								"perk": "new-horizons:wisdom.intelligence"
+								"perk": "new-horizons:wisdom.mysticism"
 							}
 						],
 						"core:jeddite": [
@@ -4412,7 +4493,7 @@
 						"core:lorelei": [
 							{
 								"skill": "new-horizons:logistics",
-								"perk": "new-horizons:logistics.pathfinding"
+								"perk": "new-horizons:logistics.scouting"
 							}
 						],
 						"core:arlach": [
@@ -4466,7 +4547,7 @@
 						"core:darkstorn": [
 							{
 								"skill": "new-horizons:wisdom",
-								"perk": "new-horizons:wisdom.mysticism"
+								"perk": "new-horizons:wisdom.intelligence"
 							}
 						],
 						"core:yog": [
@@ -14663,6 +14744,7 @@
 		"new-horizons.rampart.againstTheOdds.log": "Against the Odds: the stronger enemy grants this army +%d Luck.",
 		"new-horizons.inferno.cutpurse.victory": "%s steals %d Gold from the defeated hero’s treasury.",
 		"new-horizons.inferno.sulfurSense.pickup": "Sulfur Sense adds %d Sulfur.",
+		"new-horizons.dungeon.goldSniffer.bonus": "Gold Sniffer adds",
 		"new-horizons.academy.hardened.effect": "Hardened: takes less damage from creature attacks until its next activation",
 		"new-horizons.academy.spoilsOfAlchemy.log": "Spoils of Alchemy: %s distils %d Mercury from the fallen.",
 		"new-horizons.academy.inexhaustibleKnowledge.log": "Inexhaustible Knowledge: %s regains %d Mana.",

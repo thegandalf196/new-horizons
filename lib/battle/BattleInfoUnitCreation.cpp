@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsRunningStart.h"
 #include "BattleInfo.h"
 #include "UnitAdditionRules.h"
 #include "UnitTransitionSidecars.h"
@@ -57,6 +58,8 @@ void BattleInfo::addUnit(uint32_t id, const JsonNode & data)
 	stacks.back()->natureSummoned = info.natureSummoned;
 	stacks.back()->summonRoundsRemaining = info.summonRoundsRemaining;
 	stacks.back()->initializeRebirthOriginalAggregateHP(info.rebirthOriginalAggregateHP);
+	if(round == 1)
+		newHorizonsRunningStart::apply(*stacks.back(), sides.at(info.side));
 	if(const auto entry = newHorizonsPrismaticVanguard::entryBonus(getSideHero(info.side), info.type))
 		stacks.back()->addNewBonus(std::make_shared<Bonus>(*entry));
 	if(info.phantomIntegrity > 0)

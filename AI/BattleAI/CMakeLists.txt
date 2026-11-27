@@ -168,6 +168,7 @@ set(battleAI_SRCS
 		CastleSpecialtyValue.cpp
 		RampartSpecialtyValue.cpp
 		DispelValue.cpp
+		SoulChainExtraTargets.cpp
 		ConsecratedStrikeProjection.cpp
 		SpellApplicationChance.cpp
 		TemporaryGatingAI.cpp
@@ -394,6 +395,7 @@ set(battleAI_HEADERS
 		CastleSpecialtyValue.h
 		RampartSpecialtyValue.h
 		DispelValue.h
+		SoulChainExtraTargets.h
 		ConsecratedStrikeProjection.h
 		TemporaryGatingAI.h
 		TemporaryGatingProjection.h

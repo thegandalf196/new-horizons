@@ -8,6 +8,8 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleConsecratedArms.h"
 #include "BattleFocusMagic.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
@@ -1262,6 +1264,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	breakSanctuary(battle, stack);
 	if(skirmisherShot)
 	{
+		const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
 		auto rainOfArrows = beginRainOfArrows(battle, stack, destinationStack);
 		BonusList attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);
 		BonusList defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
@@ -1269,13 +1272,13 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			BonusCustomSubtype::damageTypeAll).Or(Selector::typeSubtype(BonusType::FIRST_STRIKE,
 			BonusCustomSubtype::damageTypeRanged));
 		const bool firstStrike = destinationStack->hasBonus(firstStrikeSelector)
-			&& !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE);
+			&& !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
 		if(!firstStrike)
 			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .first = true, .ranged = true,
 				.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT,
 				.perfectMomentSide = perfectMomentSide}, nullptr, nullptr, &rainOfArrows);
 
-		performOrdinaryRangedRetaliation(battle, destinationStack, stack);
+		if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
 
 		int totalRangedAttacks = stack->getTotalAttacks(true);
 		const auto * attackingHero = battle.battleGetFightingHero(ba.side);
@@ -1326,7 +1329,8 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	if(!openingAttackTarget)
 		return false;
 	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll).Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeMelee));
-	const bool firstStrike = openingAttackTarget->hasBonus(firstStrikeSelector) && !openingAttackTarget->hasBonusOfType(BonusType::NOT_ACTIVE);
+	const bool firstStrike = openingAttackTarget->hasBonus(firstStrikeSelector) && !openingAttackTarget->hasBonusOfType(BonusType::NOT_ACTIVE)
+		&& !newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, openingAttackTarget, movementResult.distance, false));
 
 	for (int i = 0; i < totalAttacks && !armorerLastStandEndedActivation(stack)
 		&& !newHorizonsFrozen::isFrozen(*stack); ++i)
@@ -1337,6 +1341,8 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		// Shatter removes the marker after damage, but that hit still denies
 		// retaliation. Keep this attack-local receipt, not another saved flag.
 		const bool frozenBeforeHit = newHorizonsFrozen::isFrozen(*attackTarget);
+		const bool featheredBeforeHit = newHorizonsCoordinatedMarks::deniesRetaliation(battle,
+			BattleAttackInfo(stack, attackTarget, movementResult.distance, false));
 		//first strike
 		bool firstStrikeBlocked = stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION);
 		if(i == 0 && firstStrike && openingAttackTarget->ableToRetaliate()
@@ -1397,7 +1403,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 				shroudBlocked = false;
 		}
 		if(battle::canRetaliateAfterOrdinaryMelee(*stack, *attackTarget,
-			{counterBlocked, longWeaponAttack, longReachAttack, i, firstStrike, shroudBlocked, frozenBeforeHit})
+			{counterBlocked, longWeaponAttack, longReachAttack, i, firstStrike, shroudBlocked, frozenBeforeHit || featheredBeforeHit})
 			&& !battleConsecratedArms::fearlessAdvance(*gameHandler, battle, *stack))
 		{
 			makeAttack(battle, attackTarget, stack, {.targetHex = stack->getPosition(), .first = true,

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CUnitState.h"
 #include "NewHorizonsFocusMagic.h"
+#include "NewHorizonsDungeonCreatureSpecialties.h"
 #include "../bonuses/Bonus.h"
 
 namespace battle
@@ -39,6 +40,7 @@ void CShots::setEnv(const IUnitEnvironment * env_) noexcept
 
 int32_t CShots::total() const
 {
+	if(newHorizonsDungeonCreatures::mutatedBrood(*owner)) return 0;
 	if(newHorizonsFocusMagic::converted(*owner))
 		return static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
 			static_cast<int64_t>(used) + newHorizonsFocusMagic::charges(*owner)));

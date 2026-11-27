@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsDungeonSpecialties.h"
 #include "NewHorizonsSchoolSpellcraft.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
@@ -59,10 +60,9 @@ SpellcraftCastContext capturePariahContext(const JsonNode & magic, const CGHeroI
 
 /// Solmyr's Storm Lord (his lightning spells' damage term) and Astral's Practice Makes
 /// Perfect (every numerical term of a practiced spell) scale the Spell Power term like Pariah.
-SpellcraftCastContext captureAcademySpellcraftContext(const JsonNode & magic, const CGHeroInstance * hero,
-	SpellID spell, bool storm, SpellcraftCastContext result)
+SpellcraftCastContext captureScaledSpellcraftContext(const JsonNode & magic, const CGHeroInstance * hero,
+	SpellID spell, int bonus, bool damageOnly, SpellcraftCastContext result)
 {
-	const int bonus = storm ? (isStormLordSpell(spell) ? stormLordDamagePercent(hero) : 0) : practicePercent(hero, spell);
 	if(bonus <= 0 || !commonSavedHeroSpell(magic, spell))
 		return result;
 	SpellcraftSpecialtyFactors factors;
@@ -70,7 +70,7 @@ SpellcraftCastContext captureAcademySpellcraftContext(const JsonNode & magic, co
 	factors.ordinaryEfficiencyPercent = newHorizonsMagic::spellcraftEfficiencyPercent(
 		magic, newHorizonsMagic::detail::registeredSpellcraftRank(hero));
 	factors.enhancedEfficiencyBasisPoints = factors.ordinaryEfficiencyPercent * (100 + bonus);
-	factors.scope = storm ? SpellcraftSpecialtyScope::DAMAGE : SpellcraftSpecialtyScope::NUMERICAL;
+	factors.scope = damageOnly ? SpellcraftSpecialtyScope::DAMAGE : SpellcraftSpecialtyScope::NUMERICAL;
 	result.factors = factors;
 	return result;
 }
@@ -128,7 +128,13 @@ SpellcraftCastContext captureSpellcraftContext(const JsonNode & magic, const CGH
 	if(identity == "core:cuthbert")
 		return capturePariahContext(magic, hero, spell, result);
 	if(identity == "core:solmyr" || identity == "core:astral")
-		return captureAcademySpellcraftContext(magic, hero, spell, identity == "core:solmyr", result);
+		return captureScaledSpellcraftContext(magic, hero, spell,
+			identity == "core:solmyr" ? (isStormLordSpell(spell) ? stormLordDamagePercent(hero) : 0) : practicePercent(hero, spell),
+			identity == "core:solmyr", result);
+	if(identity == "core:deemer" && isStonefallSpell(spell))
+		return captureScaledSpellcraftContext(magic, hero, spell, stonefallDamagePercent(hero), true, result);
+	if(identity == "core:alamar" && spell.hasValue() && spell.toSpell()->getJsonKey() == "new-horizons:plague")
+		return captureScaledSpellcraftContext(magic, hero, spell, plaguebearerDamagePercent(hero), true, result);
 	if(!index && !malekith)
 		return result;
 	std::optional<WarlocksFormulaRules> rule;

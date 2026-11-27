@@ -45,11 +45,13 @@ set(vcmiservercommon_SRCS
 	battles/BattleRampartSpecialtyCasts.cpp
 	battles/BattleOpeningSpells.cpp
 	battles/BattleInfernoSpecialtyCasts.cpp
+	battles/BattleDungeonRewards.cpp
 	battles/BattleAcademySpecialties.cpp
 	battles/BattleInfernoRewards.cpp
 	battles/BattleInfernoRewards.h
 	battles/BattleRampartSpecialtyCasts.h
 	battles/BattleInfernoSpecialtyCasts.h
+	battles/BattleDungeonRewards.h
 	battles/BattleAcademySpecialties.h
 	battles/BattlePrimaryAttackCasting.cpp
 	battles/BattleStunActivation.cpp

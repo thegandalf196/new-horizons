@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "OriginalMeleeSequence.h"
 #include "ProjectedMeleeHit.h"
 #include "ProjectedMeleeExpiry.h"
@@ -93,6 +94,8 @@ bool incomingLoop(heroOrderValue::OriginalMeleeSequence & result, ProjectedMelee
 		const auto * victim = result.branch->battleGetUnitByID(entry.bracedDefenderId);
 		if(!actor->alive() || !victim->alive() || actor->acquireState()->armorerLastStandEndedActivation)
 			break;
+		const bool feintDeniesRetaliation = newHorizonsCoordinatedMarks::deniesRetaliation(*result.branch,
+			BattleAttackInfo(actor, victim, entry.voluntaryMovementDistance, false));
 		if(!addStrike(result, expiry, {MeleeStrikeKind::INCOMING_PRIMARY, actor->unitId(), victim->unitId(),
 			result.originalAction.targetHex, index, index == 0 ? entry.voluntaryMovementDistance : 0}))
 			return false;
@@ -103,7 +106,7 @@ bool incomingLoop(heroOrderValue::OriginalMeleeSequence & result, ProjectedMelee
 			break;
 		const bool blocked = actor->hasBonusOfType(BonusType::BLOCKS_RETALIATION);
 		const bool shroud = result.branch->battleShroudDeniesRetaliation(BattleAttackInfo(actor, victim, entry.voluntaryMovementDistance, false));
-		if(battle::canRetaliateAfterOrdinaryMelee(*actor, *victim,
+		if(!feintDeniesRetaliation && battle::canRetaliateAfterOrdinaryMelee(*actor, *victim,
 			{blocked, original.longWeapon, original.longReach, index, false, shroud, false}))
 			if(!addStrike(result, expiry, {MeleeStrikeKind::ORDINARY_RETALIATION, victim->unitId(), actor->unitId(), actor->getPosition(), 0, 0}))
 				return false;

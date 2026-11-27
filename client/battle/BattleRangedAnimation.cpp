@@ -147,9 +147,9 @@ RangedAttackAnimation::~RangedAttackAnimation()
 }
 
 ShootingAnimation::ShootingAnimation(BattleInterface & owner, const CStack * attacker, BattleHex _dest, const CStack * _attacked,
-	bool focusRanged, bool focusConverted)
+	bool focusRanged, bool focusConverted, bool broodReach)
 	: RangedAttackAnimation(owner, attacker, _dest, _attacked),
-	  focusMagicRanged(focusRanged), focusMagicConverted(focusConverted)
+	  focusMagicRanged(focusRanged), focusMagicConverted(focusConverted), mutatedBroodReach(broodReach)
 {
 	logAnim->debug("Created ShootingAnimation for %s", stack->getName());
 	if(focusMagicRanged)
@@ -195,7 +195,7 @@ void ShootingAnimation::initializeProjectile()
 
 void ShootingAnimation::createProjectile(const Point & from, const Point & dest) const
 {
-	owner.projectilesController->createProjectile(attackingStack, from, dest, focusMagicRanged);
+	owner.projectilesController->createProjectile(attackingStack, from, dest, focusMagicRanged, mutatedBroodReach);
 }
 
 void ShootingAnimation::playProjectileImpact()

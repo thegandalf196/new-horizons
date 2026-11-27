@@ -174,19 +174,26 @@ void BattleTargetSelectionPanel::refreshSoulChain()
 	const auto preview = controller->getSoulChainSelectionPreview();
 	std::string title = "Soul Chain  |  ";
 	if(preview.selectedTargetCount == 0)
-		title += "select primary enemy (0/3)";
+		title += "select primary enemy (0/" + std::to_string(preview.maximumTargetCount) + ")";
 	else
-		title += "primary + " + std::to_string(preview.selectedTargetCount - 1) + "/2 secondary";
+		title += "primary + " + std::to_string(preview.selectedTargetCount - 1) + "/"
+			+ std::to_string(preview.maximumTargetCount - 1) + " secondary";
 	if(heading->getText() != title)
 		heading->setText(title);
 
 	std::string readback;
 	if(preview.targets.empty())
-		readback = "Select a primary enemy, then up to two linked enemies.";
+		readback = "Select a primary enemy, then up to "
+			+ std::to_string(preview.maximumTargetCount - 1) + " linked enemies.";
 	else
 	{
 		readback = "Primary: " + preview.targets.front().name;
-		if(preview.targets.size() > 1)
+		if(preview.targets.size() > 3)
+		{
+			readback += " | Linked: " + std::to_string(preview.targets.size() - 1)
+				+ " (last: " + preview.targets.back().name + ")";
+		}
+		else if(preview.targets.size() > 1)
 		{
 			readback += " | Linked: ";
 			for(size_t index = 1; index < preview.targets.size(); ++index)

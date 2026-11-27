@@ -7,6 +7,16 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.8
+
+Dungeon heroes receive revised specialties and starting profiles.
+
+- Lorelei's Feathered Feint opens attacks without retaliation for other friendly stacks. Ajit's Mutated Brood turns Beholders into flying melee fighters with Reach. Synca's Toxic Sting gains its accepted level scaling.
+- Arlach's Siege Sapper strengthens his Ballista's defense penetration and Catapult's structural damage. Gunnar's Running Start turns remaining adventure Movement into a first-round combat advantage.
+- Damacon's Gold Sniffer improves weekly Water Wheel, Mystical Garden and Windmill rewards. Sephinroth's Crystallized Mana grants Crystal from net Mana spent in combat.
+- Alamar's Plaguebearer, Jeddite's Soul Binder, Geon's Mindtap, Deemer's Stonefall and Darkstorn's Iron and Shadow replace their preceding specialties. Their specialty help displays current values and growth.
+- Alamar starts with Plague, Jeddite with Soul Chain and Deemer with Land Mine. Jaegar starts with Mysticism, Darkstorn with Intelligence and Lorelei with Scouting.
+
 ## 0.94.0-beta.7
 
 Necropolis heroes receive revised specialties and level scaling.

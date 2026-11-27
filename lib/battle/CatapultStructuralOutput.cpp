@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
 #include "CBattleInfoCallback.h"
 #include "NewHorizonsMachineSpecialties.h"
 #include "Unit.h"
@@ -33,6 +34,9 @@ int32_t CBattleInfoCallback::battleGetCatapultStructuralDamage(
 			structuralOutput *= std::max(0, newHorizonsMachineSpecialties::catapultStructuralOutput(
 				*hero, *attacker, siege->siegeRating, siege->catapultStructuralDamage));
 	}
+	const auto sapper = attacker->unitType() && attacker->isCatapult()
+		? newHorizonsHeroes::siegeSapperStructuralDamagePercent(battleGetOwnerHero(attacker)) : 0;
+	structuralOutput = scaledBattleOutput(structuralOutput, 100 + sapper);
 	structuralOutput = scaledBattleOutput(structuralOutput, battleGetActivationOutputPercent(attacker));
 	return static_cast<int32_t>(std::clamp<int64_t>(structuralOutput, 0,
 		std::numeric_limits<int32_t>::max()));

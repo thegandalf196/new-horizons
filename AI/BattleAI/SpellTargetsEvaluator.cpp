@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "SoulChainExtraTargets.h"
 #include "PhysicalCleanseValue.h"
 #include "CreatureActivationValue.h"
 #include "../../lib/battle/NewHorizonsStun.h"
@@ -1134,11 +1135,6 @@ std::vector<Target> enumerateSoulChainTargets(Mechanics * spellMechanics, battle
 			return spellMechanics->canBeCastAt(target, problem);
 		};
 
-		struct SecondaryCandidate
-		{
-			const battle::Unit * unit = nullptr;
-			float value = 0.0f;
-		};
 		constexpr size_t MAX_SECONDARY_CANDIDATES_PER_PRIMARY = 6;
 
 		for(const auto * primary : enemies)
@@ -1153,7 +1149,7 @@ std::vector<Target> enumerateSoulChainTargets(Mechanics * spellMechanics, battle
 			// zero-value option, but keeping it here reflects the canonical 1–3 shape.
 			result.push_back(primaryOnly);
 
-			std::vector<SecondaryCandidate> rankedSecondaries;
+			std::vector<soulChainAI::SecondaryCandidate> rankedSecondaries;
 			for(const auto * secondary : enemies)
 			{
 				battleSearch::require(budget, battleSearch::WorkKind::Generation);
@@ -1213,6 +1209,7 @@ std::vector<Target> enumerateSoulChainTargets(Mechanics * spellMechanics, battle
 				}
 			if(!bestPair.empty())
 				result.push_back(std::move(bestPair));
+			soulChainAI::appendAdditionalTargets(*spellMechanics, *primary, rankedSecondaries, result, budget);
 		}
 
 		return result;
@@ -2292,7 +2289,8 @@ float SpellTargetEvaluator::soulChainDelayedDamageValue(const Mechanics * spellM
 	const Target & target, std::shared_ptr<CBattleInfoCallback> battleState)
 {
 	if(!isCanonicalSoulChain(spellMechanics) || target.size() < 2
-		|| target.size() > static_cast<size_t>(newHorizonsSoulChain::MAX_TARGETS))
+		|| target.size() > static_cast<size_t>(newHorizonsSoulChain::maximumTargets(
+			*spellMechanics->battle(), spellMechanics->getCasterSide())))
 		return 0.0f;
 
 	const auto * battle = spellMechanics->battle();

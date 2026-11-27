@@ -9,6 +9,7 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../battle/NewHorizonsSylvanTactics.h"
 #include "../entities/hero/NewHorizonsGenieSage.h"
 #include "../entities/hero/NewHorizonsPetrifyingBlood.h"
@@ -721,8 +722,11 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 	if(creationInitialization) // Cuthbert's Pariah mirrors his starting Light spells.
 		for(const auto & mirror : newHorizonsHeroes::pariahMirrorSpells(*this, spells, gameRandomizer.getDefault(), true))
 			spells.insert(mirror);
-	if(creationInitialization) // Solmyr's Storm Lord: a hero created at level 10 or later knows Chain Lightning.
+	if(creationInitialization) // Specialists created at a spell-grant level begin with that spell.
+	{
 		newHorizonsHeroes::learnStormLordSpells(*this);
+		newHorizonsHeroes::learnStonefallSpells(*this);
+	}
 
 	initializeBasicStartingEquipment(isFake);
 
@@ -2385,7 +2389,8 @@ bool CGHeroInstance::isNewHorizonsSpellExcluded(const SpellID & spell) const
 {
 	if(!newHorizonsMagic::rulesActive(getMagicRules()) || !getHeroType())
 		return false;
-	return vstd::contains(getHeroType()->excludedSpells, spell) && !newHorizonsHeroes::stormLordAllowsSpell(*this, spell);
+	return vstd::contains(getHeroType()->excludedSpells, spell) && !newHorizonsHeroes::stormLordAllowsSpell(*this, spell)
+		&& !newHorizonsHeroes::stonefallAllowsSpell(*this, spell);
 }
 
 void CGHeroInstance::removeSpellbook()
@@ -2692,6 +2697,7 @@ void CGHeroInstance::levelUp(const std::array<int, GameConstants::PRIMARY_SKILLS
 	refreshCreatureLineSpecialtyBonuses(false);
 	newHorizonsHeroes::refreshLevelScaledSpecialtyBonus(*this);
 	newHorizonsHeroes::learnStormLordSpells(*this);
+	newHorizonsHeroes::learnStonefallSpells(*this);
 	refreshFortuneChildSpecialtyBonus();
 	//update specialty and other bonuses that scale with level
 	nodeHasChanged();

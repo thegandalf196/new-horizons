@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
+#include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
 #include "Reward.h"
 #include "../mapObjects/NewHorizonsEstatesPolicy.h"
 #include "PrimaryAndExperienceReward.h"
@@ -109,7 +110,8 @@ si32 Rewardable::Reward::calculateMovePoints(const CGHeroInstance * hero) const
 
 ResourceSet Rewardable::Reward::visitResources(const CGHeroInstance * hero, std::optional<Obj> sourceObject) const
 {
-	return sourceObject ? newHorizonsEstates::visitReward(resources, hero) : resources;
+	return sourceObject ? newHorizonsEstates::visitReward(resources, hero)
+		+ newHorizonsHeroes::goldSnifferBonus(resources, hero, sourceObject) : resources;
 }
 
 Component Rewardable::Reward::getDisplayedComponent(const CGHeroInstance * h, std::optional<Obj> sourceObject) const

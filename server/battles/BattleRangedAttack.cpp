@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleActionProcessor.h"
 #include "BattleRangedFollowup.h"
 #include "../CGameHandler.h"
@@ -47,6 +49,7 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 	// This is its own player-selected attack action: do not route through the
 	// generic multi-attack loop, which would repeat this target automatically.
 	breakSanctuary(battle, stack);
+	const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
 	auto rainOfArrows = beginRainOfArrows(battle, stack, destinationStack);
 	RelentlessAssaultActionContext relentlessAssault;
 	const auto battleId = battle.getBattle()->getBattleID();
@@ -69,7 +72,7 @@ bool BattleActionProcessor::performPendingRangedFollowUp(const CBattleInfoCallba
 
 	BonusList attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);
 	BonusList defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
-	performOrdinaryRangedRetaliation(battle, destinationStack, stack);
+	if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
 	current = gameHandler->gameState().getBattle(battleId);
 	if(!current || current != nativeOwner) return true;
 	stack = current->battleGetStackByID(sourceId, false);
@@ -143,6 +146,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	if(pendingFollowUp)
 		return performPendingRangedFollowUp(battle, stack, destinationStack, destination, perfectMomentSide, allowPursuitContinuation);
 
+	const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
 	// A ranged attack, including a valid area shot, is an offensive action.
 	breakSanctuary(battle, stack);
 	auto rainOfArrows = beginRainOfArrows(battle, stack, destinationStack);
@@ -153,7 +157,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	if(!emptyTileAreaAttack)
 	{
 		static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll).Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeRanged));
-		firstStrike = destinationStack->hasBonus(firstStrikeSelector) && !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE);
+		firstStrike = destinationStack->hasBonus(firstStrikeSelector) && !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
 	}
 
 	if (!firstStrike)
@@ -170,7 +174,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	//ranged counterattack
 	if(!emptyTileAreaAttack)
 	{
-		performOrdinaryRangedRetaliation(battle, destinationStack, stack);
+		if(!featheredDenial) performOrdinaryRangedRetaliation(battle, destinationStack, stack);
 		if(!reacquire()) return true;
 	}
 	//allow more than one additional attack

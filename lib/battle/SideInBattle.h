@@ -193,6 +193,7 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 	// Gross Mana paid for accepted hero spells.
 	// Separate Mana refunds and drains do not change this battle-long ledger.
 	int64_t acceptedHeroManaSpent = 0;
+	int64_t acceptedHeroManaRefunded = 0;
 	// Expert Luck's once-per-combat adverse stochastic reroll belongs to the
 	// harmed side and is independent of attack-strike fortune snapshots.
 	AdverseCombatRerollState adverseCombatReroll;
@@ -221,6 +222,8 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 	// Movement fatigue captured at battle setup; applies as an additional Morale
 	// modifier only for the first combat round.
 	int32_t firstRoundMoraleModifier = 0;
+	int32_t runningStartSpeed = 0;
+	int32_t runningStartInitiativePercent = 0;
 	// Counterpressure's side-owned, round-bounded next-spell response.
 	SpellResponseState spellResponseState;
 	int32_t extendSpellLastRound = -1;
@@ -499,6 +502,9 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		if(h.saving && hasMandateOfHeavenState()
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_MANDATE_OF_HEAVEN))
 			throw std::runtime_error("Cannot discard the Mandate of Heaven pair count");
+		if(h.saving && (runningStartSpeed != 0 || runningStartInitiativePercent != 0 || acceptedHeroManaRefunded != 0)
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
+			throw std::runtime_error("Cannot discard Running Start battle snapshot");
 		if(h.saving && firstRoundMoraleModifier != 0
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH))
 			throw std::runtime_error("Cannot discard first-round battle Morale modifier");
@@ -763,6 +769,22 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 		{
 			initialArmyValue.reset();
 			initialArmyIsWandering = false;
+		}
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
+		{
+			h & acceptedHeroManaRefunded;
+			if(acceptedHeroManaRefunded < 0 || acceptedHeroManaRefunded > acceptedHeroManaSpent)
+				throw std::runtime_error("Invalid Dungeon Mana refund receipt");
+			h & runningStartSpeed;
+			h & runningStartInitiativePercent;
+			if(runningStartSpeed < 0 || runningStartInitiativePercent < 0)
+				throw std::runtime_error("Invalid Running Start battle snapshot");
+		}
+		else if(!h.saving)
+		{
+			acceptedHeroManaRefunded = 0;
+			runningStartSpeed = 0;
+			runningStartInitiativePercent = 0;
 		}
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FORCED_MARCH))
 			h & firstRoundMoraleModifier;

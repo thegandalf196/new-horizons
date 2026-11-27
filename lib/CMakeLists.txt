@@ -297,12 +297,15 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsInfernoSpecialties.cpp
 	entities/hero/NewHorizonsAcademySpecialties.cpp
 	entities/hero/NewHorizonsNecropolisCombatSpecialties.cpp
+	entities/hero/NewHorizonsDungeonSpecialties.cpp
 		entities/hero/NewHorizonsAcademySpecialtyPresentation.cpp
 		entities/hero/NewHorizonsGenieSage.cpp
 		entities/hero/NewHorizonsGenieAbilities.cpp
 	battle/NewHorizonsSoulHarvest.cpp
 	battle/NewHorizonsOrdinaryStrike.cpp
+	battle/NewHorizonsDungeonCreatureSpecialties.cpp
 	battle/NewHorizonsToxicSting.cpp
+	battle/NewHorizonsDungeonCreatureSpecialties.h
 	battle/NewHorizonsToxicSting.h
 	battle/BodyHealthLoss.cpp
 	battle/BattleActivationPredicate.cpp
@@ -381,6 +384,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsDemonicGating.cpp
 	battle/NewHorizonsPlague.cpp
 	battle/NewHorizonsPuppetMaster.cpp
+	battle/NewHorizonsIronAndShadow.cpp
 	battle/NewHorizonsSoulChain.cpp
 	battle/NewHorizonsBattlecraft.cpp
 	battle/NewHorizonsDiscipline.cpp
@@ -483,6 +487,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsRangefinder.cpp
 	battle/NewHorizonsMaintenanceSpecialties.cpp
 	battle/NewHorizonsMachineSpecialties.cpp
+	battle/NewHorizonsRunningStart.cpp
 	battle/BattleShootingRange.cpp
 	battle/UnitShootingRange.cpp
 	battle/UnitRetaliations.cpp
@@ -720,6 +725,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsInfernoSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsNecropolisRetainedSpecialties.cpp
 	entities/hero/NewHorizonsNecropolisSpecialtyPresentation.cpp
+	entities/hero/NewHorizonsDungeonSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsRetainedSpecialtyArtwork.cpp
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
@@ -861,6 +867,7 @@ set(lib_MAIN_SRCS
 	mapObjects/CGPandoraBox.cpp
 	mapObjects/CGResource.cpp
 	entities/hero/NewHorizonsInfernoAdventureSpecialties.cpp
+	entities/hero/NewHorizonsDungeonAdventureSpecialties.cpp
 	mapObjects/TownBuildingInstance.cpp
 	mapObjects/CGTownInstance.cpp
 	mapObjects/TownSiegeArmy.cpp
@@ -1017,6 +1024,7 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsInfernoSpecialties.cpp
 	spells/CastEffectValueInitialization.cpp
 	spells/HeroCastInitialization.cpp
+	spells/NewHorizonsMindtap.cpp
 	spells/HeroSpellCastContext.cpp
 	spells/SpellEffectPreview.cpp
 	spells/NewHorizonsTimedUtility.cpp
@@ -1423,6 +1431,8 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsNecropolisCombatSpecialties.h
 	entities/hero/NewHorizonsNecropolisRetainedSpecialties.h
 	entities/hero/NewHorizonsNecropolisSpecialtyPresentation.h
+	entities/hero/NewHorizonsDungeonSpecialties.h
+	entities/hero/NewHorizonsDungeonSpecialtyPresentation.h
 	entities/hero/NewHorizonsAcademySpecialties.h
 		entities/hero/NewHorizonsGenieSage.h
 	battle/NewHorizonsSoulHarvest.h
@@ -1486,6 +1496,7 @@ set(lib_MAIN_HEADERS
 	battle/PhysicalPoisonSpellOrigin.h
 	battle/UnitStateEffectReceipts.h
 	battle/NewHorizonsDemonicGating.h
+	battle/NewHorizonsIronAndShadow.h
 	battle/NewHorizonsSoulChain.h
 	battle/NewHorizonsPuppetMaster.h
 	battle/NewHorizonsBattlecraft.h
@@ -1561,6 +1572,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsRangefinder.h
 	battle/NewHorizonsMaintenanceSpecialties.h
 	battle/NewHorizonsMachineSpecialties.h
+	battle/NewHorizonsRunningStart.h
 	battle/UnitEnvironmentQueries.h
 	battle/LiveUnitEnvironmentContext.h
 	battle/BattleAccessibilityQuery.h
@@ -1816,6 +1828,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/CGResource.h
 	entities/hero/NewHorizonsInfernoAdventureSpecialties.h
 	entities/hero/NewHorizonsHoardedPower.h
+	entities/hero/NewHorizonsDungeonAdventureSpecialties.h
 	mapObjects/CGTownInstance.h
 	mapObjects/NewHorizonsSage.h
 	mapObjects/NewHorizonsRecruitersContacts.h
@@ -2008,6 +2021,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsPandemonium.h
 	spells/NewHorizonsDirectDamage.h
 	spells/NewHorizonsInfernoSpecialties.h
+	spells/NewHorizonsMindtap.h
 	spells/HeroSpellCastContext.h
 	spells/SpellEffectPreview.h
 	spells/NewHorizonsTimedUtility.h

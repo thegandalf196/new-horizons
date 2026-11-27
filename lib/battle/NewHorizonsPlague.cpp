@@ -4,6 +4,8 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../mapObjects/CGHeroInstance.h"
 #include "../spells/NewHorizonsMetamagicEffects.h"
 
 #include "NewHorizonsPlague.h"
@@ -200,6 +202,9 @@ bool isSpreadRecipientReceptive(const CBattleInfoCallback & battle, BattleSide c
 	// player-scoped hero accessor deliberately hides the opposing side.
 	const auto * caster = battleInfo->getSideHero(casterSide);
 	if(!spell || !caster)
+		return false;
+	if(newHorizonsHeroes::plaguebearerDamagePercent(caster) > 0
+		&& battle.battleGetOwner(recipient) == caster->getOwner())
 		return false;
 
 	spells::BattleCast cast(&battle, caster, spells::Mode::HERO, spell);
