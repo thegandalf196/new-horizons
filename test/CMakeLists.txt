@@ -790,6 +790,7 @@ set(test_SRCS
 		server/battles/NewHorizonsWarMachinesPerksTest.cpp
 		server/battles/NewHorizonsSpellcraftTargetDurationTest.cpp
 		server/battles/NewHorizonsInfernoSpellSpecialtiesTest.cpp
+		server/battles/NewHorizonsSephinrothRewardTest.cpp
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsCrossSchoolFormulaTest.cpp
 		server/battles/NewHorizonsDefensiveSpecialtyTest.cpp

@@ -43,7 +43,8 @@ void markRecipients(ServerCallback & server, const CBattleInfoCallback & battle,
 		mark.bonusOwner = hero->getOwner();
 		mark.description.appendRawString("Iron and Shadow");
 		std::vector<Bonus> previous;
-		for(const auto & bonus : *unit->getBonusesOfType(BonusType::NONE))
+		const auto bonuses = unit->getBonusesOfType(BonusType::NONE);
+		for(const auto & bonus : *bonuses)
 			if(bonus->stacking == IRON_SHADOW) previous.push_back(*bonus);
 		if(!previous.empty()) packet.toRemove.emplace_back(id, std::move(previous));
 		packet.toAdd.emplace_back(id, std::vector<Bonus>{mark});
@@ -56,7 +57,8 @@ double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAt
 		|| !attack.defender->mayHaveBonusType(BonusType::NONE)) return 1.0;
 	const auto owner = battle.battleGetOwner(attack.attacker);
 	int percent = 0;
-	for(const auto & bonus : *attack.defender->getBonusesOfType(BonusType::NONE))
+	const auto bonuses = attack.defender->getBonusesOfType(BonusType::NONE);
+	for(const auto & bonus : *bonuses)
 		if(bonus->stacking == IRON_SHADOW && bonus->bonusOwner == owner)
 			percent = std::max(percent, bonus->val);
 	return 1.0 + percent / 100.0;
