@@ -8,7 +8,14 @@ bool requiresFortressSpecialtyFormat(const JsonNode & document)
 {
 	const auto claims = [](const JsonNode & rules)
 	{
-		if(!rules.isStruct() || !rules.Struct().contains("revisedSpecialties")) return false;
+		if(!rules.isStruct()) return false;
+		const auto & starts = rules["startingSkills"];
+		if(starts.isStruct())
+		{
+			const auto & books = starts["startingBookReplacements"];
+			if(books.isStruct() && (books.Struct().contains("core:voy") || books.Struct().contains("core:merist")))
+				return true;
+		}
 		const auto & row = rules["revisedSpecialties"];
 		if(!row.isStruct()) return false;
 		for(const auto * key : {"fortressLevelScaling", "marshSharpshooter", "holdout", "stoneGaze",
@@ -18,6 +25,6 @@ bool requiresFortressSpecialtyFormat(const JsonNode & document)
 	};
 	if(claims(document)) return true;
 	if(!document.isStruct() || !document.Struct().contains("heroes") || !document["heroes"].isStruct()) return false;
-	return claims(document["heroes"]["newHorizons"]);
+	return claims(document["heroes"]["newHorizons"]) || claims(document["heroes"]["newHorizonsPerks"]);
 }
 }

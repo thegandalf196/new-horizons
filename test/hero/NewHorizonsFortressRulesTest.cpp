@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../lib/json/JsonNode.h"
+#include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
+#include "../../lib/GameSettings.h"
+#include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/bonuses/BonusSerializationContext.h"
 
@@ -41,4 +44,27 @@ TEST(FortressSpecialtyRules, ScaledPoisonRefusesHistoricalCodec)
 	EXPECT_THROW(newHorizonsHeroes::validateFortressBonusSerialization(scaled, old), std::runtime_error);
 	old.fortressSpecialtiesSupported = true;
 	EXPECT_NO_THROW(newHorizonsHeroes::validateFortressBonusSerialization(scaled, old));
+}
+
+TEST(FortressSpecialtyRules, EachNewBookRequiresTheFortressWriterWithoutOptionalRows)
+{
+	for(const auto * hero : {"core:voy", "core:merist"})
+	{
+		JsonNode book;
+		book["startingSkills"]["startingBookReplacements"][hero]["to"].String() =
+			std::string_view(hero) == "core:voy" ? "new-horizons:heavenlyGale" : "new-horizons:regeneration";
+		EXPECT_TRUE(newHorizonsHeroes::requiresFortressSpecialtyFormat(book));
+		for(const auto * kind : {"newHorizons", "newHorizonsPerks"})
+		{
+			JsonNode overlay;
+			overlay["heroes"][kind] = book;
+			EXPECT_TRUE(newHorizonsHeroes::requiresFortressSpecialtyFormat(overlay));
+		}
+		GameSettings settings;
+		settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, book);
+		CMemorySerializer previous;
+		previous.oser.version = ESerializationVersion::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
+		EXPECT_THROW(settings.serialize(previous.oser), std::runtime_error);
+		EXPECT_TRUE(previous.extractBuffer().empty());
+	}
 }
