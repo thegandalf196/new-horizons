@@ -20079,17 +20079,17 @@
       "sha256": "9e41d55d216437db79c6f8edff48b7a1e419f6418facbd4375f931a2fa636f85"
     },
     "AI/Nullkiller2/Engine/PriorityEvaluator.cpp": {
-      "deferral": "AI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. Preserve normal resource/town/recruitment utility and current versus historical reward quotations, supported selection modes, capped resource arithmetic, legal hero visibility and actual-versus-estimated reward tests. Existing narrower obligations remain inherited.",
-      "inherited_deferral": "Keep deterministic eligibility, affordability and discounts in their shared owners; AI owns candidate policy and utility. Before further substantive growth, extract the next touched object-specific quote/command stage preserving actual buyer, current resources, iteration/command order, visibility, exactly-once reservation and source/RNG purity. Existing above-ceiling command/dispatcher debt must continue shrinking.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
+      "deferral": "AI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. This exact two-line routing exception keeps the new state-free aggregation in ConfluxAdventureRewards and grants no further growth allowance. Preserve ordinary object utility, current captured entitlements, native selection semantics, duplicate teaching and resource headroom through focused tests. Existing narrower obligations remain inherited.",
+      "inherited_deferral": "Keep deterministic eligibility, affordability and discounts in their shared owners; AI owns candidate policy and utility. Before further substantive growth, extract the next touched object-specific quote/command stage preserving actual buyer, current resources, iteration/command order, visibility, exactly-once reservation and source/RNG purity. Existing above-ceiling command/dispatcher debt must continue shrinking.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nAI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. Preserve normal resource/town/recruitment utility and current versus historical reward quotations, supported selection modes, capped resource arithmetic, legal hero visibility and actual-versus-estimated reward tests. Existing narrower obligations remain inherited.",
       "kind": "exception",
-      "lines": 1789,
+      "lines": 1791,
       "owner": "AI engineer",
-      "previous_review": "CLAUDE-ACADEMY-0942",
-      "rationale": "Extracts shared resource-to-Gold conversion and Academy specialty valuation into the cohesive AdventureSpecialtyRewards owner, then routes Damacon Water Wheel and Calid/Grindan pile specialty deltas through actual shared reward quotations. PriorityEvaluator shrinks 1810 to 1789 lines in this followup. Existing coarse ordinary reward values remain the utility baseline.",
-      "review": "IR-DUNGEON-AI-REWARDS-20261127",
+      "previous_review": "IR-DUNGEON-AI-REWARDS-20261127",
+      "rationale": "Adds one immediate read-only Wise Benefactor aggregate call outside the existing generic reward loop. The cohesive ConfluxAdventureRewards owner handles eligible teaching, reward selection, duplicate spells and ordered resource headroom. Existing Damacon and generic resource utility retain their paths. The central evaluator grows exactly two routing/accumulator lines, 1789 to 1791, while the new helper is 66 lines.",
+      "review": "IR-CONFLUX-LATE-AI-20261127",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8c2f9bb1ae4f0486a93ed8f0ef6dba56b13bfc127f5f0cfa8500e0f7f59592d8",
+      "sha256": "b0bbc9eb0f93c1e14ee8401e19ccd6ca2378682e1742ac5e7a535020626c814f",
       "inherited_rampart_deferral": "Before further upgrade-reward growth, extract getUpgradeArmyReward into the focused upgrade valuation boundary. Preserve bounded request counts versus full power and ordinary/saturation tests; no future file growth allowance. Prior stricter obligations remain in inherited_deferral, where present."
     },
     "AI/Nullkiller2/Engine/PriorityEvaluator.cpp::NK2AI::BuildThisEvaluationContextBuilder::void buildEvaluationContext(EvaluationContext & evaluationContext, Goals::TSubgoal task) const override#1": {
