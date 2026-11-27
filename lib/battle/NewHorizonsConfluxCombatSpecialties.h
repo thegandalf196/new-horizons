@@ -12,6 +12,8 @@ namespace newHorizonsConfluxCombat
 DLL_LINKAGE std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance &);
 DLL_LINKAGE bool passiveBonusesScale(const CGHeroInstance &);
 DLL_LINKAGE bool replacesGeneric(const CGHeroInstance *);
+DLL_LINKAGE std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback &,
+	const battle::Unit & source, const battle::Unit & primary, int jumps);
 DLL_LINKAGE int stormHeraldJumps(const CBattleInfoCallback &, const battle::Unit &);
 DLL_LINKAGE double damageMultiplier(const CBattleInfoCallback &, const BattleAttackInfo &);
 DLL_LINKAGE int earthshaperHealth(const CGHeroInstance *, int fallback);

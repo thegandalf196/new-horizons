@@ -12,6 +12,7 @@
 #include "../bonuses/Limiters.h"
 #include "../nativeRules/NativeRulePilots.h"
 #include <limits>
+#include <set>
 namespace newHorizonsConfluxCombat
 {
 namespace
@@ -21,6 +22,14 @@ bool confluxFamily(const battle::Unit & unit, const char * key)
 	const CreatureID base(CreatureID::decode(key));
 	return base.hasValue() && base.toCreature() && unit.unitType()
 		&& (unit.creatureId() == base || base.toCreature()->isMyDirectOrIndirectUpgrade(unit.unitType()));
+}
+int stormHeraldDistance(const battle::Unit & from, const battle::Unit & unit)
+{
+	int distance = std::numeric_limits<int>::max();
+	for(const auto origin : from.getHexes())
+		for(const auto hex : unit.getHexes())
+			distance = std::min<int>(distance, BattleHex::getDistance(origin, hex));
+	return distance;
 }
 int grown(int base, int percent, int level)
 {
@@ -92,6 +101,34 @@ int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & 
 	if(!rows || !rows->stormHerald || !confluxFamily(unit, "core:airElemental")) return 0;
 	const auto & row = *rows->stormHerald;
 	return std::min(row.maximumJumps, row.jumps + static_cast<int>(hero->level) / row.levelsPerAdditionalJump);
+}
+std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle,
+	const battle::Unit & source, const battle::Unit & primary, int jumps)
+{
+	std::vector<const battle::Unit *> result;
+	std::set<uint32_t> hit{primary.unitId()};
+	const battle::Unit * previous = &primary;
+	for(int jump = 0; jump < jumps; ++jump)
+	{
+		const battle::Unit * selected = nullptr;
+		int bestDistance = std::numeric_limits<int>::max();
+		for(const auto * target : battle.battleGetAllUnits(false))
+		{
+			if(!target || !target->alive() || target->isGhost() || target->isTurret() || target->isInvincible()
+				|| hit.contains(target->unitId()) || battle.battleGetOwner(target) == battle.battleGetOwner(&source)) continue;
+			const int distance = stormHeraldDistance(*previous, *target);
+			if(!selected || std::pair{distance, target->unitId()} < std::pair{bestDistance, selected->unitId()})
+			{
+				selected = target;
+				bestDistance = distance;
+			}
+		}
+		if(!selected) break;
+		hit.insert(selected->unitId());
+		result.push_back(selected);
+		previous = selected;
+	}
+	return result;
 }
 double damageMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)
 {
