@@ -72,8 +72,10 @@ bool requiresStrongholdSpecialtyFormat(const JsonNode & document)
 	};
 	if(claims(document))
 		return true;
-	return document.isStruct() && document["heroes"].isStruct()
-		&& claims(document["heroes"]["newHorizons"]);
+	if(!document.isStruct() || !document["heroes"].isStruct())
+		return false;
+	const auto & heroes = document["heroes"];
+	return claims(heroes["newHorizons"]) || claims(heroes["newHorizonsPerks"]);
 }
 
 void validateStrongholdSpecialtyRows(const JsonNode & row)

@@ -85,4 +85,7 @@ TEST(StrongholdSpecialtyRules, RecognizesNewCapturesAndPreservesHistoricalSpirit
 	JsonNode bookOnly;
 	bookOnly["startingSkills"]["startingBookReplacements"]["core:terek"]["to"].String() = "new-horizons:confusion";
 	EXPECT_TRUE(requiresStrongholdSpecialtyFormat(bookOnly));
+	JsonNode perkOverlay;
+	perkOverlay["heroes"]["newHorizonsPerks"] = bookOnly;
+	EXPECT_TRUE(requiresStrongholdSpecialtyFormat(perkOverlay));
 }
