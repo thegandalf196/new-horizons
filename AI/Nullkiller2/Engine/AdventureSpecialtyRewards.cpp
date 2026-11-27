@@ -51,14 +51,23 @@ int32_t waterWheelSpecialtyReward(const CGObjectInstance & object, const CGHeroI
 	const auto * rewardable = dynamic_cast<const Rewardable::Interface *>(&object);
 	if(!rules || !rules->goldSniffer || !rewardable)
 		return 0;
+	const auto available = rewardable->getAvailableRewards(hero, Rewardable::EEventType::EVENT_FIRST_VISIT);
 	int64_t result = 0;
-	for(const auto index : rewardable->getAvailableRewards(hero, Rewardable::EEventType::EVENT_FIRST_VISIT))
+	for(const auto index : available)
 	{
-		result += getResourcesGoldReward(newHorizonsHeroes::goldSnifferBonus(
+		const auto bonus = getResourcesGoldReward(newHorizonsHeroes::goldSnifferBonus(
 			rewardable->configuration.info.at(index).reward.resources, hero, object.ID));
+		if(rewardable->configuration.selectMode == Rewardable::SELECT_PLAYER)
+			result = std::max<int64_t>(result, bonus);
+		else
+			result += bonus;
 		if(rewardable->configuration.selectMode == Rewardable::SELECT_FIRST)
 			break;
 	}
+	// Native SELECT_RANDOM draws uniformly from matching rewards; appearance
+	// chances have already filtered configuration.info during object generation.
+	if(rewardable->configuration.selectMode == Rewardable::SELECT_RANDOM && !available.empty())
+		result /= available.size();
 	return static_cast<int32_t>(std::min<int64_t>(result, std::numeric_limits<int32_t>::max() - 1000));
 }
 }
