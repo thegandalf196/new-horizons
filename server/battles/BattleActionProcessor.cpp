@@ -4355,8 +4355,6 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	bsa.stackAttacked = def->unitId();
 
 	BattleAttackInfo bai(attackerState.get(), def, attack.distance, bat.shot(), dreadCavalryDamagePercent);
-	if(attack.rangedChainOrigin != BattleHex::INVALID)
-		bai.attackerPos = attack.rangedChainOrigin;
 	bai.voluntaryFlightDistance = secondary ? 0 : attack.voluntaryFlightDistance;
 	bai.secondaryAttack = secondary;
 	// Master Gunner's selected follow-up is a new attack action even though

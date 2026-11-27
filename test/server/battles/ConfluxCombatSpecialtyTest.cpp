@@ -228,3 +228,39 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldNearestDistanceIncludesBothOccupie
 	ASSERT_EQ(jump->bsa.size(), 1u);
 	EXPECT_EQ(jump->bsa.front().stackAttacked, behind->unitId());
 }
+
+TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideDoubleWideVictims)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
+	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(2, 5), 10, 1000);
+	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 5), 500, 100);
+	auto * adjacent = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 4), 500, 90);
+	ASSERT_TRUE(source && primary && adjacent);
+	ASSERT_TRUE(primary->doubleWide() && adjacent->doubleWide());
+	forceMaximumDamage(source);
+	effect(source, Bonus(BonusDuration::ONE_BATTLE, BonusType::NO_DISTANCE_PENALTY, BonusSource::OTHER, 1, BonusSourceID()));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(source));
+	BattleAttackInfo real(source, adjacent, 0, true);
+	const auto expected = battle()->calculateDmgRange(real).damage;
+	ASSERT_EQ(expected.min, expected.max);
+	ASSERT_GT(expected.min, 0);
+	// Reusing the visual origin invents a neighboring shooter and its physical
+	// adjacent-shot penalty, even though the actual shooter is still far away.
+	auto phantom = real;
+	phantom.attackerPos = primary->getPosition();
+	ASSERT_LT(battle()->calculateDmgRange(phantom).damage.max, expected.min);
+	const auto ammo = source->shots.available();
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	const auto jump = std::ranges::find_if(server.attacks, [](const BattleAttack & packet)
+		{ return packet.rangedChainOrigin != BattleHex::INVALID; });
+	ASSERT_NE(jump, server.attacks.end());
+	ASSERT_EQ(jump->bsa.size(), 1u);
+	EXPECT_EQ(jump->bsa.front().stackAttacked, adjacent->unitId());
+	EXPECT_EQ(jump->rangedChainOrigin, primary->getPosition());
+	EXPECT_EQ(jump->bsa.front().damageAmount, expected.min);
+	EXPECT_EQ(source->shots.available(), ammo - 1);
+}
