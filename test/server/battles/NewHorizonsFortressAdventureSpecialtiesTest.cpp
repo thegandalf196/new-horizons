@@ -72,6 +72,39 @@ TEST_F(FortressAdventureSpecialtiesTest, MendingChangesOnlyWonCombatStrategicCas
 	EXPECT_EQ(mending.newStackCounts.front().second, 52);
 	EXPECT_EQ(troop->save(), liveBefore);
 }
+TEST_F(FortressAdventureSpecialtiesTest, MendingDoesNotRestoreIntoAReplacedStrategicSlot)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:verdish", 1, false));
+	attackerSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:gnoll"), 100));
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	CStack * troop = nullptr;
+	for(auto * stack : battle()->getStacksIf([](const CStack *) { return true; }))
+		if(stack->unitSide() == BattleSide::ATTACKER && stack->unitSlot() == SlotID(0))
+			troop = const_cast<CStack *>(stack);
+	ASSERT_TRUE(troop);
+	injure(troop, 50LL * troop->getMaxHealth());
+	// Retain the original allocation while replacing the slot with a different army identity.
+	auto original = attackerSideHero->detachStack(SlotID(0));
+	ASSERT_TRUE(original);
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:gnoll"), 200));
+	CasualtiesAfterBattle ordinary(*battle(), BattleSide::ATTACKER, false);
+	CasualtiesAfterBattle replaced(*battle(), BattleSide::ATTACKER, true);
+	ASSERT_EQ(ordinary.newStackCounts.size(), 1);
+	ASSERT_EQ(replaced.newStackCounts.size(), 1);
+	EXPECT_EQ(replaced.newStackCounts.front().second, ordinary.newStackCounts.front().second);
+	attackerSideHero->setStackType(SlotID(0), creatureByName("core:pikeman"));
+	CasualtiesAfterBattle differentType(*battle(), BattleSide::ATTACKER, true);
+	ASSERT_EQ(differentType.newStackCounts.size(), 1);
+	EXPECT_EQ(differentType.newStackCounts.front().second, ordinary.newStackCounts.front().second);
+	auto replacement = attackerSideHero->detachStack(SlotID(0));
+	original->setType(creatureByName("core:pikeman"));
+	attackerSideHero->putStack(SlotID(0), std::move(original));
+	CasualtiesAfterBattle changedOriginalType(*battle(), BattleSide::ATTACKER, true);
+	ASSERT_EQ(changedOriginalType.newStackCounts.size(), 1);
+	EXPECT_EQ(changedOriginalType.newStackCounts.front().second, ordinary.newStackCounts.front().second);
+}
+
 TEST_F(FortressAdventureSpecialtiesTest, DiligentStudentAddsPermanentKnowledgeAtGainedLevelBoundary)
 {
 	specialist("core:tiva", 8, false);

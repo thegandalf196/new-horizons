@@ -2,6 +2,8 @@
 #pragma once
 #include "NewHorizonsCastleAdventureSpecialties.h"
 #include <optional>
+#include <memory>
+#include <vector>
 class JsonNode;
 struct Bonus;
 struct BonusSerializationContext;
@@ -36,6 +38,7 @@ struct DLL_LINKAGE FortressSpecialtyRules
 	std::optional<DiligentStudentRules> diligentStudent;
 	bool operator==(const FortressSpecialtyRules &) const = default;
 };
+DLL_LINKAGE std::vector<std::shared_ptr<Bonus>> stoneGazeBaseCreatureBonuses(const CGHeroInstance &);
 DLL_LINKAGE void validateFortressSpecialtyRows(const JsonNode &);
 DLL_LINKAGE FortressSpecialtyRules fortressSpecialtyRules(const JsonNode &);
 DLL_LINKAGE const FortressSpecialtyRules * fortressRules(const CGHeroInstance *, const char *);

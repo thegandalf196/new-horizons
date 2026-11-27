@@ -6,6 +6,10 @@
 #include "NewHorizonsLevelScaledRows.h"
 #include "CHero.h"
 #include "../../bonuses/Bonus.h"
+#include "../../bonuses/BonusParameters.h"
+#include "../../bonuses/Limiters.h"
+#include "../../nativeRules/NativeRulePilots.h"
+#include "../../CCreatureHandler.h"
 #include "../../bonuses/BonusSerializationContext.h"
 #include "../../battle/NewHorizonsAttackControllers.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -121,6 +125,23 @@ void validateFortressBonusSerialization(const Bonus & bonus, BonusSerializationC
 bool fortressLevelScaling(const CGHeroInstance * hero)
 {
 	return hero && hero->compiledDevelopment() && hero->compiledDevelopment()->fortressSpecialties.levelScaling;
+}
+std::vector<std::shared_ptr<Bonus>> stoneGazeBaseCreatureBonuses(const CGHeroInstance & hero)
+{
+	const auto * rules = fortressRules(&hero, "core:alkin");
+	if(!rules || !rules->stoneGaze)
+		return {};
+	const auto family = CreatureID(CreatureID::decode("core:gorgon"));
+	Bonus bonus(BonusDuration::PERMANENT, BonusType::COMBAT_EVENT_TRIGGER, BonusSource::HERO_SPECIAL,
+		0, BonusSourceID(hero.getHeroTypeID()), BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare"))));
+	bonus.stacking = "new-horizons:fortress-specialty:stone-gaze";
+	// Mighty Gorgons already own the native 10% event. The base form receives
+	// only this zero-base event so its chance is exactly Alkin's captured rider.
+	bonus.limiter = std::make_shared<CCreatureTypeLimiter>(*family.toCreature(), false);
+	JsonNode parameters;
+	parameters["situation"].String() = "melee";
+	bonus.parameters = std::make_shared<BonusParameters>(parameters);
+	return {nativeRules::prepareFamilySpecialtyBonus(bonus)};
 }
 int stoneGazeBonusBasisPoints(const CGHeroInstance * hero)
 {

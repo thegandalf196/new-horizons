@@ -4,6 +4,11 @@
 #include "../../../lib/battle/NewHorizonsSpecialtyEvents.h"
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../../../lib/CRandomGenerator.h"
+#include "../../../lib/callback/GameRandomizer.h"
+#include "../../../lib/combatScripts/ICombatEventScript.h"
+#include "../../../server/battles/BattleProcessor.h"
+#include <cmath>
 #include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -126,3 +131,42 @@ TEST_F(FortressCombatTest, EvasiveFlightPreservesFractionalPerHexProtection)
 	counter.defenderVoluntaryTravelDistance = 3;
 	EXPECT_DOUBLE_EQ(newHorizonsSpecialtyEvents::retaliationReduction(*battle(), counter), 9.27);
 }
+
+
+namespace
+{
+class FortressStoneGazeEventTest : public FortressCombatTest,
+	public ::testing::WithParamInterface<std::tuple<bool, bool>>
+{};
+}
+TEST_P(FortressStoneGazeEventTest, NativeAfterAttackEventUsesOneCapturedGorgonChance)
+{
+	const auto [upgraded, captured] = GetParam();
+	if(!captured)
+		stripped.push_back("stoneGaze");
+	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
+	auto * actor = place(BattleSide::ATTACKER, upgraded ? "core:mightyGorgon" : "core:gorgon",
+		BattleHex(3, 5), 1000, 100);
+	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100000, 10);
+	ASSERT_TRUE(actor && target);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	const double probability = (upgraded ? 0.10 : 0.0) + (captured ? 0.055 : 0.0);
+	constexpr int seed = 1337;
+	CRandomGenerator expected(seed);
+	const int cap = static_cast<int>(std::ceil(actor->getCount() * probability));
+	const int killed = std::min(expected.nextBinomialInt(actor->getCount(), probability), cap);
+	const auto before = target->getCount();
+	gameHandler->randomizer->setSeed(seed);
+	gameHandler->battles->processBattleEventTriggers(*battle(), CombatEventType::AFTER_ATTACK, actor, target);
+	const auto casts = server.castsOf(SpellID::DEATH_STARE);
+	if(killed == 0)
+		EXPECT_TRUE(casts.empty());
+	else
+	{
+		ASSERT_EQ(casts.size(), 1);
+		EXPECT_EQ(casts.front().killed, static_cast<uint32_t>(killed));
+	}
+	EXPECT_EQ(target->getCount(), before - killed);
+}
+INSTANTIATE_TEST_SUITE_P(GorgonFormsAndCaptures, FortressStoneGazeEventTest,
+	::testing::Combine(::testing::Bool(), ::testing::Bool()));

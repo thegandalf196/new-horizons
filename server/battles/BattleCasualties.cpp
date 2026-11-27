@@ -109,9 +109,11 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 		else if(stConst->base && !army->slotEmpty(st->unitSlot()))
 		{
 			const int survivors = st->alive() ? static_cast<int>(st->getCount()) : 0;
-			const int restored = wonCombat ? newHorizonsHeroes::mendingRestoredCreatures(
+			const auto * current = army->getStackPtr(st->unitSlot());
+			const bool originalSlot = current == stConst->base && current->getId() == st->creatureId();
+			const int restored = wonCombat && originalSlot ? newHorizonsHeroes::mendingRestoredCreatures(
 				battle.battleGetFightingHero(sideInBattle), st->creatureId(),
-				static_cast<int>(army->getStackCount(st->unitSlot())), survivors) : 0;
+				st->unitBaseAmount(), survivors) : 0;
 			const int finalCount = survivors + restored;
 			logGlobal->debug("Count: %d; base count: %d; Mending: %d", survivors, army->getStackCount(st->unitSlot()), restored);
 			if(finalCount == 0)
