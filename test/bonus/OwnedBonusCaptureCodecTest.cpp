@@ -471,6 +471,7 @@ TEST(OwnedBonusCaptureCodecTest, ConfluxScalingMarkerRequiresItsOwnSemanticEpoch
 	const auto current = capabilities(epoch);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
 	JsonNode captured;
+	captured["revisedSpecialties"]["version"].Integer() = 1;
 	captured["revisedSpecialties"]["confluxLevelScaling"]["enabled"].Bool() = true;
 	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured, current));
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured,
