@@ -405,6 +405,8 @@ public:
 	bool battleIsUnitBlocked(const battle::Unit * unit) const; //returns true if there is neighboring enemy stack
 	battle::Units battleAdjacentUnits(const battle::Unit * unit) const;
 
+	/// Attacker-side base range before target defenses, with no RNG or mutations.
+	virtual DamageRange battleAttackBaseDamageRange(const BattleAttackInfo & info) const;
 	virtual DamageEstimation calculateDmgRange(const BattleAttackInfo & info) const;
 	/// Optional immutable AI probe inputs. The default/native world has none;
 	/// caller must discard preparation before any branch mutation.

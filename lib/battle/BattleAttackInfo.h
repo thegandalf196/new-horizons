@@ -10,6 +10,7 @@
 #pragma once
 
 #include "BattleHex.h"
+#include <cstdint>
 
 namespace battle
 {
@@ -25,6 +26,8 @@ struct DLL_LINKAGE BattleAttackInfo
 	BattleHex attackerPos;
 	BattleHex defenderPos;
 
+	/// Already sampled attacker base, including count and Leadership. -1 keeps ordinary sampling.
+	int64_t sampledBaseDamage = -1;
 	int chargeDistance = 0;
 	/// Actual voluntary flight for this exact first blow; unknown, forced or teleported travel is zero.
 	/// Simulation and detached callers must supply validated movement facts, never infer this from distance.

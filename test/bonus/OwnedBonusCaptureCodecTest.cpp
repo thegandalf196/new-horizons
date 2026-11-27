@@ -148,6 +148,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_SORCERY_RETIREMENT
 		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
+		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
 	else if(Version::CURRENT >= Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS
 		&& Version::CURRENT <= Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);

@@ -14,6 +14,8 @@
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../battle/NewHorizonsStrongholdCombatSpecialties.h"
 #include "../battle/StrongholdArmyCasualties.h"
+#include "SpellLearningState.h"
+#include "../battle/NewHorizonsEarthsinger.h"
 #include "../battle/SpellPointBattleTransitions.h"
 #include "../battle/NewHorizonsFocusMagic.h"
 #include "../battle/BattleRecallAnchors.h"
@@ -610,14 +612,7 @@ void GameStatePackVisitor::visitHeroVisitCastle(HeroVisitCastle & pack)
 
 void GameStatePackVisitor::visitChangeSpells(ChangeSpells & pack)
 {
-	CGHeroInstance *hero = gs.getHero(pack.hid);
-
-	if(pack.learn)
-		for(const auto & sid : pack.spells)
-			hero->addSpellToSpellbook(sid);
-	else
-		for(const auto & sid : pack.spells)
-			hero->removeSpellFromSpellbook(sid);
+	applySpellLearning(gs, pack);
 }
 
 void GameStatePackVisitor::visitSetResearchedSpells(SetResearchedSpells & pack)
@@ -3375,7 +3370,7 @@ void GameStatePackVisitor::visitBattleSetStackProperty(BattleSetStackProperty & 
 		{
 			stack->removeBonusesRecursive(Selector::type()(BonusType::BIND_EFFECT).And(CSelector([](const Bonus * bonus)
 			{
-				return bonus && !newHorizonsSerpentsEmbrace::isMarker(*bonus);
+				return bonus && !newHorizonsSerpentsEmbrace::isMarker(*bonus) && !newHorizonsEarthsinger::isQuicksandHold(bonus);
 			})));
 			break;
 		}

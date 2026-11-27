@@ -10,6 +10,7 @@
 #pragma once
 #include "spells/AutomaticHeroCast.h"
 #include "battle/NewHorizonsAerialSupremacy.h"
+#include "battle/AttackBaseDamageRoll.h"
 #include <array>
 #include "BattlePetrifyingBlood.h"
 #include "DreadCavalryAction.h"
@@ -169,6 +170,8 @@ class BattleActionProcessor : boost::noncopyable
 		int defenderVoluntaryTravelDistance = 0; // Matching ordinary retaliation only.
 		int64_t * hostileCreatureKills = nullptr; // Action-local normal-sequence receipt, never passed to Barrage.
 		bool heroVolley = false; // Orrin's Volley Command shot: never provokes Counterfire.
+		BattleHex rangedChainOrigin = BattleHex::INVALID;
+		std::optional<AttackBaseDamageRoll> * sharedBaseRoll = nullptr;
 	};
 
 	/// Action-local accounting for Rain of Arrows. The original primary footprint
@@ -185,6 +188,17 @@ class BattleActionProcessor : boost::noncopyable
 		const CStack * defender, const AttackDescriptor & attack) const;
 	bool admitAttack(const CBattleInfoCallback & battle, const CStack * attacker,
 		const CStack * defender, const AttackDescriptor & attack);
+	struct StormHeraldJump
+	{
+		uint32_t target = 0;
+		BattleHex origin;
+		BattleHex impact;
+	};
+	std::vector<StormHeraldJump> prepareStormHeraldHits(const CBattleInfoCallback &, BattleAttack &,
+		std::shared_ptr<battle::CUnitState>, CombatEventPayload &, const CStack & primary, int jumps,
+		const AttackDescriptor &, std::array<bool, 2> &, battleConsecratedArms::AttackContext &) const;
+	void publishStormHeraldStrike(const CBattleInfoCallback &, BattleAttack &,
+		const std::vector<StormHeraldJump> &, bool harvested);
 	void performOrdinaryRangedRetaliation(const CBattleInfoCallback & battle,
 		const CStack * retaliator, const CStack * shooter);
 	bool tryAerialRetaliation(const CBattleInfoCallback & battle, const CStack * griffin, const CStack * shooter);

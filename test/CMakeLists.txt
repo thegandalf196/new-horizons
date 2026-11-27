@@ -168,6 +168,7 @@ set(test_SRCS
 		server/battles/LongReachRetaliationPreviewTest.cpp
 		server/battles/StrongholdCombatSpecialtyTest.cpp
 		server/battles/StrongholdRetainedGrowthTest.cpp
+		server/battles/ConfluxCombatSpecialtyTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
 		server/battles/StaffbreakerCombatTest.cpp
 		server/battles/StrongholdVictoryRewardsTest.cpp
@@ -229,6 +230,7 @@ set(test_SRCS
 		../tools/native/SaveParityCoverage.cpp
 		serializer/BattleUnitStateCompatibilityTest.cpp
 		serializer/BattlePacketReceiptCompatibilityTest.cpp
+		serializer/RangedChainOriginSerializationTest.cpp
 		serializer/QuestLegacyBorderSerializationTest.cpp
  		CVcmiTestConfig.cpp
  		JsonComparer.cpp
@@ -255,6 +257,8 @@ set(test_SRCS
 		battle/NewHorizonsBattleFormHealthTest.cpp
  		battle/CBattleInfoCallbackTest.cpp
 		battle/NecropolisCombatSpecialtiesTest.cpp
+		nativeDamage/AttackBaseDamageRollTest.cpp
+		battle/AttackBaseDamageRangeTest.cpp
 		battle/CHealthTest.cpp
 		battle/CHealthValueContextTest.cpp
 		battle/FocusMagicValueStateTest.cpp
@@ -477,6 +481,7 @@ set(test_SRCS
 		hero/NewHorizonsHoardedPowerTest.cpp
 		hero/NewHorizonsDungeonAdventureSpecialtiesTest.cpp
 		hero/NewHorizonsFortressRulesTest.cpp
+		hero/ConfluxAdventureSpecialtiesTest.cpp
 	hero/NewHorizonsValidatedPerkRulesTest.cpp
 	hero/NewHorizonsPerkOperationTest.cpp
 	hero/PerkInitializationReference.cpp
@@ -608,6 +613,7 @@ set(test_SRCS
 		server/battles/NewHorizonsStunLifetimeTest.cpp
 		client/PoisonPresentationTest.cpp
 		client/ThunarRangedPresentationTest.cpp
+		client/StormHeraldRangedPresentationTest.cpp
 		server/battles/StoneboundPeriodicDamageTest.cpp
 		server/NewHorizonsGoldStandardUpgradeTest.cpp
 		server/battles/NewHorizonsCreatureSpecialtyCapabilityTest.cpp
@@ -743,6 +749,7 @@ set(test_SRCS
 		server/battles/NewHorizonsPursuitMarchTest.cpp
 		server/battles/NewHorizonsCutpurseCompletionTest.cpp
 		server/battles/NewHorizonsRunningStartTest.cpp
+		server/battles/ConfluxAdventureCompletionTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp
 		server/battles/NewHorizonsNecromancyCombatTest.cpp
 		server/battles/NewHorizonsElementalConvergenceTest.cpp
@@ -806,6 +813,7 @@ set(test_SRCS
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsZubinSpellcraftTest.cpp
 		server/battles/NewHorizonsFortressAdventureSpecialtiesTest.cpp
+		server/battles/NewHorizonsConfluxSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsCrossSchoolFormulaTest.cpp
 		server/battles/NewHorizonsDefensiveSpecialtyTest.cpp
 		server/battles/NewHorizonsOffensiveSpecialtyTest.cpp

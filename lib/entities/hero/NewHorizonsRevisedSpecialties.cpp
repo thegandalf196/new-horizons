@@ -6,6 +6,8 @@
 #include "NewHorizonsRevisedSpecialties.h"
 #include "NewHorizonsNecropolisRetainedSpecialties.h"
 #include "NewHorizonsNecropolisCombatSpecialties.h"
+#include "NewHorizonsConfluxSpecialties.h"
+#include "../../battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "NewHorizonsCastleAdventureSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
@@ -65,7 +67,7 @@ struct ScaledCoefficient
 
 constexpr int UNCAPPED = 1000000;
 // Coefficients the 2026-11-20 faction tables put on the level rule.
-constexpr std::array<ScaledCoefficient, 27> scaledCoefficients{{
+constexpr std::array<ScaledCoefficient, 31> scaledCoefficients{{
 	{"relentlessBarrageDamagePercent", Growth::PercentOfBase, 0, UNCAPPED}, // Valeska
 	{"shieldAndSwordPhysicalReductionPercent", Growth::PercentOfBase, 0, 75}, // Sorsha
 	{"pointBlankShotDamageBonusPercent", Growth::PercentOfBase, 0, UNCAPPED}, // Christian
@@ -92,6 +94,10 @@ constexpr std::array<ScaledCoefficient, 27> scaledCoefficients{{
 	{"stormWingsDefenseIgnorePercent", Growth::PerLevel, 1, 50},
 	{"gnollHarriersDamagePercent", Growth::PercentOfBase, 0, UNCAPPED},
 	{"evasiveFlightReductionPercentPerHex", Growth::PercentOfBase, 0, 75},
+	{"prismaticScreenReductionPercent", Growth::PercentOfBase, 0, 75},
+	{"prismaticVanguardPhysicalDamagePercent", Growth::PercentOfBase, 0, UNCAPPED},
+	{"emberbrandDamagePercent", Growth::PercentOfBase, 0, UNCAPPED},
+	{"maximumHealthPercent", Growth::PercentOfBase, 0, UNCAPPED},
 	{"packPursuitSpeed", Growth::PerTenLevels, 1, UNCAPPED} // Fiona: +5 Speed, +1 per 10 levels
 }};
 
@@ -114,7 +120,10 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"almsOfTheFaithful", "useTheGround", "elusive", "patroness", "giantSlayer", "livingRemedy", "sorceressOfEnroth",
 		"brittle", "againstTheOdds", "perfectMount", "treantmoot", "forestAmbush", "hardened", "spoilsOfAlchemy",
 		"practiceMakesPerfect", "wellspringOfWealth", "stormLord", "serpentsEmbraceBound", "goldStandardDiscount",
-		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling"});
+		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling", "stormHerald", "avleesGift", "childOfFlame",
+		"stonecallerGrowth", "undertowGrowth", "earthshaper", "livingInfernoGrowth",
+		"risingTideGrowth", "wallOfFlame", "earthsinger", "battleTested",
+		"wiseBenefactor", "goldNose"});
 	detail::require(detail::integer(row["version"], 1, 1), "revised specialty version");
 	if(row.Struct().contains("levelScaling"))
 	{
@@ -138,6 +147,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 	validateDungeonSpecialtyRows(row);
 	validateStrongholdSpecialtyRows(row);
 	validateFortressSpecialtyRows(row);
+	validateConfluxSpecialtyRows(row);
 }
 
 bool isRetiredRevisedSpecialtyRow(std::string_view row)
@@ -222,6 +232,10 @@ std::string levelScalingDescription(const SpecialtyLevelScaling & scaling, std::
 
 int levelScaledOrdinaryValue(const CGHeroInstance & hero, std::string_view coefficient, int authored)
 {
+	if(coefficient == "maximumHealthPercent" && newHorizonsHeroes::confluxRules(&hero, "core:erdamon"))
+		return newHorizonsConfluxCombat::earthshaperHealth(&hero, authored);
+	if(coefficient == "undertowDefensePerAttack") return newHorizonsConfluxCombat::undertowDefense(&hero, authored);
+	if(coefficient == "risingTideCreaturesPerRound") return newHorizonsConfluxCombat::risingTideGrowth(&hero, authored);
 	if(!hero.getHeroType() || !ordinaryLevelScalingEnabled(hero, hero.getHeroType()->getJsonKey(), coefficient))
 		return authored;
 	const auto & scaling = hero.compiledDevelopment()->levelScaling;
@@ -232,6 +246,11 @@ int levelScaledOrdinaryValue(const CGHeroInstance & hero, std::string_view coeff
 
 void refreshLevelScaledSpecialtyBonus(CGHeroInstance & hero)
 {
+	if(newHorizonsConfluxCombat::passiveBonusesScale(hero))
+	{
+		hero.refreshCreatureLineSpecialtyBonuses(true);
+		return;
+	}
 	const bool bloodScentScaling = bloodScentUsesPermille(hero);
 	if(!hero.compiledDevelopment()->levelScaling && !bloodScentScaling)
 		return;
@@ -304,7 +323,7 @@ bool revisedSpecialtyRetiresHistorical(const CGHeroInstance & hero)
 {
 	return castleSpecialtyRetiresHistorical(hero) || retiresHistoricalCastleSpecialty(hero)
 		|| rampartSpecialtyRetiresHistorical(hero) || academySpecialtyRetiresHistorical(hero) || infernoSpecialtyRetiresHistorical(hero)
-		|| necropolisCombatRetiresHistorical(hero) || dungeonSpecialtyRetiresHistorical(hero) || strongholdSpecialtyRetiresHistorical(hero) || fortressSpecialtyRetiresHistorical(hero);
+		|| necropolisCombatRetiresHistorical(hero) || dungeonSpecialtyRetiresHistorical(hero) || strongholdSpecialtyRetiresHistorical(hero) || fortressSpecialtyRetiresHistorical(hero) || confluxSpecialtyRetiresHistorical(hero);
 }
 
 bool benefitsFromStewardship(const CGHeroInstance & hero, const CGTownInstance & town)

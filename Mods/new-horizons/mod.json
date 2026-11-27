@@ -3180,6 +3180,74 @@
 						"core:tyraxor": true,
 						"core:vey": true
 					},
+					"battleTested": {
+						"spellPowerPerVictory": 1,
+						"maximumSpellPowerPerLevel": 2
+					},
+					"wiseBenefactor": {
+						"goldPerSpellLevel": 250,
+						"goldBonusPercentPerLevel": 5
+					},
+					"goldNose": {
+						"baseGoldBonusPermille": 500,
+						"goldBonusPermillePerLevel": 25,
+						"maximumGoldBonusPermille": 1000
+					},
+					"wallOfFlame": {
+						"damagePercentPerLevel": 3,
+						"maximumDamagePercent": 60,
+						"extraRounds": 1
+					},
+					"earthsinger": {
+						"potencyPercentPerLevel": 3,
+						"maximumPotencyPercent": 60,
+						"quicksandHoldRounds": 1,
+						"levelsPerAdditionalHoldRound": 10,
+						"maximumQuicksandHoldRounds": 3
+					},
+					"stormHerald": {
+						"shots": 12,
+						"jumps": 1,
+						"levelsPerAdditionalJump": 10,
+						"maximumJumps": 3
+					},
+					"avleesGift": {
+						"baseProtectionPercent": 10,
+						"protectionPercentPerLevel": 1,
+						"maximumProtectionPercent": 30,
+						"retaliations": 1,
+						"levelsPerAdditionalRetaliation": 10,
+						"maximumRetaliations": 3,
+						"speed": 1,
+						"damagePercent": 15,
+						"percentOfBasePerLevel": 3
+					},
+					"childOfFlame": {
+						"firebirdRebirthPercent": 20,
+						"phoenixBonusPercentPerLevel": 1,
+						"maximumPhoenixBonusPercent": 20
+					},
+					"stonecallerGrowth": {
+						"damagePercentPerLevel": 1,
+						"maximumDamagePercent": 30
+					},
+					"undertowGrowth": {
+						"defensePerHit": 1,
+						"increasedDefensePerHit": 2,
+						"increasedLevel": 15
+					},
+					"earthshaper": {
+						"healthPercent": 20,
+						"defense": 2,
+						"percentOfBasePerLevel": 3
+					},
+					"livingInfernoGrowth": {
+						"percentOfBasePerLevel": 3
+					},
+					"risingTideGrowth": {
+						"creaturesPerRound": 1,
+						"levelsPerAdditionalCreature": 10
+					},
 					"staffbreaker": {
 						"efficiencyPercent": 10,
 						"efficiencyPercentPerLevel": 1,
@@ -3877,6 +3945,26 @@
 				"startingSkills": {
 					"startingPerksPolicyVersion": 4,
 					"startingBookReplacements": {
+						"core:brissa": {
+							"from": "new-horizons:focusMagic",
+							"to": "core:lightningBolt"
+						},
+						"core:ciele": {
+							"from": "core:magicArrow",
+							"to": "core:iceBolt"
+						},
+						"core:labetha": {
+							"from": "core:stoneSkin",
+							"to": "core:earthquake"
+						},
+						"core:inteus": {
+							"from": "core:bloodlust",
+							"to": "core:fireball"
+						},
+						"core:aenain": {
+							"from": "core:disruptingRay",
+							"to": "new-horizons:regeneration"
+						},
 						"core:alamar": {
 							"from": "core:resurrection",
 							"to": "new-horizons:plague"
@@ -4808,14 +4896,14 @@
 						],
 						"core:fiur": [
 							{
-								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalAttunement"
+								"skill": "new-horizons:offense",
+								"perk": "new-horizons:offense.pursuit"
 							}
 						],
 						"core:kalt": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.swiftRebirth"
+								"perk": "new-horizons:elementalRebirth.elementalAttunement"
 							}
 						],
 						"core:luna": [
@@ -4826,14 +4914,14 @@
 						],
 						"core:brissa": [
 							{
-								"skill": "new-horizons:natureMagic",
-								"perk": "new-horizons:natureMagic.herbalist"
+								"skill": "new-horizons:havocMagic",
+								"perk": "new-horizons:havocMagic.stormcaller"
 							}
 						],
 						"core:ciele": [
 							{
-								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalConduit"
+								"skill": "new-horizons:havocMagic",
+								"perk": "new-horizons:havocMagic.cryomancer"
 							}
 						],
 						"core:labetha": [
@@ -4844,8 +4932,8 @@
 						],
 						"core:inteus": [
 							{
-								"skill": "new-horizons:havocMagic",
-								"perk": "new-horizons:havocMagic.pyromancer"
+								"skill": "new-horizons:elementalRebirth",
+								"perk": "new-horizons:elementalRebirth.elementalConduit"
 							}
 						],
 						"core:aenain": [
@@ -4856,14 +4944,14 @@
 						],
 						"core:gelare": [
 							{
-								"skill": "new-horizons:estates",
-								"perk": "new-horizons:estates.taxCollector"
+								"skill": "new-horizons:learning",
+								"perk": "new-horizons:learning.scholar"
 							}
 						],
 						"core:grindan": [
 							{
 								"skill": "new-horizons:estates",
-								"perk": "new-horizons:estates.taxCollector"
+								"perk": "new-horizons:estates.supervisor"
 							}
 						],
 						"core:sirMullich": [
@@ -6637,7 +6725,7 @@
 									"rank": 1
 								},
 								{
-									"skill": "new-horizons:natureMagic",
+									"skill": "new-horizons:havocMagic",
 									"rank": 1
 								}
 							]
@@ -6697,7 +6785,7 @@
 									"rank": 1
 								},
 								{
-									"skill": "new-horizons:estates",
+									"skill": "new-horizons:learning",
 									"rank": 1
 								}
 							]
@@ -14311,6 +14399,8 @@
 		"new-horizons.muster.externalTargetUsed": "Muster already used at this dwelling",
 		"new-horizons.muster.externalRecruiterNote": "Choose one owned external Core dwelling to reinforce.",
 		"new-horizons.muster.noExternalTargets": "No legal Core recruit is available in this external dwelling.",
+		"new-horizons.conflux.battleTested.victory": "%s gains %d permanent Spell Power from Battle-Tested.",
+		"new-horizons.conflux.goldNose.pickup": "Gold Nose adds %d Gold.",
 		"new-horizons.command.name": "Command",
 		"new-horizons.command.value": "Command %COMMAND%",
 		"new-horizons.command.description": "Command unlocks army slots and enhancement milestones. It is never spent and imposes no creature-count budget within a legal stack.",
