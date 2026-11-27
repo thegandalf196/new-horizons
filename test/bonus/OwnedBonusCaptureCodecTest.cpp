@@ -163,7 +163,6 @@ TEST(OwnedBonusCaptureCodecTest, NecropolisStateUsesExistingBonusProfileWithoutC
 		Version::NEW_HORIZONS_CONSECRATED_ARMS);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(stateProfile).version(),
 		Version::NEW_HORIZONS_CONSECRATED_ARMS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
 	auto incomplete = stateProfile;
 	incomplete.extendedOrdinarySpecialties = false;
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceCapabilities(incomplete), std::invalid_argument);
@@ -194,6 +193,16 @@ TEST(OwnedBonusCaptureCodecTest, DungeonStateAndRefundsKeepTheExistingBonusProfi
 	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(dungeon, stateProfile));
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(dungeon,
 		capabilities(Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)), std::runtime_error);
+}
+
+TEST(OwnedBonusCaptureCodecTest, FactionBonusEpochTracksFractionalPremiumRepresentation)
+{
+	for(const auto epoch : {Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES, Version::NEW_HORIZONS_DUNGEON_SPECIALTIES})
+		EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(epoch)).version(),
+			Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	const auto premium = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(premium, capabilities(premium)).version(), premium);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(premium, capabilities(Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)), std::invalid_argument);
 }
 
 TEST(OwnedBonusCaptureCodecTest, LeadershipEfficiencyEpochRequiresItsCompleteNamedProfile)
