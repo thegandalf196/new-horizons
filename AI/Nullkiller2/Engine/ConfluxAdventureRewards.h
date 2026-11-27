@@ -2,8 +2,8 @@
 #pragma once
 #include "../../../lib/ResourceSet.h"
 class CGHeroInstance;
-namespace Rewardable { struct Reward; }
+class CGObjectInstance;
 namespace NK2AI
 {
-int32_t wiseBenefactorTeachingReward(const CGHeroInstance * hero, const Rewardable::Reward & reward, TResource gold);
+int32_t wiseBenefactorTeachingReward(const CGHeroInstance * hero, const CGObjectInstance & object, TResource gold);
 }

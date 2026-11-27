@@ -737,9 +737,9 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 			auto & info = rewardable->configuration.info[index];
 
 			goldReward += getResourcesGoldReward(info.reward.visitResources(hero, target->ID));
-			goldReward += wiseBenefactorTeachingReward(hero, info.reward, aiNk->cc->getResourceAmount()[EGameResID::GOLD]);
 		}
 
+		goldReward += wiseBenefactorTeachingReward(hero, *target, aiNk->cc->getResourceAmount()[EGameResID::GOLD]);
 		return static_cast<int32_t>(std::min<int64_t>(goldReward, std::numeric_limits<int32_t>::max()));
 	}
 
