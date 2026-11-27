@@ -56,6 +56,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_WARCAST: // Order snapshot fields and captured rules only.
 	case Version::NEW_HORIZONS_MARCH_LEFT: // Plain stack state and a packet flag only.
 	case Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES: // Side state, casualty provenance and captured rules only.
+	case Version::NEW_HORIZONS_DUNGEON_SPECIALTIES: // Side snapshots, refunds and captured rules only.
 		profile = Version::NEW_HORIZONS_CONSECRATED_ARMS;
 		break;
 	default:
@@ -74,6 +75,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 	// Family rules and unit/side state do not change the Bonus clone layout.
 	auto bonusCapabilities = capabilities;
 	bonusCapabilities.necropolisSpecialties = false;
+	bonusCapabilities.dungeonSpecialties = false;
 	Version version;
 	// Explicit known epochs, independent of which writer epoch CURRENT selects.
 	if(bonusCapabilities == Context::fromHandler(CodecFeatures{Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES}))

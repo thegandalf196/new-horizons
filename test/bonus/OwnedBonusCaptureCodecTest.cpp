@@ -147,7 +147,7 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
 	else if(Version::CURRENT >= Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS
-		&& Version::CURRENT <= Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
+		&& Version::CURRENT <= Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
 	else
 		EXPECT_THROW(OwnedBonusCaptureCodec::current(), std::invalid_argument);
@@ -176,6 +176,23 @@ TEST(OwnedBonusCaptureCodecTest, NecropolisStateUsesExistingBonusProfileWithoutC
 	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(necropolis, stateProfile));
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(necropolis,
 		capabilities(Version::NEW_HORIZONS_CONSECRATED_ARMS)), std::runtime_error);
+}
+
+TEST(OwnedBonusCaptureCodecTest, DungeonStateAndRefundsKeepTheExistingBonusProfile)
+{
+	const auto epoch = Version::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+	const auto stateProfile = capabilities(epoch);
+	ASSERT_TRUE(stateProfile.dungeonSpecialties);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, stateProfile).version(),
+		Version::NEW_HORIZONS_CONSECRATED_ARMS);
+	JsonNode dungeon;
+	dungeon["revisedSpecialties"]["version"].Integer() = 1;
+	dungeon["revisedSpecialties"]["ironAndShadow"]["damagePercent"].Integer() = 10;
+	dungeon["revisedSpecialties"]["ironAndShadow"]["damagePercentPerLevel"].Integer() = 1;
+	dungeon["revisedSpecialties"]["ironAndShadow"]["maximumDamagePercent"].Integer() = 30;
+	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(dungeon, stateProfile));
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(dungeon,
+		capabilities(Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)), std::runtime_error);
 }
 
 TEST(OwnedBonusCaptureCodecTest, LeadershipEfficiencyEpochRequiresItsCompleteNamedProfile)

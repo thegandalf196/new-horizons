@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../../lib/GameSettings.h"
+#include "../../lib/serializer/CMemorySerializer.h"
+#include <string_view>
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/filesystem/ResourcePath.h"
@@ -49,4 +52,38 @@ TEST(DungeonSpecialtyRules, CapturedRowsRequireDungeonFormatAndRejectInvalidBoun
 	raw = dungeonAuthoredRules();
 	raw["revisedSpecialties"]["crystallizedMana"]["minimumManaPerCrystalPermille"].Integer() = 30000;
 	EXPECT_THROW(newHorizonsHeroes::validateRevisedSpecialtiesSerialization(raw), std::runtime_error);
+}
+
+TEST(DungeonSpecialtyRules, BothWorldHeroContainersPreserveTheDungeonFormatClaim)
+{
+	const auto raw = dungeonAuthoredRules();
+	for(const auto * key : {"newHorizons", "newHorizonsPerks"})
+	{
+		JsonNode overlay;
+		overlay["heroes"][key] = raw;
+		EXPECT_TRUE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(overlay));
+	}
+}
+
+TEST(DungeonSpecialtyRules, EachNewStartingBookRefusesThePreviousWriterBeforeItsPrefix)
+{
+	for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer"})
+	{
+		auto raw = dungeonAuthoredRules();
+		for(const auto * key : {"goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder",
+			"mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting"})
+			raw["revisedSpecialties"].Struct().erase(key);
+		for(const auto * key : {"core:alamar", "core:jeddite", "core:deemer"})
+			if(std::string_view(key) != hero)
+				raw["startingSkills"]["startingBookReplacements"].Struct().erase(key);
+		ASSERT_TRUE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(raw)) << hero;
+		GameSettings settings;
+		settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, raw);
+		CMemorySerializer old;
+		old.oser.version = ESerializationVersion::NEW_HORIZONS_NECROPOLIS_SPECIALTIES;
+		EXPECT_THROW(settings.serialize(old.oser), std::runtime_error) << hero;
+		EXPECT_TRUE(old.extractBuffer().empty()) << hero;
+		raw["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
+		EXPECT_FALSE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(raw)) << hero;
+	}
 }

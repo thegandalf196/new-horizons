@@ -49,7 +49,14 @@ bool requiresDungeonSpecialtyFormat(const JsonNode & document)
 	};
 	if(claims(document)) return true;
 	if(!document.isStruct() || !document.Struct().contains("heroes")) return false;
-	return claims(document["heroes"]["newHorizons"]);
+	const auto & heroes = document["heroes"];
+	if(!heroes.isStruct()) return false;
+	for(const auto * key : {"newHorizons", "newHorizonsPerks"})
+	{
+		const auto found = heroes.Struct().find(key);
+		if(found != heroes.Struct().end() && claims(found->second)) return true;
+	}
+	return false;
 }
 void validateDungeonSpecialtyRows(const JsonNode & row)
 {
