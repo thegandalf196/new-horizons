@@ -22,6 +22,7 @@
 #include <string>
 
 class CGHeroInstance;
+class CArtifact;
 
 class CAnimation;
 class BattleInterface;
@@ -40,6 +41,9 @@ class BattleHero : public CIntObject
 
 	std::shared_ptr<CAnimation> animation;
 	std::shared_ptr<CAnimation> flagAnimation;
+	const CArtifact * displayedCart = nullptr;
+	std::shared_ptr<IImage> cartFrame;
+	void renderSupplyCart(Canvas & canvas);
 	std::map<CastingGlowKey, std::shared_ptr<const CastingGlowFrames>> castingGlowCache;
 	std::set<CastingGlowKey> unavailableCastingGlows;
 	std::shared_ptr<const CastingGlowFrames> activeCastingGlow;

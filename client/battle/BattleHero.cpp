@@ -26,6 +26,8 @@
 
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/filesystem/Filesystem.h"
@@ -232,6 +234,38 @@ void BattleHero::tick(uint32_t msPassed)
 	}
 }
 
+void BattleHero::renderSupplyCart(Canvas & canvas)
+{
+	const auto * equipped = hero->getArt(ArtifactPosition::MACH2);
+	const auto * cart = equipped ? equipped->getType() : nullptr;
+	if(cart && cart->getWarMachine() != CreatureID::AMMO_CART)
+		cart = nullptr;
+	if(cart != displayedCart)
+	{
+		displayedCart = cart;
+		cartFrame.reset();
+		if(cart)
+		{
+			const auto & path = cart->getBattleAnimation();
+			if(path.empty())
+				cartFrame = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ARTIFACT"), EImageBlitMode::COLORKEY)->getImage(5);
+			else
+			{
+				auto prop = ENGINE->renderHandler().loadAnimation(path, EImageBlitMode::SIMPLE);
+				if(prop->size(0))
+					cartFrame = prop->getImage(0, 0);
+			}
+		}
+	}
+	if(cartFrame)
+	{
+		// Stay in the hero's side margin. This prop has no battlefield object or input region.
+		const Point origin = pos.topLeft() - parent->pos.topLeft();
+		const int x = defender ? pos.w - cartFrame->dimensions().x : 0;
+		canvas.draw(cartFrame, origin + Point(x, pos.h));
+	}
+}
+
 void BattleHero::render(Canvas & canvas)
 {
 	size_t groupIndex = static_cast<size_t>(phase);
@@ -247,6 +281,7 @@ void BattleHero::render(Canvas & canvas)
 	else
 		flagPosition += Point(4, -41);
 
+	renderSupplyCart(canvas);
 	canvas.draw(flagFrame, flagPosition);
 	canvas.draw(heroFrame, heroPosition);
 
