@@ -62,10 +62,11 @@ protected:
 		startGame();
 		const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
 		attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.surgeon"});
+		attackerSideHero->applyPerkSelection({"new-horizons:warMachines", medic
+			? "new-horizons:warMachines.battlefieldMedic" : "new-horizons:warMachines.fieldWorkshop"});
 		if(triage)
 			attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.triage"});
-		if(medic)
-			attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.battlefieldMedic"});
 		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
 		for(int index = 0; index < 3; ++index)
@@ -169,7 +170,6 @@ TEST_F(FirstAidTriageTest, BattlefieldMedicAppliesToBothPoolsWithoutAnotherTriag
 TEST_F(FirstAidTriageTest, FieldWorkshopRepairDoesNotTriggerTriage)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.fieldWorkshop"});
 	injure(tent, 10);
 	injure(patients[0], 180);
 	const auto before = patients[0]->getAvailableHealth();
