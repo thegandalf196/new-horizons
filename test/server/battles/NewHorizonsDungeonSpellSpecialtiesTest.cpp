@@ -12,6 +12,8 @@
 #include "../../../lib/spells/NewHorizonsMindtap.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/SpellEffectPreview.h"
+#include "../../../lib/spells/RecipientSpellEffectPreview.h"
 #include <array>
 #include <utility>
 #include <vector>
@@ -93,6 +95,26 @@ protected:
 		action.spell = SpellID(SpellID::decode("new-horizons:soulChain"));
 		for(size_t index = 0; index < count; ++index) action.aimToUnit(chainTargets.at(index));
 		return action;
+	}
+	void expectSoulChainPreviewMatchesLink(const BattleAction & action)
+	{
+		const auto link = newHorizonsSoulChain::linkFor(chainTargets[1]);
+		ASSERT_TRUE(link);
+		const int growth = newHorizonsHeroes::soulBinderEchoPercent(attackerSideHero);
+		EXPECT_EQ(link->damageMultiplierPercent, 100 + growth);
+		const int64_t expected = growth == 0 ? link->echoBasisPoints
+			: static_cast<int64_t>(link->echoBasisPoints) * (100 + growth);
+		const int scale = growth == 0 ? 100 : 10000;
+		const auto book = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *action.spell.toSpell(), battle());
+		ASSERT_TRUE(book.primary);
+		EXPECT_EQ(book.primary->value, expected);
+		EXPECT_EQ(book.primary->scale, scale);
+		spells::BattleCast probe(battle(), attackerSideHero, spells::Mode::HERO, action.spell.toSpell());
+		const auto mechanics = action.spell.toSpell()->battleMechanics(&probe);
+		const auto recipient = newHorizonsMagic::recipientSpellEffectPreview(*mechanics, chainTargets[1]);
+		ASSERT_TRUE(recipient && recipient->effect.primary);
+		EXPECT_EQ(recipient->effect.primary->value, expected);
+		EXPECT_EQ(recipient->effect.primary->scale, scale);
 	}
 	std::vector<CStack *> chainTargets;
 	CStack * active = nullptr;
@@ -205,6 +227,7 @@ TEST_F(DungeonSpellSpecialtiesTest, JedditeFourTargetCastPublishesEveryLinkAndEc
 		EXPECT_EQ(link->casterSide, BattleSide::ATTACKER);
 	}
 	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[4]));
+	ASSERT_NO_FATAL_FAILURE(expectSoulChainPreviewMatchesLink(action));
 	const auto link = newHorizonsSoulChain::linkFor(chainTargets[3]);
 	ASSERT_TRUE(link);
 	const auto primaryHealth = chainTargets[0]->getAvailableHealth();
@@ -244,6 +267,7 @@ TEST_F(DungeonSpellSpecialtiesTest, OrdinaryCasterStillRejectsFourTargetsBeforeP
 	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[1]));
 	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[2]));
 	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[3]));
+	ASSERT_NO_FATAL_FAILURE(expectSoulChainPreviewMatchesLink(action));
 }
 
 TEST_F(DungeonSpellSpecialtiesTest, HistoricalJedditeWithoutCapturedSoulBinderKeepsThreeTargetLimit)
@@ -254,7 +278,9 @@ TEST_F(DungeonSpellSpecialtiesTest, HistoricalJedditeWithoutCapturedSoulBinderKe
 	const auto mana = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(submit(chainAction(4)));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	ASSERT_TRUE(submit(chainAction(3)));
+	const auto action = chainAction(3);
+	ASSERT_TRUE(submit(action));
+	ASSERT_NO_FATAL_FAILURE(expectSoulChainPreviewMatchesLink(action));
 	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[2]));
 	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[3]));
 }

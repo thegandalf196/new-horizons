@@ -72,8 +72,11 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 		result->effect.qualificationKey = "new-horizons.spellbook.hexTrigger";
 	}
 	else if(key == "new-horizons:soulChain")
-		result = quantity("soulChain", mechanics.getRecipientSoulChainEchoBasisPoints(recipient)
-			* (100 + newHorizonsHeroes::soulBinderEchoPercent(mechanics.getHeroCaster())), 10000);
+	{
+		const int64_t base = mechanics.getRecipientSoulChainEchoBasisPoints(recipient);
+		const int growth = newHorizonsHeroes::soulBinderEchoPercent(mechanics.getHeroCaster());
+		result = quantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
+	}
 	else if(key == "new-horizons:guardianSpirit")
 		result = quantity("restorationPool", mechanics.getGuardianSpiritHitPoints(recipient));
 	else if(key == "new-horizons:frailty")

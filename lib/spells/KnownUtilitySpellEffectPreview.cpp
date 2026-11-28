@@ -63,10 +63,13 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 			hero.hasActivePerk(std::string(SHADOW_MAGIC_SKILL), std::string(SHADOW_NIGHT_FEEDER_PERK))), 100);
 	if(spell.getJsonKey() == newHorizonsSoulChain::SPELL_ID)
 	{
-		auto result = quantity("soulChain", newHorizonsSoulChain::echoPercentBasisPoints(
+		const int64_t base = newHorizonsSoulChain::echoPercentBasisPoints(
 			std::max<int32_t>(0, power), coefficient,
-			hero.hasActivePerk(std::string(SHADOW_MAGIC_SKILL), "new-horizons:shadowMagic.soulBinder"))
-			* (100 + newHorizonsHeroes::soulBinderEchoPercent(&hero)), 10000);
+			hero.hasActivePerk(std::string(SHADOW_MAGIC_SKILL), "new-horizons:shadowMagic.soulBinder"));
+		const int growth = newHorizonsHeroes::soulBinderEchoPercent(&hero);
+		// Retain the ordinary basis-point quantity; only the captured specialty
+		// needs the additional precision of a percentage applied to that value.
+		auto result = quantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
 		result.qualificationKey = "new-horizons.spellbook.soulChainRecipient";
 		return result;
 	}
