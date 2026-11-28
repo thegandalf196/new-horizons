@@ -58,7 +58,7 @@ int spoilsOfRageDestroyedStacks(const BattleInfo & battle, BattleSide side)
 {
 	int result = 0;
 	for(const auto id : battle.getSide(side).spoilsOfRageDestroyedUnits)
-		if(const auto * target = battle.getStack(id, false); target && !target->alive())
+		if(const auto * target = battle.battleGetStackByID(id, false); target && !target->alive())
 			++result;
 	return result;
 }
