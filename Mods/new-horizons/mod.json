@@ -3171,6 +3171,14 @@
 				},
 				"revisedSpecialties": {
 					"version": 1,
+					"defaultHeroRosterReplacements": {
+						"core:septienna": "new-horizons:vulnavia"
+					},
+					"embalmer": {
+						"basePercent": 10,
+						"percentPerLevel": 2,
+						"maximumPercent": 50
+					},
 					"strongholdLevelScaling": {
 						"core:gurnisson": true,
 						"core:jabarkas": true,
@@ -4186,6 +4194,12 @@
 							{
 								"skill": "new-horizons:spellcraft",
 								"perk": "new-horizons:spellcraft.arcaneFocus"
+							}
+						],
+						"new-horizons:vulnavia": [
+							{
+								"skill": "new-horizons:warMachines",
+								"perk": "new-horizons:warMachines.surgeon"
 							}
 						],
 						"core:nimbus": [
@@ -5249,6 +5263,18 @@
 								},
 								{
 									"skill": "new-horizons:necromancy",
+									"rank": 1
+								}
+							]
+						},
+						"new-horizons:vulnavia": {
+							"skills": [
+								{
+									"skill": "new-horizons:necromancy",
+									"rank": 1
+								},
+								{
+									"skill": "new-horizons:warMachines",
 									"rank": 1
 								}
 							]
@@ -12390,6 +12416,7 @@
 		"config/heroes/fafner.json",
 		"config/heroes/halon.json",
 		"config/heroes/seth.json",
+		"config/heroes/vulnavia.json",
 		"config/heroes/solmyr.json",
 		"config/heroes/classSwaps.json"
 	],

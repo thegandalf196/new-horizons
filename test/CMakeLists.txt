@@ -462,6 +462,7 @@ set(test_SRCS
 		server/NewHorizonsSkeletonLeadershipTest.cpp
 		hero/NewHorizonsMovementRulesTest.cpp
 		hero/NewHorizonsMovementLevelGrowthTest.cpp
+		hero/NewHorizonsVulnaviaRosterTest.cpp
 		hero/NewHorizonsFactionEquipmentShopTest.cpp
 		hero/NewHorizonsCapabilityRulesTest.cpp
 		hero/NewHorizonsMasteryRulesTest.cpp

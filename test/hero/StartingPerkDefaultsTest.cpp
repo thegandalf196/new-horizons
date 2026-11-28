@@ -153,7 +153,7 @@ TEST(StartingPerkDefaults, EveryRegisteredAuthoredProjectionHasTwoBasicSkillsOne
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto configured = context();
 	const auto & profiles = configured.development["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163);
+	ASSERT_EQ(profiles.size(), 164);
 	for(const auto & [identity, authored] : profiles)
 	{
 		SCOPED_TRACE(identity);
@@ -281,7 +281,7 @@ TEST_F(FreshHeroInitializationTest, EveryRegisteredCoreHeroActuallyStartsWithTwo
 		builder.hero(position, id, PlayerColor(0)).heroExperience(0);
 		expected.emplace_back(id, position);
 	}
-	ASSERT_EQ(expected.size(), 163);
+	ASSERT_EQ(expected.size(), 164);
 	startWithMap(std::move(builder));
 	GameRandomizer randomizer(*gameState());
 	randomizer.setSeed(196);

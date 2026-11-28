@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CHeroHandler.h"
+#include "NewHorizonsDefaultHeroRoster.h"
 
 #include "CHero.h"
 
@@ -689,6 +690,8 @@ void CHeroHandler::afterLoadFinalization()
 	for(const auto & hero : objects)
 		if (hero && !hero->special)
 			defaultAllowed.insert(hero->getId());
+	newHorizonsHeroes::applyDefaultHeroRosterReplacements(defaultAllowed,
+		LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS));
 
 	auto prepSpec = [](HeroTypeID hero, std::shared_ptr<Bonus> bonus)
 	{

@@ -61,7 +61,7 @@ TEST(NewHorizonsPerkOperation, All163AuthoredHeroesMatchPreOptimizationTraversal
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = development();
 	const auto & profiles = rules["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163u);
+	ASSERT_EQ(profiles.size(), 164u);
 	for(const auto & [hero, profile] : profiles)
 	{
 		SCOPED_TRACE(hero);

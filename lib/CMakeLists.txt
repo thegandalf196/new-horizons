@@ -771,6 +771,7 @@ set(lib_MAIN_SRCS
 	mapObjects/RecruitmentBasketAdmission.h
 	entities/hero/NewHorizonsFourOfferProgression.cpp
 	entities/hero/NewHorizonsFourOfferCandidates.cpp
+	entities/hero/NewHorizonsDefaultHeroRoster.cpp
 	entities/hero/NewHorizonsFactionEquipmentShop.cpp
 	entities/hero/NewHorizonsCapabilityRules.cpp
 	entities/hero/HeroMachineCapabilities.cpp
@@ -1809,6 +1810,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsStartingPerks.h
 	entities/hero/NewHorizonsLeadership.h
 	entities/hero/LeadershipComposition.h
+	entities/hero/NewHorizonsDefaultHeroRoster.h
 	entities/hero/NewHorizonsFactionEquipmentShop.h
 	entities/hero/NewHorizonsCapabilityRules.h
 	entities/hero/SiegeCapabilityRead.h

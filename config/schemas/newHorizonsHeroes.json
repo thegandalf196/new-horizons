@@ -87,6 +87,8 @@
 					"required": ["version"],
 					"description": "Hero specialties revised on 2026-11-20; absence keeps every historical specialty.",
 					"properties": {
+						"defaultHeroRosterReplacements": {"type": "object", "additionalProperties": false, "required": ["core:septienna"], "properties": {"core:septienna": {"enum": ["new-horizons:vulnavia"]}}},
+						"embalmer": {"type": "object", "additionalProperties": false, "required": ["basePercent", "percentPerLevel", "maximumPercent"], "properties": {"basePercent": {"type": "integer", "minimum": 1, "maximum": 100}, "percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}}},
 						"version": {"enum": [1]},
 						"strongholdLevelScaling": {
 							"type": "object", "additionalProperties": false,
@@ -1390,7 +1392,7 @@
 						},
 						"startingDevelopmentProfiles": {
 							"minProperties": 163,
-							"maxProperties": 163,
+							"maxProperties": 164,
 							"additionalProperties": {
 								"not": {
 									"required": [
@@ -1414,7 +1416,7 @@
 						},
 						"startingPerkProfiles": {
 							"minProperties": 163,
-							"maxProperties": 163,
+							"maxProperties": 164,
 							"additionalProperties": {
 								"minItems": 0,
 								"maxItems": 1

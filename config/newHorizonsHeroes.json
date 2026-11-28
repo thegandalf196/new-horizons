@@ -70,6 +70,8 @@
 	"chosenSpecialties": {"version": 1, "inteusDurationBonus": 1, "loynisManaDiscountPercent": 20},
 	"revisedSpecialties": {
 		"version": 1,
+		"defaultHeroRosterReplacements": {"core:septienna": "new-horizons:vulnavia"},
+		"embalmer": {"basePercent": 10, "percentPerLevel": 2, "maximumPercent": 50},
 		"strongholdLevelScaling": {
 			"core:gurnisson": true, "core:jabarkas": true, "core:shiva": true,
 			"core:gretchin": true, "core:krellion": true, "core:tyraxor": true, "core:vey": true
@@ -431,6 +433,7 @@
 			"core:charna": [{"skill": "new-horizons:battlecraft", "perk": "new-horizons:battlecraft.reserve"}],
 			"core:isra": [{"skill": "new-horizons:necromancy", "perk": "new-horizons:necromancy.graveKnowledge"}],
 			"core:septienna": [{"skill": "new-horizons:spellcraft", "perk": "new-horizons:spellcraft.arcaneFocus"}],
+			"new-horizons:vulnavia": [{"skill": "new-horizons:warMachines", "perk": "new-horizons:warMachines.surgeon"}],
 			"core:nimbus": [{"skill": "new-horizons:learning", "perk": "new-horizons:learning.historian"}],
 			"core:thant": [{"skill": "new-horizons:wisdom", "perk": "new-horizons:wisdom.mysticism"}],
 			"core:vidomina": [{"skill": "new-horizons:necromancy", "perk": "new-horizons:necromancy.corpsePreservation"}],
@@ -596,6 +599,7 @@
 		"core:charna": {"skills": [{"skill": "new-horizons:battlecraft", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:isra": {"skills": [{"skill": "new-horizons:learning", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:septienna": {"skills": [{"skill": "new-horizons:spellcraft", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
+		"new-horizons:vulnavia": {"skills": [{"skill": "new-horizons:necromancy", "rank": 1}, {"skill": "new-horizons:warMachines", "rank": 1}]},
 		"core:nimbus": {"skills": [{"skill": "new-horizons:learning", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:thant": {"skills": [{"skill": "new-horizons:wisdom", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:vidomina": {"skills": [{"skill": "new-horizons:learning", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},

@@ -278,7 +278,7 @@ class HeroDataTest(unittest.TestCase):
         faction_skills = self.rules['startingSkills']['factionSkills']
         self.assertEqual(len(WORKBOOK_REMAINING_STARTS), 96)
         self.assertEqual(len(ACCEPTED_STARTS), 48)
-        self.assertEqual(len(profiles), 163)
+        self.assertEqual(len(profiles), 164)
         self.assertTrue((set(WORKBOOK_REMAINING_STARTS) | set(ACCEPTED_STARTS)) <= set(profiles))
         for faction in ('castle', 'rampart', 'tower', 'inferno', 'necropolis',
                         'dungeon', 'stronghold', 'fortress', 'conflux'):

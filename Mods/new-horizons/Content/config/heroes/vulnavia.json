@@ -1,0 +1,61 @@
+{
+	"vulnavia": {
+		"class": "core:necromancer",
+		"female": true,
+		"special": false,
+		"army": [
+			{
+				"creature": "core:skeleton",
+				"min": 20,
+				"max": 30
+			},
+			{
+				"creature": "core:walkingDead",
+				"min": 4,
+				"max": 6
+			},
+			{
+				"creature": "core:wight",
+				"min": 4,
+				"max": 6
+			}
+		],
+		"skills": [
+			{
+				"skill": "new-horizons:necromancy",
+				"level": "basic"
+			},
+			{
+				"skill": "new-horizons:warMachines",
+				"level": "basic"
+			}
+		],
+		"startingPerks": [
+			{
+				"skill": "new-horizons:warMachines",
+				"perk": "new-horizons:warMachines.surgeon"
+			}
+		],
+		"spellbook": [
+			"core:deathRipple"
+		],
+		"specialty": {
+			"bonuses": {}
+		},
+		"texts": {
+			"name": "Vulnavia",
+			"biography": "The wife of a respected Erathian physician, Vulnavia learned the art of embalming while assisting her husband in his practice. Her curiosity soon led her beyond the preservation of the dead and into the forbidden study of their reanimation. When her husband discovered the true nature of her experiments, he became the unwilling subject of her greatest accomplishment. Vulnavia has since taken her medical expertise to Deyja, where the distinction between a physician and a necromancer is considerably less pronounced.",
+			"specialty": {
+				"name": "Embalmer",
+				"tooltip": "Embalmer: improves treatment by the Necropolis Tent",
+				"description": "While equipped with an Embalmer's Pavilion, Vulnavia increases its healing by 10% at level 1 and 2 percentage points per further level, up to 50%. Other Tent variants do not receive this specialty."
+			}
+		},
+		"images": {
+			"large": "newHorizons/heroes/VulnaviaLarge.png",
+			"small": "newHorizons/heroes/VulnaviaSmall.png",
+			"specialtyLarge": "NH_warMachines_basic_medium.png",
+			"specialtySmall": "NH_warMachines_basic_small.png"
+		}
+	}
+}
