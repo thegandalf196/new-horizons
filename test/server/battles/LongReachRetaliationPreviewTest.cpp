@@ -103,3 +103,45 @@ TEST_F(LongReachRetaliationPreviewTest, LegacyLongWeaponActionRemainsUniqueWithR
 	EXPECT_EQ(server.attacks.size(), attacks);
 	EXPECT_EQ(actor->getPosition(), BattleHex(4, 5));
 }
+
+TEST_F(LongReachRetaliationPreviewTest, LongWeaponUsesProjectedDefenderForAdjacentRetaliation)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ivor", 1, false));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * actor = place(BattleSide::ATTACKER, "core:peasant", BattleHex(4, 5), 10, 1000);
+	auto * victim = place(BattleSide::DEFENDER, "core:peasant", BattleHex(6, 5), 1000, 100);
+	ASSERT_TRUE(actor && victim);
+	grant(*actor, BonusType::LONG_WEAPON, 1);
+	ASSERT_TRUE(battle()->isLongWeaponAttack(actor, victim));
+	DamageEstimation remote;
+	battle()->battleEstimateDamage(BattleAttackInfo(actor, victim, 0, false), &remote);
+	EXPECT_EQ(remote.damage.max, 0);
+	BattleAttackInfo adjacent(actor, victim, 0, false);
+	adjacent.defenderPos = BattleHex(5, 5);
+	EXPECT_FALSE(battle()->isLongWeaponAttack(actor, victim, adjacent.attackerPos, adjacent.defenderPos));
+	DamageEstimation counter;
+	battle()->battleEstimateDamage(adjacent, &counter);
+	EXPECT_GT(counter.damage.max, 0);
+	EXPECT_EQ(actor->getPosition(), BattleHex(4, 5));
+	EXPECT_EQ(victim->getPosition(), BattleHex(6, 5));
+	// Returning to the live descriptor must still use the original remote target.
+	DamageEstimation repeated;
+	battle()->battleEstimateDamage(BattleAttackInfo(actor, victim, 0, false), &repeated);
+	EXPECT_EQ(repeated.damage.max, 0);
+}
+
+TEST_F(LongReachRetaliationPreviewTest, ProjectedLongWeaponTargetDoesNotEraseAnotherUnitsBlocker)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ivor", 1, false));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * actor = place(BattleSide::ATTACKER, "core:peasant", BattleHex(4, 5), 10, 1000);
+	auto * victim = place(BattleSide::DEFENDER, "core:peasant", BattleHex(8, 5), 1000, 100);
+	auto * blocker = place(BattleSide::DEFENDER, "core:peasant", BattleHex(5, 5), 1000, 100);
+	ASSERT_TRUE(actor && victim && blocker);
+	grant(*actor, BonusType::LONG_WEAPON, 1);
+	auto queriedVictim = victim->acquireState();
+	queriedVictim->setPosition(blocker->getPosition());
+	EXPECT_FALSE(battle()->isLongWeaponAttack(actor, queriedVictim.get(), actor->getPosition(), BattleHex(6, 5)));
+	EXPECT_EQ(battle()->battleGetUnitByPos(blocker->getPosition(), true)->unitId(), blocker->unitId());
+	EXPECT_EQ(blocker->getPosition(), BattleHex(5, 5));
+}
