@@ -3,6 +3,7 @@
 #include "StrongholdVictoryRewards.h"
 #include "../CGameHandler.h"
 #include "../../lib/CPlayerState.h"
+#include "../../lib/callback/IGameInfoCallback.h"
 #include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
