@@ -11,6 +11,8 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/RecipientSpellEffectPreview.h"
+#include "../../lib/spells/CureRecoveryPreview.h"
+#include "../../lib/spells/CurePhysicalAffliction.h"
 #include "../../lib/spells/NewHorizonsSorcerySpells.h"
 #include "../../lib/spells/NewHorizonsMetamagicOverflow.h"
 #include "../../lib/texts/MetaString.h"
@@ -43,6 +45,38 @@ std::string overflowStatus(const CBattleInfoCallback & battle,
 std::string recipientEffectStatus(const spells::Mechanics & mechanics,
 	const battle::Unit * recipient)
 {
+	if(recipient && mechanics.isNewHorizonsCure())
+	{
+		const auto outcomes = spells::curePhysical::recoveryPreview(mechanics, *recipient);
+		if(outcomes.empty())
+			return {};
+		auto minimumHP = outcomes.front().healedHealth;
+		auto maximumHP = minimumHP;
+		auto minimumCount = outcomes.front().restoredCreatures;
+		auto maximumCount = minimumCount;
+		std::string afflictions;
+		for(const auto & outcome : outcomes)
+		{
+			minimumHP = std::min(minimumHP, outcome.healedHealth);
+			maximumHP = std::max(maximumHP, outcome.healedHealth);
+			minimumCount = std::min(minimumCount, outcome.restoredCreatures);
+			maximumCount = std::max(maximumCount, outcome.restoredCreatures);
+			if(!outcome.removedKind.empty())
+			{
+				if(!afflictions.empty()) afflictions += ", ";
+				afflictions += spells::curePhysical::displayName(outcome.removedKind);
+			}
+		}
+		const auto range = [](int64_t low, int64_t high)
+		{
+			return std::to_string(low) + (low == high ? "" : "-" + std::to_string(high));
+		};
+		std::string result = " | Restore " + range(minimumHP, maximumHP) + " HP, "
+			+ range(minimumCount, maximumCount) + " creatures";
+		if(!afflictions.empty())
+			result += " | Remove " + afflictions + (outcomes.size() > 1 ? " (equal chance)" : "");
+		return result;
+	}
 	const auto preview = newHorizonsMagic::recipientSpellEffectPreview(mechanics, recipient);
 	if(!preview)
 		return {};

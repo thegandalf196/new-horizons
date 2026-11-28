@@ -928,33 +928,6 @@ static bool logHeroSpellProblem(const char * message, const spells::Problem & pr
 	return false;
 }
 
-static void completeHeroCurePhysicalPoison(CGameHandler & gameHandler, const CBattleInfoCallback & battle,
-	const battle::Target & target)
-{
-	for(const auto & destination : target)
-	{
-		const auto * cureTarget = dynamic_cast<const CStack *>(destination.unitValue);
-		if(!cureTarget || cureTarget->physicalPoisonActivationsRemaining <= 0)
-			continue;
-		auto state = cureTarget->acquireState();
-		newHorizonsBulwark::clearPhysicalPoison(state.get());
-		BattleUnitsChanged changed;
-		changed.battleID = battle.getBattle()->getBattleID();
-		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
-		update.data = state->save();
-		changed.changedStacks.push_back(std::move(update));
-		gameHandler.sendAndApply(changed);
-
-		BattleLogMessage message;
-		message.battleID = battle.getBattle()->getBattleID();
-		MetaString line;
-		line.appendRawString("Cure removes physical Poison from %s.");
-		cureTarget->addNameReplacement(line, cureTarget->getCount());
-		message.lines.push_back(std::move(line));
-		gameHandler.sendAndApply(message);
-	}
-}
-
 bool BattleActionProcessor::validateHeroSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba)
 {
 
@@ -1076,9 +1049,7 @@ bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle
 			applyShadowGiftSacrifice(*gameHandler, battle, ba, *shadowGiftRecipient, costBasisPoints);
 		}
 	}
-	if(s->getId() == SpellID::CURE && ba.spellCureAffliction == SpellID::POISON
-		&& newHorizonsMagic::cureEnabled(h->getMagicRules(), s->getId()))
-		completeHeroCurePhysicalPoison(*gameHandler, battle, target);
+
 	gameHandler->useChargeBasedSpell(h->id, ba.spell);
 
 	return true;

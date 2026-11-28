@@ -136,7 +136,6 @@ class BattleActionsController
 	SelectiveDispelFactory selectiveDispelFactory;
 	/// Optional post-center Purify effect-group picker.
 	PurifyPicker purifyPicker;
-	std::function<bool(const BattleAction &, const CStack *)> cureAfflictionPicker;
 	uint64_t castingSession = 0;
 	/// Weak callbacks from the friendly-fire dialog use this token before
 	/// accessing the controller, so closing a battle invalidates queued callbacks.
@@ -467,7 +466,6 @@ public:
 	void setShadowGiftFactory(ShadowGiftFactory factory);
 	void setSelectiveDispelFactory(SelectiveDispelFactory factory);
 	void setPurifyPicker(PurifyPicker picker);
-	void setCureAfflictionPicker(std::function<bool(const BattleAction &, const CStack *)> picker);
 	uint64_t getCastingSession() const { return castingSession; }
 	void setTemporalFieldFactory(TemporalFieldFactory factory);
 

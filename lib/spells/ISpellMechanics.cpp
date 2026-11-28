@@ -528,6 +528,11 @@ std::string BattleCast::getCurePhysicalAffliction() const
 	return curePhysicalAffliction;
 }
 
+std::string BattleCast::getCureProjectionKind() const
+{
+	return cureProjectionKind;
+}
+
 std::vector<std::pair<int32_t, SpellID>> BattleCast::getPurifyChoices() const
 {
 	return purifyChoices;
@@ -601,6 +606,11 @@ void BattleCast::setCureAffliction(SpellID value)
 void BattleCast::setCurePhysicalAffliction(std::string value)
 {
 	curePhysicalAffliction = std::move(value);
+}
+
+void BattleCast::setCureProjectionKind(std::string value)
+{
+	cureProjectionKind = std::move(value);
 }
 
 void BattleCast::setPurifyChoices(std::vector<std::pair<int32_t, SpellID>> value)
@@ -827,6 +837,7 @@ BaseMechanics::BaseMechanics(const IBattleCast * event):
 	overcharge = event->getOvercharge().value_or(0);
 	cureAffliction = event->getCureAffliction();
 	curePhysicalAffliction = event->getCurePhysicalAffliction();
+	cureProjectionKind = event->getCureProjectionKind();
 	selectiveDispel = event->getSelectiveDispel();
 	purifyChoices = event->getPurifyChoices();
 	forceNonSmartTargeting = event->getForceNonSmartTargeting();
@@ -1316,6 +1327,11 @@ SpellID BaseMechanics::getCureAffliction() const
 std::string BaseMechanics::getCurePhysicalAffliction() const
 {
 	return curePhysicalAffliction;
+}
+
+std::string BaseMechanics::getCureProjectionKind() const
+{
+	return cureProjectionKind;
 }
 
 std::vector<std::pair<int32_t, SpellID>> BaseMechanics::getPurifyChoices() const

@@ -135,6 +135,7 @@ private:
 	bool runicReadOnly = false;
 	bool runicRetiredCaster = false;
 	bool canCastCure(Problem & problem, const CGHeroInstance * castingHero) const;
+	void applyCureCleanse(ServerCallback * server, const Target & target, bool projection) const;
 	struct ResistanceRoll
 	{
 		uint32_t unitId;

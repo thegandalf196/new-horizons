@@ -27,15 +27,7 @@ class Dispel final : public UnitEffect
 		const auto bonuses = unit->getBonuses(Selector::all, "all");
 		BonusList result;
 		if(mechanics->isNewHorizonsResurrection()) return result;
-		if(mechanics->isNewHorizonsCure())
-		{
-			if(!mechanics->getCurePhysicalAffliction().empty()) return result;
-			const auto selected = mechanics->getCureAffliction();
-			const auto source = selected == SpellID::NONE ? std::string{} : selected.toSpell()->getJsonKey();
-			for(const auto & bonus : *bonuses)
-				if(!source.empty() && bonus->source == BonusSource::SPELL_EFFECT && bonus->sid.toString() == source) result.push_back(bonus);
-			return result;
-		}
+		if(mechanics->isNewHorizonsCure()) return result;
 		const bool selective = mechanics->isSelectiveDispel();
 		const bool nullifyingShot = newHorizonsSpecialtyProcs::isNullifyingShotCast(*mechanics);
 		const bool friendly = selective && mechanics->ownerMatches(unit, true);
@@ -60,9 +52,9 @@ class Dispel final : public UnitEffect
 	bool isValidTarget(const Mechanics * mechanics, const battle::Unit * unit) const override
 	{
 		if(!unit->isValidTarget(false)) return false;
-		if(mechanics->isNewHorizonsCure() && !mechanics->getCurePhysicalAffliction().empty())
-			return mechanics->getCureAffliction() == SpellID::NONE && mechanics->battle() && mechanics->battle()->getBattle()
-				&& curePhysical::present(mechanics->battle()->getBattle()->getMagicRules(), *unit, mechanics->getCurePhysicalAffliction());
+		if(mechanics->isNewHorizonsCure())
+			return mechanics->battle() && mechanics->battle()->getBattle()
+				&& !curePhysical::eligibleKinds(mechanics->battle()->getBattle()->getMagicRules(), unit).empty();
 		return !removable(mechanics, unit).empty();
 	}
 public:
@@ -74,25 +66,7 @@ public:
 		{
 			const auto * unit = destination.unitValue;
 			if(!unit) continue;
-			if(mechanics->isNewHorizonsCure() && !mechanics->getCurePhysicalAffliction().empty())
-			{
-				const auto kind = mechanics->getCurePhysicalAffliction();
-				if(kind == "frozen") nativeEvents::clearFrozen(context, *unit);
-				else
-				{
-					if(kind != "graveDust" && kind != "stun" && kind != "cripple") throw std::invalid_argument("Unsupported physical Cure selection");
-					if(!context.battle.getBattle() || context.battle.battleGetUnitByID(unit->unitId()) != unit)
-						throw std::runtime_error("Grave Dust removal requires a unit in the given battle");
-					const auto removed = kind == "cripple" ? newHorizonsAttackControllers::crippleRemoval(*unit) : kind == "stun" ? newHorizonsStun::removalPlan(*unit) : curePhysical::graveDustRemoval(*unit);
-					if(!removed.empty())
-					{
-						SetStackEffect pack;
-						pack.battleID = context.battle.getBattle()->getBattleID();
-						pack.toRemove.emplace_back(unit->unitId(), removed);
-						server->apply(pack);
-					}
-				}
-			}
+
 			const auto bonuses = removable(mechanics, unit);
 			if(bonuses.empty()) continue;
 			if(positiveOnly && server->describeChanges())

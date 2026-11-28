@@ -124,7 +124,6 @@ BattleInterface::BattleInterface(const BattleID & battleID, const CCreatureSet *
 	installMagicArrowOverchargeUI();
 	installShadowGiftUI();
 	installSelectiveDispelUI();
-	installCureAfflictionUI();
 	installPurifyUI();
 	installTemporalFieldUI();
 

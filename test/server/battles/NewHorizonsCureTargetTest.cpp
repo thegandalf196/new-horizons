@@ -9,6 +9,10 @@
 #include <algorithm>
 #include <stdexcept>
 #include "../../../lib/spells/CurePhysicalAffliction.h"
+#include "../../../lib/spells/CureRecoveryPreview.h"
+#include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../lib/CRandomGenerator.h"
+#include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/battle/NewHorizonsGraveDust.h"
 
 #include "../../../lib/battle/NewHorizonsFrozen.h"
@@ -93,17 +97,17 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsCureTargetTest, SelectedFrozenAcceptsHumanHexAndExplicitUnitAtFullHealth)
+TEST_F(NewHorizonsCureTargetTest, FrozenAcceptsHumanHexAndExplicitUnitAtFullHealth)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(newHorizonsFrozen::enabled(battle()->getMagicRules()));
 	ASSERT_NO_FATAL_FAILURE(freeze(target));
 	ASSERT_EQ(target->getSurvivingMissingHealth(), 0);
-	EXPECT_TRUE(canTarget({spells::Destination(target)}, "frozen"));
-	EXPECT_TRUE(canTarget({spells::Destination(target->getPosition())}, "frozen"));
+	EXPECT_TRUE(canTarget({spells::Destination(target)}));
+	EXPECT_TRUE(canTarget({spells::Destination(target->getPosition())}));
 }
 
-TEST_F(NewHorizonsCureTargetTest, SelectedFrozenRejectsNonLivingWaterWithoutSpendingOrRemovingState)
+TEST_F(NewHorizonsCureTargetTest, FrozenRejectsNonLivingWaterWithoutSpendingOrRemovingState)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * water = addStack(BattleSide::ATTACKER, creatureByName("core:waterElemental"), BattleHex(4, 5), 100);
@@ -114,9 +118,9 @@ TEST_F(NewHorizonsCureTargetTest, SelectedFrozenRejectsNonLivingWaterWithoutSpen
 	// A valid living Frozen ally keeps Cure available: rejection must be about
 	// the Water Elemental's taxonomy, not the absence of any appropriate target.
 	ASSERT_NO_FATAL_FAILURE(freeze(target));
-	ASSERT_TRUE(canTarget({spells::Destination(target)}, "frozen"));
-	EXPECT_FALSE(canTarget({spells::Destination(water)}, "frozen"));
-	EXPECT_FALSE(canTarget({spells::Destination(water->getPosition())}, "frozen"));
+	ASSERT_TRUE(canTarget({spells::Destination(target)}));
+	EXPECT_FALSE(canTarget({spells::Destination(water)}));
+	EXPECT_FALSE(canTarget({spells::Destination(water->getPosition())}));
 	ASSERT_EQ(battle()->battleCanCastSpell(attackerSideHero, spells::Mode::HERO), ESpellCastProblem::OK);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto casts = battle()->battleCastSpells(BattleSide::ATTACKER);
@@ -130,7 +134,6 @@ TEST_F(NewHorizonsCureTargetTest, SelectedFrozenRejectsNonLivingWaterWithoutSpen
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = SpellID::CURE;
-	action.spellCurePhysicalAffliction = "frozen";
 	action.aimToUnit(water);
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
@@ -156,12 +159,12 @@ TEST_F(NewHorizonsCureTargetTest, SelectedFrozenRejectsNonLivingWaterWithoutSpen
 	EXPECT_EQ(water->frozenLastAppliedRound(), stamp);
 }
 
-TEST_F(NewHorizonsCureTargetTest, UnselectedFrozenStillRequiresPickerChoice)
+TEST_F(NewHorizonsCureTargetTest, FrozenTargetNeedsNoAfflictionSelection)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(freeze(target));
-	EXPECT_FALSE(canTarget({spells::Destination(target)}));
-	EXPECT_FALSE(canTarget({spells::Destination(target->getPosition())}));
+	EXPECT_TRUE(canTarget({spells::Destination(target)}));
+	EXPECT_TRUE(canTarget({spells::Destination(target->getPosition())}));
 }
 
 TEST_F(NewHorizonsCureTargetTest, InjuredHealOnlyTargetAcceptsHumanHexAndExplicitUnit)
@@ -181,33 +184,33 @@ TEST_F(NewHorizonsCureTargetTest, InjuredHealOnlyTargetAcceptsHumanHexAndExplici
 	EXPECT_TRUE(canTarget({spells::Destination(target->getPosition())}));
 }
 
-TEST_F(NewHorizonsCureTargetTest, FrozenSelectionRejectsInvalidEnemyMultipleAndStaleDestinations)
+TEST_F(NewHorizonsCureTargetTest, FrozenRejectsInvalidEnemyMultipleAndStaleDestinations)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(freeze(target));
 	ASSERT_NO_FATAL_FAILURE(freeze(enemy));
-	EXPECT_FALSE(canTarget({}, "frozen"));
-	EXPECT_FALSE(canTarget({spells::Destination(BattleHex::INVALID)}, "frozen"));
-	EXPECT_FALSE(canTarget({spells::Destination(BattleHex(8, 5))}, "frozen"));
-	EXPECT_FALSE(canTarget({spells::Destination(enemy)}, "frozen"));
-	EXPECT_FALSE(canTarget({spells::Destination(enemy->getPosition())}, "frozen"));
+	EXPECT_FALSE(canTarget({}));
+	EXPECT_FALSE(canTarget({spells::Destination(BattleHex::INVALID)}));
+	EXPECT_FALSE(canTarget({spells::Destination(BattleHex(8, 5))}));
+	EXPECT_FALSE(canTarget({spells::Destination(enemy)}));
+	EXPECT_FALSE(canTarget({spells::Destination(enemy->getPosition())}));
 	EXPECT_FALSE(canTarget({spells::Destination(target->getPosition()),
-		spells::Destination(enemy->getPosition())}, "frozen"));
+		spells::Destination(enemy->getPosition())}));
 	// A valid occupied hex must never rescue an explicit identity absent from this battle.
 	CStack stale;
 	ASSERT_EQ(battle()->battleGetUnitByID(stale.unitId()), nullptr);
-	EXPECT_FALSE(canTarget({spells::Destination(&stale, target->getPosition())}, "frozen"));
+	EXPECT_FALSE(canTarget({spells::Destination(&stale, target->getPosition())}));
 }
 
-TEST_F(NewHorizonsCureTargetTest, SelectedSpellAfflictionRetainsHexAndUnitCompatibility)
+TEST_F(NewHorizonsCureTargetTest, PoisonRetainsHexAndUnitCompatibilityWithoutSelectedSource)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto poison = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::POISON,
 		BonusSource::SPELL_EFFECT, 30, BonusSourceID(SpellID(SpellID::POISON)));
 	poison->turnsRemain = 3;
 	target->addNewBonus(poison);
-	EXPECT_TRUE(canTarget({spells::Destination(target)}, "", SpellID::POISON));
-	EXPECT_TRUE(canTarget({spells::Destination(target->getPosition())}, "", SpellID::POISON));
+	EXPECT_TRUE(canTarget({spells::Destination(target)}));
+	EXPECT_TRUE(canTarget({spells::Destination(target->getPosition())}));
 	EXPECT_FALSE(canTarget({spells::Destination(target->getPosition())}, "", SpellID::DISEASE));
 }
 
@@ -226,7 +229,7 @@ TEST_F(NewHorizonsCureTargetTest, OrdinaryDispelLeavesTypedFrozenMarker)
 		BonusSourceID(SpellID(SpellID::SLOW))))->empty());
 }
 
-TEST_F(NewHorizonsCureTargetTest, GraveDustSelectedCureAtFullHealthRemovesOnlyItsCanonicalGroup)
+TEST_F(NewHorizonsCureTargetTest, GraveDustCureAtFullHealthRemovesOnlyItsCanonicalGroup)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(installGraveDust(target, 10000));
@@ -236,13 +239,12 @@ TEST_F(NewHorizonsCureTargetTest, GraveDustSelectedCureAtFullHealthRemovesOnlyIt
 	target->addNewBonus(retained);
 	const auto health = target->getAvailableHealth();
 	ASSERT_EQ(target->getSurvivingMissingHealth(), 0);
-	ASSERT_TRUE(canTarget({spells::Destination(target)}, "graveDust"));
-	ASSERT_TRUE(canTarget({spells::Destination(target->getPosition())}, "graveDust"));
+	ASSERT_TRUE(canTarget({spells::Destination(target)}));
+	ASSERT_TRUE(canTarget({spells::Destination(target->getPosition())}));
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = SpellID::CURE;
-	action.spellCurePhysicalAffliction = "graveDust";
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_TRUE(spells::curePhysical::graveDustRemoval(*target).empty());
@@ -262,11 +264,11 @@ TEST_F(NewHorizonsCureTargetTest, GraveDustDoesNotRelaxCureLivingBodyOrOwnerAdmi
 		auto * body = addStack(BattleSide::ATTACKER, creatureByName(entry.first), entry.second, 1);
 		ASSERT_NE(body, nullptr);
 		ASSERT_NO_FATAL_FAILURE(installGraveDust(body));
-		EXPECT_FALSE(canTarget({spells::Destination(body)}, "graveDust"));
+		EXPECT_FALSE(canTarget({spells::Destination(body)}));
 		EXPECT_EQ(spells::curePhysical::graveDustRemoval(*body).size(), 2u);
 	}
 	ASSERT_NO_FATAL_FAILURE(installGraveDust(enemy));
-	EXPECT_FALSE(canTarget({spells::Destination(enemy)}, "graveDust"));
+	EXPECT_FALSE(canTarget({spells::Destination(enemy)}));
 	EXPECT_FALSE(canTarget({spells::Destination(target)}, "unrelatedPhysicalKind"));
 	EXPECT_FALSE(canTarget({spells::Destination(target)}, "graveDust", SpellID::DISEASE));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
@@ -298,7 +300,7 @@ TEST_F(NewHorizonsCureTargetTest, GraveDustDoesNotBecomeAnOrdinaryDispelEffect)
 	EXPECT_EQ(spells::curePhysical::graveDustRemoval(*target).size(), 2u);
 }
 
-TEST_F(NewHorizonsCureTargetTest, SelectedGraveDustRemovalPrecedesTheSameCureHealingReceipt)
+TEST_F(NewHorizonsCureTargetTest, SoleGraveDustRemovalPrecedesTheSameCureHealingReceipt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	StacksInjured injury;
@@ -314,7 +316,6 @@ TEST_F(NewHorizonsCureTargetTest, SelectedGraveDustRemovalPrecedesTheSameCureHea
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = SpellID::CURE;
-	action.spellCurePhysicalAffliction = "graveDust";
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_TRUE(spells::curePhysical::graveDustRemoval(*target).empty());
@@ -328,6 +329,86 @@ TEST_F(NewHorizonsCureTargetTest, ForgedGraveDustPhysicalGroupFailsClosedBeforeC
 	malformed.source = BonusSource::HERO_SPECIAL;
 	target->addNewBonus(std::make_shared<Bonus>(malformed)); // Deliberately invalid installed-state witness.
 	const auto mana = attackerSideHero->getManaAvailable();
-	EXPECT_THROW(canTarget({spells::Destination(target)}, "graveDust"), std::invalid_argument);
+	EXPECT_THROW(canTarget({spells::Destination(target)}), std::invalid_argument);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+}
+
+TEST_F(NewHorizonsCureTargetTest, SubmittedAfflictionChoicesCannotBiasTheRandomOutcome)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(freeze(target));
+	const auto mana = attackerSideHero->getManaAvailable();
+	EXPECT_FALSE(canTarget({spells::Destination(target)}, "frozen"));
+	EXPECT_FALSE(canTarget({spells::Destination(target)}, "", SpellID::POISON));
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = SpellID::CURE;
+	action.spellCurePhysicalAffliction = "frozen";
+	action.aimToUnit(target);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*target));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+}
+
+TEST_F(NewHorizonsCureTargetTest, PreviewEnumeratesCleanseBeforeHealingWithoutChangingLiveState)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	StacksInjured injury;
+	injury.battleID = BattleID(0);
+	auto & hit = injury.stacks.emplace_back();
+	hit.stackAttacked = target->unitId();
+	hit.damageAmount = 5;
+	target->prepareAttacked(hit, gameHandler->getRandomGenerator());
+	gameHandler->sendAndApply(injury);
+	ASSERT_NO_FATAL_FAILURE(installGraveDust(target, 10000));
+	ASSERT_NO_FATAL_FAILURE(freeze(target));
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::CURE).toSpell());
+	const auto mechanics = SpellID(SpellID::CURE).toSpell()->battleMechanics(&cast);
+	const auto before = target->acquireState()->save();
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto randomState = [&]()
+	{
+		CMemorySerializer snapshot;
+		snapshot.oser & *gameHandler->randomizer;
+		return snapshot.extractBuffer();
+	};
+	const auto rngBefore = randomState();
+	const auto outcomes = spells::curePhysical::recoveryPreview(*mechanics, *target);
+	EXPECT_EQ(randomState(), rngBefore);
+	ASSERT_EQ(outcomes.size(), 2u);
+	EXPECT_EQ(outcomes[0].removedKind, "frozen");
+	EXPECT_EQ(outcomes[0].healedHealth, 0);
+	EXPECT_EQ(outcomes[1].removedKind, "graveDust");
+	EXPECT_EQ(outcomes[1].healedHealth, 5);
+	EXPECT_EQ(target->acquireState()->save(), before);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*target));
+	EXPECT_EQ(spells::curePhysical::graveDustRemoval(*target).size(), 2u);
+}
+
+
+TEST_F(NewHorizonsCureTargetTest, MultiplePoisonRepresentationsHaveOneEqualChanceOutcome)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	for(const auto type : {BonusType::POISON, BonusType::STACKS_SPEED})
+	{
+		auto poison = std::make_shared<Bonus>(BonusDuration::N_TURNS, type,
+			BonusSource::SPELL_EFFECT, type == BonusType::POISON ? 30 : -1,
+			BonusSourceID(SpellID(SpellID::POISON)));
+		poison->turnsRemain = 3;
+		target->addNewBonus(poison);
+	}
+	auto state = target->acquireState();
+	state->physicalPoisonBaseDamage = 5;
+	state->physicalPoisonActivationsRemaining = 2;
+	state->physicalPoisonSourceStackId = enemy->unitId();
+	BattleUnitsChanged update;
+	update.battleID = BattleID(0);
+	auto & change = update.changedStacks.emplace_back(target->unitId(), UnitChanges::EOperation::UPDATE);
+	change.data = state->save();
+	gameHandler->sendAndApply(update);
+	ASSERT_NO_FATAL_FAILURE(freeze(target));
+	const auto kinds = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
+	EXPECT_EQ(kinds, (std::vector<std::string>{"frozen", "poison"}));
 }

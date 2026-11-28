@@ -34,6 +34,7 @@
 #include "ArcaneInspirationCompletion.h"
 #include "../battle/PassiveDivineMandateInspiration.h"
 #include "CurePhysicalAffliction.h"
+#include "../battle/HealingReceipt.h"
 #include "NewHorizonsRegeneration.h"
 #include "../battle/NewHorizonsSerpentsEmbrace.h"
 #include "NewHorizonsSpellcraft.h"
@@ -1073,12 +1074,9 @@ void BattleSpellMechanics::applyEffects(ServerCallback * server, const Target & 
 
 bool BattleSpellMechanics::canBeCast(Problem & problem) const
 {
-	// The source selector belongs only to the explicitly enabled Cure action.
-	// Reject stray client metadata on all other spells and legacy snapshots.
-	if((getCureAffliction() != SpellID::NONE || !getCurePhysicalAffliction().empty()) && !isNewHorizonsCure())
-		return adaptGenericProblem(problem);
-	if(!getCurePhysicalAffliction().empty()
-		&& (!curePhysical::validKind(getCurePhysicalAffliction()) || getCureAffliction() != SpellID::NONE))
+	// Cure chooses its outcome only after an accepted cast. Submitted selections
+	// remain reserved wire fields and cannot influence eligibility or probability.
+	if(getCureAffliction() != SpellID::NONE || !getCurePhysicalAffliction().empty())
 		return adaptGenericProblem(problem);
 
 	// The shared Hero Action ledger is payload-aware: Divine Mandate's typed
@@ -1537,6 +1535,8 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsCure)
 	{
+		if(getCureAffliction() != SpellID::NONE || !getCurePhysicalAffliction().empty())
+			return false;
 		if(mode != Mode::HERO || target.size() != 1 || spellTarget.size() != 1)
 			return false;
 
@@ -1549,25 +1549,14 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 			return false;
 
 		const auto & rules = battle()->getBattle()->getMagicRules();
-		const auto afflictions = newHorizonsMagic::cureAfflictions(rules, cureTarget);
-		const auto selected = getCureAffliction();
-		const auto physical = getCurePhysicalAffliction();
-		if(!physical.empty())
-		{
-			if(!curePhysical::validKind(physical) || selected != SpellID::NONE
-				|| !curePhysical::present(rules, *cureTarget, physical))
-				return false;
-		}
-		else if(selected == SpellID::NONE)
-		{
-			if(!afflictions.empty()
-				|| cureTarget->getSurvivingMissingHealth() <= 0)
-				return false;
-		}
-		else if(!vstd::contains(afflictions, selected))
-		{
+		const auto choices = curePhysical::eligibleKinds(rules, cureTarget);
+		if(!getCureProjectionKind().empty()
+			&& std::ranges::find(choices, getCureProjectionKind()) == choices.end())
 			return false;
-		}
+		if(choices.empty()
+			&& cureTarget->healingCapacity(std::numeric_limits<int64_t>::max(),
+				battle::livingPermanentHealingLevel(*cureTarget), EHealPower::PERMANENT) <= 0)
+			return false;
 	}
 	if(newHorizonsHydrasVitality)
 	{
@@ -1681,6 +1670,8 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 
 void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 {
+	if(!getCureProjectionKind().empty())
+		throw std::logic_error("A Cure forecast outcome cannot be cast");
 	evaluatedHeroRecipients.clear();
 	evaluatedHeroInjuries.clear();
 	evaluatedOverflow.reset();
@@ -1734,7 +1725,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		&& (!setStormOfDaggersTargetCount(static_cast<int32_t>(target.size()))
 			|| !canBeCastAt(target)))
 		return;
-	if(newHorizonsSoulChain && !canBeCastAt(target))
+	if((newHorizonsSoulChain || isNewHorizonsCure()) && !canBeCastAt(target))
 		return;
 	if((newHorizonsRegeneration || newHorizonsHydrasVitality
 		|| newHorizonsPhysicalPoison || newHorizonsLifeDrain)
@@ -1973,6 +1964,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 
 
 	{
+		applyCureCleanse(&effectRecorder, target, false);
 		for(auto & p : effectsToApply)
 			p.first->apply(&effectRecorder, this, p.second);
 		const auto previousMode = mode;
@@ -2445,6 +2437,7 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 	}
 
 	doRemoveEffects(effectServer, affectedUnits, selector);
+	applyCureCleanse(effectServer, target, true);
 
 	for(auto & p : effectsToApply)
 		p.first->apply(effectServer, this, p.second);
@@ -2502,7 +2495,7 @@ void BattleSpellMechanics::doRemoveEffects(ServerCallback * server, const battle
 
 bool BattleSpellMechanics::counteringSelector(const Bonus * bonus) const
 {
-	// Opt-in Cure's Lua dispel removes only the chosen source group. Do not also
+	// Cure resolves one physical affliction separately. Do not also
 	// apply the old spell-counter table (notably Stone Gaze) before effects run.
 	if(isNewHorizonsCure())
 		return false;

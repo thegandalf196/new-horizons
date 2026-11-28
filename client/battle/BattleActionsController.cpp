@@ -12,7 +12,6 @@
 #include "BattleActionsController.h"
 #include "BattleMovementPreview.h"
 #include "BattlePointBlankPresentation.h"
-#include "CureAfflictionPresenter.h"
 
 #include "BattleFieldController.h"
 #include "BattleHero.h"
@@ -2264,11 +2263,6 @@ void BattleActionsController::setPurifyPicker(PurifyPicker picker)
 	purifyPicker = std::move(picker);
 }
 
-void BattleActionsController::setCureAfflictionPicker(std::function<bool(const BattleAction &, const CStack *)> picker)
-{
-	cureAfflictionPicker = std::move(picker);
-}
-
 void BattleActionsController::setShadowGiftFactory(ShadowGiftFactory factory)
 {
 	shadowGiftFactory = std::move(factory);
@@ -3851,16 +3845,6 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 			}
 
 			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-				&& heroSpellToCast && targetStack && cureAfflictionPicker)
-			{
-				BattleAction pending = *heroSpellToCast;
-				pending.target.clear();
-				pending.aimToUnit(targetStack);
-				if(cureAfflictionPicker(pending, targetStack))
-					return;
-			}
-
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
 				&& heroSpellToCast
 				&& heroSpellToCast->spell == SpellID(SpellID::DISPEL)
 				&& targetStack
@@ -4354,32 +4338,6 @@ bool BattleActionsController::isCastingPossibleHere(const CSpell * currentSpell,
 	spells::detail::ProblemImpl problem; //todo: display problem in status bar
 	if(m->canBeCastAt(target, problem))
 		return true;
-
-	// A physical affliction is selected after the stack, not before hovering it.
-	// Try legal choices without mutating the pending action or battle state.
-	const auto & rules = owner.getBattle()->getBattle()->getMagicRules();
-	if(mode == spells::Mode::HERO && newHorizonsMagic::cureEnabled(rules, currentSpell->getId()))
-	{
-		const auto * cureTarget = targetStack ? targetStack : getStackForHex(targetHex);
-		for(const auto affliction : newHorizonsMagic::cureAfflictions(rules, cureTarget))
-		{
-			cast.setCureAffliction(affliction);
-			auto cureMechanics = currentSpell->battleMechanics(&cast);
-			spells::detail::ProblemImpl cureProblem;
-			if(cureMechanics->canBeCastAt(target, cureProblem))
-				return true;
-		}
-		for(const auto & kind : curePhysicalAfflictionChoices(rules, cureTarget))
-		{
-			cast.setCureAffliction(SpellID::NONE);
-			cast.setCurePhysicalAffliction(kind);
-			auto cureMechanics = currentSpell->battleMechanics(&cast);
-			spells::detail::ProblemImpl cureProblem;
-			if(cureMechanics->canBeCastAt(target, cureProblem))
-				return true;
-		}
-		return false;
-	}
 
 	// The Selective Dispel perk expands the legal target set: basic ordinary
 	// Dispel is smart-targeted, while selective mode explicitly supports both

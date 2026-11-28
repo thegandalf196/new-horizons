@@ -149,9 +149,10 @@ public:
 	/// Additional mana selected for a spell-specific cast option.  The default
 	/// keeps old callers and non-Sorcery spells unchanged.
 	virtual OptionalValue getOvercharge() const { return std::nullopt; }
-	/// Optional New Horizons Cure source identity; NONE is the heal-only choice.
+	/// Reserved historical Cure selection metadata; current casts require NONE.
 	virtual SpellID getCureAffliction() const { return SpellID::NONE; }
 	virtual std::string getCurePhysicalAffliction() const { return {}; }
+	virtual std::string getCureProjectionKind() const { return {}; }
 	virtual std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const { return {}; }
 	/// Server-side passive effects such as canonical Fire Wall may explicitly
 	/// target either side.  Ordinary casts retain their spell-defined smart
@@ -200,6 +201,7 @@ public:
 	OptionalValue getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
+	std::string getCureProjectionKind() const override;
 	std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const override;
 	bool getForceNonSmartTargeting() const override;
 	bool getSelectiveDispel() const override;
@@ -220,6 +222,8 @@ public:
 	void setOvercharge(Value value);
 	void setCureAffliction(SpellID value);
 	void setCurePhysicalAffliction(std::string value);
+	/// Internal detached evaluation outcome, never a submitted action or accepted live cast option.
+	void setCureProjectionKind(std::string value);
 	void setPurifyChoices(std::vector<std::pair<int32_t, SpellID>> value);
 	void setForceNonSmartTargeting(bool value);
 	void setSelectiveDispel(bool value);
@@ -262,9 +266,10 @@ private:
 	OptionalValue64 effectValue;
 	///Additional mana selected for a spell-specific cast option.
 	OptionalValue overcharge;
-	///Optional New Horizons Cure source group selected by the player.
+	/// Reserved historical Cure source selection, retained for wire compatibility.
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
+	std::string cureProjectionKind;
 	std::vector<std::pair<int32_t, SpellID>> purifyChoices;
 	bool forceNonSmartTargeting = false;
 	bool selectiveDispel = false;
@@ -455,6 +460,7 @@ public:
 	virtual bool isNewHorizonsResurrection() const { return false; }
 	virtual SpellID getCureAffliction() const { return SpellID::NONE; }
 	virtual std::string getCurePhysicalAffliction() const { return {}; }
+	virtual std::string getCureProjectionKind() const { return {}; }
 	virtual std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const { return {}; }
 	virtual bool isMassSlow() const { return false; }
 	/// Selected Shadow Gift tier and shared preview calculations. Invalid or
@@ -635,6 +641,7 @@ public:
 	IBattleCast::Value getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
+	std::string getCureProjectionKind() const override;
 	std::vector<std::pair<int32_t, SpellID>> getPurifyChoices() const override;
 	bool isSelectiveDispel() const override;
 	bool isNewHorizonsCure() const override;
@@ -746,6 +753,7 @@ private:
 	IBattleCast::Value overcharge = 0;
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
+	std::string cureProjectionKind;
 	std::vector<std::pair<int32_t, SpellID>> purifyChoices;
 	bool selectiveDispel = false;
 	bool massSlow = false;

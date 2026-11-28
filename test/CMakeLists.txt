@@ -33,8 +33,6 @@ add_executable(nhCommandEnhancementDialogStateTest ../client/tests/CommandEnhanc
 target_compile_features(nhCommandEnhancementDialogStateTest PRIVATE cxx_std_20)
 add_test(NAME nhCommandEnhancementDialogStateTest COMMAND nhCommandEnhancementDialogStateTest)
 set_tests_properties(nhCommandEnhancementDialogStateTest PROPERTIES TIMEOUT 10 LABELS "nh-pure;state;command")
-add_executable(nhCureAfflictionSessionTest ../client/tests/CureAfflictionSessionTest.cpp)
-add_test(NAME nhCureAfflictionSessionTest COMMAND nhCureAfflictionSessionTest)
 if(ENABLE_NH_CURE_CLIENT_INTEGRATION)
 	add_executable(nhCureIntegrationBootstrapStateTest ../client/tests/CureIntegrationBootstrapStateTest.cpp)
 	add_test(NAME nhCureIntegrationBootstrapStateTest COMMAND nhCureIntegrationBootstrapStateTest)
@@ -1727,7 +1725,6 @@ set_tests_properties(
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
 	nhBattleEndDispatchTest nhBattleCallbackRegistryTest nhBattleActivationInputDispatchTest
 	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest
-	nhCureAfflictionSessionTest
 	PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 10)
 add_executable(nhReleaseUpdatePolicyTest
 	../client/tests/ReleaseUpdatePolicyTest.cpp

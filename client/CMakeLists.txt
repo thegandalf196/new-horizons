@@ -65,7 +65,6 @@ set(vcmiclientcommon_SRCS
 	battle/BattleInterface.cpp
 	battle/BattleActivationPresentation.cpp
 	battle/CreatureContinuationUI.cpp
-	battle/BattleCureAfflictionUI.cpp
 	battle/BattleObstacleController.cpp
 	battle/BattleOverlayLogVisualizer.cpp
 	battle/BattleProjectileController.cpp
@@ -420,8 +419,6 @@ set(vcmiclientcommon_HEADERS
 	battle/StackInfoStatusPresentation.h
 	battle/BattleInterface.h
 	battle/CreatureContinuationUI.h
-	battle/CureAfflictionSession.h
-	battle/CureAfflictionPresenter.h
 	battle/BattleObstacleController.h
 	battle/BattleOverlayLogVisualizer.h
 	battle/BattleProjectileController.h

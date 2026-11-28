@@ -32,16 +32,6 @@ BattleAction automaticSpellAction(const CBattleInfoCallback & battle,
 	if(!hero)
 		return action;
 	const auto & rules = battle.getBattle()->getMagicRules();
-	if(spell == SpellID::CURE)
-	{
-		const auto afflictions = newHorizonsMagic::cureAfflictions(rules, target);
-		if(!afflictions.empty())
-			action.spellCureAffliction = afflictions.front();
-		else if(spells::curePhysical::present(rules, *target, "frozen"))
-			action.spellCurePhysicalAffliction = "frozen";
-		else if(spells::curePhysical::present(rules, *target, "graveDust"))
-			action.spellCurePhysicalAffliction = "graveDust";
-	}
 	if(spell == newHorizonsPurify::spellID())
 	{
 		action.setTarget({battle::Destination(target->getPosition())});
@@ -65,7 +55,7 @@ bool usefulRecipient(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Mechanics & mechanics, const battle::Unit & unit)
 {
 	if(spell.getId() == SpellID::CURE)
-		return true; // Native Cure admission verifies wounds or selected affliction.
+		return true; // Native Cure admission verifies recovery or an eligible physical affliction.
 	const auto family = newHorizonsMagic::spellVariantBase(battle.getBattle()->getMagicRules(), spell.getId());
 	const auto current = unit.getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(family)));
 	if(const auto exact = newHorizonsMagic::usefulTimedLightProtection(mechanics, unit))

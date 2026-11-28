@@ -447,6 +447,7 @@ set(lib_MAIN_SRCS
 	battle/CUnitState.cpp
 	battle/UnitStateHealing.cpp
 	battle/CapacityHealingReceipt.cpp
+	battle/HealingPreview.cpp
 	battle/HealingReceipt.cpp
 	battle/UnitStateCounts.cpp
 		battle/UnitStatePreparationFacts.cpp
@@ -1105,6 +1106,7 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsTheChosen.cpp
 	spells/NewHorizonsImplosion.cpp
 	spells/NewHorizonsPurify.cpp
+	spells/CureRecoveryPreview.cpp
 	spells/CurePhysicalAffliction.cpp
 	spells/BattleSpellCure.cpp
 	spells/NewHorizonsRealityWarp.cpp
@@ -1580,6 +1582,7 @@ set(lib_MAIN_HEADERS
 	battle/SpellPointBattleTransitions.h
 	battle/CUnitAmmo.h
 	battle/CUnitState.h
+	battle/HealingPreview.h
 	battle/HealingReceipt.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h
@@ -2116,6 +2119,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsImplosion.h
 	spells/NewHorizonsFireWall.h
 	spells/NewHorizonsPurify.h
+	spells/CureRecoveryPreview.h
 	spells/CurePhysicalAffliction.h
 	spells/NewHorizonsFriendlyFire.h
 	spells/NewHorizonsRealityWarp.h
