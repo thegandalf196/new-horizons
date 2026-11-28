@@ -43,3 +43,37 @@ for broken_source, broken_window in (
     else:
         raise AssertionError('covered-dialog negative control accepted')
 print('PASS actual source routing/top-only closure guards; two negative controls rejected. No GUI/native claim.')
+
+# Removing a defeated hero can arrive between a query-backed level offer and
+# its resolution. The receive thread must remain free to apply that resolution.
+def check_removal(removal_source, interface_source):
+    removed = body(removal_source, "void CPlayerInterface::objectRemoved(")
+    assert "waitWhileDialog()" not in removed
+    assert "if(showingDialog->isBusy() || !dialogs.empty())" in removed
+    assert "createAndQueueDialog(PendingDialog::Type::NonBlocking, [sound = *removalSound]()" in removed
+    assert "ENGINE->sound().playSound(sound);" in removed
+    assert "ENGINE->sound().playSound(*removalSound);" in removed
+    assert "GAME->map().waitForOngoingAnimations();" in removed
+    pump = body(interface_source, "void CPlayerInterface::tryShowNextPendingDialog(")
+    popped = pump.index("dialogs.pop_front();")
+    assert pump.index("const auto blockingPolicy = dialog.blockingPolicy;") < popped
+    assert "dialog." not in pump[popped:]
+    assert "if(blockingPolicy == PendingDialog::Type::Blocking" in pump[popped:]
+
+removal = (ROOT / "client/CPlayerInterfaceObjectRemoval.cpp").read_text()
+check_removal(removal, source)
+for broken_removal, broken_source in (
+    (removal.replace("ENGINE->sound().playSound(sound);", "waitWhileDialog();"), source),
+    (removal.replace("[sound = *removalSound]", "[&]"), source),
+    (removal.replace("Type::NonBlocking", "Type::Blocking"), source),
+    (removal.replace("GAME->map().waitForOngoingAnimations();", ""), source),
+    (removal, source.replace("if(blockingPolicy == PendingDialog::Type::Blocking",
+                             "if(dialog.blockingPolicy == PendingDialog::Type::Blocking")),
+):
+    try:
+        check_removal(broken_removal, broken_source)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("removal/dialog lifetime negative control accepted")
+print("PASS removal sound queue/lifetime and animation guards; five negative controls rejected. No rendered claim.")

@@ -1576,34 +1576,6 @@ void CPlayerInterface::centerView (int3 pos, int focusTime)
 	ENGINE->cursor().show();
 }
 
-void CPlayerInterface::objectRemoved(const CGObjectInstance * obj, const PlayerColor & initiator)
-{
-	EVENT_HANDLER_CALLED_BY_CLIENT;
-	if(playerID == initiator)
-	{
-		auto removalSound = obj->getRemovalSound(CRandomGenerator::getDefault());
-		if (removalSound)
-		{
-			waitWhileDialog();
-			ENGINE->sound().playSound(removalSound.value());
-		}
-	}
-	GAME->map().waitForOngoingAnimations();
-
-	if(obj->ID == Obj::HERO && obj->tempOwner == playerID)
-	{
-		const CGHeroInstance * h = static_cast<const CGHeroInstance *>(obj);
-		heroKilled(h);
-	}
-
-	if(obj->ID == Obj::TOWN && obj->tempOwner == playerID)
-	{
-		const CGTownInstance * t = static_cast<const CGTownInstance *>(obj);
-		townRemoved(t);
-	}
-	ENGINE->fakeMouseMove();
-}
-
 void CPlayerInterface::objectRemovedAfter()
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
@@ -2055,9 +2027,10 @@ void CPlayerInterface::tryShowNextPendingDialog()
 			return;
 		}
 
+		const auto blockingPolicy = dialog.blockingPolicy;
 		dialogs.pop_front();
 
-		if(dialog.blockingPolicy == PendingDialog::Type::Blocking || showingDialog->isBusy())
+		if(blockingPolicy == PendingDialog::Type::Blocking || showingDialog->isBusy())
 			return;
 	}
 }
