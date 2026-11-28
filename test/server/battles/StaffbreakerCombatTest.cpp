@@ -143,10 +143,15 @@ TEST_F(StaffbreakerCombatTest, AnAdditionalOrderGetsOnlyStacksGainedAfterTheFirs
 	ASSERT_NO_FATAL_FAILURE(gainStacks(2));
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::CHARGE)->staffbreakerEfficiencyBonusPercent, 30);
+	EXPECT_EQ(stacks(), 0);
 	// An exceptional extra Order in the same activation: the stacks are already spent.
 	grantOrderAllowance();
+	const auto & allowances = battle()->getSide(ATTACKER).heroActionAllowances;
+	EXPECT_EQ(allowances.remainingCounts(battle()->getRound()).heroActions, 0);
+	EXPECT_EQ(allowances.remainingCounts(battle()->getRound()).orderActions, 1);
 	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::HOLD_THE_LINE)));
 	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::HOLD_THE_LINE)->staffbreakerEfficiencyBonusPercent, 0);
+	EXPECT_EQ(allowances.remainingCounts(battle()->getRound()).orderActions, 0);
 	// A new enemy spell before the next extra Order gives it that one stack.
 	advanceRound();
 	ASSERT_TRUE(enemyCasts());

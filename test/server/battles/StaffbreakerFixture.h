@@ -66,9 +66,11 @@ protected:
 
 	void grantOrderAllowance()
 	{
-		// Stand-in for an exceptional extra Order: one more flexible Hero Action this round.
-		battle()->getSide(ATTACKER).heroActionAllowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::HERO,
-			HeroActionAllowanceState::GrantSource::ROUND, battle()->getRound());
+		// Exercise an extra typed Order through the validated allowance seam.
+		// This synthetic grant does not restore a retired gameplay grant producer;
+		// ROUND belongs exclusively to resetForRound's single flexible Hero Action.
+		battle()->getSide(ATTACKER).heroActionAllowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::ORDER,
+			HeroActionAllowanceState::GrantSource::OTHER, battle()->getRound());
 	}
 };
 }

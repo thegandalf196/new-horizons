@@ -21,8 +21,13 @@ TEST_F(StrongholdCombatSpecialtyTest, BattleHungryStartsWithEarnedChargesWithinB
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:bloodrage")),
 		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsStrongholdCombat::battleHungryCharges(attackerSideHero), 3);
-	ASSERT_NO_FATAL_FAILURE(arena());
+	// Keep the original roster: arena() removes living stacks, which records
+	// additional Bloodrage increments before its replacement units enter.
+	ASSERT_NO_FATAL_FAILURE(startBattle());
 	const auto & side = battle()->getSide(BattleSide::ATTACKER);
+	EXPECT_EQ(side.bloodrageDamagePercent, 15);
+	EXPECT_EQ(side.bloodrageCapPercent, 20);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	EXPECT_EQ(side.bloodrageDamagePercent, 15);
 	EXPECT_LE(side.bloodrageDamagePercent, side.bloodrageCapPercent);
 }
