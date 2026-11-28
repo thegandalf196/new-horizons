@@ -5,5 +5,6 @@ class CBattleInfoCallback;
 namespace battle { class Unit; }
 namespace tentRiderPresentation
 {
-std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient);
+std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer,
+	const battle::Unit * patient, int lineWidth);
 }

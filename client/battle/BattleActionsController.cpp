@@ -11,6 +11,7 @@
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "BattleActionsController.h"
 #include "TentRiderPresentation.h"
+#include "BattleConsole.h"
 #include "LifeDrainPresentation.h"
 #include "BattleMovementPreview.h"
 #include "BattlePointBlankPresentation.h"
@@ -3421,19 +3422,8 @@ std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattle
 				value.hpDelta = owner.getBattle()->getFirstAidHealValue(owner.currentHero(), targetStack);
 				return prepareSpellEffectText(419, value, "", targetStack->getName());
 			}
-			const auto preview = owner.getBattle()->battleGetFirstAidHealingPreview(healer, targetStack);
-			value.hpDelta = preview.survivorHealedHP;
-			//Apply first aid to the %s plus heal value
-			auto text = prepareSpellEffectText(419, value, "", targetStack->getName());
-			if(preview.restoredHP > 0)
-			{
-				auto restoration = MetaString::createFromTextID("new-horizons.combat.firstAid.permanentRestoration");
-				restoration.replaceRawString(std::to_string(preview.restoredHP));
-				restoration.replaceRawString(std::to_string(preview.restoredCount));
-				text += " " + restoration.toString(&GAME->translator());
-			}
-			text += tentRiderPresentation::preview(*owner.getBattle(), healer, targetStack);
-			return text;
+			return tentRiderPresentation::preview(*owner.getBattle(), healer, targetStack,
+				owner.console ? owner.console->pos.w : 400);
 		}
 
 		case PossiblePlayerBattleAction::CATAPULT:
