@@ -31,6 +31,7 @@ struct SpecialtySerializationContext
 	bool dreadCavalry = false;
 	bool genieSage = false;
 	bool dungeonSpecialties = false;
+	bool fortressSpecialties = false;
 	bool ordinaryCreatureSpecialties = false;
 	bool adjacencyFilters = false;
 	bool ordinaryCreaturePolicyExtensions = false;
@@ -74,6 +75,7 @@ struct SpecialtySerializationContext
 		result.dreadCavalry = h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY);
 		result.genieSage = h.hasFeature(Handler::Version::NEW_HORIZONS_GENIE_SAGE);
 		result.dungeonSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES);
+		result.fortressSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
 		result.ordinaryCreatureSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES);
 		result.adjacencyFilters = h.hasFeature(Handler::Version::NEW_HORIZONS_ADJACENCY_FILTERS);
 		result.ordinaryCreaturePolicyExtensions = h.hasFeature(Handler::Version::NEW_HORIZONS_ORDINARY_CREATURE_POLICY_EXTENSIONS);

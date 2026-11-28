@@ -52,7 +52,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Existing historical supplement penetration, captured before capped Lorelei addition.
 	int legacyPhysicalDamageReductionIgnorePercent = 0;
 	/// Independent captured unit passive, separate from Armorer, Orders and bonus-source groups.
-	int intrinsicPhysicalDamageReductionPercent = 0;
+	double intrinsicPhysicalDamageReductionPercent = 0;
 	int elementalAttunementDamagePercent = 0;
 	int stoneboundPhysicalReductionBasisPoints = 0;
 	int coordinatedMeleeDefenseIgnorePercent = 0; // One consumed ordinary allied melee mark.

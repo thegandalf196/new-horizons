@@ -1,0 +1,137 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "BattleResultProcessor.h"
+#include "BattleResultCreatureState.h"
+#include "../../lib/battle/CBattleInfoCallback.h"
+#include "../../lib/battle/BattleInfo.h"
+#include "../../lib/CCreatureHandler.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/entities/hero/NewHorizonsFortressAdventureSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../../lib/mapObjects/army/CStackInstance.h"
+#include "../../lib/mapObjects/army/CCommanderInstance.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/networkPacks/ArtifactLocation.h"
+CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat):
+	army(battle.battleGetArmyObject(sideInBattle))
+{
+	heroWithDeadCommander = ObjectInstanceID();
+	std::set<uint32_t> gatedUnitIds;
+	if(const auto * concrete = dynamic_cast<const BattleInfo *>(battle.getBattle()))
+		for(const auto & gated : concrete->getSide(sideInBattle).gatedDemonicStacks)
+			gatedUnitIds.insert(gated.unitId);
+
+	PlayerColor color = battle.sideToPlayer(sideInBattle);
+
+	auto allStacks = battle.battleGetStacksIf([color, &gatedUnitIds](const CStack * stack){
+
+		if(gatedUnitIds.contains(stack->unitId()))
+			return false;
+
+		if (stack->summoned)//don't take into account temporary summoned stacks
+			return false;
+
+		if(stack->unitOwner() != color) //remove only our stacks
+			return false;
+
+		if (stack->isTurret())
+			return false;
+
+		return true;
+	});
+
+	for(const CStack * stConst : allStacks)
+	{
+		// Keep the historical cleanup path for ordinary stacks. For active forms,
+		// project source-species casualties on a detached state so result
+		// accounting cannot alter the live battle unit.
+		auto originalFormState = battleResults::acquireOriginalFormState(*stConst);
+		battle::CUnitState * st = originalFormState.get();
+		if(!st)
+			st = const_cast<CStack *>(stConst);
+
+		logGlobal->debug("Calculating casualties for %s", stConst->nodeName());
+
+		const auto * hero = battle.battleGetFightingHero(battle.playerToSide(color));
+		st->editHealth()->retainEternalServitude(newHorizonsHeroes::eternalServitudePercent(hero));
+		st->editHealth()->takeResurrected();
+
+		if(st->unitSlot() == SlotID::WAR_MACHINES_SLOT)
+		{
+			auto warMachine = st->unitType()->warMachine;
+
+			if(warMachine == ArtifactID::NONE)
+			{
+				logGlobal->error("Invalid creature in war machine virtual slot. Stack: %s", stConst->nodeName());
+			}
+			//catapult artifact remain even if "creature" killed in siege
+			else if(warMachine != ArtifactID::CATAPULT && st->getCount() <= 0)
+			{
+				logGlobal->debug("War machine has been destroyed");
+				auto hero = dynamic_cast<const CGHeroInstance*> (army);
+				if (hero)
+					removedWarMachines.push_back (ArtifactLocation(hero->id, hero->getArtPos(warMachine, true)));
+				else
+					logGlobal->error("War machine in army without hero");
+			}
+		}
+		else if(st->unitSlot() == SlotID::SUMMONED_SLOT_PLACEHOLDER)
+		{
+			if(st->alive() && st->getCount() > 0)
+			{
+				logGlobal->debug("Permanently summoned %d units.", st->getCount());
+				const CreatureID summonedType = st->creatureId();
+				summoned[summonedType] += st->getCount();
+			}
+		}
+		else if(st->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER)
+		{
+			if (nullptr == stConst->base)
+			{
+				logGlobal->error("Stack with no base in commander slot. Stack: %s", stConst->nodeName());
+			}
+			else
+			{
+				auto c = dynamic_cast <const CCommanderInstance *>(stConst->base);
+				if(c)
+				{
+					auto h = dynamic_cast <const CGHeroInstance *>(army);
+					if(h && h->getCommander() == c && (st->getCount() == 0 || !st->alive()))
+					{
+						logGlobal->debug("Commander is dead.");
+						heroWithDeadCommander = army->id; //TODO: unify commander handling
+					}
+				}
+				else
+					logGlobal->error("Stack with invalid instance in commander slot. Stack: %s", stConst->nodeName());
+			}
+		}
+		else if(stConst->base && !army->slotEmpty(st->unitSlot()))
+		{
+			const int survivors = st->alive() ? static_cast<int>(st->getCount()) : 0;
+			const auto * current = army->getStackPtr(st->unitSlot());
+			const bool originalSlot = current == stConst->base && current->getId() == st->creatureId();
+			const int restored = wonCombat && originalSlot ? newHorizonsHeroes::mendingRestoredCreatures(
+				battle.battleGetFightingHero(sideInBattle), st->creatureId(),
+				st->unitBaseAmount(), survivors) : 0;
+			const int finalCount = survivors + restored;
+			logGlobal->debug("Count: %d; base count: %d; Mending: %d", survivors, army->getStackCount(st->unitSlot()), restored);
+			if(finalCount == 0)
+			{
+				logGlobal->debug("Stack has been destroyed.");
+				StackLocation sl(army->id, st->unitSlot());
+				newStackCounts.push_back(TStackAndItsNewCount(sl, 0));
+			}
+			else if(finalCount != army->getStackCount(st->unitSlot()))
+			{
+				logGlobal->debug("Stack size changed: %d -> %d units.", army->getStackCount(st->unitSlot()), st->getCount());
+				StackLocation sl(army->id, st->unitSlot());
+				newStackCounts.push_back(TStackAndItsNewCount(sl, finalCount));
+			}
+		}
+		else
+		{
+			logGlobal->warn("Unable to process stack: %s", stConst->nodeName());
+		}
+	}
+}

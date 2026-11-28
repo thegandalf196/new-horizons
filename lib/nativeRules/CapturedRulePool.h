@@ -7,6 +7,7 @@
 #include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressSerialization.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
 #include <vector>
 #include <map>
@@ -51,6 +52,10 @@ public:
 			for(const auto & document : documents)
 				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
 					throw std::runtime_error("Cannot write Dungeon specialty rules to an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresFortressSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Fortress specialty rules to an older format");
 		int64_t count = static_cast<int64_t>(documents.size());
 		h & count;
 		if(count < 0 || count > 100000)
@@ -95,6 +100,9 @@ public:
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
 					&& newHorizonsHeroes::requiresDungeonSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Dungeon specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)
+					&& newHorizonsHeroes::requiresFortressSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Fortress specialty rules");
 				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(decoded))
 					throw std::runtime_error("Older format claims Double Cast or Chosen Prayers rules");
 				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(decoded))

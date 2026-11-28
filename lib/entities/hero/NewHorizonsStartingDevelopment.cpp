@@ -28,7 +28,7 @@ struct StartingBookRow
 	std::string_view to;
 	int revision = 0; // 1: the 2026-11-20 Castle starts, 2: Academy, 3: Necropolis; absent from earlier captures.
 };
-constexpr std::array<StartingBookRow, 30> startingBooks{{
+constexpr std::array<StartingBookRow, 32> startingBooks{{
 	{"core:rion", "core:stoneSkin", "new-horizons:guardianSpirit"},
 	{"core:aeris", "core:protectAir", "new-horizons:holyArmor"},
 	{"core:piquedram", "core:shield", "core:slow"},
@@ -58,17 +58,19 @@ constexpr std::array<StartingBookRow, 30> startingBooks{{
 	{"core:alamar", "core:resurrection", "new-horizons:plague", 4},
 	{"core:jeddite", "core:resurrection", "new-horizons:soulChain", 4},
 	{"core:deemer", "core:meteorShower", "core:landMine", 4},
-	{"core:terek", "new-horizons:focusMagic", "new-horizons:confusion", 5}
+	{"core:terek", "new-horizons:focusMagic", "new-horizons:confusion", 5},
+	{"core:voy", "core:slow", "new-horizons:heavenlyGale", 6},
+	{"core:merist", "core:stoneSkin", "new-horizons:regeneration", 6}
 }};
 /// Historical and faction-specific revisions are optional complete groups.
-constexpr std::array<size_t, 6> startingBookRevisionRows{22, 2, 1, 1, 3, 1};
+constexpr std::array<size_t, 7> startingBookRevisionRows{22, 2, 1, 1, 3, 1, 2};
 
 void validateStartingBooks(const JsonNode & table)
 {
 	require(table.isStruct(), "complete starting book replacement table");
 	// Each revision's rows were captured together: a table holds every historical row and
 	// either all or none of each later faction revision.
-	std::array<size_t, 6> present{};
+	std::array<size_t, 7> present{};
 	for(const auto & [hero, row] : table.Struct())
 		for(const auto & entry : startingBooks)
 			if(entry.hero == hero)
@@ -271,7 +273,10 @@ std::optional<SpellID> startingBookReplacement(
 			"ordinary captured starting spell roster");
 		const auto preferred = newHorizonsMagic::preferredSchools(magicRules, prototype->heroClass->faction);
 		const auto schools = newHorizonsMagic::spellSchools(magicRules, target);
-		require(std::any_of(schools.begin(), schools.end(),
+		// Voy's authored Wind Witch start explicitly uses Heavenly Gale (Light).
+		// This exception does not broaden Fortress preferences or spell access.
+		const bool authoredOffSchool = key == "core:voy" && row["to"].String() == "new-horizons:heavenlyGale";
+		require(authoredOffSchool || std::any_of(schools.begin(), schools.end(),
 			[&preferred](SpellSchool school) { return vstd::contains(preferred, school); }),
 			"preferred starting spell school");
 	}

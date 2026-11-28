@@ -48,7 +48,7 @@ void lifeDrainedLog(const Context & context, int64_t healed, int64_t resurrected
 
 DLL_LINKAGE std::pair<int64_t, int64_t> damage(const Context & context, const battle::Unit & unit, int64_t amount,
 	const battle::Unit * source, bool magical = false, const CSpell * spell = nullptr, bool destroyRemains = false, bool secondary = false, newHorizonsMetamagic::OverflowPrimaryDamage * witness = nullptr, const battle::DamageContext * damageContext = nullptr);
-std::pair<int64_t, int64_t> heal(const Context & context, const battle::Unit & unit, int64_t amount,
+DLL_LINKAGE std::pair<int64_t, int64_t> heal(const Context & context, const battle::Unit & unit, int64_t amount,
 	EHealLevel level, EHealPower power);
 void animation(const Context & context, const battle::Unit & unit, const std::string & animation,
 	const std::string & sound, double transparency = 1.0, bool deferred = false);

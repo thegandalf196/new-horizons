@@ -3746,7 +3746,8 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 							projectedDebuffScore += estimateProjectedMisfortuneTargetValue(original, unit, innerCache, state);
 						else if(isCanonicalHexOfPain(ps.spell))
 							projectedDebuffScore += estimateProjectedHexOfPainTargetValue(original, unit, state);
-						else if(isCanonicalFrailty(ps.spell) && unit->unitId() == targetId)
+						else if(isCanonicalFrailty(ps.spell)
+							&& unit->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(ps.spell->getId())))
 							projectedDebuffScore += estimateProjectedFrailtyTargetValue(original, unit, innerCache, state);
 						else if(isCanonicalDoom(ps.spell) && unit->unitId() == targetId)
 							projectedDebuffScore += estimateProjectedDoomTargetValue(original, unit, innerCache, state);

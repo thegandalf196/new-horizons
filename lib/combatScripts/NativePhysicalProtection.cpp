@@ -187,7 +187,7 @@ double applyLegacyPhysicalProtection(const DamageAttackInfo & info, double damag
 {
 	if(info.physicalDamage && !usesStage)
 		for(const double value : {info.intrinsicPhysicalDamageReductionPercent,
-			info.runicEnduranceReductionPercent, info.ironHideReductionPercent})
+			static_cast<double>(info.runicEnduranceReductionPercent), static_cast<double>(info.ironHideReductionPercent)})
 			if(value > 0)
 			{
 				const double reduction = std::clamp(value, 0.0, 100.0) / 100;

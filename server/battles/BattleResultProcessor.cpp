@@ -12,6 +12,7 @@
 #include "BattleDungeonRewards.h"
 #include "BattleWisdomRecovery.h"
 #include "BattleResultProcessor.h"
+#include "BattleResultCreatureState.h"
 #include "../../lib/entities/hero/NewHorizonsLearning.h"
 #include "NewHorizonsWellspringRecovery.h"
 #include "BattleAcademySpecialties.h"
@@ -55,18 +56,6 @@
 namespace
 {
 
-/// Return a detached source-species view for post-battle accounting while a
-/// replacement form is active. Result projection must not change the live
-/// battle stack's form or health.
-std::shared_ptr<battle::CUnitState> acquireOriginalFormState(const CStack & stack)
-{
-	if(!stack.hasBattleForm())
-		return {};
-
-	auto state = stack.acquireState();
-	state->endBattleForm();
-	return state;
-}
 
 
 bool originalArmyContainsLivingChampion(const CArmedInstance * army,
@@ -102,122 +91,6 @@ BattleResultProcessor::BattleResultProcessor(CGameHandler * gameHandler)
 {
 }
 
-CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle):
-	army(battle.battleGetArmyObject(sideInBattle))
-{
-	heroWithDeadCommander = ObjectInstanceID();
-	std::set<uint32_t> gatedUnitIds;
-	if(const auto * concrete = dynamic_cast<const BattleInfo *>(battle.getBattle()))
-		for(const auto & gated : concrete->getSide(sideInBattle).gatedDemonicStacks)
-			gatedUnitIds.insert(gated.unitId);
-
-	PlayerColor color = battle.sideToPlayer(sideInBattle);
-
-	auto allStacks = battle.battleGetStacksIf([color, &gatedUnitIds](const CStack * stack){
-
-		if(gatedUnitIds.contains(stack->unitId()))
-			return false;
-
-		if (stack->summoned)//don't take into account temporary summoned stacks
-			return false;
-
-		if(stack->unitOwner() != color) //remove only our stacks
-			return false;
-
-		if (stack->isTurret())
-			return false;
-
-		return true;
-	});
-
-	for(const CStack * stConst : allStacks)
-	{
-		// Keep the historical cleanup path for ordinary stacks. For active forms,
-		// project source-species casualties on a detached state so result
-		// accounting cannot alter the live battle unit.
-		auto originalFormState = acquireOriginalFormState(*stConst);
-		battle::CUnitState * st = originalFormState.get();
-		if(!st)
-			st = const_cast<CStack *>(stConst);
-
-		logGlobal->debug("Calculating casualties for %s", stConst->nodeName());
-
-		const auto * hero = battle.battleGetFightingHero(battle.playerToSide(color));
-		st->editHealth()->retainEternalServitude(newHorizonsHeroes::eternalServitudePercent(hero));
-		st->editHealth()->takeResurrected();
-
-		if(st->unitSlot() == SlotID::WAR_MACHINES_SLOT)
-		{
-			auto warMachine = st->unitType()->warMachine;
-
-			if(warMachine == ArtifactID::NONE)
-			{
-				logGlobal->error("Invalid creature in war machine virtual slot. Stack: %s", stConst->nodeName());
-			}
-			//catapult artifact remain even if "creature" killed in siege
-			else if(warMachine != ArtifactID::CATAPULT && st->getCount() <= 0)
-			{
-				logGlobal->debug("War machine has been destroyed");
-				auto hero = dynamic_cast<const CGHeroInstance*> (army);
-				if (hero)
-					removedWarMachines.push_back (ArtifactLocation(hero->id, hero->getArtPos(warMachine, true)));
-				else
-					logGlobal->error("War machine in army without hero");
-			}
-		}
-		else if(st->unitSlot() == SlotID::SUMMONED_SLOT_PLACEHOLDER)
-		{
-			if(st->alive() && st->getCount() > 0)
-			{
-				logGlobal->debug("Permanently summoned %d units.", st->getCount());
-				const CreatureID summonedType = st->creatureId();
-				summoned[summonedType] += st->getCount();
-			}
-		}
-		else if(st->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER)
-		{
-			if (nullptr == stConst->base)
-			{
-				logGlobal->error("Stack with no base in commander slot. Stack: %s", stConst->nodeName());
-			}
-			else
-			{
-				auto c = dynamic_cast <const CCommanderInstance *>(stConst->base);
-				if(c)
-				{
-					auto h = dynamic_cast <const CGHeroInstance *>(army);
-					if(h && h->getCommander() == c && (st->getCount() == 0 || !st->alive()))
-					{
-						logGlobal->debug("Commander is dead.");
-						heroWithDeadCommander = army->id; //TODO: unify commander handling
-					}
-				}
-				else
-					logGlobal->error("Stack with invalid instance in commander slot. Stack: %s", stConst->nodeName());
-			}
-		}
-		else if(stConst->base && !army->slotEmpty(st->unitSlot()))
-		{
-			logGlobal->debug("Count: %d; base count: %d", st->getCount(), army->getStackCount(st->unitSlot()));
-			if(st->getCount() == 0 || !st->alive())
-			{
-				logGlobal->debug("Stack has been destroyed.");
-				StackLocation sl(army->id, st->unitSlot());
-				newStackCounts.push_back(TStackAndItsNewCount(sl, 0));
-			}
-			else if(st->getCount() != army->getStackCount(st->unitSlot()))
-			{
-				logGlobal->debug("Stack size changed: %d -> %d units.", army->getStackCount(st->unitSlot()), st->getCount());
-				StackLocation sl(army->id, st->unitSlot());
-				newStackCounts.push_back(TStackAndItsNewCount(sl, st->getCount()));
-			}
-		}
-		else
-		{
-			logGlobal->warn("Unable to process stack: %s", stConst->nodeName());
-		}
-	}
-}
 
 void CasualtiesAfterBattle::updateArmy(CGameHandler *gh)
 {
@@ -418,8 +291,10 @@ void BattleResultProcessor::endBattleConfirm(const CBattleInfoCallback & battle)
 	const auto * finishingBattle = finishingBattles.at(battle.getBattle()->getBattleID()).get();
 
 	//calculate casualties before deleting battle
-	CasualtiesAfterBattle cab1(battle, BattleSide::ATTACKER);
-	CasualtiesAfterBattle cab2(battle, BattleSide::DEFENDER);
+	CasualtiesAfterBattle cab1(battle, BattleSide::ATTACKER, !finishingBattle->isDraw()
+		&& finishingBattle->winnerSide == BattleSide::ATTACKER);
+	CasualtiesAfterBattle cab2(battle, BattleSide::DEFENDER, !finishingBattle->isDraw()
+		&& finishingBattle->winnerSide == BattleSide::DEFENDER);
 
 	cab1.updateArmy(gameHandler);
 	cab2.updateArmy(gameHandler); //take casualties after battle is deleted
@@ -453,7 +328,7 @@ void BattleResultProcessor::endBattleConfirm(const CBattleInfoCallback & battle)
 				if(gated.temporary)
 					continue;
 				const auto * stack = battle.battleGetStackByID(gated.unitId, false);
-				auto originalFormState = stack ? acquireOriginalFormState(*stack) : nullptr;
+				auto originalFormState = stack ? battleResults::acquireOriginalFormState(*stack) : nullptr;
 				if(stack && !originalFormState)
 					originalFormState = stack->acquireState();
 				// Temporary restorations do not become permanent reserve troops.
@@ -1027,7 +902,7 @@ void BattleResultProcessor::setBattleResult(const CBattleInfoCallback & battle, 
 
 	for(const auto & st : allStacks) //setting casualties
 	{
-		auto originalFormState = acquireOriginalFormState(*st);
+		auto originalFormState = battleResults::acquireOriginalFormState(*st);
 		const battle::CUnitState * resultState = originalFormState.get();
 		if(!resultState)
 			resultState = st;

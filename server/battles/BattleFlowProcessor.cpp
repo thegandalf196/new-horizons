@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "BattleFortressSpecialties.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
 #include "BattleFlowProcessor.h"
@@ -503,6 +504,7 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 	battleRoundHealing::afterRound(*gameHandler, battle);
 	if(!isFirstRound)
 		battleAcademySpecialties::regenerateMana(*gameHandler, battle);
+	battleFortressSpecialties::healHydras(*gameHandler, battle);
 	resolveDemonicGates(battle, false);
 
 	// operate on copy - removing obstacles will invalidate iterator on 'battle' container

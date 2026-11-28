@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "NewHorizonsSpecialtyProcs.h"
 #include "NewHorizonsStun.h"
 #include "NewHorizonsCreatureAbilitySuppression.h"
@@ -9,6 +10,7 @@
 #include "Unit.h"
 #include "../CCreatureHandler.h"
 #include "../bonuses/BonusList.h"
+#include "../bonuses/BonusParameters.h"
 #include "../nativeRules/NativeRulePilots.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -23,6 +25,22 @@ namespace newHorizonsSpecialtyProcs
 namespace
 {
 constexpr auto VENOM = "new-horizons:broghild:wyvernVenom";
+constexpr auto SCALED_VENOM = "new-horizons:broghild:scaledVenom";
+void scaleFortressVenom(JsonMap & bonuses, const CGHeroInstance * hero, int multiplier)
+{
+ if(!newHorizonsHeroes::fortressLevelScaling(hero)) return;
+ const int growth = 100 + 3 * (std::max(1, int(hero->level)) - 1);
+ const int step = std::min(100, 10 * multiplier * growth / 100);
+ for(auto & [name, bonus] : bonuses)
+  if(bonus["type"].String() == "POISON" || bonus["type"].String() == "STACK_HEALTH")
+  {
+   const int scaled = static_cast<int>(bonus["val"].Float() * growth / 100);
+   bonus["val"].Integer() = std::clamp(scaled, -100, 100);
+   bonus["stacking"].String() = SCALED_VENOM;
+   bonus["addInfo"].Integer() = step;
+  }
+}
+
 bool broghild(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
 	using namespace newHorizonsSpecialtyEvents::detail;
@@ -77,11 +95,14 @@ int poisonPotencyMultiplier(const CBattleInfoCallback & battle, const battle::Un
 }
 bool isStrongWyvernPoison(const Bonus * bonus)
 {
-	if(!bonus || bonus->stacking != VENOM) return false;
+	if(!bonus || (bonus->stacking != VENOM && bonus->stacking != SCALED_VENOM)) return false;
+ const bool scaled = bonus->stacking == SCALED_VENOM;
+ if(scaled && (!bonus->parameters || bonus->parameters->toNumber() < 1 || bonus->parameters->toNumber() > 100))
+  throw std::runtime_error("Invalid scaled Wyvern Poison step");
 	if(bonus->source != BonusSource::SPELL_EFFECT || bonus->sid != BonusSourceID(SpellID(SpellID::POISON))
 		|| bonus->duration != BonusDuration::N_TURNS || bonus->turnsRemain < 0
-		|| !((bonus->type == BonusType::POISON && bonus->val == 60 && bonus->valType == BonusValueType::INDEPENDENT_MAX)
-			|| (bonus->type == BonusType::STACK_HEALTH && bonus->val <= -20 && bonus->val >= -60
+		|| !((bonus->type == BonusType::POISON && bonus->val >= (scaled ? 30 : 60) && bonus->val <= (scaled ? 100 : 60) && bonus->valType == BonusValueType::INDEPENDENT_MAX)
+			|| (bonus->type == BonusType::STACK_HEALTH && bonus->val <= (scaled ? -10 : -20) && bonus->val >= (scaled ? -100 : -60)
 				&& bonus->valType == BonusValueType::PERCENT_TO_ALL)))
 		throw std::runtime_error("Invalid stronger Wyvern Poison provenance");
 	return true;
@@ -101,7 +122,12 @@ void scaleNativePoisonForCast(const spells::Mechanics & mechanics, JsonMap & bon
 {
 	const auto * caster = castingUnit(mechanics);
 	if(mechanics.getSpellId() == SpellID::POISON && caster && dynamic_cast<const spells::AbilityCaster *>(mechanics.caster))
-		scaleNativePoison(bonuses, poisonPotencyMultiplier(*mechanics.battle(), *caster));
+		{
+  scaleNativePoison(bonuses, poisonPotencyMultiplier(*mechanics.battle(), *caster));
+  const auto * hero = mechanics.battle()->battleGetOwnerHero(caster);
+  if(broghild(*mechanics.battle(), *caster))
+   scaleFortressVenom(bonuses, hero, poisonPotencyMultiplier(*mechanics.battle(), *caster));
+ }
 }
 bool isStrongWyvernPoisonCast(const spells::Mechanics & mechanics)
 {
@@ -112,7 +138,9 @@ bool isStrongWyvernPoisonCast(const spells::Mechanics & mechanics)
 }
 int poisonRampValue(const battle::Unit & unit, const Bonus & current)
 {
-	const int step = isStrongWyvernPoison(&current) ? 20 : 10;
+	const bool stronger = isStrongWyvernPoison(&current);
+ const int step = current.stacking == SCALED_VENOM && current.parameters
+  ? std::clamp(current.parameters->toNumber(), 1, 100) : stronger ? 20 : 10;
 	return std::max(current.val - step, -unit.valOfBonuses(BonusType::POISON));
 }
 std::vector<Bonus> poisonBonusPlan(const CBattleInfoCallback & battle, const battle::Unit & caster, int duration)
@@ -120,6 +148,9 @@ std::vector<Bonus> poisonBonusPlan(const CBattleInfoCallback & battle, const bat
 	const auto * spell = SpellID(SpellID::POISON).toSpell();
 	auto descriptors = spell->getLevelInfo(0).battleEffects["poisoning"]["bonus"].Struct();
 	scaleNativePoison(descriptors, poisonPotencyMultiplier(battle, caster));
+ const auto * hero = battle.battleGetOwnerHero(&caster);
+ if(broghild(battle, caster))
+  scaleFortressVenom(descriptors, hero, poisonPotencyMultiplier(battle, caster));
 	std::vector<Bonus> result;
 	for(auto & [name, descriptor] : descriptors)
 	{

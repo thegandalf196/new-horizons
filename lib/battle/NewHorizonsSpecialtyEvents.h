@@ -15,6 +15,6 @@ DLL_LINKAGE int firstStrikeFinalMultiplier(const CBattleInfoCallback & battle, c
 DLL_LINKAGE std::vector<newHorizonsOrdinaryStrike::EffectPlan> acceptedStrike(
 	const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 DLL_LINKAGE bool requiresTravelReceipt(const CBattleInfoCallback & battle, const battle::Unit & actor);
-DLL_LINKAGE int retaliationReduction(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
+DLL_LINKAGE double retaliationReduction(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 DLL_LINKAGE int sorshaReduction(const CBattleInfoCallback & battle, const battle::Unit & actor);
 }
