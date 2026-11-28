@@ -15,13 +15,29 @@
 #include "../../lib/texts/TextOperations.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/CCreatureHandler.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
+#include <boost/algorithm/string/replace.hpp>
 #include <algorithm>
+#include <initializer_list>
+#include <utility>
 
 namespace tentRiderPresentation
 {
 using TextOperations::formatBasisPoints;
 namespace
 {
+std::string text(const std::string & key,
+	std::initializer_list<std::pair<std::string, std::string>> values = {})
+{
+	// The registered English base remains the translator's fallback for locales
+	// without these entries. Substitute named tokens before measuring the row.
+	auto result = LIBRARY->generaltexth->translate("new-horizons.combat.firstAid.preview." + key);
+	for(const auto & [token, value] : values)
+		boost::algorithm::replace_all(result, token, value);
+	return result;
+}
+
 std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)
 {
 	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient)
@@ -34,19 +50,19 @@ std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit 
 		newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3), siege ? std::max(0, siege->siegeRating) : 0));
 	const auto faction = newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3);
 	if(faction == FactionID::RAMPART)
-		return "Grove " + std::to_string(benefit.grovePendingHP) + " HP next turn";
+		return text("grove", {{"%value%", std::to_string(benefit.grovePendingHP)}});
 	if(faction == FactionID::TOWER)
-		return "Ward " + std::to_string(benefit.wardRemainingHP) + " HP";
+		return text("ward", {{"%value%", std::to_string(benefit.wardRemainingHP)}});
 	if(faction == FactionID::INFERNO)
-		return "Fire return " + formatBasisPoints(benefit.painReturnBasisPoints);
+		return text("pain", {{"%value%", formatBasisPoints(benefit.painReturnBasisPoints)}});
 	if(faction == FactionID::DUNGEON)
-		return "Pierce " + formatBasisPoints(benefit.apothecaryBasisPoints);
+		return text("apothecary", {{"%value%", formatBasisPoints(benefit.apothecaryBasisPoints)}});
 	if(faction == FactionID::STRONGHOLD)
-		return "Damage +" + formatBasisPoints(benefit.yurtBasisPoints);
+		return text("yurt", {{"%value%", formatBasisPoints(benefit.yurtBasisPoints)}});
 	if(faction == FactionID::FORTRESS)
-		return "Poison clear; PDR " + formatBasisPoints(benefit.hutReductionBasisPoints);
+		return text("hut", {{"%value%", formatBasisPoints(benefit.hutReductionBasisPoints)}});
 	if(faction == FactionID::CONFLUX)
-		return "MR +" + formatBasisPoints(benefit.sanctuaryBasisPoints);
+		return text("sanctuary", {{"%value%", formatBasisPoints(benefit.sanctuaryBasisPoints)}});
 	return {};
 }
 
@@ -54,27 +70,39 @@ std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit
 	const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)
 {
 	const auto treatment = battle.battleGetFirstAidHealingPreview(healer, &patient, percent);
-	std::string details = ": heal " + std::to_string(treatment.survivorHealedHP) + " HP; "
-		+ std::to_string(treatment.restoredCount) + " restored (" + std::to_string(treatment.restoredHP) + " HP)";
-	const auto rider = riderPreview(battle, healer, &patient);
-	if(!rider.empty()) details += " | " + rider;
-	else if(treatment.intrinsicCleanse) details += " | cleanse";
+	auto rider = riderPreview(battle, healer, &patient);
+	if(rider.empty() && treatment.intrinsicCleanse) rider = text("cleanse");
+	const auto pattern = text("row", {{"%role%", prefix},
+		{"%wounds%", std::to_string(treatment.survivorHealedHP)},
+		{"%count%", std::to_string(treatment.restoredCount)},
+		{"%restoredHP%", std::to_string(treatment.restoredHP)},
+		{"%rider%", rider.empty() ? "" : text("rider", {{"%value%", rider}})}});
+	const auto line = [&](const std::string & name)
+	{
+		auto result = pattern;
+		boost::algorithm::replace_all(result, "%patient%", name);
+		return result;
+	};
 	const auto font = ENGINE->renderHandler().loadFont(FONT_SMALL);
 	const auto fits = [&](const std::string & name)
 	{
-		return font->getStringWidth(prefix + name + details) <= static_cast<size_t>(std::max(1, lineWidth));
+		return font->getStringWidth(line(name)) <= static_cast<size_t>(std::max(1, lineWidth));
 	};
 	std::string name = patient.unitType()->getNamePluralTranslated();
-	if(fits(name)) return prefix + name + details;
+	if(fits(name)) return line(name);
 	// Keep both recovery ledgers and the rider. Elided localized names retain
 	// their exact stack ID, matching the existing targeted-Order help notation.
-	const std::string identity = " #" + std::to_string(patient.unitId());
+	const auto shortened = [&](const std::string & name)
+	{
+		return text(name.empty() ? "stack" : "shortName",
+			{{"%name%", name}, {"%id%", std::to_string(patient.unitId())}});
+	};
 	const auto characters = TextOperations::getUnicodeCharactersCount(name);
 	if(characters > 64)
 		TextOperations::trimRightUnicode(name, characters - 64);
-	while(!name.empty() && !fits(name + "..." + identity))
+	while(!name.empty() && !fits(shortened(name)))
 		TextOperations::trimRightUnicode(name);
-	return prefix + (name.empty() ? "Stack" + identity : name + "..." + identity) + details;
+	return line(shortened(name));
 }
 }
 
@@ -84,10 +112,10 @@ std::string preview(const CBattleInfoCallback & battle, const battle::Unit * hea
 	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient))
 		return {};
 	const bool normal = battle.battleGetActivationOutputPercent(healer) == 100;
-	auto result = treatmentLine(battle, healer, *patient, 100, normal ? "" : "Quartermaster 50% ", lineWidth);
+	auto result = treatmentLine(battle, healer, *patient, 100, normal ? "" : text("quartermaster"), lineWidth);
 	if(const auto * secondary = battle.battleGetFirstAidTriageTarget(healer, patient))
 	{
-		result += "\n" + treatmentLine(battle, healer, *secondary, 50, "Triage ", lineWidth);
+		result += "\n" + treatmentLine(battle, healer, *secondary, 50, text("triage"), lineWidth);
 	}
 	return result;
 }
