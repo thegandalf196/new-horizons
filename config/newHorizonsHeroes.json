@@ -599,7 +599,7 @@
 		"core:nimbus": {"skills": [{"skill": "new-horizons:learning", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:thant": {"skills": [{"skill": "new-horizons:wisdom", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:vidomina": {"skills": [{"skill": "new-horizons:learning", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
-		"core:nagash": {"skills": [{"skill": "new-horizons:estates", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
+		"core:nagash": {"skills": [{"skill": "new-horizons:sorceryMagic", "rank": 1}, {"skill": "new-horizons:necromancy", "rank": 1}]},
 		"core:ayden": {"skills": [{"skill": "new-horizons:wisdom", "rank": 1}, {"skill": "new-horizons:demonicGating", "rank": 1}]},
 		"core:xyron": {"skills": [{"skill": "new-horizons:havocMagic", "rank": 1}, {"skill": "new-horizons:demonicGating", "rank": 1}]},
 		"core:axsis": {"skills": [{"skill": "new-horizons:wisdom", "rank": 1}, {"skill": "new-horizons:demonicGating", "rank": 1}]},

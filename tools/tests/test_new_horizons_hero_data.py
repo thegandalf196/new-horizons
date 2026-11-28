@@ -223,7 +223,7 @@ ACCEPTED_STARTS = {
     'core:nimbus': ('learning.eagleEye', 1, 'necromancy', 1),
     'core:thant': ('wisdom.mysticism', 1, 'necromancy', 1),
     'core:vidomina': ('learning.scholar', 1, 'necromancy', 1),
-    'core:nagash': ('estates.taxCollector', 1, 'necromancy', 1),
+    'core:nagash': ('sorceryMagic.temporalist', 1, 'necromancy', 1),
     'core:alamar': ('shadowMagic.bloodDrinker', 1, 'shroudOfMalassa', 1),
     'core:jaegar': ('wisdom.mysticism', 1, 'shroudOfMalassa', 1),
     'core:jeddite': ('spellcraft.concentration', 1, 'shroudOfMalassa', 1),
@@ -320,6 +320,23 @@ class HeroDataTest(unittest.TestCase):
                     authored = next(row for row in registry[choice['skill']]['perks'] if row['id'] == choice['perk'])
                     self.assertEqual(authored['requires'], 'basic')
                     self.assertEqual(authored['effect']['status'], 'active')
+
+    def test_nagash_sorcery_start_keeps_necromancy_and_soul_drinker(self):
+        starts = self.rules['startingSkills']
+        self.assertEqual(starts['startingDevelopmentProfiles']['core:nagash'], {
+            'skills': [{'skill': 'new-horizons:sorceryMagic', 'rank': 1},
+                       {'skill': 'new-horizons:necromancy', 'rank': 1}]})
+        self.assertEqual(starts['startingPerkProfiles']['core:nagash'], [
+            {'skill': 'new-horizons:necromancy',
+             'perk': 'new-horizons:necromancy.blackHarvest'}])
+        registry = json.loads((ROOT / 'config/newHorizonsPerks.json').read_text())['skills']
+        soul_drinker = next(perk for perk in registry['new-horizons:necromancy']['perks']
+                            if perk['id'] == 'new-horizons:necromancy.blackHarvest')
+        self.assertEqual(soul_drinker['name'], 'Soul Drinker')
+        skills = json.loads((ROOT / 'config/newHorizonsSkills.json').read_text())
+        self.assertEqual(skills['sorceryMagic']['name'], 'Sorcery Magic')
+        self.assertIn('new-horizons:sorcery',
+                      str(skills['sorceryMagic']['basic']['effects']))
 
     def test_zubin_havoc_fireball_package_matches_shaman_specialty(self):
         hero = json.loads((ROOT / 'config/heroes/stronghold.json').read_text())['zubin']

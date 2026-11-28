@@ -5292,7 +5292,7 @@
 						"core:nagash": {
 							"skills": [
 								{
-									"skill": "new-horizons:estates",
+									"skill": "new-horizons:sorceryMagic",
 									"rank": 1
 								},
 								{

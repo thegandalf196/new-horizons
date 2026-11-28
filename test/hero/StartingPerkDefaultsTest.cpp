@@ -456,3 +456,57 @@ TEST(StartingPerkDefaults, HistoricalConfluxPerkWithReplacedParentStillRejectsWi
 		EXPECT_EQ(malformed, before);
 	}
 }
+
+TEST(StartingPerkDefaults, NagashFreshStartHasSorceryNecromancyAndSoulDrinker)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
+	ASSERT_NE(hero, nullptr);
+	const auto view = projectStartingHero(*hero, context());
+	const std::vector<std::pair<SecondarySkill, ui8>> expected{
+		{SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::BASIC}};
+	EXPECT_EQ(view.skills, expected);
+	ASSERT_EQ(view.perks.size(), 1);
+	EXPECT_EQ(view.perks.front().skillId, "new-horizons:necromancy");
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:necromancy.blackHarvest");
+}
+
+TEST(StartingPerkDefaults, NagashCapturedEstatesStartSurvivesCodecWithoutNewSorcery)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
+	ASSERT_NE(hero, nullptr);
+	auto captured = context();
+	captured.development = resolveHeroRules(captured.development, hero->heroClass->getId());
+	captured.capabilities = resolveCapabilityRules(captured.capabilities, hero->heroClass->getId());
+	captured.resolved = true;
+	captured.development["startingSkills"]["startingDevelopmentProfiles"]["core:nagash"]
+		["skills"].Vector().front()["skill"].String() = "new-horizons:estates";
+	const auto before = captured.development;
+	CMemorySerializer bytes;
+	bytes.oser & captured.development;
+	JsonNode restored;
+	bytes.iser & restored;
+	EXPECT_EQ(restored, before);
+	captured.development = restored;
+	const auto view = projectStartingHero(*hero, captured);
+	ASSERT_EQ(view.skills.size(), 2);
+	EXPECT_EQ(view.skills.front().first, SecondarySkill(SecondarySkill::decode("new-horizons:estates")));
+	EXPECT_EQ(view.skills.front().second, MasteryLevel::BASIC);
+	ASSERT_EQ(view.perks.size(), 1);
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:necromancy.blackHarvest");
+}
+
+TEST(StartingPerkDefaults, NagashExplicitMapSkillsOverrideNewDefault)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	StartingHeroOverrides authored;
+	authored.skills = std::vector<std::pair<SecondarySkill, ui8>>{
+		{SecondarySkill(SecondarySkill::decode("new-horizons:estates")), MasteryLevel::ADVANCED},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::EXPERT}};
+	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
+	ASSERT_NE(hero, nullptr);
+	const auto view = projectStartingHero(*hero, context(), authored);
+	EXPECT_EQ(view.skills, *authored.skills);
+}
