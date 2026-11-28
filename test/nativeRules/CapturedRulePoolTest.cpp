@@ -6,6 +6,7 @@
 #include "../../lib/spells/NewHorizonsMetamagicDoubleCast.h"
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../OverkillRandomPrayerRules.h"
 
 namespace
@@ -240,6 +241,7 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 	CapturedRulePool pool;
 	const auto id = pool.intern(CapturedRuleKind::WorldDevelopment, shipped);
 	ASSERT_TRUE(newHorizonsHeroes::requiresNecropolisSpecialtyFormat(shipped));
+	ASSERT_TRUE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(shipped));
 	CMemorySerializer preceding;
 	preceding.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
 	EXPECT_THROW(preceding.oser & pool, std::runtime_error);
@@ -256,7 +258,11 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 	auto older = beforeWarcast(overkillRandomPrayerHeroes());
 	// Aislinn's Life Drain book replacement was absent before the Necropolis revision.
 	older["startingSkills"]["startingBookReplacements"].Struct().erase("core:aislinn");
+	// These book replacements arrived with Dungeon, after both historical epochs.
+	for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer"})
+		older["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 	ASSERT_FALSE(newHorizonsHeroes::requiresNecropolisSpecialtyFormat(older));
+	ASSERT_FALSE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(older));
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS,
 		ESerializationVersion::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS, ESerializationVersion::CURRENT})
 	{
@@ -273,6 +279,33 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 			for(const auto & [key, value] : row.coefficients)
 				EXPECT_FALSE(policy(loaded, legacyId).Struct().contains(key)) << key;
 	}
+}
+
+TEST(CapturedRulePool, DungeonDocumentsRejectHistoricalWriterAndForgedHistoricalReader)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const JsonNode shipped(JsonPath::builtin("config/newHorizonsHeroes"));
+	ASSERT_TRUE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(shipped));
+	CapturedRulePool current;
+	current.intern(CapturedRuleKind::WorldDevelopment, shipped);
+	CMemorySerializer historical;
+	historical.oser.version = ESerializationVersion::NEW_HORIZONS_NECROPOLIS_SPECIALTIES;
+	EXPECT_THROW(historical.oser & current, std::runtime_error);
+	EXPECT_TRUE(historical.extractBuffer().empty());
+
+	// Forge an old envelope carrying the unchanged current document. Rejection
+	// must not replace an already valid destination pool with partial state.
+	CMemorySerializer forged;
+	forged.oser.version = ESerializationVersion::NEW_HORIZONS_NECROPOLIS_SPECIALTIES;
+	forged.iser.version = ESerializationVersion::NEW_HORIZONS_NECROPOLIS_SPECIALTIES;
+	forged.oser & int64_t{1} & int64_t{static_cast<int64_t>(CapturedRuleKind::WorldDevelopment)}
+		& shipped & int64_t{0};
+	CapturedRulePool decoded;
+	const auto existingId = decoded.intern(CapturedRuleKind::Mastery, JsonNode());
+	const auto existing = decoded.document(existingId, CapturedRuleKind::Mastery);
+	EXPECT_THROW(forged.iser & decoded, std::runtime_error);
+	EXPECT_EQ(decoded.documentCount(), 1u);
+	EXPECT_EQ(decoded.document(existingId, CapturedRuleKind::Mastery), existing);
 }
 
 TEST(CapturedRulePool, WideAndNegativeWireIdentitiesCannotAliasValidSmallReferences)
