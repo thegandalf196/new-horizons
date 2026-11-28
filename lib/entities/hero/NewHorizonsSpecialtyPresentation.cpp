@@ -165,7 +165,6 @@ bool resolveIndividualPresentation(const CHero & hero,
 	if(resolveInfernoSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveNecropolisSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveDungeonSpecialtyPresentation(hero, development, capturedHero, result)
-		|| resolveStrongholdExtendedPresentation(hero, development, capturedHero, result)
 		|| resolveRevisedSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveParalyzingGazePresentation(hero, development, result))
 		return true;
@@ -351,6 +350,7 @@ SpecialtyPresentation resolveSpecialtyPresentation(const CHero & hero,
 		|| resolveAcademySpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveAerialSupremacyPresentation(hero, development, result)
 		|| resolveChosenSpecialtyPresentation(hero, development, magic, result)
+		|| resolveStrongholdExtendedPresentation(hero, development, capturedHero, result)
 		|| resolveFocusPresentation(hero, magic, capturedHero, result)
 		|| resolveIndividualPresentation(hero, development, magic, capturedHero, result))
 		return result;
