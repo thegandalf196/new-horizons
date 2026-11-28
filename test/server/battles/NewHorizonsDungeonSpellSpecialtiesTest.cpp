@@ -7,9 +7,14 @@
 #include "../../../lib/battle/NewHorizonsSoulChain.h"
 #include "../../../lib/battle/NewHorizonsIronAndShadow.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/spells/NewHorizonsMindtap.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
+#include <array>
+#include <utility>
+#include <vector>
 namespace
 {
 class DungeonSpellSpecialtiesTest : public CastleSpecialtyTest
@@ -25,6 +30,33 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(beginCombat());
 		ASSERT_NO_FATAL_FAILURE(activate(active));
 	}
+	void prepareSoulChain(const char * hero, int level)
+	{
+		ASSERT_NO_FATAL_FAILURE(specialist(hero, level, false));
+		const SpellID spell(SpellID::decode("new-horizons:soulChain"));
+		ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, spell, "new-horizons:shadowMagic"));
+		ASSERT_NO_FATAL_FAILURE(emptyField());
+		active = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(4, 5), 100, 1000);
+		ASSERT_NE(active, nullptr);
+		for(const auto hex : {BattleHex(9, 3), BattleHex(11, 3), BattleHex(13, 3), BattleHex(10, 7), BattleHex(12, 7)})
+		{
+			auto * victim = place(BattleSide::DEFENDER, "core:pikeman", hex, 1000, 100);
+			ASSERT_NE(victim, nullptr);
+			chainTargets.push_back(victim);
+		}
+		ASSERT_NO_FATAL_FAILURE(beginCombat());
+		ASSERT_NO_FATAL_FAILURE(activate(active));
+	}
+	BattleAction chainAction(size_t count) const
+	{
+		BattleAction action;
+		action.actionType = EActionType::HERO_SPELL;
+		action.side = BattleSide::ATTACKER;
+		action.spell = SpellID(SpellID::decode("new-horizons:soulChain"));
+		for(size_t index = 0; index < count; ++index) action.aimToUnit(chainTargets.at(index));
+		return action;
+	}
+	std::vector<CStack *> chainTargets;
 	CStack * active = nullptr;
 	CStack * enemy = nullptr;
 };
@@ -41,11 +73,12 @@ TEST_F(DungeonSpellSpecialtiesTest, AlamarSpreadNeverSelectsHisOwnTroops)
 TEST_F(DungeonSpellSpecialtiesTest, JedditeAddsVictimsAndCapsEchoGrowth)
 {
 	arena("core:jeddite", 1);
-	EXPECT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), 3);
-	attackerSideHero->level = 5;
-	EXPECT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), 4);
-	attackerSideHero->level = 20;
-	EXPECT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), 7);
+	for(const auto [level, maximum] : std::array<std::pair<int, int>, 9>{{
+		{1, 3}, {4, 3}, {5, 4}, {9, 4}, {10, 5}, {14, 5}, {15, 6}, {19, 6}, {20, 7}}})
+	{
+		attackerSideHero->level = level;
+		EXPECT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), maximum);
+	}
 	EXPECT_EQ(newHorizonsHeroes::soulBinderEchoPercent(attackerSideHero), 60);
 }
 TEST_F(DungeonSpellSpecialtiesTest, DeemerLearnsMeteorShowerAtTenAndSpellPolicyIsCaptured)
@@ -93,4 +126,92 @@ TEST_F(DungeonSpellSpecialtiesTest, DarkstornMarksOnlyEnemyPhysicalDamageUntilRo
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), attack), 1.19);
 	attack.physicalDamage = false;
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), attack), 1.0);
+}
+
+TEST_F(DungeonSpellSpecialtiesTest, JedditeFourTargetCastPublishesEveryLinkAndEchoesFromTheFourthVictim)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareSoulChain("core:jeddite", 5));
+	ASSERT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), 4);
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto actions = server.startedActions.size();
+	const auto casts = server.casts.size();
+	EXPECT_FALSE(submit(chainAction(5)));
+	auto duplicate = chainAction(4);
+	duplicate.target.back() = duplicate.target.front();
+	EXPECT_FALSE(submit(duplicate));
+	auto friendly = chainAction(3);
+	friendly.aimToUnit(active);
+	EXPECT_FALSE(submit(friendly));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_EQ(server.startedActions.size(), actions);
+	EXPECT_EQ(server.casts.size(), casts);
+	const auto action = chainAction(4);
+	spells::BattleCast probe(battle(), attackerSideHero, spells::Mode::HERO, action.spell.toSpell());
+	const auto mechanics = action.spell.toSpell()->battleMechanics(&probe);
+	ASSERT_TRUE(mechanics->canBeCastAt(action.getTarget(battle())));
+	const auto cost = battle()->battleGetSpellCost(action.spell.toSpell(), attackerSideHero);
+	ASSERT_TRUE(submit(action));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
+	EXPECT_EQ(server.casts.size(), casts + 1);
+	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[0]));
+	for(size_t index = 1; index < 4; ++index)
+	{
+		const auto link = newHorizonsSoulChain::linkFor(chainTargets[index]);
+		ASSERT_TRUE(link) << "selected secondary " << index;
+		EXPECT_EQ(link->primaryUnitId, chainTargets[0]->unitId());
+		EXPECT_EQ(link->casterSide, BattleSide::ATTACKER);
+	}
+	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[4]));
+	const auto link = newHorizonsSoulChain::linkFor(chainTargets[3]);
+	ASSERT_TRUE(link);
+	const auto primaryHealth = chainTargets[0]->getAvailableHealth();
+	const int64_t damage = 200;
+	const auto echo = newHorizonsSoulChain::adjustedEchoDamage(*battle(), link->casterSide,
+		chainTargets[0], damage, link->echoBasisPoints, &link->mdrPenetration, link->damageMultiplierPercent);
+	ASSERT_GT(echo, 0);
+	BattleStackAttacked hit;
+	hit.attackerID = active->unitId();
+	hit.stackAttacked = chainTargets[3]->unitId();
+	hit.damageAmount = damage;
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), chainTargets[3]->acquireState());
+	StacksInjured injury;
+	injury.battleID = BattleID(0);
+	injury.stacks.push_back(hit);
+	const auto injuries = server.injuries.size();
+	gameHandler->sendAndApply(injury);
+	EXPECT_EQ(primaryHealth - chainTargets[0]->getAvailableHealth(), echo);
+	ASSERT_EQ(server.injuries.size(), injuries + 2);
+	EXPECT_TRUE(newHorizonsSoulChain::isEchoHit(server.injuries.back().stacks.front()));
+}
+
+TEST_F(DungeonSpellSpecialtiesTest, OrdinaryCasterStillRejectsFourTargetsBeforePaymentAndLinksThree)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareSoulChain("core:geon", 20));
+	ASSERT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), 3);
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto actions = server.startedActions.size();
+	EXPECT_FALSE(submit(chainAction(4)));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_EQ(server.startedActions.size(), actions);
+	const auto action = chainAction(3);
+	const auto cost = battle()->battleGetSpellCost(action.spell.toSpell(), attackerSideHero);
+	ASSERT_TRUE(submit(action));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
+	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[0]));
+	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[1]));
+	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[2]));
+	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[3]));
+}
+
+TEST_F(DungeonSpellSpecialtiesTest, HistoricalJedditeWithoutCapturedSoulBinderKeepsThreeTargetLimit)
+{
+	stripped = {"soulBinder"};
+	ASSERT_NO_FATAL_FAILURE(prepareSoulChain("core:jeddite", 20));
+	ASSERT_EQ(newHorizonsSoulChain::maximumTargets(*battle(), BattleSide::ATTACKER), 3);
+	const auto mana = attackerSideHero->getManaAvailable();
+	EXPECT_FALSE(submit(chainAction(4)));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	ASSERT_TRUE(submit(chainAction(3)));
+	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[2]));
+	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[3]));
 }

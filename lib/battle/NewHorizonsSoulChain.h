@@ -50,7 +50,9 @@ DLL_LINKAGE bool validEnemyTargetSet(
 	BattleSide casterSide,
 	const battle::Target & target);
 
-/// The first ordered target is the primary; the next zero to two are secondaries.
+/// The first ordered target is the primary; later distinct enemies are secondaries.
+/// Ordinary casts allow three total targets; captured specialties may raise the
+/// limit through maximumTargets, shared by UI, native effects and forecasts.
 /// The fixed 20% is unscaled; the raw Spell Power term uses the saved School ×
 /// Spellcraft coefficient. Soul Binder's 15 percentage points are added after
 /// the ordinary 40% cap.
