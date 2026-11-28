@@ -4,12 +4,13 @@
 #include "../../lib/battle/NewHorizonsTentRiders.h"
 #include <optional>
 class HypotheticBattle;
+class StackWithBonuses;
 class CBattleInfoCallback;
 struct BattleAttackInfo;
 namespace battle { class CUnitState; }
 namespace tentRidersAI
 {
-void begin(battle::CUnitState & unit, BattleUnitTurnReason reason);
+void begin(StackWithBonuses & unit, BattleUnitTurnReason reason);
 struct PreparedPain
 {
 	uint32_t attacker = 0;

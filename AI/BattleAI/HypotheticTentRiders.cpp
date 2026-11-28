@@ -10,7 +10,7 @@
 #include "../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../lib/battle/CUnitState.h"
 
-void tentRidersAI::begin(battle::CUnitState & unit, BattleUnitTurnReason reason)
+void tentRidersAI::begin(StackWithBonuses & unit, BattleUnitTurnReason reason)
 {
 	const bool normal = reason == BattleUnitTurnReason::TURN_QUEUE
 		|| reason == BattleUnitTurnReason::AUTOMATIC_ACTION;
@@ -48,7 +48,10 @@ std::optional<tentRidersAI::Reflection> tentRidersAI::completePain(const Prepare
 	if(lost <= 0)
 		return std::nullopt;
 	target.tentRiders.painReturnBasisPoints = 0;
-	target.removeUnitBonus(CSelector([](const Bonus * bonus)
+	auto * projected = dynamic_cast<StackWithBonuses *>(&target);
+	if(!projected)
+		throw std::logic_error("Tent reflection requires a writable forecast unit");
+	projected->removeUnitBonus(CSelector([](const Bonus * bonus)
 	{
 		return newHorizonsEquipment::isTentRiderBonus(bonus) && bonus->stacking == "fireShield";
 	}));
