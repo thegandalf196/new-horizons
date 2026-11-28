@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../../lib/battle/FirstAidTargeting.h"
 #include "../../../lib/battle/FirstAidTreatment.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
@@ -220,6 +221,10 @@ TEST_F(FirstAidTriageTest, VulnaviaWithAbsentCaptureHasNoInstalledDefaultSpecial
 TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveOtherFactionOrUniversalTents)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:hospitallerPavilion"));
+	attackerSideHero->level = 1;
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), 0);
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero, FactionID::NECROPOLIS), 10);
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero, FactionID::CASTLE), 0);
 	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), 0);
 }
 TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveTheUniversalTent)

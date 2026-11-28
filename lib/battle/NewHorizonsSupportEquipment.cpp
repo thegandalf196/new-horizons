@@ -15,10 +15,15 @@ FactionID newHorizonsEquipment::manufacture(const CGHeroInstance * hero, Artifac
 	return item ? item->getType()->manufacturingFaction() : FactionID::NONE;
 }
 
-int newHorizonsEquipment::embalmerTreatmentPercent(const CGHeroInstance * hero)
+int newHorizonsEquipment::embalmerTreatmentPercent(const CGHeroInstance * hero, FactionID tentManufacture)
 {
-	if(manufacture(hero, ArtifactPosition::MACH3) != FactionID::NECROPOLIS)
+	if(tentManufacture != FactionID::NECROPOLIS)
 		return 0;
 	const auto * rules = newHorizonsHeroes::necropolisCombatRules(hero, "new-horizons:vulnavia");
 	return rules && rules->embalmer ? rules->embalmer->at(hero->level) : 0;
+}
+
+int newHorizonsEquipment::embalmerTreatmentPercent(const CGHeroInstance * hero)
+{
+	return embalmerTreatmentPercent(hero, manufacture(hero, ArtifactPosition::MACH3));
 }
