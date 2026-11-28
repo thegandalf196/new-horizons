@@ -950,6 +950,7 @@ set(test_SRCS
 	server/battles/NewHorizonsFieldPhysicianTest.cpp
 		server/battles/TentRiderTreatmentTest.cpp
 		server/battles/NewHorizonsCartIntegrationTest.cpp
+		server/battles/CapacitorAcceptedCastTest.cpp
 		server/battles/NewHorizonsTentTreatmentTest.cpp
 	server/battles/NewHorizonsDeepTranceTest.cpp
 	server/battles/NewHorizonsManaFurnaceTest.cpp
