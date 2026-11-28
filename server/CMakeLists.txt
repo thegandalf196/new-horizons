@@ -5,6 +5,7 @@ set(vcmiservercommon_SRCS
 		StdInc.cpp
 
 		battles/BattleActionProcessor.cpp
+		battles/FirstAidTentTreatment.cpp
 		battles/BattleOrderIssuance.cpp
 		battles/BattlePassiveDivineMandate.cpp
 		battles/BattleConsecratedArms.cpp

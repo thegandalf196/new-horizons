@@ -1,0 +1,32 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+#include "../constants/EntityIdentifiers.h"
+#include "../bonuses/Bonus.h"
+#include <vector>
+#include <cstdint>
+#include <optional>
+class CGHeroInstance;
+class CBattleInfoCallback;
+namespace battle { class Unit; }
+namespace newHorizonsEquipment
+{
+DLL_LINKAGE bool usesSharedTentTreatment(const CGHeroInstance * hero);
+struct DLL_LINKAGE TentCleansePlan
+{
+	std::vector<Bonus> removed;
+	bool storedPoison = false;
+	bool empty() const { return removed.empty() && !storedPoison; }
+};
+DLL_LINKAGE TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
+	const battle::Unit * healer, const battle::Unit * patient);
+/// Final raw output after the reduced-activation stage. Castle supply adds
+/// a fraction of the Siege-zero base, before that stage.
+DLL_LINKAGE int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent,
+	bool royalSupply = false, bool halfLiving = false, int specialtyPercent = 0);
+/// One pool: reserve surviving wounds, then strengthen only its remainder.
+DLL_LINKAGE int64_t tentPoolWithCasualtyBonus(int64_t pool, int64_t survivingWounds, int bonusPercent);
+DLL_LINKAGE std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
+	int outputPercent, bool creatureTreatment, const battle::Unit * target = nullptr);
+DLL_LINKAGE bool eligibleTentPatient(const CBattleInfoCallback & battle,
+	const battle::Unit * healer, const battle::Unit * patient);
+}

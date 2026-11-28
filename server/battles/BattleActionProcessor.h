@@ -319,6 +319,9 @@ class BattleActionProcessor : boost::noncopyable
 	bool doCatapultAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doUnitSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doHealAction(const CBattleInfoCallback & battle, const BattleAction & ba);
+	bool doFirstAidTentAction(const CBattleInfoCallback & battle, const CStack * tent, const battle::Unit * patient);
+	bool applyFirstAidTentPatient(const CBattleInfoCallback & battle, const CStack * tent,
+		const battle::Unit * patient, int treatmentPercent);
 
 	bool dispatchBattleAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);
 	bool makeBattleActionImpl(const CBattleInfoCallback & battle, const BattleAction & ba,

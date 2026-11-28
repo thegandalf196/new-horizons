@@ -40,6 +40,8 @@
 #include "BattleMeleeSpecialtyCompletion.h"
 #include "BattleRangedFollowup.h"
 #include "../../lib/battle/NewHorizonsMachineSpecialties.h"
+#include "../../lib/battle/NewHorizonsSupportEquipment.h"
+#include "../../lib/battle/FirstAidTreatment.h"
 #include "BattlecraftMasteryAward.h"
 #include "BattleCreatureKillRewards.h"
 #include "../../lib/battle/GateDrawbridgeFootprint.h"
@@ -1688,6 +1690,10 @@ bool BattleActionProcessor::doHealAction(const CBattleInfoCallback & battle, con
 		gameHandler->sendAndApply(changed);
 		return true; // Repair never enters Medic or Surgeon cleanup.
 	}
+
+	if(stack->isFirstAidTent()
+		&& newHorizonsEquipment::usesSharedTentTreatment(battle.battleGetOwnerHero(stack)))
+		return doFirstAidTentAction(battle, stack, destStack);
 
 	if(stack == nullptr || destStack == nullptr || !healerAbility || !healerAbility->subtype.hasValue())
 	{

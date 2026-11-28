@@ -462,6 +462,7 @@ set(test_SRCS
 		server/NewHorizonsSkeletonLeadershipTest.cpp
 		hero/NewHorizonsMovementRulesTest.cpp
 		hero/NewHorizonsMovementLevelGrowthTest.cpp
+		hero/NewHorizonsFactionEquipmentShopTest.cpp
 		hero/NewHorizonsCapabilityRulesTest.cpp
 		hero/NewHorizonsMasteryRulesTest.cpp
 		hero/NewHorizonsMasteryStateTest.cpp
@@ -944,6 +945,7 @@ set(test_SRCS
 		server/battles/NewHorizonsIndividualSpecialtyConsumerTest.cpp
 	server/battles/NewHorizonsSchoolSpellcraftConsumerTest.cpp
 	server/battles/NewHorizonsFieldPhysicianTest.cpp
+		server/battles/NewHorizonsTentTreatmentTest.cpp
 	server/battles/NewHorizonsDeepTranceTest.cpp
 	server/battles/NewHorizonsManaFurnaceTest.cpp
 	server/battles/NewHorizonsManaLeechesTest.cpp
