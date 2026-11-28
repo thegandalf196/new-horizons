@@ -8,6 +8,7 @@ import unittest
 from jsonschema import Draft4Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT4
+from .nhart_test_resources import open_image
 
 ROOT = Path(__file__).resolve().parents[2]
 BIOGRAPHY = "The wife of a respected Erathian physician, Vulnavia learned the art of embalming while assisting her husband in his practice. Her curiosity soon led her beyond the preservation of the dead and into the forbidden study of their reanimation. When her husband discovered the true nature of her experiments, he became the unwilling subject of her greatest accomplishment. Vulnavia has since taken her medical expertise to Deyja, where the distinction between a physician and a necromancer is considerably less pronounced."
@@ -89,6 +90,21 @@ class VulnaviaDataTest(unittest.TestCase):
         self.assertEqual(hero['images']['large'], 'newHorizons/heroes/VulnaviaLarge.png')
         self.assertEqual(hero['images']['small'], 'newHorizons/heroes/VulnaviaSmall.png')
         self.assertNotIn('/home/', json.dumps(hero))
+
+    def test_embalmer_specialty_uses_decodable_shipped_pavilion_at_native_sizes(self):
+        hero = load('Mods/new-horizons/Content/config/heroes/vulnavia.json')['vulnavia']
+        equipment = load('Mods/new-horizons/Content/config/artifacts/factionSupportEquipment.json')
+        large = equipment['embalmersPavilion']['graphics']['image']
+        self.assertEqual(hero['images']['specialtyLarge'], large)
+        for field, name, size in (
+            ('specialtyLarge', 'inventory-44.png', 44),
+            ('specialtySmall', 'small-32.png', 32),
+        ):
+            path = 'nh/support-review/faction-tents/necropolis/icons/' + name
+            self.assertEqual(hero['images'][field], path)
+            image = open_image('SPRITES/' + path)
+            self.assertEqual(image.size, (size, size))
+            self.assertEqual(image.mode, 'RGBA')
 
 
 if __name__ == '__main__':
