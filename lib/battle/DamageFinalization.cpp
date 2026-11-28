@@ -88,7 +88,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 		* newHorizonsStrongholdCombat::strongmanMultiplier(*this, info)
 		* newHorizonsStrongholdCombat::vendettaMultiplier(*this, info)
 		* newHorizonsConfluxCombat::damageMultiplier(*this, info)
-		* (10000 + newHorizonsEquipment::tentAttackDamageBasisPoints(*this, info)) / 10000.0;
+		* (10000.0 + newHorizonsEquipment::tentAttackDamageBasisPoints(*this, info)) / 10000.0;
 	payload.legacyPhysicalDamageReductionIgnorePercent = existingProtectionIgnore;
 	const bool finalLuckPolicy = getBattle()->getRawFinalDirectPhysicalLuckPolicy();
 	const bool luckEligible = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(info.attacker, info.physicalDamage);
