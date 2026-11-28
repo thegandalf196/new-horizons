@@ -251,3 +251,20 @@ TEST_F(NewHorizonsSpecialtyCapturedPresentationTest, SavedPolicyAbsenceDoesNotRe
 	ASSERT_NO_THROW(restored.loadFromMemory(gameState()->saveToMemory()));
 	ASSERT_NO_FATAL_FAILURE(expectRestored(restored));
 }
+
+TEST_F(NewHorizonsSpecialtyCapturedPresentationTest, NagashShowsBufferCapAndBothHoardedPowerIconSizes)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	const int3 pos{5, 5, 0};
+	builder.size(36, false).playerActive(PlayerColor(0))
+		.hero(pos, HeroTypeID(HeroTypeID::decode("core:nagash")), PlayerColor(0));
+	startWithMap(std::move(builder));
+	const auto * nagash = findHeroAt(pos);
+	ASSERT_NE(nagash, nullptr);
+	const auto metadata = nagash->getSpecialtyPresentation();
+	const auto view = heroSpecialtyPresentation(*nagash->getHeroType(), metadata);
+	EXPECT_EQ(view.name, "Hoarded Power");
+	EXPECT_EQ(view.animation().getOriginalName(), "newHorizons/heroSpecialties/NagashHoardedPower/44");
+	EXPECT_EQ(view.animation(true).getOriginalName(), "newHorizons/heroSpecialties/NagashHoardedPower/32");
+	EXPECT_NE(view.details.find(std::to_string(nagash->manaLimit()) + " maximum Mana"), std::string::npos);
+}
