@@ -290,8 +290,9 @@ TEST_F(DungeonSpellSpecialtiesTest, IronShadowSurvivesDescriptorReattachmentAndE
 	auto replica = std::make_shared<CGameState>();
 	replica->preInit(LIBRARY);
 	replica->loadFromMemory(gameState()->saveToMemory());
+	const auto restoredId = replica->nextBattleID;
 	BattleStart outgoing;
-	outgoing.battleID = BattleID(0);
+	outgoing.battleID = restoredId;
 	outgoing.info = battleStartFixture::snapshot(*battle(), replica.get());
 	CMemorySerializer wire;
 	wire.oser & outgoing;
@@ -302,8 +303,10 @@ TEST_F(DungeonSpellSpecialtiesTest, IronShadowSurvivesDescriptorReattachmentAndE
 	remoteServer.gameState = replica;
 	auto handler = std::make_shared<CGameHandler>(remoteServer, replica);
 	handler->sendAndApply(incoming);
-	const auto * restored = replica->getBattle(BattleID(0));
+	const auto * restored = replica->getBattle(restoredId);
 	ASSERT_TRUE(restored);
+	EXPECT_EQ(restored->getBattleID(), restoredId);
+	EXPECT_EQ(replica->nextBattleID, BattleID(restoredId.getNum() + 1));
 	const auto * restoredActor = restored->battleGetUnitByID(active->unitId());
 	const auto * restoredTarget = restored->battleGetUnitByID(enemy->unitId());
 	ASSERT_TRUE(restoredActor && restoredTarget);
@@ -313,7 +316,7 @@ TEST_F(DungeonSpellSpecialtiesTest, IronShadowSurvivesDescriptorReattachmentAndE
 	EXPECT_EQ(remote.damage.min, native.damage.min);
 	EXPECT_EQ(remote.damage.max, native.damage.max);
 	BattleNextRound next;
-	next.battleID = BattleID(0);
+	next.battleID = restoredId;
 	handler->sendAndApply(next);
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*restored, attack), 1.0);
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(),
