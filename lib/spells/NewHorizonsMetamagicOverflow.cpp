@@ -118,9 +118,9 @@ spells::RecipientConditionResult condition(const CBattleInfoCallback &,
 }
 bool uncertainResistanceReroll(const CBattleInfoCallback & callback, const battle::Unit & target)
 {
-	const auto resistance = callback.battleGetMagicResistance(&target);
+	const auto resistance = callback.battleGetMagicResistanceBasisPoints(&target);
 	const auto side = callback.playerToSide(callback.battleGetOwner(&target));
-	return resistance > 0 && resistance < 100
+	return resistance > 0 && resistance < 10000
 		&& (side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
 		&& callback.getBattle()->getAdverseCombatRerollState(side).available();
 }
@@ -178,7 +178,7 @@ std::optional<OverflowPreview> plan(const CBattleInfoCallback & callback, const 
 	const bool rebirth = readyRebirth(primary) || readyRebirth(target);
 	return OverflowPreview{*state.primary, *selected, owner, callback.battleGetOwner(target), state.lethal->healthBefore,
 		state.lethal->postShieldBeforeCasualties, state.lethal->appliedDamage, raw, *defended, applied,
-		state.primaryResistancePercent, std::clamp(callback.battleGetMagicResistance(target), 0, 100), rebirth};
+		state.primaryResistanceBasisPoints, std::clamp(callback.battleGetMagicResistanceBasisPoints(target), 0, 10000), rebirth};
 }
 }
 int64_t overflowDamage(int64_t postShield, int64_t healthBefore, int percent)
@@ -288,7 +288,7 @@ OverflowState prepareOverflow(const spells::Mechanics & mechanics, const spells:
 	if(!primary || !primary->alive() || mechanics.battle()->battleGetOwner(primary) == mechanics.getCasterColor()) return state;
 	state.primary = primary->unitId(); state.footprint = primary->getHexes(); state.percent = percent(mechanics);
 	state.cascade = nativeRules::hasMetamagicPerk(mechanics.getHeroCaster(), nativeRules::MetamagicPerk::ArcaneCascade);
-	state.primaryResistancePercent = (forceLance(mechanics) || empoweredDamage(mechanics)) ? 0 : std::clamp(mechanics.battle()->battleGetMagicResistance(primary), 0, 100);
+	state.primaryResistanceBasisPoints = (forceLance(mechanics) || empoweredDamage(mechanics)) ? 0 : normalResistanceBasisPoints(mechanics, primary);
 	for(const auto & [effect, targets] : effects)
 		for(const auto & target : targets)
 			if(!target.unitValue || target.unitValue->unitId() != *state.primary) state.invalid = true;
@@ -303,7 +303,7 @@ std::optional<OverflowPreview> previewOverflow(const spells::Mechanics & mechani
 	if(!primary || !primary->alive()) return {};
 	const auto * damage = mechanics.findEffect<spells::effects::native::Damage>();
 	const bool bypass = forceLance(mechanics);
-	if(primary->isInvincible() || (!bypass && ((!empoweredDamage(mechanics) && mechanics.battle()->battleGetMagicResistance(primary) >= 100)
+	if(primary->isInvincible() || (!bypass && ((!empoweredDamage(mechanics) && mechanics.battle()->battleGetMagicResistanceBasisPoints(primary) >= 10000)
 		|| damage->filterTarget(&mechanics, {spells::Destination(primary)}).empty()))) return {};
 	auto amount = bypass ? newHorizonsSorcerySpells::forceLanceDamage(mechanics) : damage->damageForTarget(0, &mechanics, primary);
 	auto copy = primary->acquireState();
@@ -316,7 +316,7 @@ std::optional<OverflowPreview> previewOverflow(const spells::Mechanics & mechani
 	OverflowState state;
 	state.primary = primary->unitId(); state.footprint = primary->getHexes(); state.percent = percent(mechanics);
 	state.cascade = nativeRules::hasMetamagicPerk(mechanics.getHeroCaster(), nativeRules::MetamagicPerk::ArcaneCascade);
-	state.primaryResistancePercent = (bypass || empoweredDamage(mechanics)) ? 0 : std::clamp(mechanics.battle()->battleGetMagicResistance(primary), 0, 100);
+	state.primaryResistanceBasisPoints = (bypass || empoweredDamage(mechanics)) ? 0 : normalResistanceBasisPoints(mechanics, primary);
 	state.observe({primary->unitId(), before, postShield, amount, !copy->alive()});
 	auto preview = plan(*mechanics.battle(), mechanics, state, false);
 	if(preview && state.cascade)

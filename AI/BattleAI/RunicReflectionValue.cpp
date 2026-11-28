@@ -13,6 +13,7 @@
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/NewHorizonsRunicReflection.h"
+#include "../../lib/spells/NewHorizonsMetamagicCore.h"
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsShadowMagnitudes.h"
@@ -35,7 +36,8 @@ struct Share { const spells::effects::Effect * effect; size_t index; int64_t raw
 using Groups = std::map<uint32_t, std::vector<Share>>;
 double resistance(const spells::Mechanics & mechanics, const battle::Unit & unit)
 {
-	return std::clamp(unit.magicResistance(), 0, 100) / 100.0;
+	return unit.magicResistance() >= 100 ? 1
+		: newHorizonsMetamagic::normalResistanceBasisPoints(mechanics, &unit) / 10000.0;
 }
 bool reroll(const spells::Mechanics & mechanics, const battle::Unit & unit)
 {
@@ -180,8 +182,7 @@ Estimate expectedGroups(const spells::Mechanics & original, const Groups & affec
 		const auto * reflector = original.battle()->battleGetUnitByID(id);
 		if(!reflector) continue;
 		const auto r = resistance(original, *reflector);
-		double chance = newHorizonsRunicReflection::reflectionChance(static_cast<int>(std::lround(r * 100)),
-			newHorizonsRunicReflection::nativeChance(*reflector)) / 100.0;
+		double chance = r >= 1 ? 0 : std::min(r, newHorizonsRunicReflection::nativeChance(*reflector) / 100.0);
 		if(chance <= 0) continue;
 		if(r > 0 && r < 1 && reroll(original, *reflector)) chance *= 2 - r;
 		std::vector<const spells::effects::Effect *> effects;

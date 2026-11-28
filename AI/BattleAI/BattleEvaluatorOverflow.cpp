@@ -102,8 +102,8 @@ bool sameNativePlan(const newHorizonsMetamagic::OverflowPreview & seed,
 		&& seed.primaryDamageIfLands == branch.primaryDamageIfLands
 		&& seed.rawSpill == branch.rawSpill && seed.damageIfLands == branch.damageIfLands
 		&& seed.defendedSecondaryDamage == branch.defendedSecondaryDamage
-		&& seed.primaryResistancePercent == branch.primaryResistancePercent
-		&& seed.secondaryResistancePercent == branch.secondaryResistancePercent && !branch.conditionalRebirth;
+		&& seed.primaryResistanceBasisPoints == branch.primaryResistanceBasisPoints
+		&& seed.secondaryResistanceBasisPoints == branch.secondaryResistanceBasisPoints && !branch.conditionalRebirth;
 }
 }
 
@@ -157,8 +157,8 @@ bool BattleEvaluator::prepareOverflowOutcome(PossibleSpellcast & candidate, spel
 	if(plan.conditionalRebirth) return incomplete();
 	if(!plan.additionalRecipients.empty()
 		&& (plan.additionalRecipients.size() != 1
-			|| (plan.primaryResistancePercent < 100 && (plan.secondaryResistancePercent != 0
-				|| plan.additionalRecipients.front().secondaryResistancePercent != 0))
+			|| (plan.primaryResistanceBasisPoints < 10000 && (plan.secondaryResistanceBasisPoints != 0
+				|| plan.additionalRecipients.front().secondaryResistanceBasisPoints != 0))
 			|| plan.additionalRecipients.front().conditionalRebirth)) return incomplete();
 	const auto outcomeValue = inspirationOutcomeEvaluator(candidate, mechanics, actorId);
 	const auto kernel = heroSpellProjection::healthOutcomeKernel(playerID, work.get());

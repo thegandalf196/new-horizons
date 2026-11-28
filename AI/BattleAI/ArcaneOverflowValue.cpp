@@ -16,21 +16,21 @@ namespace arcaneOverflowAI
 std::optional<LocalUtility> expectedLocalValue(const newHorizonsMetamagic::OverflowPreview & preview,
 	battleSearch::SearchBudget & budget, const LocalValue & evaluate)
 {
-	if(!evaluate || preview.primaryResistancePercent < 0 || preview.primaryResistancePercent > 100
-		|| preview.secondaryResistancePercent < 0 || preview.secondaryResistancePercent > 100)
+	if(!evaluate || preview.primaryResistanceBasisPoints < 0 || preview.primaryResistanceBasisPoints > 10000
+		|| preview.secondaryResistanceBasisPoints < 0 || preview.secondaryResistanceBasisPoints > 10000)
 		return std::nullopt;
 	// The existing three worlds certify deterministic Cascade. Independent
 	// secondary resistance needs additional joint worlds; keep it unknown here
 	// rather than treating the two resistance checks as one correlated roll.
 	if(!preview.additionalRecipients.empty()
 		&& (preview.additionalRecipients.size() != 1
-			|| (preview.primaryResistancePercent < 100 && (preview.secondaryResistancePercent != 0
-				|| preview.additionalRecipients.front().secondaryResistancePercent != 0))
+			|| (preview.primaryResistanceBasisPoints < 10000 && (preview.secondaryResistanceBasisPoints != 0
+				|| preview.additionalRecipients.front().secondaryResistanceBasisPoints != 0))
 			|| preview.additionalRecipients.front().conditionalRebirth
 			|| !preview.additionalRecipients.front().additionalRecipients.empty())) return std::nullopt;
 
-	const double primary = (100 - preview.primaryResistancePercent) / 100.0;
-	const double secondary = (100 - preview.secondaryResistancePercent) / 100.0;
+	const double primary = (10000 - preview.primaryResistanceBasisPoints) / 10000.0;
+	const double secondary = (10000 - preview.secondaryResistanceBasisPoints) / 10000.0;
 	const std::array<std::pair<Outcome, double>, 3> outcomes{{
 		{Outcome::PrimaryResisted, 1 - primary},
 		{Outcome::PrimaryOnly, primary * (1 - secondary)},

@@ -29,9 +29,18 @@ Outcome outcome(int effectiveResistance, int nativeReflection, int acceptedSampl
 {
 	if(acceptedSample < 0 || acceptedSample >= 100)
 		throw std::invalid_argument("Resistance sample is outside its ordinary die");
-	if(acceptedSample >= std::clamp(effectiveResistance, 0, 100))
+	return outcomeBasisPoints(std::clamp(effectiveResistance, 0, 100) * 100,
+		nativeReflection, acceptedSample * 100, legalReflection);
+}
+Outcome outcomeBasisPoints(int effectiveResistance, int nativeReflectionPercent, int acceptedSample, bool legalReflection)
+{
+	if(acceptedSample < 0 || acceptedSample >= 10000)
+		throw std::invalid_argument("Resistance sample is outside its basis-point die");
+	if(acceptedSample >= std::clamp(effectiveResistance, 0, 10000))
 		return Outcome::Apply;
-	return legalReflection && acceptedSample < reflectionChance(effectiveResistance, nativeReflection)
+	const int reflection = effectiveResistance >= 10000 ? 0
+		: std::min(std::clamp(effectiveResistance, 0, 10000), std::clamp(nativeReflectionPercent, 0, 100) * 100);
+	return legalReflection && acceptedSample < reflection
 		? Outcome::Reflect : Outcome::Resist;
 }
 int nativeChance(const battle::Unit & unit)

@@ -2174,6 +2174,7 @@ set(lib_MAIN_HEADERS
 	spells/ExternalCaster.h
 	spells/ISpellMechanics.h
 	spells/NewHorizonsRunicReflection.h
+	spells/ResistanceSample.h
 	spells/SpellBonusProvenance.h
 	spells/RunicCreatureCaster.h
 	spells/ObstacleCasterProxy.h

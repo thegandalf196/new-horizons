@@ -17,8 +17,8 @@ using arcaneOverflowAI::LocalUtility;
 newHorizonsMetamagic::OverflowPreview preview(int primaryResistance, int secondaryResistance)
 {
 	newHorizonsMetamagic::OverflowPreview result;
-	result.primaryResistancePercent = primaryResistance;
-	result.secondaryResistancePercent = secondaryResistance;
+	result.primaryResistanceBasisPoints = primaryResistance * 100;
+	result.secondaryResistanceBasisPoints = secondaryResistance * 100;
 	return result;
 }
 battleSearch::WorkAmounts limits(uint32_t nodes)
@@ -89,6 +89,20 @@ TEST(ArcaneOverflowValueTest, IntermediateResistanceWeightsOriginalAndConditiona
 	// .25*8 + .75*.40*48 + .75*.60*88. Neither 40-HP gain is preweighted.
 	EXPECT_FLOAT_EQ(value->immediate, 56);
 	EXPECT_EQ(visits, (std::vector{Outcome::PrimaryResisted, Outcome::PrimaryOnly, Outcome::BothLand}));
+}
+TEST(ArcaneOverflowValueTest, FractionalSanctuaryWeightsExactPrimaryAndSecondaryBasisPoints)
+{
+	battleSearch::SearchBudget budget(limits(3));
+	auto chance = preview(0, 0);
+	chance.primaryResistanceBasisPoints = 1020;
+	chance.secondaryResistanceBasisPoints = 2220;
+	const auto value = arcaneOverflowAI::expectedLocalValue(chance, budget,
+		[](Outcome outcome) -> std::optional<LocalUtility>
+		{
+			return outcome == Outcome::BothLand ? 100 : 0;
+		});
+	ASSERT_TRUE(value);
+	EXPECT_NEAR(value->immediate, 0.898 * 0.778 * 100, 0.0001);
 }
 TEST(ArcaneOverflowValueTest, ConstantAcceptedCompletionEntersExactlyOnceAcrossOutcomes)
 {

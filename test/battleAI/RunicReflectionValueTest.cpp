@@ -61,6 +61,25 @@ TEST_F(RunicReflectionValueTest, SingleArrowPricesNativePortionWithoutChoosingRa
 	EXPECT_EQ(child->getElementalAttunementMask(BattleSide::ATTACKER), mask);
 	EXPECT_EQ(outside(), original);
 }
+TEST_F(RunicReflectionValueTest, FractionalSanctuaryOnRedirectRecipientUsesExactApplicationProbability)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(15));
+	auto protectedUnit = casterArmy->acquireState();
+	protectedUnit->tentRiders.sanctuaryBasisPoints = 1020;
+	BattleUnitsChanged update;
+	update.battleID = BattleID(0);
+	update.changedStacks.emplace_back(casterArmy->unitId(), UnitChanges::EOperation::UPDATE);
+	update.changedStacks.back().data = protectedUnit->save();
+	gameHandler->sendAndApply(update);
+	ASSERT_NO_FATAL_FAILURE(branches());
+	const auto original = outside();
+	EXPECT_EQ(child->battleGetMagicResistanceBasisPoints(child->battleGetUnitByID(casterArmy->unitId())), 1020);
+	const spells::Target aim{spells::Destination(child->battleGetUnitByID(dwarf->unitId()))};
+	const auto value = estimate(SpellID::MAGIC_ARROW, aim);
+	EXPECT_NEAR(value.value, -8 * 0.898, 1e-5);
+	EXPECT_FALSE(value.partial);
+	EXPECT_EQ(outside(), original);
+}
 TEST_F(RunicReflectionValueTest, CompleteResistanceAndUnsupportedPairedEffectDoNotInventAReflectedCast)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(60));

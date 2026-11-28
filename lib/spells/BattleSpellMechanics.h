@@ -9,6 +9,7 @@
  */
 
 #pragma once
+#include "ResistanceSample.h"
 
 #include "ISpellMechanics.h"
 
@@ -139,12 +140,11 @@ private:
 	struct ResistanceRoll
 	{
 		uint32_t unitId;
-		int probability;
+		int probabilityBasisPoints;
 		bool resisted;
 		bool resolved = false;
-		int sample = 99;
+		ResistanceSample sample;
 		bool metamagicRetried = false;
-		int probabilityBasisPoints = -1;
 	};
 
 	struct RunicShare

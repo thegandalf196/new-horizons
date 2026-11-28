@@ -22,6 +22,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
+#include "../battle/NewHorizonsTentRiders.h"
 #include "../networkPacks/PacksForClientBattle.h"
 
 #include <algorithm>
@@ -43,7 +44,7 @@ bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 	if(!ordinary || chance <= 0 || !isReceptive(unit)
 		|| battle()->battleGetOwner(unit) == getCasterColor()) return ordinary;
 	cached->resisted = newHorizonsMetamagic::retryResistanceBasisPoints(ordinary, chance,
-		cached->probabilityBasisPoints >= 0 ? cached->probabilityBasisPoints : cached->probability * 100,
+		cached->probabilityBasisPoints,
 		[&](int maximum) { return activeResistanceRng->nextInt(0, maximum); });
 	if(cached->resisted) resistantUnitIds.insert(unit->unitId());
 	else resistantUnitIds.erase(unit->unitId());
@@ -53,21 +54,25 @@ bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 bool BattleSpellMechanics::wouldResistOverflow(const battle::Unit * unit) const
 {
 	if(!unit || !activeResistanceServer || !activeResistanceRng) return false; // Projection never rolls.
-	const auto probability = std::clamp(battle()->battleGetMagicResistance(unit), 0, 100);
-	if(probability <= 0) return false;
-	if(probability >= 100) return true;
+	const auto probability = std::clamp(battle()->battleGetMagicResistanceBasisPoints(unit), 0, 10000);
 	const auto cached = std::ranges::find(resistanceRolls, unit->unitId(), &ResistanceRoll::unitId);
 	if(cached == resistanceRolls.end())
 	{
-		const auto sample = activeResistanceRng->nextInt(0, 99);
-		resistanceRolls.push_back({unit->unitId(), probability, sample < probability, false, sample});
+		if(probability <= 0) return false;
+		if(probability >= 10000) return true;
+		const bool precise = probability % 100 != 0 || newHorizonsEquipment::tentRiders(*unit).sanctuaryBasisPoints > 0;
+		ResistanceSample sample{activeResistanceRng->nextInt(0, precise ? 9999 : 99),
+			precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+		resistanceRolls.push_back({unit->unitId(), probability, sample.resists(probability), false, sample});
 	}
-	else if(!cached->resolved && cached->probability != probability)
+	else if(!cached->resolved && cached->probabilityBasisPoints != probability)
 	{
 		// The primary may have supplied a resistance aura. Keep the existing
 		// eager sample, but defend the one chosen spill in its CURRENT context.
-		cached->probability = probability;
-		cached->resisted = cached->sample < probability;
+		cached->probabilityBasisPoints = probability;
+		cached->resisted = cached->sample.resists(probability);
+		if(cached->resisted) resistantUnitIds.insert(unit->unitId());
+		else resistantUnitIds.erase(unit->unitId());
 	}
 	return wouldResistOrdinary(unit);
 }
@@ -89,14 +94,13 @@ bool BattleSpellMechanics::wouldResistOrdinary(const battle::Unit * unit) const
 	const BattleSide spellCasterSide = effectiveCasterSide();
 	const bool validSides = (recipientControllerSide == BattleSide::ATTACKER || recipientControllerSide == BattleSide::DEFENDER)
 		&& (spellCasterSide == BattleSide::ATTACKER || spellCasterSide == BattleSide::DEFENDER);
-	const int probability = resistance->probabilityBasisPoints >= 0 ? resistance->probabilityBasisPoints : resistance->probability;
-	const int maximum = resistance->probabilityBasisPoints >= 0 ? 10000 : 100;
+	const int probability = resistance->probabilityBasisPoints;
 	const bool affliction = newHorizonsMetamagic::hasResistibleCreatureAffliction(*this);
 	if(((!isNegativeSpell() && !newHorizonsNaturesWrath::enabled(*this)) || !isMagicalEffect()) && !affliction) return resistance->resisted;
 	if(!validSides
 		|| recipientControllerSide == spellCasterSide
 		|| !unit->isValidTarget(false) || !isReceptive(unit)
-		|| probability <= 0 || probability >= maximum)
+		|| probability <= 0 || probability >= 10000)
 		return resistance->resisted;
 
 	// Chain Lightning and scripted collateral call this method at their actual
@@ -107,15 +111,15 @@ bool BattleSpellMechanics::wouldResistOrdinary(const battle::Unit * unit) const
 	resistance->resolved = true;
 	auto * const server = activeResistanceServer;
 	auto * const rng = activeResistanceRng;
-	const auto draw = [rng, firstResult, probability, maximum, resistance, firstDraw = true]() mutable
+	const auto draw = [rng, firstResult, probability, resistance, firstDraw = true]() mutable
 	{
 		if(firstDraw)
 		{
 			firstDraw = false;
 			return firstResult;
 		}
-		resistance->sample = rng->nextInt(0, maximum - 1);
-		return resistance->sample < probability;
+		resistance->sample.value = rng->nextInt(0, resistance->sample.maximum() - 1);
+		return resistance->sample.resists(probability);
 	};
 	const bool finalResult = server->resolveAdverseCombatRoll(battle()->getBattle()->getBattleID(),
 		recipientControllerSide, true, false, draw);
@@ -167,10 +171,13 @@ void BattleSpellMechanics::prepareResistanceRolls(vstd::RNG & rng, const Target 
 				|| !unit->isValidTarget(false) || !isReceptive(unit))) continue;
 			const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, unit);
 			if(!ordinaryRolls && bp <= 0) continue; // An absent prayer cannot add draws to native nonmagical abilities.
-			const bool fractional = bp % 100 != 0;
-			const int sample = rng.nextInt(0, fractional ? 9999 : 99);
-			const bool didResist = sample < (fractional ? bp : bp / 100);
-			resistanceRolls.push_back({unit->unitId(), bp / 100, didResist, false, sample, false, fractional ? bp : -1});
+			// An aura can hide a fractional Sanctuary contribution. Capture its
+			// fine die now so later aura loss can reuse this one exact sample.
+			const bool precise = bp % 100 != 0 || newHorizonsEquipment::tentRiders(*unit).sanctuaryBasisPoints > 0;
+			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
+				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+			const bool didResist = sample.resists(bp);
+			resistanceRolls.push_back({unit->unitId(), bp, didResist, false, sample});
 			if(didResist)
 				resistantUnitIds.insert(unit->unitId());
 		}

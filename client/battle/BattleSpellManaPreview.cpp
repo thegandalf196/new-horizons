@@ -31,8 +31,8 @@ std::string overflowStatus(const CBattleInfoCallback & battle,
 	const auto * recipient = battle.battleGetStackByID(preview->recipient, false);
 	if(!recipient)
 		return {};
-	const bool conditional = preview->primaryResistancePercent > 0
-		|| preview->secondaryResistancePercent > 0 || preview->conditionalRebirth;
+	const bool conditional = preview->primaryResistanceBasisPoints > 0
+		|| preview->secondaryResistanceBasisPoints > 0 || preview->conditionalRebirth;
 	const auto damage = (conditional ? "0 - " : std::string())
 		+ std::to_string(preview->damageIfLands);
 	auto text = MetaString::createFromTextID("new-horizons.metamagic.arcaneOverflow.preview");

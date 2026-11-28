@@ -77,7 +77,7 @@ TEST_F(ArcaneOverflowProjectionTest, ThreeNativeConditionalOutcomesAreAcceptedOn
 	auto chances = *plan;
 	// The weighting adapter sees a valid native receipt; these probabilities
 	// deliberately exercise all three existing native conditional paths.
-	chances.primaryResistancePercent = chances.secondaryResistancePercent = 50;
+	chances.primaryResistanceBasisPoints = chances.secondaryResistanceBasisPoints = 5000;
 	auto work = std::make_shared<battleSearch::SearchBudget>(battleSearch::SearchLimits::full().decision);
 	PossibleSpellcast candidate;
 	candidate.spell = spell.toSpell(); candidate.dest = {spells::Destination(enemy)};
@@ -164,7 +164,7 @@ TEST_F(ArcaneOverflowProjectionTest, BorrowedSecondaryPlanUsesCurrentLivingAuraP
 	const auto plan = newHorizonsMetamagic::planOverflow(*branch, *native, state);
 	ASSERT_TRUE(plan);
 	EXPECT_EQ(plan->recipient, collateral->unitId());
-	EXPECT_EQ(plan->secondaryResistancePercent, 0);
+	EXPECT_EQ(plan->secondaryResistanceBasisPoints, 0);
 	EXPECT_EQ(plan->rawSpill, 75);
 	EXPECT_EQ(plan->damageIfLands, 75);
 	EXPECT_EQ(branch->battleGetUnitByID(collateral->unitId()), collateral);
@@ -188,7 +188,7 @@ TEST_F(ArcaneOverflowProjectionTest, NativePostKillAuraPlanDrivesActualCandidate
 	const auto actual = native->metamagicOverflowReceipt();
 	ASSERT_TRUE(actual);
 	EXPECT_EQ(actual->recipient, collateral->unitId());
-	EXPECT_EQ(actual->secondaryResistancePercent, 0);
+	EXPECT_EQ(actual->secondaryResistanceBasisPoints, 0);
 	EXPECT_EQ(actual->recipientOwner, PlayerColor(1));
 
 	class Scores final : public heroActionSelection::Observer

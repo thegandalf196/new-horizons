@@ -15,6 +15,8 @@ enum class Outcome { Apply, Resist, Reflect };
 /// Partitions the ordinary resistance sample; it never draws another outcome.
 DLL_LINKAGE Outcome outcome(int effectiveResistance, int nativeReflection, int acceptedSample,
 	bool legalReflection);
+DLL_LINKAGE Outcome outcomeBasisPoints(int effectiveResistance, int nativeReflectionPercent,
+	int acceptedSample, bool legalReflection);
 DLL_LINKAGE int reflectionChance(int effectiveResistance, int nativeReflection);
 DLL_LINKAGE int nativeChance(const battle::Unit & unit);
 /// Read-only pool for an already mirrored view of the same captured cast.

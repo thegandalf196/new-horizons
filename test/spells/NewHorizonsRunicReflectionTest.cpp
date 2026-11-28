@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../lib/spells/NewHorizonsRunicReflection.h"
+#include "../../lib/spells/ResistanceSample.h"
 #include "../../lib/spells/effects/native/Damage.h"
 #include "../../lib/spells/effects/native/LifeDrain.h"
 #include <array>
@@ -55,4 +56,32 @@ TEST(RunicReflectionPolicyTest, NativeLifeDrainRequiresItsDistinctPairContractWh
 	EXPECT_EQ(ordinary.resistanceShareKind(), spells::effects::ResistanceShareKind::Damage);
 	EXPECT_EQ(paired.resistanceShareKind(), spells::effects::ResistanceShareKind::LifeDrain);
 	EXPECT_EQ(foreign.resistanceShareKind(), spells::effects::ResistanceShareKind::Unsupported);
+}
+
+TEST(RunicReflectionPolicyTest, FractionalResistancePartitionsOneTypedSampleWithoutRounding)
+{
+	EXPECT_EQ(runic::outcomeBasisPoints(2220, 20, 1999, true), runic::Outcome::Reflect);
+	EXPECT_EQ(runic::outcomeBasisPoints(2220, 20, 2000, true), runic::Outcome::Resist);
+	EXPECT_EQ(runic::outcomeBasisPoints(2220, 20, 2219, true), runic::Outcome::Resist);
+	EXPECT_EQ(runic::outcomeBasisPoints(2220, 20, 2220, true), runic::Outcome::Apply);
+	EXPECT_EQ(runic::outcomeBasisPoints(1020, 20, 1019, true), runic::Outcome::Reflect);
+	EXPECT_EQ(runic::outcomeBasisPoints(1020, 20, 1020, true), runic::Outcome::Apply);
+	for(int probability : {0, 20, 55, 100})
+		for(int sample = 0; sample < 100; ++sample)
+			EXPECT_EQ(runic::outcome(probability, 20, sample, true),
+				runic::outcomeBasisPoints(probability * 100, 20, sample * 100, true));
+}
+
+TEST(RunicReflectionPolicyTest, CachedSampleKeepsItsOriginalUnitsWhenAuraChangesProbability)
+{
+	const spells::ResistanceSample precise{500, spells::ResistanceSample::Scale::BasisPoints};
+	EXPECT_TRUE(precise.resists(2220));
+	EXPECT_TRUE(precise.resists(1000));
+	EXPECT_FALSE(precise.resists(500));
+	EXPECT_EQ(precise.maximum(), 10000);
+	const spells::ResistanceSample legacy{5, spells::ResistanceSample::Scale::Percent};
+	EXPECT_EQ(legacy.basisPoints(), 500);
+	EXPECT_TRUE(legacy.resists(1000));
+	EXPECT_FALSE(legacy.resists(500));
+	EXPECT_EQ(legacy.maximum(), 100);
 }
