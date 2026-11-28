@@ -38,6 +38,7 @@ class NewHorizonsHasteSpecialtyTest : public HeroCommandFixture
 {
 protected:
 	bool currentRoster = false;
+	bool historicalTerekFocus = false;
 	CGHeroInstance * ordinary = nullptr;
 	CStack * target = nullptr;
 	CStack * controlTarget = nullptr;
@@ -60,6 +61,13 @@ protected:
 			magic["spells"]["core:haste"].Struct().erase("heroAccess");
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(historicalTerekFocus)
+		{
+			// Capture the pre-Strongman Terek book and specialty, while retaining
+			// every unrelated installed rule. The override prevents defaults merging back.
+			rules["revisedSpecialties"].Struct().erase("strongman");
+			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
+		}
 		if(currentRoster)
 		{
 			rules.setOverrideFlag(true);
@@ -133,6 +141,95 @@ protected:
 		ASSERT_NE(target, nullptr);
 		ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 	}
+	void expectFocusSuccessor(bool specialist, bool retiredFocus)
+	{
+		const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
+		const SpellID confusion(SpellID::decode("new-horizons:confusion"));
+		const auto * type = attackerSideHero->getHeroType();
+		EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(SpellID::HASTE));
+		EXPECT_EQ(attackerSideHero->spellbookContainsSpell(focus), !retiredFocus);
+		if(retiredFocus) EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(confusion));
+		const auto context = newHorizonsHeroes::startingHeroContext(gameState()->getSettings());
+		const auto projected = newHorizonsHeroes::projectStartingHero(*type, context);
+		EXPECT_FALSE(projected.spells.contains(SpellID::HASTE));
+		EXPECT_EQ(projected.spells.contains(focus), !retiredFocus);
+		if(retiredFocus) EXPECT_TRUE(projected.spells.contains(confusion));
+		EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(attackerSideHero, focus), specialist ? 10 : 0);
+		EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(focus), 0);
+		EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(SpellID::HASTE), 0);
+		if(type->getJsonKey() == "core:terek")
+			EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"]["strongman"].isStruct(), retiredFocus);
+		if(retiredFocus)
+			EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Strongman");
+		if(specialist)
+		{
+			const auto selected = newHorizonsHeroes::resolveSpecialtyPresentation(*type,
+				attackerSideHero->getPrimaryGrowthRules(), attackerSideHero->getMagicRules(), std::nullopt);
+			const auto captured = attackerSideHero->getSpecialtyPresentation();
+			EXPECT_EQ(selected.spell, focus);
+			EXPECT_EQ(captured.spell, focus);
+			EXPECT_EQ(selected.name, focus.toSpell()->getNameTranslated());
+			EXPECT_EQ(captured.name, selected.name);
+			EXPECT_NE(captured.description.find("+10 additional percentage points of ranged damage"), std::string::npos);
+			EXPECT_EQ(captured.description.find("Arcane Breach"), std::string::npos);
+			EXPECT_EQ(hastePrototype(attackerSideHero), nullptr);
+		}
+		const auto mana = attackerSideHero->getManaAvailable();
+		BattleAction action;
+		action.actionType = EActionType::HERO_SPELL;
+		action.side = BattleSide::ATTACKER;
+		action.spell = focus;
+		action.aimToUnit(target);
+		const auto allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
+		if(retiredFocus)
+		{
+			EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+			EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+			EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowances);
+			EXPECT_EQ(newHorizonsFocusMagic::charges(*target), 0);
+		}
+		else
+		{
+			ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+			EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
+			EXPECT_EQ(newHorizonsFocusMagic::charges(*target), 3);
+			const auto effects = target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(focus)));
+			ASSERT_EQ(effects->size(), 2);
+			bool enhanced = false;
+			for(const auto & effect : *effects)
+			{
+				EXPECT_NE(effect->type, BonusType::COMBAT_EVENT_TRIGGER);
+				if(effect->type == BonusType::PERCENTAGE_DAMAGE_BOOST)
+				{
+					enhanced = true;
+					EXPECT_EQ(effect->subtype, BonusSubtypeID(BonusCustomSubtype::damageTypeRanged));
+					EXPECT_EQ(effect->val, specialist ? 30 : 20);
+				}
+			}
+			EXPECT_TRUE(enhanced);
+		}
+		CMemorySerializer memory;
+		memory.oser & *gameState();
+		CGameState copied;
+		copied.preInit(LIBRARY);
+		memory.iser.cb = &copied;
+		memory.iser.loadingGamestate = true;
+		memory.iser & copied;
+		const auto * restored = copied.getHero(attackerSideHero->id);
+		ASSERT_NE(restored, nullptr);
+		EXPECT_EQ(restored->spellbookContainsSpell(focus), !retiredFocus);
+		if(retiredFocus)
+		{
+			EXPECT_TRUE(restored->spellbookContainsSpell(confusion));
+			EXPECT_EQ(restored->getSpecialtyPresentation().name, "Strongman");
+		}
+		EXPECT_EQ(restored->getPrimaryGrowthRules()["revisedSpecialties"]["strongman"],
+			attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"]["strongman"]);
+		EXPECT_EQ(restored->getSpecialtyPresentation().name, attackerSideHero->getSpecialtyPresentation().name);
+		EXPECT_FALSE(restored->spellbookContainsSpell(SpellID::HASTE));
+		EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(restored, focus), specialist ? 10 : 0);
+		if(specialist) EXPECT_EQ(restored->getSpecialtyPresentation().spell, focus);
+	}
 	int duration(const CGHeroInstance * hero)
 	{
 		const auto * spell = SpellID(SpellID::HASTE).toSpell();
@@ -191,67 +288,21 @@ TEST_P(CurrentHasteSuccessorTest, DefaultsPreviewSpecialtyAndPaidFocusCastAgree)
 	currentRoster = true;
 	useRevisedOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(GetParam(), 100));
-	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
-	const bool specialist = std::string_view(GetParam()) != "core:fafner";
-	const auto * type = attackerSideHero->getHeroType();
-	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(SpellID::HASTE));
-	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(focus));
-	const auto context = newHorizonsHeroes::startingHeroContext(gameState()->getSettings());
-	const auto projected = newHorizonsHeroes::projectStartingHero(*type, context);
-	EXPECT_FALSE(projected.spells.contains(SpellID::HASTE));
-	EXPECT_TRUE(projected.spells.contains(focus));
-	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(attackerSideHero, focus), specialist ? 10 : 0);
-	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(focus), 0);
-	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(SpellID::HASTE), 0);
-	if(specialist)
-	{
-		const auto selected = newHorizonsHeroes::resolveSpecialtyPresentation(*type,
-			attackerSideHero->getPrimaryGrowthRules(), attackerSideHero->getMagicRules(), std::nullopt);
-		const auto captured = attackerSideHero->getSpecialtyPresentation();
-		EXPECT_EQ(selected.spell, focus);
-		EXPECT_EQ(captured.spell, focus);
-		EXPECT_EQ(selected.name, focus.toSpell()->getNameTranslated());
-		EXPECT_EQ(captured.name, selected.name);
-		EXPECT_NE(captured.description.find("+10 additional percentage points of ranged damage"), std::string::npos);
-		EXPECT_EQ(captured.description.find("Arcane Breach"), std::string::npos);
-		EXPECT_EQ(hastePrototype(attackerSideHero), nullptr);
-	}
-	const auto mana = attackerSideHero->getManaAvailable();
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = focus;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(newHorizonsFocusMagic::charges(*target), 3);
-	const auto effects = target->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(focus)));
-	ASSERT_EQ(effects->size(), 2);
-	bool enhanced = false;
-	for(const auto & effect : *effects)
-	{
-		EXPECT_NE(effect->type, BonusType::COMBAT_EVENT_TRIGGER);
-		if(effect->type == BonusType::PERCENTAGE_DAMAGE_BOOST)
-		{
-			enhanced = true;
-			EXPECT_EQ(effect->subtype, BonusSubtypeID(BonusCustomSubtype::damageTypeRanged));
-			EXPECT_EQ(effect->val, specialist ? 30 : 20);
-		}
-	}
-	EXPECT_TRUE(enhanced);
-	CMemorySerializer memory;
-	memory.oser & *gameState();
-	CGameState copied;
-	copied.preInit(LIBRARY);
-	memory.iser.cb = &copied;
-	memory.iser.loadingGamestate = true;
-	memory.iser & copied;
-	const auto * restored = copied.getHero(attackerSideHero->id);
-	ASSERT_NE(restored, nullptr);
-	EXPECT_TRUE(restored->spellbookContainsSpell(focus));
-	EXPECT_FALSE(restored->spellbookContainsSpell(SpellID::HASTE));
-	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(restored, focus), specialist ? 10 : 0);
-	if(specialist) EXPECT_EQ(restored->getSpecialtyPresentation().spell, focus);
+	const bool retiredFocus = std::string_view(GetParam()) == "core:terek";
+	const bool specialist = !retiredFocus && std::string_view(GetParam()) != "core:fafner";
+	ASSERT_NO_FATAL_FAILURE(expectFocusSuccessor(specialist, retiredFocus));
+}
+
+TEST_F(NewHorizonsHasteSpecialtyTest, HistoricalTerekRetainsPaidFocusAndSpecialtyAcrossWorldRoundtrip)
+{
+	currentRoster = true;
+	historicalTerekFocus = true;
+	useRevisedOrders = true;
+	ASSERT_NO_FATAL_FAILURE(prepare("core:terek", 100));
+	EXPECT_FALSE(gameState()->getHeroDevelopmentRules()["revisedSpecialties"]["strongman"].isStruct());
+	EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name,
+		SpellID(SpellID::decode("new-horizons:focusMagic")).toSpell()->getNameTranslated());
+	ASSERT_NO_FATAL_FAILURE(expectFocusSuccessor(true, false));
 }
 
 INSTANTIATE_TEST_SUITE_P(CurrentRetiredHaste, CurrentHasteSuccessorTest,

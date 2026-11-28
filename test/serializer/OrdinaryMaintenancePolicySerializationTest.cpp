@@ -63,7 +63,7 @@ TEST(OrdinaryMaintenanceAdmission, CrippleMagnitudeAndDurationAreAnAtomicFixedPa
 constexpr CurrentOrdinaryPolicyCase currentCases[] = {
 	{"core:josephine", "goldStandardUpgrade", "Gold Standard", 1},
 	{"core:gerwulf", "cripplingBoltSpeedReduction", "Trapping Shot", 3},
-	{"core:krellion", "ogreBloodlustPolicyVersion", "Ogre Bulwark", 1},
+	{"core:krellion", "ogreBloodlustPolicyVersion", "Prizefighter's Roar", 1},
 };
 class OrdinaryMaintenancePolicySerializationTest : public CurrentOrdinaryOwnerFixture, public ::testing::WithParamInterface<int> {};
 TEST_P(OrdinaryMaintenancePolicySerializationTest, Current1157RoundtripsHeroPoolMapSettingsWorldAndLobby)
