@@ -38,6 +38,9 @@ std::string effectText(const Bonus & bonus)
 	if(bonus.type == BonusType::MOVEMENT && bonus.valType == BonusValueType::ADDITIVE_VALUE
 		&& bonus.subtype == BonusSubtypeID(BonusCustomSubtype::heroMovementLand))
 		return (bonus.val >= 0 ? "+" : "") + std::to_string(bonus.val) + " land movement points";
+	if(const auto precise = heroTemporaryEffects::preciseOutgoingDamageText(
+		bonus.type, bonus.valType, bonus.val, bonus.hidden))
+		return *precise;
 	// Preserve catalogue formatting and hidden-marker suppression for every other kind.
 	return LIBRARY->bth->bonusToString(std::make_shared<Bonus>(bonus));
 }

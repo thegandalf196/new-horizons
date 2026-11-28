@@ -3,11 +3,29 @@
 
 #include "../../lib/bonuses/BonusEnum.h"
 
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace heroTemporaryEffects
 {
+// Null means the existing catalogue owns formatting; an empty result hides
+// this precise damage instance without exposing other hidden marker types.
+inline std::optional<std::string> preciseOutgoingDamageText(BonusType type,
+	BonusValueType valueType, int value, bool hidden)
+{
+	if(type != BonusType::GENERAL_DAMAGE_PREMY_PERMILLE || valueType != BonusValueType::ADDITIVE_VALUE)
+		return std::nullopt;
+	if(hidden)
+		return std::string();
+	const int64_t magnitude = value < 0 ? -static_cast<int64_t>(value) : static_cast<int64_t>(value);
+	std::string result = (value >= 0 ? "+" : "-") + std::to_string(magnitude / 10);
+	if(magnitude % 10)
+		result += "." + std::to_string(magnitude % 10);
+	return result + "% outgoing damage";
+}
+
 // A duration is read from the live bonus, never inferred from visit history.
 inline bool visibleDuration(BonusDuration::Type duration, int remaining)
 {

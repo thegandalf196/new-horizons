@@ -1,6 +1,37 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../client/windows/HeroTemporaryEffects.h"
+#include <limits>
+
+TEST(HeroTemporaryEffects, PreciseOutgoingDamageKeepsTenthsAndSignedValues)
+{
+	const auto text = [](int value)
+	{
+		return heroTemporaryEffects::preciseOutgoingDamageText(BonusType::GENERAL_DAMAGE_PREMY_PERMILLE,
+			BonusValueType::ADDITIVE_VALUE, value, false);
+	};
+	EXPECT_EQ(text(95), "+9.5% outgoing damage");
+	EXPECT_EQ(text(55), "+5.5% outgoing damage");
+	EXPECT_EQ(text(5), "+0.5% outgoing damage");
+	EXPECT_EQ(text(100), "+10% outgoing damage");
+	EXPECT_EQ(text(0), "+0% outgoing damage");
+	EXPECT_EQ(text(-55), "-5.5% outgoing damage");
+	EXPECT_EQ(text(std::numeric_limits<int>::min()), "-214748364.8% outgoing damage");
+}
+
+TEST(HeroTemporaryEffects, HiddenPreciseDamageIsOmittedAndOtherFormattingStaysWithItsOwner)
+{
+	using namespace heroTemporaryEffects;
+	const auto hidden = preciseOutgoingDamageText(BonusType::GENERAL_DAMAGE_PREMY_PERMILLE,
+		BonusValueType::ADDITIVE_VALUE, 95, true);
+	ASSERT_TRUE(hidden);
+	EXPECT_TRUE(hidden->empty());
+	for(const auto type : {BonusType::LUCK, BonusType::MORALE, BonusType::MOVEMENT,
+		BonusType::NONE, BonusType::GENERAL_DAMAGE_PREMY})
+		EXPECT_FALSE(preciseOutgoingDamageText(type, BonusValueType::ADDITIVE_VALUE, 5, false));
+	EXPECT_FALSE(preciseOutgoingDamageText(BonusType::GENERAL_DAMAGE_PREMY_PERMILLE,
+		BonusValueType::BASE_NUMBER, 95, false));
+}
 
 TEST(HeroTemporaryEffects, PermanentBonusesAndExpiredCountersAreOmitted)
 {
