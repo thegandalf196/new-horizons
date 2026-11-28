@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HealingReceipt.h"
+#include "Unit.h"
 #include "NewHorizonsGraveDust.h"
 #include <stdexcept>
 #include <algorithm>
@@ -8,6 +9,12 @@
 #include "../bonuses/IBonusBearer.h"
 namespace battle
 {
+EHealLevel livingPermanentHealingLevel(const Unit & unit)
+{
+	return unit.alive() && !unit.isSummoned() && !unit.isClone()
+		&& unit.getPhantomInitialIntegrity() == 0 ? EHealLevel::RESURRECT : EHealLevel::HEAL;
+}
+
 int32_t healingReceivedReduction(const IBonusBearer & unit)
 {
 	int32_t reduction = 0;

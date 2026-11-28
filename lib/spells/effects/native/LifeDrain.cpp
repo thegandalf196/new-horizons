@@ -6,9 +6,11 @@
 #include "../../NewHorizonsShadowMagnitudes.h"
 #include "../../CSpell.h"
 #include "../../../battle/CUnitState.h"
+#include "../../../battle/HealingReceipt.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../texts/MetaString.h"
 #include <cmath>
+#include <tuple>
 
 namespace spells::effects::native
 {
@@ -113,15 +115,18 @@ void LifeDrain::apply(ServerCallback * server, const Mechanics * mechanics, cons
 	const auto rawHealing = static_cast<int64_t>(std::floor(static_cast<double>(damage)
 		* newHorizonsMagic::lifeDrainHealingPercent(mechanics->getHeroCaster()) / 100));
 	const auto healing = mechanics->adjustMetamagicMagnitude(rawHealing, friendlyUnit);
-	int64_t healed = 0;
-	if(healing > 0) healed = nativeEvents::heal(context, *friendlyUnit, healing, EHealLevel::HEAL, EHealPower::PERMANENT).first;
+	int64_t healed = 0, restored = 0;
+	if(healing > 0)
+		std::tie(healed, restored) = nativeEvents::heal(context, *friendlyUnit, healing,
+			battle::livingPermanentHealingLevel(*friendlyUnit), EHealPower::PERMANENT);
 	if(damage > 0) nativeEvents::spellDamageLog(context, *mechanics->getSpellId().toSpell(), enemyUnit, damage, killed);
 	if(healed > 0)
 	{
 		MetaString message;
-		message.appendTextID("new-horizons.combat.lifeDrain.healed");
-		message.replaceTextID(nativeEvents::creatureName(friendlyUnit, friendlyUnit->getCount()));
+		message.appendTextID("new-horizons.combat.lifeDrain.restored");
 		message.replaceNumber(healed);
+		message.replaceTextID(nativeEvents::creatureName(friendlyUnit, friendlyUnit->getCount()));
+		message.replaceNumber(restored);
 		nativeEvents::log(context, message);
 	}
 }

@@ -659,7 +659,7 @@ TEST_F(NewHorizonsLifeDrainTest, CanonicalDamageAndHealingUseActualInflictedHeal
 	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 5);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
-		return line.find("Life Drain restores 123 health") != std::string::npos;
+		return line.find("Life Drain restores 123") != std::string::npos;
 	})) << ::testing::PrintToString(server.battleLogLines);
 }
 
@@ -739,7 +739,7 @@ TEST_F(NewHorizonsLifeDrainTest, AFullHealthAllyIsStillALegalRecipient)
 	EXPECT_EQ(friendly->getAvailableHealth(), allyBefore);
 }
 
-TEST_F(NewHorizonsLifeDrainTest, HealingRepairsOnlySurvivorsAndNeverRestoresDeadCreatures)
+TEST_F(NewHorizonsLifeDrainTest, HealingPoolRepairsWoundsThenRestoresOriginalCasualty)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto maxHealth = friendly->getMaxHealth();
@@ -747,8 +747,8 @@ TEST_F(NewHorizonsLifeDrainTest, HealingRepairsOnlySurvivorsAndNeverRestoresDead
 	ASSERT_EQ(friendly->getCount(), 1);
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
-	EXPECT_EQ(friendly->getCount(), 1);
-	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 20);
+	EXPECT_EQ(friendly->getCount(), 2);
+	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 123);
 }
 
 TEST_F(NewHorizonsLifeDrainTest, OverkillCannotBeConvertedIntoExtraHealing)
@@ -862,7 +862,7 @@ TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerUsesDamageAfterMagicalReduction)
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 75 / 100);
 }
 
-TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerRepairsOnlySurvivorsAndNeverResurrects)
+TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerPoolPermanentlyRestoresOriginalCasualty)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:angel", 1000, MasteryLevel::BASIC, true));
 	const auto maxHealth = friendly->getMaxHealth();
@@ -870,8 +870,8 @@ TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerRepairsOnlySurvivorsAndNeverResurre
 	ASSERT_EQ(friendly->getCount(), 1);
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
-	EXPECT_EQ(friendly->getCount(), 1);
-	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 20);
+	EXPECT_EQ(friendly->getCount(), 2);
+	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 174);
 }
 
 TEST_F(NewHorizonsLifeDrainTest, NonLivingFriendlyStacksCanReceiveHealing)
@@ -949,4 +949,41 @@ TEST_F(NewHorizonsLifeDrainTest, CompoundNoMirrorPuppetTargetRetainsHostileResis
 TEST_F(NewHorizonsLifeDrainTest, ReflectedCompoundInheritsTriggeredDamageLuckAndRefundsOnlyOriginalPayment)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .triggeredHeroLuck = true}));
+}
+
+TEST_F(NewHorizonsLifeDrainTest, HealthyTopCreatureWithCasualtyReceivesPermanentTransfer)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	injure(friendly, friendly->getMaxHealth());
+	ASSERT_EQ(friendly->getCount(), 1);
+	ASSERT_EQ(friendly->getSurvivingMissingHealth(), 0);
+	const auto before = friendly->getAvailableHealth();
+	ASSERT_TRUE(cast(enemy, friendly));
+	EXPECT_EQ(friendly->getAvailableHealth() - before, 123);
+	EXPECT_EQ(friendly->getCount(), 2);
+	EXPECT_EQ(friendly->getKilled(), 0);
+}
+
+TEST_F(NewHorizonsLifeDrainTest, DestroyedFriendlyRecipientRemainsIneligibleWithoutSpendingMana)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	injure(friendly, friendly->getAvailableHealth());
+	ASSERT_FALSE(friendly->alive());
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto enemyHealth = enemy->getAvailableHealth();
+	EXPECT_FALSE(cast(enemy, friendly));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
+	EXPECT_EQ(enemy->getAvailableHealth(), enemyHealth);
+}
+
+TEST_F(NewHorizonsLifeDrainTest, SummonedFriendlyRecipientReceivesWoundHealingWithoutRecruitment)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	friendly->summoned = true;
+	injure(friendly, friendly->getMaxHealth() + 20);
+	ASSERT_EQ(friendly->getCount(), 1);
+	const auto before = friendly->getAvailableHealth();
+	ASSERT_TRUE(cast(enemy, friendly));
+	EXPECT_EQ(friendly->getAvailableHealth() - before, 20);
+	EXPECT_EQ(friendly->getCount(), 1);
 }

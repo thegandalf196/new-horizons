@@ -165,7 +165,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidCureDoublesFixedHealingAtZeroPower)
 	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 0));
 	ASSERT_NO_FATAL_FAILURE(castAndExpect(50));
 }
-TEST_F(NewHorizonsFieldPhysicianTest, PaidCureDoublesBothComponentsWithoutResurrection)
+TEST_F(NewHorizonsFieldPhysicianTest, PaidCureDoublesBothComponentsWhenOnlyWoundsArePresent)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto description = attackerSideHero->getSpecialtyPresentation().description;
@@ -342,4 +342,37 @@ TEST_F(NewHorizonsFieldPhysicianTest, VerdishLegacyMagicStillUsesTentOnlyAndSatu
 		attackerSideHero->getPrimaryGrowthRules(), attackerSideHero->getMagicRules(), std::nullopt, attackerSideHero);
 	EXPECT_EQ(text.name, "Herbal Surgeon");
 	EXPECT_NE(text.description.find("ordinary effect under this game's legacy magic"), std::string::npos);
+}
+
+TEST_F(NewHorizonsFieldPhysicianTest, PaidCureRestoresOriginalCasualtyAfterHealingSurvivingWounds)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 20));
+	ASSERT_EQ(patient->getCount(), 9);
+	const auto before = patient->getAvailableHealth();
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = SpellID::CURE;
+	action.aimToUnit(patient);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(patient->getAvailableHealth() - before, 80);
+	EXPECT_EQ(patient->getCount(), 10);
+	EXPECT_EQ(patient->getKilled(), 0);
+}
+
+TEST_F(NewHorizonsFieldPhysicianTest, PaidCureAcceptsHealthyTopCreatureWithOutstandingCasualty)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth()));
+	ASSERT_EQ(patient->getSurvivingMissingHealth(), 0);
+	const auto before = patient->getAvailableHealth();
+	BattleAction action;
+	action.actionType = EActionType::HERO_SPELL;
+	action.side = BattleSide::ATTACKER;
+	action.spell = SpellID::CURE;
+	action.aimToUnit(patient);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	EXPECT_EQ(patient->getAvailableHealth() - before, 80);
+	EXPECT_EQ(patient->getCount(), 10);
 }

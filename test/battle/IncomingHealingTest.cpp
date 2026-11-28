@@ -5,6 +5,7 @@
 #include "mock/mock_UnitEnvironment.h"
 #include "mock/mock_UnitInfo.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/HealingReceipt.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/json/JsonNode.h"
 #include <stdexcept>
@@ -219,4 +220,87 @@ TEST_F(IncomingHealingTest, RegenerationMarksAreSpentBeforeReceiptAndNotReturned
 	EXPECT_EQ(state.regenerationPendingMicroHealth, 0);
 	EXPECT_EQ(state.consumeRegenerationMarks(), 0);
 }
+}
+
+TEST_F(IncomingHealingTest, PaidDirectPoolRestoresWoundsThenOriginalCasualtiesOnce)
+{
+	int64_t loss = 130;
+	state.damage(loss, false, battle::DamageProvenance::SPELL);
+	ASSERT_EQ(state.getCount(), 2);
+	ASSERT_EQ(state.getSurvivingMissingHealth(), 30);
+	const auto level = livingPermanentHealingLevel(state);
+	ASSERT_EQ(level, EHealLevel::RESURRECT);
+	const auto before = state.save();
+	EXPECT_EQ(state.healingCapacity(130, level, EHealPower::PERMANENT), 130);
+	EXPECT_EQ(state.save(), before);
+	int64_t request = 130;
+	const auto result = state.heal(request, level, EHealPower::PERMANENT);
+	EXPECT_EQ(result.healedHealthPoints, 130);
+	EXPECT_EQ(result.resurrectedCount, 1);
+	EXPECT_EQ(state.getCount(), 3);
+	EXPECT_EQ(state.getAvailableHealth(), 300);
+	EXPECT_EQ(state.getKilled(), 0);
+	EXPECT_EQ(state.getMagicalCasualties(), 0);
+	request = 130;
+	EXPECT_EQ(state.heal(request, level, EHealPower::PERMANENT).healedHealthPoints, 0);
+}
+
+TEST_F(IncomingHealingTest, PaidDirectPoolAcceptsHealthySurvivorsWithUsableCasualties)
+{
+	int64_t loss = 100;
+	state.damage(loss);
+	ASSERT_EQ(state.getSurvivingMissingHealth(), 0);
+	const auto level = livingPermanentHealingLevel(state);
+	EXPECT_EQ(state.healingCapacity(100, level, EHealPower::PERMANENT), 100);
+	int64_t request = 100;
+	const auto result = state.heal(request, level, EHealPower::PERMANENT);
+	EXPECT_EQ(result.healedHealthPoints, 100);
+	EXPECT_EQ(result.resurrectedCount, 1);
+}
+
+TEST_F(IncomingHealingTest, PaidDirectPoolKeepsTemporaryRestorationTemporary)
+{
+	int64_t loss = 200;
+	state.damage(loss);
+	int64_t request = 100;
+	state.heal(request, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE);
+	ASSERT_EQ(state.getCount(), 2);
+	ASSERT_EQ(state.save()["state"]["health"]["resurrected"].Integer(), 1);
+	request = 1000;
+	const auto result = state.heal(request, livingPermanentHealingLevel(state), EHealPower::PERMANENT);
+	EXPECT_EQ(result.healedHealthPoints, 100);
+	EXPECT_EQ(result.resurrectedCount, 1);
+	EXPECT_EQ(state.getCount(), 3);
+	EXPECT_EQ(state.save()["state"]["health"]["resurrected"].Integer(), 1);
+	EXPECT_EQ(state.getKilled(), 1);
+}
+
+TEST_F(IncomingHealingTest, PaidDirectPoolDoesNotResurrectSummonedOrDestroyedRecipients)
+{
+	int64_t loss = 100;
+	state.damage(loss);
+	state.summoned = true;
+	EXPECT_EQ(livingPermanentHealingLevel(state), EHealLevel::HEAL);
+	int64_t request = 100;
+	EXPECT_EQ(state.heal(request, livingPermanentHealingLevel(state), EHealPower::PERMANENT).resurrectedCount, 0);
+	state.summoned = false;
+	loss = 200;
+	state.damage(loss);
+	ASSERT_FALSE(state.alive());
+	EXPECT_EQ(livingPermanentHealingLevel(state), EHealLevel::HEAL);
+	request = 100;
+	EXPECT_EQ(state.heal(request, livingPermanentHealingLevel(state), EHealPower::PERMANENT).healedHealthPoints, 0);
+}
+
+TEST_F(IncomingHealingTest, PaidDirectPoolUsesIncomingReductionOnceForWoundsAndCasualties)
+{
+	int64_t loss = 130;
+	state.damage(loss);
+	reduction(5000);
+	int64_t request = 1000;
+	const auto result = state.heal(request, livingPermanentHealingLevel(state), EHealPower::PERMANENT);
+	EXPECT_EQ(result.healedHealthPoints, 65);
+	EXPECT_EQ(result.resurrectedCount, 1);
+	EXPECT_EQ(state.getAvailableHealth(), 235);
+	EXPECT_EQ(state.getSurvivingMissingHealth(), 65);
 }
