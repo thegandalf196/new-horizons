@@ -159,14 +159,17 @@ TEST_P(StrongholdRetainedGrowthTest, FuryFlatBonusesRefreshAtLevelUpWithoutScali
 	EXPECT_EQ(attachedValue("attack"), 2);
 	EXPECT_EQ(attachedValue("defense"), 2);
 	EXPECT_EQ(attachedValue("damage"), 1);
-	attackerSideHero->level = 35;
-	// Same public bonus-refresh path used by level-up, without private refresh calls.
-	attackerSideHero->refreshMasteryBonuses();
+	while(attackerSideHero->level < 35)
+		attackerSideHero->levelUp();
+	ASSERT_EQ(attackerSideHero->level, 35);
 	EXPECT_EQ(attachedValue("attack"), grows("core:jabarkas") ? 4 : 2);
 	EXPECT_EQ(attachedValue("defense"), grows("core:jabarkas") ? 4 : 2);
 	EXPECT_EQ(attachedValue("damage"), grows("core:jabarkas") ? 2 : 1);
 	EXPECT_EQ(attachedValue("ownCasualties"), 100) << "Orc Rage's deficit factor remains unchanged";
-	attackerSideHero->refreshMasteryBonuses();
+	attackerSideHero->levelUp();
+	ASSERT_EQ(attackerSideHero->level, 36);
+	EXPECT_EQ(attachedValue("attack"), grows("core:jabarkas") ? 4 : 2);
+	EXPECT_EQ(attachedValue("defense"), grows("core:jabarkas") ? 4 : 2);
 	EXPECT_EQ(attachedValue("damage"), grows("core:jabarkas") ? 2 : 1) << "refresh must replace, not stack";
 }
 
@@ -174,11 +177,14 @@ TEST_P(StrongholdRetainedGrowthTest, ArchshamanGrowthSharesAllThreeCreatureSpell
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:vey", "core:ogreMage", 10));
 	EXPECT_EQ(actor->casts.total(), grows("core:vey") ? 4 : 3);
-	attackerSideHero->level = 20;
-	attackerSideHero->refreshMasteryBonuses();
-	attackerSideHero->refreshMasteryBonuses();
+	while(attackerSideHero->level < 20)
+		attackerSideHero->levelUp();
+	ASSERT_EQ(attackerSideHero->level, 20);
 	const int total = grows("core:vey") ? 5 : 3;
 	EXPECT_EQ(actor->casts.total(), total);
+	attackerSideHero->levelUp();
+	ASSERT_EQ(attackerSideHero->level, 21);
+	EXPECT_EQ(actor->casts.total(), total) << "refresh must replace, not stack";
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	const auto mana = attackerSideHero->getManaAvailable();
 	int spent = 0;
