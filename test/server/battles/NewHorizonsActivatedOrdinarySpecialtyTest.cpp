@@ -4,6 +4,7 @@
 #include "../../ActivatedOrdinarySpecialties.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsAdditionalSpecialties.h"
+#include "../../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../../lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.h"
 #include "../../../lib/GameSettings.h"
@@ -38,15 +39,21 @@ class ActivatedOrdinarySpecialtyFixture : public HeroCommandFixture
 {
 protected:
 	bool historical = false;
+	bool currentDungeon = false;
 	void mapLoaded(CMap * map) override
 	{
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
-		if(!historical)
-			return;
-		// A 0.93.0 capture: shipped rules without the coefficients this release adds.
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		omitActivatedOrdinaryCoefficients(rules);
+		if(!currentDungeon)
+		{
+			// These suites exercise the B7 ordinary rows and their older absence,
+			// before the separate Dungeon policies replaced their presentation.
+			rules["revisedSpecialties"].Struct().erase("toxicSting");
+			rules["revisedSpecialties"].Struct().erase("featheredFeint");
+		}
+		if(historical)
+			omitActivatedOrdinaryCoefficients(rules);
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
@@ -73,6 +80,10 @@ protected:
 };
 class NewHorizonsActivatedOrdinarySpecialtyTest : public ActivatedOrdinarySpecialtyFixture,
 	public ::testing::WithParamInterface<ActivatedSpecialty>
+{
+};
+class NewHorizonsCurrentDungeonOrdinarySpecialtyTest : public ActivatedOrdinarySpecialtyFixture,
+	public ::testing::WithParamInterface<const char *>
 {
 };
 class NewHorizonsDeferredOrdinarySpecialtyTest : public ActivatedOrdinarySpecialtyFixture,
@@ -173,9 +184,44 @@ TEST_P(NewHorizonsDeferredOrdinarySpecialtyTest, ChangedRowsKeepTheirGenericRide
 	EXPECT_FALSE(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(attackerSideHero));
 	EXPECT_GT(creatureLineMarkers(*attackerSideHero), 0u);
 	EXPECT_NE(attackerSideHero->getSpecialtyPresentation().name, registryRow(hero).name);
+	const auto id = attackerSideHero->id;
+	const auto restored = reload();
+	const auto * loaded = restored->getHero(id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_EQ(loaded->getPrimaryGrowthRules(), attackerSideHero->getPrimaryGrowthRules());
+	EXPECT_FALSE(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(loaded));
+	EXPECT_GT(creatureLineMarkers(*loaded), 0u);
+	EXPECT_EQ(loaded->getSpecialtyPresentation().name, attackerSideHero->getSpecialtyPresentation().name);
 }
 
 INSTANTIATE_TEST_SUITE_P(DeferredExtendedOrdinary, NewHorizonsDeferredOrdinarySpecialtyTest,
 	::testing::ValuesIn(deferredOrdinarySpecialties()),
 	[](const ::testing::TestParamInfo<std::pair<const char *, const char *>> & info)
 	{ return std::string(info.param.first).substr(5); });
+
+TEST_P(NewHorizonsCurrentDungeonOrdinarySpecialtyTest, CurrentPolicyAndPresentationSurviveReload)
+{
+	currentDungeon = true;
+	const auto * hero = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare(hero));
+	const bool synca = std::string_view(hero) == "core:synca";
+	const auto * key = synca ? "toxicSting" : "featheredFeint";
+	const auto & captured = attackerSideHero->getPrimaryGrowthRules();
+	EXPECT_TRUE(captured["revisedSpecialties"].Struct().contains(key));
+	EXPECT_TRUE(newHorizonsHeroes::dungeonSpecialtyRetiresHistorical(*attackerSideHero));
+	const auto presentation = attackerSideHero->getSpecialtyPresentation();
+	EXPECT_EQ(presentation.name, synca ? "Toxic Sting" : "Feathered Feint");
+	EXPECT_NE(presentation.description.find(synca ? "positive body Health loss" : "attack-and-return"), std::string::npos);
+	const auto id = attackerSideHero->id;
+	const auto restored = reload();
+	const auto * loaded = restored->getHero(id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_EQ(loaded->getPrimaryGrowthRules(), captured);
+	EXPECT_TRUE(newHorizonsHeroes::dungeonSpecialtyRetiresHistorical(*loaded));
+	EXPECT_EQ(loaded->getSpecialtyPresentation().name, presentation.name);
+	EXPECT_EQ(loaded->getSpecialtyPresentation().description, presentation.description);
+}
+
+INSTANTIATE_TEST_SUITE_P(CurrentDungeonRows, NewHorizonsCurrentDungeonOrdinarySpecialtyTest,
+	::testing::Values("core:synca", "core:lorelei"),
+	[](const ::testing::TestParamInfo<const char *> & info) { return std::string(info.param).substr(5); });
