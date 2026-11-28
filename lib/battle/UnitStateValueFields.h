@@ -94,6 +94,7 @@ private:
 			unit.physicalPoisonDescriptor,
 			unit.redemptionShield,
 			unit.arcaneWard,
+			unit.tentRiders,
 			unit.completedActionThisRound,
 			unit.guardianSpiritHitPoints,
 			unit.guardianSpiritRoundsRemaining,

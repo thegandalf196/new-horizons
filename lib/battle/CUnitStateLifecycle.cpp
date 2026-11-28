@@ -84,6 +84,7 @@ void CUnitState::reset()
 	physicalPoisonDescriptor.reset();
 	redemptionShield.clear();
 	arcaneWard.clear();
+	tentRiders.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	phantomInitialIntegrity = 0;

@@ -21,6 +21,7 @@
 #include "NewHorizonsConfusionState.h"
 #include "DreadCavalryState.h"
 #include "UnitShieldState.h"
+#include "TentRiderState.h"
 #include "CreatureAbility.h"
 #include "Unit.h"
 #include "../bonuses/BonusCache.h"
@@ -182,6 +183,7 @@ public:
 	/// Separate Guardian Spirit buffer; only physical creature damage can consume it.
 	RedemptionShieldState redemptionShield;
 	ArcaneWardShieldState arcaneWard;
+	TentRiderState tentRiders;
 	bool completedActionThisRound = false;
 	int64_t guardianSpiritHitPoints = 0;
 	int32_t guardianSpiritRoundsRemaining = 0;
@@ -295,6 +297,7 @@ public:
 		bool bypassTemporaryHitPoints = false);
 	int32_t getGuardianSpiritRoundsRemaining() const override;
 	int32_t magicResistance() const override;
+	newHorizonsCartEffects::UnitPassives cartPassives() const override;
 	int32_t intrinsicMagicalDamageReductionPercent() const override;
 	int32_t intrinsicPhysicalDamageReductionPercent() const override;
 	newHorizonsNecromancy::CombatPassives necromancyCombatPassives() const override;

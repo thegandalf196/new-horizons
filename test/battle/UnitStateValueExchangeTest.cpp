@@ -401,4 +401,84 @@ TEST_F(UnitStateValueExchangeTest, AcquireCopiesCompleteStateBeforeTheEnvironmen
 	EXPECT_EQ(first.save(), source);
 }
 
+TEST_F(UnitStateValueExchangeTest, TentRidersCopyExchangeAndResetWithAllOtherValues)
+{
+	first.tentRiders.grovePendingHP = 28;
+	first.tentRiders.wardRemainingHP = 68;
+	first.tentRiders.apothecaryBasisPoints = 2200;
+	first.tentRiders.outgoingArmed = true;
+	first.tentRiders.normalActivation = true;
+	const auto before = first.save();
+	second = first;
+	EXPECT_EQ(second.tentRiders, first.tentRiders);
+	EXPECT_EQ(second.save(), before);
+	second.tentRiders.clear();
+	battle::exchangePreparedUnitStateValues(first, second);
+	EXPECT_TRUE(first.tentRiders.empty());
+	EXPECT_EQ(second.save(), before);
+	first.load(before);
+	EXPECT_EQ(first.tentRiders, second.tentRiders);
+	first.reset();
+	EXPECT_TRUE(first.tentRiders.empty());
+}
+
+TEST_F(UnitStateValueExchangeTest, MalformedTentRiderLoadRejectsBeforeChangingRecipient)
+{
+	first.tentRiders.wardRemainingHP = 68;
+	const auto before = first.save();
+	for(const auto * key : {"tentWardRemainingHP", "tentApothecaryBP", "tentSanctuaryBP"})
+	{
+		auto bad = before;
+		bad["state"][key].Integer() = -1;
+		EXPECT_THROW(first.load(bad), std::runtime_error);
+		EXPECT_EQ(first.save(), before);
+	}
+	auto bad = before;
+	bad["state"]["tentSanctuaryBP"].Integer() = 7501;
+	EXPECT_THROW(first.load(bad), std::runtime_error);
+	EXPECT_EQ(first.save(), before);
+	bad = before;
+	bad["state"]["tentSelectedAttack"].Bool() = true;
+	bad["state"]["tentOutgoingArmed"].Bool() = false;
+	EXPECT_THROW(first.load(bad), std::runtime_error);
+	EXPECT_EQ(first.save(), before);
+}
+
+TEST_F(UnitStateValueExchangeTest, TentRiderUnitUpdatesPreserveCurrentStateAndRefuseOlderFormats)
+{
+	first.tentRiders.wardRemainingHP = 68;
+	UnitChanges source(1, UnitChanges::EOperation::UPDATE);
+	source.data = first.save();
+	CMemorySerializer current;
+	current.oser & source;
+	UnitChanges decoded;
+	current.iser & decoded;
+	EXPECT_EQ(decoded.data, source.data);
+	CMemorySerializer older;
+	older.oser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+	EXPECT_THROW(older.oser & source, std::runtime_error);
+	EXPECT_TRUE(older.extractBuffer().empty());
+	CMemorySerializer oldReader;
+	oldReader.oser & source;
+	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+	EXPECT_THROW(oldReader.iser & decoded, std::runtime_error);
+}
+
+TEST_F(UnitStateValueExchangeTest, BinaryStackDescriptorRejectsTentStateBeforeWritingPrefix)
+{
+	CStackBasicDescriptor base(CreatureID(0), 10);
+	CStack descriptor(&base, PlayerColor(0), 1, BattleSide::ATTACKER);
+	for(const bool activationOnly : {false, true})
+	{
+		descriptor.tentRiders.clear();
+		if(activationOnly)
+			descriptor.tentRiders.normalActivation = true;
+		else
+			descriptor.tentRiders.grovePendingHP = 28;
+		CMemorySerializer bytes;
+		EXPECT_THROW(bytes.oser & descriptor, std::runtime_error);
+		EXPECT_TRUE(bytes.extractBuffer().empty());
+	}
+}
+
 }

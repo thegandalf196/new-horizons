@@ -1637,7 +1637,8 @@ int32_t CUnitState::getInitiative(int turn) const
 	}
 	const int64_t percent = std::max<int64_t>(0, 100 + initiativePercentPerTurn.getValue(turn)
 		+ (turn == 0 && env ? env->unitSylvanTacticsInitiativePercent(this) : 0));
-	return static_cast<int32_t>(baseInitiative * percent / 100 + initiativeFlatPerTurn.getValue(turn));
+	return static_cast<int32_t>(std::clamp<int64_t>(baseInitiative * percent / 100 + initiativeFlatPerTurn.getValue(turn)
+		+ (turn == 0 ? cartPassives().initiative : 0), 0, std::numeric_limits<int32_t>::max()));
 }
 
 ui32 CUnitState::getMovementRange(int turn) const
@@ -1899,6 +1900,7 @@ void CUnitState::serializeJson(JsonSerializeFormat & handler)
 	serializePhysicalPoisonDescriptor(handler, *this);
 	redemptionShield.serializeJson(handler);
 	arcaneWard.serializeJson(handler);
+	tentRiders.serializeJson(handler);
 	handler.serializeBool("completedActionThisRound", completedActionThisRound);
 	handler.serializeInt("guardianSpiritHitPoints", guardianSpiritHitPoints, 0);
 	handler.serializeInt("guardianSpiritRoundsRemaining", guardianSpiritRoundsRemaining, 0);
@@ -2054,6 +2056,7 @@ void CUnitState::load(const JsonNode & data)
 		&& data["state"]["redemptionShieldCapacity"].Integer() != getBattleStartMaximumAggregateHP() / 5)
 		throw std::runtime_error("Redemption shield capacity disagrees with captured combat-start HP");
 
+	const auto incomingTentRiders = parseTentRiderUnitState(data);
 	const auto incomingActivation = parseUnitStateEffectReceipts(data);
 	const bool previousBattleFormState = hasBattleFormState();
 	reset();
@@ -2066,6 +2069,7 @@ void CUnitState::load(const JsonNode & data)
 	veteranCohesionEarned = retainedVeteranCohesion;
 	confusionState = incomingActivation.confusion;
 	demonicGateOpened = incomingActivation.demonicGateOpened;
+	tentRiders = incomingTentRiders;
 	physicalPoisonSpellSide = incomingActivation.physicalPoisonSpellSide;
 	dreadCavalryState = incomingActivation.dreadCavalry;
 	if(phantomInitialIntegrity < 0 || phantomIntegrity < 0 || phantomRoundsRemaining < 0

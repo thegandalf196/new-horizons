@@ -137,6 +137,7 @@ public:
 	int unitSylvanTacticsInitiativePercent(const battle::Unit * unit) const override;
 	int unitFortuneSpeed(const battle::Unit * unit) const override;
 	int unitSpeedBonus(const battle::Unit * unit) const override;
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit * unit) const override;
 	int unitWarfareStatBonus(const battle::Unit * unit) const override;
 	bool unitSlowAffectsSpeed(const battle::Unit * unit) const override;
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const battle::Unit * unit) const override;
@@ -305,6 +306,8 @@ public:
 		if(h.saving && physicalPoisonDescriptor
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
 			throw std::runtime_error("Cannot discard physical Poison ability provenance");
+		if(h.saving && !tentRiders.empty())
+			throw std::runtime_error("Binary stack descriptors cannot preserve active faction Tent rider state");
 		if(h.saving && (!redemptionShield.empty() || !arcaneWard.empty()))
 			throw std::runtime_error("Binary stack descriptors cannot preserve an active Redemption or Arcane Ward shield");
 		if(h.saving && completedActionThisRound

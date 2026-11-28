@@ -102,6 +102,13 @@ public:
 			throw std::runtime_error("Cannot discard Veteran Cohesion receipt in an older unit update format");
 	}
 
+	template <typename Handler> void validateTentRiderSerialization(Handler & h) const
+	{
+		if(battle::hasTentRiderUnitState(data)
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+			throw std::runtime_error("Cannot discard faction Tent rider state in an older unit update");
+	}
+
 	template <typename Handler> void validateEternalServitudeSerialization(Handler & h) const
 	{
 		if(battle::hasEternalServitudeState(data) && !h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES))
@@ -231,6 +238,7 @@ public:
 
 	template <typename Handler> void validateSerializationPrefix(Handler & h) const
 	{
+		if(h.saving) validateTentRiderSerialization(h);
 		if(h.saving) validateConsecratedSerialization(h);
 		if(h.saving) validatePetrifyingBloodSerialization(h);
 		if(h.saving) validateTimedSummonSerialization(h);
@@ -291,6 +299,7 @@ public:
 		h & id;
 		h & healthDelta;
 		h & data;
+		if(!h.saving) validateTentRiderSerialization(h);
 		if(!h.saving) validateConsecratedSerialization(h);
 		if(!h.saving) validatePetrifyingBloodSerialization(h);
 		if(!h.saving) validateMoraleActivationSerialization(h);
