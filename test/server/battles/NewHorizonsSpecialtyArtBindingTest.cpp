@@ -681,26 +681,40 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, RetainedStrongholdPresentationUsesIts
 		EXPECT_THROW(newHorizonsHeroes::resolveSpecialtyPresentation(
 			hero, zero, magic, std::nullopt), std::runtime_error);
 
-		// B8 has the same retained ordinary opt-ins and level-scaling rule,
-		// but none of B9's new specialty rows or Terek's new starting book.
+		const auto expectLegacy = [&](const JsonNode & captured)
+		{
+			newHorizonsHeroes::SpecialtyPresentation expected;
+			ASSERT_TRUE(newHorizonsHeroes::resolveOrdinaryCreatureSpecialtyPresentation(hero, captured, expected));
+			const auto historical = newHorizonsHeroes::resolveSpecialtyPresentation(hero, captured, magic, std::nullopt);
+			EXPECT_EQ(historical.name, expected.name);
+			EXPECT_EQ(historical.description, expected.description);
+			EXPECT_EQ(historical.summary, expected.summary);
+			EXPECT_EQ(historical.creature, expected.creature);
+			EXPECT_EQ(historical.artwork, expected.artwork);
+		};
+
+		// B8's ordinary recipes and generic scaling remain authoritative.
+		// Neither those fields nor unrelated B9 rows opt this hero into growth.
 		JsonNode beforeStronghold = current;
 		for(const char * key : {"staffbreaker", "battleHungry", "vendetta", "strongman",
 			"spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"})
 			beforeStronghold["revisedSpecialties"].Struct().erase(key);
 		beforeStronghold["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
-		expectPair(beforeStronghold);
+		beforeStronghold["revisedSpecialties"].Struct().erase("strongholdLevelScaling");
+		expectLegacy(beforeStronghold);
+
+		JsonNode mixed = current;
+		mixed["revisedSpecialties"]["strongholdLevelScaling"].Struct().erase(row.hero);
+		expectLegacy(mixed);
+		JsonNode onlyOwn = current;
+		onlyOwn["revisedSpecialties"]["strongholdLevelScaling"].Struct().clear();
+		onlyOwn["revisedSpecialties"]["strongholdLevelScaling"][row.hero].Bool() = true;
+		expectPair(onlyOwn);
 
 		// Earlier, unscaled captures retain the exact ordinary identity and text.
 		JsonNode unscaled = beforeStronghold;
 		unscaled["revisedSpecialties"].Struct().erase("levelScaling");
-		newHorizonsHeroes::SpecialtyPresentation expected;
-		ASSERT_TRUE(newHorizonsHeroes::resolveOrdinaryCreatureSpecialtyPresentation(hero, unscaled, expected));
-		const auto historical = newHorizonsHeroes::resolveSpecialtyPresentation(hero, unscaled, magic, std::nullopt);
-		EXPECT_EQ(historical.name, expected.name);
-		EXPECT_EQ(historical.description, expected.description);
-		EXPECT_EQ(historical.summary, expected.summary);
-		EXPECT_EQ(historical.creature, expected.creature);
-		EXPECT_EQ(historical.artwork, expected.artwork);
+		expectLegacy(unscaled);
 
 		// Removing the own coefficient cannot keep the revised description or art
 		// solely because unrelated level-scaling or other ordinary rows remain.

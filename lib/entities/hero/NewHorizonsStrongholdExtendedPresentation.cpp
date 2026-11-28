@@ -104,7 +104,8 @@ bool strongholdRetainedPresentation(const CHero & hero, const JsonNode & develop
 		return false;
 	const auto key = hero.getJsonKey();
 	if((key == "core:krellion" || key == "core:vey" || key == "core:jabarkas")
-		&& !resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result))
+		&& (!strongholdLevelScalingEnabled(development, key)
+			|| !resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result)))
 		return false;
 	if(key == "core:krellion")
 	{
