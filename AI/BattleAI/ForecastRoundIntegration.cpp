@@ -128,6 +128,7 @@ void NativeAdapter::commitRound(HypotheticBattle & branch, std::optional<Prepare
 	NH_SWAP_ROUND(luckSerendipityStates);
 	NH_SWAP_ROUND(moraleSuppressionStates);
 	NH_SWAP_ROUND(rapidResponseStates);
+	NH_SWAP_ROUND(cartEffectStates);
 	NH_SWAP_ROUND(forfeitedActivations);
 	NH_SWAP_ROUND(seizeInitiative);
 	NH_SWAP_ROUND(projectedRound);
