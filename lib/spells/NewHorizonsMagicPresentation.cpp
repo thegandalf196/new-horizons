@@ -380,7 +380,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"new-horizons:phantomArmy", "Temporarily copy one friendly stack; the phantom deals normal damage, resists physical damage and is vulnerable to magic."},
 	{"new-horizons:regeneration", "Restore part of surviving creatures' recent damage at their next activation for three rounds; fallen creatures stay dead."},
 	{"new-horizons:massRegeneration", "Give all eligible friendly living stacks Regeneration for three rounds, healing surviving creatures without restoring casualties."},
-	{"core:cure", "Heal one friendly stack and remove physical afflictions; fallen creatures stay dead."},
+	{"core:cure", "Remove one eligible physical affliction at random. Heal the surviving friendly stack and permanently restore eligible casualties with the remaining HP."},
 	{"core:curse", "Make one enemy stack always roll its minimum creature damage."},
 	{"new-horizons:massCurse", "Make all eligible enemy stacks always roll their minimum creature damage."},
 	{"new-horizons:massSorrow", "Temporarily reduce the Morale of all eligible enemy stacks."},
