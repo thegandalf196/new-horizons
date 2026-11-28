@@ -81,4 +81,3 @@ TEST_F(StrongholdStartingDevelopmentTest, CurrentSaurugStartsWithSupervisorAndSp
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::GEMS], 0);
 	EXPECT_EQ(newHorizonsHeroes::spoilsOfRageGemLimit(actor()), 2);
 }
-
