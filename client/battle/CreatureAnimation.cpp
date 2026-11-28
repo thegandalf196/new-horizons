@@ -113,10 +113,10 @@ ColorRGBA AnimationControls::getNoBorder()
 	return creatureNoBorder;
 }
 
-std::shared_ptr<CreatureAnimation> AnimationControls::getAnimation(const CCreature * creature)
+std::shared_ptr<CreatureAnimation> AnimationControls::getAnimation(const CCreature * creature, const AnimationPath & variant)
 {
 	auto func = std::bind(&AnimationControls::getCreatureAnimationSpeed, creature, _1, _2);
-	return std::make_shared<CreatureAnimation>(creature->animDefName, func);
+	return std::make_shared<CreatureAnimation>(variant.empty() ? creature->animDefName : variant, func);
 }
 
 float AnimationControls::getAnimationSpeedFactor()

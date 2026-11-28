@@ -24,6 +24,9 @@
 #include "../../lib/battle/NewHorizonsForestAmbush.h"
 #include "../../lib/battle/NewHorizonsSylvanAmbush.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
@@ -363,7 +366,12 @@ void BattleStacksController::stackAdded(const CStack * stack, bool instant)
 	else
 	{
 		const CCreature *creature = stack->unitType();
-		stackAnimation[stack->unitId()] = AnimationControls::getAnimation(creature);
+		AnimationPath variant;
+		if(stack->isFirstAidTent())
+			if(const auto * hero = owner.getBattle()->battleGetFightingHero(stack->unitSide()))
+				if(const auto * tent = hero->getArt(ArtifactPosition::MACH3))
+					variant = tent->getType()->getBattleAnimation();
+		stackAnimation[stack->unitId()] = AnimationControls::getAnimation(creature, variant);
 		stackAnimationCreature[stack->unitId()] = creature->getId();
 		stackAnimation[stack->unitId()]->onAnimationReset += std::bind(&onAnimationFinished, stack, stackAnimation[stack->unitId()]);
 		stackAnimation[stack->unitId()]->pos.h = stackAnimation[stack->unitId()]->getHeight();

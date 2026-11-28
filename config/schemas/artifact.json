@@ -106,6 +106,7 @@
 					"description" : "Base image for this artifact, used for example in hero screen",
 					"format" : "imageFile"
 				},
+				"battleAnimation": { "type": "string", "description": "Battle animation of this deployed machine variant." },
 				"scenarioBonus" : {
 					"type" : "string",
 					"description" : "Image 58x64 in size, for use as campaign scenario starting bonus selection",

@@ -42,7 +42,7 @@ namespace AnimationControls
 	float getAnimationSpeedFactor();
 
 	/// creates animation object with preset speed control
-	std::shared_ptr<CreatureAnimation> getAnimation(const CCreature * creature);
+	std::shared_ptr<CreatureAnimation> getAnimation(const CCreature * creature, const AnimationPath & variant = {});
 
 	/// returns animation speed of specific group, taking in mind game setting (in frames per second)
 	float getCreatureAnimationSpeed(const CCreature * creature, const CreatureAnimation * anim, ECreatureAnimType groupID);

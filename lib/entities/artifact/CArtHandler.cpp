@@ -177,6 +177,8 @@ std::shared_ptr<CArtifact> CArtHandler::loadFromJson(const std::string & scope, 
 
 	const JsonNode & graphics = node["graphics"];
 	art->image = graphics["image"].String();
+	if(!graphics["battleAnimation"].isNull())
+		art->battleAnimation = AnimationPath::fromJson(graphics["battleAnimation"]);
 
 	if(!graphics["scenarioBonus"].isNull())
 		art->scenarioBonus = graphics["scenarioBonus"].String();
