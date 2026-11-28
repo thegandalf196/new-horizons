@@ -158,8 +158,8 @@ TEST_F(NewHorizonsMagicDescriptionTest, CureRankReadoutsAreByteExactIncludingFra
 	for(int level = 0; level <= 3; ++level)
 	{
 		rank(cure, level);
-		const auto expected = "Heal one friendly living stack without restoring dead creatures. If the target has Poison or Disease, choose one physical "
-			"affliction to remove. Magical effects remain.\n\nBase healing: 25 + "
+		const auto expected = "Remove one eligible physical affliction at random from a friendly surviving stack. Then heal wounds first and permanently "
+			"restore eligible original casualties with any remaining HP.\n\nBase healing: 25 + "
 			+ healing.at(level) + " × Spell Power HP.\n\n" + rankText.at(level) + "% of normal healing from Spell Power.";
 		EXPECT_EQ(describe(cure, level), expected);
 	}
@@ -169,8 +169,8 @@ TEST_F(NewHorizonsMagicDescriptionTest, CureSpellcraftPrecisionAndSuffixOrderAre
 {
 	const auto * cure = descriptionSpell("core:cure");
 	rank(cure, 1, 1);
-	EXPECT_EQ(describe(cure), std::string("Heal one friendly living stack without restoring dead creatures. If the target has Poison or Disease, choose one physical "
-		"affliction to remove. Magical effects remain.\n\nBase healing: 25 + 1.8975 × Spell Power HP.")
+	EXPECT_EQ(describe(cure), std::string("Remove one eligible physical affliction at random from a friendly surviving stack. Then heal wounds first and permanently "
+		"restore eligible original casualties with any remaining HP.\n\nBase healing: 25 + 1.8975 × Spell Power HP.")
 		+ spellcraftSuffix + "\n\nBasic School: 115% of normal healing from Spell Power.");
 }
 

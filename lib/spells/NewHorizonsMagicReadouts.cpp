@@ -90,15 +90,15 @@ void describeCure(std::string & result, const CGHeroInstance * hero, const spell
 		if(hero->hasActivePerk("new-horizons:lightMagic", "new-horizons:lightMagic.healer"))
 			coefficientTenThousandths = coefficientTenThousandths * 120 / 100;
 		const std::string spellPowerCoefficient = fixedPointFromScaledValue(coefficientTenThousandths, 4);
-		result = "Heal one friendly living stack without restoring dead creatures. If the target has Poison or Disease, choose one physical "
-			"affliction to remove. Magical effects remain.\n\nBase healing: 25 + "
+		result = "Remove one eligible physical affliction at random from a friendly surviving stack. Then heal wounds first and permanently "
+			"restore eligible original casualties with any remaining HP.\n\nBase healing: 25 + "
 			+ spellPowerCoefficient + " \u00d7 Spell Power HP.";
 		if(newHorizonsHeroes::fieldPhysicianHealingPercent(hero) > 0)
 		{
 			const auto healing = hero->getSpellBonus(spell, cureHealingBudget(hero, std::max<int32_t>(0, hero->getEffectPower(spell)),
 				coefficientBasisPoints, empowerBonusPercent), nullptr);
-			result = "Heal one friendly living stack without restoring dead creatures. If the target has Poison or Disease, choose one physical "
-				"affliction to remove. Magical effects remain.\n\nOrdinary healing budget: " + std::to_string(healing)
+			result = "Remove one eligible physical affliction at random from a friendly surviving stack. Then heal wounds first and permanently "
+				"restore eligible original casualties with any remaining HP.\n\nOrdinary healing budget: " + std::to_string(healing)
 				+ " HP before battle-only and target-specific bonuses. Field Physician is included in both the fixed healing "
 				"and the Spell Power part. Healer, when present, strengthens only the Spell Power part.";
 		}
