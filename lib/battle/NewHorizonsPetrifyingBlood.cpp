@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsPetrifyingBlood.h"
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
@@ -62,6 +64,9 @@ int chanceBasisPoints(const CBattleInfoCallback & battle,
 	target.emplace_back(&attacker);
 	if(!id.toSpell()->battleMechanics(&cast)->canBeCastAt(target))
 		return 0;
-	return basilisk.favorableCreatureAbilityChanceBasisPoints(std::clamp(basilisk.valOfBonuses(selector), 0, 100));
+	const auto * hero = battle.battleGetOwnerHero(&basilisk);
+ const auto * rules = newHorizonsHeroes::fortressRules(hero, "core:bron");
+ const int bonus = rules && rules->levelScaling ? std::min(20, static_cast<int>(hero->level)) : 0;
+ return basilisk.favorableCreatureAbilityChanceBasisPoints(std::clamp(basilisk.valOfBonuses(selector) + bonus, 0, 100));
 }
 }

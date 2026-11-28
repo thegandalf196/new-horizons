@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsNecropolisRetainedSpecialties.h"
+#include "NewHorizonsFortressSpecialties.h"
 #include "NewHorizonsPassiveSpecialtyBonuses.h"
 #include "NewHorizonsCreatureSpecialtyCapabilities.h"
 #include "NewHorizonsRampartSpecialties.h"
@@ -131,6 +132,8 @@ std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHero
 {
 	if(!hero.getHeroType())
 		return {};
+	auto stoneGaze = stoneGazeBaseCreatureBonuses(hero);
+	if(!stoneGaze.empty()) return stoneGaze;
 	auto dungeon = newHorizonsDungeonCreatures::mutatedBroodBonuses(hero);
 	if(!dungeon.empty()) return dungeon;
 	const auto * policy = hero.compiledDevelopment();

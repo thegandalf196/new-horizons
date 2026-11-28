@@ -34,6 +34,7 @@
 #include "NewHorizonsNecropolisSpecialtyPresentation.h"
 #include "NewHorizonsDungeonSpecialtyPresentation.h"
 #include "NewHorizonsStrongholdExtendedPresentation.h"
+#include "NewHorizonsFortressSpecialtyPresentation.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../CSkillHandler.h"
@@ -165,6 +166,7 @@ bool resolveIndividualPresentation(const CHero & hero,
 	if(resolveInfernoSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveNecropolisSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveDungeonSpecialtyPresentation(hero, development, capturedHero, result)
+		|| resolveFortressSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveRevisedSpecialtyPresentation(hero, development, capturedHero, result)
 		|| resolveParalyzingGazePresentation(hero, development, result))
 		return true;

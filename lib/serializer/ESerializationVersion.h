@@ -341,7 +341,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_NECROPOLIS_SPECIALTIES = 1170, // Residual Life and Eternal Servitude provenance
 	NEW_HORIZONS_STRONGHOLD_SPECIALTIES = 1172, // Staffbreaker and Stronghold specialty state
 	MINIMAL = NEW_HORIZONS_CONSECRATED_ARMS,
-	CURRENT = NEW_HORIZONS_STRONGHOLD_SPECIALTIES,
+	NEW_HORIZONS_FORTRESS_SPECIALTIES = 1173, // captured Fortress specialties and varied Poison/Cripple status policy
+
+	CURRENT = NEW_HORIZONS_FORTRESS_SPECIALTIES,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY > ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN,

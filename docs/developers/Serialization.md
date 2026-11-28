@@ -4,7 +4,12 @@
 
 Consecrated Arms and the replacement Metamagic profile require a new game. The
 minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`; the current
-writer is **1172**, `NEW_HORIZONS_STRONGHOLD_SPECIALTIES`. It preserves Staffbreaker
+writer is **1173**, `NEW_HORIZONS_FORTRESS_SPECIALTIES`. Fortress captures its
+revised hero rules and the new starting books. Its scaled Poison and stronger
+Cripple effects use existing Bonus fields, with validation that rejects their
+new values in older formats. Owned Bonus copies retain the 1173 semantic codec.
+
+Format 1172, `NEW_HORIZONS_STRONGHOLD_SPECIALTIES`, preserves Staffbreaker
 stacks and Order bonuses, Stronghold combat progress, and fractional outgoing
 damage bonuses. Retained Stronghold growth additionally requires that hero's
 explicit true entry in captured `revisedSpecialties.strongholdLevelScaling`,

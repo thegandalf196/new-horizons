@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsHydraKeeper.h"
 #include "ForecastNativeAdapter.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "ActivationForfeit.h"
@@ -143,6 +144,11 @@ void HypotheticBattle::nextRound(HypotheticLifecycleTiming * timing)
 	{
 		if(newHorizonsSpecialtyEvents::needsRoundEffects(*this, *unit, projectedRound))
 			newHorizonsSpecialtyEvents::applyRound(*this, *getForUpdate(unit->unitId()), projectedRound);
+	}
+	for(const auto * unit : getUnitsIf([](const battle::Unit *) { return true; }))
+	{
+		auto amount = newHorizonsHydraKeeper::healing(*this, *unit);
+		if(amount > 0) getForUpdate(unit->unitId())->heal(amount, EHealLevel::RESURRECT, EHealPower::PERMANENT);
 	}
 	advanceRoundObstacles();
 	if(owned)

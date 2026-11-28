@@ -1,5 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "CBattleInfoCallback.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../CCreatureHandler.h"
 #include "OrdinarySpecialtyDamage.h"
 #include "NewHorizonsPassiveSpecialties.h"
 #include "NewHorizonsSpecialtyEvents.h"
@@ -28,6 +31,16 @@ Value composeSpecialtyDamage(const CBattleInfoCallback & battle, const BattleAtt
 
 double ordinarySpecialtyDamagePercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
+	if(attack.attacker && attack.defender && attack.physicalDamage && attack.shooting && !attack.secondaryAttack)
+	{
+		const auto family = CreatureID(CreatureID::decode("core:lizardman"));
+		if(attack.attacker->creatureId() == family || (attack.attacker->unitType()
+			&& family.toCreature()->isMyDirectOrIndirectUpgrade(attack.attacker->unitType())))
+		{
+			const int bonus = newHorizonsHeroes::marshSharpshooterDamageBasisPoints(battle.battleGetOwnerHero(attack.attacker));
+			if(bonus % 100 != 0) return composeSpecialtyDamage(battle, attack, 100.0 + bonus / 100.0);
+		}
+	}
 	if(attack.attacker && attack.attacker->mayHaveBonusType(BonusType::CASUALTY_DAMAGE_PERCENTAGE)
 		&& attack.attacker->hasBonusOfType(BonusType::CASUALTY_DAMAGE_PERCENTAGE))
 	{
