@@ -10,6 +10,7 @@
 #include "HealingReceipt.h"
 #include "HealingPreview.h"
 #include "NewHorizonsSupportEquipment.h"
+#include "NewHorizonsTentRiders.h"
 #include "../CStack.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsHerbalSurgeon.h"
@@ -129,6 +130,7 @@ FirstAidHealingPreview CBattleInfoCallback::battleGetFirstAidHealingPreview(
 		result.restoredHP = healed.healedHealthPoints - result.survivorHealedHP;
 		result.restoredCount = healed.resurrectedCount;
 		result.intrinsicCleanse = !cleanse.empty();
+		result.usefulRider = newHorizonsEquipment::tentRiderUseful(*this, healer, target);
 		return result;
 	}
 	auto state = target->acquireState();
