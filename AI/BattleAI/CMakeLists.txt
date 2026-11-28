@@ -170,6 +170,7 @@ set(battleAI_SRCS
 		DispelValue.cpp
 		VendettaProjection.cpp
 		SoulChainExtraTargets.cpp
+		StormHeraldProjection.cpp
 		ConsecratedStrikeProjection.cpp
 		SpellApplicationChance.cpp
 		TemporaryGatingAI.cpp
@@ -398,6 +399,7 @@ set(battleAI_HEADERS
 		DispelValue.h
 		VendettaProjection.h
 		SoulChainExtraTargets.h
+		StormHeraldProjection.h
 		ConsecratedStrikeProjection.h
 		TemporaryGatingAI.h
 		TemporaryGatingProjection.h

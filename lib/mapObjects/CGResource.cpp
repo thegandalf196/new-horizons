@@ -13,6 +13,7 @@
 #include "CGHeroInstance.h"
 #include "NewHorizonsEstatesPolicy.h"
 #include "../entities/hero/NewHorizonsInfernoAdventureSpecialties.h"
+#include "../entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include <limits>
 
 #include "../callback/IGameInfoCallback.h"
@@ -117,7 +118,8 @@ ResourceSet CGResource::getVisitResources(const CGHeroInstance * hero) const
 		throw std::overflow_error("Resource pickup amount exceeds resource range");
 	ResourceSet base;
 	base[resourceID()] = static_cast<TResource>(amount);
-	return newHorizonsHeroes::sulfurSensePickup(newHorizonsEstates::visitReward(base, hero), hero);
+	const auto estatesReward = newHorizonsEstates::visitReward(base, hero);
+	return newHorizonsHeroes::sulfurSensePickup(newHorizonsHeroes::goldNosePickup(base, estatesReward, hero), hero);
 }
 
 void CGResource::collectRes(IGameEventCallback & gameEvents, const CGHeroInstance * hero) const
@@ -138,8 +140,16 @@ void CGResource::collectRes(IGameEventCallback & gameEvents, const CGHeroInstanc
 		sii.text.appendTextID("core.advevent.113");
 		sii.text.replaceName(resourceID());
 	}
-	const auto estatesReward = newHorizonsEstates::visitReward(getVisitResources(nullptr), hero);
-	newHorizonsEstates::appendVisitRewardBonus(sii.text, getVisitResources(nullptr), estatesReward);
+	const auto base = getVisitResources(nullptr);
+	const auto estatesReward = newHorizonsEstates::visitReward(base, hero);
+	newHorizonsEstates::appendVisitRewardBonus(sii.text, base, estatesReward);
+	const auto extraGold = reward[EGameResID::GOLD] - estatesReward[EGameResID::GOLD];
+	if(extraGold > 0)
+	{
+		sii.text.appendEOL();
+		sii.text.appendTextID("new-horizons.conflux.goldNose.pickup");
+		sii.text.replaceNumber(extraGold);
+	}
 	if(const auto sulfur = reward[EGameResID::SULFUR] - estatesReward[EGameResID::SULFUR]; sulfur > 0)
 	{
 		sii.text.appendEOL();

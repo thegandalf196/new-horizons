@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 
 #include "CapturedRuleSet.h"
 #include "../spells/NewHorizonsMetamagicDoubleCast.h"
@@ -77,6 +78,9 @@ public:
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
 					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Necropolis specialty rules to an older format");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
+					&& newHorizonsHeroes::requiresConfluxSpecialtyFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write Conflux rules to an older format");
 				if(!sylvanAmbush && newHorizonsHeroes::requiresSylvanAmbushFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Sylvan Tactics 5 rules to an older format");
 				if(!warcast && newHorizonsHeroes::requiresWarcastFormat(documents[index]->document()))
@@ -103,6 +107,9 @@ public:
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)
 					&& newHorizonsHeroes::requiresFortressSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Fortress specialty rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
+					&& newHorizonsHeroes::requiresConfluxSpecialtyFormat(decoded))
+					throw std::runtime_error("Older format claims Conflux rules");
 				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(decoded))
 					throw std::runtime_error("Older format claims Double Cast or Chosen Prayers rules");
 				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(decoded))

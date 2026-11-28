@@ -34,6 +34,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	BattleHex attackerHex;
 	BattleHex defenderHex;
 
+	/// Internal committed-shot base, folded before target modifiers; never persisted.
+	int64_t sampledBaseDamage = -1;
 	int chargeDistance = 0;
 	bool shooting = false;
 	/// Whether this attack deals physical creature damage. Spell-like shots and other
@@ -207,6 +209,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("defenderHex", defenderHex, "Hex the blow lands on.");
 		s("attackerBonuses", attackerBonuses, "Bonus types the attacker carries.");
 		s("defenderBonuses", defenderBonuses, "Bonus types the defender carries.");
+		s("sampledBaseDamage", sampledBaseDamage, "Already sampled attacker-side base, or -1 for ordinary sampling.");
 		s("chargeDistance", chargeDistance, "Hexes crossed to reach the target, which is what jousting scales with.");
 		s("shooting", shooting, "Whether the blow is a shot.");
 		s("physicalDamage", physicalDamage, "Whether this attack deals physical creature damage.");

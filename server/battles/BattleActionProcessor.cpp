@@ -10,6 +10,8 @@
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
+#include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
+#include "../../lib/battle/AttackBaseDamageRoll.h"
 #include "BattleConsecratedArms.h"
 #include "BattleFocusMagic.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
@@ -20,6 +22,7 @@
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
 #include "BattleSylvanStrikeAftermath.h"
 #include "BattlePrimaryStrikeAftermath.h"
+#include "BattlePrimaryAftermathPublication.h"
 #include "BattleLastStandDamage.h"
 #include "BattleToxicSting.h"
 #include "BattleVoluntaryMovementHistory.h"
@@ -3225,10 +3228,16 @@ void BattleActionProcessor::markSpellLikeAttack(const CStack * attacker, BattleA
 }
 
 void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const CStack * attacker,
-	const CStack * defender, const AttackDescriptor & attack, bool * destroyedEnemyOut,
+	const CStack * defender, const AttackDescriptor & requestedAttack, bool * destroyedEnemyOut,
 	RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction * rainOfArrows,
 	bool * vanishKillOut, dreadCavalryAction::Context * dreadCavalry, std::optional<uint32_t> * primaryMeleeTarget)
 {
+	AttackDescriptor attack = requestedAttack;
+	std::optional<AttackBaseDamageRoll> shotRoll;
+	const int chainJumps = attacker && attack.ranged && defender && attack.rangedChainOrigin == BattleHex::INVALID
+		&& !attack.brace && !attack.cleaveFollowup && !attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+		? newHorizonsConfluxCombat::stormHeraldJumps(battle, *attacker) : 0;
+	if(chainJumps > 0) attack.sharedBaseRoll = &shotRoll;
 	if(!admitAttack(battle, attacker, defender, attack))
 		return;
 	if(dreadCavalry && !dreadCavalryAction::acceptedBlowStillLegal(battle, attacker, defender, *dreadCavalry))
@@ -3265,7 +3274,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 
 	// spell-casting abilities keep their own rule - once per attack action and never on a counter.
 	// Combat event reactions are notified before every attack instead, further below
-	if(defender && attack.first && !attack.counter)
+	if(defender && attack.first && !attack.counter && attack.rangedChainOrigin == BattleHex::INVALID)
 		attackCasting(battle, attack.ranged, BonusType::SPELL_BEFORE_ATTACK, attacker, defender);
 
 	// If the attacker or defender is not alive before the attack action, the action should be skipped.
@@ -3433,6 +3442,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	bat.aerialExcursion = attack.aerialExcursion;
 	bat.stackAttacking = attacker->unitId();
 	bat.tile = attack.targetHex;
+	bat.rangedChainOrigin = attack.rangedChainOrigin;
 
 	if(attack.ranged)
 		bat.flags |= BattleAttack::SHOT;
@@ -3440,7 +3450,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		bat.flags |= BattleAttack::COUNTER;
 
 	// the same units feed the notification below and the damage further down
-	const battle::Units secondaryTargets = attack.cleaveFollowup
+	const battle::Units secondaryTargets = attack.cleaveFollowup || attack.rangedChainOrigin != BattleHex::INVALID
 		? battle::Units{} : collectSecondaryTargets(battle, attacker, defender, attack, bat);
 
 	CombatEventPayload payload;
@@ -3458,6 +3468,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	// a reaction to the upcoming attack may have killed either side of it - a unit that died before
 	// striking does not strike, and one that died before being hit is not hit again
 	if(!canResolveAttack(battle, attacker, defender, attack))
+		return;
+	if(attack.sharedBaseRoll && attack.sharedBaseRoll->has_value()
+		&& attack.sharedBaseRoll->value().attackerCount != attacker->getCount())
 		return;
 
 	if(relentlessAssault && defender && !attack.counter && !attack.brace && !attack.cleaveFollowup
@@ -3591,6 +3604,10 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			}
 		}
 	}
+
+	const auto stormHeraldHits = chainJumps > 0 && defender && shotRoll
+		? prepareStormHeraldHits(battle, bat, attackerState, payload, *defender, chainJumps,
+			attack, lastStandUsedThisAttack, consecrated) : std::vector<StormHeraldJump>{};
 
 	for(const auto * unit : secondaryTargets)
 	{
@@ -3855,22 +3872,18 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	battleCreatureKillRewards::recordHostileKills(battle, *attacker, bat.bsa, attack.hostileCreatureKills);
 	battleFocusMagic::capturePresentation(bat, *attacker);
 	consecrated.redemption.record(battle, bat.bsa);
-	battleCreatureKillRewards::publishStrike(*gameHandler, battle, bat, soulHarvestGrowth);
+	if(stormHeraldHits.empty())
+		battleCreatureKillRewards::publishStrike(*gameHandler, battle, bat, soulHarvestGrowth);
+	else
+		publishStormHeraldStrike(battle, bat, stormHeraldHits, soulHarvestGrowth);
 	battleConsecratedArms::applyJudgment(*gameHandler, battle, judgment, consecrated);
 	consecrated.redemption.complete(battle, *gameHandler->spellcastEnvironment());
 	battleFocusMagic::consumeAcceptedStrike(*gameHandler->spellEnv, battle, bat);
 	battlePrimaryStrikeAftermath::recordPrimaryMelee(primaryEffects, primaryMeleeTarget);
 
-	handlePetrifyingBlood(battle, attacker, bat);
-	if(dreadCavalry && !bat.spellLike())
-		dreadCavalryAction::observeKilled(battle, attacker, bat, *dreadCavalry);
-	battlePrimaryStrikeAftermath::apply(*gameHandler, battle, primaryEffects);
-	arcaneInspiration::publishReprisals(*gameHandler->spellEnv, battle, payload.arcaneReprisals);
-	// One event per native primary attack; collateral BSA entries never enter this hook.
-	castDivineFury(battle, attacker, defender, divineFurySide, true, divineFuryUnderOrder);
-	newHorizonsManaLeeches::apply(*gameHandler, manaLeech, attack.manaLeechSequenceSpent);
-	battleAcademySpecialties::markHardenedHits(*gameHandler, battle, bat.bsa);
-	resolveFrozenAttack(*gameHandler, frozenContext, frozenResolution);
+	publishPrimaryStrikeAftermath(battle, attacker, defender, bat,
+		{primaryEffects, payload.arcaneReprisals, divineFurySide, divineFuryUnderOrder,
+			manaLeech, attack.manaLeechSequenceSpent, frozenContext, frozenResolution}, dreadCavalry);
 	for(const BattleStackAttacked & hit : bat.bsa)
 	{
 		if(hit.armorerLastStandSide == BattleSide::NONE)
@@ -4220,12 +4233,15 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	const bool elementalPrimaryCounterfire = newHorizonsMagic::rulesActive(counterfireRules)
 		&& counterfireRules["rulesetVersion"].Integer() >= 3;
 	if(attacker && attack.ranged && !attack.counter && !attack.brace && !attack.cleaveFollowup && !attack.heroVolley
+		&& attack.rangedChainOrigin == BattleHex::INVALID
 		&& (!bat.spellLike() || elementalPrimaryCounterfire) && attacker->alive()
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker))
 	{
 		std::set<uint32_t> counterfireTargets;
 		for(const auto & hit : bat.bsa)
 		{
+			if(std::ranges::any_of(stormHeraldHits, [&](const auto & jump) { return jump.target == hit.stackAttacked; }))
+				continue;
 			if(bat.spellLike() && (!defender || hit.stackAttacked != defender->unitId()))
 				continue;
 			if(hit.damageAmount <= 0 || !counterfireTargets.insert(hit.stackAttacked).second || !attacker->alive())
@@ -4363,6 +4379,13 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	bai.luckyStrike  = bat.lucky() && (!secondary || gameHandler->gameInfo().getSettings().getBoolean(EGameSettings::COMBAT_LUCKY_STRIKE_AFFECTS_ALL_TARGETS));
 	bai.unluckyStrike  = bat.unlucky();
 
+	if(attack.sharedBaseRoll && !secondary)
+	{
+		if(!attack.sharedBaseRoll->has_value())
+			*attack.sharedBaseRoll = sampleAttackBaseDamageRoll(battle, bai, gameHandler->getRandomGenerator());
+		if(!bindAttackBaseDamageRoll(attack.sharedBaseRoll->value(), bai))
+			throw std::logic_error("Storm Herald base roll changed during its admitted hit");
+	}
 	auto range = battle.calculateDmgRange(bai);
 	{
 		bsa.damageAmount = battle.getBattle()->getActualDamage(range.damage, attackerState->getCount(), gameHandler->getRandomGenerator());
