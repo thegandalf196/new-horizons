@@ -6,6 +6,7 @@
 #include "../../lib/entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
+#include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../PerkStateFixture.h"
 #include "../server/LegacyEstatesCapture.h"
 #include "../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
@@ -169,6 +170,8 @@ protected:
 	bool absentDruidSpecialty = false;
 	bool absentKindlingSpecialty = false;
 	bool absentHoardedPowerSpecialty = false;
+	bool absentStonefallSpecialty = false;
+	bool absentCrystallizedManaSpecialty = false;
 	bool isolateCoreMysticism = false;
 	bool isolateCoreIntelligence = false;
 	bool previousFormatContext = false;
@@ -193,6 +196,13 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		auto rules = historicalStartingDevelopmentRules();
+		if(absentStonefallSpecialty)
+		{
+			rules["revisedSpecialties"].Struct().erase("stonefall");
+			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:deemer");
+		}
+		if(absentCrystallizedManaSpecialty)
+			rules["revisedSpecialties"].Struct().erase("crystallizedMana");
 		if(absentHoardedPowerSpecialty)
 			rules["revisedSpecialties"].Struct().erase("hoardedPower");
 		if(absentKindlingSpecialty)
@@ -538,6 +548,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, GeonDefaultEagleEyeSelectsUnknownObse
 
 TEST_F(NewHorizonsStartingDevelopmentTest, DeemerDefaultRetainsAdvancedTrainingAndRealScoutingSight)
 {
+	absentStonefallSpecialty = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[4]));
 	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:logistics"), MasteryLevel::ADVANCED);
 	const auto ordinary = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);
@@ -548,6 +559,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, DeemerDefaultRetainsAdvancedTrainingA
 
 TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothDefaultProsperityPreservesCrystalSpecialtyWithoutRetiredMineWindfall)
 {
+	absentCrystallizedManaSpecialty = true;
 	ownedCrystalMine = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[5]));
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::WOOD], 1);
@@ -571,6 +583,33 @@ TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothDefaultProsperityPreservesC
 	visit();
 	EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources - before, expected);
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::CRYSTAL], 1);
+}
+
+TEST_F(NewHorizonsStartingDevelopmentTest, DeemerStonefallStartsWithMinesAndLearnsMeteorAtTen)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[4]));
+	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::LAND_MINE));
+	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(SpellID::METEOR_SHOWER), 0);
+	EXPECT_EQ(newHorizonsHeroes::stonefallDamagePercent(actor()), 3);
+	while(actor()->level < 9)
+		actor()->levelUp({});
+	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	actor()->levelUp({});
+	ASSERT_EQ(actor()->level, 10);
+	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	EXPECT_EQ(newHorizonsHeroes::stonefallDamagePercent(actor()), 30);
+}
+
+TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothCrystallizedManaReplacesDailyCrystalAndKeepsProsperity)
+{
+	ownedCrystalMine = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[5]));
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::WOOD], 1);
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::ORE], 1);
+	EXPECT_EQ(actor()->dailyIncome()[EGameResID::CRYSTAL], 0);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 0), 0);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 20), 1);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, IsraDefaultHistorianBoostsOnlyPrimaryExperienceReward)

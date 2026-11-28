@@ -13,6 +13,8 @@
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/battle/NewHorizonsRunningStart.h"
+#include "../../../lib/battle/SideInBattle.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/pathfinder/TurnInfo.h"
@@ -65,6 +67,8 @@ protected:
 			ASSERT_EQ(selections.front()["perk"].String(), "new-horizons:logistics.scouting");
 			selections.front()["perk"].String() = NAVIGATION_PERK;
 		}
+		if(!currentGunnarSpecialty)
+			heroRules["revisedSpecialties"].Struct().erase("runningStart");
 		// These scenarios pin Kyrre's and Mephala's historical Logistics and Armorer
 		// skill specialties; their revised 0.93.2 rows (Elusive, Use the Ground) retire them.
 		heroRules["revisedSpecialties"].Struct().erase("elusive");
@@ -154,6 +158,7 @@ protected:
 	CGHeroInstance * gunnar = nullptr;
 	CGHeroInstance * dessa = nullptr;
 	CGHeroInstance * control = nullptr;
+	bool currentGunnarSpecialty = false;
 	std::unique_ptr<GameHandlerTestServer> server;
 	std::unique_ptr<CGameHandler> handler;
 };
@@ -242,6 +247,24 @@ TEST_F(NewHorizonsSkillSpecialtyTest, ScalesOnlyCoreLogisticsForTheThreeLegacySp
 		EXPECT_EQ(refreshed.getMovePointsLimitWater(), 200);
 		EXPECT_EQ(heroes[heroIndex]->movementPointsLimit(), 200);
 	}
+}
+
+TEST_F(NewHorizonsSkillSpecialtyTest, CurrentGunnarUsesRunningStartWithoutTheHistoricalLogisticsMultiplier)
+{
+	currentGunnarSpecialty = true;
+	startGame();
+	const SecondarySkill coreLogistics(SecondarySkill::LOGISTICS);
+	EXPECT_EQ(gunnar->getSkillSpecialtyCoreBonusPercent(coreLogistics), 0);
+	EXPECT_EQ(countSkillSpecialtyMarkers(gunnar, coreLogistics), 0);
+	EXPECT_EQ(kyrre->getSkillSpecialtyCoreBonusPercent(coreLogistics), 20);
+	EXPECT_EQ(dessa->getSkillSpecialtyCoreBonusPercent(coreLogistics), 20);
+	setRank(gunnar, MasteryLevel::BASIC);
+	EXPECT_EQ(movementLimit(gunnar, false), 220);
+	gunnar->setMovementPoints(movementLimit(gunnar, false));
+	SideInBattle captured(gameState().get());
+	newHorizonsRunningStart::capture(captured, gunnar, true);
+	EXPECT_EQ(captured.runningStartSpeed, 4);
+	EXPECT_EQ(captured.runningStartInitiativePercent, 20);
 }
 
 TEST_F(NewHorizonsSkillSpecialtyTest, NavigationAddsItsFullSeaBonusBesideSpecializedCoreLogistics)
