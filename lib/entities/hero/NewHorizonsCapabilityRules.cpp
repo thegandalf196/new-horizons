@@ -14,6 +14,7 @@
 #include "NewHorizonsHeroRules.h"
 #include "CHeroClass.h"
 #include "CHeroClassHandler.h"
+#include "../artifact/CArtifact.h"
 #include "../faction/CFaction.h"
 #include "../../GameLibrary.h"
 #include "../../callback/IGameInfoCallback.h"
