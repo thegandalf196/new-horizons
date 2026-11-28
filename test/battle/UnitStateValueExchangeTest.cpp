@@ -419,8 +419,10 @@ TEST_F(UnitStateValueExchangeTest, TentRidersCopyExchangeAndResetWithAllOtherVal
 	EXPECT_EQ(second.save(), before);
 	first.load(before);
 	EXPECT_EQ(first.tentRiders, second.tentRiders);
-	first.reset();
+	first.localInit(&firstEnvironment);
 	EXPECT_TRUE(first.tentRiders.empty());
+	EXPECT_TRUE(first.usesStateEnvironment(firstEnvironment));
+	EXPECT_EQ(second.save(), before);
 }
 
 TEST_F(UnitStateValueExchangeTest, MalformedTentRiderLoadRejectsBeforeChangingRecipient)
