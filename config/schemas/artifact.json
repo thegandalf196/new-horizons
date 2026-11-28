@@ -28,6 +28,7 @@
 			},
 			"description" : "Additional identifiers that may refer to this object, to provide compatibility after object has been renamed"
 		},
+		"manufacturedBy": { "type": "string", "description": "Faction that makes this war machine variant." },
 		"warMachine" :
 		{
 			"type" : "string",

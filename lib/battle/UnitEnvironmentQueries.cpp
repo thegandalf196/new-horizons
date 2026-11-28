@@ -29,13 +29,6 @@ bool battle::UnitEnvironmentQueries::unitHasAmmoCart(const Unit * unit) const
 	if(!context.available() || !unit)
 		return false;
 	context.requireSubject(*unit);
-	const auto carts = context.unitsIf([this, unit](const Unit * candidate)
-	{
-		return candidate->isAmmoCart() && context.ownership().matches(*candidate, *unit, true);
-	});
-	// Preserve first matching cart, including a dead cart; never sort/filter alive.
-	if(!carts.empty())
-		return carts.front()->alive();
 	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
 	if(side == BattleSide::NONE)
 		return false;

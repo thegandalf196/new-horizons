@@ -233,7 +233,7 @@ bool CBattleInfoCallback::battleCanRepairWarMachine(
 {
 	return healer && healer->isFirstAidTent() && target && target->alive()
 		&& target->isValidTarget() && !target->isTurret()
-		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent() || target->isAmmoCart())
+		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent())
 		&& battleMatchActionController(healer, target, true)
 		&& target->getFirstHPleft() < target->getMaxHealth()
 		&& battleGetFirstAidHealingOutput(healer) > 0
@@ -600,7 +600,7 @@ bool CBattleInfoCallback::battleIsCounterBatteryMachineTarget(const battle::Unit
 	const battle::Unit * target) const
 {
 	return battleCanUseCounterBattery(attacker) && target && target->alive() && !target->isGhost()
-		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent() || target->isAmmoCart())
+		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent())
 		&& battleMatchActionController(attacker, target, false);
 }
 

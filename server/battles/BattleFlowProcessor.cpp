@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "BattleFortressSpecialties.h"
 #include "../../lib/battle/NewHorizonsEarthsinger.h"
+#include "../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
 #include "BattleFlowProcessor.h"
@@ -254,12 +255,7 @@ namespace
 		if(!state.enabled || state.used || state.hasActiveUnit())
 			return false;
 
-		const auto ammoCarts = battle.battleGetUnitsIf([&battle, unit](const battle::Unit * candidate)
-		{
-			return candidate && candidate->isAmmoCart() && candidate->alive()
-				&& battle.battleMatchOwner(unit, candidate, true);
-		});
-		if(ammoCarts.empty())
+		if(!battle::heroHasAmmoCartArtifact(hero))
 			return false;
 
 		state.used = true;

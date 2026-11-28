@@ -22,7 +22,7 @@ bool battle::heroHasAmmoCartArtifact(const CGHeroInstance * hero)
 		return false;
 	const auto artifact = hero->artifactsWorn.find(ArtifactPosition::MACH2);
 	return artifact != hero->artifactsWorn.end()
-		&& artifact->second.getArt()->getTypeId() == ArtifactID::AMMO_CART;
+		&& artifact->second.getArt()->getType()->getWarMachine() == CreatureID::AMMO_CART;
 }
 
 battle::LiveUnitEnvironmentContext::LiveUnitEnvironmentContext(const CBattleInfoCallback & callback)

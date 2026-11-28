@@ -230,12 +230,20 @@ std::shared_ptr<CArtifact> CArtHandler::loadFromJson(const std::string & scope, 
 	const JsonNode & warMachine = node["warMachine"];
 	if(!warMachine.isNull())
 	{
-		LIBRARY->identifiers()->requestIdentifier("creature", warMachine, [art](si32 id)
+		const auto & manufacturer = node["manufacturedBy"];
+		const bool variant = !manufacturer.isNull();
+		if(variant)
+			LIBRARY->identifiers()->requestIdentifier("faction", manufacturer, [art](si32 id)
+			{
+				art->manufacturer = FactionID(id);
+			});
+		LIBRARY->identifiers()->requestIdentifier("creature", warMachine, [art, variant](si32 id)
 		{
 			art->warMachine = CreatureID(id);
 
-			//this assumes that creature object is stored before registration
-			LIBRARY->creh->objects.at(id)->warMachine = art->id;
+			// Variants deploy the same machine; the reverse lookup denotes its original artifact.
+			if(!variant)
+				LIBRARY->creh->objects.at(id)->warMachine = art->id;
 		});
 	}
 

@@ -6,6 +6,7 @@
 		"hitPoints": 500
 	},
 	"core:firstAidTent": {
+		"initiative": 5,
 		"hitPoints": 250
 	},
 	"core:ammoCart": {

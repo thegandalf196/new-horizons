@@ -435,6 +435,7 @@ set(lib_MAIN_SRCS
 	battle/BattleObstacleTriggers.cpp
 	battle/BattleSpellCastPermissions.cpp
 	battle/BattleMeleeContactGeometry.cpp
+	battle/NewHorizonsSupportEquipment.cpp
 	battle/NewHorizonsFirstAid.cpp
 	battle/VisibleHeroBonusQueries.cpp
 	battle/FocusFireQueries.cpp
@@ -1584,6 +1585,7 @@ set(lib_MAIN_HEADERS
 	battle/CUnitAmmo.h
 	battle/CUnitState.h
 	battle/HealingPreview.h
+	battle/NewHorizonsSupportEquipment.h
 	battle/HealingReceipt.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h
