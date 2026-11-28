@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "ProjectedTargetHitFixture.h"
+#include "../../AI/BattleAI/HypotheticTentRiders.h"
 #include "../../AI/BattleAI/PhysicalStrikeProjection.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/BattleAttackInfo.h"
@@ -78,4 +79,42 @@ TEST_F(EquipmentCartProjection, QuiverAllowanceIsSharedAndCopiedPerBranch)
 	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*child, actor.get(), true), 0);
 	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*live, braced, true), 2);
 }
+TEST_F(EquipmentCartProjection, GroveHealsOnlySurvivingWoundsAndResumedWaitDoesNotTickAgain)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto target = child->getForUpdate(braced->unitId());
+	int64_t injury = target->getMaxHealth() + 15;
+	target->damage(injury);
+	const auto remaining = target->getCount();
+	target->tentRiders.grovePendingHP = 100;
+	tentRidersAI::begin(*target, BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_EQ(target->getCount(), remaining);
+	EXPECT_EQ(target->getFirstHPleft(), target->getMaxHealth());
+	EXPECT_EQ(target->tentRiders.grovePendingHP, 0);
+	int64_t secondWound = 10;
+	target->damage(secondWound);
+	target->waiting = true;
+	target->tentRiders.grovePendingHP = 30;
+	tentRidersAI::begin(*target, BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_EQ(target->getSurvivingMissingHealth(), 10);
+	EXPECT_EQ(target->tentRiders.grovePendingHP, 30);
+}
+TEST_F(EquipmentCartProjection, ExtraActivationPreservesPreparationAndCompletedNormalSlotExpiresIt)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto actor = child->getForUpdate(braced->unitId());
+	actor->tentRiders.apothecaryBasisPoints = 2200;
+	actor->tentRiders.yurtBasisPoints = 1700;
+	tentRidersAI::begin(*actor, BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION);
+	EXPECT_FALSE(actor->tentRiders.normalActivation);
+	EXPECT_EQ(actor->tentRiders.apothecaryBasisPoints, 2200);
+	tentRidersAI::begin(*actor, BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_TRUE(actor->tentRiders.normalActivation);
+	actor->tentRiders.completeNormal(true);
+	EXPECT_EQ(actor->tentRiders.yurtBasisPoints, 1700);
+	actor->tentRiders.completeNormal(false);
+	EXPECT_EQ(actor->tentRiders.apothecaryBasisPoints, 0);
+	EXPECT_EQ(actor->tentRiders.yurtBasisPoints, 0);
+}
+
 }
