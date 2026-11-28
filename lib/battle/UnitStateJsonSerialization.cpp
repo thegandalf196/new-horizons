@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CUnitState.h"
+#include "UnitStateEffectReceipts.h"
 #include "PhysicalPoisonSpellOrigin.h"
 #include "NewHorizonsBloodrage.h"
 #include "../json/JsonNode.h"
