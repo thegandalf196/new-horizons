@@ -256,6 +256,7 @@ set(lib_MAIN_SRCS
 	battle/UnitShieldPreview.cpp
 	battle/UnitShieldEffects.cpp
 	battle/CHealthCasualtyLimit.cpp
+	battle/CHealthHealing.cpp
 	battle/CreatureAbility.cpp
 	battle/CreatureAbilityJson.cpp
 	battle/RedemptionEvent.cpp
