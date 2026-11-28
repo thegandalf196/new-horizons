@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CompiledCapabilityRules.h"
+#include "../entities/artifact/CArtifact.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
 #include "../GameLibrary.h"
 #include "../modding/IdentifierStorage.h"
@@ -52,6 +53,12 @@ CompiledCapabilityRules::CompiledCapabilityRules(const JsonNode & resolved, Capa
 		for(const auto & [faction, artifact] : shop["favoredMachineByFaction"].Struct())
 			favoredMachines.emplace(FactionID(identifier(FactionID::entityType(), faction)),
 				ArtifactID(identifier(ArtifactID::entityType(), artifact.String())));
+		for(const auto & [faction, inventory] : shop["inventoryByFaction"].Struct())
+		{
+			auto & local = localShopInventories[FactionID(identifier(FactionID::entityType(), faction))];
+			for(const auto & item : inventory.Vector())
+				local.emplace_back(identifier(ArtifactID::entityType(), item.String()));
+		}
 		shopDiscountPercent = static_cast<int>(shop["discountPercent"].Integer());
 		shopRoundingGold = static_cast<int>(shop["roundingGold"].Integer());
 	}
@@ -83,11 +90,20 @@ std::optional<int> CompiledCapabilityRules::artifactManaRegeneration(ArtifactID 
 		std::max<int64_t>(tier->second.minimum, percentage)));
 }
 
+const std::vector<ArtifactID> & CompiledCapabilityRules::warMachineShopInventory(FactionID faction) const
+{
+	if(const auto row = localShopInventories.find(faction); row != localShopInventories.end())
+		return row->second;
+	return shopInventory;
+}
+
 std::optional<int> CompiledCapabilityRules::warMachineShopPrice(FactionID faction, ArtifactID artifact, int ordinaryPrice) const
 {
-	if(std::find(shopInventory.begin(), shopInventory.end(), artifact) == shopInventory.end()) return std::nullopt;
+	const auto & inventory = warMachineShopInventory(faction);
+	if(std::find(inventory.begin(), inventory.end(), artifact) == inventory.end()) return std::nullopt;
 	if(!faction.hasValue() || !faction.toFaction() || ordinaryPrice < 0)
 		throw std::runtime_error("Invalid war-machine shop price context");
+	if(artifact.toArtifact()->manufacturingFaction().hasValue()) return ordinaryPrice;
 	const auto favored = favoredMachines.find(faction);
 	if(favored == favoredMachines.end() || favored->second != artifact) return ordinaryPrice;
 	const int64_t denominator = 100LL * shopRoundingGold;

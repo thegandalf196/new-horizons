@@ -191,7 +191,10 @@ class CapabilityDataTest(unittest.TestCase):
         self.assertEqual(leadership['globalScalePercent'], 100)
         self.assertEqual(leadership['creatureRequirements'], CANONICAL_LEADERSHIP_REQUIREMENTS)
         self.assertEqual(captured['siege'], self.rules['siege'])
-        self.assertEqual(captured['warMachineShop'], self.rules['warMachineShop'])
+        current_shop = copy.deepcopy(self.rules['warMachineShop'])
+        current_shop.pop('inventoryByFaction', None)
+        self.assertEqual(captured['warMachineShop'], current_shop)
+        self.assertNotIn('inventoryByFaction', captured['warMachineShop'])
 
     def test_v7_schema_validates_current_rules_and_excludes_command(self):
         schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())

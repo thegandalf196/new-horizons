@@ -82,6 +82,9 @@ public:
 
 	template<typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving)
+			newHorizonsHeroes::validateFactionEquipmentSerialization(document(),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
 		{
 			if(h.saving) h & document();
@@ -89,6 +92,8 @@ public:
 			{
 				JsonNode decoded;
 				h & decoded;
+				newHorizonsHeroes::validateFactionEquipmentSerialization(decoded,
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 				replace(std::move(decoded));
 			}
 			return;
@@ -104,7 +109,13 @@ public:
 			int64_t id = h.saving ? (captured ? pool->find(*captured) : pool->find(Kind, document())) : 0;
 			h & id;
 			if(id <= 0 || id > 100000) throw std::runtime_error("Invalid captured document identity");
-			if(!h.saving) bind(pool->document(static_cast<CapturedDocumentId>(id), Kind));
+			if(!h.saving)
+			{
+				const auto & candidate = pool->document(static_cast<CapturedDocumentId>(id), Kind);
+				newHorizonsHeroes::validateFactionEquipmentSerialization(candidate->document(),
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
+				bind(candidate);
+			}
 		}
 		else if(h.saving)
 			h & document();
@@ -112,6 +123,8 @@ public:
 		{
 			JsonNode decoded;
 			h & decoded;
+			newHorizonsHeroes::validateFactionEquipmentSerialization(decoded,
+				h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 			replace(std::move(decoded));
 		}
 	}

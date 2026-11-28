@@ -4,6 +4,7 @@
 #include "../callback/IGameInfoCallback.h"
 #include "../nativeRules/CompiledCapabilityRules.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../entities/artifact/CArtifact.h"
 #include <algorithm>
 #include <map>
@@ -32,15 +33,18 @@ std::vector<CGTownInstance::WarMachineShopOffer> CGTownInstance::getWarMachineSh
 	for(const auto & building : builtBuildings)
 	{
 		const auto artifact = getWarMachineInBuilding(building);
-		if(artifact.hasValue() && artifact != ArtifactID::CATAPULT)
+		if(artifact.hasValue() && artifact != ArtifactID::CATAPULT
+			&& !(universalBlacksmith && (compiled ? compiled->hasFactionEquipmentShops()
+				: newHorizonsHeroes::requiresFactionEquipmentFormat(capabilityRules))
+				&& (artifact == ArtifactID::AMMO_CART || artifact == ArtifactID::FIRST_AID_TENT)))
 			if(const auto * entity = artifact.toArtifact())
 				addOffer(artifact, entity->getPrice());
 	}
 
 	if(universalBlacksmith && hasBuilt(BuildingID::BLACKSMITH))
 	{
-		for(const auto artifact : compiled ? compiled->warMachineShopInventory()
-			: newHorizonsHeroes::capabilityWarMachineShopInventory(capabilityRules))
+		for(const auto artifact : compiled ? compiled->warMachineShopInventory(getFactionID())
+			: newHorizonsHeroes::capabilityWarMachineShopInventory(capabilityRules, getFactionID()))
 		{
 			const auto * entity = artifact.toArtifact();
 			if(!entity)

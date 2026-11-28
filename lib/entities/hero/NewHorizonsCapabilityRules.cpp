@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../nativeRules/CapturedRuleExecutionAudit.h"
 #include "NewHorizonsCapabilityRules.h"
+#include "NewHorizonsFactionEquipmentShop.h"
 #include "NewHorizonsHeroRules.h"
 #include "CHeroClass.h"
 #include "CHeroClassHandler.h"
@@ -110,7 +111,8 @@ const std::array<ArtifactID, 3> & ordinaryWarMachineInventory()
 
 void validateWarMachineShop(const JsonNode & node)
 {
-	fields(node, {"inventory", "discountPercent", "roundingGold", "favoredMachineByFaction"});
+	fields(node, {"inventory", "discountPercent", "roundingGold", "favoredMachineByFaction", "inventoryByFaction"});
+	validateFactionEquipmentShop(node);
 	require(node["inventory"].isVector() && node["inventory"].Vector().size() == ordinaryWarMachineInventory().size(),
 		"ordinary war machine inventory");
 	for(size_t index = 0; index < ordinaryWarMachineInventory().size(); ++index)
@@ -456,11 +458,14 @@ std::vector<ArtifactID> capabilityWarMachineShopInventory(const JsonNode & rules
 std::optional<int> capabilityWarMachineShopPrice(
 	const JsonNode & rules, FactionID faction, ArtifactID artifact, int ordinaryPrice)
 {
-	const auto inventory = capabilityWarMachineShopInventory(rules);
+	const auto inventory = capabilityWarMachineShopInventory(rules, faction);
 	if(inventory.empty() || !vstd::contains(inventory, artifact))
 		return std::nullopt;
 	require(faction.hasValue() && faction.toFaction(), "valid town faction required for shop price");
 	require(ordinaryPrice >= 0, "ordinary war machine price must be nonnegative");
+
+	if(artifact.toArtifact()->manufacturingFaction().hasValue())
+		return ordinaryPrice;
 
 	const auto & shop = rules["warMachineShop"];
 	const auto favored = shop["favoredMachineByFaction"][faction.toFaction()->getJsonKey()];

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "selection": "Owner-selected faction First Aid Tent v4, including rainbow Conflux",
+  "items": {
+    "hospitallerPavilion": {
+      "artifact": "new-horizons:hospitallerPavilion",
+      "faction": "core:castle",
+      "battleAnimation": "nh/support-review/faction-tents/castle",
+      "inventoryIcon": "nh/support-review/faction-tents/castle/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "groveSanctuary": {
+      "artifact": "new-horizons:groveSanctuary",
+      "faction": "core:rampart",
+      "battleAnimation": "nh/support-review/faction-tents/rampart",
+      "inventoryIcon": "nh/support-review/faction-tents/rampart/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "arcaneWardTent": {
+      "artifact": "new-horizons:arcaneWardTent",
+      "faction": "core:tower",
+      "battleAnimation": "nh/support-review/faction-tents/tower",
+      "inventoryIcon": "nh/support-review/faction-tents/tower/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "painAltar": {
+      "artifact": "new-horizons:painAltar",
+      "faction": "core:inferno",
+      "battleAnimation": "nh/support-review/faction-tents/inferno",
+      "inventoryIcon": "nh/support-review/faction-tents/inferno/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "embalmersPavilion": {
+      "artifact": "new-horizons:embalmersPavilion",
+      "faction": "core:necropolis",
+      "battleAnimation": "nh/support-review/faction-tents/necropolis",
+      "inventoryIcon": "nh/support-review/faction-tents/necropolis/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "shadowApothecary": {
+      "artifact": "new-horizons:shadowApothecary",
+      "faction": "core:dungeon",
+      "battleAnimation": "nh/support-review/faction-tents/dungeon",
+      "inventoryIcon": "nh/support-review/faction-tents/dungeon/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "shamansYurt": {
+      "artifact": "new-horizons:shamansYurt",
+      "faction": "core:stronghold",
+      "battleAnimation": "nh/support-review/faction-tents/stronghold",
+      "inventoryIcon": "nh/support-review/faction-tents/stronghold/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "witchDoctorsHut": {
+      "artifact": "new-horizons:witchDoctorsHut",
+      "faction": "core:fortress",
+      "battleAnimation": "nh/support-review/faction-tents/fortress",
+      "inventoryIcon": "nh/support-review/faction-tents/fortress/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    },
+    "elementalSanctuary": {
+      "artifact": "new-horizons:elementalSanctuary",
+      "faction": "core:conflux",
+      "battleAnimation": "nh/support-review/faction-tents/conflux",
+      "inventoryIcon": "nh/support-review/faction-tents/conflux/icons/inventory-44.png",
+      "selection": "Selected faction First Aid Tent v4",
+      "visualApproval": "Selected by the owner",
+      "origin": "Local original-data-derived runtime variant; original game data remains external",
+      "distribution": "No loose original-game resources or authoring masters"
+    }
+  }
+}

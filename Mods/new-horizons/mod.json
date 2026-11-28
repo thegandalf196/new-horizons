@@ -7401,6 +7401,53 @@
 						"core:rampart": "core:firstAidTent",
 						"core:necropolis": "core:firstAidTent",
 						"core:fortress": "core:firstAidTent"
+					},
+					"inventoryByFaction": {
+						"core:castle": [
+							"core:ballista",
+							"new-horizons:royalSupplyWagon",
+							"new-horizons:hospitallerPavilion"
+						],
+						"core:rampart": [
+							"core:ballista",
+							"new-horizons:enchantedQuiver",
+							"new-horizons:groveSanctuary"
+						],
+						"core:tower": [
+							"core:ballista",
+							"new-horizons:arcaneCapacitor",
+							"new-horizons:arcaneWardTent"
+						],
+						"core:inferno": [
+							"core:ballista",
+							"new-horizons:hellforge",
+							"new-horizons:painAltar"
+						],
+						"core:necropolis": [
+							"core:ballista",
+							"new-horizons:soulReliquary",
+							"new-horizons:embalmersPavilion"
+						],
+						"core:dungeon": [
+							"core:ballista",
+							"new-horizons:obeliskOfMalassa",
+							"new-horizons:shadowApothecary"
+						],
+						"core:stronghold": [
+							"core:ballista",
+							"new-horizons:musterDrum",
+							"new-horizons:shamansYurt"
+						],
+						"core:fortress": [
+							"core:ballista",
+							"new-horizons:venomCauldron",
+							"new-horizons:witchDoctorsHut"
+						],
+						"core:conflux": [
+							"core:ballista",
+							"new-horizons:elementalPrism",
+							"new-horizons:elementalSanctuary"
+						]
 					}
 				},
 				"artifactManaRegeneration": {
@@ -8185,12 +8232,12 @@
 								"id": "new-horizons:warMachines.battlefieldMedic",
 								"name": "Battlefield Medic",
 								"requires": "advanced",
-								"description": "After healing survivors, your First Aid Tent restores casualties using up to half its healing, without exceeding the stack’s starting count.",
+								"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds.",
 								"effect": {
 									"status": "active",
-									"description": "After healing survivors, your First Aid Tent restores casualties using up to half its healing, without exceeding the stack’s starting count."
+									"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds."
 								},
-								"details": "After the First Aid Tent heals surviving creatures in its target stack, up to 50% of the Tent's calculated healing is automatically applied to restore casualties. The stack may not exceed its battle-start count."
+								"details": "First reserve enough of the treatment pool to heal surviving wounds. Increase the remainder by 50% to restore eligible original casualties. The Embalmer's Pavilion adds another 25% of that same remainder when treating Undead."
 							},
 							{
 								"id": "new-horizons:warMachines.fieldWorkshop",
@@ -8204,13 +8251,13 @@
 								"details": "The First Aid Tent may repair surviving damaged allied war machines or friendly defended-town fortifications using its full normal Siege-scaled healing value, capped by missing HP. It does not restore fallen machines or rebuild destroyed structures. Normal troop healing remains unchanged."
 							},
 							{
-								"id": "new-horizons:warMachines.fortificationEngineer",
-								"name": "Fortification Engineer",
+								"id": "new-horizons:warMachines.triage",
+								"name": "Triage",
 								"requires": "expert",
-								"description": "When defending a fortified town, defensive towers use 125% of the hero's Siege rating and may be manually targeted.",
+								"description": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again.",
 								"effect": {
 									"status": "active",
-									"description": "When defending a fortified town, defensive towers use 125% of the hero's Siege rating and may be manually targeted."
+									"description": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again."
 								}
 							},
 							{
@@ -12352,7 +12399,8 @@
 		"config/artifacts/speedAndInitiative.json",
 		"config/artifacts/elementalOrbs.json",
 		"config/artifacts/adventureMovementCasts.json",
-		"config/artifacts/manaRegeneration.json"
+		"config/artifacts/manaRegeneration.json",
+		"config/artifacts/factionSupportEquipment.json"
 	],
 	"factions": [
 		"config/factions/uniqueBuildings.json",
@@ -14607,6 +14655,8 @@
 		"new-horizons.combat.phantomArmy.noLegalPlacement": "No legal placement for the Phantom stack.",
 		"new-horizons.combat.handOfFate.collateral": "Hand of Fate's spill chooses %s: %d base damage becomes %d after defenses, dealing %d actual damage.",
 		"new-horizons.combat.handOfFate.blocked": "Hand of Fate's spill selects %s for %d base damage, but no spill damage is dealt (0 actual damage). No replacement target is chosen.",
+		"new-horizons.combat.tent.restored": "First Aid restores %d HP to %s. Creatures permanently restored: %d.",
+		"new-horizons.combat.tent.surgeon": "Surgeon removes %s from %s.",
 		"new-horizons.combat.cure.restored": "Cure restores %d HP to %s. Creatures permanently restored: %d.",
 		"new-horizons.combat.lifeDrain.restored": "Life Drain restores %d HP to %s. Creatures permanently restored: %d.",
 		"new-horizons.combat.lifeDrain.healed": "Life Drain restores %d health to %s.",

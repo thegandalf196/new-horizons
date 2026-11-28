@@ -235,6 +235,53 @@
 			"core:rampart": "core:firstAidTent",
 			"core:necropolis": "core:firstAidTent",
 			"core:fortress": "core:firstAidTent"
+		},
+		"inventoryByFaction": {
+			"core:castle": [
+				"core:ballista",
+				"new-horizons:royalSupplyWagon",
+				"new-horizons:hospitallerPavilion"
+			],
+			"core:rampart": [
+				"core:ballista",
+				"new-horizons:enchantedQuiver",
+				"new-horizons:groveSanctuary"
+			],
+			"core:tower": [
+				"core:ballista",
+				"new-horizons:arcaneCapacitor",
+				"new-horizons:arcaneWardTent"
+			],
+			"core:inferno": [
+				"core:ballista",
+				"new-horizons:hellforge",
+				"new-horizons:painAltar"
+			],
+			"core:necropolis": [
+				"core:ballista",
+				"new-horizons:soulReliquary",
+				"new-horizons:embalmersPavilion"
+			],
+			"core:dungeon": [
+				"core:ballista",
+				"new-horizons:obeliskOfMalassa",
+				"new-horizons:shadowApothecary"
+			],
+			"core:stronghold": [
+				"core:ballista",
+				"new-horizons:musterDrum",
+				"new-horizons:shamansYurt"
+			],
+			"core:fortress": [
+				"core:ballista",
+				"new-horizons:venomCauldron",
+				"new-horizons:witchDoctorsHut"
+			],
+			"core:conflux": [
+				"core:ballista",
+				"new-horizons:elementalPrism",
+				"new-horizons:elementalSanctuary"
+			]
 		}
 	},
 	"artifactManaRegeneration": {

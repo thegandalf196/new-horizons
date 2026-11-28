@@ -475,6 +475,230 @@
 				"favoredMachineByFaction": {
 					"type": "object", "minProperties": 9, "maxProperties": 9,
 					"additionalProperties": {"type": "string", "enum": ["core:ballista", "core:ammoCart", "core:firstAidTent"]}
+				},
+				"inventoryByFaction": {
+					"type": "object",
+					"properties": {
+						"core:castle": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:royalSupplyWagon"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:hospitallerPavilion"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:rampart": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:enchantedQuiver"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:groveSanctuary"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:tower": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:arcaneCapacitor"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:arcaneWardTent"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:inferno": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:hellforge"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:painAltar"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:necropolis": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:soulReliquary"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:embalmersPavilion"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:dungeon": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:obeliskOfMalassa"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:shadowApothecary"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:stronghold": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:musterDrum"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:shamansYurt"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:fortress": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:venomCauldron"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:witchDoctorsHut"
+									]
+								}
+							],
+							"additionalItems": false
+						},
+						"core:conflux": {
+							"type": "array",
+							"minItems": 3,
+							"maxItems": 3,
+							"items": [
+								{
+									"enum": [
+										"core:ballista"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:elementalPrism"
+									]
+								},
+								{
+									"enum": [
+										"new-horizons:elementalSanctuary"
+									]
+								}
+							],
+							"additionalItems": false
+						}
+					},
+					"required": [
+						"core:castle",
+						"core:rampart",
+						"core:tower",
+						"core:inferno",
+						"core:necropolis",
+						"core:dungeon",
+						"core:stronghold",
+						"core:fortress",
+						"core:conflux"
+					],
+					"additionalProperties": false
 				}
 			}
 		},

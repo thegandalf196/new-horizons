@@ -4,6 +4,7 @@
 #include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 
 #include "CapturedRuleSet.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../spells/NewHorizonsMetamagicDoubleCast.h"
 #include "../entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
@@ -57,6 +58,10 @@ public:
 			for(const auto & document : documents)
 				if(newHorizonsHeroes::requiresFortressSpecialtyFormat(document->document()))
 					throw std::runtime_error("Cannot write Fortress specialty rules to an older format");
+		if(h.saving)
+			for(const auto & document : documents)
+				newHorizonsHeroes::validateFactionEquipmentSerialization(document->document(),
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 		int64_t count = static_cast<int64_t>(documents.size());
 		h & count;
 		if(count < 0 || count > 100000)
@@ -98,6 +103,8 @@ public:
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES)
 					&& newHorizonsHeroes::requiresStrongholdSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Stronghold specialty rules");
+				newHorizonsHeroes::validateFactionEquipmentSerialization(decoded,
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
 					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Necropolis specialty rules");

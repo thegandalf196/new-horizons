@@ -1148,6 +1148,7 @@ set(test_SRCS
 		server/NewHorizonsEstatesLandSurveyorTest.cpp
 		server/NewHorizonsEstatesStewardTest.cpp
 		server/NewHorizonsAcademicStudyTest.cpp
+		server/queries/NewHorizonsEquipmentTransferTest.cpp
 		server/queries/NewHorizonsScholarTest.cpp
 		server/queries/NewHorizonsLearningExchangeTest.cpp
 		server/queries/NewHorizonsSageTest.cpp
