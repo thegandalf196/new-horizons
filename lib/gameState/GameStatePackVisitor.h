@@ -35,6 +35,7 @@ private:
 	CGameState & gs;
 	std::set<ObjectInstanceID> spellPointHeroes;
 	bool spellPointBonusGraphChanged = false;
+	bool deferCartDestruction = false;
 
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
 
@@ -177,10 +178,11 @@ public:
 class DLL_LINKAGE BattleStatePackVisitor final : public ICPackVisitor
 {
 	IBattleState & battleState;
+	bool deferCartDestruction;
 public:
 	void visitBattleNormalActivationCompleted(BattleNormalActivationCompleted & pack) override;
-	BattleStatePackVisitor(IBattleState & battleState)
-		:battleState(battleState)
+	BattleStatePackVisitor(IBattleState & battleState, bool deferCartDestruction = false)
+		:battleState(battleState), deferCartDestruction(deferCartDestruction)
 	{}
 
 	void visitSetStackEffect(SetStackEffect & pack) override;

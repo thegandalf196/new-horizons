@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../ScopeGuard.h"
 #include "../battle/CartReliquary.h"
 #include "AcceptedHeroSpellHistory.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
@@ -2436,7 +2437,11 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.luckSerendipityState)
 		battle->setLuckSerendipityState(pack.luckSerendipitySide, *pack.luckSerendipityState);
 
-	pack.attackerChanges.visit(*this);
+	{
+		const bool previous = std::exchange(deferCartDestruction, true);
+		const auto restore = vstd::makeScopeGuard([this, previous]() { deferCartDestruction = previous; });
+		pack.attackerChanges.visit(*this);
+	}
 
 	for(BattleStackAttacked & stack : pack.bsa)
 	{
@@ -2458,6 +2463,9 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.relentlessAssaultState)
 		battle->setRelentlessAssaultState(pack.relentlessAssaultSide, *pack.relentlessAssaultState);
 	std::set<uint32_t> cartDeaths;
+	for(const auto & change : pack.attackerChanges.changedStacks)
+		if(change.operation == BattleChanges::EOperation::UPDATE && change.healthDelta < 0)
+			cartDeaths.insert(change.id);
 	for(const auto & hit : pack.bsa)
 		if(hit.killed() && !hit.willRebirth()) cartDeaths.insert(hit.stackAttacked);
 	newHorizonsCartEffects::resolveDestroyed(*battle, *battle, cartDeaths);
@@ -3158,7 +3166,7 @@ void GameStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 			&& !unit->acquireState()->summoned && !unit->isClone())
 			removed.insert(change.id);
 	}
-	BattleStatePackVisitor battleVisitor(*battle);
+	BattleStatePackVisitor battleVisitor(*battle, deferCartDestruction);
 	pack.visitTyped(battleVisitor);
 	recordBloodrageDeaths(*battle, removed);
 	recordCrisisDeaths(*battle, crisisCandidates);
@@ -3723,7 +3731,7 @@ void BattleStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 	std::set<uint32_t> deaths;
 	for(const auto & hit : pack.stacks)
 		if(hit.killed() && !hit.willRebirth()) deaths.insert(hit.stackAttacked);
-	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState))
+	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState); callback && !deferCartDestruction)
 		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, deaths);
 }
 
@@ -3783,7 +3791,7 @@ void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 				break;
 		}
 	}
-	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState))
+	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState); callback && !deferCartDestruction)
 		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, cartDeaths);
 }
 

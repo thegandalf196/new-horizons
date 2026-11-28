@@ -26,7 +26,7 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons content";
 	}
-	void prepare(const char * artifact, const char * creature = "core:archer")
+	void prepare(const char * artifact, const char * creature = "core:archer", bool enemyReliquary = false)
 	{
 		startGame();
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
@@ -34,6 +34,13 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), ArtifactPosition::MACH2);
 		attackerSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), 20));
+		if(enemyReliquary)
+		{
+			giveArtifact(defenderSideHero, ArtifactID(ArtifactID::decode("new-horizons:soulReliquary")), ArtifactPosition::MACH2);
+			defenderSideHero->clearSlots();
+			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:boneDragon"), 10));
+			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(1), creatureByName("core:skeleton"), 20));
+		}
 		startBattle();
 		for(const auto & unit : battle()->stacks)
 			if(unit->unitSide() == BattleSide::ATTACKER && unit->creatureId() == creatureByName(creature))
@@ -167,6 +174,54 @@ TEST_F(CartIntegration, CauldronPoisonIsTwoFlatTicksAndWeakerApplicationPreserve
 	EXPECT_FALSE(poisoned->equipmentPoison);
 	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), {archer->unitId(), id, 0, 7});
 	EXPECT_EQ(battle()->battleGetUnitByID(id)->acquireState()->physicalPoisonBaseDamage, 8);
+}
+
+TEST_F(CartIntegration, CompoundAttackDefersReliquaryUntilAllItsDeathsAreCommitted)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:arcaneCapacitor", "core:archer", true));
+	const battle::Unit * dyingDragon = nullptr;
+	const battle::Unit * survivingSkeletons = nullptr;
+	for(const auto * unit : battle()->battleAliveUnits())
+		if(unit->unitSide() == BattleSide::DEFENDER)
+		{
+			if(unit->creatureId() == creatureByName("core:boneDragon")) dyingDragon = unit;
+			if(unit->creatureId() == creatureByName("core:skeleton")) survivingSkeletons = unit;
+		}
+	ASSERT_NE(dyingDragon, nullptr);
+	ASSERT_NE(survivingSkeletons, nullptr);
+	const auto injure = [this](const battle::Unit & unit, int creatures)
+	{
+		auto state = unit.acquireState();
+		int64_t lost = static_cast<int64_t>(unit.getMaxHealth()) * creatures;
+		state->damage(lost);
+		battle()->updateUnit(unit.unitId(), state->save(), -lost);
+	};
+	injure(*dyingDragon, 9);
+	injure(*survivingSkeletons, 10);
+	const auto skeletonCount = survivingSkeletons->getCount();
+	auto reflectedAttacker = archer->acquireState();
+	int64_t reflected = reflectedAttacker->getAvailableHealth();
+	reflectedAttacker->damage(reflected);
+	BattleAttack packet;
+	packet.battleID = battle()->getBattleID();
+	packet.stackAttacking = archer->unitId();
+	packet.attackerChanges.battleID = packet.battleID;
+	UnitChanges attackerUpdate(archer->unitId(), UnitChanges::EOperation::UPDATE);
+	attackerUpdate.data = reflectedAttacker->save();
+	attackerUpdate.healthDelta = -reflected;
+	packet.attackerChanges.changedStacks.push_back(std::move(attackerUpdate));
+	BattleStackAttacked victim;
+	victim.attackerID = archer->unitId();
+	victim.stackAttacked = dyingDragon->unitId();
+	victim.damageAmount = dyingDragon->getAvailableHealth();
+	auto killedDragon = dyingDragon->acquireState();
+	CStack::prepareAttacked(victim, gameHandler->getRandomGenerator(), killedDragon, false, false);
+	packet.bsa.push_back(std::move(victim));
+	ASSERT_NO_THROW(gameState()->apply(packet));
+	EXPECT_FALSE(dyingDragon->alive());
+	EXPECT_GT(survivingSkeletons->getCount(), skeletonCount);
+	EXPECT_GT(survivingSkeletons->acquireState()->getHealth().getResurrected(), 0);
+	EXPECT_TRUE(battle()->getCartEffectState(BattleSide::DEFENDER).harvestedUnits.contains(archer->unitId()));
 }
 
 }
