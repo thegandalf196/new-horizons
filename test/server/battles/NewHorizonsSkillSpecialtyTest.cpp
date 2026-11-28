@@ -13,6 +13,7 @@
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../../../lib/battle/NewHorizonsRunningStart.h"
 #include "../../../lib/battle/SideInBattle.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -69,6 +70,9 @@ protected:
 		}
 		if(!currentGunnarSpecialty)
 			heroRules["revisedSpecialties"].Struct().erase("runningStart");
+		// The historical Logistics cases also predate Dessa's Vendetta replacement.
+		if(!currentDessaSpecialty)
+			heroRules["revisedSpecialties"].Struct().erase("vendetta");
 		// These scenarios pin Kyrre's and Mephala's historical Logistics and Armorer
 		// skill specialties; their revised 0.93.2 rows (Elusive, Use the Ground) retire them.
 		heroRules["revisedSpecialties"].Struct().erase("elusive");
@@ -159,6 +163,7 @@ protected:
 	CGHeroInstance * dessa = nullptr;
 	CGHeroInstance * control = nullptr;
 	bool currentGunnarSpecialty = false;
+	bool currentDessaSpecialty = false;
 	std::unique_ptr<GameHandlerTestServer> server;
 	std::unique_ptr<CGameHandler> handler;
 };
@@ -236,6 +241,11 @@ TEST_F(NewHorizonsSkillSpecialtyTest, ScalesOnlyCoreLogisticsForTheThreeLegacySp
 	EXPECT_EQ(restoredKyrre->getSkillSpecialtyCoreBonusPercent(coreLogistics), 20);
 	EXPECT_EQ(countSkillSpecialtyMarkers(restoredKyrre, coreLogistics), 1);
 	EXPECT_EQ(restoredKyrre->movementPointsLimit(), expectedSpecialist.back());
+	const auto * restoredDessa = restored.getHero(dessa->id);
+	ASSERT_NE(restoredDessa, nullptr);
+	EXPECT_EQ(restoredDessa->getSkillSpecialtyCoreBonusPercent(coreLogistics), 20);
+	EXPECT_EQ(countSkillSpecialtyMarkers(restoredDessa, coreLogistics), 1);
+	EXPECT_EQ(restoredDessa->movementPointsLimit(), expectedSpecialist.back());
 
 	// Removing the skill after Expert invalidates the same cached daily pools.
 	for(auto * hero : heroes)
@@ -265,6 +275,35 @@ TEST_F(NewHorizonsSkillSpecialtyTest, CurrentGunnarUsesRunningStartWithoutTheHis
 	newHorizonsRunningStart::capture(captured, gunnar, true);
 	EXPECT_EQ(captured.runningStartSpeed, 4);
 	EXPECT_EQ(captured.runningStartInitiativePercent, 20);
+}
+
+TEST_F(NewHorizonsSkillSpecialtyTest, CurrentDessaKeepsVendettaWithoutTheHistoricalLogisticsMultiplierAfterSave)
+{
+	currentDessaSpecialty = true;
+	startGame();
+	const SecondarySkill coreLogistics(SecondarySkill::LOGISTICS);
+	const auto * rules = newHorizonsHeroes::strongholdRules(dessa, "core:dessa");
+	ASSERT_NE(rules, nullptr);
+	ASSERT_TRUE(rules->vendetta.has_value());
+	EXPECT_EQ(dessa->getSkillSpecialtyCoreBonusPercent(coreLogistics), 0);
+	EXPECT_EQ(countSkillSpecialtyMarkers(dessa, coreLogistics), 0);
+	setRank(dessa, MasteryLevel::BASIC);
+	EXPECT_EQ(movementLimit(dessa, false), 220);
+	EXPECT_EQ(movementLimit(dessa, true), 220);
+
+	const auto heroId = dessa->id;
+	const auto saved = gameState()->saveToMemory();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(saved);
+	const auto * restoredDessa = restored.getHero(heroId);
+	ASSERT_NE(restoredDessa, nullptr);
+	const auto * restoredRules = newHorizonsHeroes::strongholdRules(restoredDessa, "core:dessa");
+	ASSERT_NE(restoredRules, nullptr);
+	EXPECT_EQ(restoredRules->vendetta, rules->vendetta);
+	EXPECT_EQ(restoredDessa->getSkillSpecialtyCoreBonusPercent(coreLogistics), 0);
+	EXPECT_EQ(countSkillSpecialtyMarkers(restoredDessa, coreLogistics), 0);
+	EXPECT_EQ(restoredDessa->movementPointsLimit(), 220);
 }
 
 TEST_F(NewHorizonsSkillSpecialtyTest, NavigationAddsItsFullSeaBonusBesideSpecializedCoreLogistics)
