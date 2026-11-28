@@ -230,6 +230,30 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 	bool isExtendedOrdinarySpecialtyEffect() const;
 	void validateAdjacencyCapabilitySerialization(BonusSerializationContext context) const;
 
+	template <typename Handler> void validateStatusMetadataSerialization(Handler & h) const
+	{
+		if(h.saving && (spellApplicationOrder < 0 || (spellApplicationOrder != 0
+			&& (source != BonusSource::SPELL_EFFECT
+				|| !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)))))
+			throw std::runtime_error("Cannot serialize spell-group application chronology");
+		if(h.saving && !isValidSpellCasterOwner(spellCasterOwner))
+			throw std::runtime_error("Invalid bonus spell caster owner provenance");
+		if(h.saving && appliedByEnemy
+			&& !h.hasFeature(Handler::Version::BONUS_EFFECT_HOSTILITY))
+			throw std::runtime_error("Cannot discard bonus effect hostility provenance");
+		if(h.saving && spellCasterOwner != PlayerColor::CANNOT_DETERMINE
+			&& !h.hasFeature(Handler::Version::BONUS_SPELL_CASTER_OWNER))
+			throw std::runtime_error("Cannot discard bonus spell caster owner provenance");
+		if(h.saving && !hasValidStatusMetadata())
+			throw std::runtime_error("Invalid bonus status metadata");
+		if(h.saving && hasStatusMetadata()
+			&& !h.hasFeature(Handler::Version::BONUS_STATUS_TAGS))
+			throw std::runtime_error("Cannot discard bonus status metadata");
+		if(h.saving && std::find(statusTags.begin(), statusTags.end(), BonusStatusTag::NON_TRANSFERABLE) != statusTags.end()
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_REALITY_WARP_EXCHANGE))
+			throw std::runtime_error("Cannot write non-transferable status tag in an older bonus format");
+	}
+
 	template <typename Handler> void validateWriteSerialization(Handler & h) const
 	{
 		if(h.saving) validateParalyzingGazeSerialization(h);
@@ -251,26 +275,7 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_MARKER))
 				throw std::runtime_error("Cannot discard Confusion pending marker");
 		}
-		if(h.saving && (spellApplicationOrder < 0 || (spellApplicationOrder != 0
-			&& (source != BonusSource::SPELL_EFFECT
-				|| !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)))))
-			throw std::runtime_error("Cannot serialize spell-group application chronology");
-		if(h.saving && !isValidSpellCasterOwner(spellCasterOwner))
-			throw std::runtime_error("Invalid bonus spell caster owner provenance");
-		if(h.saving && appliedByEnemy
-			&& !h.hasFeature(Handler::Version::BONUS_EFFECT_HOSTILITY))
-			throw std::runtime_error("Cannot discard bonus effect hostility provenance");
-		if(h.saving && spellCasterOwner != PlayerColor::CANNOT_DETERMINE
-			&& !h.hasFeature(Handler::Version::BONUS_SPELL_CASTER_OWNER))
-			throw std::runtime_error("Cannot discard bonus spell caster owner provenance");
-		if(h.saving && !hasValidStatusMetadata())
-			throw std::runtime_error("Invalid bonus status metadata");
-		if(h.saving && hasStatusMetadata()
-			&& !h.hasFeature(Handler::Version::BONUS_STATUS_TAGS))
-			throw std::runtime_error("Cannot discard bonus status metadata");
-		if(h.saving && std::find(statusTags.begin(), statusTags.end(), BonusStatusTag::NON_TRANSFERABLE) != statusTags.end()
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_REALITY_WARP_EXCHANGE))
-			throw std::runtime_error("Cannot write non-transferable status tag in an older bonus format");
+		validateStatusMetadataSerialization(h);
 		if((type == BonusType::RESERVED_TIME_STOP || type == BonusType::RESERVED_METAMAGIC_USES_PER_COMBAT))
 			throw std::runtime_error("Retired bonus type is unsupported");
 		if(h.saving && type == BonusType::SIEGE_RATING
