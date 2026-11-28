@@ -31,7 +31,7 @@ protected:
 		action.side = BattleSide::ATTACKER;
 		action.actionType = EActionType::HERO_SPELL;
 		action.spell = SpellID::FIRE_WALL;
-		action.target.emplace_back(BattleHex(70));
+		action.aimToHex(BattleHex(70));
 		action.spellFireWallDirection = BattleHex::RIGHT;
 		ASSERT_TRUE(submit(action));
 	}
