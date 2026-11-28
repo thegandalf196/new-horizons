@@ -9,6 +9,7 @@
 #include "../battle/PhysicalAffliction.h"
 #include "../battle/HealingReceipt.h"
 #include <algorithm>
+#include <limits>
 
 namespace spells::curePhysical
 {
@@ -35,7 +36,12 @@ std::vector<RecoveryOutcome> recoveryPreview(const Mechanics & mechanics, const 
 	const auto & rules = mechanics.battle()->getBattle()->getMagicRules();
 	auto choices = eligibleKinds(rules, &unit);
 	if(choices.empty())
+	{
+		if(unit.healingCapacity(std::numeric_limits<int64_t>::max(),
+			battle::livingPermanentHealingLevel(unit), EHealPower::PERMANENT) <= 0)
+			return {};
 		choices.emplace_back();
+	}
 	std::vector<RecoveryOutcome> result;
 	for(const auto & kind : choices)
 	{
