@@ -7,7 +7,6 @@
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
-#include "../../lib/entities/hero/NewHorizonsHerbalSurgeon.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/PercentageFormatting.h"
 
@@ -64,13 +63,10 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 {
 	const bool supply = newHorizonsCartEffects::equipped(hero, FactionID::CASTLE);
 	const int embalmer = newHorizonsEquipment::embalmerTreatmentPercent(hero, faction);
-	const auto rawPool = [&](int percent, bool living)
+	const auto pool = [&](int percent, bool living, bool wounded = false)
 	{
-		return newHorizonsEquipment::tentRawTreatment(faction, siege, percent, supply, living, embalmer);
-	};
-	const auto pool = [&](int percent, bool living)
-	{
-		return newHorizonsHeroes::tentCreatureHealingBudget(rawPool(percent, living), hero);
+		const int specialty = newHorizonsEquipment::tentDirectTreatmentPercent(hero, faction, wounded);
+		return newHorizonsEquipment::tentRawTreatment(faction, siege, percent, supply, living, specialty);
 	};
 	std::string result = "Normal direct treatment pool: " + std::to_string(pool(100, false)) + " HP";
 	if(faction == FactionID::NECROPOLIS)
@@ -83,8 +79,10 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 	const auto gem = hero ? hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS) : std::nullopt;
 	if(gem)
 	{
-		const int percent = newHorizonsHeroes::druidSpecialtyPercent(hero->level, gem->restorativeSorceress);
-		result += " Restorative Sorceress adds " + std::to_string(newHorizonsHeroes::druidSpecialtyExtra(rawPool(100, false), percent)) + " HP when the recipient has surviving wounds.";
+		result += " With surviving wounds: " + std::to_string(pool(100, false, true)) + " HP";
+		if(faction == FactionID::NECROPOLIS)
+			result += " for Undead; " + std::to_string(pool(100, true, true)) + " HP for living creatures";
+		result += " (Restorative Sorceress).";
 	}
 	result += "\n" + rider(faction, siege);
 	if(hero && hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.battlefieldMedic"))
@@ -94,6 +92,12 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 		result += "\nTriage: " + std::to_string(pool(50, false)) + " HP direct pool for a second eligible injured ally";
 		if(faction == FactionID::NECROPOLIS)
 			result += " (Undead), or " + std::to_string(pool(50, true)) + " HP for living creatures";
+		if(gem)
+		{
+			result += "; with surviving wounds " + std::to_string(pool(50, false, true)) + " HP";
+			if(faction == FactionID::NECROPOLIS)
+				result += " for Undead or " + std::to_string(pool(50, true, true)) + " HP for living creatures";
+		}
 		result += "; normal cleansing and rider apply.";
 	}
 	result += "\nHeals surviving wounds before restoring original casualties. Final recovery depends on the recipient. Reduced extra turns halve raw treatment and grant no cleansing or rider.";
