@@ -97,7 +97,7 @@ namespace
 int combinedResistanceBasisPoints(const spells::Mechanics & mechanics, const battle::Unit * recipient)
 {
 	const auto * callback = mechanics.battle();
-	const int base = std::clamp(callback->battleGetMagicResistance(recipient), 0, 100) * 100;
+	const int base = std::clamp(callback->battleGetMagicResistanceBasisPoints(recipient), 0, 10000);
 	const auto * spell = mechanics.getSpell();
 	if(hasResistibleCreatureAffliction(mechanics)
 		&& callback->battleGetOwner(recipient) != callback->sideToPlayer(mechanics.getEffectCasterSide()))

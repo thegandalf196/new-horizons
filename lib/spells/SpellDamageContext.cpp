@@ -8,13 +8,15 @@
 #include "../battle/Unit.h"
 namespace spells
 {
-battle::DamageContext Mechanics::spellDamageContext(const battle::Unit &) const
+battle::DamageContext Mechanics::spellDamageContext(const battle::Unit & recipient) const
 {
 	const auto descriptor = getCreatureAbilityDescriptor();
 	const bool ability = descriptor && descriptor->family == creatureAbility::Family::CREATURE_ABILITY;
-	return {isMagicalEffect() ? battle::DamageClass::MAGICAL : battle::DamageClass::PHYSICAL,
+	battle::DamageContext context{isMagicalEffect() ? battle::DamageClass::MAGICAL : battle::DamageClass::PHYSICAL,
 		ability ? battle::DamageOrigin::CREATURE_ABILITY : getUnitCaster()
 			? battle::DamageOrigin::CREATURE_SPELL : battle::DamageOrigin::HERO_SPELL};
+	context.hostileSpell = !ability && !ownerMatches(&recipient, true);
+	return context;
 }
 
 battle::DamageContext previewSpellDamageContext(const Mechanics & mechanics, const battle::Unit & recipient,

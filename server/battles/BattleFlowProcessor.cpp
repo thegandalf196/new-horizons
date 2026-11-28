@@ -18,6 +18,7 @@
 #include "../../lib/battle/NewHorizonsStun.h"
 #include "../../lib/battle/NewHorizonsSpecialtyProcs.h"
 #include "BattleActivationEffects.h"
+#include "BattleTentRiders.h"
 #include "BattleRoundHealing.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
 #include "../../lib/spells/IncomingMagicalDamage.h"
@@ -449,6 +450,8 @@ bool BattleFlowProcessor::tryStartPreCombatOrder(const CBattleInfoCallback & bat
 
 void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, bool isFirstRound)
 {
+	if(!isFirstRound)
+		newHorizonsEquipment::expireTentOutgoingAtRoundEnd(*gameHandler, battle);
 	// Swift Gate resolves while the current round still exists. Ordinary Gates
 	// resolve only after BattleNextRound advances the authoritative round.
 	resolveDemonicGates(battle, true);
@@ -1553,6 +1556,7 @@ void BattleFlowProcessor::onAutomaticUnitActionCompleted(const BattleID & battle
 	const auto * stack = battle->battleGetStackByID(action.stackNumber, false);
 	if(!stack)
 		return;
+	newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, *battle, *stack, false);
 	// Frozen's normal-slot no-op already has an explicit tick-before-thaw
 	// consumer. A real attack that freezes its actor is still a completion.
 	if(action.actionType == EActionType::NO_ACTION
@@ -1726,6 +1730,7 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 	{
 		if(!unit || ba.actionType == EActionType::WAIT)
 			return false;
+		newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, battle, *unit, false);
 		captureRapidResponse(unit);
 		completeSeize(unit);
 		completeDiscipline(unit);

@@ -9,6 +9,7 @@
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "Unit.h"
+#include "NewHorizonsTentRiders.h"
 #include "NewHorizonsNecromancyCombat.h"
 #include "../spells/NewHorizonsMagic.h"
 #include <algorithm>
@@ -48,6 +49,11 @@ int battle::combinedMagicResistance(int ordinary, int intrinsic, int aura, bool 
 
 int battle::UnitMagicResistanceQuery::query(const Unit * unit) const
 {
+	return queryBasisPoints(unit) / 100;
+}
+
+int battle::UnitMagicResistanceQuery::queryBasisPoints(const Unit * unit) const
+{
 	if(!unit)
 		return 0;
 	requireSubject(*unit);
@@ -59,10 +65,23 @@ int battle::UnitMagicResistanceQuery::query(const Unit * unit) const
 		if(adjacent->unitOwner() == unit->unitOwner())
 			auraResistance = std::max(auraResistance, adjacent->valOfBonuses(BonusType::SPELL_RESISTANCE_AURA));
 	}
-	return combinedMagicResistance(resistance, intrinsic, auraResistance, newHorizonsRulesActive());
+	const int equipment = newHorizonsEquipment::tentRiders(*unit).sanctuaryBasisPoints;
+	if(equipment <= 0)
+		return combinedMagicResistance(resistance, intrinsic, auraResistance, newHorizonsRulesActive()) * 100;
+	const int64_t ordinary = std::clamp<int64_t>(int64_t{std::clamp(resistance, 0, 100)} * 100
+		+ int64_t{intrinsic} * 100 + equipment, 0, 10000);
+	const int64_t aura = std::clamp(auraResistance, 0, 100) * 100;
+	const auto combined = (100000000 - (10000 - ordinary) * (10000 - aura)) / 10000;
+	return static_cast<int>(std::min<int64_t>(combined, newHorizonsRulesActive() ? 7500 : 10000));
 }
 
 int CBattleInfoCallback::battleGetMagicResistance(const battle::Unit * unit) const
 {
 	return LiveMagicResistanceQuery(*this).query(unit);
+}
+
+
+int CBattleInfoCallback::battleGetMagicResistanceBasisPoints(const battle::Unit * unit) const
+{
+	return LiveMagicResistanceQuery(*this).queryBasisPoints(unit);
 }

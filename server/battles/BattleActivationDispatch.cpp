@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "BattleFlowProcessor.h"
 #include "BattleActivationEffects.h"
+#include "BattleTentRiders.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/BattleInfo.h"
@@ -57,7 +58,10 @@ bool BattleFlowProcessor::setActiveStack(const CBattleInfoCallback & battle, con
 	gameHandler->sendAndApply(sas);
 	const auto preparationSerial = battle.getBattle()->getActivationSerial();
 	if(battle.battleBeginsActivation(stack, reason))
+	{
+		newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, battle, *stack, reason);
 		battleActivationEffects::apply(gameHandler, battle, stack, reason);
+	}
 	{
 		const auto * current = gameHandler->gameState().getBattle(stunBattleID);
 		if(!current || current != stunBattleOwner) return true;

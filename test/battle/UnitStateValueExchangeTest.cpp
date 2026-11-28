@@ -464,7 +464,7 @@ TEST_F(UnitStateValueExchangeTest, TentRiderUnitUpdatesPreserveCurrentStateAndRe
 	EXPECT_THROW(oldReader.iser & decoded, std::runtime_error);
 }
 
-TEST_F(UnitStateValueExchangeTest, BinaryStackDescriptorRejectsTentStateBeforeWritingPrefix)
+TEST_F(UnitStateValueExchangeTest, BinaryStackDescriptorPreservesTentStateAndRejectsOlderWritersBeforePrefix)
 {
 	CStackBasicDescriptor base(CreatureID(0), 10);
 	CStack descriptor(&base, PlayerColor(0), 1, BattleSide::ATTACKER);
@@ -476,9 +476,27 @@ TEST_F(UnitStateValueExchangeTest, BinaryStackDescriptorRejectsTentStateBeforeWr
 		else
 			descriptor.tentRiders.grovePendingHP = 28;
 		CMemorySerializer bytes;
-		EXPECT_THROW(bytes.oser & descriptor, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
+		ASSERT_NO_THROW(bytes.oser & descriptor);
+		CStack decoded;
+		ASSERT_NO_THROW(bytes.iser & decoded);
+		EXPECT_EQ(decoded.tentRiders, descriptor.tentRiders);
+		CMemorySerializer older;
+		older.oser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+		EXPECT_THROW(older.oser & descriptor, std::runtime_error);
+		EXPECT_TRUE(older.extractBuffer().empty());
 	}
+}
+
+TEST_F(UnitStateValueExchangeTest, BattleGraphInitializationRetainsDecodedTentReceipts)
+{
+	first.tentRiders.wardRemainingHP = 68;
+	first.tentRiders.yurtBasisPoints = 1700;
+	first.tentRiders.outgoingArmed = true;
+	first.tentRiders.normalActivation = true;
+	const auto saved = first.tentRiders;
+	const battle::StackInitializationReceipts receipts(first);
+	receipts.initialize(first, &firstEnvironment, BattleHex(5, 5));
+	EXPECT_EQ(first.tentRiders, saved);
 }
 
 }

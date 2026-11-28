@@ -34,6 +34,8 @@ struct DamageContext
 	VowCasualtyQuota * vow = nullptr;
 	RedemptionEvent * redemption = nullptr;
 	bool bypassMagicalAbsorption = false;
+	/// Recipient-aware spell origin; equipment Ward never absorbs allied or triggered damage.
+	bool hostileSpell = false;
 };
 struct ShieldPoolView
 {

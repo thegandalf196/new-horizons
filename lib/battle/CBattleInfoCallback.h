@@ -183,6 +183,7 @@ public:
 	bool battleUnitHasAmmoCart(const battle::Unit * unit) const;
 	/// Effective spell resistance, including allied aura and the saved New Horizons cap.
 	int battleGetMagicResistance(const battle::Unit * unit) const;
+	int battleGetMagicResistanceBasisPoints(const battle::Unit * unit) const;
 	/// Real and effective Morale, including dynamic bonuses and the applied floor reason.
 	BattleMoraleInfo battleGetMoraleInfo(const battle::Unit * unit) const;
 	/// Effective Morale for the current battle, including dynamic Standard Bearer adjacency.

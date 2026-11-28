@@ -25,5 +25,6 @@ protected:
 public:
 	virtual ~UnitMagicResistanceQuery() = default;
 	int query(const Unit * unit) const;
+	int queryBasisPoints(const Unit * unit) const;
 };
 }

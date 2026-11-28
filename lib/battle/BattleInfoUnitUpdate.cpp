@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "BattleInfo.h"
 #include "NewHorizonsSerpentsEmbrace.h"
+#include "NewHorizonsTentRiders.h"
 #include "AccessibilityInfo.h"
 #include "UnitUpdateAdmission.h"
 #include "UnitTransitionSidecars.h"
@@ -104,6 +105,7 @@ void BattleInfo::updateUnit(uint32_t id, const JsonNode & data, int64_t healthDe
 	{
 		//removing all spells effects
 		changedStack->removeBonusesRecursive(battle::isTransientSpellEffect);
+		changedStack->removeBonusesRecursive(CSelector(newHorizonsEquipment::isTentRiderBonus));
 	}
 
 	if(!changedStack->alive() && changedStack->isClone())

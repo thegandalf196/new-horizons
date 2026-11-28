@@ -5,6 +5,11 @@
 #include "../../bonuses/BonusList.h"
 #include "../../spells/CSpell.h"
 #include "../../battle/NewHorizonsFrostMantle.h"
+#include "../../battle/CUnitState.h"
+#include "../../bonuses/BonusParameters.h"
+#include "../../networkPacks/SetStackEffect.h"
+#include "../../networkPacks/PacksForClientBattle.h"
+#include <limits>
 #include <cmath>
 
 namespace nativeEvents
@@ -35,20 +40,91 @@ bool fireImmune(const battle::Unit & actor)
 	return false;
 }
 
+int64_t reflectedEquipmentDamage(int64_t lost, int64_t rate)
+{
+	const auto maximum = std::numeric_limits<int64_t>::max();
+	const auto whole = lost / 10000;
+	if(rate > 0 && whole > maximum / rate)
+		return maximum;
+	const auto remainder = (lost % 10000) * rate / 10000;
+	const auto integral = whole * rate;
+	return integral > maximum - remainder ? maximum : integral + remainder;
+}
+
+bool painEquipmentBonus(const Bonus & bonus)
+{
+	return bonus.type == BonusType::COMBAT_EVENT_TRIGGER && bonus.source == BonusSource::OTHER
+		&& bonus.sid == BonusSourceID(ArtifactID(ArtifactID::FIRST_AID_TENT)) && bonus.parameters
+		&& bonus.parameters->toCustom<JsonNode>()["equipmentTentRider"].isString()
+		&& bonus.parameters->toCustom<JsonNode>()["equipmentTentRider"].String() == "painAltar";
+}
+
+void spendPainAltar(const Context & context, const battle::Unit & bearer, std::vector<Bonus> consumed)
+{
+	if(!consumed.empty())
+	{
+		SetStackEffect remove;
+		remove.battleID = context.battle.getBattle()->getBattleID();
+		remove.toRemove.emplace_back(bearer.unitId(), std::move(consumed));
+		context.server.apply(remove);
+		auto state = bearer.acquireState();
+		state->tentRiders.painReturnBasisPoints = 0;
+		BattleUnitsChanged update;
+		update.battleID = context.battle.getBattle()->getBattleID();
+		UnitChanges changed(bearer.unitId(), UnitChanges::EOperation::UPDATE);
+		changed.data = state->save();
+		update.changedStacks.push_back(std::move(changed));
+		context.server.apply(update);
+	}
+}
+
 void fireShield(const Context & context)
 {
 	const auto * attacker = context.other;
 	const auto & bearer = *context.self;
-	if(context.payload.ranged || !attacker || !attacker->alive() || bearer.isClone()) return;
-	if(!context.battle.isMeleeAttackPossible(attacker, &bearer) || fireImmune(*attacker)) return;
+	if(context.payload.ranged || !attacker || bearer.isClone()) return;
 	const auto entry = std::find_if(context.payload.targets.begin(), context.payload.targets.end(), [&](const auto & target)
 		{ return target.unit && target.unit->unitId() == bearer.unitId(); });
 	if(entry == context.payload.targets.end()) return;
-	const double reflectable = std::min(static_cast<double>(entry->healthBeforeAttack), static_cast<double>(entry->damageBeforeDefense));
+	const bool primary = !context.payload.targets.empty() && context.payload.targets.front().unit
+		&& context.payload.targets.front().unit->unitId() == bearer.unitId();
+	const int64_t actualLost = std::min(std::max<int64_t>(0, entry->damage),
+		std::max<int64_t>(0, entry->healthBeforeAttack));
+	int64_t equipmentRate = primary && actualLost > 0
+		&& context.parameters["equipmentTentRider"].isString()
+		&& context.parameters["equipmentTentRider"].String() == "painAltar"
+		? context.parameters["painReturnBasisPoints"].Integer() : 0;
+	int64_t ordinaryRate = 0;
+	std::vector<Bonus> consumed;
+	const auto script = ScriptID(ScriptID::decode("core:fireShield"));
+	for(const auto & bonus : *bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
+		BonusSubtypeID(script))))
+	{
+		if(painEquipmentBonus(*bonus))
+		{
+			if(primary && actualLost > 0)
+			{
+				const auto & params = bonus->parameters->toCustom<JsonNode>();
+				equipmentRate = std::max(equipmentRate, params["painReturnBasisPoints"].Integer());
+				consumed.push_back(*bonus);
+			}
+		}
+		else
+			ordinaryRate = std::max(ordinaryRate, int64_t{bonus->val} * 100);
+	}
+	spendPainAltar(context, bearer, std::move(consumed));
+	if(!attacker->alive() || !context.battle.isMeleeAttackPossible(attacker, &bearer) || fireImmune(*attacker))
+		return;
+	if(equipmentRate == 0 && context.parameters["equipmentTentRider"].isNull())
+		ordinaryRate = std::max(ordinaryRate, static_cast<int64_t>(number(context.parameters, "val")) * 100);
 	const auto * sourceSpell = spell("core:fireShield");
 	if(!sourceSpell) throw std::runtime_error("Unknown Fire Shield spell");
-	const auto amount = adjustDamage(context, *sourceSpell, bearer, *attacker,
-		static_cast<int64_t>(std::floor(reflectable * number(context.parameters, "val") / 100)));
+	const double reflectable = std::min(static_cast<double>(entry->healthBeforeAttack), static_cast<double>(entry->damageBeforeDefense));
+	const long double ordinaryValue = std::floor(static_cast<long double>(reflectable) * ordinaryRate / 10000.0L);
+	const auto ordinaryDamage = ordinaryValue >= std::numeric_limits<int64_t>::max()
+		? std::numeric_limits<int64_t>::max() : static_cast<int64_t>(std::max(0.0L, ordinaryValue));
+	const auto base = std::max(ordinaryDamage, reflectedEquipmentDamage(actualLost, equipmentRate));
+	const auto amount = adjustDamage(context, *sourceSpell, bearer, *attacker, base);
 	if(amount <= 0) return;
 	animation(context, bearer, "C05SPF0", "FIRESHIE", 1.0, true);
 	const auto result = damage(context, *attacker, amount, &bearer, true);

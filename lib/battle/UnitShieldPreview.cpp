@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "UnitShieldState.h"
+#include "NewHorizonsTentRiders.h"
 #include "Unit.h"
 #include <algorithm>
 #include <limits>
@@ -23,6 +24,8 @@ std::optional<ShieldDamagePreview> previewShieldDamage(const Unit & unit, int64_
 		if(!bypassTemporaryHP && provenance == DamageProvenance::PHYSICAL_CREATURE
 			&& unit.getGuardianSpiritRoundsRemaining() > 0)
 			incoming -= std::min(incoming, unit.getGuardianSpiritHitPoints());
+		if(context && context->hostileSpell)
+			incoming -= std::min(incoming, newHorizonsEquipment::tentRiders(unit).wardRemainingHP);
 		const bool covered = context ? redemptionCovers(*context)
 			: provenance == DamageProvenance::PHYSICAL_CREATURE || provenance == DamageProvenance::SPELL
 				|| provenance == DamageProvenance::MAGICAL_CREATURE;

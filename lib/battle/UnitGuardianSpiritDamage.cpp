@@ -70,6 +70,8 @@ void CUnitState::absorbShields(int64_t & amount, DamageProvenance provenance, bo
 		if(guardianSpiritHitPoints == 0)
 			guardianSpiritRoundsRemaining = 0;
 	}
+	if(context && context->hostileSpell)
+		tentRiders.absorbHostileSpell(amount);
 	synchronizeRedemptionShield();
 	// Legacy damaging-spell provenance does not claim a magical damage class: both are covered.
 	const bool eligible = context ? redemptionCovers(*context)
