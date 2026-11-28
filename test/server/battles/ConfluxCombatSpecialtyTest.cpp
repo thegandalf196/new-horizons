@@ -6,16 +6,28 @@
 #include "../../../lib/entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../../lib/CRandomGenerator.h"
+#include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/battle/NewHorizonsFocusMagic.h"
 #include <set>
 namespace
 {
-class ConfluxCombatSpecialtyTest : public CastleSpecialtyTest {};
+class ConfluxCombatSpecialtyTest : public CastleSpecialtyTest
+{
+protected:
+	void initializeSpecialty()
+	{
+		const auto heroType = attackerSideHero->getHeroTypeID();
+		const auto level = attackerSideHero->level;
+		attackerSideHero->initHero(*gameHandler->randomizer);
+		ASSERT_EQ(attackerSideHero->getHeroTypeID(), heroType);
+		ASSERT_EQ(attackerSideHero->level, level);
+	}
+};
 }
 TEST_F(ConfluxCombatSpecialtyTest, AvleesGiftProtectsOnlyPixieLineAndKeepsPreciseDamageGrowth)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:ciele", 11));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * sprite = place(BattleSide::ATTACKER, "core:sprite", BattleHex(3, 5), 50, 1000);
 	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(4, 5), 20, 800);
@@ -29,7 +41,7 @@ TEST_F(ConfluxCombatSpecialtyTest, AvleesGiftProtectsOnlyPixieLineAndKeepsPrecis
 TEST_F(ConfluxCombatSpecialtyTest, InteusGivesFirebirdsOneNativeRebirthAndImprovesPhoenixShare)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:inteus", 20));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * bird = place(BattleSide::ATTACKER, "core:firebird", BattleHex(3, 5), 100, 1000);
 	auto * phoenix = place(BattleSide::ATTACKER, "core:phoenix", BattleHex(3, 2), 100, 800);
@@ -58,7 +70,7 @@ TEST_F(ConfluxCombatSpecialtyTest, HistoricalInteusDoesNotGrantFirebirdRebirth)
 {
 	stripped = {"childOfFlame"};
 	ASSERT_NO_FATAL_FAILURE(specialist("core:inteus", 20));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * bird = place(BattleSide::ATTACKER, "core:firebird", BattleHex(3, 5), 20, 1000);
 	ASSERT_TRUE(bird);
@@ -67,7 +79,7 @@ TEST_F(ConfluxCombatSpecialtyTest, HistoricalInteusDoesNotGrantFirebirdRebirth)
 TEST_F(ConfluxCombatSpecialtyTest, AenainAirShooterAndJumpsScaleWithoutChangingStormAmmo)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 20, 1000);
 	auto * storm = place(BattleSide::ATTACKER, "core:stormElemental", BattleHex(3, 2), 20, 800);
@@ -97,7 +109,7 @@ TEST_F(ConfluxCombatSpecialtyTest, RetainedElementalRulesUseThresholdAndLevelGro
 TEST_F(ConfluxCombatSpecialtyTest, StormHeraldReusesOneShotWithFreshTargetDefenseAndNoRepeatedOrFriendlyHits)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
@@ -138,7 +150,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldReusesOneShotWithFreshTargetDefens
 TEST_F(ConfluxCombatSpecialtyTest, StormHeraldBreaksNearestTiesByUnitId)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
@@ -162,7 +174,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldBreaksNearestTiesByUnitId)
 TEST_F(ConfluxCombatSpecialtyTest, StormHeraldFreezesOneUseOutgoingBonusesAndSpendsOneFocusCharge)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
@@ -209,7 +221,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldFreezesOneUseOutgoingBonusesAndSpe
 TEST_F(ConfluxCombatSpecialtyTest, StormHeraldNearestDistanceIncludesBothOccupiedHexes)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(11, 5), 500, 100);
@@ -232,7 +244,7 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldNearestDistanceIncludesBothOccupie
 TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideDoubleWideVictims)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(2, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 5), 500, 100);

@@ -8,6 +8,7 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
+#include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 namespace
 {
@@ -19,7 +20,8 @@ protected:
 	void prepare(bool focus)
 	{
 		ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20, false));
-		attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+		attackerSideHero->initHero(*gameHandler->randomizer);
+		ASSERT_EQ(attackerSideHero->level, 20);
 		ASSERT_NO_FATAL_FAILURE(emptyField());
 		active = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
 		for(int column = 11; column <= 14; ++column)
