@@ -4,6 +4,9 @@
 #include "FirstAidTreatment.h"
 #include "CBattleInfoCallback.h"
 #include "PhysicalAffliction.h"
+#include "HealingPreview.h"
+#include "CUnitState.h"
+#include "../spells/NewHorizonsPurify.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../bonuses/BonusList.h"
 #include <limits>
@@ -18,27 +21,31 @@ bool savesActivation(const CBattleInfoCallback & battle, const battle::Unit * he
 {
 	if(patient->canMove())
 		return false;
-	auto removed = tentIntrinsicCleanse(battle, healer, patient).removed;
+	const auto cleanse = tentIntrinsicCleanse(battle, healer, patient);
+	auto removed = cleanse.removed;
 	const auto * hero = battle.battleGetOwnerHero(healer);
-	if(preview.survivorHealedHP > 0 && hero
-		&& hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.surgeon"))
+	const bool surgeon = battle.battleGetActivationOutputPercent(healer) == 100
+		&& patient->isLiving() && preview.survivorHealedHP > 0 && hero
+		&& hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.surgeon");
+	battle::withBonusesRemoved(*patient, removed, [&](battle::CUnitState & afterIntrinsic)
 	{
-		const auto affliction = physicalAfflictions::first(*patient);
-		if(affliction)
-		{
-			const auto physical = physicalAfflictions::removalPlan(*patient, *affliction);
-			removed.insert(removed.end(), physical.begin(), physical.end());
-		}
-	}
-	const auto blockers = patient->getUnstackedBonuses(Selector::type()(BonusType::NOT_ACTIVE));
-	return !blockers->empty() && std::ranges::all_of(*blockers, [&](const auto & blocker)
-	{
-		return std::ranges::any_of(removed, [&](const Bonus & entry)
-		{
-			return entry.type == blocker->type && entry.source == blocker->source
-				&& entry.sid == blocker->sid && entry.subtype == blocker->subtype;
-		});
+		if(cleanse.storedPoison)
+			newHorizonsPurify::clearPhysicalPoison(&afterIntrinsic);
+		if(surgeon)
+			if(const auto affliction = physicalAfflictions::first(afterIntrinsic))
+			{
+				const auto physical = physicalAfflictions::removalPlan(afterIntrinsic, *affliction);
+				removed.insert(removed.end(), physical.begin(), physical.end());
+			}
 	});
+	bool saved = false;
+	battle::withBonusesRemoved(*patient, removed, [&](battle::CUnitState & afterTreatment)
+	{
+		if(cleanse.storedPoison)
+			newHorizonsPurify::clearPhysicalPoison(&afterTreatment);
+		saved = afterTreatment.canMove();
+	});
+	return saved;
 }
 }
 

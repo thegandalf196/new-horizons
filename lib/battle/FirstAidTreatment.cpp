@@ -6,6 +6,7 @@
 #include "IBattleState.h"
 #include "Unit.h"
 #include "PhysicalAffliction.h"
+#include "SpellGroupChronology.h"
 #include "../spells/NewHorizonsPurify.h"
 #include "../bonuses/BonusList.h"
 #include <set>
@@ -55,10 +56,9 @@ TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 		const int count = rating >= 75 ? 2 : rating >= 25 ? 1 : 0;
 		const auto eligible = newHorizonsPurify::eligibleSpellEffectGroups(battle.getBattle()->getMagicRules(), patient);
 		std::set<SpellID> selected;
-		const auto effects = patient->getUnstackedBonuses(Selector::sourceType()(BonusSource::SPELL_EFFECT));
-		for(const auto & effect : *effects)
+		const auto effects = battle.getBattle()->getLocalSpellEffects(patient->unitId());
+		for(const auto spell : battle::spellGroupsOldestFirst(effects))
 		{
-			const auto spell = effect->sid.as<SpellID>();
 			if(selected.size() >= count || selected.contains(spell)
 				|| !vstd::contains(eligible, spell)
 				|| !newHorizonsPurify::isMagicalSpellEffectGroup(patient, spell))

@@ -7,6 +7,10 @@
 namespace battle
 {
 class Unit;
+class CUnitState;
+/// Evaluate a detached recipient with exact bonus removals; callback state cannot escape.
+DLL_LINKAGE void withBonusesRemoved(const Unit & unit, const std::vector<Bonus> & removed,
+	const std::function<void(CUnitState &)> & inspect);
 /// Pure recovery quote after exact bonus removals on one copied recipient.
 /// Reuses normal wounds, usable-remains, incoming-modifier and form accounting.
 DLL_LINKAGE HealInfo previewHealingAfterRemoval(const Unit & unit, const std::vector<Bonus> & removed,

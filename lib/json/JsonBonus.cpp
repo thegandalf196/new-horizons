@@ -844,6 +844,15 @@ bool JsonUtils::parseBonus(const JsonNode &ability, Bonus *b, const TextIdentifi
 		b->spellCasterOwner = PlayerColor(static_cast<si32>(ownerValue));
 	}
 
+	value = &ability["spellApplicationOrder"];
+	if(!value->isNull())
+	{
+		if(value->getType() != JsonNode::JsonType::DATA_INTEGER || value->Integer() < 0
+			|| (value->Integer() != 0 && b->source != BonusSource::SPELL_EFFECT))
+			throw std::runtime_error("Invalid spell-group application chronology");
+		b->spellApplicationOrder = value->Integer();
+	}
+
 	if(ability.Struct().contains("statusTags"))
 	{
 		value = &ability["statusTags"];

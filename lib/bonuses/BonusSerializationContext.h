@@ -20,6 +20,7 @@ struct BonusSerializationContext
 	bool creatureAbilityProvenanceSupported = false;
 	bool fortressSpecialtiesSupported = false;
 	bool confluxSpecialtiesSupported = false;
+	bool factionSupportEquipmentSupported = false;
 
 	template<typename Handler>
 	static BonusSerializationContext fromHandler(const Handler & handler)
@@ -35,6 +36,7 @@ struct BonusSerializationContext
 			handler.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
 			handler.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS),
 			handler.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES),
-			handler.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)};
+			handler.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES),
+			handler.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)};
 	}
 };

@@ -127,12 +127,16 @@ std::string Bonus::Description(const IGameInfoCallback * cb, std::optional<si32>
 
 JsonNode Bonus::toJsonNode() const
 {
+	if(spellApplicationOrder < 0 || (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT))
+		throw std::runtime_error("Invalid spell-group application chronology");
 	if(!hasValidStatusMetadata())
 		throw std::runtime_error("Invalid bonus status metadata");
 	JsonNode root;
 	if(abilityDescriptor) root["abilityProvenance"] = abilityDescriptor->toJson();
 	if(appliedByEnemy)
 		root["appliedByEnemy"].Bool() = true;
+	if(spellApplicationOrder != 0)
+		root["spellApplicationOrder"].Integer() = spellApplicationOrder;
 	if(spellCasterOwner != PlayerColor::CANNOT_DETERMINE)
 		root["spellCasterOwner"].Integer() = spellCasterOwner.getNum();
 	if(!statusTags.empty())
@@ -400,6 +404,9 @@ void validateUnsupportedOwnedBonuses(const Bonus * root, const BonusParameters *
 		const auto * bonus = pending.back();
 		pending.pop_back();
 		if(!visited.insert(bonus).second) continue;
+		if(bonus->spellApplicationOrder < 0 || (bonus->spellApplicationOrder != 0
+			&& (bonus->source != BonusSource::SPELL_EFFECT || !context.factionSupportEquipmentSupported)))
+			throw std::runtime_error("Cannot serialize nested spell-group application chronology");
 		if(bonus->abilityDescriptor)
 		{
 			bonus->abilityDescriptor->validate();
@@ -449,6 +456,9 @@ bool Bonus::isExtendedOrdinarySpecialtyEffect() const
 
 void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext context) const
 {
+	if(spellApplicationOrder < 0 || (spellApplicationOrder != 0
+		&& (source != BonusSource::SPELL_EFFECT || !context.factionSupportEquipmentSupported)))
+		throw std::runtime_error("Cannot serialize spell-group application chronology");
 	if(abilityDescriptor)
 	{
 		abilityDescriptor->validate();
@@ -483,7 +493,8 @@ void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext c
 	if(context.adjacencyFiltersSupported && context.ordinaryRangedSpecialtiesSupported
 		&& context.ordinaryMaintenanceSpecialtiesSupported && context.ordinaryCombatSpecialtiesSupported
 		&& context.extendedOrdinarySpecialtiesSupported && context.passiveFactionSkillsSupported
-		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported)
+		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported
+		&& context.factionSupportEquipmentSupported)
 	{
 		if(limiter) limiter->validateBonusTypeSerialization(true, context.extendedOrdinarySpecialtiesSupported);
 		return;
@@ -496,6 +507,7 @@ void BonusParameters::validateAdjacencyCapabilitySerialization(BonusSerializatio
 	if(context.adjacencyFiltersSupported && context.ordinaryRangedSpecialtiesSupported
 		&& context.ordinaryMaintenanceSpecialtiesSupported && context.ordinaryCombatSpecialtiesSupported
 		&& context.extendedOrdinarySpecialtiesSupported && context.passiveFactionSkillsSupported
-		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported) return;
+		&& context.nativeRulesRedesignSupported && context.commandAuthoritySupported && context.creatureAbilityProvenanceSupported
+		&& context.factionSupportEquipmentSupported) return;
 	validateUnsupportedOwnedBonuses(nullptr, this, context);
 }

@@ -99,6 +99,9 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 	// appliedByEnemy, this can be compared with a new recipient after an effect
 	// moves between units. Unknown legacy and non-spell bonuses use the sentinel.
 	PlayerColor spellCasterOwner = PlayerColor::CANNOT_DETERMINE;
+	// Continuous local spell-group age. Zero is historical/unknown; replacement
+	// restarts age, whereas a duration-only refresh retains the original age.
+	int64_t spellApplicationOrder = 0;
 	// Optional status-level metadata. Several component bonuses may represent one
 	// status; callers must use statusIdentity to group components when provided.
 	std::vector<BonusStatusTag> statusTags;
@@ -248,6 +251,10 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFUSION_MARKER))
 				throw std::runtime_error("Cannot discard Confusion pending marker");
 		}
+		if(h.saving && (spellApplicationOrder < 0 || (spellApplicationOrder != 0
+			&& (source != BonusSource::SPELL_EFFECT
+				|| !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)))))
+			throw std::runtime_error("Cannot serialize spell-group application chronology");
 		if(h.saving && !isValidSpellCasterOwner(spellCasterOwner))
 			throw std::runtime_error("Invalid bonus spell caster owner provenance");
 		if(h.saving && appliedByEnemy
@@ -353,6 +360,14 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 		}
 		else if(!h.saving)
 			spellCasterOwner = PlayerColor::CANNOT_DETERMINE;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+		{
+			h & spellApplicationOrder;
+			if(spellApplicationOrder < 0 || (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT))
+				throw std::runtime_error("Invalid spell-group application chronology");
+		}
+		else if(!h.saving)
+			spellApplicationOrder = 0;
 		if(h.hasFeature(Handler::Version::BONUS_STATUS_TAGS))
 		{
 			h & statusTags;

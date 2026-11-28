@@ -3,6 +3,11 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/FirstAidTargeting.h"
 #include "../../../lib/battle/FirstAidTreatment.h"
+#include "../../../lib/battle/SpellGroupChronology.h"
+#include "../../../lib/battle/PhysicalAffliction.h"
+#include "../../../lib/bonuses/BonusList.h"
+#include "../../../lib/bonuses/BonusParameters.h"
+#include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../../../lib/GameSettings.h"
@@ -149,6 +154,31 @@ protected:
 		pack.changedStacks.push_back(std::move(update));
 		gameHandler->sendAndApply(pack);
 	}
+	Bonus spellRecord(SpellID spell, BonusType type = BonusType::STACKS_SPEED, int value = -1)
+	{
+		Bonus effect(BonusDuration::N_TURNS, type, BonusSource::SPELL_EFFECT, value, BonusSourceID(spell));
+		effect.turnsRemain = 3;
+		return effect;
+	}
+	void effects(CStack * patient, std::vector<Bonus> added, bool refresh = false, std::vector<Bonus> removed = {})
+	{
+		SetStackEffect packet;
+		packet.battleID = BattleID(0);
+		(refresh ? packet.toUpdate : packet.toAdd).emplace_back(patient->unitId(), std::move(added));
+		if(!removed.empty()) packet.toRemove.emplace_back(patient->unitId(), std::move(removed));
+		gameHandler->sendAndApply(packet);
+	}
+	void physical(CStack * patient, SpellID spell, const char * kind, bool disabling)
+	{
+		auto effect = spellRecord(spell, disabling ? BonusType::NOT_ACTIVE : BonusType::STACKS_SPEED, disabling ? 1 : -1);
+		Bonus marker(BonusDuration::PERMANENT, BonusType::PHYSICAL_AFFLICTION, BonusSource::SPELL_EFFECT, 0, BonusSourceID(spell));
+		JsonNode data;
+		data["kind"].String() = kind;
+		data["applicationOrder"].Integer() = 0;
+		marker.parameters = std::make_shared<BonusParameters>(data);
+		effects(patient, {effect, marker});
+	}
+
 	bool treat(CStack * patient)
 	{
 		BattleSetActiveStack active;
@@ -319,4 +349,109 @@ TEST_F(FirstAidTriageTest, VulnaviaAndRoyalWagonUseIndependentContributions)
 	// The callback subsequently adds Pavilion casualty efficiency to the remainder;
 	// the direct pool itself remains exactly 234 before that allocation.
 	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 117);
+}
+
+TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
+	const auto slow = spellRecord(SpellID::SLOW);
+	const auto curse = spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
+	effects(patients[0], {slow});
+	effects(patients[0], {curse});
+	effects(patients[0], {slow}, true);
+	const auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
+	ASSERT_EQ(plan.removed.size(), 1u);
+	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), SpellID(SpellID::SLOW));
+	ASSERT_TRUE(treat(patients[0]));
+	EXPECT_FALSE(patients[0]->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))));
+	EXPECT_TRUE(patients[0]->hasBonusOfType(BonusType::ALWAYS_MINIMUM_DAMAGE));
+}
+TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
+	const auto slow = spellRecord(SpellID::SLOW);
+	const auto curse = spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
+	effects(patients[0], {slow});
+	effects(patients[0], {curse});
+	effects(patients[0], {slow}, false, {slow});
+	auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
+	ASSERT_EQ(plan.removed.size(), 1u);
+	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), SpellID(SpellID::CURSE));
+	effects(patients[1], {slow, curse});
+	plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[1]);
+	ASSERT_EQ(plan.removed.size(), 1u);
+	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), std::min(SpellID(SpellID::SLOW), SpellID(SpellID::CURSE)));
+}
+TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidoteBeforeLivingSurgeon)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut"));
+	injure(patients[0], 100);
+	injure(patients[1], 180);
+	physical(patients[0], SpellID::POISON, "poison", false);
+	physical(patients[0], SpellID::DISEASE, "disease", true);
+	ASSERT_FALSE(patients[0]->canMove());
+	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
+	ASSERT_TRUE(treat(patients[0]));
+	EXPECT_TRUE(patients[0]->canMove());
+	EXPECT_TRUE(physicalAfflictions::enumerate(*patients[0]).empty());
+}
+TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut", "core:boneDragon"));
+	injure(patients[0], 50);
+	injure(patients[1], 100);
+	physical(patients[0], SpellID::DISEASE, "disease", true);
+	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
+	ASSERT_TRUE(treat(patients[0]));
+	EXPECT_FALSE(patients[0]->canMove());
+}
+
+TEST_F(FirstAidTriageTest, CastleAtSeventyFiveCleansesTwoStableTiedGroups)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::SIEGE_RATING, BonusSource::OTHER, 15, BonusSourceID()));
+	effects(patients[0], {spellRecord(SpellID::SLOW), spellRecord(SpellID::WEAKNESS, BonusType::MORALE),
+		spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1)});
+	const auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
+	ASSERT_EQ(plan.removed.size(), 2u);
+	std::vector<SpellID> expected{SpellID::SLOW, SpellID::WEAKNESS, SpellID::CURSE};
+	std::ranges::sort(expected);
+	EXPECT_EQ(plan.removed[0].sid.as<SpellID>(), expected[0]);
+	EXPECT_EQ(plan.removed[1].sid.as<SpellID>(), expected[1]);
+	ASSERT_TRUE(treat(patients[0]));
+	const auto remaining = battle()->getLocalSpellEffects(patients[0]->unitId());
+	ASSERT_EQ(remaining.size(), 1u);
+	EXPECT_EQ(remaining.front().sid.as<SpellID>(), expected[2]);
+}
+TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)
+{
+	Bonus slow(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT, -1, BonusSourceID(SpellID(SpellID::SLOW)));
+	Bonus curse = slow;
+	curse.sid = BonusSourceID(SpellID(SpellID::CURSE));
+	const auto groups = battle::spellGroupsOldestFirst({slow, curse, slow});
+	ASSERT_EQ(groups.size(), 2u);
+	EXPECT_LT(groups[0], groups[1]);
+}
+
+TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReducedActivation)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut"));
+	injure(patients[0], 50);
+	injure(patients[1], 100);
+	physical(patients[0], SpellID::POISON, "poison", false);
+	physical(patients[0], SpellID::DISEASE, "disease", true);
+	ReducedExtraActivationState reduced;
+	reduced.enabled = true;
+	reduced.used = true;
+	reduced.activeUnitId = tent->unitId();
+	reduced.outputPercent = 50;
+	battle()->setReducedExtraActivationState(BattleSide::ATTACKER, reduced);
+	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
 }

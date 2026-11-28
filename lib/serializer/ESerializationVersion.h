@@ -346,7 +346,7 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_CONFLUX_SPECIALTIES = 1174, // ranged chain origins and Conflux specialty state
 	NEW_HORIZONS_RESERVED_EQUIPMENT = 1175, // divergent equipment layout, unsupported by this writer
 	NEW_HORIZONS_ACTIVATION_INPUT_READY = 1176, // activation preparation and input readiness
-	NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT = 1177, // captured local shops, passive carts and faction Tent riders
+	NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT = 1177, // captured local shops, passive carts, faction Tent riders and spell-group chronology
 	CURRENT = NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 };
 

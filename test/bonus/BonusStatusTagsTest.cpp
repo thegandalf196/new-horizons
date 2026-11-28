@@ -333,3 +333,38 @@ TEST_F(BonusStatusTagsRefreshTest, UntaggedIdentityDoesNotCollapseOrClearAnExpli
 	EXPECT_EQ((*untaggedEntry)->val, untagged.val);
 	EXPECT_TRUE((*untaggedEntry)->statusTags.empty());
 }
+
+TEST(BonusStatusTagsTest, SpellGroupChronologyRoundTripsAndOlderWriterRejectsBeforePrefix)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	auto effect = makeStatusBonus("", -4, PlayerColor(0));
+	effect.spellApplicationOrder = 17;
+	EXPECT_EQ(JsonUtils::parseBonus(effect.toJsonNode())->spellApplicationOrder, 17);
+	CMemorySerializer memory;
+	memory.oser & effect;
+	Bonus read;
+	memory.iser & read;
+	EXPECT_EQ(read.spellApplicationOrder, 17);
+	CMemorySerializer older;
+	older.oser.version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	EXPECT_THROW(older.oser & effect, std::runtime_error);
+	EXPECT_TRUE(older.extractBuffer().empty());
+	SetStackEffect packet;
+	packet.toAdd.emplace_back(1, std::vector<Bonus>{effect});
+	CMemorySerializer oldPacket;
+	oldPacket.oser.version = older.oser.version;
+	EXPECT_THROW(oldPacket.oser & packet, std::runtime_error);
+	EXPECT_TRUE(oldPacket.extractBuffer().empty());
+	effect.spellApplicationOrder = 0;
+	CMemorySerializer historical;
+	historical.oser.version = older.oser.version;
+	historical.oser & effect;
+	CMemorySerializer reader(historical.extractBuffer());
+	reader.iser.version = older.oser.version;
+	read.spellApplicationOrder = 99;
+	reader.iser & read;
+	EXPECT_EQ(read.spellApplicationOrder, 0);
+	auto malformed = effect.toJsonNode();
+	malformed["spellApplicationOrder"].Integer() = -1;
+	EXPECT_THROW(JsonUtils::parseBonus(malformed), std::runtime_error);
+}
