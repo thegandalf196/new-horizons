@@ -11,6 +11,7 @@
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "BattleActionsController.h"
 #include "TentRiderPresentation.h"
+#include "LifeDrainPresentation.h"
 #include "BattleMovementPreview.h"
 #include "BattlePointBlankPresentation.h"
 
@@ -1412,7 +1413,7 @@ void BattleActionsController::updateLifeDrainSelectionStatus(const BattleHex & h
 		if(!enemy || !enemy->alive())
 			message += "the selected enemy is no longer available. Esc cancels.";
 		else
-			message += "enemy selected. Choose a living friendly stack; any creature type can receive healing. Esc cancels.";
+			message += "choose a living ally. Esc cancels.";
 	}
 
 	if(hoveredHex.isValid() && lifeDrainSelectionContextIsCurrent())
@@ -1423,9 +1424,14 @@ void BattleActionsController::updateLifeDrainSelectionStatus(const BattleHex & h
 		else if(std::ranges::find(lifeDrainSelectedUnitIds, target->unitId()) != lifeDrainSelectedUnitIds.end())
 			message += " Enemy already selected; choose a friendly stack.";
 		else if(lifeDrainTargetHexIsLegal(hoveredHex))
+		{
 			message += lifeDrainSelectedUnitIds.empty()
 				? " Click to select this enemy stack."
-				: " Click to complete the enemy/friendly pair and cast.";
+				: " Click to cast.";
+			if(lifeDrainSelectedUnitIds.size() == 1)
+				message += lifeDrainPresentation::pairPreview(*owner.getBattle(), owner.currentHero(),
+					heroSpellToCast->spell.toSpell(), owner.getBattle()->battleGetUnitByID(lifeDrainSelectedUnitIds.front()), target);
+		}
 		else if(!target->alive() || !target->isValidTarget(false))
 			message += " Dead or invalid stacks cannot be selected.";
 		else

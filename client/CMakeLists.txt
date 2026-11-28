@@ -31,6 +31,7 @@ set(vcmiclientcommon_SRCS
 	battle/BattleDemonicGateUI.cpp
 	battle/BattleMagicArrowUI.cpp
 	battle/TentRiderPresentation.cpp
+	battle/LifeDrainPresentation.cpp
 	battle/BattleSpellManaPreview.cpp
 	battle/BattleMovementPreview.cpp
 	battle/BattleAnimationClasses.cpp
@@ -385,6 +386,7 @@ set(vcmiclientcommon_HEADERS
 	adventureMap/TurnTimerWidget.h
 
 	battle/TentRiderPresentation.h
+	battle/LifeDrainPresentation.h
 	battle/BattleActionsController.h
 	battle/BattlePointBlankPresentation.h
 	battle/BattleMovementPreview.h

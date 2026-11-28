@@ -8,12 +8,16 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/texts/PercentageFormatting.h"
+#include "../../lib/battle/Unit.h"
+#include "../../lib/CCreatureHandler.h"
 #include <algorithm>
 
 namespace tentRiderPresentation
 {
 using TextOperations::formatBasisPoints;
-std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)
+namespace
+{
+std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)
 {
 	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient)
 		|| battle.battleGetActivationOutputPercent(healer) != 100)
@@ -39,5 +43,23 @@ std::string preview(const CBattleInfoCallback & battle, const battle::Unit * hea
 	if(faction == FactionID::CONFLUX)
 		return " | Grants " + formatBasisPoints(benefit.sanctuaryBasisPoints) + " Magic Resistance until the next normal turn";
 	return {};
+}
+}
+
+std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)
+{
+	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient))
+		return {};
+	const bool normal = battle.battleGetActivationOutputPercent(healer) == 100;
+	auto result = normal ? riderPreview(battle, healer, patient)
+		: " | Quartermaster: 50% raw treatment; no cleansing or timed benefit";
+	if(const auto * secondary = battle.battleGetFirstAidTriageTarget(healer, patient))
+	{
+		const auto treatment = battle.battleGetFirstAidHealingPreview(healer, secondary, 50);
+		result += " | Triage: " + secondary->unitType()->getNamePluralTranslated()
+			+ " recover " + std::to_string(treatment.totalHealedHP()) + " HP and "
+			+ std::to_string(treatment.restoredCount) + " creatures (50% treatment)";
+	}
+	return result;
 }
 }
