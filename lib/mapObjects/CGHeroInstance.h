@@ -476,6 +476,23 @@ public:
 	TExpType getNewHorizonsLearningMentorExperiencePerLevel() const;
 	int32_t getNewHorizonsLandSurveyorLastWeek() const { return newHorizonsLandSurveyorLastWeek; }
 	int32_t getNewHorizonsHoarderLastWeek() const { return newHorizonsHoarderLastWeek; }
+	int32_t getBattleTestedSpellPower() const { return battleTestedSpellPower; }
+	void applyBattleTestedSpellPower(int32_t total);
+	void validateBattleTestedProgression(int32_t total, bool supported) const;
+	template<class Handler> void serializeBattleTestedProgression(Handler & h)
+	{
+		const bool supported = h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
+		if(h.saving)
+			validateBattleTestedProgression(battleTestedSpellPower, supported);
+		int32_t candidate = battleTestedSpellPower;
+		if(supported)
+			h & candidate;
+		else if(!h.saving)
+			candidate = 0;
+		validateBattleTestedProgression(candidate, supported);
+		if(!h.saving)
+			battleTestedSpellPower = candidate;
+	}
 	bool hasUsedNewHorizonsLandSurveyor(int32_t week) const { return newHorizonsLandSurveyorLastWeek == week; }
 	int32_t getNewHorizonsProspectorLastWeek() const { return newHorizonsProspectorLastWeek; }
 	bool hasUsedNewHorizonsProspector(int32_t week) const { return newHorizonsProspectorLastWeek == week; }
@@ -764,6 +781,7 @@ private:
 	LearningMentorRecipients newHorizonsLearningMentorRecipients{ObjectInstanceID::NONE, ObjectInstanceID::NONE};
 	int32_t newHorizonsLandSurveyorLastWeek = -1;
 	int32_t newHorizonsHoarderLastWeek = -1;
+	int32_t battleTestedSpellPower = 0;
 	int32_t newHorizonsProspectorLastWeek = -1;
 	ObjectInstanceID newHorizonsMagnateLastTown = ObjectInstanceID::NONE;
 	int32_t newHorizonsMagnateVisitWeek = -1;
@@ -797,6 +815,8 @@ public:
 
 	template <typename Handler> void serialize(Handler &h)
 	{
+		if(h.saving)
+			validateBattleTestedProgression(battleTestedSpellPower, h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES));
 		if(h.saving)
 			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
@@ -1251,6 +1271,7 @@ public:
 		else if(!h.saving)
 			newHorizonsHoarderLastWeek = -1;
 		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek, true);
+		serializeBattleTestedProgression(h);
 		if(!h.saving)
 		{
 			commandLevelEventPending = false;

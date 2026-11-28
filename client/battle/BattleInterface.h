@@ -87,6 +87,7 @@ struct StackAttackedInfo
 
 struct StackAttackInfo
 {
+	BattleHex rangedChainOrigin = BattleHex::INVALID;
 	std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 	const CStack *attacker;
 	const CStack *defender;

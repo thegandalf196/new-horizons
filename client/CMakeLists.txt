@@ -46,7 +46,9 @@ set(vcmiclientcommon_SRCS
 	battle/LivingArmorSpawnPresentation.cpp
 	battle/BattleFocusMagicProjectile.cpp
 	battle/BattleRangedAnimation.cpp
+	battle/BattleRangedChainPresentation.cpp
 	battle/ThunarRangedPresentation.cpp
+	battle/StormHeraldRangedPresentation.cpp
 	battle/BattleHeroActionAvailability.cpp
 	battle/MagicArrowOverchargeWindow.cpp
 	battle/PurifyWindow.cpp
@@ -66,6 +68,7 @@ set(vcmiclientcommon_SRCS
 	battle/BattleObstacleController.cpp
 	battle/BattleOverlayLogVisualizer.cpp
 	battle/BattleProjectileController.cpp
+	battle/BattleProjectileResources.cpp
 	battle/BattleRenderer.cpp
 	battle/BattleResultWindow.cpp
 	battle/BattleSiegeController.cpp
@@ -391,6 +394,7 @@ set(vcmiclientcommon_HEADERS
 	battle/ElementalAttunementPresentation.h
 	battle/PoisonPresentation.h
 	battle/ThunarRangedPresentation.h
+	battle/StormHeraldRangedPresentation.h
 	battle/MagicArrowOverchargeWindow.h
 	battle/PurifyWindow.h
 	battle/ConsecratedArmsPrayerChoice.h

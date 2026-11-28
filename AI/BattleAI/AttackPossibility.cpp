@@ -9,6 +9,8 @@
  */
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "StormHeraldProjection.h"
+#include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "FocusMagicProjection.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "PassiveDivineFuryValue.h"
@@ -412,16 +414,18 @@ AttackPossibility AttackPossibility::evaluate(
 			&& AttackPreviewHitContext::hasReadyLastStand(*state);
 		const bool projectsBrace = !attackInfo.shooting
 			&& state->getBattle()->getHeroOrderState(state->playerToSide(state->battleGetOwner(defender)), HeroCommand::BRACE).has_value();
+		const bool projectsStormHerald = attackInfo.shooting && !attackInfo.retaliation && !attackInfo.secondaryAttack
+			&& newHorizonsConfluxCombat::stormHeraldJumps(*state, *attacker) > 0;
 		const bool projectsOpportunist = ap.attack.physicalDamage && !ap.attack.retaliation
 			&& newHorizonsOpportunist::hasPerk(*state, attacker);
-		if(projectsFocus || projectsAttackControllers || projectsInspiration || projectsSting || projectsSylvanTactics || projectsFactionEffects || dreadAction.enabled || projectsAerial || newHorizonsForestAmbush::hasBattlePolicy(*state) || ap.perfectMoment || projectsOpportunist || projectsManaLeeches || projectsSerpentBinding || projectsSoulHarvest || projectsGaze || projectsHexOfPain || projectsCleave || projectsProtect || projectsSkirmisher
+		if(projectsStormHerald || projectsFocus || projectsAttackControllers || projectsInspiration || projectsSting || projectsSylvanTactics || projectsFactionEffects || dreadAction.enabled || projectsAerial || newHorizonsForestAmbush::hasBattlePolicy(*state) || ap.perfectMoment || projectsOpportunist || projectsManaLeeches || projectsSerpentBinding || projectsSoulHarvest || projectsGaze || projectsHexOfPain || projectsCleave || projectsProtect || projectsSkirmisher
 				|| ordinaryRelentlessAssaultAttack || projectsNoQuarter || projectsArcheryState
 				|| projectsBulwarkEffects || projectsBastion || projectsSecondChance || projectsGambler || projectsChainOfFortune || projectsPerfectFortune
 				|| projectsNoEscape || projectsVanish || projectsEvasiveShroud || projectsAmbusher || projectsShadowAssault
 				|| projectsNightProwler || projectsBloodragePain || projectsLastStand || projectsDefiant || projectsLuckSerendipity || projectsFrozen || projectsLuckyRecovery || projectsBrace)
 			if(const auto model = std::dynamic_pointer_cast<HypotheticBattle>(state))
 				fortunePreview = std::make_shared<HypotheticBattle>(model->env, state);
-	if(projectsFocus || projectsAttackControllers || projectsInspiration || projectsSting || projectsSylvanTactics || projectsFactionEffects || dreadAction.enabled || projectsAerial || newHorizonsForestAmbush::hasBattlePolicy(*state) || projectsManaLeeches || projectsSerpentBinding || projectsSoulHarvest || projectsGaze || projectsHexOfPain || projectsCleave || projectsProtect || projectsSkirmisher
+	if(projectsStormHerald || projectsFocus || projectsAttackControllers || projectsInspiration || projectsSting || projectsSylvanTactics || projectsFactionEffects || dreadAction.enabled || projectsAerial || newHorizonsForestAmbush::hasBattlePolicy(*state) || projectsManaLeeches || projectsSerpentBinding || projectsSoulHarvest || projectsGaze || projectsHexOfPain || projectsCleave || projectsProtect || projectsSkirmisher
 			|| ordinaryRelentlessAssaultAttack || projectsNoQuarter || projectsArcheryState
 			|| projectsBulwarkEffects || projectsBastion || projectsSecondChance || projectsGambler || projectsChainOfFortune || projectsPerfectFortune
 			|| projectsNoEscape || projectsVanish || projectsEvasiveShroud || projectsAmbusher || projectsShadowAssault
@@ -705,6 +709,7 @@ AttackPossibility AttackPossibility::evaluate(
 			perfectFortuneAttack.attacker = ap.attackerState.get();
 			perfectFortuneAttack.defender = strikeDefenderState->second.get();
 			AttackPreviewHitContext::capturePrimaryFortune(strike, luckState, perfectFortuneAttack, *strikeDefender);
+			const auto stormHerald = projectsStormHerald ? stormHeraldAI::prepare(luckState, perfectFortuneAttack) : stormHeraldAI::Plan{};
 		const bool strikeGaze = fortunePreview && paralyzingGazeAI::qualifies(*fortunePreview, perfectFortuneAttack);
 		strike.paralyzingGazeAdmitted = strikeGaze;
 		const bool strikeSerpentBinding = fortunePreview
@@ -785,6 +790,7 @@ AttackPossibility AttackPossibility::evaluate(
 				}
 				else
 					damageDealt = luckState.battleExpectedLuckDamage(victimAttack);
+				if(stormHerald.active && u->unitId() == strikeDefender->unitId()) damageDealt = stormHerald.primaryDamage;
 				const auto incomingDamage = damageDealt;
 				const auto lastStand = hitContext.resolveLastStandDamage(victimAttack,
 					defenderState.get(), incomingDamage);
@@ -982,6 +988,18 @@ AttackPossibility AttackPossibility::evaluate(
 					ap.defenderDead = !defenderState->alive();
 				}
 			}
+			if(stormHerald.active)
+			{
+				const auto chain = stormHeraldAI::apply(stormHerald, perfectFortuneAttack, fortunePreview, damageCache, tactics);
+				ap.defenderDamageReduce += chain.damageReduce;
+				for(const auto & hit : chain.hits)
+				{
+					strike.hits.emplace_back(hit.unit->unitId(), hit.requested);
+					strike.resolvedHits.emplace_back(hit.unit->unitId(), hit.applied);
+					if(!std::ranges::any_of(ap.affectedUnits, [&](const auto & unit) { return unit->unitId() == hit.unit->unitId(); }))
+						ap.affectedUnits.push_back(hit.unit);
+				}
+			}
 			ap.soulHarvestHealthGained += selectedAttackReceipt::grantSoulHarvest(*state,
 				*ap.attackerState, harvestCasualties);
 			// The pair applies to this complete BattleAttackInfo, including all
@@ -1111,6 +1129,8 @@ AttackPossibility AttackPossibility::evaluate(
 			{
 				for(const auto & [hitUnitId, damageDealt] : strike.resolvedHits)
 				{
+					if(std::ranges::any_of(stormHerald.jumps, [&](const auto & hit) { return hit.target == hitUnitId; }))
+						continue;
 					if(elementalPrimaryCounterfire && hitUnitId != defender->unitId())
 						continue;
 					if(damageDealt <= 0)

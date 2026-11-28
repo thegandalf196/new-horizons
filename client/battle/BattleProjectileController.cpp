@@ -183,37 +183,6 @@ BattleProjectileController::BattleProjectileController(BattleInterface & owner):
 	owner(owner)
 {}
 
-const CCreature & BattleProjectileController::getShooter(const CStack * stack) const
-{
-	const CCreature * creature = stack->unitType();
-
-	if(newHorizonsCreatureSpecialtyCapabilities::stonecallerRanged(*stack))
-		return *creature; // Specialty missile/pose data is scoped below; no Archer prototype fallback.
-
-	if(stack->isTurret())
-		creature = owner.siegeController->getTurretCreature(stack->initialPosition);
-
-	if(creature->animation.missileFrameAngles.empty() && creature->animation.projectileRay.empty())
-	{
-		logAnim->error("Mod error: Creature '%s' on the Archer's tower is not a shooter. Mod should be fixed. Trying to use archer's data instead...", creature->getNameSingularTranslated());
-		creature = CreatureID(CreatureID::ARCHER).toCreature();
-	}
-
-	return *creature;
-}
-
-bool BattleProjectileController::stackUsesRayProjectile(const CStack * stack) const
-{
-	return !newHorizonsCreatureSpecialtyCapabilities::stonecallerRanged(*stack)
-		&& !getShooter(stack).animation.projectileRay.empty();
-}
-
-bool BattleProjectileController::stackUsesMissileProjectile(const CStack * stack) const
-{
-	return newHorizonsCreatureSpecialtyCapabilities::stonecallerRanged(*stack)
-		|| !getShooter(stack).animation.projectileImageName.empty();
-}
-
 void BattleProjectileController::initStackProjectile(const CStack * stack)
 {
 	if (!stackUsesMissileProjectile(stack))

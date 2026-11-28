@@ -21,6 +21,7 @@ struct SpecialtySerializationContext
 	bool chosenSpecialties = false;
 	bool manaLeeches = false;
 	bool necropolisSpecialties = false;
+	bool confluxSpecialties = false;
 	bool serpentsEmbrace = false;
 	bool ghostSpecialty = false;
 	bool paralyzingGaze = false;
@@ -65,6 +66,7 @@ struct SpecialtySerializationContext
 		result.chosenSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS);
 		result.manaLeeches = h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES);
 		result.necropolisSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES);
+		result.confluxSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
 		result.serpentsEmbrace = h.hasFeature(Handler::Version::NEW_HORIZONS_SERPENTS_EMBRACE);
 		result.ghostSpecialty = h.hasFeature(Handler::Version::NEW_HORIZONS_GHOST_UPGRADE);
 		result.paralyzingGaze = h.hasFeature(Handler::Version::NEW_HORIZONS_PARALYZING_GAZE);

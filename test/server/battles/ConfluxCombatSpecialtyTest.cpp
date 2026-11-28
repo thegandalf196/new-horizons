@@ -1,0 +1,278 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "CastleSpecialtyFixture.h"
+#include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
+#include "../../../lib/entities/hero/NewHorizonsConfluxSpecialties.h"
+#include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../../../lib/CRandomGenerator.h"
+#include "../../../lib/callback/GameRandomizer.h"
+#include "../../../lib/battle/NewHorizonsFocusMagic.h"
+#include <set>
+namespace
+{
+class ConfluxCombatSpecialtyTest : public CastleSpecialtyTest
+{
+protected:
+	void initializeSpecialty()
+	{
+		const auto heroType = attackerSideHero->getHeroTypeID();
+		const auto level = attackerSideHero->level;
+		attackerSideHero->initHero(*gameHandler->randomizer);
+		ASSERT_EQ(attackerSideHero->getHeroTypeID(), heroType);
+		ASSERT_EQ(attackerSideHero->level, level);
+	}
+};
+}
+TEST_F(ConfluxCombatSpecialtyTest, AvleesGiftProtectsOnlyPixieLineAndKeepsPreciseDamageGrowth)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ciele", 11));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * sprite = place(BattleSide::ATTACKER, "core:sprite", BattleHex(3, 5), 50, 1000);
+	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(4, 5), 20, 800);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 200, 100);
+	ASSERT_TRUE(sprite && air && enemy);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 2000);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 2);
+	EXPECT_NEAR(newHorizonsConfluxCombat::damageMultiplier(*battle(), BattleAttackInfo(sprite, enemy, 0, false)), 1.195, 1e-12);
+	EXPECT_DOUBLE_EQ(newHorizonsConfluxCombat::damageMultiplier(*battle(), BattleAttackInfo(air, enemy, 0, false)), 1.0);
+}
+TEST_F(ConfluxCombatSpecialtyTest, InteusGivesFirebirdsOneNativeRebirthAndImprovesPhoenixShare)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:inteus", 20));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * bird = place(BattleSide::ATTACKER, "core:firebird", BattleHex(3, 5), 100, 1000);
+	auto * phoenix = place(BattleSide::ATTACKER, "core:phoenix", BattleHex(3, 2), 100, 800);
+	ASSERT_TRUE(bird && phoenix);
+	EXPECT_EQ(bird->valOfBonuses(BonusType::REBIRTH), 20);
+	EXPECT_EQ(phoenix->valOfBonuses(BonusType::REBIRTH), 40);
+	for(const auto * source : {bird, phoenix})
+	{
+		auto state = source->acquireState();
+		BattleStackAttacked first;
+		first.stackAttacked = source->unitId();
+		first.damageAmount = state->getAvailableHealth();
+		CRandomGenerator rng(42);
+		CStack::prepareAttacked(first, rng, state);
+		EXPECT_TRUE(first.willRebirth());
+		EXPECT_EQ(state->getCount(), source == bird ? 20 : 40);
+		BattleStackAttacked second;
+		second.stackAttacked = source->unitId();
+		second.damageAmount = state->getAvailableHealth();
+		CStack::prepareAttacked(second, rng, state);
+		EXPECT_FALSE(second.willRebirth());
+		EXPECT_FALSE(state->alive());
+	}
+}
+TEST_F(ConfluxCombatSpecialtyTest, HistoricalInteusDoesNotGrantFirebirdRebirth)
+{
+	stripped = {"childOfFlame"};
+	ASSERT_NO_FATAL_FAILURE(specialist("core:inteus", 20));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * bird = place(BattleSide::ATTACKER, "core:firebird", BattleHex(3, 5), 20, 1000);
+	ASSERT_TRUE(bird);
+	EXPECT_EQ(bird->valOfBonuses(BonusType::REBIRTH), 0);
+}
+TEST_F(ConfluxCombatSpecialtyTest, AenainAirShooterAndJumpsScaleWithoutChangingStormAmmo)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 20, 1000);
+	auto * storm = place(BattleSide::ATTACKER, "core:stormElemental", BattleHex(3, 2), 20, 800);
+	ASSERT_TRUE(air && storm);
+	EXPECT_TRUE(air->isShooter());
+	EXPECT_EQ(air->shots.total(), 12);
+	EXPECT_TRUE(air->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 3);
+	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *storm), 3);
+	attackerSideHero->level = 1;
+	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 1);
+}
+TEST_F(ConfluxCombatSpecialtyTest, RetainedElementalRulesUseThresholdAndLevelGrowth)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:lacus", 14));
+	EXPECT_EQ(newHorizonsConfluxCombat::undertowDefense(attackerSideHero, 1), 1);
+	attackerSideHero->level = 15;
+	EXPECT_EQ(newHorizonsConfluxCombat::undertowDefense(attackerSideHero, 1), 2);
+	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:kalt")));
+	attackerSideHero->level = 20;
+	EXPECT_EQ(newHorizonsConfluxCombat::risingTideGrowth(attackerSideHero, 1), 3);
+	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:fiur")));
+	attackerSideHero->level = 11;
+	EXPECT_EQ(newHorizonsConfluxCombat::livingInfernoDamage(attackerSideHero, 100), 130);
+}
+
+TEST_F(ConfluxCombatSpecialtyTest, StormHeraldReusesOneShotWithFreshTargetDefenseAndNoRepeatedOrFriendlyHits)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
+	auto * low = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 500, 90);
+	auto * high = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(13, 5), 500, 80);
+	auto * last = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(14, 5), 500, 70);
+	auto * friendNear = place(BattleSide::ATTACKER, "core:pixie", BattleHex(11, 4), 100, 60);
+	ASSERT_TRUE(source && primary && low && high && last && friendNear);
+	effect(high, Bonus(BonusDuration::ONE_BATTLE, BonusType::PHYSICAL_DEFENSE, BonusSource::OTHER, 100, BonusSourceID()));
+	forceMaximumDamage(source);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(source));
+	const auto ammo = source->shots.available();
+	const auto friendHealth = friendNear->getAvailableHealth();
+	const auto lowHealth = low->getAvailableHealth();
+	const auto highHealth = high->getAvailableHealth();
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	std::vector<const BattleAttack *> shots;
+	std::set<uint32_t> recipients;
+	for(const auto & attack : server.attacks)
+		if(attack.stackAttacking == source->unitId() && attack.shot())
+		{
+			shots.push_back(&attack);
+			ASSERT_EQ(attack.bsa.size(), 1u);
+			EXPECT_TRUE(recipients.insert(attack.bsa.front().stackAttacked).second);
+			EXPECT_FALSE(attack.counter());
+		}
+	ASSERT_EQ(shots.size(), 4u);
+	EXPECT_EQ(shots[1]->rangedChainOrigin, primary->getPosition());
+	EXPECT_EQ(shots[1]->bsa.front().stackAttacked, low->unitId());
+	EXPECT_EQ(shots[2]->rangedChainOrigin, low->getPosition());
+	EXPECT_EQ(shots[3]->rangedChainOrigin, high->getPosition());
+	EXPECT_EQ(source->shots.available(), ammo - 1);
+	EXPECT_EQ(friendNear->getAvailableHealth(), friendHealth);
+	EXPECT_GT(lowHealth - low->getAvailableHealth(), highHealth - high->getAvailableHealth());
+}
+TEST_F(ConfluxCombatSpecialtyTest, StormHeraldBreaksNearestTiesByUnitId)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
+	auto * first = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 500, 90);
+	auto * second = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 4), 500, 80);
+	ASSERT_TRUE(source && primary && first && second);
+	ASSERT_LT(first->unitId(), second->unitId());
+	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), first->getPosition()),
+		BattleHex::getDistance(primary->getPosition(), second->getPosition()));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(source));
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	const auto jump = std::ranges::find_if(server.attacks, [](const BattleAttack & attack)
+		{ return attack.rangedChainOrigin != BattleHex::INVALID; });
+	ASSERT_NE(jump, server.attacks.end());
+	ASSERT_EQ(jump->bsa.size(), 1u);
+	EXPECT_EQ(jump->bsa.front().stackAttacked, first->unitId());
+}
+
+TEST_F(ConfluxCombatSpecialtyTest, StormHeraldFreezesOneUseOutgoingBonusesAndSpendsOneFocusCharge)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
+	ASSERT_TRUE(source && primary);
+	for(int column = 12; column <= 14; ++column)
+		ASSERT_NE(place(BattleSide::DEFENDER, "core:pikeman", BattleHex(column, 5), 500, 90 - column), nullptr);
+	forceMaximumDamage(source);
+	effect(source, Bonus(BonusDuration::ONE_BATTLE, BonusType::NO_DISTANCE_PENALTY, BonusSource::OTHER, 1, BonusSourceID()));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(source));
+	// Native receivers remove this bonus upon publishing the first packet.
+	// All admitted jump payloads must already contain its outgoing contribution.
+	const auto oneUse = Bonus(BonusDuration::UNTIL_ATTACK, BonusType::PRIMARY_SKILL,
+		BonusSource::OTHER, 100, BonusSourceID(), BonusSubtypeID(PrimarySkill::ATTACK));
+	effect(source, oneUse);
+	const auto spell = SpellID(SpellID::decode(newHorizonsFocusMagic::SPELL));
+	ASSERT_TRUE(spell.hasValue());
+	for(auto bonus : newHorizonsFocusMagic::enchantment(*source, spell))
+	{
+		if(newHorizonsFocusMagic::isChargeMarker(bonus)) bonus.val = 1;
+		effect(source, bonus);
+	}
+	ASSERT_EQ(newHorizonsFocusMagic::charges(*source), 1);
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	std::optional<int64_t> damage;
+	int shots = 0;
+	for(const auto & packet : server.attacks)
+	{
+		if(packet.stackAttacking != source->unitId() || !packet.shot()) continue;
+		ASSERT_EQ(packet.bsa.size(), 1u);
+		EXPECT_TRUE(packet.focusMagicRanged);
+		if(!damage) damage = packet.bsa.front().damageAmount;
+		EXPECT_EQ(packet.bsa.front().damageAmount, *damage);
+		if(shots++ > 0) EXPECT_TRUE(packet.attackerChanges.changedStacks.empty());
+	}
+	EXPECT_EQ(shots, 4);
+	EXPECT_EQ(newHorizonsFocusMagic::charges(*source), 0);
+	const auto remaining = source->getBonusesOfType(BonusType::PRIMARY_SKILL);
+	EXPECT_FALSE(std::ranges::any_of(*remaining, [](const auto & bonus)
+		{ return bonus->duration == BonusDuration::UNTIL_ATTACK; }));
+}
+
+TEST_F(ConfluxCombatSpecialtyTest, StormHeraldNearestDistanceIncludesBothOccupiedHexes)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
+	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(11, 5), 500, 100);
+	auto * behind = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(13, 5), 500, 90);
+	auto * inFront = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(10, 5), 500, 80);
+	ASSERT_TRUE(source && primary && behind && inFront);
+	ASSERT_TRUE(primary->doubleWide());
+	ASSERT_LT(behind->unitId(), inFront->unitId());
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(source));
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	const auto jump = std::ranges::find_if(server.attacks, [](const BattleAttack & packet)
+		{ return packet.rangedChainOrigin != BattleHex::INVALID; });
+	ASSERT_NE(jump, server.attacks.end());
+	ASSERT_EQ(jump->bsa.size(), 1u);
+	EXPECT_EQ(jump->bsa.front().stackAttacked, behind->unitId());
+}
+
+TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideDoubleWideVictims)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(2, 5), 10, 1000);
+	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 5), 500, 100);
+	auto * adjacent = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 4), 500, 90);
+	ASSERT_TRUE(source && primary && adjacent);
+	ASSERT_TRUE(primary->doubleWide() && adjacent->doubleWide());
+	forceMaximumDamage(source);
+	effect(source, Bonus(BonusDuration::ONE_BATTLE, BonusType::NO_DISTANCE_PENALTY, BonusSource::OTHER, 1, BonusSourceID()));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(source));
+	BattleAttackInfo real(source, adjacent, 0, true);
+	const auto expected = battle()->calculateDmgRange(real).damage;
+	ASSERT_EQ(expected.min, expected.max);
+	ASSERT_GT(expected.min, 0);
+	// Reusing the visual origin invents a neighboring shooter and its physical
+	// adjacent-shot penalty, even though the actual shooter is still far away.
+	auto phantom = real;
+	phantom.attackerPos = primary->getPosition();
+	ASSERT_LT(battle()->calculateDmgRange(phantom).damage.max, expected.min);
+	const auto ammo = source->shots.available();
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
+	const auto jump = std::ranges::find_if(server.attacks, [](const BattleAttack & packet)
+		{ return packet.rangedChainOrigin != BattleHex::INVALID; });
+	ASSERT_NE(jump, server.attacks.end());
+	ASSERT_EQ(jump->bsa.size(), 1u);
+	EXPECT_EQ(jump->bsa.front().stackAttacked, adjacent->unitId());
+	EXPECT_EQ(jump->rangedChainOrigin, primary->getPosition());
+	EXPECT_EQ(jump->bsa.front().damageAmount, expected.min);
+	EXPECT_EQ(source->shots.available(), ammo - 1);
+}

@@ -1,4 +1,6 @@
 {
+	"new-horizons.conflux.battleTested.victory": "%s gains %d permanent Spell Power from Battle-Tested.",
+	"new-horizons.conflux.goldNose.pickup": "Gold Nose adds %d Gold.",
 	"new-horizons.command.name": "Command",
 	"new-horizons.command.value": "Command %COMMAND%",
 	"new-horizons.command.description": "Command unlocks army slots and enhancement milestones. It is never spent and imposes no creature-count budget within a legal stack.",

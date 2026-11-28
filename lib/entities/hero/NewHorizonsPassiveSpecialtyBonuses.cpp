@@ -7,6 +7,7 @@
 #include "NewHorizonsRampartSpecialties.h"
 #include "../../battle/NewHorizonsDungeonCreatureSpecialties.h"
 #include "NewHorizonsRevisedSpecialties.h"
+#include "../../battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../spells/NewHorizonsRunicReflection.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -136,6 +137,8 @@ std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHero
 	if(!stoneGaze.empty()) return stoneGaze;
 	auto dungeon = newHorizonsDungeonCreatures::mutatedBroodBonuses(hero);
 	if(!dungeon.empty()) return dungeon;
+	auto conflux = newHorizonsConfluxCombat::passiveBonuses(hero);
+	if(!conflux.empty()) return conflux;
 	const auto * policy = hero.compiledDevelopment();
 	const auto has = [policy](const char * key) { return policy->hasOrdinaryField(key); };
 	// getJsonKey returns by value: a string_view of it dangles, and MSVC clears the buffer.

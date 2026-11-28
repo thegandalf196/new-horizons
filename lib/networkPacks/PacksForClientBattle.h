@@ -1228,6 +1228,8 @@ struct DLL_LINKAGE BattleAttack : public CPackForClient
 	/// Accepted-strike presentation facts survive consumption of the last charge.
 	bool focusMagicRanged = false;
 	bool focusMagicConverted = false;
+	/// Authoritative previous hit position for a ranged chain hop; ordinary shots use INVALID.
+	BattleHex rangedChainOrigin = BattleHex::INVALID;
 	std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 	BattleUnitsChanged attackerChanges;
 	/// Server-authored post-roll snapshot, shared by every target of the strike.
@@ -1291,6 +1293,15 @@ struct DLL_LINKAGE BattleAttack : public CPackForClient
 	{
 		return flags & LAST_STAND_RETALIATION;
 	}
+	void validateRangedChainOrigin() const
+	{
+		if(rangedChainOrigin == BattleHex::INVALID)
+			return;
+		if(!rangedChainOrigin.isAvailable() || !tile.isAvailable() || rangedChainOrigin == tile
+			|| !shot() || counter() || spellLike() || bsa.size() != 1 || bsa.front().isSecondary()
+			|| bsa.front().attackerID != stackAttacking || aerialExcursion)
+			throw std::runtime_error("Invalid ranged chain origin receipt");
+	}
 	void validateAerialExcursionMarker() const
 	{
 		if(!aerialExcursion)
@@ -1346,6 +1357,10 @@ struct DLL_LINKAGE BattleAttack : public CPackForClient
 	{
 		if(h.saving)
 		{
+			validateRangedChainOrigin();
+			if(rangedChainOrigin != BattleHex::INVALID
+				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
+				throw std::runtime_error("Cannot discard ranged chain origin");
 			validateFocusMagicMarker();
 			if((focusMagicRanged || focusMagicConverted)
 				&& !h.hasFeature(Handler::Version::NEW_HORIZONS_SORCERY_RETIREMENT))
@@ -1534,6 +1549,12 @@ struct DLL_LINKAGE BattleAttack : public CPackForClient
 			aerialExcursion.reset();
 		if(!h.saving)
 			validateAerialExcursionMarker();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
+			h & rangedChainOrigin;
+		else if(!h.saving)
+			rangedChainOrigin = BattleHex::INVALID;
+		if(!h.saving)
+			validateRangedChainOrigin();
 	}
 };
 
