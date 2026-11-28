@@ -54,11 +54,17 @@ TEST_F(RunningStartBattle, HeadStartSurvivesMovementChangeAndSaveThenExpiresAfte
 	codec.iser & restored;
 	EXPECT_EQ(restored.runningStartSpeed, 4);
 	EXPECT_EQ(restored.runningStartInitiativePercent, 20);
-	auto * stack = battle()->battleGetAllStacks().front();
+	// The shared stack list has no attacker-first ordering contract.
+	const auto attackers = battle()->battleGetStacksIf([](const CStack * candidate)
+		{ return candidate->unitSide() == BattleSide::ATTACKER && candidate->base; });
+	ASSERT_FALSE(attackers.empty());
+	auto * stack = attackers.front();
 	ASSERT_EQ(stack->unitSide(), BattleSide::ATTACKER);
+	ASSERT_EQ(battle()->battleGetRound(), 0);
 	const auto baseline = stack->getMovementRange();
 	attackerSideHero->setMovementPoints(0);
 	beginCombat();
+	ASSERT_EQ(battle()->battleGetRound(), 1);
 	EXPECT_EQ(stack->getMovementRange(), baseline + 4);
 	EXPECT_GE(stack->valOfBonuses(BonusType::STACKS_INITIATIVE), 20);
 	auto * summoned = addStack(BattleSide::ATTACKER, CreatureID(0), BattleHex(leftHex), 1);
@@ -66,6 +72,7 @@ TEST_F(RunningStartBattle, HeadStartSurvivesMovementChangeAndSaveThenExpiresAfte
 	BattleNextRound next;
 	next.battleID = BattleID(0);
 	gameHandler->sendAndApply(next);
+	ASSERT_EQ(battle()->battleGetRound(), 2);
 	EXPECT_EQ(stack->getMovementRange(), baseline);
 	EXPECT_EQ(summoned->valOfBonuses(BonusType::STACKS_INITIATIVE), 0);
 }
