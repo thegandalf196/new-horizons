@@ -115,3 +115,18 @@ TEST(NewHorizonsFactionEquipmentShop, ForgedOlderReadLeavesExistingReferenceAndP
 	EXPECT_THROW(wire.iser & pool, std::runtime_error);
 	EXPECT_EQ(pool.documentCount(), 1u);
 }
+
+TEST(NewHorizonsFactionEquipmentShop, EmbalmerAndRosterMarkersClaimEquipmentFormatEvenWhenMalformed)
+{
+	for(const auto * marker : {"embalmer", "defaultHeroRosterReplacements"})
+	{
+		JsonNode rules;
+		rules["revisedSpecialties"][marker] = JsonNode();
+		EXPECT_TRUE(newHorizonsHeroes::requiresFactionEquipmentFormat(rules));
+		EXPECT_THROW(newHorizonsHeroes::validateFactionEquipmentSerialization(rules, false), std::runtime_error);
+		EXPECT_NO_THROW(newHorizonsHeroes::validateFactionEquipmentSerialization(rules, true));
+		JsonNode start;
+		start["heroes"]["newHorizons"] = rules;
+		EXPECT_TRUE(newHorizonsHeroes::requiresFactionEquipmentFormat(start));
+	}
+}

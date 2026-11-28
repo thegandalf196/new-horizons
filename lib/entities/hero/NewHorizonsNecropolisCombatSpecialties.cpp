@@ -46,7 +46,7 @@ void validateNecropolisCombatSpecialtyRows(const JsonNode & row)
 		detail::require(detail::integer(value["percentPerLevel"], 1, 100), "Earthbound Drain growth");
 		detail::require(detail::integer(value["maximumPercent"], 1, 100), "Earthbound Drain cap");
 	}
-	for(const auto * key : {"eternalServitude", "unyieldingBones"})
+	for(const auto * key : {"embalmer", "eternalServitude", "unyieldingBones"})
 	{
 		if(!row.Struct().contains(key)) continue;
 		const auto & value = row[key];
@@ -55,7 +55,8 @@ void validateNecropolisCombatSpecialtyRows(const JsonNode & row)
 		const auto * growth = permille ? "permillePerLevel" : "percentPerLevel";
 		const auto * maximum = permille ? "maximumPermille" : "maximumPercent";
 		detail::fields(value, {base, growth, maximum});
-		detail::requireScaledRow(value, base, growth, maximum, permille ? 750 : 100, key);
+		const int limit = permille ? 750 : (std::string_view(key) == "embalmer" ? 50 : 100);
+		detail::requireScaledRow(value, base, growth, maximum, limit, key);
 	}
 }
 NecropolisCombatSpecialtyRules necropolisCombatSpecialtyRules(const JsonNode & development)
@@ -71,6 +72,8 @@ NecropolisCombatSpecialtyRules necropolisCombatSpecialtyRules(const JsonNode & d
 			static_cast<int>(value["damagePerBufferReductionPerLevel"].Integer()),
 			static_cast<int>(value["minimumDamagePerBuffer"].Integer()), static_cast<int>(value["maximumPerCombat"].Integer())};
 	}
+	if(row.Struct().contains("embalmer"))
+		result.embalmer = detail::scaledRow(row["embalmer"], "basePercent", "percentPerLevel", "maximumPercent");
 	if(row.Struct().contains("earthboundDrain"))
 		result.earthboundDrain = LevelScaledValue{static_cast<int>(row["earthboundDrain"]["percentPerLevel"].Integer()),
 			static_cast<int>(row["earthboundDrain"]["percentPerLevel"].Integer()), static_cast<int>(row["earthboundDrain"]["maximumPercent"].Integer())};

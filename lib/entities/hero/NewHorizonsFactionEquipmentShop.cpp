@@ -48,14 +48,24 @@ void validateFactionEquipmentShop(const JsonNode & shop)
 
 bool requiresFactionEquipmentFormat(const JsonNode & rules)
 {
-	return rules.isStruct() && rules["warMachineShop"].isStruct()
-		&& rules["warMachineShop"].Struct().contains("inventoryByFaction");
+	if(!rules.isStruct())
+		return false;
+	const auto hasEquipmentDevelopment = [](const JsonNode & development)
+	{
+		return development.isStruct() && development["revisedSpecialties"].isStruct()
+			&& (development["revisedSpecialties"].Struct().contains("embalmer")
+				|| development["revisedSpecialties"].Struct().contains("defaultHeroRosterReplacements"));
+	};
+	if((rules["warMachineShop"].isStruct() && rules["warMachineShop"].Struct().contains("inventoryByFaction"))
+		|| hasEquipmentDevelopment(rules))
+		return true;
+	return rules["heroes"].isStruct() && hasEquipmentDevelopment(rules["heroes"]["newHorizons"]);
 }
 
 void validateFactionEquipmentSerialization(const JsonNode & rules, bool supported)
 {
 	if(!supported && requiresFactionEquipmentFormat(rules))
-		throw std::runtime_error("Faction equipment shops require the equipment save format");
+		throw std::runtime_error("Faction equipment rules require the equipment save format");
 }
 
 std::vector<ArtifactID> capabilityWarMachineShopInventory(const JsonNode & rules, FactionID faction)

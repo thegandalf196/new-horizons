@@ -17,6 +17,7 @@ struct ResidualLifeRules
 struct DLL_LINKAGE NecropolisCombatSpecialtyRules
 {
 	std::optional<ResidualLifeRules> residualLife;
+	std::optional<LevelScaledValue> embalmer;
 	std::optional<LevelScaledValue> earthboundDrain;
 	std::optional<LevelScaledValue> eternalServitude;
 	std::optional<LevelScaledValue> unyieldingBones;

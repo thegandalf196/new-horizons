@@ -98,3 +98,21 @@ TEST(NecropolisCombatRulesTest, CapturesOptionalRowsAndPreservesLevelOneBases)
 	const auto historical = newHorizonsHeroes::necropolisCombatSpecialtyRules(rules);
 	EXPECT_FALSE(historical.residualLife || historical.earthboundDrain || historical.eternalServitude || historical.unyieldingBones);
 }
+
+TEST(NecropolisCombatSpecialtiesTest, EmbalmerRowIsOptionalAndRejectsInvalidGrowth)
+{
+	JsonNode rules;
+	auto & row = rules["revisedSpecialties"]["embalmer"];
+	row["basePercent"].Integer() = 10;
+	row["percentPerLevel"].Integer() = 2;
+	row["maximumPercent"].Integer() = 50;
+	const auto parsed = newHorizonsHeroes::necropolisCombatSpecialtyRules(rules);
+	ASSERT_TRUE(parsed.embalmer);
+	EXPECT_EQ(parsed.embalmer->at(1), 10);
+	EXPECT_EQ(parsed.embalmer->at(21), 50);
+	EXPECT_FALSE(parsed.residualLife);
+	row["maximumPercent"].Integer() = 51;
+	EXPECT_THROW(newHorizonsHeroes::necropolisCombatSpecialtyRules(rules), std::runtime_error);
+	rules["revisedSpecialties"].Struct().erase("embalmer");
+	EXPECT_FALSE(newHorizonsHeroes::necropolisCombatSpecialtyRules(rules).embalmer);
+}

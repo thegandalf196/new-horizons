@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/FirstAidTreatment.h"
+#include "../../../lib/battle/NewHorizonsSupportEquipment.h"
+#include "../../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -57,9 +60,22 @@ protected:
 	}
 	CStack * tent = nullptr;
 	std::vector<CStack *> patients;
-	void prepare(bool triage = true, bool medic = false)
+	bool embalmerPolicy = true;
+	void mapLoaded(CMap * loaded) override
+	{
+		HeroCommandFixture::mapLoaded(loaded);
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(!embalmerPolicy)
+			heroes["revisedSpecialties"].Struct().erase("embalmer");
+		heroes.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+	}
+	void prepare(bool triage = true, bool medic = false, const char * heroID = nullptr,
+		const char * tentID = nullptr, const char * creature = "core:behemoth")
 	{
 		startGame();
+		if(heroID)
+			attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode(heroID)));
 		const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
 		attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.surgeon"});
@@ -67,17 +83,18 @@ protected:
 			? "new-horizons:warMachines.battlefieldMedic" : "new-horizons:warMachines.fieldWorkshop"});
 		if(triage)
 			attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.triage"});
-		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
+		const ArtifactID tentType = tentID ? ArtifactID(ArtifactID::decode(tentID)) : ArtifactID(ArtifactID::FIRST_AID_TENT);
+		giveArtifact(attackerSideHero, tentType, ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
 		for(int index = 0; index < 3; ++index)
-			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(index), creatureByName("core:behemoth"), 10));
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(index), creatureByName(creature), 10));
 		startBattle();
 		for(const auto & stack : battle()->stacks)
 			if(stack->unitSide() == BattleSide::ATTACKER)
 			{
 				if(stack->isFirstAidTent())
 					tent = stack.get();
-				else if(stack->creatureId() == creatureByName("core:behemoth"))
+				else if(stack->creatureId() == creatureByName(creature))
 					patients.push_back(stack.get());
 			}
 		ASSERT_NE(tent, nullptr);
@@ -175,6 +192,67 @@ TEST_F(FirstAidTriageTest, FieldWorkshopRepairDoesNotTriggerTriage)
 	const auto before = patients[0]->getAvailableHealth();
 	ASSERT_TRUE(treat(tent));
 	EXPECT_EQ(patients[0]->getAvailableHealth(), before);
+}
+
+TEST_F(FirstAidTriageTest, VulnaviaSpecialtyIsCapturedAndBoundToNecropolisPavilion)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:embalmersPavilion"));
+	for(const auto [level, bonus] : {std::pair{1, 10}, {2, 12}, {20, 48}, {21, 50}, {99, 50}})
+	{
+		attackerSideHero->level = level;
+		EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), bonus);
+	}
+	EXPECT_EQ(newHorizonsHeroes::residualLifeThreshold(attackerSideHero), 0);
+	EXPECT_EQ(newHorizonsHeroes::residualLifeLimit(attackerSideHero), 0);
+	const auto text = attackerSideHero->getSpecialtyPresentation();
+	EXPECT_EQ(text.name, "Embalmer");
+	EXPECT_NE(text.description.find("+50%"), std::string::npos);
+	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:septienna")));
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), 0);
+	EXPECT_GT(newHorizonsHeroes::residualLifeThreshold(attackerSideHero), 0);
+}
+TEST_F(FirstAidTriageTest, VulnaviaWithAbsentCaptureHasNoInstalledDefaultSpecialty)
+{
+	embalmerPolicy = false;
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:embalmersPavilion"));
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), 0);
+}
+TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveOtherFactionOrUniversalTents)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:hospitallerPavilion"));
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), 0);
+}
+TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveTheUniversalTent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia"));
+	EXPECT_EQ(newHorizonsEquipment::embalmerTreatmentPercent(attackerSideHero), 0);
+}
+TEST_F(FirstAidTriageTest, VulnaviaLeavesOrdinaryRepairOutputAndLivingPenaltyIntact)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:embalmersPavilion"));
+	attackerSideHero->level = 1;
+	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 150);
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 82);
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 41);
+}
+TEST_F(FirstAidTriageTest, VulnaviaMedicAndTriageShareCapturedSpecialtyWithoutRecursiveTreatment)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true, true, "new-horizons:vulnavia",
+		"new-horizons:embalmersPavilion", "core:boneDragon"));
+	attackerSideHero->level = 1;
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 165);
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 82);
+	for(auto * patient : patients)
+		injure(patient, patient->getMaxHealth() + 20);
+	const auto primary = battle()->battleGetFirstAidHealingPreview(tent, patients[0]);
+	const auto secondary = battle()->battleGetFirstAidHealingPreview(tent, patients[1], 50);
+	const auto firstBefore = patients[0]->getAvailableHealth();
+	const auto secondBefore = patients[1]->getAvailableHealth();
+	const auto thirdBefore = patients[2]->getAvailableHealth();
+	ASSERT_TRUE(treat(patients[0]));
+	EXPECT_EQ(patients[0]->getAvailableHealth() - firstBefore, primary.totalHealedHP());
+	EXPECT_EQ(patients[1]->getAvailableHealth() - secondBefore, secondary.totalHealedHP());
+	EXPECT_EQ(patients[2]->getAvailableHealth(), thirdBefore);
 }
 
 }

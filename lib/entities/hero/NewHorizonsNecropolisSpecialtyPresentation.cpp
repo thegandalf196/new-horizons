@@ -20,7 +20,18 @@ std::string necropolisPermilleText(int value)
 bool necropolisCombatPresentation(const std::string & key, const NecropolisCombatSpecialtyRules & rules,
 	int level, SpecialtyPresentation & result)
 {
-	if(key == "core:septienna" && rules.residualLife)
+	if(key == "new-horizons:vulnavia" && rules.embalmer)
+	{
+		const auto & row = *rules.embalmer;
+		result.name = "Embalmer";
+		result.description = "Vulnavia's equipped Embalmer's Pavilion gains +" + std::to_string(row.at(level))
+			+ "% direct treatment. The bonus starts at +" + std::to_string(row.base)
+			+ "% at hero level 1 and grows by " + std::to_string(row.perLevel)
+			+ " percentage points per further level, up to +" + std::to_string(row.maximum)
+			+ "%. It applies before wounds and casualty-restoration bonuses, including Triage and reduced activations. "
+			"The Pavilion's living-target penalty still applies. Repairs use the Pavilion's ordinary output.";
+	}
+	else if(key == "core:septienna" && rules.residualLife)
 	{
 		const auto & row = *rules.residualLife;
 		const int threshold = std::max(row.minimumDamagePerBuffer,

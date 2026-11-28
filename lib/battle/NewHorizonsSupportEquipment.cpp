@@ -4,6 +4,8 @@
 #include "../entities/artifact/CArtifact.h"
 #include "../entities/artifact/CArtifactInstance.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/CHero.h"
+#include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 
 FactionID newHorizonsEquipment::manufacture(const CGHeroInstance * hero, ArtifactPosition slot)
 {
@@ -11,4 +13,12 @@ FactionID newHorizonsEquipment::manufacture(const CGHeroInstance * hero, Artifac
 		return FactionID::NONE;
 	const auto * item = hero->getArt(slot);
 	return item ? item->getType()->manufacturingFaction() : FactionID::NONE;
+}
+
+int newHorizonsEquipment::embalmerTreatmentPercent(const CGHeroInstance * hero)
+{
+	if(manufacture(hero, ArtifactPosition::MACH3) != FactionID::NECROPOLIS)
+		return 0;
+	const auto * rules = newHorizonsHeroes::necropolisCombatRules(hero, "new-horizons:vulnavia");
+	return rules && rules->embalmer ? rules->embalmer->at(hero->level) : 0;
 }

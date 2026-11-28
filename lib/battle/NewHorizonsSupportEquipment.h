@@ -9,4 +9,6 @@ namespace newHorizonsEquipment
 {
 /// The item's manufacturing faction follows it through inventory exchanges.
 DLL_LINKAGE FactionID manufacture(const CGHeroInstance * hero, ArtifactPosition slot);
+/// Captured Vulnavia specialty applies only to an equipped Necropolis Pavilion.
+DLL_LINKAGE int embalmerTreatmentPercent(const CGHeroInstance * hero);
 }
