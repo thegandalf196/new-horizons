@@ -3,6 +3,7 @@
 #include "../../lib/battle/NewHorizonsHydraKeeper.h"
 #include "BattleFortressSpecialties.h"
 #include "../CGameHandler.h"
+#include "../../lib/CStack.h"
 #include "../../lib/combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
