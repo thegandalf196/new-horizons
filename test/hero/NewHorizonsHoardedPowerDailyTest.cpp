@@ -5,6 +5,7 @@
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
 #include "../../lib/filesystem/ResourcePath.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../server/CGameHandler.h"
