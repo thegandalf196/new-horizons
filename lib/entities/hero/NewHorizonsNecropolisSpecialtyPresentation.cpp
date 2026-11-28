@@ -123,13 +123,19 @@ bool resolveNecropolisSpecialtyPresentation(const CHero & hero, const JsonNode &
 		{
 			const int cap = std::min(row->maximumCapPercent, row->baseCapPercent + (level - 1) * row->capPercentPerLevel);
 			result.name = "Hoarded Power";
-			result.description = "Fixed Mana recovery that would overflow Nagash's maximum becomes Buffer Spell Points. "
-				"Includes daily recovery, Mysticism, Soul Drinker and other fixed recovery after victory. "
-				"Refilling to maximum grants no Buffer. Magic Spring and Arcane Reservoir keep their own grants. "
-				"His total Buffer from every source is capped at " + std::to_string(cap)
-				+ "% of maximum Mana, growing by " + std::to_string(row->capPercentPerLevel)
-				+ "% per further hero level to at most " + std::to_string(row->maximumCapPercent) + "%.";
-			result.summary = result.description;
+			result.summary = "Store excess daily and after-victory Mana recovery as Buffer Spell Points.";
+			result.description = "Each night, Nagash recovers missing Mana first. Any unused daily recovery becomes Buffer Spell Points, "
+				"even when he rests in a Mage Guild. Mysticism and fixed recovery after victory, including Soul Drinker, count. "
+				"A refill from a town or Magic Well adds no Buffer of its own. Magic Spring and Arcane Reservoir grants count toward the same cap.";
+			if(captured)
+			{
+				const int maximum = captured->manaLimit();
+				result.description += " With " + std::to_string(maximum) + " maximum Mana, he can store "
+					+ std::to_string(hoardedPowerCap(*row, level, maximum)) + " Buffer Spell Points.";
+			}
+			result.description += " The cap is " + std::to_string(cap) + "% of maximum Mana and grows by "
+				+ std::to_string(row->capPercentPerLevel) + " percentage point per further level, up to "
+				+ std::to_string(row->maximumCapPercent) + "%.";
 			return true;
 		}
 	}
