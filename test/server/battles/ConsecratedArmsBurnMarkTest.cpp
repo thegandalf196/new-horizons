@@ -21,14 +21,17 @@ class ConsecratedArmsBurnMarkTest : public HeroCommandFixture
 {
 protected:
 	bool specialtiesEnabled = true;
+	bool historicalFeatheredFeint = false;
 	CStack * source = nullptr;
 	CStack * recipient = nullptr;
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		// These interaction tests admit explicit captured abilities; shipped defaults
-		// omit these optional coefficients and correctly produce no effect.
+		// These interaction tests admit explicit captured abilities. Historical
+		// coefficient-driven marks remain distinct from B8's captured charge row.
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(historicalFeatheredFeint)
+			rules["revisedSpecialties"].Struct().erase("featheredFeint");
 		auto & policy = rules["additionalSpecialties"]["ordinaryCreatureSpecialties"];
 		for(const char * key : {"emberbrandDamagePercent", "consecratedTargetDefenseIgnorePercent",
 			"featheredFeintPhysicalReductionIgnorePercent"})
@@ -193,12 +196,40 @@ TEST_F(ConsecratedArmsBurnMarkTest, ResistedStrongerBurnPreservesAnExistingDiffe
 	EXPECT_EQ(preserved->front()->toJsonNode(), previous.toJsonNode());
 }
 
+TEST_F(ConsecratedArmsBurnMarkTest, RevisedFeatheredFeintWithoutOldCoefficientRemainsPreventable)
+{
+	specialtiesEnabled = false;
+	ASSERT_NO_FATAL_FAILURE(prepare("core:lorelei", "core:harpy"));
+	const auto & rules = attackerSideHero->getPrimaryGrowthRules();
+	ASSERT_TRUE(rules["revisedSpecialties"].Struct().contains("featheredFeint"));
+	ASSERT_FALSE(rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct()
+		.contains("featheredFeintPhysicalReductionIgnorePercent"));
+	ASSERT_GT(physicalHit(100), 0);
+	const auto healthAfterHit = recipient->getAvailableHealth();
+	const auto plan = marks::completedReturn(*battle(), *source, *recipient, true);
+	ASSERT_EQ(plan.add.size(), 1u);
+	EXPECT_EQ(plan.add.front().statusIdentity, "featheredFeintDenial");
+	EXPECT_EQ(plan.add.front().val, 1);
+	ASSERT_TRUE(plan.add.front().abilityDescriptor);
+	EXPECT_TRUE(plan.add.front().abilityDescriptor->interactions & creatureAbility::PREVENTABLE);
+	EXPECT_TRUE(publish(plan, 400));
+	EXPECT_FALSE(marks::hasMark(*recipient));
+	EXPECT_EQ(recipient->getAvailableHealth(), healthAfterHit);
+	EXPECT_FALSE(publish(plan, 30000));
+	EXPECT_TRUE(marks::hasMark(*recipient));
+	EXPECT_EQ(recipient->getAvailableHealth(), healthAfterHit);
+}
+
+
 class ConsecratedArmsCoordinatedMarkTest : public ConsecratedArmsBurnMarkTest,
 	public ::testing::WithParamInterface<bool>
 {
 protected:
 	void setupMark()
 	{
+		// Characterize the original coefficient policy, including its absence.
+		// The newer charged denial is independently entitled by its own row.
+		historicalFeatheredFeint = true;
 		prepare(GetParam() ? "core:ingham" : "core:lorelei", GetParam() ? "core:monk" : "core:harpy");
 	}
 	newHorizonsOrdinaryStrike::EffectPlan mark()
@@ -212,6 +243,7 @@ TEST_P(ConsecratedArmsCoordinatedMarkTest, MissingCapturedCoefficientProducesNoM
 {
 	specialtiesEnabled = false;
 	ASSERT_NO_FATAL_FAILURE(setupMark());
+	ASSERT_FALSE(attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"].Struct().contains("featheredFeint"));
 	const auto plan = mark();
 	EXPECT_TRUE(plan.add.empty());
 	EXPECT_TRUE(plan.remove.empty());
