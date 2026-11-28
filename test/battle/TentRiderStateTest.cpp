@@ -4,6 +4,20 @@
 #include "../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/serializer/CMemorySerializer.h"
+#include <limits>
+
+TEST(TentRiderState, PainReturnUsesOneStrongerSharedOutcomeAndSaturatesSafely)
+{
+	using namespace newHorizonsEquipment;
+	EXPECT_EQ(tentPainReturnDamage(0, 1900), 0);
+	EXPECT_EQ(tentPainReturnDamage(25, 1900), 4);
+	EXPECT_EQ(tentPainReturnDamage(std::numeric_limits<int64_t>::max(), std::numeric_limits<int64_t>::max()),
+		std::numeric_limits<int64_t>::max());
+	const TentFireShieldProfile profile{2000, 1900};
+	EXPECT_EQ(tentFireShieldReturnDamage(profile, 20, 100, 200, true), 20);
+	EXPECT_EQ(tentFireShieldReturnDamage(profile, 20, 0, 200, true), 3);
+	EXPECT_EQ(tentFireShieldReturnDamage(profile, 20, 0, 200, false), 0);
+}
 
 TEST(TentRiderState, PrototypeValuesKeepFractionalPercentagesUntilDamageResolution)
 {

@@ -8,6 +8,7 @@
 #include "BattleAttackInfo.h"
 #include "NewHorizonsCombatSkills.h"
 #include "../bonuses/BonusParameters.h"
+#include "../bonuses/BonusList.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
 #include <algorithm>
@@ -93,7 +94,7 @@ namespace
 {
 bool chosenPrimary(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	if(!attack.attacker || !attack.defender || !attack.physicalDamage || attack.secondaryAttack
+	if(!attack.attacker || !attack.defender || attack.secondaryAttack
 		|| attack.retaliation || attack.bracePreemptive || attack.cleaveDamagePercent > 0
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
 		return false;
@@ -105,11 +106,51 @@ bool chosenPrimary(const CBattleInfoCallback & battle, const BattleAttackInfo & 
 }
 int tentAttackPenetrationBasisPoints(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	return chosenPrimary(battle, attack) && attack.ordinaryAttackIndex == 0
+	return chosenPrimary(battle, attack) && attack.physicalDamage && attack.ordinaryAttackIndex == 0
 		? tentRiders(*attack.attacker).apothecaryBasisPoints : 0;
 }
 int tentAttackDamageBasisPoints(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
 	return chosenPrimary(battle, attack) ? tentRiders(*attack.attacker).yurtBasisPoints : 0;
+}
+
+int64_t tentPainReturnDamage(int64_t lost, int64_t rate)
+{
+	if(lost <= 0 || rate <= 0)
+		return 0;
+	const auto maximum = std::numeric_limits<int64_t>::max();
+	const auto whole = lost / 10000;
+	if(whole > maximum / rate)
+		return maximum;
+	const auto residue = lost % 10000;
+	const auto remainder = residue * (rate / 10000) + residue * (rate % 10000) / 10000;
+	const auto integral = whole * rate;
+	return integral > maximum - remainder ? maximum : integral + remainder;
+}
+
+TentFireShieldProfile captureTentFireShield(const battle::Unit & bearer)
+{
+	TentFireShieldProfile profile;
+	profile.equipmentBasisPoints = tentRiders(bearer).painReturnBasisPoints;
+	const auto script = ScriptID(ScriptID::decode("core:fireShield"));
+	for(const auto & bonus : *bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
+		BonusSubtypeID(script))))
+		if(!isTentRiderBonus(bonus.get()))
+			profile.ordinaryBasisPoints = std::max(profile.ordinaryBasisPoints, int64_t{bonus->val} * 100);
+	return profile;
+}
+
+int64_t tentFireShieldReturnDamage(const TentFireShieldProfile & profile, int64_t bodyLoss,
+	int64_t damageBeforeDefense, int64_t healthBeforeAttack, bool primary)
+{
+	const auto ordinary = tentPainReturnDamage(std::min(damageBeforeDefense, healthBeforeAttack), profile.ordinaryBasisPoints);
+	const auto equipment = primary ? tentPainReturnDamage(bodyLoss, profile.equipmentBasisPoints) : 0;
+	return std::max(ordinary, equipment);
+}
+
+int64_t tentFireShieldReturnDamage(const battle::Unit & bearer, int64_t bodyLoss,
+	int64_t damageBeforeDefense, int64_t healthBeforeAttack, bool primary)
+{
+	return tentFireShieldReturnDamage(captureTentFireShield(bearer), bodyLoss, damageBeforeDefense, healthBeforeAttack, primary);
 }
 }

@@ -6,6 +6,7 @@
 #include "../../../lib/battle/FirstAidTreatment.h"
 #include "../../../lib/battle/UnitShieldState.h"
 #include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -193,5 +194,68 @@ TEST_F(TentRiderTreatmentTest, FractionalSanctuaryUsesExactSharedSpellResistance
 	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&cast);
 	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, patient), before + 1020);
 }
+
+TEST_F(TentRiderTreatmentTest, YurtIncludesMagicalChosenAttacksWhileApothecaryRequiresPhysical)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shamansYurt"));
+	auto changed = patient->acquireState();
+	changed->tentRiders.yurtBasisPoints = 1700;
+	changed->tentRiders.apothecaryBasisPoints = 2200;
+	changed->tentRiders.beginNormal(false);
+	publish(*changed);
+	const auto enemies = battle()->battleGetUnitsIf([](const battle::Unit * unit)
+		{ return unit->alive() && unit->unitSide() == BattleSide::DEFENDER; });
+	ASSERT_FALSE(enemies.empty());
+	BattleAttackInfo attack(patient, enemies.front(), 0, true);
+	attack.physicalDamage = false;
+	EXPECT_EQ(newHorizonsEquipment::tentAttackDamageBasisPoints(*battle(), attack), 1700);
+	EXPECT_EQ(newHorizonsEquipment::tentAttackPenetrationBasisPoints(*battle(), attack), 0);
+	attack.ordinaryAttackIndex = 1;
+	EXPECT_EQ(newHorizonsEquipment::tentAttackDamageBasisPoints(*battle(), attack), 1700);
+	attack.retaliation = true;
+	EXPECT_EQ(newHorizonsEquipment::tentAttackDamageBasisPoints(*battle(), attack), 0);
+}
+
+class PainAltarBarrierTest : public HeroCommandFixture, public ::testing::WithParamInterface<int> {};
+TEST_P(PainAltarBarrierTest, AcceptedMeleeReturnsOnlyBodyHealthLossAndSpendsOnlyOnPositiveLoss)
+{
+	startGame();
+	const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
+	attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:painAltar")), ArtifactPosition::MACH3);
+	startBattle();
+	auto * shielded = addStack(BattleSide::ATTACKER, creatureByName("core:behemoth"), BattleHex(leftHex), 10);
+	auto * striking = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10);
+	ASSERT_NE(shielded, nullptr);
+	ASSERT_NE(striking, nullptr);
+	const battle::Unit * healer = nullptr;
+	for(const auto & stack : battle()->stacks)
+		if(stack->unitSide() == BattleSide::ATTACKER && stack->isFirstAidTent()) healer = stack.get();
+	ASSERT_NE(healer, nullptr);
+	blockRetaliation(striking);
+	forceMaximumDamage(striking);
+	beginCombat();
+	newHorizonsEquipment::applyTentRider(*gameHandler, *battle(), healer, shielded);
+	ASSERT_EQ(shielded->tentRiders.painReturnBasisPoints, 1900);
+	auto prepared = shielded->acquireState();
+	prepared->editHealth()->addTemporaryHitPoints(GetParam());
+	prepared->movedThisRound = true;
+	BattleUnitsChanged pack;
+	pack.battleID = BattleID(0);
+	UnitChanges update(shielded->unitId(), UnitChanges::EOperation::UPDATE);
+	update.data = prepared->save();
+	pack.changedStacks.push_back(std::move(update));
+	gameHandler->sendAndApply(pack);
+	const auto bodyBefore = shielded->getHealth().getCreatureHealthAvailable();
+	const auto attackerBefore = striking->getAvailableHealth();
+	ASSERT_TRUE(attack(striking, BattleHex(leftHex)));
+	const auto bodyLost = bodyBefore - shielded->getHealth().getCreatureHealthAvailable();
+	EXPECT_EQ(GetParam() == 100, bodyLost == 0);
+	const auto base = newHorizonsEquipment::tentPainReturnDamage(bodyLost, 1900);
+	const auto expected = SpellID(SpellID::FIRE_SHIELD).toSpell()->adjustRawDamage(shielded, striking, base);
+	EXPECT_EQ(attackerBefore - striking->getAvailableHealth(), expected);
+	EXPECT_EQ(shielded->tentRiders.painReturnBasisPoints, bodyLost > 0 ? 0 : 1900);
+}
+INSTANTIATE_TEST_SUITE_P(FullTemporaryBarrierAndPartialBodyLoss, PainAltarBarrierTest, ::testing::Values(100, 6));
 
 }

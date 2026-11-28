@@ -236,6 +236,7 @@ static AttackedTarget unitAboutToBeAttacked(const battle::Unit * unit)
 	AttackedTarget target;
 	target.unit = unit;
 	target.healthBeforeAttack = unit->getAvailableHealth();
+	target.temporaryHealthBeforeAttack = unit->getHealth().getTemporaryHitPoints();
 	return target;
 }
 
@@ -3887,7 +3888,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			manaLeech, attack.manaLeechSequenceSpent, frozenContext, frozenResolution,
 			attack.equipmentPoisonSpent,
 			!attack.counter && !attack.retaliation && !attack.brace && attack.preemptiveDamagePercent <= 0
-				&& !attack.cleaveFollowup && attack.attackIndex == 0 && !bat.spellLike()}, dreadCavalry);
+				&& !attack.cleaveFollowup && attack.attackIndex == 0 && physicalDamage && !bat.spellLike()}, dreadCavalry);
 	for(const BattleStackAttacked & hit : bat.bsa)
 	{
 		if(hit.armorerLastStandSide == BattleSide::NONE)
@@ -4478,6 +4479,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		? bsa.damageAmount * range.damageBeforeDefense.max / range.damage.max
 		: 0;
 	target.healthBeforeAttack = def->getAvailableHealth();
+	target.temporaryHealthBeforeAttack = def->getHealth().getTemporaryHitPoints();
 	payload.targets.push_back(target);
 	return range;
 }

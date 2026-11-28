@@ -6,6 +6,8 @@
 #include "../../spells/CSpell.h"
 #include "../../battle/NewHorizonsFrostMantle.h"
 #include "../../battle/CUnitState.h"
+#include "../../battle/BodyHealthLoss.h"
+#include "../../battle/NewHorizonsTentRiders.h"
 #include "../../bonuses/BonusParameters.h"
 #include "../../networkPacks/SetStackEffect.h"
 #include "../../networkPacks/PacksForClientBattle.h"
@@ -38,17 +40,6 @@ bool fireImmune(const battle::Unit & actor)
 			return true;
 	}
 	return false;
-}
-
-int64_t reflectedEquipmentDamage(int64_t lost, int64_t rate)
-{
-	const auto maximum = std::numeric_limits<int64_t>::max();
-	const auto whole = lost / 10000;
-	if(rate > 0 && whole > maximum / rate)
-		return maximum;
-	const auto remainder = (lost % 10000) * rate / 10000;
-	const auto integral = whole * rate;
-	return integral > maximum - remainder ? maximum : integral + remainder;
 }
 
 bool painEquipmentBonus(const Bonus & bonus)
@@ -88,8 +79,9 @@ void fireShield(const Context & context)
 	if(entry == context.payload.targets.end()) return;
 	const bool primary = !context.payload.targets.empty() && context.payload.targets.front().unit
 		&& context.payload.targets.front().unit->unitId() == bearer.unitId();
-	const int64_t actualLost = std::min(std::max<int64_t>(0, entry->damage),
-		std::max<int64_t>(0, entry->healthBeforeAttack));
+	const int64_t actualLost = battle::bodyHealthLoss(
+		std::min(std::max<int64_t>(0, entry->damage), std::max<int64_t>(0, entry->healthBeforeAttack)),
+		entry->temporaryHealthBeforeAttack);
 	int64_t equipmentRate = primary && actualLost > 0
 		&& context.parameters["equipmentTentRider"].isString()
 		&& context.parameters["equipmentTentRider"].String() == "painAltar"
@@ -112,18 +104,22 @@ void fireShield(const Context & context)
 		else
 			ordinaryRate = std::max(ordinaryRate, int64_t{bonus->val} * 100);
 	}
+	const bool adjacent = context.battle.isMeleeAttackPossible(attacker, &bearer);
+	// The accepted equipment melee hit can have Reach; the ordinary spell keeps
+	// its existing adjacency restriction.
+	const auto sharedBase = newHorizonsEquipment::tentFireShieldReturnDamage(bearer, actualLost,
+		adjacent ? entry->damageBeforeDefense : 0, entry->healthBeforeAttack, primary);
 	spendPainAltar(context, bearer, std::move(consumed));
-	if(!attacker->alive() || !context.battle.isMeleeAttackPossible(attacker, &bearer) || fireImmune(*attacker))
+	if(!attacker->alive() || fireImmune(*attacker))
 		return;
 	if(equipmentRate == 0 && context.parameters["equipmentTentRider"].isNull())
 		ordinaryRate = std::max(ordinaryRate, static_cast<int64_t>(number(context.parameters, "val")) * 100);
 	const auto * sourceSpell = spell("core:fireShield");
 	if(!sourceSpell) throw std::runtime_error("Unknown Fire Shield spell");
-	const double reflectable = std::min(static_cast<double>(entry->healthBeforeAttack), static_cast<double>(entry->damageBeforeDefense));
-	const long double ordinaryValue = std::floor(static_cast<long double>(reflectable) * ordinaryRate / 10000.0L);
-	const auto ordinaryDamage = ordinaryValue >= std::numeric_limits<int64_t>::max()
-		? std::numeric_limits<int64_t>::max() : static_cast<int64_t>(std::max(0.0L, ordinaryValue));
-	const auto base = std::max(ordinaryDamage, reflectedEquipmentDamage(actualLost, equipmentRate));
+	const auto ordinaryDamage = adjacent ? newHorizonsEquipment::tentPainReturnDamage(
+		std::min(entry->healthBeforeAttack, entry->damageBeforeDefense), ordinaryRate) : 0;
+	const auto base = std::max({sharedBase, ordinaryDamage,
+		newHorizonsEquipment::tentPainReturnDamage(actualLost, equipmentRate)});
 	const auto amount = adjustDamage(context, *sourceSpell, bearer, *attacker, base);
 	if(amount <= 0) return;
 	animation(context, bearer, "C05SPF0", "FIRESHIE", 1.0, true);

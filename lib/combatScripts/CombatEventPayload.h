@@ -27,6 +27,8 @@ struct DLL_LINKAGE AttackedTarget final : public scripting::ApiSerializable<Atta
 	int32_t killed = 0;
 	int64_t damageBeforeDefense = 0;
 	int64_t healthBeforeAttack = 0;
+	/// Native pre-hit receipt; temporary HP is excluded from equipment reflection.
+	int64_t temporaryHealthBeforeAttack = 0;
 
 	template<typename Serializer>
 	void serializeScript(Serializer & s)
