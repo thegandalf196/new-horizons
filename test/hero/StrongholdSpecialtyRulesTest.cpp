@@ -44,10 +44,13 @@ TEST(StrongholdSpecialtyRules, HistoricalCaptureKeepsConcussiveShot)
 	auto heroes = shippedHeroes();
 	heroes.Struct().erase("revisedSpecialties");
 	EXPECT_EQ(strongholdSpecialtyRules(heroes), StrongholdSpecialtyRules{});
-	// A 0.93.2 capture (format 1166 with the Castle and Rampart rows but no Staffbreaker) keeps it too.
+	// Removing only Yog's optional row preserves every unrelated Stronghold row.
 	auto withoutRow = shippedHeroes();
 	withoutRow["revisedSpecialties"].Struct().erase("staffbreaker");
-	EXPECT_EQ(strongholdSpecialtyRules(withoutRow), StrongholdSpecialtyRules{});
+	auto expected = strongholdSpecialtyRules(shippedHeroes());
+	expected.staffbreaker.reset();
+	EXPECT_EQ(strongholdSpecialtyRules(withoutRow), expected);
+	EXPECT_FALSE(strongholdSpecialtyRules(withoutRow).staffbreaker);
 	EXPECT_NO_THROW(validateRevisedSpecialtiesSerialization(withoutRow));
 }
 
