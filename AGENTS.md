@@ -247,7 +247,7 @@ and clean up automatically until usage is **about 65%**. Verify with `df` and
 resume the interrupted work. Keep the before/after readings and recovery
 instructions in private project storage.
 
-1. Inventory project-owned directories with `du -x -h --max-depth=1 "$path"`.
+1. Inventory project-owned directories with `du -x -h -d 1 "$path"`.
    Check the active build lock, processes and open files, launcher selections,
    symlinks and `git worktree list --porcelain` before changing a candidate.
 2. Prefer regenerable compiler objects, precompiled headers, stale compiler
