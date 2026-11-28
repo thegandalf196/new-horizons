@@ -445,7 +445,6 @@ set(lib_MAIN_SRCS
 	battle/FirstAidTreatment.cpp
 	battle/SpellGroupChronology.cpp
 	battle/FirstAidTargeting.cpp
-	battle/FirstAidTargeting.cpp
 	battle/VisibleHeroBonusQueries.cpp
 	battle/FocusFireQueries.cpp
 	battle/CBattleInfoEssentials.cpp
@@ -1609,7 +1608,6 @@ set(lib_MAIN_HEADERS
 	battle/HealingPreview.h
 	battle/FirstAidTreatment.h
 	battle/SpellGroupChronology.h
-	battle/FirstAidTargeting.h
 	battle/FirstAidTargeting.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h
