@@ -367,6 +367,9 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
+		// Neutral competition below is explicitly based on the current Orders.
+		if(neutralizeCommandEffects)
+			useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(loaded);
 		if(useLegacyMagicRules)
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
