@@ -156,7 +156,7 @@ ACTIVE_PERKS = {
     "new-horizons:warMachines.masterGunner",
     "new-horizons:warMachines.surgeon",
     "new-horizons:warMachines.piercingBolts",
-    "new-horizons:warMachines.fortificationEngineer",
+    "new-horizons:warMachines.triage",
     "new-horizons:warMachines.counterBattery",
     "new-horizons:warMachines.battlefieldMedic",
     "new-horizons:spellcraft.counterpressure",

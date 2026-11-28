@@ -79,7 +79,9 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
+		// Old saves retain the tower perk captured before Expert Triage replaced it.
+		JsonNode perkRules(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		perkRules.setOverrideFlag(true);
 		if(!setPerkActive(perkRules, warMachinesSkillId, surgeonPerkId)
 			|| !setPerkActive(perkRules, warMachinesSkillId, piercingBoltsPerkId)
 			|| !setPerkActive(perkRules, warMachinesSkillId, fortificationEngineerPerkId))
