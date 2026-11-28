@@ -70,17 +70,31 @@ TEST_F(DungeonCreatureSpecialtyTest, FeatheredFeintChargesFollowDifferentFriendl
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:lorelei", 10));
 	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * harpy = place(BattleSide::ATTACKER, "core:harpy", BattleHex(4, 5), 20, 1000);
+	auto * harpy = place(BattleSide::ATTACKER, "core:harpy", BattleHex(7, 4), 20, 1000);
 	auto * trog = place(BattleSide::ATTACKER, "core:troglodyte", BattleHex(6, 5), 100, 500);
 	auto * victim = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 5), 500, 100);
 	ASSERT_TRUE(harpy && trog && victim);
+	const auto forecast = [&](const BattleAttackInfo & attack)
+	{
+		DamageEstimation retaliation;
+		battle()->battleEstimateDamage(attack, &retaliation);
+		return retaliation.damage;
+	};
+	BattleAttackInfo same(harpy, victim, 0, false), other(trog, victim, 0, false);
+	EXPECT_GT(forecast(other).max, 0);
 	auto plan = newHorizonsCoordinatedMarks::completedReturn(*battle(), *harpy, *victim, true);
 	ASSERT_EQ(plan.add.size(), 1u);
 	EXPECT_EQ(plan.add.front().val, 2);
 	applyPlan(plan);
-	BattleAttackInfo same(harpy, victim, 0, false), other(trog, victim, 0, false);
 	EXPECT_FALSE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), same));
 	EXPECT_TRUE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), other));
+	const auto marked = victim->getExportedBonusList().toJsonNode();
+	const auto counters = victim->counterAttacks.available();
+	EXPECT_EQ(forecast(other).min, 0);
+	EXPECT_EQ(forecast(other).max, 0);
+	EXPECT_GT(forecast(same).max, 0);
+	EXPECT_EQ(victim->getExportedBonusList().toJsonNode(), marked);
+	EXPECT_EQ(victim->counterAttacks.available(), counters);
 	EXPECT_EQ(newHorizonsCoordinatedMarks::physicalProtectionIgnorePercent(*battle(), other), 0);
 	plan.target = victim->unitId();
 	plan.remove = newHorizonsCoordinatedMarks::consumed(*battle(), other);
@@ -89,11 +103,13 @@ TEST_F(DungeonCreatureSpecialtyTest, FeatheredFeintChargesFollowDifferentFriendl
 	EXPECT_EQ(plan.add.front().val, 1);
 	applyPlan(plan);
 	EXPECT_TRUE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), other));
+	EXPECT_EQ(forecast(other).max, 0);
 	plan.remove = newHorizonsCoordinatedMarks::consumed(*battle(), other);
 	plan.add = newHorizonsCoordinatedMarks::remaining(*battle(), other);
 	EXPECT_TRUE(plan.add.empty());
 	applyPlan(plan);
 	EXPECT_FALSE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), other));
+	EXPECT_GT(forecast(other).max, 0);
 }
 TEST_F(DungeonCreatureSpecialtyTest, ToxicStingHasAcceptedLevelScalingAndHistoricalFallback)
 {
@@ -149,4 +165,53 @@ TEST_F(DungeonCreatureSpecialtyTest, FeatheredFeintExpiresAtTheNextAuthoritative
 	}
 	ASSERT_EQ(battle()->battleGetRound(), round + 1);
 	EXPECT_FALSE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), allied));
+}
+
+TEST_F(DungeonCreatureSpecialtyTest, FeatheredFeintPreviewKeepsUnmarkedCountersAndBraceDamage)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:lorelei", 10));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * harpy = place(BattleSide::ATTACKER, "core:harpy", BattleHex(7, 4), 20, 1000);
+	auto * actor = place(BattleSide::ATTACKER, "core:troglodyte", BattleHex(6, 5), 100, 500);
+	auto * marked = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 5), 500, 100);
+	auto * unmarked = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(5, 5), 500, 100);
+	ASSERT_TRUE(harpy && actor && marked && unmarked);
+	BattleAttackInfo brace(marked, actor, 0, false);
+	brace.bracePreemptive = true;
+	const auto beforeBrace = battle()->battleEstimateDamage(brace);
+	const auto plan = newHorizonsCoordinatedMarks::completedReturn(*battle(), *harpy, *marked, true);
+	ASSERT_EQ(plan.add.size(), 1u);
+	applyPlan(plan);
+	DamageEstimation counter;
+	battle()->battleEstimateDamage(BattleAttackInfo(actor, unmarked, 0, false), &counter);
+	EXPECT_GT(counter.damage.max, 0);
+	EXPECT_FALSE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), brace));
+	const auto afterBrace = battle()->battleEstimateDamage(brace);
+	EXPECT_GT(afterBrace.damage.max, 0);
+	EXPECT_EQ(afterBrace.damage.min, beforeBrace.damage.min);
+	EXPECT_EQ(afterBrace.damage.max, beforeBrace.damage.max);
+
+	auto expired = plan;
+	expired.remove = expired.add;
+	expired.add.front().turnsRemain = 0;
+	applyPlan(expired);
+	battle()->battleEstimateDamage(BattleAttackInfo(actor, marked, 0, false), &counter);
+	EXPECT_GT(counter.damage.max, 0);
+}
+
+TEST_F(DungeonCreatureSpecialtyTest, HistoricalFeatheredFeintPreviewRetainsOrdinaryCounter)
+{
+	stripped = {"featheredFeint"};
+	ASSERT_NO_FATAL_FAILURE(specialist("core:lorelei", 10));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * harpy = place(BattleSide::ATTACKER, "core:harpy", BattleHex(7, 4), 20, 1000);
+	auto * actor = place(BattleSide::ATTACKER, "core:troglodyte", BattleHex(6, 5), 100, 500);
+	auto * victim = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 5), 500, 100);
+	ASSERT_TRUE(harpy && actor && victim);
+	applyPlan(newHorizonsCoordinatedMarks::completedReturn(*battle(), *harpy, *victim, true));
+	const BattleAttackInfo attack(actor, victim, 0, false);
+	EXPECT_FALSE(newHorizonsCoordinatedMarks::deniesRetaliation(*battle(), attack));
+	DamageEstimation counter;
+	battle()->battleEstimateDamage(attack, &counter);
+	EXPECT_GT(counter.damage.max, 0);
 }

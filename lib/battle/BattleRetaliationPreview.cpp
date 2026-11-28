@@ -7,6 +7,7 @@
 #include "CUnitState.h"
 #include "NewHorizonsArmorer.h"
 #include "NewHorizonsParalyzingGaze.h"
+#include "NewHorizonsCoordinatedMarks.h"
 
 DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInfo & bai, DamageEstimation * retaliationDmg) const
 {
@@ -32,6 +33,9 @@ DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInf
 		&& !isMeleeAttackPossible(bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos);
 	if(blocked || bai.attacker->isInvincible() || distantReach
 		|| battleMeleeApproach::isLongWeaponAttack(*this, bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos))
+		return ret;
+	if(bai.defender->mayHaveBonusType(BonusType::NONE)
+		&& newHorizonsCoordinatedMarks::deniesRetaliation(*this, bai))
 		return ret;
 
 	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll)
