@@ -7,6 +7,7 @@
 #include "PhysicalStrikeProjection.h"
 #include "SearchBudget.h"
 #include "../../lib/battle/BattleAttackInfo.h"
+#include "../../lib/battle/NewHorizonsArmorer.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 namespace stormHeraldAI
 {
