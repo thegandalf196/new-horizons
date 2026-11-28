@@ -36,5 +36,5 @@ DLL_LINKAGE int ordinaryCreatureDamageMultiplier(const CBattleInfoCallback & bat
 DLL_LINKAGE int ordinaryCreatureAttackPercent(const CGHeroInstance * hero, const BattleAttackInfo & attack);
 DLL_LINKAGE int ordinaryCreatureRetaliationPercent(const CGHeroInstance * hero, const BattleAttackInfo & attack);
 DLL_LINKAGE bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const JsonNode & development,
-	SpecialtyPresentation & result);
+	SpecialtyPresentation & result, int displayedLevel = 1);
 }

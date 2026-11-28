@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "StormHeraldProjection.h"
 #include "SearchBudget.h"
 #include "../../lib/ScopeGuard.h"
 #include "MovementExchangeTiming.h"
@@ -596,7 +597,8 @@ float BattleExchangeVariant::trackAttackWithSelectedDamage(
 	SelectedProbeDamage::Evaluation ordinaryHit(attacker, defender, hb, damageCache,
 		shooting, evaluateOnly, protectIntercepted, probeTiming, mainProbeAdmission,
 		produced, selected, reused, reusedScore);
-	int64_t attackDamage = ordinaryHit.damage();
+	const auto stormHerald = stormHeraldAI::prepare(*hb, projectedAttack);
+	int64_t attackDamage = stormHerald.active ? stormHerald.primaryDamage : ordinaryHit.damage();
 	const auto attackLastStand = AttackPreviewHitContext::resolveUnspentLastStand(*hb, projectedAttack, defender.get(), attackDamage);
 	attackDamage = attackLastStand.first.damageToApply;
 	const auto attackDamageProvenance = battleAIDamageProvenance(
@@ -609,6 +611,7 @@ float BattleExchangeVariant::trackAttackWithSelectedDamage(
 	const int64_t actualDamage = projectedAttackDamage.appliedDamage;
 	const auto primaryBodyHealthLoss = newHorizonsCreatureBurn::bodyHealthLoss(actualDamage, defender->getHealth().getTemporaryHitPoints());
 	float defenderDamageReduce = ordinaryHit.damageReduce(projectedAttackDamage.healthLoss);
+	if(evaluateOnly && stormHerald.active) defenderDamageReduce += stormHeraldAI::value(stormHerald, projectedAttack, hb, damageCache);
 	float attackerDamageReduce = 0;
 	std::vector<petrifyingBloodAI::Pending> localBloodSequence;
 	auto & petrifyingBloodPending = bloodSequence ? *bloodSequence : localBloodSequence;
@@ -676,6 +679,13 @@ float BattleExchangeVariant::trackAttackWithSelectedDamage(
 		if(actualDamage > 0)
 			projectNoQuarterAfterHit(*hb, projectedAttack, *defender);
 		hb->recordBloodrageTransition(defender, defenderWasAlive);
+		if(stormHerald.active)
+		{
+			const auto chain = stormHeraldAI::apply(stormHerald, projectedAttack, hb, damageCache, tactics);
+			defenderDamageReduce += chain.damageReduce;
+			if(isOurAttack) dpsScore.enemyDamageReduce += chain.damageReduce;
+			else dpsScore.ourDamageReduce += chain.damageReduce;
+		}
 		tactics.finish(projectedAttack.attacker->unitId());
 		hb->projectFortuneStrike(projectedAttack, {{defender->unitId(), actualDamage}}, attacker.get(),
 			defenderWasAlive && !defender->alive() && hb->battleMatchOwner(attacker.get(), defender.get()),

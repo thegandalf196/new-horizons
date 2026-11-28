@@ -76,6 +76,7 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	// attack being weighed reads the same as one being dealt
 	p.payload.attackerHex = info.attackerPos.isValid() ? info.attackerPos : info.attacker->getPosition();
 	p.payload.defenderHex = info.defenderPos.isValid() ? info.defenderPos : info.defender->getPosition();
+	p.payload.sampledBaseDamage = info.sampledBaseDamage;
 	p.payload.chargeDistance = info.chargeDistance;
 	p.payload.shooting = info.shooting;
 	p.payload.physicalDamage = info.physicalDamage;

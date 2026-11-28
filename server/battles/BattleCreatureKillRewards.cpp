@@ -29,8 +29,10 @@ void recordHostileKills(const CBattleInfoCallback & battle, const battle::Unit &
 void publishStrike(CGameHandler & handler, const CBattleInfoCallback & battle, BattleAttack & attack, bool harvested)
 {
 	handler.sendAndApply(attack);
-	if(!harvested)
-		return;
+	if(harvested) publishHarvest(handler, battle, attack);
+}
+void publishHarvest(CGameHandler & handler, const CBattleInfoCallback & battle, const BattleAttack & attack)
+{
 	const auto * actor = battle.battleGetUnitByID(attack.stackAttacking);
 	const auto * resurrection = SpellID(SpellID::RESURRECTION).toSpell();
 	if(!actor || !resurrection)

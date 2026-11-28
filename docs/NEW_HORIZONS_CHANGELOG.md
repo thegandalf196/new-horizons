@@ -7,6 +7,17 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.11
+
+Conflux heroes receive revised specialties and starting profiles.
+
+- Aenain's Storm Herald makes Air Elementals shooters and chains Air and Storm Elemental shots through enemy stacks. Ciele's Avlee's Gift strengthens Pixies and Sprites. Inteus's Child of Flame gives Firebirds Rebirth and improves the Phoenix share.
+- Brissa's Battle-Tested grants permanent Spell Power after victories within a hero-level cap. Gelare's Wise Benefactor grants Gold for newly learned spells, and Grindan's Gold Nose improves Gold piles.
+- Luna's Wall of Flame extends Fire Wall and improves its Spell Power damage. Labetha's Earthsinger strengthens Earthquake and Quicksand and keeps victims in her Quicksand longer.
+- Earthshaper, Stonecaller, Undertow, Rising Tide and Living Inferno receive their accepted scaling. Prismatic Screen, Prismatic Vanguard and Emberbrand use their accepted coefficients.
+- Kalt starts with Magma Weapons, Fiur with Pursuit, Inteus with Elemental Conduit, Ciele with Cryomancer, Brissa with Stormcaller, Gelare with Scholar and Grindan with Supervisor.
+- Brissa starts with Lightning Bolt, Ciele with Ice Bolt, Labetha with Earthquake, Inteus with Fireball and Aenain with Regeneration.
+
 ## 0.94.0-beta.10
 
 Fortress heroes receive revised specialties and starting profiles.

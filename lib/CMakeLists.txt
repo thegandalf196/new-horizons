@@ -223,6 +223,7 @@ set(lib_MAIN_SRCS
 	battle/HeroCommandCoefficientQueries.cpp
 	battle/BattleInfo.cpp
 	battle/BattleOrderPresence.cpp
+	battle/AttackBaseDamageRoll.cpp
 	battle/BattleDamageSampling.cpp
 	battle/ArcaneInspirationRules.cpp
 	battle/ArcaneInspirationEffects.cpp
@@ -284,6 +285,7 @@ set(lib_MAIN_SRCS
 	battle/StrongholdArmyCasualties.cpp
 	battle/NewHorizonsForestAmbushState.cpp
 	battle/NewHorizonsPetrifyingBlood.cpp
+	battle/NewHorizonsConfluxCombatSpecialties.cpp
 	battle/NewHorizonsLivingInferno.cpp
 		battle/DreadCavalryState.cpp
 		battle/NewHorizonsDreadCavalry.cpp
@@ -304,6 +306,8 @@ set(lib_MAIN_SRCS
 		entities/hero/NewHorizonsFortressSpecialties.cpp
 	entities/hero/NewHorizonsFortressAdventureSpecialties.cpp
 		entities/hero/NewHorizonsFortressSerialization.cpp
+		entities/hero/NewHorizonsConfluxSpellSpecialties.cpp
+		entities/hero/NewHorizonsConfluxSpecialties.cpp
 		entities/hero/NewHorizonsAcademySpecialtyPresentation.cpp
 		entities/hero/NewHorizonsStrongholdSpecialties.cpp
 		entities/hero/NewHorizonsStrongholdLevelScaling.cpp
@@ -401,6 +405,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsIronAndShadow.cpp
 	battle/NewHorizonsHydraKeeper.cpp
 	battle/NewHorizonsWindWitch.cpp
+	battle/NewHorizonsEarthsinger.cpp
 	battle/NewHorizonsSoulChain.cpp
 	battle/NewHorizonsBattlecraft.cpp
 	battle/NewHorizonsDiscipline.cpp
@@ -745,6 +750,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsDungeonSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsStrongholdExtendedPresentation.cpp
 	entities/hero/NewHorizonsFortressSpecialtyPresentation.cpp
+	entities/hero/NewHorizonsConfluxSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsRetainedSpecialtyArtwork.cpp
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
@@ -799,6 +805,8 @@ set(lib_MAIN_SRCS
 
 	gameState/CGameStateSpecialtyPreflight.cpp
 	gameState/CGameState.cpp
+	gameState/SpellLearningState.cpp
+	gameState/SpellLearningState.h
 	gameState/NativePilotAdmission.cpp
 	gameState/MapObjectInitialization.cpp
 	gameState/CGameStateCampaign.cpp
@@ -874,6 +882,8 @@ set(lib_MAIN_SRCS
 	mapObjects/NewHorizonsHeroUpgrade.cpp
 	mapObjects/HeroManaRegeneration.cpp
 	entities/hero/NewHorizonsHoardedPower.cpp
+	mapObjects/HeroBattleTested.cpp
+	entities/hero/NewHorizonsConfluxAdventureSpecialties.cpp
 	mapObjects/HeroScholar.cpp
 	mapObjects/HeroLearningState.cpp
 	mapObjects/HeroPrimarySkill.cpp
@@ -1388,6 +1398,7 @@ set(lib_MAIN_HEADERS
 	battle/AutocombatPreferences.h
 	battle/BattleAction.h
 	battle/BattleDisplacementCause.h
+	battle/AttackBaseDamageRoll.h
 	battle/BattleAttackInfo.h
 	battle/BattleHex.h
 	battle/GateDrawbridgeFootprint.h
@@ -1440,6 +1451,7 @@ set(lib_MAIN_HEADERS
 	battle/StaffbreakerState.h
 	battle/NewHorizonsForestAmbushState.h
 	battle/NewHorizonsPetrifyingBlood.h
+	battle/NewHorizonsConfluxCombatSpecialties.h
 	battle/NewHorizonsLivingInferno.h
 		battle/DreadCavalryState.h
 		battle/NewHorizonsDreadCavalry.h
@@ -1464,6 +1476,9 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsFortressAdventureSpecialties.h
 		entities/hero/NewHorizonsFortressSerialization.h
 		entities/hero/NewHorizonsFortressSpecialtyPresentation.h
+		entities/hero/NewHorizonsConfluxSpellSpecialties.h
+		entities/hero/NewHorizonsConfluxSpecialties.h
+	entities/hero/NewHorizonsConfluxSpecialtyPresentation.h
 		entities/hero/NewHorizonsGenieSage.h
 	battle/NewHorizonsSoulHarvest.h
 	battle/NewHorizonsOrdinaryStrike.h
@@ -1530,6 +1545,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsIronAndShadow.h
 	battle/NewHorizonsHydraKeeper.h
 	battle/NewHorizonsWindWitch.h
+	battle/NewHorizonsEarthsinger.h
 	battle/NewHorizonsSoulChain.h
 	battle/NewHorizonsPuppetMaster.h
 	battle/NewHorizonsBattlecraft.h
@@ -1863,6 +1879,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsInfernoAdventureSpecialties.h
 	entities/hero/NewHorizonsHoardedPower.h
 	entities/hero/NewHorizonsDungeonAdventureSpecialties.h
+	entities/hero/NewHorizonsConfluxAdventureSpecialties.h
 	mapObjects/CGTownInstance.h
 	mapObjects/NewHorizonsSage.h
 	mapObjects/NewHorizonsRecruitersContacts.h

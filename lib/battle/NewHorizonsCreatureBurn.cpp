@@ -116,9 +116,12 @@ int32_t damageBudget(int64_t actualBodyHealthLoss, int percent)
 {
 	if(actualBodyHealthLoss <= 0 || percent <= 0)
 		return 0;
-	if(percent > 100)
+	if(percent > 1000000)
 		throw std::invalid_argument("Invalid ordinary creature burn percentage");
-	const int64_t scaled = actualBodyHealthLoss / 100 * percent + actualBodyHealthLoss % 100 * percent / 100;
+	const int64_t whole = actualBodyHealthLoss / 100;
+	if(whole > std::numeric_limits<int32_t>::max() / percent)
+		return std::numeric_limits<int32_t>::max();
+	const int64_t scaled = whole * percent + actualBodyHealthLoss % 100 * percent / 100;
 	return static_cast<int32_t>(std::clamp<int64_t>(scaled, 1, std::numeric_limits<int32_t>::max()));
 }
 bool eligible(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)

@@ -23,6 +23,8 @@ bool BattleStacksController::shouldAttackFacingRight(const CStack * attacker, co
 void BattleStacksController::stackAttacking( const StackAttackInfo & info )
 {
 	owner.checkForAnimations();
+	if(stageRangedChainHop(info))
+		return;
 	stageAerialExcursion(info);
 
 	auto attacker    = info.attacker;

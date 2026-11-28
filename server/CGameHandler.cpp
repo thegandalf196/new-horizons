@@ -1766,22 +1766,19 @@ void CGameHandler::heroExchange(ObjectInstanceID hero1, ObjectInstanceID hero2)
 }
 
 
-void CGameHandler::addPariahMirrors(ChangeSpells & pack)
-{
-	const auto * hero = pack.learn ? gameInfo().getHero(pack.hid) : nullptr;
-	if(!hero)
-		return;
-	for(const auto & spell : newHorizonsHeroes::pariahMirrorSpells(*hero, pack.spells, getRandomGenerator()))
-		pack.spells.insert(spell);
-}
-
 void CGameHandler::sendAndApply(CPackForClient & pack)
 {
-	// Pariah: every learning path reaches the hero through one of these packets.
-	if(auto * learned = dynamic_cast<ChangeSpells *>(&pack))
-		addPariahMirrors(*learned);
-	else if(auto * results = dynamic_cast<BattleResultsApplied *>(&pack))
-		addPariahMirrors(results->learnedSpells);
+	// Every teaching path, including nested battle results, shares this preparation.
+	ChangeSpells * teaching = dynamic_cast<ChangeSpells *>(&pack);
+	if(auto * results = dynamic_cast<BattleResultsApplied *>(&pack))
+		teaching = &results->learnedSpells;
+	std::optional<PlayerColor> learningGoldOwner;
+	if(teaching)
+	{
+		prepareSpellLearning(*teaching);
+		if(teaching->learningGoldReward > 0)
+			learningGoldOwner = gameInfo().getHero(teaching->hid)->getOwner();
+	}
 	// Validate captured policy before applyPack broadcasts and then applies the packet.
 	if(const auto * start = dynamic_cast<const BattleStart *>(&pack))
 	{
@@ -1944,6 +1941,8 @@ void CGameHandler::sendAndApply(CPackForClient & pack)
 	}
 
 	gameServer().applyPack(pack);
+	if(learningGoldOwner)
+		checkVictoryLossConditionsForPlayer(*learningGoldOwner);
 	for(const auto & [heroId, before] : archivistBefore)
 	{
 		const auto * hero = gameInfo().getHero(heroId);

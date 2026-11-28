@@ -65,6 +65,7 @@ set(Nullkiller2_SRCS
 		Engine/DeepDecomposer.cpp
 		Engine/PriorityEvaluator.cpp
 		Engine/AdventureSpecialtyRewards.cpp
+		Engine/ConfluxAdventureRewards.cpp
 		Engine/SkillRewardEvaluator.cpp
 		Engine/ResourceTrader.cpp
 		Analyzers/DangerHitMapAnalyzer.cpp
@@ -178,6 +179,7 @@ set(Nullkiller2_HEADERS
 		Engine/DeepDecomposer.h
 		Engine/PriorityEvaluator.h
 		Engine/AdventureSpecialtyRewards.h
+		Engine/ConfluxAdventureRewards.h
 		Engine/ResourceTrader.h
 		Analyzers/DangerHitMapAnalyzer.h
 		Analyzers/BuildAnalyzer.h

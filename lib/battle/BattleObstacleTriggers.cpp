@@ -1,5 +1,6 @@
 /* Part of VCMI. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
+#include "NewHorizonsEarthsinger.h"
 #include "CBattleInfoCallback.h"
 #include "CObstacleInstance.h"
 #include "Unit.h"
@@ -117,7 +118,10 @@ bool CBattleInfoCallback::handleObstacleTriggersForUnitWithObstacles(ServerCallb
 			return false;
 
 		if(obstacle->stopsMovement() && !unit.hasBonusOfType(BonusType::FLYING))
+		{
+			if(spellObstacle) newHorizonsEarthsinger::trap(server, *this, *spellObstacle, unit);
 			movementStopped = true;
+		}
 	}
 
 	return unit.alive() && !movementStopped;

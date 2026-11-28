@@ -35,9 +35,12 @@ set(vcmiservercommon_SRCS
 		battles/NewHorizonsSerpentsEmbrace.cpp
 	battles/BattleLastStandDamage.cpp
 	battles/BattlePrimaryStrikeAftermath.cpp
+	battles/BattlePrimaryAftermathPublication.cpp
+	battles/BattlePrimaryAftermathPublication.h
 	battles/BattleSpecialtyProcs.cpp
 	battles/BattleSpecialtyAttackControllers.cpp
 	battles/BattleSpecialtyAttackControllers.h
+	battles/BattleStormHerald.cpp
 	battles/BattleRangedAttack.cpp
 	battles/BattleRelentlessBarrage.cpp
 	battles/BattleVolleyCommand.cpp
@@ -53,6 +56,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleInfernoRewards.h
 	battles/StrongholdVictoryRewards.cpp
 	battles/StrongholdVictoryRewards.h
+	battles/ConfluxVictoryRewards.cpp
+	battles/ConfluxVictoryRewards.h
 	battles/BattleRampartSpecialtyCasts.h
 	battles/BattleInfernoSpecialtyCasts.h
 	battles/BattleDungeonRewards.h
@@ -108,6 +113,7 @@ set(vcmiservercommon_SRCS
 		processors/TurnOrderProcessor.cpp
 
 		CGameHandler.cpp
+		SpellLearningRewards.cpp
 		CreatureRecruitment.cpp
 		CreatureRewardTransfer.cpp
 		NeutralMonsterPopulation.cpp
