@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CastleSpecialtyFixture.h"
+#include "BattleStartSnapshotFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
@@ -8,6 +9,7 @@
 #include "../../../lib/battle/NewHorizonsIronAndShadow.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/spells/NewHorizonsMindtap.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -31,6 +33,23 @@ protected:
 		ASSERT_TRUE(active && enemy);
 		ASSERT_NO_FATAL_FAILURE(beginCombat());
 		ASSERT_NO_FATAL_FAILURE(activate(active));
+	}
+	std::vector<Bonus> ironShadowMarks() const
+	{
+		std::vector<Bonus> result;
+		const auto bonuses = enemy->getBonusesOfType(BonusType::NONE);
+		for(const auto & bonus : *bonuses)
+			if(bonus->stacking == "new-horizons:dungeon-specialty:iron-and-shadow")
+				result.push_back(*bonus);
+		return result;
+	}
+	void replaceIronShadow(const Bonus & mark)
+	{
+		SetStackEffect packet;
+		packet.battleID = BattleID(0);
+		packet.toRemove.emplace_back(enemy->unitId(), ironShadowMarks());
+		packet.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{mark});
+		gameHandler->sendAndApply(packet);
 	}
 	void expectAcceptedEnemyMindtap(bool known, bool captured)
 	{
@@ -191,6 +210,114 @@ TEST_F(DungeonSpellSpecialtiesTest, DarkstornMarksOnlyEnemyPhysicalDamageUntilRo
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), attack), 1.19);
 	attack.physicalDamage = false;
 	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), attack), 1.0);
+}
+
+TEST_F(DungeonSpellSpecialtiesTest, IronShadowPacketRoundtripPreservesOwnerAndFinalizedDamage)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:darkstorn", 10));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::CURSE, "new-horizons:shadowMagic"));
+	auto * eye = place(BattleSide::ATTACKER, "core:evilEye", BattleHex(3, 4), 25, 500);
+	ASSERT_TRUE(eye && eye->isShooter());
+	const BattleAttackInfo physical(eye, enemy, 0, true);
+	const auto baseline = battle()->calculateDmgRange(physical);
+	ASSERT_TRUE(submit(spellAt(BattleSide::ATTACKER, SpellID::CURSE, enemy)));
+	const auto marks = ironShadowMarks();
+	ASSERT_EQ(marks.size(), 1u);
+	EXPECT_EQ(marks.front().spellCasterOwner, attackerSideHero->getOwner());
+	EXPECT_EQ(marks.front().bonusOwner, PlayerColor::CANNOT_DETERMINE);
+	const auto native = battle()->calculateDmgRange(physical);
+	EXPECT_GT(native.damage.min, baseline.damage.min);
+	EXPECT_GT(native.damage.max, baseline.damage.max);
+	SetStackEffect outgoing;
+	outgoing.battleID = BattleID(0);
+	outgoing.toAdd.emplace_back(enemy->unitId(), marks);
+	for(const auto version : {ESerializationVersion::NEW_HORIZONS_NECROPOLIS_SPECIALTIES,
+		ESerializationVersion::CURRENT})
+	{
+		CMemorySerializer wire;
+		wire.oser.version = wire.iser.version = version;
+		ASSERT_NO_THROW(wire.oser & outgoing);
+		SetStackEffect incoming;
+		ASSERT_NO_THROW(wire.iser & incoming);
+		ASSERT_EQ(incoming.toAdd.size(), 1u);
+		ASSERT_EQ(incoming.toAdd.front().second.size(), 1u);
+		const auto & decoded = incoming.toAdd.front().second.front();
+		EXPECT_EQ(decoded.spellCasterOwner, attackerSideHero->getOwner());
+		EXPECT_EQ(decoded.turnsRemain, 1);
+		ASSERT_NO_FATAL_FAILURE(replaceIronShadow(decoded));
+		EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), physical), 1.19);
+		const auto remote = battle()->calculateDmgRange(physical);
+		EXPECT_EQ(remote.damage.min, native.damage.min);
+		EXPECT_EQ(remote.damage.max, native.damage.max);
+	}
+	environment = std::make_shared<heroQueueTest::QueueEnvironment>(gameState());
+	live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+	parent = std::make_shared<HypotheticBattle>(environment.get(), live);
+	const BattleAttackInfo projected(parent->battleGetUnitByID(eye->unitId()),
+		parent->battleGetUnitByID(enemy->unitId()), 0, true);
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*parent, projected), 1.19);
+	const auto projection = parent->calculateDmgRange(projected);
+	EXPECT_EQ(projection.damage.min, native.damage.min);
+	EXPECT_EQ(projection.damage.max, native.damage.max);
+	auto magical = physical;
+	magical.physicalDamage = false;
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), magical), 1.0);
+	auto otherOwner = marks.front();
+	otherOwner.spellCasterOwner = defenderSideHero->getOwner();
+	ASSERT_NO_FATAL_FAILURE(replaceIronShadow(otherOwner));
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), physical), 1.0);
+	// A historical wire record with no surviving owner must not acquire one from installed rules.
+	otherOwner.spellCasterOwner = PlayerColor::CANNOT_DETERMINE;
+	otherOwner.bonusOwner = attackerSideHero->getOwner(); // The preceding producer's transient field.
+	CMemorySerializer historical;
+	historical.oser & otherOwner;
+	Bonus unknownOwner;
+	historical.iser & unknownOwner;
+	EXPECT_EQ(unknownOwner.bonusOwner, PlayerColor::CANNOT_DETERMINE);
+	EXPECT_EQ(unknownOwner.spellCasterOwner, PlayerColor::CANNOT_DETERMINE);
+	ASSERT_NO_FATAL_FAILURE(replaceIronShadow(unknownOwner));
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(), physical), 1.0);
+}
+
+TEST_F(DungeonSpellSpecialtiesTest, IronShadowSurvivesDescriptorReattachmentAndExpiresOnRoundBoundary)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:darkstorn", 10));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::CURSE, "new-horizons:shadowMagic"));
+	ASSERT_TRUE(submit(spellAt(BattleSide::ATTACKER, SpellID::CURSE, enemy)));
+	const auto native = battle()->calculateDmgRange(BattleAttackInfo(active, enemy, 0, false));
+	// World saves do not resume a battle. Reconstruct the remote battle through
+	// the maintained descriptor codec and real BattleStart reattachment instead.
+	auto replica = std::make_shared<CGameState>();
+	replica->preInit(LIBRARY);
+	replica->loadFromMemory(gameState()->saveToMemory());
+	BattleStart outgoing;
+	outgoing.battleID = BattleID(0);
+	outgoing.info = battleStartFixture::snapshot(*battle(), replica.get());
+	CMemorySerializer wire;
+	wire.oser & outgoing;
+	wire.iser.cb = replica.get();
+	BattleStart incoming;
+	wire.iser & incoming;
+	RecordingGameServer remoteServer;
+	remoteServer.gameState = replica;
+	auto handler = std::make_shared<CGameHandler>(remoteServer, replica);
+	handler->sendAndApply(incoming);
+	const auto * restored = replica->getBattle(BattleID(0));
+	ASSERT_TRUE(restored);
+	const auto * restoredActor = restored->battleGetUnitByID(active->unitId());
+	const auto * restoredTarget = restored->battleGetUnitByID(enemy->unitId());
+	ASSERT_TRUE(restoredActor && restoredTarget);
+	const BattleAttackInfo attack(restoredActor, restoredTarget, 0, false);
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*restored, attack), 1.19);
+	const auto remote = restored->calculateDmgRange(attack);
+	EXPECT_EQ(remote.damage.min, native.damage.min);
+	EXPECT_EQ(remote.damage.max, native.damage.max);
+	BattleNextRound next;
+	next.battleID = BattleID(0);
+	handler->sendAndApply(next);
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*restored, attack), 1.0);
+	EXPECT_DOUBLE_EQ(newHorizonsIronAndShadow::attackDamageMultiplier(*battle(),
+		BattleAttackInfo(active, enemy, 0, false)), 1.19);
 }
 
 TEST_F(DungeonSpellSpecialtiesTest, JedditeFourTargetCastPublishesEveryLinkAndEchoesFromTheFourthVictim)

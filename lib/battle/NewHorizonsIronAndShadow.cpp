@@ -40,7 +40,7 @@ void markRecipients(ServerCallback & server, const CBattleInfoCallback & battle,
 		Bonus mark(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::HERO_SPECIAL, percent, BonusSourceID(hero->getHeroTypeID()));
 		mark.stacking = IRON_SHADOW;
 		mark.turnsRemain = 1;
-		mark.bonusOwner = hero->getOwner();
+		mark.spellCasterOwner = hero->getOwner();
 		mark.description.appendRawString("Iron and Shadow");
 		std::vector<Bonus> previous;
 		const auto bonuses = unit->getBonusesOfType(BonusType::NONE);
@@ -59,7 +59,7 @@ double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAt
 	int percent = 0;
 	const auto bonuses = attack.defender->getBonusesOfType(BonusType::NONE);
 	for(const auto & bonus : *bonuses)
-		if(bonus->stacking == IRON_SHADOW && bonus->bonusOwner == owner)
+		if(bonus->stacking == IRON_SHADOW && bonus->spellCasterOwner == owner)
 			percent = std::max(percent, bonus->val);
 	return 1.0 + percent / 100.0;
 }
