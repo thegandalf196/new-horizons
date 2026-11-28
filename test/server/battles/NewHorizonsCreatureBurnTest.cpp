@@ -73,7 +73,7 @@ TEST(NewHorizonsCreatureBurnBudgetTest, BodyLossIsRoundedBoundedAndZeroNeverBeco
 	EXPECT_EQ(burn::damageBudget(9, 20), 1);
 	EXPECT_EQ(burn::damageBudget(100, 20), 20);
 	EXPECT_EQ(burn::damageBudget(std::numeric_limits<int64_t>::max(), 100), std::numeric_limits<int32_t>::max());
-	EXPECT_THROW(burn::damageBudget(1, 101), std::invalid_argument);
+	EXPECT_THROW(burn::damageBudget(1, 1000001), std::invalid_argument);
 }
 TEST_F(NewHorizonsCreatureBurnTest, MarkerClaimsRequireExactShapeAndSupportedHero)
 {

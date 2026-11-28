@@ -938,6 +938,7 @@ void CPlayerInterface::battleAttack(const BattleID & battleID, const BattleAttac
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	BATTLE_EVENT_POSSIBLE_RETURN;
+	ba->validateRangedChainOrigin();
 
 	StackAttackInfo info;
 	info.attacker = cb->getBattle(battleID)->battleGetStackByID(ba->stackAttacking);
@@ -946,6 +947,7 @@ void CPlayerInterface::battleAttack(const BattleID & battleID, const BattleAttac
 	info.focusMagicRanged = ba->focusMagicRanged;
 	info.focusMagicConverted = ba->focusMagicConverted;
 	info.aerialExcursion = ba->aerialExcursion;
+	info.rangedChainOrigin = ba->rangedChainOrigin;
 	info.lucky = ba->lucky();
 	info.unlucky = ba->unlucky();
 	info.deathBlow = ba->deathBlow();

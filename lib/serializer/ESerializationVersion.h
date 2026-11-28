@@ -343,7 +343,8 @@ enum class ESerializationVersion : int32_t
 	MINIMAL = NEW_HORIZONS_CONSECRATED_ARMS,
 	NEW_HORIZONS_FORTRESS_SPECIALTIES = 1173, // captured Fortress specialties and varied Poison/Cripple status policy
 
-	CURRENT = NEW_HORIZONS_FORTRESS_SPECIALTIES,
+	NEW_HORIZONS_CONFLUX_SPECIALTIES = 1174, // ranged chain origins and Conflux specialty state
+	CURRENT = NEW_HORIZONS_CONFLUX_SPECIALTIES,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY > ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN,

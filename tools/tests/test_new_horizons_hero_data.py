@@ -296,7 +296,9 @@ class HeroDataTest(unittest.TestCase):
                         continue
                     if hero in WORKBOOK_REMAINING_STARTS:
                         perk = {'core:jabarkas': 'offense.encirclement',
-                                'core:dessa': 'offense.pursuit'}.get(hero, WORKBOOK_REMAINING_STARTS[hero])
+                                'core:dessa': 'offense.pursuit',
+                                'core:brissa': 'havocMagic.stormcaller',
+                                'core:gelare': 'learning.scholar'}.get(hero, WORKBOOK_REMAINING_STARTS[hero])
                         generic_rank = faction_rank = 1
                         expected_faction = own
                     else:

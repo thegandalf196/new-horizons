@@ -373,6 +373,8 @@ void validateDivinePayoutSerialization(const Bonus & bonus, BonusSerializationCo
 
 void validateVanguardRiderSerialization(const Bonus & bonus, BonusSerializationContext context)
 {
+	if(newHorizonsPrismaticVanguard::isEffect(&bonus) && bonus.val > 100 && !context.confluxSpecialtiesSupported)
+		throw std::runtime_error("Scaled Prismatic Vanguard requires the Conflux specialty format");
 	if(!newHorizonsPassiveDivineMandate::isVanguardRiderEntitlement(bonus))
 		return;
 	newHorizonsPassiveDivineMandate::validateVanguardRiderEntitlement(bonus);

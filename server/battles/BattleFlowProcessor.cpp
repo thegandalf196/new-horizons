@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "BattleFortressSpecialties.h"
+#include "../../lib/battle/NewHorizonsEarthsinger.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
 #include "BattleFlowProcessor.h"
@@ -2180,7 +2181,7 @@ void BattleFlowProcessor::stackTurnTrigger(const CBattleInfoCallback & battle, c
 			const auto adjacent = battle.battleAdjacentUnits(st);
 			for(const auto & bonus : *bl)
 			{
-				if(bonus && newHorizonsSerpentsEmbrace::isMarker(*bonus)) continue;
+				if(bonus && (newHorizonsSerpentsEmbrace::isMarker(*bonus) || newHorizonsEarthsinger::isQuicksandHold(bonus.get()))) continue;
 				const auto * source = bonus->parameters
 					? battle.battleGetStackByID(bonus->parameters->toNumber()) : nullptr;
 				anchors.push_back({bonus->parameters != nullptr, source && vstd::contains(adjacent, source)});

@@ -350,8 +350,8 @@ public:
 	void configureReplayLog(bool gameIsNew);
 
 	void sendAndApply(CPackForClient & pack) override;
-	/// Cuthbert's Pariah adds mirrored Shadow spells to an outgoing learning packet.
-	void addPariahMirrors(ChangeSpells & pack);
+	/// Prepare mirrored spells and the exact resource reward for an accepted teaching packet.
+	void prepareSpellLearning(ChangeSpells & pack);
 	void sendAndApply(CArtifactOperationPack & pack);
 	void sendAndApply(CGarrisonOperationPack & pack);
 	void sendAndApply(SetResources & pack);

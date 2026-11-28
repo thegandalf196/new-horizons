@@ -148,6 +148,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_SORCERY_RETIREMENT
 		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
+		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
 	else if(Version::CURRENT >= Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS
 		&& Version::CURRENT <= Version::NEW_HORIZONS_DUNGEON_SPECIALTIES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
@@ -461,4 +463,19 @@ TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsStrongerCrippleAndRefu
 	ASSERT_EQ(copied->roots().size(), 1u);
 	EXPECT_NE(copied->roots().front(), cripple);
 	EXPECT_EQ(copied->roots().front()->val, -4);
+}
+
+TEST(OwnedBonusCaptureCodecTest, ConfluxScalingMarkerRequiresItsOwnSemanticEpoch)
+{
+	const auto epoch = Version::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	const auto current = capabilities(epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
+	JsonNode captured;
+	captured["revisedSpecialties"]["version"].Integer() = 1;
+	captured["revisedSpecialties"]["confluxLevelScaling"]["enabled"].Bool() = true;
+	EXPECT_NO_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured, current));
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(captured,
+		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)), std::runtime_error);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
+		current), std::invalid_argument);
 }

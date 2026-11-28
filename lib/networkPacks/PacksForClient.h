@@ -370,13 +370,23 @@ struct DLL_LINKAGE ChangeSpells : public CPackForClient
 	ObjectInstanceID hid;
 	std::set<SpellID> spells;
 	bool eagleEyeBonus = false;
+	TResource learningGoldReward = 0;
 
 	template <typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving && learningGoldReward != 0
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
+			throw std::runtime_error("Cannot discard Wise Benefactor learning reward");
 		h & learn;
 		h & hid;
 		h & spells;
 		h & eagleEyeBonus;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
+			h & learningGoldReward;
+		else if(!h.saving)
+			learningGoldReward = 0;
+		if(learningGoldReward < 0)
+			throw std::runtime_error("Invalid Wise Benefactor learning reward");
 	}
 };
 
@@ -1788,6 +1798,8 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
+			validateBattleTestedProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES));
+		if(h.saving)
 			validateEstatesProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
         validateMercenaryProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS));
         if(h.saving && what == ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
@@ -1800,6 +1812,7 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 		h & id;
 		h & what;
 		h & identifier;
+		validateBattleTestedProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES));
 		validateEstatesProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
         validateMercenaryProperty(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS));
 		if(what == ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
@@ -1811,6 +1824,12 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 			throw std::runtime_error("New Horizons Land Surveyor property requires the new wire format");
 	}
 private:
+	void validateBattleTestedProperty(bool supported) const
+	{
+		if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER
+			&& (!supported || identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < 0))
+			throw std::runtime_error("Invalid or unsupported Battle-Tested property");
+	}
 	void validateEstatesProperty(bool supported) const;
     void validateMercenaryProperty(bool supported) const
     {

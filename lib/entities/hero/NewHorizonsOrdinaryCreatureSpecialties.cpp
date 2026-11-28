@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsFortressSpecialties.h"
+#include "NewHorizonsConfluxSpecialties.h"
 #include "../../nativeRules/PreparedPilotRules.h"
 #include <unordered_map>
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -406,7 +407,7 @@ bool ordinaryCreatureDamageIsStateful(const CBattleInfoCallback & battle)
 }
 
 bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const JsonNode & development,
-	SpecialtyPresentation & result)
+	SpecialtyPresentation & result, int displayedLevel)
 {
 	// This public authoring/presentation boundary also accepts uncaptured JSON.
 	validateOrdinaryCreatureSpecialtiesSerialization(development, true);
@@ -419,17 +420,24 @@ bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const Json
 	result.creature = CreatureID(CreatureID::decode(row->creature));
 	result.description = row->description;
 	result.summary = row->summary;
+	auto scaling = specialtyLevelScaling(development);
+	if(!ordinaryLevelScalingEnabled(development, hero.getJsonKey(), row->coefficient)
+		|| (isConfluxScalingCoefficient(row->coefficient) && !confluxSpecialtyRules(development).levelScaling))
+		scaling.reset();
 	const auto placeholder = result.description.find("%VALUE%");
 	if(placeholder != std::string::npos)
 	{
 		const auto captured = prepared ? prepared->bonus().val : (*ordinaryPolicy(development))[row->coefficient].Integer();
-		const auto displayed = captured;
+		const auto displayed = scaling
+			? levelScaledOrdinaryValue(*scaling, row->coefficient, static_cast<int>(captured), displayedLevel)
+			: captured;
 		result.description.replace(placeholder, 7, std::to_string(displayed));
 		if(const auto summaryPlaceholder = result.summary.find("%VALUE%"); summaryPlaceholder != std::string::npos)
 			result.summary.replace(summaryPlaceholder, 7, std::to_string(displayed));
+		if(scaling && displayedLevel > 1 && displayed != captured)
+			result.description += " The level-1 value is " + std::to_string(captured) + ".";
 	}
-	if(const auto scaling = specialtyLevelScaling(development);
-		scaling && ordinaryLevelScalingEnabled(development, hero.getJsonKey(), row->coefficient))
+	if(scaling)
 		if(const auto rule = levelScalingDescription(*scaling, row->coefficient); !rule.empty())
 		{
 			result.description += " " + rule;

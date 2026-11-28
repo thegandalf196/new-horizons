@@ -3,11 +3,18 @@
 ## Current save boundary
 
 Consecrated Arms and the replacement Metamagic profile require a new game. The
-minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`; the current
-writer is **1173**, `NEW_HORIZONS_FORTRESS_SPECIALTIES`. Fortress captures its
-revised hero rules and the new starting books. Its scaled Poison and stronger
-Cripple effects use existing Bonus fields, with validation that rejects their
-new values in older formats. Owned Bonus copies retain the 1173 semantic codec.
+minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`. The current
+writer is **1174**, `NEW_HORIZONS_CONFLUX_SPECIALTIES`. Conflux captures its
+revised hero rules and starting books, Brissa's awarded Battle-Tested progression,
+spell-learning Gold rewards and Storm Herald's ranged-chain origin metadata.
+Supported older saves retain their captured rules and initialize omitted new state
+to zero or its empty sentinel. Older writers reject captured Conflux rules,
+revised starting books and populated new state before discarding it. Owned Bonus
+copies retain the 1173 semantic codec.
+
+Format 1173, `NEW_HORIZONS_FORTRESS_SPECIALTIES`, captures Fortress hero rules
+and starting books. Its scaled Poison and stronger Cripple effects use existing
+Bonus fields, with validation that rejects their new values in older formats.
 
 Format 1172, `NEW_HORIZONS_STRONGHOLD_SPECIALTIES`, preserves Staffbreaker
 stacks and Order bonuses, Stronghold combat progress, and fractional outgoing

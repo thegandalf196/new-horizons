@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsDungeonSpecialties.h"
+#include "NewHorizonsConfluxSpellSpecialties.h"
 #include "NewHorizonsSchoolSpellcraft.h"
 #include "NewHorizonsZubinSpellcraft.h"
 #include "NewHorizonsHeroRules.h"
@@ -138,6 +139,9 @@ SpellcraftCastContext captureSpellcraftContext(const JsonNode & magic, const CGH
 		return captureScaledSpellcraftContext(magic, hero, spell, stonefallDamagePercent(hero), true, result);
 	if(identity == "core:alamar" && spell.hasValue() && spell.toSpell()->getJsonKey() == "new-horizons:plague")
 		return captureScaledSpellcraftContext(magic, hero, spell, plaguebearerDamagePercent(hero), true, result);
+	if(identity == "core:luna" || identity == "core:labetha")
+		return captureScaledSpellcraftContext(magic, hero, spell, confluxSpellPotencyPercent(hero, spell),
+			identity == "core:luna", result);
 	if(!index && !malekith)
 		return result;
 	std::optional<WarlocksFormulaRules> rule;

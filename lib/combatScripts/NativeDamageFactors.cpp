@@ -119,6 +119,13 @@ double rangeFactor(const DamageAttackInfo & info, const Facts & facts)
 
 std::pair<double, double> baseDamage(const DamageAttackInfo & info, const Facts & facts)
 {
+	if(info.sampledBaseDamage < -1)
+		throw std::invalid_argument("Sampled attacker base must be nonnegative or absent");
+	if(info.sampledBaseDamage >= 0)
+	{
+		const double damage = static_cast<double>(info.sampledBaseDamage);
+		return {damage, damage};
+	}
 	const auto & attacker = facts.attacker;
 	double low = attacker.minDamage;
 	double high = attacker.maxDamage;
