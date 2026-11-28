@@ -366,6 +366,10 @@ inline JsonNode legacyEstatesHeroes()
 	}
 	for(const auto * hero : {"core:cuthbert", "core:loynis"})
 		starts["startingBookReplacements"].Struct().erase(hero);
+	// Historical Target Caller and Pathfinding require the parents captured
+	// before Jabarkas and Dessa replaced them with Offense in the Stronghold revision.
+	starts["startingDevelopmentProfiles"]["core:jabarkas"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:archery";
+	starts["startingDevelopmentProfiles"]["core:dessa"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:logistics";
 	const auto perks = legacyEstatesPerks();
 	for(auto & [identity, profile] : starts["startingDevelopmentProfiles"].Struct())
 	{
