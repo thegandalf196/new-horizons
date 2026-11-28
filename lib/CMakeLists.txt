@@ -829,6 +829,7 @@ set(lib_MAIN_SRCS
 	gameState/NewHorizonsDailySpellPoints.cpp
 	gameState/GameStateDemonicGating.cpp
 	gameState/BattleEffectPackVisitor.cpp
+	gameState/BattleUnitPackVisitor.cpp
 	gameState/GameStateBattleActivationVisitor.cpp
 	gameState/NewHorizonsBattleSpellPoints.cpp
 	gameState/HighScore.cpp

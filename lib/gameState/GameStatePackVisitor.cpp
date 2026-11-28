@@ -2462,12 +2462,9 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 			battle->consumeArmorerLastStand(side);
 	if(pack.relentlessAssaultState)
 		battle->setRelentlessAssaultState(pack.relentlessAssaultSide, *pack.relentlessAssaultState);
-	std::set<uint32_t> cartDeaths;
-	for(const auto & change : pack.attackerChanges.changedStacks)
-		if(change.operation == BattleChanges::EOperation::UPDATE && change.healthDelta < 0)
-			cartDeaths.insert(change.id);
-	for(const auto & hit : pack.bsa)
-		if(hit.killed() && !hit.willRebirth()) cartDeaths.insert(hit.stackAttacked);
+	auto cartDeaths = battleDestructionAftermath::cartDeathCandidates(pack.attackerChanges.changedStacks);
+	const auto directDeaths = battleDestructionAftermath::cartDeathCandidates(pack.bsa);
+	cartDeaths.insert(directDeaths.begin(), directDeaths.end());
 	newHorizonsCartEffects::resolveDestroyed(*battle, *battle, cartDeaths);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
 	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
@@ -3721,90 +3718,10 @@ void BattleStatePackVisitor::visitBattleObstaclesChanged(BattleObstaclesChanged 
 	}
 }
 
-void BattleStatePackVisitor::visitStacksInjured(StacksInjured & pack)
-{
-	newHorizonsGraveDust::cleanupBodyChanges(battleState, pack.stacks);
-	for(const BattleStackAttacked & stack : pack.stacks)
-	{
-		battleState.updateUnit(stack.newState.id, stack.newState.data, stack.newState.healthDelta);
-	}
-	std::set<uint32_t> deaths;
-	for(const auto & hit : pack.stacks)
-		if(hit.killed() && !hit.willRebirth()) deaths.insert(hit.stackAttacked);
-	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState); callback && !deferCartDestruction)
-		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, deaths);
-}
-
-void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
-{
-	pack.validateRebirthChainShape();
-	pack.validatePhoenixSparkShape();
-	if(pack.phoenixSparkConsumption)
-	{
-		newHorizonsElementalRebirth::validatePhoenixSparkConsumption(battleState, *pack.phoenixSparkConsumption);
-		battleState.setPhoenixSparkUsed(pack.phoenixSparkConsumption->side, true);
-		return;
-	}
-	if(pack.rebirthChainConsumption)
-	{
-		if(pack.rebirthChainConsumption->rollback)
-		{
-			newHorizonsElementalRebirth::validateChainRollback(battleState, *pack.rebirthChainConsumption);
-			battleState.removeUnit(pack.rebirthChainConsumption->spawnUnitId);
-			battleState.setRebirthChainUsed(pack.rebirthChainConsumption->side, false);
-			return;
-		}
-		battle::UnitInfo output;
-		output.load(pack.changedStacks.front().id, pack.changedStacks.front().data);
-		newHorizonsElementalRebirth::validateChainConsumption(battleState, *pack.rebirthChainConsumption, output);
-		battleState.setRebirthChainUsed(pack.rebirthChainConsumption->side, true);
-		try
-		{
-			battleState.addUnit(output.id, pack.changedStacks.front().data);
-		}
-		catch(...)
-		{
-			battleState.setRebirthChainUsed(pack.rebirthChainConsumption->side, false);
-			throw;
-		}
-		return;
-	}
-	std::set<uint32_t> cartDeaths;
-	for(const auto & change : pack.changedStacks)
-		if(change.operation == BattleChanges::EOperation::UPDATE && change.healthDelta < 0)
-			cartDeaths.insert(change.id);
-	for(auto & elem : pack.changedStacks)
-	{
-		switch(elem.operation)
-		{
-			case BattleChanges::EOperation::UPDATE:
-				battleState.updateUnit(elem.id, elem.data, elem.healthDelta);
-				break;
-			case BattleChanges::EOperation::REMOVE:
-				battleState.removeUnit(elem.id);
-				break;
-			case BattleChanges::EOperation::ADD:
-				battleState.addUnit(elem.id, elem.data);
-				break;
-			default:
-				throw std::runtime_error("Unknown unit operation");
-				break;
-		}
-	}
-	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState); callback && !deferCartDestruction)
-		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, cartDeaths);
-}
-
-
 void GameStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
 {
 	auto * battle = gs.getBattle(pack.battleID);
 	if(!battle) throw std::runtime_error("Missing supply equipment battle");
 	pack.validateAgainst(*battle);
 	battle->setCartEffectState(pack.side, pack.state);
-}
-void BattleStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
-{
-	pack.validateAgainst(battleState);
-	battleState.setCartEffectState(pack.side, pack.state);
 }

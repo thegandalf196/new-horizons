@@ -8,6 +8,10 @@ struct BattleStackAttacked;
 class UnitChanges;
 namespace battleDestructionAftermath
 {
+/// Candidate identities are captured from the packet. Resolve only after all
+/// unit changes in the originating damage event have committed.
+std::set<uint32_t> cartDeathCandidates(const std::vector<BattleStackAttacked> &);
+std::set<uint32_t> cartDeathCandidates(const std::vector<UnitChanges> &);
 std::set<uint32_t> bloodrageDeathCandidates(BattleInfo &, const std::vector<BattleStackAttacked> &);
 std::vector<newHorizonsCrisisCommand::DeathReceipt> crisisDeathCandidates(BattleInfo &, const std::vector<BattleStackAttacked> &);
 void recordCrisisDeaths(BattleInfo &, const std::vector<newHorizonsCrisisCommand::DeathReceipt> &);
