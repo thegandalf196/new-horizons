@@ -123,10 +123,14 @@ FirstAidHealingPreview CBattleInfoCallback::battleGetFirstAidHealingPreview(
 		if(!newHorizonsEquipment::eligibleTentPatient(*this, healer, target))
 			return result;
 		const auto cleanse = newHorizonsEquipment::tentIntrinsicCleanse(*this, healer, target);
+		int64_t survivingWounds = 0;
 		const auto healed = battle::previewHealingAfterRemoval(*target, cleanse.removed,
-			battleGetFirstAidCreatureHealingOutput(healer, target, treatmentPercent),
-			battle::livingPermanentHealingLevel(*target), EHealPower::PERMANENT);
-		result.survivorHealedHP = std::min(healed.healedHealthPoints, target->getSurvivingMissingHealth());
+			[&](const battle::Unit & cleansed)
+			{
+				survivingWounds = cleansed.getSurvivingMissingHealth();
+				return battleGetFirstAidCreatureHealingOutput(healer, &cleansed, treatmentPercent);
+			}, battle::livingPermanentHealingLevel(*target), EHealPower::PERMANENT);
+		result.survivorHealedHP = std::min(healed.healedHealthPoints, survivingWounds);
 		result.restoredHP = healed.healedHealthPoints - result.survivorHealedHP;
 		result.restoredCount = healed.resurrectedCount;
 		result.intrinsicCleanse = !cleanse.empty();

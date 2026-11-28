@@ -6,6 +6,8 @@
 #include "mock/mock_UnitInfo.h"
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/HealingReceipt.h"
+#include "../../lib/battle/HealingPreview.h"
+#include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/json/JsonNode.h"
 #include <stdexcept>
@@ -372,4 +374,33 @@ TEST_F(IncomingHealingTest, CasualtyOnlyRestorationRejectsDestroyedCopiedAndSumm
 	state.damage(loss);
 	request = 100;
 	EXPECT_EQ(state.restoreCasualties(request, EHealPower::ONE_BATTLE).healedHealthPoints, 0);
+}
+
+TEST_F(IncomingHealingTest, CleansedBudgetUsesPreservedHpAndNewSurvivorWounds)
+{
+	auto penalty = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACK_HEALTH,
+		BonusSource::SPELL_EFFECT, -50, BonusSourceID(SpellID(SpellID::POISON)),
+		BonusSubtypeID(), BonusValueType::PERCENT_TO_ALL);
+	penalty->turnsRemain = 2;
+	bonuses.addNewBonus(penalty);
+	state.localInit(&env);
+	ASSERT_EQ(state.getMaxHealth(), 50);
+	int64_t loss = 50;
+	state.damage(loss);
+	ASSERT_EQ(state.getAvailableHealth(), 100);
+	ASSERT_EQ(state.getSurvivingMissingHealth(), 0);
+	const auto before = state.save();
+	int64_t cleansedWounds = -1;
+	const auto quote = previewHealingAfterRemoval(state, {*penalty},
+		[&](const battle::Unit & cleansed)
+		{
+			EXPECT_EQ(cleansed.getMaxHealth(), 100);
+			EXPECT_EQ(cleansed.getAvailableHealth(), 100);
+			cleansedWounds = cleansed.getSurvivingMissingHealth();
+			return newHorizonsEquipment::tentPoolWithCasualtyBonus(150, cleansedWounds, 50);
+		}, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+	EXPECT_EQ(cleansedWounds, 100);
+	EXPECT_EQ(quote.healedHealthPoints, 175);
+	EXPECT_EQ(quote.resurrectedCount, 1);
+	EXPECT_EQ(state.save(), before);
 }

@@ -61,10 +61,21 @@ public:
 HealInfo previewHealingAfterRemoval(const Unit & unit, const std::vector<Bonus> & removed,
 	int64_t amount, EHealLevel level, EHealPower power)
 {
+	return previewHealingAfterRemoval(unit, removed,
+		[amount](const Unit &) { return amount; }, level, power);
+}
+HealInfo previewHealingAfterRemoval(const Unit & unit, const std::vector<Bonus> & removed,
+	const std::function<int64_t(const Unit &)> & budget, EHealLevel level, EHealPower power)
+{
+	auto snapshot = unit.acquireState();
+	if(!removed.empty())
+		snapshot->preserveCreatureHealthOnCapacityIncrease();
 	CleansedBonusView bonuses(unit, removed);
 	CUnitStateDetached copy(&unit, &bonuses);
 	bonuses.bind(copy);
-	copy = *unit.acquireState();
+	copy = *snapshot;
+	copy.normalizeCapacityHealth();
+	auto amount = budget(copy);
 	return copy.heal(amount, level, power);
 }
 }
