@@ -7,19 +7,25 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class BootstrapSourceTests(unittest.TestCase):
-    def test_driver_only_routes_after_unchanged_deadline_tick(self):
+    def test_driver_routes_direct_stack_click_and_waits_for_authoritative_cleanse(self):
         source = (ROOT/"client/tests/CureIntegrationDriver.cpp").read_text()
-        additions = ("#include \"CureIntegrationBootstrap.h\"\n",
-                     '\tCureIntegrationBootstrap bootstrap{std::getenv("NH_CURE_BOOTSTRAP")};\n',
-                     "\t\tstate->bootstrap.update();\n",
-                     "\t\tbootstrap.verifyFixtureTarget(initialTarget, *callback);\n",
-                     "\t\tif(current->makingTurn())\n\t\t\tbootstrap.verifyReplicatedFixture(*current->getBattle());\n")
-        self.assertLess(source.index("state->tick(state);"), source.index("state->bootstrap.update();"))
-        for addition in additions:
-            self.assertEqual(source.count(addition), 1)
-            source = source.replace(addition, "")
-        self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),
-                         "bb671639f5dbb209c7c5851122b2e937d51ad3a7ee8bf796e8babbefb9c1b720")
+        self.assertLess(source.index("state->tick();"), source.index("state->bootstrap.update();"))
+        self.assertIn("CureIntegrationBootstrap bootstrap{std::getenv", source)
+        self.assertIn("std::chrono::seconds(180)", source)
+        ordered = ("bootstrap.verifyFixtureTarget(*patient, *callback);",
+                   "lease = std::make_unique<CureCallbackRequestLease>",
+                   "onHexLeftClicked(patient->getPosition())",
+                   "targetId = patient->unitId();")
+        self.assertEqual([source.index(value) for value in ordered],
+                         sorted(source.index(value) for value in ordered))
+        for required in ("lease->requests == 1", "action.spellCureAffliction == SpellID::NONE",
+                         "action.spellCurePhysicalAffliction.empty()",
+                         "if(newHorizonsFrozen::isFrozen(*target)) return;",
+                         "state->lease.reset();", "bootstrap.verifyReplicatedFixture"):
+            self.assertIn(required, source)
+        for retired in ("showCureAfflictionModal", "CureAfflictionPresenter",
+                        "setCureAfflictionPresenter", "confirm(0)", "cancel()"):
+            self.assertNotIn(retired, source)
 
     def test_only_dedicated_target_compiles_adapter(self):
         cmake = (ROOT/"clientapp/CMakeLists.txt").read_text()

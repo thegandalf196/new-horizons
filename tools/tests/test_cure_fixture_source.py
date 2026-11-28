@@ -12,9 +12,9 @@ class FixtureSource(unittest.TestCase):
             '#ifdef NH_CURE_SIMULATION_FIXTURE\n\t\t\t\tnext = cureFixture::beforeHumanActivation(*gameHandler, battle, *next);\n#endif\n'):
             self.assertEqual(source.count(fragment), 1)
             source = source.replace(fragment, '')
-        # Frozen macro-OFF baseline: independent of checkout history and HEAD.
+        # Pinned tested ADDC baseline includes the accepted Inferno activation hooks.
         self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),
-            '6ea602e746323362dab6dd147ac64c30945891467b777ca8bac072052632ef84')
+            '39c3c17362dbdb9e73f5836bc92b0be4ad312dc741d759d3c5d036efbdf26fbe')
 
     def test_one_authoritative_publication_reacquires_before_activation(self):
         source = (ROOT/'server/tests/CureFixture.cpp').read_text()
@@ -55,8 +55,10 @@ class FixtureSource(unittest.TestCase):
                 'newHorizonsMagic::cureAfflictions', 'Cure deterministic fixture replica READY:'):
             self.assertIn(required, bootstrap)
         driver = (ROOT/'client/tests/CureIntegrationDriver.cpp').read_text()
-        self.assertLess(driver.index('bootstrap.verifyFixtureTarget(initialTarget, *callback);'),
-            driver.index('modal = showCureAfflictionModal('))
+        self.assertLess(driver.index('bootstrap.verifyFixtureTarget(*patient, *callback);'),
+            driver.index('onHexLeftClicked(patient->getPosition())'))
         self.assertIn('bootstrap.verifyReplicatedFixture(*current->getBattle());', driver)
+        self.assertNotIn('showCureAfflictionModal', driver)
+        self.assertIn('action.spellCurePhysicalAffliction.empty()', driver)
 
 if __name__=='__main__':unittest.main()
