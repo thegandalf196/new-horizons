@@ -16,7 +16,7 @@ from normalize_relative_includes import tracked_source_files
 import check_temporary_lifetimes
 
 
-BONUS_QUERIES = {b"getBonuses", b"getAllBonuses", b"getBonusesOfType"}
+BONUS_QUERIES = {b"getBonuses", b"getAllBonuses", b"getBonusesOfType", b"getUnstackedBonuses"}
 CANDIDATE = re.compile(rb"\bfor\s*\(")
 CPP = Language(tree_sitter_cpp.language())
 RANGE_FOR = Query(CPP, "(for_range_loop right: (_) @range)")
