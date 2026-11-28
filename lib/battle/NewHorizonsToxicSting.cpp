@@ -32,7 +32,8 @@ int chancePercent(const CBattleInfoCallback & battle, const BattleAttackInfo & a
 	if(!attack.attacker->unitType() || (attack.attacker->creatureId() != family
 		&& !family.toCreature()->isMyDirectOrIndirectUpgrade(attack.attacker->unitType())))
 		return 0;
-	const auto revised = newHorizonsDungeonCreatures::toxicStingChance(battle.battleGetOwnerHero(attack.attacker));
+	const auto revised = newHorizonsDungeonCreatures::toxicStingChance(
+		newHorizonsHeroes::ordinaryCreatureVisibleOwnerHero(battle, *attack.attacker));
 	const int chance = revised >= 0 ? revised : newHorizonsHeroes::ordinaryCreatureSpecialtyValue(battle, *attack.attacker, "core:synca");
 	if(chance <= 0)
 		return 0;

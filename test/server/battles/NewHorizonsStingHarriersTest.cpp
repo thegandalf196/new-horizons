@@ -11,6 +11,7 @@
 #include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/NewHorizonsGnollHarriers.h"
 #include "../../../lib/battle/NewHorizonsToxicSting.h"
+#include "../../../lib/battle/NewHorizonsDungeonCreatureSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../../server/battles/BattleToxicSting.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -106,6 +107,7 @@ protected:
 	CStack * victim = nullptr;
 	StingHarriersServer observed;
 	int captureMode = 0;
+	bool currentToxicSting = false;
 	int chance = 100; // Deterministic native witness; the experimental profile is20, tested separately.
 	void TearDown() override
 	{
@@ -115,6 +117,8 @@ protected:
 	{
 		useRevisedOrders = true; HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// These retained controls exercise the pre-Dungeon captured coefficient.
+		if(!currentToxicSting) rules["revisedSpecialties"].Struct().erase("toxicSting");
 		auto & policy = rules["additionalSpecialties"]["ordinaryCreatureSpecialties"];
 		policy["toxicStingChancePercent"].Integer() = captureMode == 2 ? 0 : chance;
 		policy["gnollHarriersDamagePercent"].Integer() = captureMode == 2 ? 0 : 20;
@@ -133,7 +137,10 @@ protected:
 			.heroGarrison({{creatureByName("core:pikeman"), 200}});
 		startWithMap(std::move(builder)); server.gameState = gameState(); observed.gameState = gameState();
 		gameHandler = std::make_shared<CGameHandler>(observed, gameState());
-		attackerSideHero = findHeroByOwner(PlayerColor(0)); defenderSideHero = findHeroByOwner(PlayerColor(1)); startBattle();
+		attackerSideHero = findHeroByOwner(PlayerColor(0)); defenderSideHero = findHeroByOwner(PlayerColor(1));
+		if(!drakon)
+			ASSERT_EQ(newHorizonsDungeonCreatures::toxicStingChance(attackerSideHero), currentToxicSting ? 20 : -1);
+		startBattle();
 		for(const auto & unit : battle()->stacks)
 			if(unit->unitSlot() == SlotID(0)) (unit->unitSide() == BattleSide::ATTACKER ? actor : victim) = unit.get();
 		ASSERT_NE(actor, nullptr); ASSERT_NE(victim, nullptr); observed.actorId = actor->unitId();
@@ -782,6 +789,24 @@ TEST_P(HistoricalStingHarriersTest, SyncaHistoricalAndExplicitZeroHaveNoNominalP
 	EXPECT_FLOAT_EQ(opportunities.value(branch, BattleAttackInfo(actor, victim, 0, false), 40, cache), 0);
 	EXPECT_FALSE(newHorizonsHeroes::ordinaryCreatureDamageIsStateful(*branch));
 }
+TEST_F(NewHorizonsStingHarriersTest, CurrentSyncaPolicyOverridesOldCoefficientOnlyForAVisibleOwner)
+{
+	currentToxicSting = true;
+	chance = 100;
+	prepare();
+	HarriersEnvironment env(gameState());
+	auto known = std::make_shared<HypotheticBattle>(&env, std::shared_ptr<CBattleInfoCallback>(gameState(), battle()));
+	auto hidden = std::make_shared<HypotheticBattle>(&env, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1)));
+	const BattleAttackInfo hit(actor, victim, 0, false);
+	EXPECT_EQ(sting::chancePercent(*battle(), hit), 20);
+	EXPECT_EQ(sting::chancePercent(*known, hit), 20);
+	EXPECT_EQ(sting::chancePercent(*hidden, hit), 0);
+	DamageCache cache;
+	toxicStingAI::Opportunities visibleValue, hiddenValue;
+	EXPECT_GT(visibleValue.value(known, hit, 40, cache), 0);
+	EXPECT_FLOAT_EQ(hiddenValue.value(hidden, hit, 40, cache), 0);
+}
+
 TEST_F(NewHorizonsStingHarriersTest, SyncaHiddenPolicyAndNonordinaryOrZeroBodyFactsDoNotForgePoison)
 {
 	chance = 20; prepare(); HarriersEnvironment env(gameState());
