@@ -736,3 +736,51 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, RetainedStrongholdPresentationUsesIts
 		EXPECT_NE(missing.artwork, "newHorizons/heroSpecialties/" + std::string(row.artwork));
 	}
 }
+
+
+TEST_F(NewHorizonsSpecialtyArtBindingTest, OrdinaryStrongholdGrowthTextRequiresTheMatchingCapturedOptIn)
+{
+	const JsonNode current(JsonPath::builtin("config/newHorizonsHeroes"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	for(const char * key : {"core:gurnisson", "core:gretchin", "core:shiva", "core:tyraxor"})
+	{
+		SCOPED_TRACE(key);
+		const auto & hero = prototype(key);
+		const auto optedIn = newHorizonsHeroes::resolveSpecialtyPresentation(hero, current, magic, std::nullopt);
+		ASSERT_TRUE(optedIn.artwork);
+		EXPECT_NE(optedIn.description.find("per further level"), std::string::npos);
+		JsonNode historical = current;
+		historical["revisedSpecialties"].Struct().erase("strongholdLevelScaling");
+		const auto before = newHorizonsHeroes::resolveSpecialtyPresentation(hero, historical, magic, std::nullopt);
+		EXPECT_EQ(before.artwork, optedIn.artwork);
+		EXPECT_EQ(before.name, optedIn.name);
+		EXPECT_EQ(before.description.find("per further level"), std::string::npos);
+		JsonNode mixed = current;
+		mixed["revisedSpecialties"]["strongholdLevelScaling"].Struct().erase(key);
+		const auto partial = newHorizonsHeroes::resolveSpecialtyPresentation(hero, mixed, magic, std::nullopt);
+		EXPECT_EQ(partial.artwork, before.artwork);
+		EXPECT_EQ(partial.name, before.name);
+		EXPECT_EQ(partial.description, before.description);
+		EXPECT_EQ(partial.summary, before.summary);
+	}
+}
+
+TEST_F(NewHorizonsSpecialtyArtBindingTest, CapturedConcussiveShotKeepsItsHistoricalChanceAndSelectedArtwork)
+{
+	JsonNode historical(JsonPath::builtin("config/newHorizonsHeroes"));
+	historical["revisedSpecialties"].Struct().erase("staffbreaker");
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	const auto & hero = prototype("core:yog");
+	const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(hero, historical, magic, std::nullopt);
+	EXPECT_EQ(metadata.name, "Concussive Shot");
+	EXPECT_EQ(metadata.artwork, "newHorizons/heroSpecialties/YogCyclopeanBreach");
+	EXPECT_NE(metadata.description.find("25% chance"), std::string::npos);
+	EXPECT_EQ(metadata.description.find("per further level"), std::string::npos);
+	EXPECT_EQ(metadata.summary.find("per further level"), std::string::npos);
+	historical["revisedSpecialties"].Struct().erase("strongholdLevelScaling");
+	const auto before = newHorizonsHeroes::resolveSpecialtyPresentation(hero, historical, magic, std::nullopt);
+	EXPECT_EQ(metadata.name, before.name);
+	EXPECT_EQ(metadata.description, before.description);
+	EXPECT_EQ(metadata.summary, before.summary);
+	EXPECT_EQ(metadata.artwork, before.artwork);
+}

@@ -14,6 +14,7 @@
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
 #include "NewHorizonsRevisedSpecialties.h"
+#include "NewHorizonsStrongholdSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../bonuses/Bonus.h"
@@ -419,7 +420,8 @@ bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const Json
 		if(const auto summaryPlaceholder = result.summary.find("%VALUE%"); summaryPlaceholder != std::string::npos)
 			result.summary.replace(summaryPlaceholder, 7, std::to_string(displayed));
 	}
-	if(const auto scaling = specialtyLevelScaling(development))
+	if(const auto scaling = specialtyLevelScaling(development);
+		scaling && ordinaryLevelScalingEnabled(development, hero.getJsonKey(), row->coefficient))
 		if(const auto rule = levelScalingDescription(*scaling, row->coefficient); !rule.empty())
 		{
 			result.description += " " + rule;
