@@ -5,6 +5,9 @@
 #pragma once
 
 #include <optional>
+#include <set>
+#include <string>
+#include <string_view>
 #include "NewHorizonsCastleAdventureSpecialties.h"
 
 class JsonNode;
@@ -52,6 +55,7 @@ struct SpoilsOfRageRules
 };
 struct DLL_LINKAGE StrongholdSpecialtyRules
 {
+	std::set<std::string, std::less<>> levelScalingHeroes;
 	std::optional<StaffbreakerRules> staffbreaker; // Yog
 	std::optional<BattleHungryRules> battleHungry;
 	std::optional<LevelScaledValue> vendetta;
@@ -67,6 +71,17 @@ struct DLL_LINKAGE StrongholdSpecialtyRules
 DLL_LINKAGE bool requiresStrongholdSpecialtyFormat(const JsonNode & document);
 DLL_LINKAGE void validateStrongholdSpecialtyRows(const JsonNode & row);
 DLL_LINKAGE StrongholdSpecialtyRules strongholdSpecialtyRules(const JsonNode & development);
+/// Independent captured opt-ins for retained Stronghold growth. Missing heroes
+/// keep their preceding formulas, even when generic levelScaling was captured.
+DLL_LINKAGE void validateStrongholdLevelScalingRow(const JsonNode & row);
+DLL_LINKAGE bool strongholdLevelScalingEnabled(const JsonNode & development, std::string_view heroKey);
+DLL_LINKAGE bool strongholdLevelScalingEnabled(const CGHeroInstance & hero, std::string_view heroKey);
+/// Preserve unrelated ordinary growth while enforcing the matching Stronghold
+/// opt-in and keeping retired Yog's Concussive Shot on its historical formula.
+DLL_LINKAGE bool ordinaryLevelScalingEnabled(const JsonNode & development,
+	std::string_view heroKey, std::string_view coefficient);
+DLL_LINKAGE bool ordinaryLevelScalingEnabled(const CGHeroInstance & hero,
+	std::string_view heroKey, std::string_view coefficient);
 
 /// The captured rule when this hero is Yog in a world that captured Staffbreaker.
 DLL_LINKAGE std::optional<StaffbreakerRules> staffbreakerRules(const CGHeroInstance * hero);

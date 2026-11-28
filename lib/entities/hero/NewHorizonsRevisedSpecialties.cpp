@@ -116,7 +116,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones",
 		"bloodScent", "soulHarvest", "ancientOathsDiscount",
 		"goldSniffer", "runningStart", "siegeSapper", "plaguebearer",
-		"soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"});
+		"soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"});
 	detail::require(detail::integer(row["version"], 1, 1), "revised specialty version");
 	if(row.Struct().contains("levelScaling"))
 	{

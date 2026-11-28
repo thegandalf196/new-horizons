@@ -23765,16 +23765,16 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2276,
-      "sha256": "7bdcc55c720e796c81bf4e261acb746666ecbf515a8e0a22bc35691bd3e61c50",
+      "lines": 2277,
+      "sha256": "31d3869ce57ad87469a28e98407c8e3d41977c7d655a9a98e527724e0abf3507",
       "kind": "exception",
-      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "rationale": "Mechanical registration of focused Stronghold mechanics and appended epoch1172, preserving source/type order and existing consumers. The cumulative registry retains the reviewed Dungeon retaliation preview source and melee approach interface.",
-      "previous_review": "IR-B8-FOCUSED-MELEE-INTERFACE-20261128",
+      "review": "IR-STRONGHOLD-RETAINED-GROWTH-CAPTURE",
+      "rationale": "Registers the focused captured Stronghold retained-growth predicate and validation unit, preserving library targets, linkage and every inherited registry extraction duty.",
+      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "deferral": "Engine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_scope": "Exact one-source registry addition accompanying independent per-hero capture admission. Native and rendered acceptance remain separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {

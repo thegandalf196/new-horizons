@@ -199,7 +199,7 @@ protected:
 		auto rules = historicalStartingDevelopmentRules();
 		if(historicalStrongholdSpecialties)
 		{
-			for(const auto * key : {"strongman", "spiritTeacher", "spoilsOfRage"})
+			for(const auto * key : {"strongholdLevelScaling", "strongman", "spiritTeacher", "spoilsOfRage"})
 				rules["revisedSpecialties"].Struct().erase(key);
 			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
 			auto & teacher = rules["additionalSpecialties"]["spiritTeacher"];

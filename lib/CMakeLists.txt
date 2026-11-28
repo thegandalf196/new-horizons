@@ -303,6 +303,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsZubinSpellcraft.cpp
 		entities/hero/NewHorizonsAcademySpecialtyPresentation.cpp
 		entities/hero/NewHorizonsStrongholdSpecialties.cpp
+		entities/hero/NewHorizonsStrongholdLevelScaling.cpp
 		entities/hero/NewHorizonsGenieSage.cpp
 		entities/hero/NewHorizonsGenieAbilities.cpp
 	battle/NewHorizonsSoulHarvest.cpp

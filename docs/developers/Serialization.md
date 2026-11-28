@@ -6,7 +6,12 @@ Consecrated Arms and the replacement Metamagic profile require a new game. The
 minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`; the current
 writer is **1172**, `NEW_HORIZONS_STRONGHOLD_SPECIALTIES`. It preserves Staffbreaker
 stacks and Order bonuses, Stronghold combat progress, and fractional outgoing
-damage bonuses.
+damage bonuses. Retained Stronghold growth additionally requires that hero's
+explicit true entry in captured `revisedSpecialties.strongholdLevelScaling`,
+the captured generic scaling policy and its own ordinary specialty. Each entry
+is independent. Missing entries retain preceding formulas on load and re-save.
+Presence of this map requires 1172 even when empty or malformed; normal rule
+admission rejects unknown heroes and values other than true.
 
 Format 1171, `NEW_HORIZONS_DUNGEON_SPECIALTIES`, records Running Start's
 combat-entry snapshot and the actual Mana refunded during combat. Supported

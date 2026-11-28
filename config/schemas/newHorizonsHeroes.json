@@ -88,6 +88,16 @@
 					"description": "Hero specialties revised on 2026-11-20; absence keeps every historical specialty.",
 					"properties": {
 						"version": {"enum": [1]},
+						"strongholdLevelScaling": {
+							"type": "object", "additionalProperties": false,
+							"description": "Independent retained Stronghold growth captures. Missing heroes retain their preceding formulas. Requires captured generic levelScaling and the matching ordinary specialty.",
+							"properties": {
+								"core:gurnisson": {"type": "boolean", "enum": [true]}, "core:jabarkas": {"type": "boolean", "enum": [true]},
+								"core:shiva": {"type": "boolean", "enum": [true]}, "core:gretchin": {"type": "boolean", "enum": [true]},
+								"core:krellion": {"type": "boolean", "enum": [true]}, "core:tyraxor": {"type": "boolean", "enum": [true]},
+								"core:vey": {"type": "boolean", "enum": [true]}
+							}
+						},
 						"staffbreaker": {
 							"type": "object", "additionalProperties": false,
 							"description": "Yog: each enemy hero spell gives a stack, up to maximumStacks; his next Order consumes them for efficiencyPercent + efficiencyPercentPerLevel x hero level Command Efficiency per stack.",

@@ -70,6 +70,10 @@
 	"chosenSpecialties": {"version": 1, "inteusDurationBonus": 1, "loynisManaDiscountPercent": 20},
 	"revisedSpecialties": {
 		"version": 1,
+		"strongholdLevelScaling": {
+			"core:gurnisson": true, "core:jabarkas": true, "core:shiva": true,
+			"core:gretchin": true, "core:krellion": true, "core:tyraxor": true, "core:vey": true
+		},
 		"staffbreaker": {"efficiencyPercent": 10, "efficiencyPercentPerLevel": 1, "maximumStacks": 3},
 		"lordOfTheCrypts": {"skeletonGrowthPerLevel": 1},
 		"levelScaling": {"percentOfBasePerLevel": 3},

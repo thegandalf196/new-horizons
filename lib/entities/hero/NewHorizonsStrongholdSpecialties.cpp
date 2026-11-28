@@ -64,7 +64,7 @@ bool requiresStrongholdSpecialtyFormat(const JsonNode & document)
 		const auto & rows = rules["revisedSpecialties"];
 		if(!rows.isStruct())
 			return false;
-		for(const auto * key : {"staffbreaker", "battleHungry", "vendetta", "strongman",
+		for(const auto * key : {"strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman",
 			"spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"})
 			if(rows.Struct().contains(key))
 				return true;
@@ -80,6 +80,8 @@ bool requiresStrongholdSpecialtyFormat(const JsonNode & document)
 
 void validateStrongholdSpecialtyRows(const JsonNode & row)
 {
+	if(const auto * scaling = strongholdChild(row, "strongholdLevelScaling"))
+		validateStrongholdLevelScalingRow(*scaling);
 	if(const auto * staffbreaker = strongholdChild(row, "staffbreaker"))
 	{
 		detail::fields(*staffbreaker, {"efficiencyPercent", "efficiencyPercentPerLevel", "maximumStacks"});
@@ -138,6 +140,9 @@ StrongholdSpecialtyRules strongholdSpecialtyRules(const JsonNode & development)
 		return result;
 	const auto & row = development[STRONGHOLD_REVISED_ROW];
 	validateStrongholdSpecialtyRows(row);
+	if(const auto * scaling = strongholdChild(row, "strongholdLevelScaling"))
+		for(const auto & [heroKey, enabled] : scaling->Struct())
+			result.levelScalingHeroes.insert(heroKey);
 	if(const auto * staffbreaker = strongholdChild(row, "staffbreaker"))
 		result.staffbreaker = StaffbreakerRules{strongholdInteger(*staffbreaker, "efficiencyPercent"),
 			strongholdInteger(*staffbreaker, "efficiencyPercentPerLevel"), strongholdInteger(*staffbreaker, "maximumStacks")};

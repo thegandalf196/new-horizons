@@ -467,6 +467,7 @@ set(test_SRCS
 		hero/CastleSpecialtyRulesTest.cpp
 		hero/RampartSpecialtyRulesTest.cpp
 		hero/StrongholdSpecialtyRulesTest.cpp
+		hero/StrongholdLevelScalingCaptureTest.cpp
 		hero/RampartStartingProfilesTest.cpp
 		hero/DungeonSpecialtyRulesTest.cpp
 		hero/AcademySpecialtyRulesTest.cpp
