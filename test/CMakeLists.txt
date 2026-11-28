@@ -164,6 +164,7 @@ set(test_SRCS
 		server/battles/NecropolisCombatSpecialtyTest.cpp
 		server/battles/LifeDrainSpecialtyPreviewTest.cpp
 		server/battles/DungeonCreatureSpecialtyTest.cpp
+		server/battles/LongReachRetaliationPreviewTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
 		server/battles/CastleQuickStudyTest.cpp
 		server/battles/MetamagicDoubleCastTest.cpp

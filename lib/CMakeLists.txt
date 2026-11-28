@@ -408,6 +408,7 @@ set(lib_MAIN_SRCS
 	battle/BattleStateInfoForRetreat.cpp
 	battle/CBattleInfoCallback.cpp
 	battle/BattleMeleeApproachQueries.cpp
+	battle/BattleRetaliationPreview.cpp
 	battle/BattleReachQueries.cpp
 	battle/BattleObstacleTriggers.cpp
 	battle/BattleSpellCastPermissions.cpp

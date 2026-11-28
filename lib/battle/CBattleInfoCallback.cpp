@@ -2535,65 +2535,6 @@ DamageEstimation CBattleInfoCallback::estimateSpellLikeAttackDamage(const battle
 	return total;
 }
 
-DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInfo & bai, DamageEstimation * retaliationDmg) const
-{
-	RETURN_IF_NOT_BATTLE({});
-
-	DamageEstimation ret = calculateDmgRange(bai);
-
-	if(retaliationDmg == nullptr)
-		return ret;
-
-	*retaliationDmg = DamageEstimation();
-
-	if(bai.shooting) //FIXME: handle RANGED_RETALIATION
-		return ret;
-
-	if (!bai.defender->ableToRetaliate())	//FIXME: handle situation when NO_RETALIATION bonus is removed during attack
-		return ret;
-
-	const bool ignoreInnate = battleCanUseDefiant(bai, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK);
-	const bool blocked = bai.attacker->hasBonusOfType(BonusType::BLOCKS_RETALIATION)
-		&& (!ignoreInnate || battleHasMagicalRetaliationBlock(bai.attacker));
-	if(blocked || bai.attacker->isInvincible() || isLongWeaponAttack(bai.attacker, bai.defender))
-		return ret;
-
-	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll)
-		.Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeMelee));
-	if(battleShroudDeniesRetaliation(bai) && !bai.defender->hasBonus(firstStrikeSelector)
-		&& (ignoreInnate || !battleCanUseDefiant(bai, newHorizonsArmorer::DefiantDenialCause::EXPERT_SHROUD)))
-		return ret;
-
-	if(newHorizonsParalyzingGaze::canConsume(*bai.defender)
-		&& !battleCanUseDefiant(bai, newHorizonsArmorer::DefiantDenialCause::PARALYZING_GAZE))
-		return ret;
-
-	//TODO: rewire once more using interval-based fuzzy arithmetic
-
-	const auto & estimateRetaliation = [&](int64_t damage)
-	{
-		auto retaliationAttack = bai.reverse();
-		auto state = retaliationAttack.attacker->acquireState();
-		state->damage(damage);
-		retaliationAttack.attacker = state.get();
-		if (state->alive())
-			return calculateDmgRange(retaliationAttack);
-		else
-			return DamageEstimation();
-	};
-
-	DamageEstimation retaliationMin = estimateRetaliation(ret.damage.min);
-	DamageEstimation retaliationMax = estimateRetaliation(ret.damage.max);
-
-	retaliationDmg->damage.min = std::min(retaliationMin.damage.min, retaliationMax.damage.min);
-	retaliationDmg->damage.max = std::max(retaliationMin.damage.max, retaliationMax.damage.max);
-
-	retaliationDmg->kills.min = std::min(retaliationMin.kills.min, retaliationMax.kills.min);
-	retaliationDmg->kills.max = std::max(retaliationMin.kills.max, retaliationMax.kills.max);
-
-	return ret;
-}
-
 std::vector<std::shared_ptr<const CObstacleInstance>> CBattleInfoCallback::battleGetAllObstaclesOnPos(const BattleHex & tile, bool onlyBlocking) const
 {
 	auto obstacles = std::vector<std::shared_ptr<const CObstacleInstance>>();
