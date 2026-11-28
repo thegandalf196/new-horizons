@@ -4,6 +4,7 @@
 #include "../server/battles/CastleSpecialtyFixture.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../lib/battle/BattleAttackInfo.h"
+#include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../lib/battle/NewHorizonsSoulChain.h"
@@ -103,12 +104,16 @@ TEST_F(DungeonSpecialtyAITest, FeatheredFeintForecastDeniesResponseAndKeepsRemai
 TEST_F(DungeonSpecialtyAITest, MutatedBroodForecastUsesLegalNonshootingReachWithoutOrdinaryRetaliation)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:ajit", 10, false));
+	attackerSideHero->initHero(*gameHandler->randomizer);
+	ASSERT_EQ(attackerSideHero->level, 10);
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	active = place(BattleSide::ATTACKER, "core:beholder", BattleHex(5, 5), 30, 1000);
 	enemy = place(BattleSide::DEFENDER, "core:ogre", BattleHex(8, 5), 100, 100);
 	ASSERT_TRUE(active && enemy);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(activate(active));
+	ASSERT_FALSE(active->isShooter());
+	ASSERT_EQ(active->shots.total(), 0);
 	ASSERT_FALSE(battle()->battleCanShoot(active, enemy->getPosition()));
 	ASSERT_TRUE(active->hasBonusOfType(BonusType::FLYING));
 	ASSERT_EQ(active->valOfBonuses(BonusType::LONG_REACH), 2);
