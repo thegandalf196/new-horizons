@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "TavernHeroesPool.h"
+#include "../spells/NewHorizonsMagic.h"
 #include "../pathfinder/NewHorizonsMarchLeft.h"
 
 #include "CGameState.h"
@@ -163,15 +164,22 @@ void TavernHeroesPool::onNewDay(bool completedDay)
 		heroPtr->reduceBonusDurations(Bonus::NDays);
 		heroPtr->reduceBonusDurations(Bonus::OneWeek);
 
+		if(newHorizonsMagic::spellPointRulesActive(heroPtr->getMagicRules())
+			&& newHorizonsHeroes::hoardedPowerCap(*heroPtr))
+		{
+			heroPtr->clampSpellPointsToCapacity();
+			newHorizonsHeroes::reconcileHoardedPowerBuffer(*heroPtr, nullptr);
+		}
+
 		// do not access heroes who are not present in tavern of any players
 		if (vstd::contains(unusedHeroes, heroID))
 			continue;
 
 		// Ordinary regeneration observes the expired daily bonuses.
-		const auto buffer = newHorizonsHeroes::dailyHoardedPower(*heroPtr, completedDay);
-		heroPtr->setNormalSpellPoints(heroPtr->getManaNewTurn(completedDay));
-		if(buffer > 0)
-			heroPtr->grantBufferSpellPoints(buffer);
+		const auto recovery = newHorizonsHeroes::dailySpellPointRecovery(*heroPtr, completedDay);
+		heroPtr->setNormalSpellPoints(recovery.normal);
+		if(recovery.bufferGain > 0)
+			heroPtr->grantBufferSpellPoints(recovery.bufferGain);
 		heroPtr->setMovementPoints(heroPtr->movementPointsLimit());
 	}
 }

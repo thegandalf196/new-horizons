@@ -480,6 +480,7 @@ set(test_SRCS
 		hero/NewHorizonsInfernoAdventureSpecialtiesTest.cpp
 		hero/NewHorizonsInfernoSpecialtyArtTest.cpp
 		hero/NewHorizonsHoardedPowerTest.cpp
+	hero/NewHorizonsHoardedPowerDailyTest.cpp
 		hero/NewHorizonsDungeonAdventureSpecialtiesTest.cpp
 		hero/NewHorizonsFortressRulesTest.cpp
 		hero/ConfluxAdventureSpecialtiesTest.cpp

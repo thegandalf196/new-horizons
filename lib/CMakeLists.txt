@@ -813,6 +813,7 @@ set(lib_MAIN_SRCS
 	gameState/CGameStateCampaign.cpp
 	gameState/AcceptedHeroSpellHistory.cpp
 	gameState/GameStatePackVisitor.cpp
+	gameState/NewHorizonsDailySpellPoints.cpp
 	gameState/GameStateDemonicGating.cpp
 	gameState/BattleEffectPackVisitor.cpp
 	gameState/GameStateBattleActivationVisitor.cpp
@@ -1832,6 +1833,7 @@ set(lib_MAIN_HEADERS
 	gameState/EVictoryLossCheckResult.h
 	gameState/AcceptedHeroSpellHistory.h
 	gameState/GameStatePackVisitor.h
+	gameState/NewHorizonsDailySpellPoints.h
 	gameState/NewHorizonsBattleSpellPoints.h
 	gameState/NewHorizonsAstrology.h
 	gameState/HighScore.h

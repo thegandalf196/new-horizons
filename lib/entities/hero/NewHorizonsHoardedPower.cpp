@@ -3,6 +3,7 @@
 #include "NewHorizonsHoardedPower.h"
 #include "NewHorizonsRuleValidation.h"
 #include "NewHorizonsRecoverySpecialties.h"
+#include "../../spells/NewHorizonsMagic.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../mapObjects/CGTownInstance.h"
@@ -77,15 +78,39 @@ int64_t rewardBufferGain(const CGHeroInstance & hero, int64_t normalBeforeRecove
 		std::max<int64_t>(0, int64_t{*cap} - hero.getBufferSpellPoints() + bufferSpent));
 }
 
+DailySpellPointRecovery dailySpellPointRecovery(const CGHeroInstance & hero, bool completedDay)
+{
+	const int32_t normal = hero.getNormalSpellPoints();
+	const int32_t maximum = hero.manaLimit();
+	const int64_t recovery = std::max<int64_t>(0,
+		std::max<int64_t>(hero.manaRegain(), enhancedMysticismRecovery(hero, completedDay)));
+	const int64_t room = std::max<int64_t>(0, int64_t{maximum} - normal);
+	DailySpellPointRecovery result;
+	result.normal = static_cast<int32_t>(std::max<int64_t>(normal,
+		std::min<int64_t>(maximum, int64_t{normal} + recovery)));
+	if(completedDay && newHorizonsMagic::spellPointRulesActive(hero.getMagicRules()))
+		if(const auto cap = hoardedPowerCap(hero))
+			result.bufferGain = static_cast<int32_t>(std::min(std::max<int64_t>(0, recovery - room),
+				std::max<int64_t>(0, int64_t{*cap} - hero.getBufferSpellPoints())));
+	// A guild refill is separate from ordinary fixed recovery and contributes no overflow.
+	if(hero.getVisitedTown() && hero.getVisitedTown()->hasBuilt(BuildingID::MAGES_GUILD_1))
+		result.normal = std::max(normal, maximum);
+	return result;
+}
+
+void applyDailyHoardedPower(CGHeroInstance & hero, bool completedDay, SideInBattle * side)
+{
+	hero.clampSpellPointsToCapacity();
+	reconcileHoardedPowerBuffer(hero, side);
+	const auto recovery = dailySpellPointRecovery(hero, completedDay);
+	hero.setNormalSpellPoints(recovery.normal);
+	if(recovery.bufferGain > 0 && !hero.grantBufferSpellPoints(recovery.bufferGain))
+		throw std::runtime_error("Invalid daily Hoarded Power restoration");
+}
+
 int32_t dailyHoardedPower(const CGHeroInstance & hero, bool completedDay)
 {
-	const auto cap = hoardedPowerCap(hero);
-	if(!cap || (hero.getVisitedTown() && hero.getVisitedTown()->hasBuilt(BuildingID::MAGES_GUILD_1)))
-		return 0;
-	const int64_t recovery = std::max<int64_t>(hero.manaRegain(), enhancedMysticismRecovery(hero, completedDay));
-	const int64_t room = std::max<int64_t>(0, int64_t{hero.manaLimit()} - hero.getNormalSpellPoints());
-	return static_cast<int32_t>(std::min(std::max<int64_t>(0, recovery - room),
-		std::max<int64_t>(0, int64_t{*cap} - hero.getBufferSpellPoints())));
+	return dailySpellPointRecovery(hero, completedDay).bufferGain;
 }
 
 int32_t blackHarvestRecoveryLimit(const CGHeroInstance & hero, int32_t temporaryBufferRemaining)

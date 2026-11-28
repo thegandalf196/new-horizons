@@ -44,6 +44,7 @@
 #include "../entities/creature/NewHorizonsMusterRules.h"
 #include "../entities/hero/NewHorizonsLegendaryReputation.h"
 #include "GameStatePackVisitor.h"
+#include "NewHorizonsDailySpellPoints.h"
 #include "CombatDestructionAftermath.h"
 #include "AcceptedHeroSpellAllowance.h"
 #include "AcceptedHeroSpellRecord.h"
@@ -1964,8 +1965,7 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 	for(auto * army : troopMixingArmies)
 		army->updateMoraleBonusFromArmy();
 
-	for(auto & manaPack : pack.heroesMana)
-		manaPack.visit(*this);
+	newHorizonsDailySpellPoints::apply(gs, pack, *this);
 
 	for(auto & movePack : pack.heroesMovement)
 		movePack.visit(*this);
