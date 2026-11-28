@@ -17847,9 +17847,9 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE"
     },
     "lib/battle/NewHorizonsDungeonCreatureSpecialties.cpp": {
-      "sha256": "30342cb3efd722987e315e2da28dd8832ecb09eab5d53c335411e73c475c3814",
-      "review": "IR-DUNGEON-BETA8-COMPLETE-CALLABLES-20261127",
-      "rationale": "Reviewed complete73-line source. Seven callable spans include five ordinary functions and both nested lambdas. The sole parser recovery is the valid typed default argument BonusSubtypeID subtype = {} at line36; all function boundaries and bodies have been directly inspected. No callable omitted or size exception introduced.",
+      "sha256": "a9fdff9377ecc0b9a64d8bcdc91701fe3f3d424e4e6a091905c9c6a217ec2bdd",
+      "review": "IR-DUNGEON-BETA8-MUTATED-BROOD-ABSENCE-GUARD-20261128",
+      "rationale": "Reviewed complete75-line source after the two-line conservative CANNOT_SHOOT absence guard. Seven callable spans include five ordinary functions and both nested lambdas. The sole parser recovery remains the valid typed default argument BonusSubtypeID subtype = {} at line36; all function boundaries and bodies match the maintained parser and direct source inspection. No callable omitted or size exception introduced.",
       "functions": [
         {
           "symbol": "newHorizonsDungeonCreatures::bool beholderFamily(const battle::Unit & unit)#1",
@@ -17874,17 +17874,17 @@
         {
           "symbol": "newHorizonsDungeonCreatures::bool mutatedBrood(const battle::Unit & unit)#1",
           "start": 56,
-          "end": 64
+          "end": 66
         },
         {
           "symbol": "newHorizonsDungeonCreatures::mutatedBrood(const battle::Unit & unit)::[](const Bonus * bonus)#1",
-          "start": 58,
-          "end": 63
+          "start": 60,
+          "end": 65
         },
         {
           "symbol": "newHorizonsDungeonCreatures::int toxicStingChance(const CGHeroInstance * hero)#1",
-          "start": 65,
-          "end": 72
+          "start": 67,
+          "end": 74
         }
       ]
     }
