@@ -375,7 +375,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"new-horizons:purify", "Remove selected temporary magical debuffs from friendly stacks in an area; this spell does not heal."},
 	{"new-horizons:sanctuary", "Protect one friendly stack from deliberate attacks and hostile single-target spells until it moves or acts offensively; area effects still apply."},
 	{"new-horizons:guardianSpirit", "Give one friendly stack temporary protective health that absorbs physical creature damage; spells bypass it."},
-	{"new-horizons:lifeDrain", "Damage one enemy stack and heal surviving creatures in one friendly stack according to the damage actually dealt."},
+	{"new-horizons:lifeDrain", "Damage an enemy and use a share of its actual HP loss to heal a surviving ally, then permanently restore eligible original casualties."},
 	{"new-horizons:stormOfDaggers", "Divide magical damage among one to five selected enemy stacks; selecting more targets increases the total damage pool."},
 	{"new-horizons:phantomArmy", "Temporarily copy one friendly stack; the phantom deals normal damage, resists physical damage and is vulnerable to magic."},
 	{"new-horizons:regeneration", "Restore part of surviving creatures' recent damage at their next activation for three rounds; fallen creatures stay dead."},
