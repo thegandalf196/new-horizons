@@ -1302,12 +1302,23 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, GarrisonSwapAcceptsOversizedTownStack
 
 	EXPECT_TRUE(snapshotArmy(*town).empty());
 	EXPECT_EQ(hero->stacksCount(), heroArmyBefore.size() + townArmyBefore.size());
-	EXPECT_EQ(hero->getStackCount(SlotID(0)), std::get<2>(heroArmyBefore.front()));
-	EXPECT_EQ(hero->getCreature(SlotID(1))->getId(), imp);
-	EXPECT_EQ(hero->getStackCount(SlotID(1)), 1);
-	EXPECT_EQ(hero->getCreature(SlotID(2))->getId(), gog);
-	EXPECT_EQ(hero->getStackCount(SlotID(2)), capacity->capacity + 1);
-	expectOversizedEfficiency(*hero, SlotID(2));
+	// An empty authored hero army rolls a starting army, which can occupy
+	// more than one slot. Preserve every original stack and locate incoming
+	// creatures by identity instead of assuming the roll left slots 1/2 free.
+	for(const auto & [slot, creature, count] : heroArmyBefore)
+	{
+		ASSERT_TRUE(hero->hasStackAtSlot(SlotID(slot)));
+		EXPECT_EQ(hero->getCreature(SlotID(slot))->getId(), CreatureID(creature));
+		EXPECT_EQ(hero->getStackCount(SlotID(slot)), count);
+	}
+	for(const auto & [slot, creature, count] : townArmyBefore)
+	{
+		const auto destination = hero->getSlotFor(CreatureID(creature));
+		ASSERT_TRUE(hero->hasStackAtSlot(destination));
+		EXPECT_EQ(hero->getCreature(destination)->getId(), CreatureID(creature));
+		EXPECT_EQ(hero->getStackCount(destination), count);
+	}
+	expectOversizedEfficiency(*hero, hero->getSlotFor(gog));
 	EXPECT_EQ(town->getVisitingHero(), nullptr);
 	EXPECT_EQ(town->getGarrisonHero(), hero);
 	ASSERT_EQ(server.responses.size(), 1u);
