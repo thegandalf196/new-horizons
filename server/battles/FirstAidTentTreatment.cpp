@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleActionProcessor.h"
+#include "BattleTentRiders.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
@@ -92,6 +93,11 @@ bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback &
 	if(normal && owner && patient->isLiving() && wounded > 0 && receipt.healedHealthPoints > 0
 		&& owner->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.surgeon"))
 		applySurgeon(*gameHandler, battle, *patient);
+	if(normal)
+	{
+		patient = battle.battleGetUnitByID(id);
+		newHorizonsEquipment::applyTentRider(*gameHandler, battle, tent, patient);
+	}
 	if(receipt.healedHealthPoints > 0)
 	{
 		BattleLogMessage log;
