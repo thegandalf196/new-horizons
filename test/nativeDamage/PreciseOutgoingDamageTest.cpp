@@ -3,6 +3,9 @@
 #include "../../lib/combatScripts/NativeDamageFacts.h"
 #include "../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../lib/bonuses/Bonus.h"
+#include "../../lib/bonuses/BonusParameters.h"
+#include "../../lib/bonuses/Propagators.h"
+#include "../../lib/bonuses/Updaters.h"
 #include "../../lib/bonuses/OwnedBonusPayloads.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
