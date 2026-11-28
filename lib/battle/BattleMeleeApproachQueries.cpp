@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CBattleInfoCallback.h"
+#include "BattleMeleeApproachQueries.h"
 #include "BattleReach.h"
 #include "BattleInfo.h"
 #include "CObstacleInstance.h"
@@ -256,13 +257,18 @@ bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, cons
 bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender,
 	const BattleHex & attackerPosition) const
 {
-	return isLongWeaponAttack(attacker, defender, attackerPosition, BattleHex::INVALID);
+	return battleMeleeApproach::isLongWeaponAttack(*this, attacker, defender, attackerPosition, BattleHex::INVALID);
 }
 
-bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender,
-	const BattleHex & attackerPosition, const BattleHex & defenderPosition) const
+bool battleMeleeApproach::isLongWeaponAttack(const CBattleInfoCallback & callback,
+	const battle::Unit * attacker, const battle::Unit * defender,
+	const BattleHex & attackerPosition, const BattleHex & defenderPosition)
 {
-	RETURN_IF_NOT_BATTLE(false);
+	if(!callback.duringBattle())
+	{
+		logGlobal->error("%s called when no battle!", __FUNCTION__);
+		return false;
+	}
 
 	if(!attacker)
 		throw std::runtime_error("Undefined attacker in isLongWeaponAttack!");
@@ -272,7 +278,7 @@ bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, cons
 	if(!attacker->hasBonusOfType(BonusType::LONG_WEAPON))
 		return false;
 
-	if(isMeleeAttackPossible(attacker, defender, attackerPosition, defenderPosition))
+	if(callback.isMeleeAttackPossible(attacker, defender, attackerPosition, defenderPosition))
 		return false;
 
 	const auto projectedHexes = attackerPosition.isValid()
@@ -281,7 +287,7 @@ bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, cons
 		? defender->getHexes(defenderPosition) : defender->getHexes();
 	BattleHexArray occupiedEndpoints = projectedHexes;
 	occupiedEndpoints.insert(projectedDefenderHexes);
-	auto accessibility = getAccessibility();
+	auto accessibility = callback.getAccessibility();
 	const auto vacateOriginal = [&](const battle::Unit & unit, const BattleHex & proposed)
 	{
 		if(!proposed.isValid() || proposed == unit.getPosition())
@@ -290,15 +296,15 @@ bool CBattleInfoCallback::isLongWeaponAttack(const battle::Unit * attacker, cons
 		{
 			if(!originalHex.isAvailable() || occupiedEndpoints.contains(originalHex))
 				continue;
-			const auto * occupant = battleGetUnitByPos(originalHex, true);
+			const auto * occupant = callback.battleGetUnitByPos(originalHex, true);
 			if(!occupant || occupant->unitId() != unit.unitId()
 				|| accessibility[originalHex.toInt()] != EAccessibility::ALIVE_STACK
 				|| accessibility.isDemonicGateReserved(originalHex))
 				continue;
 			// Vacating a unit must not open a closed or blocked siege gate.
 			if((originalHex == BattleHex::GATE_OUTER || originalHex == BattleHex::GATE_INNER)
-				&& battleGetFortifications().wallsHealth > 0
-				&& (battleGetGateState() == EGateState::CLOSED || battleGetGateState() == EGateState::BLOCKED))
+				&& callback.battleGetFortifications().wallsHealth > 0
+				&& (callback.battleGetGateState() == EGateState::CLOSED || callback.battleGetGateState() == EGateState::BLOCKED))
 				continue;
 			accessibility[originalHex.toInt()] = EAccessibility::ACCESSIBLE;
 		}

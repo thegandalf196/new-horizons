@@ -3,6 +3,7 @@
 #include "CBattleInfoCallback.h"
 #include "BattleAttackInfo.h"
 #include "BattleReach.h"
+#include "BattleMeleeApproachQueries.h"
 #include "CUnitState.h"
 #include "NewHorizonsArmorer.h"
 #include "NewHorizonsParalyzingGaze.h"
@@ -30,7 +31,7 @@ DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInf
 	const bool distantReach = battleReach::maximumMeleeDistance(*bai.attacker) > 1
 		&& !isMeleeAttackPossible(bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos);
 	if(blocked || bai.attacker->isInvincible() || distantReach
-		|| isLongWeaponAttack(bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos))
+		|| battleMeleeApproach::isLongWeaponAttack(*this, bai.attacker, bai.defender, bai.attackerPos, bai.defenderPos))
 		return ret;
 
 	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll)

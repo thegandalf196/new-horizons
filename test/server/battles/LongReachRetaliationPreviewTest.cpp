@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/BattleMeleeApproachQueries.h"
 #include "../../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../../lib/callback/GameRandomizer.h"
 
@@ -118,7 +119,7 @@ TEST_F(LongReachRetaliationPreviewTest, LongWeaponUsesProjectedDefenderForAdjace
 	EXPECT_EQ(remote.damage.max, 0);
 	BattleAttackInfo adjacent(actor, victim, 0, false);
 	adjacent.defenderPos = BattleHex(5, 5);
-	EXPECT_FALSE(battle()->isLongWeaponAttack(actor, victim, adjacent.attackerPos, adjacent.defenderPos));
+	EXPECT_FALSE(battleMeleeApproach::isLongWeaponAttack(*battle(), actor, victim, adjacent.attackerPos, adjacent.defenderPos));
 	DamageEstimation counter;
 	battle()->battleEstimateDamage(adjacent, &counter);
 	EXPECT_GT(counter.damage.max, 0);
@@ -141,7 +142,7 @@ TEST_F(LongReachRetaliationPreviewTest, ProjectedLongWeaponTargetDoesNotEraseAno
 	grant(*actor, BonusType::LONG_WEAPON, 1);
 	auto queriedVictim = victim->acquireState();
 	queriedVictim->setPosition(blocker->getPosition());
-	EXPECT_FALSE(battle()->isLongWeaponAttack(actor, queriedVictim.get(), actor->getPosition(), BattleHex(6, 5)));
+	EXPECT_FALSE(battleMeleeApproach::isLongWeaponAttack(*battle(), actor, queriedVictim.get(), actor->getPosition(), BattleHex(6, 5)));
 	EXPECT_EQ(battle()->battleGetUnitByPos(blocker->getPosition(), true)->unitId(), blocker->unitId());
 	EXPECT_EQ(blocker->getPosition(), BattleHex(5, 5));
 }

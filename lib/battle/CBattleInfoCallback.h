@@ -396,9 +396,6 @@ public:
 	/// Forecast a moved actor without treating its vacated footprint as a corridor blocker.
 	bool isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender,
 		const BattleHex & attackerPosition) const;
-	/// Evaluate both proposed footprints while preserving unrelated corridor blockers.
-	bool isLongWeaponAttack(const battle::Unit * attacker, const battle::Unit * defender,
-		const BattleHex & attackerPosition, const BattleHex & defenderPosition) const;
 	//hexes of the defender that the attacker can reach in melee; empty if no melee attack is possible
 	BattleHexArray meleeAttackHexes(const battle::Unit * attacker, const battle::Unit * defender, const BattleHex & attackerPos = BattleHex::INVALID, const BattleHex & defenderPos = BattleHex::INVALID) const;
 	bool isMeleeAttackPossible(const battle::Unit * attacker, const battle::Unit * defender, const BattleHex & attackerPos = BattleHex::INVALID, const BattleHex & defenderPos = BattleHex::INVALID) const;

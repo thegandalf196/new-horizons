@@ -23764,12 +23764,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2256,
-      "sha256": "ba458bf02e2bfbee057dcc715614d82fb5dd8f9798e1c1b120c7b7bf29fddae7",
+      "lines": 2258,
+      "sha256": "71d5b51a57a1887611aa4f0c5fda847757e9051fa8651487c560351f470ff5ac",
       "kind": "exception",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "rationale": "Registers focused Dungeon mechanics, creature-attack, specialty spell and rendering units without embedding gameplay policy in the source registry.",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "review": "IR-B8-FOCUSED-MELEE-INTERFACE-20261128",
+      "rationale": "Registers focused Dungeon mechanics, creature-attack, specialty spell and rendering units without embedding gameplay policy in the source registry. B8 final preview extraction adds BattleRetaliationPreview.cpp source and BattleMeleeApproachQueries.h interface registrations to the already reviewed Dungeon mechanical registry, 2256 to 2258 lines. No executable policy added; inherited manifest extraction deferral retained.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
       "deferral": "Engine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -24074,9 +24074,9 @@
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "inherited_a1_health_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Next substantive damage-routing growth should extract explicit ordinary attack mitigation stages receiving callback, BattleAttackInfo const& and damage bounds, with current owner policy, physical/magical classification, caps and casualty recomputation tests. Coordinate final engine scalar API removal.",
       "kind": "exception",
-      "lines": 3660,
+      "lines": 3601,
       "owner": "gameplay_engineer",
-      "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
+      "previous_review": "CLAUDE-WARCAST-20261124",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 3648,
@@ -24084,11 +24084,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "1e22aa20975e225f08359210d36c892fea8d36c495f574083b59359a9d0e795a"
       },
-      "rationale": "Exact successor for the 0.93.2 Rampart hero specialties (Use the Ground, Elusive, Patroness, Giant-Slayer, Living Remedy, Sorceress of Enroth, Brittle, Against the Odds, revised Perfect Mount, Treantmoot and Forest Ambush): one-line routing hooks into the focused new owners lib/entities/hero/NewHorizonsRampartSpecialties, lib/battle/NewHorizonsRampartSpecialties, lib/pathfinder/NewHorizonsElusive, server/battles/BattleRampartSpecialtyCasts, server/processors/PatronessVisit and AI/BattleAI/RampartSpecialtyValue. Existing extraction deferrals retained; no future growth credit. Exact successor for Sylvan Tactics 5 (Ambush): one-line hooks, includes, the split ranged/melee targeting predicate, one plain unit-state field and its persistence/copy plumbing, or registrations only; the rules live in the focused NewHorizonsSylvanAmbush and SylvanAmbushState units, the client presentation in SylvanAmbushStatusPresentation and SylvanAmbushWaitButton. Existing extraction deferrals retained; 3658 to 3658 lines; no future growth credit. Warcasting (new-horizons:warcast): Warded Ranks joins Spellward in the perk magical-reduction query. 3658 to 3660 lines; no future growth credit.",
-      "review": "CLAUDE-WARCAST-20261124",
+      "rationale": "Exact successor for the 0.93.2 Rampart hero specialties (Use the Ground, Elusive, Patroness, Giant-Slayer, Living Remedy, Sorceress of Enroth, Brittle, Against the Odds, revised Perfect Mount, Treantmoot and Forest Ambush): one-line routing hooks into the focused new owners lib/entities/hero/NewHorizonsRampartSpecialties, lib/battle/NewHorizonsRampartSpecialties, lib/pathfinder/NewHorizonsElusive, server/battles/BattleRampartSpecialtyCasts, server/processors/PatronessVisit and AI/BattleAI/RampartSpecialtyValue. Existing extraction deferrals retained; no future growth credit. Exact successor for Sylvan Tactics 5 (Ambush): one-line hooks, includes, the split ranged/melee targeting predicate, one plain unit-state field and its persistence/copy plumbing, or registrations only; the rules live in the focused NewHorizonsSylvanAmbush and SylvanAmbushState units, the client presentation in SylvanAmbushStatusPresentation and SylvanAmbushWaitButton. Existing extraction deferrals retained; 3658 to 3658 lines; no future growth credit. Warcasting (new-horizons:warcast): Warded Ranks joins Spellward in the perk magical-reduction query. 3658 to 3660 lines; no future growth credit. B8 extracts the complete 59-line battleEstimateDamage implementation into focused 70-line BattleRetaliationPreview.cpp, reducing this callback from 3660 to 3601 physical lines. Retaliation forecast rules and their lambdas now belong to that dedicated component; all other callback bodies are unchanged. Inherited focused-query extraction obligations retained; no future growth credit.",
+      "review": "IR-B8-FOCUSED-MELEE-INTERFACE-20261128",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "400e30761d531ba7f37d825d8f7bf3fa289625be42490a5e4666f53d445bb4dd",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "d3f7d12b03b917ed489649f285227709c2a92de383a9a0a3d8c2d8d47054ea76",
       "inherited_rampart_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Next substantive damage-routing growth should extract explicit ordinary attack mitigation stages receiving callback, BattleAttackInfo const& and damage bounds, with current owner policy, physical/magical classification, caps and casualty recomputation tests. Coordinate final engine scalar API removal."
     },
     "lib/battle/CBattleInfoCallback.cpp::int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, const CGHeroInstance * caster, int32_t listedCostMultiplier, SpellCostBreakdown * breakdown) const#1": {

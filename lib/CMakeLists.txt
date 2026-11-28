@@ -1514,6 +1514,7 @@ set(lib_MAIN_HEADERS
 	battle/BattleUnitTurnReason.h
 	battle/BattleActivationPredicate.h
 	battle/CurrentFireBasis.h
+	battle/BattleMeleeApproachQueries.h
 	battle/CBattleInfoCallback.h
 	battle/BattleReach.h
 	battle/DamageCalculationTiming.h
