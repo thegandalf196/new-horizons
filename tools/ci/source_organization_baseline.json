@@ -29969,14 +29969,14 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "lib/nativeRules/CapturedRulePool.h::nativeRules::CapturedRulePool::void serialize(Handler & h)#1": {
-      "lines": 89,
-      "sha256": "d2187d43c5b100d7b6a91fc10cdeacf2c3a7a8f6b2944ae337a2cfcc31d70d96",
+      "lines": 90,
+      "sha256": "406923055f6fa839236ddfaf006c4437b406b79476e1c4191615d795f45ebd51",
       "kind": "exception",
-      "review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "rationale": "Focused Fortress owners provide captured Holdout, Stone Gaze, Wind Witch, Mending and Hydra Keeper behavior while existing native action, protection, healing and specialty boundaries remain intact.",
+      "review": "IR-FORTRESS-CAPTURE-WRITER-ITERATION",
+      "rationale": "Restores the missing document iteration in the existing Fortress writer preflight, preserving rejection before the pool prefix and unchanged candidate-based read admission.",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
+      "review_scope": "Exact single-loop repair and serialization function size/hash. All inherited extraction duties remain. Native execution is separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },

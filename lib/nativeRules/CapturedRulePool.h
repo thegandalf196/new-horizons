@@ -53,6 +53,7 @@ public:
 				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
 					throw std::runtime_error("Cannot write Dungeon specialty rules to an older format");
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES))
+			for(const auto & document : documents)
 				if(newHorizonsHeroes::requiresFortressSpecialtyFormat(document->document()))
 					throw std::runtime_error("Cannot write Fortress specialty rules to an older format");
 		int64_t count = static_cast<int64_t>(documents.size());
