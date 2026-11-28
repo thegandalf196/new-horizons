@@ -10,7 +10,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "fdc359d802b696f723436806da16babce9c0f61634630b1f114c9de51b114102",
+      "animationDefinitionSha256": "46c0ef488c79c37e1f988f4e72d37a31ca18fcd87e9a07061c45f9c7ffc2b99c",
+      "inventoryIconSha256": "2282f28c80375df33e78908c88295f16e66e3ca8f442d216f652f2647be00dcb",
+      "animationFrames": 30
     },
     "groveSanctuary": {
       "artifact": "new-horizons:groveSanctuary",
@@ -20,7 +24,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "8374458c40abc895f621a53978f50e0cce4536e3c45a0c51608e418cadf8898d",
+      "animationDefinitionSha256": "39e00bc6c8acf4d03cea7cfa2c8f87fc7e581c2e3e4ae9098e10a7d36030c7f5",
+      "inventoryIconSha256": "d5d08c17776df72a63d6386d69fa22edc0131a2a02f3deabb4e3c137b70949f0",
+      "animationFrames": 30
     },
     "arcaneWardTent": {
       "artifact": "new-horizons:arcaneWardTent",
@@ -30,7 +38,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "97c6cc634fdf736a015acba3a408c4220bbbfdddfb67d8bb8631d0012b4005e0",
+      "animationDefinitionSha256": "f06558ea831f5869952283fff21e1118d2f07af2430ba813a482628ddded66bd",
+      "inventoryIconSha256": "2c1cbd5a3d849d3ab481261b20d8ff0f7917373a60c7892222acee88de1e5f75",
+      "animationFrames": 30
     },
     "painAltar": {
       "artifact": "new-horizons:painAltar",
@@ -40,7 +52,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "93db41bc52f0e90002c6dfa04662b66e4b3bb88cb48a8cef476bc782cc913ace",
+      "animationDefinitionSha256": "54f286f653e4666e6f000c686f9cbcc1dd6aff47d34a2d662d456a10416d7cc0",
+      "inventoryIconSha256": "1c5a9b79130b18c43cb3b323a72e27d4c2e61fa949db34ea6ea7fd1384ad3500",
+      "animationFrames": 30
     },
     "embalmersPavilion": {
       "artifact": "new-horizons:embalmersPavilion",
@@ -50,7 +66,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "9b5d996b3aae1ddb9f53d30418f7a327441bb251931782b43cf10563f09a4c2e",
+      "animationDefinitionSha256": "c1d07538e7eb4360e89325e08624e5e7d8eb49bd97788bbc609edaeef0b752f1",
+      "inventoryIconSha256": "b60f064bafd2ad0a9f8759460e463454bf7b3891319ee55c8c2f4cec26ca457b",
+      "animationFrames": 30
     },
     "shadowApothecary": {
       "artifact": "new-horizons:shadowApothecary",
@@ -60,7 +80,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "f8b583659f162dcd88fb0d3d61220f15f8ae518d1bc63e1d36043b692dd9913e",
+      "animationDefinitionSha256": "9deaf5405b243b77d0c4d4cb790fb24a6253ce763bade7bf511fb73540a83da0",
+      "inventoryIconSha256": "a1dc1847e0c8e72c4fc655d70fb7b9d47802894c6106c27327ddf49d59c82b34",
+      "animationFrames": 30
     },
     "shamansYurt": {
       "artifact": "new-horizons:shamansYurt",
@@ -70,7 +94,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "9d9478f5bb04b00fae06e6c24e3bc618fd7efb122d09cc33d02925a7903eda2d",
+      "animationDefinitionSha256": "a77c36d8d9c8b29acfa03f79276a8a172eb1486b629e33327a70c1dc37e0c113",
+      "inventoryIconSha256": "b50fb6e004f6cfa2de41f48e54b54941bda7fe8c2b821db5e41c6f36b3d53c5b",
+      "animationFrames": 30
     },
     "witchDoctorsHut": {
       "artifact": "new-horizons:witchDoctorsHut",
@@ -80,7 +108,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "aa05b6ffb83bd1c696ba7158f19e55fc2fa3777bda581d871a1f654e0428ca05",
+      "animationDefinitionSha256": "1e5c389d8919c7b5ad2e9c4ea8797c8e0a26540fc88b3d26214ed0ba7016e6fb",
+      "inventoryIconSha256": "bb2a905055e17aecdc9c8705d1c7ed921040e6f349fabb11ac4a2dded6870762",
+      "animationFrames": 30
     },
     "elementalSanctuary": {
       "artifact": "new-horizons:elementalSanctuary",
@@ -90,7 +122,11 @@
       "selection": "Selected faction First Aid Tent v4",
       "visualApproval": "Selected by the owner",
       "origin": "Local original-data-derived runtime variant; original game data remains external",
-      "distribution": "No loose original-game resources or authoring masters"
+      "distribution": "No loose original-game resources or authoring masters",
+      "selectedPreviewManifestSha256": "3b96fa9b5af463df87571ac45429f2566937cf97a71ddaa28c1f5e573b9eb171",
+      "animationDefinitionSha256": "20eb221ddba46e38cd5800cd5655189973d25602fe3cb2ca4ea428fcbe984ea4",
+      "inventoryIconSha256": "385853dc9b1a59c1a163b8704640e35cc53e1dc35eff6706a38a8db9b66c04e8",
+      "animationFrames": 30
     }
   }
 }
