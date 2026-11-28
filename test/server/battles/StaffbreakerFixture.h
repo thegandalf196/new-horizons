@@ -64,10 +64,10 @@ protected:
 		return battle()->battlePrepareHeroOrderState(ATTACKER, command, {});
 	}
 
-	void grantOrderAllowance()
+	void addUnentitledOrderAllowance()
 	{
-		// Exercise an extra typed Order through the validated allowance seam.
-		// This synthetic grant does not restore a retired gameplay grant producer;
+		// Exercise rejection of a structurally valid but unentitled typed Order.
+		// This synthetic grant has no authorized gameplay grant producer;
 		// ROUND belongs exclusively to resetForRound's single flexible Hero Action.
 		battle()->getSide(ATTACKER).heroActionAllowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::ORDER,
 			HeroActionAllowanceState::GrantSource::OTHER, battle()->getRound());

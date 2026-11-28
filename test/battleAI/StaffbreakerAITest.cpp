@@ -94,12 +94,12 @@ TEST_F(StaffbreakerAITest, YogFacingAnEnemyCasterIssuesAnOrderWithTheStackedBonu
 	EXPECT_EQ(stacks(), 0) << "the issued Order consumed the stacks";
 }
 
-TEST_F(StaffbreakerAITest, ProjectedOrderSpendsOnlyItsBranchStacks)
+TEST_F(StaffbreakerAITest, ProjectedOrderRejectsUnentitledExtraAllowanceWithoutReusingSpentStacks)
 {
 	ASSERT_NO_FATAL_FAILURE(duel(20, true));
 	ASSERT_NO_FATAL_FAILURE(gainStacks(3));
 	ASSERT_NO_FATAL_FAILURE(activate(active));
-	grantOrderAllowance();
+	addUnentitledOrderAllowance();
 	board();
 	child = std::make_shared<HypotheticBattle>(environment.get(), parent);
 	sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
@@ -113,9 +113,19 @@ TEST_F(StaffbreakerAITest, ProjectedOrderSpendsOnlyItsBranchStacks)
 	EXPECT_EQ(parent->getStaffbreakerStacks(ATTACKER), 3);
 	EXPECT_EQ(sibling->getStaffbreakerStacks(ATTACKER), 3);
 	EXPECT_EQ(stacks(), 3);
-	const auto second = child->battlePrepareHeroOrderState(ATTACKER, HeroCommand::HOLD_THE_LINE, {});
+	const auto before = child->getHeroActionAllowances(ATTACKER);
+	EXPECT_FALSE(child->battlePrepareHeroOrderState(ATTACKER, HeroCommand::CHARGE, {}));
+	EXPECT_EQ(child->getHeroActionAllowances(ATTACKER), before);
+	EXPECT_EQ(child->getStaffbreakerStacks(ATTACKER), 0);
+	child->nextRound();
+	const auto nextAllowance = child->prepareHeroOrderAllowance(ATTACKER);
+	ASSERT_TRUE(nextAllowance);
+	const auto second = child->beginProjectedHeroOrder(ATTACKER, HeroCommand::CHARGE, {}, *nextAllowance);
 	ASSERT_TRUE(second);
-	EXPECT_EQ(second->staffbreakerEfficiencyBonusPercent, 0);
+	EXPECT_EQ(second->order.staffbreakerEfficiencyBonusPercent, 0);
+	ASSERT_TRUE(child->projectAcceptedHeroOrder(ATTACKER, *second, *nextAllowance));
+	EXPECT_EQ(parent->getStaffbreakerStacks(ATTACKER), 3);
+	EXPECT_EQ(sibling->getStaffbreakerStacks(ATTACKER), 3);
 }
 
 TEST_F(StaffbreakerAITest, ProjectedEnemyManualSpellEarnsLocalStacksButPassiveDoesNot)

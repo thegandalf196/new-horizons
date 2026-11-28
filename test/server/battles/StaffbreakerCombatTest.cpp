@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "StaffbreakerFixture.h"
 #include "../../../lib/battle/HeroCommandCoefficient.h"
+#include "../../../lib/battle/MetamagicDoubleCast.h"
+#include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../../../lib/gameState/GameStatePackVisitor.h"
@@ -137,30 +139,65 @@ TEST_F(StaffbreakerCombatTest, ScalesOnlyTheAttributeDerivedOrderComponents)
 	EXPECT_EQ(issued->issuedRound, order->issuedRound) << "the Order keeps its ordinary duration";
 }
 
-TEST_F(StaffbreakerCombatTest, AnAdditionalOrderGetsOnlyStacksGainedAfterTheFirst)
+TEST_F(StaffbreakerCombatTest, RejectedExtraAllowancePreservesStacksAndLaterOrdersUseOnlyNewCharges)
 {
 	ASSERT_NO_FATAL_FAILURE(duel(5));
 	ASSERT_NO_FATAL_FAILURE(gainStacks(2));
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::CHARGE)->staffbreakerEfficiencyBonusPercent, 30);
 	EXPECT_EQ(stacks(), 0);
-	// An exceptional extra Order in the same activation: the stacks are already spent.
-	grantOrderAllowance();
-	const auto & allowances = battle()->getSide(ATTACKER).heroActionAllowances;
-	EXPECT_EQ(allowances.remainingCounts(battle()->getRound()).heroActions, 0);
-	EXPECT_EQ(allowances.remainingCounts(battle()->getRound()).orderActions, 1);
-	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::HOLD_THE_LINE)));
-	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::HOLD_THE_LINE)->staffbreakerEfficiencyBonusPercent, 0);
-	EXPECT_EQ(allowances.remainingCounts(battle()->getRound()).orderActions, 0);
-	// A new enemy spell before the next extra Order gives it that one stack.
+	ASSERT_TRUE(enemyCasts());
+	ASSERT_EQ(stacks(), 1);
+	ASSERT_NO_FATAL_FAILURE(activate(active));
+	// A structurally valid synthetic allowance is not an entitled producer.
+	// Legal historical paired-Mandate Orders have separate Divine Mandate tests.
+	addUnentitledOrderAllowance();
+	const auto before = battle()->getSide(ATTACKER).heroActionAllowances;
+	EXPECT_EQ(before.remainingCounts(battle()->getRound()).heroActions, 0);
+	EXPECT_EQ(before.remainingCounts(battle()->getRound()).orderActions, 1);
+	EXPECT_FALSE(battle()->battleCanUseHeroCommand(ATTACKER, HeroCommand::HOLD_THE_LINE));
+	EXPECT_FALSE(submit(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::HOLD_THE_LINE)));
+	EXPECT_EQ(battle()->getSide(ATTACKER).heroActionAllowances, before);
+	EXPECT_EQ(stacks(), 1);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
+	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::HOLD_THE_LINE)->staffbreakerEfficiencyBonusPercent, 15);
+	EXPECT_EQ(stacks(), 0);
 	advanceRound();
 	ASSERT_TRUE(enemyCasts());
 	ASSERT_EQ(stacks(), 1);
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::CHARGE)->staffbreakerEfficiencyBonusPercent, 15);
-	grantOrderAllowance();
-	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::HOLD_THE_LINE)));
-	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::HOLD_THE_LINE)->staffbreakerEfficiencyBonusPercent, 0);
+	EXPECT_EQ(stacks(), 0);
+}
+
+TEST_F(StaffbreakerCombatTest, EntitledEnemyDoubleCastGrantsOneStackForEachAcceptedHeroSpell)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:yog", 1, false));
+	defenderSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:solmyr")));
+	defenderSideHero->initHero(*gameHandler->randomizer);
+	ASSERT_NO_FATAL_FAILURE(book(defenderSideHero, SpellID::BLESS, "new-horizons:lightMagic"));
+	defenderSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	for(const char * skill : {"new-horizons:sorceryMagic", "new-horizons:metamagic"})
+		defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)),
+			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_GT(metamagicDoubleCast::maximumUses(defenderSideHero), 0);
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	active = place(ATTACKER, "core:pikeman", BattleHex(1, 5), 1000, 500);
+	enemy = place(DEFENDER, "core:pikeman", BattleHex(12, 5), 1000, 1000);
+	ASSERT_TRUE(active && enemy);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(enemy));
+	ASSERT_TRUE(submit(spellAt(DEFENDER, SpellID::BLESS, enemy), PlayerColor(1)));
+	ASSERT_EQ(stacks(), 1);
+	ASSERT_TRUE(metamagicDoubleCast::offerGranted(battle()->getHeroActionAllowances(DEFENDER)));
+	const auto followUp = battle()->battleGetSpellActionAllowance(DEFENDER, SpellID::MAGIC_ARROW);
+	ASSERT_TRUE(followUp);
+	EXPECT_EQ(followUp->source, HeroActionAllowanceState::GrantSource::METAMAGIC_DOUBLE_CAST);
+	ASSERT_TRUE(submit(spellAt(DEFENDER, SpellID::MAGIC_ARROW, active), PlayerColor(1)));
+	EXPECT_EQ(stacks(), 2);
+	EXPECT_EQ(battle()->getSide(DEFENDER).metamagicDoubleCast.completedDoubleCasts, 1);
+	EXPECT_FALSE(metamagicDoubleCast::offerGranted(battle()->getHeroActionAllowances(DEFENDER)));
 }
 
 TEST_F(StaffbreakerCombatTest, CreatureOwnAutomaticAndRejectedCastsGiveNoStack)
