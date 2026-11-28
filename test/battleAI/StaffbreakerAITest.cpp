@@ -4,6 +4,9 @@
 #include "../server/battles/StaffbreakerFixture.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/HeroActionSelection.h"
+#include "../../AI/BattleAI/HeroActionAdmission.h"
+#include "../../AI/BattleAI/BattleEvaluatorSpellProjection.h"
+#include "../../AI/BattleAI/PossibleSpellcast.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 
@@ -120,17 +123,34 @@ TEST_F(StaffbreakerAITest, ProjectedEnemyManualSpellEarnsLocalStacksButPassiveDo
 	ASSERT_NO_FATAL_FAILURE(duel(20, true));
 	ASSERT_NO_FATAL_FAILURE(activate(enemy));
 	board();
+	EXPECT_FALSE(parent->prepareHeroSpellAllowance(DEFENDER, SpellID::BLESS));
+	// This explicit native lease represents both known heroes. The ordinary Yog
+	// player view cannot legally forecast the hidden enemy's book or payment.
+	auto authority = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());
+	parent = std::make_shared<HypotheticBattle>(environment.get(), authority);
 	child = std::make_shared<HypotheticBattle>(environment.get(), parent);
 	sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
-	spells::BattleCast cast(child.get(), defenderSideHero, spells::Mode::HERO, SpellID(SpellID::BLESS).toSpell());
-	cast.getSpell()->battleMechanics(&cast)->castEval(child->getServerCallback(),
-		{spells::Destination(child->battleGetUnitByID(enemy->unitId()))});
+	PossibleSpellcast candidate;
+	candidate.command = HeroCommand::NONE;
+	candidate.spell = SpellID(SpellID::BLESS).toSpell();
+	candidate.dest.emplace_back(child->battleGetUnitByID(enemy->unitId()));
+	const auto admission = heroActionProjection::admitCandidate(*child, DEFENDER, candidate);
+	ASSERT_TRUE(admission.admitted);
+	uint32_t target = enemy->unitId();
+	ASSERT_TRUE(battleEvaluatorProjection::projectSpell(*child, *authority, defenderSideHero,
+		DEFENDER, candidate, admission, target, {}).accepted);
 	EXPECT_EQ(child->getStaffbreakerStacks(ATTACKER), 1);
 	EXPECT_EQ(parent->getStaffbreakerStacks(ATTACKER), 0);
 	EXPECT_EQ(sibling->getStaffbreakerStacks(ATTACKER), 0);
 	EXPECT_EQ(stacks(), 0);
 	child->getServerCallback()->recordCompletedWisdomSpellCast(DEFENDER, SpellID::BLESS, child->getRound(), true);
 	EXPECT_EQ(child->getStaffbreakerStacks(ATTACKER), 1);
+	const auto paidMana = child->getProjectedManaAvailable(DEFENDER);
+	ASSERT_TRUE(paidMana);
+	child.reset(); sibling.reset(); parent.reset();
+	ASSERT_TRUE(submit(spellAt(DEFENDER, SpellID::BLESS, enemy), PlayerColor(1)));
+	EXPECT_EQ(stacks(), 1);
+	EXPECT_EQ(*paidMana, defenderSideHero->getManaAvailable());
 }
 
 #endif

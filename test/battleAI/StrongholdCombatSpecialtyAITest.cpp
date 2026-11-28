@@ -94,7 +94,13 @@ TEST_F(StrongholdCombatSpecialtyAITest, BattleHungryOpeningDamageIsCapturedByOrd
 	ASSERT_NO_FATAL_FAILURE(specialist("core:cragHack", 20));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:bloodrage")),
 		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	ASSERT_NO_FATAL_FAILURE(arena());
+	// Roster cleanup is a destruction event; retain the genuine opening armies.
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	for(const auto & unit : battle()->stacks)
+		if(unit->unitSlot() == SlotID(0))
+			(unit->unitSide() == BattleSide::ATTACKER ? actor : enemy) = unit.get();
+	ASSERT_TRUE(actor && enemy);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	board();
 	ASSERT_EQ(battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent, 15);
 	EXPECT_EQ(parent->getBloodrageDamagePercent(BattleSide::ATTACKER), 15);
