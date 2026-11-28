@@ -12,9 +12,9 @@ class FixtureSource(unittest.TestCase):
             '#ifdef NH_CURE_SIMULATION_FIXTURE\n\t\t\t\tnext = cureFixture::beforeHumanActivation(*gameHandler, battle, *next);\n#endif\n'):
             self.assertEqual(source.count(fragment), 1)
             source = source.replace(fragment, '')
-        # Pinned tested ADDC baseline includes the accepted Inferno activation hooks.
+        # Pin ordinary activation flow including equipped-cart and Tent lifecycle hooks.
         self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),
-            '39c3c17362dbdb9e73f5836bc92b0be4ad312dc741d759d3c5d036efbdf26fbe')
+            '48d36a7f3ef68c5416a43f62e12532b87c94eaa7eb06d3031416ad10b7c7ade1')
 
     def test_one_authoritative_publication_reacquires_before_activation(self):
         source = (ROOT/'server/tests/CureFixture.cpp').read_text()
