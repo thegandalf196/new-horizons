@@ -437,6 +437,7 @@ set(lib_MAIN_SRCS
 	battle/BattleMeleeContactGeometry.cpp
 	battle/NewHorizonsSupportEquipment.cpp
 	battle/NewHorizonsFirstAid.cpp
+	battle/FirstAidTreatment.cpp
 	battle/VisibleHeroBonusQueries.cpp
 	battle/FocusFireQueries.cpp
 	battle/CBattleInfoEssentials.cpp
@@ -451,6 +452,7 @@ set(lib_MAIN_SRCS
 	battle/CapacityHealingReceipt.cpp
 	battle/HealingPreview.cpp
 	battle/HealingReceipt.cpp
+	battle/HealingPreview.cpp
 	battle/UnitStateCounts.cpp
 		battle/UnitStatePreparationFacts.cpp
 		battle/UnitStateCreature.cpp
@@ -1588,6 +1590,8 @@ set(lib_MAIN_HEADERS
 	battle/HealingPreview.h
 	battle/NewHorizonsSupportEquipment.h
 	battle/HealingReceipt.h
+	battle/HealingPreview.h
+	battle/FirstAidTreatment.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h
 	battle/BattleUnitRootOrigin.h
