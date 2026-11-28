@@ -430,6 +430,10 @@ public:
 	void onRemoved();
 
 private:
+	void serializeJsonActivationState(JsonSerializeFormat & handler);
+	void serializeJsonDefenseState(JsonSerializeFormat & handler);
+	void serializeJsonRecoveryState(JsonSerializeFormat & handler);
+	void serializeJsonBodyState(JsonSerializeFormat & handler);
 	void clearDeadUnitTransientState();
 	int64_t rawHealingCapacity(int64_t requested, EHealLevel level, EHealPower power, bool healSurvivingWounds = true) const;
 	HealInfo applyHealing(int64_t & amount, EHealLevel level, EHealPower power, bool receivedBenefit, bool healSurvivingWounds = true);
