@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CGameHandler.h"
 #include "../lib/CPlayerState.h"
+#include "../lib/callback/IGameInfoCallback.h"
 #include "../lib/gameState/SpellLearningState.h"
 #include "../lib/entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include "../lib/entities/hero/NewHorizonsPariahLearning.h"
