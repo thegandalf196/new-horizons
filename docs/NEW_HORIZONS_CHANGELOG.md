@@ -16,6 +16,7 @@ Fortress heroes receive revised specialties and starting profiles.
 - Mirlanda's Withering Hex strengthens Frailty and extends it at half strength to adjacent enemies. Merist's Hydra Keeper heals Hydra stacks each round, restoring creatures within their starting count.
 - Voy's Wind Witch gives her creatures combat Speed and improves her sea Movement. Verdish's Mending restores part of her living army's losses after victory. Tiva's Diligent Student adds permanent Knowledge on level-up.
 - Rosic starts with Mysticism, Voy with Heavenly Gale and Merist with Regeneration. Swamp Seer and Herbal Surgeon are retired from new captures, with historical captured rules retained.
+
 ## 0.94.0-beta.9
 
 Stronghold heroes receive revised specialties and starting profiles.
