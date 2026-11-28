@@ -7,7 +7,6 @@
 #include "../../lib/entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
 #include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
-#include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../PerkStateFixture.h"
 #include "../server/LegacyEstatesCapture.h"
 #include "../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
@@ -168,7 +167,6 @@ class NewHorizonsStartingDevelopmentTest : public TinyMapGameTest
 {
 protected:
 	bool absent = false;
-	bool currentStartingDevelopment = false;
 	bool historicalStrongholdSpecialties = false;
 	bool absentDruidSpecialty = false;
 	bool absentKindlingSpecialty = false;
@@ -198,8 +196,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		auto rules = currentStartingDevelopment
-			? JsonNode(JsonPath::builtin("config/newHorizonsHeroes")) : historicalStartingDevelopmentRules();
+		auto rules = historicalStartingDevelopmentRules();
 		if(historicalStrongholdSpecialties)
 		{
 			for(const auto * key : {"strongman", "spiritTeacher", "spoilsOfRage"})
@@ -264,8 +261,7 @@ protected:
 		rules.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			legacy ? JsonNode() : currentStartingDevelopment
-				? JsonNode(JsonPath::builtin("config/newHorizonsPerks")) : estatesTest::legacyEstatesPerks());
+			legacy ? JsonNode() : estatesTest::legacyEstatesPerks());
 		if(legacy)
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
 		if(absent)
@@ -554,38 +550,6 @@ TEST_F(NewHorizonsStartingDevelopmentTest, JaegarAuthoredMysticismWithoutRecover
 	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
-}
-
-TEST_F(NewHorizonsStartingDevelopmentTest, CurrentTerekStartsWithConfusionAndStrongman)
-{
-	currentStartingDevelopment = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(strongholdStarts[0]));
-	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:confusion"))));
-	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:focusMagic"))));
-	const auto * rules = newHorizonsHeroes::strongholdRules(actor(), "core:terek");
-	ASSERT_NE(rules, nullptr);
-	EXPECT_TRUE(rules->strongman);
-	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(actor(), SpellID(SpellID::decode("new-horizons:focusMagic"))), 0);
-}
-
-TEST_F(NewHorizonsStartingDevelopmentTest, CurrentOrisStartsWithMentorAndRevisedSpiritTeacher)
-{
-	currentStartingDevelopment = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(strongholdStarts[1]));
-	EXPECT_TRUE(actor()->hasActivePerk("new-horizons:learning", "new-horizons:learning.mentor"));
-	const auto * rules = newHorizonsHeroes::strongholdRules(actor(), "core:oris");
-	ASSERT_NE(rules, nullptr);
-	EXPECT_TRUE(rules->spiritTeacher);
-	EXPECT_FALSE(actor()->getPrimaryGrowthRules()["additionalSpecialties"].Struct().contains("spiritTeacher"));
-}
-
-TEST_F(NewHorizonsStartingDevelopmentTest, CurrentSaurugStartsWithSupervisorAndSpoilsInsteadOfDailyGems)
-{
-	currentStartingDevelopment = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(strongholdStarts[2]));
-	EXPECT_TRUE(actor()->hasActivePerk("new-horizons:estates", "new-horizons:estates.supervisor"));
-	EXPECT_EQ(actor()->dailyIncome()[EGameResID::GEMS], 0);
-	EXPECT_EQ(newHorizonsHeroes::spoilsOfRageGemLimit(actor()), 2);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, GeonDefaultEagleEyeSelectsUnknownObservedSpellWithoutMutation)

@@ -527,6 +527,7 @@ set(test_SRCS
 		scripting/NativeCombatEventDispatchTest.cpp
 		map/TinyH3MBuilderTest.cpp
 		map/NewHorizonsStartingDevelopmentTest.cpp
+		map/StrongholdStartingDevelopmentTest.cpp
 		map/NewHorizonsNavigationSuccessorTest.cpp
 		server/NewHorizonsStartingBookReplacementTest.cpp
 		server/NewHorizonsStartingEquipmentTest.cpp
