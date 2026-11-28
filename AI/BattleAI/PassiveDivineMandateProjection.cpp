@@ -20,6 +20,68 @@
 
 namespace passiveDivineMandateAI
 {
+namespace
+{
+struct AutomaticProjectionContext
+{
+	const Environment * environment;
+	const std::shared_ptr<HypotheticBattle> & postOrder;
+	const CGHeroInstance * hero;
+	BattleSide side;
+	const spells::AutomaticHeroCastReceipt & receipt;
+	const fixedActionValue::Reference & reference;
+	const DamageCache & damage;
+	int64_t friendlyHealth;
+	float magicalThreat;
+	float positiveEffectMultiplier;
+};
+
+std::optional<float> projectAutomaticOutcome(const AutomaticProjectionContext & context,
+	const newHorizonsPassiveDivineMandate::SpellChoice & spell,
+	const newHorizonsPassiveDivineMandate::TargetChoice & target, const std::string & kind)
+{
+	auto state = std::make_shared<HypotheticBattle>(context.environment, context.postOrder);
+	const auto * definition = spell.spell.toSpell();
+	const auto action = newHorizonsPassiveDivineMandate::automaticSpellAction(*state,
+		context.side, spell.spell, target.aimUnitId);
+	spells::BattleCast cast(state.get(), context.hero, spells::Mode::HERO, definition);
+	cast.setAutomaticHeroCast(context.receipt);
+	cast.setCureProjectionKind(kind);
+	cast.setPurifyChoices(action.spellPurifyChoices);
+	const auto aim = action.getTarget(state.get());
+	const auto mechanics = cast.mechanicsForTarget(aim);
+	if(!mechanics->canBeCastAt(aim)) return std::nullopt;
+	mechanics->castEval(state->getServerCallback(), aim);
+	if(spell.spell == newHorizonsPurify::spellID())
+	{
+		const auto resolved = heroSpellProjection::projectAutomaticPurifyEffects(*state, action, context.hero);
+		if(!resolved) return std::nullopt;
+		auto inspiration = newHorizonsPassiveDivineMandate::inspiringSpeedEffects(*state,
+			context.side, context.receipt, *resolved);
+		if(!inspiration.toAdd.empty()) state->getServerCallback()->apply(inspiration);
+	}
+	const auto common = context.reference.marginal(state, target.recipientUnitIds);
+	if(!common) return std::nullopt;
+	DamageCache cache(&context.damage);
+	float protection = 0;
+	const auto * family = spell.family.toSpell();
+	if(!family) return std::nullopt;
+	const auto key = family->getJsonKey();
+	// Gale and Guardian physical protection is already repriced by the fixed attacks above.
+	for(const auto id : target.recipientUnitIds)
+	{
+		const auto * before = context.postOrder->battleGetUnitByID(id);
+		const auto * after = state->battleGetUnitByID(id);
+		if(key == "new-horizons:holyArmor")
+			protection += holyArmorMitigationValue(context.side, before, after, spell.family,
+				context.friendlyHealth, context.magicalThreat, cache, state);
+		else if(key == "new-horizons:divineRetribution")
+			protection += divineRetributionThreatValue(before, after, context.side, *context.postOrder, state, spell.family, cache);
+	}
+	return *common + protection * context.positiveEffectMultiplier;
+}
+}
+
 std::optional<float> projectedAcceptedOrderValue(const Environment * environment,
 	const std::shared_ptr<HypotheticBattle> & postOrder, BattleSide side,
 	const HeroOrderState & order, const DamageCache & damage, float positive, float negative, Workload * workload)
@@ -68,6 +130,8 @@ std::optional<float> projectedValue(const Environment * environment,
 	const float magicalThreat = visibleCreatureSpellThreat(enemies, true);
 	fixedActionValue::Reference reference(postOrder, postOrder->sideToPlayer(side), damage,
 		positiveEffectMultiplier, negativeEffectMultiplier);
+	const AutomaticProjectionContext context{environment, postOrder, hero, side, receipt, reference,
+		damage, friendlyHealth, magicalThreat, positiveEffectMultiplier};
 	bool uncertain = false;
 	Workload measured;
 	const auto expected = expectedOneDraw(pool, [&](const auto & spell, const auto & target) -> std::optional<float>
@@ -81,49 +145,7 @@ std::optional<float> projectedValue(const Environment * environment,
 		double sum = 0;
 		for(const auto & kind : kinds)
 		{
-			const auto evaluate = [&]() -> std::optional<float>
-			{
-				auto state = std::make_shared<HypotheticBattle>(environment, postOrder);
-				const auto * definition = spell.spell.toSpell();
-				const auto action = newHorizonsPassiveDivineMandate::automaticSpellAction(*state,
-					side, spell.spell, target.aimUnitId);
-				spells::BattleCast cast(state.get(), hero, spells::Mode::HERO, definition);
-				cast.setAutomaticHeroCast(receipt);
-				cast.setCureProjectionKind(kind);
-				cast.setPurifyChoices(action.spellPurifyChoices);
-				const auto aim = action.getTarget(state.get());
-				const auto mechanics = cast.mechanicsForTarget(aim);
-				if(!mechanics->canBeCastAt(aim)) return std::nullopt;
-				mechanics->castEval(state->getServerCallback(), aim);
-				if(spell.spell == newHorizonsPurify::spellID())
-				{
-					const auto resolved = heroSpellProjection::projectAutomaticPurifyEffects(*state, action, hero);
-					if(!resolved) return std::nullopt;
-					auto inspiration = newHorizonsPassiveDivineMandate::inspiringSpeedEffects(*state,
-						side, receipt, *resolved);
-					if(!inspiration.toAdd.empty()) state->getServerCallback()->apply(inspiration);
-				}
-				const auto common = reference.marginal(state, target.recipientUnitIds);
-				if(!common) return std::nullopt;
-				DamageCache cache(&damage);
-				float protection = 0;
-				const auto * family = spell.family.toSpell();
-				if(!family) return std::nullopt;
-				const auto key = family->getJsonKey();
-				// Gale and Guardian physical protection is already repriced by the fixed attacks above.
-				for(const auto id : target.recipientUnitIds)
-				{
-					const auto * before = postOrder->battleGetUnitByID(id);
-					const auto * after = state->battleGetUnitByID(id);
-					if(key == "new-horizons:holyArmor")
-						protection += holyArmorMitigationValue(side, before, after, spell.family,
-							friendlyHealth, magicalThreat, cache, state);
-					else if(key == "new-horizons:divineRetribution")
-						protection += divineRetributionThreatValue(before, after, side, *postOrder, state, spell.family, cache);
-				}
-				return *common + protection * positiveEffectMultiplier;
-			};
-			const auto value = evaluate();
+			const auto value = projectAutomaticOutcome(context, spell, target, kind);
 			if(!value) return std::nullopt;
 			sum += *value;
 		}
