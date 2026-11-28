@@ -364,6 +364,9 @@ public:
 	void damageShadowGiftSacrifice(int64_t & amount);
 	void addShadowGiftMaximumHealthLoss(int64_t amount);
 	HealInfo heal(int64_t & amount, EHealLevel level, EHealPower power) override;
+	/// Casualty-only equipment recovery preserves every surviving wound.
+	int64_t casualtyRestorationCapacity(int64_t requested, EHealPower power) const;
+	HealInfo restoreCasualties(int64_t & amount, EHealPower power);
 	int64_t healingCapacity(int64_t requested, EHealLevel level, EHealPower power) const override;
 	/// Native Rebirth recreates a body; never exported as a Lua healing bypass.
 	HealInfo recreateAfterNativeRebirth(int64_t & amount);
@@ -424,8 +427,8 @@ public:
 
 private:
 	void clearDeadUnitTransientState();
-	int64_t rawHealingCapacity(int64_t requested, EHealLevel level, EHealPower power) const;
-	HealInfo applyHealing(int64_t & amount, EHealLevel level, EHealPower power, bool receivedBenefit);
+	int64_t rawHealingCapacity(int64_t requested, EHealLevel level, EHealPower power, bool healSurvivingWounds = true) const;
+	HealInfo applyHealing(int64_t & amount, EHealLevel level, EHealPower power, bool receivedBenefit, bool healSurvivingWounds = true);
 	void constrainVowDamage(int64_t & amount, const DamageContext * context, bool bypassTemporaryHitPoints) const;
 	void absorbShields(int64_t & amount, DamageProvenance provenance, bool bypassTemporaryHitPoints,
 		const DamageContext * context);

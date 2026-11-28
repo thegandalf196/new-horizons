@@ -593,8 +593,10 @@ void CHealth::damage(int64_t & amount, const bool destroyRemains, const bool byp
 }
 
 HealInfo CHealth::heal(int64_t & amount, EHealLevel level, EHealPower power,
-	const bool trackCasualtyProvenance)
+	const bool trackCasualtyProvenance, const bool healSurvivingWounds)
 {
+	if(!healSurvivingWounds && level != EHealLevel::RESURRECT)
+		throw std::invalid_argument("Casualty-only recovery requires Resurrection accounting");
 	if(trackCasualtyProvenance && level != EHealLevel::HEAL)
 		ensureCasualtyProvenanceLedger();
 	const int32_t unitHealth = maximumPerCreature();
@@ -624,14 +626,18 @@ HealInfo CHealth::heal(int64_t & amount, EHealLevel level, EHealPower power,
 		break;
 	}
 
+	if(!healSurvivingWounds)
+		maxHeal -= std::max<int64_t>(0, static_cast<int64_t>(getCount()) * unitHealth - creatureHealthAvailable());
 	vstd::amax(maxHeal, 0);
 	vstd::abetween(amount, int64_t(0), maxHeal);
 
 	if(amount == 0)
 		return {};
+	if(!healSurvivingWounds)
+		preserveCapacityHealth();
 	if(capacityHealthTracking)
 	{
-		healCapacityHealth(amount, level);
+		healCapacityHealth(amount, level, healSurvivingWounds);
 		const int32_t restored = std::max(0, getCount() - oldCount);
 		if(power == EHealPower::ONE_BATTLE)
 		{
@@ -1122,17 +1128,17 @@ void CHealth::addCapacityHealthHealing(const int32_t perCreatureHeal)
 	normalizeCapacityHealthCohorts();
 }
 
-void CHealth::healCapacityHealth(int64_t & amount, const EHealLevel level)
+void CHealth::healCapacityHealth(int64_t & amount, const EHealLevel level, const bool healSurvivingWounds)
 {
 	const int32_t maximum = maximumPerCreature();
 	int64_t remaining = amount;
-	if(firstHPleft > 0 && remaining > 0)
+	if(healSurvivingWounds && firstHPleft > 0 && remaining > 0)
 	{
 		const int32_t healed = static_cast<int32_t>(std::min<int64_t>(remaining, maximum - firstHPleft));
 		firstHPleft += healed;
 		remaining -= healed;
 	}
-	if(remaining > 0)
+	if(healSurvivingWounds && remaining > 0)
 	{
 		std::vector<CapacityHealthCohort> updated;
 		updated.reserve(capacityHealthCohorts.size() + 1);

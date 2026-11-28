@@ -280,3 +280,33 @@ TEST(CHealthValueContextTest, DirectPoolKeepsPartiallyHealedFinalCreatureAndUnav
 		EXPECT_EQ(health.getCount(), 8);
 	});
 }
+
+TEST(CHealthValueContextTest, CasualtyOnlyRestorationPreservesCapacityWoundsAndExistingHealingOrder)
+{
+	HealthOwner owner;
+	CHealth native(&owner);
+	native.init();
+	hit(native, 210);
+	native.preserveCapacityHealth();
+	owner.maximum = 150;
+	native.normalizeCapacityHealth(true);
+	ASSERT_EQ(native.getCount(), 6);
+	ASSERT_EQ(native.getFirstHPleft(), 90);
+	auto value = CHealth::detached(native, native.valueContext());
+	auto normal = native;
+	int64_t budget = 225;
+	const auto ordinary = normal.heal(budget, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE);
+	EXPECT_EQ(ordinary.resurrectedCount, 0);
+	EXPECT_EQ(normal.getCount(), 6);
+	applyBoth(native, value, [](CHealth & health)
+	{
+		int64_t recovery = 225;
+		const auto result = health.heal(recovery, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE, true, false);
+		EXPECT_EQ(result.healedHealthPoints, 225);
+		EXPECT_EQ(result.resurrectedCount, 2);
+		EXPECT_EQ(health.getCount(), 8);
+		EXPECT_EQ(health.getFirstHPleft(), 90);
+		EXPECT_EQ(health.available(), 815);
+		EXPECT_EQ(health.getResurrected(), 2);
+	});
+}
