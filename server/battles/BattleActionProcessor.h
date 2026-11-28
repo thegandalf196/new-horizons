@@ -45,6 +45,7 @@ class CGameHandler;
 class BattleProcessor;
 class ICombatEventScript;
 namespace newHorizonsLivingInferno { struct Trail; }
+namespace newHorizonsEquipment { enum class TentTreatmentOrigin : uint8_t; }
 namespace battlePrimaryStrikeAftermath { struct Prepared; }
 namespace battlePrimaryAftermathPublication { struct Prepared; }
 namespace battleConsecratedArms { struct AttackContext; }
@@ -321,7 +322,7 @@ class BattleActionProcessor : boost::noncopyable
 	bool doHealAction(const CBattleInfoCallback & battle, const BattleAction & ba);
 	bool doFirstAidTentAction(const CBattleInfoCallback & battle, const CStack * tent, const battle::Unit * patient);
 	bool applyFirstAidTentPatient(const CBattleInfoCallback & battle, const CStack * tent,
-		const battle::Unit * patient, int treatmentPercent);
+		const battle::Unit * patient, newHorizonsEquipment::TentTreatmentOrigin origin);
 
 	bool dispatchBattleAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation);
 	bool makeBattleActionImpl(const CBattleInfoCallback & battle, const BattleAction & ba,

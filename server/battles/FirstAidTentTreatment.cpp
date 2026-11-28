@@ -62,7 +62,7 @@ void applySurgeon(CGameHandler & handler, const CBattleInfoCallback & battle, co
 }
 }
 bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback & battle,
-	const CStack * tent, const battle::Unit * patient, int treatmentPercent)
+	const CStack * tent, const battle::Unit * patient, newHorizonsEquipment::TentTreatmentOrigin origin)
 {
 	if(!newHorizonsEquipment::eligibleTentPatient(battle, tent, patient)
 		|| !battle.battleCanHealWithFirstAidTent(tent, patient))
@@ -82,6 +82,7 @@ bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback &
 	}
 	const auto wounded = patient->getSurvivingMissingHealth();
 	auto changed = patient->acquireState();
+	const int treatmentPercent = origin == newHorizonsEquipment::TentTreatmentOrigin::TRIAGE ? 50 : 100;
 	auto budget = battle.battleGetFirstAidCreatureHealingOutput(tent, patient, treatmentPercent);
 	const auto receipt = changed->heal(budget, battle::livingPermanentHealingLevel(*patient), EHealPower::PERMANENT);
 	if(receipt.healedHealthPoints > 0)
@@ -110,11 +111,11 @@ bool BattleActionProcessor::doFirstAidTentAction(const CBattleInfoCallback & bat
 	const CStack * tent, const battle::Unit * patient)
 {
 	const auto primaryID = patient ? patient->unitId() : 0;
-	if(!applyFirstAidTentPatient(battle, tent, patient, 100))
+	if(!applyFirstAidTentPatient(battle, tent, patient, newHorizonsEquipment::TentTreatmentOrigin::PRIMARY))
 		return false;
 	const auto * primary = battle.battleGetUnitByID(primaryID);
 	const auto * secondary = battle.battleGetFirstAidTriageTarget(tent, primary);
 	if(secondary)
-		applyFirstAidTentPatient(battle, tent, secondary, 50);
+		applyFirstAidTentPatient(battle, tent, secondary, newHorizonsEquipment::TentTreatmentOrigin::TRIAGE);
 	return true;
 }

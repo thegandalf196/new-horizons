@@ -10,6 +10,12 @@ class CBattleInfoCallback;
 namespace battle { class Unit; }
 namespace newHorizonsEquipment
 {
+enum class TentTreatmentOrigin : uint8_t
+{
+	PRIMARY,
+	TRIAGE
+};
+
 DLL_LINKAGE bool usesSharedTentTreatment(const CGHeroInstance * hero);
 struct DLL_LINKAGE TentCleansePlan
 {
