@@ -30,6 +30,44 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(beginCombat());
 		ASSERT_NO_FATAL_FAILURE(activate(active));
 	}
+	void expectAcceptedEnemyMindtap(bool known, bool captured)
+	{
+		ASSERT_NO_FATAL_FAILURE(arena("core:geon", 1));
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		ASSERT_GE(attackerSideHero->manaLimit(), 100);
+		attackerSideHero->initializeSpellPoints(10, 7);
+		attackerSideHero->removeAllSpells();
+		if(known) attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
+		ASSERT_EQ(attackerSideHero->spellbookContainsSpell(SpellID::FIREBALL), known);
+		EXPECT_EQ(newHorizonsHeroes::mindtapManaPermille(attackerSideHero), captured ? 250 : 0);
+		ASSERT_NO_FATAL_FAILURE(book(defenderSideHero, SpellID::FIREBALL, "new-horizons:havocMagic"));
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
+		ASSERT_GE(defenderSideHero->manaLimit(), 100);
+		defenderSideHero->initializeSpellPoints(100, 0);
+		ASSERT_NO_FATAL_FAILURE(activate(enemy));
+		const auto cost = battle()->battleGetSpellCost(SpellID(SpellID::FIREBALL).toSpell(), defenderSideHero);
+		const int expected = known && captured ? cost * 250 / 1000 : 0;
+		if(known && captured) ASSERT_GT(expected, 0);
+		const auto recipientNormal = attackerSideHero->getNormalSpellPoints();
+		const auto recipientBuffer = attackerSideHero->getBufferSpellPoints();
+		const auto casterMana = defenderSideHero->getManaAvailable();
+		const auto targetHealth = active->getAvailableHealth();
+		const auto casts = server.casts.size();
+		const auto action = spellAt(BattleSide::DEFENDER, SpellID::FIREBALL, active);
+		ASSERT_TRUE(submit(action, battle()->sideToPlayer(BattleSide::DEFENDER)));
+		ASSERT_EQ(server.casts.size(), casts + 1);
+		EXPECT_EQ(server.casts.back().announcement.paidHeroManaCost, cost);
+		EXPECT_LT(active->getAvailableHealth(), targetHealth);
+		// This ordinary enemy has no refund perk. Mindtap is independent recovery,
+		// not a refund or a transfer from the caster's already-paid resources.
+		EXPECT_EQ(defenderSideHero->getManaAvailable(), casterMana - cost);
+		EXPECT_EQ(defenderSideHero->getNormalSpellPoints(), 100 - cost);
+		EXPECT_EQ(defenderSideHero->getBufferSpellPoints(), 0);
+		EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), recipientNormal + expected);
+		EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), recipientBuffer);
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), recipientNormal + recipientBuffer + expected);
+	}
 	void prepareSoulChain(const char * hero, int level)
 	{
 		ASSERT_NO_FATAL_FAILURE(specialist(hero, level, false));
@@ -108,6 +146,11 @@ TEST_F(DungeonSpellSpecialtiesTest, MindtapRequiresKnownSpellAndUsesPaidCostWith
 {
 	arena("core:geon", 1);
 	attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
+	// Normal recovery needs real Knowledge-derived headroom; the TinyMap hero
+	// starts at zero capacity after the battle fixture strips primary skills.
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	ASSERT_GE(attackerSideHero->manaLimit(), 1);
+	ASSERT_EQ(newHorizonsHeroes::mindtapManaPermille(attackerSideHero), 250);
 	attackerSideHero->setNormalSpellPoints(0);
 	const auto enemyMana = defenderSideHero->getManaAvailable();
 	newHorizonsMindtap::apply(*gameHandler->spellcastEnvironment(), *battle(), BattleSide::DEFENDER, SpellID::FIREBALL, 7);
@@ -214,4 +257,18 @@ TEST_F(DungeonSpellSpecialtiesTest, HistoricalJedditeWithoutCapturedSoulBinderKe
 	ASSERT_TRUE(submit(chainAction(3)));
 	EXPECT_TRUE(newHorizonsSoulChain::linkFor(chainTargets[2]));
 	EXPECT_FALSE(newHorizonsSoulChain::linkFor(chainTargets[3]));
+}
+
+TEST_F(DungeonSpellSpecialtiesTest, MindtapKnownEnemySpellUsesAcceptedCostAndDoesNotRefundCaster)
+{
+	ASSERT_NO_FATAL_FAILURE(expectAcceptedEnemyMindtap(true, true));
+}
+TEST_F(DungeonSpellSpecialtiesTest, MindtapUnknownEnemySpellGivesNothingAndCasterStillPaysItsCost)
+{
+	ASSERT_NO_FATAL_FAILURE(expectAcceptedEnemyMindtap(false, true));
+}
+TEST_F(DungeonSpellSpecialtiesTest, HistoricalGeonWithoutCapturedMindtapGainsNothingFromKnownEnemyCast)
+{
+	stripped = {"mindtap"};
+	ASSERT_NO_FATAL_FAILURE(expectAcceptedEnemyMindtap(true, false));
 }
