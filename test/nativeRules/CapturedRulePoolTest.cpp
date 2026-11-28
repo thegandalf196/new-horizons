@@ -7,6 +7,7 @@
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../OverkillRandomPrayerRules.h"
 
 namespace
@@ -242,6 +243,7 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 	const auto id = pool.intern(CapturedRuleKind::WorldDevelopment, shipped);
 	ASSERT_TRUE(newHorizonsHeroes::requiresNecropolisSpecialtyFormat(shipped));
 	ASSERT_TRUE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(shipped));
+	ASSERT_TRUE(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(shipped));
 	CMemorySerializer preceding;
 	preceding.oser.version = ESerializationVersion::NEW_HORIZONS_MARCH_LEFT;
 	EXPECT_THROW(preceding.oser & pool, std::runtime_error);
@@ -258,11 +260,12 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 	auto older = beforeWarcast(overkillRandomPrayerHeroes());
 	// Aislinn's Life Drain book replacement was absent before the Necropolis revision.
 	older["startingSkills"]["startingBookReplacements"].Struct().erase("core:aislinn");
-	// These book replacements arrived with Dungeon, after both historical epochs.
-	for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer"})
+	// Dungeon and Stronghold book replacements postdate both historical epochs.
+	for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer", "core:terek"})
 		older["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 	ASSERT_FALSE(newHorizonsHeroes::requiresNecropolisSpecialtyFormat(older));
 	ASSERT_FALSE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(older));
+	ASSERT_FALSE(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(older));
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS,
 		ESerializationVersion::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS, ESerializationVersion::CURRENT})
 	{
