@@ -204,6 +204,8 @@
 	"new-horizons.combat.phantomArmy.noLegalPlacement": "No legal placement for the Phantom stack.",
 	"new-horizons.combat.handOfFate.collateral": "Hand of Fate's spill chooses %s: %d base damage becomes %d after defenses, dealing %d actual damage.",
 	"new-horizons.combat.handOfFate.blocked": "Hand of Fate's spill selects %s for %d base damage, but no spill damage is dealt (0 actual damage). No replacement target is chosen.",
+	"new-horizons.combat.tent.restored": "First Aid restores %d HP to %s. Creatures permanently restored: %d.",
+	"new-horizons.combat.tent.surgeon": "Surgeon removes %s from %s.",
 	"new-horizons.combat.cure.restored": "Cure restores %d HP to %s. Creatures permanently restored: %d.",
 	"new-horizons.combat.lifeDrain.restored": "Life Drain restores %d HP to %s. Creatures permanently restored: %d.",
 	"new-horizons.combat.lifeDrain.healed": "Life Drain restores %d health to %s.",
