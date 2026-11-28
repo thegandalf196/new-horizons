@@ -9,6 +9,7 @@
 #include "../gui/CIntObject.h"
 #include "../../lib/CStack.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
