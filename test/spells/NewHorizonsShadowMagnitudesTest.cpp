@@ -127,3 +127,13 @@ TEST(NewHorizonsShadowMagnitudesTest, LifeDrainWithoutHeroUsesOrdinaryHealingRat
 {
 	EXPECT_EQ(newHorizonsMagic::lifeDrainHealingPercent(nullptr), 60);
 }
+
+TEST(NewHorizonsShadowMagnitudesTest, LifeDrainTransferExcludesTemporaryHealthAndAvoidsOverflow)
+{
+	using newHorizonsMagic::lifeDrainRecoveryFromDamage;
+	EXPECT_EQ(lifeDrainRecoveryFromDamage(nullptr, 205, 500), 0);
+	EXPECT_EQ(lifeDrainRecoveryFromDamage(nullptr, 205, 100), 63);
+	EXPECT_EQ(lifeDrainRecoveryFromDamage(nullptr, 10, 0), 6); // Applied receipt survives subsequent rebirth.
+	EXPECT_EQ(lifeDrainRecoveryFromDamage(nullptr, 9223372036854775807LL, 0), 5534023222112865484LL);
+	EXPECT_THROW(lifeDrainRecoveryFromDamage(nullptr, 10, -1), std::invalid_argument);
+}

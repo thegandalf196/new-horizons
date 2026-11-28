@@ -9,7 +9,7 @@
 #include "../../../battle/HealingReceipt.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../texts/MetaString.h"
-#include <cmath>
+#include <algorithm>
 #include <tuple>
 
 namespace spells::effects::native
@@ -100,6 +100,27 @@ SpellEffectValue LifeDrain::getHealthChange(const Mechanics * mechanics, const T
 	return result;
 }
 
+SpellEffectValue LifeDrain::getRecoveryChange(const Mechanics * mechanics, const Target & target) const
+{
+	SpellEffectValue result;
+	if(target.size() != 2 || !valid(mechanics, target)) return result;
+	const auto * enemyUnit = target.front().unitValue;
+	const auto * recipient = target[1].unitValue;
+	const auto temporary = std::max<int64_t>(0, enemyUnit->getAvailableHealth() - enemyUnit->getShadowGiftCurrentHealth());
+	auto damaged = enemyUnit->acquireState();
+	auto amount = earthboundDamage(mechanics, enemyUnit);
+	std::optional<battle::VowCasualtyQuota> quota;
+	const auto context = previewSpellDamageContext(*mechanics, *enemyUnit, quota);
+	damaged->damageWithContext(amount, false, battle::DamageProvenance::SPELL, context);
+	auto healing = mechanics->adjustMetamagicMagnitude(newHorizonsMagic::lifeDrainRecoveryFromDamage(
+		mechanics->getHeroCaster(), amount, temporary), recipient);
+	auto recovered = recipient->acquireState();
+	const auto receipt = recovered->heal(healing, battle::livingPermanentHealingLevel(*recipient), EHealPower::PERMANENT);
+	result.hpDelta = receipt.healedHealthPoints;
+	result.unitsDelta = receipt.resurrectedCount;
+	return result;
+}
+
 void LifeDrain::apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const
 {
 	if(target.size() != 2 || !valid(mechanics, target)) return;
@@ -109,11 +130,11 @@ void LifeDrain::apply(ServerCallback * server, const Mechanics * mechanics, cons
 	server->recordResolvedSpellRecipient(enemyId);
 	server->recordResolvedSpellRecipient(friendlyUnit->unitId());
 	const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
+	const auto temporary = std::max<int64_t>(0, enemyUnit->getAvailableHealth() - enemyUnit->getShadowGiftCurrentHealth());
 	const auto damageContext = mechanics->spellDamageContext(*enemyUnit);
 	const auto [damage, killed] = nativeEvents::damage(context, *enemyUnit, earthboundDamage(mechanics, enemyUnit), mechanics->getUnitCaster(), true, nullptr, false, false, nullptr, &damageContext);
 	if(const auto * current = mechanics->battle()->battleGetUnitByID(enemyId)) nativeEvents::clearFrozen(context, *current);
-	const auto rawHealing = static_cast<int64_t>(std::floor(static_cast<double>(damage)
-		* newHorizonsMagic::lifeDrainHealingPercent(mechanics->getHeroCaster()) / 100));
+	const auto rawHealing = newHorizonsMagic::lifeDrainRecoveryFromDamage(mechanics->getHeroCaster(), damage, temporary);
 	const auto healing = mechanics->adjustMetamagicMagnitude(rawHealing, friendlyUnit);
 	int64_t healed = 0, restored = 0;
 	if(healing > 0)

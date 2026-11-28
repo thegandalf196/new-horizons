@@ -13,6 +13,7 @@
 #include "SpellEffectScalingProfile.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "ISpellMechanics.h"
+#include "../battle/BodyHealthLoss.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 #include <algorithm>
@@ -30,6 +31,13 @@ int32_t lifeDrainHealingPercent(const CGHeroInstance * hero)
 {
 	return hero && hero->hasActivePerk(std::string(SHADOW_MAGIC_SKILL),
 		"new-horizons:shadowMagic.bloodDrinker") ? 75 : 60;
+}
+
+int64_t lifeDrainRecoveryFromDamage(const CGHeroInstance * hero, int64_t appliedDamage, int64_t prehitTemporaryHealth)
+{
+	const auto bodyLoss = battle::bodyHealthLoss(appliedDamage, prehitTemporaryHealth);
+	const auto percent = lifeDrainHealingPercent(hero);
+	return bodyLoss / 100 * percent + bodyLoss % 100 * percent / 100;
 }
 
 int32_t vampirismHealBasisPoints(const int32_t rawSpellPower, const int32_t coefficientBasisPoints, const int32_t empowerBonusPercent, const bool nightFeeder)

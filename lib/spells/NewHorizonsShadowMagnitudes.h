@@ -21,6 +21,10 @@ DLL_LINKAGE int64_t lifeDrainDamageWithSpecialty(const CGHeroInstance * hero, in
 /// Portion of actual Life Drain damage healed, before recipient wound limits.
 DLL_LINKAGE int32_t lifeDrainHealingPercent(const CGHeroInstance * hero);
 
+/// Transfer from the applied native damage receipt, excluding prehit temporary HP.
+DLL_LINKAGE int64_t lifeDrainRecoveryFromDamage(const CGHeroInstance * hero,
+	int64_t appliedDamage, int64_t prehitTemporaryHealth);
+
 /// Pure magnitude with the already-composed cast coefficient. Night Feeder is
 /// applied after the ordinary base cap. This is a lifesteal rate, not healed HP.
 DLL_LINKAGE int32_t vampirismHealBasisPoints(int32_t rawSpellPower, int32_t coefficientBasisPoints, int32_t empowerBonusPercent, bool nightFeeder);
