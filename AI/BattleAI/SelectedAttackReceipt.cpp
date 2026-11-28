@@ -147,6 +147,7 @@ BattleAttackInfo selectedAttackReceipt::attackForStrike(const FortuneStrikeProje
 	BattleAttackInfo attack(actor, target, 0, strike.shooting);
 	attack.physicalDamage = strike.damageProvenance == battle::DamageProvenance::PHYSICAL_CREATURE;
 	attack.retaliation = strike.retaliation;
+	attack.equipmentAttackIndex = strike.attackIndex;
 	attack.dreadCavalryDamagePercent = strike.dreadCavalryDamagePercent;
 	attack.bracePreemptive = strike.bracePreemptive;
 	attack.preemptiveDamagePercent = strike.preemptiveDamagePercent;

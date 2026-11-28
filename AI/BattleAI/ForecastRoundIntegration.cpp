@@ -93,6 +93,7 @@ std::optional<PreparedEffectRound> NativeAdapter::prepareRound(HypotheticBattle 
 	for(const auto & [target, staged] : prepared.peers)
 	{
 		const auto receipt = prepareRoundEffects(prepared.state, target->unitId(), opening, nextRound, prepared.work.get());
+		staged->tentRiders.endRound();
 		if(!stageRoundEffects(prepared.state, branch, target->unitId(), receipt, *staged))
 			throw std::logic_error("Admitted compact round effects rejected");
 	}

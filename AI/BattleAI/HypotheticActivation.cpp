@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsHydraKeeper.h"
+#include "HypotheticTentRiders.h"
 #include "ForecastNativeAdapter.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "ActivationForfeit.h"
@@ -118,6 +119,7 @@ void HypotheticBattle::nextRound(HypotheticLifecycleTiming * timing)
 			else
 				forUpdate->advanceTimedRound(timing ? &timing->roundTimedWork : nullptr);
 		}
+		forUpdate->tentRiders.endRound();
 		forUpdate->afterNewRound(firstRound, true);
 		consecratedArms::refreshDivinePurpose(*this, *forUpdate);
 		if(forUpdate->isGhostPending())
@@ -221,6 +223,7 @@ void HypotheticBattle::applyProjectedActivationStartEffects(uint32_t unitId,
 	const std::shared_ptr<StackWithBonuses> & unit, BattleUnitTurnReason reason,
 	HypotheticLifecycleTiming * timing)
 {
+	tentRidersAI::begin(*unit, reason);
 	// Owned expiry journals serialize before afterGetsTurn. MORALE is already
 	// the accepted activation reason, so retain its earned receipt with the marker.
 	if(reason == BattleUnitTurnReason::MORALE)
@@ -431,6 +434,7 @@ void HypotheticBattle::makeWait(const battle::Unit * activeStack)
 	auto unit = getForUpdate(activeStack->unitId());
 	resetActiveUnit();
 	newHorizonsForestAmbush::acceptWait(*this, *unit);
+	unit->tentRiders.completeNormal(true);
 	unit->afterWait();
 	newHorizonsSylvanAmbush::acceptWait(*this, *unit);
 	prismaticVanguardAI::completeWait(*unit);
@@ -460,6 +464,7 @@ void HypotheticBattle::completeNormalActivation(uint32_t unitId)
 	// never for Wait/continuations; stasis passes use the separate nextTurn path.
 	newHorizonsDivineMandate::completeDisciplineActivation(*this, unitId);
 	const auto unit = getForUpdate(unitId);
+	unit->tentRiders.completeNormal(false);
 	unit->forestAmbush.finishActivation();
 	unit->sylvanAmbush.finishActivation();
 	for(auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})

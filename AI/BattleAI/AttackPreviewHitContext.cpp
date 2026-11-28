@@ -415,6 +415,7 @@ void AttackPreviewHitContext::prepareVictimStrike(BattleAttackInfo & attack,
 {
 	attack.secondaryAttack = input.recipient.unitId() != input.primary.unitId();
 	attack.ordinaryAttackIndex = attack.retaliation || input.selectedFollowUp ? 0 : input.index;
+	attack.equipmentAttackIndex = input.selectedFollowUp ? 0 : input.index;
 	attack.relentlessAssaultDamagePercent = input.relentlessAssaultPercent;
 	attack.protectIntercepted = input.strike.protectIntercepted
 		&& input.recipient.unitId() == input.primary.unitId();

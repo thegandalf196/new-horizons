@@ -1,7 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include <set>
 #include "SylvanTacticsProjection.h"
 #include "../../lib/battle/StrongholdArmyCasualties.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "ArcaneInspirationProjection.h"
 #include "ConsecratedStrikeProjection.h"
 #include "../../lib/battle/NewHorizonsFactionSpellDamage.h"
@@ -33,6 +35,8 @@ private:
 	};
 	std::vector<Death> deaths;
 	std::vector<newHorizonsStrongholdCombat::ArmyCasualtyReceipt> vendettaCasualties;
+	std::vector<newHorizonsCartEffects::PrimaryHit> cartHits;
+	std::set<uint32_t> poisonSpent;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> exposures;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> specialtyEvents;
 public:

@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "VendettaProjection.h"
+#include "HypotheticCartEffects.h"
+#include "../../lib/battle/CartReliquary.h"
+#include "../../lib/battle/BodyHealthLoss.h"
 #include "PhysicalStrikeProjection.h"
 #include "NewHorizonsHexOfPain.h"
 #include "HypotheticBattle.h"
@@ -21,7 +24,9 @@ std::optional<PhysicalStrikeProjection::Destruction> configuredCasualty(
 	if(!unit.alive()) return std::nullopt;
 	const auto solidarity = newHorizonsReactiveDefense::solidarityConfiguredPercent(battle, unit.unitSide()) > 0
 		? newHorizonsReactiveDefense::captureDestruction(unit) : std::nullopt;
-	if(!solidarity) return std::nullopt;
+	const bool reliquary = newHorizonsCartEffects::equipped(battle.getSideHero(BattleSide::ATTACKER), FactionID::NECROPOLIS)
+		|| newHorizonsCartEffects::equipped(battle.getSideHero(BattleSide::DEFENDER), FactionID::NECROPOLIS);
+	if(!solidarity && !reliquary) return std::nullopt;
 	return PhysicalStrikeProjection::Destruction{unit.unitId(), solidarity};
 }
 }
@@ -71,10 +76,12 @@ void PhysicalStrikeProjection::completeDamagePacket(HypotheticBattle & battle,
 	std::span<const Destruction> candidates)
 {
 	std::vector<newHorizonsReactiveDefense::Destruction> destroyed;
+	std::set<uint32_t> deadIds;
 	for(const auto & candidate : candidates)
 		if(const auto * unit = battle.battleGetUnitByID(candidate.unit); unit && !unit->alive())
 		{
 			if(candidate.solidarity) destroyed.push_back(*candidate.solidarity);
+			deadIds.insert(candidate.unit);
 		}
 	for(const auto & plan : newHorizonsReactiveDefense::solidarityAftermath(battle, destroyed))
 	{
@@ -82,6 +89,7 @@ void PhysicalStrikeProjection::completeDamagePacket(HypotheticBattle & battle,
 		recipient->removeUnitBonus(plan.remove);
 		recipient->addUnitBonus(plan.add);
 	}
+	newHorizonsCartEffects::resolveDestroyed(battle, battle, deadIds);
 }
 int64_t PhysicalStrikeProjection::applyExpectedReactionDamage(HypotheticBattle & battle,
 	const BattleAttackInfo & attack, battle::CUnitState & target)
@@ -120,7 +128,10 @@ bool PhysicalStrikeProjection::needsProjection(const CBattleInfoCallback & battl
 	const battle::Unit * actor, const battle::Unit * target)
 {
 	using namespace newHorizonsReactiveDefense;
-	return newHorizonsSpecialtyEvents::needsStrikeEvents(battle, actor, target)
+	return (actor && newHorizonsCartEffects::capture(battle.battleGetOwnerHero(actor), battle.battleGetRound()).faction != FactionID::NONE)
+		|| newHorizonsCartEffects::equipped(battle.getBattle()->getSideHero(BattleSide::ATTACKER), FactionID::NECROPOLIS)
+		|| newHorizonsCartEffects::equipped(battle.getBattle()->getSideHero(BattleSide::DEFENDER), FactionID::NECROPOLIS)
+		|| newHorizonsSpecialtyEvents::needsStrikeEvents(battle, actor, target)
 		|| consecratedArmsAI::needsStrikeProjection(battle, actor, target)
 		|| newHorizonsSpecialtyEvents::needsStrikeEvents(battle, target, actor)
 		|| solidarityConfiguredPercent(battle, BattleSide::ATTACKER) > 0
@@ -138,6 +149,17 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	auto hit = attack;
 	hit.secondaryAttack |= !attack.defender || attack.defender->unitId() != target.unitId();
 	hit.defender = &target;
+	if(branch && hit.attacker && hit.defender && !hit.retaliation && !hit.secondaryAttack
+		&& !hit.bracePreemptive && hit.preemptiveDamagePercent == 0 && hit.cleaveDamagePercent == 0)
+	{
+		auto actor = branch->getForUpdate(hit.attacker->unitId());
+		auto & rider = actor->tentRiders;
+		if(rider.normalActivation && rider.outgoingArmed && !rider.selectedAttack)
+		{
+			rider.selectedAttack = true;
+			rider.primaryTarget = hit.defender->unitId();
+		}
+	}
 	const auto spending = branch ? ironHideSpending(*branch, hit) : std::nullopt;
 	const auto casualty = branch ? captureForecastDamage(*branch, target) : std::nullopt;
 	if(branch && attack.attacker && !hit.secondaryAttack)
@@ -154,6 +176,7 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	const auto vendetta = branch ? vendettaAI::capture(*branch, attack.attacker, target) : std::nullopt;
 	const auto countBefore = vendetta ? target.getCount() : 0;
 	int64_t postShieldDamage = 0;
+	const auto temporaryBefore = target.getHealth().getTemporaryHitPoints();
 	sylvan.damage(world, attack, target, amount, provenance, &postShieldDamage,
 		prayerHit.tracked ? &prayerContext : nullptr);
 	if(vendetta && target.getCount() < countBefore)
@@ -171,6 +194,19 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 		auto recipient = branch->getForUpdate(target.unitId());
 		recipient->removeUnitBonus(CSelector(isIronHideSpent));
 		recipient->addUnitBonus({*spending}); // Accepted zero/lethal hits also spend.
+	}
+	if(hit.attacker && !hit.secondaryAttack)
+	{
+		if(!hit.retaliation && !hit.bracePreemptive && hit.preemptiveDamagePercent == 0
+			&& hit.cleaveDamagePercent == 0 && hit.physicalDamage)
+			branch->getForUpdate(hit.attacker->unitId())->tentRiders.apothecaryBasisPoints = 0;
+		if(hit.equipmentAttackIndex == 0) poisonSpent.erase(hit.attacker->unitId());
+		hit.equipmentPoisonAvailable &= !poisonSpent.contains(hit.attacker->unitId());
+		const auto prepared = newHorizonsCartEffects::primaryHit(*branch, hit,
+			battle::bodyHealthLoss(amount, temporaryBefore));
+		if(prepared.poison > 0) poisonSpent.insert(prepared.source);
+		if(prepared.hellforge > 0 || prepared.poison > 0)
+			cartHits.push_back(prepared);
 	}
 	if(casualty && !target.alive() && attack.attacker)
 		deaths.push_back({attack.attacker->unitId(), *casualty});
@@ -204,6 +240,11 @@ void PhysicalStrikeProjection::finish(uint32_t attackerId)
 			continue;
 		packet.push_back(death.victim);
 	}
+	for(const auto & hit : cartHits)
+		if(hit.source == attackerId)
+			if(const auto destroyed = cartEffectsAI::applyPrimary(*branch, hit))
+				packet.push_back({*destroyed, std::nullopt});
+	std::erase_if(cartHits, [attackerId](const auto & hit) { return hit.source == attackerId; });
 	completeDamagePacket(*branch, packet);
 	std::erase_if(deaths, [attackerId](const Death & death) { return death.actor == attackerId; });
 	// Lethal indirect aftermath precedes the surviving primary's exposure.

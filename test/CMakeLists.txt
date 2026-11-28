@@ -1424,6 +1424,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/LegacyRecipientMovementTest.cpp
 		battleAI/OwnedExportRoundSequenceTest.cpp
 		battleAI/ProjectedTargetHitTest.cpp
+		battleAI/EquipmentCartProjectionTest.cpp
 		battleAI/StackEffectRemovalTest.cpp
 		battleAI/HeroQueueSelectorFixture.cpp
 		battleAI/HeroQueueBonusSnapshot.cpp

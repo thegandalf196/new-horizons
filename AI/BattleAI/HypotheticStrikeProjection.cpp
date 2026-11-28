@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "ForecastNativeAdapter.h"
 #include "PhysicalStrikeProjection.h"
 #include "HypotheticBattle.h"
@@ -157,6 +158,14 @@ void HypotheticBattle::projectFortuneStrike(const BattleAttackInfo & attack,
 		&& (capturedPerfectFortuneSide == BattleSide::ATTACKER || capturedPerfectFortuneSide == BattleSide::DEFENDER)
 		? capturedPerfectFortuneSide : playerToSide(battleGetActionController(attack.attacker));
 	const bool perfectFortune = capturedPerfectFortune ? *capturedPerfectFortune : battleCanTriggerPerfectFortune(attack);
+	if(!attack.luckyStrike && !perfectFortune
+		&& newHorizonsCartEffects::shotLuck(*this, attack.attacker, attack.shooting) > 0)
+	{
+		const auto side = playerToSide(battleGetActionController(attack.attacker));
+		auto receipt = getCartEffectState(side);
+		receipt.quiverRound = battleGetRound();
+		setCartEffectState(side, receipt);
+	}
 	if(perfectFortune && (perfectFortuneSide == BattleSide::ATTACKER || perfectFortuneSide == BattleSide::DEFENDER)
 		&& perfectFortuneStates.at(perfectFortuneSide).available())
 		perfectFortuneStates.at(perfectFortuneSide).used = true;

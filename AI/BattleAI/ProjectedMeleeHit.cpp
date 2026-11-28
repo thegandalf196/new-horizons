@@ -46,6 +46,7 @@ std::optional<heroOrderValue::MeleeHitReceipt> apply(HypotheticBattle & battle, 
 	BattleAttackInfo strike(actor.get(), victim.get(), request.distanceArgument, false);
 	strike.retaliation = retaliation;
 	strike.ordinaryAttackIndex = request.attackIndex;
+	strike.equipmentAttackIndex = request.attackIndex;
 	strike.bracePreemptive = brace;
 	strike.attackerPos = actor->getPosition();
 	strike.defenderPos = victim->getPosition();

@@ -213,6 +213,8 @@ set(battleAI_SRCS
 		StackWithBonuses.cpp
 		StackWithBonusesEffects.cpp
 		HypotheticBattle.cpp
+	HypotheticCartEffects.cpp
+	HypotheticTentRiders.cpp
 	HypotheticFortificationSnapshot.cpp
 	HypotheticHeroActionSnapshot.cpp
 	HypotheticOwnedAccessibility.cpp
@@ -434,6 +436,8 @@ set(battleAI_HEADERS
 		HypotheticEffectSnapshotRules.h
 		HypotheticLifecycleTimingScope.h
 		HypotheticBattle.h
+	HypotheticCartEffects.h
+	HypotheticTentRiders.h
 		HypotheticBattleTypes.h
 		SummonEvaluation.h
 		SpellTargetsEvaluator.h
