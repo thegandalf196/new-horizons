@@ -47,5 +47,6 @@ private:
 	void loadSlots(CArtifact * art, const JsonNode & node) const;
 	void loadClass(CArtifact * art, const JsonNode & node) const;
 	void loadType(CArtifact * art, const JsonNode & node) const;
+	void loadWarMachine(const std::shared_ptr<CArtifact> & art, const JsonNode & node) const;
 	void loadComponents(CArtifact * art, const JsonNode & node);
 };
