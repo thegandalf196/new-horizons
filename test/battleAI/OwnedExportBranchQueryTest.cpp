@@ -7,6 +7,54 @@
 #include "OwnedExportMeleeFixture.h"
 #include "../../lib/bonuses/Limiters.h"
 #include "../../lib/bonuses/Updaters.h"
+#include "../../lib/bonuses/ProjectedBonusView.h"
+#include "../../lib/gameState/GameStatePackVisitor.h"
+#include "../../lib/networkPacks/SetStackEffect.h"
+
+TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyAndMaterializedUnits)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareSequence(false, false));
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:hospitallerPavilion")), ArtifactPosition::MACH3);
+	Bonus local(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT,
+		2, BonusSourceID(SpellID(SpellID::HASTE)));
+	local.turnsRemain = 3;
+	local.spellApplicationOrder = 9;
+	incoming->addNewBonus(std::make_shared<Bonus>(local));
+	auto inherited = aura(BonusDuration::N_TURNS, BonusType::STACKS_SPEED);
+	inherited.source = BonusSource::SPELL_EFFECT;
+	inherited.sid = BonusSourceID(SpellID(SpellID::SLOW));
+	inherited.turnsRemain = 3;
+	inherited.spellApplicationOrder = 17;
+	braced->addNewBonus(std::make_shared<Bonus>(inherited));
+	captureOwned();
+	ASSERT_NO_FATAL_FAILURE(startOwned());
+	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), known);
+	const auto * lazy = known->battleGetUnitByID(braced->unitId());
+	ASSERT_EQ(dynamic_cast<const StackWithBonuses *>(lazy), nullptr);
+	ASSERT_NE(dynamic_cast<const ProjectedBonusView *>(lazy->getBonusBearer()), nullptr);
+	const auto own = known->getLocalSpellEffects(incoming->unitId());
+	ASSERT_EQ(own.size(), 1u);
+	EXPECT_EQ(own.front().sid, local.sid);
+	EXPECT_EQ(own.front().spellApplicationOrder, 9);
+	const auto auraSource = known->getLocalSpellEffects(braced->unitId());
+	ASSERT_EQ(auraSource.size(), 1u);
+	EXPECT_EQ(auraSource.front().spellApplicationOrder, 17);
+	ASSERT_NE(known->getForUpdate(incoming->unitId()), nullptr);
+	Bonus added(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::SPELL_EFFECT,
+		1, BonusSourceID(SpellID(SpellID::BLESS)));
+	added.turnsRemain = 3;
+	SetStackEffect packet;
+	packet.battleID = known->getBattleID();
+	packet.toAdd.emplace_back(incoming->unitId(), std::vector<Bonus>{added});
+	BattleStatePackVisitor visitor(*known);
+	ASSERT_NO_THROW(packet.visit(visitor));
+	ASSERT_EQ(packet.toAdd.front().second.front().spellApplicationOrder, 18);
+	const auto changed = known->getLocalSpellEffects(incoming->unitId());
+	ASSERT_EQ(changed.size(), 2u);
+	EXPECT_EQ(sibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	EXPECT_EQ(battle()->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	EXPECT_EQ(known->getLocalSpellEffects(braced->unitId()).front().spellApplicationOrder, 17);
+}
 
 TEST_F(OwnedExportMeleeTest, DirectScalarMovementUsesCurrentCanonicalPositionNotAStaleArenaMirror)
 {

@@ -26,6 +26,7 @@
 #include "../../lib/battle/NewHorizonsBloodrage.h"
 #include "../../lib/battle/NewHorizonsOffense.h"
 #include "../../lib/bonuses/CBonusSystemNode.h"
+#include "../../lib/bonuses/ProjectedBonusView.h"
 #include "../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -323,6 +324,8 @@ std::vector<Bonus> HypotheticBattle::getLocalSpellEffects(uint32_t id) const
 	if(!unit) throw std::runtime_error("Local spell-effect source does not exist");
 	if(const auto * projected = dynamic_cast<const StackWithBonuses *>(unit))
 		return projected->localSpellEffects();
+	if(const auto * provider = dynamic_cast<const ProjectedBonusView *>(unit->getBonusBearer()))
+		return provider->sourceLocalSpellEffects();
 	if(const auto * node = dynamic_cast<const CBonusSystemNode *>(unit))
 	{
 		std::vector<Bonus> result;
