@@ -123,6 +123,7 @@ bool resolveNecropolisSpecialtyPresentation(const CHero & hero, const JsonNode &
 		{
 			const int cap = std::min(row->maximumCapPercent, row->baseCapPercent + (level - 1) * row->capPercentPerLevel);
 			result.name = "Hoarded Power";
+			result.artwork = "newHorizons/heroSpecialties/NagashHoardedPower";
 			result.summary = "Store excess daily and after-victory Mana recovery as Buffer Spell Points.";
 			result.description = "Each night, Nagash recovers missing Mana first. Any unused daily recovery becomes Buffer Spell Points, "
 				"even when he rests in a Mage Guild. Mysticism and fixed recovery after victory, including Soul Drinker, count. "
