@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CArtifactsOfHeroBase.h"
+#include "SupportEquipmentPresentation.h"
 
 #include "../GameEngine.h"
 #include "../GameInstance.h"
@@ -289,6 +290,10 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 
 		artPlace->lockSlot(slotInfo->locked);
 		artPlace->setArtifact(curArt->getTypeId(), curArt->getScrollSpellID());
+		if(curArt->getType()->manufacturingFaction() != FactionID::NONE
+			&& (curArt->getType()->getWarMachine() == CreatureID::AMMO_CART
+				|| curArt->getType()->getWarMachine() == CreatureID::FIRST_AID_TENT))
+			artPlace->text = supportEquipmentPresentation::description(*curArt->getType(), curHero);
 		if(slotInfo->locked)
 			return;
 

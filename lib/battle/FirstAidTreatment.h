@@ -17,6 +17,7 @@ enum class TentTreatmentOrigin : uint8_t
 };
 
 DLL_LINKAGE bool usesSharedTentTreatment(const CGHeroInstance * hero);
+DLL_LINKAGE int tentMagicalCleanseLimit(int siege);
 struct DLL_LINKAGE TentCleansePlan
 {
 	std::vector<Bonus> removed;

@@ -16,6 +16,7 @@
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
+#include "../widgets/SupportEquipmentPresentation.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -224,7 +225,7 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 				buyButton->block(true);
 			elements.push_back(buyButton);
 
-			const std::string help = artifact->getDescriptionTranslated() + "\n\nTown price: "
+			const std::string help = supportEquipmentPresentation::description(*artifact, hero) + "\n\nTown price: "
 				+ std::to_string(price) + " Gold. " + availability + "."
 				+ (quote.usesHoarder ? " Hoarder applies 50% less Gold to this first purchase of the week." : "");
 			elements.push_back(std::make_shared<LRClickableAreaWText>(Rect(iconLeft, rowTop + 4, 472, rowHeight - 8),

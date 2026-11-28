@@ -31,6 +31,11 @@ bool usesSharedTentTreatment(const CGHeroInstance * hero)
 }
 
 
+int tentMagicalCleanseLimit(int siege)
+{
+	return siege >= 75 ? 2 : siege >= 25 ? 1 : 0;
+}
+
 TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 	const battle::Unit * healer, const battle::Unit * patient)
 {
@@ -53,7 +58,7 @@ TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 	{
 		const auto siege = hero->getSiegeCapabilities();
 		const int rating = siege ? siege->siegeRating : 0;
-		const int count = rating >= 75 ? 2 : rating >= 25 ? 1 : 0;
+		const int count = tentMagicalCleanseLimit(rating);
 		const auto eligible = newHorizonsPurify::eligibleSpellEffectGroups(battle.getBattle()->getMagicRules(), patient);
 		std::set<SpellID> selected;
 		const auto effects = battle.getBattle()->getLocalSpellEffects(patient->unitId());

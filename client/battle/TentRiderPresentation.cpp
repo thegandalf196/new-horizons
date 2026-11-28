@@ -7,23 +7,12 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
+#include "../../lib/texts/PercentageFormatting.h"
 #include <algorithm>
 
 namespace tentRiderPresentation
 {
-namespace
-{
-std::string percent(int basisPoints)
-{
-	auto result = std::to_string(basisPoints / 100);
-	const int fractional = basisPoints % 100;
-	if(fractional)
-		result += "." + std::string(fractional < 10 ? "0" : "") + std::to_string(fractional);
-	if(fractional && fractional % 10 == 0)
-		result.pop_back();
-	return result + "%";
-}
-}
+using TextOperations::formatBasisPoints;
 std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)
 {
 	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient)
@@ -40,15 +29,15 @@ std::string preview(const CBattleInfoCallback & battle, const battle::Unit * hea
 	if(faction == FactionID::TOWER)
 		return " | Ward absorbs " + std::to_string(benefit.wardRemainingHP) + " hostile spell damage until the next normal turn";
 	if(faction == FactionID::INFERNO)
-		return " | The next primary melee hit returns " + percent(benefit.painReturnBasisPoints) + " actual HP lost as Fire damage";
+		return " | The next primary melee hit returns " + formatBasisPoints(benefit.painReturnBasisPoints) + " actual HP lost as Fire damage";
 	if(faction == FactionID::DUNGEON)
-		return " | The next chosen physical strike pierces " + percent(benefit.apothecaryBasisPoints) + " Creature Defense";
+		return " | The next chosen physical strike pierces " + formatBasisPoints(benefit.apothecaryBasisPoints) + " Creature Defense";
 	if(faction == FactionID::STRONGHOLD)
-		return " | The next normal turn's first attack gains " + percent(benefit.yurtBasisPoints) + " direct damage";
+		return " | The next normal turn's first attack gains " + formatBasisPoints(benefit.yurtBasisPoints) + " direct damage";
 	if(faction == FactionID::FORTRESS)
-		return " | Clears Poison and grants " + percent(benefit.hutReductionBasisPoints) + " physical damage reduction until the next normal turn";
+		return " | Clears Poison and grants " + formatBasisPoints(benefit.hutReductionBasisPoints) + " physical damage reduction until the next normal turn";
 	if(faction == FactionID::CONFLUX)
-		return " | Grants " + percent(benefit.sanctuaryBasisPoints) + " Magic Resistance until the next normal turn";
+		return " | Grants " + formatBasisPoints(benefit.sanctuaryBasisPoints) + " Magic Resistance until the next normal turn";
 	return {};
 }
 }
