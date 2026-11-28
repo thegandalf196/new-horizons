@@ -146,15 +146,25 @@ protected:
 			acceptBloodDrinkerThroughOffer(attackerSideHero);
 		setTestSpellPointTotal(attackerSideHero, 100);
 
+		const auto friendlySide = hypnotizedLegs ? BattleSide::DEFENDER : BattleSide::ATTACKER;
+		auto * patientHero = hypnotizedLegs ? defenderSideHero : attackerSideHero;
+		patientHero->clearSlots();
+		ASSERT_TRUE(patientHero->setCreature(SlotID(0), creatureByName(friendlyCreature), 2));
 		startBattle();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
-			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+		{
+			if(unit->unitSide() == friendlySide && unit->unitSlot() == SlotID(0)
+				&& unit->creatureId() == creatureByName(friendlyCreature))
+				friendly = const_cast<CStack *>(dynamic_cast<const CStack *>(unit));
+			else
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+		}
 		gameHandler->sendAndApply(remove);
 
-		friendly = addStack(hypnotizedLegs ? BattleSide::DEFENDER : BattleSide::ATTACKER,
-			creatureByName(friendlyCreature), BattleHex(3, 5), 2);
+		// Permanent recovery needs an original army slot. ADD-only test units use
+		// the summoned-slot placeholder even when their transient flag is false.
 		enemy = addStack(hypnotizedLegs ? BattleSide::ATTACKER : BattleSide::DEFENDER,
 			creatureByName(enemyCreature), BattleHex(12, 5), enemyCount);
 		otherEnemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(14, 5), 1000);
@@ -979,6 +989,9 @@ TEST_F(NewHorizonsLifeDrainTest, DestroyedFriendlyRecipientRemainsIneligibleWith
 TEST_F(NewHorizonsLifeDrainTest, SummonedFriendlyRecipientReceivesWoundHealingWithoutRecruitment)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	friendly = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(3, 3), 2);
+	ASSERT_NE(friendly, nullptr);
+	ASSERT_TRUE(friendly->isSummoned());
 	friendly->summoned = true;
 	injure(friendly, friendly->getMaxHealth() + 20);
 	ASSERT_EQ(friendly->getCount(), 1);

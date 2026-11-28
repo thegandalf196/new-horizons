@@ -280,10 +280,12 @@ TEST_F(IncomingHealingTest, PaidDirectPoolDoesNotResurrectSummonedOrDestroyedRec
 	int64_t loss = 100;
 	state.damage(loss);
 	state.summoned = true;
+	EXPECT_CALL(info, unitSlot()).WillRepeatedly(Return(SlotID::SUMMONED_SLOT_PLACEHOLDER));
 	EXPECT_EQ(livingPermanentHealingLevel(state), EHealLevel::HEAL);
 	int64_t request = 100;
 	EXPECT_EQ(state.heal(request, livingPermanentHealingLevel(state), EHealPower::PERMANENT).resurrectedCount, 0);
 	state.summoned = false;
+	EXPECT_CALL(info, unitSlot()).WillRepeatedly(Return(SlotID(0)));
 	loss = 200;
 	state.damage(loss);
 	ASSERT_FALSE(state.alive());
