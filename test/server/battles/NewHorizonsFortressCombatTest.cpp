@@ -8,11 +8,13 @@
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/combatScripts/ICombatEventScript.h"
 #include "../../../server/battles/BattleProcessor.h"
+#include "../../../server/battles/BattleActionProcessor.h"
 #include <cmath>
 #include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsTimedMagnitudes.h"
 #include "../../../server/battles/BattleFortressSpecialties.h"
 
@@ -157,7 +159,10 @@ TEST_P(FortressStoneGazeEventTest, NativeAfterAttackEventUsesOneCapturedGorgonCh
 	const int killed = std::min(expected.nextBinomialInt(actor->getCount(), probability), cap);
 	const auto before = target->getCount();
 	gameHandler->randomizer->setSeed(seed);
-	gameHandler->battles->processBattleEventTriggers(*battle(), CombatEventType::AFTER_ATTACK, actor, target);
+	// Exercise the same public authoritative event runner as the facade's
+	// private forwarding helper, without adding melee-damage RNG to this probe.
+	BattleActionProcessor events(gameHandler->battles.get(), gameHandler.get());
+	events.processBattleEventTriggers(*battle(), CombatEventType::AFTER_ATTACK, actor, target);
 	const auto casts = server.castsOf(SpellID::DEATH_STARE);
 	if(killed == 0)
 		EXPECT_TRUE(casts.empty());
