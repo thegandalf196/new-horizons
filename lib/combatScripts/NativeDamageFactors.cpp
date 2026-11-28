@@ -128,7 +128,8 @@ std::pair<double, double> baseDamage(const DamageAttackInfo & info, const Facts 
 		throw std::invalid_argument("Sampled attacker base must be nonnegative or absent");
 	if(info.sampledBaseDamage >= 0)
 	{
-		const double damage = static_cast<double>(info.sampledBaseDamage);
+		const double damage = static_cast<double>(info.sampledBaseDamage)
+			+ (info.machineBaseDamage > 0 ? std::max(0.0, info.machineEquipmentDamage) : 0.0);
 		return {damage, damage};
 	}
 	const auto & attacker = facts.attacker;
@@ -167,7 +168,7 @@ std::pair<double, double> baseDamage(const DamageAttackInfo & info, const Facts 
 		high *= info.leadershipEfficiency;
 	}
 	if(attacker.has(BonusType::SIEGE_WEAPON) && info.machineBaseDamage > 0)
-		low = high = info.machineBaseDamage;
+		low = high = info.machineBaseDamage + std::max(0.0, info.machineEquipmentDamage);
 	return {low, high};
 }
 

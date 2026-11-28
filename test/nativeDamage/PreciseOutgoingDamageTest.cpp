@@ -49,3 +49,23 @@ TEST(PreciseOutgoingDamage, CurrentOwnedCopiesPreserveValueAndOlderWritersReject
 	EXPECT_EQ(restored.val, 55);
 	EXPECT_EQ(restored.duration, BonusDuration::ONE_BATTLE);
 }
+
+TEST(PreciseOutgoingDamage, WagonFractionSurvivesSamplingAndReducedActivation)
+{
+	nativeDamage::Facts facts;
+	facts.attacker.count = 1;
+	facts.attacker.bonuses.set(static_cast<size_t>(BonusType::SIEGE_WEAPON));
+	facts.defender.count = 1000;
+	facts.defender.maxHealth = facts.defender.firstHealth = 1000;
+	DamageAttackInfo machine;
+	machine.machineBaseDamage = 200;
+	machine.machineEquipmentDamage = 15.25;
+	machine.ordinaryCreatureSpecialtyDamagePercent = 800;
+	machine.activationOutputPercent = 50;
+	// (200 + 15.25)*8*0.5 = 861; truncating equipment early yields 860.
+	EXPECT_EQ(nativeDamage::calculate(machine, facts).damage.min, 861);
+	machine.sampledBaseDamage = 200;
+	EXPECT_EQ(nativeDamage::calculate(machine, facts).damage.min, 861);
+	machine.machineEquipmentDamage = 0;
+	EXPECT_EQ(nativeDamage::calculate(machine, facts).damage.min, 800);
+}

@@ -22,6 +22,8 @@ DamageRange CBattleInfoCallback::battleAttackBaseDamageRange(const BattleAttackI
 	preparePhysicalDamageModifiers(info, preparation);
 	prepareDamageOrders(info, preparation);
 	finalizeDamagePayload(info, preparation.payload, preparation.currentBattle);
+	// Equipment is deterministic output added after the ordinary base roll.
+	preparation.payload.machineEquipmentDamage = 0.0;
 	const auto facts = nativeDamage::capture(*this, preparation.payload);
 	const auto [low, high] = nativeDamage::baseDamage(preparation.payload, facts);
 	return {damageInteger::boundedNonnegative(std::floor(low)),

@@ -80,6 +80,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Positive values replace ordinary creature base damage with the canonical
 	/// absolute Siege output for this Ballista or defensive tower attack.
 	int machineBaseDamage = 0;
+	/// Ephemeral additive equipment output, before defenses and final HP rounding.
+	double machineEquipmentDamage = 0.0;
 	/// Additive ranged premium for this exact primary target; zero is legacy/no mark.
 	int targetedRangedCommandPercent = 0;
 	/// Focus Fire's reduced range/obstacle penalty for this exact primary shot.
@@ -340,6 +342,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("siegeSkillMultiplier", siegeSkillMultiplier, "Saved skill-only siege range multiplier; zero means legacy formula.");
 		s("machineBaseDamage", machineBaseDamage,
 			"Saved ruleset-v3 absolute Siege output for this machine attack; zero means legacy formula.");
+		s("machineEquipmentDamage", machineEquipmentDamage, "Additive equipment output after ordinary machine output; zero is neutral.");
 		s("attackFactorPerPoint", attackFactorPerPoint, "Damage added per point of attack over the target's defense.");
 		s("attackFactorCap", attackFactorCap, "Most that attack points alone may add.");
 		s("defenseFactorPerPoint", defenseFactorPerPoint, "Damage removed per point of defense over the attacker's attack.");
