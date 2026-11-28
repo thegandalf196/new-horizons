@@ -133,8 +133,9 @@ TentFireShieldProfile captureTentFireShield(const battle::Unit & bearer)
 	TentFireShieldProfile profile;
 	profile.equipmentBasisPoints = tentRiders(bearer).painReturnBasisPoints;
 	const auto script = ScriptID(ScriptID::decode("core:fireShield"));
-	for(const auto & bonus : *bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
-		BonusSubtypeID(script))))
+	const auto bonuses = bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
+		BonusSubtypeID(script)));
+	for(const auto & bonus : *bonuses)
 		if(!isTentRiderBonus(bonus.get()))
 			profile.ordinaryBasisPoints = std::max(profile.ordinaryBasisPoints, int64_t{bonus->val} * 100);
 	return profile;

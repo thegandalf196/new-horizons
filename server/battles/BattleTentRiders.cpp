@@ -46,7 +46,8 @@ void refreshBonuses(CGameHandler & handler, const CBattleInfoCallback & battle, 
 {
 	const auto & state = tentRiders(patient);
 	std::vector<Bonus> removed;
-	for(const auto & bonus : *patient.getUnstackedBonuses(Selector::all))
+	const auto bonuses = patient.getUnstackedBonuses(Selector::all);
+	for(const auto & bonus : *bonuses)
 		if(isTentRiderBonus(bonus.get()))
 			removed.push_back(*bonus);
 	std::vector<Bonus> added;

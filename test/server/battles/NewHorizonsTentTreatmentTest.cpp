@@ -455,3 +455,29 @@ TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReduce
 	ASSERT_TRUE(choice);
 	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
 }
+
+TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAndInjuredTriagePatientBothReceiveSanctuary)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, nullptr, "new-horizons:elementalSanctuary", "core:pixie"));
+	BattleUnitsChanged holdRecipients;
+	holdRecipients.battleID = BattleID(0);
+	for(const auto * patient : patients)
+	{
+		auto state = patient->acquireState();
+		state->movedThisRound = true;
+		UnitChanges changed(patient->unitId(), UnitChanges::EOperation::UPDATE);
+		changed.data = state->save();
+		holdRecipients.changedStacks.push_back(std::move(changed));
+	}
+	gameHandler->sendAndApply(holdRecipients);
+	injure(patients[1], 15);
+	const auto primaryHealth = patients[0]->getAvailableHealth();
+	const auto secondaryHealth = patients[1]->getAvailableHealth();
+	const auto secondary = battle()->battleGetFirstAidHealingPreview(tent, patients[1], 50);
+	ASSERT_TRUE(treat(patients[0]));
+	EXPECT_EQ(patients[0]->getAvailableHealth(), primaryHealth);
+	EXPECT_EQ(patients[0]->tentRiders.sanctuaryBasisPoints, 2200);
+	EXPECT_EQ(patients[1]->getAvailableHealth() - secondaryHealth, secondary.totalHealedHP());
+	EXPECT_EQ(patients[1]->tentRiders.sanctuaryBasisPoints, 2200);
+	EXPECT_TRUE(patients[2]->tentRiders.empty());
+}

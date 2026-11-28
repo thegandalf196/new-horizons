@@ -32,20 +32,20 @@ protected:
 			GTEST_SKIP() << "Requires curated New Horizons content";
 	}
 
-	void prepare(const char * item)
+	void prepare(const char * item, const char * creature = "core:behemoth", int count = 10)
 	{
 		startGame();
 		const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
 		attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(item)), ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
-		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:behemoth"), 10));
+		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), count));
 		startBattle();
 		for(const auto & stack : battle()->stacks)
 			if(stack->unitSide() == BattleSide::ATTACKER)
 			{
 				if(stack->isFirstAidTent()) tent = stack.get();
-				if(stack->creatureId() == creatureByName("core:behemoth")) patient = stack.get();
+				if(stack->creatureId() == creatureByName(creature)) patient = stack.get();
 			}
 		ASSERT_NE(tent, nullptr);
 		ASSERT_NE(patient, nullptr);
@@ -258,4 +258,35 @@ TEST_P(PainAltarBarrierTest, AcceptedMeleeReturnsOnlyBodyHealthLossAndSpendsOnly
 }
 INSTANTIATE_TEST_SUITE_P(FullTemporaryBarrierAndPartialBodyLoss, PainAltarBarrierTest, ::testing::Values(100, 6));
 
+}
+
+TEST_F(TentRiderTreatmentTest, NormalSanctuaryTreatmentOnHealthyFortyPixiesKeepsBonusQueryAlive)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalSanctuary", "core:pixie", 40));
+	const auto health = patient->getAvailableHealth();
+	const auto count = patient->getCount();
+	ASSERT_EQ(count, 40);
+	ASSERT_EQ(patient->getSurvivingMissingHealth(), 0);
+	ASSERT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patient).totalHealedHP(), 0);
+	ASSERT_TRUE(treat());
+	EXPECT_EQ(patient->tentRiders.sanctuaryBasisPoints, 2200);
+	EXPECT_EQ(patient->getAvailableHealth(), health);
+	EXPECT_EQ(patient->getCount(), count);
+	newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, *battle(), *patient, BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_EQ(patient->tentRiders.sanctuaryBasisPoints, 0);
+	EXPECT_EQ(patient->getAvailableHealth(), health);
+}
+TEST_F(TentRiderTreatmentTest, OrdinaryFireShieldAndPainAltarRemainReadableAfterFreshBonusQuery)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:painAltar"));
+	Bonus ordinary(BonusDuration::ONE_BATTLE, BonusType::COMBAT_EVENT_TRIGGER, BonusSource::OTHER,
+		25, BonusSourceID(), BonusSubtypeID(ScriptID(ScriptID::decode("core:fireShield"))));
+	patient->addNewBonus(std::make_shared<Bonus>(ordinary));
+	ASSERT_TRUE(treat());
+	for(int query = 0; query < 4; ++query)
+	{
+		const auto profile = newHorizonsEquipment::captureTentFireShield(*patient);
+		EXPECT_EQ(profile.ordinaryBasisPoints, 2500);
+		EXPECT_EQ(profile.equipmentBasisPoints, 1900);
+	}
 }
