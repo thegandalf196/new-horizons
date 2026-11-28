@@ -3,6 +3,7 @@
 #include "BattleActionProcessor.h"
 #include "BattlePrimaryAftermathPublication.h"
 #include "BattlePrimaryStrikeAftermath.h"
+#include "BattleTentRiders.h"
 #include "BattleAcademySpecialties.h"
 #include "DreadCavalryAction.h"
 #include "FrozenAttackResolution.h"
@@ -19,7 +20,11 @@ void BattleActionProcessor::publishPrimaryStrikeAftermath(const CBattleInfoCallb
 	handlePetrifyingBlood(battle, attacker, bat);
 	if(dreadCavalry && !bat.spellLike())
 		dreadCavalryAction::observeKilled(battle, attacker, bat, *dreadCavalry);
+	if(prepared.equipmentPoisonSpent && prepared.primary.equipment.poison > 0)
+		*prepared.equipmentPoisonSpent = true;
 	battlePrimaryStrikeAftermath::apply(*gameHandler, battle, prepared.primary);
+	if(prepared.completeTentPrimary)
+		newHorizonsEquipment::completeTentPrimaryStrike(*gameHandler, battle, *attacker);
 	arcaneInspiration::publishReprisals(*gameHandler->spellEnv, battle, prepared.reprisals);
 	// One event per native primary attack; collateral BSA entries never enter this hook.
 	castDivineFury(battle, attacker, defender, prepared.divineFurySide, true, prepared.divineFuryUnderOrder);

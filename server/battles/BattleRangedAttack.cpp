@@ -153,6 +153,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	RelentlessAssaultActionContext relentlessAssault;
 
 	int64_t sequenceKills = 0;
+	bool equipmentPoisonSpent = false;
 	bool firstStrike = false;
 	if(!emptyTileAreaAttack)
 	{
@@ -162,7 +163,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 
 	if (!firstStrike)
 	{
-		makeAttack(battle, stack, destinationStack, {.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
+		makeAttack(battle, stack, destinationStack, {.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide, .equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
 		if(!reacquire()) return true;
 	}
 
@@ -197,7 +198,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 		{
 			// when the defender strikes first the opening shot above is skipped and this loop makes
 			// it instead, so the shot that abilities fire on is the first one this loop makes
-			makeAttack(battle, stack, destinationStack, {.targetHex = destination, .attackIndex = i, .first = i == 0, .ranged = true, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
+			makeAttack(battle, stack, destinationStack, {.targetHex = destination, .attackIndex = i, .first = i == 0, .ranged = true, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills}, nullptr, &relentlessAssault, &rainOfArrows);
 			if(!reacquire()) return true;
 		}
 	}

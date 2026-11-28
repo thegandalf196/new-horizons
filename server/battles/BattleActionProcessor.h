@@ -167,6 +167,7 @@ class BattleActionProcessor : boost::noncopyable
 		bool protectIntercepted = false;
 		BattleSide perfectMomentSide = BattleSide::NONE;
 		bool * manaLeechSequenceSpent = nullptr;
+		bool * equipmentPoisonSpent = nullptr;
 		std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 		int dreadCavalryDamagePercent = 100;
 		int defenderVoluntaryTravelDistance = 0; // Matching ordinary retaliation only.

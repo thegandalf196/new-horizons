@@ -40,7 +40,10 @@ struct DLL_LINKAGE BattleAttackInfo
 	/// reduce magical effects.
 	bool physicalDamage = true;
 	/// Zero-based blow in this accepted ordinary action; new actions/reactions start at zero.
-	int ordinaryAttackIndex = 0; // Ephemeral; never serialized or inferred from activation history.
+	int ordinaryAttackIndex = 0;
+	bool equipmentChosenAttack = true;
+	int equipmentAttackIndex = 0; // Exact chosen action index used only by equipment.
+	bool equipmentPoisonAvailable = true; // One first qualifying hit of the chosen attack. // Ephemeral; never serialized or inferred from activation history.
 	bool secondaryAttack = false; // Collateral cannot inherit a targeted primary-shot Order.
 	bool protectIntercepted = false; // This exact blow was redirected by Protect.
 	bool retaliation = false; // The blow is a normal creature retaliation/counterattack.

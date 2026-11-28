@@ -17,6 +17,7 @@
 #include "BattleSide.h"
 #include "NewHorizonsNecromancyCombat.h"
 #include "NewHorizonsElementalAttunement.h"
+#include "CartEffectState.h"
 
 class CCreature;
 
@@ -44,6 +45,7 @@ public:
 	virtual int unitSylvanTacticsInitiativePercent(const Unit *) const { return 0; }
 	virtual int unitFortuneSpeed(const Unit *) const { return 0; }
 	virtual int unitSpeedBonus(const Unit *) const { return 0; }
+	virtual newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit *) const { return {}; }
 	/// Dynamic active-Order contribution; never cache in a unit's bonus-tree cache.
 	virtual int unitWarfareStatBonus(const Unit *) const { return 0; }
 	virtual bool unitSlowAffectsSpeed(const Unit *) const { return false; }

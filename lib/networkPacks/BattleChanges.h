@@ -104,7 +104,7 @@ public:
 
 	template <typename Handler> void validateTentRiderSerialization(Handler & h) const
 	{
-		if(battle::hasTentRiderUnitState(data)
+		if((battle::hasTentRiderUnitState(data) || (data["state"].isStruct() && data["state"].Struct().contains("equipmentPoison")))
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
 			throw std::runtime_error("Cannot discard faction Tent rider state in an older unit update");
 	}

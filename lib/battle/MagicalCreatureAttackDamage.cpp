@@ -29,6 +29,8 @@ void applyMagicalAttackReduction(const CBattleInfoCallback & callback,
 	// Admit these two projected sources here, once, alongside intrinsic/Spellward
 	// so the common aggregate cap and relative penetration cover the whole fold.
 	auto reductions = commandArmyBonuses::magicalReductionBasisPoints(*attack.defender);
+	if(const auto equipment = attack.defender->cartPassives().magicalReductionBasisPoints; equipment > 0)
+		reductions.push_back(equipment);
 	const int intrinsic = attack.defender->intrinsicMagicalDamageReductionPercent();
 	if(intrinsic > 0)
 		reductions.push_back(std::clamp(intrinsic, 0, 100) * 100);

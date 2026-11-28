@@ -306,8 +306,14 @@ public:
 		if(h.saving && physicalPoisonDescriptor
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
 			throw std::runtime_error("Cannot discard physical Poison ability provenance");
-		if(h.saving && !tentRiders.empty())
-			throw std::runtime_error("Binary stack descriptors cannot preserve active faction Tent rider state");
+		if(h.saving && equipmentPoison && !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+			throw std::runtime_error("Cannot discard equipment Poison provenance");
+		if(h.saving)
+		{
+			tentRiders.validate();
+			if(!tentRiders.empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+				throw std::runtime_error("Cannot discard active Tent equipment state in an older stack descriptor");
+		}
 		if(h.saving && (!redemptionShield.empty() || !arcaneWard.empty()))
 			throw std::runtime_error("Binary stack descriptors cannot preserve an active Redemption or Arcane Ward shield");
 		if(h.saving && completedActionThisRound
@@ -501,6 +507,10 @@ public:
 			physicalPoisonSourceStackId = -1;
 			physicalPoisonSpellSide = BattleSide::NONE;
 		}
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+			h & equipmentPoison;
+		else if(!h.saving)
+			equipmentPoison = false;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
 			h & physicalPoisonDescriptor;
 		else if(!h.saving) physicalPoisonDescriptor.reset();
@@ -509,6 +519,10 @@ public:
 		else if(!h.saving) ordinarySpecialtyLastRound = -1;
 		if(ordinarySpecialtyLastRound < -1)
 			throw std::runtime_error("Invalid ordinary specialty round state");
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+			h & tentRiders;
+		else if(!h.saving)
+			tentRiders.clear();
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this, true);
 	}
 

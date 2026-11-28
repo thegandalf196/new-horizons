@@ -76,6 +76,9 @@ Prepared prepare(const CBattleInfoCallback & battle, const BattleAttackInfo & at
 	if(!attack.attacker || !attack.defender)
 		return result;
 	result.toxicSting = battleToxicSting::prepare(battle, attack, hits);
+	BattleAttack equipmentHits;
+	equipmentHits.bsa = hits;
+	result.equipment = newHorizonsCartEffects::preparePrimary(battle, attack, equipmentHits);
 	result.source = attack.attacker->unitId();
 	result.target = attack.defender->unitId();
 	result.hostilePrimaryMelee = attack.physicalDamage && !attack.shooting && !attack.retaliation
@@ -123,6 +126,7 @@ void recordPrimaryMelee(const Prepared & prepared, std::optional<uint32_t> * vic
 }
 void apply(CGameHandler & game, const CBattleInfoCallback & battle, const Prepared & prepared)
 {
+	newHorizonsCartEffects::applyPrimary(game, battle, prepared.equipment);
 	newHorizonsSerpentsEmbrace::applyBinding(game, battle, prepared.binding);
 	if(prepared.gaze)
 		newHorizonsParalyzingGaze::applyAfterShot(game, battle, prepared.source, prepared.target, true);

@@ -181,6 +181,7 @@ bool applyPhysicalPoison(battle::CUnitState * target, int64_t baseDamage, int32_
 {
 	if(!target || baseDamage <= 0 || baseDamage < target->physicalPoisonBaseDamage)
 		return false;
+	target->equipmentPoison = false;
 	target->physicalPoisonBaseDamage = baseDamage;
 	target->physicalPoisonActivationsRemaining = 3;
 	target->physicalPoisonSourceStackId = sourceStackId;
@@ -194,6 +195,7 @@ int64_t physicalPoisonTickDamage(const battle::CUnitState * target)
 	if(!target || target->physicalPoisonBaseDamage <= 0
 		|| target->physicalPoisonActivationsRemaining <= 0)
 		return 0;
+	if(target->equipmentPoison) return target->physicalPoisonBaseDamage;
 	const int activationIndex = 3 - target->physicalPoisonActivationsRemaining;
 	const int64_t base = target->physicalPoisonBaseDamage;
 	if(activationIndex == 1)
@@ -218,6 +220,7 @@ void clearPhysicalPoison(battle::CUnitState * target)
 {
 	if(!target)
 		return;
+	target->equipmentPoison = false;
 	target->physicalPoisonBaseDamage = 0;
 	target->physicalPoisonActivationsRemaining = 0;
 	target->physicalPoisonSourceStackId = -1;

@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "battle/NewHorizonsCartEffects.h"
 #include "bonuses/NativeBonusGraphAccess.h"
 #include "CStack.h"
 #include "battle/PassiveDivineMandate.h"
@@ -426,7 +427,9 @@ void CStack::captureBattleStartMaximumAggregateHP()
 	const bool consecrated = consecratedArms::capturePolicy(combatHero).rank > 0;
 	if(battleStartMaximumAggregateHP > 0 || !newHorizonsElementalRebirth::isEligibleSource(*this)
 		|| (!newHorizonsElementalRebirth::activeProfile(combatHero)
-			&& !newHorizonsDiscipline::hasVeteranCohesion(combatHero) && !consecrated))
+			&& !newHorizonsDiscipline::hasVeteranCohesion(combatHero) && !consecrated
+			&& !(battle && newHorizonsCartEffects::equipped(battle->getSideHero(
+				unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER), FactionID::NECROPOLIS))))
 		return;
 
 	const auto maximumPerCreature = getMaxHealth();

@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../battle/IBattleState.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "PacksForClient.h"
 #include "PacksForClientBattle.h"
@@ -1374,4 +1375,22 @@ void ResponseStatistic::visitTyped(ICPackVisitor & visitor)
 void AdvInterfaceReady::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitAdvInterfaceReady(*this);
+}
+
+
+void BattleCartEffectStateChanged::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitBattleCartEffectStateChanged(*this);
+}
+void BattleCartEffectStateChanged::validateAgainst(const IBattleInfo & battle) const
+{
+	if(battleID != battle.getBattleID() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
+		throw std::runtime_error("Invalid supply equipment side update");
+	state.validate();
+	const auto & old = battle.getCartEffectState(side);
+	if(state.quiverRound < old.quiverRound || state.capacitorRound < old.capacitorRound
+		|| state.quiverRound > battle.getRound() || state.capacitorRound > battle.getRound()
+		|| !std::includes(state.harvestedUnits.begin(), state.harvestedUnits.end(),
+			old.harvestedUnits.begin(), old.harvestedUnits.end()))
+		throw std::runtime_error("Supply equipment receipts cannot move backwards");
 }

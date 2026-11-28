@@ -8,6 +8,8 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
+#include "BattleTentRiders.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
@@ -3056,6 +3058,17 @@ void BattleActionProcessor::rollAttackFlags(const CBattleInfoCallback & battle, 
 	auto serendipity = (perfectFortuneSide == BattleSide::ATTACKER || perfectFortuneSide == BattleSide::DEFENDER)
 		? battle.getBattle()->getLuckSerendipityState(perfectFortuneSide) : LuckSerendipityState{};
 	const bool guaranteedPositiveLuck = perfectMoment || perfectFortune;
+	if(!guaranteedPositiveLuck && newHorizonsCartEffects::shotLuck(battle, attacker, bat.shot()) > 0)
+	{
+		auto state = battle.getBattle()->getCartEffectState(side);
+		state.quiverRound = battle.battleGetRound();
+		BattleCartEffectStateChanged update;
+		update.battleID = battle.getBattle()->getBattleID();
+		update.side = side;
+		update.state = std::move(state);
+		gameHandler->sendAndApply(update);
+	}
+
 
 	if(guaranteedPositiveLuck || (attackerLuck > 0 && gameHandler->randomizer->rollGoodLuck(ownerArmy, attackerLuck)))
 		bat.flags |= BattleAttack::LUCKY;
@@ -3486,6 +3499,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		}
 	}
 
+	if(attack.first && !attack.counter && !attack.retaliation && !attack.brace && !attack.cleaveFollowup
+		&& attack.preemptiveDamagePercent <= 0 && !attack.bulwarkPreemptive && defender)
+		newHorizonsEquipment::beginTentChosenAttack(*gameHandler, battle, *attacker, defender->unitId());
 	std::shared_ptr<battle::CUnitState> attackerState = attacker->acquireState();
 
 	const bool perfectMoment = attack.perfectMomentSide != BattleSide::NONE && !attack.counter && !attack.brace
@@ -3868,7 +3884,10 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 
 	publishPrimaryStrikeAftermath(battle, attacker, defender, bat,
 		{primaryEffects, payload.arcaneReprisals, divineFurySide, divineFuryUnderOrder,
-			manaLeech, attack.manaLeechSequenceSpent, frozenContext, frozenResolution}, dreadCavalry);
+			manaLeech, attack.manaLeechSequenceSpent, frozenContext, frozenResolution,
+			attack.equipmentPoisonSpent,
+			!attack.counter && !attack.retaliation && !attack.brace && attack.preemptiveDamagePercent <= 0
+				&& !attack.cleaveFollowup && attack.attackIndex == 0 && !bat.spellLike()}, dreadCavalry);
 	for(const BattleStackAttacked & hit : bat.bsa)
 	{
 		if(hit.armorerLastStandSide == BattleSide::NONE)

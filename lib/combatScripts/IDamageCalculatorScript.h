@@ -121,6 +121,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Ranged Creature Defense ignored by marks for the attacker's current controlling side,
 	/// in basis points (10000 = 100%).
 	int rangedDefenseIgnoreBasisPoints = 0;
+	int equipmentDefenseIgnoreBasisPoints = 0;
 	/// Additive melee damage premium against a target below the Executioner threshold.
 	int executionerDamagePercent = 0;
 	/// Additive direct damage component from a canonical New Horizons Order.
@@ -269,6 +270,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Percentage of target Creature Defense ignored by this Shock Assault Charge attack.");
 		s("meleeDefenseIgnorePercent", meleeDefenseIgnorePercent,
 			"Percentage of target Creature Defense ignored by this Armor Piercer melee attack.");
+		s("equipmentDefenseIgnoreBasisPoints", equipmentDefenseIgnoreBasisPoints, "Equipment penetration of remaining positive Creature Defense.");
 		s("rangedDefenseIgnoreBasisPoints", rangedDefenseIgnoreBasisPoints,
 			"Target Creature Defense ignored by current-side ranged marks, in basis points.");
 		s("executionerDamagePercent", executionerDamagePercent,

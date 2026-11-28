@@ -5,6 +5,7 @@ set(vcmiservercommon_SRCS
 		StdInc.cpp
 
 		battles/BattleActionProcessor.cpp
+		battles/BattleTentRiders.cpp
 		battles/FirstAidTentTreatment.cpp
 		battles/BattleOrderIssuance.cpp
 		battles/BattlePassiveDivineMandate.cpp
@@ -14,7 +15,9 @@ set(vcmiservercommon_SRCS
 		battles/BattleDemonicGatingArrival.cpp
 	battles/BattleCreatureBurn.cpp
 	battles/BattleCreatureBurn.h
+		battles/BattleCartEffects.cpp
 	battles/BattleToxicSting.cpp
+		battles/BattleCartEffects.h
 	battles/BattleToxicSting.h
 	battles/BattleVoluntaryMovementHistory.cpp
 	battles/BattleVoluntaryMovementHistory.h
@@ -150,6 +153,7 @@ set(vcmiservercommon_HEADERS
 		CommandArmyAdmission.h
 		StdInc.h
 
+		battles/BattleTentRiders.h
 		battles/BattleActionProcessor.h
 		battles/BattlePetrifyingBlood.h
 		battles/BattleSylvanStrikeAftermath.h

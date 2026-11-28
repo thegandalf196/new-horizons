@@ -31,6 +31,8 @@ int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & ta
 		return spells::adjustUnmitigatedMagicalDamage(target, rawDamage);
 
 	std::vector<int> reductionSourcesBasisPoints;
+	if(const auto equipment = target.cartPassives().magicalReductionBasisPoints; equipment > 0)
+		reductionSourcesBasisPoints.push_back(equipment);
 	const int intrinsicReduction = target.intrinsicMagicalDamageReductionPercent();
 	if(intrinsicReduction > 0)
 		reductionSourcesBasisPoints.push_back(std::clamp(intrinsicReduction, 0, 100) * 100);
@@ -106,7 +108,7 @@ int64_t adjustFireDamage(const FireDamageContext & context, const battle::Unit &
 			if(bonus->val > 0)
 				reductions.push_back(std::clamp(bonus->val, 0, 10'000));
 	}
-	for(const int value : {target.intrinsicMagicalDamageReductionPercent() * 100,
+	for(const int value : {target.cartPassives().magicalReductionBasisPoints, target.intrinsicMagicalDamageReductionPercent() * 100,
 		context.holdTheLineReductionBasisPoints(target),
 		context.perkReductionBasisPoints(target)})
 		if(value > 0)

@@ -2,6 +2,7 @@
 #pragma once
 #include "NewHorizonsSerpentsEmbrace.h"
 #include "BattleToxicSting.h"
+#include "BattleCartEffects.h"
 #include "../../lib/battle/NewHorizonsAttackControllers.h"
 #include "../../lib/battle/NewHorizonsOrdinaryStrike.h"
 struct BattleAttackInfo;
@@ -16,6 +17,7 @@ struct Prepared
 	int stunChance = 0;
 	newHorizonsAttackControllers::Strike attackController;
 	std::optional<newHorizonsToxicSting::Plan> toxicSting;
+	newHorizonsCartEffects::PrimaryHit equipment;
 	bool hostilePrimaryMelee = false;
 	std::optional<newHorizonsSerpentsEmbrace::PreparedBinding> binding;
 	std::vector<newHorizonsOrdinaryStrike::EffectPlan> specialtyEvents;

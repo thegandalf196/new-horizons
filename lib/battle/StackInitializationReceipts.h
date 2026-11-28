@@ -22,7 +22,9 @@ class DLL_LINKAGE StackInitializationReceipts final
 	bool restoredCompletedAction;
 	creatureAbility::Descriptor restoredPoisonDescriptor;
 	ConfusionState restoredConfusionState;
+	TentRiderState restoredTentRiders;
 	bool restoredDemonicGateOpened;
+	bool restoredEquipmentPoison;
 	std::tuple<int64_t, int32_t, int32_t, BattleSide> restoredPhysicalPoison;
 	ForestAmbushState restoredForestAmbush;
 	SylvanAmbushState restoredSylvanAmbush;

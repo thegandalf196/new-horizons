@@ -76,6 +76,11 @@ public:
 	template <typename Handler> void validateCapturedSideSpecialtiesSerialization(Handler & h) const
 	{
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)
+				&& !getSide(side).cartEffects.empty())
+				throw std::runtime_error("Cannot discard supply equipment side receipts");
+
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 			getSide(side).validateResidualLifeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES), getSideHero(side));
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 			getSide(side).validateManaLeechesSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MANA_LEECHES));
@@ -223,6 +228,12 @@ public:
 		for(const auto & unit : stacks)
 			if(unit)
 				unit->validateRapidResponseSerialization(h);
+	}
+	const newHorizonsCartEffects::State & getCartEffectState(BattleSide side) const override { return getSide(side).cartEffects; }
+	void setCartEffectState(BattleSide side, const newHorizonsCartEffects::State & state) override
+	{
+		state.validate();
+		getSide(side).cartEffects = state;
 	}
 	const ReducedExtraActivationState & getReducedExtraActivationState(BattleSide side) const override
 	{

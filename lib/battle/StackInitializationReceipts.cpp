@@ -15,7 +15,9 @@ battle::StackInitializationReceipts::StackInitializationReceipts(const CUnitStat
 	restoredVeteranCohesion = state.veteranCohesionEarned;
 	restoredCompletedAction = state.completedActionThisRound;
 	restoredPoisonDescriptor = state.physicalPoisonDescriptor;
+	restoredEquipmentPoison = state.equipmentPoison;
 	restoredConfusionState = state.confusionState;
+	restoredTentRiders = state.tentRiders;
 	restoredDemonicGateOpened = state.demonicGateOpened;
 	restoredPhysicalPoison = std::make_tuple(state.physicalPoisonBaseDamage, state.physicalPoisonActivationsRemaining,
 		state.physicalPoisonSourceStackId, state.physicalPoisonSpellSide);
@@ -49,9 +51,11 @@ void battle::StackInitializationReceipts::initialize(CUnitState & state,
 	state.veteranCohesionEarned = restoredVeteranCohesion;
 	state.completedActionThisRound = restoredCompletedAction;
 	state.physicalPoisonDescriptor = restoredPoisonDescriptor;
+	state.equipmentPoison = restoredEquipmentPoison;
 	// Binary stack descriptors carry pending Confusion and target history too;
 	// rebinding the stack to the battle must not consume either value.
 	state.confusionState = restoredConfusionState;
+	state.tentRiders = restoredTentRiders;
 	state.demonicGateOpened = restoredDemonicGateOpened;
 	std::tie(state.physicalPoisonBaseDamage, state.physicalPoisonActivationsRemaining,
 		state.physicalPoisonSourceStackId, state.physicalPoisonSpellSide) = restoredPhysicalPoison;

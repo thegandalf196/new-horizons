@@ -29,6 +29,7 @@
 #include "AdverseCombatRerollState.h"
 #include "MoraleSuppressionState.h"
 #include "ReducedExtraActivationState.h"
+#include "CartEffectState.h"
 #include "NewHorizonsRapidResponse.h"
 #include "HeroActionAllowanceState.h"
 #include "MetamagicDoubleCastState.h"
@@ -202,6 +203,7 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 	MoraleSuppressionState moraleSuppression;
 	// Quartermaster's once-per-combat expenditure and reduced activation identity.
 	ReducedExtraActivationState reducedExtraActivation;
+	newHorizonsCartEffects::State cartEffects;
 	// Bloodrage's cap is resolved from the hero's saved skill/perks at battle setup.
 	int32_t bloodrageCapPercent = 0;
 	// Threshold perks are saved snapshots so player-scoped callbacks and detached AI
@@ -873,6 +875,12 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 			passiveDivineMandateUses = 0;
 		if(!h.saving)
 			validatePassiveFactionSerialization(true);
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+			h & cartEffects;
+		else if(h.saving && !cartEffects.empty())
+			throw std::runtime_error("Cannot discard supply equipment receipts");
+		else if(!h.saving)
+			cartEffects = {};
 		h & wisdomCombatState;
 		h & leadershipComposition;
 		h & metamagicDoubleCast; // Version-gated by the state itself.

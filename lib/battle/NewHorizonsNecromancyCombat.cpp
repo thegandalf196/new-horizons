@@ -118,3 +118,9 @@ newHorizonsNecromancy::CombatPassives CStack::unitNecromancyPassives(const battl
 	const battle::LiveUnitEnvironmentContext context(*battle);
 	return battle::UnitEnvironmentQueries(context).unitNecromancyPassives(unit);
 }
+
+
+newHorizonsCartEffects::UnitPassives battle::CUnitState::cartPassives() const
+{
+	return env ? env->unitCartPassives(this) : newHorizonsCartEffects::UnitPassives{};
+}

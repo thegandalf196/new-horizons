@@ -155,6 +155,7 @@ public:
 	/// returns casualties whose remains cannot be restored or harvested
 	virtual int32_t getUnusableRemains() const { return 0; }
 	/// Independent, non-resistance magical mitigation supplied by the captured unit environment.
+	virtual newHorizonsCartEffects::UnitPassives cartPassives() const { return {}; }
 	virtual int32_t intrinsicMagicalDamageReductionPercent() const { return 0; }
 	virtual int32_t intrinsicPhysicalDamageReductionPercent() const { return 0; }
 	virtual newHorizonsNecromancy::CombatPassives necromancyCombatPassives() const { return {}; }

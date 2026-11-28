@@ -435,6 +435,10 @@ set(lib_MAIN_SRCS
 	battle/BattleObstacleTriggers.cpp
 	battle/BattleSpellCastPermissions.cpp
 	battle/BattleMeleeContactGeometry.cpp
+	battle/CartReliquary.cpp
+	battle/NewHorizonsCartEffects.cpp
+	battle/TentRiderState.cpp
+	battle/NewHorizonsTentRiders.cpp
 	battle/NewHorizonsSupportEquipment.cpp
 	battle/NewHorizonsFirstAid.cpp
 	battle/FirstAidTreatment.cpp
@@ -1044,6 +1048,7 @@ set(lib_MAIN_SRCS
 
 	spells/AbilityCaster.cpp
 	spells/BattleOrdinaryTargetTransformation.cpp
+	spells/CartSpellRefund.cpp
 	spells/BattleSpellMechanics.cpp
 	spells/BattleSpellTargetProtection.cpp
 	spells/BattleSpellMirror.cpp
@@ -1588,7 +1593,11 @@ set(lib_MAIN_HEADERS
 	battle/SpellPointBattleTransitions.h
 	battle/CUnitAmmo.h
 	battle/CUnitState.h
-	battle/HealingPreview.h
+	battle/CartReliquary.h
+	battle/CartEffectState.h
+	battle/NewHorizonsCartEffects.h
+	battle/TentRiderState.h
+	battle/NewHorizonsTentRiders.h
 	battle/NewHorizonsSupportEquipment.h
 	battle/HealingReceipt.h
 	battle/HealingPreview.h
@@ -2079,6 +2088,7 @@ set(lib_MAIN_HEADERS
 	serializer/SerializerReflection.h
 
 	spells/AbilityCaster.h
+	spells/CartSpellRefund.h
 	spells/BattleSpellMechanics.h
 	spells/BonusCaster.h
 	spells/CSpell.h

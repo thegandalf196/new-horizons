@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "CartSpellRefund.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../networkPacks/NecropolisSpecialtyPacks.h"
 #include "NewHorizonsMindtap.h"
@@ -1812,6 +1813,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	// into Mode::MAGIC_MIRROR. The reflected effect is not a second enemy hero cast.
 	const bool originalHeroCast = sc.activeCast && sc.castByHero && casterHero && validHeroSide;
 	const bool heroLuckOrigin = originalHeroCast && casterHero == battleInfo->getSideHero(casterSide);
+	const int64_t preCartCastBalance = originalHeroCast ? casterHero->getManaAvailable() : 0;
 	if(heroLuckOrigin && heroLuck)
 	{
 		const auto & rules = battleInfo->getMagicRules();
@@ -2130,6 +2132,9 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 			newHorizonsMetamagic::refundCast(*server, *battle(), *this, metamagicReceipt,
 				actualPayment, alreadyRefunded, soleTarget, fullyResisted);
 		}
+		if(originalHeroCast)
+			newHorizonsCartEffects::refundPaidSpell(*server, *battle(), *casterHero, originalCasterSide,
+				spellCost, normalBeforePayment, bufferBeforePayment, temporaryBeforePayment, preCartCastBalance);
 		const auto divineMandatePairsAfterSpell = mode == Mode::HERO && casterHero && validHeroSide
 			? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : divineMandatePairsBeforeSpell;
 		const auto chaplainReserve = getAutomaticHeroCast().kind == AutomaticHeroCastKind::DIVINE_MANDATE

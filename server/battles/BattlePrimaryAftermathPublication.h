@@ -24,5 +24,7 @@ struct Prepared
 	bool * manaLeechSequenceSpent;
 	const FrozenAttackContext & frozenContext;
 	FrozenAttackResolution & frozenResolution;
+	bool * equipmentPoisonSpent = nullptr;
+	bool completeTentPrimary = false;
 };
 }

@@ -60,6 +60,11 @@ double defenseIgnored(const DamageAttackInfo & info, double reduction, double de
 	}
 	if(targetDefense)
 		ignored += std::floor(static_cast<double>(info.arcaneInspirationDefenseIgnorePercent) * std::max(0.0, defense) / 100);
+	if(targetDefense && info.physicalDamage && info.equipmentDefenseIgnoreBasisPoints > 0)
+	{
+		const double remaining = std::max(0.0, defense - ignored);
+		ignored += std::floor(remaining * std::clamp(info.equipmentDefenseIgnoreBasisPoints, 0, 10000) / 10000);
+	}
 	return -std::min(ignored, defense);
 }
 

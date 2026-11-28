@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../battle/CartReliquary.h"
 #include "AcceptedHeroSpellHistory.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
@@ -2456,6 +2457,10 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 			battle->consumeArmorerLastStand(side);
 	if(pack.relentlessAssaultState)
 		battle->setRelentlessAssaultState(pack.relentlessAssaultSide, *pack.relentlessAssaultState);
+	std::set<uint32_t> cartDeaths;
+	for(const auto & hit : pack.bsa)
+		if(hit.killed() && !hit.willRebirth()) cartDeaths.insert(hit.stackAttacked);
+	newHorizonsCartEffects::resolveDestroyed(*battle, *battle, cartDeaths);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
 	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
 	newHorizonsStrongholdCombat::applyVendettaCasualties(*battle, strongholdCasualties);
@@ -3715,6 +3720,11 @@ void BattleStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 	{
 		battleState.updateUnit(stack.newState.id, stack.newState.data, stack.newState.healthDelta);
 	}
+	std::set<uint32_t> deaths;
+	for(const auto & hit : pack.stacks)
+		if(hit.killed() && !hit.willRebirth()) deaths.insert(hit.stackAttacked);
+	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState))
+		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, deaths);
 }
 
 void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
@@ -3751,6 +3761,10 @@ void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 		}
 		return;
 	}
+	std::set<uint32_t> cartDeaths;
+	for(const auto & change : pack.changedStacks)
+		if(change.operation == BattleChanges::EOperation::UPDATE && change.healthDelta < 0)
+			cartDeaths.insert(change.id);
 	for(auto & elem : pack.changedStacks)
 	{
 		switch(elem.operation)
@@ -3769,4 +3783,20 @@ void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 				break;
 		}
 	}
+	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState))
+		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, cartDeaths);
+}
+
+
+void GameStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
+{
+	auto * battle = gs.getBattle(pack.battleID);
+	if(!battle) throw std::runtime_error("Missing supply equipment battle");
+	pack.validateAgainst(*battle);
+	battle->setCartEffectState(pack.side, pack.state);
+}
+void BattleStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
+{
+	pack.validateAgainst(battleState);
+	battleState.setCartEffectState(pack.side, pack.state);
 }

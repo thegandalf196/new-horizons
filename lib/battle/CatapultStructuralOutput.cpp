@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsCartEffects.h"
 #include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
 #include "CBattleInfoCallback.h"
 #include "NewHorizonsMachineSpecialties.h"
@@ -31,8 +32,12 @@ int32_t CBattleInfoCallback::battleGetCatapultStructuralDamage(
 		hero && hero->getCapabilityRules()["rulesetVersion"].Integer() >= 3)
 	{
 		if(const auto siege = hero->getSiegeCapabilities())
-			structuralOutput *= std::max(0, newHorizonsMachineSpecialties::catapultStructuralOutput(
+		{
+			const auto ordinary = std::max(0, newHorizonsMachineSpecialties::catapultStructuralOutput(
 				*hero, *attacker, siege->siegeRating, siege->catapultStructuralDamage));
+			const auto base = hero->getCapturedSiegeOutput(0, "catapultStructuralDamage");
+			structuralOutput *= int64_t{ordinary} + newHorizonsCartEffects::wagonAddition(hero, base);
+		}
 	}
 	const auto sapper = attacker->unitType() && attacker->isCatapult()
 		? newHorizonsHeroes::siegeSapperStructuralDamagePercent(battleGetOwnerHero(attacker)) : 0;

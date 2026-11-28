@@ -47,6 +47,8 @@ public:
 		battle::Units unitsIf(const battle::UnitFilter &) const override;
 		PlayerColor sidePlayer(BattleSide) const override;
 		bool sideHasAmmoArtifact(BattleSide) const override;
+		newHorizonsCartEffects::Profile cartProfile(BattleSide) const override;
+		newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit *) const override;
 		bool sideHasVeteranCohesion(BattleSide) const override;
 		SylvanLuckState fortune(BattleSide) const override;
 		int bloodrageDamage(BattleSide) const override;

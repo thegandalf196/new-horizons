@@ -1888,11 +1888,13 @@ void CUnitState::serializeJson(JsonSerializeFormat & handler)
 	handler.serializeInt("bulwarkToxicSpinesRound", bulwarkToxicSpinesRound, -1);
 	if(bulwarkToxicSpinesRound < -1)
 		throw std::runtime_error("Invalid Toxic Spines round marker");
+	handler.serializeBool("equipmentPoison", equipmentPoison);
 	handler.serializeInt("physicalPoisonBaseDamage", physicalPoisonBaseDamage, 0);
 	handler.serializeInt("physicalPoisonActivationsRemaining", physicalPoisonActivationsRemaining, 0);
 	handler.serializeInt("physicalPoisonSourceStackId", physicalPoisonSourceStackId, -1);
 	if(!validPhysicalPoisonSpellOrigin(physicalPoisonSpellSide)
 		|| (physicalPoisonSpellSide != BattleSide::NONE && physicalPoisonBaseDamage == 0)
+		|| (equipmentPoison && (physicalPoisonSpellSide != BattleSide::NONE || physicalPoisonActivationsRemaining > 2 || physicalPoisonBaseDamage == 0))
 		|| physicalPoisonBaseDamage < 0 || physicalPoisonActivationsRemaining < 0
 		|| physicalPoisonActivationsRemaining > 3
 		|| ((physicalPoisonBaseDamage == 0) != (physicalPoisonActivationsRemaining == 0)))

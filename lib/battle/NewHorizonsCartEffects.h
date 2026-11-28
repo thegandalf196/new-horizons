@@ -1,0 +1,33 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+#include "../constants/EntityIdentifiers.h"
+#include <cstdint>
+#include "CartEffectState.h"
+
+class CBattleInfoCallback;
+class CGHeroInstance;
+struct BattleAttackInfo;
+namespace battle { class Unit; }
+
+namespace newHorizonsCartEffects
+{
+DLL_LINKAGE Profile capture(const CGHeroInstance * hero, int round);
+DLL_LINKAGE UnitPassives passives(const Profile & profile);
+DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target);
+DLL_LINKAGE int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting);
+DLL_LINKAGE int siege(const CGHeroInstance * hero);
+DLL_LINKAGE bool equipped(const CGHeroInstance * hero, FactionID faction);
+DLL_LINKAGE int wagonBasisPoints(int siege);
+DLL_LINKAGE int quiverLuck(int siege);
+DLL_LINKAGE int capacitorLimit(int siege);
+DLL_LINKAGE int hellforgeBasisPoints(int siege);
+DLL_LINKAGE int reliquaryBasisPoints(int siege);
+DLL_LINKAGE int obeliskBasisPoints(int siege);
+DLL_LINKAGE int drumInitiative(int siege);
+DLL_LINKAGE int venomBasisPoints(int siege);
+DLL_LINKAGE int prismBasisPoints(int siege);
+DLL_LINKAGE int64_t fraction(int64_t amount, int basisPoints);
+DLL_LINKAGE int64_t wagonAddition(const CGHeroInstance * hero, int64_t siegeZeroBase);
+DLL_LINKAGE int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
+DLL_LINKAGE int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target);
+}

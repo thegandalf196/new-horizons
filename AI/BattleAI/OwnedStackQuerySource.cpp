@@ -131,3 +131,10 @@ newHorizonsElementalAttunement::UnitPassives OwnedStackQuerySource::unitElementa
 		return owner.unitElementalAttunement(unit);
 	return battle::OwnedFrameBranchQueries::environment(basis).unitElementalAttunement(&basis.unit());
 }
+
+
+newHorizonsCartEffects::UnitPassives OwnedStackQuerySource::unitCartPassives(const battle::Unit * unit) const
+{
+	const auto & basis = current(unit);
+	return battle::OwnedFrameBranchQueries::environment(basis).unitCartPassives(&basis.unit());
+}

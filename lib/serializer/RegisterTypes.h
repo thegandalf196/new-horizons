@@ -362,4 +362,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<SetNewHorizonsSpellPractice>(316);
 	s.template registerType<LowerStackMarchLeft>(317);
 	s.template registerType<RecordResidualLife>(318);
+	s.template registerType<BattleCartEffectStateChanged>(319);
 }

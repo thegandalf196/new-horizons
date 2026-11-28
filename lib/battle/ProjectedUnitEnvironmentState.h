@@ -6,6 +6,7 @@
  */
 #pragma once
 #include "NewHorizonsElementalAttunement.h"
+#include "CartEffectState.h"
 #include <array>
 #include "SylvanLuckState.h"
 #include "BattleSide.h"
@@ -26,6 +27,7 @@ public:
 	{
 		PlayerColor color;
 		bool ammoArtifact = false;
+		newHorizonsCartEffects::Profile cart;
 		bool veteranCohesion = false;
 		newHorizonsNecromancy::CombatPassives necromancy;
 		newHorizonsElementalAttunement::Profile elementalAttunementProfile;
@@ -39,6 +41,7 @@ public:
 	struct SideState
 	{
 		SylvanLuckState fortune;
+		int round = 0;
 		int bloodrageDamagePercent = 0;
 		uint8_t elementalAttunementMask = 0;
 	};

@@ -174,6 +174,7 @@ public:
 	/// Round in which this Defending stack first reflected a melee hit for Toxic Spines.
 	int32_t bulwarkToxicSpinesRound;
 	/// Saved physical Poison potency and remaining real-activation ticks (not SPELL_EFFECT bonuses).
+	bool equipmentPoison = false;
 	int64_t physicalPoisonBaseDamage;
 	int32_t physicalPoisonActivationsRemaining;
 	int32_t physicalPoisonSourceStackId;

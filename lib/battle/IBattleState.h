@@ -20,6 +20,7 @@
 #include "AdverseCombatRerollState.h"
 #include "MoraleSuppressionState.h"
 #include "ReducedExtraActivationState.h"
+#include "CartEffectState.h"
 #include "NewHorizonsRapidResponse.h"
 #include "SylvanLuckState.h"
 #include "HeroActionAllowanceState.h"
@@ -268,6 +269,11 @@ public:
 		static const RapidResponseState empty;
 		return empty;
 	}
+	virtual const newHorizonsCartEffects::State & getCartEffectState(BattleSide) const
+	{
+		static const newHorizonsCartEffects::State empty;
+		return empty;
+	}
 	virtual const ReducedExtraActivationState & getReducedExtraActivationState(BattleSide side) const
 	{
 		(void)side;
@@ -403,6 +409,7 @@ public:
 	virtual void setMoraleSuppressionState(BattleSide, const MoraleSuppressionState &) {}
 	virtual void setRapidResponseState(BattleSide, const RapidResponseState &) {}
 	virtual void setReducedExtraActivationState(BattleSide, const ReducedExtraActivationState &) {}
+	virtual void setCartEffectState(BattleSide, const newHorizonsCartEffects::State &) {}
 	virtual void setCrisisCommandState(const newHorizonsCrisisCommand::State &)
 	{
 		throw std::runtime_error("Battle does not support Crisis Command suspension");

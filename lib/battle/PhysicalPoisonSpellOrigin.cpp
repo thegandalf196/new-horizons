@@ -9,6 +9,7 @@ namespace battle
 void validatePhysicalPoisonSerialization(const CUnitState & state, bool supported)
 {
 	if(!validPhysicalPoisonSpellOrigin(state.physicalPoisonSpellSide)
+		|| (state.equipmentPoison && (state.physicalPoisonSpellSide != BattleSide::NONE || state.physicalPoisonActivationsRemaining > 2 || state.physicalPoisonBaseDamage == 0))
 		|| state.physicalPoisonBaseDamage < 0 || state.physicalPoisonActivationsRemaining < 0
 		|| state.physicalPoisonActivationsRemaining > 3
 		|| ((state.physicalPoisonBaseDamage == 0) != (state.physicalPoisonActivationsRemaining == 0))

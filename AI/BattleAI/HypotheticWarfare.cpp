@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "HypotheticBattle.h"
 #include "HypotheticUnitEnvironment.h"
 #include "../../lib/battle/NewHorizonsWarfare.h"
@@ -45,3 +46,13 @@ int HypotheticUnitEnvironment::unitAdditionalRetaliations(const battle::Unit * u
 int HypotheticUnitEnvironment::unitBloodragePainIncrement(const battle::Unit * u) const { return owner.unitBloodragePainIncrement(u); }
 bool HypotheticUnitEnvironment::unitHasVeteranCohesion(const battle::Unit * u) const { return owner.unitHasVeteranCohesion(u); }
 std::optional<std::pair<int32_t, int32_t>> HypotheticUnitEnvironment::unitMoraleLimits(const battle::Unit * u) const { return owner.unitMoraleLimits(u); }
+
+
+newHorizonsCartEffects::UnitPassives HypotheticBattle::unitCartPassives(const battle::Unit * unit) const
+{
+	return newHorizonsCartEffects::passives(*this, unit);
+}
+newHorizonsCartEffects::UnitPassives HypotheticUnitEnvironment::unitCartPassives(const battle::Unit * unit) const
+{
+	return owner.unitCartPassives(unit);
+}

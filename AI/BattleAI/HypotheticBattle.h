@@ -276,6 +276,7 @@ public:
 	int unitSylvanTacticsInitiativePercent(const battle::Unit * unit) const override { return battleSylvanTacticsInitiativePercent(unit); }
 	int unitFortuneSpeed(const battle::Unit * unit) const override { return battleFortuneSpeed(unit); }
 	int unitSpeedBonus(const battle::Unit * unit) const override { return battleBloodrageSpeed(unit); }
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit * unit) const override;
 	bool unitSlowAffectsSpeed(const battle::Unit * unit) const override;
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const battle::Unit * unit) const override;
 	newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const battle::Unit * unit) const override;
@@ -308,6 +309,12 @@ public:
 	void setRapidResponseState(BattleSide side, const RapidResponseState & state) override;
 	/// Forecast a real completion, not Wait/continuations. Caller retains earned extras ahead of queue.
 	void completeRapidResponseActivation(uint32_t unitId);
+	const newHorizonsCartEffects::State & getCartEffectState(BattleSide side) const override { return cartEffectStates.at(side); }
+	void setCartEffectState(BattleSide side, const newHorizonsCartEffects::State & state) override
+	{
+		state.validate();
+		cartEffectStates.at(side) = state;
+	}
 	const ReducedExtraActivationState & getReducedExtraActivationState(BattleSide side) const override;
 	void setReducedExtraActivationState(BattleSide side, const ReducedExtraActivationState & state) override;
 	const newHorizonsCrossSchoolFormula::State & getCrossSchoolFormulaState(BattleSide side) const override
@@ -629,6 +636,7 @@ private:
 	BattleDeploymentState deploymentState;
 	BattleSideArray<RapidResponseState> rapidResponseStates;
 	BattleSideArray<ReducedExtraActivationState> reducedExtraActivationStates;
+	BattleSideArray<newHorizonsCartEffects::State> cartEffectStates;
 	/// Newest Order is last; updates by command preserve this issuance order.
 	bool canonicalHeroOrderStates = false;
 	BattleSideArray<std::shared_ptr<const std::vector<HeroOrderState>>> heroOrderStates;

@@ -23,6 +23,7 @@ public:
 	std::shared_ptr<battle::CUnitState> acquireState() const;
 	std::vector<Bonus> localSpellEffects() const;
 	bool unitHasAmmoCart(const battle::Unit * unit) const override;
+	newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit * unit) const override;
 	PlayerColor unitEffectiveOwner(const battle::Unit * unit) const override;
 	std::optional<int> unitMagicResistance(const battle::Unit * unit) const override;
 	int unitSylvanTacticsSpeed(const battle::Unit * unit, int turn) const override;

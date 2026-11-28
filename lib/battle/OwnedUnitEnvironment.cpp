@@ -115,6 +115,12 @@ public:
 		for(const auto * unit : roster.orderedUnits()) if(predicate(unit)) result.push_back(unit);
 		return result;
 	}
+	newHorizonsCartEffects::Profile cartProfile(BattleSide side) const override
+	{
+		auto profile = inputs(side).cart;
+		profile.round = sideState(side).round;
+		return profile;
+	}
 	bool sideHasAmmoArtifact(BattleSide side) const override { return inputs(side).ammoArtifact; }
 	bool sideHasVeteranCohesion(BattleSide side) const override { return inputs(side).veteranCohesion; }
 	SylvanLuckState fortune(BattleSide side) const override { return sideState(side).fortune; }
@@ -263,4 +269,10 @@ newHorizonsNecromancy::CombatPassives OwnedUnitEnvironment::unitNecromancyPassiv
 newHorizonsElementalAttunement::UnitPassives battle::OwnedUnitEnvironment::unitElementalAttunement(const Unit * unit) const
 {
 	return data->queries.unitElementalAttunement(unit);
+}
+
+
+newHorizonsCartEffects::UnitPassives battle::OwnedUnitEnvironment::unitCartPassives(const Unit * unit) const
+{
+	return data->queries.unitCartPassives(unit);
 }

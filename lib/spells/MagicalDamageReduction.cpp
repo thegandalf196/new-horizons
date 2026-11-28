@@ -268,6 +268,9 @@ std::vector<int> collectMagicalDamageReductionSources(const CSpell & spell, cons
 	const int intrinsicReduction = affectedCreature->intrinsicMagicalDamageReductionPercent();
 	if(intrinsicReduction > 0)
 		sources.push_back(std::clamp(intrinsicReduction, 0, 100) * 100);
+	const int equipment = affectedCreature->cartPassives().magicalReductionBasisPoints;
+	if(equipment > 0)
+		sources.push_back(equipment);
 	return sources;
 }
 std::vector<int> targetMdrPenetrations(const battle::Unit & target)
@@ -326,6 +329,8 @@ std::optional<int> commonMagicalProtectionBasisPoints(const CBattleInfoCallback 
 	// Same sources and order as ordinary magical attacks. Arbitrary ANY-school
 	// bonuses cannot be promoted to that channel by an informational query.
 	auto sources = commandArmyBonuses::magicalReductionBasisPoints(target);
+	if(const auto equipment = target.cartPassives().magicalReductionBasisPoints; equipment > 0)
+		sources.push_back(equipment);
 	appendCommonProtection(sources, target.intrinsicMagicalDamageReductionPercent(),
 		newHorizonsMagicalAbilityDamage::spellwardReductionBasisPoints(battle.battleGetOwnerHero(&target))
 			+ newHorizonsWarcast::wardedRanksBasisPoints(battle, &target));

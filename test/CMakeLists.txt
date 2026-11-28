@@ -265,10 +265,12 @@ set(test_SRCS
 		battleAI/SearchBudgetTest.cpp
 		battle/CUnitStateTest.cpp
 		battle/HealingReceiptTest.cpp
+		battle/NewHorizonsCartEffectsTest.cpp
 		battle/IncomingHealingTest.cpp
 		battle/GraveDustIdentityTest.cpp
 		battle/StackEffectRefreshTest.cpp
 		battle/CUnitStateLifecycleTest.cpp
+		battle/TentRiderStateTest.cpp
 		battle/UnitStateValueExchangeTest.cpp
 		battle/UnitStateRevisionTest.cpp
 		battle/PreparedStackStateTransferTest.cpp
@@ -946,6 +948,8 @@ set(test_SRCS
 		server/battles/NewHorizonsIndividualSpecialtyConsumerTest.cpp
 	server/battles/NewHorizonsSchoolSpellcraftConsumerTest.cpp
 	server/battles/NewHorizonsFieldPhysicianTest.cpp
+		server/battles/TentRiderTreatmentTest.cpp
+		server/battles/NewHorizonsCartIntegrationTest.cpp
 		server/battles/NewHorizonsTentTreatmentTest.cpp
 	server/battles/NewHorizonsDeepTranceTest.cpp
 	server/battles/NewHorizonsManaFurnaceTest.cpp

@@ -174,6 +174,10 @@ public:
 	{
 		return subject->getBattle()->getRapidResponseState(side);
 	}
+	const newHorizonsCartEffects::State & getCartEffectState(BattleSide side) const override
+	{
+		return subject->getBattle()->getCartEffectState(side);
+	}
 	const ReducedExtraActivationState & getReducedExtraActivationState(BattleSide side) const override
 	{
 		return subject->getBattle()->getReducedExtraActivationState(side);

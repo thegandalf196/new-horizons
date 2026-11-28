@@ -77,6 +77,7 @@ void CUnitState::reset()
 	bulwarkImmovableRound = -1;
 	armorerBastionRound = -1;
 	bulwarkToxicSpinesRound = -1;
+	equipmentPoison = false;
 	physicalPoisonBaseDamage = 0;
 	physicalPoisonActivationsRemaining = 0;
 	physicalPoisonSourceStackId = -1;
@@ -256,6 +257,7 @@ void CUnitState::makeGhost()
 	veteranPhysicalDamageSinceActivation = 0;
 	redemptionShield.clear();
 	arcaneWard.clear();
+	tentRiders.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	setPhantomIntegrity(0);
@@ -289,6 +291,7 @@ void CUnitState::onRemoved()
 	capacityRegenerationRemainderTenths = 0;
 	redemptionShield.clear();
 	arcaneWard.clear();
+	tentRiders.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	setPhantomIntegrity(0);
@@ -307,6 +310,7 @@ void CUnitState::clearDeadUnitTransientState()
 	veteranPhysicalDamageSinceActivation = 0;
 	redemptionShield.clear();
 	arcaneWard.clear();
+	tentRiders.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	// Marks belong to surviving wounds only and must never carry through death.

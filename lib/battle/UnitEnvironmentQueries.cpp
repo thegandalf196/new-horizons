@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "NewHorizonsCartEffects.h"
 #include "NewHorizonsSylvanTactics.h"
 #include "UnitEnvironmentQueries.h"
 #include "UnitOwnershipQuery.h"
@@ -202,4 +203,18 @@ newHorizonsElementalAttunement::UnitPassives battle::UnitEnvironmentQueries::uni
 		return newHorizonsElementalAttunement::passivesForCreatureKey(profile, mask,
 			resolver->encode(unit->creatureId().getNum()));
 	return newHorizonsElementalAttunement::passivesForCreature(profile, mask, unit->creatureId());
+}
+
+
+newHorizonsCartEffects::UnitPassives battle::UnitEnvironmentQueries::unitCartPassives(const Unit * unit) const
+{
+	if(!context.available() || !unit) return {};
+	context.requireSubject(*unit);
+	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
+	if(side == BattleSide::NONE || side != unit->unitSide() || !unit->unitType()
+		|| unit->isTurret() || unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
+		|| unit->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
+		|| unit->isClone() || unit->getPhantomInitialIntegrity() > 0)
+		return {};
+	return newHorizonsCartEffects::passives(context.cartProfile(side));
 }

@@ -151,3 +151,15 @@ std::shared_ptr<battle::CUnitState> NativeReadView::Group::Context::acquireOwned
 	throw std::logic_error("Owned native acquisition lost its bound occurrence");
 }
 }
+
+
+newHorizonsCartEffects::Profile forecast::NativeReadView::Group::Context::cartProfile(BattleSide side) const
+{
+	auto profile = group.inputs(side).cart;
+	profile.round = group.sideState(side).round;
+	return profile;
+}
+newHorizonsCartEffects::UnitPassives forecast::NativeReadView::Group::Context::unitCartPassives(const battle::Unit * unit) const
+{
+	return queries.unitCartPassives(unit);
+}

@@ -28,6 +28,8 @@
 #include "../battle/AdverseCombatRerollState.h"
 #include "../battle/MoraleSuppressionState.h"
 #include "../battle/ReducedExtraActivationState.h"
+#include "../battle/CartEffectState.h"
+class IBattleInfo;
 #include "../battle/NewHorizonsBattlecraft.h"
 #include "../battle/NewHorizonsElementalRebirth.h"
 #include "../battle/BattleInfo.h"
@@ -455,6 +457,20 @@ struct DLL_LINKAGE BattleRapidResponseStateChanged : public CPackForClient
 				|| transition > Transition::CLEAR)
 				throw std::runtime_error("Invalid saved Rapid Response update");
 		}
+	}
+};
+
+/// Replicates accepted Cart allowances without attaching them to a mortal unit.
+struct DLL_LINKAGE BattleCartEffectStateChanged : public CPackForClient
+{
+	BattleID battleID = BattleID::NONE;
+	BattleSide side = BattleSide::NONE;
+	newHorizonsCartEffects::State state;
+	void visitTyped(ICPackVisitor & visitor) override;
+	void validateAgainst(const IBattleInfo & battle) const;
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & battleID & side & state;
 	}
 };
 

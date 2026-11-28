@@ -9,6 +9,7 @@ void HypotheticBattle::captureHeroActionState(const CBattleInfoCallback & source
 {
 	rapidResponseStates[side] = source.getBattle()->getRapidResponseState(side);
 	reducedExtraActivationStates[side] = source.getBattle()->getReducedExtraActivationState(side);
+	cartEffectStates[side] = source.getBattle()->getCartEffectState(side);
 	crossSchoolFormulaStates[side] = source.getBattle()->getCrossSchoolFormulaState(side);
 	extendSpellRounds[side] = source.getBattle()->getExtendSpellLastRound(side);
 	if(const auto lease = source.preparedHeroOrderStates(side))
