@@ -194,6 +194,33 @@ protected:
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
 };
+TEST_F(FirstAidTriageTest, AutomaticPolicyPrefersPermanentCreatureOverSurvivorWounds)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	injure(patients[0], 120);
+	injure(patients[1], patients[1]->getMaxHealth());
+	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
+}
+TEST_F(FirstAidTriageTest, AutomaticPolicyTiesUseStableUnitIdAndPassesWithoutBenefit)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	EXPECT_FALSE(newHorizonsEquipment::chooseTentTreatment(*battle(), tent));
+	injure(patients[1], 120);
+	injure(patients[0], 120);
+	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
+}
+TEST_F(FirstAidTriageTest, AutomaticPolicyAcceptsUsefulWardOnHealthyPatient)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:arcaneWardTent"));
+	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
+	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patients[0]).totalHealedHP(), 0);
+}
 TEST_F(FirstAidTriageTest, StandardTentTreatsPrimaryAndOnlyMostInjuredOtherPatient)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
