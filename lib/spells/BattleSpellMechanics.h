@@ -32,6 +32,7 @@ class DLL_LINKAGE BattleSpellMechanics : public BaseMechanics
 public:
 	BattleSpellMechanics(const IBattleCast * event, std::shared_ptr<effects::Effects> effects_, std::shared_ptr<IReceptiveCheck> targetCondition_);
 	virtual ~BattleSpellMechanics();
+	int32_t getFrailtyRecipientMultiplierBasisPoints(const battle::Unit *) const override;
 
 	/// Effects-only forecasting must never bypass HERO/automatic completion.
 	bool isFiniteCreatureForecast() const
@@ -177,6 +178,7 @@ private:
 	battle::Units affectedUnits;
 	mutable std::map<uint32_t, battle::VowCasualtyQuota> spellCasualtyQuotas;
 	mutable battle::RedemptionEvent spellRedemption;
+	mutable int64_t witheringHexPrimary = -1;
 	mutable std::set<uint32_t> resistantUnitIds; // ids of units that would resist the spell (used in chain lightning computation)
 	mutable std::vector<ResistanceRoll> resistanceRolls;
 	ServerCallback * activeResistanceServer = nullptr;
@@ -220,6 +222,7 @@ private:
 	BattleHexArray spellRangeInHexes(const BattleHex & centralHex) const;
 
 	Target transformSpellTarget(const Target & aimPoint) const;
+	Target transformOrdinarySpellTarget(const Target & aimPoint) const;
 	battle::Units transformedRecipients(const Target & aim, bool prospectiveCost) const;
 
 	bool canCastAtTarget(const battle::Unit * target) const;

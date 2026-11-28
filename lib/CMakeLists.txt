@@ -301,6 +301,9 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsNecropolisCombatSpecialties.cpp
 	entities/hero/NewHorizonsDungeonSpecialties.cpp
 	entities/hero/NewHorizonsZubinSpellcraft.cpp
+		entities/hero/NewHorizonsFortressSpecialties.cpp
+	entities/hero/NewHorizonsFortressAdventureSpecialties.cpp
+		entities/hero/NewHorizonsFortressSerialization.cpp
 		entities/hero/NewHorizonsAcademySpecialtyPresentation.cpp
 		entities/hero/NewHorizonsStrongholdSpecialties.cpp
 		entities/hero/NewHorizonsStrongholdLevelScaling.cpp
@@ -396,6 +399,8 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsPlague.cpp
 	battle/NewHorizonsPuppetMaster.cpp
 	battle/NewHorizonsIronAndShadow.cpp
+	battle/NewHorizonsHydraKeeper.cpp
+	battle/NewHorizonsWindWitch.cpp
 	battle/NewHorizonsSoulChain.cpp
 	battle/NewHorizonsBattlecraft.cpp
 	battle/NewHorizonsDiscipline.cpp
@@ -739,6 +744,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsNecropolisSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsDungeonSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsStrongholdExtendedPresentation.cpp
+	entities/hero/NewHorizonsFortressSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsRetainedSpecialtyArtwork.cpp
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
@@ -1018,6 +1024,7 @@ set(lib_MAIN_SRCS
 	scripting/ScriptVariablesStorage.cpp
 
 	spells/AbilityCaster.cpp
+	spells/BattleOrdinaryTargetTransformation.cpp
 	spells/BattleSpellMechanics.cpp
 	spells/BattleSpellTargetProtection.cpp
 	spells/BattleSpellMirror.cpp
@@ -1453,6 +1460,10 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsStrongholdExtendedPresentation.h
 	entities/hero/NewHorizonsZubinSpellcraft.h
 	entities/hero/NewHorizonsStrongholdSpecialties.h
+		entities/hero/NewHorizonsFortressSpecialties.h
+	entities/hero/NewHorizonsFortressAdventureSpecialties.h
+		entities/hero/NewHorizonsFortressSerialization.h
+		entities/hero/NewHorizonsFortressSpecialtyPresentation.h
 		entities/hero/NewHorizonsGenieSage.h
 	battle/NewHorizonsSoulHarvest.h
 	battle/NewHorizonsOrdinaryStrike.h
@@ -1517,6 +1528,8 @@ set(lib_MAIN_HEADERS
 	battle/UnitStateEffectReceipts.h
 	battle/NewHorizonsDemonicGating.h
 	battle/NewHorizonsIronAndShadow.h
+	battle/NewHorizonsHydraKeeper.h
+	battle/NewHorizonsWindWitch.h
 	battle/NewHorizonsSoulChain.h
 	battle/NewHorizonsPuppetMaster.h
 	battle/NewHorizonsBattlecraft.h

@@ -2543,6 +2543,7 @@ BattleHexArray BattleSpellMechanics::spellRangeInHexes(const BattleHex & central
 
 Target BattleSpellMechanics::transformSpellTarget(const Target & aimPoint) const
 {
+
 	if(usesNewHorizonsEarthquake())
 		return aimPoint.size() == 1 && aimPoint.front().hexValue.isValid() ? aimPoint : Target{};
 	Target spellTarget;
@@ -2577,41 +2578,7 @@ Target BattleSpellMechanics::transformSpellTarget(const Target & aimPoint) const
 		return spellTarget;
 	}
 
-	if(aimPoint.empty())
-	{
-		logGlobal->error("Aimed spell cast with no destination.");
-	}
-	else
-	{
-		const Destination & primary = aimPoint.at(0);
-		BattleHex aimPointHex = primary.hexValue;
-
-		//transform primary spell target with spell range (if it`s valid), leave anything else to effects
-
-		if(aimPointHex.isValid())
-		{
-			auto spellRange = spellRangeInHexes(aimPointHex);
-			const auto targetTypes = getTargetTypes();
-			// A single-hex creature spell must retain an explicitly selected unit.
-			// Resolving it again by hex can redirect resurrection to another corpse.
-			if(primary.unitValue && !targetTypes.empty() && targetTypes.front() == AimType::CREATURE
-				&& spellRange.size() == 1 && spellRange.front() == aimPointHex)
-			{
-				const auto * selected = battle()->battleGetUnitByID(primary.unitValue->unitId());
-				// Resolve through this battle: an AI aim may reference the live unit,
-				// while its projected state has already changed. Never fall back by hex.
-				spellTarget.push_back(selected ? Destination(selected) : Destination(BattleHex::INVALID));
-			}
-			else
-				for(const auto & hex : spellRange)
-					spellTarget.push_back(Destination(hex));
-		}
-	}
-
-	if(spellTarget.empty())
-		spellTarget.push_back(Destination(BattleHex::INVALID));
-
-	return spellTarget;
+	return transformOrdinarySpellTarget(aimPoint);
 }
 
 std::vector<AimType> BattleSpellMechanics::getTargetTypes() const

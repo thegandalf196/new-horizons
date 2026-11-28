@@ -142,7 +142,16 @@
 		"strongman": {"basePercent": 15, "percentOfBasePerLevel": 3},
 		"spiritTeacher": {"baseMentorPermille": 250, "mentorPermillePerLevel": 25, "maximumMentorPermille": 750},
 		"victorsMomentum": {"damagePercent": 5, "damagePermillePerLevel": 5, "maximumDamagePercent": 15},
-		"spoilsOfRage": {"maximumGems": 2, "levelsPerAdditionalGem": 5}
+		"spoilsOfRage": {"maximumGems": 2, "levelsPerAdditionalGem": 5},
+		"fortressLevelScaling": {"enabled": true},
+		"marshSharpshooter": {"damagePercent": 10},
+		"holdout": {"protectionBonusPermille": 200},
+		"stoneGaze": {"chanceBonusBasisPoints": 500, "chanceBonusBasisPointsPerLevel": 50, "maximumChanceBonusBasisPoints": 1500},
+		"witheringHex": {"damagePercent": 3, "damagePercentPerLevel": 3, "maximumDamagePercent": 60},
+		"hydraKeeper": {"healBasisPoints": 500, "healBasisPointsPerLevel": 25, "maximumHealBasisPoints": 1000},
+		"windWitch": {"speed": 1, "increasedSpeed": 2, "increasedFromLevel": 15, "seaMovementPercent": 20},
+		"mending": {"lossRestorePermille": 50, "lossRestorePermillePerLevel": 5, "maximumLossRestorePermille": 150},
+		"diligentStudent": {"knowledgePerLevel": 2, "increasedKnowledgePerLevel": 3, "increasedFromLevel": 10}
 	},
 	"creatureLineSpecialties": {
 		"version": 1,
@@ -322,15 +331,14 @@
 		"version": 1,
 		"infernalWellspring": {"dailyPercentPerLevel": 5, "dailyMaximumPercent": 100, "victoryPercent": 25},
 		"ritualReserve": {"dailyPercentPerLevel": 5, "dailyMaximumPercent": 100, "lowNormalPercent": 50},
-		"deepTrance": {"dailyPercentPerLevel": 5, "dailyMaximumPercent": 100, "firstCombatPercent": 50},
-		"herbalSurgeon": {"tentPercentPerLevel": 5, "tentMaximumPercent": 100, "regenerationPercentPerLevel": 5, "regenerationMaximumPercent": 100}
+		"deepTrance": {"dailyPercentPerLevel": 5, "dailyMaximumPercent": 100, "firstCombatPercent": 50}
 	},
 	"learningExchangeSpecialties": {
 		"version": 1,
 		"ecumenicalScholar": {"learningPercentPerLevel": 5, "learningMaximumPercent": 100},
 		"occultScholar": {"learningPercentPerLevel": 5, "learningMaximumPercent": 100}
 	},
-	"swampSeerSpecialty": {"version": 1, "learningPercentPerLevel": 5, "learningMaximumPercent": 100, "studyExperiencePerMagicPrimaryPoint": 250},
+
 	"ghostSpecialty": {"version": 1},
 	"petrifyingBloodSpecialty": {"version": 1},
 	"livingInfernoSpecialty": {"version": 1, "damagePerCreature": 1, "durationRounds": 1},
@@ -384,7 +392,9 @@
 			"core:tiva": {"from": "core:stoneSkin", "to": "new-horizons:regeneration"},
 			"core:cuthbert": {"from": "core:weakness", "to": "new-horizons:holyArmor"},
 			"core:loynis": {"from": "core:prayer", "to": "new-horizons:sanctuary"},
-			"core:solmyr": {"from": "new-horizons:masterChainLightning", "to": "core:lightningBolt"}
+			"core:solmyr": {"from": "new-horizons:masterChainLightning", "to": "core:lightningBolt"},
+			"core:voy": {"from": "core:slow", "to": "new-horizons:heavenlyGale"},
+			"core:merist": {"from": "core:stoneSkin", "to": "new-horizons:regeneration"}
 		},
 		"startingPerkProfiles": {
 			"core:sylvia": [{"skill": "new-horizons:logistics", "perk": "new-horizons:logistics.navigation"}],
@@ -424,7 +434,7 @@
 			"core:sanya": [{"skill": "new-horizons:learning", "perk": "new-horizons:learning.eagleEye"}],
 			"core:caitlin": [{"skill": "new-horizons:divineMandate", "perk": "new-horizons:divineMandate.joyfulDevotion"}],
 			"core:mirlanda": [{"skill": "new-horizons:shadowMagic", "perk": "new-horizons:shadowMagic.witheringTouch"}],
-			"core:rosic": [{"skill": "new-horizons:wisdom", "perk": "new-horizons:wisdom.spellFamiliarity"}],
+			"core:rosic": [{"skill": "new-horizons:wisdom", "perk": "new-horizons:wisdom.mysticism"}],
 			"core:andra": [{"skill": "new-horizons:wisdom", "perk": "new-horizons:wisdom.intelligence"}],
 			"core:tiva": [{"skill": "new-horizons:learning", "perk": "new-horizons:learning.historian"}],
 			"core:clancy": [{"skill": "new-horizons:sylvanLuck", "perk": "new-horizons:sylvanLuck.elvenPrecision"}],

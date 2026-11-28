@@ -28,6 +28,7 @@ void CompiledDevelopmentRules::compileCombatPolicies(const JsonNode & rules)
 	necropolisCombatSpecialties = newHorizonsHeroes::necropolisCombatSpecialtyRules(rules);
 	dungeonSpecialties = newHorizonsHeroes::dungeonSpecialtyRules(rules);
 	strongholdSpecialties = newHorizonsHeroes::strongholdSpecialtyRules(rules);
+	fortressSpecialties = newHorizonsHeroes::fortressSpecialtyRules(rules);
 	manaLeeches = newHorizonsHeroes::manaLeechesAmount(rules);
 	livingInferno = newHorizonsHeroes::livingInfernoRules(rules);
 	herbalSurgeon = newHorizonsHeroes::herbalSurgeonRules(rules);

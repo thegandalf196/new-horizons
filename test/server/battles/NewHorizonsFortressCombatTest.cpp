@@ -1,0 +1,172 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "../../../lib/battle/OrdinarySpecialtyDamage.h"
+#include "../../../lib/battle/NewHorizonsSpecialtyEvents.h"
+#include "CastleSpecialtyFixture.h"
+#include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
+#include "../../../lib/CRandomGenerator.h"
+#include "../../../lib/callback/GameRandomizer.h"
+#include "../../../lib/combatScripts/ICombatEventScript.h"
+#include "../../../server/battles/BattleProcessor.h"
+#include <cmath>
+#include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
+#include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../lib/spells/NewHorizonsTimedMagnitudes.h"
+#include "../../../server/battles/BattleFortressSpecialties.h"
+
+namespace
+{
+class FortressCombatTest : public CastleSpecialtyTest
+{
+protected:
+	void arena(const char * hero, int level = 1)
+	{
+		ASSERT_NO_FATAL_FAILURE(specialist(hero, level, false));
+		ASSERT_NO_FATAL_FAILURE(emptyField());
+	}
+};
+}
+TEST_F(FortressCombatTest, HoldoutScalesOnlyBulwarkAndKeepsOrdinaryCap)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:tazar"));
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(attackerSideHero, 1000), 1200);
+	attackerSideHero->level = 11;
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(attackerSideHero, 1000), 1260);
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(attackerSideHero, 7400), 7500);
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(defenderSideHero, 1000), 1000);
+}
+TEST_F(FortressCombatTest, StoneGazeRetainsHalfPercentagePoints)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
+	EXPECT_EQ(newHorizonsHeroes::stoneGazeBonusBasisPoints(attackerSideHero), 550);
+	attackerSideHero->level = 50;
+	EXPECT_EQ(newHorizonsHeroes::stoneGazeBonusBasisPoints(attackerSideHero), 1500);
+	EXPECT_EQ(newHorizonsHeroes::stoneGazeBonusBasisPoints(defenderSideHero), 0);
+}
+TEST_F(FortressCombatTest, MarshSharpshooterDamageRequiresLizardFamilyAndRangedHit)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:wystan", 1));
+	auto * lizard = place(BattleSide::ATTACKER, "core:lizardman", BattleHex(1, 5), 10, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100, 10);
+	ASSERT_TRUE(lizard && enemy);
+	BattleAttackInfo attack(lizard, enemy, 0, true);
+	attack.shooting = true;
+	attack.physicalDamage = true;
+	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureDamageMultiplier(*battle(), attack), 110);
+	attack.shooting = false;
+	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureDamageMultiplier(*battle(), attack), 100);
+}
+TEST_F(FortressCombatTest, HydraKeeperRestoresHeadsWithinOriginalCapacity)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:merist", 1));
+	auto * hydra = place(BattleSide::ATTACKER, "core:hydra", BattleHex(1, 5), 10, 100);
+	auto * friendUnit = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(3, 5), 10, 80);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100, 10);
+	ASSERT_TRUE(hydra && friendUnit && enemy);
+	auto state = hydra->acquire();
+	int64_t damage = hydra->getMaxHealth();
+	state->damage(damage);
+	BattleUnitsChanged changes;
+	changes.battleID = battle()->getBattle()->getBattleID();
+	UnitChanges change(hydra->unitId(), UnitChanges::EOperation::UPDATE);
+	change.data = state->save();
+	changes.changedStacks.push_back(std::move(change));
+	gameHandler->sendAndApply(changes);
+	const auto before = hydra->getAvailableHealth();
+	const auto requested = hydra->getTotalHealth() * 500 / 10000;
+	battleFortressSpecialties::healHydras(*gameHandler, *battle());
+	EXPECT_EQ(hydra->getAvailableHealth(), before + requested);
+	for(int round = 0; round < 30; ++round)
+		battleFortressSpecialties::healHydras(*gameHandler, *battle());
+	EXPECT_EQ(hydra->getAvailableHealth(), hydra->getTotalHealth());
+	EXPECT_EQ(hydra->getCount(), 10);
+}
+TEST_F(FortressCombatTest, WitheringHexExpandsOnceAndHalvesAdjacentMagnitude)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:mirlanda", 10));
+	const auto frailty = SpellID(SpellID::decode("new-horizons:frailty"));
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(frailty);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	auto * primary = place(BattleSide::DEFENDER, "core:angel", BattleHex(9, 5), 100, 20);
+	auto * adjacent = place(BattleSide::DEFENDER, "core:angel", BattleHex(10, 5), 100, 10);
+	auto * friendly = place(BattleSide::ATTACKER, "core:angel", BattleHex(8, 5), 100, 100);
+	ASSERT_TRUE(primary && adjacent && friendly);
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, frailty.toSpell());
+	auto mechanics = frailty.toSpell()->battleMechanics(&cast);
+	spells::Target aim;
+	aim.emplace_back(primary);
+	const auto recipients = mechanics->getAffectedStacks(aim);
+	EXPECT_EQ(recipients.size(), 2);
+	EXPECT_NE(std::ranges::find(recipients, primary), recipients.end());
+	EXPECT_NE(std::ranges::find(recipients, adjacent), recipients.end());
+	EXPECT_EQ(mechanics->getFrailtyRecipientMultiplierBasisPoints(primary), 10000);
+	EXPECT_EQ(mechanics->getFrailtyRecipientMultiplierBasisPoints(adjacent), 5000);
+	const auto full = mechanics->getRecipientFrailtyPlan(primary);
+	const auto half = mechanics->getRecipientFrailtyPlan(adjacent);
+	EXPECT_EQ(half.totalBasisPoints, full.totalBasisPoints / 2);
+}
+
+TEST_F(FortressCombatTest, MarshSharpshooterPreservesFractionalDamageInNativePayload)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:wystan", 2));
+	auto * lizard = place(BattleSide::ATTACKER, "core:lizardman", BattleHex(1, 5), 10, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100, 10);
+	ASSERT_TRUE(lizard && enemy);
+	EXPECT_EQ(newHorizonsHeroes::marshSharpshooterDamageBasisPoints(attackerSideHero), 1030);
+	EXPECT_DOUBLE_EQ(newHorizonsPassiveSpecialties::ordinarySpecialtyDamagePercent(*battle(),
+		BattleAttackInfo(lizard, enemy, 0, true)), 110.3);
+}
+
+TEST_F(FortressCombatTest, EvasiveFlightPreservesFractionalPerHexProtection)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:korbac", 2));
+	auto * fly = place(BattleSide::ATTACKER, "core:serpentFly", BattleHex(7, 5), 10, 100);
+	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 100, 10);
+	ASSERT_TRUE(fly && enemy);
+	BattleAttackInfo counter(enemy, fly, 0, false);
+	counter.retaliation = true;
+	counter.defenderVoluntaryTravelDistance = 3;
+	EXPECT_DOUBLE_EQ(newHorizonsSpecialtyEvents::retaliationReduction(*battle(), counter), 9.27);
+}
+
+
+namespace
+{
+class FortressStoneGazeEventTest : public FortressCombatTest,
+	public ::testing::WithParamInterface<std::tuple<bool, bool>>
+{};
+}
+TEST_P(FortressStoneGazeEventTest, NativeAfterAttackEventUsesOneCapturedGorgonChance)
+{
+	const auto [upgraded, captured] = GetParam();
+	if(!captured)
+		stripped.push_back("stoneGaze");
+	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
+	auto * actor = place(BattleSide::ATTACKER, upgraded ? "core:mightyGorgon" : "core:gorgon",
+		BattleHex(3, 5), 1000, 100);
+	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100000, 10);
+	ASSERT_TRUE(actor && target);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	const double probability = (upgraded ? 0.10 : 0.0) + (captured ? 0.055 : 0.0);
+	constexpr int seed = 1337;
+	CRandomGenerator expected(seed);
+	const int cap = static_cast<int>(std::ceil(actor->getCount() * probability));
+	const int killed = std::min(expected.nextBinomialInt(actor->getCount(), probability), cap);
+	const auto before = target->getCount();
+	gameHandler->randomizer->setSeed(seed);
+	gameHandler->battles->processBattleEventTriggers(*battle(), CombatEventType::AFTER_ATTACK, actor, target);
+	const auto casts = server.castsOf(SpellID::DEATH_STARE);
+	if(killed == 0)
+		EXPECT_TRUE(casts.empty());
+	else
+	{
+		ASSERT_EQ(casts.size(), 1);
+		EXPECT_EQ(casts.front().killed, static_cast<uint32_t>(killed));
+	}
+	EXPECT_EQ(target->getCount(), before - killed);
+}
+INSTANTIATE_TEST_SUITE_P(GorgonFormsAndCaptures, FortressStoneGazeEventTest,
+	::testing::Combine(::testing::Bool(), ::testing::Bool()));

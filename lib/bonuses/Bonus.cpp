@@ -46,6 +46,7 @@
 #include "../battle/NewHorizonsGraveDust.h"
 #include "../constants/StringConstants.h"
 #include "../entities/hero/CHero.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../modding/ModUtility.h"
 #include "../texts/CGeneralTextHandler.h"
 
@@ -403,6 +404,7 @@ void validateUnsupportedOwnedBonuses(const Bonus * root, const BonusParameters *
 				throw std::runtime_error("Nested Creature Ability provenance requires format1164");
 		}
 		validateCommandArmySerialization(*bonus, context);
+		newHorizonsHeroes::validateFortressBonusSerialization(*bonus, context);
 		const bool stonecaller = newHorizonsCreatureSpecialtyCapabilities::isStonecallerShooterProfile(*bonus);
 		(void)newHorizonsAttackControllers::isCripple(bonus);
 		(void)newHorizonsStun::isMarker(bonus);
@@ -451,6 +453,7 @@ void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext c
 			throw std::runtime_error("Creature Ability provenance requires format1164");
 	}
 	validateCommandArmySerialization(*this, context);
+	newHorizonsHeroes::validateFortressBonusSerialization(*this, context);
 	const bool stonecaller = newHorizonsCreatureSpecialtyCapabilities::isStonecallerShooterProfile(*this);
 	(void)newHorizonsAttackControllers::isCripple(this);
 	(void)newHorizonsStun::isMarker(this);

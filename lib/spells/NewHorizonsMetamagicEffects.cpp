@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../battle/NewHorizonsPassiveSpecialties.h"
 #include "../battle/NewHorizonsCommandResources.h"
 #include "NewHorizonsMetamagicEffects.h"
@@ -231,8 +232,13 @@ newHorizonsMagic::FrailtyAccumulation Mechanics::getRecipientFrailtyPlan(const b
 		Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(getSpellId()))));
 	const int32_t total = previous && !previous->empty() && previous->front()->parameters
 		? std::max(0, previous->front()->parameters->toNumber()) : 0;
-	return newHorizonsMagic::frailtyAccumulation(baseDefense, total,
-		adjustMetamagicMagnitude(getFrailtyDefenseLossBasisPoints(), recipient));
+	int64_t magnitude = adjustMetamagicMagnitude(getFrailtyDefenseLossBasisPoints(), recipient);
+ const auto * hero = getHeroCaster();
+ const auto * fortress = newHorizonsHeroes::fortressRules(hero, "core:mirlanda");
+ if(isGenuineHeroCast() && fortress && fortress->witheringHex)
+  magnitude = magnitude * (100 + fortress->witheringHex->at(hero->level)) / 100;
+ magnitude = magnitude * getFrailtyRecipientMultiplierBasisPoints(recipient) / 10000;
+ return newHorizonsMagic::frailtyAccumulation(baseDefense, total, magnitude);
 }
 
 int32_t Mechanics::getRecipientSoulChainEchoBasisPoints(const battle::Unit * recipient) const

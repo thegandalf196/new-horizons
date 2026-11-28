@@ -3526,6 +3526,46 @@
 					"spoilsOfRage": {
 						"maximumGems": 2,
 						"levelsPerAdditionalGem": 5
+					},
+					"fortressLevelScaling": {
+						"enabled": true
+					},
+					"marshSharpshooter": {
+						"damagePercent": 10
+					},
+					"holdout": {
+						"protectionBonusPermille": 200
+					},
+					"stoneGaze": {
+						"chanceBonusBasisPoints": 500,
+						"chanceBonusBasisPointsPerLevel": 50,
+						"maximumChanceBonusBasisPoints": 1500
+					},
+					"witheringHex": {
+						"damagePercent": 3,
+						"damagePercentPerLevel": 3,
+						"maximumDamagePercent": 60
+					},
+					"hydraKeeper": {
+						"healBasisPoints": 500,
+						"healBasisPointsPerLevel": 25,
+						"maximumHealBasisPoints": 1000
+					},
+					"windWitch": {
+						"speed": 1,
+						"increasedSpeed": 2,
+						"increasedFromLevel": 15,
+						"seaMovementPercent": 20
+					},
+					"mending": {
+						"lossRestorePermille": 50,
+						"lossRestorePermillePerLevel": 5,
+						"maximumLossRestorePermille": 150
+					},
+					"diligentStudent": {
+						"knowledgePerLevel": 2,
+						"increasedKnowledgePerLevel": 3,
+						"increasedFromLevel": 10
 					}
 				},
 				"creatureLineSpecialties": {
@@ -3767,12 +3807,6 @@
 						"dailyPercentPerLevel": 5,
 						"dailyMaximumPercent": 100,
 						"firstCombatPercent": 50
-					},
-					"herbalSurgeon": {
-						"tentPercentPerLevel": 5,
-						"tentMaximumPercent": 100,
-						"regenerationPercentPerLevel": 5,
-						"regenerationMaximumPercent": 100
 					}
 				},
 				"learningExchangeSpecialties": {
@@ -3785,12 +3819,6 @@
 						"learningPercentPerLevel": 5,
 						"learningMaximumPercent": 100
 					}
-				},
-				"swampSeerSpecialty": {
-					"version": 1,
-					"learningPercentPerLevel": 5,
-					"learningMaximumPercent": 100,
-					"studyExperiencePerMagicPrimaryPoint": 250
 				},
 				"ghostSpecialty": {
 					"version": 1
@@ -3968,6 +3996,14 @@
 						"core:solmyr": {
 							"from": "new-horizons:masterChainLightning",
 							"to": "core:lightningBolt"
+						},
+						"core:voy": {
+							"from": "core:slow",
+							"to": "new-horizons:heavenlyGale"
+						},
+						"core:merist": {
+							"from": "core:stoneSkin",
+							"to": "new-horizons:regeneration"
 						}
 					},
 					"startingPerkProfiles": {
@@ -4196,7 +4232,7 @@
 						"core:rosic": [
 							{
 								"skill": "new-horizons:wisdom",
-								"perk": "new-horizons:wisdom.spellFamiliarity"
+								"perk": "new-horizons:wisdom.mysticism"
 							}
 						],
 						"core:andra": [

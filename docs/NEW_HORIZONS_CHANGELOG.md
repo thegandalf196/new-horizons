@@ -7,6 +7,16 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.10
+
+Fortress heroes receive revised specialties and starting profiles.
+
+- Tazar's Holdout strengthens Bulwark of the Mire protection for Defending stacks. Alkin's Stone Gaze improves native Death Stare, replacing Iron Hide.
+- Wystan's Marsh Sharpshooter adds ranged damage to the existing range advantage. Drakon's Gnoll Harriers and retained creature specialties receive their accepted scaling.
+- Mirlanda's Withering Hex strengthens Frailty and extends it at half strength to adjacent enemies. Merist's Hydra Keeper heals Hydra stacks each round, restoring creatures within their starting count.
+- Voy's Wind Witch gives her creatures combat Speed and improves her sea Movement. Verdish's Mending restores part of her living army's losses after victory. Tiva's Diligent Student adds permanent Knowledge on level-up.
+- Rosic starts with Mysticism, Voy with Heavenly Gale and Merist with Regeneration. Swamp Seer and Herbal Surgeon are retired from new captures, with historical captured rules retained.
+
 ## 0.94.0-beta.9
 
 Stronghold heroes receive revised specialties and starting profiles.

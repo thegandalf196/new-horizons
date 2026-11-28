@@ -458,7 +458,16 @@
 								"spellPowerPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
 								"knowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 10}
 							}
-						}
+						},
+						"fortressLevelScaling": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"enum": [true]}}},
+						"marshSharpshooter": {"type": "object", "additionalProperties": false, "required": ["damagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"holdout": {"type": "object", "additionalProperties": false, "required": ["protectionBonusPermille"], "properties": {"protectionBonusPermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"stoneGaze": {"type": "object", "additionalProperties": false, "required": ["chanceBonusBasisPoints", "chanceBonusBasisPointsPerLevel", "maximumChanceBonusBasisPoints"], "properties": {"chanceBonusBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}, "chanceBonusBasisPointsPerLevel": {"type": "integer", "minimum": 0, "maximum": 10000}, "maximumChanceBonusBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}}},
+						"witheringHex": {"type": "object", "additionalProperties": false, "required": ["damagePercent", "damagePercentPerLevel", "maximumDamagePercent"], "properties": {"damagePercent": {"type": "integer", "minimum": 0, "maximum": 100}, "damagePercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "maximumDamagePercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"hydraKeeper": {"type": "object", "additionalProperties": false, "required": ["healBasisPoints", "healBasisPointsPerLevel", "maximumHealBasisPoints"], "properties": {"healBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}, "healBasisPointsPerLevel": {"type": "integer", "minimum": 0, "maximum": 10000}, "maximumHealBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}}},
+						"windWitch": {"type": "object", "additionalProperties": false, "required": ["speed", "increasedSpeed", "increasedFromLevel", "seaMovementPercent"], "properties": {"speed": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedSpeed": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedFromLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "seaMovementPercent": {"type": "integer", "minimum": 0, "maximum": 100}}},
+						"mending": {"type": "object", "additionalProperties": false, "required": ["lossRestorePermille", "lossRestorePermillePerLevel", "maximumLossRestorePermille"], "properties": {"lossRestorePermille": {"type": "integer", "minimum": 0, "maximum": 1000}, "lossRestorePermillePerLevel": {"type": "integer", "minimum": 0, "maximum": 1000}, "maximumLossRestorePermille": {"type": "integer", "minimum": 0, "maximum": 1000}}},
+						"diligentStudent": {"type": "object", "additionalProperties": false, "required": ["knowledgePerLevel", "increasedKnowledgePerLevel", "increasedFromLevel"], "properties": {"knowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedKnowledgePerLevel": {"type": "integer", "minimum": 0, "maximum": 100}, "increasedFromLevel": {"type": "integer", "minimum": 0, "maximum": 100}}}
 					}
 				},
 				"skillSpecialties": {"$ref": "#/definitions/skillSpecialties"},
@@ -1414,8 +1423,8 @@
 					}
 				},
 				"startingBookReplacements": {
-					"description": "Complete authored 30-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
-					"type": "object", "minProperties": 22, "maxProperties": 30,
+					"description": "Complete authored 32-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
+					"type": "object", "minProperties": 22, "maxProperties": 32,
 					"additionalProperties": {
 						"type": "object", "additionalProperties": false, "required": ["from", "to"],
 						"properties": {"from": {"type": "string", "pattern": "^[^:]+:[^:]+$"}, "to": {"type": "string", "pattern": "^[^:]+:[^:]+$"}}

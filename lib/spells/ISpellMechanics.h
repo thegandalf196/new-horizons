@@ -557,6 +557,7 @@ public:
 		int32_t coefficientBasisPoints, int32_t damageSpecialtyPercent) const;
 	/// Complete per-cast Frailty loss in basis points, before its cumulative cap.
 	int32_t getFrailtyDefenseLossBasisPoints() const;
+	virtual int32_t getFrailtyRecipientMultiplierBasisPoints(const battle::Unit *) const { return 10000; }
 	int64_t getHexOfPainFlatDamage() const;
 	int64_t getDivineRetributionCap(const battle::Unit * recipient) const;
 	int64_t getRecipientDivineRetributionCap(const battle::Unit * recipient) const;

@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
+#include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "CBattleInfoCallback.h"
 #include "DamagePayloadPreparation.h"
 #include "IBattleState.h"
@@ -285,8 +286,8 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 				const auto terrain = getBattle()->getTerrainType();
 				const bool mireTerrain = newHorizonsBulwark::hasMireborn(hero)
 					&& (terrain == TerrainId::SWAMP || terrain == TerrainId::ROUGH);
-				return newHorizonsBulwark::reductionBasisPoints(
-					newHorizonsBulwark::rank(hero), hero ? hero->getPrimSkillLevel(PrimarySkill::DEFENSE) : 0, mireTerrain);
+				return newHorizonsHeroes::holdoutProtectionBasisPoints(hero, newHorizonsBulwark::reductionBasisPoints(
+					newHorizonsBulwark::rank(hero), hero ? hero->getPrimSkillLevel(PrimarySkill::DEFENSE) : 0, mireTerrain));
 			};
 			const auto * hero = p.readDefenderHero(*this, info);
 			const int baseReduction = reductionForHero(hero);

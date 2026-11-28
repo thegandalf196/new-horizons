@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsRunningStart.h"
+#include "NewHorizonsWindWitch.h"
 #include "BattleInfo.h"
 #include "UnitAdditionRules.h"
 #include "UnitTransitionSidecars.h"
@@ -18,6 +19,7 @@ void BattleInfo::generateNewStack(uint32_t id, const CStackInstance & base, Batt
 
 	auto ret = std::make_unique<CStack>(&base, owner, id, side, slot);
 	ret->initialPosition = getAvailableHex(base.getCreature(), side, position.toInt()); //TODO: what if no free tile on battlefield was found?
+	newHorizonsWindWitch::apply(*this, *ret);
 	stacks.push_back(std::move(ret));
 }
 
@@ -26,6 +28,7 @@ void BattleInfo::generateNewStack(uint32_t id, const CStackBasicDescriptor & bas
 	PlayerColor owner = getSide(side).color;
 	auto ret = std::make_unique<CStack>(&base, owner, id, side, slot);
 	ret->initialPosition = position;
+	newHorizonsWindWitch::apply(*this, *ret);
 	stacks.push_back(std::move(ret));
 }
 
@@ -60,6 +63,7 @@ void BattleInfo::addUnit(uint32_t id, const JsonNode & data)
 	stacks.back()->initializeRebirthOriginalAggregateHP(info.rebirthOriginalAggregateHP);
 	if(round == 1)
 		newHorizonsRunningStart::apply(*stacks.back(), sides.at(info.side));
+	newHorizonsWindWitch::apply(*this, *stacks.back());
 	if(const auto entry = newHorizonsPrismaticVanguard::entryBonus(getSideHero(info.side), info.type))
 		stacks.back()->addNewBonus(std::make_shared<Bonus>(*entry));
 	if(info.phantomIntegrity > 0)
