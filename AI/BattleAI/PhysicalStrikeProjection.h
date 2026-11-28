@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include <set>
+#include "HypotheticTentRiders.h"
 #include "SylvanTacticsProjection.h"
 #include "../../lib/battle/StrongholdArmyCasualties.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
@@ -37,6 +38,7 @@ private:
 	std::vector<newHorizonsStrongholdCombat::ArmyCasualtyReceipt> vendettaCasualties;
 	std::vector<newHorizonsCartEffects::PrimaryHit> cartHits;
 	std::set<uint32_t> poisonSpent;
+	std::vector<tentRidersAI::Reflection> painReflections;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> exposures;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> specialtyEvents;
 public:

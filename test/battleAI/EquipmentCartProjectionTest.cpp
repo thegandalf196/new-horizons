@@ -117,4 +117,33 @@ TEST_F(EquipmentCartProjection, ExtraActivationPreservesPreparationAndCompletedN
 	EXPECT_EQ(actor->tentRiders.yurtBasisPoints, 0);
 }
 
+TEST_F(EquipmentCartProjection, PainReturnsFromLethalBodyLossAndSpendsItsSingleHit)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto target = child->getForUpdate(incoming->unitId());
+	auto actor = child->getForUpdate(braced->unitId());
+	target->tentRiders.painReturnBasisPoints = 1900;
+	const auto before = actor->getAvailableHealth();
+	const auto body = target->getAvailableHealth();
+	strike(body);
+	EXPECT_FALSE(target->alive());
+	EXPECT_EQ(actor->getAvailableHealth(), before - body * 19 / 100);
+	EXPECT_EQ(target->tentRiders.painReturnBasisPoints, 0);
+}
+TEST_F(EquipmentCartProjection, PainPreservesItsHitWhenOnlyTemporaryHealthIsLost)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto target = child->getForUpdate(incoming->unitId());
+	auto actor = child->getForUpdate(braced->unitId());
+	target->tentRiders.painReturnBasisPoints = 1900;
+	target->editHealth()->setTemporaryHitPoints(50);
+	const auto before = actor->getAvailableHealth();
+	strike(40);
+	EXPECT_EQ(actor->getAvailableHealth(), before);
+	EXPECT_EQ(target->tentRiders.painReturnBasisPoints, 1900);
+	strike(110);
+	EXPECT_EQ(actor->getAvailableHealth(), before - 19);
+	EXPECT_EQ(target->tentRiders.painReturnBasisPoints, 0);
+}
+
 }

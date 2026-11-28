@@ -170,6 +170,7 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	if(branch && attack.attacker && !hit.secondaryAttack)
 		for(auto & plan : newHorizonsSpecialtyEvents::acceptedStrike(*branch, hit))
 			specialtyEvents.emplace_back(attack.attacker->unitId(), std::move(plan));
+	const auto pain = tentRidersAI::preparePain(world, hit, target);
 	const auto reprisal = inspiration.prepare(hit, amount);
 	auto prayerHit = consecrated.prepare(world, attack, target, amount, provenance);
 	auto prayerContext = prayerHit.context();
@@ -187,6 +188,9 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	}
 	consecrated.record(hit, target, std::move(prayerHit));
 	inspiration.record(reprisal, postShieldDamage);
+	if(branch && pain)
+		if(const auto reflected = tentRidersAI::completePain(*pain, target, amount))
+			painReflections.push_back(*reflected);
 	if(!branch)
 		return;
 	if(spending)
@@ -245,6 +249,11 @@ void PhysicalStrikeProjection::finish(uint32_t attackerId)
 			if(const auto destroyed = cartEffectsAI::applyPrimary(*branch, hit))
 				packet.push_back({*destroyed, std::nullopt});
 	std::erase_if(cartHits, [attackerId](const auto & hit) { return hit.source == attackerId; });
+	for(const auto & reflection : painReflections)
+		if(reflection.attacker == attackerId)
+			if(const auto dead = tentRidersAI::reflect(*branch, reflection))
+				packet.push_back({*dead, std::nullopt});
+	std::erase_if(painReflections, [attackerId](const auto & pending) { return pending.attacker == attackerId; });
 	completeDamagePacket(*branch, packet);
 	std::erase_if(deaths, [attackerId](const Death & death) { return death.actor == attackerId; });
 	// Lethal indirect aftermath precedes the surviving primary's exposure.

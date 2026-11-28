@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/spells/SpellDamageContext.h"
 #include "../../lib/battle/HealingReceipt.h"
 #include "RunicReflectionValue.h"
 #include "AttackPossibility.h"
@@ -157,13 +158,15 @@ float shareValue(const Share & share, const spells::Mechanics & reflected, const
 		: kind == Kind::LifeDrain ? reflected.adjustEffectValue(&recipient)
 		: damage->damageForTarget(share.index, &reflected, &recipient);
 	auto target = recipient.acquireState();
-	target->damage(amount, false, battle::DamageProvenance::SPELL);
+	const auto temporaryBefore = target->getHealth().getTemporaryHitPoints();
+	std::optional<battle::VowCasualtyQuota> quota;
+	const auto context = spells::previewSpellDamageContext(reflected, recipient, quota);
+	target->damageWithContext(amount, false, battle::DamageProvenance::SPELL, context);
 	float value = healthValue(recipient, *target, reference, board, weights);
 	if(kind == Kind::LifeDrain)
 	{
-		const auto lost = recipient.getAvailableHealth() - target->getAvailableHealth();
-		const auto raw = static_cast<int64_t>(std::floor(static_cast<double>(lost)
-			* newHorizonsMagic::lifeDrainHealingPercent(reflected.getHeroCaster()) / 100));
+		const auto raw = newHorizonsMagic::lifeDrainRecoveryFromDamage(
+			reflected.getHeroCaster(), amount, temporaryBefore);
 		auto healed = reflector.acquireState();
 		auto healing = reflected.adjustMetamagicMagnitude(raw, &reflector);
 		healed->heal(healing, battle::livingPermanentHealingLevel(reflector), EHealPower::PERMANENT);

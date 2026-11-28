@@ -135,6 +135,35 @@ TEST_F(RunicReflectionValueTest, LifeDrainKeepsItsDamageAndActualReflectorHealin
 	const auto result = estimate(drain, {spells::Destination(dwarf), spells::Destination(casterArmy)});
 	EXPECT_NEAR(result.value, -0.4f * static_cast<float>(expectedDamage + 7), 1e-3);
 }
+TEST_F(RunicReflectionValueTest, LifeDrainTemporaryEnemyHealthGrantsNoReflectedRecovery)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const SpellID drain(SpellID::decode(std::string(newHorizonsMagic::SHADOW_LIFE_DRAIN_SPELL)));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:shadowMagic")), 3, ChangeValueMode::ABSOLUTE);
+	auto wounded = dwarf->acquireState();
+	int64_t injury = 7;
+	wounded->damage(injury);
+	BattleUnitsChanged update;
+	update.battleID = BattleID(0);
+	update.changedStacks.emplace_back(dwarf->unitId(), UnitChanges::EOperation::UPDATE);
+	update.changedStacks.back().data = wounded->save();
+	update.changedStacks.back().healthDelta = -7;
+	auto shielded = casterArmy->acquireState();
+	shielded->editHealth()->setTemporaryHitPoints(1000);
+	update.changedStacks.emplace_back(casterArmy->unitId(), UnitChanges::EOperation::UPDATE);
+	update.changedStacks.back().data = shielded->save();
+	gameHandler->sendAndApply(update);
+	ASSERT_NO_FATAL_FAILURE(branches());
+	spells::BattleCast cast(child.get(), attackerSideHero, spells::Mode::HERO, drain.toSpell());
+	const auto mechanics = drain.toSpell()->battleMechanics(&cast);
+	const auto reflected = mechanics->runicReflectionView();
+	const auto expectedDamage = reflected->adjustEffectValue(casterArmy);
+	ASSERT_LT(expectedDamage, 1000);
+	const auto original = outside();
+	const auto result = estimate(drain, {spells::Destination(dwarf), spells::Destination(casterArmy)});
+	EXPECT_NEAR(result.value, -0.4f * static_cast<float>(expectedDamage), 1e-3);
+	EXPECT_EQ(outside(), original);
+}
 TEST_F(RunicReflectionValueTest, ReflectedCurseUsesPreparedCurrentStatsWithoutExecutingTheReadOnlyView)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
