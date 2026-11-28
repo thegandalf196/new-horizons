@@ -676,7 +676,10 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, RetainedStrongholdPresentationUsesIts
 		expectPair(current);
 		JsonNode zero = current;
 		zero["additionalSpecialties"]["ordinaryCreatureSpecialties"][row.coefficient].Integer() = 0;
-		expectPair(zero);
+		// These three native recipes have fixed, nonzero scalars. A malformed
+		// zero capture must retain the shared validator's rejection.
+		EXPECT_THROW(newHorizonsHeroes::resolveSpecialtyPresentation(
+			hero, zero, magic, std::nullopt), std::runtime_error);
 
 		// B8 has the same retained ordinary opt-ins and level-scaling rule,
 		// but none of B9's new specialty rows or Terek's new starting book.
@@ -703,6 +706,13 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, RetainedStrongholdPresentationUsesIts
 		// solely because unrelated level-scaling or other ordinary rows remain.
 		JsonNode omitted = current;
 		omitted["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(row.coefficient);
+		if(std::string_view(row.hero) == "core:jabarkas")
+		{
+			EXPECT_THROW(newHorizonsHeroes::resolveSpecialtyPresentation(
+				hero, omitted, magic, std::nullopt), std::runtime_error);
+			for(const char * companion : {"furyOfTheHordeDefense", "furyOfTheHordeDamage", "orcRageMaximumDamagePercent"})
+				omitted["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(companion);
+		}
 		const auto missing = newHorizonsHeroes::resolveSpecialtyPresentation(hero, omitted, magic, std::nullopt);
 		omitted["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 		const auto absent = newHorizonsHeroes::resolveSpecialtyPresentation(hero, omitted, magic, std::nullopt);
