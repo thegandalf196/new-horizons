@@ -12,6 +12,7 @@
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../nativeRules/CompiledDevelopmentRules.h"
 #include "../spells/AbilityCaster.h"
 #include "../spells/CSpell.h"
@@ -38,7 +39,8 @@ int value(const CBattleInfoCallback & battle, const battle::Unit & unit, const c
 int bloodlustLevel(const CBattleInfoCallback & battle, const battle::Unit & source)
 {
 	const auto * hero = battle.battleGetOwnerHero(&source);
-	return hero && hero->compiledDevelopment()->levelScaling && hero->level >= 10 ? 3 : BLOODLUST_LEVEL;
+	return hero && newHorizonsHeroes::strongholdLevelScalingEnabled(*hero, "core:krellion")
+		&& hero->level >= 10 ? 3 : BLOODLUST_LEVEL;
 }
 std::vector<Bonus> bloodlustBonusPlan(int level)
 {

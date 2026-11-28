@@ -64,7 +64,7 @@ struct ScaledCoefficient
 
 constexpr int UNCAPPED = 1000000;
 // Coefficients the 2026-11-20 faction tables put on the level rule.
-constexpr std::array<ScaledCoefficient, 26> scaledCoefficients{{
+constexpr std::array<ScaledCoefficient, 25> scaledCoefficients{{
 	{"relentlessBarrageDamagePercent", Growth::PercentOfBase, 0, UNCAPPED}, // Valeska
 	{"shieldAndSwordPhysicalReductionPercent", Growth::PercentOfBase, 0, 75}, // Sorsha
 	{"pointBlankShotDamageBonusPercent", Growth::PercentOfBase, 0, UNCAPPED}, // Christian
@@ -88,7 +88,6 @@ constexpr std::array<ScaledCoefficient, 26> scaledCoefficients{{
 	{"furyOfTheHordeAttack", Growth::PercentOfBase, 0, UNCAPPED},
 	{"furyOfTheHordeDefense", Growth::PercentOfBase, 0, UNCAPPED},
 	{"furyOfTheHordeDamage", Growth::PercentOfBase, 0, UNCAPPED},
-	{"cyclopeanStunChancePercent", Growth::PercentOfBase, 0, 100},
 	{"stormWingsDefenseIgnorePercent", Growth::PerLevel, 1, 50},
 	{"packPursuitSpeed", Growth::PerTenLevels, 1, UNCAPPED} // Fiona: +5 Speed, +1 per 10 levels
 }};
@@ -224,6 +223,8 @@ std::string levelScalingDescription(const SpecialtyLevelScaling & scaling, std::
 
 int levelScaledOrdinaryValue(const CGHeroInstance & hero, std::string_view coefficient, int authored)
 {
+	if(!hero.getHeroType() || !ordinaryLevelScalingEnabled(hero, hero.getHeroType()->getJsonKey(), coefficient))
+		return authored;
 	const auto & scaling = hero.compiledDevelopment()->levelScaling;
 	return scaling ? levelScaledOrdinaryValue(*scaling, coefficient, authored, static_cast<int>(hero.level)) : authored;
 }

@@ -333,7 +333,8 @@ int ordinaryCreatureDamageMultiplier(const CBattleInfoCallback & battle, const B
 			return 100;
 		const auto * victimState = dynamic_cast<const battle::CUnitState *>(attack.defender);
 		const bool qualifies = attack.cleaveDamagePercent == 0 && victimState && !victimState->counterAttacks.canUse();
-		return 100 + (qualifies ? hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID()) : 0);
+		return 100 + (qualifies ? levelScaledOrdinaryValue(*hero, identity->coefficient,
+			hero->compiledDevelopment()->ordinaryValue(hero->getHeroTypeID())) : 0);
 	}
 	return 100 + ordinaryCreatureRetaliationPercent(hero, attack)
 		+ ordinaryCreatureAttackPercent(hero, attack);

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsCreatureSpecialtyCapabilities.h"
+#include "NewHorizonsStrongholdSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../battle/NewHorizonsCreatureSpecialtyCapabilities.h"
@@ -67,7 +68,7 @@ Bundle archshaman(const CGHeroInstance & hero)
 		bonus->subtype = BonusSubtypeID(spell);
 		result.push_back(std::move(bonus));
 	}
-	if(hero.compiledDevelopment()->levelScaling)
+	if(strongholdLevelScalingEnabled(hero, "core:vey"))
 		result.push_back(familyBonus(hero, mage, BonusType::CASTS, static_cast<int>(hero.level) / 10, "archshamanCharges"));
 	// The native three CASTS remain the shared base, with one extra per ten levels.
 	return result;
