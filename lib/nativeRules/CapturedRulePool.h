@@ -28,6 +28,26 @@ class DLL_LINKAGE CapturedRulePool final
 	std::map<std::pair<CapturedDocumentId, HeroClassID>, CapturedDocumentId> classCapabilities;
 	std::map<std::pair<CapturedDocumentId, HeroClassID>, CapturedDocumentId> classDevelopment;
 	void validateSet(const CapturedRuleSet & set) const;
+	// Both checks run before any table prefix is emitted.
+	template<typename Handler> void validateWriterPreflight(Handler & h) const
+	{
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Stronghold specialty rules to an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Dungeon specialty rules to an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES))
+			for(const auto & document : documents)
+				if(newHorizonsHeroes::requiresFortressSpecialtyFormat(document->document()))
+					throw std::runtime_error("Cannot write Fortress specialty rules to an older format");
+		if(h.saving)
+			for(const auto & document : documents)
+				newHorizonsHeroes::validateFactionEquipmentSerialization(document->document(),
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
+	}
 public:
 	CapturedDocumentId intern(CapturedRuleKind kind, const JsonNode & document);
 	CapturedDocumentId adopt(std::shared_ptr<const CapturedRuleDocument> document);
@@ -46,22 +66,7 @@ public:
 	/// snapshot emits this table before any map/hero references are decoded.
 	template<typename Handler> void serialize(Handler & h)
 	{
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
-			for(const auto & document : documents)
-				if(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(document->document()))
-					throw std::runtime_error("Cannot write Stronghold specialty rules to an older format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_DUNGEON_SPECIALTIES))
-			for(const auto & document : documents)
-				if(newHorizonsHeroes::requiresDungeonSpecialtyFormat(document->document()))
-					throw std::runtime_error("Cannot write Dungeon specialty rules to an older format");
-		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FORTRESS_SPECIALTIES))
-			for(const auto & document : documents)
-				if(newHorizonsHeroes::requiresFortressSpecialtyFormat(document->document()))
-					throw std::runtime_error("Cannot write Fortress specialty rules to an older format");
-		if(h.saving)
-			for(const auto & document : documents)
-				newHorizonsHeroes::validateFactionEquipmentSerialization(document->document(),
-					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
+		validateWriterPreflight(h);
 		int64_t count = static_cast<int64_t>(documents.size());
 		h & count;
 		if(count < 0 || count > 100000)
@@ -100,11 +105,11 @@ public:
 			{
 				JsonNode decoded;
 				h & decoded;
+				newHorizonsHeroes::validateFactionEquipmentSerialization(decoded,
+					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES)
 					&& newHorizonsHeroes::requiresStrongholdSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Stronghold specialty rules");
-				newHorizonsHeroes::validateFactionEquipmentSerialization(decoded,
-					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
 					&& newHorizonsHeroes::requiresNecropolisSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims Necropolis specialty rules");
