@@ -669,3 +669,30 @@ TEST_F(LifeDrainCandidateValueReuseAITest, PassiveMetamagicLeavesLifeDrainHealin
 	EXPECT_EQ(snapshot(), before);
 	ASSERT_NO_FATAL_FAILURE(compare());
 }
+
+
+TEST_F(LifeDrainCandidateValueReuseAITest, HealthyTopCasualtiesRestoreAndCannotReuseANoOpRecipient)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	auto injured = fullFriend->acquireState();
+	int64_t loss = fullFriend->getMaxHealth() * 3;
+	injured->damage(loss);
+	UnitChanges update(fullFriend->unitId(), UnitChanges::EOperation::UPDATE);
+	update.data = injured->save();
+	update.healthDelta = -loss;
+	BattleUnitsChanged injury;
+	injury.battleID = BattleID(0);
+	injury.changedStacks.push_back(std::move(update));
+	gameHandler->sendAndApply(injury);
+	ASSERT_EQ(fullFriend->getFirstHPleft(), fullFriend->getMaxHealth());
+	const auto before = snapshot();
+	HypotheticBattle child(environment.get(), callback->getBattle(BattleID(0)));
+	const auto result = project(fullFriend, child);
+	ASSERT_TRUE(result.accepted);
+	EXPECT_FALSE(result.lifeDrain);
+	const auto * restored = child.battleGetUnitByID(fullFriend->unitId());
+	ASSERT_NE(restored, nullptr);
+	EXPECT_GT(restored->getCount(), fullFriend->getCount());
+	EXPECT_GT(restored->getAvailableHealth(), fullFriend->getAvailableHealth());
+	EXPECT_EQ(snapshot(), before);
+}

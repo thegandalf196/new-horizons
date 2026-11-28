@@ -209,7 +209,7 @@ TEST_F(NewHorizonsFrozenAITest, CureChoosesAndSubmitsPhysicalFrozenSelectorWitho
 	const auto & action = callback->submitted.front();
 	EXPECT_EQ(action.spell, SpellID::CURE);
 	EXPECT_EQ(action.spellCureAffliction, SpellID::NONE);
-	EXPECT_EQ(action.spellCurePhysicalAffliction, "frozen");
+	EXPECT_TRUE(action.spellCurePhysicalAffliction.empty());
 	const auto selected = action.getTarget(battle());
 	ASSERT_EQ(selected.size(), 1u);
 	EXPECT_EQ(selected.front().unitValue, ally);

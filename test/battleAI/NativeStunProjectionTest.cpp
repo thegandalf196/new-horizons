@@ -13,6 +13,10 @@
 #include "../../AI/BattleAI/HeroPurifyProjection.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
+#include "../../lib/spells/CurePhysicalAffliction.h"
+#include "../../lib/battle/NewHorizonsGraveDust.h"
+#include "../../lib/battle/HealingReceipt.h"
+#include "../../AI/BattleAI/PossibleSpellcast.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 using namespace heroQueueTest;
@@ -140,9 +144,8 @@ TEST_F(NativeStunProjectionTest, FullHealthCureOffersPhysicalStunWithoutClaiming
 	effect(actor, newHorizonsStun::marker());
 	ASSERT_NO_FATAL_FAILURE(branches());
 	const auto outside = observation();
-	const auto * cure = SpellID(SpellID::CURE).toSpell();
-	const auto variants = heroSpellVariants::prepare(*child, attackerSideHero, cure, BattleSide::ATTACKER);
-	EXPECT_NE(std::ranges::find(variants.cureAfflictionChoices, std::pair{SpellID(SpellID::NONE), std::string("stun")}), variants.cureAfflictionChoices.end());
+	const auto kinds = spells::curePhysical::eligibleKinds(child->getBattle()->getMagicRules(), actor);
+	EXPECT_EQ(kinds, std::vector<std::string>{"stun"});
 	const auto * before = parent->battleGetUnitByID(actor->unitId()); // Immutable bonus provider.
 	ASSERT_TRUE(newHorizonsStun::isStunned(*before));
 	const auto after = child->getForUpdate(actor->unitId());
@@ -425,5 +428,90 @@ TEST_F(NativeStunProjectionTest, WaitContinuationsCannotConsumePendingStun)
 	child->nextTurn(unit->unitId(), BattleUnitTurnReason::PURSUIT_CONTINUATION);
 	EXPECT_TRUE(newHorizonsStun::isStunned(*unit));
 	EXPECT_FALSE(child->wasCurrentActivationForfeited(unit->unitId()));
+	EXPECT_EQ(observation(), outside);
+}
+
+TEST_F(NativeStunProjectionTest, CureForecastAveragesEveryAfflictionAndExportsOneStackAction)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	effect(actor, newHorizonsStun::marker());
+	freeze(actor);
+	ASSERT_NO_FATAL_FAILURE(branches());
+	const auto outside = observation();
+	PossibleSpellcast action;
+	action.spell = SpellID(SpellID::CURE).toSpell();
+	action.dest = {spells::Destination(actor)};
+	action.value = 0;
+	std::vector<PossibleSpellcast> candidates{action};
+	const auto groups = heroSpellVariants::expandCureOutcomes(candidates, *child);
+	ASSERT_EQ(groups.size(), 1u);
+	ASSERT_EQ(candidates.size(), 2u);
+	EXPECT_EQ(candidates[0].spellCureProjectionKind, "frozen");
+	EXPECT_EQ(candidates[1].spellCureProjectionKind, "stun");
+	candidates[0].value = 12;
+	candidates[1].value = 4;
+	heroSpellVariants::combineCureOutcomes(candidates, groups);
+	EXPECT_FLOAT_EQ(candidates.front().value, 8);
+	EXPECT_FALSE(candidates.front().spellRunicEstimatePartial);
+	EXPECT_TRUE(candidates[1].spellRunicEstimatePartial);
+	for(const auto & candidate : candidates)
+	{
+		EXPECT_TRUE(candidate.spellCureProjectionKind.empty());
+		EXPECT_EQ(candidate.spellCureAffliction, SpellID::NONE);
+		EXPECT_TRUE(candidate.spellCurePhysicalAffliction.empty());
+	}
+	EXPECT_EQ(observation(), outside);
+}
+
+TEST_F(NativeStunProjectionTest, IncompleteCureOutcomeCannotFavorTheEvaluatedSubset)
+{
+	std::vector<PossibleSpellcast> candidates(2);
+	candidates[0].value = 20;
+	candidates[1].value = std::numeric_limits<float>::lowest();
+	heroSpellVariants::combineCureOutcomes(candidates, {{0, 2}});
+	EXPECT_TRUE(candidates[0].spellRunicEstimatePartial);
+	EXPECT_EQ(candidates[0].value, std::numeric_limits<float>::lowest());
+	EXPECT_TRUE(candidates[1].spellRunicEstimatePartial);
+}
+
+TEST_F(NativeStunProjectionTest, CureForecastCleansesBeforeHealingAndKeepsGraveDustInOtherOutcome)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(injure(actor, actor->getAvailableHealth() - 1000));
+	effect(actor, newHorizonsStun::marker());
+	battle()->addUnitBonus(actor->unitId(), newHorizonsGraveDust::records(5000, PlayerColor(1)));
+	ASSERT_NO_FATAL_FAILURE(branches());
+	const auto outside = observation();
+	const auto initial = actor->getAvailableHealth();
+	int64_t dustRemoved = 0;
+	int64_t stunRemoved = 0;
+	for(const auto & kind : {"graveDust", "stun"})
+	{
+		auto branch = std::make_shared<HypotheticBattle>(environment.get(), parent);
+		spells::BattleCast cast(branch.get(), attackerSideHero, spells::Mode::HERO,
+			SpellID(SpellID::CURE).toSpell());
+		cast.setCureProjectionKind(kind);
+		const spells::Target target{spells::Destination(branch->battleGetUnitByID(actor->unitId()))};
+		const auto mechanics = cast.mechanicsForTarget(target);
+		ASSERT_TRUE(mechanics->canBeCastAt(target));
+		mechanics->castEval(branch->getServerCallback(), target);
+		const auto * patient = branch->battleGetUnitByID(actor->unitId());
+		ASSERT_NE(patient, nullptr);
+		const auto healed = patient->getAvailableHealth() - initial;
+		if(std::string_view(kind) == "graveDust")
+		{
+			dustRemoved = healed;
+			EXPECT_EQ(battle::healingReceivedReduction(*patient), 0);
+			EXPECT_TRUE(newHorizonsStun::isStunned(*patient));
+		}
+		else
+		{
+			stunRemoved = healed;
+			EXPECT_EQ(battle::healingReceivedReduction(*patient), 5000);
+			EXPECT_FALSE(newHorizonsStun::isStunned(*patient));
+		}
+	}
+	EXPECT_GT(dustRemoved, stunRemoved);
+	EXPECT_GT(stunRemoved, 0);
 	EXPECT_EQ(observation(), outside);
 }

@@ -287,9 +287,8 @@ std::vector<Target> canonicalLifeDrainTargets(const Mechanics * spellMechanics, 
 		for(const auto * unit : spellMechanics->battle()->battleGetAllUnits(false))
 		{
 			battleSearch::require(budget, battleSearch::WorkKind::Generation);
-			// Life Drain requires two surviving, targetable stacks. In particular, do
-			// not offer corpses to the healing half of the pair: this spell cannot
-			// restore dead creatures.
+			// Life Drain restores wounds and eligible original casualties on surviving
+			// recipients. A fully destroyed body still requires an explicit remains spell.
 			if(!unit || !unit->alive() || !unit->isValidTarget(false))
 				continue;
 

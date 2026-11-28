@@ -2954,11 +2954,9 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 		auto spellWork = heroSearch.prepareSpell(spell);
 		if(!spellWork) continue;
 		const bool divineMandateFollowup = spellOption.divineMandateFollowup;
-		const auto [maxOvercharge, canUseSelectiveDispel, canUseTemporalField,
-			cureAfflictionChoices, shadowGiftChoices] = heroSpellVariants::prepare(
+		const auto [maxOvercharge, canUseSelectiveDispel, canUseTemporalField, shadowGiftChoices] = heroSpellVariants::prepare(
 				*cb->getBattle(battleID), hero, spell, side);
 		for(const auto shadowGiftSacrificePercent : shadowGiftChoices)
-		for(const auto & [cureAffliction, curePhysicalAffliction] : cureAfflictionChoices)
 		for(const bool massSlow : {false, true})
 		{
 			if(massSlow && !canUseTemporalField)
@@ -2969,8 +2967,6 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 					continue;
 				const std::shared_ptr<CBattleInfoCallback> selectionBoard = hb;
 				spells::BattleCast temp(selectionBoard.get(), hero, spells::Mode::HERO, spell);
-				temp.setCureAffliction(cureAffliction);
-				temp.setCurePhysicalAffliction(curePhysicalAffliction);
 			temp.setMassSlow(massSlow);
 			temp.setShadowGiftSacrificePercent(shadowGiftSacrificePercent);
 			temp.setSelectiveDispel(selectiveDispel);
@@ -2980,8 +2976,6 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 					{
 						if(!spellWork.consumePreparation()) break;
 						spells::BattleCast candidateCast(selectionBoard.get(), hero, spells::Mode::HERO, spell);
-						candidateCast.setCureAffliction(cureAffliction);
-						candidateCast.setCurePhysicalAffliction(curePhysicalAffliction);
 						candidateCast.setOvercharge(overcharge);
 						candidateCast.setMassSlow(massSlow);
 						candidateCast.setShadowGiftSacrificePercent(shadowGiftSacrificePercent);
@@ -3009,8 +3003,6 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 						ps.divineMandateFollowup = divineMandateFollowup;
 						ps.spellOvercharge = overcharge;
 						ps.spellSelectiveDispel = selectiveDispel;
-						ps.spellCureAffliction = cureAffliction;
-						ps.spellCurePhysicalAffliction = curePhysicalAffliction;
 						ps.spellMassSlow = massSlow;
 						ps.spellStormOfDaggers = stormOfDaggers;
 						ps.spellShadowGiftSacrificePercent = shadowGiftSacrificePercent;
@@ -3171,6 +3163,7 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 		}
 	} orderValuation(env.get(), damageCache, hb);
 	heroOrderCandidates::appendOrders(possibleCasts, *cb, battleID, side, mandatoryOrder, orderValuation, admission, heroSearch.orderGenerationBudget());
+	const auto cureOutcomes = heroSpellVariants::expandCureOutcomes(possibleCasts, *battleCallback);
 	LOGFL("Found %d spell-target combinations.", possibleCasts.size());
 	if(possibleCasts.empty())
 		return false;
@@ -3721,7 +3714,7 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 					auto newHealth = unit->getAvailableHealth();
 					auto oldHealth = vstd::find_or(healthOfStack, unit->unitId(), 0); // old health value may not exist for newly summoned units
 					auto original = cb->getBattle(battleID)->battleGetUnitByID(unit->unitId());
-					if(original && heroSpellVariants::recoveredCreatureActivation(ps.spellCurePhysicalAffliction, *original, *unit)
+					if(original && heroSpellVariants::recoveredCreatureActivation(ps.spellCureProjectionKind, *original, *unit)
 						&& state->battleGetActionController(unit) == playerID
 						&& unit->alive() && unit->canMove() && unit->willMove(0))
 					{
@@ -3916,6 +3909,7 @@ bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allow
 
 	LOGFL("Evaluation took %d ms", timer.getDiff());
 
+	heroSpellVariants::combineCureOutcomes(possibleCasts, cureOutcomes);
 	return finishHeroSelection(possibleCasts, noCastBaseline, mandatoryOrder, observer, timing.sink());
 
 	}

@@ -86,6 +86,7 @@ SpellProjection projectSpell(HypotheticBattle & state, const CBattleInfoCallback
 	cast.setSelectiveDispel(candidate.spellSelectiveDispel);
 	cast.setCureAffliction(candidate.spellCureAffliction);
 	cast.setCurePhysicalAffliction(candidate.spellCurePhysicalAffliction);
+	cast.setCureProjectionKind(candidate.spellCureProjectionKind);
 	cast.setMassSlow(candidate.spellMassSlow);
 	cast.setShadowGiftSacrificePercent(candidate.spellShadowGiftSacrificePercent);
 	const bool observing = candidate.spell->getJsonKey() == newHorizonsLifeDrain::SPELL_KEY

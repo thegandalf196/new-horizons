@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/battle/HealingReceipt.h"
 #include "RunicReflectionValue.h"
 #include "AttackPossibility.h"
 #include "BattleEvaluator.h"
@@ -163,7 +164,7 @@ float shareValue(const Share & share, const spells::Mechanics & reflected, const
 			* newHorizonsMagic::lifeDrainHealingPercent(reflected.getHeroCaster()) / 100));
 		auto healed = reflector.acquireState();
 		auto healing = reflected.adjustMetamagicMagnitude(raw, &reflector);
-		healed->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT);
+		healed->heal(healing, battle::livingPermanentHealingLevel(reflector), EHealPower::PERMANENT);
 		value += healthValue(reflector, *healed, reference, board, weights);
 	}
 	return value;

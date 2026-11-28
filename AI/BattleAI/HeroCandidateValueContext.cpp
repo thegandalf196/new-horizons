@@ -22,7 +22,7 @@ auto options(const PossibleSpellcast & c)
 {
 	return std::tuple(c.command, c.focusFire, c.commandTargets,
 		std::bit_cast<uint32_t>(c.commandHeuristicValue), c.spell, c.spellOvercharge,
-		c.spellSelectiveDispel, c.spellCureAffliction, c.spellCurePhysicalAffliction,
+		c.spellSelectiveDispel, c.spellCureAffliction, c.spellCurePhysicalAffliction, c.spellCureProjectionKind,
 		c.spellPurifyChoices, c.spellPurifyPhysicalTargets,
 		std::bit_cast<uint32_t>(c.spellPurifyHeuristicValue), c.spellMassSlow,
 		c.spellShadowGiftSacrificePercent, c.spellStormOfDaggers, c.divineMandateFollowup,

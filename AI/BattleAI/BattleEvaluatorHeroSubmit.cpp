@@ -63,8 +63,6 @@ bool BattleEvaluator::submitHeroAction(const PossibleSpellcast & castToPerform,
 	spellcast.spell = castToPerform.spell->id;
 	spellcast.spellOvercharge = castToPerform.spellOvercharge;
 	spellcast.spellSelectiveDispel = castToPerform.spellSelectiveDispel;
-	spellcast.spellCureAffliction = castToPerform.spellCureAffliction;
-	spellcast.spellCurePhysicalAffliction = castToPerform.spellCurePhysicalAffliction;
 	spellcast.spellPurifyChoices = castToPerform.spellPurifyChoices;
 	spellcast.spellMassSlow = castToPerform.spellMassSlow;
 	spellcast.spellShadowGiftSacrificePercent = castToPerform.spellShadowGiftSacrificePercent;

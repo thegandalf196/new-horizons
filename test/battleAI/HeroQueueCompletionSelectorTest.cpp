@@ -31,14 +31,13 @@ TEST_F(HeroQueueSelectorTest, FrozenNormalQueueSlotPrecedesEnemyAndCureRemainsLe
 	ASSERT_TRUE(attackerSideHero->getSpellsInSpellbook().contains(SpellID::CURE));
 	const auto * spell = SpellID(SpellID::CURE).toSpell();
 	spells::BattleCast cure(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	cure.setCurePhysicalAffliction("frozen");
 	spells::Target target;
 	target.emplace_back(actor);
 	ASSERT_TRUE(spell->battleMechanics(&cure)->canBeCastAt(target));
 	ASSERT_NO_FATAL_FAILURE(characterize(true));
 	if(!callback->heroRequests.empty() && callback->heroRequests.front().spell == SpellID::CURE)
 	{
-		EXPECT_EQ(callback->heroRequests.front().spellCurePhysicalAffliction, "frozen");
+		EXPECT_TRUE(callback->heroRequests.front().spellCurePhysicalAffliction.empty());
 		EXPECT_EQ(callback->heroRequests.front().spellCureAffliction, SpellID::NONE);
 	}
 	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*actor));

@@ -47,6 +47,8 @@ public:
 	bool spellSelectiveDispel = false;
 	SpellID spellCureAffliction = SpellID::NONE;
 	std::string spellCurePhysicalAffliction;
+	/// Internal detached outcome, cleared before ranking or authoritative submission.
+	std::string spellCureProjectionKind;
 	/// Selected source-spell groups for canonical New Horizons Purify. Physical
 	/// Poison is automatic and is tracked separately for detached evaluation.
 	std::vector<std::pair<int32_t, SpellID>> spellPurifyChoices;

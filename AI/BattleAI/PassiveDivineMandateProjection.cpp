@@ -13,6 +13,8 @@
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/CurePhysicalAffliction.h"
+#include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
 
@@ -70,46 +72,62 @@ std::optional<float> projectedValue(const Environment * environment,
 	Workload measured;
 	const auto expected = expectedOneDraw(pool, [&](const auto & spell, const auto & target) -> std::optional<float>
 	{
-		auto state = std::make_shared<HypotheticBattle>(environment, postOrder);
-		const auto * definition = spell.spell.toSpell();
-		const auto action = newHorizonsPassiveDivineMandate::automaticSpellAction(*state,
-			side, spell.spell, target.aimUnitId);
-		spells::BattleCast cast(state.get(), hero, spells::Mode::HERO, definition);
-		cast.setAutomaticHeroCast(receipt);
-		cast.setCureAffliction(action.spellCureAffliction);
-		cast.setCurePhysicalAffliction(action.spellCurePhysicalAffliction);
-		cast.setPurifyChoices(action.spellPurifyChoices);
-		const auto aim = action.getTarget(state.get());
-		const auto mechanics = cast.mechanicsForTarget(aim);
-		if(!mechanics->canBeCastAt(aim)) return std::nullopt;
-		mechanics->castEval(state->getServerCallback(), aim);
-		if(spell.spell == newHorizonsPurify::spellID())
+		const auto * patient = postOrder->battleGetUnitByID(target.aimUnitId);
+		auto kinds = newHorizonsMagic::cureEnabled(postOrder->getBattle()->getMagicRules(), spell.spell)
+			? spells::curePhysical::eligibleKinds(postOrder->getBattle()->getMagicRules(), patient)
+			: std::vector<std::string>{};
+		if(kinds.empty())
+			kinds.emplace_back();
+		double sum = 0;
+		for(const auto & kind : kinds)
 		{
-			const auto resolved = heroSpellProjection::projectAutomaticPurifyEffects(*state, action, hero);
-			if(!resolved) return std::nullopt;
-			auto inspiration = newHorizonsPassiveDivineMandate::inspiringSpeedEffects(*state,
-				side, receipt, *resolved);
-			if(!inspiration.toAdd.empty()) state->getServerCallback()->apply(inspiration);
+			const auto evaluate = [&]() -> std::optional<float>
+			{
+				auto state = std::make_shared<HypotheticBattle>(environment, postOrder);
+				const auto * definition = spell.spell.toSpell();
+				const auto action = newHorizonsPassiveDivineMandate::automaticSpellAction(*state,
+					side, spell.spell, target.aimUnitId);
+				spells::BattleCast cast(state.get(), hero, spells::Mode::HERO, definition);
+				cast.setAutomaticHeroCast(receipt);
+				cast.setCureProjectionKind(kind);
+				cast.setPurifyChoices(action.spellPurifyChoices);
+				const auto aim = action.getTarget(state.get());
+				const auto mechanics = cast.mechanicsForTarget(aim);
+				if(!mechanics->canBeCastAt(aim)) return std::nullopt;
+				mechanics->castEval(state->getServerCallback(), aim);
+				if(spell.spell == newHorizonsPurify::spellID())
+				{
+					const auto resolved = heroSpellProjection::projectAutomaticPurifyEffects(*state, action, hero);
+					if(!resolved) return std::nullopt;
+					auto inspiration = newHorizonsPassiveDivineMandate::inspiringSpeedEffects(*state,
+						side, receipt, *resolved);
+					if(!inspiration.toAdd.empty()) state->getServerCallback()->apply(inspiration);
+				}
+				const auto common = reference.marginal(state, target.recipientUnitIds);
+				if(!common) return std::nullopt;
+				DamageCache cache(&damage);
+				float protection = 0;
+				const auto * family = spell.family.toSpell();
+				if(!family) return std::nullopt;
+				const auto key = family->getJsonKey();
+				// Gale and Guardian physical protection is already repriced by the fixed attacks above.
+				for(const auto id : target.recipientUnitIds)
+				{
+					const auto * before = postOrder->battleGetUnitByID(id);
+					const auto * after = state->battleGetUnitByID(id);
+					if(key == "new-horizons:holyArmor")
+						protection += holyArmorMitigationValue(side, before, after, spell.family,
+							friendlyHealth, magicalThreat, cache, state);
+					else if(key == "new-horizons:divineRetribution")
+						protection += divineRetributionThreatValue(before, after, side, *postOrder, state, spell.family, cache);
+				}
+				return *common + protection * positiveEffectMultiplier;
+			};
+			const auto value = evaluate();
+			if(!value) return std::nullopt;
+			sum += *value;
 		}
-		const auto common = reference.marginal(state, target.recipientUnitIds);
-		if(!common) return std::nullopt;
-		DamageCache cache(&damage);
-		float protection = 0;
-		const auto * family = spell.family.toSpell();
-		if(!family) return std::nullopt;
-		const auto key = family->getJsonKey();
-		// Gale and Guardian physical protection is already repriced by the fixed attacks above.
-		for(const auto id : target.recipientUnitIds)
-		{
-			const auto * before = postOrder->battleGetUnitByID(id);
-			const auto * after = state->battleGetUnitByID(id);
-			if(key == "new-horizons:holyArmor")
-				protection += holyArmorMitigationValue(side, before, after, spell.family,
-					friendlyHealth, magicalThreat, cache, state);
-			else if(key == "new-horizons:divineRetribution")
-				protection += divineRetributionThreatValue(before, after, side, *postOrder, state, spell.family, cache);
-		}
-		return *common + protection * positiveEffectMultiplier;
+		return static_cast<float>(sum / kinds.size());
 	}, &measured);
 	measured.uncertainAutomaticBenefit = uncertain ? 1 : 0;
 	if(workload) *workload = measured;

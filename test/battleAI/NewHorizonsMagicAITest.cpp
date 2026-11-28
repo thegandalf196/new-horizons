@@ -3190,7 +3190,7 @@ TEST_F(NewHorizonsMagicAITest, TemporalFieldAISelectsDistinctMassSlowAndServerAc
 	EXPECT_FALSE(active->hasBonus(slowEffect));
 }
 
-TEST_F(NewHorizonsMagicAITest, CureAISelectsAndSubmitsAValidAfflictionThroughHypotheticalCastEvaluation)
+TEST_F(NewHorizonsMagicAITest, CureAISubmitsOnlyStackAndResolvesSoleAffliction)
 {
 	// Keep current development/perk capture valid while isolating spell value.
 	neutralizeCommandEffects = true;
@@ -3268,7 +3268,8 @@ TEST_F(NewHorizonsMagicAITest, CureAISelectsAndSubmitsAValidAfflictionThroughHyp
 	const auto & action = callback->submitted.front();
 	EXPECT_EQ(action.actionType, EActionType::HERO_SPELL);
 	EXPECT_EQ(action.spell, SpellID::CURE);
-	EXPECT_EQ(action.spellCureAffliction, SpellID::DISEASE);
+	EXPECT_EQ(action.spellCureAffliction, SpellID::NONE);
+	EXPECT_TRUE(action.spellCurePhysicalAffliction.empty());
 	const auto selected = action.getTarget(battle());
 	ASSERT_EQ(selected.size(), 1u);
 	EXPECT_EQ(selected.front().unitValue, wounded);
@@ -3279,8 +3280,8 @@ TEST_F(NewHorizonsMagicAITest, CureAISelectsAndSubmitsAValidAfflictionThroughHyp
 		BonusSourceID(SpellID(SpellID::DISEASE)))));
 	EXPECT_EQ(manaBeforeCast, 1000);
 
-	// The simulated choice must be a valid wire action, and the authoritative
-	// server must remove exactly the selected Disease source group.
+	// The simulated stack choice is a valid wire action. The sole Disease
+	// outcome is certain and is resolved by the authoritative cast.
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeCast - 4);
 	EXPECT_GT(wounded->getAvailableHealth(), healthBeforeCast);
