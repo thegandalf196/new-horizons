@@ -26,6 +26,11 @@ protected:
 	{
 		BattleTestFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// These ranged characterizations use the B7 Ajit policy, authenticated
+		// against 79770173053a2f7487224a7f9e2554866d868e9a. Its gaze opt-in,
+		// creature-line row and absence of prepared/replacement Ajit rows are
+		// unchanged; only B8's new Mutated Brood must be absent from this capture.
+		rules["revisedSpecialties"].Struct().erase("mutatedBrood");
 		if(!captured)
 			rules["additionalSpecialties"].Struct().erase("paralyzingGaze");
 		rules.setOverrideFlag(true);
@@ -46,6 +51,9 @@ protected:
 		source = addStack(BattleSide::ATTACKER, creatureByName(evilEye ? "core:evilEye" : "core:beholder"), BattleHex(3, 5), 1);
 		target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 100);
 		melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(11, 5), 100);
+		ASSERT_FALSE(attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"].Struct().contains("mutatedBrood"));
+		ASSERT_EQ(newHorizonsHeroes::hasParalyzingGaze(attackerSideHero), captured);
+		ASSERT_TRUE(source->isShooter());
 		for(auto * unit : {source, target, melee})
 		{
 			forceMaximumDamage(unit);

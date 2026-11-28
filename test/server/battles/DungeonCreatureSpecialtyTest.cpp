@@ -41,6 +41,16 @@ TEST_F(DungeonCreatureSpecialtyTest, AjitBeholderLineFliesAndReachesWithoutAmmoO
 	EXPECT_FALSE(battle()->battleCanShoot(eye, target->getPosition()));
 	EXPECT_TRUE(battle()->isMeleeAttackPossibleWithLongReach(eye, target));
 	EXPECT_TRUE(newHorizonsParalyzingGaze::qualifiesAttack(*battle(), eye, target, false, true, false));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(eye));
+	const auto health = target->getAvailableHealth();
+	const auto attacks = server.attacks.size();
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(eye, target, eye->getPosition())));
+	EXPECT_LT(target->getAvailableHealth(), health);
+	EXPECT_TRUE(newHorizonsParalyzingGaze::pending(*target));
+	EXPECT_EQ(eye->shots.available(), 0);
+	ASSERT_EQ(server.attacks.size(), attacks + 1);
+	EXPECT_FALSE(server.attacks.back().shot());
 }
 TEST_F(DungeonCreatureSpecialtyTest, HistoricalAjitKeepsRangedGaze)
 {
