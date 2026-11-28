@@ -62,6 +62,7 @@ protected:
 	bool legacy = false;
 	bool preset = false;
 	bool banTarget = false;
+	bool withoutFortressBooks = false;
 	BookRow selected = books.front();
 	CStack * friendly = nullptr;
 	CStack * enemy = nullptr;
@@ -75,6 +76,9 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(withoutFortressBooks)
+			for(const auto * hero : {"core:voy", "core:merist"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 		if(absent)
 		{
 			rules["startingSkills"].Struct().erase("startingBookReplacements");
@@ -389,4 +393,55 @@ TEST_F(NewHorizonsStartingBookReplacementTest, ExistingAiTargetEnumeratorUsesAct
 	}));
 }
 #endif
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, AuthoredVoyLightSpellDoesNotBlockUnrelatedFortressInitialization)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:verdish", "core:protectFire", "new-horizons:regeneration"}));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(spell("new-horizons:regeneration")));
+	const auto & magic = attackerSideHero->getMagicRules();
+	const auto preferred = newHorizonsMagic::preferredSchools(magic, attackerSideHero->getHeroClass()->faction);
+	const auto schools = newHorizonsMagic::spellSchools(magic, spell("new-horizons:heavenlyGale"));
+	EXPECT_TRUE(std::none_of(schools.begin(), schools.end(),
+		[&preferred](SpellSchool school) { return vstd::contains(preferred, school); }));
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, VoyReceivesOnlyHerAuthoredHeavenlyGaleReplacement)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:voy", "core:slow", "new-horizons:heavenlyGale"}));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(spell("new-horizons:heavenlyGale")));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(spell("core:slow")));
+	EXPECT_EQ(newHorizonsHeroes::startingBookReplacement(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getMagicRules(), attackerSideHero->getHeroTypeID(), spell("core:slow")),
+		std::optional<SpellID>(spell("new-horizons:heavenlyGale")));
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, VoyExceptionStillRequiresOrdinaryRosterAndOtherPreferredSchools)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:verdish", "core:protectFire", "new-horizons:regeneration"}));
+	const auto original = attackerSideHero->getSpellsInSpellbook();
+	const auto & rules = attackerSideHero->getPrimaryGrowthRules();
+	for(const auto * field : {"active", "heroAccess"})
+	{
+		auto magic = attackerSideHero->getMagicRules();
+		magic["spells"]["new-horizons:heavenlyGale"][field].Bool() = false;
+		EXPECT_THROW(newHorizonsHeroes::startingBookReplacement(rules, magic,
+			attackerSideHero->getHeroTypeID(), spell("core:protectFire")), std::runtime_error);
+	}
+	auto wrongSchool = attackerSideHero->getMagicRules();
+	wrongSchool["spells"]["new-horizons:regeneration"]["schools"] =
+		wrongSchool["spells"]["new-horizons:heavenlyGale"]["schools"];
+	EXPECT_THROW(newHorizonsHeroes::startingBookReplacement(rules, wrongSchool,
+		attackerSideHero->getHeroTypeID(), spell("core:protectFire")), std::runtime_error);
+	EXPECT_EQ(attackerSideHero->getSpellsInSpellbook(), original);
+}
+
+TEST_F(NewHorizonsStartingBookReplacementTest, HistoricalFortressBooksDoNotAcquireVoyReplacement)
+{
+	withoutFortressBooks = true;
+	ASSERT_NO_FATAL_FAILURE(prepare({"core:voy", "core:slow", "new-horizons:heavenlyGale"}));
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(spell("core:slow")));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(spell("new-horizons:heavenlyGale")));
+	EXPECT_EQ(newHorizonsHeroes::startingBookReplacement(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getMagicRules(), attackerSideHero->getHeroTypeID(), spell("core:slow")), std::nullopt);
 }

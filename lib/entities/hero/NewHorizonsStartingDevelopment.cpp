@@ -273,7 +273,10 @@ std::optional<SpellID> startingBookReplacement(
 			"ordinary captured starting spell roster");
 		const auto preferred = newHorizonsMagic::preferredSchools(magicRules, prototype->heroClass->faction);
 		const auto schools = newHorizonsMagic::spellSchools(magicRules, target);
-		require(std::any_of(schools.begin(), schools.end(),
+		// Voy's authored Wind Witch start explicitly uses Heavenly Gale (Light).
+		// This exception does not broaden Fortress preferences or spell access.
+		const bool authoredOffSchool = key == "core:voy" && row["to"].String() == "new-horizons:heavenlyGale";
+		require(authoredOffSchool || std::any_of(schools.begin(), schools.end(),
 			[&preferred](SpellSchool school) { return vstd::contains(preferred, school); }),
 			"preferred starting spell school");
 	}
