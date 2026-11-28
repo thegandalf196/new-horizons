@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
+#include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/NewHorizonsDungeonCreatureSpecialties.h"
 #include "../../../lib/battle/NewHorizonsCoordinatedMarks.h"
@@ -26,7 +27,8 @@ protected:
 TEST_F(DungeonCreatureSpecialtyTest, AjitBeholderLineFliesAndReachesWithoutAmmoOrRangedPenalty)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:ajit", 10));
-	attackerSideHero->refreshCreatureLineSpecialtyBonuses(true);
+	attackerSideHero->initHero(*gameHandler->randomizer);
+	ASSERT_EQ(attackerSideHero->level, 10);
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * eye = place(BattleSide::ATTACKER, "core:evilEye", BattleHex(4, 5), 20, 1000);
 	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(7, 5), 500, 100);
