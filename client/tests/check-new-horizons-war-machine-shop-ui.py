@@ -88,8 +88,8 @@ def check(source: str, header: str) -> None:
 		"the existing replacement warning is missing")
 	require("buyArtifact(GAME->interface()->cb->getHero(hid), artifactId)" in body,
 		"the purchase does not use the existing authoritative artifact callback")
-	require("artifact->getDescriptionTranslated()" in body,
-		"machine help is missing")
+	require("supportEquipmentPresentation::description(*artifact, hero)" in body,
+		"machine help must quote the visiting hero and offered equipment")
 	require('ImagePath::builtin("newHorizonsOrdersBackground.png")' in source,
 		"the panel does not reuse the continuous New Horizons leather background")
 	require("TransparentFilledRectangle>(Rect(shopLeft, shopTop, shopWidth, shopHeight)" in body,
