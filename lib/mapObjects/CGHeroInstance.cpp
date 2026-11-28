@@ -17,6 +17,7 @@
 #include "../entities/hero/NewHorizonsDreadCavalry.h"
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
 #include "../entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../entities/hero/NewHorizonsCastleSpecialties.h"
 #include "../entities/hero/NewHorizonsRampartSpecialties.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
@@ -2702,7 +2703,7 @@ void CGHeroInstance::levelUp(const std::array<int, GameConstants::PRIMARY_SKILLS
 {
 	lastPrimaryGains = gains;
 	++level;
-	refreshCreatureLineSpecialtyBonuses(false);
+	refreshCreatureLineSpecialtyBonuses(newHorizonsConfluxCombat::passiveBonusesScale(*this));
 	newHorizonsHeroes::refreshLevelScaledSpecialtyBonus(*this);
 	newHorizonsHeroes::learnStormLordSpells(*this);
 	newHorizonsHeroes::learnStonefallSpells(*this);

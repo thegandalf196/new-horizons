@@ -38,6 +38,35 @@ TEST_F(ConfluxCombatSpecialtyTest, AvleesGiftProtectsOnlyPixieLineAndKeepsPrecis
 	EXPECT_NEAR(newHorizonsConfluxCombat::damageMultiplier(*battle(), BattleAttackInfo(sprite, enemy, 0, false)), 1.195, 1e-12);
 	EXPECT_DOUBLE_EQ(newHorizonsConfluxCombat::damageMultiplier(*battle(), BattleAttackInfo(air, enemy, 0, false)), 1.0);
 }
+TEST_F(ConfluxCombatSpecialtyTest, ActualLevelUpRefreshesOneCurrentConfluxFamilyBundle)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ciele", 9));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * sprite = place(BattleSide::ATTACKER, "core:sprite", BattleHex(3, 5), 50, 1000);
+	ASSERT_NE(sprite, nullptr);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1800);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 1);
+	attackerSideHero->levelUp({0, 0, 0, 0});
+	EXPECT_EQ(attackerSideHero->level, 10);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1900);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 2);
+	attackerSideHero->levelUp({0, 0, 0, 0});
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 2000);
+}
+TEST_F(ConfluxCombatSpecialtyTest, HistoricalLevelUpDoesNotCreateTheCurrentConfluxFamily)
+{
+	stripped = {"avleesGift"};
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ciele", 9));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * sprite = place(BattleSide::ATTACKER, "core:sprite", BattleHex(3, 5), 50, 1000);
+	ASSERT_NE(sprite, nullptr);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 0);
+	attackerSideHero->levelUp({0, 0, 0, 0});
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 0);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 0);
+}
 TEST_F(ConfluxCombatSpecialtyTest, InteusGivesFirebirdsOneNativeRebirthAndImprovesPhoenixShare)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:inteus", 20));

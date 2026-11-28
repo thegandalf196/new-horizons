@@ -250,7 +250,8 @@ void refreshLevelScaledSpecialtyBonus(CGHeroInstance & hero)
 {
 	if(newHorizonsConfluxCombat::passiveBonusesScale(hero))
 	{
-		hero.refreshCreatureLineSpecialtyBonuses(true);
+		// The owning hero's level-up reconciles this complete creature family,
+		// including generic creature-line markers, through its private refresh.
 		return;
 	}
 	const bool bloodScentScaling = bloodScentUsesPermille(hero);
