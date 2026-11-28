@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "BattleActionsController.h"
+#include "TentRiderPresentation.h"
 #include "BattleMovementPreview.h"
 #include "BattlePointBlankPresentation.h"
 
@@ -3425,6 +3426,7 @@ std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattle
 				restoration.replaceRawString(std::to_string(preview.restoredCount));
 				text += " " + restoration.toString(&GAME->translator());
 			}
+			text += tentRiderPresentation::preview(*owner.getBattle(), healer, targetStack);
 			return text;
 		}
 
