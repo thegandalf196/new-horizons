@@ -4,6 +4,7 @@
 #include "NewHorizonsStrongholdSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRevisedSpecialties.h"
+#include "NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -95,11 +96,15 @@ bool strongholdAdventurePresentation(const std::string & key, const StrongholdSp
 	return true;
 }
 
-bool strongholdRetainedPresentation(const std::string & key, const JsonNode & development,
+bool strongholdRetainedPresentation(const CHero & hero, const JsonNode & development,
 	int level, SpecialtyPresentation & result)
 {
 	const auto scaling = specialtyLevelScaling(development);
 	if(!scaling)
+		return false;
+	const auto key = hero.getJsonKey();
+	if((key == "core:krellion" || key == "core:vey" || key == "core:jabarkas")
+		&& !resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result))
 		return false;
 	if(key == "core:krellion")
 	{
@@ -154,7 +159,7 @@ bool resolveStrongholdExtendedPresentation(const CHero & hero, const JsonNode & 
 	const auto key = hero.getJsonKey();
 	if(!strongholdCombatPresentation(key, rules, level, result)
 		&& !strongholdAdventurePresentation(key, rules, level, result)
-		&& !strongholdRetainedPresentation(key, development, level, result))
+		&& !strongholdRetainedPresentation(hero, development, level, result))
 		return false;
 	result.summary = result.description;
 	return true;

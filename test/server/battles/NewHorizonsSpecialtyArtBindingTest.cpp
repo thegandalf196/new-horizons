@@ -11,6 +11,7 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/entities/hero/NewHorizonsSpecialtyArtwork.h"
+#include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../../client/windows/HeroSpecialtyPresentation.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -638,4 +639,76 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, SyntheticArmorerIdentityRetainsGeneri
 	EXPECT_EQ(view.name, metadata.name);
 	EXPECT_EQ(view.description, metadata.description);
 	EXPECT_EQ(hero.specialty.toJsonNode(), before);
+}
+
+
+TEST_F(NewHorizonsSpecialtyArtBindingTest, RetainedStrongholdPresentationUsesItsCapturedOrdinaryArtwork)
+{
+	const JsonNode current(JsonPath::builtin("config/newHorizonsHeroes"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	struct RetainedCase
+	{
+		const char * hero;
+		const char * coefficient;
+		const char * artwork;
+		const char * currentName;
+	};
+	for(const auto & row : {
+		RetainedCase{"core:krellion", "ogreBloodlustPolicyVersion", "KrellionOgreBulwark", "Prizefighter's Roar"},
+		RetainedCase{"core:jabarkas", "furyOfTheHordeAttack", "JabarkasCruelVolley", "Fury of the Horde"},
+		RetainedCase{"core:vey", "archshamanSpellMastery", "VeyOgreWarcaller", "Archshaman"}})
+	{
+		SCOPED_TRACE(row.hero);
+		const auto & hero = prototype(row.hero);
+		const auto expectPair = [&](const JsonNode & captured)
+		{
+			const auto before = captured;
+			const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(hero, captured, magic, std::nullopt);
+			const std::string artwork = "newHorizons/heroSpecialties/" + std::string(row.artwork);
+			EXPECT_EQ(metadata.artwork, artwork);
+			EXPECT_EQ(metadata.name, row.currentName);
+			const auto view = heroSpecialtyPresentation(hero, metadata);
+			EXPECT_EQ(view.animation().getOriginalName(), artwork + "/44");
+			EXPECT_EQ(view.animation(true).getOriginalName(), artwork + "/32");
+			EXPECT_EQ(view.frame(), 0u);
+			EXPECT_EQ(captured, before);
+		};
+		expectPair(current);
+		JsonNode zero = current;
+		zero["additionalSpecialties"]["ordinaryCreatureSpecialties"][row.coefficient].Integer() = 0;
+		expectPair(zero);
+
+		// B8 has the same retained ordinary opt-ins and level-scaling rule,
+		// but none of B9's new specialty rows or Terek's new starting book.
+		JsonNode beforeStronghold = current;
+		for(const char * key : {"staffbreaker", "battleHungry", "vendetta", "strongman",
+			"spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"})
+			beforeStronghold["revisedSpecialties"].Struct().erase(key);
+		beforeStronghold["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
+		expectPair(beforeStronghold);
+
+		// Earlier, unscaled captures retain the exact ordinary identity and text.
+		JsonNode unscaled = beforeStronghold;
+		unscaled["revisedSpecialties"].Struct().erase("levelScaling");
+		newHorizonsHeroes::SpecialtyPresentation expected;
+		ASSERT_TRUE(newHorizonsHeroes::resolveOrdinaryCreatureSpecialtyPresentation(hero, unscaled, expected));
+		const auto historical = newHorizonsHeroes::resolveSpecialtyPresentation(hero, unscaled, magic, std::nullopt);
+		EXPECT_EQ(historical.name, expected.name);
+		EXPECT_EQ(historical.description, expected.description);
+		EXPECT_EQ(historical.summary, expected.summary);
+		EXPECT_EQ(historical.creature, expected.creature);
+		EXPECT_EQ(historical.artwork, expected.artwork);
+
+		// Removing the own coefficient cannot keep the revised description or art
+		// solely because unrelated level-scaling or other ordinary rows remain.
+		JsonNode omitted = current;
+		omitted["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(row.coefficient);
+		const auto missing = newHorizonsHeroes::resolveSpecialtyPresentation(hero, omitted, magic, std::nullopt);
+		omitted["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+		const auto absent = newHorizonsHeroes::resolveSpecialtyPresentation(hero, omitted, magic, std::nullopt);
+		EXPECT_EQ(missing.name, absent.name);
+		EXPECT_EQ(missing.description, absent.description);
+		EXPECT_EQ(missing.artwork, absent.artwork);
+		EXPECT_NE(missing.artwork, "newHorizons/heroSpecialties/" + std::string(row.artwork));
+	}
 }
