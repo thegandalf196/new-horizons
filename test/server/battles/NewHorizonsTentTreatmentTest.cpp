@@ -134,6 +134,7 @@ protected:
 		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 332);
 		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 166);
 		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 332);
+		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(patients[1], patients[0]), 0);
 	}
 
 	void injure(CStack * patient, int64_t damage)

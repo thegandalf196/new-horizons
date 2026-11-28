@@ -52,22 +52,29 @@ int64_t CBattleInfoCallback::battleGetFirstAidHealingOutput(const battle::Unit *
 int64_t CBattleInfoCallback::battleGetFirstAidCreatureHealingOutput(
 	const battle::Unit * healer, const battle::Unit * target, int treatmentPercent) const
 {
-	if(!healer)
+	if(!healer || !healer->isFirstAidTent())
 		return 0;
-	const auto typed = newHorizonsEquipment::typedTentOutput(battleGetOwnerHero(healer),
-		battleGetActivationOutputPercent(healer) * treatmentPercent / 100, true, target);
-	const auto ordinary = typed.value_or(scaledFirstAidOutput(battleGetFirstAidHealingOutput(healer), treatmentPercent));
-	if(!healer || !target || !target->alive() || !target->isValidTarget()
+	if(!target || !target->alive() || !target->isValidTarget()
 		|| target->isTurret() || target->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		|| !battleMatchActionController(healer, target, true))
 		return battleGetFirstAidHealingOutput(healer);
 	const auto * hero = battleGetOwnerHero(healer);
-	auto specialtyBudget = typed ? ordinary : newHorizonsHeroes::tentCreatureHealingBudget(ordinary, hero);
-	const auto specialty = hero
-		? hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS) : std::nullopt;
-	if(!typed && specialty && target->getSurvivingMissingHealth() > 0)
-		specialtyBudget += newHorizonsHeroes::druidSpecialtyExtra(ordinary,
-			newHorizonsHeroes::druidSpecialtyPercent(hero->level, specialty->restorativeSorceress));
+	const int activationPercent = battleGetActivationOutputPercent(healer);
+	const auto typed = newHorizonsEquipment::typedTentOutput(hero,
+		activationPercent * treatmentPercent / 100, true, target);
+	int64_t specialtyBudget;
+	if(typed)
+		specialtyBudget = *typed;
+	else
+	{
+		const auto ordinary = scaledFirstAidOutput(
+			scaledFirstAidOutput(firstAidHealingBase(hero), activationPercent), treatmentPercent);
+		specialtyBudget = newHorizonsHeroes::tentCreatureHealingBudget(ordinary, hero);
+		if(hero && target->getSurvivingMissingHealth() > 0)
+			if(const auto specialty = hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS))
+				specialtyBudget += newHorizonsHeroes::druidSpecialtyExtra(ordinary,
+					newHorizonsHeroes::druidSpecialtyPercent(hero->level, specialty->restorativeSorceress));
+	}
 	if(newHorizonsEquipment::usesSharedTentTreatment(hero))
 	{
 		const int medic = hero && hero->hasActivePerk("new-horizons:warMachines",
