@@ -89,8 +89,9 @@ void fireShield(const Context & context)
 	int64_t ordinaryRate = 0;
 	std::vector<Bonus> consumed;
 	const auto script = ScriptID(ScriptID::decode("core:fireShield"));
-	for(const auto & bonus : *bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
-		BonusSubtypeID(script))))
+	const auto fireShields = bearer.getUnstackedBonuses(Selector::typeSubtype(BonusType::COMBAT_EVENT_TRIGGER,
+		BonusSubtypeID(script)));
+	for(const auto & bonus : *fireShields)
 	{
 		if(painEquipmentBonus(*bonus))
 		{
