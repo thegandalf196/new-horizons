@@ -70,6 +70,7 @@ class FirstAidTriageTest : public HeroCommandFixture
 protected:
 	void SetUp() override
 	{
+		useRevisedOrders = true; // Current combat environment; spell/specialty captures stay suite-specific.
 		HeroCommandFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires curated New Horizons content";

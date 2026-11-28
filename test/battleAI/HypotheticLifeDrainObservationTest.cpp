@@ -26,6 +26,11 @@ public:
 class HypotheticLifeDrainObservationTest : public HeroCommandFixture
 {
 protected:
+	void SetUp() override
+	{
+		useRevisedOrders = true;
+		HeroCommandFixture::SetUp();
+	}
 	std::unique_ptr<ObservationEnvironment> environment;
 	std::shared_ptr<CPlayerBattleCallback> callback;
 	std::unique_ptr<HypotheticBattle> model;
