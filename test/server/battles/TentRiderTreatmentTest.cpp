@@ -126,13 +126,21 @@ TEST_F(TentRiderTreatmentTest, HealthyHutPatientGetsEquipmentProtectionOutsideSp
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:witchDoctorsHut"));
 	ASSERT_TRUE(treat());
 	EXPECT_EQ(patient->tentRiders.hutReductionBasisPoints, 1520);
-	const auto reduction = patient->getBonusesOfType(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
+	const auto reduction = patient->getBonuses(CSelector([](const Bonus * bonus)
+	{
+		return newHorizonsEquipment::isTentRiderBonus(bonus)
+			&& bonus->type == BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS;
+	}));
 	ASSERT_EQ(reduction->size(), 1u);
 	EXPECT_EQ(reduction->front()->val, 1520);
 	EXPECT_EQ(reduction->front()->source, BonusSource::OTHER);
 	newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, *battle(), *patient, BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_EQ(patient->tentRiders.hutReductionBasisPoints, 0);
-	EXPECT_TRUE(patient->getBonusesOfType(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS)->empty());
+	EXPECT_FALSE(patient->hasBonus(CSelector([](const Bonus * bonus)
+	{
+		return newHorizonsEquipment::isTentRiderBonus(bonus)
+			&& bonus->type == BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS;
+	})));
 }
 
 TEST_F(TentRiderTreatmentTest, HealthySanctuaryPatientGetsResistanceUntilNormalSlot)
@@ -175,13 +183,15 @@ TEST_F(TentRiderTreatmentTest, ReducedTentActivationCannotManufactureFreshTimedR
 TEST_F(TentRiderTreatmentTest, FractionalSanctuaryUsesExactSharedSpellResistanceBasisPoints)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalSanctuary"));
+	const auto before = battle()->battleGetMagicResistanceBasisPoints(patient);
+	ASSERT_LT(before, 6500);
 	auto changed = patient->acquireState();
 	changed->tentRiders = newHorizonsEquipment::tentRiderGrant(FactionID::CONFLUX, 1);
 	publish(*changed);
-	EXPECT_EQ(battle()->battleGetMagicResistanceBasisPoints(patient), 1020);
+	EXPECT_EQ(battle()->battleGetMagicResistanceBasisPoints(patient), before + 1020);
 	spells::BattleCast cast(battle(), defenderSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
 	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&cast);
-	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, patient), 1020);
+	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, patient), before + 1020);
 }
 
 }
