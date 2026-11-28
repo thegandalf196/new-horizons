@@ -457,7 +457,6 @@ set(lib_MAIN_SRCS
 	battle/UnitStateJsonSerialization.cpp
 	battle/UnitStateHealing.cpp
 	battle/CapacityHealingReceipt.cpp
-	battle/HealingPreview.cpp
 	battle/HealingReceipt.cpp
 	battle/HealingPreview.cpp
 	battle/UnitStateCounts.cpp
