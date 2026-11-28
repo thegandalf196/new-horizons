@@ -7466,10 +7466,11 @@
       "sha256": "469faa24340c9571bf37ab6261623fd25a70da3b03c3fa37ed03ad7a96776a7f"
     },
     "lib/combatScripts/nativeEvents/NativeEventCommon.h": {
-      "sha256": "d0017cfa7b2766d447660cb2e1a5187b6e23ede925be8828e0a5002fb8ac0d89",
-      "review": "IR-NH0921-C20-ELEVEN-EXPORTS-MANUAL-20261117",
-      "rationale": "Complete exact73-line header inventory independently inspected: includes, Context aggregate fields, function-pointer alias and free-function declarations only; no handwritten constructor, inline/template body, lambda or function-like macro exists. Complete callable inventory is empty. The sole change adds DLL_LINKAGE to the existing changeUnit declaration, preserving its exact signature. Empty-string default-argument recovery is in a separate declaration; a syntax-only probe gives zero diagnostics and zero callables. Exact coverage only; no body, size, native or future-content approval.",
-      "functions": []
+      "sha256": "8dcb140ab1e5c2f82b9b704c001143073b2a2a1c9c4dcc39944f91f5230fa38d",
+      "review": "IR-NATIVE-HEAL-EXPORT-MANUAL-INVENTORY",
+      "rationale": "Complete exact73-line declaration-only header inventory independently inspected. Context aggregate fields, function-pointer alias and free-function declarations contain no handwritten constructor, inline/template body, lambda or function-like macro; callable inventory remains empty. The sole source change adds DLL_LINKAGE to the existing heal declaration without changing its signature. The maintained parser returns the same empty callable list and inherited missing type identifier on line40 as the preceding header. Exact manual coverage only; no body, size, native or future-content approval.",
+      "functions": [],
+      "previous_review": "IR-NH0921-C20-ELEVEN-EXPORTS-MANUAL-20261117"
     },
     "lib/constants/EntityIdentifiers.h": {
       "functions": [
