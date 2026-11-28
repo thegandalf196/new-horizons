@@ -199,7 +199,10 @@ protected:
 		if(absentStonefallSpecialty)
 		{
 			rules["revisedSpecialties"].Struct().erase("stonefall");
-			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:deemer");
+			// Dungeon book replacements are captured as one complete revision.
+			// Restore the B7 book table, rather than an invalid partial B8 group.
+			for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 		}
 		if(absentCrystallizedManaSpecialty)
 			rules["revisedSpecialties"].Struct().erase("crystallizedMana");
@@ -554,6 +557,8 @@ TEST_F(NewHorizonsStartingDevelopmentTest, DeemerDefaultRetainsAdvancedTrainingA
 	const auto ordinary = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);
 	EXPECT_EQ(actor()->getSightRadius(), ordinary + 5);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::METEOR_SHOWER));
+	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID::LAND_MINE));
+	EXPECT_EQ(newHorizonsHeroes::stonefallDamagePercent(actor()), 0);
 	EXPECT_EQ(actor()->getDamageSpellSpecialtyBonusPercent(SpellID::METEOR_SHOWER), 15);
 }
 
