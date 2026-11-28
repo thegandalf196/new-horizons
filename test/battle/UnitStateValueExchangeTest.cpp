@@ -14,6 +14,7 @@
 #include "mock/mock_UnitInfo.h"
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/UnitStateValueExchange.h"
+#include "../../lib/battle/UnitStateValueSnapshot.h"
 #include "../../lib/battle/StackInitializationReceipts.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
@@ -497,6 +498,47 @@ TEST_F(UnitStateValueExchangeTest, BattleGraphInitializationRetainsDecodedTentRe
 	const battle::StackInitializationReceipts receipts(first);
 	receipts.initialize(first, &firstEnvironment, BattleHex(5, 5));
 	EXPECT_EQ(first.tentRiders, saved);
+}
+
+TEST_F(UnitStateValueExchangeTest, NativeSnapshotOwnsEveryTentRiderValueAfterSourceChanges)
+{
+	first.tentRiders.grovePendingHP = 28;
+	first.tentRiders.wardRemainingHP = 68;
+	first.tentRiders.painReturnBasisPoints = 1900;
+	first.tentRiders.apothecaryBasisPoints = 2200;
+	first.tentRiders.yurtBasisPoints = 1700;
+	first.tentRiders.hutReductionBasisPoints = 1520;
+	first.tentRiders.sanctuaryBasisPoints = 2200;
+	first.tentRiders.outgoingArmed = true;
+	first.tentRiders.normalActivation = true;
+	first.tentRiders.selectedAttack = true;
+	first.tentRiders.primaryTarget = 42;
+	const auto saved = first.save();
+	const auto snapshot = battle::UnitStateValueSnapshot::capture(first);
+	first.tentRiders.clear();
+	ASSERT_TRUE(first.tentRiders.empty());
+	snapshot.restore(first);
+	EXPECT_EQ(first.save(), saved);
+	first.tentRiders.wardRemainingHP = 1;
+	first.tentRiders.primaryTarget = 9;
+	snapshot.restore(first);
+	EXPECT_EQ(first.save(), saved);
+}
+
+TEST_F(UnitStateValueExchangeTest, InvalidTentRiderCaptureCannotReplaceAnEarlierOwnedSnapshot)
+{
+	first.tentRiders.wardRemainingHP = 68;
+	const auto saved = first.save();
+	const auto snapshot = battle::UnitStateValueSnapshot::capture(first);
+	first.tentRiders.sanctuaryBasisPoints = 7501;
+	EXPECT_THROW(battle::UnitStateValueSnapshot::capture(first), std::runtime_error);
+	snapshot.restore(first);
+	EXPECT_EQ(first.save(), saved);
+	first.tentRiders.selectedAttack = true;
+	first.tentRiders.outgoingArmed = false;
+	EXPECT_THROW(battle::UnitStateValueSnapshot::capture(first), std::runtime_error);
+	snapshot.restore(first);
+	EXPECT_EQ(first.save(), saved);
 }
 
 }

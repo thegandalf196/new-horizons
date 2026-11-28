@@ -134,7 +134,12 @@ private:
 		|| std::is_same_v<Value, std::vector<uint32_t>>
 		|| std::is_same_v<Value, ConfusionState> || std::is_same_v<Value, DreadCavalryState>
 		|| std::is_same_v<Value, ForestAmbushState> || std::is_same_v<Value, SylvanAmbushState>
-		|| std::is_same_v<Value, RedemptionShieldState> || std::is_same_v<Value, ArcaneWardShieldState>;
+		|| std::is_same_v<Value, RedemptionShieldState> || std::is_same_v<Value, ArcaneWardShieldState>
+		|| std::is_same_v<Value, TentRiderState>;
+	// All rider fields are scalar values. Future owning/reference members require
+	// a fresh codec review instead of silently extending native snapshot capture.
+	static_assert(std::is_trivially_copyable_v<TentRiderState>
+		&& std::is_nothrow_swappable_v<TentRiderState>);
 
 	template<typename Value> static Value ownedValue(const Value & value)
 	{
@@ -142,6 +147,11 @@ private:
 		return value;
 	}
 	static RedemptionShieldState ownedValue(const RedemptionShieldState & value)
+	{
+		value.validate();
+		return value;
+	}
+	static TentRiderState ownedValue(const TentRiderState & value)
 	{
 		value.validate();
 		return value;
@@ -170,6 +180,10 @@ private:
 		static_assert(auditedValue<Value>);
 	}
 	static void validateRestore(const RedemptionShieldState &, const RedemptionShieldState & value)
+	{
+		value.validate();
+	}
+	static void validateRestore(const TentRiderState &, const TentRiderState & value)
 	{
 		value.validate();
 	}
