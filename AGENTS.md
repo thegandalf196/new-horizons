@@ -236,6 +236,38 @@ worktrees, and selected playable deliveries outside disposable build trees.
 Before removing a build, verify preservation and live process, launcher, and
 worktree references. Never discard unrelated changes or safely running work.
 
+### Disk space during builds and releases
+
+Check the filesystems holding the build, staging area and private project storage
+at session start, before creating a build copy or extracting a package, and after
+each release checkpoint. Use `df -P "$path"` for each location. Include the
+expected size of the next copy or extraction. If usage reaches or is projected
+to reach **80%**, pause space-consuming project jobs at a recoverable checkpoint
+and clean up automatically until usage is **about 65%**. Verify with `df` and
+resume the interrupted work. Keep the before/after readings and recovery
+instructions in private project storage.
+
+1. Inventory project-owned directories with `du -x -h --max-depth=1 "$path"`.
+   Check the active build lock, processes and open files, launcher selections,
+   symlinks and `git worktree list --porcelain` before changing a candidate.
+2. Prefer regenerable compiler objects, precompiled headers, stale compiler
+   cache entries and extracted runtime caches from completed disposable
+   profiles. Verify the source revision, build configuration, rebuild command
+   and packed assets first. Keep at most one inactive warm build for rollback
+   alongside the active build unless a current validation requires another.
+3. Keep the verified shipping archive, checksum manifest and any separately
+   selected playable snapshot. Remove duplicate staging or extraction trees
+   after checking file hashes, modes and symlinks against the archive and
+   preserving any extra evidence. For superseded disposable contract worktrees,
+   verify the exact commit is retained and the tree has no unique changes,
+   untracked inputs or ignored assets before using `git worktree remove`.
+4. Preserve saves, artwork and authoring masters, handoffs, source changes,
+   release evidence, active test inputs and launcher rollback targets. Compress
+   inactive logs losslessly with a verified readback and a recorded restore path.
+   Recheck usage between batches and stop at the target. If project-owned
+   cleanup cannot reach it, report the remaining space requirement before
+   touching unrelated projects, applications or user data.
+
 ## Repository documentation discipline
 
 Follow `docs/NH_DOCUMENTATION_POLICY.md`. Tracked prose must help a human
