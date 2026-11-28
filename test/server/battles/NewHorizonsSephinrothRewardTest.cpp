@@ -105,7 +105,7 @@ TEST_P(SephinrothRewardTest, AcceptedDoubleCastLuckRefundsDetermineActualPostCom
 	EXPECT_GT(bufferAfterFirst, bufferBefore - server.castsOf(SpellID::METEOR_SHOWER).front().announcement.paidHeroManaCost);
 	CMemorySerializer memory;
 	memory.oser & side;
-	SideInBattle restored;
+	SideInBattle restored(gameState().get());
 	memory.iser & restored;
 	EXPECT_EQ(restored.acceptedHeroManaSpent, paid);
 	EXPECT_EQ(restored.acceptedHeroManaRefunded, refunded);
