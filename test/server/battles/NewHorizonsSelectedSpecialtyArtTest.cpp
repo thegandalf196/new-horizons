@@ -183,6 +183,18 @@ TEST_P(NewHorizonsSelectedSpecialtyArtTest, WrongIdentityOrResolvedSkillCannotCl
 	development["revisedSpecialties"].Struct().erase("hardened");
 	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 	const auto & row = selectedArtCases.at(GetParam());
+	if(GetParam() == 1)
+	{
+		// Current Dungeon captures select Running Start, before the legacy skill path.
+		const auto current = resolveSpecialtyPresentation(prototype(row.hero), development, magic, std::nullopt);
+		EXPECT_EQ(current.name, "Running Start");
+		EXPECT_FALSE(current.skill);
+		EXPECT_NE(current.artwork, "newHorizons/heroSpecialties/" + std::string(row.stem));
+		// The changed-skill identity check below belongs to a capture predating it.
+		development["revisedSpecialties"].Struct().erase("runningStart");
+		const auto historical = resolveSpecialtyPresentation(prototype(row.hero), development, magic, std::nullopt);
+		expectSelectedArt(prototype(row.hero), historical, row);
+	}
 	if(GetParam() < 2)
 	{
 		class ChangedSkillPrototype final : public CHero
