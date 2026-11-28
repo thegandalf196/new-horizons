@@ -33,12 +33,14 @@ class HoardedPowerDaily : public TinyMapGameTest
 protected:
 	bool historical = false;
 	Services * gameServices() override { return LIBRARY; }
+	void configurePlayer(PlayerSettings & settings) const override { settings.bonus = PlayerStartingBonus::GOLD; }
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(historical)
 			heroes["revisedSpecialties"].Struct().erase("hoardedPower");
+		heroes.setOverrideFlag(true); // Captured absence replaces the installed row.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));

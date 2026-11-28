@@ -254,6 +254,7 @@ TEST_F(NewHorizonsSpecialtyCapturedPresentationTest, SavedPolicyAbsenceDoesNotRe
 
 TEST_F(NewHorizonsSpecialtyCapturedPresentationTest, NagashShowsBufferCapAndBothHoardedPowerIconSizes)
 {
+	useRevisedOrders = true; // Current specialty metadata requires the current Order policy.
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	const int3 pos{5, 5, 0};
 	builder.size(36, false).playerActive(PlayerColor(0))
