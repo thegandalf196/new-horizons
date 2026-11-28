@@ -85,9 +85,10 @@ TEST_F(StrongholdCombatSpecialtyTest, RetainedCoefficientsAndKrellionMasteryScal
 	auto * ogre = place(BattleSide::ATTACKER, "core:ogre", BattleHex(3, 5), 20, 1000);
 	ASSERT_TRUE(ogre);
 	EXPECT_EQ(newHorizonsAttackControllers::bloodlustLevel(*battle(), *ogre), 3);
-	EXPECT_EQ(newHorizonsHeroes::levelScaledOrdinaryValue(*attackerSideHero, "goblinFrenzyDamagePercent", 50), 63);
-	EXPECT_EQ(newHorizonsHeroes::levelScaledOrdinaryValue(*attackerSideHero, "heavyBatterySiegeTermBonusPercent", 25), 31);
-	EXPECT_EQ(newHorizonsHeroes::levelScaledOrdinaryValue(*attackerSideHero, "stormWingsDefenseIgnorePercent", 25), 34);
+	// Krellion's captured growth never enables another Stronghold hero's row.
+	EXPECT_EQ(newHorizonsHeroes::levelScaledOrdinaryValue(*attackerSideHero, "goblinFrenzyDamagePercent", 50), 50);
+	EXPECT_EQ(newHorizonsHeroes::levelScaledOrdinaryValue(*attackerSideHero, "heavyBatterySiegeTermBonusPercent", 25), 25);
+	EXPECT_EQ(newHorizonsHeroes::levelScaledOrdinaryValue(*attackerSideHero, "stormWingsDefenseIgnorePercent", 25), 25);
 }
 
 TEST_F(StrongholdCombatSpecialtyTest, VendettaScalesAttributedCreatureSpellDamageButNotHeroSpells)

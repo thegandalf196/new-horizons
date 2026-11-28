@@ -167,6 +167,7 @@ set(test_SRCS
 		server/battles/DungeonCreatureSpecialtyTest.cpp
 		server/battles/LongReachRetaliationPreviewTest.cpp
 		server/battles/StrongholdCombatSpecialtyTest.cpp
+		server/battles/StrongholdRetainedGrowthTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
 		server/battles/StaffbreakerCombatTest.cpp
 		server/battles/StrongholdVictoryRewardsTest.cpp
