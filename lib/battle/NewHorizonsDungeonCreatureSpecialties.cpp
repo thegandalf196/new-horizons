@@ -55,6 +55,8 @@ bool mutatedBrood(const CBattleInfoCallback & callback, const battle::Unit & uni
 }
 bool mutatedBrood(const battle::Unit & unit)
 {
+	// Only proven raw-type absence skips the exact family/provenance query.
+	if(!unit.mayHaveBonusType(BonusType::CANNOT_SHOOT)) return false;
 	return beholderFamily(unit) && unit.hasBonus(CSelector([](const Bonus * bonus)
 	{
 		return bonus && bonus->type == BonusType::CANNOT_SHOOT && bonus->source == BonusSource::HERO_SPECIAL

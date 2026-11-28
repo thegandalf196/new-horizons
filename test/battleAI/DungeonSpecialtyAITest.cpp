@@ -6,6 +6,8 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/battle/NewHorizonsDungeonCreatureSpecialties.h"
+#include "../../lib/bonuses/BonusList.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../lib/battle/NewHorizonsSoulChain.h"
 #include "../../lib/spells/CSpell.h"
@@ -134,4 +136,41 @@ TEST_F(DungeonSpecialtyAITest, MutatedBroodForecastUsesLegalNonshootingReachWith
 	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(active, enemy, active->getPosition())));
 	EXPECT_EQ(active->getAvailableHealth(), health);
 }
+
+TEST_F(DungeonSpecialtyAITest, MutatedBroodAmmoQueryTracksRemovedAndRestoredChildMarkers)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ajit", 10, false));
+	attackerSideHero->initHero(*gameHandler->randomizer);
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	active = place(BattleSide::ATTACKER, "core:beholder", BattleHex(5, 5), 30, 1000);
+	enemy = place(BattleSide::DEFENDER, "core:ogre", BattleHex(8, 5), 100, 100);
+	ASSERT_TRUE(active && enemy);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	environment = std::make_shared<heroQueueTest::QueueEnvironment>(gameState());
+	live = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+	parent = std::make_shared<HypotheticBattle>(environment.get(), live);
+	sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	child = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	auto eye = child->getForUpdate(active->unitId());
+	const auto markers = eye->getBonusesOfType(BonusType::CANNOT_SHOOT);
+	std::vector<Bonus> saved;
+	for(const auto & bonus : *markers) saved.push_back(*bonus);
+	ASSERT_FALSE(saved.empty());
+	EXPECT_TRUE(newHorizonsDungeonCreatures::mutatedBrood(*eye));
+	EXPECT_EQ(eye->shots.total(), 0);
+	eye->removeUnitBonus(saved);
+	// An inherited raw marker keeps presence uncertain after its effective removal.
+	EXPECT_TRUE(eye->mayHaveBonusType(BonusType::CANNOT_SHOOT));
+	EXPECT_FALSE(newHorizonsDungeonCreatures::mutatedBrood(*eye));
+	EXPECT_GT(eye->shots.total(), 0);
+	auto restored = std::make_shared<HypotheticBattle>(environment.get(), child);
+	auto restoredEye = restored->getForUpdate(active->unitId());
+	restoredEye->addUnitBonus(saved);
+	EXPECT_TRUE(newHorizonsDungeonCreatures::mutatedBrood(*restoredEye));
+	EXPECT_EQ(restoredEye->shots.total(), 0);
+	EXPECT_EQ(sibling->battleGetUnitByID(active->unitId())->acquireState()->shots.total(), 0);
+	EXPECT_EQ(active->shots.total(), 0);
+	EXPECT_FALSE(newHorizonsDungeonCreatures::mutatedBrood(*parent->battleGetUnitByID(enemy->unitId())));
+}
+
 #endif
