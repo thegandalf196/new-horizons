@@ -87,6 +87,7 @@ private:
 			unit.bulwarkImmovableRound,
 			unit.armorerBastionRound,
 			unit.bulwarkToxicSpinesRound,
+			unit.equipmentPoison,
 			unit.physicalPoisonBaseDamage,
 			unit.physicalPoisonActivationsRemaining,
 			unit.physicalPoisonSourceStackId,

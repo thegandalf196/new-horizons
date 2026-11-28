@@ -436,12 +436,14 @@ set(lib_MAIN_SRCS
 	battle/BattleSpellCastPermissions.cpp
 	battle/BattleMeleeContactGeometry.cpp
 	battle/CartReliquary.cpp
+	battle/NewHorizonsCartPrimaryEffects.cpp
 	battle/NewHorizonsCartEffects.cpp
 	battle/TentRiderState.cpp
 	battle/NewHorizonsTentRiders.cpp
 	battle/NewHorizonsSupportEquipment.cpp
 	battle/NewHorizonsFirstAid.cpp
 	battle/FirstAidTreatment.cpp
+	battle/FirstAidTargeting.cpp
 	battle/VisibleHeroBonusQueries.cpp
 	battle/FocusFireQueries.cpp
 	battle/CBattleInfoEssentials.cpp
@@ -1602,6 +1604,7 @@ set(lib_MAIN_HEADERS
 	battle/HealingReceipt.h
 	battle/HealingPreview.h
 	battle/FirstAidTreatment.h
+	battle/FirstAidTargeting.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h
 	battle/BattleUnitRootOrigin.h

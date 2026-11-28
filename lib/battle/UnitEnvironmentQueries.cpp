@@ -211,7 +211,7 @@ newHorizonsCartEffects::UnitPassives battle::UnitEnvironmentQueries::unitCartPas
 	if(!context.available() || !unit) return {};
 	context.requireSubject(*unit);
 	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
-	if(side == BattleSide::NONE || side != unit->unitSide() || !unit->unitType()
+	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != unit->unitSide() || !unit->unitType()
 		|| unit->isTurret() || unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		|| unit->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
 		|| unit->isClone() || unit->getPhantomInitialIntegrity() > 0)

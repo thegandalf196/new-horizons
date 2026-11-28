@@ -10,6 +10,8 @@
 #include "StdInc.h"
 #include "BattleFortressSpecialties.h"
 #include "../../lib/battle/NewHorizonsEarthsinger.h"
+#include "../../lib/battle/FirstAidTargeting.h"
+#include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
@@ -1453,6 +1455,14 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfFirstAidTent(const CBattleInfo
 				curOwner->valOfBonuses(BonusType::MANUAL_CONTROL, BonusSubtypeID(CreatureID(CreatureID::FIRST_AID_TENT)))));
 		if (!manualControl)
 		{
+			if(newHorizonsEquipment::usesSharedTentTreatment(curOwner))
+			{
+				if(const auto chosen = newHorizonsEquipment::chooseTentTreatment(battle, next))
+					makeAutomaticAction(battle, next, *chosen);
+				else
+					makeStackDoNothing(battle, next);
+				return true;
+			}
 			if(possibleStacks.empty())
 			{
 				BattleAction repair;

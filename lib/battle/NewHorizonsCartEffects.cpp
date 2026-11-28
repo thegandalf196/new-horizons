@@ -27,6 +27,13 @@ bool creature(const battle::Unit * unit)
 		&& !unit->isClone() && unit->getPhantomInitialIntegrity() == 0;
 }
 }
+const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battle::Unit * unit)
+{
+	if(!creature(unit)) return nullptr;
+	const auto * hero = battle.battleGetOwnerHero(unit);
+	return hero && battle.playerToSide(hero->getOwner()) == unit->unitSide()
+		&& battle.battleGetActionController(unit) == hero->getOwner() ? hero : nullptr;
+}
 Profile capture(const CGHeroInstance * hero, int round)
 {
 	return {newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2), siege(hero), round};
@@ -39,21 +46,21 @@ UnitPassives passives(const Profile & profile)
 UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return {};
-	const auto * hero = battle.battleGetOwnerHero(target);
-	if(!hero || battle.battleGetActionController(target) != hero->getOwner()) return {};
+	const auto * hero = commander(battle, target);
+	if(!hero) return {};
 	return passives(capture(hero, battle.battleGetRound()));
 }
 int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting)
 {
 	if(battle.battleGetRound() < 1 || !shooting || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(source)
-		|| source->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+		|| !newHorizonsCombatSkills::isPhysicalAttackDamage(source, true, false)
 		|| source->hasBonusOfType(BonusType::NO_LUCK) || source->hasBonusOfType(BonusType::MAX_LUCK))
 		return 0;
 	const auto side = battle.playerToSide(battle.battleGetActionController(source));
-	if(side == BattleSide::NONE || side != source->unitSide()
+	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != source->unitSide()
 		|| battle.getBattle()->getCartEffectState(side).quiverRound == battle.battleGetRound())
 		return 0;
-	const auto * hero = battle.battleGetOwnerHero(source);
+	const auto * hero = commander(battle, source);
 	return equipped(hero, FactionID::RAMPART) ? quiverLuck(siege(hero)) : 0;
 }
 int siege(const CGHeroInstance * hero)
@@ -92,13 +99,13 @@ int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo
 	if(!attack.shooting || !attack.physicalDamage || attack.secondaryAttack
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
 		return 0;
-	const auto * hero = battle.battleGetOwnerHero(attack.attacker);
+	const auto * hero = commander(battle, attack.attacker);
 	return equipped(hero, FactionID::DUNGEON) ? obeliskBasisPoints(siege(hero)) : 0;
 }
 int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return 0;
-	const auto * hero = battle.battleGetOwnerHero(target);
+	const auto * hero = commander(battle, target);
 	return equipped(hero, FactionID::CONFLUX) ? prismBasisPoints(siege(hero)) : 0;
 }
 }

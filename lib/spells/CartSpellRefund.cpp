@@ -16,7 +16,7 @@ void refundPaidSpell(ServerCallback & server, const CBattleInfoCallback & battle
 	int bufferBefore, int temporaryBefore, int64_t preCastBalance)
 {
 	if(paid <= 0 || !equipped(&hero, FactionID::TOWER)
-		|| side == BattleSide::NONE || battle.getBattle()->getSideHero(side) != &hero)
+		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || battle.getBattle()->getSideHero(side) != &hero)
 		return;
 	auto receipt = battle.getBattle()->getCartEffectState(side);
 	if(receipt.capacitorRound == battle.battleGetRound()) return;

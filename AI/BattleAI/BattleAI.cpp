@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/FirstAidTargeting.h"
 #include "SearchBudget.h"
 #include "SearchIncumbent.h"
 #include "RecoverableEvaluation.h"
@@ -140,56 +141,7 @@ BattleAction CBattleAI::useHealingTent(const BattleID & battleID, const CStack *
 			BattleAction::makeHeal(stack, woundHpToStack.rbegin()->second));
 	}
 
-	const auto healingOutput = battle->battleGetFirstAidHealingOutput(stack);
-	if(healingOutput <= 0
-		|| (currentControllerSide != BattleSide::ATTACKER && currentControllerSide != BattleSide::DEFENDER))
-		return defend();
-
-	using HealingRank = std::pair<int64_t, int64_t>;
-	std::optional<std::pair<HealingRank, const CStack *>> bestControllerTarget;
-	std::optional<std::pair<HealingRank, const CStack *>> bestAfflictionTarget;
-	for(const auto * unit : battle->battleGetAllUnits(false))
-	{
-		const auto * target = dynamic_cast<const CStack *>(unit);
-		if(!target || !battle->battleCanHealWithFirstAidTent(stack, target))
-			continue;
-
-		const auto preview = battle->battleGetFirstAidHealingPreview(stack, target);
-		if(preview.totalHealedHP() <= 0)
-			continue;
-
-		const auto missingHealth = std::max<int64_t>(0,
-			target->getMaxHealth() - target->getFirstHPleft());
-		const HealingRank rank{preview.totalHealedHP(), missingHealth};
-		const auto candidate = std::pair{rank, target};
-		if(!bestControllerTarget || candidate.first > bestControllerTarget->first)
-			bestControllerTarget = candidate;
-		if(surgeon && !battle->battleCanRepairWarMachine(stack, target)
-			&& preview.survivorHealedHP > 0 && physicalAfflictions::first(*target)
-			&& (!bestAfflictionTarget || candidate.first > bestAfflictionTarget->first))
-			bestAfflictionTarget = candidate;
-	}
-
-	const auto selected = bestAfflictionTarget ? bestAfflictionTarget : bestControllerTarget;
-	FirstAidStructureRepairPreview structure;
-	for(int i = 0; i < static_cast<int>(EWallPart::PARTS_COUNT); ++i)
-	{
-		const auto candidate = battle->battleGetFirstAidStructureRepairPreview(stack, static_cast<EWallPart>(i));
-		if(candidate.repairedHP() > structure.repairedHP())
-			structure = candidate;
-	}
-	if(structure.repairedHP() > 0 && (!selected || structure.repairedHP() > selected->first.first))
-	{
-		BattleAction repair;
-		repair.actionType = EActionType::STACK_HEAL;
-		repair.side = currentControllerSide;
-		repair.stackNumber = stack->unitId();
-		repair.aimToHex(battle->wallPartToBattleHex(structure.part));
-		return repair;
-	}
-	if(!selected)
-		return defend();
-	return makeActionForUnitSide(BattleAction::makeHeal(stack, selected->second));
+	return newHorizonsEquipment::chooseTentTreatment(*battle, stack).value_or(defend());
 }
 
 void CBattleAI::yourTacticPhase(const BattleID & battleID, int distance)

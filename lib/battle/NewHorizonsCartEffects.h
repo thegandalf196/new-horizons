@@ -7,10 +7,22 @@
 class CBattleInfoCallback;
 class CGHeroInstance;
 struct BattleAttackInfo;
-namespace battle { class Unit; }
+namespace battle { class Unit; class CUnitState; }
 
 namespace newHorizonsCartEffects
 {
+struct PrimaryHit
+{
+	uint32_t source = 0;
+	uint32_t target = 0;
+	int64_t hellforge = 0;
+	int64_t poison = 0;
+};
+DLL_LINKAGE PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, int64_t actualBodyHP);
+DLL_LINKAGE int64_t hellforgeDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t raw);
+DLL_LINKAGE bool applyPoison(battle::CUnitState & target, const PrimaryHit & prepared, PlayerColor sourceOwner);
+
+DLL_LINKAGE const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battle::Unit * unit);
 DLL_LINKAGE Profile capture(const CGHeroInstance * hero, int round);
 DLL_LINKAGE UnitPassives passives(const Profile & profile);
 DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target);
