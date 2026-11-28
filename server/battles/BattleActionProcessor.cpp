@@ -236,7 +236,7 @@ static AttackedTarget unitAboutToBeAttacked(const battle::Unit * unit)
 	AttackedTarget target;
 	target.unit = unit;
 	target.healthBeforeAttack = unit->getAvailableHealth();
-	target.temporaryHealthBeforeAttack = unit->getHealth().getTemporaryHitPoints();
+	target.temporaryHealthBeforeAttack = std::max<int64_t>(0, unit->getAvailableHealth() - unit->getShadowGiftCurrentHealth());
 	return target;
 }
 
@@ -4479,7 +4479,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		? bsa.damageAmount * range.damageBeforeDefense.max / range.damage.max
 		: 0;
 	target.healthBeforeAttack = def->getAvailableHealth();
-	target.temporaryHealthBeforeAttack = def->getHealth().getTemporaryHitPoints();
+	target.temporaryHealthBeforeAttack = std::max<int64_t>(0, def->getAvailableHealth() - def->getShadowGiftCurrentHealth());
 	payload.targets.push_back(target);
 	return range;
 }

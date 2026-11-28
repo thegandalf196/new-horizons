@@ -38,7 +38,10 @@ TEST_P(BodyHealthLossNativeTest, PreparedDamageMatchesActualBodyLedgerWithGuardi
 	state->guardianSpiritHitPoints = 10;
 	state->guardianSpiritRoundsRemaining = 1;
 	const auto bodyBefore = state->getHealth().getCreatureHealthAvailable();
-	const auto temporaryBefore = state->getHealth().getTemporaryHitPoints();
+	const battle::Unit & visible = *state;
+	const auto temporaryBefore = std::max<int64_t>(0, visible.getAvailableHealth() - visible.getShadowGiftCurrentHealth());
+	ASSERT_EQ(temporaryBefore, state->getHealth().getTemporaryHitPoints());
+	ASSERT_EQ(temporaryBefore, 6);
 	BattleStackAttacked hit;
 	hit.damageAmount = 20;
 	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false,
