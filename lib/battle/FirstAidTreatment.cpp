@@ -11,6 +11,8 @@
 #include <set>
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
 #include "../entities/hero/CompiledPerkCatalogue.h"
+#include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/NewHorizonsHerbalSurgeon.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <algorithm>
 #include <array>
@@ -72,16 +74,18 @@ TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent, bool royalSupply, bool halfLiving, int specialtyPercent)
 {
 	if(faction.getNum() < 0 || faction.getNum() >= 9 || siege < 0 || outputPercent < 0 || outputPercent > 100
-		|| specialtyPercent < 0 || specialtyPercent > 50)
+		|| specialtyPercent < 0 || specialtyPercent > 1250)
 		throw std::invalid_argument("Invalid faction Tent output inputs");
 	constexpr std::array<int, 9> bases{40, 35, 32, 28, 30, 30, 42, 38, 34};
 	constexpr std::array<int, 9> slopesTenths{20, 21, 20, 18, 20, 20, 17, 20, 21};
 	const int base = bases.at(faction.getNum());
-	int64_t numerator = (int64_t{base} * 10 + int64_t{slopesTenths.at(faction.getNum())} * siege) * 1000;
+	// Keep direct specialty and Wagon on separate branches until the final floor.
+	int64_t numerator = (int64_t{base} * 10 + int64_t{slopesTenths.at(faction.getNum())} * siege)
+		* 10 * (100 + specialtyPercent);
 	if(royalSupply)
 		numerator += int64_t{base} * (1500LL + 25LL * siege);
-	const int64_t denominator = 10000LL * (halfLiving ? 2 : 1) * 100 * 100;
-	return numerator * outputPercent * (100 + specialtyPercent) / denominator;
+	const int64_t denominator = 10000LL * (halfLiving ? 2 : 1) * 100;
+	return numerator * outputPercent / denominator;
 }
 int64_t tentPoolWithCasualtyBonus(int64_t pool, int64_t survivingWounds, int bonusPercent)
 {
@@ -91,6 +95,15 @@ int64_t tentPoolWithCasualtyBonus(int64_t pool, int64_t survivingWounds, int bon
 	const int64_t extra = remainder / 100 * bonusPercent + remainder % 100 * bonusPercent / 100;
 	return pool > std::numeric_limits<int64_t>::max() - extra
 		? std::numeric_limits<int64_t>::max() : pool + extra;
+}
+int tentDirectTreatmentPercent(const CGHeroInstance * hero, FactionID faction, bool wounded)
+{
+	int percent = newHorizonsHeroes::tentCreatureHealingPercent(hero) + embalmerTreatmentPercent(hero, faction);
+	const auto gem = hero
+		? hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS) : std::nullopt;
+	if(gem && wounded)
+		percent += newHorizonsHeroes::druidSpecialtyPercent(hero->level, gem->restorativeSorceress);
+	return percent;
 }
 std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
 	int outputPercent, bool creatureTreatment, const battle::Unit * target)
@@ -103,9 +116,9 @@ std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
 	const bool supply = creatureTreatment && manufacture(hero, ArtifactPosition::MACH2) == FactionID::CASTLE;
 	const bool half = creatureTreatment && target && faction == FactionID::NECROPOLIS
 		&& !target->hasBonusOfType(BonusType::UNDEAD);
-	const int embalmer = creatureTreatment && faction == FactionID::NECROPOLIS
-		? embalmerTreatmentPercent(hero) : 0;
-	return tentRawTreatment(faction, siege, outputPercent, supply, half, embalmer);
+	const int specialty = creatureTreatment
+		? tentDirectTreatmentPercent(hero, faction, target && target->getSurvivingMissingHealth() > 0) : 0;
+	return tentRawTreatment(faction, siege, outputPercent, supply, half, specialty);
 }
 bool eligibleTentPatient(const CBattleInfoCallback & battle,
 	const battle::Unit * healer, const battle::Unit * patient)

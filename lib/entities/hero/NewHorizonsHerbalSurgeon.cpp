@@ -54,16 +54,18 @@ int herbalSurgeonRegenerationPercent(const CGHeroInstance * hero)
 	const auto rule = hero->compiledDevelopment()->herbalSurgeon;
 	return rule ? scaledPercent(hero->level, rule->regenerationPercentPerLevel, rule->regenerationMaximumPercent) : 0;
 }
+int tentCreatureHealingPercent(const CGHeroInstance * hero)
+{
+	if(!isVerdish(hero))
+		return fieldPhysicianHealingPercent(hero);
+	const auto rule = hero->compiledDevelopment()->herbalSurgeon;
+	return rule ? scaledPercent(hero->level, rule->tentPercentPerLevel, rule->tentMaximumPercent) : 0;
+}
 int64_t tentCreatureHealingBudget(int64_t ordinary, const CGHeroInstance * hero)
 {
 	if(ordinary < 0)
 		throw std::invalid_argument("Negative Tent creature-healing budget");
-	if(!isVerdish(hero))
-		return fieldPhysicianHealing(ordinary, hero);
-	const auto rule = hero->compiledDevelopment()->herbalSurgeon;
-	if(!rule)
-		return ordinary;
-	const auto extra = druidSpecialtyExtra(ordinary, scaledPercent(hero->level, rule->tentPercentPerLevel, rule->tentMaximumPercent));
+	const auto extra = druidSpecialtyExtra(ordinary, tentCreatureHealingPercent(hero));
 	return ordinary > std::numeric_limits<int64_t>::max() - extra
 		? std::numeric_limits<int64_t>::max() : ordinary + extra;
 }

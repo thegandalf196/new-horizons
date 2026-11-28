@@ -62,10 +62,10 @@ int64_t CBattleInfoCallback::battleGetFirstAidCreatureHealingOutput(
 		|| !battleMatchActionController(healer, target, true))
 		return battleGetFirstAidHealingOutput(healer);
 	const auto * hero = battleGetOwnerHero(healer);
-	auto specialtyBudget = newHorizonsHeroes::tentCreatureHealingBudget(ordinary, hero);
+	auto specialtyBudget = typed ? ordinary : newHorizonsHeroes::tentCreatureHealingBudget(ordinary, hero);
 	const auto specialty = hero
 		? hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS) : std::nullopt;
-	if(specialty && target->getSurvivingMissingHealth() > 0)
+	if(!typed && specialty && target->getSurvivingMissingHealth() > 0)
 		specialtyBudget += newHorizonsHeroes::druidSpecialtyExtra(ordinary,
 			newHorizonsHeroes::druidSpecialtyPercent(hero->level, specialty->restorativeSorceress));
 	if(newHorizonsEquipment::usesSharedTentTreatment(hero))

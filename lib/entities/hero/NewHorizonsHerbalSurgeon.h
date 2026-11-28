@@ -22,6 +22,7 @@ struct DLL_LINKAGE HerbalSurgeonRules
 DLL_LINKAGE void validateHerbalSurgeonRow(const JsonNode & table);
 DLL_LINKAGE std::optional<HerbalSurgeonRules> herbalSurgeonRules(const JsonNode & development);
 DLL_LINKAGE int herbalSurgeonRegenerationPercent(const CGHeroInstance * hero);
+DLL_LINKAGE int tentCreatureHealingPercent(const CGHeroInstance * hero);
 DLL_LINKAGE int64_t tentCreatureHealingBudget(int64_t ordinary, const CGHeroInstance * hero);
 /// Explicit zero belongs to the original event and must not be recaptured.
 DLL_LINKAGE int resolveHerbalSurgeonRegenerationPercent(const spells::IBattleCast * event);

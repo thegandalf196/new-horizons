@@ -50,6 +50,16 @@ TEST(TentTreatmentBudget, SupplyUsesSiegeZeroBaseAndReducedActivationBeforeCasua
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(150, 0, 75), 262);
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(75, 30, 75), 108);
 }
+TEST(TentTreatmentBudget, WagonIsIndependentOfDirectSpecialtyBeforeOneFinalFloor)
+{
+	using newHorizonsEquipment::tentRawTreatment;
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 100, true, false, 50), 234);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 100, true, true, 50), 117);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 50, true, false, 50), 117);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 25, true, true, 50), 29);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 25, 25, true, true, 12), 11);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 2147483647, 100, true, false, 50), 6603512264LL);
+}
 class FirstAidTriageTest : public HeroCommandFixture
 {
 protected:
@@ -62,12 +72,23 @@ protected:
 	CStack * tent = nullptr;
 	std::vector<CStack *> patients;
 	bool embalmerPolicy = true;
+	bool herbalPolicy = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(!embalmerPolicy)
 			heroes["revisedSpecialties"].Struct().erase("embalmer");
+		if(herbalPolicy)
+		{
+			auto & recovery = heroes["recoverySpecialties"];
+			recovery["version"].Integer() = 1;
+			auto & herbal = recovery["herbalSurgeon"];
+			herbal["tentPercentPerLevel"].Integer() = 5;
+			herbal["tentMaximumPercent"].Integer() = 100;
+			herbal["regenerationPercentPerLevel"].Integer() = 0;
+			herbal["regenerationMaximumPercent"].Integer() = 0;
+		}
 		heroes.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 	}
@@ -103,6 +124,18 @@ protected:
 		std::ranges::sort(patients, [](const CStack * left, const CStack * right) { return left->unitId() < right->unitId(); });
 		beginCombat();
 	}
+	void checkWagonDirectSpecialty(const char * heroID)
+	{
+		ASSERT_NO_FATAL_FAILURE(prepare(false, false, heroID, "new-horizons:hospitallerPavilion"));
+		attackerSideHero->level = 20;
+		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
+		injure(patients[0], 100);
+		EXPECT_EQ(newHorizonsEquipment::tentDirectTreatmentPercent(attackerSideHero, FactionID::CASTLE, true), 100);
+		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 332);
+		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 166);
+		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 332);
+	}
+
 	void injure(CStack * patient, int64_t damage)
 	{
 		auto changed = patient->acquireState();
@@ -260,4 +293,28 @@ TEST_F(FirstAidTriageTest, VulnaviaMedicAndTriageShareCapturedSpecialtyWithoutRe
 	EXPECT_EQ(patients[2]->getAvailableHealth(), thirdBefore);
 }
 
+}
+
+TEST_F(FirstAidTriageTest, RionDoesNotMultiplyRoyalWagonContribution)
+{
+	checkWagonDirectSpecialty("core:rion");
+}
+TEST_F(FirstAidTriageTest, GemDoesNotMultiplyRoyalWagonContribution)
+{
+	checkWagonDirectSpecialty("core:gem");
+}
+TEST_F(FirstAidTriageTest, CapturedVerdishDoesNotMultiplyRoyalWagonContribution)
+{
+	herbalPolicy = true;
+	checkWagonDirectSpecialty("core:verdish");
+}
+TEST_F(FirstAidTriageTest, VulnaviaAndRoyalWagonUseIndependentContributions)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:embalmersPavilion", "core:boneDragon"));
+	attackerSideHero->level = 21;
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
+	injure(patients[0], 100);
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 234);
+	EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 234);
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 117);
 }
