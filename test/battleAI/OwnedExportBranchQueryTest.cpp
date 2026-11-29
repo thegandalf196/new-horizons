@@ -29,9 +29,16 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	captureOwned();
 	ASSERT_NO_FATAL_FAILURE(startOwned());
 	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), known);
-	const auto * lazy = known->battleGetUnitByID(braced->unitId());
+	const auto * lazy = seed->battleGetUnitByID(braced->unitId());
 	ASSERT_EQ(dynamic_cast<const StackWithBonuses *>(lazy), nullptr);
-	ASSERT_NE(dynamic_cast<const ProjectedBonusView *>(lazy->getBonusBearer()), nullptr);
+	const auto * provider = dynamic_cast<const ProjectedBonusView *>(lazy->getBonusBearer());
+	ASSERT_NE(provider, nullptr);
+	const auto lazyEffects = provider->sourceLocalSpellEffects();
+	ASSERT_EQ(lazyEffects.size(), 1u);
+	EXPECT_EQ(lazyEffects.front().spellApplicationOrder, 17);
+	const auto * materialized = dynamic_cast<const StackWithBonuses *>(known->battleGetUnitByID(braced->unitId()));
+	ASSERT_NE(materialized, nullptr);
+	ASSERT_EQ(materialized->owner, known.get());
 	const auto own = known->getLocalSpellEffects(incoming->unitId());
 	ASSERT_EQ(own.size(), 1u);
 	EXPECT_EQ(own.front().sid, local.sid);
