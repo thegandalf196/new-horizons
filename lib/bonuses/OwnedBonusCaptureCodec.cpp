@@ -71,6 +71,9 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 		// previous semantic codec deliberately rejects, without new wire fields.
 		profile = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 		break;
+	case Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT:
+		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
+		break;
 	default:
 		throw std::invalid_argument("Unknown owned bonus source epoch");
 	}
@@ -117,6 +120,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 		version = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 	else if(matches(Version::NEW_HORIZONS_CONFLUX_SPECIALTIES))
 		version = Version::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	else if(matches(Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+		version = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 	else throw std::invalid_argument("Unknown or partial owned bonus capture capabilities");
 	return OwnedBonusCaptureCodec(version);
 }

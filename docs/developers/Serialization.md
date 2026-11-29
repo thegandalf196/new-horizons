@@ -2,18 +2,22 @@
 
 ## Current save boundary
 
-The public writer uses format **1176**, `NEW_HORIZONS_ACTIVATION_INPUT_READY`.
-A battle activation first applies its ordinary lifecycle and start effects,
-then an input-only readiness receipt releases the surviving actor to its
-controller. The receipt validates the current actor and activation serial and
-consumes a pending serial once. Replay snapshots retain that scalar so an
-activation boundary never repeats its lifecycle on replay.
+The public writer uses format **1177**, `NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT`.
+It preserves local equipment shops, passive Cart and Tent rider state, and
+spell-effect application chronology. Owned Bonus copies use the 1177 semantic
+codec so chronology survives detached ownership. Earlier writers reject nonzero
+chronology before writing a prefix.
 
-Public readers support formats 1164 through 1174 and 1176. Format 1175 identifies
-a separate equipment layout and is rejected before save, replay-payload or
-connection decoding. Format 1176 contains no equipment fields. A later equipment
-format must explicitly distinguish the 1175 layout from public 1176 when
-implementing compatibility.
+Format 1176, `NEW_HORIZONS_ACTIVATION_INPUT_READY`, makes a battle activation
+first apply its ordinary lifecycle and start effects, then release the surviving
+actor to its controller through an input-only readiness receipt. The receipt
+validates the current actor and activation serial and consumes a pending serial
+once. Replay snapshots retain that scalar so an activation boundary never repeats
+its lifecycle on replay. Format 1176 contains no equipment fields.
+
+Public readers support formats 1164 through 1174, 1176 and 1177. Format 1175
+identifies the separate equipment preview layout and is rejected before save,
+replay-payload or connection decoding.
 
 Consecrated Arms and the replacement Metamagic profile require a new game. The
 minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`. Format
@@ -22,8 +26,8 @@ revised hero rules and starting books, Brissa's awarded Battle-Tested progressio
 spell-learning Gold rewards and Storm Herald's ranged-chain origin metadata.
 Supported older saves retain their captured rules and initialize omitted new state
 to zero or its empty sentinel. Older writers reject captured Conflux rules,
-revised starting books and populated new state before discarding it. Owned Bonus
-copies retain the 1174 semantic codec.
+revised starting books and populated new state before discarding it. Historical
+owned Bonus copies retain their selected semantic codec.
 
 Format 1173, `NEW_HORIZONS_FORTRESS_SPECIALTIES`, captures Fortress hero rules
 and starting books. Its scaled Poison and stronger Cripple effects use existing

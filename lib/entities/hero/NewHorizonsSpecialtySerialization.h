@@ -49,6 +49,7 @@ struct SpecialtySerializationContext
 	bool leadershipEfficiency = false;
 	bool creatureAbilityProvenance = false;
 	bool preciseDamagePremium = false;
+	bool spellGroupChronology = false;
 
 	bool operator==(const SpecialtySerializationContext &) const = default;
 
@@ -56,6 +57,7 @@ struct SpecialtySerializationContext
 	static SpecialtySerializationContext fromHandler(const Handler & h)
 	{
 		SpecialtySerializationContext result;
+		result.spellGroupChronology = h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 		result.preciseDamagePremium = h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
 		result.fortuneAndArcane = h.hasFeature(Handler::Version::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION);
 		result.individualRiders = h.hasFeature(Handler::Version::NEW_HORIZONS_INDIVIDUAL_SPECIALTY_RIDERS);

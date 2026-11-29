@@ -148,6 +148,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_SORCERY_RETIREMENT
 		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	else if(Version::CURRENT == Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)
+		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
@@ -315,7 +317,7 @@ TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDe
 	ASSERT_EQ(revised, passive);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS, revised);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
@@ -348,7 +350,7 @@ TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFrom
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 		capabilities(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)).version(), Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	EXPECT_NE(OwnedBonusCaptureCodec::current().version(), codec.version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
@@ -486,4 +488,39 @@ TEST(OwnedBonusCaptureCodecTest, ConfluxScalingMarkerRequiresItsOwnSemanticEpoch
 		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)), std::runtime_error);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES,
 		current), std::invalid_argument);
+}
+
+
+TEST(OwnedBonusCaptureCodecTest, EquipmentCodecOwnsSpellChronologyAndRejectsMismatchedCapabilities)
+{
+	const auto equipment = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
+	const auto conflux = Version::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	const auto current = capabilities(equipment);
+	ASSERT_TRUE(current.spellGroupChronology);
+	ASSERT_FALSE(capabilities(conflux).spellGroupChronology);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(equipment, current).version(), equipment);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(equipment, capabilities(conflux)), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(conflux, current), std::invalid_argument);
+	auto incomplete = current;
+	incomplete.preciseDamagePremium = false;
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceCapabilities(incomplete), std::invalid_argument);
+
+	auto effect = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::LUCK,
+		BonusSource::SPELL_EFFECT, -1, BonusSourceID());
+	effect->spellApplicationOrder = 17;
+	auto copied = ownedBonusPayloads::copy({effect, effect});
+	ASSERT_EQ(copied->roots().size(), 2u);
+	EXPECT_EQ(copied->roots()[0], copied->roots()[1]);
+	EXPECT_NE(copied->roots()[0], effect);
+	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
+	effect->spellApplicationOrder = 20;
+	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
+	const auto historical = OwnedBonusCaptureCodec::fromSourceEpoch(conflux, capabilities(conflux));
+	EXPECT_THROW(ownedBonusPayloads::copy({effect}, historical), std::runtime_error);
+	CMemorySerializer older;
+	older.oser.version = conflux;
+	EXPECT_THROW(older.oser & *effect, std::runtime_error);
+	EXPECT_TRUE(older.extractBuffer().empty());
+	effect->spellApplicationOrder = 0;
+	EXPECT_NO_THROW(ownedBonusPayloads::copy({effect}, historical));
 }
