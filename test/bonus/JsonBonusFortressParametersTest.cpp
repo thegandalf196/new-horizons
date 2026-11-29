@@ -5,6 +5,7 @@
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/battle/NewHorizonsSpecialtyProcs.h"
 #include "../../lib/json/JsonBonus.h"
+#include "../../lib/combatScripts/NativeJsonParameters.h"
 
 namespace
 {
@@ -98,5 +99,63 @@ TEST(JsonBonusFortressParametersTest, HistoricalStrongAndOrdinaryPoisonStillNeed
 			std::string(stacking) == "new-horizons:broghild:wyvernVenom");
 		EXPECT_EQ(parsed->val, 60);
 		EXPECT_EQ(parsed->turnsRemain, 3);
+	}
+}
+
+TEST(JsonBonusFortressParametersTest, NativeDescriptorBridgePreservesReservedRampWithoutChangingOtherCaptures)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	EXPECT_EQ(nativeRules::capturedParameters(JsonNode(20)).getType(), JsonNode::JsonType::DATA_FLOAT);
+	for(const auto type : {BonusType::POISON, BonusType::STACK_HEALTH})
+		for(const int step : {1, 20, 100})
+		{
+			auto descriptor = poisonJson(type);
+			descriptor["addInfo"].Integer() = step;
+			const auto bonus = nativeRules::bonusFromDescriptor(descriptor);
+			ASSERT_NE(bonus.parameters, nullptr);
+			EXPECT_EQ(bonus.parameters->toNumber(), step);
+			EXPECT_TRUE(newHorizonsSpecialtyProcs::isStrongWyvernPoison(&bonus));
+			const auto saved = bonus.toJsonNode();
+			EXPECT_EQ(saved["addInfo"].getType(), JsonNode::JsonType::DATA_INTEGER);
+			const auto restored = JsonUtils::parseBonus(saved);
+			ASSERT_NE(restored->parameters, nullptr);
+			EXPECT_EQ(restored->parameters->toNumber(), step);
+		}
+}
+
+TEST(JsonBonusFortressParametersTest, NativeDescriptorBridgeRejectsMalformedReservedRamp)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	for(const auto type : {BonusType::POISON, BonusType::STACK_HEALTH})
+	{
+		const auto valid = poisonJson(type);
+		auto malformed = valid;
+		malformed.Struct().erase("addInfo");
+		EXPECT_THROW(nativeRules::bonusFromDescriptor(malformed), std::runtime_error);
+		for(const int step : {0, -1, 101})
+		{
+			malformed = valid;
+			malformed["addInfo"].Integer() = step;
+			EXPECT_THROW(nativeRules::bonusFromDescriptor(malformed), std::runtime_error);
+		}
+		for(const double step : {20.0, 20.5})
+		{
+			malformed = valid;
+			malformed["addInfo"].Float() = step;
+			EXPECT_THROW(nativeRules::bonusFromDescriptor(malformed), std::runtime_error);
+		}
+		malformed = valid;
+		malformed["addInfo"].String() = "20";
+		EXPECT_THROW(nativeRules::bonusFromDescriptor(malformed), std::runtime_error);
+	}
+	auto wrongType = poisonJson();
+	wrongType["type"].String() = "MORALE";
+	EXPECT_THROW(nativeRules::bonusFromDescriptor(wrongType), std::runtime_error);
+	for(const auto field : {"sourceType", "valueType"})
+	{
+		auto descriptor = poisonJson();
+		descriptor[field].String() = std::string(field) == "sourceType" ? "OTHER" : "ADDITIVE_VALUE";
+		const auto bonus = nativeRules::bonusFromDescriptor(descriptor);
+		EXPECT_THROW(newHorizonsSpecialtyProcs::isStrongWyvernPoison(&bonus), std::runtime_error);
 	}
 }
