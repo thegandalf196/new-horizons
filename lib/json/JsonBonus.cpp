@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "JsonBonus.h"
+#include "JsonBonusFortressParameters.h"
 #include "JsonBonusIdentifiers.h"
 
 #include "JsonValidator.h"
@@ -727,13 +728,14 @@ bool JsonUtils::parseBonus(const JsonNode &ability, Bonus *b, const TextIdentifi
 
 	BonusMigration::warnIfRetired(ability, descriptionID);
 
-	LIBRARY->identifiers()->requestIdentifier("bonus", ability["type"], [b, subtypeNode, addinfoNode, hasAddInfo, descriptionID](si32 bonusID)
+	LIBRARY->identifiers()->requestIdentifier("bonus", ability["type"], [b, subtypeNode, addinfoNode, hasAddInfo, descriptionID, stacking = ability["stacking"].String()](si32 bonusID)
 	{
 		b->type = static_cast<BonusType>(bonusID);
 		if(b->type == BonusType::RANDOM_SPELLCASTER && hasAddInfo && addinfoNode.isNull())
 			throw std::runtime_error("RANDOM_SPELLCASTER addInfo requires scalar integer 0 or 1");
 		loadBonusSubtype(b->subtype, b->type, subtypeNode);
-		b->parameters = loadBonusAddInfo(b->type, addinfoNode);
+		b->parameters = JsonBonusFortressParameters::parse(b->type, stacking, addinfoNode);
+		if(!b->parameters) b->parameters = loadBonusAddInfo(b->type, addinfoNode);
 		if (b->type == BonusType::PHYSICAL_AFFLICTION)
 		{
 			if (b->val != 0)
