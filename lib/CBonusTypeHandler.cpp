@@ -74,9 +74,9 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	if(!bearer)
 		throw std::runtime_error("CBonusTypeHandler::bonusToString: invalid bonus system node!"); 
 
-	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER
-		&& bonus->subtype == BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare"))))
+	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
 		if(const auto * stack = dynamic_cast<const CStack *>(bearer); stack && stack->getBattle()
+			&& bonus->subtype == BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare")))
 			&& (!bonus->parameters || bonus->parameters->toCustom<JsonNode>()["situation"].String() != "commander"))
 		{
 			const int chance = newHorizonsHeroes::deathStareChanceBasisPoints(*stack,
