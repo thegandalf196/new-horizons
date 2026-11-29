@@ -310,3 +310,21 @@ TEST(CHealthValueContextTest, CasualtyOnlyRestorationPreservesCapacityWoundsAndE
 		EXPECT_EQ(health.getResurrected(), 2);
 	});
 }
+
+TEST(CHealthValueContextTest, FullOriginalStackKeepsItsExactLedgerWhenHealingRestoresNothing)
+{
+	HealthOwner owner;
+	CHealth native(&owner);
+	native.init();
+	auto projected = CHealth::detached(native, native.valueContext());
+	const auto before = ledger(native);
+	applyBoth(native, projected, [&](CHealth & health)
+	{
+		int64_t amount = 60;
+		const auto result = health.heal(amount, EHealLevel::RESURRECT, EHealPower::PERMANENT);
+		EXPECT_EQ(amount, 0);
+		EXPECT_EQ(result.healedHealthPoints, 0);
+		EXPECT_EQ(result.resurrectedCount, 0);
+		EXPECT_EQ(ledger(health), before);
+	});
+}
