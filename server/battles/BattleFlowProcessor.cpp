@@ -722,8 +722,14 @@ void BattleFlowProcessor::activateNextStack(const CBattleInfoCallback & battle)
 #ifdef NH_CURE_SIMULATION_FIXTURE
 				next = cureFixture::beforeHumanActivation(*gameHandler, battle, *next);
 #endif
-				setActiveStack(battle, next, BattleUnitTurnReason::TURN_QUEUE);
-				if(next->alive())
+				const auto nextId = next->unitId();
+				if(setActiveStack(battle, next, BattleUnitTurnReason::TURN_QUEUE))
+					return;
+				const auto * current = gameHandler->gameState().getBattle(battleID);
+				if(!current || current != originalBattle)
+					return;
+				next = current->battleGetStackByID(nextId, false);
+				if(next && next->alive())
 					break;
 			}
 		}

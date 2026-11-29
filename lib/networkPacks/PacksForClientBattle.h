@@ -739,12 +739,30 @@ struct DLL_LINKAGE BattleSetActiveStack : public CPackForClient
 {
 	BattleID battleID = BattleID::NONE;
 	uint32_t stack = 0;
-	BattleUnitTurnReason reason;
+	BattleUnitTurnReason reason = BattleUnitTurnReason::TURN_QUEUE;
+	bool preparingActivation = false;
+	int32_t readyActivationSerial = -1;
+
+	void validateInputReadiness() const
+	{
+		const bool ready = reason == BattleUnitTurnReason::ACTIVATION_READY;
+		if((ready && (preparingActivation || readyActivationSerial < 0))
+			|| (!ready && readyActivationSerial != -1)
+			|| (preparingActivation && (reason == BattleUnitTurnReason::AUTOMATIC_ACTION
+				|| reason == BattleUnitTurnReason::CRISIS_RESUME)))
+			throw std::runtime_error("Invalid activation input readiness packet");
+	}
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
 	template <typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving)
+			validateInputReadiness();
+		if(h.saving && (preparingActivation || readyActivationSerial != -1
+			|| reason == BattleUnitTurnReason::ACTIVATION_READY)
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
+			throw std::runtime_error("Activation input readiness requires its protocol");
 		if(h.saving && (reason == BattleUnitTurnReason::CRISIS_ORDER || reason == BattleUnitTurnReason::CRISIS_RESUME)
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
 			throw std::runtime_error("Crisis Command anchor requires its protocol");
@@ -757,18 +775,34 @@ struct DLL_LINKAGE BattleSetActiveStack : public CPackForClient
 		if(h.saving && reason == BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_RANGED_FOLLOW_UP))
 			throw std::runtime_error("Can not serialize a ranged attack continuation to an older format");
-		if(reason == BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION
+		if(h.saving && reason == BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_REDUCED_EXTRA_ACTIVATION))
 			throw std::runtime_error("Can not serialize a reduced extra activation to an older format");
 		h & battleID;
 		h & stack;
 		h & reason;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
+		{
+			h & preparingActivation;
+			h & readyActivationSerial;
+		}
+		else if(!h.saving)
+		{
+			preparingActivation = false;
+			readyActivationSerial = -1;
+			if(reason == BattleUnitTurnReason::ACTIVATION_READY)
+				throw std::runtime_error("Old-format activation contains input readiness");
+		}
 		if((reason == BattleUnitTurnReason::CRISIS_ORDER || reason == BattleUnitTurnReason::CRISIS_RESUME)
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND))
 			throw std::runtime_error("Old-format raw activation contains Crisis Command");
 		if(reason == BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_DREAD_CAVALRY))
 			throw std::runtime_error("Old-format raw activation contains Dread Cavalry");
+		if(reason == BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_REDUCED_EXTRA_ACTIVATION))
+			throw std::runtime_error("Old-format raw activation contains reduced extra activation");
+		validateInputReadiness();
 		assert(battleID != BattleID::NONE);
 	}
 };

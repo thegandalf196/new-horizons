@@ -42,5 +42,7 @@ enum class BattleUnitTurnReason : int8_t
 	/// Restores a completed action's actor without input or activation lifecycles.
 	CRISIS_RESUME,
 	/// Optional Dread Cavalry charge within the same Creature Activation.
-	DREAD_CAVALRY_CONTINUATION
+	DREAD_CAVALRY_CONTINUATION,
+	/// Activation effects finished. Input resumes without another lifecycle.
+	ACTIVATION_READY
 };

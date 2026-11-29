@@ -50,6 +50,7 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	std::unique_ptr<BattleLayout> layout;
 	si32 round;
 	si32 activationSerial = 0;
+	int32_t pendingActivationInputSerial = -1;
 	int32_t moraleExtraDamagePercent = 100;
 	SeizeInitiativeState seizeInitiative;
 	JsonNode heroCommandRules;
@@ -634,6 +635,9 @@ public:
 
 	template <typename Handler> void serialize(Handler &h)
 	{
+		if(h.saving && pendingActivationInputSerial >= 0
+			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
+			throw std::runtime_error("Pending activation input requires its format");
 		if(h.saving)
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				getSide(side).leadershipComposition.validateSerialization(
@@ -984,6 +988,13 @@ public:
 			h & activationSerial;
 		else if(!h.saving)
 			activationSerial = 0;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
+			h & pendingActivationInputSerial;
+		else if(!h.saving)
+			pendingActivationInputSerial = -1;
+		if(pendingActivationInputSerial < -1
+			|| (pendingActivationInputSerial >= 0 && pendingActivationInputSerial != activationSerial))
+			throw std::runtime_error("Invalid pending activation input serial");
 		h & activeStack;
 		h & crisisCommand;
 		h & townID;
@@ -1303,6 +1314,9 @@ public:
 	}
 	int32_t getRound() const override;
 	int32_t getActivationSerial() const override { return activationSerial; }
+	int32_t getPendingActivationInputSerial() const { return pendingActivationInputSerial; }
+	void prepareActivationInput();
+	void completeActivationInput(uint32_t unitId, int32_t expectedSerial);
 	int32_t getMoraleExtraDamagePercent() const override { return moraleExtraDamagePercent; }
 
 	const CGTownInstance * getDefendedTown() const override;

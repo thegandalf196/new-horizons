@@ -45,6 +45,9 @@ public:
 	std::vector<RecordedCast> casts;
 	/// Authoritative turn routing and actions, recorded before applying each packet.
 	std::vector<BattleSetActiveStack> stackActivations;
+	/// Input-only completion is separate from logical activation receipts above.
+	std::vector<BattleSetActiveStack> inputReadyActivations;
+	std::vector<int64_t> inputReadyHealth;
 	std::vector<StartAction> startedActions;
 	std::vector<BattleHeroOrderStateChanged> orderStateUpdates;
 	/// Obstacle update receipts in packet order, copied before applying each packet.

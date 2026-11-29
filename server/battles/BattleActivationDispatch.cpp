@@ -52,7 +52,10 @@ bool BattleFlowProcessor::setActiveStack(const CBattleInfoCallback & battle, con
 	sas.battleID = battle.getBattle()->getBattleID();
 	sas.stack = stack->unitId();
 	sas.reason = reason;
+	sas.preparingActivation = reason != BattleUnitTurnReason::AUTOMATIC_ACTION
+		&& reason != BattleUnitTurnReason::CRISIS_RESUME;
 	gameHandler->sendAndApply(sas);
+	const auto preparationSerial = battle.getBattle()->getActivationSerial();
 	if(battle.battleBeginsActivation(stack, reason))
 		battleActivationEffects::apply(gameHandler, battle, stack, reason);
 	{
@@ -111,5 +114,23 @@ bool BattleFlowProcessor::setActiveStack(const CBattleInfoCallback & battle, con
 			ownedPreparationAudit::afterActivation(*gameHandler, *current, *actor);
 	}
 #endif
+
+	const auto * readyBattle = gameHandler->gameState().getBattle(stunBattleID);
+	if(!readyBattle || readyBattle != stunBattleOwner)
+		return true;
+	const auto * readyUnit = readyBattle->battleGetUnitByID(stunUnitID);
+	if(sas.preparingActivation && readyUnit && readyUnit->alive() && !readyUnit->isGhost())
+	{
+		if(readyBattle->activeStack != stunUnitID
+			|| readyBattle->getActivationSerial() != preparationSerial
+			|| readyBattle->getPendingActivationInputSerial() != preparationSerial)
+			return true;
+		BattleSetActiveStack ready;
+		ready.battleID = stunBattleID;
+		ready.stack = stunUnitID;
+		ready.reason = BattleUnitTurnReason::ACTIVATION_READY;
+		ready.readyActivationSerial = preparationSerial;
+		gameHandler->sendAndApply(ready);
+	}
 	return false;
 }

@@ -13,6 +13,9 @@
 #include "../bonuses/BonusSelector.h"
 void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 {
+	if(reason == BattleUnitTurnReason::ACTIVATION_READY)
+		return;
+	pendingActivationInputSerial = -1;
 	retireRelinquishedDreadCavalry(unitId, reason);
 	activeStack = unitId;
 	if(reason == BattleUnitTurnReason::CRISIS_ORDER || reason == BattleUnitTurnReason::CRISIS_RESUME)
@@ -91,4 +94,22 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 			battleGetOwnerHero(st), st, reason));
 
 	st->afterGetsTurn(reason);
+}
+
+
+void BattleInfo::prepareActivationInput()
+{
+	const auto * actor = battleGetUnitByID(activeStack);
+	if(pendingActivationInputSerial >= 0 || !actor || !actor->alive() || actor->isGhost())
+		throw std::runtime_error("Invalid activation input preparation");
+	pendingActivationInputSerial = activationSerial;
+}
+
+void BattleInfo::completeActivationInput(uint32_t unitId, int32_t expectedSerial)
+{
+	const auto * unit = battleGetUnitByID(unitId);
+	if(activeStack != unitId || !unit || !unit->alive() || unit->isGhost()
+		|| expectedSerial != activationSerial || pendingActivationInputSerial != expectedSerial)
+		throw std::runtime_error("Stale activation input readiness");
+	pendingActivationInputSerial = -1;
 }

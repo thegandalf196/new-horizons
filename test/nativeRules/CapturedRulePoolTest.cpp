@@ -147,8 +147,8 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1174);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_ACTIVATION_INPUT_READY);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1176);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_WARCAST), 1168);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH), 1167);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES), 1166);

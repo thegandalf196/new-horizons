@@ -16,7 +16,7 @@ inline constexpr size_t HEADER_SIZE = sizeof(MAGIC) + sizeof(uint32_t);
 /// including the first lobby packet. Both transport implementations use it.
 inline void appendHeader(std::vector<std::byte> & bytes, ESerializationVersion version)
 {
-	if(version < ESerializationVersion::MINIMAL || version > ESerializationVersion::CURRENT)
+	if(!isSupportedNewHorizonsVersion(version))
 		throw std::runtime_error("Incompatible New Horizons protocol version");
 	bytes.insert(bytes.end(), std::begin(MAGIC), std::end(MAGIC));
 	const auto value = static_cast<uint32_t>(version);
@@ -34,9 +34,8 @@ inline void validateHeader(const std::vector<std::byte> & bytes, ESerializationV
 	uint32_t value = 0;
 	for(unsigned index = 0; index < sizeof(uint32_t); ++index)
 		value |= std::to_integer<uint32_t>(bytes[sizeof(MAGIC) + index]) << (index * 8);
-	if(value < static_cast<uint32_t>(ESerializationVersion::MINIMAL)
-		|| value > static_cast<uint32_t>(ESerializationVersion::CURRENT)
-		|| value != static_cast<uint32_t>(expected))
+	if(!isSupportedNewHorizonsVersion(static_cast<ESerializationVersion>(value))
+		|| !isSupportedNewHorizonsVersion(expected) || value != static_cast<uint32_t>(expected))
 		throw std::runtime_error("Incompatible New Horizons protocol version");
 }
 }

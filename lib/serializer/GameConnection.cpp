@@ -144,7 +144,7 @@ void GameConnection::setCallback(IGameInfoCallback & cb)
 
 void GameConnection::setSerializationVersion(ESerializationVersion version)
 {
-	if(version < ESerializationVersion::MINIMAL || version > ESerializationVersion::CURRENT)
+	if(!isSupportedNewHorizonsVersion(version))
 		throw std::runtime_error("Incompatible New Horizons protocol version");
 	std::scoped_lock lock(writeMutex);
 	deserializer->version = version;

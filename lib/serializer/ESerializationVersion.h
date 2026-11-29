@@ -344,7 +344,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_FORTRESS_SPECIALTIES = 1173, // captured Fortress specialties and varied Poison/Cripple status policy
 
 	NEW_HORIZONS_CONFLUX_SPECIALTIES = 1174, // ranged chain origins and Conflux specialty state
-	CURRENT = NEW_HORIZONS_CONFLUX_SPECIALTIES,
+	NEW_HORIZONS_RESERVED_EQUIPMENT = 1175, // divergent equipment layout, unsupported by this writer
+	NEW_HORIZONS_ACTIVATION_INPUT_READY = 1176, // activation preparation and input readiness
+	CURRENT = NEW_HORIZONS_ACTIVATION_INPUT_READY,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY > ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
@@ -698,3 +700,10 @@ static_assert(ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES
 	> ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION, "Reserved specialty profile must follow calibration");
 static_assert(ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY
 	> ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES, "Reserved Quick Study envelope must follow specialties");
+
+/// Public formats skip the distinct equipment preview layout.
+inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)
+{
+	return version >= ESerializationVersion::MINIMAL && version <= ESerializationVersion::CURRENT
+		&& version != ESerializationVersion::NEW_HORIZONS_RESERVED_EQUIPMENT;
+}

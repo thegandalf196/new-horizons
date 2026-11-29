@@ -58,6 +58,9 @@ CLoadFile::CLoadFile(const boost::filesystem::path & fname, IGameInfoCallback * 
 			throw std::runtime_error("Error: too new file format detected in '" + fname.string() + "'!");
 	}
 
+	if(!isSupportedNewHorizonsVersion(serializer.version))
+		throw std::runtime_error("Unsupported New Horizons save layout");
+
 	std::string loaded = SAVEGAME_MAGIC;
 	sfile.read(loaded.data(), SAVEGAME_MAGIC.length());
 	if(loaded != SAVEGAME_MAGIC)

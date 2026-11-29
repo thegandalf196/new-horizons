@@ -7,7 +7,17 @@
 #include "../networkPacks/PacksForClientBattle.h"
 void GameStatePackVisitor::visitBattleSetActiveStack(BattleSetActiveStack & pack)
 {
-	gs.getBattle(pack.battleID)->nextTurn(pack.stack, pack.reason);
+	pack.validateInputReadiness();
+	auto * battle = gs.getBattle(pack.battleID);
+	if(!battle)
+		throw std::runtime_error("Activation references a missing battle");
+	if(pack.reason == BattleUnitTurnReason::ACTIVATION_READY)
+	{
+		battle->completeActivationInput(pack.stack, pack.readyActivationSerial);
+	}
+	battle->nextTurn(pack.stack, pack.reason);
+	if(pack.preparingActivation)
+		battle->prepareActivationInput();
 }
 
 void GameStatePackVisitor::visitEndAction(EndAction & pack)

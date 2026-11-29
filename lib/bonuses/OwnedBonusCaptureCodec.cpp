@@ -62,6 +62,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES:
 		profile = Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES;
 		break;
+	case Version::NEW_HORIZONS_ACTIVATION_INPUT_READY: // Packet and battle scalar only.
 	case Version::NEW_HORIZONS_CONFLUX_SPECIALTIES: // Stronger Prismatic Vanguard values, same wire fields.
 		profile = Version::NEW_HORIZONS_CONFLUX_SPECIALTIES;
 		break;

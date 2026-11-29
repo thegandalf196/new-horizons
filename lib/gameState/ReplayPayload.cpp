@@ -12,7 +12,7 @@
 void replayPayload::validateStoredVersion(ESerializationVersion version)
 {
 	if(version != ESerializationVersion::NONE
-		&& (version < ESerializationVersion::MINIMAL || version > ESerializationVersion::CURRENT))
+		&& !isSupportedNewHorizonsVersion(version))
 		throw std::runtime_error("Unsupported replay payload encoding version");
 }
 void replayPayload::requireKnownVersion(ESerializationVersion version)

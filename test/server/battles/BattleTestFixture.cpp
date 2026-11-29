@@ -49,7 +49,16 @@ void RecordingGameServer::applyPack(CPackForClient & pack)
 void RecordingGameServer::record(CPackForClient & pack)
 {
 	if(const auto * activation = dynamic_cast<const BattleSetActiveStack *>(&pack))
-		stackActivations.push_back(*activation);
+	{
+		if(activation->reason == BattleUnitTurnReason::ACTIVATION_READY)
+		{
+			inputReadyActivations.push_back(*activation);
+			const auto * actor = gameState->getBattle(activation->battleID)->battleGetUnitByID(activation->stack);
+			inputReadyHealth.push_back(actor ? actor->getAvailableHealth() : -1);
+		}
+		else
+			stackActivations.push_back(*activation);
+	}
 
 	if(const auto * action = dynamic_cast<const StartAction *>(&pack))
 		startedActions.push_back(*action);
