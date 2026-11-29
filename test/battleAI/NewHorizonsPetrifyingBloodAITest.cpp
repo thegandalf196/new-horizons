@@ -46,7 +46,7 @@ protected:
 		for(const auto hex : {BattleHex(6, 1), BattleHex(9, 1), BattleHex(6, 3), BattleHex(9, 3), BattleHex(6, 7)})
 			sources.push_back(addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode("core:basilisk")), hex, 100));
 		std::vector<JsonNode> native;
-		for(const auto * source : sources) native.push_back(source->save());
+		for(auto * source : sources) native.push_back(source->save());
 		const auto enemyBefore = enemy->save();
 		const auto serverRng = bytes(*gameHandler->randomizer);
 		const auto gameRng = bytes(dynamic_cast<CRandomGenerator &>(*getRNG()));
