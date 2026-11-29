@@ -27,7 +27,22 @@ class ConfluxRetainedScalingTest : public CastleSpecialtyTest,
 protected:
 	void prepare(int level)
 	{
-		ASSERT_NO_FATAL_FAILURE(specialist(GetParam().hero, level, false));
+		// Capture the map hero's prepared specialty before constructing the battle.
+		const auto type = HeroTypeID(HeroTypeID::decode(GetParam().hero));
+		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+		builder.size(36).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
+			.hero({5, 5, 0}, type, PlayerColor(0)).heroExperience(0)
+			.heroGarrison({{creatureByName(GetParam().creature), 10}})
+			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), PlayerColor(1))
+			.heroGarrison({{creatureByName("core:pikeman"), 10}});
+		startWithMap(std::move(builder));
+		server.gameState = gameState();
+		gameHandler = std::make_shared<CGameHandler>(server, gameState());
+		attackerSideHero = findHeroByOwner(PlayerColor(0));
+		defenderSideHero = findHeroByOwner(PlayerColor(1));
+		ASSERT_TRUE(attackerSideHero && defenderSideHero);
+		ASSERT_EQ(attackerSideHero->getHeroTypeID(), type);
+		attackerSideHero->level = level;
 		ASSERT_NO_FATAL_FAILURE(emptyField());
 		actor = place(BattleSide::ATTACKER, GetParam().creature, BattleHex(4, 5), 100, 1000);
 		ASSERT_TRUE(actor);

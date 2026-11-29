@@ -3,6 +3,7 @@
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../../lib/CPlayerState.h"
+#include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -77,10 +78,11 @@ TEST_F(ConfluxAdventureSpecialties, WiseBenefactorPaysNewDurableKnowledgeOnDayOn
 	gelare->level = 1;
 	const SpellID spell(SpellID::MAGIC_ARROW);
 	gelare->removeSpellFromSpellbook(spell);
-	const auto before = gameState()->getPlayerState(PlayerColor(0))->resources[EGameResID::GOLD];
-	ASSERT_EQ(gameState()->day, 1u);
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
 	CGameHandler handler(server, gameState());
+	handler.onNewTurn();
+	ASSERT_EQ(gameState()->day, 1u);
+	const auto before = gameState()->getPlayerState(PlayerColor(0))->resources[EGameResID::GOLD];
 	handler.changeSpells(gelare, true, {spell});
 	ASSERT_TRUE(gelare->spellbookContainsSpell(spell));
 	const auto expected = 250 * gelare->getSpellLevel(spell.toSpell());
@@ -124,7 +126,11 @@ TEST_F(ConfluxAdventureSpecialties, HistoricalCapturesKeepTheirOldIncomeAndNoPer
 	EXPECT_EQ(newHorizonsHeroes::goldNoseBonusPermille(grindan), 0);
 	EXPECT_EQ(newHorizonsHeroes::wiseBenefactorGold(gelare, *SpellID(SpellID::MAGIC_ARROW).toSpell()), 0);
 	EXPECT_EQ(gelare->dailyIncome()[EGameResID::GOLD], 350);
-	EXPECT_EQ(grindan->dailyIncome()[EGameResID::GOLD], 350);
+	const auto specialtyGold = Selector::typeSubtype(BonusType::GENERATE_RESOURCE, BonusSubtypeID(GameResID(GameResID::GOLD)))
+		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL));
+	EXPECT_EQ(grindan->valOfBonuses(specialtyGold), 350);
+	// This capture keeps Grindan's Basic Estates alongside the historical specialty.
+	EXPECT_EQ(grindan->dailyIncome()[EGameResID::GOLD], 350 + 125);
 }
 
 TEST_F(ConfluxAdventureSpecialties, ForgedLearningRewardRejectsBeforeKnowledgeOrGoldChanges)
