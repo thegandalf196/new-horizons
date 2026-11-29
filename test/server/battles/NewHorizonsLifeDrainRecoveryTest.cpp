@@ -1,24 +1,29 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "NewHorizonsLifeDrainFixture.h"
 
-TEST_F(NewHorizonsLifeDrainTest, TemporaryHealthOnlyDamageProducesNoRecovery)
+namespace
+{
+class NewHorizonsLifeDrainRecoveryTest : public NewHorizonsLifeDrainTest {};
+}
+
+TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthOnlyDamageProducesNoRecovery)
 {
 	checkTemporaryTransfer(500, 0);
 }
-TEST_F(NewHorizonsLifeDrainTest, TemporaryHealthIsExcludedBeforeOrdinaryTransfer)
+TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthIsExcludedBeforeOrdinaryTransfer)
 {
 	checkTemporaryTransfer(100, 63);
 }
-TEST_F(NewHorizonsLifeDrainTest, TemporaryHealthIsExcludedBeforeBloodDrinkerTransfer)
+TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthIsExcludedBeforeBloodDrinkerTransfer)
 {
 	checkTemporaryTransfer(100, 99, true);
 }
 
-TEST_F(NewHorizonsLifeDrainTest, WardAndTemporaryHealthAreEachExcludedOnce)
+TEST_F(NewHorizonsLifeDrainRecoveryTest, WardAndTemporaryHealthAreEachExcludedOnce)
 {
 	checkTemporaryTransfer(100, 33, false, 50);
 }
-TEST_F(NewHorizonsLifeDrainTest, RebirthDoesNotEraseTheAppliedBodyLossReceipt)
+TEST_F(NewHorizonsLifeDrainRecoveryTest, RebirthDoesNotEraseTheAppliedBodyLossReceipt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:angel", 1));
 	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
