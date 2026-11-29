@@ -10,6 +10,7 @@
 #include "../../lib/bonuses/ProjectedBonusView.h"
 #include "../../lib/gameState/GameStatePackVisitor.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+#include <stdexcept>
 
 TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyAndMaterializedUnits)
 {
@@ -49,20 +50,42 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	ASSERT_EQ(auraSource.size(), 1u);
 	EXPECT_EQ(auraSource.front().spellApplicationOrder, 17);
 	ASSERT_NE(known->getForUpdate(incoming->unitId()), nullptr);
+	const auto nativeBefore = gameState()->saveToMemory();
+	const auto rngBefore = projectedHitTest::serialized(*gameHandler->randomizer);
 	Bonus added(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::SPELL_EFFECT,
 		1, BonusSourceID(SpellID(SpellID::BLESS)));
 	added.turnsRemain = 3;
 	SetStackEffect packet;
 	packet.battleID = known->getBattleID();
 	packet.toAdd.emplace_back(incoming->unitId(), std::vector<Bonus>{added});
+	// The private melee-origin slice deliberately excludes spell refresh/control application.
 	BattleStatePackVisitor visitor(*known);
-	ASSERT_NO_THROW(packet.visit(visitor));
-	ASSERT_EQ(packet.toAdd.front().second.front().spellApplicationOrder, 18);
-	const auto changed = known->getLocalSpellEffects(incoming->unitId());
+	EXPECT_THROW(packet.visit(visitor), std::invalid_argument);
+	EXPECT_EQ(known->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	EXPECT_EQ(known->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
+	// Use the ordinary player-view spell callback used by equipment/spell AI for actual publication.
+	auto player = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+	auto ordinary = std::make_shared<HypotheticBattle>(environment.get(), player);
+	ASSERT_FALSE(ordinary->initialExportSubject());
+	ASSERT_NE(ordinary->getForUpdate(incoming->unitId()), nullptr);
+	auto ordinarySibling = std::make_shared<HypotheticBattle>(environment.get(), ordinary);
+	SetStackEffect applied = packet;
+	applied.toAdd.front().second.front() = added; // Reset the failed packet's stamp before normal application.
+	ASSERT_NO_THROW(ordinary->getServerCallback()->apply(applied));
+	ASSERT_EQ(applied.toAdd.front().second.front().spellApplicationOrder, 18);
+	const auto changed = ordinary->getLocalSpellEffects(incoming->unitId());
 	ASSERT_EQ(changed.size(), 2u);
+	EXPECT_TRUE(std::ranges::any_of(changed, [&](const auto & effect)
+	{ return effect.sid == added.sid && effect.spellApplicationOrder == 18; }));
+	EXPECT_TRUE(std::ranges::any_of(changed, [&](const auto & effect)
+	{ return effect.sid == local.sid && effect.spellApplicationOrder == 9; }));
+	EXPECT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	EXPECT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
 	EXPECT_EQ(sibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
 	EXPECT_EQ(battle()->getLocalSpellEffects(incoming->unitId()).size(), 1u);
 	EXPECT_EQ(known->getLocalSpellEffects(braced->unitId()).front().spellApplicationOrder, 17);
+	EXPECT_EQ(gameState()->saveToMemory(), nativeBefore);
+	EXPECT_EQ(projectedHitTest::serialized(*gameHandler->randomizer), rngBefore);
 }
 
 TEST_F(OwnedExportMeleeTest, DirectScalarMovementUsesCurrentCanonicalPositionNotAStaleArenaMirror)
