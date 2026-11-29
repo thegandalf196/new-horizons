@@ -1205,6 +1205,7 @@ set(test_HEADERS
 		battleAI/BattlecraftFutureBoundaryFixture.h
 		battleAI/OwnedExportMeleeFixture.h
 		battleAI/ProjectedTargetHitFixture.h
+		battleAI/ScopedDamageCalculatorRegistry.h
 
 		map/MapComparer.h
 

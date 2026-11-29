@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "ProjectedTargetHitFixture.h"
+#include "ScopedDamageCalculatorRegistry.h"
 #include "../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../lib/CRandomGenerator.h"
 #include "../../lib/GameLibrary.h"
@@ -44,58 +45,7 @@ public:
 	}
 	void clear() { calls.clear(); queries = 0; }
 };
-class CalculatorFactory final : public IScriptFactory
-{
-	std::shared_ptr<IDamageCalculatorScript> calculator;
-public:
-	explicit CalculatorFactory(std::shared_ptr<IDamageCalculatorScript> calculator)
-		: calculator(std::move(calculator)) {}
-	void initialize(const ScriptTypeDescription &) override {}
-	std::shared_ptr<IDamageCalculatorScript> createDamageCalculatorScript(const std::string &) const override { return calculator; }
-	std::shared_ptr<ICombatEventScript> createCombatEventScript(const std::string &) const override { return nullptr; }
-	std::shared_ptr<spells::effects::Effect> createSpellEffect(const std::string &) const override { return nullptr; }
-};
-
-// Serial fixture only. Queries use an exact identifier clone. Mock registration
-// uses fresh LOADING storage, then restores the clone before any damage query.
-// Exact original owners survive until restored, including on assertion/throw.
-class ScopedCalculatorRegistry
-{
-	GameLibrary * library = LIBRARY;
-	std::unique_ptr<CIdentifierStorage> identifiers;
-	std::unique_ptr<ScriptHandler> scripts;
-public:
-	ScopedCalculatorRegistry()
-	{
-		auto isolatedIdentifiers = std::make_unique<CIdentifierStorage>(*library->identifiersHandler);
-		auto isolatedScripts = std::make_unique<ScriptHandler>();
-		identifiers = std::move(library->identifiersHandler);
-		scripts = std::move(library->scriptTypeHandler);
-		library->identifiersHandler = std::move(isolatedIdentifiers);
-		library->scriptTypeHandler = std::move(isolatedScripts);
-	}
-	~ScopedCalculatorRegistry()
-	{
-		library->scriptTypeHandler = std::move(scripts);
-		library->identifiersHandler = std::move(identifiers);
-	}
-	ScopedCalculatorRegistry(const ScopedCalculatorRegistry &) = delete;
-	ScopedCalculatorRegistry & operator=(const ScopedCalculatorRegistry &) = delete;
-	const IDamageCalculatorScript * ordinary() const { return scripts->getDamageCalculator(); }
-	void install(const std::shared_ptr<RecordingCalculator> & calculator)
-	{
-		library->scriptTypeHandler->registerFactory(std::make_shared<CalculatorFactory>(calculator));
-		auto registrationIdentifiers = std::make_unique<CIdentifierStorage>();
-		auto queryIdentifiers = std::move(library->identifiersHandler);
-		auto restore = vstd::makeScopeGuard([&]() { library->identifiersHandler = std::move(queryIdentifiers); });
-		library->identifiersHandler = std::move(registrationIdentifiers);
-		JsonNode descriptor;
-		descriptor["script"].String() = "fixtureTerminalPressureCalculator";
-		descriptor["implements"].String() = "damageCalculator";
-		descriptor["priority"].Integer() = 0;
-		library->scriptTypeHandler->loadObject("core", "fixtureTerminalPressureCalculator", descriptor);
-	}
-};
+using damageCalculatorTest::ScopedCalculatorRegistry;
 
 
 struct PayloadFields
