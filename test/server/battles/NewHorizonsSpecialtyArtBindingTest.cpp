@@ -168,6 +168,21 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, HistoricalDaremythKeepsHasteSuccessor
 	EXPECT_EQ(view.frame(), SpellID(SpellID::HASTE).toSpell()->getIconIndex());
 }
 
+TEST_F(NewHorizonsSpecialtyArtBindingTest, FortressScalingKeepsGerwulfsCapturedOrdinaryArtwork)
+{
+	const JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(
+		prototype("core:gerwulf"), development, magic, CreatureID(CreatureID::BALLISTA));
+	EXPECT_EQ(metadata.name, "Trapping Shot");
+	ASSERT_TRUE(metadata.artwork);
+	EXPECT_EQ(*metadata.artwork, "newHorizons/heroSpecialties/GerwulfFieldMaintenance");
+	EXPECT_EQ(metadata.creature, CreatureID(CreatureID::BALLISTA));
+	const auto view = heroSpecialtyPresentation(prototype("core:gerwulf"), metadata);
+	EXPECT_EQ(view.animation().getOriginalName(), "newHorizons/heroSpecialties/GerwulfFieldMaintenance/44");
+	EXPECT_EQ(view.animation(true).getOriginalName(), "newHorizons/heroSpecialties/GerwulfFieldMaintenance/32");
+}
+
 TEST_F(NewHorizonsSpecialtyArtBindingTest, CreatureArtRequiresMatchingConvertedTargetAndPolicy)
 {
 	const JsonNode development = historicalCreatureLineRules();

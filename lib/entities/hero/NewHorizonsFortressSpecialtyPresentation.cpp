@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsFortressSpecialtyPresentation.h"
 #include "NewHorizonsFortressSpecialties.h"
+#include "NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -105,9 +106,10 @@ bool fortressAdventurePresentation(const std::string & key, const FortressSpecia
 	return true;
 }
 
-bool fortressRetainedPresentation(const std::string & key, const FortressSpecialtyRules & rules,
+bool fortressRetainedPresentation(const CHero & hero, const JsonNode & development, const FortressSpecialtyRules & rules,
 	int level, SpecialtyPresentation & result)
 {
+	const auto key = hero.getJsonKey();
 	if(key == "core:wystan" && rules.marshSharpshooter)
 	{
 		result.name = "Marsh Sharpshooter";
@@ -126,6 +128,8 @@ bool fortressRetainedPresentation(const std::string & key, const FortressSpecial
 	}
 	else if(key == "core:gerwulf" && rules.levelScaling)
 	{
+		if(!resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result))
+			return false;
 		result.name = "Trapping Shot";
 		result.creature = CreatureID::BALLISTA;
 		result.description = "Damaging Ballista hits Cripple the target by -" + std::to_string(std::min(5, 3 + level / 10))
@@ -146,7 +150,7 @@ bool resolveFortressSpecialtyPresentation(const CHero & hero, const JsonNode & d
 	const auto key = hero.getJsonKey();
 	if(!fortressCombatPresentation(key, rules, level, result)
 		&& !fortressAdventurePresentation(key, rules, level, result)
-		&& !fortressRetainedPresentation(key, rules, level, result))
+		&& !fortressRetainedPresentation(hero, development, rules, level, result))
 		return false;
 	result.summary = result.description;
 	return true;

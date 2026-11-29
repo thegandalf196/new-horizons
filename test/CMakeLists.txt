@@ -406,6 +406,7 @@ set(test_SRCS
 		bonus/BonusStatusTagsTest.cpp
 		bonus/BuiltinBonusIdentityTest.cpp
 		bonus/JsonBonusSelectorTest.cpp
+		bonus/JsonBonusFortressParametersTest.cpp
 		bonus/NewHorizonsUnstackedBonusTest.cpp
 		bonus/NewHorizonsCreatureProbabilityTest.cpp
 
