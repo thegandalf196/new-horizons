@@ -291,6 +291,7 @@ protected:
 	struct MirrorScenario
 	{
 		bool mirror = false;
+		bool reciprocalMirror = false;
 		std::optional<bool> originalResistance = std::nullopt;
 		bool friendlyResistance = false;
 		std::optional<bool> redirectedResistance = std::nullopt;
@@ -349,6 +350,12 @@ protected:
 		ASSERT_EQ(enemy->magicResistance(), scenario.originalResistance ? 75 : 0);
 		ASSERT_EQ(otherEnemy->magicResistance(), 0);
 		ASSERT_FALSE(friendly->hasBonusOfType(BonusType::MAGIC_MIRROR));
+		if(scenario.reciprocalMirror)
+		{
+			ASSERT_TRUE(scenario.mirror);
+			friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+				BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
+		}
 		ASSERT_EQ(battle()->battleGetOwner(friendly), PlayerColor(0));
 		ASSERT_EQ(battle()->battleGetOwner(enemy), PlayerColor(1));
 		if(scenario.hypnotizedLegs)

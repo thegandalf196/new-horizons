@@ -233,8 +233,48 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 		if(!original)
 			continue;
 		Target aim = storm ? Target{Destination(original)} : target;
+		if(!storm && isReflected(server, original, rng))
+		{
+			// Life Drain redirects its entire ordered relationship, once. The
+			// origin still owns potency, payment, Luck and the completion receipt.
+			const auto * redirected = getRandomUnitForOwner(rng, getCasterColor());
+			if(!redirected)
+				throw std::runtime_error("Failed to find Life Drain reflection recipient");
+			mode = Mode::MAGIC_MIRROR;
+			aim = {Destination(redirected), Destination(original)};
+			sc.reflectedCres.insert(original->unitId());
+			sc.tile = redirected->getPosition();
+
+			// The healing leg never resists. Roll only the newly chosen hostile
+			// damage recipient, with the normal precise resistance sample policy.
+			resistanceRolls.clear();
+			resistantUnitIds.clear();
+			const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, redirected);
+			const bool precise = bp % 100 != 0
+				|| newHorizonsEquipment::tentRiders(*redirected).sanctuaryBasisPoints > 0;
+			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
+				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
+			resistanceRolls.push_back({redirected->unitId(), bp, sample.resists(bp), false, sample});
+			if(sample.resists(bp))
+				resistantUnitIds.insert(redirected->unitId());
+			if(!isReceptive(redirected) || wouldResist(redirected))
+			{
+				sc.resistedCres.insert(redirected->unitId());
+				continue; // No damage means no dependent recovery.
+			}
+		}
 		const auto * damageTarget = aim.front().unitValue;
 		effectsToApply = effects->prepare(this, aim, transformSpellTarget(aim));
+		if(!storm && wouldResist(damageTarget))
+		{
+			sc.resistedCres.insert(damageTarget->unitId());
+			recordResistanceShares(effectsToApply);
+			for(auto & effect : effectsToApply)
+				vstd::erase_if(effect.second, [damageTarget](const Destination & destination)
+				{
+					return destination.unitValue == damageTarget;
+				});
+		}
 		const auto recipients = collectTargets();
 		for(const auto * unit : recipients)
 			if(!vstd::contains(affectedUnits, unit))

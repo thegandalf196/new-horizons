@@ -271,6 +271,11 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionRedirectPreservesOrderedDamageH
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true}));
 }
 
+TEST_F(NewHorizonsLifeDrainTest, ReciprocalMirrorRedirectsLifeDrainOnlyOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .reciprocalMirror = true}));
+}
+
 TEST_F(NewHorizonsLifeDrainTest, MirrorCharacterizationSeventyFivePercentResistanceRejectsDamageAndDependentHeal)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true}));
