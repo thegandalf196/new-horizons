@@ -183,6 +183,8 @@ TEST_F(ActivationInputReadyTest, PendingSnapshotKeepsExactlyOneInputCompletion)
 	descriptors.iser.cb = &restoredWorld;
 	auto restored = std::make_unique<BattleInfo>(&restoredWorld);
 	descriptors.iser & *restored;
+	ASSERT_NO_THROW(restored->localInit());
+	ASSERT_TRUE(restored->battleGetUnitByID(completed.stack)->alive());
 	EXPECT_EQ(restored->getPendingActivationInputSerial(), completed.readyActivationSerial);
 	EXPECT_EQ(restored->getActivationSerial(), completed.readyActivationSerial);
 	EXPECT_NO_THROW(restored->completeActivationInput(completed.stack, completed.readyActivationSerial));
