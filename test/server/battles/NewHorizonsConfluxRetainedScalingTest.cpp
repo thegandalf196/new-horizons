@@ -164,7 +164,7 @@ TEST_F(ConfluxHighScalingTest, CapturedLacusKaltAndLunaKeepSelectedArtWithLevelT
 		auto * hero = findHeroAt({row.x, 5, 0});
 		ASSERT_NE(hero, nullptr);
 		hero->level = 20;
-		const auto beforeBonuses = hero->save();
+		const auto beforeBonuses = hero->getExportedBonusList().toJsonNode();
 		const auto beforeRules = hero->getPrimaryGrowthRules();
 		const auto beforeBook = hero->getSpellsInSpellbook();
 		const auto metadata = hero->getSpecialtyPresentation();
@@ -176,7 +176,7 @@ TEST_F(ConfluxHighScalingTest, CapturedLacusKaltAndLunaKeepSelectedArtWithLevelT
 		EXPECT_EQ(ui.animation().getOriginalName(), artwork + "/44");
 		EXPECT_EQ(ui.animation(true).getOriginalName(), artwork + "/32");
 		EXPECT_EQ(ui.frame(), 0u);
-		EXPECT_EQ(hero->save(), beforeBonuses);
+		EXPECT_EQ(hero->getExportedBonusList().toJsonNode(), beforeBonuses);
 		EXPECT_EQ(hero->getPrimaryGrowthRules(), beforeRules);
 		EXPECT_EQ(hero->getSpellsInSpellbook(), beforeBook);
 		EXPECT_EQ(hero->level, 20);
