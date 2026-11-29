@@ -13,6 +13,7 @@
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../lib/entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/modding/CModHandler.h"
@@ -53,6 +54,7 @@ protected:
 	bool legacy = false;
 	bool preset = false;
 	bool presetLogistics = false;
+	bool currentVoy = false;
 	CGHeroInstance * hero = nullptr;
 	Services * gameServices() override { return LIBRARY; }
 	void SetUp() override
@@ -68,9 +70,13 @@ protected:
 		ASSERT_TRUE(rules["startingSkills"]["startingDevelopmentProfiles"].Struct().contains("core:sylvia"));
 		ASSERT_TRUE(rules["startingSkills"]["startingDevelopmentProfiles"].Struct().contains("core:voy"));
 		rules.Struct().erase("defaultCreatureLineReplacements");
-		// Sylvia's revised Forced March retires this conversion; keep testing the historical capture.
+		// These conversion oracles capture absence of the later retirement specialties.
 		if(rules.Struct().contains("revisedSpecialties"))
+		{
 			rules["revisedSpecialties"].Struct().erase("forcedMarch");
+			if(!currentVoy)
+				rules["revisedSpecialties"].Struct().erase("windWitch");
+		}
 		if(absent) rules["skillSpecialties"].Struct().erase("navigationStartReplacements");
 		if(disabled) rules["skillSpecialties"]["navigationStartReplacements"].Bool() = false;
 		if(legacy) rules = JsonNode();
@@ -203,6 +209,24 @@ TEST_F(NewHorizonsNavigationSuccessorTest, SavedWorldAndRepeatedInitializationRe
 	GameRandomizer randomizer(restored); loaded->initHero(randomizer); loaded->initHero(randomizer);
 	expectProducer(*loaded, true);
 	EXPECT_EQ(loaded->getPerkState().getSelected(), (std::vector<newHorizonsHeroes::PerkSelection>{{parent, navigation}}));
+}
+
+TEST_F(NewHorizonsNavigationSuccessorTest, CurrentVoyKeepsWindWitchInsteadOfHistoricalNavigationConversion)
+{
+	currentVoy = true;
+	ASSERT_NO_FATAL_FAILURE(prepare("core:voy"));
+	EXPECT_TRUE(actor()->hasActivePerk(parent, navigation));
+	EXPECT_EQ(actor()->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::LOGISTICS)), 0);
+	EXPECT_EQ(markerCount(*actor()), 0);
+	const auto original = actor()->getHeroType()->navigationSpecialtyProducer;
+	ASSERT_NE(original, nullptr);
+	const auto & local = actor()->getExportedBonusList();
+	EXPECT_EQ(std::ranges::find(local, original), local.end());
+	EXPECT_EQ(newHorizonsHeroes::windWitchSeaMovementPercent(actor()), 20);
+	EXPECT_EQ(newHorizonsHeroes::windWitchSpeed(actor()), 1);
+	const auto turn = actor()->getTurnInfo(0);
+	EXPECT_EQ(turn->getMovePointsLimitLand(), 220);
+	EXPECT_EQ(turn->getMovePointsLimitWater(), 310);
 }
 
 TEST_F(NewHorizonsNavigationSuccessorTest, ActualLandEmbarkAndSeaMovementMatchSharedPathForecastWithoutReducingNavigationCostAgain)
