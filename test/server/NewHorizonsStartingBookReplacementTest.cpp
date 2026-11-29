@@ -69,6 +69,7 @@ protected:
 
 	void SetUp() override
 	{
+		useRevisedOrders = true; // Capture current Orders with the current hero and perk rules.
 		HeroCommandFixture::SetUp();
 		ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 	}

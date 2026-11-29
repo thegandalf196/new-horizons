@@ -28,7 +28,7 @@ Target BattleSpellMechanics::transformOrdinarySpellTarget(const Target & aimPoin
 			Target expanded{Destination(primary)};
 			std::set<uint32_t> seen{primary->unitId()};
 			for(const auto * adjacent : battle()->battleAdjacentUnits(primary))
-				if(adjacent->alive() && !adjacent->isGhost() && !ownerMatches(adjacent) && seen.insert(adjacent->unitId()).second)
+				if(adjacent->alive() && !adjacent->isGhost() && !ownerMatches(adjacent, true) && seen.insert(adjacent->unitId()).second)
 					expanded.emplace_back(adjacent);
 			return expanded;
 		}

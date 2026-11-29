@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
@@ -49,6 +50,7 @@ TEST(FortressSpecialtyRules, ScaledPoisonRefusesHistoricalCodec)
 
 TEST(FortressSpecialtyRules, EachNewBookRequiresTheFortressWriterWithoutOptionalRows)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode authored(JsonPath::builtin("config/newHorizonsHeroes"));
 	auto & rows = authored["revisedSpecialties"].Struct();
 	for(const auto * key : {"fortressLevelScaling", "marshSharpshooter", "holdout", "stoneGaze",
