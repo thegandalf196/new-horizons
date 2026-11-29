@@ -51,7 +51,9 @@ class VulnaviaDataTest(unittest.TestCase):
         septienna = load('config/heroes/necropolis.json')['septienna']
         hero = load('Mods/new-horizons/Content/config/heroes/vulnavia.json')['vulnavia']
         self.assertEqual(septienna['index'], 72)
-        self.assertEqual(hero['spellbook'], ['core:' + s for s in septienna['spellbook']])
+        self.assertEqual(septienna['spellbook'], ['deathRipple'])
+        # Septienna's specialty projects Death Ripple to Plague under the active rules.
+        self.assertEqual(hero['spellbook'], ['new-horizons:plague'])
         self.assertEqual(hero['army'], [
             {'creature': 'core:skeleton', 'min': 20, 'max': 30},
             {'creature': 'core:walkingDead', 'min': 4, 'max': 6},
