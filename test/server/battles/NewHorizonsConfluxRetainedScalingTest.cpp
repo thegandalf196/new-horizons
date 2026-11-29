@@ -32,7 +32,7 @@ protected:
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
 			.hero({5, 5, 0}, type, PlayerColor(0)).heroExperience(0)
-			.heroGarrison({{creatureByName(GetParam().creature), 10}})
+			.heroGarrison({{creatureByName("core:pikeman"), 10}})
 			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), PlayerColor(1))
 			.heroGarrison({{creatureByName("core:pikeman"), 10}});
 		startWithMap(std::move(builder));
