@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CastleSpecialtyFixture.h"
+#include "FullGameSnapshotTypes.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsConfluxSpecialties.h"
@@ -305,3 +306,81 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideD
 	EXPECT_EQ(jump->bsa.front().damageAmount, expected.min);
 	EXPECT_EQ(source->shots.available(), ammo - 1);
 }
+
+namespace
+{
+struct FreshConfluxCase
+{
+	const char * hero;
+	const char * creature;
+	const char * row;
+	BonusType type;
+	int value;
+	int bundleSize;
+};
+class FreshConfluxPassiveTest : public ConfluxCombatSpecialtyTest,
+	public testing::WithParamInterface<FreshConfluxCase>
+{
+protected:
+	void fresh()
+	{
+		const auto & entry = GetParam();
+		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+		builder.size(36).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
+			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode(entry.hero)), PlayerColor(0)).heroExperience(0)
+			.heroGarrison({{creatureByName(entry.creature), 10}, {creatureByName("core:pikeman"), 10}})
+			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), PlayerColor(1)).heroExperience(0)
+			.heroGarrison({{creatureByName("core:pikeman"), 10}});
+		startWithMap(std::move(builder));
+		server.gameState = gameState();
+		gameHandler = std::make_shared<CGameHandler>(server, gameState());
+		attackerSideHero = findHeroByOwner(PlayerColor(0));
+		defenderSideHero = findHeroByOwner(PlayerColor(1));
+		ASSERT_NE(attackerSideHero, nullptr);
+		ASSERT_NE(defenderSideHero, nullptr);
+		ASSERT_EQ(attackerSideHero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode(entry.hero)));
+		ASSERT_EQ(attackerSideHero->level, 1);
+	}
+	int bundleSize(const CGHeroInstance & hero) const
+	{
+		return static_cast<int>(std::ranges::count_if(hero.getExportedBonusList(), [](const auto & bonus)
+		{ return bonus && bonus->stacking.starts_with("new-horizons:conflux:"); }));
+	}
+};
+}
+TEST_P(FreshConfluxPassiveTest, FreshDefaultsInstallOnceBeforeCombatAndSurviveWorldRoundtrip)
+{
+	ASSERT_NO_FATAL_FAILURE(fresh()); // No identity mutation, bonus injection, or initHero reentry.
+	const auto & entry = GetParam();
+	ASSERT_EQ(bundleSize(*attackerSideHero), entry.bundleSize);
+	EXPECT_EQ(attackerSideHero->getStackPtr(SlotID(0))->valOfBonuses(entry.type), entry.value);
+	EXPECT_EQ(attackerSideHero->getStackPtr(SlotID(1))->valOfBonuses(entry.type), 0);
+	const auto before = attackerSideHero->getExportedBonusList().toJsonNode();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	const auto * loaded = restored.getHero(attackerSideHero->id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_EQ(loaded->getPrimaryGrowthRules(), attackerSideHero->getPrimaryGrowthRules());
+	EXPECT_EQ(bundleSize(*loaded), entry.bundleSize);
+	EXPECT_EQ(loaded->getStackPtr(SlotID(0))->valOfBonuses(entry.type), entry.value);
+	EXPECT_EQ(loaded->getStackPtr(SlotID(1))->valOfBonuses(entry.type), 0);
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	const auto units = battle()->battleGetAllUnits(false);
+	const auto found = std::ranges::find_if(units, [&](const auto * unit)
+	{ return unit->unitSide() == BattleSide::ATTACKER && unit->creatureId() == creatureByName(entry.creature); });
+	ASSERT_NE(found, units.end());
+	EXPECT_EQ((*found)->valOfBonuses(entry.type), entry.value);
+	EXPECT_EQ(attackerSideHero->getExportedBonusList().toJsonNode(), before);
+}
+TEST_P(FreshConfluxPassiveTest, HistoricalDefaultsDoNotInstallTheNewFamily)
+{
+	stripped = {GetParam().row};
+	ASSERT_NO_FATAL_FAILURE(fresh());
+	EXPECT_EQ(bundleSize(*attackerSideHero), 0);
+	EXPECT_EQ(attackerSideHero->getStackPtr(SlotID(0))->valOfBonuses(GetParam().type), 0);
+}
+INSTANTIATE_TEST_SUITE_P(CieleInteusAndAenain, FreshConfluxPassiveTest, testing::Values(
+	FreshConfluxCase{"core:ciele", "core:sprite", "avleesGift", BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, 1000, 4},
+	FreshConfluxCase{"core:inteus", "core:firebird", "childOfFlame", BonusType::REBIRTH, 20, 3},
+	FreshConfluxCase{"core:aenain", "core:airElemental", "stormHerald", BonusType::SHOOTER, 1, 3}));

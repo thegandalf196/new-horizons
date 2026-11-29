@@ -1033,7 +1033,7 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 			continue;
 		addNewBonus(b);
 	}
-	if(convertsCreatureLineSpecialty || preparedCreatureMechanics)
+	if(convertsCreatureLineSpecialty || preparedCreatureMechanics || newHorizonsConfluxCombat::replacesGeneric(this))
 		refreshCreatureLineSpecialtyBonuses(true);
 	newHorizonsHeroes::refreshWheelOfFortune(*this);
 	newHorizonsHeroes::installCastleSpecialtyBonuses(*this);
