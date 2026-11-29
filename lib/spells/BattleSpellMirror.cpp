@@ -265,7 +265,8 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 		}
 		const auto * damageTarget = aim.front().unitValue;
 		effectsToApply = effects->prepare(this, aim, transformSpellTarget(aim));
-		if(!storm && wouldResist(damageTarget))
+		const bool damageResisted = !storm && wouldResist(damageTarget);
+		if(damageResisted)
 		{
 			sc.resistedCres.insert(damageTarget->unitId());
 			recordResistanceShares(effectsToApply);
@@ -279,6 +280,8 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 		for(const auto * unit : recipients)
 			if(!vstd::contains(affectedUnits, unit))
 				affectedUnits.push_back(unit);
+		if(damageResisted)
+			effectsToApply.clear(); // Never apply a one-endpoint dependent-healing pair.
 		result.push_back({mode, std::move(effectsToApply)});
 	}
 	effectsToApply.clear();
