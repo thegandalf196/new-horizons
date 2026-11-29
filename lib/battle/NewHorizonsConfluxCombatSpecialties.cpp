@@ -102,6 +102,32 @@ int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & 
 	const auto & row = *rows->stormHerald;
 	return std::min(row.maximumJumps, row.jumps + static_cast<int>(hero->level) / row.levelsPerAdditionalJump);
 }
+bool stormHeraldPreviewDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
+	DamageEstimation & output)
+{
+	if(!info.attacker || !info.defender || info.attacker->getCount() <= 0 || !info.defender->alive()
+		|| !info.shooting || info.retaliation || info.secondaryAttack || info.bracePreemptive
+		|| info.preemptiveDamagePercent > 0 || info.cleaveDamagePercent > 0 || info.sampledBaseDamage != -1
+		|| info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+		|| stormHeraldJumps(battle, *info.attacker) <= 0)
+		return false;
+	// Authority and the AI bind one integer attacker-side roll before each target's defenses.
+	// Leadership can make that base fractional; ordinary unbound estimates retain more precision.
+	const auto range = battle.battleAttackBaseDamageRange(info);
+	auto bound = info;
+	bound.sampledBaseDamage = range.min;
+	auto result = battle.calculateDmgRange(bound);
+	if(range.min != range.max)
+	{
+		bound.sampledBaseDamage = range.max;
+		const auto high = battle.calculateDmgRange(bound);
+		result.damage.max = high.damage.max;
+		result.kills.max = high.kills.max;
+		result.damageBeforeDefense.max = high.damageBeforeDefense.max;
+	}
+	output = std::move(result);
+	return true;
+}
 std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle,
 	const battle::Unit & source, const battle::Unit & primary, int jumps)
 {

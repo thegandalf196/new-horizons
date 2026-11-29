@@ -305,14 +305,15 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideD
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(activate(source));
 	BattleAttackInfo real(source, adjacent, 0, true);
-	const auto expected = battle()->calculateDmgRange(real).damage;
+	// Use the actual human-hover entry, which binds the same integer base as authority.
+	const auto expected = battle()->battleEstimateDamage(real).damage;
 	ASSERT_EQ(expected.min, expected.max);
 	ASSERT_GT(expected.min, 0);
 	// Reusing the visual origin invents a neighboring shooter and its physical
 	// adjacent-shot penalty, even though the actual shooter is still far away.
 	auto phantom = real;
 	phantom.attackerPos = primary->getPosition();
-	ASSERT_LT(battle()->calculateDmgRange(phantom).damage.max, expected.min);
+	ASSERT_LT(battle()->battleEstimateDamage(phantom).damage.max, expected.min);
 	const auto ammo = source->shots.available();
 	server.attacks.clear();
 	ASSERT_TRUE(submit(BattleAction::makeShotAttack(source, primary)));
@@ -324,6 +325,62 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideD
 	EXPECT_EQ(jump->rangedChainOrigin, primary->getPosition());
 	EXPECT_EQ(jump->bsa.front().damageAmount, expected.min);
 	EXPECT_EQ(source->shots.available(), ammo - 1);
+}
+
+
+TEST_F(ConfluxCombatSpecialtyTest, SharedShotHoverBoundsPreserveNativeDamageKillsBeforeDefenseAndRng)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(2, 5), 10, 1000);
+	auto * victim = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100, 100);
+	ASSERT_TRUE(source && victim);
+	BattleAttackInfo info(source, victim, 0, true);
+	const auto range = battle()->battleAttackBaseDamageRange(info);
+	ASSERT_LT(range.min, range.max);
+	auto low = info; low.sampledBaseDamage = range.min;
+	auto high = info; high.sampledBaseDamage = range.max;
+	const auto expectedLow = battle()->calculateDmgRange(low);
+	const auto expectedHigh = battle()->calculateDmgRange(high);
+	const auto rng = heroQueueTest::wire(*gameHandler->randomizer);
+	const auto before = source->acquireState()->save();
+	DamageEstimation retaliation;
+	const auto hover = battle()->battleEstimateDamage(info, &retaliation);
+	EXPECT_EQ(hover.damage.min, expectedLow.damage.min);
+	EXPECT_EQ(hover.damage.max, expectedHigh.damage.max);
+	EXPECT_EQ(hover.kills.min, expectedLow.kills.min);
+	EXPECT_EQ(hover.kills.max, expectedHigh.kills.max);
+	EXPECT_EQ(hover.damageBeforeDefense.min, expectedLow.damageBeforeDefense.min);
+	EXPECT_EQ(hover.damageBeforeDefense.max, expectedHigh.damageBeforeDefense.max);
+	EXPECT_EQ(retaliation.damage.min, 0);
+	EXPECT_EQ(retaliation.damage.max, 0);
+	EXPECT_EQ(battle()->battleEstimateDamage(low).damage.min, expectedLow.damage.min);
+	auto melee = info; melee.shooting = false;
+	EXPECT_EQ(battle()->battleEstimateDamage(melee).damage.min, battle()->calculateDmgRange(melee).damage.min);
+	EXPECT_EQ(heroQueueTest::wire(*gameHandler->randomizer), rng);
+	EXPECT_EQ(source->acquireState()->save(), before);
+}
+TEST_F(ConfluxCombatSpecialtyTest, HistoricalStormShooterKeepsOrdinaryUnboundHover)
+{
+	stripped = {"stormHerald"};
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 1));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * source = place(BattleSide::ATTACKER, "core:stormElemental", BattleHex(2, 5), 10, 1000);
+	auto * victim = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 4), 500, 100);
+	ASSERT_TRUE(source && victim);
+	ASSERT_TRUE(source->isShooter());
+	forceMaximumDamage(source);
+	BattleAttackInfo info(source, victim, 0, true);
+	const auto ordinary = battle()->calculateDmgRange(info);
+	const auto hover = battle()->battleEstimateDamage(info);
+	EXPECT_EQ(hover.damage.min, ordinary.damage.min);
+	EXPECT_EQ(hover.damage.max, ordinary.damage.max);
+	EXPECT_EQ(hover.kills.min, ordinary.kills.min);
+	EXPECT_EQ(hover.kills.max, ordinary.kills.max);
+	EXPECT_EQ(hover.damageBeforeDefense.min, ordinary.damageBeforeDefense.min);
+	EXPECT_EQ(hover.damageBeforeDefense.max, ordinary.damageBeforeDefense.max);
 }
 
 namespace

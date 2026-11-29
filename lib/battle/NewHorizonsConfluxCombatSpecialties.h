@@ -6,6 +6,7 @@ class CBattleInfoCallback;
 class CGHeroInstance;
 struct Bonus;
 struct BattleAttackInfo;
+struct DamageEstimation;
 namespace battle { class Unit; }
 namespace newHorizonsConfluxCombat
 {
@@ -15,6 +16,8 @@ DLL_LINKAGE bool replacesGeneric(const CGHeroInstance *);
 DLL_LINKAGE std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback &,
 	const battle::Unit & source, const battle::Unit & primary, int jumps);
 DLL_LINKAGE int stormHeraldJumps(const CBattleInfoCallback &, const battle::Unit &);
+/// Exact endpoints of the native integer shared-base domain; no RNG or target mutation.
+DLL_LINKAGE bool stormHeraldPreviewDamage(const CBattleInfoCallback &, const BattleAttackInfo &, DamageEstimation &);
 DLL_LINKAGE double damageMultiplier(const CBattleInfoCallback &, const BattleAttackInfo &);
 DLL_LINKAGE int earthshaperHealth(const CGHeroInstance *, int fallback);
 DLL_LINKAGE int undertowDefense(const CGHeroInstance *, int fallback);

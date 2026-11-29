@@ -8,12 +8,15 @@
 #include "NewHorizonsArmorer.h"
 #include "NewHorizonsParalyzingGaze.h"
 #include "NewHorizonsCoordinatedMarks.h"
+#include "NewHorizonsConfluxCombatSpecialties.h"
 
 DamageEstimation CBattleInfoCallback::battleEstimateDamage(const BattleAttackInfo & bai, DamageEstimation * retaliationDmg) const
 {
 	RETURN_IF_NOT_BATTLE({});
 
-	DamageEstimation ret = calculateDmgRange(bai);
+	DamageEstimation ret;
+	if(!newHorizonsConfluxCombat::stormHeraldPreviewDamage(*this, bai, ret))
+		ret = calculateDmgRange(bai);
 
 	if(retaliationDmg == nullptr)
 		return ret;
