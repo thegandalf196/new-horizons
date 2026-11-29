@@ -296,7 +296,7 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionRedirectedSeventyFivePercentRes
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .redirectedResistance = false}));
 }
 
-TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionUsesOriginBloodDrinkerAndNeverResurrects)
+TEST_F(NewHorizonsLifeDrainTest, MirrorResolutionUsesOriginBloodDrinkerForExistingWounds)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .bloodDrinker = true}));
 }

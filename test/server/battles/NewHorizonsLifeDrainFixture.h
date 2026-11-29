@@ -324,10 +324,14 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(mirrorPrepareResources(friendly, lifeDrainSpell()));
 		ASSERT_GT(friendly->getMaxHealth(), 180);
 		injure(friendly, 150);
+		ASSERT_EQ(friendly->getKilled(), 0);
+		ASSERT_EQ(friendly->getSurvivingMissingHealth(), 150);
 		if(scenario.mirror)
 		{
 			ASSERT_GT(enemy->getMaxHealth(), scenario.triggeredHeroLuck ? 260 : 180);
 			injure(enemy, scenario.triggeredHeroLuck ? 260 : 180);
+			ASSERT_EQ(enemy->getKilled(), 0);
+			ASSERT_EQ(enemy->getSurvivingMissingHealth(), scenario.triggeredHeroLuck ? 260 : 180);
 			enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 				BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
 		}
@@ -453,6 +457,8 @@ protected:
 			expected.units.at(damageTarget->unitId()) = {damaged->getAvailableHealth(), damaged->getCount()};
 			auto healed = healTarget->acquireState();
 			int64_t healing = damage * (scenario.bloodDrinker ? 75 : 60) / 100;
+			// This matrix has wounds-only recipients: the independent HEAL oracle
+			// must agree with permanent recovery without adding any creatures.
 			expected.healing = healed->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints;
 			expected.units.at(healTarget->unitId()) = {healed->getAvailableHealth(), healed->getCount()};
 		}
@@ -462,9 +468,7 @@ protected:
 	void verifyDesiredMirrorCase(const MirrorScenario & scenario)
 	{
 		ASSERT_NO_FATAL_FAILURE(mirrorPrepareDesiredScenario(scenario));
-		const spells::Target aim;
-		aim.emplace_back(enemy);
-		aim.emplace_back(friendly);
+		const spells::Target aim{spells::Destination(enemy), spells::Destination(friendly)};
 		const auto recipients = battle()->getUnitsIf([this](const battle::Unit * unit)
 		{
 			return battle()->battleGetOwner(unit) == PlayerColor(0) && unit->isValidTarget(false)
@@ -510,7 +514,7 @@ protected:
 		mechanics->castEval(projected.getServerCallback(), projectedAim);
 		const auto forecastUnits = mirrorRecipientSnapshot(projected);
 		EXPECT_EQ(beforeUnits.at(enemy->unitId()).first - forecastUnits.at(enemy->unitId()).first,
-			scenario.(bloodDrinker ? 232 : 205) - ward);
+			scenario.bloodDrinker ? 232 : 205);
 		EXPECT_EQ(forecastUnits.at(friendly->unitId()).first - beforeUnits.at(friendly->unitId()).first,
 			scenario.bloodDrinker ? 150 : 123);
 		EXPECT_EQ(forecastUnits.at(friendly->unitId()).second, beforeUnits.at(friendly->unitId()).second);
