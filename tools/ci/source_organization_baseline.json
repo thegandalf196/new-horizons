@@ -4878,7 +4878,7 @@
       "functions": [],
       "rationale": "Two classes with fields, prototypes and one =default constructor23 (no handwritten body, excluded by maintained body rule). Conditional extern-template declaration72\u201374 instantiates vector type rather than defining a local callable. No function-like #define or inline implementation.",
       "review": "IR-MANUAL-NEXT20-9495a48b-20261015",
-      "sha256": "ab6003e3279e0d599a490767a38ce7f011d0f8101b8f6a3598c332bdb4c0ada9"
+      "sha256": "2de3ffe6e94dbcbe8d36a29b6d607c9645fdd517897c12455dd2e75ef95e04c0"
     },
     "lib/CConfigHandler.cpp": {
       "functions": [

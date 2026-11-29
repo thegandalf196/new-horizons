@@ -13,6 +13,7 @@ class NewHorizonsPetrifyingBloodBattleTest : public BattleTestFixture
 protected:
 	bool captured = true;
 	bool bron = true;
+	bool fortressScaling = true;
 	CStack * basilisk = nullptr;
 	CStack * enemy = nullptr;
 	void SetUp() override
@@ -25,6 +26,8 @@ protected:
 	{
 		BattleTestFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(!fortressScaling)
+			rules["revisedSpecialties"].Struct().erase("fortressLevelScaling");
 		if(captured)
 			rules["petrifyingBloodSpecialty"]["version"].Integer() = 1;
 		else
