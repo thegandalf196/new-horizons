@@ -84,3 +84,49 @@ void BattleInterface::finishActivationInputPreparation()
 	stacksController->clearPresentationSnapshots();
 	windowObject->updateQueue();
 }
+
+void BattleStacksController::stackActivated(const CStack *stack)
+{
+	stackToActivate = stack;
+	owner.waitForAnimations();
+	logAnim->debug("Activating next stack");
+	owner.activateStack();
+}
+
+void BattleStacksController::clearActiveStack()
+{
+	stackToActivate = nullptr;
+	setActiveStack(nullptr);
+}
+
+void BattleStacksController::deactivateStack()
+{
+	if (!activeStack) {
+		return;
+	}
+	stackToActivate = activeStack;
+	setActiveStack(nullptr);
+}
+
+void BattleStacksController::activateStack()
+{
+	if ( !currentAnimations.empty())
+		return;
+
+	if ( !stackToActivate)
+		return;
+
+	owner.trySetActivePlayer(owner.getBattle()->battleGetActionController(stackToActivate));
+
+	setActiveStack(stackToActivate);
+	stackToActivate = nullptr;
+
+	const CStack * s = getActiveStack();
+	if(!s)
+		return;
+}
+
+const CStack* BattleStacksController::getActiveStack() const
+{
+	return activeStack;
+}

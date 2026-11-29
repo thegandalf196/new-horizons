@@ -325,6 +325,7 @@ set(vcmiclientcommon_SRCS
 	GameInstance.cpp
 	Translator.cpp
 	CPlayerInterface.cpp
+	CPlayerInterfaceBattleActivation.cpp
 	CPlayerInterfaceObjectRemoval.cpp
 	CPlayerInterfaceAutofight.cpp
 	ClientInitialAutofight.cpp

@@ -5,7 +5,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[2]
 netpacks = (ROOT / "client/ClientBattleActionDispatch.cpp").read_text()
-player = (ROOT / "client/CPlayerInterface.cpp").read_text()
+player = (ROOT / "client/CPlayerInterfaceBattleActivation.cpp").read_text()
 battle = (ROOT / "client/battle/BattleInterface.cpp").read_text()
 activation = (ROOT / "client/battle/BattleActivationPresentation.cpp").read_text()
 queue = (ROOT / "client/battle/StackQueue.cpp").read_text()
@@ -17,9 +17,9 @@ event = netpacks.split("void ApplyClientNetPackVisitor::visitBattleSetActiveStac
 assert event.index("battleActiveStackReasonChanged") < event.index("AUTOMATIC_ACTION")
 assert "pack.battleID, pack.stack, pack.reason" in event
 forwarder = player.split("void CPlayerInterface::battleActiveStackReasonChanged(", 1)[1].split(
-    "void CPlayerInterface::actionStarted(", 1
+    "void CPlayerInterface::battleActivationPreparationStarted(", 1
 )[0]
-assert "BATTLE_EVENT_POSSIBLE_RETURN" in forwarder
+assert "GAME->interface() != this || (isAutoFightOn && !battleInt)" in forwarder
 assert "battleInt->getBattleID() != battleID" in forwarder
 assert "battleInt->activeStackReasonChanged(stackID, reason)" in forwarder
 
@@ -53,7 +53,7 @@ print("PASS: post-apply initiative origin event, saved rules, exact recipient an
 
 # Activation damage must complete before human/AI input. These are source
 # bindings to the real controller, separate from the asset-free dispatch test.
-controller = (ROOT / "client/battle/BattleStacksController.cpp").read_text()
+controller = activation
 clear_actor = controller.split("void BattleStacksController::clearActiveStack()", 1)[1].split(
     "void BattleStacksController::deactivateStack()", 1
 )[0]
