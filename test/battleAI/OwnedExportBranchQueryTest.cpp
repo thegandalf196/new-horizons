@@ -39,7 +39,8 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	EXPECT_EQ(lazyEffects.front().spellApplicationOrder, 17);
 	const auto * materialized = dynamic_cast<const StackWithBonuses *>(known->battleGetUnitByID(braced->unitId()));
 	ASSERT_NE(materialized, nullptr);
-	ASSERT_EQ(materialized->owner, known.get());
+	ASSERT_TRUE(materialized->usesCanonicalMovementQuery(*known));
+	EXPECT_FALSE(materialized->usesCanonicalMovementQuery(*sibling));
 	const auto own = known->getLocalSpellEffects(incoming->unitId());
 	ASSERT_EQ(own.size(), 1u);
 	EXPECT_EQ(own.front().sid, local.sid);
