@@ -2,7 +2,23 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
-class NewHorizonsSpecialtyProcTest : public NewHorizonsSpecialtyProcFixture {};
+#include "../../../lib/bonuses/BonusParameters.h"
+#include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
+class NewHorizonsSpecialtyProcTest : public NewHorizonsSpecialtyProcFixture
+{
+protected:
+	bool historicalBroghild = false;
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsSpecialtyProcFixture::mapLoaded(map);
+		if(!historicalBroghild) return;
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		heroes["revisedSpecialties"].Struct().erase("staffbreaker");
+		heroes["fortressSpecialties"].Struct().erase("fortressLevelScaling");
+		heroes.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+	}
+};
 TEST_F(NewHorizonsSpecialtyProcTest, BaseWyvernReceivesExactlyNativeMonarchChanceWithoutChangingPotency)
 {
 	prepare("core:broghild", "core:wyvern");
@@ -72,8 +88,53 @@ TEST_F(NewHorizonsSpecialtyProcTest, PoisonUpgradesExistingNativeStatusAndWeakRe
 	passiveCast(SpellID(SpellID::POISON), *base, *enemy);
 	const auto fresh = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
 	ASSERT_NE(fresh, nullptr); EXPECT_EQ(fresh->val, 30);
+	EXPECT_TRUE(newHorizonsSpecialtyProcs::isStrongWyvernPoison(fresh.get()));
+	EXPECT_EQ(fresh->stacking, "new-horizons:broghild:scaledVenom");
+	ASSERT_NE(fresh->parameters, nullptr);
+	EXPECT_EQ(fresh->parameters->toNumber(), 10);
+}
+TEST_F(NewHorizonsSpecialtyProcTest, HistoricalBroghildKeepsNativeRampAndFreshBasePoisonWithoutScaledMetadata)
+{
+	historicalBroghild = true;
+	prepare("core:broghild", "core:wyvernMonarch");
+	ASSERT_FALSE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
+	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
+	const auto health = enemy->getFirstBonus(Selector::type()(BonusType::STACK_HEALTH));
+	ASSERT_NE(health, nullptr);
+	EXPECT_EQ(health->val, -20);
+	EXPECT_EQ(health->turnsRemain, 3);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *health), -40);
+	for(int round = 0; round < 4; ++round) advanceRound();
+	ASSERT_FALSE(enemy->hasBonus(Selector::type()(BonusType::POISON)));
+	auto * base = addStack(BattleSide::ATTACKER, creatureByName("core:wyvern"), BattleHex(8, 5), 5);
+	ASSERT_NE(base, nullptr);
+	passiveCast(SpellID(SpellID::POISON), *base, *enemy);
+	const auto fresh = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
+	ASSERT_NE(fresh, nullptr);
+	EXPECT_EQ(fresh->val, 30);
+	EXPECT_EQ(fresh->turnsRemain, 3);
 	EXPECT_FALSE(newHorizonsSpecialtyProcs::isStrongWyvernPoison(fresh.get()));
 }
+
+TEST_F(NewHorizonsSpecialtyProcTest, CurrentBroghildLevelElevenScalesInitialRampAndCapWithoutExtendingDuration)
+{
+	prepare("core:broghild", "core:wyvernMonarch");
+	ASSERT_TRUE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
+	attackerSideHero->level = 11;
+	passiveCast(SpellID(SpellID::POISON), *actor, *enemy);
+	const auto cap = enemy->getFirstBonus(Selector::type()(BonusType::POISON));
+	const auto health = enemy->getFirstBonus(Selector::type()(BonusType::STACK_HEALTH));
+	ASSERT_NE(cap, nullptr);
+	ASSERT_NE(health, nullptr);
+	ASSERT_NE(health->parameters, nullptr);
+	EXPECT_EQ(cap->val, 78);
+	EXPECT_EQ(health->val, -26);
+	EXPECT_EQ(health->parameters->toNumber(), 26);
+	EXPECT_EQ(cap->turnsRemain, 3);
+	EXPECT_EQ(health->turnsRemain, 3);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *health), -52);
+}
+
 TEST_F(NewHorizonsSpecialtyProcTest, NullifyingShotChanceIsTwentyOrFortyAndOnlyRanged)
 {
 	// Halon holds Nullifying Shot in the shipped rules (Theodorus in older captures).
