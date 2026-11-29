@@ -6,6 +6,7 @@
 #include "../../lib/modding/IdentifierStorage.h"
 #include "../../lib/scripting/ScriptHandler.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/serializer/CMemorySerializer.h"
 
 namespace damageCalculatorTest
 {
@@ -97,6 +98,30 @@ inline void expectDescriptor(const ScriptTypeDescription & actual, const ScriptT
 	if(original.kind == ScriptKind::COMBAT_EVENT) EXPECT_NE(actual.combatEventScript, nullptr);
 }
 
+inline std::vector<std::byte> localizationSnapshot(CGeneralTextHandler & texts)
+{
+	CMemorySerializer memory;
+	texts.serialize(memory.oser);
+	return memory.extractBuffer();
+}
+
+class ScopedTextStore
+{
+	GameLibrary & library;
+	std::unique_ptr<CGeneralTextHandler> original;
+public:
+	explicit ScopedTextStore(GameLibrary & library) : library(library)
+	{
+		auto isolated = std::make_unique<CGeneralTextHandler>();
+		static_cast<TextLocalizationContainer &>(*isolated) = static_cast<const TextLocalizationContainer &>(*library.generaltexth);
+		original = std::move(library.generaltexth);
+		library.generaltexth = std::move(isolated);
+	}
+	~ScopedTextStore() { library.generaltexth = std::move(original); }
+	ScopedTextStore(const ScopedTextStore &) = delete;
+	ScopedTextStore & operator=(const ScopedTextStore &) = delete;
+};
+
 /// Serial test scope: retain native script IDs, schemas and event instances while replacing only damage.
 class ScopedCalculatorRegistry
 {
@@ -125,16 +150,24 @@ public:
 	void install(const std::shared_ptr<IDamageCalculatorScript> & calculator)
 	{
 		library->scriptTypeHandler->registerFactory(std::make_shared<CalculatorFactory>(*scripts, roster, calculator));
-		auto registrationIdentifiers = std::make_unique<CIdentifierStorage>();
-		auto queryIdentifiers = std::move(library->identifiersHandler);
-		auto restore = vstd::makeScopeGuard([&]() { library->identifiersHandler = std::move(queryIdentifiers); });
-		library->identifiersHandler = std::move(registrationIdentifiers);
-		for(size_t id = 0; id < roster.size(); ++id)
+		const auto * textOwner = library->generaltexth.get();
+		const auto textState = localizationSnapshot(*library->generaltexth);
 		{
-			const auto & original = roster[id];
-			library->scriptTypeHandler->loadObject(original.modScope, original.identifier, descriptor(original));
-			expectDescriptor(library->scriptTypeHandler->getById(ScriptID(static_cast<int32_t>(id))), original, calculator, scripts->getDamageCalculator());
+			// Even equal translations can rewrite provenance. Registration touches only this disposable copy.
+			ScopedTextStore texts(*library);
+			auto registrationIdentifiers = std::make_unique<CIdentifierStorage>();
+			auto queryIdentifiers = std::move(library->identifiersHandler);
+			auto restore = vstd::makeScopeGuard([&]() { library->identifiersHandler = std::move(queryIdentifiers); });
+			library->identifiersHandler = std::move(registrationIdentifiers);
+			for(size_t id = 0; id < roster.size(); ++id)
+			{
+				const auto & original = roster[id];
+				library->scriptTypeHandler->loadObject(original.modScope, original.identifier, descriptor(original));
+				expectDescriptor(library->scriptTypeHandler->getById(ScriptID(static_cast<int32_t>(id))), original, calculator, scripts->getDamageCalculator());
+			}
 		}
+		EXPECT_EQ(library->generaltexth.get(), textOwner);
+		EXPECT_EQ(localizationSnapshot(*library->generaltexth), textState);
 		EXPECT_EQ(library->scriptTypeHandler->getDamageCalculator(), calculator.get());
 	}
 };
