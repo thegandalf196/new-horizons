@@ -669,6 +669,9 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceCleansesFullHealthAndPreservesRe
 
 TEST_F(NewHorizonsCureTest, RandomCureRemovesExactlyOneLogicalAffliction)
 {
+	// Keep the Frozen recipient off the active turn: an independently expired
+	// activation must not be mistaken for a second cleanse by this cast.
+	deployOriginalCureActor = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	addPoison();
 	addDisease();
@@ -1566,6 +1569,9 @@ TEST_F(NewHorizonsCureTest, MultipleKindsUseOneUniformRollPerAcceptedCast)
 	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 10));
 	setTestSpellPointTotal(attackerSideHero, 10000);
 	std::array<int, 3> draws{};
+	// Adjacent seeds bias their first bounded sample; exercise one real stream.
+	CRandomGenerator expected(1);
+	gameHandler->randomizer->setSeed(1);
 	for(unsigned sample = 0; sample < 96; ++sample)
 	{
 		if(sample)
@@ -1579,9 +1585,7 @@ TEST_F(NewHorizonsCureTest, MultipleKindsUseOneUniformRollPerAcceptedCast)
 		battle()->addUnitBonus(target->unitId(), newHorizonsGraveDust::records(5000, PlayerColor(1)));
 		const auto kinds = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
 		ASSERT_EQ(kinds, (std::vector<std::string>{"disease", "graveDust", "poison"}));
-		CRandomGenerator expected(sample);
 		const auto chosen = expected.nextInt(0, 2);
-		gameHandler->randomizer->setSeed(sample);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
 		const auto remaining = spells::curePhysical::eligibleKinds(battle()->getMagicRules(), target);
 		ASSERT_EQ(remaining.size(), 2u);

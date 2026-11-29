@@ -114,6 +114,11 @@ JsonNode historicalHealingSpecialtyRules()
 	// Specialty-only oracles select Healer explicitly after the unmodified base.
 	// Later starting profiles would preselect Healer/Benediction before testing.
 	rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+	rules["startingSkills"].Struct().erase("startingPerksPolicyVersion");
+	rules["startingSkills"].Struct().erase("startingPerkProfiles");
+	// These scenarios deliberately exercise the earlier spell specialties.
+	for(const auto * replacement : {"livingRemedy", "benedictionOfArms"})
+		rules["revisedSpecialties"].Struct().erase(replacement);
 	// Partial historical spell lists do not admit the later Phantom conversion
 	// or starting replacements that require identities deliberately omitted here.
 	rules.Struct().erase("remainingSpellSpecialtyReplacements");
