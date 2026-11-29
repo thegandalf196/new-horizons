@@ -30,4 +30,3 @@ void CPlayerInterface::battleActivationPreparationFinished(const BattleID & batt
 	if(battleInt && battleInt->getBattleID() == battleID)
 		battleInt->finishActivationInputPreparation();
 }
-
