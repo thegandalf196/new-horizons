@@ -185,9 +185,10 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldBreaksNearestTiesByUnitId)
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 10, 1000);
 	auto * primary = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 5), 500, 100);
 	auto * first = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 500, 90);
-	auto * second = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 4), 500, 80);
+	auto * second = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(11, 4), 500, 80);
 	ASSERT_TRUE(source && primary && first && second);
 	ASSERT_LT(first->unitId(), second->unitId());
+	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), first->getPosition()), 1);
 	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), first->getPosition()),
 		BattleHex::getDistance(primary->getPosition(), second->getPosition()));
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
@@ -259,6 +260,10 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldNearestDistanceIncludesBothOccupie
 	auto * inFront = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(10, 5), 500, 80);
 	ASSERT_TRUE(source && primary && behind && inFront);
 	ASSERT_TRUE(primary->doubleWide());
+	ASSERT_EQ(primary->occupiedHex(), BattleHex(12, 5));
+	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), behind->getPosition()), 2);
+	ASSERT_EQ(BattleHex::getDistance(primary->occupiedHex(), behind->getPosition()), 1);
+	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), inFront->getPosition()), 1);
 	ASSERT_LT(behind->unitId(), inFront->unitId());
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(activate(source));
@@ -281,6 +286,8 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideD
 	auto * adjacent = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 4), 500, 90);
 	ASSERT_TRUE(source && primary && adjacent);
 	ASSERT_TRUE(primary->doubleWide() && adjacent->doubleWide());
+	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), adjacent->getPosition()), 1);
+	for(const auto hex : primary->getHexes()) ASSERT_FALSE(adjacent->coversPos(hex));
 	forceMaximumDamage(source);
 	effect(source, Bonus(BonusDuration::ONE_BATTLE, BonusType::NO_DISTANCE_PENALTY, BonusSource::OTHER, 1, BonusSourceID()));
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
