@@ -296,6 +296,15 @@ TEST_P(CurrentHasteSuccessorTest, DefaultsPreviewSpecialtyAndPaidFocusCastAgree)
 	currentRoster = true;
 	useRevisedOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(GetParam(), 100));
+	if(std::string_view(GetParam()) == "core:brissa")
+	{
+		const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
+		EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(focus));
+		EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(SpellID::LIGHTNING_BOLT));
+		EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Battle-Tested");
+		EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(attackerSideHero, focus), 0);
+		return; // The historical paid Focus oracle is retained in its own capture below.
+	}
 	const bool retiredFocus = std::string_view(GetParam()) == "core:terek";
 	const bool specialist = !retiredFocus && std::string_view(GetParam()) != "core:fafner";
 	ASSERT_NO_FATAL_FAILURE(expectFocusSuccessor(specialist, retiredFocus));
@@ -324,7 +333,7 @@ TEST_F(NewHorizonsHasteSpecialtyTest, HistoricalBrissaRetainsPaidFocusAndSpecial
 }
 
 INSTANTIATE_TEST_SUITE_P(CurrentRetiredHaste, CurrentHasteSuccessorTest,
-	testing::Values("core:fafner", "core:cyra", "core:terek"));
+	testing::Values("core:fafner", "core:cyra", "core:brissa", "core:terek"));
 
 TEST_F(NewHorizonsHasteSpecialtyTest, CyraOrdinaryHasteHasNoRetiredSpecialtyAndKeepsPrototypeAbsent)
 {
