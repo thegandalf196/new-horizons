@@ -182,6 +182,7 @@ bool confluxAdventurePresentation(const std::string & key, const ConfluxSpecialt
 	{
 		const auto & row = *rules.battleTested;
 		result.name = "Battle-Tested";
+		result.primarySkill = PrimarySkill::SPELL_POWER;
 		result.description = "Each won combat grants Brissa +" + std::to_string(row.spellPowerPerVictory)
 			+ " permanent Spell Power, up to a total of " + std::to_string(row.maximumSpellPowerPerLevel)
 			+ " times her hero level, currently " + std::to_string(row.maximumSpellPowerPerLevel * level)

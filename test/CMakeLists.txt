@@ -483,6 +483,7 @@ set(test_SRCS
 		hero/NewHorizonsDungeonAdventureSpecialtiesTest.cpp
 		hero/NewHorizonsFortressRulesTest.cpp
 		hero/ConfluxAdventureSpecialtiesTest.cpp
+		hero/ConfluxSpecialtyUiPresentationTest.cpp
 		hero/ConfluxProgressionIntegrityTest.cpp
 	hero/NewHorizonsValidatedPerkRulesTest.cpp
 	hero/NewHorizonsPerkOperationTest.cpp
