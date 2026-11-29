@@ -8,8 +8,8 @@
  *
  */
 
-#include "../json/JsonBonusFortressParameters.h"
 #include "StdInc.h"
+#include "../json/JsonBonusFortressParameters.h"
 #include "../battle/PassiveDivineMandateVanguard.h"
 #include "../battle/CommandArmyBonuses.h"
 #include "../spells/NewHorizonsDivineRetribution.h"
