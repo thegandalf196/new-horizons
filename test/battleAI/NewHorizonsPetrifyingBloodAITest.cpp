@@ -8,6 +8,8 @@
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/battle/StackInitializationReceipts.h"
+#include "../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
+#include <cmath>
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 namespace
@@ -32,7 +34,57 @@ template<typename T> std::vector<std::byte> bytes(const T & value)
 	memory.oser & value;
 	return memory.extractBuffer();
 }
-class NewHorizonsPetrifyingBloodAITest : public NewHorizonsPetrifyingBloodBattleTest {};
+class NewHorizonsPetrifyingBloodAITest : public NewHorizonsPetrifyingBloodBattleTest
+{
+protected:
+	void verifyCurrentBronRepeatedOpportunity(int heroLevel, int expectedChance)
+	{
+		ASSERT_NO_FATAL_FAILURE(prepare());
+		attackerSideHero->level = heroLevel;
+		ASSERT_TRUE(newHorizonsHeroes::fortressLevelScaling(attackerSideHero));
+		std::vector<CStack *> sources{basilisk};
+		for(const auto hex : {BattleHex(6, 1), BattleHex(9, 1), BattleHex(6, 3), BattleHex(9, 3), BattleHex(6, 7)})
+			sources.push_back(addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode("core:basilisk")), hex, 100));
+		std::vector<JsonNode> native;
+		for(const auto * source : sources) native.push_back(source->save());
+		const auto enemyBefore = enemy->save();
+		const auto serverRng = bytes(*gameHandler->randomizer);
+		const auto gameRng = bytes(dynamic_cast<CRandomGenerator &>(*getRNG()));
+		const auto defaultRng = bytes(CRandomGenerator::getDefault());
+		BloodEnvironment environment(gameState());
+		auto model = environment.model(battle());
+		DamageCache cache;
+		cache.buildDamageCache(model, BattleSide::DEFENDER);
+		auto actor = enemy->acquireState();
+		std::vector<std::shared_ptr<battle::CUnitState>> recipients;
+		std::vector<petrifyingBloodAI::Pending> pending;
+		for(const auto * source : sources)
+		{
+			recipients.push_back(source->acquireState());
+			ASSERT_EQ(newHorizonsPetrifyingBlood::chanceBasisPoints(*model, *recipients.back(), *actor), expectedChance);
+			petrifyingBloodAI::capture(model, *actor, *recipients.back(), 1, false, true, pending);
+		}
+		ASSERT_EQ(pending.size(), 6u);
+		const float firstValue = petrifyingBloodAI::resolve(model, *recipients.front(), {pending.front()}, cache);
+		ASSERT_GT(firstValue, 0);
+		const float probability = expectedChance / 10000.0f;
+		const float opportunity = firstValue / probability;
+		const float total = petrifyingBloodAI::resolve(model, *recipients.front(), pending, cache);
+		EXPECT_NEAR(total, opportunity * (1 - std::pow(1 - probability, 6)), opportunity * 0.00001f);
+		EXPECT_LE(total, opportunity);
+		EXPECT_LT(total, firstValue * 6);
+		for(size_t index = 0; index < recipients.size(); ++index)
+		{
+			EXPECT_EQ(recipients[index]->petrifyingBloodRound, battle()->getRound());
+			EXPECT_EQ(sources[index]->save(), native[index]);
+		}
+		EXPECT_FALSE(petrified(*actor));
+		EXPECT_EQ(enemy->save(), enemyBefore);
+		EXPECT_EQ(bytes(*gameHandler->randomizer), serverRng);
+		EXPECT_EQ(bytes(dynamic_cast<CRandomGenerator &>(*getRNG())), gameRng);
+		EXPECT_EQ(bytes(CRandomGenerator::getDefault()), defaultRng);
+	}
+};
 }
 TEST_F(NewHorizonsPetrifyingBloodAITest, ExpectedControlIsPositiveOnceWithoutGuaranteedStatusOrLiveMutation)
 {
@@ -171,6 +223,7 @@ TEST_F(NewHorizonsPetrifyingBloodAITest, FutureMultiattackCollectorWaitsForLater
 
 TEST_F(NewHorizonsPetrifyingBloodAITest, SameAttackerSixNativeTwentyPercentAttemptsDoNotExceedOneOpportunity)
 {
+	fortressScaling = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	std::vector<CStack *> sources{basilisk};
 	for(const auto hex : {BattleHex(6, 1), BattleHex(9, 1), BattleHex(6, 3), BattleHex(9, 3), BattleHex(6, 7)})
@@ -197,6 +250,18 @@ TEST_F(NewHorizonsPetrifyingBloodAITest, SameAttackerSixNativeTwentyPercentAttem
 	for(const auto & recipient : recipients)
 		EXPECT_EQ(recipient->petrifyingBloodRound, battle()->getRound());
 	EXPECT_FALSE(petrified(*actor));
+}
+TEST_F(NewHorizonsPetrifyingBloodAITest, CurrentBronLevelOneRepeatedAttemptsStayWithinOneOpportunity)
+{
+	verifyCurrentBronRepeatedOpportunity(1, 2100);
+}
+TEST_F(NewHorizonsPetrifyingBloodAITest, CurrentBronLevelTenRepeatedAttemptsStayWithinOneOpportunity)
+{
+	verifyCurrentBronRepeatedOpportunity(10, 3000);
+}
+TEST_F(NewHorizonsPetrifyingBloodAITest, CurrentBronLevelThirtyRepeatedAttemptsKeepFortyPercentCap)
+{
+	verifyCurrentBronRepeatedOpportunity(30, 4000);
 }
 TEST_F(NewHorizonsPetrifyingBloodAITest, DistinctAttackersRetainIndependentOpportunityBudgets)
 {
