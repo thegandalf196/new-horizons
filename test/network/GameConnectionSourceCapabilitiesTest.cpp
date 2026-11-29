@@ -28,7 +28,8 @@ TEST(GameConnectionSourceCapabilitiesTest, ActualCurrentCapabilityLeavesDefaultC
 	const auto capabilities = connection.captureSpecialtySerializationContext(endpoint, &observed);
 	EXPECT_EQ(observed, ESerializationVersion::CURRENT);
 	EXPECT_TRUE(capabilities.passiveFactionSkills);
-	EXPECT_EQ(profile, ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	EXPECT_EQ(profile, ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
+	EXPECT_TRUE(capabilities.spellGroupChronology);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(observed, capabilities).version(), profile);
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(capabilities).version(), profile);
 	PlayerStartsTurn turn; turn.player = PlayerColor(2);

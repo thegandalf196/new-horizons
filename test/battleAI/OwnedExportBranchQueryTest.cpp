@@ -30,6 +30,7 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	ASSERT_NO_FATAL_FAILURE(startOwned());
 	auto sibling = std::make_shared<HypotheticBattle>(environment.get(), known);
 	const auto * lazy = seed->battleGetUnitByID(braced->unitId());
+	ASSERT_NE(lazy, nullptr);
 	ASSERT_EQ(dynamic_cast<const StackWithBonuses *>(lazy), nullptr);
 	const auto * provider = dynamic_cast<const ProjectedBonusView *>(lazy->getBonusBearer());
 	ASSERT_NE(provider, nullptr);

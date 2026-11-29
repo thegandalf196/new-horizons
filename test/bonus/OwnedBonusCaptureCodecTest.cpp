@@ -394,7 +394,8 @@ TEST(OwnedBonusCaptureCodecTest, ActivatedOrdinaryCoefficientsAdmitAtEverySuppor
 			{Version::NEW_HORIZONS_REVISED_SPECIALTIES, Version::NEW_HORIZONS_CONSECRATED_ARMS},
 			{Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES, Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES},
 			{Version::NEW_HORIZONS_FORTRESS_SPECIALTIES, Version::NEW_HORIZONS_FORTRESS_SPECIALTIES},
-			{Version::NEW_HORIZONS_CONFLUX_SPECIALTIES, Version::NEW_HORIZONS_CONFLUX_SPECIALTIES}})
+			{Version::NEW_HORIZONS_CONFLUX_SPECIALTIES, Version::NEW_HORIZONS_CONFLUX_SPECIALTIES},
+			{Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT, Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT}})
 			EXPECT_EQ(OwnedBonusCaptureCodec::fromCapturedSpecialties(present, capabilities(wire)).version(), profile);
 		EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(present,
 			capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES)), std::runtime_error);
