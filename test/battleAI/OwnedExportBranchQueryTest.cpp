@@ -61,7 +61,7 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	// The private melee-origin slice deliberately excludes spell refresh/control application.
 	BattleStatePackVisitor visitor(*known);
 	EXPECT_THROW(packet.visit(visitor), std::invalid_argument);
-	EXPECT_EQ(known->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	ASSERT_EQ(known->getLocalSpellEffects(incoming->unitId()).size(), 1u);
 	EXPECT_EQ(known->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
 	// Use the ordinary player-view spell callback used by equipment/spell AI for actual publication.
 	auto player = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
@@ -79,7 +79,7 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	{ return effect.sid == added.sid && effect.spellApplicationOrder == 18; }));
 	EXPECT_TRUE(std::ranges::any_of(changed, [&](const auto & effect)
 	{ return effect.sid == local.sid && effect.spellApplicationOrder == 9; }));
-	EXPECT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	ASSERT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
 	EXPECT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
 	EXPECT_EQ(sibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
 	EXPECT_EQ(battle()->getLocalSpellEffects(incoming->unitId()).size(), 1u);
