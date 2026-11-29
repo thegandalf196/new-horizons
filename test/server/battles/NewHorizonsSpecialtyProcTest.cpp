@@ -15,7 +15,7 @@ protected:
 		if(!historicalBroghild) return;
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		heroes["revisedSpecialties"].Struct().erase("staffbreaker");
-		heroes["fortressSpecialties"].Struct().erase("fortressLevelScaling");
+		heroes["revisedSpecialties"].Struct().erase("fortressLevelScaling");
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 	}
