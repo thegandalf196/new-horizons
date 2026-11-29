@@ -40,19 +40,8 @@ void deathStare(const Context & context)
 		if(string(context.parameters, "situation", "melee") != situation(context)) return;
 		const auto * sourceSpell = spell(string(context.parameters, "spell", "core:deathStare"));
 		if(!sourceSpell) throw std::runtime_error("Unknown death stare spell");
-		int chance = actor.favorableCreatureAbilityChanceBasisPoints(static_cast<int>(number(context.parameters, "val")));
-		const auto gorgon = CreatureID(CreatureID::decode("core:gorgon"));
-		if(actor.creatureId() == gorgon || (actor.unitType() && gorgon.toCreature()->isMyDirectOrIndirectUpgrade(actor.unitType())))
-			{
-    const int extra = newHorizonsHeroes::stoneGazeBonusBasisPoints(context.battle.battleGetOwnerHero(&actor));
-    if(extra > 0)
-    {
-     const int total = std::min(10000, static_cast<int>(number(context.parameters, "val")) * 100 + extra);
-     const int multiplier = actor.hasBonusOfType(BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS)
-      ? std::clamp(actor.valOfBonuses(BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS), 0, 10000) : 10000;
-     chance = total >= 10000 ? 10000 : total * multiplier / 10000;
-    }
-   }
+		const int chance = newHorizonsHeroes::deathStareChanceBasisPoints(actor,
+			context.battle.battleGetOwnerHero(&actor), static_cast<int>(number(context.parameters, "val")));
 		if(chance <= 0) return;
 		const int count = actor.getCount();
 		const double probability = chance / 10000.0;

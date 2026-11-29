@@ -12,6 +12,7 @@
 #include "../../CCreatureHandler.h"
 #include "../../bonuses/BonusSerializationContext.h"
 #include "../../battle/NewHorizonsAttackControllers.h"
+#include "../../battle/Unit.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../nativeRules/CompiledDevelopmentRules.h"
 namespace newHorizonsHeroes
@@ -147,6 +148,19 @@ int stoneGazeBonusBasisPoints(const CGHeroInstance * hero)
 {
 	const auto * rules = fortressRules(hero, "core:alkin");
 	return rules && rules->stoneGaze ? rules->stoneGaze->at(hero->level) : 0;
+}
+int deathStareChanceBasisPoints(const battle::Unit & actor, const CGHeroInstance * hero, int basePercent)
+{
+	const auto gorgon = CreatureID(CreatureID::decode("core:gorgon"));
+	const bool family = actor.creatureId() == gorgon
+		|| (actor.unitType() && gorgon.toCreature()->isMyDirectOrIndirectUpgrade(actor.unitType()));
+	const int extra = family ? stoneGazeBonusBasisPoints(hero) : 0;
+	if(extra <= 0)
+		return actor.favorableCreatureAbilityChanceBasisPoints(basePercent);
+	const int total = std::min(10000, basePercent * 100 + extra);
+	const int multiplier = actor.hasBonusOfType(BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS)
+		? std::clamp(actor.valOfBonuses(BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS), 0, 10000) : 10000;
+	return total >= 10000 ? 10000 : total * multiplier / 10000;
 }
 int marshSharpshooterDamageBasisPoints(const CGHeroInstance * hero)
 {
