@@ -11,8 +11,6 @@ HealInfo CHealth::heal(int64_t & amount, EHealLevel level, EHealPower power,
 {
 	if(!healSurvivingWounds && level != EHealLevel::RESURRECT)
 		throw std::invalid_argument("Casualty-only recovery requires Resurrection accounting");
-	if(trackCasualtyProvenance && level != EHealLevel::HEAL)
-		ensureCasualtyProvenanceLedger();
 	const int32_t unitHealth = maximumPerCreature();
 	const int32_t oldCount = getCount();
 
@@ -47,6 +45,8 @@ HealInfo CHealth::heal(int64_t & amount, EHealLevel level, EHealPower power,
 
 	if(amount == 0)
 		return {};
+	if(trackCasualtyProvenance && level != EHealLevel::HEAL)
+		ensureCasualtyProvenanceLedger();
 	if(!healSurvivingWounds)
 		preserveCapacityHealth();
 	if(capacityHealthTracking)
