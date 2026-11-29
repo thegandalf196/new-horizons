@@ -145,13 +145,18 @@ protected:
 	}
 
 	void prepare(int spellPower = 20, const std::string & creature = "core:pikeman", int count = 100,
-		int poisonEnemyCount = 1, bool originalPatient = false)
+		int poisonEnemyCount = 1, bool originalPatient = false, int defenderKnowledge = 0)
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::CURE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
+		if(defenderKnowledge > 0)
+		{
+			defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, defenderKnowledge, ChangeValueMode::ABSOLUTE);
+			setTestSpellPointTotal(defenderSideHero, 1000);
+		}
 		if(originalPatient)
 		{
 			attackerSideHero->clearSlots();
@@ -279,9 +284,9 @@ protected:
 		return result;
 	}
 
-	void preparePaidPuppetControl()
+	void preparePaidPuppetControl(int defenderKnowledge = 0)
 	{
-		ASSERT_NO_FATAL_FAILURE(prepare(100, "core:pikeman", 1, 100));
+		ASSERT_NO_FATAL_FAILURE(prepare(100, "core:pikeman", 1, 100, false, defenderKnowledge));
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		const SpellID puppet(SpellID::decode(std::string(newHorizonsPuppetMaster::SPELL_ID)));
 		defenderSideHero->addSpellToSpellbook(puppet);
@@ -536,7 +541,7 @@ TEST_F(NewHorizonsCureTest, PaidPuppetActiveAndCureCleansedFrozenReceiptsSurvive
 TEST_F(NewHorizonsCureTest, PaidPuppetFrozenCurePacketsReconstructDamagedBattleAndValidateNextActivation)
 {
 	deployOriginalCureActor = true;
-	ASSERT_NO_FATAL_FAILURE(preparePaidPuppetControl());
+	ASSERT_NO_FATAL_FAILURE(preparePaidPuppetControl(40));
 	ASSERT_NO_FATAL_FAILURE(injure(3));
 	ASSERT_NO_FATAL_FAILURE(injure(7, poisonEnemy));
 	ASSERT_NO_FATAL_FAILURE(addFrozen());
@@ -572,6 +577,9 @@ TEST_F(NewHorizonsCureTest, PaidPuppetFrozenCurePacketsReconstructDamagedBattleA
 	const auto initialDefenderMana = battle()->getSide(BattleSide::DEFENDER).initialNormalSpellPoints;
 	const auto initialAttackerBuffer = battle()->getSide(BattleSide::ATTACKER).initialBufferSpellPoints;
 	const auto initialDefenderBuffer = battle()->getSide(BattleSide::DEFENDER).initialBufferSpellPoints;
+	ASSERT_EQ(defenderSideHero->manaLimit(), 40);
+	ASSERT_EQ(initialDefenderMana, 40);
+	ASSERT_EQ(initialDefenderBuffer, 960);
 	const auto restoredId = gameState()->nextBattleID;
 
 	// Composed packet reconstruction, NOT an emitted resume protocol or a world
