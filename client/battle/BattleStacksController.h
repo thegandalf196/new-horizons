@@ -164,6 +164,9 @@ public:
 	void startAction(const BattleAction & action);
 	void endAction(const BattleAction & action);
 
+	void clearActiveStack();
+	void clearPresentationSnapshots();
+
 	void deactivateStack(); //copy activeStack to stackToActivate, then set activeStack to nullptr to temporary disable current stack
 
 	void activateStack(); //copy stackToActivate to activeStack to enable controls of the stack

@@ -1,6 +1,7 @@
 /* Part of VCMI. Authors: see AUTHORS. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "Client.h"
+#include "BattleActivationInputDispatch.h"
 #include "ClientNetPackVisitors.h"
 #include "ClientBattleInterfaceDispatch.h"
 #include "../lib/networkPacks/PacksForClientBattle.h"
@@ -89,20 +90,36 @@ bool CClient::cancelOwnedRecipientPreparation(const std::string & reason)
 
 void ApplyClientNetPackVisitor::visitBattleSetActiveStack(BattleSetActiveStack & pack)
 {
-	callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::battleActiveStackReasonChanged,
-		pack.battleID, pack.stack, pack.reason);
+	dispatchBattleActivationInput(pack.preparingActivation, pack.reason == BattleUnitTurnReason::ACTIVATION_READY,
+		[&]()
+		{
+			callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::battleActiveStackReasonChanged,
+				pack.battleID, pack.stack, pack.reason);
+		},
+		[&]()
+		{
+			callBattleInterfaceIfPresentForBothSides(cl, pack.battleID,
+				&IBattleEventsReceiver::battleActivationPreparationStarted, pack.battleID);
+		},
+		[&]()
+		{
+			callBattleInterfaceIfPresentForBothSides(cl, pack.battleID,
+				&IBattleEventsReceiver::battleActivationPreparationFinished, pack.battleID);
+		},
+		[&]()
+		{
+			if(pack.reason == BattleUnitTurnReason::AUTOMATIC_ACTION || pack.reason == BattleUnitTurnReason::CRISIS_RESUME)
+				return;
 
-	if(pack.reason == BattleUnitTurnReason::AUTOMATIC_ACTION || pack.reason == BattleUnitTurnReason::CRISIS_RESUME)
-		return;
+			const auto playerToCall = [&]()
+			{
+				const auto * battle = gs.getBattle(pack.battleID);
+				const CStack * activated = battle->battleGetStackByID(pack.stack);
+				const auto & crisis = battle->getCrisisCommandState();
+				return crisis.choice()
+					? battle->sideToPlayer(crisis.chooser()) : battle->battleGetActionController(activated);
+			}(); // Retire native unit/state borrows before preparation's observation wait.
 
-	const auto playerToCall = [&]()
-	{
-		const auto * battle = gs.getBattle(pack.battleID);
-		const CStack * activated = battle->battleGetStackByID(pack.stack);
-		const auto & crisis = battle->getCrisisCommandState();
-		return crisis.choice()
-			? battle->sideToPlayer(crisis.chooser()) : battle->battleGetActionController(activated);
-	}(); // Retire native unit/state borrows before preparation's observation wait.
-
-	cl.startPlayerBattleAction(pack.battleID, playerToCall, receive);
+			cl.startPlayerBattleAction(pack.battleID, playerToCall, receive);
+		});
 }

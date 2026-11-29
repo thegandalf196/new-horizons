@@ -115,3 +115,9 @@ battle::ShieldSnapshot BattleStacksController::getDisplayedStackShields(const CS
 		return it->second.shields;
 	return battle::shieldSnapshot(*stack);
 }
+
+void BattleStacksController::clearPresentationSnapshots()
+{
+	stackAmountBoxHidden.clear();
+	displayedStackSnapshot.clear();
+}

@@ -194,6 +194,8 @@ protected: // Call-ins from server, should not be called directly, but only via 
 	void battleNewRoundFirst(const BattleID & battleID) override; //called at the beginning of each turn before changes are applied; used for HP regen handling
 	void battleNewRound(const BattleID & battleID) override; //called at the beginning of each turn, round=-1 is the tactic phase, round=0 is the first "normal" turn
 	void battleActiveStackReasonChanged(const BattleID & battleID, uint32_t stackID, BattleUnitTurnReason reason) override;
+	void battleActivationPreparationStarted(const BattleID & battleID) override;
+	void battleActivationPreparationFinished(const BattleID & battleID) override;
 	void battleLogMessage(const BattleID & battleID, const std::vector<MetaString> & lines) override;
 	void battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport) override;
 	void battleSpellCast(const BattleID & battleID, const BattleSpellCast *sc) override;

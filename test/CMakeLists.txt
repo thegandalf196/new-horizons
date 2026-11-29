@@ -613,6 +613,7 @@ set(test_SRCS
 		server/battles/RunicReflectionFixture.h
 		server/battles/NewHorizonsSpecialtyProcFixture.h
 		server/battles/NewHorizonsStunActivationTest.cpp
+		server/battles/ActivationInputReadyTest.cpp
 		server/battles/NewHorizonsStunLifetimeTest.cpp
 		client/PoisonPresentationTest.cpp
 		client/ThunarRangedPresentationTest.cpp
@@ -1698,6 +1699,8 @@ target_compile_features(nhInitialAutofightTaskTest PRIVATE cxx_std_20)
 target_link_libraries(nhInitialAutofightTaskTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})
 add_test(NAME nhInitialAutofightTaskTest COMMAND nhInitialAutofightTaskTest)
 set_tests_properties(nhInitialAutofightTaskTest PROPERTIES TIMEOUT 180 LABELS "battle;client;ownership")
+add_executable(nhBattleActivationInputDispatchTest ../client/tests/BattleActivationInputDispatchTest.cpp)
+add_test(NAME nhBattleActivationInputDispatchTest COMMAND nhBattleActivationInputDispatchTest)
 add_executable(nhBattleEndDispatchTest ../client/tests/BattleEndDispatchTest.cpp)
 add_test(NAME nhBattleEndDispatchTest COMMAND nhBattleEndDispatchTest)
 add_executable(nhProjectileFlightLifecycleTest ../client/tests/ProjectileFlightLifecycleTest.cpp)
@@ -1719,7 +1722,7 @@ set_tests_properties(
 	nhExchangeSecondarySkillSlotsTest nhStackInfoPanelHoverStateTest nhFrozenApplicationFeedbackTest
 	nhBattleStackColorPresentationTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
-	nhBattleEndDispatchTest
+	nhBattleEndDispatchTest nhBattleActivationInputDispatchTest
 	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest
 	nhCureAfflictionSessionTest
 	PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 10)

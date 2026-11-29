@@ -63,6 +63,7 @@ set(vcmiclientcommon_SRCS
 	battle/BattleOrderPresentation.cpp
 	battle/BattleOrderHelp.cpp
 	battle/BattleInterface.cpp
+	battle/BattleActivationPresentation.cpp
 	battle/CreatureContinuationUI.cpp
 	battle/BattleCureAfflictionUI.cpp
 	battle/BattleObstacleController.cpp
@@ -364,6 +365,7 @@ set(vcmiclientcommon_SRCS
 
 set(vcmiclientcommon_HEADERS
 	StdInc.h
+	BattleActivationInputDispatch.h
 	BattleEndDispatch.h
 
 	adventureMap/AdventureMapInterface.h

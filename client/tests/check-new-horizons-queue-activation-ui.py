@@ -4,9 +4,10 @@ from pathlib import Path
 import json
 
 ROOT = Path(__file__).resolve().parents[2]
-netpacks = (ROOT / "client/NetPacksClient.cpp").read_text()
+netpacks = (ROOT / "client/ClientBattleActionDispatch.cpp").read_text()
 player = (ROOT / "client/CPlayerInterface.cpp").read_text()
 battle = (ROOT / "client/battle/BattleInterface.cpp").read_text()
+activation = (ROOT / "client/battle/BattleActivationPresentation.cpp").read_text()
 queue = (ROOT / "client/battle/StackQueue.cpp").read_text()
 texts = json.loads((ROOT / "config/newHorizonsCombatTexts.json").read_text())
 
@@ -22,7 +23,7 @@ assert "BATTLE_EVENT_POSSIBLE_RETURN" in forwarder
 assert "battleInt->getBattleID() != battleID" in forwarder
 assert "battleInt->activeStackReasonChanged(stackID, reason)" in forwarder
 
-readback = battle.split("void BattleInterface::activeStackReasonChanged(", 1)[1].split(
+readback = activation.split("void BattleInterface::activeStackReasonChanged(", 1)[1].split(
     "const newHorizonsQueueActivationStatus::Status &", 1
 )[0]
 for token in (
@@ -49,3 +50,19 @@ for key in ("queueExtraMorale", "queueExtraQuartermaster", "queueExtraSecondWind
     assert text_id in texts and text_id in queue
 
 print("PASS: post-apply initiative origin event, saved rules, exact recipient and first-entry bindings (not rendered acceptance)")
+
+# Activation damage must complete before human/AI input. These are source
+# bindings to the real controller, separate from the asset-free dispatch test.
+controller = (ROOT / "client/battle/BattleStacksController.cpp").read_text()
+clear_actor = controller.split("void BattleStacksController::clearActiveStack()", 1)[1].split(
+    "void BattleStacksController::deactivateStack()", 1
+)[0]
+assert clear_actor.index("stackToActivate = nullptr") < clear_actor.index("setActiveStack(nullptr)")
+prepare = activation.split("void BattleInterface::prepareActivationInput()", 1)[1].split(
+    "void BattleInterface::finishActivationInputPreparation()", 1
+)[0]
+assert prepare.index("clearActiveStack()") < prepare.index("waitForAnimations()")
+finish = activation.split("void BattleInterface::finishActivationInputPreparation()", 1)[1]
+assert finish.index("waitForAnimations()") < finish.index("clearPresentationSnapshots()")
+assert "dispatchBattleActivationInput(pack.preparingActivation" in event
+assert "BattleUnitTurnReason::ACTIVATION_READY" in event

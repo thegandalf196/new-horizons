@@ -714,8 +714,7 @@ void BattleStacksController::endAction(const BattleAction & action)
 	owner.executeStagedAnimations();
 	owner.waitForAnimations();
 
-	stackAmountBoxHidden.clear();
-	displayedStackSnapshot.clear();
+	clearPresentationSnapshots();
 
 	owner.windowObject->blockUI(activeStack == nullptr);
 	removeExpiredColorFilters();
@@ -734,6 +733,12 @@ void BattleStacksController::stackActivated(const CStack *stack)
 	owner.waitForAnimations();
 	logAnim->debug("Activating next stack");
 	owner.activateStack();
+}
+
+void BattleStacksController::clearActiveStack()
+{
+	stackToActivate = nullptr;
+	setActiveStack(nullptr);
 }
 
 void BattleStacksController::deactivateStack()

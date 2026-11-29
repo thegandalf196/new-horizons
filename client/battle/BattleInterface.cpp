@@ -783,58 +783,6 @@ void BattleInterface::stackRemoved(uint32_t stackID)
 	windowObject->updateQueue();
 }
 
-void BattleInterface::stackActivated(const CStack *stack)
-{
-	stacksController->stackActivated(stack);
-}
-
-void BattleInterface::activeStackReasonChanged(uint32_t stackID, BattleUnitTurnReason reason)
-{
-	const auto battle = getBattle();
-	if(!battle || !battle->getBattle())
-		return;
-
-	const auto * activeUnit = battle->battleGetUnitByID(stackID);
-	if(activeUnit && reason == BattleUnitTurnReason::AUTOMATIC_ACTION
-		&& newHorizonsFrozen::isFrozen(*activeUnit))
-	{
-		auto message = LIBRARY->generaltexth->translate("new-horizons.combat.frozen.forfeit");
-		const auto position = message.find("%creature%");
-		if(position != std::string::npos)
-			message.replace(position, std::string("%creature%").size(), activeUnit->unitType()->getNamePluralTranslated());
-		console->addText(message);
-	}
-	if(!activeUnit || !newHorizonsMagic::rulesActive(battle->getBattle()->getMagicRules()))
-	{
-		queueActivationStatus = {};
-		if(windowObject)
-			windowObject->updateQueue();
-		return;
-	}
-
-	bool secondWindRecipient = false;
-	if(reason == BattleUnitTurnReason::HERO_COMMAND)
-	{
-		const auto side = battle->playerToSide(battle->battleGetOwner(activeUnit));
-		if(side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
-		{
-			const auto state = battle->battleGetHeroOrderState(side, HeroCommand::SECOND_WIND);
-			secondWindRecipient = state && state->secondWindActive
-				&& state->primaryTargetUnitId == activeUnit->unitId();
-		}
-	}
-
-	newHorizonsQueueActivationStatus::update(queueActivationStatus, activeUnit->unitId(),
-		battle->battleGetRound(), reason, secondWindRecipient);
-	if(windowObject)
-		windowObject->updateQueue();
-}
-
-const newHorizonsQueueActivationStatus::Status & BattleInterface::getQueueActivationStatus() const
-{
-	return queueActivationStatus;
-}
-
 void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport)
 {
 	if (teleport)

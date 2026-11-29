@@ -744,6 +744,22 @@ void CPlayerInterface::battleActiveStackReasonChanged(const BattleID & battleID,
 	battleInt->activeStackReasonChanged(stackID, reason);
 }
 
+void CPlayerInterface::battleActivationPreparationStarted(const BattleID & battleID)
+{
+	EVENT_HANDLER_CALLED_BY_CLIENT;
+	BATTLE_EVENT_POSSIBLE_RETURN;
+	if(battleInt && battleInt->getBattleID() == battleID)
+		battleInt->prepareActivationInput();
+}
+
+void CPlayerInterface::battleActivationPreparationFinished(const BattleID & battleID)
+{
+	EVENT_HANDLER_CALLED_BY_CLIENT;
+	BATTLE_EVENT_POSSIBLE_RETURN;
+	if(battleInt && battleInt->getBattleID() == battleID)
+		battleInt->finishActivationInputPreparation();
+}
+
 void CPlayerInterface::actionStarted(const BattleID & battleID, const BattleAction &action)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
