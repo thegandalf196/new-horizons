@@ -2,14 +2,16 @@
 #include "StdInc.h"
 #include "ForecastNativeAdapterFixture.h"
 #include "../../AI/BattleAI/ForecastSkillSpecialtyAdmission.h"
+#include "../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 
 TEST_F(ForecastNativeAdapterTest, InertSkillMarkerRequiresExactAuthoredHeroLocalIdentityAndShape)
 {
+	historicalTazarSkillSpecialty = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:pikeman", false, false, "core:tazar", false, true));
-	// Tazar keeps his Armorer skill specialty marker; Volley Command retires Orrin's Archery one,
-	// Use the Ground Mephala's and Hardened Neela's.
+	// A capture made before Holdout retains Tazar's authored local Armorer marker.
 	const auto * hero = parent->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).legacyHero();
 	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(hero, 1000), 1000);
 	const auto skill = hero->getHeroType()->secondarySkillSpecialtyAlias;
 	ASSERT_TRUE(skill);
 	const auto & local = hero->getExportedBonusList();
@@ -42,6 +44,31 @@ TEST_F(ForecastNativeAdapterTest, InertSkillMarkerRequiresExactAuthoredHeroLocal
 	branch->getForUpdate(units.front()->unitId())->bonusesToAdd.push_back(copied);
 	EXPECT_FALSE(forecast::NativeAdapter::prepareExchange(*branch));
 	EXPECT_FALSE(branch->forecastState());
+}
+
+TEST_F(ForecastNativeAdapterTest, CurrentTazarHoldoutRetiresArmorerMarkerWithoutChangingForecastSource)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:pikeman", false, false, "core:tazar", false, true));
+	const auto * hero = parent->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).legacyHero();
+	ASSERT_NE(hero, nullptr);
+	const auto * rules = newHorizonsHeroes::fortressRules(hero, "core:tazar");
+	ASSERT_NE(rules, nullptr);
+	ASSERT_TRUE(rules->holdout);
+	EXPECT_EQ(hero->level, 1);
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(hero, 1000), 1200);
+	const auto skill = hero->getHeroType()->secondarySkillSpecialtyAlias;
+	ASSERT_TRUE(skill);
+	const auto & local = hero->getExportedBonusList();
+	EXPECT_TRUE(std::ranges::none_of(local, [&](const auto & row)
+	{ return row && newHorizonsHeroes::skillSpecialtyMarker::matches(*row, hero->getHeroTypeID(), skill->skill); }));
+	const auto before = gameState()->saveToMemory();
+	const auto authority = projectedHitTest::serialized(*handler->randomizer);
+	auto branch = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	const auto * projectedHero = branch->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).legacyHero();
+	EXPECT_EQ(projectedHero, hero);
+	EXPECT_EQ(newHorizonsHeroes::holdoutProtectionBasisPoints(projectedHero, 1000), 1200);
+	EXPECT_EQ(gameState()->saveToMemory(), before);
+	EXPECT_EQ(projectedHitTest::serialized(*handler->randomizer), authority);
 }
 
 TEST_F(ForecastNativeAdapterTest, SpellLearningMetadataDoesNotGrantHeroResourcesOrChangeOrdinaryDamage)
