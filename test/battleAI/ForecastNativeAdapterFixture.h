@@ -26,6 +26,7 @@ protected:
 	std::unique_ptr<projectedHitTest::Environment> environment;
 	std::shared_ptr<CBattleInfoCallback> visible;
 	std::shared_ptr<HypotheticBattle> parent;
+	bool historicalTazarSkillSpecialty = false;
 	Services * gameServices() override { return LIBRARY; }
 	// Keep random starting artifacts out of these controlled battle rosters.
 	void configurePlayer(PlayerSettings & settings) const override { settings.bonus = PlayerStartingBonus::GOLD; }
@@ -41,6 +42,8 @@ protected:
 		auto & cuthbert = development["startingSkills"]["startingDevelopmentProfiles"]["core:cuthbert"]["skills"].Vector();
 		cuthbert.pop_back();
 		cuthbert.back()["skill"].String() = "new-horizons:spellcraft";
+		if(historicalTazarSkillSpecialty)
+			development["revisedSpecialties"].Struct().erase("holdout");
 		development.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, development);
 	}
