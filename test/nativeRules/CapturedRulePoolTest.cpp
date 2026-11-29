@@ -8,6 +8,7 @@
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
 #include "../OverkillRandomPrayerRules.h"
 
 namespace
@@ -260,12 +261,13 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 	auto older = beforeWarcast(overkillRandomPrayerHeroes());
 	// Aislinn's Life Drain book replacement was absent before the Necropolis revision.
 	older["startingSkills"]["startingBookReplacements"].Struct().erase("core:aislinn");
-	// Dungeon and Stronghold book replacements postdate both historical epochs.
-	for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer", "core:terek"})
+	// Dungeon, Stronghold and Fortress books postdate both historical epochs.
+	for(const auto * hero : {"core:alamar", "core:jeddite", "core:deemer", "core:terek", "core:voy", "core:merist"})
 		older["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 	ASSERT_FALSE(newHorizonsHeroes::requiresNecropolisSpecialtyFormat(older));
 	ASSERT_FALSE(newHorizonsHeroes::requiresDungeonSpecialtyFormat(older));
 	ASSERT_FALSE(newHorizonsHeroes::requiresStrongholdSpecialtyFormat(older));
+	ASSERT_FALSE(newHorizonsHeroes::requiresFortressSpecialtyFormat(older));
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS,
 		ESerializationVersion::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS, ESerializationVersion::CURRENT})
 	{

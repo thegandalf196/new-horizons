@@ -312,7 +312,7 @@ TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDe
 	ASSERT_EQ(revised, passive);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS, revised);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
@@ -345,7 +345,7 @@ TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFrom
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 		capabilities(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)).version(), Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
 	EXPECT_NE(OwnedBonusCaptureCodec::current().version(), codec.version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
@@ -383,11 +383,13 @@ TEST(OwnedBonusCaptureCodecTest, ActivatedOrdinaryCoefficientsAdmitAtEverySuppor
 		auto present = captured(false);
 		for(const auto & [key, value] : row.coefficients)
 			present["additionalSpecialties"]["ordinaryCreatureSpecialties"][key].Integer() = value;
-		for(const auto version : {Version::NEW_HORIZONS_CONSECRATED_ARMS, Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS,
-			Version::NEW_HORIZONS_REVISED_SPECIALTIES, Version::CURRENT})
-			EXPECT_EQ(OwnedBonusCaptureCodec::fromCapturedSpecialties(present, capabilities(version)).version(),
-				version >= Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES
-					? Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES : Version::NEW_HORIZONS_CONSECRATED_ARMS);
+		for(const auto [wire, profile] : {
+			std::pair{Version::NEW_HORIZONS_CONSECRATED_ARMS, Version::NEW_HORIZONS_CONSECRATED_ARMS},
+			{Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS, Version::NEW_HORIZONS_CONSECRATED_ARMS},
+			{Version::NEW_HORIZONS_REVISED_SPECIALTIES, Version::NEW_HORIZONS_CONSECRATED_ARMS},
+			{Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES, Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES},
+			{Version::NEW_HORIZONS_FORTRESS_SPECIALTIES, Version::NEW_HORIZONS_FORTRESS_SPECIALTIES}})
+			EXPECT_EQ(OwnedBonusCaptureCodec::fromCapturedSpecialties(present, capabilities(wire)).version(), profile);
 		EXPECT_THROW(OwnedBonusCaptureCodec::fromCapturedSpecialties(present,
 			capabilities(Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES)), std::runtime_error);
 	}
@@ -428,7 +430,8 @@ TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsScaledPoisonAndRefuses
 		capabilities(Version::NEW_HORIZONS_FORTRESS_SPECIALTIES));
 	ASSERT_EQ(current.version(), Version::NEW_HORIZONS_FORTRESS_SPECIALTIES);
 	auto poison = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::POISON,
-		BonusSource::SPELL_EFFECT, 60, BonusSourceID(SpellID(SpellID::POISON)));
+		BonusSource::SPELL_EFFECT, 60, BonusSourceID(SpellID(SpellID::POISON)),
+		BonusSubtypeID(), BonusValueType::INDEPENDENT_MAX);
 	poison->turnsRemain = 3;
 	poison->stacking = "new-horizons:broghild:scaledVenom";
 	poison->parameters = std::make_shared<BonusParameters>(20);
@@ -438,6 +441,9 @@ TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsScaledPoisonAndRefuses
 	EXPECT_NE(copied->roots().front(), poison);
 	EXPECT_EQ(copied->roots().front()->val, 60);
 	EXPECT_EQ(copied->roots().front()->parameters->toNumber(), 20);
+	auto malformed = std::make_shared<Bonus>(*poison);
+	malformed->valType = BonusValueType::ADDITIVE_VALUE;
+	EXPECT_THROW(ownedBonusPayloads::copy({malformed}, current), std::runtime_error);
 }
 
 TEST(OwnedBonusCaptureCodecTest, FortressSemanticCodecOwnsStrongerCrippleAndRefusesEarlierCapability)

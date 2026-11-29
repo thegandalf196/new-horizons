@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../lib/nativeRules/CapturedRuleEnvelope.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -29,7 +30,12 @@ JsonNode beforeStronghold(JsonNode rules)
 	for(const auto * key : {"strongholdLevelScaling", "staffbreaker", "battleHungry",
 		"vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower"})
 		rules["revisedSpecialties"].Struct().erase(key);
-	rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
+	// Fortress captures also postdate the historical Dungeon writer used here.
+	for(const auto * key : {"fortressLevelScaling", "marshSharpshooter", "holdout", "stoneGaze",
+		"witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent"})
+		rules["revisedSpecialties"].Struct().erase(key);
+	for(const auto * hero : {"core:terek", "core:voy", "core:merist"})
+		rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
 	return rules;
 }
 
@@ -109,6 +115,8 @@ TEST(StrongholdLevelScalingCapture, MixedPoolRoundtripKeepsCapturedAbsenceAndRej
 	const auto historical = beforeStronghold(shippedGrowth());
 	const auto partial = oneRetainedHero();
 	ASSERT_FALSE(requiresStrongholdSpecialtyFormat(historical));
+	ASSERT_FALSE(requiresFortressSpecialtyFormat(historical));
+	ASSERT_FALSE(requiresFortressSpecialtyFormat(partial));
 	ASSERT_TRUE(requiresStrongholdSpecialtyFormat(partial));
 	CapturedRulePool pool;
 	const auto oldId = pool.intern(CapturedRuleKind::WorldDevelopment, historical);
