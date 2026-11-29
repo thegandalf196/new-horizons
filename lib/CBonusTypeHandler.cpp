@@ -13,6 +13,9 @@
 
 #include "CBonusTypeHandler.h"
 #include "battle/BattleReach.h"
+#include "battle/BattleInfo.h"
+#include "CStack.h"
+#include "entities/hero/NewHorizonsFortressSpecialties.h"
 
 #include "filesystem/Filesystem.h"
 
@@ -71,6 +74,18 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	if(!bearer)
 		throw std::runtime_error("CBonusTypeHandler::bonusToString: invalid bonus system node!"); 
 
+	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER
+		&& bonus->subtype == BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare"))))
+		if(const auto * stack = dynamic_cast<const CStack *>(bearer); stack && stack->getBattle()
+			&& (!bonus->parameters || bonus->parameters->toCustom<JsonNode>()["situation"].String() != "commander"))
+		{
+			const int chance = newHorizonsHeroes::deathStareChanceBasisPoints(*stack,
+				stack->getBattle()->battleGetOwnerHero(stack), bonus->val);
+			auto magnitude = TextOperations::formatBasisPoints(chance);
+			magnitude.pop_back(); // Script translations already supply the percent sign.
+			return combatScriptToString(bonus, magnitude);
+		}
+
 	return bonusToString(bonus, bonus->type == BonusType::LONG_REACH
 		? bearer->valOfBonuses(BonusType::LONG_REACH) : bearer->valOfBonuses(bonus->type, bonus->subtype));
 }
@@ -96,7 +111,7 @@ std::string CBonusTypeHandler::describeParameter(const JsonNode & value, const s
 	return value.toCompactString();
 }
 
-std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus> & bonus, int bonusValue) const
+std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus> & bonus, const std::string & magnitude) const
 {
 	ScriptID scriptID = bonus->subtype.as<ScriptID>();
 
@@ -112,7 +127,7 @@ std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus>
 
 	std::string text = LIBRARY->generaltexth->translate(script.descriptionTextID);
 
-	boost::algorithm::replace_all(text, "${val}", std::to_string(bonusValue));
+	boost::algorithm::replace_all(text, "${val}", magnitude);
 
 	// besides the magnitude, script parameters are named, so the description refers to them by name
 	if(bonus->parameters)
@@ -135,7 +150,7 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	// a scripted ability is described by its script - the bonus type is shared by all of them,
 	// so the type-level description and its hidden flag can not say anything useful here
 	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
-		return combatScriptToString(bonus, bonusValue);
+		return combatScriptToString(bonus, std::to_string(bonusValue));
 
 	const CBonusType & bt = *bonusTypes.at(vstd::to_underlying(bonus->type));
 	if(bt.hidden)

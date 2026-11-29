@@ -8,6 +8,7 @@ class JsonNode;
 struct Bonus;
 struct BonusSerializationContext;
 class CGHeroInstance;
+namespace battle { class Unit; }
 namespace newHorizonsHeroes
 {
 struct WindWitchRules
@@ -47,6 +48,7 @@ DLL_LINKAGE int holdoutProtectionBasisPoints(const CGHeroInstance *, int);
 DLL_LINKAGE void validateFortressBonusSerialization(const Bonus &, BonusSerializationContext);
 DLL_LINKAGE bool fortressLevelScaling(const CGHeroInstance *);
 DLL_LINKAGE int stoneGazeBonusBasisPoints(const CGHeroInstance *);
+DLL_LINKAGE int deathStareChanceBasisPoints(const battle::Unit &, const CGHeroInstance *, int basePercent);
 DLL_LINKAGE int marshSharpshooterDamageBasisPoints(const CGHeroInstance *);
 DLL_LINKAGE int marshSharpshooterDamagePercent(const CGHeroInstance *);
 }

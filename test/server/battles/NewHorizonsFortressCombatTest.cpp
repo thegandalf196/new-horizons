@@ -5,6 +5,7 @@
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../../lib/CRandomGenerator.h"
+#include "../../../lib/CBonusTypeHandler.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/combatScripts/ICombatEventScript.h"
 #include "../../../server/battles/BattleProcessor.h"
@@ -161,6 +162,16 @@ TEST_P(FortressStoneGazeEventTest, NativeAfterAttackEventUsesOneCapturedGorgonCh
 	const auto deathStare = BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare")));
 	EXPECT_EQ(actor->getBonusesOfType(BonusType::COMBAT_EVENT_TRIGGER, deathStare)->size(),
 		upgraded || captured ? 1u : 0u);
+	const auto eventBonuses = actor->getBonusesOfType(BonusType::COMBAT_EVENT_TRIGGER, deathStare);
+	if(!eventBonuses->empty())
+	{
+		const int chance = (upgraded ? 1000 : 0) + (captured ? 550 : 0);
+		EXPECT_EQ(newHorizonsHeroes::deathStareChanceBasisPoints(*actor, attackerSideHero, upgraded ? 10 : 0), chance);
+		const auto text = LIBRARY->bth->bonusToString(eventBonuses->front(), actor);
+		const auto expectedPercent = captured ? (upgraded ? "15.5%" : "5.5%") : "10%";
+		EXPECT_NE(text.find(expectedPercent), std::string::npos);
+		EXPECT_EQ(text.find("%%"), std::string::npos);
+	}
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	const double probability = (upgraded ? 0.10 : 0.0) + (captured ? 0.055 : 0.0);
 	constexpr int seed = 1337;
@@ -185,3 +196,30 @@ TEST_P(FortressStoneGazeEventTest, NativeAfterAttackEventUsesOneCapturedGorgonCh
 }
 INSTANTIATE_TEST_SUITE_P(GorgonFormsAndCaptures, FortressStoneGazeEventTest,
 	::testing::Combine(::testing::Bool(), ::testing::Bool()));
+
+TEST_F(FortressCombatTest, StoneGazeCardsUseCurrentHeroLevelAndSharedEffectiveChance)
+{
+	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 10));
+	newHorizonsHeroes::refreshLevelScaledSpecialtyBonus(*attackerSideHero);
+	newHorizonsHeroes::restoreMissingPassiveCreatureSpecialtyBonuses(*attackerSideHero);
+	const auto script = BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare")));
+	for(const auto * name : {"core:gorgon", "core:mightyGorgon"})
+	{
+		auto * actor = place(BattleSide::ATTACKER, name, BattleHex(3, name == std::string("core:gorgon") ? 5 : 7), 10, 100);
+		ASSERT_TRUE(actor);
+		const auto events = actor->getBonusesOfType(BonusType::COMBAT_EVENT_TRIGGER, script);
+		ASSERT_EQ(events->size(), 1u);
+		const bool upgraded = name == std::string("core:mightyGorgon");
+		EXPECT_EQ(newHorizonsHeroes::deathStareChanceBasisPoints(*actor, attackerSideHero, upgraded ? 10 : 0),
+			upgraded ? 1950 : 950);
+		const auto text = LIBRARY->bth->bonusToString(events->front(), actor);
+		EXPECT_NE(text.find(upgraded ? "19.5%" : "9.5%"), std::string::npos);
+		EXPECT_EQ(text.find("%%"), std::string::npos);
+		actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS, BonusSource::OTHER, 5000, BonusSourceID()));
+		EXPECT_EQ(newHorizonsHeroes::deathStareChanceBasisPoints(*actor, attackerSideHero, upgraded ? 10 : 0),
+			upgraded ? 975 : 475);
+		const auto reducedText = LIBRARY->bth->bonusToString(events->front(), actor);
+		EXPECT_NE(reducedText.find(upgraded ? "9.75%" : "4.75%"), std::string::npos);
+	}
+}
