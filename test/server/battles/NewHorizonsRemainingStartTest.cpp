@@ -47,6 +47,7 @@ class NewHorizonsRemainingStartTest : public HeroCommandFixture, public ::testin
 {
 protected:
 	bool historicalLightRoster = true;
+	bool currentConflux = false;
 	bool presetBook = false;
 	bool legacyMagic = false;
 	bool absent = false;
@@ -72,6 +73,14 @@ protected:
 			magic = historicalCrusadeRules(std::move(magic));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// This suite predates Child of Flame and its atomic Conflux book revision.
+		// Capture that actual earlier family, leaving modern controls explicit below.
+		if(!currentConflux && !halon())
+		{
+			rules["revisedSpecialties"].Struct().erase("childOfFlame");
+			for(const auto key : {"core:brissa", "core:ciele", "core:labetha", "core:inteus", "core:aenain"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(key);
+		}
 		if(historicalLightRoster)
 			rules.Struct().erase("chosenSpecialties");
 		// The later starting-book table requires an active captured magic roster.
@@ -269,6 +278,51 @@ TEST_P(NewHorizonsRemainingStartTest, CurrentBooksAndSpecialtiesRemainDistinctFr
 	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(loaded->getPrimaryGrowthRules(),
 		loaded->getHeroType()->getJsonKey(), chosen), halon() ? 0 : 1);
 	if(halon()) expectProducer(true);
+}
+
+TEST_P(NewHorizonsRemainingStartTest, CurrentConfluxDefaultsUseSelectedBookWithoutRetiredChosenSpecialty)
+{
+	currentConflux = true;
+	historicalLightRoster = false;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
+	const SpellID starting = halon() ? SpellID(SpellID::DISPEL) : SpellID(SpellID::FIREBALL);
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(starting));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(original()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(replacement()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(chosen));
+	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getHeroType()->getJsonKey(), chosen), 0);
+	if(!halon()) EXPECT_FALSE(newHorizonsHeroes::chosenStartingSpellReplacement(
+		attackerSideHero->getPrimaryGrowthRules(), attackerSideHero->getMagicRules(), "core:inteus", original()));
+	const auto spells = attackerSideHero->getInscribedSpellsForCasting();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	auto * loaded = restored.getHero(attackerSideHero->id);
+	ASSERT_NE(loaded, nullptr);
+	GameRandomizer randomizer(restored);
+	ASSERT_NO_THROW(loaded->initHero(randomizer));
+	EXPECT_EQ(loaded->getInscribedSpellsForCasting(), spells);
+	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(loaded->getPrimaryGrowthRules(),
+		loaded->getHeroType()->getJsonKey(), chosen), 0);
+}
+
+TEST_P(NewHorizonsRemainingStartTest, CurrentConfluxExplicitMapBookDoesNotReviveRetiredSpecialty)
+{
+	currentConflux = true;
+	historicalLightRoster = false;
+	presetBook = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(original()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(replacement()));
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(SpellID(SpellID::FIREBALL)));
+	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
+	EXPECT_EQ(newHorizonsHeroes::chosenSpecialtyDurationBonus(attackerSideHero->getPrimaryGrowthRules(),
+		attackerSideHero->getHeroType()->getJsonKey(), chosen), 0);
+	if(!halon())
+		EXPECT_TRUE(attackerSideHero->getAllBonuses(Selector::typeSubtype(
+			BonusType::SPECIAL_PECULIAR_ENCHANT, BonusSubtypeID(original())))->empty());
 }
 
 TEST_P(NewHorizonsRemainingStartTest, ExplicitMapBookRemainsOriginal)
