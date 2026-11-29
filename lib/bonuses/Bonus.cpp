@@ -8,6 +8,7 @@
  *
  */
 
+#include "../json/JsonBonusFortressParameters.h"
 #include "StdInc.h"
 #include "../battle/PassiveDivineMandateVanguard.h"
 #include "../battle/CommandArmyBonuses.h"
@@ -156,7 +157,7 @@ JsonNode Bonus::toJsonNode() const
 	if(subtype != BonusSubtypeID())
 		root["subtype"].String() = subtype.toString();
 	if(parameters)
-		root["addInfo"] = parameters->toJsonNode();
+		root["addInfo"] = JsonBonusFortressParameters::toJson(*this);
 	if(source != BonusSource::OTHER)
 		root["sourceType"].String() = vstd::findKey(bonusSourceMap, source);
 	if(targetSourceType != BonusSource::OTHER)

@@ -3,6 +3,7 @@
 #include "../../OriginalDataRequirement.h"
 #include "NewHorizonsSpecialtyProcFixture.h"
 #include "../../../lib/bonuses/BonusParameters.h"
+#include "../../../lib/json/JsonBonus.h"
 #include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 class NewHorizonsSpecialtyProcTest : public NewHorizonsSpecialtyProcFixture
 {
@@ -133,6 +134,11 @@ TEST_F(NewHorizonsSpecialtyProcTest, CurrentBroghildLevelElevenScalesInitialRamp
 	EXPECT_EQ(cap->turnsRemain, 3);
 	EXPECT_EQ(health->turnsRemain, 3);
 	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *health), -52);
+	const auto restored = JsonUtils::parseBonus(health->toJsonNode());
+	ASSERT_NE(restored->parameters, nullptr);
+	EXPECT_EQ(restored->parameters->toNumber(), 26);
+	EXPECT_EQ(restored->turnsRemain, 3);
+	EXPECT_EQ(newHorizonsSpecialtyProcs::poisonRampValue(*enemy, *restored), -52);
 }
 
 TEST_F(NewHorizonsSpecialtyProcTest, NullifyingShotChanceIsTwentyOrFortyAndOnlyRanged)
