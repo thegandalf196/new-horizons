@@ -21,6 +21,16 @@ JsonNode configuredRules()
 {
 	return JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 }
+// These original Chosen/Crusade cases capture Inteus before Child of Flame.
+// Starting book replacements were admitted as one complete Conflux revision.
+JsonNode preChildOfFlameRules()
+{
+	auto rules = configuredRules();
+	rules["revisedSpecialties"].Struct().erase("childOfFlame");
+	for(const auto * hero : {"core:ciele", "core:inteus", "core:aenain", "core:brissa", "core:labetha"})
+		rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
+	return rules;
+}
 const CHero & heroType(std::string_view key)
 {
 	for(const auto & hero : LIBRARY->heroh->objects)
@@ -66,7 +76,7 @@ TEST(NewHorizonsChosenSpecialties, RejectsUnknownMalformedAndUnsupportedPolicy)
 TEST(NewHorizonsChosenSpecialties, CurrentStartingBooksReplaceOriginalInscriptionOnly)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto rules = configuredRules();
+	const auto rules = preChildOfFlameRules();
 	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
 	ASSERT_TRUE(chosen.hasValue());
@@ -82,7 +92,7 @@ TEST(NewHorizonsChosenSpecialties, CurrentStartingBooksReplaceOriginalInscriptio
 TEST(NewHorizonsChosenSpecialties, HistoricalStartingPolicyStillSelectsCrusade)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto rules = configuredRules();
+	auto rules = preChildOfFlameRules();
 	rules.Struct().erase("chosenSpecialties");
 	for(const auto * hero : {"core:cuthbert", "core:loynis"}) // Book rows added with the 2026-11-20 Castle starts.
 		rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);
@@ -95,7 +105,7 @@ TEST(NewHorizonsChosenSpecialties, HistoricalStartingPolicyStillSelectsCrusade)
 TEST(NewHorizonsChosenSpecialties, SeparateRidersNeverScaleChosenAbilitiesOrLegacyCrusade)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto rules = configuredRules();
+	const auto rules = preChildOfFlameRules();
 	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
 	const SpellID crusade(SpellID::decode("new-horizons:crusade"));
 	EXPECT_EQ(chosenSpecialtyDurationBonus(rules, "core:inteus", chosen), 1);
@@ -140,4 +150,24 @@ TEST(NewHorizonsChosenSpecialties, OldSettingsWriterRejectsBeforePrefixAndCurren
 	GameSettings restored;
 	ASSERT_NO_THROW(restored.serialize(reader.iser));
 	EXPECT_EQ(restored.getValue(EGameSettings::HEROES_NEW_HORIZONS), captured);
+}
+
+TEST(NewHorizonsChosenSpecialties, CurrentChildOfFlameStartsFireballAndRetiresHistoricalChosenDuration)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto current = configuredRules();
+	const auto historical = preChildOfFlameRules();
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
+	EXPECT_NO_THROW(validateHeroRules(current, false));
+	EXPECT_NO_THROW(validateHeroRules(historical, false));
+	EXPECT_EQ(startingHeroSpellReplacement(heroType("core:inteus"), current, magic, SpellID::BLOODLUST), SpellID(SpellID::FIREBALL));
+	EXPECT_EQ(startingHeroSpellReplacement(heroType("core:inteus"), historical, magic, SpellID::BLOODLUST), chosen);
+	EXPECT_EQ(chosenSpecialtyDurationBonus(current, "core:inteus", chosen), 0);
+	EXPECT_EQ(chosenSpecialtyDurationBonus(historical, "core:inteus", chosen), 1);
+	SpecialtyPresentation currentFervor;
+	EXPECT_FALSE(resolveChosenSpecialtyPresentation(heroType("core:inteus"), current, magic, currentFervor));
+	SpecialtyPresentation historicalFervor;
+	ASSERT_TRUE(resolveChosenSpecialtyPresentation(heroType("core:inteus"), historical, magic, historicalFervor));
+	EXPECT_EQ(historicalFervor.name, "Fervor");
 }

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
+#include "../server/LegacyEstatesCapture.h"
 #include "../PerkStateFixture.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../../lib/entities/hero/HeroStartingProjection.h"
@@ -12,6 +13,7 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/gameState/TavernHeroesPool.h"
 #include <map>
+#include <tuple>
 
 namespace
 {
@@ -415,4 +417,42 @@ TEST_F(FreshHeroInitializationTest, RemovedUniversalBookIsNotRegrantedDuringRein
 	GameRandomizer resumed(restored);
 	reloaded->initHero(resumed);
 	EXPECT_FALSE(reloaded->hasSpellbook());
+}
+
+TEST(StartingPerkDefaults, HistoricalConfluxCaptureRestoresParentsWithoutChangingCurrentDefaults)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto current = development();
+	const auto captured = estatesTest::legacyEstatesHeroes();
+	EXPECT_NO_THROW(validateHeroRules(current, false));
+	EXPECT_NO_THROW(validateHeroRules(captured, false));
+	for(const auto & [hero, oldParent, newParent] : {
+		std::tuple{"core:brissa", "new-horizons:natureMagic", "new-horizons:havocMagic"},
+		std::tuple{"core:gelare", "new-horizons:estates", "new-horizons:learning"}})
+	{
+		SCOPED_TRACE(hero);
+		const auto & oldProfile = captured["startingSkills"]["startingDevelopmentProfiles"][hero];
+		const auto & newProfile = current["startingSkills"]["startingDevelopmentProfiles"][hero];
+		EXPECT_EQ(oldProfile["skills"].Vector().at(1)["skill"].String(), oldParent);
+		EXPECT_EQ(newProfile["skills"].Vector().at(1)["skill"].String(), newParent);
+		EXPECT_EQ(oldProfile["startingPerks"].Vector().front()["skill"].String(), oldParent);
+		EXPECT_FALSE(newProfile.Struct().contains("startingPerks"));
+	}
+	EXPECT_EQ(development(), current);
+}
+
+TEST(StartingPerkDefaults, HistoricalConfluxPerkWithReplacedParentStillRejectsWithoutMutation)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	for(const auto & [hero, currentParent] : {
+		std::pair{"core:brissa", "new-horizons:havocMagic"},
+		std::pair{"core:gelare", "new-horizons:learning"}})
+	{
+		SCOPED_TRACE(hero);
+		auto malformed = estatesTest::legacyEstatesHeroes();
+		malformed["startingSkills"]["startingDevelopmentProfiles"][hero]["skills"].Vector().at(1)["skill"].String() = currentParent;
+		const auto before = malformed;
+		EXPECT_THROW(validateHeroRules(malformed, false), std::runtime_error);
+		EXPECT_EQ(malformed, before);
+	}
 }
