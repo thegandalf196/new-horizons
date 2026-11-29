@@ -57,7 +57,7 @@ TEST_F(FortressSpecialtyAITest, WitheringHexValuesItsAdjacentEnemyAlongsideThePr
 	active = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(1, 5), 1, 1000);
 	actor = place(BattleSide::ATTACKER, "core:marksman", BattleHex(3, 5), 40, 800);
 	enemy = place(BattleSide::DEFENDER, "core:archangel", BattleHex(12, 5), 100, 100);
-	auto * neighbor = place(BattleSide::DEFENDER, "core:archangel", BattleHex(13, 5), 100, 100);
+	auto * neighbor = place(BattleSide::DEFENDER, "core:archangel", BattleHex(14, 5), 100, 100);
 	auto * isolated = place(BattleSide::DEFENDER, "core:archangel", BattleHex(12, 8), 100, 100);
 	ASSERT_TRUE(active && actor && enemy && neighbor && isolated);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
@@ -92,5 +92,8 @@ TEST_F(FortressSpecialtyAITest, WitheringHexValuesItsAdjacentEnemyAlongsideThePr
 	EXPECT_GT(best.at(enemy->unitId()), best.at(isolated->unitId()));
 	ASSERT_TRUE(submit(spellAt(BattleSide::ATTACKER, frailty, enemy)));
 	EXPECT_TRUE(neighbor->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(frailty)));
+	EXPECT_TRUE(enemy->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(frailty)));
+	EXPECT_FALSE(isolated->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(frailty)));
+	EXPECT_FALSE(actor->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(frailty)));
 }
 #endif

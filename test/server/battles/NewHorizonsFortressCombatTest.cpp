@@ -95,7 +95,8 @@ TEST_F(FortressCombatTest, WitheringHexExpandsOnceAndHalvesAdjacentMagnitude)
 	auto * primary = place(BattleSide::DEFENDER, "core:angel", BattleHex(9, 5), 100, 20);
 	auto * adjacent = place(BattleSide::DEFENDER, "core:angel", BattleHex(10, 5), 100, 10);
 	auto * friendly = place(BattleSide::ATTACKER, "core:angel", BattleHex(8, 5), 100, 100);
-	ASSERT_TRUE(primary && adjacent && friendly);
+	auto * isolated = place(BattleSide::DEFENDER, "core:angel", BattleHex(9, 8), 100, 10);
+	ASSERT_TRUE(primary && adjacent && friendly && isolated);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, frailty.toSpell());
 	auto mechanics = frailty.toSpell()->battleMechanics(&cast);
 	spells::Target aim;
@@ -104,6 +105,8 @@ TEST_F(FortressCombatTest, WitheringHexExpandsOnceAndHalvesAdjacentMagnitude)
 	EXPECT_EQ(recipients.size(), 2);
 	EXPECT_NE(std::ranges::find(recipients, primary), recipients.end());
 	EXPECT_NE(std::ranges::find(recipients, adjacent), recipients.end());
+	EXPECT_EQ(std::ranges::find(recipients, friendly), recipients.end());
+	EXPECT_EQ(std::ranges::find(recipients, isolated), recipients.end());
 	EXPECT_EQ(mechanics->getFrailtyRecipientMultiplierBasisPoints(primary), 10000);
 	EXPECT_EQ(mechanics->getFrailtyRecipientMultiplierBasisPoints(adjacent), 5000);
 	const auto full = mechanics->getRecipientFrailtyPlan(primary);
