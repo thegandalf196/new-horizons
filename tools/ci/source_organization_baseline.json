@@ -17902,82 +17902,165 @@
       ]
     },
     "lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
-      "sha256": "92bfdd90b9ae6f6f13afe91a8cf1e8a81f28943a2837a7d7f5ef9e3a3da7f4d7",
-      "review": "IR-CONFLUX-20261127",
-      "previous_review": "new focused component",
-      "rationale": "Complete fourteen function inventory checked directly across the entire179-line focused owner. Typed default BonusSubtypeID produces one parser recovery point and no lost callable.",
       "functions": [
         {
-          "symbol": "newHorizonsConfluxCombat::bool confluxFamily(const battle::Unit & unit, const char * key)#1",
+          "end": 25,
           "start": 20,
-          "end": 25
+          "symbol": "newHorizonsConfluxCombat::bool confluxFamily(const battle::Unit & unit, const char * key)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int stormHeraldDistance(const battle::Unit & from, const battle::Unit & unit)#1",
+          "end": 33,
           "start": 26,
-          "end": 33
+          "symbol": "newHorizonsConfluxCombat::int stormHeraldDistance(const battle::Unit & from, const battle::Unit & unit)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int grown(int base, int percent, int level)#1",
+          "end": 38,
           "start": 34,
-          "end": 38
+          "symbol": "newHorizonsConfluxCombat::int grown(int base, int percent, int level)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::void familyBonus(std::vector<std::shared_ptr<Bonus>> & result, const CGHeroInstance & hero, const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {})#1",
+          "end": 48,
           "start": 39,
-          "end": 48
+          "symbol": "newHorizonsConfluxCombat::void familyBonus(std::vector<std::shared_ptr<Bonus>> & result, const CGHeroInstance & hero, const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {})#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)#1",
+          "end": 82,
           "start": 50,
-          "end": 82
+          "symbol": "newHorizonsConfluxCombat::std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::bool passiveBonusesScale(const CGHeroInstance & hero)#1",
+          "end": 89,
           "start": 83,
-          "end": 89
+          "symbol": "newHorizonsConfluxCombat::bool passiveBonusesScale(const CGHeroInstance & hero)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::bool replacesGeneric(const CGHeroInstance * hero)#1",
+          "end": 96,
           "start": 90,
-          "end": 96
+          "symbol": "newHorizonsConfluxCombat::bool replacesGeneric(const CGHeroInstance * hero)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & unit)#1",
+          "end": 104,
           "start": 97,
-          "end": 104
+          "symbol": "newHorizonsConfluxCombat::int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & unit)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle, const battle::Unit & source, const battle::Unit & primary, int jumps)#1",
+          "end": 130,
           "start": 105,
-          "end": 132
+          "symbol": "newHorizonsConfluxCombat::bool stormHeraldPreviewDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info, DamageEstimation & output)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::double damageMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)#1",
-          "start": 133,
-          "end": 150
+          "end": 158,
+          "start": 131,
+          "symbol": "newHorizonsConfluxCombat::std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle, const battle::Unit & source, const battle::Unit & primary, int jumps)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int earthshaperHealth(const CGHeroInstance * hero, int fallback)#1",
-          "start": 151,
-          "end": 156
+          "end": 176,
+          "start": 159,
+          "symbol": "newHorizonsConfluxCombat::double damageMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int undertowDefense(const CGHeroInstance * hero, int fallback)#1",
-          "start": 157,
-          "end": 163
+          "end": 182,
+          "start": 177,
+          "symbol": "newHorizonsConfluxCombat::int earthshaperHealth(const CGHeroInstance * hero, int fallback)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int risingTideGrowth(const CGHeroInstance * hero, int fallback)#1",
-          "start": 164,
-          "end": 169
+          "end": 189,
+          "start": 183,
+          "symbol": "newHorizonsConfluxCombat::int undertowDefense(const CGHeroInstance * hero, int fallback)#1"
         },
         {
-          "symbol": "newHorizonsConfluxCombat::int livingInfernoDamage(const CGHeroInstance * hero, int64_t baseDamage)#1",
-          "start": 170,
-          "end": 178
+          "end": 195,
+          "start": 190,
+          "symbol": "newHorizonsConfluxCombat::int risingTideGrowth(const CGHeroInstance * hero, int fallback)#1"
+        },
+        {
+          "end": 204,
+          "start": 196,
+          "symbol": "newHorizonsConfluxCombat::int livingInfernoDamage(const CGHeroInstance * hero, int64_t baseDamage)#1"
         }
-      ]
+      ],
+      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review_record": {
+        "functions": [
+          {
+            "end": 25,
+            "start": 20,
+            "symbol": "newHorizonsConfluxCombat::bool confluxFamily(const battle::Unit & unit, const char * key)#1"
+          },
+          {
+            "end": 33,
+            "start": 26,
+            "symbol": "newHorizonsConfluxCombat::int stormHeraldDistance(const battle::Unit & from, const battle::Unit & unit)#1"
+          },
+          {
+            "end": 38,
+            "start": 34,
+            "symbol": "newHorizonsConfluxCombat::int grown(int base, int percent, int level)#1"
+          },
+          {
+            "end": 48,
+            "start": 39,
+            "symbol": "newHorizonsConfluxCombat::void familyBonus(std::vector<std::shared_ptr<Bonus>> & result, const CGHeroInstance & hero, const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {})#1"
+          },
+          {
+            "end": 82,
+            "start": 50,
+            "symbol": "newHorizonsConfluxCombat::std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)#1"
+          },
+          {
+            "end": 89,
+            "start": 83,
+            "symbol": "newHorizonsConfluxCombat::bool passiveBonusesScale(const CGHeroInstance & hero)#1"
+          },
+          {
+            "end": 96,
+            "start": 90,
+            "symbol": "newHorizonsConfluxCombat::bool replacesGeneric(const CGHeroInstance * hero)#1"
+          },
+          {
+            "end": 104,
+            "start": 97,
+            "symbol": "newHorizonsConfluxCombat::int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & unit)#1"
+          },
+          {
+            "end": 132,
+            "start": 105,
+            "symbol": "newHorizonsConfluxCombat::std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle, const battle::Unit & source, const battle::Unit & primary, int jumps)#1"
+          },
+          {
+            "end": 150,
+            "start": 133,
+            "symbol": "newHorizonsConfluxCombat::double damageMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)#1"
+          },
+          {
+            "end": 156,
+            "start": 151,
+            "symbol": "newHorizonsConfluxCombat::int earthshaperHealth(const CGHeroInstance * hero, int fallback)#1"
+          },
+          {
+            "end": 163,
+            "start": 157,
+            "symbol": "newHorizonsConfluxCombat::int undertowDefense(const CGHeroInstance * hero, int fallback)#1"
+          },
+          {
+            "end": 169,
+            "start": 164,
+            "symbol": "newHorizonsConfluxCombat::int risingTideGrowth(const CGHeroInstance * hero, int fallback)#1"
+          },
+          {
+            "end": 178,
+            "start": 170,
+            "symbol": "newHorizonsConfluxCombat::int livingInfernoDamage(const CGHeroInstance * hero, int64_t baseDamage)#1"
+          }
+        ],
+        "previous_review": "new focused component",
+        "rationale": "Complete fourteen function inventory checked directly across the entire179-line focused owner. Typed default BonusSubtypeID produces one parser recovery point and no lost callable.",
+        "review": "IR-CONFLUX-20261127",
+        "sha256": "92bfdd90b9ae6f6f13afe91a8cf1e8a81f28943a2837a7d7f5ef9e3a3da7f4d7"
+      },
+      "rationale": "Complete fourteen function inventory checked directly across the entire179-line focused owner. Typed default BonusSubtypeID produces one parser recovery point and no lost callable. Reviewed integer-domain preview successor: complete fifteen-callable inventory across 205 lines; the existing fourteen callable bodies and symbols are preserved, with one focused endpoint-preview helper added at 105\u2013130 and subsequent spans shifted by 26. Existing parser recovery, review history, and all size ceilings remain unchanged.",
+      "review": "IR-STORM-HERALD-INTEGER-DOMAIN-PREVIEW-BED41-20261129",
+      "sha256": "d20717648b5fa0fab593cb472d32044bea993c1ca3902e13ec7b8d37772f1abd"
     }
   },
   "schema": 1,
