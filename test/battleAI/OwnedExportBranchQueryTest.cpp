@@ -65,10 +65,11 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	EXPECT_EQ(known->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
 	// Use the ordinary player-view spell callback used by equipment/spell AI for actual publication.
 	auto player = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto ordinary = std::make_shared<HypotheticBattle>(environment.get(), player);
-	ASSERT_FALSE(ordinary->initialExportSubject());
-	ASSERT_NE(ordinary->getForUpdate(incoming->unitId()), nullptr);
-	auto ordinarySibling = std::make_shared<HypotheticBattle>(environment.get(), ordinary);
+	auto ordinaryParent = std::make_shared<HypotheticBattle>(environment.get(), player);
+	ASSERT_FALSE(ordinaryParent->initialExportSubject());
+	ASSERT_NE(ordinaryParent->getForUpdate(incoming->unitId()), nullptr);
+	auto ordinary = std::make_shared<HypotheticBattle>(environment.get(), ordinaryParent);
+	auto ordinarySibling = std::make_shared<HypotheticBattle>(environment.get(), ordinaryParent);
 	SetStackEffect applied = packet;
 	applied.toAdd.front().second.front() = added; // Reset the failed packet's stamp before normal application.
 	ASSERT_NO_THROW(ordinary->getServerCallback()->apply(applied));
@@ -79,6 +80,8 @@ TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyA
 	{ return effect.sid == added.sid && effect.spellApplicationOrder == 18; }));
 	EXPECT_TRUE(std::ranges::any_of(changed, [&](const auto & effect)
 	{ return effect.sid == local.sid && effect.spellApplicationOrder == 9; }));
+	ASSERT_EQ(ordinaryParent->getLocalSpellEffects(incoming->unitId()).size(), 1u);
+	EXPECT_EQ(ordinaryParent->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
 	ASSERT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
 	EXPECT_EQ(ordinarySibling->getLocalSpellEffects(incoming->unitId()).front().spellApplicationOrder, 9);
 	EXPECT_EQ(sibling->getLocalSpellEffects(incoming->unitId()).size(), 1u);
