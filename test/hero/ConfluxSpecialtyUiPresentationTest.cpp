@@ -3,6 +3,7 @@
 #include "../OriginalDataRequirement.h"
 #include "../../client/windows/HeroSpecialtyPresentation.h"
 #include "../../lib/entities/hero/NewHorizonsConfluxSpecialtyPresentation.h"
+#include <tuple>
 
 TEST(ConfluxSpecialtyUiPresentation, FormerSpellHeroesUseTheirResolvedCreaturePortraits)
 {
@@ -113,4 +114,89 @@ TEST(ConfluxSpecialtyUiPresentation, BattleTestedUsesSpellPowerAndHistoricalFocu
 	EXPECT_EQ(historicalUi.animation().getOriginalName(), *historical.artwork + "/44");
 	EXPECT_EQ(historicalUi.animation(true).getOriginalName(), *historical.artwork + "/32");
 	EXPECT_EQ(historicalUi.frame(), 0u);
+}
+
+TEST(ConfluxSpecialtyUiPresentation, AllRetainedConfluxEffectsKeepTheirSelectedNativePairs)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	struct Row { const char * hero; const char * name; const char * artwork; };
+	for(const auto & row : {
+		Row{"core:pasis", "Prismatic Screen", "PasisPrismaticScreen"},
+		Row{"core:monere", "Prismatic Vanguard", "MonerePrismaticVanguard"},
+		Row{"core:ignissa", "Emberbrand", "IgnissaEmberbrand"},
+		Row{"core:thunar", "Stonecaller", "ThunarEarthshaper"},
+		Row{"core:erdamon", "Earthshaper", "ErdamonStonecaller"},
+		Row{"core:lacus", "Undertow", "LacusUndertow"},
+		Row{"core:kalt", "Rising Tide", "KaltTidalRenewal"},
+		Row{"core:fiur", "Living Inferno", "FiurLivingInferno"},
+		Row{"core:luna", "Wall of Flame", "LunaFireWall"}})
+	{
+		SCOPED_TRACE(row.hero);
+		const auto * hero = HeroTypeID(HeroTypeID::decode(row.hero)).toHeroType();
+		ASSERT_TRUE(hero);
+		const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, rules, magic, std::nullopt);
+		EXPECT_EQ(metadata.name, row.name);
+		const std::string art = "newHorizons/heroSpecialties/" + std::string(row.artwork);
+		ASSERT_EQ(metadata.artwork, art);
+		const auto ui = heroSpecialtyPresentation(*hero, metadata);
+		EXPECT_EQ(ui.animation().getOriginalName(), art + "/44");
+		EXPECT_EQ(ui.animation(true).getOriginalName(), art + "/32");
+		EXPECT_EQ(ui.frame(), 0u);
+		EXPECT_EQ(ui.name, metadata.name);
+		EXPECT_EQ(ui.description, metadata.description);
+	}
+}
+
+TEST(ConfluxSpecialtyUiPresentation, RetainedScalingAbsenceKeepsHistoricalArtAndWholeAbsenceKeepsPrototype)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const JsonNode installed(JsonPath::builtin("config/newHorizonsHeroes"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	for(const auto & [heroKey, policy, artwork] : {
+		std::tuple{"core:lacus", "undertowGrowth", "LacusUndertow"},
+		std::tuple{"core:kalt", "risingTideGrowth", "KaltTidalRenewal"},
+		std::tuple{"core:luna", "wallOfFlame", "LunaFireWall"}})
+	{
+		SCOPED_TRACE(heroKey);
+		const auto * hero = HeroTypeID(HeroTypeID::decode(heroKey)).toHeroType();
+		ASSERT_TRUE(hero);
+		const auto current = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, installed, magic, std::nullopt);
+		auto historical = installed;
+		historical["revisedSpecialties"].Struct().erase(policy);
+		const auto captured = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, historical, magic, std::nullopt);
+		EXPECT_EQ(captured.artwork, "newHorizons/heroSpecialties/" + std::string(artwork));
+		EXPECT_NE(current.description, captured.description);
+		const auto absent = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, JsonNode(), JsonNode(), std::nullopt);
+		EXPECT_FALSE(absent.artwork);
+		EXPECT_EQ(absent.name, hero->getSpecialtyNameTranslated());
+		const auto ui = heroSpecialtyPresentation(*hero, absent);
+		EXPECT_EQ(ui.animation().getOriginalName(), "UN44");
+		EXPECT_EQ(ui.animation(true).getOriginalName(), "UN32");
+		EXPECT_EQ(ui.frame(), static_cast<size_t>(hero->imageIndex));
+	}
+}
+
+TEST(ConfluxSpecialtyUiPresentation, MissingOrdinaryCaptureCannotInventRetainedLacusOrKaltArtwork)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const JsonNode installed(JsonPath::builtin("config/newHorizonsHeroes"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	for(const auto & [heroKey, coefficient] : {
+		std::pair{"core:lacus", "undertowDefensePerAttack"},
+		std::pair{"core:kalt", "risingTideCreaturesPerRound"}})
+	{
+		SCOPED_TRACE(heroKey);
+		const auto * hero = HeroTypeID(HeroTypeID::decode(heroKey)).toHeroType();
+		ASSERT_TRUE(hero);
+		auto missing = installed;
+		missing["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(coefficient);
+		const auto partial = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, missing, magic, std::nullopt);
+		missing["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+		const auto historical = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, missing, magic, std::nullopt);
+		EXPECT_EQ(partial.artwork, historical.artwork);
+		EXPECT_EQ(partial.name, historical.name);
+		EXPECT_EQ(partial.description, historical.description);
+	}
 }

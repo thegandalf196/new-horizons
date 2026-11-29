@@ -11,6 +11,7 @@
 #include "../../../lib/entities/hero/NewHorizonsSpecialtySerialization.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <limits>
+#include "../../../client/windows/HeroSpecialtyPresentation.h"
 
 namespace
 {
@@ -142,4 +143,42 @@ TEST_F(ConfluxHighScalingTest, EmberbrandAboveOneHundredRemainsFiniteAtMaximumHe
 	EXPECT_EQ(newHorizonsCreatureBurn::damageBudget(std::numeric_limits<int64_t>::max(), percent),
 		std::numeric_limits<int32_t>::max());
 	EXPECT_THROW(newHorizonsCreatureBurn::damageBudget(100, 1000001), std::invalid_argument);
+}
+
+TEST_F(ConfluxHighScalingTest, CapturedLacusKaltAndLunaKeepSelectedArtWithLevelTwentyDescriptions)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	builder.size(36).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
+		.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:lacus")), PlayerColor(0)).heroExperience(0)
+		.hero({6, 5, 0}, HeroTypeID(HeroTypeID::decode("core:kalt")), PlayerColor(0)).heroExperience(0)
+		.hero({7, 5, 0}, HeroTypeID(HeroTypeID::decode("core:luna")), PlayerColor(0)).heroExperience(0)
+		.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), PlayerColor(1)).heroExperience(0);
+	ASSERT_NO_FATAL_FAILURE(startWithMap(std::move(builder)));
+	struct Row { int x; const char * name; const char * art; const char * scaled; };
+	for(const auto & row : {
+		Row{5, "Undertow", "LacusUndertow", "+2 Creature Defense"},
+		Row{6, "Rising Tide", "KaltTidalRenewal", "gains 3 temporary creatures"},
+		Row{7, "Wall of Flame", "LunaFireWall", "deals 60% more Spell Power damage"}})
+	{
+		SCOPED_TRACE(row.name);
+		auto * hero = findHeroAt({row.x, 5, 0});
+		ASSERT_NE(hero, nullptr);
+		hero->level = 20;
+		const auto beforeBonuses = hero->save();
+		const auto beforeRules = hero->getPrimaryGrowthRules();
+		const auto beforeBook = hero->getSpellsInSpellbook();
+		const auto metadata = hero->getSpecialtyPresentation();
+		EXPECT_EQ(metadata.name, row.name);
+		EXPECT_NE(metadata.description.find(row.scaled), std::string::npos);
+		const std::string artwork = "newHorizons/heroSpecialties/" + std::string(row.art);
+		EXPECT_EQ(metadata.artwork, artwork);
+		const auto ui = heroSpecialtyPresentation(*hero);
+		EXPECT_EQ(ui.animation().getOriginalName(), artwork + "/44");
+		EXPECT_EQ(ui.animation(true).getOriginalName(), artwork + "/32");
+		EXPECT_EQ(ui.frame(), 0u);
+		EXPECT_EQ(hero->save(), beforeBonuses);
+		EXPECT_EQ(hero->getPrimaryGrowthRules(), beforeRules);
+		EXPECT_EQ(hero->getSpellsInSpellbook(), beforeBook);
+		EXPECT_EQ(hero->level, 20);
+	}
 }

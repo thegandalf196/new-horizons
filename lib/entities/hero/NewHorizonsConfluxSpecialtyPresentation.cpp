@@ -5,6 +5,7 @@
 #include "NewHorizonsLivingInferno.h"
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "NewHorizonsHeroRules.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -96,6 +97,8 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	}
 	else if(key == "core:lacus" && rules.undertowGrowth)
 	{
+		if(!resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result, level))
+			return false;
 		const auto & row = *rules.undertowGrowth;
 		result.name = "Undertow";
 		result.creature = CreatureID(CreatureID::decode("core:waterElemental"));
@@ -121,6 +124,8 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	}
 	else if(key == "core:kalt" && rules.risingTideGrowth)
 	{
+		if(!resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result, level))
+			return false;
 		const auto & row = *rules.risingTideGrowth;
 		result.name = "Rising Tide";
 		result.creature = CreatureID(CreatureID::decode("core:waterElemental"));
@@ -149,6 +154,7 @@ bool confluxSpellPresentation(const std::string & key, const ConfluxSpecialtyRul
 	{
 		const auto & row = *rules.wallOfFlame;
 		result.name = "Wall of Flame";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "core:fireWall");
 		result.spell = SpellID::FIRE_WALL;
 		result.description = "Fire Wall lasts " + std::to_string(row.extraRounds) + " more round and deals "
 			+ std::to_string(std::min(row.maximumDamagePercent, level * row.damagePercentPerLevel))
