@@ -25512,7 +25512,7 @@
       "sha256": "6bc71d3ec534158e0707eaa94042ce7b60e7908921042e75bafa8fc2437b0836"
     },
     "lib/json/JsonBonus.cpp": {
-      "kind": "legacy",
+      "kind": "exception",
       "lines": 902,
       "owner": "engine_engineer",
       "previous_review": "CLAUDE-BONUS-SELECTOR-SUBTYPE-20261122",
