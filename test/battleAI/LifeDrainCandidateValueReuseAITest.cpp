@@ -673,7 +673,9 @@ TEST_F(LifeDrainCandidateValueReuseAITest, PassiveMetamagicLeavesLifeDrainHealin
 
 TEST_F(LifeDrainCandidateValueReuseAITest, HealthyTopCasualtiesRestoreAndCannotReuseANoOpRecipient)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ASSERT_NO_FATAL_FAILURE(prepareConfluxCasualty());
+	ASSERT_EQ(fullFriend->unitSlot(), SlotID(1));
+	ASSERT_FALSE(fullFriend->isSummoned());
 	auto injured = fullFriend->acquireState();
 	int64_t loss = fullFriend->getMaxHealth() * 3;
 	injured->damage(loss);
@@ -686,7 +688,7 @@ TEST_F(LifeDrainCandidateValueReuseAITest, HealthyTopCasualtiesRestoreAndCannotR
 	gameHandler->sendAndApply(injury);
 	ASSERT_EQ(fullFriend->getFirstHPleft(), fullFriend->getMaxHealth());
 	const auto before = snapshot();
-	HypotheticBattle child(environment.get(), callback->getBattle(BattleID(0)));
+	HypotheticBattle child(environment.get(), knownConfluxView);
 	const auto result = project(fullFriend, child);
 	ASSERT_TRUE(result.accepted);
 	EXPECT_FALSE(result.lifeDrain);

@@ -476,8 +476,21 @@ TEST_F(NativeStunProjectionTest, IncompleteCureOutcomeCannotFavorTheEvaluatedSub
 
 TEST_F(NativeStunProjectionTest, CureForecastCleansesBeforeHealingAndKeepsGraveDustInOtherOutcome)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(injure(actor, actor->getAvailableHealth() - 1000));
+	ASSERT_NO_FATAL_FAILURE(world());
+	attackerSideHero->clearSlots();
+	defenderSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:angel"), 100));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 100));
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	for(const auto * unit : battle()->battleGetAllUnits(false))
+		if(unit->unitSide() == BattleSide::ATTACKER && unit->unitSlot() == SlotID(0))
+			actor = battle()->getStack(unit->unitId());
+	ASSERT_NE(actor, nullptr);
+	ASSERT_FALSE(actor->isSummoned());
+	ASSERT_EQ(actor->unitSlot(), SlotID(0));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(injure(actor, actor->getAvailableHealth() - 5LL * actor->getMaxHealth()));
+	ASSERT_EQ(actor->getFirstHPleft(), actor->getMaxHealth());
 	effect(actor, newHorizonsStun::marker());
 	battle()->addUnitBonus(actor->unitId(), newHorizonsGraveDust::records(5000, PlayerColor(1)));
 	ASSERT_NO_FATAL_FAILURE(branches());
@@ -498,6 +511,7 @@ TEST_F(NativeStunProjectionTest, CureForecastCleansesBeforeHealingAndKeepsGraveD
 		const auto * patient = branch->battleGetUnitByID(actor->unitId());
 		ASSERT_NE(patient, nullptr);
 		const auto healed = patient->getAvailableHealth() - initial;
+		EXPECT_GT(patient->getCount(), actor->getCount());
 		if(std::string_view(kind) == "graveDust")
 		{
 			dustRemoved = healed;
