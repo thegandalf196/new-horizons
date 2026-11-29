@@ -3,6 +3,7 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "../../../lib/GameLibrary.h"
+#include "../../../lib/GameSettings.h"
 #include "../../../lib/gameState/ReplayLog.h"
 #include "../../../lib/network/NetworkInterface.h"
 #include "../../../lib/serializer/CLoadFile.h"
@@ -227,8 +228,8 @@ TEST_F(ActivationInputReadyTest, HistoricalBattleSnapshotDefaultsReadinessToIdle
 	CMemorySerializer wire;
 	wire.oser.version = wire.iser.version = version;
 	battleStartFixture::writeDescriptors(*battle(), wire);
-	wire.iser.cb = gameState();
-	auto restored = std::make_unique<BattleInfo>(gameState());
+	wire.iser.cb = gameState().get();
+	auto restored = std::make_unique<BattleInfo>(gameState().get());
 	wire.iser & *restored;
 	EXPECT_EQ(restored->getPendingActivationInputSerial(), -1);
 	EXPECT_EQ(restored->getActivationSerial(), battle()->getActivationSerial());
