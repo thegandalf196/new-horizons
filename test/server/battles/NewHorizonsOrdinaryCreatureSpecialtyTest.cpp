@@ -6,6 +6,7 @@
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
 #include "../../../lib/battle/NewHorizonsArchery.h"
@@ -324,6 +325,31 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 			BonusSource::OTHER, 100, BonusSourceID()));
 		EXPECT_EQ(query.query(recipient), 75);
 	}
+}
+
+class WystanFortressSpecialtyPresentationTest : public NewHorizonsOrdinaryCreatureSpecialtyTest {};
+TEST_F(WystanFortressSpecialtyPresentationTest, CurrentAndHistoricalPoliciesKeepTheirSelectedArtwork)
+{
+	prepareCase({"core:wystan", "core:lizardman", "core:lizardWarrior", BonusType::NO_DISTANCE_PENALTY,
+		1, "WystanMarshSharpshooter", "WystanLizardmanLine"});
+	const auto current = attackerSideHero->getPrimaryGrowthRules();
+	const auto bonuses = attackerSideHero->getExportedBonusList().toJsonNode();
+	ASSERT_TRUE(current["revisedSpecialties"].Struct().contains("marshSharpshooter"));
+	EXPECT_EQ(newHorizonsHeroes::marshSharpshooterDamageBasisPoints(attackerSideHero), 1000);
+	expectNativePair(*attackerSideHero, "WystanMarshSharpshooter");
+
+	auto historical = current;
+	historical["revisedSpecialties"].Struct().erase("marshSharpshooter");
+	const auto & prototype = *attackerSideHero->getHeroType();
+	const auto target = attackerSideHero->getCreatureLineSpecialtyTarget();
+	const auto magic = attackerSideHero->getMagicRules();
+	const auto oldOrdinary = newHorizonsHeroes::resolveSpecialtyPresentation(prototype, historical, magic, target);
+	EXPECT_EQ(oldOrdinary.artwork, "newHorizons/heroSpecialties/WystanMarshSharpshooter");
+	historical["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+	const auto oldLine = newHorizonsHeroes::resolveSpecialtyPresentation(prototype, historical, magic, target);
+	EXPECT_EQ(oldLine.artwork, "newHorizons/heroSpecialties/WystanLizardmanLine");
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules(), current);
+	EXPECT_EQ(attackerSideHero->getExportedBonusList().toJsonNode(), bonuses);
 }
 
 INSTANTIATE_TEST_SUITE_P(SixIdentities, NewHorizonsOrdinaryCreatureSpecialtyTest, ::testing::Values(

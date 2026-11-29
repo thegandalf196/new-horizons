@@ -112,6 +112,8 @@ bool fortressRetainedPresentation(const CHero & hero, const JsonNode & developme
 	const auto key = hero.getJsonKey();
 	if(key == "core:wystan" && rules.marshSharpshooter)
 	{
+		if(!resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result))
+			return false;
 		result.name = "Marsh Sharpshooter";
 		result.creature = CreatureID(CreatureID::decode("core:lizardman"));
 		result.description = "Lizardmen and Lizard Warriors ignore the long-range penalty and deal "
