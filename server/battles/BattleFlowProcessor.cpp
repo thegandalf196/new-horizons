@@ -2155,7 +2155,7 @@ bool BattleFlowProcessor::beginAutomaticActivation(const CBattleInfoCallback & b
 	// their activation serial is current and movement callbacks cannot repeat
 	// the same damage.
 	if(canonicalFireWallCoversUnit(battle, *stack))
-		battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
+		battle.handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
 	if(!stack->alive())
 		return false;
 	return true;

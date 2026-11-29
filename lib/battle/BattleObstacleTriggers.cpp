@@ -19,6 +19,18 @@ bool CBattleInfoCallback::handleObstacleTriggersForUnit(SpellCastEnvironment & s
 	return handleObstacleTriggersForUnitWithObstacles(spellEnv, &spellEnv, unit, getAllAffectedObstaclesByStack(&unit, passed));
 }
 
+bool CBattleInfoCallback::handleStationaryObstacleTriggersForUnit(SpellCastEnvironment & spellEnv,
+	const battle::Unit & unit) const
+{
+	auto obstacles = getAllAffectedObstaclesByStack(&unit, {});
+	std::erase_if(obstacles, [](const auto & obstacle)
+	{
+		const auto * spell = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
+		return spell && spell->ID == SpellID::QUICKSAND;
+	});
+	return handleObstacleTriggersForUnitWithObstacles(spellEnv, &spellEnv, unit, obstacles);
+}
+
 bool CBattleInfoCallback::handleObstacleTriggersForUnitAtPositions(SpellCastEnvironment & spellEnv,
 	const battle::Unit & unit, const BattleHexArray & positions, const BattleHexArray & passed) const
 {

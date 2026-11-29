@@ -324,6 +324,8 @@ public:
 	std::vector<std::shared_ptr<const CObstacleInstance>> getAllAffectedObstaclesByStack(const battle::Unit * unit, const BattleHexArray & passed) const override;
 	//Handle obstacle damage here, requires SpellCastEnvironment
 	bool handleObstacleTriggersForUnit(SpellCastEnvironment & spellEnv, const battle::Unit & unit, const BattleHexArray & passed = {}) const;
+	/// Apply standing hazards without treating continued Quicksand occupation as a new entry.
+	bool handleStationaryObstacleTriggersForUnit(SpellCastEnvironment & spellEnv, const battle::Unit & unit) const;
 	/// Existing visible landing hazards, evaluated through the supplied hypothetical callback.
 	bool evaluateLandingObstacleTriggersForUnit(ServerCallback & server, const battle::Unit & unit) const;
 	/// Trigger hazards on crossed footprints while the stack remains at its last

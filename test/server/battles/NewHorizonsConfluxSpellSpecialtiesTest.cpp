@@ -24,6 +24,59 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(beginCombat());
 		ASSERT_NO_FATAL_FAILURE(activate(active));
 	}
+	int remainingQuicksandHold(const CStack * unit) const
+	{
+		for(const auto & bonus : battle()->getLocalSpellEffects(unit->unitId()))
+			if(newHorizonsEarthsinger::isQuicksandHold(&bonus)) return bonus.turnsRemain;
+		return 0;
+	}
+	void stationaryQuicksandAction(int level, EActionType actionType)
+	{
+		ASSERT_NO_FATAL_FAILURE(specialist("core:labetha", level, false));
+		ASSERT_NO_FATAL_FAILURE(emptyField());
+		active = place(BattleSide::ATTACKER, "core:marksman", BattleHex(3, 5), 5, 1000);
+		enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 10000, 100);
+		ASSERT_TRUE(active && enemy);
+		SpellCreatedObstacle patch;
+		patch.obstacleType = CObstacleInstance::SPELL_CREATED;
+		patch.uniqueID = 100;
+		patch.ID = SpellID::QUICKSAND;
+		patch.casterSide = BattleSide::ATTACKER;
+		patch.pos = BattleHex(4, 5);
+		patch.customSize.insert(patch.pos);
+		patch.passable = true;
+		patch.trap = true;
+		patch.hidden = true;
+		BattleObstaclesChanged add;
+		add.battleID = BattleID(0);
+		patch.toInfo(add.change);
+		gameHandler->sendAndApply(add);
+		ASSERT_NO_FATAL_FAILURE(beginCombat());
+		ASSERT_NO_FATAL_FAILURE(activate(active));
+		ASSERT_TRUE(submit(BattleAction::makeMove(active, patch.pos)));
+		ASSERT_EQ(active->getPosition(), patch.pos);
+		const int extra = newHorizonsHeroes::earthsingerQuicksandHoldRounds(attackerSideHero);
+		ASSERT_EQ(remainingQuicksandHold(active), extra > 0 ? extra + 1 : 0);
+		for(int remaining = extra; remaining > 0; --remaining)
+		{
+			advanceRound();
+			ASSERT_NO_FATAL_FAILURE(activate(active));
+			ASSERT_EQ(remainingQuicksandHold(active), remaining);
+			EXPECT_EQ(active->getMovementRange(), 0);
+			BattleAction action = actionType == EActionType::SHOOT ? BattleAction::makeShotAttack(active, enemy)
+				: actionType == EActionType::WAIT ? BattleAction::makeWait(active) : BattleAction::makeDefend(active);
+			ASSERT_TRUE(submit(action));
+			EXPECT_EQ(remainingQuicksandHold(active), remaining);
+		}
+		advanceRound();
+		ASSERT_NO_FATAL_FAILURE(activate(active));
+		EXPECT_EQ(remainingQuicksandHold(active), 0);
+		ASSERT_GT(active->getMovementRange(), 0);
+		ASSERT_TRUE(submit(BattleAction::makeMove(active, BattleHex(3, 5))));
+		ASSERT_NO_FATAL_FAILURE(activate(active));
+		ASSERT_TRUE(submit(BattleAction::makeMove(active, patch.pos)));
+		EXPECT_EQ(remainingQuicksandHold(active), extra > 0 ? extra + 1 : 0);
+	}
 	void wall()
 	{
 		ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::FIRE_WALL, "new-horizons:havocMagic"));
@@ -124,4 +177,27 @@ TEST_F(ConfluxSpellSpecialtiesTest, EarthsingerScalesBothSpellsButKeepsOtherSpel
 	EXPECT_EQ(newHorizonsHeroes::confluxSpellPotencyPercent(attackerSideHero, SpellID::QUICKSAND), 30);
 	EXPECT_EQ(newHorizonsHeroes::confluxSpellPotencyPercent(attackerSideHero, SpellID::FIREBALL), 0);
 	EXPECT_EQ(newHorizonsHeroes::earthsingerQuicksandHoldRounds(attackerSideHero), 2);
+}
+
+
+TEST_F(ConfluxSpellSpecialtiesTest, QuicksandShotDoesNotRefreshTheLevelOneHoldAndReentryDoes)
+{
+	stationaryQuicksandAction(1, EActionType::SHOOT);
+}
+
+TEST_F(ConfluxSpellSpecialtiesTest, QuicksandWaitDoesNotRefreshTheLevelTenHoldAndReentryDoes)
+{
+	stationaryQuicksandAction(10, EActionType::WAIT);
+}
+
+TEST_F(ConfluxSpellSpecialtiesTest, QuicksandDefendDoesNotRefreshTheLevelTwentyHoldAndReentryDoes)
+{
+	stationaryQuicksandAction(20, EActionType::DEFEND);
+}
+
+
+TEST_F(ConfluxSpellSpecialtiesTest, HistoricalLabethaQuicksandKeepsOrdinaryMovementAndNoExtraHold)
+{
+	stripped = {"earthsinger"};
+	stationaryQuicksandAction(20, EActionType::DEFEND);
 }

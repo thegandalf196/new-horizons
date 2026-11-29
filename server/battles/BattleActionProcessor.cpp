@@ -1428,7 +1428,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	// attacking without moving still triggers the obstacle the unit stands on (e.g. moat damage);
 	// units that moved into the obstacle were already charged during the movement above
 	if(movementResult.distance == 0)
-		battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
+		battle.handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
 
 	resolvePetrifyingBlood(battle, bloodSequence.result());
 	battleMeleeSpecialtyCompletion::apply(*gameHandler, battle, stack->unitId(), completedPrimaryTarget.has_value(), returnMovement.mark);
@@ -2413,6 +2413,8 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 		gameHandler->sendAndApply(startAction);
 	}
 
+	const auto * actionBattle = battle.getBattle();
+	const auto actionBattleID = actionBattle->getBattleID();
 	bool result = dispatchBattleAction(battle, effectiveAction, masterGateActivationContinuationOut != nullptr);
 	if(result && preparedDoubleCommandState)
 	{
@@ -2461,9 +2463,15 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 		gameHandler->sendAndApply(endAction);
 	}
 
-	if(effectiveAction.actionType == EActionType::WAIT || effectiveAction.actionType == EActionType::DEFEND
-		|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::MONSTER_SPELL)
-		battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
+	if(result && (effectiveAction.actionType == EActionType::WAIT || effectiveAction.actionType == EActionType::DEFEND
+		|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::MONSTER_SPELL))
+	{
+		const auto * current = gameHandler->gs->getBattle(actionBattleID);
+		const auto * actor = current && current == actionBattle
+			? current->battleGetStackByID(effectiveAction.stackNumber, false) : nullptr;
+		if(actor && actor->alive())
+			current->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *actor);
+	}
 
 	return result;
 }

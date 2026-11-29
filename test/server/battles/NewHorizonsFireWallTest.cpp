@@ -525,3 +525,21 @@ TEST_F(NewHorizonsFireWallRuntimeTest, LethalActivationWallNeverReleasesInputFor
 		EXPECT_NE(server.inputReadyActivations[i].stack, victimId);
 	EXPECT_EQ(battle()->getPendingActivationInputSerial(), -1);
 }
+
+
+TEST_F(NewHorizonsFireWallRuntimeTest, StationaryHazardsStillBurnOncePerFireWallActivation)
+{
+	prepareFireWall();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		fireWallAction(BattleHex(70), BattleHex::RIGHT)));
+	auto * foe = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
+	ASSERT_NE(foe, nullptr);
+	const auto health = foe->getAvailableHealth();
+	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
+	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
+	battle()->nextTurn(foe->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
+	EXPECT_EQ(health - foe->getAvailableHealth(), 166);
+}

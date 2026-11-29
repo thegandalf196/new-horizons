@@ -84,7 +84,7 @@ bool BattleFlowProcessor::setActiveStack(const CBattleInfoCallback & battle, con
 		&& (reason == BattleUnitTurnReason::TURN_QUEUE || reason == BattleUnitTurnReason::MORALE
 			|| reason == BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION || secondWindActivation)
 		&& activationFireWallCoversUnit(battle, *stack))
-		battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
+		battle.handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
 	{
 		const auto * current = gameHandler->gameState().getBattle(stunBattleID);
 		if(!current || current != stunBattleOwner) return true;
