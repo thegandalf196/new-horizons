@@ -39,6 +39,7 @@ class NewHorizonsHasteSpecialtyTest : public HeroCommandFixture
 protected:
 	bool currentRoster = false;
 	bool historicalTerekFocus = false;
+	bool historicalBrissaFocus = false;
 	CGHeroInstance * ordinary = nullptr;
 	CStack * target = nullptr;
 	CStack * controlTarget = nullptr;
@@ -67,6 +68,13 @@ protected:
 			// every unrelated installed rule. The override prevents defaults merging back.
 			rules["revisedSpecialties"].Struct().erase("strongman");
 			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:terek");
+		}
+		if(historicalBrissaFocus)
+		{
+			rules["revisedSpecialties"].Struct().erase("battleTested");
+			// These five books were introduced as one captured Conflux revision.
+			for(const auto key : {"core:ciele", "core:inteus", "core:aenain", "core:brissa", "core:labetha"})
+				rules["startingSkills"]["startingBookReplacements"].Struct().erase(key);
 		}
 		if(currentRoster)
 		{
@@ -305,8 +313,18 @@ TEST_F(NewHorizonsHasteSpecialtyTest, HistoricalTerekRetainsPaidFocusAndSpecialt
 	ASSERT_NO_FATAL_FAILURE(expectFocusSuccessor(true, false));
 }
 
+TEST_F(NewHorizonsHasteSpecialtyTest, HistoricalBrissaRetainsPaidFocusAndSpecialtyAcrossWorldRoundtrip)
+{
+	currentRoster = true;
+	historicalBrissaFocus = true;
+	useRevisedOrders = true;
+	ASSERT_NO_FATAL_FAILURE(prepare("core:brissa", 100));
+	EXPECT_FALSE(gameState()->getHeroDevelopmentRules()["revisedSpecialties"]["battleTested"].isStruct());
+	ASSERT_NO_FATAL_FAILURE(expectFocusSuccessor(true, false));
+}
+
 INSTANTIATE_TEST_SUITE_P(CurrentRetiredHaste, CurrentHasteSuccessorTest,
-	testing::Values("core:fafner", "core:cyra", "core:brissa", "core:terek"));
+	testing::Values("core:fafner", "core:cyra", "core:terek"));
 
 TEST_F(NewHorizonsHasteSpecialtyTest, CyraOrdinaryHasteHasNoRetiredSpecialtyAndKeepsPrototypeAbsent)
 {

@@ -5,6 +5,9 @@
 #include "../../lib/CPlayerState.h"
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../lib/entities/hero/HeroStartingProjection.h"
+#include "../../lib/spells/NewHorizonsSorceryRevision.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGResource.h"
@@ -41,6 +44,38 @@ protected:
 		startWithMap(std::move(builder));
 	}
 };
+
+TEST_F(ConfluxAdventureSpecialties, CurrentBrissaPresentationAndStartingBookRetirePrototypeFocusAcrossSave)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * brissa = findHeroAt({5, 5, 0});
+	ASSERT_NE(brissa, nullptr);
+	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
+	const SpellID lightning(SpellID::LIGHTNING_BOLT);
+	const auto * type = brissa->getHeroType();
+	EXPECT_TRUE(brissa->spellbookContainsSpell(lightning));
+	EXPECT_FALSE(brissa->spellbookContainsSpell(focus));
+	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(brissa, focus), 0);
+	const auto projected = newHorizonsHeroes::projectStartingHero(*type,
+		newHorizonsHeroes::startingHeroContext(gameState()->getSettings()));
+	EXPECT_TRUE(projected.spells.contains(lightning));
+	EXPECT_FALSE(projected.spells.contains(focus));
+	const auto explicitPreview = newHorizonsHeroes::resolveSpecialtyPresentation(*type,
+		brissa->getPrimaryGrowthRules(), brissa->getMagicRules(), std::nullopt);
+	EXPECT_EQ(explicitPreview.name, "Battle-Tested");
+	EXPECT_EQ(brissa->getSpecialtyPresentation().name, explicitPreview.name);
+	EXPECT_NE(brissa->getSpecialtyPresentation().description.find("permanent Spell Power"), std::string::npos);
+	EXPECT_EQ(brissa->getSpecialtyPresentation().spell, std::nullopt);
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	const auto * decoded = restored.getHero(brissa->id);
+	ASSERT_NE(decoded, nullptr);
+	EXPECT_EQ(decoded->getSpecialtyPresentation().name, explicitPreview.name);
+	EXPECT_TRUE(decoded->spellbookContainsSpell(lightning));
+	EXPECT_FALSE(decoded->spellbookContainsSpell(focus));
+	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(decoded, focus), 0);
+}
 
 TEST_F(ConfluxAdventureSpecialties, BattleTestedCapsEarnedPowerByCurrentLevelAndPreservesItAcrossSave)
 {
