@@ -792,6 +792,7 @@ set(lib_MAIN_SRCS
 	events/TurnStarted.cpp
 
 	json/JsonBonus.cpp
+	json/JsonBonusFortressParameters.cpp
 	json/JsonBonusIdentifiers.cpp
 	json/JsonBonusSelector.cpp
 	json/JsonRandom.cpp
@@ -1805,6 +1806,7 @@ set(lib_MAIN_HEADERS
 	events/TurnStarted.h
 
 	json/JsonBonus.h
+	json/JsonBonusFortressParameters.h
 	json/JsonBonusIdentifiers.h
 	json/JsonRandom.h
 	json/JsonKeyExtractor.h
