@@ -84,6 +84,8 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 		return resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result, level);
 	if(key == "core:thunar" && rules.stonecallerGrowth)
 	{
+		if(!resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result, level))
+			return false;
 		const auto & row = *rules.stonecallerGrowth;
 		result.name = "Stonecaller";
 		result.creature = CreatureID(CreatureID::decode("core:earthElemental"));
@@ -105,6 +107,8 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 	}
 	else if(key == "core:erdamon" && rules.earthshaper)
 	{
+		if(!resolveOrdinaryCreatureSpecialtyPresentation(hero, development, result, level))
+			return false;
 		const auto & row = *rules.earthshaper;
 		result.name = "Earthshaper";
 		result.creature = CreatureID(CreatureID::decode("core:earthElemental"));
