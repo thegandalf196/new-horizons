@@ -145,16 +145,26 @@ protected:
 	}
 
 	void prepare(int spellPower = 20, const std::string & creature = "core:pikeman", int count = 100,
-		int poisonEnemyCount = 1)
+		int poisonEnemyCount = 1, bool originalPatient = false)
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::CURE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
+		if(originalPatient)
+		{
+			attackerSideHero->clearSlots();
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), count));
+		}
 		startBattle();
-		removeDeployedUnits();
-		target = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(3, 5), count);
+		if(originalPatient)
+			ASSERT_NO_FATAL_FAILURE(retainOriginalPatient());
+		else
+		{
+			removeDeployedUnits();
+			target = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(3, 5), count);
+		}
 		poisonEnemy = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(12, 5), poisonEnemyCount);
 		if(deployOriginalCureActor)
 		{
@@ -165,13 +175,26 @@ protected:
 		ASSERT_NE(poisonEnemy, nullptr);
 	}
 
-	void removeDeployedUnits()
+	void removeDeployedUnits(const CStack * retained = nullptr)
 	{
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
-			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+			if(unit != retained)
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
+	}
+
+	void retainOriginalPatient()
+	{
+		const auto originals = battle()->getStacksIf([](const CStack * unit)
+		{
+			return unit->unitSide() == BattleSide::ATTACKER && unit->unitSlot() == SlotID(0);
+		});
+		ASSERT_EQ(originals.size(), 1u);
+		target = const_cast<CStack *>(originals.front());
+		ASSERT_FALSE(target->isSummoned());
+		removeDeployedUnits(target);
 	}
 
 	void injure(int64_t damage, CStack * stack = nullptr)
@@ -1125,12 +1148,12 @@ TEST_F(NewHorizonsCureTest, OptedInDescriptionExplainsReworkedCure)
 	ASSERT_TRUE(newHorizonsMagic::cureEnabled(attackerSideHero->getMagicRules(), spell->getId()));
 	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, 0);
 
-	EXPECT_NE(description.find("one friendly living stack"), std::string::npos);
+	EXPECT_NE(description.find("a friendly surviving stack"), std::string::npos);
 	EXPECT_NE(description.find("25 + 1.5"), std::string::npos);
 	EXPECT_NE(description.find("permanently"), std::string::npos);
 	EXPECT_NE(description.find("at random"), std::string::npos);
-	EXPECT_NE(description.find("one physical affliction"), std::string::npos);
-	EXPECT_NE(description.find("Magical effects remain"), std::string::npos);
+	EXPECT_NE(description.find("one eligible physical affliction"), std::string::npos);
+	EXPECT_NE(description.find("restore eligible original casualties"), std::string::npos);
 	EXPECT_NE(description, spell->getDescriptionTranslated(0));
 }
 
@@ -1299,7 +1322,7 @@ TEST_F(NewHorizonsCureTest, CureRemovesEveryPartOfTheSolePoisonAffliction)
 
 TEST_F(NewHorizonsCureTest, FullHealthSurvivorCanRestoreOriginalCasualties)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 2));
+	ASSERT_NO_FATAL_FAILURE(prepare(0, "core:pikeman", 2, 1, true));
 	ASSERT_NO_FATAL_FAILURE(injure(target->getMaxHealth()));
 	ASSERT_EQ(target->getCount(), 1);
 	ASSERT_EQ(target->getFirstHPleft(), target->getMaxHealth());
@@ -1483,9 +1506,10 @@ TEST_F(NewHorizonsCureTest, ExpertCureStaysSingleTargetWhileRestoringOriginalCas
 	setTestSpellPointTotal(attackerSideHero, 100);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::CURE);
+	attackerSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 2));
 	startBattle();
-	removeDeployedUnits();
-	target = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 2);
+	ASSERT_NO_FATAL_FAILURE(retainOriginalPatient());
 	auto * other = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 5), 1);
 	addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(12, 5), 1);
 	beginCombat();
