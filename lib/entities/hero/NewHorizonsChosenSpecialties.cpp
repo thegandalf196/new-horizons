@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "NewHorizonsCastleSpecialties.h"
 #include "NewHorizonsChosenSpecialties.h"
+#include "NewHorizonsConfluxSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "CHero.h"
 #include "NewHorizonsRuleValidation.h"
@@ -28,6 +29,7 @@ bool resolveChosenSpecialtyPresentation(const CHero & hero, const JsonNode & dev
 	const auto rules = chosenSpecialtyRules(development);
 	const auto & key = hero.getJsonKey();
 	if(!rules || (key != "core:inteus" && key != "core:loynis")
+		|| (key == "core:inteus" && confluxSpecialtyRules(development).childOfFlame)
 		|| !newHorizonsMagic::rulesActive(magic))
 		return false;
 	const SpellID chosen(SpellID::decode("new-horizons:theChosen"));
@@ -79,7 +81,7 @@ std::optional<ChosenSpecialtyRules> chosenSpecialtyRules(const JsonNode & develo
 int chosenSpecialtyDurationBonus(const JsonNode & development, std::string_view heroKey, SpellID spell)
 {
 	const auto rules = chosenSpecialtyRules(development);
-	return rules && heroKey == "core:inteus" && spell.hasValue()
+	return rules && heroKey == "core:inteus" && !confluxSpecialtyRules(development).childOfFlame && spell.hasValue()
 		&& spell.toSpell()->getJsonKey() == "new-horizons:theChosen" ? rules->inteusDurationBonus : 0;
 }
 
@@ -97,6 +99,7 @@ std::optional<SpellID> chosenStartingSpellReplacement(const JsonNode & developme
 	const JsonNode & magic, std::string_view heroKey, SpellID source)
 {
 	if(!chosenSpecialtyRules(development)
+		|| (heroKey == "core:inteus" && confluxSpecialtyRules(development).childOfFlame)
 		|| !((heroKey == "core:inteus" && source == SpellID::BLOODLUST)
 			|| (heroKey == "core:loynis" && source == SpellID::PRAYER))
 		|| !newHorizonsMagic::rulesActive(magic))
