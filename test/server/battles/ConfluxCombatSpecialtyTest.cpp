@@ -282,11 +282,16 @@ TEST_F(ConfluxCombatSpecialtyTest, StormHeraldVisualHopDoesNotMoveShooterBesideD
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(2, 5), 10, 1000);
-	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 5), 500, 100);
+	auto * primary = place(BattleSide::DEFENDER, "core:hydra", BattleHex(11, 5), 500, 100);
 	auto * adjacent = place(BattleSide::DEFENDER, "core:hydra", BattleHex(12, 4), 500, 90);
 	ASSERT_TRUE(source && primary && adjacent);
 	ASSERT_TRUE(primary->doubleWide() && adjacent->doubleWide());
-	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), adjacent->getPosition()), 1);
+	ASSERT_EQ(BattleHex::getDistance(primary->getPosition(), adjacent->getPosition()), 2);
+	int footprintDistance = GameConstants::BFIELD_SIZE;
+	for(const auto from : primary->getHexes())
+		for(const auto to : adjacent->getHexes())
+			footprintDistance = std::min<int>(footprintDistance, BattleHex::getDistance(from, to));
+	ASSERT_EQ(footprintDistance, 1);
 	for(const auto hex : primary->getHexes()) ASSERT_FALSE(adjacent->coversPos(hex));
 	forceMaximumDamage(source);
 	effect(source, Bonus(BonusDuration::ONE_BATTLE, BonusType::NO_DISTANCE_PENALTY, BonusSource::OTHER, 1, BonusSourceID()));
