@@ -515,7 +515,7 @@
         {
             "name": "new-horizons-linux-test",
             "configurePreset": "new-horizons-linux-test",
-            "targets": ["nhHeroDevelopmentNavigationTest", "nhHeroMasteryDialogStateTest", "nhExchangeSecondarySkillSlotsTest", "nhStackInfoPanelHoverStateTest", "nhFrozenApplicationFeedbackTest", "nhBattleStackColorPresentationTest", "nhProjectileFlightLifecycleTest", "nhWindowSceneRedrawTest", "nhMapTransitionSnapshotTest", "nhBattleEndDispatchTest", "nhHeroPositiveProcPresentationTest", "nhAnimationPhaseStartTest", "nhCureAfflictionSessionTest", "nhBugReportDraftTest", "nhBugReportDataTest"],
+            "targets": ["nhHeroDevelopmentNavigationTest", "nhHeroMasteryDialogStateTest", "nhCommandEnhancementDialogStateTest", "nhExchangeSecondarySkillSlotsTest", "nhStackInfoPanelHoverStateTest", "nhFrozenApplicationFeedbackTest", "nhBattleStackColorPresentationTest", "nhProjectileFlightLifecycleTest", "nhWindowSceneRedrawTest", "nhMapTransitionSnapshotTest", "nhBattleEndDispatchTest", "nhBattleActivationInputDispatchTest", "nhHeroPositiveProcPresentationTest", "nhAnimationPhaseStartTest", "nhCureAfflictionSessionTest", "nhBugReportDraftTest", "nhBugReportDataTest"],
             "jobs": 10
         },
         {

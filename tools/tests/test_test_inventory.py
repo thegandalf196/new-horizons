@@ -72,16 +72,18 @@ class TestInventoryTest(unittest.TestCase):
                 ('', 'Reviewed', [label_error]),
                 ('Reviewed', 'Reviewed Extra', [build_error]),
                 ('Reviewed', '', [build_error])]:
-            with self.subTest(labeled=labeled, built=built):
-                (self.root / 'test/CMakeLists.txt').write_text(
-                    f'set_tests_properties({labeled} PROPERTIES LABELS "nh-pure;state")')
-                presets = dict(
-                    buildPresets=[dict(name='new-horizons-linux-test', targets=built.split())],
-                    testPresets=[dict(name='new-horizons-linux-test',
-                                      filter=dict(include=dict(label='^nh-pure$')),
-                                      execution=dict(noTestsAction='error'))])
-                (self.root / 'CMakePresets.json').write_text(json.dumps(presets))
-                self.assertEqual(INVENTORY.pure_contract(self.root, policy), expected)
+            for properties in ('LABELS "nh-pure;state" TIMEOUT 10',
+                               'TIMEOUT 10 LABELS "nh-pure;state"'):
+                with self.subTest(labeled=labeled, built=built, properties=properties):
+                    (self.root / 'test/CMakeLists.txt').write_text(
+                        f'set_tests_properties({labeled} PROPERTIES {properties})')
+                    presets = dict(
+                        buildPresets=[dict(name='new-horizons-linux-test', targets=built.split())],
+                        testPresets=[dict(name='new-horizons-linux-test',
+                                          filter=dict(include=dict(label='^nh-pure$')),
+                                          execution=dict(noTestsAction='error'))])
+                    (self.root / 'CMakePresets.json').write_text(json.dumps(presets))
+                    self.assertEqual(INVENTORY.pure_contract(self.root, policy), expected)
 
     def test_actual_inventory_and_pure_contract(self):
         policy = json.loads((ROOT / 'tools/ci/test_inventory.json').read_text())

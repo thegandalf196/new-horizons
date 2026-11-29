@@ -103,9 +103,10 @@ def pure_contract(root, policy):
     cmake = (root / 'test/CMakeLists.txt').read_text()
     groups = []
     for body in re.findall(r'set_tests_properties\(([^)]*)\)', cmake, re.S):
-        label = re.search(r'PROPERTIES\s+LABELS\s+"([^"]+)"', body)
+        properties = re.search(r'\bPROPERTIES\b', body)
+        label = re.search(r'\bLABELS\s+"([^"]+)"', body[properties.end():]) if properties else None
         if label:
-            groups.append((body[:label.start()], label.group(1)))
+            groups.append((body[:properties.start()], label.group(1)))
     labeled = {name for targets, labels in groups if policy['pureCTestLabel'] in labels.split(';')
                for name in targets.split()}
     required = set(policy['pureTargets'])
