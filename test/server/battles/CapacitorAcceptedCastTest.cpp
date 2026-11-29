@@ -34,7 +34,7 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		auto magic = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		magic["heroLuck"]["manaRefundPercent"].Integer() = erraticRefundPercent;
-		magic["spells"]["new-horizons:guardianSpirit"]["costs"].Vector().assign(4, JsonNode(freeOpeningSpell ? 0 : 12));
+		magic["spells"]["new-horizons:guardianSpirit"]["costs"].Vector().assign(4, JsonNode(12));
 		magic["spells"]["core:bless"]["costs"].Vector().assign(4, JsonNode(12));
 		magic["spells"]["new-horizons:massBless"]["costs"].Vector().assign(4, JsonNode(36));
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
@@ -49,7 +49,9 @@ protected:
 		startGame();
 		// A transferred Academy cart works for another faction's hero. External
 		// Basic Metamagic supplies a real second Spell allowance in this round.
-		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:rion")));
+		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode(freeOpeningSpell ? "core:gem" : "core:rion")));
+		if(freeOpeningSpell)
+			attackerSideHero->level = 5; // Sorceress of Enroth makes her first level-two spell free.
 		for(const auto skill : {"new-horizons:warMachines", "new-horizons:metamagic"})
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)),
 				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -74,7 +76,7 @@ protected:
 		ASSERT_EQ(newHorizonsCartEffects::siege(attackerSideHero), 60);
 		ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 		ASSERT_EQ(battle()->battleGetSpellCost(openingSpell().toSpell(), attackerSideHero), freeOpeningSpell ? 0 : 12);
-		ASSERT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::BLESS).toSpell(), attackerSideHero), 12);
+		ASSERT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::BLESS).toSpell(), attackerSideHero), freeOpeningSpell ? 0 : 12);
 	}
 	bool cast(SpellID spell)
 	{
@@ -137,6 +139,7 @@ TEST_F(CapacitorAcceptedCastTest, AcceptedFreeCastLeavesAllowanceForPaidFollowUp
 	expectAccepted(openingSpell(), 0);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 100);
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).capacitorRound, unused);
+	ASSERT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::BLESS).toSpell(), attackerSideHero), 12);
 	ASSERT_TRUE(cast(SpellID::BLESS));
 	expectAccepted(SpellID::BLESS, 12);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 97);
