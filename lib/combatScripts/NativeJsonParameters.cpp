@@ -48,6 +48,9 @@ Bonus bonusFromDescriptor(const JsonNode & source)
 			auto value = capturedParameters(source[key]);
 			if(!value.isNull()) result[key] = std::move(value);
 		}
+	// This native receipt has strict scalar admission; retain malformed shapes for rejection too.
+	if(source["stacking"].String() == "new-horizons:broghild:scaledVenom")
+		result["addInfo"] = source["addInfo"];
 	Bonus bonus;
 	JsonUtils::parseBonus(result, &bonus);
 	newHorizonsDivineRetribution::canonicalizeScriptPayoutRatio(bonus);
