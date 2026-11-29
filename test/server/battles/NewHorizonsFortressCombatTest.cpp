@@ -11,6 +11,7 @@
 #include "../../../server/battles/BattleActionProcessor.h"
 #include <cmath>
 #include "../../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../../../lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -150,10 +151,16 @@ TEST_P(FortressStoneGazeEventTest, NativeAfterAttackEventUsesOneCapturedGorgonCh
 	if(!captured)
 		stripped.push_back("stoneGaze");
 	ASSERT_NO_FATAL_FAILURE(arena("core:alkin", 2));
+	// Switching the fixture hero type does not run initHero's passive installation.
+	newHorizonsHeroes::refreshLevelScaledSpecialtyBonus(*attackerSideHero);
+	newHorizonsHeroes::restoreMissingPassiveCreatureSpecialtyBonuses(*attackerSideHero);
 	auto * actor = place(BattleSide::ATTACKER, upgraded ? "core:mightyGorgon" : "core:gorgon",
 		BattleHex(3, 5), 1000, 100);
 	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(12, 5), 100000, 10);
 	ASSERT_TRUE(actor && target);
+	const auto deathStare = BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare")));
+	EXPECT_EQ(actor->getBonusesOfType(BonusType::COMBAT_EVENT_TRIGGER, deathStare)->size(),
+		upgraded || captured ? 1u : 0u);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	const double probability = (upgraded ? 0.10 : 0.0) + (captured ? 0.055 : 0.0);
 	constexpr int seed = 1337;
