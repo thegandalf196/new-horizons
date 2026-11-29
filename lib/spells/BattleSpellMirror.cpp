@@ -237,12 +237,12 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 		{
 			// Life Drain redirects its entire ordered relationship, once. The
 			// origin still owns potency, payment, Luck and the completion receipt.
+			sc.reflectedCres.insert(original->unitId());
 			const auto * redirected = getRandomUnitForOwner(rng, getCasterColor());
 			if(!redirected)
-				throw std::runtime_error("Failed to find Life Drain reflection recipient");
+				continue; // A machine-only opposing army leaves this reflection blocked.
 			mode = Mode::MAGIC_MIRROR;
 			aim = {Destination(redirected), Destination(original)};
-			sc.reflectedCres.insert(original->unitId());
 			sc.tile = redirected->getPosition();
 
 			// The healing leg never resists. Roll only the newly chosen hostile

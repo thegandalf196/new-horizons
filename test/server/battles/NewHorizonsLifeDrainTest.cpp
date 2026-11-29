@@ -276,6 +276,30 @@ TEST_F(NewHorizonsLifeDrainTest, ReciprocalMirrorRedirectsLifeDrainOnlyOnce)
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.mirror = true, .reciprocalMirror = true}));
 }
 
+TEST_F(NewHorizonsLifeDrainTest, ReflectionWithoutEligibleRedirectCompletesOneBlockedPaidCast)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	injure(friendly, 150);
+	friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::SIEGE_WEAPON, BonusSource::OTHER, 1, BonusSourceID()));
+	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::MAGIC_MIRROR, BonusSource::OTHER, 100, BonusSourceID()));
+	spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
+	ASSERT_TRUE(lifeDrainSpell().toSpell()->battleMechanics(&parameters)->canBeCastAt(
+		{spells::Destination(enemy), spells::Destination(friendly)}));
+	const auto before = mirrorRecipientSnapshot(*battle());
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto casts = server.castsOf(lifeDrainSpell()).size();
+	ASSERT_TRUE(cast(enemy, friendly));
+	EXPECT_EQ(mirrorRecipientSnapshot(*battle()), before);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
+	const auto completed = server.castsOf(lifeDrainSpell());
+	ASSERT_EQ(completed.size(), casts + 1);
+	EXPECT_EQ(completed.back().announcement.reflectedCres, (std::set<uint32_t>{enemy->unitId()}));
+	EXPECT_TRUE(completed.back().announcement.affectedCres.empty());
+	EXPECT_EQ(completed.back().announcement.paidHeroManaCost, 5);
+}
+
 TEST_F(NewHorizonsLifeDrainTest, MirrorCharacterizationSeventyFivePercentResistanceRejectsDamageAndDependentHeal)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyDesiredMirrorCase({.originalResistance = true}));
