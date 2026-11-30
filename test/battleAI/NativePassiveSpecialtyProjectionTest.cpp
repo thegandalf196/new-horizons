@@ -3,6 +3,8 @@
 #include "HeroQueueSelectorFixture.h"
 #include "../../AI/BattleAI/PotentialTargets.h"
 #include "../../lib/battle/NewHorizonsPassiveSpecialties.h"
+#include "../../lib/battle/NewHorizonsCreatureAbilitySuppression.h"
+#include "../../AI/BattleAI/ProjectedAdjacencyBonuses.h"
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/bonuses/Updaters.h"
@@ -176,6 +178,29 @@ TEST_F(NativePassiveSpecialtyProjectionTest, ChillingPresenceFollowsAReplacedOrK
 	int64_t lethal = held->getAvailableHealth();
 	held->damage(lethal);
 	ASSERT_FALSE(held->alive());
+	EXPECT_EQ(recipient->valOfBonuses(BonusType::MORALE), morale + 1);
+}
+/// A committed aura branch still proves absent marker types from the native
+/// mask, so status guards (suppression, prayers) skip the projected query,
+/// and a marker added to the branch is seen at once.
+TEST_F(NativePassiveSpecialtyProjectionTest, ChillingPresenceBranchStillProvesAbsentMarkerTypes)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("core:charna"));
+	const auto * wight = addStack(BattleSide::ATTACKER, creatureByName("core:wight"), BattleHex(7, 4), 100);
+	const auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(8, 4), 100);
+	ASSERT_NE(wight, nullptr); ASSERT_NE(victim, nullptr);
+	ASSERT_NO_FATAL_FAILURE(branches(PlayerColor(1)));
+	const auto recipient = child->getForUpdate(victim->unitId());
+	const auto morale = recipient->valOfBonuses(BonusType::MORALE);
+	EXPECT_TRUE(ProjectedAdjacencyBonuses::canProveTypeAbsence(*recipient));
+	EXPECT_FALSE(recipient->mayHaveBonusType(BonusType::CREATURE_ABILITY_SUPPRESSION));
+	EXPECT_TRUE(recipient->mayHaveBonusType(BonusType::MORALE));
+	EXPECT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*recipient), 0);
+	child->addUnitBonus(victim->unitId(), {Bonus(BonusDuration::N_TURNS, BonusType::CREATURE_ABILITY_SUPPRESSION,
+		BonusSource::SPELL_EFFECT, 1, BonusSourceID(SpellID(SpellID::FORGETFULNESS)))});
+	EXPECT_TRUE(recipient->mayHaveBonusType(BonusType::CREATURE_ABILITY_SUPPRESSION));
+	EXPECT_EQ(newHorizonsCreatureAbilitySuppression::suppressionLevel(*recipient), 1);
+	child->getForUpdate(wight->unitId())->setPosition(BattleHex(4, 2));
 	EXPECT_EQ(recipient->valOfBonuses(BonusType::MORALE), morale + 1);
 }
 TEST_F(NativePassiveSpecialtyProjectionTest, TreantmootPrunesDeliberateTargetsButKeepsCollateralDamage)

@@ -224,13 +224,16 @@ bool ProjectedAdjacencyBonuses::canProveTypeAbsence(const StackWithBonuses & uni
 	const auto * branch = unit.owner;
 	for(size_t depth = 0; branch && depth < 512; ++depth)
 	{
-		if(branch->committedBonusOperations || !branch->subject
-			|| !branch->sourceBinding.isCurrentSource(branch->subject)) return false;
+		if(!branch->subject || !branch->sourceBinding.isCurrentSource(branch->subject)) return false;
 		branch = dynamic_cast<const HypotheticBattle *>(branch->subject.get());
 	}
 	// The adjacency lane only reruns AuthorizedGraph's native raw records.
 	// Their possible types (including inactive limiters) are in the native mask;
 	// custom type-changing updaters make that mask unknown instead of absent.
+	// Committed bonus operations only re-evaluate the native unit's own dynamic
+	// passive records (collected from the same graph the mask walks, with type-
+	// preserving updaters) and emit numeric copies of their types, so they add
+	// no type outside the native mask either.
 	return !branch;
 }
 
