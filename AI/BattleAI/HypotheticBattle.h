@@ -546,6 +546,7 @@ public:
 		const std::vector<std::pair<uint32_t, int64_t>> & hits, int32_t attackIndex = 0);
 
 	battle::Units getUnitsIf(const battle::UnitFilter & predicate) const override;
+	const battle::Unit * battleGetUnitByID(uint32_t id) const override;
 
 	void nextRound() override;
 	void nextRound(HypotheticLifecycleTiming * timing);

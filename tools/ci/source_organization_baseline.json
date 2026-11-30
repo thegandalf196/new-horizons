@@ -289,8 +289,8 @@
       "sha256": "247cdfe27811667c1d5d4e5987d7e1fcf02f8057b6807f8d7636587248d29123"
     },
     "AI/BattleAI/HypotheticBattle.h": {
-      "sha256": "69b0822486ddd237691d0bd5755262a34962c4c0959a29f56e7cdd7be1909d4f",
-      "review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127",
+      "sha256": "6e73c64968b67b4d8761b8bdeede8fdc08db3c2948575396cd83eefad191a655",
+      "review": "CLAUDE-SPEED12-20261130",
       "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments. Bonus serialize, when present, additionally has its explicitly reviewed pre-prefix precise-damage guard. No added inline callable; all spans are remapped.",
       "functions": [
         {
@@ -600,27 +600,27 @@
         },
         {
           "symbol": "HypotheticBattle::const std::vector<ProjectedPlagueHit> & getProjectedPlagueHits() const#1",
-          "start": 591,
-          "end": 591
+          "start": 592,
+          "end": 592
         },
         {
           "symbol": "HypotheticBattle::void resetActiveUnit()#1",
-          "start": 604,
-          "end": 607
+          "start": 605,
+          "end": 608
         },
         {
           "symbol": "HypotheticBattle::HypotheticServerCallback::void recordExtendSpellCast(BattleSide side) override#1",
-          "start": 711,
-          "end": 711
+          "start": 712,
+          "end": 712
         },
         {
           "symbol": "HypotheticBattle::HypotheticEnvironment::void closeNativeSource() noexcept#1",
-          "start": 741,
-          "end": 741
+          "start": 742,
+          "end": 742
         }
       ],
       "review_status": "INDEPENDENT_EXACT_SOURCE_ONLY_NO_NATIVE_ACCEPTANCE",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127"
+      "previous_review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127"
     },
     "AI/BattleAI/HypotheticBattleTypes.h": {
       "functions": [
@@ -19290,21 +19290,22 @@
       "deferral": "AI engineer owns extracting a focused side-ledger query interface before further substantive growth of this class header. Preserve owned export admission, parent/child/sibling isolation, source leases, accepted receipt identity and native-versus-projected Staffbreaker values. Existing narrower obligations remain inherited.",
       "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: ai_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before another projected state family expands the header, extract the cohesive completion observation holder. Preserve exact callback lifetime, immutable packet copies, transaction reset and reverse application order. Minimum checks: failed apply has no receipt, core/shock refresh restores prior status, ordinary candidate effects/HP remain, no source/sibling/RNG change. Expanded exact review: AI engineer: subsequent snapshot-family expansion belongs in the existing HypotheticUnitSnapshots/HypotheticUnitEnvironment owners, using explicit captured side values and branch IUnitEnvironment; characterize parent/child/sibling isolation and owned-frame lifetime before adding more header logic.\nExact hash/size only. Preserve prior narrower extraction, ownership, registration, state/RNG and lifecycle obligations below; next substantive affected expansion must extract a cohesive responsibility and lower the retained bound. Owner ai_engineer.\nBefore further projection constructor/header growth, extract the next side-state capture group. Preserve capture order, historical absence and parent/child/sibling isolation. Prior stricter obligations remain in inherited_deferral, where present. Current exact-scope addendum: AI owner splits owned forecast/side/query capability declarations from legacy HypotheticBattle interface after consumers stabilize; preserve one instance/type identity and facade exports, no textual include fragments.\nAI engineer owns extraction of the root/child side-capture construction stage before further related growth, preserving native source lease, captured visibility, initialization order and parent/child/sibling isolation. Existing narrower obligations remain in inherited_deferral.\nAI engineer owns extraction of the affected hit or side-transition stage before further substantive growth; preserve accepted action identity, payment/refund order, observed source lifetime and native-versus-projected damage with parent/child/sibling tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 766,
+      "lines": 767,
       "owner": "AI engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "previous_review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127",
       "rationale": "One virtual getter declaration exposes the existing Staffbreaker counter through the branch-owned captured ledger. State capture, accepted Order consumption and opposing manual-cast increments remain in focused ForecastSideState, ForecastSideTransitions and HypotheticWisdom components. Complete 65-callable inline inventory is remapped byte-for-byte.",
-      "review": "IR-STRONGHOLD-AI-LIFECYCLE-20261127",
+      "review": "CLAUDE-SPEED12-20261130",
       "review_category": "component-interface-review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "69b0822486ddd237691d0bd5755262a34962c4c0959a29f56e7cdd7be1909d4f",
+      "sha256": "6e73c64968b67b4d8761b8bdeede8fdc08db3c2948575396cd83eefad191a655",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-3E82D142-20261116",
         "sha256": "632547c06df7e99570e3f14c81748c9d323ad2a3cb9f425e85e3289ebce6081d",
         "lines": 717,
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      }
+      },
+      "speed12_scope": "One override declaration: HypotheticBattle answers battleGetUnitByID from its own replaced or added state, else the branch below (same answer as the unit scan); owned, frame and export views keep the scan."
     },
     "AI/BattleAI/HypotheticStrikeProjection.cpp::void HypotheticBattle::projectFortuneStrike(const BattleAttackInfo & attack, const std::vector<std::pair<uint32_t, int64_t>> & hits, battle::CUnitState * attackerState, bool enemyStackKilled, std::optional<ProjectedLuckOutcome> resolvedLuck, bool applyAftermath, std::optional<bool> capturedPerfectFortune, BattleSide capturedPerfectFortuneSide, BattleSide capturedLuckSerendipitySide, std::optional<bool> capturedLuckSerendipityOrdinaryAttack)#1": {
       "deferral": "Owner: ai_engineer. Before further substantive expansion, extract the controller-owned Serendipity/Perfect Fortune receipt update from the allegiance-owned historical Luck aftermath, using explicit captured outcomes, eligibility and sides. Keep outcome selection separate from state application. Preserve resolution before one-strike consumption, UNKNOWN policy visibility, captured true/false/absent fallback query counts, historical Lucky Recovery healing, exact branch state and both RNG streams. Require selected-attack replay, native aftermath and parent/sibling isolation comparisons before that extraction.",

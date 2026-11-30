@@ -41,6 +41,17 @@ std::shared_ptr<InitialExportBattleSubject> HypotheticBattle::initialExportSubje
 	return sourceBinding.resolve(subject);
 }
 
+const battle::Unit * HypotheticBattle::battleGetUnitByID(uint32_t id) const
+{
+	// Owned, frame and export views list their units their own way.
+	if(!getBattle() || compactForecast || compactReadSession || ownedFrameBatch || initialExportSubject())
+		return BattleProxy::battleGetUnitByID(id);
+	// As getUnitsIf: this branch's state replaces the subject's unit or adds a new one.
+	if(const auto found = stackStates.find(id); found != stackStates.end())
+		return found->second.get();
+	return subject->battleGetUnitByID(id);
+}
+
 battle::Units HypotheticBattle::getUnitsIf(const battle::UnitFilter & predicate) const
 {
 	const auto * owned = compactForecast ? &*compactForecast : compactReadSession ? &*compactReadSession : nullptr;

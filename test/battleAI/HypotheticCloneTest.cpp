@@ -378,6 +378,16 @@ TEST_F(HypotheticCloneTest, OrdinaryEnumerationPreservesDuplicateProviderOverlay
 			expectOrderedEnumeration(*provider, *parent, *provider, filter);
 			expectOrderedEnumeration(*parent, *child, *provider, filter);
 		}
+	// The ID lookup answers exactly as the first match of the ordered scan.
+	std::set<uint32_t> ids{addition.id + 1000};
+	for(const auto * unit : child->getUnitsIf(filters.front()))
+		ids.insert(unit->unitId());
+	for(const auto & branch : {parent, child})
+		for(const auto id : ids)
+		{
+			const auto scanned = branch->getUnitsIf([id](const battle::Unit * unit) { return unit->unitId() == id; });
+			EXPECT_EQ(branch->battleGetUnitByID(id), scanned.empty() ? nullptr : scanned.front()) << id;
+		}
 	const auto all = parent->getUnitsIf(filters.front());
 	EXPECT_EQ(std::count(all.begin(), all.end(), parent->battleGetUnitByID(originalId)), 3);
 	EXPECT_EQ(std::count(all.begin(), all.end(), parent->battleGetUnitByID(addition.id)), 1);
