@@ -183,9 +183,10 @@ TEST(StartingPerkDefaults, AstralHasBasicSpellcraftMetamagicAndOneAuthoredPerk)
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto id = HeroTypeID(HeroTypeID::decode("core:astral"));
 	const auto view = projectStartingHero(*id.toHeroType(), context());
+	// The Faction Skill (Metamagic) is listed first.
 	EXPECT_EQ(view.skills, (std::vector<std::pair<SecondarySkill, ui8>>{
-		{SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")), MasteryLevel::BASIC},
-		{SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), MasteryLevel::BASIC}}));
+		{SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), MasteryLevel::BASIC},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")), MasteryLevel::BASIC}}));
 	ASSERT_EQ(view.perks.size(), 1);
 	EXPECT_TRUE(view.spellBook);
 }
@@ -207,7 +208,8 @@ TEST(StartingPerkDefaults, SkillsOnlyPolicyRejectsIncompleteRepeatedNonBasicAndP
 	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["skills"].Vector().back()["rank"].Integer() = 2; });
 	reject([](auto & starts) { starts["startingPerkProfiles"].Struct(); });
 	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["startingPerks"].Vector(); });
-	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["skills"].Vector().back()["skill"].String() = AUTHORITY; });
+	// Replacing the Faction Skill, listed first, leaves the profile without it.
+	reject([](auto & starts) { starts["startingDevelopmentProfiles"]["core:astral"]["skills"].Vector().front()["skill"].String() = AUTHORITY; });
 }
 
 TEST(StartingPerkDefaults, MalformedSkillsOnlyTypesRejectWithoutMutatingEarnedState)
@@ -463,9 +465,10 @@ TEST(StartingPerkDefaults, NagashFreshStartHasSorceryNecromancyAndSoulDrinker)
 	const auto * hero = HeroTypeID(HeroTypeID::decode("core:nagash")).toHeroType();
 	ASSERT_NE(hero, nullptr);
 	const auto view = projectStartingHero(*hero, context());
+	// The Faction Skill (Necromancy) is listed first.
 	const std::vector<std::pair<SecondarySkill, ui8>> expected{
-		{SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC},
-		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::BASIC}};
+		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::BASIC},
+		{SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC}};
 	EXPECT_EQ(view.skills, expected);
 	ASSERT_EQ(view.perks.size(), 1);
 	EXPECT_EQ(view.perks.front().skillId, "new-horizons:necromancy");
@@ -481,8 +484,11 @@ TEST(StartingPerkDefaults, NagashCapturedEstatesStartSurvivesCodecWithoutNewSorc
 	captured.development = resolveHeroRules(captured.development, hero->heroClass->getId());
 	captured.capabilities = resolveCapabilityRules(captured.capabilities, hero->heroClass->getId());
 	captured.resolved = true;
-	captured.development["startingSkills"]["startingDevelopmentProfiles"]["core:nagash"]
-		["skills"].Vector().front()["skill"].String() = "new-horizons:estates";
+	// The captured profile predates Sorcery and the Faction-Skill-first order: Estates, then Necromancy.
+	auto & capturedSkills = captured.development["startingSkills"]["startingDevelopmentProfiles"]["core:nagash"]
+		["skills"].Vector();
+	capturedSkills.front()["skill"].String() = "new-horizons:estates";
+	capturedSkills.back()["skill"].String() = "new-horizons:necromancy";
 	const auto before = captured.development;
 	CMemorySerializer bytes;
 	bytes.oser & captured.development;

@@ -59,8 +59,8 @@ class VulnaviaDataTest(unittest.TestCase):
             {'creature': 'core:walkingDead', 'min': 4, 'max': 6},
             {'creature': 'core:wight', 'min': 4, 'max': 6}])
         self.assertEqual(load('config/newHorizonsHeroes.json')['startingSkills']['startingDevelopmentProfiles']['core:septienna'], {
-            'skills': [{'skill': 'new-horizons:spellcraft', 'rank': 1},
-                       {'skill': 'new-horizons:necromancy', 'rank': 1}]})
+            'skills': [{'skill': 'new-horizons:necromancy', 'rank': 1},
+                       {'skill': 'new-horizons:spellcraft', 'rank': 1}]})
 
     def test_captured_replacement_is_optional_and_exact(self):
         schema = load('config/schemas/newHorizonsHeroes.json')

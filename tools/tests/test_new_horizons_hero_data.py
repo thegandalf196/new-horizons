@@ -249,8 +249,8 @@ class HeroDataTest(unittest.TestCase):
         generated = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['settings']['heroes']['newHorizons']
         self.assertEqual(generated['arcanePreparationSpecialty'], policy)
         self.assertEqual(generated['startingSkills']['startingDevelopmentProfiles']['core:serena'], {
-            'skills': [{'skill': 'new-horizons:wisdom', 'rank': 1},
-                       {'skill': 'new-horizons:metamagic', 'rank': 1}]})
+            'skills': [{'skill': 'new-horizons:metamagic', 'rank': 1},
+                       {'skill': 'new-horizons:wisdom', 'rank': 1}]})
         self.assertEqual(generated['startingSkills']['startingPerkProfiles']['core:serena'],
                          [{'skill': 'new-horizons:wisdom', 'perk': 'new-horizons:wisdom.spellFamiliarity'}])
 
@@ -264,8 +264,8 @@ class HeroDataTest(unittest.TestCase):
             'type': 'SPECIAL_FIXED_VALUE_ENCHANT', 'subtype': 'fortune', 'addInfo': 3})
         self.assertEqual(prototype['spellbook'], ['fortune'])
         self.assertEqual(self.rules['startingSkills']['startingDevelopmentProfiles']['core:daremyth'], {
-            'skills': [{'skill': 'new-horizons:luck', 'rank': 1},
-                {'skill': 'new-horizons:metamagic', 'rank': 1}]})
+            'skills': [{'skill': 'new-horizons:metamagic', 'rank': 1},
+                {'skill': 'new-horizons:luck', 'rank': 1}]})
         self.assertEqual(self.rules['startingSkills']['startingPerkProfiles']['core:daremyth'],
                          [{'skill': 'new-horizons:luck', 'perk': 'new-horizons:luck.fortuneSFavor'}])
 
@@ -324,8 +324,8 @@ class HeroDataTest(unittest.TestCase):
     def test_nagash_sorcery_start_keeps_necromancy_and_soul_drinker(self):
         starts = self.rules['startingSkills']
         self.assertEqual(starts['startingDevelopmentProfiles']['core:nagash'], {
-            'skills': [{'skill': 'new-horizons:sorceryMagic', 'rank': 1},
-                       {'skill': 'new-horizons:necromancy', 'rank': 1}]})
+            'skills': [{'skill': 'new-horizons:necromancy', 'rank': 1},
+                       {'skill': 'new-horizons:sorceryMagic', 'rank': 1}]})
         self.assertEqual(starts['startingPerkProfiles']['core:nagash'], [
             {'skill': 'new-horizons:necromancy',
              'perk': 'new-horizons:necromancy.blackHarvest'}])
