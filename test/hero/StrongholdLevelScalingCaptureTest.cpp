@@ -4,6 +4,7 @@
 #include "../../lib/entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
 #include "../../lib/entities/hero/NewHorizonsConfluxSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../lib/nativeRules/CapturedRuleEnvelope.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -39,6 +40,8 @@ JsonNode beforeStronghold(JsonNode rules)
 	for(const auto * key : {"stormHerald", "avleesGift", "childOfFlame", "stonecallerGrowth",
 		"undertowGrowth", "earthshaper", "livingInfernoGrowth", "risingTideGrowth", "wallOfFlame",
 		"earthsinger", "battleTested", "wiseBenefactor", "goldNose", "confluxLevelScaling"})
+		rules["revisedSpecialties"].Struct().erase(key);
+	for(const auto * key : {"embalmer", "defaultHeroRosterReplacements"})
 		rules["revisedSpecialties"].Struct().erase(key);
 	for(const auto * hero : {"core:terek", "core:voy", "core:merist", "core:brissa", "core:ciele",
 		"core:labetha", "core:inteus", "core:aenain", "core:kalt"})
@@ -126,6 +129,8 @@ TEST(StrongholdLevelScalingCapture, MixedPoolRoundtripKeepsCapturedAbsenceAndRej
 	ASSERT_FALSE(requiresFortressSpecialtyFormat(partial));
 	ASSERT_FALSE(requiresConfluxSpecialtyFormat(historical));
 	ASSERT_FALSE(requiresConfluxSpecialtyFormat(partial));
+	ASSERT_FALSE(requiresFactionEquipmentFormat(historical));
+	ASSERT_FALSE(requiresFactionEquipmentFormat(partial));
 	ASSERT_TRUE(requiresStrongholdSpecialtyFormat(partial));
 	CapturedRulePool pool;
 	const auto oldId = pool.intern(CapturedRuleKind::WorldDevelopment, historical);
