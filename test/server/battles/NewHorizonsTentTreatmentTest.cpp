@@ -79,10 +79,13 @@ protected:
 	std::vector<CStack *> patients;
 	bool embalmerPolicy = true;
 	bool herbalPolicy = false;
+	bool historicalGemPolicy = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(historicalGemPolicy)
+			heroes["revisedSpecialties"].Struct().erase("sorceressOfEnroth");
 		if(!embalmerPolicy)
 			heroes["revisedSpecialties"].Struct().erase("embalmer");
 		if(herbalPolicy)
@@ -358,8 +361,9 @@ TEST_F(FirstAidTriageTest, RionDoesNotMultiplyRoyalWagonContribution)
 {
 	checkWagonDirectSpecialty("core:rion");
 }
-TEST_F(FirstAidTriageTest, GemDoesNotMultiplyRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, HistoricalGemDoesNotMultiplyRoyalWagonContribution)
 {
+	historicalGemPolicy = true;
 	checkWagonDirectSpecialty("core:gem");
 }
 TEST_F(FirstAidTriageTest, CapturedVerdishDoesNotMultiplyRoyalWagonContribution)
