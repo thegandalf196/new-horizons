@@ -164,6 +164,7 @@ set(vcmiclientcommon_SRCS
 
 	render/AssetGenerator.cpp
 	render/AssetGeneratorCreaturePanel.cpp
+	render/AssetGeneratorSupportTents.cpp
 	render/PointBlankCursor.cpp
 	render/ReachCursorBody.cpp
 	render/ReachCursorCache.cpp

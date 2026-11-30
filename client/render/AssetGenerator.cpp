@@ -192,6 +192,7 @@ void AssetGenerator::initialize()
 	}
 
 	registerCreaturePanelAssets();
+	registerSupportTentAssets();
 	addRecruitmentBackground("TPRCRT4", Point(484, 394));
 	addRecruitmentBackground("TPRCRT5", Point(594, 394));
 	addRecruitmentBackground("TPRCRT6", Point(704, 394));
