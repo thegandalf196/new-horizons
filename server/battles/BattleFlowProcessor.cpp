@@ -8,11 +8,11 @@
  *
  */
 #include "StdInc.h"
-#include "BattleFortressSpecialties.h"
-#include "../../lib/battle/NewHorizonsEarthsinger.h"
 #include "../../lib/battle/FirstAidTargeting.h"
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/UnitEnvironmentQueries.h"
+#include "BattleFortressSpecialties.h"
+#include "../../lib/battle/NewHorizonsEarthsinger.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
 #include "BattleFlowProcessor.h"

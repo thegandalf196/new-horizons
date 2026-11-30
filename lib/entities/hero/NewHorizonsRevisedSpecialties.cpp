@@ -24,9 +24,9 @@
 #include "NewHorizonsInfernoSpecialties.h"
 #include "NewHorizonsHoardedPower.h"
 #include "NewHorizonsDungeonSpecialties.h"
+#include "NewHorizonsDefaultHeroRoster.h"
 #include "NewHorizonsStrongholdSpecialties.h"
 #include "NewHorizonsFortressSpecialties.h"
-#include "NewHorizonsDefaultHeroRoster.h"
 #include "../../bonuses/BonusSelector.h"
 
 #include <array>
@@ -121,7 +121,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"almsOfTheFaithful", "useTheGround", "elusive", "patroness", "giantSlayer", "livingRemedy", "sorceressOfEnroth",
 		"brittle", "againstTheOdds", "perfectMount", "treantmoot", "forestAmbush", "hardened", "spoilsOfAlchemy",
 		"practiceMakesPerfect", "wellspringOfWealth", "stormLord", "serpentsEmbraceBound", "goldStandardDiscount",
-		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "defaultHeroRosterReplacements", "hoardedPower", "residualLife", "embalmer", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling", "confluxLevelScaling", "stormHerald", "avleesGift", "childOfFlame",
+		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "defaultHeroRosterReplacements", "embalmer", "hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling", "confluxLevelScaling", "stormHerald", "avleesGift", "childOfFlame",
 		"stonecallerGrowth", "undertowGrowth", "earthshaper", "livingInfernoGrowth",
 		"risingTideGrowth", "wallOfFlame", "earthsinger", "battleTested",
 		"wiseBenefactor", "goldNose"});
