@@ -22024,6 +22024,35 @@
         }
       ],
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
+    },
+    {
+      "baselineArchiveSha256": "a47d870820636cc5c633037fe43ea7d5fc8288068f06697b7f843432f0572f2b",
+      "baselineManifestSha256": "af9b5672c647fdc3f0165bc0681793d551191eb3a0a5ae13a76fa16ad508b83b",
+      "baselineEntriesSha256": "0617da7df3a7e302e22bcb62ea3e1cbf86dfc5579927c084f17abe95484e7693",
+      "baselineCount": 6800,
+      "entryCount": 6804,
+      "newArchiveSha256": "13cf9e1826c18582aa69c18f3c4d5e043953877af376e98ac237dcc20bb89816",
+      "resources": [
+        "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/32.json",
+        "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/44.json",
+        "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png",
+        "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "vulnaviaEmbalmerSpecialty": [
+        {
+          "resources": [
+            "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/32.json",
+            "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/44.json",
+            "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png",
+            "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png"
+          ],
+          "selectionRecordSha256": "fdbb7dc8a90a8ca01f521b5eaf7525c534320219a8ec29f11cf911a29e603c92"
+        }
+      ],
+      "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
     }
   ]
 }

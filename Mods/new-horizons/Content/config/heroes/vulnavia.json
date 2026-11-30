@@ -54,8 +54,8 @@
 		"images": {
 			"large": "newHorizons/heroes/VulnaviaLarge.png",
 			"small": "newHorizons/heroes/VulnaviaSmall.png",
-			"specialtyLarge": "nh/support-review/faction-tents/necropolis/icons/inventory-44.png",
-			"specialtySmall": "nh/support-review/faction-tents/necropolis/icons/small-32.png"
+			"specialtyLarge": "newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png",
+			"specialtySmall": "newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png"
 		}
 	}
 }

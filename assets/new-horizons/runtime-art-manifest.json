@@ -39,7 +39,7 @@
     "ghost-creature-portraits": 2,
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
-    "hero-specialty-icons": 248,
+    "hero-specialty-icons": 252,
     "mage-guild-town-art-and-ui": 87,
     "magi-and-archmagi": 348,
     "mummy-runtime": 102,
@@ -68051,6 +68051,46 @@
       "family": "support-equipment-carts",
       "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
       "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
+      "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/32.json",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/VulnaviaEmbalmer/32.json",
+      "size": 101,
+      "sha256": "2d2e5271ea9a96e673a26d5bc105933d15142b8cf2f7b9f7463eff891a97576f",
+      "family": "hero-specialty-icons",
+      "origin": "Authored normal group 0 frame 0 animation descriptor",
+      "selection": "Owner-approved Vulnavia Embalmer specialty icon (v2), 2026-11-30",
+      "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/44.json",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/VulnaviaEmbalmer/44.json",
+      "size": 101,
+      "sha256": "90d6d0877d60147dcdf524b2205730eb74aa48152f138a035f24d276723ae7b8",
+      "family": "hero-specialty-icons",
+      "origin": "Authored normal group 0 frame 0 animation descriptor",
+      "selection": "Owner-approved Vulnavia Embalmer specialty icon (v2), 2026-11-30",
+      "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-32.png",
+      "size": 2446,
+      "sha256": "44ba26bb3b185daecc7a4b4c01e2572342b48f7e71a7ca216b5607fa84f1ac63",
+      "family": "hero-specialty-icons",
+      "origin": "Owner-generated with Codex built-in image generation from prepared prompts; transparent export, premultiplied LANCZOS, 2px clear border",
+      "selection": "Owner-approved Vulnavia Embalmer specialty icon (v2), 2026-11-30",
+      "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/VulnaviaEmbalmer/icon-44.png",
+      "size": 4472,
+      "sha256": "341b97682f4914057bf9392c874cc3c3036164c9286a924317709ce71173a666",
+      "family": "hero-specialty-icons",
+      "origin": "Owner-generated with Codex built-in image generation from prepared prompts; transparent export, premultiplied LANCZOS, 2px clear border",
+      "selection": "Owner-approved Vulnavia Embalmer specialty icon (v2), 2026-11-30",
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
     }
   ]
