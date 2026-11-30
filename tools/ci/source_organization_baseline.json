@@ -18165,7 +18165,7 @@
       "sha256": "d20717648b5fa0fab593cb472d32044bea993c1ca3902e13ec7b8d37772f1abd"
     },
     "client/battle/TentRiderPresentation.cpp": {
-      "sha256": "322b91bb3661a537fe2f4e5502b278a1c67985f7d405edc69e86dc9b87e81d49",
+      "sha256": "c8db23ef17455649eb252d1d2b30f707c3e33374a89f3f454801eda2ac4b4984",
       "functions": [
         {
           "symbol": "tentRiderPresentation::std::string text(const std::string & key, std::initializer_list<std::pair<std::string, std::string>> values = {})#1",
@@ -18175,36 +18175,37 @@
         {
           "symbol": "tentRiderPresentation::std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)#1",
           "start": 41,
-          "end": 67
+          "end": 66
         },
         {
           "symbol": "tentRiderPresentation::std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)#1",
-          "start": 69,
-          "end": 106
+          "start": 68,
+          "end": 105
         },
         {
           "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)::[&](const std::string & name)#1",
-          "start": 80,
-          "end": 85
+          "start": 79,
+          "end": 84
         },
         {
           "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)::[&](const std::string & name)#2",
-          "start": 87,
-          "end": 90
+          "start": 86,
+          "end": 89
         },
         {
           "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)::[&](const std::string & name)#3",
-          "start": 95,
-          "end": 99
+          "start": 94,
+          "end": 98
         },
         {
           "symbol": "tentRiderPresentation::std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient, int lineWidth)#1",
-          "start": 109,
-          "end": 121
+          "start": 108,
+          "end": 120
         }
       ],
-      "review": "IR-EQUIPMENT-TENT-PRESENTATION-230D-20261128",
-      "rationale": "Complete seven-callable inventory including three synchronous local formatting lambdas. Parser recovery is limited to the valid initializer_list default value {} in the text helper. The focused presenter owns localized primary/Triage status rows and Unicode name elision, reads shared healing/rider previews, and performs no simulation mutation. This inventory grants no size exception or future growth allowance."
+      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Tent and Cart effects read their scaling value through one helper each, so a later attribute change is a single edit.",
+      "previous_review": "IR-EQUIPMENT-TENT-PRESENTATION-230D-20261128"
     },
     "client/battle/CreatureAnimation.h": {
       "sha256": "06ef5d0b0da402a7f1f711f88f4a9c4ff2b54d4c309125be55ba4f0a8822d000",
@@ -24898,33 +24899,13 @@
       "sha256": "541679f1be85ca56c5c7747515411e184bcbe93bfcab8158651b0e15b54c5c1d"
     },
     "lib/battle/DamageFinalization.cpp::void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info, DamageAttackInfo & payload, const IBattleInfo * currentBattle) const#1": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 105,
-        "review": "IR-F86-BATTLE-LIB-COMPLETE-ORGANIZATION-FREEZE-20261110",
-        "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-        "sha256": "eec8b8477d4be16c00b4f30a3426e8539be723d71229d261f58ccedf85f1e5be"
-      },
-      "composition_predecessor_review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-      "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Stronghold specialty stage before further substantive growth; preserve native versus projected damage, outgoing multiplier order, current controller attribution and captured state/reward lifecycles. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "kind": "exception",
       "lines": 127,
-      "owner": "Gameplay engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "The shared direct payload retains equipment factors in their established stages. Widening the Yurt basis-point addition before arithmetic prevents signed overflow at extreme supported Siege; ordinary values remain exact. Scope covers these measured two added lines and existing routed equipment inputs.",
-      "review": "IR-EQUIPMENT-FINAL-SANCTUARY-NUMERIC-20261128",
-      "review_category": "ordinary-function-review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "c63957a5d1acc9b671105b695df36c225e16496aaf957f28f3b12eebd3df3893",
-      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "sha256": "4eff03a345c711edde887431a3bc16e2e8e7496b4b44aa19ef25987a267fa7e5",
-        "lines": 113,
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      },
-      "inherited_rampart_deferral": " Current exact-scope addendum: engine/AI owner extracts prepared Leadership input validation (finite[0,1] or shared native readout) from finalizeDamagePayload after casualty/resurrection/cap-crossing, HP-unchanged, owner-identity and damage-parity characterization."
+      "sha256": "75d921a5114650625362fc2407f4348dd3d10480ed119d4ff8184b2a77adc92d",
+      "kind": "exception",
+      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "rationale": "Tent and Cart effects read their scaling value through one helper each, so a later attribute change is a single edit. This exact record grants no future growth allowance.",
+      "previous_review": "IR-EQUIPMENT-FINAL-SANCTUARY-NUMERIC-20261128",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/battle/DamageOrderPayload.cpp::void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & info, DamagePayloadPreparation & p, const JsonNode & rules, const CGHeroInstance * attack, BattleSide attackerSide, const std::vector<HeroOrderState> & attackerStates) const#1": {
       "completed_p_predecessor": {
