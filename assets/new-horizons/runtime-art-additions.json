@@ -21924,6 +21924,31 @@
         }
       ],
       "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
+    },
+    {
+      "baselineArchiveSha256": "a75af05ad3cc380e5598085b5e1730ddd4c1b9541d0fe2777fa61f69cf4593ae",
+      "baselineManifestSha256": "1cca6c88413cc08860d3b9f7dc4a29ae476ad35edef734af39a35fd4df18d7a2",
+      "baselineEntriesSha256": "2404bc94f261b31b0c40b79c2fa96eab6fd01eb820d531b0e66d0550cc7fc3ef",
+      "baselineCount": 6771,
+      "entryCount": 6773,
+      "newArchiveSha256": "efcd4433d30bdc91bc4359da4b785592de833a8fc824822420276d92ae18b359",
+      "resources": [
+        "DATA/newHorizons/heroes/VulnaviaLarge.png",
+        "DATA/newHorizons/heroes/VulnaviaSmall.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "heroPortraitArtwork": [
+        {
+          "resources": [
+            "DATA/newHorizons/heroes/VulnaviaLarge.png",
+            "DATA/newHorizons/heroes/VulnaviaSmall.png"
+          ],
+          "selectionRecordSha256": "628a3d68df9011e4ab7e8858255a6ac951f7ee7d2ed0bf704f7be7dbfa639630"
+        }
+      ],
+      "approval": "Owner-supplied portrait selected; native crops technically verified; rendered acceptance pending"
     }
   ]
 }

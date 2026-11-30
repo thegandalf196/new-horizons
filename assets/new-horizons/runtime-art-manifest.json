@@ -22,7 +22,8 @@
     "royal-mummy-runtime",
     "seth-portrait-runtime",
     "sylvan-alliance-perk-icons",
-    "wisps-and-projectiles"
+    "wisps-and-projectiles",
+    "original-hero-portraits"
   ],
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
@@ -46,7 +47,8 @@
     "royal-mummy-runtime": 39,
     "seth-portrait-runtime": 2,
     "sylvan-alliance-perk-icons": 42,
-    "wisps-and-projectiles": 208
+    "wisps-and-projectiles": 208,
+    "original-hero-portraits": 2
   },
   "entries": [
     {
@@ -67758,6 +67760,26 @@
       "origin": "Original built-in imagegen fantasy painting with transparent background, 2026-11-28",
       "selection": "Commissioned Hoarded Power draft selected for Nagash specialty review, 2026-11-28",
       "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaLarge.png",
+      "source": "Mods/new-horizons/Images/newHorizons/heroes/VulnaviaLarge.png",
+      "size": 8809,
+      "sha256": "8218e6d6ea74071fec6c3af668cda8cc2858b01581084a537a7b0ba96a0e110d",
+      "family": "original-hero-portraits",
+      "origin": "Owner-supplied exact portrait; native crop and LANCZOS reduction only",
+      "selection": "Owner-supplied Vulnavia portrait selected for new hero, 2026-11-28",
+      "approval": "Owner-supplied portrait selected; native crops technically verified; rendered acceptance pending"
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaSmall.png",
+      "source": "Mods/new-horizons/Images/newHorizons/heroes/VulnaviaSmall.png",
+      "size": 3789,
+      "sha256": "668f83c7b1c7e64b2600d5146ccebea8ae816788ae8841d6ea8829a8c7996141",
+      "family": "original-hero-portraits",
+      "origin": "Owner-supplied exact portrait; native crop and LANCZOS reduction only",
+      "selection": "Owner-supplied Vulnavia portrait selected for new hero, 2026-11-28",
+      "approval": "Owner-supplied portrait selected; native crops technically verified; rendered acceptance pending"
     }
   ]
 }
