@@ -15,8 +15,9 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/entities/faction/CTownHandler.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 
-CCreaturePic::CCreaturePic(int x, int y, const CCreature * cre, bool Big, bool Animated, Point previewViewport)
+CCreaturePic::CCreaturePic(int x, int y, const CCreature * cre, bool Big, bool Animated, Point previewViewport, const CArtifact * machineVariant)
 {
 	OBJECT_CONSTRUCTION;
 	pos.x+=x;
@@ -36,13 +37,17 @@ CCreaturePic::CCreaturePic(int x, int y, const CCreature * cre, bool Big, bool A
 	}
 
 	const auto creatureKey = cre->getJsonKey();
+	if(machineVariant && machineVariant->manufacturingFaction().getNum() >= 0)
+		faction = machineVariant->manufacturingFaction();
 	const auto * factionInfo = (*LIBRARY->townh)[faction];
 	auto background = Big ? factionInfo->creatureBg130 : factionInfo->creatureBg120;
 	if(creatureKey == "new-horizons:livingArmor")
 		background = ImagePath::builtin(Big ? "NH_living_armor_aetheric_background_130.png"
 			: "NH_living_armor_aetheric_background_120.png");
 	bg = std::make_shared<CPicture>(background);
-	anim = std::make_shared<CCreatureAnim>(0, 0, cre->animDefName, CShowableAnim::CREATURE_PREVIEW_MODE);
+	const bool variantAnimation = machineVariant && !machineVariant->getBattleAnimation().empty();
+	anim = std::make_shared<CCreatureAnim>(0, 0, variantAnimation ? machineVariant->getBattleAnimation() : cre->animDefName,
+		CShowableAnim::CREATURE_PREVIEW_MODE);
 	if(previewViewport.x > 0 && previewViewport.y > 0)
 	{
 		bg->scaleTo(previewViewport);

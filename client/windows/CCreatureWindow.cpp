@@ -55,6 +55,8 @@
 #include "../../lib/callback/IGameInfoCallback.h"
 #include "../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
@@ -553,7 +555,11 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 {
 	OBJECT_CONSTRUCTION;
 	initializeStatMetadata();
-	animation = std::make_shared<CCreaturePic>(5, 41, parent->info->creature);
+	const CArtifact * tentVariant = nullptr;
+	if(const auto * stack = parent->info->stack; stack && stack->isFirstAidTent() && stack->getMyHero())
+		if(const auto * equipped = stack->getMyHero()->getArt(ArtifactPosition::MACH3); equipped && equipped->getType()->hasCreatureIcons())
+			tentVariant = equipped->getType();
+	animation = std::make_shared<CCreaturePic>(5, 41, parent->info->creature, true, true, Point(), tentVariant);
 	if(parent->info->commander && !parent->info->commander->alive)
 	{
 		deadCommanderOverlay = std::make_shared<CPicture>(ImagePath::builtin("stackWindow/dead-commander-overlay.png"));

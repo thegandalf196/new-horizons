@@ -107,6 +107,8 @@
 					"format" : "imageFile"
 				},
 				"battleAnimation": { "type": "string", "description": "Battle animation of this deployed machine variant." },
+				"creatureIconSmall": { "type": "string", "description": "32x32 creature queue icon of this deployed machine variant.", "format" : "imageFile" },
+				"creatureIconLarge": { "type": "string", "description": "58x64 creature portrait of this deployed machine variant.", "format" : "imageFile" },
 				"scenarioBonus" : {
 					"type" : "string",
 					"description" : "Image 58x64 in size, for use as campaign scenario starting bonus selection",

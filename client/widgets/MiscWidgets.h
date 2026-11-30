@@ -160,6 +160,7 @@ public:
 };
 
 /// draws picture with creature on background, use Animated=true to get animation
+class CArtifact;
 class CCreaturePic : public CIntObject
 {
 private:
@@ -169,8 +170,9 @@ private:
 
 	void show(Canvas & to) override;
 public:
+	/// `machineVariant`: an equipped machine variant (faction Tent) shown with its own animation and faction scene.
 	CCreaturePic(int x, int y, const CCreature * cre, bool Big=true, bool Animated=true,
-		Point previewViewport = Point());
+		Point previewViewport = Point(), const CArtifact * machineVariant = nullptr);
 	void setAmount(int newAmount);
 };
 

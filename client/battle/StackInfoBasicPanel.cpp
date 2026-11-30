@@ -35,6 +35,7 @@
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../widgets/SupportEquipmentPresentation.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/NewHorizonsSoulChain.h"
@@ -607,7 +608,8 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(10, 6, 58, 64), help, help));
 	}
 
-	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TWCRPORT"), stack->creatureId().getNum() + 2, 0, 10, 6));
+	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TWCRPORT"),
+		battleCallback ? supportEquipmentPresentation::unitIconIndex(*battleCallback, *stack) : stack->creatureId().getNum() + 2, 0, 10, 6));
 	labels.push_back(std::make_shared<CLabel>(10 + 58, 6 + 64, FONT_MEDIUM, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, TextOperations::formatMetric(stack->getCount(), 4)));
 
 	int damageMultiplier = 1;

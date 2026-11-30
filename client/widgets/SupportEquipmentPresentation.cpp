@@ -6,6 +6,9 @@
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../lib/battle/FirstAidTreatment.h"
+#include "../../lib/battle/CBattleInfoCallback.h"
+#include "../../lib/battle/Unit.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -124,5 +127,21 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	result += "\n\nCurrent Supply: " + std::to_string(siege) + ".\n";
 	result += machine == CreatureID::AMMO_CART ? cart(faction, siege) : tent(hero, faction, newHorizonsEquipment::tentScaling(hero));
 	return result;
+}
+
+const CArtifact * deployedTentVariant(const CBattleInfoCallback & battle, const battle::Unit & unit)
+{
+	if(!unit.isFirstAidTent())
+		return nullptr;
+	const auto * hero = battle.battleGetFightingHero(unit.unitSide());
+	const auto * equipped = hero ? hero->getArt(ArtifactPosition::MACH3) : nullptr;
+	const auto * variant = equipped ? equipped->getType() : nullptr;
+	return variant && variant->hasCreatureIcons() ? variant : nullptr;
+}
+
+int32_t unitIconIndex(const CBattleInfoCallback & battle, const battle::Unit & unit)
+{
+	const auto * variant = deployedTentVariant(battle, unit);
+	return variant ? variant->getCreatureIconIndex() : unit.creatureIconIndex();
 }
 }

@@ -42,7 +42,9 @@
 			"image": "nh/support-review/faction-tents/castle/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/castle/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/castle"
+			"battleAnimation": "nh/support-review/faction-tents/castle",
+			"creatureIconSmall": "nh/support-review/faction-tents/castle/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/castle/icons/portrait-58x64.png"
 		}
 	},
 	"enchantedQuiver": {
@@ -88,7 +90,9 @@
 			"image": "nh/support-review/faction-tents/rampart/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/rampart/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/rampart"
+			"battleAnimation": "nh/support-review/faction-tents/rampart",
+			"creatureIconSmall": "nh/support-review/faction-tents/rampart/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/rampart/icons/portrait-58x64.png"
 		}
 	},
 	"arcaneCapacitor": {
@@ -134,7 +138,9 @@
 			"image": "nh/support-review/faction-tents/tower/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/tower/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/tower"
+			"battleAnimation": "nh/support-review/faction-tents/tower",
+			"creatureIconSmall": "nh/support-review/faction-tents/tower/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/tower/icons/portrait-58x64.png"
 		}
 	},
 	"hellforge": {
@@ -180,7 +186,9 @@
 			"image": "nh/support-review/faction-tents/inferno/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/inferno/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/inferno"
+			"battleAnimation": "nh/support-review/faction-tents/inferno",
+			"creatureIconSmall": "nh/support-review/faction-tents/inferno/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/inferno/icons/portrait-58x64.png"
 		}
 	},
 	"soulReliquary": {
@@ -226,7 +234,9 @@
 			"image": "nh/support-review/faction-tents/necropolis/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/necropolis/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/necropolis"
+			"battleAnimation": "nh/support-review/faction-tents/necropolis",
+			"creatureIconSmall": "nh/support-review/faction-tents/necropolis/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/necropolis/icons/portrait-58x64.png"
 		}
 	},
 	"obeliskOfMalassa": {
@@ -272,7 +282,9 @@
 			"image": "nh/support-review/faction-tents/dungeon/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/dungeon/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/dungeon"
+			"battleAnimation": "nh/support-review/faction-tents/dungeon",
+			"creatureIconSmall": "nh/support-review/faction-tents/dungeon/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/dungeon/icons/portrait-58x64.png"
 		}
 	},
 	"musterDrum": {
@@ -318,7 +330,9 @@
 			"image": "nh/support-review/faction-tents/stronghold/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/stronghold/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/stronghold"
+			"battleAnimation": "nh/support-review/faction-tents/stronghold",
+			"creatureIconSmall": "nh/support-review/faction-tents/stronghold/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/stronghold/icons/portrait-58x64.png"
 		}
 	},
 	"venomCauldron": {
@@ -364,7 +378,9 @@
 			"image": "nh/support-review/faction-tents/fortress/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/fortress/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/fortress"
+			"battleAnimation": "nh/support-review/faction-tents/fortress",
+			"creatureIconSmall": "nh/support-review/faction-tents/fortress/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/fortress/icons/portrait-58x64.png"
 		}
 	},
 	"elementalPrism": {
@@ -410,7 +426,9 @@
 			"image": "nh/support-review/faction-tents/conflux/icons/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-tents/conflux/icons/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-tents/conflux"
+			"battleAnimation": "nh/support-review/faction-tents/conflux",
+			"creatureIconSmall": "nh/support-review/faction-tents/conflux/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-tents/conflux/icons/portrait-58x64.png"
 		}
 	}
 }
