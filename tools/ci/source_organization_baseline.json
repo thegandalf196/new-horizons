@@ -18176,6 +18176,74 @@
       "rationale": "Complete fourteen function inventory checked directly across the entire179-line focused owner. Typed default BonusSubtypeID produces one parser recovery point and no lost callable. Reviewed integer-domain preview successor: complete fifteen-callable inventory across 205 lines; the existing fourteen callable bodies and symbols are preserved, with one focused endpoint-preview helper added at 105\u2013130 and subsequent spans shifted by 26. Existing parser recovery, review history, and all size ceilings remain unchanged.",
       "review": "IR-STORM-HERALD-INTEGER-DOMAIN-PREVIEW-BED41-20261129",
       "sha256": "d20717648b5fa0fab593cb472d32044bea993c1ca3902e13ec7b8d37772f1abd"
+    },
+    "lib/battle/HealingPreview.cpp": {
+      "sha256": "7eda8f8800267804715c3832c8d02fcb53899959c453ab9b5e1f31b5635e7f89",
+      "functions": [
+        {
+          "symbol": "battle::bool sameRemovalIdentity(const Bonus & a, const Bonus & b)#1",
+          "start": 14,
+          "end": 18
+        },
+        {
+          "symbol": "battle::CleansedBonusView::TBonusListPtr filter(TConstBonusListPtr input) const#1",
+          "start": 26,
+          "end": 36
+        },
+        {
+          "symbol": "battle::CleansedBonusView::filter(TConstBonusListPtr input) const::[&](const Bonus & candidate)#1",
+          "start": 30,
+          "end": 33
+        },
+        {
+          "symbol": "battle::CleansedBonusView::CleansedBonusView(const battle::Unit & source, std::vector<Bonus> removed) : source(source), removed(std::move(removed))#1",
+          "start": 38,
+          "end": 41
+        },
+        {
+          "symbol": "battle::CleansedBonusView::void bind(const battle::Unit & unit)#1",
+          "start": 42,
+          "end": 42
+        },
+        {
+          "symbol": "battle::CleansedBonusView::const battle::Unit * evaluatedUnit() const override#1",
+          "start": 43,
+          "end": 43
+        },
+        {
+          "symbol": "battle::CleansedBonusView::const battle::Unit * completeOwnedFormSource() const override#1",
+          "start": 44,
+          "end": 44
+        },
+        {
+          "symbol": "battle::CleansedBonusView::void onBattleFormChanged(const battle::CUnitState &) const override#1",
+          "start": 45,
+          "end": 45
+        },
+        {
+          "symbol": "battle::CleansedBonusView::TConstBonusListPtr getAllBonuses(const CSelector & selector, const std::string & caching = {}) const override#1",
+          "start": 46,
+          "end": 52
+        },
+        {
+          "symbol": "battle::CleansedBonusView::TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override#1",
+          "start": 53,
+          "end": 56
+        },
+        {
+          "symbol": "battle::CleansedBonusView::int32_t getTreeVersion() const override#1",
+          "start": 57,
+          "end": 57
+        },
+        {
+          "symbol": "battle::HealInfo previewHealingAfterRemoval(const Unit & unit, const std::vector<Bonus> & removed, int64_t amount, EHealLevel level, EHealPower power)#1",
+          "start": 61,
+          "end": 69
+        }
+      ],
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts.",
+      "previous_review": ""
     }
   },
   "schema": 1,
@@ -18581,36 +18649,13 @@
       "sha256": "e006e07bcad6e704c41af5af607ad207825bc331f8deb7312800245be867c577"
     },
     "AI/BattleAI/BattleEvaluator.cpp": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 4242,
-        "review": "IR-F86-TARGETED-METADATA-FREEZE-20261109",
-        "review_status": "INDEPENDENT_BOUNDED_EXACT_SOURCE_STRUCTURE_REVIEWED",
-        "sha256": "f8cd23e0430c13aa648059331a6a0b618dcfbe184f22bcdd43f7fa1b6aea7d14"
-      },
-      "deferral": "AI engineer owns extraction of the affected healing or spell utility projection before further substantive growth; preserve ordinary action legality, branch isolation, maximum starting count and native-versus-projected effects. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 4012,
+      "sha256": "dc3790d25563c16bbc8854543e7392158a36911466faff891e912e137738ddd8",
       "kind": "exception",
-      "lines": 4018,
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "Hydra Keeper recovery and adjacent Withering Hex utility reuse the same captured native healing and target rules in isolated hypothetical branches.",
-      "review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "5babbd341a217d46b02f2e3ccb8d3ba50aa179c769036c79be13add353a91aea",
-      "owner": "AI engineer",
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "sha256": "77b9cbeab5f575d3831532280000e484250e3b3cc1f66d3390531b351d690332",
-        "lines": 4113,
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      },
-      "inherited_composed4_source_review": {
-        "review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
-        "lines": 4019,
-        "sha256": "83368fd3f0ea1bd7f56b218491f3b8c3b58847e201b370b06e82bd2960f6deee",
-        "scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority."
-      },
-      "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: ai_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before regrowth, extract the next cohesive candidate preparation/terminal dispatch stage taking immutable candidate, prepared allowance, visible board and typed completion receipts. Preserve original distributions, one existing-horizon core pair per candidate, zero endpoint full continuations, no eager outcome cache/search/RNG and exact history/action identity. Current exact-scope addendum: Retain the inherited before-growth extraction and characterization triggers; this reduction grants no regrowth credit. Exact composed5 addendum: the direct owning include is the sole one-line growth over composed4; preserve the lower baseline and extract the already named candidate preparation/terminal dispatch before substantive growth."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
+      "deferral": "AI engineer owns extraction of the affected healing or spell utility projection before further substantive growth; preserve ordinary action legality, branch isolation, maximum starting count and native-versus-projected effects. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "AI/BattleAI/BattleEvaluator.cpp::BattleAction BattleEvaluator::goTowardsNearest(const CStack * stack, const BattleHexArray & hexes, const PotentialTargets & targets, BattleMovementTiming * timing, std::pair<float, float> * movementCompletionValue)#1": {
       "deferral": "Extract movement completion scoring and stable nearest-target tie resolution into a focused value helper before any future movement-policy expansion; preserve ordered candidates and exact selected hex. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
@@ -18649,35 +18694,13 @@
       }
     },
     "AI/BattleAI/BattleEvaluator.cpp::bool BattleEvaluator::attemptCastingSpell(const CStack * activeStack, bool allowSpells, heroActionSelection::Observer * observer, VinesCandidateValueReuse::TestControl * vinesReuse, LifeDrainCandidateValueReuse::TestControl * lifeDrainReuse, RegenerationBaselineReuse::TestControl * regenerationReuse, heroDecisionPressure::Experiment * orderExperiment, arrowContinuation::Reuse::TestControl * arrowReuse, const battleAIDiagnostic::Admission * admission)#1": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 1130,
-        "review": "IR-F86-TARGETED-METADATA-FREEZE-20261109",
-        "sha256": "986945be55b0b26657f768ea42f89b52876b552cdbf3218d3a7e2cd2ecff0cb4"
-      },
+      "lines": 1070,
+      "sha256": "e26f9125e631052bdd16889d186cbea6971d846423854201383689cb7f23cdfa",
       "kind": "exception",
-      "lines": 1076,
-      "previous_review": "CLAUDE-AI0931",
-      "rationale": "Hydra Keeper recovery and adjacent Withering Hex utility reuse the same captured native healing and target rules in isolated hypothetical branches.",
-      "review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b702f96bd544e9a60ab534ae3cfc5340fc50ad19720d537faa8f50287c90ca2d",
-      "owner": "AI engineer",
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "sha256": "55921f91b77ced564e16403459d2d1908828b6db44e0febb86f2b9558dae123e",
-        "lines": 1082,
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      },
-      "deferral": "AI engineer owns extraction of the affected healing or spell utility projection before further substantive growth; preserve ordinary action legality, branch isolation, maximum starting count and native-versus-projected effects. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_composed4_source_review": {
-        "review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
-        "lines": 1079,
-        "sha256": "7293874fccb0ea7394cba08208aaaadc443bf289472ed61ee5f3b49c2657c331",
-        "scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority."
-      },
-      "inherited_deferral": "Before substantive candidate forecast growth, AI owner extracts the containing file\u2019s already required cohesive candidate preparation/terminal dispatch stage with immutable candidate, prepared allowance, visible board and typed completion receipts. Preserve original distributions, existing-horizon core-pair count, history/action identity, exception/lifetime boundaries and both RNGs; no future regrowth credit."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
+      "deferral": "AI engineer owns extraction of the affected healing or spell utility projection before further substantive growth; preserve ordinary action legality, branch isolation, maximum starting count and native-versus-projected effects. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "AI/BattleAI/BattleEvaluator.cpp::bool defensiveStanceMakesDefendWorthwhile(const Environment * environment, const std::shared_ptr<HypotheticBattle> & battle, const battle::Unit * stack, DamageCache & damageCache)#1": {
       "deferral": " Owner ai_engineer: next cohesive extraction is Defend incoming-threat/preemptive groups with explicit visible-state inputs and unchanged old-policy action/score/RNG characterization. Existing404-line Defend and1202-line spell method remain debt; native seven cases and old-policy regression required. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase.",
@@ -18808,29 +18831,13 @@
       }
     },
     "AI/BattleAI/BattleEvaluatorSpellProjection.cpp::battleEvaluatorProjection::SpellProjection projectSpell(HypotheticBattle & state, const CBattleInfoCallback & live, const CGHeroInstance * hero, BattleSide side, const PossibleSpellcast & candidate, const heroActionProjection::Admission & admission, uint32_t & targetId, const std::vector<uint32_t> & sharedPurposeRecipients)#1": {
-      "deferral": "Before further input-routing growth, extract immutable cast-parameter assembly preserving every selected field, ward/admission identity and post-effect certification. Minimum checks: selected tier, suppressed/no-new-status no payment, actual HP/status survives receipt reversal, stale rejection, one Wisdom/action receipt and source/RNG purity.",
+      "lines": 82,
+      "sha256": "d8fe552afd734b6e394a36a29b617940702c5a4bf2d74f4a8b7a0a95c3663aed",
       "kind": "exception",
-      "lines": 81,
-      "owner": "ai_engineer",
-      "previous_review": "IR-FINAL-WARCASTING-AI-COMPOSED-EXACT-SOURCE-20261104",
-      "rationale": "Exact 88 to 81-line scope. Current captured-rule/perk access, retired Sorcery/Metamagic cleanup and the bounded presence/detached-forecast/Fast-policy integration remain in the existing battle forecast owner. Preserve exact fallback, legal candidate coverage outside admitted Fast policy, branch ownership, action order and both RNGs.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_history": [
-        {
-          "kind": "review",
-          "lines": 81,
-          "owner": "ai_engineer",
-          "rationale": "Exact63-to81-line cohesive spell projection transaction preserves admission, actual cast, accepted ledger and final native certificate in explicit order. Observation only gates completed suffix reuse; no candidate or cast is skipped and unknown/incomplete work stays ordinary. This is an exact threshold review, not a future growth allowance.",
-          "review": "life-drain-completed-suffix-independent-source-review",
-          "review_scope": "exact-completed-LifeDrain-suffix-source-only-no-runtime-or-performance-acceptance",
-          "review_status": "REVIEWED_EXACT_SOURCE_ONLY",
-          "sha256": "510e325712cbcdbf63591918ff2ac1d874155ece559d253960460af9246ed9ba",
-          "unit": "AI/BattleAI/BattleEvaluatorSpellProjection.cpp::battleEvaluatorProjection::SpellProjection projectSpell(HypotheticBattle & state, const CBattleInfoCallback & live, const CGHeroInstance * hero, BattleSide side, const PossibleSpellcast & candidate, const heroActionProjection::Admission & admission, uint32_t & targetId, const std::vector<uint32_t> & sharedPurposeRecipients)#1"
-        }
-      ],
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "5fbeea5236a61c9f751e57a14776ac007e5fdceed9da8a4a2bb40ffd29fa42e6"
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "deferral": "Before further input-routing growth, extract immutable cast-parameter assembly preserving every selected field, ward/admission identity and post-effect certification. Minimum checks: selected tier, suppressed/no-new-status no payment, actual HP/status survives receipt reversal, stale rejection, one Wisdom/action receipt and source/RNG purity."
     },
     "AI/BattleAI/BattleExchangeMembership.cpp::ReachabilityData BattleExchangeEvaluator::getExchangeUnitsWithGeometry( const AttackPossibility & ap, uint8_t turn, PotentialTargets & targets, std::shared_ptr<HypotheticBattle> hb, const battle::Units & additionalUnits, ReachabilityMapCache * returnCache, const std::shared_ptr<HypotheticBattle> & returnGeometry) const#1": {
       "composition_predecessor_review": "source-size-legacy-freeze-cf2e62f9-v1",
@@ -19375,18 +19382,6 @@
       "sha256": "1595418f2ba4e372551d8146483d22000eafc13803c4cb31512c420b42102fa5",
       "deferral": "AI engineer: before completion-rule expansion, extract recipient restoration/offense eligibility into a pure typed policy predicate accepting captured capabilities, original owner and spell classification. Keep observation/utility accumulation in the existing owner; compare optional-removal off/on, no-fuel, caster/death and branch/RNG cases."
     },
-    "AI/BattleAI/PassiveDivineMandateProjection.cpp::passiveDivineMandateAI::std::optional<float> projectedValue(const Environment * environment, const std::shared_ptr<HypotheticBattle> & postOrder, BattleSide side, const HeroOrderState & order, const DamageCache & damage, float positiveEffectMultiplier, float negativeEffectMultiplier, Workload * workload)#1": {
-      "deferral": "Before substantive growth, split finite candidate application from aggregation with captured policy/spell/target and detached board. Preserve automatic Hero identity, no manual budget spend, once-only Wisdom/Meta/core and original probability/utility normalization.",
-      "kind": "exception",
-      "lines": 81,
-      "owner": "ai_engineer",
-      "previous_review": "IR-FINAL-WARCASTING-AI-COMPOSED-EXACT-SOURCE-20261104",
-      "rationale": "Exact 90 to 81-line scope. Current captured-rule/perk access, retired Sorcery/Metamagic cleanup and the bounded presence/detached-forecast/Fast-policy integration remain in the existing battle forecast owner. Preserve exact fallback, legal candidate coverage outside admitted Fast policy, branch ownership, action order and both RNGs.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "3e62fe1b8712f3cb5b3017925a25fede68db6092514d6cf045179611fa547525"
-    },
     "AI/BattleAI/PotentialTargets.cpp::PotentialTargets::PotentialTargets( const battle::Unit * attacker, DamageCache & damageCache, std::shared_ptr<HypotheticBattle> state)#1": {
       "deferral": "Existing owner: before further substantive growth, extract the relevant cohesive state-aware admission or ordered serializer routing into its existing typed domain owner with old-policy, sequencing and branch-isolation characterization. AI engineer must extract a cohesive candidate-generation responsibility before substantive affected-area expansion, retaining source-world ownership, detached branch lifetime, exact candidate order/ties, target-sensitive legality, state and both RNGs. Exact129-line constructor cap remains; this mechanical move permits no future or unrelated growth. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Current exact-scope addendum: Retain the inherited before-growth extraction and characterization triggers; this reduction grants no regrowth credit.",
       "kind": "legacy",
@@ -19496,64 +19491,13 @@
       }
     },
     "AI/BattleAI/SpellTargetsEvaluator.cpp": {
-      "deferral": "AI engineer owns extraction of the affected spell or reach-hit projection stage before further substantive growth; preserve accepted spell/attack identity, branch isolation, legal target enumeration, source lease and live-versus-projected effect order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 2743,
+      "sha256": "6c6662555a83e6c312aed05f97fe17dcbc0283c41e3d57669bdb8704634c7c82",
       "kind": "exception",
-      "lines": 2744,
-      "owner": "AI engineer",
-      "previous_review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "rationale": "Dungeon specialty consumers use the shared current-state rules for target eligibility, completion and damage. New effects remain in focused rule owners while existing search and action receipts remain authoritative.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "review_history": [
-        {
-          "deferral": "ai_engineer retains the existing consumer-decomposition debt. Unrelated evaluator algorithm extraction is deferred from this header ownership migration to avoid coupling behavior changes. Before any further substantive edit, extract a bounded coherent affected responsibility with exact characterization and independent review; do not reuse this one-time include exception or restore an earlier larger maximum. This exception admits only the reviewed four-line nullable-context preparation, exact3190-line file and113-line Plague query; no further growth. AI engineer must extract cohesive Plague forecast admission/context handling before substantive expansion, preserving nullable two-argument and supplied-model APIs, marker selection, target/scoring order, native/branch state and both RNG domains. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split.",
-          "kind": "exception",
-          "lines": 3147,
-          "owner": "ai_engineer",
-          "previous_review": "IR-OPTIONAL-PLAGUE-QUERY-IDENTITY-20261022",
-          "rationale": "Exact four-line null-safe callback/queryBattle preparation preserves the existing nullable two-argument Plague forecast API before the rules-aware marker query; no target/scoring/timing change or future growth. Exact Sorcery/Living Armor renewal: Shared SummonEvaluation owns selected-summon placement/value; this legacy caller shrinks while ordered candidate dispatch remains here. Physical span 3190\u21923147; unchanged limits/coverage.",
-          "review": "IR-SORCERY-LIVINGARMOR-EXACT-METADATA-20261027",
-          "review_scope": "optional-plague-query-identity-only",
-          "review_status": "REVIEWED_EXACT_SOURCE_ONLY",
-          "sha256": "e93ba784e8a4fac019fa6eab7817d5d78d1bfca9369a30392f957ee998fe3b60",
-          "unit": "AI/BattleAI/SpellTargetsEvaluator.cpp"
-        },
-        {
-          "kind": "exception",
-          "lines": 3067,
-          "rationale": "File3138to3067 shrinks while Fate moves to a focused185-line owner. Existing Form/Confusion bounded kernels add only synchronous preparation and canonical local residuals; Form status affects current activation, not both rounds of its original base forecast. New Form128 remains below150; ShadowGift123to122 shrinks. No endpoint full continuation/eager cache/new RNG/search.",
-          "review": "IR-FINAL-WARCASTING-AI-COMPOSED-EXACT-SOURCE-20261104",
-          "review_scope": "Exact seven frozen layers, including final Blink b350. Shrinking debt ratchets existing records; new focused functions remain below150. No future growth credit, changed limits/exclusions, native/rendered proof or publication authority.",
-          "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-          "sha256": "3fd26f1ac5e446b213a4fcefdf20b22aa7271a7066eb50d1e65e0d613365524e"
-        }
-      ],
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "eee22a07e898a253213032285f6ae9a71cf4a647e877f381f012bece5cbddb4a",
-      "source_organization_review": {
-        "debt_boundary": "Candidate enumeration58-1400, structural/hazard/cleanse and delayed-value families1423-2559, Form/Confusion/reposition forecasts2561-2808 and generic targeting2810-3078 are distinct owners. Existing comments explicitly identify approximation/interaction gaps; the file is not one cohesive algorithm.",
-        "next_bounded_extraction": {
-          "characterization_required": "Exact weights/resistance, strengthening penalties, null API, form landing/duration/marker, core/completion once, no endpoint continuation, callback ownership and native/branch/both-RNG parity. New owner/callables stay <=1000/150 and old file baseline shrinks. Preserve earlier Plague/nullable-query/targeting deferrals and history verbatim.",
-          "component": "Focused control-spell expected-value owner for Confusion2602-2679 and battle-form2681-2808, with their local kernels.",
-          "interface": "Mechanics/effect, visible target and source board, environment and synchronous outcome-value callback -> optional signed utility plus local completion marginal. Keep family dispatch elsewhere; use separate outcome-local lazy caches and no generic all-spell context.",
-          "owner": "ai_engineer",
-          "trigger": "Before future affected Form/Confusion forecast growth, retaining the original explicit family deferral."
-        },
-        "preserved_invariants": [
-          "Saved roster and canonical identity gates precede generic fallbacks; complete ordered target pairs/sets, legality and deterministic tie/footprint ordering retained.",
-          "No new authoritative rule duplication: shared mechanics owns admission/cast/mitigation; nullable callback APIs stay valid and non-owning fallbacks remain synchronous.",
-          "Form/Confusion probabilities, signed utility, lazy outcome-local caches, one core pair and once-only completion; no invented endpoint full continuations.",
-          "Generic defaultLocationSpellHeuristics currently draws from the default RNG at2870. Preserve its draw count/order during extraction; do not label the entire file RNG-pure. Other forecast/native/parent/sibling isolation requirements remain unproven execution obligations."
-        ],
-        "responsibility": "Enumerate and heuristically value spell targets across bespoke spell families and generic target shapes, using shared mechanics for legality/execution projections."
-      },
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "sha256": "1fe5cd8da5baacf439f5de3234c945b10bc4e6ae455606a72ea4f50f047fc79d",
-        "lines": 2916,
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      },
-      "inherited_deferral": "Before further family growth, extract the touched Form/Confusion expected-value owner with Mechanics, visible target/board, environment and synchronous outcome callback. Preserve original probabilities, signed utility, lazy per-state caches, one core pair, zero endpoint continuations, native duration/marker and completion exactly once. Current exact-scope addendum: Retain the inherited before-growth extraction and characterization triggers; this reduction grants no regrowth credit."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "AI engineer owns extraction of the affected spell or reach-hit projection stage before further substantive growth; preserve accepted spell/attack identity, branch isolation, legal target enumeration, source lease and live-versus-projected effect order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "AI/BattleAI/SpellTargetsEvaluator.cpp::float SpellTargetEvaluator::plagueDelayedDamageValue(const Mechanics * spellMechanics, const Target & target, std::shared_ptr<CBattleInfoCallback> battleState)#1": {
       "deferral": "AI engineer must extract cohesive Plague forecast admission/context handling before substantive expansion, preserving nullable two-argument and supplied-model APIs, exact marker selection, target/scoring order, native/branch state and both RNG domains. This exception admits only the reviewed113-line endpoint; no further growth. AI engineer retains all inherited affected-area extraction obligations before further substantive growth; these exact small shared-policy/projection routes grant no future regrowth credit.",
@@ -20661,58 +20605,13 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "combined_predecessor_review": "IR-SPELLBOOK-FULL75-V21-EXACT-SOURCE-20261030",
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 703,
-        "review": "IR-F86-CLIENT-LAUNCHER-SOURCE-ORGANIZATION-20261110",
-        "review_status": "INDEPENDENT_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-        "sha256": "9672d816b03bf86940dfd0f49c405ca769cff7ea0f32166e47eaaa3654894b28"
-      },
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.",
-      "hybrid_predecessor_review": "IR-0911-BOUNDED-DIRECT-MAP-COMPOSITION-V3",
-      "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.\nExact source-list bound only. Before substantive build logic, extract a cohesive target configuration section. Verify source/link membership once and retain no duplicate translation units. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore introducing conditional build logic, extract a cohesive target helper; retain exact source/link membership, one registration per translation unit and existing inherited obligations.\nExact committed hash and size only, not future growth or native/build/performance approval. Owner engine_engineer must keep future conditional compile policy in focused target helpers and extract the next cohesive stage before further orchestration expansion. Preserve all stricter inherited source/link/guard/ordering obligations below.\nExact current size only. Retain all prior obligations below; further renderer/cache expansion must extract its specific presentation or map-cache policy behind a focused interface and verify clipping, zoom, wrap, retained ownership, both backends and guarded scene/quit behavior before accepting it.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 807,
+      "sha256": "c0aab401977afe6cd18b2a016d5b8ba02ea78f6a7d816a286135ab2346b12bde",
       "kind": "exception",
-      "lines": 810,
-      "owner": "Engine engineer",
-      "previous_exact_review": "IR-PERFORMANCE-STEP2-BUILD-ORG-V1",
-      "previous_proposal_review": "PROPOSED-EXACT-REGISTRY-SIX-SOURCE-20261103",
-      "previous_review": "IR-CONFLUX-20261127",
-      "prior_deferral": "Before substantive build-control growth, extract a cohesive target helper; retain all inherited deferrals and one registration per translation unit.",
-      "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Registers focused Conflux rule, attack, learning and presentation owners and appended epoch1174 while preserving cumulative compatibility and target linkage.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "47ea4eea7850ef95f28b1f66a9ff8d489eb9aba9a0372ffaafb416d9f11e039b",
-      "inherited_deferral_step2": "Exact current size only. Retain all prior obligations below; further renderer/cache expansion must extract its specific presentation or map-cache policy behind a focused interface and verify clipping, zoom, wrap, retained ownership, both backends and guarded scene/quit behavior before accepting it.",
-      "previous_review_record": {
-        "combined_predecessor_review": "IR-SPELLBOOK-FULL75-V21-EXACT-SOURCE-20261030",
-        "completed_p_predecessor": {
-          "kind": "legacy",
-          "lines": 703,
-          "review": "IR-F86-CLIENT-LAUNCHER-SOURCE-ORGANIZATION-20261110",
-          "review_status": "INDEPENDENT_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-          "sha256": "9672d816b03bf86940dfd0f49c405ca769cff7ea0f32166e47eaaa3654894b28"
-        },
-        "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-        "hybrid_predecessor_review": "IR-0911-BOUNDED-DIRECT-MAP-COMPOSITION-V3",
-        "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.\nExact source-list bound only. Before substantive build logic, extract a cohesive target configuration section. Verify source/link membership once and retain no duplicate translation units. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore introducing conditional build logic, extract a cohesive target helper; retain exact source/link membership, one registration per translation unit and existing inherited obligations.\nExact committed hash and size only, not future growth or native/build/performance approval. Owner engine_engineer must keep future conditional compile policy in focused target helpers and extract the next cohesive stage before further orchestration expansion. Preserve all stricter inherited source/link/guard/ordering obligations below.\nExact current size only. Retain all prior obligations below; further renderer/cache expansion must extract its specific presentation or map-cache policy behind a focused interface and verify clipping, zoom, wrap, retained ownership, both backends and guarded scene/quit behavior before accepting it.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-        "inherited_deferral_step2": "Exact current size only. Retain all prior obligations below; further renderer/cache expansion must extract its specific presentation or map-cache policy behind a focused interface and verify clipping, zoom, wrap, retained ownership, both backends and guarded scene/quit behavior before accepting it.",
-        "kind": "exception",
-        "lines": 807,
-        "owner": "Engine engineer",
-        "previous_exact_review": "IR-PERFORMANCE-STEP2-BUILD-ORG-V1",
-        "previous_proposal_review": "PROPOSED-EXACT-REGISTRY-SIX-SOURCE-20261103",
-        "previous_review": "IR-QUERY-REMOVAL-SOUND-LIFETIME",
-        "prior_deferral": "Before substantive build-control growth, extract a cohesive target helper; retain all inherited deferrals and one registration per translation unit.",
-        "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-        "rationale": "Registers focused Conflux rule, attack, learning and presentation owners and appended epoch1174 while preserving cumulative compatibility and target linkage.",
-        "review": "IR-CONFLUX-20261127",
-        "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-        "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-        "sha256": "21f59476938df3e1049762467966b59ef6670503145784c11c72c725b586b61a"
-      }
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance."
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -20980,54 +20879,13 @@
       "sha256": "da48752f85fd92d7487a2557dfd5b717be5b07274a8efe6cfd8869f57c318b46"
     },
     "client/battle/BattleActionsController.cpp": {
-      "deferral": "UI developer owns extraction of the affected reach-attack presentation stage before further substantive growth; preserve native animation lifecycle, primary-only hits and rendered ordinary-versus-reach transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 4575,
+      "sha256": "2aa7fe7cd27cb68aaefe291dcf4678063f84541c06fd4e02b5c0e0c113418d3b",
       "kind": "exception",
-      "lines": 4617,
-      "next_bounded_extraction": {
-        "acceptance": "Characterize moved/dead/stale targets, primary order, undo/cancel/reopen, Autofight/tactics/side changes and late callbacks; compare submitted action fields and preview order. Ratchet controller and affected functions down, inventory destination units, and later obtain guarded rendered input/transition evidence. Existing stronger deferrals remain.",
-        "interface": "Explicit battle/hero/player/round/casting-session identity plus ordered unit IDs; synchronous read-only mechanics queries return value previews and an optional complete BattleAction. Widget/statusbar/command dispatch remains with the current UI owner.",
-        "objective": "Before the next substantive Storm targeting change, extract that single ordered selection session and preview builder; reduce the controller to start/hover/select/undo/confirm/cancel routing, rather than moving all selectors into another giant file.",
-        "owner": "ui_developer; gameplay_engineer retains spell rules",
-        "protected_invariants": [
-          "Ordered distinct IDs and complete-vector legality are re-read before submission",
-          "Friendly-fire confirmation and weak callback lifetime remain on the existing path",
-          "Cancel/reset invalidates preview and session before redraw or input reentry",
-          "Paint getters do not evaluate mechanics, draw authoritative RNG or mutate gameplay",
-          "Continuation/action-controller identity and shared command validation remain unchanged"
-        ],
-        "source_spans": [
-          [
-            1157,
-            1468
-          ],
-          [
-            2862,
-            2934
-          ],
-          [
-            3174,
-            3194
-          ]
-        ]
-      },
-      "owner": "UI developer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "Ajit reach attacks reuse Beholder shooting animation and the accepted yellow beam through a focused rendering helper while ordinary ranged and melee presentation retain their branches.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "review_history": [
-        {
-          "kind": "exception",
-          "lines": 5330,
-          "review": "IR-RELEASE0882-CLIENT-STRUCTURE-20261103",
-          "review_scope": "Exact final Tamika c4a1 native/UI/codec composition after Edric and Living Armor; current df99 baseline. No final AI, native execution, rendered or delivery acceptance. Independent bounded client source organization review versus public2488cb6bdc17eabddb04c664e9ada09faab9c1bb only. No rendered/native acceptance, global gate, future growth credit or unrelated waiver.",
-          "review_status": "INDEPENDENT_BOUNDED_SOURCE_ORGANIZATION_ONLY",
-          "sha256": "cb919d313ef9e998439539ab0c770c00878ed8dffe6dde50cd3f45963b5bf744"
-        }
-      ],
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "aa093cdbab1c345f90fbee447729775b893fd606fce0e97db2c434ce9845523b",
-      "inherited_deferral": "Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance.\n\nNext bounded extraction (ui_developer; gameplay_engineer retains spell rules, spans [[1157, 1468], [2862, 2934], [3174, 3194]]): Before the next substantive Storm targeting change, extract that single ordered selection session and preview builder; reduce the controller to start/hover/select/undo/confirm/cancel routing, rather than moving all selectors into another giant file. Interface: Explicit battle/hero/player/round/casting-session identity plus ordered unit IDs; synchronous read-only mechanics queries return value previews and an optional complete BattleAction. Widget/statusbar/command dispatch remains with the current UI owner. Invariants: Ordered distinct IDs and complete-vector legality are re-read before submission; Friendly-fire confirmation and weak callback lifetime remain on the existing path; Cancel/reset invalidates preview and session before redraw or input reentry; Paint getters do not evaluate mechanics, draw authoritative RNG or mutate gameplay; Continuation/action-controller identity and shared command validation remain unchanged. Acceptance: Characterize moved/dead/stale targets, primary order, undo/cancel/reopen, Autofight/tactics/side changes and late callbacks; compare submitted action fields and preview order. Ratchet controller and affected functions down, inventory destination units, and later obtain guarded rendered input/transition evidence. Existing stronger deferrals remain."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "UI developer owns extraction of the affected reach-attack presentation stage before further substantive growth; preserve native animation lifecycle, primary-only hits and rendered ordinary-versus-reach transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "client/battle/BattleActionsController.cpp::StormOfDaggersSelectionPreview BattleActionsController::getStormOfDaggersSelectionPreview() const#1": {
       "kind": "legacy",
@@ -21102,14 +20960,13 @@
       "sha256": "8aef36f857d5524446d7b511328dfd6029314ce077ccae30621eb1c4ee2561b7"
     },
     "client/battle/BattleActionsController.cpp::void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, const BattleHex & targetHex)#1": {
-      "kind": "legacy",
-      "lines": 269,
-      "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 292 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral. Current independent release review: Extracted Gating status/blocked/legality/click/action assembly into BattleDemonicGateUI; new Mana hover is one read-only presentation route into BattleSpellManaPreview. No gameplay validation moves into UI; command submission remains existing authoritative path. Exact292->269 physical lines; new lower size/hash is a ratchet, not regrowth credit. Prior review source-size-legacy-freeze-cf2e62f9-v1 retained as history.",
-      "review": "IR-RELEASE0882-CLIENT-STRUCTURE-20261103",
-      "review_scope": "numeric-legacy-debt-freeze-only Independent bounded client source organization review versus public2488cb6bdc17eabddb04c664e9ada09faab9c1bb only. No rendered/native acceptance, global gate, future growth credit or unrelated waiver.",
-      "review_status": "INDEPENDENT_BOUNDED_SOURCE_ORGANIZATION_ONLY",
-      "sha256": "f49b9c46bbb5d4e61b235df586a5e3a51f755f4d752a3df24b17f6a0f8291e6c"
+      "lines": 259,
+      "sha256": "e73c7193c5f0b39bdd9a20921a353fa6b05c36e2fa6b03bd1267ff1fc2ff8113",
+      "kind": "exception",
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-RELEASE0882-CLIENT-STRUCTURE-20261103",
+      "deferral": "Further growth must extract a cohesive owner first."
     },
     "client/battle/BattleActionsController.cpp::void BattleActionsController::castThisSpell(SpellID spellID)#1": {
       "kind": "legacy",
@@ -21163,17 +21020,13 @@
       "sha256": "425d69a0eef349d3cc6e9b99fdac9023d8c00acf73fc925b12a807cd0a90dea9"
     },
     "client/battle/BattleActionsController.h": {
-      "deferral": "UI developer owns extraction of the affected reach-attack presentation stage before further substantive growth; preserve native animation lifecycle, primary-only hits and rendered ordinary-versus-reach transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 550,
+      "sha256": "a16afae596f1af7f96c1c7cf9d3bb32b01a11f34ba600cbe4808a5baebc7fe7b",
       "kind": "exception",
-      "lines": 552,
-      "owner": "UI developer",
-      "previous_review": "PROPOSED-CLAUDE-ORDER-PRAYER-SPELLBOOK-FLOW-20261124",
-      "rationale": "Ajit reach attacks reuse Beholder shooting animation and the accepted yellow beam through a focused rendering helper while ordinary ranged and melee presentation retain their branches.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "32b3989eba617ae7637fe0ef287bd7ab4ac606fc7b94f2e05bdf90d2afb2906a",
-      "inherited_deferral": "UI exact544 bound only; extract coherent controller responsibilities and reduce their header interface before substantive declaration or state growth. This renewal covers only six extracted private declarations at550 lines; further declaration/state growth must perform the inherited interface reduction."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "UI developer owns extraction of the affected reach-attack presentation stage before further substantive growth; preserve native animation lifecycle, primary-only hits and rendered ordinary-versus-reach transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "client/battle/BattleAnimationClasses.cpp": {
       "deferral": "Owner: ui_developer. Split cohesive melee and movement animation implementations behind the existing class interfaces. Preserve default-origin behavior, event ordering, sound and borrowed-stack ownership; characterize null/zero/nonzero visual origin, both facings/widths and lethal reflection, then verify rendered flight/restart/quit cleanup before further substantive growth.\n\nNext bounded extraction (ui_developer with engine_engineer reviewing lifetime integration, spans [[401, 653]]): Extract the complete movement/start/end/reverse family behind its existing class interfaces on the next affected change, including rotateStack's narrow facing boundary. Interface: Existing BattleStackAnimation access to borrowed stack, shared CreatureAnimation, facing/position queries and frame-advance interval; scheduler ownership remains unchanged. Invariants: Visual origin is presentation-only; no logical position mutation; Sprite and position share effective elapsed time and per-hex residual; Missing frame/dead stack self-completion and pending raw-pointer nulling remain intact; Move-loop sound stops on destruction; cursor restoration and facing order are retained; HIT and hero/effect barriers keep their explicit order. Acceptance: Retain zero/nonzero origin, both facings/widths, missing frames, lethal reflection and phase-start characterization; obtain later rendered movement/restart/Quit evidence. Reduce source concentration without transferring the entire file to a helper.",
@@ -21237,7 +21090,8 @@
       "sha256": "021a38c441418e8c0dfc0af9bceec755ae45d2048357b152996449c6423e7ad7"
     },
     "client/battle/BattleInterface.cpp": {
-      "deferral": "UI owner must extract complete full-stack active-effect row construction, priority and slot admission before further expansion, preserving captured battle context, physical-first eight-slot limit, ordinary spell order, help and current status; lower file/function baselines and verify right-click, reopen, Cure and expiry. BattleInterface owner must retain focused presentation routing before substantive expansion; no teardown/restart/state mutation enlargement. Retain the Cure weak canonical-session admission and command-validation/same-thread teardown contract; remaining independent modal factories still require bounded decomposition before expansion. Order cue follow-up: retain presentation-specific handle cleanup before controller destruction, normal barrier completion and public accepted-receipt routing. General teardown/restart/state-authority enlargement remains forbidden; before further presentation growth keep typed receipt admission, resource selection and transient cue lifetime focused, with reject/duplicate/hidden-side/frozen/restart characterization. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance. Exact bounded API/readback migration only: no new rule decisions in this hotspot. UI owner must extract the next touched ShadowGift chooser, temporary-status widget renderer, or hero-status assembly into a cohesive owner before further substantive growth, preserving callback lifetime, current query/ownership, cached-before-redraw ordering and guarded native rendering. Existing obligations remain binding.\n\nNext bounded extraction (ui_developer; engine_engineer retains thread/scene teardown ownership, spans [[325, 465]]): Extract the Purify picker context/session adapter into a focused presentation owner before additional modal behavior; retain the existing distinct ShadowGift/Cure/Temporal obligations. Interface: Install a typed picker receiving pending BattleAction and center; synchronously build PurifyContext values and use identity-bound confirm/cancel callbacks through the current command gateway. No unrestricted event bus or generic context owner. Invariants: Hero/battle/side/session and current eligible choices are rechecked; No UI mutation of canonical effects, Mana or allowances; Owned gesture is released before borrowed animation/controller targets; Ordered stages drain presentation-only work and release interface mutex while waiting; Restart detaches/stops waiters/clears GUI/releases battle in the documented ownership order; GUI thread owns deferred layer clearing. Acceptance: Characterize modal stale-choice/cancel/reopen/teardown and unchanged emitted actions; preserve animation/result ordering. Any later thread/lifetime change requires its own bounded design and restart source/native/rendered evidence; this review supplies none of that runtime acceptance.\n\nBefore further affected growth, extract the accepted active-stack presentation refresh adapter (typed current battle/active stack and existing redraw/mouse refresh, no authoritative mutations) into an existing focused controller. Characterize stationary bonus add/remove, inactive stacks, blocked/normal/Reach cursor transitions and resize/DND; preserve all prior modal/teardown extraction obligations.",
+      "lines": 1661,
+      "sha256": "eb63cfa8402637503d391ad1e45820f2f604ab6c0b299f8b5a113986a6cea47a",
       "kind": "exception",
       "lines": 1660,
       "next_bounded_extraction": {
@@ -24162,12 +24016,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2311,
-      "sha256": "a4c73fd5f34836b5f3314d0100b3a4c50a0c90e821d8e015361a3054686b03f0",
+      "lines": 2316,
+      "sha256": "fdb7314fa9bd6a1cf60f7eb29f46b5626d5ed7c5f162ea7fc5736be8697630b3",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-NAGASH-20261130",
-      "rationale": "Nagash daily Hoarded Power recovery now runs once after day-bonus expiry through the focused NewHorizonsDailySpellPoints owner; the pack visitor only delegates and the server stops pre-quoting Buffer. This exact record grants no future growth allowance.",
-      "previous_review": "IR-CONFLUX-POISON-REGISTRY-D4482C",
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-BETA12-NAGASH-20261130",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -24692,48 +24546,13 @@
       "sha256": "fb1faf2f1eab82bf17d06bc6956f4d7bc7c76f6bf74240b8e00bf1a81de59c8b"
     },
     "lib/battle/CUnitState.cpp": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 2544,
-        "review": "IR-F86-BATTLE-LIB-COMPLETE-ORGANIZATION-FREEZE-20261110",
-        "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-        "sha256": "71682bbac1951c482d2ba78e211a95c485d33208e79026e7a0642032088f7f1c"
-      },
-      "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_a1_health_deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first.",
+      "lines": 2351,
+      "sha256": "ea8da6f80c1a4391b5a1e250eff81df43325b552165d62efa9b24c9a8e23a3bf",
       "kind": "exception",
-      "lines": 2432,
-      "owner": "Engine engineer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "prior_a1_health_scope": {
-        "kind": "legacy",
-        "lines": 2432,
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-        "sha256": "b7d821eabfc5959a785751fcabe149c48a5a59888f652bbf4596c3d1ddda1c17"
-      },
-      "prior_group_d_review": "IR-ORDINARY-RANGED-1148-COMBINED-20261030",
-      "rationale": "Bounded integration of contextual Residual Life admission and Eternal Servitude cohort provenance. Rule transitions live in focused components; existing field order and historical defaults are retained.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "9265b8c27406a56c0e4ad241fd49fd29e423aa86e845c879513942df50582057",
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-E8CD1819-20261116",
-        "sha256": "7a3d7109d6fec1551ebcdeb941c88189cadac032fde24688156ec0610ac6c46c",
-        "lines": 2393,
-        "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA"
-      },
-      "inherited_deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first. Current exact-scope addendum: Engine owner extracts existing acquire/acquireState native cloning owner seam after lifetime parity; current default bodies remain unchanged except early optional owning-provider delegation, with no state/wire fields. Engine engineer: before further affected serializer growth, extract CHealth JSON/cohort preflight into CHealthSerialization with its existing public entry points and field order. Separately extract the contiguous original/effective battle-form health envelope into serializeBattleFormHealth at the same position and with unchanged onBattleFormChanged timing, reducing serializeJson178 below150. Compare exact bytes/JSON, owner contexts, cohort/form/temporary/remains/regeneration transitions, before-reset rejection and no-throw snapshot restoration."
-    },
-    "lib/battle/CUnitState.cpp::battle::HealInfo CHealth::heal(int64_t & amount, EHealLevel level, EHealPower power, const bool trackCasualtyProvenance)#1": {
-      "kind": "legacy",
-      "lines": 81,
-      "owner": "gameplay_engineer",
-      "rationale": "Existing function owned for structural review by gameplay_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 81 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "484e9ca24ac46b4b3ce1e3a563234c15f1fa1ffd7cad7b6653a0318f2243bd2d"
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/battle/CUnitState.cpp::battle::void CUnitState::serializeJson(JsonSerializeFormat & handler)#1": {
       "deferral": "Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Retain every existing extraction obligation. No general regrowth, large-serializer waiver or factory/injury permission: further codec decisions must use focused coherent value/validation owners, preserve native field order and ABI rebuild; no dynamic frame or hidden-policy import is established. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Engine engineer: before further affected serializer growth, extract CHealth JSON/cohort preflight into CHealthSerialization with its existing public entry points and field order. Separately extract the contiguous original/effective battle-form health envelope into serializeBattleFormHealth at the same position and with unchanged onBattleFormChanged timing, reducing serializeJson178 below150. Compare exact bytes/JSON, owner contexts, cohort/form/temporary/remains/regeneration transitions, before-reset rejection and no-throw snapshot restoration.",
@@ -24748,36 +24567,13 @@
       "sha256": "472a0544e6a05d5b378e288efd70b2bbdac7cf96c8f8faa6cc457adc14a46e27"
     },
     "lib/battle/CUnitState.h": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 655,
-        "review": "IR-F86-BATTLE-LIB-COMPLETE-ORGANIZATION-FREEZE-20261110",
-        "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-        "sha256": "58a86a86c94e619e77ee0b2ce62bf43230c38426ecf94358768395ea5ca63c49"
-      },
-      "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_a1_health_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion. Before further detached-query interface or cache-field growth, extract its opaque derived cache/key storage behind the existing detached bonus-query owner; preserve count/source/form invalidation, independent acquire/assignment lifetime, native unchanged-count fast path and strict branch-isolation tests. Exact676-line bound only; no future growth allowance.",
+      "lines": 569,
+      "sha256": "c466e49c135221e529e868496b050fa31062da4d9f995eb40ade7141cea0cd4f",
       "kind": "exception",
-      "lines": 566,
-      "owner": "Engine engineer",
-      "prefix_predecessor_review": "IR-OWNED-COMPOSITION-V5-R2-EXACT-SOURCE-20261101",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "prior_a1_health_scope": {
-        "kind": "exception",
-        "lines": 669,
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-        "sha256": "9a192e28a2127ac5588f36cea69415f15795cf9e1b68c7b704084e6487a28923"
-      },
-      "prior_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion.",
-      "proposed_review": "IR-DAMAGE-PREFIX-PAIR-REUSE-R6-SOURCE-20261101",
-      "rationale": "Bounded integration of contextual Residual Life admission and Eternal Servitude cohort provenance. Rule transitions live in focused components; existing field order and historical defaults are retained.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "review_category": "component-interface-review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "db843db821ac155b1c34bdd3106a0fefb9be49daad4229943b3b9cdcc3dd80e6",
-      "inherited_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion. Before further detached-query interface or cache-field growth, extract its opaque derived cache/key storage behind the existing detached bonus-query owner; preserve count/source/form invalidation, independent acquire/assignment lifetime, native unchanged-count fast path and strict branch-isolation tests. Exact676-line bound only; no future growth allowance."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/battle/CUnitStateLifecycle.cpp::battle::void CUnitState::reset()#1": {
       "deferral": "Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.",
@@ -27766,58 +27562,31 @@
       "inherited_deferral": "Keep the mechanical numeric registration table stable; never reuse retired slots in this change, and verify current serialization/type registration with final composed engine. Current exact Command/Authority scope: Engine: extract the append-only Command registration subgroup behind a typed template helper preserving exact IDs/order; require no duplicate IDs and current/historical codec checks before any later registry growth."
     },
     "lib/spells/BattleSpellMechanics.cpp": {
-      "lines": 2644,
-      "sha256": "3ec50b0b24de8e0f4f4237b65ec1f0943760684e56c521efa21c565c797a8b26",
+      "lines": 2637,
+      "sha256": "a253e99aad9ae84d10f65ad481daf8314e2c5e94ea1f217ebc09ace03861435c",
       "kind": "exception",
-      "review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "rationale": "Withering Hex uses shared legal-target checks and half-strength adjacent Frailty recipients, with current captured specialization and visible/projected value agreement.",
-      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of Frailty magnitude and adjacent-recipient processing before further substantive growth; preserve ordinary resistance/immunity, primary-versus-adjacent magnitude and effect lifecycle. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "owner": "Gameplay engineer",
-      "inherited_deferral": "Gameplay engineer owns extraction of the effect-server bonus packet finalization stage before further expansion; preserve filter, provenance, refresh, packet and RNG order with live/projected effect regressions.\nGameplay engineer owns extraction of spell effect recorder completion before further substantive growth; preserve actual HP accounting, one completion receipt, passive/reflected exclusions and live-versus-projected payment/effect order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of Frailty magnitude and adjacent-recipient processing before further substantive growth; preserve ordinary resistance/immunity, primary-versus-adjacent magnitude and effect lifecycle. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::bool BattleSpellMechanics::canBeCast(Problem & problem) const#1": {
-      "deferral": "Before further growth, extract the affected compound targeting/accepted-effect transaction into cohesive validated helpers; preserve identity, owner, rejection/action/payment/RNG order and reduce this exact baseline. Existing Cure extraction obligation remains. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.",
+      "lines": 279,
+      "sha256": "00b4b6306fd9e6adca4a33c816545fd7237130ac9042516621fa8f81b4216313",
       "kind": "exception",
-      "lines": 282,
-      "organization_acceptance": "Identical availability and first Problem across manual/automatic/creature, legacy/current/absent profiles, stray Cure/charge/Dispel/Slow options, typed Light allowance and unavailable recipients; no state, packets or RNG changes.",
-      "organization_interface": "Const Mechanics/callback, captured rules, original cast mode/caster and submitted options; return existing Problem/rejection without resource mutation, target substitution or RNG.",
-      "organization_invariants": [
-        "Preserve first-failure ordering, captured roster and mode identity; automatic HERO casts bypass discretionary allowance only through their explicit receipt, not general magic restrictions.",
-        "Do not confuse availability's lower-bound mana check with canBeCastAt's exact fractional/target-aware payment gate.",
-        "Target-existence scans use the supplied battle callback/current ownership, Spell Lock and receptivity; Counterspell's no-effect action remains a deliberate special case."
-      ],
-      "organization_next_extraction": "Extract the saved-profile and submitted-option admission stage (1006-1117) into bounded domain operations before more eligibility logic; retain ordered common permission/mana/level and target-existence routing. Keep Cure's already-delegated owner rather than reinlining it.",
-      "owner": "gameplay_engineer",
-      "pre_legacy_freeze_kind": "exception",
-      "pre_legacy_freeze_lines": 296,
-      "pre_legacy_freeze_owner": "gameplay_engineer",
-      "pre_legacy_freeze_rationale": "Exact 281 to 296 physical lines. Regeneration identity/eligibility/rate application is extracted into NewHorizonsRegeneration; target projection/target-aware magnitude/payment operations are in BattleSpellProjectionTargets. New checks/calls route to captured profile and typed automatic-cast/effect owners. The containing file shrinks18, while castEval is separately withheld pending its completion-stage extraction.",
-      "pre_legacy_freeze_review": "IR-SHARED84-CURRENT225-EXACT-SOURCE-20261103",
-      "pre_legacy_freeze_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
-      "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
-      "pre_legacy_freeze_sha256": "49facc24c6e4299d52abe015b6b02b075b747240617f0600a7005e062c261432",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact successor for 0.93.1 Castle combat specialties (Volley Command, revised Aerial Supremacy, Benediction of Arms, Pariah, Frost Mantle, Quick Study, Sermon): bounded routing hooks into focused new owners only. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-CASTLE-COMBAT-0931",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "a1ffba075850103231fd369d2181050b2cb6a063360427915a8ebdf04e6b8d62"
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-CASTLE-COMBAT-0931",
+      "deferral": "Before further growth, extract the affected compound targeting/accepted-effect transaction into cohesive validated helpers; preserve identity, owner, rejection/action/payment/RNG order and reduce this exact baseline. Existing Cure extraction obligation remains. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit."
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem) const#1": {
-      "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 269,
+      "sha256": "c0fbdcef2689d9698175e089e9d4ee3303ed5919a61f519d277092fcd6ccb65e",
       "kind": "exception",
-      "lines": 278,
-      "owner": "Gameplay engineer",
-      "previous_review": "CLAUDE-CASTLE-FROST-MANTLE-0931",
-      "rationale": "Focused Dungeon spell rules implement Soul Binder target limits, Plaguebearer ownership filtering, Stonefall scaling, Mindtap and Iron and Shadow. Existing validated spell authority remains in the generic path.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "84cc1b5e088f041023c83997681e6e0748ff7415ff1df786ed6396e1aa7dd136",
-      "inherited_deferral": "Before further growth, extract the existing Cure eligibility and selector block into a shared validator, preserving canonical hex lookup, explicit identity refusal, owner/receptivity/rules/selection and pre-cost ordering. Characterize refusal atomicity and existing authoritative Cure/Dispel/Frozen behavior, retain modal lifecycle checks, and ratchet this function baseline down. Before further growth, extract the affected compound targeting/accepted-effect transaction into cohesive validated helpers; preserve identity, owner, rejection/action/payment/RNG order and reduce this exact baseline. Existing Cure extraction obligation remains. Fafner bounded follow-up: Before further target-legality growth, extract the affected shared voluntary-movement policy without bypassing canBeCastAt; preserve rejection atomicity, mana/action accounting, target/controller visibility and historical spell behavior. Before further Cure/Poison target-validator growth, extract cohesive shared living-recipient eligibility/hex-only resolution with current callback, original aim and transformed destination. Never redirect an explicit unit identity. Acceptance: Shrink current function/file baselines; retain human hex and explicit unit equivalence, corpse overlap/refusal, friendly/empty/undead/nonliving/immune rejection, mana/action/RNG atomicity, authoritative Cure/Poison/Dispel/Frozen, canonical/unknown script and rendered click/hover acceptance. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::void BattleSpellMechanics::beforeCast(ServerCallback * server, BattleSpellCast & sc, vstd::RNG & rng, const Target & target, std::vector<CompoundMirrorEffect> * compoundMirrorEffects)#1": {
       "deferral": "Before further growth, extract the affected compound targeting/accepted-effect transaction into cohesive validated helpers; preserve identity, owner, rejection/action/payment/RNG order and reduce this exact baseline. Existing Cure extraction obligation remains. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.",
@@ -27848,75 +27617,22 @@
       "sha256": "43bcb47c8695a3392ad3f0a096bdc7532aea4b9586bba6c761b680e32cc8004c"
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)#1": {
-      "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 534,
+      "sha256": "1e9e6632f5d343180324edfa791aa91e0067b56fa62a5d9afb8348697223702b",
       "kind": "exception",
-      "lines": 531,
-      "organization_acceptance": "Exact full packet/log sequence, state and RNG comparisons for negated/manual/automatic/creature/Mirror/Runic casts, source death, restoration/summon/no-op status, all payment/refund pools and completion count. Prior completion/native gaps remain; no gameplay or save certification.",
-      "organization_interface": "Owned value-only follow-up snapshots, ordinal/spell/caster text identity, negation/resistance and finalized recorder receipts; return BattleLogMessage. Keep server application at the original call position and all gameplay mutation/RNG outside formatting.",
-      "organization_invariants": [
-        "Capture original Hero side, allowance/response/recipient histories before beforeCast can change effective mode and before accepted BattleSpellCast consumes grants; reflected effects are not another Hero action.",
-        "Keep actual order: preparation/Runic lifetime, countering removal, description and accepted packet, response consumption, primary/compound/Runic effects, Regeneration and resolved-Hero publication, Shared Purpose, causal logs, payment, Erratic Mana refund, Chaplain/Metamagic recovery, channeling, Counterpressure and Attunement, final fake injury event.",
-        "Do not move payment before effects as cleanup; exact Normal/permanent/temporary buffer provenance and gross charge receipts remain distinct. Scope guards clear transient RNG/server/share state on every exit; Runic lifetime covers caster removal.",
-        "Formatting observes actual outcome receipts and preserves creation/no-status-change/successful-location distinctions; it cannot query hidden heroes or re-execute effects."
-      ],
-      "organization_next_extraction": "Before further cast growth, extract the causal follow-up outcome formatter (2012-2273) into bounded damage/healing/status/summon formatting operations receiving immutable receipts and target snapshots, not one relocated 262-line function. Then perform the already-required ordered completion-stage extraction as a separately characterized change.",
-      "owner": "Gameplay engineer",
-      "pre_legacy_freeze_kind": "exception",
-      "pre_legacy_freeze_lines": 787,
-      "pre_legacy_freeze_owner": "gameplay_engineer",
-      "pre_legacy_freeze_rationale": "Removes old Reactive Weave/Warcasting refund/log/readiness behavior;3079to2997, livecast827to787, castEval113to112. One shared completion route publishes Inspiration after original effects and before Meta Echo; existing Wisdom history/counterpressure/points receipts remain.",
-      "pre_legacy_freeze_review": "IR-ARCANE-INSPIRATION-EXACT-PRODUCTION-20261103",
-      "pre_legacy_freeze_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
-      "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-      "pre_legacy_freeze_sha256": "4387ae27edc8ea776f1a16a1f6f0b55f1ba41207643031015e3a860026ac47fc",
-      "previous_review": "CLAUDE-METAMAGIC6-PHASE4-20261120",
-      "rationale": "Focused Dungeon spell rules implement Soul Binder target limits, Plaguebearer ownership filtering, Stonefall scaling, Mindtap and Iron and Shadow. Existing validated spell authority remains in the generic path.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "a52fedfd499a974f3898c8cc66ca9a397fa44678cf9d94cd239ee976bd636691",
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "sha256": "052caced3093c8e0e98acb9336e51ba85a6753519ecb1d044330dc7ed7f92da9",
-        "lines": 516,
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      },
-      "inherited_deferral": "Before next substantive cast growth, extract ordered completion stages with explicit mechanics/callback/original side/injuries; preserve negation, manual/auto/reflection identity, pre-Echo Inspiration, Counterpressure and point/receipt/RNG ordering. Current exact-scope addendum: Gameplay owner extracts accepted-original completion and spell-evaluation transaction phases after native live/castEval/AI parity; preserve ticket entry/delegation/cost, effect ordering, one Overflow completion and RNG/reflection routing."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::void BattleSpellMechanics::castEval(ServerCallback * server, const Target & target)#1": {
-      "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Further castEval growth requires focused posteffects receipt dispatch taking Mechanics/recorder/ServerCallback, preserving certification last, no duplicate completion and native injury/packet/RNG order. Native controls: Hero/creatureorigin, shields/sourceidentity/history/actions. No general ceilingwaiver.\nBefore another cast-evaluation stage, extract completion/history projection into an explicit deterministic helper; preserve accepted cast sequence, hypothetical ownership and no live RNG consumption. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required. Current exact-scope addendum: Gameplay owner extracts accepted-original completion and spell-evaluation transaction phases after native live/castEval/AI parity; preserve ticket entry/delegation/cost, effect ordering, one Overflow completion and RNG/reflection routing.",
+      "lines": 148,
+      "sha256": "31d624c9a0c2e4a2eadd893a03220291e580539055ae8f7a348143a204226911",
       "kind": "exception",
-      "lines": 147,
-      "organization_acceptance": "Parent/sibling and authoritative RNG/reroll isolation, exact branch packet/state/completion history, failure leaves no certified receipt, manual/automatic/creature delayed damage, and Vines/Life Drain supported versus unsupported dependency controls. No execution occurred here.",
-      "organization_interface": "Mechanics&, branch ServerCallback&, recorder optional reference and owned prepared projection receipts plus original side/round/completion context; no live authoritative callback, RNG or extra completion notification.",
-      "organization_invariants": [
-        "Clear old Vines/Life Drain receipts before delegation; null authoritative resistance server/RNG during evaluation and restore the prior pointers with scope guards.",
-        "Preserve Wisdom/Overwhelming/Cross-School and Extend capture/application order, negated automatic history and cleanup-before-effect execution.",
-        "Publish resolved original/automatic/delayed completion once; certify only after every effect and completed-cast reaction returns and support is rechecked, including Lua dependencies. Returned receipts own values rather than dangling prepared locals."
-      ],
-      "organization_next_extraction": "Before growth, extract posteffects projection completion/certification routing (2754-2769) around the existing completeHeroProjection owner, keeping successful application as a prerequisite and final certification visible.",
-      "owner": "Gameplay engineer",
-      "pre_legacy_freeze_kind": "review",
-      "pre_legacy_freeze_lines": 114,
-      "pre_legacy_freeze_owner": "gameplay_engineer",
-      "pre_legacy_freeze_rationale": "Bounded correctness delta routes immutable original-HERO damage after effects to focused56lineowner. ExactsavedHeroID/side/delegate validation and typedPoison side; positive actualenemyHP only. No completion/history/allowance/RNG. Existing centralcast unchanged; castEval112to114 adds passive dispatch only.",
-      "pre_legacy_freeze_review": "IR-DELAYED-HERO-SPELLSHOCK-EXACT-SOURCE-20261103",
-      "pre_legacy_freeze_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
-      "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-      "pre_legacy_freeze_sha256": "398dfba36c8bb1247a710a96ef6e26111989d0979b67c848d6a2a0dab6d5383b",
-      "previous_review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "rationale": "Focused Dungeon spell rules implement Soul Binder target limits, Plaguebearer ownership filtering, Stonefall scaling, Mindtap and Iron and Shadow. Existing validated spell authority remains in the generic path.",
-      "review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "18c49bd54b31660944efbc2cf324e984b5d69da2df5c147dcff97947f4ddaff6",
-      "inherited_exact_source_review": {
-        "review": "IR-NH092-ORG-3E82D142-20261116",
-        "sha256": "da6ec3a8652d334763cdce5c50b150ec5ed24903db0aca8a806c78eda3201b96",
-        "lines": 121,
-        "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      }
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/spells/CSpell.cpp": {
       "deferral": "Gameplay owner must extract a cohesive damage-component evaluation boundary before further substantive expansion of this file, preserving fixed/power separation, hero and indirect modes, saved context, modifiers and preview/AI/native agreement. Exact805-line no-growth exception only. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. Gameplay/AI owners: retain focused passive snapshot and damage adjustment owners; before further caller growth extract the affected coherent query/damage stage, preserving current-controller ownership, hypothetical isolation, damage taxonomy, attack order and historical absence. This exact mixed-capture correction grants no future growth. Gameplay engineer: before further affected expansion, extract the legacy recipient magical-reduction stage with explicit magical classification and penetration inputs; require native legacy/current rounding and floor parity tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Retain obligations transferred from the removed exact117-line adjustRawDamage record: no future growth allowance; preserve explicit magical classification, recipient bearer and penetration provenance, current/legacy query/source/reduction/floor/increase/cap ordering and rejection/lifecycle boundaries. Gameplay engineer must establish native legacy/current rounding and floor parity for the extracted shared-MDR stage and keep later decision logic in its cohesive domain owner. No generic context or textual Part-file split. The source extraction is fulfilled by this change; its native characterization remains pending. Before further substantive expansion, engine/gameplay owner must extract the next touched coherent formula-family, typed validation or presentation/registry group with a narrow interface and exact unchanged state/packet/RNG ordering. This approval permits only the exact deletion/signature/text migration; no future growth credit.",
@@ -27982,26 +27698,22 @@
       "sha256": "e2f52740a14ad48379998d619a45a1173e355193ed713ba6925c311268789582"
     },
     "lib/spells/ISpellMechanics.cpp": {
-      "lines": 1464,
-      "sha256": "7f9d64a1cb09515f1f28ab43f4e285b4bc126af16680e3c8f7ef1cf889dc562e",
+      "lines": 1480,
+      "sha256": "f25ec4af434835531dc71e34bfa30e65c27c6b1db26681716a9aeea1fcf6b92a",
       "kind": "exception",
-      "review": "IR-INFERNO-BETA6-20261127",
-      "rationale": "Extracts cast scalar context, power initialization and effect-value evaluation into focused initialization units while preserving constructor execution order. The constructor shrinks from220 to41 lines.",
-      "previous_review": "CLAUDE-CASTLE-COMBAT-0931",
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-INFERNO-BETA6-20261127",
       "deferral": "Gameplay engineer owns extracting the next coherent mechanics query stage before additional growth; preserve scalar snapshots, explicit-zero overrides, effect-value calculation and live/forecast tests."
     },
     "lib/spells/ISpellMechanics.h": {
-      "lines": 805,
-      "sha256": "7d60e691fbf328e17f6ce4721805b8d146cdc900c657b7d12ac545eac6fe51fb",
+      "lines": 813,
+      "sha256": "400780a747976c9833fbacb1286833d20516486aceb9c0ad35cfccb0ad2ef099",
       "kind": "exception",
-      "review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "rationale": "Withering Hex uses shared legal-target checks and half-strength adjacent Frailty recipients, with current captured specialization and visible/projected value agreement.",
-      "previous_review": "IR-INFERNO-BETA6-20261127",
-      "deferral": "Gameplay engineer owns extraction of Frailty magnitude and adjacent-recipient processing before further substantive growth; preserve ordinary resistance/immunity, primary-versus-adjacent magnitude and effect lifecycle. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "owner": "Gameplay engineer",
-      "inherited_deferral": "Gameplay engineer owns consolidating scalar cast initialization state into the existing captured-context boundary before further related state growth; preserve exported ABI, saved semantics and live/preview parity on GCC/MSVC.",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of Frailty magnitude and adjacent-recipient processing before further substantive growth; preserve ordinary resistance/immunity, primary-versus-adjacent magnitude and effect lifecycle. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/spells/NewHorizonsMagic.cpp": {
       "lines": 1948,
@@ -28918,94 +28630,13 @@
       "sha256": "86424b16bdbdb1f8d1cead11d9372dbf6bf3a7c0c7f3d47ed7dbf6d368d2002e"
     },
     "server/battles/BattleActionProcessor.cpp": {
-      "composition_predecessor_review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-      "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.",
+      "lines": 4762,
+      "sha256": "21386511f05feb5c7512a790d26610811f15ae2e29bf59dd374c1310fa59b1b1",
       "kind": "exception",
-      "legacy_freeze_predecessor_kind": "exception",
-      "legacy_freeze_predecessor_lines": 5000,
-      "legacy_freeze_predecessor_rationale": "Extracts cohesive LastStand preparation to40-line owner without changing inputs/order;5014to5000 and applyBattleEffects150to133. makeAttack1076to1077 adds one ordered publish route; new receipt capture uses native post-shield amount before casualties and source/controller loss.",
-      "legacy_freeze_predecessor_review": "IR-ARCANE-INSPIRATION-EXACT-PRODUCTION-20261103",
-      "legacy_freeze_predecessor_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
-      "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-      "legacy_freeze_predecessor_sha256": "9db9f76d8952f4ac1f77ed074dae2ef1e7ff4a9de3841e44f86f4294f1d646e5",
-      "lines": 4791,
-      "next_bounded_extraction": "Gameplay with Engine: honor the inherited first extraction, the ordered primary aftermath publication stage3956-3966 after BattleAttack. Pass authority, battle, prepared primary/frozen/Mana contexts and typed Reprisal receipts; retain packet-first, PetrifyingBlood, Dread, primary aftermath, once-only Reprisal, Fury, Mana and Frozen order. Characterize complete packets/state/RNG, lethal/LastStand, automatic, retaliation, multihit and secondary cases before any further substantive makeAttack growth. Ground-movement or validation work must extract its own touched bounded phase; do not relocate the entire hub.",
-      "owner": "Gameplay engineer",
-      "previous_exact_review": "ACTUAL-NHOFF-DIVINE-IDENTITY-PRIVATE-20261031",
-      "previous_review": "IR-CONFLUX-20261127",
-      "prior_group_d_review": "IR-1145-GP-CONSUMERS-EXACT-9DB40B96-20261030",
-      "protected_invariants": [
-        "Simulation-thread command authority, current-controller versus physical-side identity and visible callback boundaries",
-        "Existing rejected-action preflights before StartAction, authoritative random caster selected once, no rolled state in client validation",
-        "Protect before reactions; preemptive recursion guards; stable reaction order and capture before lethal packet removes effects",
-        "Packet/RNG draw order; primary versus SECONDARY/spell-like damage; health/shield/casualty provenance",
-        "No callback/unit use after battle retirement; local movement provenance guard restores on every exit; no asynchronous extraction"
-      ],
-      "rationale": "New substantive chain preparation and packet publication reside in BattleStormHerald. Small ordered hooks sample one raw base budget and prepare all target-specific defenses before outgoing bonus consumption. The inherited ordered primary aftermath publication boundary was extracted into a29-line synchronous typed owner without changing call order, leaving LastStand stance processing in the caller.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
-      "responsibility_spans": [
-        "102-681 targeting/deployment, Divine judgment, logs and spell-placement helpers",
-        "683-1144 action basics and validated Hero spell execution",
-        "1146-1956 movement/melee, Rain of Arrows, Catapult/heal/adjacent casts",
-        "1958-2568 active-actor checks, dispatch and prepared action envelope",
-        "2570-3150 Sanctuary, Overwatch and ground movement",
-        "3152-3325 flag RNG and target/presentation helpers",
-        "3327-4543 strike orchestration and per-target effects",
-        "4545-4735 logging, automatic/player authentication",
-        "4737-4883 stable-priority captured event reactions"
-      ],
-      "responsibleSourcePhase": "GP_FROZEN_C7C191B0_AND_REQUIRED_CD088EB5_PARTITION",
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "66dada1a5785913613f962d6a97b335a85c5a049134f0e74860af4e8cac0eae1",
-      "inherited_rampart_deferral": "Before any further substantive makeAttack growth, extract the ordered primary aftermath publication stage receiving game authority, battle, immutable prepared primary context and typed Reprisal receipts. Keep primary packet first, existing PetrifyingBlood/dread/primary aftermath order, exactly-once Reprisal, subsequent Fury/Mana/Frozen order, lethal source and nonrecursive SECONDARY semantics. Native focused LastStand/automatic/multihit/retaliation/current-save coverage remains required.\n\nGameplay with Engine: honor the inherited first extraction, the ordered primary aftermath publication stage3956-3966 after BattleAttack. Pass authority, battle, prepared primary/frozen/Mana contexts and typed Reprisal receipts; retain packet-first, PetrifyingBlood, Dread, primary aftermath, once-only Reprisal, Fury, Mana and Frozen order. Characterize complete packets/state/RNG, lethal/LastStand, automatic, retaliation, multihit and secondary cases before any further substantive makeAttack growth. Ground-movement or validation work must extract its own touched bounded phase; do not relocate the entire hub. Protected invariants: Simulation-thread command authority, current-controller versus physical-side identity and visible callback boundaries; Existing rejected-action preflights before StartAction, authoritative random caster selected once, no rolled state in client validation; Protect before reactions; preemptive recursion guards; stable reaction order and capture before lethal packet removes effects; Packet/RNG draw order; primary versus SECONDARY/spell-like damage; health/shield/casualty provenance; No callback/unit use after battle retirement; local movement provenance guard restores on every exit; no asynchronous extraction. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.",
-      "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "completed_extraction": "Ordered primary aftermath publication extracted and source reviewed at0348362a39. Broader inherited attack preparation and reaction obligations remain binding.",
-      "previous_review_record": {
-        "completed_extraction": "Ordered primary aftermath publication extracted and source reviewed at0348362a39. Broader inherited attack preparation and reaction obligations remain binding.",
-        "composition_predecessor_review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-        "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-        "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-        "inherited_rampart_deferral": "Before any further substantive makeAttack growth, extract the ordered primary aftermath publication stage receiving game authority, battle, immutable prepared primary context and typed Reprisal receipts. Keep primary packet first, existing PetrifyingBlood/dread/primary aftermath order, exactly-once Reprisal, subsequent Fury/Mana/Frozen order, lethal source and nonrecursive SECONDARY semantics. Native focused LastStand/automatic/multihit/retaliation/current-save coverage remains required.\n\nGameplay with Engine: honor the inherited first extraction, the ordered primary aftermath publication stage3956-3966 after BattleAttack. Pass authority, battle, prepared primary/frozen/Mana contexts and typed Reprisal receipts; retain packet-first, PetrifyingBlood, Dread, primary aftermath, once-only Reprisal, Fury, Mana and Frozen order. Characterize complete packets/state/RNG, lethal/LastStand, automatic, retaliation, multihit and secondary cases before any further substantive makeAttack growth. Ground-movement or validation work must extract its own touched bounded phase; do not relocate the entire hub. Protected invariants: Simulation-thread command authority, current-controller versus physical-side identity and visible callback boundaries; Existing rejected-action preflights before StartAction, authoritative random caster selected once, no rolled state in client validation; Protect before reactions; preemptive recursion guards; stable reaction order and capture before lethal packet removes effects; Packet/RNG draw order; primary versus SECONDARY/spell-like damage; health/shield/casualty provenance; No callback/unit use after battle retirement; local movement provenance guard restores on every exit; no asynchronous extraction. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.",
-        "kind": "exception",
-        "legacy_freeze_predecessor_kind": "exception",
-        "legacy_freeze_predecessor_lines": 5000,
-        "legacy_freeze_predecessor_rationale": "Extracts cohesive LastStand preparation to40-line owner without changing inputs/order;5014to5000 and applyBattleEffects150to133. makeAttack1076to1077 adds one ordered publish route; new receipt capture uses native post-shield amount before casualties and source/controller loss.",
-        "legacy_freeze_predecessor_review": "IR-ARCANE-INSPIRATION-EXACT-PRODUCTION-20261103",
-        "legacy_freeze_predecessor_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
-        "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-        "legacy_freeze_predecessor_sha256": "9db9f76d8952f4ac1f77ed074dae2ef1e7ff4a9de3841e44f86f4294f1d646e5",
-        "lines": 4783,
-        "next_bounded_extraction": "Gameplay with Engine: honor the inherited first extraction, the ordered primary aftermath publication stage3956-3966 after BattleAttack. Pass authority, battle, prepared primary/frozen/Mana contexts and typed Reprisal receipts; retain packet-first, PetrifyingBlood, Dread, primary aftermath, once-only Reprisal, Fury, Mana and Frozen order. Characterize complete packets/state/RNG, lethal/LastStand, automatic, retaliation, multihit and secondary cases before any further substantive makeAttack growth. Ground-movement or validation work must extract its own touched bounded phase; do not relocate the entire hub.",
-        "owner": "Gameplay engineer",
-        "previous_exact_review": "ACTUAL-NHOFF-DIVINE-IDENTITY-PRIVATE-20261031",
-        "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-        "prior_group_d_review": "IR-1145-GP-CONSUMERS-EXACT-9DB40B96-20261030",
-        "protected_invariants": [
-          "Simulation-thread command authority, current-controller versus physical-side identity and visible callback boundaries",
-          "Existing rejected-action preflights before StartAction, authoritative random caster selected once, no rolled state in client validation",
-          "Protect before reactions; preemptive recursion guards; stable reaction order and capture before lethal packet removes effects",
-          "Packet/RNG draw order; primary versus SECONDARY/spell-like damage; health/shield/casualty provenance",
-          "No callback/unit use after battle retirement; local movement provenance guard restores on every exit; no asynchronous extraction"
-        ],
-        "rationale": "New substantive chain preparation and packet publication reside in BattleStormHerald. Small ordered hooks sample one raw base budget and prepare all target-specific defenses before outgoing bonus consumption. The inherited ordered primary aftermath publication boundary was extracted into a29-line synchronous typed owner without changing call order, leaving LastStand stance processing in the caller.",
-        "responsibility_spans": [
-          "102-681 targeting/deployment, Divine judgment, logs and spell-placement helpers",
-          "683-1144 action basics and validated Hero spell execution",
-          "1146-1956 movement/melee, Rain of Arrows, Catapult/heal/adjacent casts",
-          "1958-2568 active-actor checks, dispatch and prepared action envelope",
-          "2570-3150 Sanctuary, Overwatch and ground movement",
-          "3152-3325 flag RNG and target/presentation helpers",
-          "3327-4543 strike orchestration and per-target effects",
-          "4545-4735 logging, automatic/player authentication",
-          "4737-4883 stable-priority captured event reactions"
-        ],
-        "responsibleSourcePhase": "GP_FROZEN_C7C191B0_AND_REQUIRED_CD088EB5_PARTITION",
-        "review": "IR-CONFLUX-20261127",
-        "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-        "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-        "sha256": "9af77effba994a63524769496b90b7f284ed03d25f70b4d736e2aed1c3abf619"
-      }
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding."
     },
     "server/battles/BattleActionProcessor.cpp::BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary)#1": {
       "deferral": "Owner: engine_engineer. Before further movement-preflight growth, route the stored continuation cap through its existing movement admission owner; preserve legal zero-move attacks, exact movement/obstacle/Overwatch costs and callback order, ground/flying paths and malformed-action refusal. Exact528 exception only. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase.",
@@ -29097,18 +28728,13 @@
       "sha256": "842a434ebaf31d0b1d87f55b51967451dd5d29facecd9949c2365609886b9f3f"
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba, spells::AutomaticHeroCastReceipt automatic)#1": {
-      "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
+      "lines": 100,
+      "sha256": "ceb7561829daf0c5dba2a19997f828a47f176b02ccdc61e8f1d6f1603cbfc146",
       "kind": "exception",
-      "lines": 102,
-      "owner": "engine_engineer",
-      "previous_exact_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "previous_review": "CLAUDE-RAMPART-0932",
-      "rationale": "Exact successor for the 0.93.2 Rampart hero specialties (Use the Ground, Elusive, Patroness, Giant-Slayer, Living Remedy, Sorceress of Enroth, Brittle, Against the Odds, revised Perfect Mount, Treantmoot and Forest Ambush): one-line routing hooks into the focused new owners lib/entities/hero/NewHorizonsRampartSpecialties, lib/battle/NewHorizonsRampartSpecialties, lib/pathfinder/NewHorizonsElusive, server/battles/BattleRampartSpecialtyCasts, server/processors/PatronessVisit and AI/BattleAI/RampartSpecialtyValue. Existing extraction deferrals retained; no future growth credit.\n\nCLAUDE-ACADEMY-0942: Exact successor for the 0.94.0-beta.4 Academy hero specialties (Hardened, Spoils of Alchemy, Practice Makes Perfect, Wellspring of Wealth, Storm Lord, revised Serpent's Embrace, Gold Standard, Inexhaustible Knowledge, Halon's Nullifying Shot, Focus Magic and Sage of the Ages): one-line routing hooks or registrations into the focused new owners lib/entities/hero/NewHorizonsAcademySpecialties, lib/battle/NewHorizonsAcademySpecialties, lib/networkPacks/AcademySpecialtyPacks and server/battles/BattleAcademySpecialties. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-ACADEMY-0942",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "5fe98a29f1e5db30d2b2a96fbd4f051d30a18d86b86bf960d4da33dd20cf66b3",
-      "inherited_rampart_deferral": "Retain all inherited enclosing BattleActionProcessor file extraction and ordering/lifetime obligations. Before further substantive growth, isolate the affected cohesive Hero-spell admission or ordered completion stage in its focused owner; preserve synchronous receipt/snapshot lifetimes, rejection and packet/RNG order. No future growth allowance."
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-ACADEMY-0942",
+      "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance."
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & battle, const BattleAction &ba, bool * masterGateActivationContinuationOut, bool voluntary)#1": {
       "deferral": "Owner: Engine engineer. Interface/acceptance: Extract prepared Order effect packet installation and Order StartAction preparation into focused transition helpers; preserve remove/add/log/action/RNG order, rejected-command atomicity and immutable snapshot equality. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\n\nEngine with Gameplay: extract2292-2397 prepared Order construction into a nonpublishing transition helper taking battle and immutable action, returning explicit FocusFire/Order/DoubleCommand/precombat optionals or a typed rejection. Reuse OrderActionTransition and shared preparation rather than new rules. Leave Hero RNG/finalization and wrappers in the coordinator. Characterize refusal state/packets/RNG and accepted snapshot equality, concealed presentation and exact dispatch/completion order; preserve inherited packet-installation extraction. Protected invariants: RAII restoration of voluntaryMovementAction, output continuation initialized false; Invalid action/forged target/Wait/charge/Metamagic rejection before StartAction where currently guarded; Named/random creature spell preparation exactly once; effectiveAction used by dispatcher; Hero Luck/Morale only after preparation; concealed mines/Quicksand stripped only from presentation; StartAction then dispatch then EndAction; no new genuine activation on continuation; final obstacle placement retained. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.",
@@ -30567,26 +30193,6 @@
       "review_status": "INDEPENDENT_EXACT_SOURCE_ONLY_NATIVE_WINDOWS_PENDING",
       "deferral": "Before further substantive native cache expansion, extract stage payload population behind a focused helper while retaining locking, complete verification and atomic publication order in prepareCache; future lock/protocol growth must retain the no-follow Directory boundary and process-death/Windows sharing coverage. No broad growth allowance. A7 narrow urgent correction only: before further cache platform-I/O/protocol growth, engine_engineer must extract the coherent native Directory/File access boundary or existing stage-payload population behind a small interface, keeping handle lifetime, exact share/no-reparse flags, locking and publish ordering; characterize Windows short/deep kill/recovery and POSIX parity before changing that boundary. This +9 allowance is not a relaxed ceiling."
     },
-    "AI/BattleAI/BattleEvaluatorHeroSubmit.cpp::bool BattleEvaluator::submitHeroAction(const PossibleSpellcast & castToPerform, heroActionTiming::Summary * timing)#1": {
-      "kind": "exception",
-      "owner": "gameplay_engineer",
-      "previous_review": "CLAUDE-CASTLE-COMBAT-0931",
-      "deferral": "Before further substantive expansion, extract the next cohesive touched stage into its focused owner; preserve packet/RNG order, serialization field order and rejection atomicity. No future growth credit.",
-      "lines": 81,
-      "sha256": "1674f2cba4bbc121293ee39442ce3da02a445041cdb3855d4d91ec4a4743c14c",
-      "review": "CLAUDE-BATTLEAI-RECOVERY-0931",
-      "rationale": "Exact successor for the 0.93.1 battle-AI recovery (forecast failures no longer escape CBattleAI::activeStack): BattleAI.cpp and activeStack shrink because the Hero Action attempt moved to CBattleAI::recoverHeroAction in BattleAIEvaluation.cpp; submitHeroAction replaces its three decision-base closures one for one with beginHeroSubmission(). Existing extraction deferrals retained; no future growth credit."
-    },
-    "client/battle/BattleCureAfflictionUI.cpp::void BattleInterface::installCureAfflictionUI()#1": {
-      "kind": "exception",
-      "owner": "gameplay_engineer",
-      "previous_review": null,
-      "deferral": "Before further substantive expansion, extract the next cohesive touched stage into its focused owner; preserve packet/RNG order, serialization field order and rejection atomicity. No future growth credit.",
-      "lines": 84,
-      "sha256": "90d4679d9e661a2964afd2e1771eb49490c6818c693a23bbe8508b1cdf3b6ce7",
-      "review": "CLAUDE-CASTLE-COMBAT-0931",
-      "rationale": "Exact successor for 0.93.1 Castle combat specialties (Volley Command, revised Aerial Supremacy, Benediction of Arms, Pariah, Frost Mantle, Quick Study, Sermon): bounded routing hooks into focused new owners only. Existing extraction deferrals retained; no future growth credit."
-    },
     "AI/Nullkiller2/Pathfinding/Actors.cpp": {
       "kind": "exception",
       "owner": "gameplay_engineer",
@@ -30704,6 +30310,15 @@
       "rationale": "Exact scoped change adds the focused scaled Wyvern Poison serializer include and routes existing addInfo emission through it, retaining all other fields and same-length writer body. No future growth allowance or runtime acceptance.",
       "owner": "engine_engineer",
       "deferral": "Before further substantive growth, extract the next coherent changed responsibility while preserving captured rules, serializer field ordering and historical defaults."
+    },
+    "lib/spells/BattleSpellMirror.cpp::spells::bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, BattleSpellCast & sc, vstd::RNG & rng, const Target & target, std::vector<CompoundMirrorEffect> & result)#1": {
+      "lines": 88,
+      "sha256": "6d2111bd1194f5988e335239364b0ce408d0f40ab4984fbd5f166a9ad32996fa",
+      "kind": "exception",
+      "review": "CLAUDE-BETA12-HEALING-20261130",
+      "rationale": "Direct healing restores eligible original casualties through one HP pool; Cure resolves its affliction roll automatically, so the manual picker and its client session are retired, and previews and AI value the same receipts. This exact record grants no future growth allowance.",
+      "previous_review": "",
+      "deferral": "Further growth must extract a cohesive owner first."
     }
   }
 }
