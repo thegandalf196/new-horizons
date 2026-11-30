@@ -47,7 +47,7 @@ protected:
 			if(unit->unitSide() == BattleSide::ATTACKER && unit->creatureId() == creatureByName(creature))
 				archer = unit.get();
 		ASSERT_NE(archer, nullptr);
-		ASSERT_EQ(newHorizonsCartEffects::siege(attackerSideHero), 60);
+		ASSERT_EQ(newHorizonsCartEffects::cartScaling(attackerSideHero), 60);
 	}
 	void nextRound()
 	{

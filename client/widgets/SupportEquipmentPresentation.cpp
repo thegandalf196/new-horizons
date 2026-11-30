@@ -114,13 +114,13 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	const auto machine = artifact.getWarMachine();
 	if(machine != CreatureID::AMMO_CART && machine != CreatureID::FIRST_AID_TENT)
 		return result;
-	const int siege = newHorizonsCartEffects::siege(hero);
+	const int siege = newHorizonsCartEffects::cartScaling(hero);
 	result = artifact.getNameTranslated() + ". ";
 	result += machine == CreatureID::AMMO_CART
 		? "Supplies unlimited ordinary ammunition. Passive equipment with no battlefield unit."
 		: "Treats one eligible ally. Destructible Tent: 250 HP, Initiative 5, one normal turn per round.";
 	result += "\n\nCurrent Siege: " + std::to_string(siege) + ".\n";
-	result += machine == CreatureID::AMMO_CART ? cart(faction, siege) : tent(hero, faction, siege);
+	result += machine == CreatureID::AMMO_CART ? cart(faction, siege) : tent(hero, faction, newHorizonsEquipment::tentScaling(hero));
 	return result;
 }
 }

@@ -23,9 +23,9 @@ PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo
 	result.target = attack.defender->unitId();
 	const auto * hero = commander(battle, attack.attacker);
 	if(attack.equipmentAttackIndex == 0 && equipped(hero, FactionID::INFERNO))
-		result.hellforge = fraction(lost, hellforgeBasisPoints(siege(hero)));
+		result.hellforge = fraction(lost, hellforgeBasisPoints(cartScaling(hero)));
 	if(attack.equipmentPoisonAvailable && attack.shooting && attack.physicalDamage && equipped(hero, FactionID::FORTRESS))
-		result.poison = fraction(lost, venomBasisPoints(siege(hero)));
+		result.poison = fraction(lost, venomBasisPoints(cartScaling(hero)));
 	return result;
 }
 int64_t hellforgeDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t raw)

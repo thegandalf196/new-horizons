@@ -77,8 +77,7 @@ bool tentRiderUseful(const CBattleInfoCallback & battle, const battle::Unit * he
 	if(!eligibleTentPatient(battle, healer, patient) || battle.battleGetActivationOutputPercent(healer) != 100)
 		return false;
 	const auto * hero = battle.battleGetOwnerHero(healer);
-	const auto siege = hero ? hero->getSiegeCapabilities() : std::nullopt;
-	const auto grant = tentRiderGrant(manufacture(hero, ArtifactPosition::MACH3), siege ? std::max(0, siege->siegeRating) : 0);
+	const auto grant = tentRiderGrant(manufacture(hero, ArtifactPosition::MACH3), tentScaling(hero));
 	const auto & current = tentRiders(*patient);
 	const bool attacker = newHorizonsCombatSkills::isOrdinaryCreatureAttacker(patient);
 	return (patient->getSurvivingMissingHealth() > 0 && grant.grovePendingHP > current.grovePendingHP)

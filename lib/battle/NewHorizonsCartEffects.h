@@ -27,7 +27,7 @@ DLL_LINKAGE Profile capture(const CGHeroInstance * hero, int round);
 DLL_LINKAGE UnitPassives passives(const Profile & profile);
 DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target);
 DLL_LINKAGE int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting);
-DLL_LINKAGE int siege(const CGHeroInstance * hero);
+DLL_LINKAGE int cartScaling(const CGHeroInstance * hero);
 DLL_LINKAGE bool equipped(const CGHeroInstance * hero, FactionID faction);
 DLL_LINKAGE int wagonBasisPoints(int siege);
 DLL_LINKAGE int quiverLuck(int siege);

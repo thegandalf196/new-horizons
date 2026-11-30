@@ -44,10 +44,9 @@ std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit 
 		|| battle.battleGetActivationOutputPercent(healer) != 100)
 		return {};
 	const auto * hero = battle.battleGetOwnerHero(healer);
-	const auto siege = hero ? hero->getSiegeCapabilities() : std::nullopt;
 	auto benefit = newHorizonsEquipment::tentRiders(*patient);
 	newHorizonsEquipment::grantTentRider(benefit, newHorizonsEquipment::tentRiderGrant(
-		newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3), siege ? std::max(0, siege->siegeRating) : 0));
+		newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3), newHorizonsEquipment::tentScaling(hero)));
 	const auto faction = newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3);
 	if(faction == FactionID::RAMPART)
 		return text("grove", {{"%value%", std::to_string(benefit.grovePendingHP)}});

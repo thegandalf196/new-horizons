@@ -73,7 +73,7 @@ protected:
 		attackerSideHero->initializeSpellPoints(100, 0);
 		startBattle();
 		beginCombat();
-		ASSERT_EQ(newHorizonsCartEffects::siege(attackerSideHero), 60);
+		ASSERT_EQ(newHorizonsCartEffects::cartScaling(attackerSideHero), 60);
 		ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 		ASSERT_EQ(battle()->battleGetSpellCost(openingSpell().toSpell(), attackerSideHero), freeOpeningSpell ? 0 : 12);
 		ASSERT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::BLESS).toSpell(), attackerSideHero), freeOpeningSpell ? 0 : 12);

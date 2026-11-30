@@ -31,7 +31,7 @@ void refundPaidSpell(ServerCallback & server, const CBattleInfoCallback & battle
 	const int temporarySpent = std::max(0, temporaryBefore - battle.getBattle()->getTemporaryBufferRemaining(side));
 	const int permanentSpent = std::max(0, bufferSpent - temporarySpent);
 	const int64_t netSpent = std::min<int64_t>(paid, int64_t{normalSpent} + permanentSpent + temporarySpent);
-	int left = static_cast<int>(std::min<int64_t>({capacitorLimit(siege(&hero)), netSpent / 2,
+	int left = static_cast<int>(std::min<int64_t>({capacitorLimit(cartScaling(&hero)), netSpent / 2,
 		std::max<int64_t>(0, preCastBalance - hero.getManaAvailable())}));
 	const int temporary = std::min(left, temporarySpent);
 	left -= temporary;

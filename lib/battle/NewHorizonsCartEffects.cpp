@@ -36,7 +36,7 @@ const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battl
 }
 Profile capture(const CGHeroInstance * hero, int round)
 {
-	return {newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2), siege(hero), round};
+	return {newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2), cartScaling(hero), round};
 }
 UnitPassives passives(const Profile & profile)
 {
@@ -61,9 +61,9 @@ int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bo
 		|| battle.getBattle()->getCartEffectState(side).quiverRound == battle.battleGetRound())
 		return 0;
 	const auto * hero = commander(battle, source);
-	return equipped(hero, FactionID::RAMPART) ? quiverLuck(siege(hero)) : 0;
+	return equipped(hero, FactionID::RAMPART) ? quiverLuck(cartScaling(hero)) : 0;
 }
-int siege(const CGHeroInstance * hero)
+int cartScaling(const CGHeroInstance * hero)
 {
 	const auto capabilities = hero ? hero->getSiegeCapabilities() : std::nullopt;
 	return capabilities ? std::max(0, capabilities->siegeRating) : 0;
@@ -92,7 +92,7 @@ int64_t fraction(int64_t amount, int basisPoints)
 }
 int64_t wagonAddition(const CGHeroInstance * hero, int64_t base)
 {
-	return equipped(hero, FactionID::CASTLE) ? fraction(base, wagonBasisPoints(siege(hero))) : 0;
+	return equipped(hero, FactionID::CASTLE) ? fraction(base, wagonBasisPoints(cartScaling(hero))) : 0;
 }
 int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
@@ -100,12 +100,12 @@ int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
 		return 0;
 	const auto * hero = commander(battle, attack.attacker);
-	return equipped(hero, FactionID::DUNGEON) ? obeliskBasisPoints(siege(hero)) : 0;
+	return equipped(hero, FactionID::DUNGEON) ? obeliskBasisPoints(cartScaling(hero)) : 0;
 }
 int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return 0;
 	const auto * hero = commander(battle, target);
-	return equipped(hero, FactionID::CONFLUX) ? prismBasisPoints(siege(hero)) : 0;
+	return equipped(hero, FactionID::CONFLUX) ? prismBasisPoints(cartScaling(hero)) : 0;
 }
 }

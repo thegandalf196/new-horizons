@@ -31,6 +31,12 @@ bool usesSharedTentTreatment(const CGHeroInstance * hero)
 }
 
 
+int tentScaling(const CGHeroInstance * hero)
+{
+	const auto capabilities = hero ? hero->getSiegeCapabilities() : std::nullopt;
+	return capabilities ? std::max(0, capabilities->siegeRating) : 0;
+}
+
 int tentMagicalCleanseLimit(int siege)
 {
 	return siege >= 75 ? 2 : siege >= 25 ? 1 : 0;
@@ -56,9 +62,7 @@ TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 	}
 	if(faction == FactionID::CASTLE)
 	{
-		const auto siege = hero->getSiegeCapabilities();
-		const int rating = siege ? siege->siegeRating : 0;
-		const int count = tentMagicalCleanseLimit(rating);
+		const int count = tentMagicalCleanseLimit(tentScaling(hero));
 		const auto eligible = newHorizonsPurify::eligibleSpellEffectGroups(battle.getBattle()->getMagicRules(), patient);
 		std::set<SpellID> selected;
 		const auto effects = battle.getBattle()->getLocalSpellEffects(patient->unitId());
@@ -116,8 +120,7 @@ std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
 	const auto faction = manufacture(hero, ArtifactPosition::MACH3);
 	if(faction == FactionID::NONE)
 		return std::nullopt;
-	const auto capabilities = hero->getSiegeCapabilities();
-	const int siege = capabilities ? std::max(0, capabilities->siegeRating) : 0;
+	const int siege = tentScaling(hero);
 	const bool supply = creatureTreatment && manufacture(hero, ArtifactPosition::MACH2) == FactionID::CASTLE;
 	const bool half = creatureTreatment && target && faction == FactionID::NECROPOLIS
 		&& !target->hasBonusOfType(BonusType::UNDEAD);

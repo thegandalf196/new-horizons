@@ -81,8 +81,7 @@ void applyTentRider(CGameHandler & handler, const CBattleInfoCallback & battle,
 	if(!eligibleTentPatient(battle, healer, patient) || battle.battleGetActivationOutputPercent(healer) != 100)
 		return;
 	const auto * hero = battle.battleGetOwnerHero(healer);
-	const auto siege = hero ? hero->getSiegeCapabilities() : std::nullopt;
-	const auto grant = tentRiderGrant(manufacture(hero, ArtifactPosition::MACH3), siege ? std::max(0, siege->siegeRating) : 0);
+	const auto grant = tentRiderGrant(manufacture(hero, ArtifactPosition::MACH3), tentScaling(hero));
 	if(grant.empty())
 		return;
 	auto projected = tentRiders(*patient);

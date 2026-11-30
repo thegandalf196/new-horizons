@@ -47,7 +47,7 @@ int32_t CBattleInfoCallback::battleGetCatapultStructuralDamage(
 			const auto base = hero->getCapturedSiegeOutput(0, "catapultStructuralDamage");
 			if(newHorizonsCartEffects::equipped(hero, FactionID::CASTLE)
 				&& (!attacker->unitType() || attacker->isCatapult()))
-				wagon = product(std::max(0, base), newHorizonsCartEffects::wagonBasisPoints(siege->siegeRating));
+				wagon = product(std::max(0, base), newHorizonsCartEffects::wagonBasisPoints(newHorizonsCartEffects::cartScaling(hero)));
 		}
 	}
 	const auto sapper = attacker->unitType() && attacker->isCatapult()

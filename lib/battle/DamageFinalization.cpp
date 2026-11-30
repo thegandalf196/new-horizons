@@ -136,7 +136,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 						payload.machineBaseDamage = siege->ballistaDamage;
 						if(newHorizonsCartEffects::equipped(hero, FactionID::CASTLE))
 							payload.machineEquipmentDamage = std::max(0, base)
-								* (newHorizonsCartEffects::wagonBasisPoints(siege->siegeRating) / 10000.0);
+								* (newHorizonsCartEffects::wagonBasisPoints(newHorizonsCartEffects::cartScaling(hero)) / 10000.0);
 					}
 					else if(info.attacker->isTurret())
 					{
