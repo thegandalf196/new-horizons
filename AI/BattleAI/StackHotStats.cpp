@@ -7,6 +7,8 @@
 #include "HypotheticBattle.h"
 #include "ProjectedAdjacencyBonuses.h"
 #include "../../lib/CStack.h"
+#include <cstdio>
+#include <cstdlib>
 #include <typeinfo>
 
 namespace
@@ -69,19 +71,46 @@ void hotStatsMixOptionalIdentities(uint64_t & digest, const std::optional<Record
 }
 }
 
+uint64_t StackWithBonuses::privateOverlayDigest() const
+{
+	const auto compute = [this]()
+	{
+		uint64_t digest = 0;
+		hotStatsMixValues(digest, projectedEffects);
+		hotStatsMixOptionalIdentities(digest, projectedUnstackedEffects);
+		hotStatsMixValues(digest, damageScoringBonuses);
+		hotStatsMixOptionalIdentities(digest, damageScoringUnstackedBonuses);
+		hotStatsMix(digest, capturedPhysicalAfflictionGroups.size());
+		return digest;
+	};
+	// The remembered digest is unsynchronised: only the layer's own thread keeps it.
+	if(!hotStats.ownedByThisThread())
+		return compute();
+	if(privateOverlayDigestValid && privateOverlayDigestRevision == privateOverlayRevision)
+	{
+		if(hotStats.slots.mode() == battle::UnitHotStats::Mode::CHECK && compute() != privateOverlayDigestValue)
+		{
+			std::fprintf(stderr, "NH_HOT_STATS_CHECK mismatch: unit %u private overlay changed without touchPrivateOverlay\n", id);
+			std::abort();
+		}
+		return privateOverlayDigestValue;
+	}
+	privateOverlayDigestValue = compute();
+	privateOverlayDigestRevision = privateOverlayRevision;
+	privateOverlayDigestValid = true;
+	return privateOverlayDigestValue;
+}
+
 void StackWithBonuses::mixHotStatsOverlay(uint64_t & digest) const
 {
 	hotStatsMixPointer(digest, this);
 	hotStatsMix(digest, static_cast<uint32_t>(treeVersionLocal));
 	hotStatsMix(digest, static_cast<uint32_t>(getBattleFormViewRevision()));
+	// Public containers may be edited directly, so their identities are mixed on every stamp.
 	hotStatsMixIdentities(digest, bonusesToAdd);
 	hotStatsMixIdentities(digest, bonusesToUpdate);
 	hotStatsMixIdentities(digest, bonusesToRemove);
-	hotStatsMixValues(digest, projectedEffects);
-	hotStatsMixOptionalIdentities(digest, projectedUnstackedEffects);
-	hotStatsMixValues(digest, damageScoringBonuses);
-	hotStatsMixOptionalIdentities(digest, damageScoringUnstackedBonuses);
-	hotStatsMix(digest, capturedPhysicalAfflictionGroups.size());
+	hotStatsMix(digest, privateOverlayDigest());
 	hotStatsMix(digest, (veteranCohesionEarned ? 1 : 0) | (hasBattleFormState() ? 2 : 0));
 }
 

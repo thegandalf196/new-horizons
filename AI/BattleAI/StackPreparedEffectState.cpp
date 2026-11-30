@@ -38,6 +38,7 @@ std::unique_ptr<StackWithBonuses> StackWithBonuses::prepareEffectDraft(const Hyp
 	prepared->projectedEffects = projectedEffects;
 	prepared->projectedUnstackedEffects = projectedUnstackedEffects;
 	prepared->capturedPhysicalAfflictionGroups = capturedPhysicalAfflictionGroups;
+	prepared->touchPrivateOverlay();
 	prepared->exactLocalSpellEffects = exactLocalSpellEffects;
 	prepared->treeVersionLocal = treeVersionLocal + 1;
 	prepared->modifierQueriesVersion = prepared->treeVersionLocal;
@@ -81,6 +82,8 @@ void StackWithBonuses::publishPreparedEffects(StackWithBonuses & prepared) noexc
 	projectedEffects.swap(prepared.projectedEffects);
 	projectedUnstackedEffects.swap(prepared.projectedUnstackedEffects);
 	capturedPhysicalAfflictionGroups.swap(prepared.capturedPhysicalAfflictionGroups);
+	touchPrivateOverlay();
+	prepared.touchPrivateOverlay();
 	exactLocalSpellEffects.swap(prepared.exactLocalSpellEffects);
 	modifierCurrentProgram.swap(prepared.modifierCurrentProgram);
 	modifierQueryFrame.swap(prepared.modifierQueryFrame);

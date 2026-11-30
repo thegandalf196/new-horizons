@@ -19,7 +19,7 @@ constexpr size_t HOT_STAT_COUNT = static_cast<size_t>(HotStat::COUNT);
 
 constexpr std::array<const char *, HOT_STAT_COUNT> HOT_STAT_NAMES = {
 	"suppression level", "hypnotized", "invincible", "maximum health", "Focus Magic charges", "Frozen",
-	"dynamic damage passive", "siege weapon"};
+	"dynamic damage passive", "siege weapon", "Consecrated Arms prayers"};
 
 bool hotStatsEnvironmentIs(const char * name, std::string_view value)
 {

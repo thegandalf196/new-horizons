@@ -217,6 +217,7 @@ void StackWithBonuses::removeUnitBonusImpl(const CSelector & selector, bool mayA
 		{
 			return !b || effectiveSelector(b.get());
 		});
+	touchPrivateOverlay();
 	++treeVersionLocal;
 	if(removesConfusion && !hasBonusOfType(BonusType::CONFUSION_PENDING))
 		confusionState.clearPending();
@@ -247,6 +248,7 @@ void StackWithBonuses::freezeDamageScoringBonusSnapshot()
 				copy->second = std::make_shared<Bonus>(*bonus);
 			damageScoringUnstackedBonuses->push_back(copy->second);
 		}
+	touchPrivateOverlay();
 }
 
 void StackWithBonuses::applyNoQuarter(int32_t moraleActivationsRemaining, bool appliedByEnemy)
@@ -318,6 +320,7 @@ void StackWithBonuses::replaceLocalSpellEffectsExact(const std::vector<Bonus> & 
 	exactLocalSpellEffects = replacement;
 	damageScoringBonuses.reset();
 	damageScoringUnstackedBonuses.reset();
+	touchPrivateOverlay();
 	++treeVersionLocal;
 }
 
@@ -376,6 +379,7 @@ void StackWithBonuses::captureEffects(HypotheticLifecycleTiming::EffectWorkTimin
 	{
 		return isCapturedProjectionEffect(bonus.get(), capturedPhysicalAfflictionGroups);
 	});
+	touchPrivateOverlay();
 }
 
 namespace
@@ -440,6 +444,7 @@ void StackWithBonuses::advanceTimedRound(HypotheticLifecycleTiming::EffectWorkTi
 	age(*projectedEffects);
 	age(*exactLocalSpellEffects);
 	if(projectedUnstackedEffects) ageAliasedRawEffects(*projectedUnstackedEffects, roundTimed);
+	touchPrivateOverlay();
 	const auto ageRecords = [&roundTimed](auto & records)
 	{
 		for(auto & record : records)

@@ -226,4 +226,13 @@ private:
 	/// False when a layer below cannot be stamped; the view then memoises nothing.
 	bool hotStatsStamp(StackHotStatsStamp & stamp) const;
 	void mixHotStatsOverlay(uint64_t & digest) const;
+	/// Advanced right after every write of the private overlay containers the
+	/// stamp mixes (projected and damage-scoring snapshots, captured affliction
+	/// groups), so their digest is reused until the next write.
+	uint64_t privateOverlayRevision = 0;
+	mutable uint64_t privateOverlayDigestRevision = 0;
+	mutable uint64_t privateOverlayDigestValue = 0;
+	mutable bool privateOverlayDigestValid = false;
+	void touchPrivateOverlay() noexcept { ++privateOverlayRevision; }
+	uint64_t privateOverlayDigest() const;
 };

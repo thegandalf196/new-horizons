@@ -22,6 +22,7 @@ enum class HotStat : uint8_t
 	FROZEN, ///< newHorizonsFrozen::isFrozen
 	DYNAMIC_DAMAGE_PASSIVE, ///< newHorizonsPassiveSpecialties::hasDynamicDamagePassive
 	SIEGE_WEAPON, ///< hasBonusOfType(SIEGE_WEAPON) of newHorizonsCombatSkills::isOrdinaryCreatureAttacker
+	CONSECRATED_PRAYERS, ///< bit per active prayer of consecratedArms::activePrayers
 	COUNT
 };
 

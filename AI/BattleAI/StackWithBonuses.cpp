@@ -69,6 +69,7 @@ void StackWithBonuses::setOriginalBearer(const IBonusBearer * bearer)
 	if(projected)
 	{
 		capturedPhysicalAfflictionGroups = projected->capturedPhysicalAfflictionGroups;
+		touchPrivateOverlay();
 
 		projectedBearer = projected->weak_from_this().lock();
 		ownedBearer = projected->ownedBearer;

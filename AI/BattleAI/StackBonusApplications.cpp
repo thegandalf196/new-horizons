@@ -93,7 +93,10 @@ void StackWithBonuses::addUnitBonus(const std::vector<Bonus> & bonus)
 	for(const auto & stamped : stampedBonuses)
 	{
 		if(stamped.type == BonusType::PHYSICAL_AFFLICTION)
+		{
 			capturedPhysicalAfflictionGroups.emplace(stamped.source, stamped.sid);
+			touchPrivateOverlay();
+		}
 		acceptedFrozen |= frozenApplication && newHorizonsFrozen::markerApplicationRound(stamped).has_value();
 		if(stamped.type == BonusType::CONFUSION_PENDING)
 		{
@@ -144,7 +147,10 @@ void StackWithBonuses::updateUnitBonus(const std::vector<Bonus> & bonus)
 	for(const auto & stamped : stampedBonuses)
 	{
 		if(stamped.type == BonusType::PHYSICAL_AFFLICTION)
+		{
 			capturedPhysicalAfflictionGroups.emplace(stamped.source, stamped.sid);
+			touchPrivateOverlay();
+		}
 		acceptedFrozen |= frozenApplication && newHorizonsFrozen::markerApplicationRound(stamped).has_value();
 		if(stamped.type == BonusType::CONFUSION_PENDING)
 		{

@@ -56,6 +56,7 @@ void StackWithBonuses::publishOwnedReadSource(PreparedOwnedReadSource & prepared
 	bonusesToAdd.clear(); bonusesToUpdate.clear(); bonusesToRemove.clear();
 	projectedEffects.reset(); projectedUnstackedEffects.reset();
 	capturedPhysicalAfflictionGroups.clear();
+	touchPrivateOverlay();
 	projectedBearer.reset(); ownedBearer.reset();
 	++treeVersionLocal;
 	modifierQueriesVersion = treeVersionLocal;

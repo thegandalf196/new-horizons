@@ -145,3 +145,23 @@ TEST_F(UnitHotStatsAITest, AnotherThreadComputesWithoutTouchingTheOwnerSlots)
 	EXPECT_EQ(observed, 1);
 	EXPECT_EQ(suppressionLevel(*target), 1);
 }
+
+TEST_F(UnitHotStatsAITest, PrivateSnapshotWritesKeepAnswersCurrent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto id = braced->unitId();
+	const auto target = child->getForUpdate(id);
+	auto marker = hotStatsSuppressionMarker();
+	marker.turnsRemain = 2;
+	child->addUnitBonus(id, {marker});
+	EXPECT_EQ(suppressionLevel(*target), 1);
+	// Aging rewrites the projected snapshots; the last round removes the marker.
+	target->advanceTimedRound();
+	EXPECT_EQ(suppressionLevel(*target), 1);
+	target->advanceTimedRound();
+	EXPECT_EQ(suppressionLevel(*target), 0);
+	child->addUnitBonus(id, {marker});
+	EXPECT_EQ(suppressionLevel(*target), 1);
+	target->freezeDamageScoringBonusSnapshot();
+	EXPECT_EQ(suppressionLevel(*target), 1);
+}
