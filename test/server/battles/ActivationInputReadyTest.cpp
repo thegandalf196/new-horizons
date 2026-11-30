@@ -99,7 +99,7 @@ TEST(ActivationInputReadyProtocolTest, FileConnectionAndReplayRejectReservedEqui
 {
 	auto endpoint = std::make_shared<Endpoint>();
 	GameConnection connection(endpoint);
-	for(const int value : {1163, 1175, 1177})
+	for(const int value : {1163, 1175, static_cast<int>(ESerializationVersion::CURRENT) + 1})
 	{
 		const auto version = static_cast<ESerializationVersion>(value);
 		EXPECT_FALSE(isSupportedNewHorizonsVersion(version));

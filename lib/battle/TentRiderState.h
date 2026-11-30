@@ -63,7 +63,7 @@ struct DLL_LINKAGE TentRiderState
 		if(!handler.saving) validate();
 	}
 };
-/// Typed packet preflight for format1175, accepting absent historical state.
+/// Typed packet preflight for format 1177, accepting absent historical state.
 DLL_LINKAGE TentRiderState parseTentRiderUnitState(const JsonNode & unit);
 DLL_LINKAGE bool hasTentRiderUnitState(const JsonNode & unit);
 }
