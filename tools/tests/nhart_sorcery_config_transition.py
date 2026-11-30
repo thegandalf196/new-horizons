@@ -10,6 +10,9 @@ CONFIG = 'Mods/new-horizons/Content/config/spells/newHorizons.json'
 RECORD = 'assets/new-horizons/runtime-art-sorcery-config-transition.json'
 RECORD_SHA256 = '9e15a51db424790572465e58dbe63f84a23642ae27f1b31605888ee8a3f49df7'
 
+DIRECT_HEALING_DESCRIPTION = 'Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Choose a surviving ally of any creature type. Heal wounds first, then permanently restore eligible original casualties. Blood Drinker raises the transfer to 75%.'
+HISTORICAL_DRAIN_DESCRIPTION = 'Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Healing affects surviving creatures only; all creature types are valid. Blood Drinker raises the healing to 75%.'
+
 
 def transition_record():
     payload = (ROOT / RECORD).read_bytes()
@@ -35,6 +38,12 @@ def before_sorcery(config, path=CONFIG):
     if path != CONFIG:
         return copy.deepcopy(config)
     config = before_presentation(config)
+    # Replay the art proof against the descriptions present at selection time.
+    levels = config.get('lifeDrain', {}).get('levels', {})
+    if levels and all(levels.get(rank, {}).get('description') == DIRECT_HEALING_DESCRIPTION
+                      for rank in ('none', 'basic', 'advanced', 'expert')):
+        for rank in ('none', 'basic', 'advanced', 'expert'):
+            levels[rank]['description'] = HISTORICAL_DRAIN_DESCRIPTION
     record = transition_record()
     excluded = record['excludedGraphics']
     retired = [row['key'] for row in record['changes'] if 'after' not in row]
