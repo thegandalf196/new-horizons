@@ -16,9 +16,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/castle/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/castle/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/castle"
 		}
 	},
 	"hospitallerPavilion": {
@@ -61,9 +62,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/rampart/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/rampart/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/rampart"
 		}
 	},
 	"groveSanctuary": {
@@ -106,9 +108,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/tower/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/tower/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/tower"
 		}
 	},
 	"arcaneWardTent": {
@@ -151,9 +154,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/inferno/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/inferno/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/inferno"
 		}
 	},
 	"painAltar": {
@@ -196,9 +200,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/necropolis/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/necropolis/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/necropolis"
 		}
 	},
 	"embalmersPavilion": {
@@ -241,9 +246,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/dungeon/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/dungeon/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/dungeon"
 		}
 	},
 	"shadowApothecary": {
@@ -286,9 +292,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/stronghold/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/stronghold/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/stronghold"
 		}
 	},
 	"shamansYurt": {
@@ -331,9 +338,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/fortress/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/fortress/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/fortress"
 		}
 	},
 	"witchDoctorsHut": {
@@ -376,9 +384,10 @@
 			"event": ""
 		},
 		"graphics": {
-			"image": "ARTIFACT.def:0:5",
-			"scenarioBonus": "ARTIFACT.def:0:5",
-			"map": ""
+			"image": "nh/support-review/faction-carts/conflux/inventory-44.png",
+			"scenarioBonus": "nh/support-review/faction-carts/conflux/inventory-44.png",
+			"map": "",
+			"battleAnimation": "nh/support-review/faction-carts/conflux"
 		}
 	},
 	"elementalSanctuary": {

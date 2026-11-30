@@ -58,8 +58,11 @@ class FactionEquipmentDataTest(unittest.TestCase):
             self.assertEqual(row['battleAnimation'], prefix)
         for item in artifacts.values():
             if item['warMachine'] == 'core:ammoCart':
-                self.assertEqual(item['graphics']['image'], 'ARTIFACT.def:0:5')
-                self.assertNotIn('battleAnimation', item['graphics'])
+                faction = item['manufacturedBy'].removeprefix('core:')
+                prefix = 'nh/support-review/faction-carts/' + faction
+                self.assertEqual(item['graphics']['image'], prefix + '/inventory-44.png')
+                self.assertEqual(item['graphics']['scenarioBonus'], prefix + '/inventory-44.png')
+                self.assertEqual(item['graphics']['battleAnimation'], prefix)
 
     def test_schema_accepts_historical_absence_and_rejects_bad_local_rows(self):
         schema = load('config/schemas/newHorizonsCapabilities.json')

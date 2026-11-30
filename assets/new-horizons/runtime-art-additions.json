@@ -21949,6 +21949,81 @@
         }
       ],
       "approval": "Owner-supplied portrait selected; native crops technically verified; rendered acceptance pending"
+    },
+    {
+      "baselineArchiveSha256": "efcd4433d30bdc91bc4359da4b785592de833a8fc824822420276d92ae18b359",
+      "baselineManifestSha256": "56a95549d6fabab86bc55a135e155dd82388300c9726c8eaa33d157e6fdbed39",
+      "baselineEntriesSha256": "7f4f703c81c42fa309caa580caebf4b5d7b9c5e292c2fcd54c7ae9e18e59a0b8",
+      "baselineCount": 6773,
+      "entryCount": 6800,
+      "newArchiveSha256": "a47d870820636cc5c633037fe43ea7d5fc8288068f06697b7f843432f0572f2b",
+      "resources": [
+        "SPRITES/nh/support-review/faction-carts/castle.json",
+        "SPRITES/nh/support-review/faction-carts/castle/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/castle/prop.png",
+        "SPRITES/nh/support-review/faction-carts/conflux.json",
+        "SPRITES/nh/support-review/faction-carts/conflux/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/conflux/prop.png",
+        "SPRITES/nh/support-review/faction-carts/dungeon.json",
+        "SPRITES/nh/support-review/faction-carts/dungeon/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/dungeon/prop.png",
+        "SPRITES/nh/support-review/faction-carts/fortress.json",
+        "SPRITES/nh/support-review/faction-carts/fortress/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/fortress/prop.png",
+        "SPRITES/nh/support-review/faction-carts/inferno.json",
+        "SPRITES/nh/support-review/faction-carts/inferno/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/inferno/prop.png",
+        "SPRITES/nh/support-review/faction-carts/necropolis.json",
+        "SPRITES/nh/support-review/faction-carts/necropolis/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/necropolis/prop.png",
+        "SPRITES/nh/support-review/faction-carts/rampart.json",
+        "SPRITES/nh/support-review/faction-carts/rampart/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/rampart/prop.png",
+        "SPRITES/nh/support-review/faction-carts/stronghold.json",
+        "SPRITES/nh/support-review/faction-carts/stronghold/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/stronghold/prop.png",
+        "SPRITES/nh/support-review/faction-carts/tower.json",
+        "SPRITES/nh/support-review/faction-carts/tower/inventory-44.png",
+        "SPRITES/nh/support-review/faction-carts/tower/prop.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "supportEquipmentArtwork": [
+        {
+          "resources": [
+            "SPRITES/nh/support-review/faction-carts/castle.json",
+            "SPRITES/nh/support-review/faction-carts/castle/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/castle/prop.png",
+            "SPRITES/nh/support-review/faction-carts/conflux.json",
+            "SPRITES/nh/support-review/faction-carts/conflux/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/conflux/prop.png",
+            "SPRITES/nh/support-review/faction-carts/dungeon.json",
+            "SPRITES/nh/support-review/faction-carts/dungeon/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/dungeon/prop.png",
+            "SPRITES/nh/support-review/faction-carts/fortress.json",
+            "SPRITES/nh/support-review/faction-carts/fortress/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/fortress/prop.png",
+            "SPRITES/nh/support-review/faction-carts/inferno.json",
+            "SPRITES/nh/support-review/faction-carts/inferno/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/inferno/prop.png",
+            "SPRITES/nh/support-review/faction-carts/necropolis.json",
+            "SPRITES/nh/support-review/faction-carts/necropolis/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/necropolis/prop.png",
+            "SPRITES/nh/support-review/faction-carts/rampart.json",
+            "SPRITES/nh/support-review/faction-carts/rampart/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/rampart/prop.png",
+            "SPRITES/nh/support-review/faction-carts/stronghold.json",
+            "SPRITES/nh/support-review/faction-carts/stronghold/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/stronghold/prop.png",
+            "SPRITES/nh/support-review/faction-carts/tower.json",
+            "SPRITES/nh/support-review/faction-carts/tower/inventory-44.png",
+            "SPRITES/nh/support-review/faction-carts/tower/prop.png"
+          ],
+          "selectionRecordSha256": "d49ad605ff03a0595e16eb3486f10c8b015264c46528fe4a15712890cf08c2fd"
+        }
+      ],
+      "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
     }
   ]
 }
