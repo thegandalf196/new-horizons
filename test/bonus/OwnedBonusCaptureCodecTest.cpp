@@ -244,7 +244,7 @@ TEST(OwnedBonusCaptureCodecTest, IdenticalBonusMaskDoesNotAuthorizeAnUnknownWire
 	const auto unknown = static_cast<Version>(static_cast<int32_t>(Version::CURRENT) + 1);
 	const auto mask = capabilities(unknown);
 	EXPECT_EQ(mask, capabilities(Version::CURRENT));
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(mask).version(), Version::CURRENT);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(mask).version(), OwnedBonusCaptureCodec::current().version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(unknown, mask), std::invalid_argument);
 }
 
