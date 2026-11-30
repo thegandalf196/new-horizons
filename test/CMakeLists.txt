@@ -1739,6 +1739,12 @@ add_test(NAME nhHeroPositiveProcPresentationTest COMMAND nhHeroPositiveProcPrese
 add_executable(nhAnimationPhaseStartTest ../client/tests/AnimationPhaseStartTest.cpp)
 add_test(NAME nhAnimationPhaseStartTest COMMAND nhAnimationPhaseStartTest)
 
+add_executable(nhSupportTentArtTest ../client/tests/SupportTentArtTest.cpp ../client/render/SupportTentArt.cpp)
+target_include_directories(nhSupportTentArtTest PRIVATE "${CMAKE_SOURCE_DIR}/client")
+target_compile_features(nhSupportTentArtTest PRIVATE cxx_std_20)
+target_link_libraries(nhSupportTentArtTest PRIVATE vcmi)
+add_test(NAME nhSupportTentArtTest COMMAND nhSupportTentArtTest "${CMAKE_SOURCE_DIR}/config/newHorizonsSupportTents.json")
+
 # Asset-free state checks only; native authority tests retain their TEST profile.
 set_tests_properties(
 	nhHeroDevelopmentNavigationTest nhHeroMasteryDialogStateTest
@@ -1746,7 +1752,7 @@ set_tests_properties(
 	nhBattleStackColorPresentationTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
 	nhBattleEndDispatchTest nhBattleCallbackRegistryTest nhBattleActivationInputDispatchTest
-	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest
+	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest nhSupportTentArtTest
 	PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 10)
 add_executable(nhReleaseUpdatePolicyTest
 	../client/tests/ReleaseUpdatePolicyTest.cpp

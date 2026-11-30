@@ -1,0 +1,517 @@
+{
+ "comment": "Faction First Aid Tent recolour recipe. Applied at load time to the player's installed original First Aid Tent; holds only New Horizons colours, flag placements and emblem references, never original pixels.",
+ "standingFlag": {
+  "top": 150,
+  "bottom": 163,
+  "left": 185,
+  "rightEdge": [
+   [
+    150,
+    205
+   ],
+   [
+    162,
+    205
+   ]
+  ]
+ },
+ "idlePlacements": [
+  [
+   193,
+   152,
+   12,
+   9
+  ],
+  [
+   194,
+   152,
+   10,
+   9
+  ],
+  [
+   195,
+   152,
+   6,
+   8
+  ]
+ ],
+ "deathFlags": [
+  {
+   "top": 161,
+   "bottom": 179,
+   "left": 188,
+   "rightEdge": [
+    [
+     161,
+     199
+    ],
+    [
+     163,
+     202
+    ],
+    [
+     167,
+     204
+    ],
+    [
+     178,
+     204
+    ]
+   ],
+   "emblem": [
+    193,
+    163,
+    10,
+    11
+   ]
+  },
+  {
+   "top": 171,
+   "bottom": 192,
+   "left": 188,
+   "rightEdge": [
+    [
+     171,
+     201
+    ],
+    [
+     177,
+     201
+    ],
+    [
+     181,
+     203
+    ],
+    [
+     191,
+     204
+    ]
+   ],
+   "emblem": [
+    198,
+    175,
+    5,
+    11
+   ]
+  }
+ ],
+ "edgeOnDeathFlags": [
+  {
+   "top": 188,
+   "bottom": 205,
+   "left": 188,
+   "rightEdge": [
+    [
+     188,
+     205
+    ],
+    [
+     195,
+     206
+    ],
+    [
+     204,
+     205
+    ]
+   ]
+  },
+  {
+   "top": 195,
+   "bottom": 214,
+   "left": 188,
+   "rightEdge": [
+    [
+     195,
+     209
+    ],
+    [
+     204,
+     208
+    ],
+    [
+     213,
+     206
+    ]
+   ]
+  },
+  {
+   "top": 200,
+   "bottom": 218,
+   "left": 188,
+   "rightEdge": [
+    [
+     200,
+     211
+    ],
+    [
+     208,
+     210
+    ],
+    [
+     217,
+     209
+    ]
+   ]
+  },
+  {
+   "top": 202,
+   "bottom": 220,
+   "left": 188,
+   "rightEdge": [
+    [
+     202,
+     212
+    ],
+    [
+     210,
+     212
+    ],
+    [
+     219,
+     210
+    ]
+   ]
+  }
+ ],
+ "deathSlope": 0.36,
+ "factions": {
+  "castle": {
+   "clothMid": [
+    154,
+    153,
+    137
+   ],
+   "clothLight": [
+    248,
+    237,
+    200
+   ],
+   "trim": [
+    42,
+    66,
+    102
+   ],
+   "flag": [
+    39,
+    57,
+    86
+   ],
+   "inkLow": [
+    101,
+    75,
+    40
+   ],
+   "inkHigh": [
+    230,
+    185,
+    100
+   ],
+   "keepIvoryCloth": true,
+   "emblem": "nh/support-review/faction-tents/castle/emblem.png"
+  },
+  "rampart": {
+   "clothMid": [
+    84,
+    119,
+    67
+   ],
+   "clothLight": [
+    168,
+    194,
+    127
+   ],
+   "trim": [
+    58,
+    76,
+    39
+   ],
+   "flag": [
+    38,
+    73,
+    38
+   ],
+   "inkLow": [
+    100,
+    81,
+    45
+   ],
+   "inkHigh": [
+    220,
+    192,
+    112
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/rampart/emblem.png"
+  },
+  "tower": {
+   "clothMid": [
+    76,
+    132,
+    127
+   ],
+   "clothLight": [
+    155,
+    215,
+    203
+   ],
+   "trim": [
+    54,
+    78,
+    95
+   ],
+   "flag": [
+    27,
+    82,
+    91
+   ],
+   "inkLow": [
+    84,
+    117,
+    131
+   ],
+   "inkHigh": [
+    197,
+    219,
+    225
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/tower/emblem.png"
+  },
+  "inferno": {
+   "clothMid": [
+    138,
+    58,
+    43
+   ],
+   "clothLight": [
+    223,
+    123,
+    75
+   ],
+   "trim": [
+    76,
+    44,
+    26
+   ],
+   "flag": [
+    113,
+    36,
+    27
+   ],
+   "inkLow": [
+    108,
+    61,
+    36
+   ],
+   "inkHigh": [
+    227,
+    177,
+    102
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/inferno/emblem.png"
+  },
+  "necropolis": {
+   "clothMid": [
+    57,
+    60,
+    64
+   ],
+   "clothLight": [
+    113,
+    118,
+    122
+   ],
+   "trim": [
+    120,
+    104,
+    78
+   ],
+   "flag": [
+    37,
+    40,
+    42
+   ],
+   "inkLow": [
+    102,
+    99,
+    87
+   ],
+   "inkHigh": [
+    223,
+    217,
+    190
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/necropolis/emblem.png"
+  },
+  "dungeon": {
+   "clothMid": [
+    113,
+    97,
+    123
+   ],
+   "clothLight": [
+    204,
+    186,
+    210
+   ],
+   "trim": [
+    103,
+    87,
+    72
+   ],
+   "flag": [
+    65,
+    43,
+    89
+   ],
+   "inkLow": [
+    102,
+    75,
+    109
+   ],
+   "inkHigh": [
+    211,
+    172,
+    214
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/dungeon/emblem.png"
+  },
+  "stronghold": {
+   "clothMid": [
+    142,
+    103,
+    58
+   ],
+   "clothLight": [
+    223,
+    185,
+    111
+   ],
+   "trim": [
+    114,
+    56,
+    38
+   ],
+   "flag": [
+    113,
+    68,
+    35
+   ],
+   "inkLow": [
+    107,
+    71,
+    40
+   ],
+   "inkHigh": [
+    222,
+    192,
+    137
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/stronghold/emblem.png"
+  },
+  "fortress": {
+   "clothMid": [
+    113,
+    113,
+    69
+   ],
+   "clothLight": [
+    197,
+    188,
+    127
+   ],
+   "trim": [
+    73,
+    71,
+    38
+   ],
+   "flag": [
+    79,
+    81,
+    45
+   ],
+   "inkLow": [
+    96,
+    85,
+    50
+   ],
+   "inkHigh": [
+    206,
+    191,
+    124
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/fortress/emblem.png"
+  },
+  "conflux": {
+   "clothMid": [
+    76,
+    132,
+    127
+   ],
+   "clothLight": [
+    155,
+    215,
+    203
+   ],
+   "trim": [
+    95,
+    77,
+    79
+   ],
+   "flag": [
+    56,
+    48,
+    61
+   ],
+   "inkLow": [
+    112,
+    91,
+    92
+   ],
+   "inkHigh": [
+    226,
+    206,
+    184
+   ],
+   "keepIvoryCloth": false,
+   "emblem": "nh/support-review/faction-tents/conflux/emblem.png",
+   "panels": [
+    [
+     154,
+     80,
+     69
+    ],
+    [
+     167,
+     110,
+     64
+    ],
+    [
+     170,
+     141,
+     77
+    ],
+    [
+     101,
+     136,
+     78
+    ],
+    [
+     75,
+     120,
+     153
+    ],
+    [
+     129,
+     98,
+     146
+    ]
+   ]
+  }
+ }
+}

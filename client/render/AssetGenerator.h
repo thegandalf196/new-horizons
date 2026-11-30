@@ -23,6 +23,8 @@ class PlayerColor;
 
 class ISharedImage;
 class CanvasImage;
+class IImage;
+namespace supportTentArt { struct Pixels; }
 
 class AssetGenerator
 {
@@ -131,6 +133,9 @@ private:
 	void registerCreaturePanelAssets();
 	void registerSupportTentAssets();
 	CanvasPtr createOriginalDefFrameImage(const AnimationPath & animation, int group, int frame) const;
+	CanvasPtr createSupportTentFrame(const std::string & faction, int group, int frame) const;
+	CanvasPtr copyPixels(const supportTentArt::Pixels & pixels) const;
+	CanvasPtr copyImage(const std::shared_ptr<IImage> & image) const;
 	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false) const;
 	CanvasPtr createCreatureInitiativeIcon() const;
 	enum class CreatureStatGlyph { RETALIATIONS, PHYSICAL_RESISTANCE, MAGICAL_RESISTANCE };
