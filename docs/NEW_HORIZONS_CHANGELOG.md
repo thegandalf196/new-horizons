@@ -17,6 +17,10 @@ Conflux heroes receive revised specialties and starting profiles.
 - Earthshaper, Stonecaller, Undertow, Rising Tide and Living Inferno receive their accepted scaling. Prismatic Screen, Prismatic Vanguard and Emberbrand use their accepted coefficients.
 - Kalt starts with Magma Weapons, Fiur with Pursuit, Inteus with Elemental Conduit, Ciele with Cryomancer, Brissa with Stormcaller, Gelare with Scholar and Grindan with Supervisor.
 - Brissa starts with Lightning Bolt, Ciele with Ice Bolt, Labetha with Earthquake, Inteus with Fireball and Aenain with Regeneration.
+- The attack preview includes Storm Herald's chained shots.
+- Quicksand holds a stack only when it enters the Quicksand. Waiting, defending, shooting or casting while standing in it no longer holds the stack again.
+- When a stack's turn starts with an effect such as Fire Wall damage, the stack receives control only after that effect resolves. A stack the effect destroys does not take the turn.
+- Saves use format 1176. Supported older saves retain their captured specialties and start the new Conflux progression at zero.
 
 ## 0.94.0-beta.10
 

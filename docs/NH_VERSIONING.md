@@ -5,7 +5,7 @@ The single product/module authoring value is [config/newHorizonsVersion.json](..
 Current source metadata targets **0.94.0-beta.11**. Each release tag
 identifies its own source revision.
 
-The current writer is **1174** and the minimum accepted save format remains **1164**. Existing
+The current writer is **1176** and the minimum accepted save format remains **1164**. Existing
 supported saves retain their captured rules. Starting spellbooks and perks apply to fresh
 heroes. Earlier save formats are rejected without conversion
 or modification. See the
