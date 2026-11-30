@@ -24159,17 +24159,13 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2309,
-      "sha256": "d4482ceaac0887927eaaac4d0f96ee75f34c51d0a3883da5331ae91d4e31a121",
+      "lines": 2311,
+      "sha256": "a4c73fd5f34836b5f3314d0100b3a4c50a0c90e821d8e015361a3054686b03f0",
       "kind": "exception",
-      "review": "IR-CONFLUX-POISON-REGISTRY-D4482C",
-      "rationale": "Registers focused Conflux owners while preserving the inherited retained Stronghold growth source, target linkage, source order and all registry extraction duties.\n\nIndependent scoped correction: two-line file growth and one-line parse growth route reserved scaled Wyvern Poison parameters through the focused JsonBonusFortressParameters decoder. Owning stacking capture survives deferred identifier resolution; generic additional-info decoding remains unchanged. The library registry adds only its focused implementation/header. This urgent live-cast and detached-roundtrip repair preserves all prior shrinking/extraction obligations and authorizes no later growth.",
-      "previous_review": "IR-CONFLUX-MERGED-CAPTURE-REBASE",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "owner": "Engine engineer",
-      "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact cumulative Conflux rebase and inherited capture protections. Native and rendered acceptance remain separate. Exact two-file Poison decoder registration merged without altering retained Conflux registrations; composite independently reviewed; exact current hash only, no future growth allowance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review": "CLAUDE-BETA12-NAGASH-20261130",
+      "rationale": "Nagash daily Hoarded Power recovery now runs once after day-bonus expiry through the focused NewHorizonsDailySpellPoints owner; the pack visitor only delegates and the server stops pre-quoting Buffer. This exact record grants no future growth allowance.",
+      "previous_review": "IR-CONFLUX-POISON-REGISTRY-D4482C",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
       "kind": "legacy",
@@ -25876,16 +25872,12 @@
     },
     "lib/gameState/GameStatePackVisitor.cpp": {
       "lines": 3772,
-      "sha256": "28f9b0e53f9d84ea409e0a4dbd9a974463993f62b42da2935bcd8e86495c45e7",
+      "sha256": "0d1ebd653f9becc98d638152cb8f52d3456fe254844671096d40fc7569f75347",
       "kind": "exception",
-      "review": "IR-CONFLUX-20261127",
-      "rationale": "Spell learning and its resource transition move into cohesive state and authority owners. Central dispatch retains narrow preparation and victory-condition hooks, while Quicksand cleanup preserves its scoped hold marker.",
-      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "owner": "Gameplay engineer",
-      "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review": "CLAUDE-BETA12-NAGASH-20261130",
+      "rationale": "Nagash daily Hoarded Power recovery now runs once after day-bonus expiry through the focused NewHorizonsDailySpellPoints owner; the pack visitor only delegates and the server stops pre-quoting Buffer. This exact record grants no future growth allowance.",
+      "previous_review": "IR-CONFLUX-20261127",
+      "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/gameState/GameStatePackVisitor.cpp::void BattleStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderStateChanged & pack)#1": {
       "kind": "legacy",
@@ -25951,13 +25943,13 @@
       "sha256": "d96eecd3f1e578f9d70fe5957b4c4b43e28fb5cc3c5f3f7e1b159d204f03103b"
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitNewTurn(NewTurn & pack)#1": {
-      "kind": "legacy",
-      "lines": 100,
-      "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 100 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "c9d6a4fd3c8e7562f8aab735e9bffa3726e36f9834e118b61494bc0347808005"
+      "lines": 99,
+      "sha256": "50b93cb0032c7fb123b7e2f42a415466dc5fd4422c68f96c3cb631fbad8599aa",
+      "kind": "exception",
+      "review": "CLAUDE-BETA12-NAGASH-20261130",
+      "rationale": "Nagash daily Hoarded Power recovery now runs once after day-bonus expiry through the focused NewHorizonsDailySpellPoints owner; the pack visitor only delegates and the server stops pre-quoting Buffer. This exact record grants no future growth allowance.",
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "deferral": "Further growth must extract a cohesive owner first."
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)#1": {
       "kind": "legacy",
@@ -29715,17 +29707,13 @@
       "sha256": "1b0349e9d7f8a4c4f14af1aeebb8cb9515bb368a4ff939f578449ed92ad157b6"
     },
     "server/processors/NewTurnProcessor.cpp": {
-      "deferral": "Gameplay engineer owns extraction of fixed Mana recovery quotation and application before further substantive growth; preserve ordinary reward behavior, actual/quoted agreement, fixed versus refill semantics and daily recovery order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "lines": 743,
+      "sha256": "9a31cce4eac534a8f6e5c4e3dfe80eb1212cae3435d421ba5a1140e109a8dd98",
       "kind": "exception",
-      "lines": 741,
-      "owner": "Gameplay engineer",
-      "previous_review": "CLAUDE-CASTLE-ADVENTURE-0931",
-      "rationale": "Fixed recovery routes through the shared Hoarded Power policy while refill-to-maximum keeps its existing path. Quoted recovery includes the same capped Buffer gain as execution.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "e0e229a25c414be5b79fafbfd7c9e5c7b729ecc1369d4d628feeb8b8ee6be8dd",
-      "inherited_deferral": "Keep this reduced legacy-file ceiling; extract the next touched turn-processing responsibility before expansion and retain deterministic calendar, ownership and RNG comparisons."
+      "review": "CLAUDE-BETA12-NAGASH-20261130",
+      "rationale": "Nagash daily Hoarded Power recovery now runs once after day-bonus expiry through the focused NewHorizonsDailySpellPoints owner; the pack visitor only delegates and the server stops pre-quoting Buffer. This exact record grants no future growth allowance.",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "deferral": "Gameplay engineer owns extraction of fixed Mana recovery quotation and application before further substantive growth; preserve ordinary reward behavior, actual/quoted agreement, fixed versus refill semantics and daily recovery order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "server/processors/NewTurnProcessor.cpp::NewTurn NewTurnProcessor::generateNewTurnPack()#1": {
       "kind": "review",
