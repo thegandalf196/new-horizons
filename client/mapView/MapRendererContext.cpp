@@ -151,10 +151,16 @@ int MapRendererBaseContext::attackedMonsterDirection(const CGObjectInstance * wa
 	if(wanderingMonster->ID != Obj::MONSTER)
 		return -1;
 
-	for(const auto & battle : GAME->interface()->cb->getActiveBattles())
-		if(wanderingMonster->pos == battle.second->getBattle()->getLocation())
-			return battle.second->getBattle()->getSideHero(BattleSide::ATTACKER)->moveDir;
-
+	for(const auto & [battleID, battle] : GAME->interface()->cb->getActiveBattles())
+	{
+		if(wanderingMonster->pos != battle->getBattle()->getLocation())
+			continue;
+		if(const auto * attacker = battle->getBattle()->getSideHero(BattleSide::ATTACKER))
+			return attacker->moveDir;
+		static std::once_flag reported; // monster fights always have an attacking hero; report a broken listing once
+		std::call_once(reported, [id = battleID]() { logGlobal->error("Active battle %d at a monster has no attacking hero", id.getNum()); });
+		return -1;
+	}
 	return -1;
 }
 

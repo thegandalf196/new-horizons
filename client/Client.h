@@ -16,6 +16,7 @@
 #include "../lib/callback/CGameInfoCallback.h"
 #include "../lib/ConditionalWait.h"
 #include "../lib/ResourceSet.h"
+#include "BattleCallbackRegistry.h"
 #include "InitialAutofightTask.h"
 
 
@@ -125,6 +126,8 @@ struct ClientSession
 	std::map<PlayerColor, std::shared_ptr<CBattleGameInterface>> battleints;
 	std::map<PlayerColor, std::vector<std::shared_ptr<IBattleEventsReceiver>>> additionalBattleInts;
 	std::map<PlayerColor, std::shared_ptr<CBattleCallback>> battleCallbacks;
+	/// Every callback each ongoing battle was started on; battleFinished ends exactly these.
+	BattleCallbackRegistry<BattleID, CBattleCallback> battleRegistrations;
 	std::map<PlayerColor, std::shared_ptr<CPlayerEnvironment>> playerEnvironments;
 	std::set<PlayerColor> advInterfaceReadySent;
 };
@@ -222,4 +225,5 @@ private:
 	std::shared_ptr<InitialAutofightTask> initialAutofight = std::make_shared<InitialAutofightTask>();
 	void applyClientPacket(CPackForClient & pack, ClientPacketReceiveSession * receive);
 	std::optional<PlayerColor> findPlayerColorForSpectatorInterface() const;
+	void retireStaleBattleRegistrations(const BattleID & battleID);
 };

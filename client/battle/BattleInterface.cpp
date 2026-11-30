@@ -749,7 +749,8 @@ BattleInterface::~BattleInterface()
 		trace.ordinal = heroCueTraceOrdinal;
 		heroPositiveProcPresentation::trace(trace, "teardown");
 	}
-	CPlayerInterface::battleInt = nullptr;
+	// battleInt never owns an interface being destroyed; clearing it here would release a successor.
+	logGlobal->debug("Battle interface for battle %d released; %d battle windows open", battleID.getNum(), ENGINE->windows().findWindows<BattleWindow>().size());
 
 	if (adventureInt)
 		adventureInt->onAudioResumed();
@@ -988,18 +989,15 @@ void BattleInterface::battleFinished(const BattleResult& br, QueryID queryID)
 	ENGINE->cursor().set(Cursor::Map::POINTER);
 	curInt->waitWhileDialog();
 
-	if(settings["session"]["spectate"].Bool() && settings["session"]["spectate-skip-battle-result"].Bool())
-	{
+	const bool spectatorSkipsResult = settings["session"]["spectate"].Bool() && settings["session"]["spectate-skip-battle-result"].Bool();
+	if(spectatorSkipsResult)
 		sendBattleResultReply(0, queryID, [this](int selection, QueryID query)
 		{
 			curInt->cb->selectionMade(selection, query);
 		});
-		windowObject->close();
-		return;
-	}
 
-	// a replay has nothing to ask, so the result window is skipped like every other dialog
-	if(GAME->server().isReplayActive())
+	// Without a result window (spectator, or a replay with nothing to ask) the interface retires here.
+	if(spectatorSkipsResult || GAME->server().isReplayActive())
 	{
 		windowObject->close();
 		CPlayerInterface::battleInt.reset();

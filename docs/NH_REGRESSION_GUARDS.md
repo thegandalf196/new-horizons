@@ -29,6 +29,18 @@ the adventure map and normal Quit; both sides emitted one terminal AI summary.
 That authored fixture had loader diagnostics and did not reproduce the reported
 slow fight. Windows, restart and broader interaction acceptance remain separate.
 
+A battle callback lists the game state's raw `BattleInfo`, which is freed when
+`BattleEnded` is applied. `CClient::battleStarted` records every callback it
+registers a battle on, including the spectator interface's own adventure
+callback, in `BattleCallbackRegistry`; `battleFinished` ends exactly that record.
+An all-AI GUI game once left the battle on the spectator callback, and the
+defeated monster's fade-out then read the freed battle in
+`attackedMonsterDirection` (exit 139). A callback still listing a finished battle
+is logged as "still listed" and ended. `nhBattleCallbackRegistryTest` covers the
+registry. The GUI witnesses are an all-AI `--testmap` fight against neutrals and
+a human game watching an AI fight neutrals in sight: no crash and no "still
+listed" line.
+
 Generated user Maps must remain refreshable after initialization and resolve through the core resource origin before map/header loading, without losing user-map override precedence. Retain `GeneratedMapCreatedAfterInitializationIsRefreshable` and `LateGeneratedUserMapHasCoreOriginAndLoadsHeader`; these filesystem fixtures do not establish rendered Battle Only Begin acceptance.
 
 ## Gameplay and forecast integrity

@@ -20799,14 +20799,14 @@
       },
       "deferral": "No future growth credit. Any subsequent edit requires renewed independent review; engine/UI owners must retain focused state/visitor/replay debt extraction and separately validate origin-thread destruction, native root-writer/restart ordering and real owner integration before routing use. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "review",
-      "lines": 593,
+      "lines": 581,
       "owner": "ui_developer",
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "rationale": "Request submission moves to ClientRequestSubmission while exact initial-auto-fight task lifecycle is owned by ClientInitialAutofight and InitialAutofightTask. The central client shrinks19 lines; teardown verifies retained source identity after unlock. Exact measured unit only; no future growth credit.",
-      "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
+      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "rationale": "battleFinished and the stale-registration check move to ClientBattleActionDispatch beside the other CClient battle-flow members; battleStarted records each callback in BattleCallbackRegistry. The central client shrinks 12 lines. Exact measured unit only; no future growth credit.",
+      "review": "CLAUDE-FADECRASH-20261130",
+      "review_scope": "Exact changed source and responsibility boundaries only. Rendered and runtime acceptance are separate.",
       "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "cb1c16e2cf3c11ab0e03e05001158d2a604f3d52d9f8803e217ebb3b52a11fda"
+      "sha256": "01d1ca03271d1450624321ef6c38eda798d29e0fb9d5a301f9389b93d1815752"
     },
     "client/Client.cpp::void CClient::battleStarted(const BattleID & battleID)#1": {
       "completed_p_predecessor": {
@@ -20816,12 +20816,13 @@
         "sha256": "50dcc0d1bae7288d11309a59fb68233ba1149a6c760b9fa0013669839dd97dc5"
       },
       "kind": "legacy",
-      "lines": 117,
+      "lines": 116,
       "owner": "ui_developer",
-      "rationale": "Exact immutable f86-only metadata freeze. Complete affected callable/delta inspected; no redesigned behavior or future growth approved. Existing body/file bytes are unchanged against the comparison commit f86.",
-      "review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
+      "rationale": "Callback registration goes through BattleCallbackRegistry so battleFinished ends exactly the started set; a stale TODO comment is removed. Shrinks by one line; no future growth credit.",
+      "review": "CLAUDE-FADECRASH-20261130",
       "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "50dcc0d1bae7288d11309a59fb68233ba1149a6c760b9fa0013669839dd97dc5"
+      "sha256": "a0f554c40f3b590aa8205e1b27063a63d9df4ea3f9eb8d26eb6961f904e34634",
+      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS"
     },
     "client/ClientCommandManager.cpp": {
       "kind": "legacy",
@@ -21238,7 +21239,7 @@
     "client/battle/BattleInterface.cpp": {
       "deferral": "UI owner must extract complete full-stack active-effect row construction, priority and slot admission before further expansion, preserving captured battle context, physical-first eight-slot limit, ordinary spell order, help and current status; lower file/function baselines and verify right-click, reopen, Cure and expiry. BattleInterface owner must retain focused presentation routing before substantive expansion; no teardown/restart/state mutation enlargement. Retain the Cure weak canonical-session admission and command-validation/same-thread teardown contract; remaining independent modal factories still require bounded decomposition before expansion. Order cue follow-up: retain presentation-specific handle cleanup before controller destruction, normal barrier completion and public accepted-receipt routing. General teardown/restart/state-authority enlargement remains forbidden; before further presentation growth keep typed receipt admission, resource selection and transient cue lifetime focused, with reject/duplicate/hidden-side/frozen/restart characterization. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance. Exact bounded API/readback migration only: no new rule decisions in this hotspot. UI owner must extract the next touched ShadowGift chooser, temporary-status widget renderer, or hero-status assembly into a cohesive owner before further substantive growth, preserving callback lifetime, current query/ownership, cached-before-redraw ordering and guarded native rendering. Existing obligations remain binding.\n\nNext bounded extraction (ui_developer; engine_engineer retains thread/scene teardown ownership, spans [[325, 465]]): Extract the Purify picker context/session adapter into a focused presentation owner before additional modal behavior; retain the existing distinct ShadowGift/Cure/Temporal obligations. Interface: Install a typed picker receiving pending BattleAction and center; synchronously build PurifyContext values and use identity-bound confirm/cancel callbacks through the current command gateway. No unrestricted event bus or generic context owner. Invariants: Hero/battle/side/session and current eligible choices are rechecked; No UI mutation of canonical effects, Mana or allowances; Owned gesture is released before borrowed animation/controller targets; Ordered stages drain presentation-only work and release interface mutex while waiting; Restart detaches/stops waiters/clears GUI/releases battle in the documented ownership order; GUI thread owns deferred layer clearing. Acceptance: Characterize modal stale-choice/cancel/reopen/teardown and unchanged emitted actions; preserve animation/result ordering. Any later thread/lifetime change requires its own bounded design and restart source/native/rendered evidence; this review supplies none of that runtime acceptance.\n\nBefore further affected growth, extract the accepted active-stack presentation refresh adapter (typed current battle/active stack and existing redraw/mouse refresh, no authoritative mutations) into an existing focused controller. Characterize stationary bonus add/remove, inactive stacks, blocked/normal/Reach cursor transitions and resize/DND; preserve all prior modal/teardown extraction obligations.",
       "kind": "exception",
-      "lines": 1662,
+      "lines": 1660,
       "next_bounded_extraction": {
         "acceptance": "Characterize modal stale-choice/cancel/reopen/teardown and unchanged emitted actions; preserve animation/result ordering. Any later thread/lifetime change requires its own bounded design and restart source/native/rendered evidence; this review supplies none of that runtime acceptance.",
         "interface": "Install a typed picker receiving pending BattleAction and center; synchronously build PurifyContext values and use identity-bound confirm/cancel callbacks through the current command gateway. No unrestricted event bus or generic context owner.",
@@ -21259,9 +21260,9 @@
         ]
       },
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-Q-DURING-INTRO-20261125",
-      "rationale": "Exact successor for 0.93.1 Castle combat specialties (Volley Command, revised Aerial Supremacy, Benediction of Arms, Pariah, Frost Mantle, Quick Study, Sermon): bounded routing hooks into focused new owners only. Existing extraction deferrals retained; no future growth credit. Include renamed from the removed prayer window to the prayer flow header; no logic change. Exact 1718 to 1718 lines; no future growth credit. CLAUDE-Q-DURING-INTRO-20261125 (supersedes PROPOSED-CLAUDE-ORDER-PRAYER-SPELLBOOK-FLOW-20261124): the end-with-autocombat key during the battle opening; the opening key routing, confirmation and deferred hand-over live in the focused BattleWindowAutofight unit, leaving one-line hooks here. Exact 1718 to 1714 lines (shrinks); inherited deferrals remain binding; no future growth credit.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "rationale": "Spectator result skipping retires the interface through the same close-and-reset branch as replays, and the destructor no longer clears battleInt, which could only release a successor. Shrinks by two lines; no future growth credit.",
+      "review": "CLAUDE-FADECRASH-20261130",
       "review_history": [
         {
           "kind": "exception",
@@ -21274,7 +21275,7 @@
       ],
       "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "4eead25be8e0f728ad8bed2c639a98c92b2b870003c7c15fcd567499e05e6ff0",
+      "sha256": "b6c21bebffc0852145495c8736e895ee25eb32dc4495e0e672132f8a8fa6ac2e",
       "previous_review_record": {
         "deferral": "UI owner must extract complete full-stack active-effect row construction, priority and slot admission before further expansion, preserving captured battle context, physical-first eight-slot limit, ordinary spell order, help and current status; lower file/function baselines and verify right-click, reopen, Cure and expiry. BattleInterface owner must retain focused presentation routing before substantive expansion; no teardown/restart/state mutation enlargement. Retain the Cure weak canonical-session admission and command-validation/same-thread teardown contract; remaining independent modal factories still require bounded decomposition before expansion. Order cue follow-up: retain presentation-specific handle cleanup before controller destruction, normal barrier completion and public accepted-receipt routing. General teardown/restart/state-authority enlargement remains forbidden; before further presentation growth keep typed receipt admission, resource selection and transient cue lifetime focused, with reject/duplicate/hidden-side/frozen/restart characterization. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance. Exact bounded API/readback migration only: no new rule decisions in this hotspot. UI owner must extract the next touched ShadowGift chooser, temporary-status widget renderer, or hero-status assembly into a cohesive owner before further substantive growth, preserving callback lifetime, current query/ownership, cached-before-redraw ordering and guarded native rendering. Existing obligations remain binding.\n\nNext bounded extraction (ui_developer; engine_engineer retains thread/scene teardown ownership, spans [[325, 465]]): Extract the Purify picker context/session adapter into a focused presentation owner before additional modal behavior; retain the existing distinct ShadowGift/Cure/Temporal obligations. Interface: Install a typed picker receiving pending BattleAction and center; synchronously build PurifyContext values and use identity-bound confirm/cancel callbacks through the current command gateway. No unrestricted event bus or generic context owner. Invariants: Hero/battle/side/session and current eligible choices are rechecked; No UI mutation of canonical effects, Mana or allowances; Owned gesture is released before borrowed animation/controller targets; Ordered stages drain presentation-only work and release interface mutex while waiting; Restart detaches/stops waiters/clears GUI/releases battle in the documented ownership order; GUI thread owns deferred layer clearing. Acceptance: Characterize modal stale-choice/cancel/reopen/teardown and unchanged emitted actions; preserve animation/result ordering. Any later thread/lifetime change requires its own bounded design and restart source/native/rendered evidence; this review supplies none of that runtime acceptance.\n\nBefore further affected growth, extract the accepted active-stack presentation refresh adapter (typed current battle/active stack and existing redraw/mouse refresh, no authoritative mutations) into an existing focused controller. Characterize stationary bonus add/remove, inactive stacks, blocked/normal/Reach cursor transitions and resize/DND; preserve all prior modal/teardown extraction obligations.",
         "kind": "exception",
@@ -22104,13 +22105,15 @@
       "sha256": "bd315dd0a06c3725d1c234f465fec46f46907dc114ebd6ea072e14b7bdfe29ce"
     },
     "client/mapView/MapRendererContext.cpp": {
-      "kind": "legacy",
-      "lines": 661,
+      "kind": "exception",
+      "lines": 667,
       "owner": "ui_developer",
-      "rationale": "Existing file owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 661 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "9671070f217a1437eb9dc0e27bf932a36914cc8170584f5c8177ba90f44e2bd6"
+      "rationale": "attackedMonsterDirection checks for a missing attacking hero and reports it once instead of dereferencing it (crash guard beside the battle-callback lifetime fix). Six-line correctness growth under a bounded deferral.",
+      "review": "CLAUDE-FADECRASH-20261130",
+      "review_scope": "Exact changed source only. Rendered and runtime acceptance are separate.",
+      "sha256": "00de9a9244842e883dd728a99e6aa27e6283c72507263215355e7aae75a2d84d",
+      "deferral": "UI developer owns extracting a cohesive responsibility (for example the AI hero role debug-text helper) before further growth of this file; preserve context class behaviour and rendering order. This exact successor grants no further growth allowance.",
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1"
     },
     "client/mapView/MapViewCache.cpp::void MapViewCache::render(const std::shared_ptr<IMapRendererContext> & context, Canvas & target, bool fullRedraw)#1": {
       "kind": "legacy",

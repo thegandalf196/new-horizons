@@ -1704,6 +1704,8 @@ add_executable(nhBattleActivationInputDispatchTest ../client/tests/BattleActivat
 add_test(NAME nhBattleActivationInputDispatchTest COMMAND nhBattleActivationInputDispatchTest)
 add_executable(nhBattleEndDispatchTest ../client/tests/BattleEndDispatchTest.cpp)
 add_test(NAME nhBattleEndDispatchTest COMMAND nhBattleEndDispatchTest)
+add_executable(nhBattleCallbackRegistryTest ../client/tests/BattleCallbackRegistryTest.cpp)
+add_test(NAME nhBattleCallbackRegistryTest COMMAND nhBattleCallbackRegistryTest)
 add_executable(nhProjectileFlightLifecycleTest ../client/tests/ProjectileFlightLifecycleTest.cpp)
 add_test(NAME nhProjectileFlightLifecycleTest COMMAND nhProjectileFlightLifecycleTest)
 add_executable(nhWindowSceneRedrawTest ../client/tests/WindowSceneRedrawTest.cpp)
@@ -1723,7 +1725,7 @@ set_tests_properties(
 	nhExchangeSecondarySkillSlotsTest nhStackInfoPanelHoverStateTest nhFrozenApplicationFeedbackTest
 	nhBattleStackColorPresentationTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
-	nhBattleEndDispatchTest nhBattleActivationInputDispatchTest
+	nhBattleEndDispatchTest nhBattleCallbackRegistryTest nhBattleActivationInputDispatchTest
 	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest
 	nhCureAfflictionSessionTest
 	PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 10)

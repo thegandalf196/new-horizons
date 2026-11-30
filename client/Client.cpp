@@ -190,6 +190,7 @@ bool CClient::endGame()
 	playerint.clear();
 	battleints.clear();
 	battleCallbacks.clear();
+	battleRegistrations.clear();
 	playerEnvironments.clear();
 
 	//FIXME: gamestate->currentBattles.clear() will use gamestate. So it shoule be callded before gamestate.reset()
@@ -434,7 +435,7 @@ void CClient::battleStarted(const BattleID & battleID)
 	for(auto & battleCb : battleCallbacks)
 	{
 		if(!battleCb.first.isValidPlayer() || battleCb.first == leftSide.color || battleCb.first == rightSide.color)
-			battleCb.second->onBattleStarted(info);
+			battleRegistrations.start(battleID, battleCb.second, info);
 	}
 
 	//If quick combat is not, do not prepare interfaces for battleint
@@ -494,9 +495,8 @@ void CClient::battleStarted(const BattleID & battleID)
 		}
 		else if(settings["session"]["spectate"].Bool() && !settings["session"]["spectate-skip-battle"].Bool())
 		{
-			//TODO: This certainly need improvement
 			auto spectratorInt = std::dynamic_pointer_cast<CPlayerInterface>(playerint[PlayerColor::SPECTATOR]);
-			spectratorInt->cb->onBattleStarted(info);
+			battleRegistrations.start(battleID, std::shared_ptr<CBattleCallback>(spectratorInt->cb), info);
 			CPlayerInterface::battleInt = std::make_shared<BattleInterface>(info->getBattleID(), leftSide.getArmy(), rightSide.getArmy(), leftSide.getHero(), rightSide.getHero(), att, def, spectratorInt);
 		}
 	}
@@ -513,18 +513,6 @@ void CClient::battleStarted(const BattleID & battleID)
 		if(vstd::contains(battleints, tacticianColor))
 			battleints[tacticianColor]->yourTacticPhase(info->battleID, activeDeploymentDistance);
 	}
-}
-
-void CClient::battleFinished(const BattleID & battleID)
-{
-	for(auto side : { BattleSide::ATTACKER, BattleSide::DEFENDER })
-	{
-		if(battleCallbacks.count(gameState().getBattle(battleID)->getSide(side).color))
-			battleCallbacks[gameState().getBattle(battleID)->getSide(side).color]->onBattleEnded(battleID);
-	}
-
-	if(settings["session"]["spectate"].Bool() && !settings["session"]["spectate-skip-battle"].Bool())
-		battleCallbacks[PlayerColor::SPECTATOR]->onBattleEnded(battleID);
 }
 
 void CClient::battleDeploymentPhaseChanged(const BattleID & battleID)
