@@ -21895,6 +21895,35 @@
         }
       ],
       "approval": "Owner-supplied art; provisional selection; no Final owner approval; rendered acceptance pending"
+    },
+    {
+      "baselineArchiveSha256": "d1919175d900dbb135c491fe5df7bfdac605aaa96991ac7431a266188ca95867",
+      "baselineManifestSha256": "c5103b20441e4c3df952eba97ee316e9c01e9766ef0dcb878addabe0538008c9",
+      "baselineEntriesSha256": "081a6b9ebea3a43d9767da52989d717bbc69d1fb577b6ced15c6467befbb2966",
+      "baselineCount": 6767,
+      "entryCount": 6771,
+      "newArchiveSha256": "a75af05ad3cc380e5598085b5e1730ddd4c1b9541d0fe2777fa61f69cf4593ae",
+      "resources": [
+        "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/32.json",
+        "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/44.json",
+        "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-32.png",
+        "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-44.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "hoardedPowerSpecialty": [
+        {
+          "resources": [
+            "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/32.json",
+            "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/44.json",
+            "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-32.png",
+            "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-44.png"
+          ],
+          "selectionRecordSha256": "bde68a8ddfee1aa0832cb946c5a103a71d90b0db3768fde8f77ac8efe8d40ed5"
+        }
+      ],
+      "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
     }
   ]
 }

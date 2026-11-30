@@ -37,7 +37,7 @@
     "ghost-creature-portraits": 2,
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
-    "hero-specialty-icons": 244,
+    "hero-specialty-icons": 248,
     "mage-guild-town-art-and-ui": 87,
     "magi-and-archmagi": 348,
     "mummy-runtime": 102,
@@ -67718,6 +67718,46 @@
       "sha256": "418599715d4d7b2b1d84ad357bbcf5ab8ff1a5580d426c230d8566788db3b411",
       "size": 4730,
       "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/YogStaffbreaker/icon-44.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/32.json",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/NagashHoardedPower/32.json",
+      "size": 103,
+      "sha256": "ce19ed75429bb48a86dda884ff85f07694004d9cd4599f9bf818c6c9ff5e1c0d",
+      "family": "hero-specialty-icons",
+      "origin": "Authored normal group 0 frame 0 animation descriptor",
+      "selection": "Commissioned Hoarded Power draft selected for Nagash specialty review, 2026-11-28",
+      "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/44.json",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/NagashHoardedPower/44.json",
+      "size": 103,
+      "sha256": "76aed94e76025196d681e22f1934350d84035029ee6aafc82925621248b8a4b8",
+      "family": "hero-specialty-icons",
+      "origin": "Authored normal group 0 frame 0 animation descriptor",
+      "selection": "Commissioned Hoarded Power draft selected for Nagash specialty review, 2026-11-28",
+      "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-32.png",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/NagashHoardedPower/icon-32.png",
+      "size": 2180,
+      "sha256": "804fbeae41f96a8ba91dd0bf7ab4acd16782edb1163de97afde32c3a750a3450",
+      "family": "hero-specialty-icons",
+      "origin": "Original built-in imagegen fantasy painting with transparent background, 2026-11-28",
+      "selection": "Commissioned Hoarded Power draft selected for Nagash specialty review, 2026-11-28",
+      "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-44.png",
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/NagashHoardedPower/icon-44.png",
+      "size": 3816,
+      "sha256": "5cc6d8f31c34a7c584a5c9811b4e4f9dc1f1977ff2958bd8d17cb0b152b6ac64",
+      "family": "hero-specialty-icons",
+      "origin": "Original built-in imagegen fantasy painting with transparent background, 2026-11-28",
+      "selection": "Commissioned Hoarded Power draft selected for Nagash specialty review, 2026-11-28",
+      "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending"
     }
   ]
 }

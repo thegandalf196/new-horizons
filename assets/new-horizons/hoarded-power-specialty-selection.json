@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "selection": "Commissioned Hoarded Power draft selected for Nagash specialty review, 2026-11-28",
+  "approval": "Selected provisional runtime review; Final visual approval and rendered acceptance pending",
+  "origin": "Original built-in imagegen fantasy painting with transparent background, 2026-11-28",
+  "hero": "core:nagash",
+  "specialty": "Hoarded Power",
+  "artwork": "newHorizons/heroSpecialties/NagashHoardedPower",
+  "slot": "44x44 and 32x32 transparent RGBA specialty icons, 2px clear border, group 0 frame 0 descriptors",
+  "provenance": {
+    "originalMasterSha256": "26abd648315a6713a41209dea525050c7bacd01377fa21ba6c3b5806bb594629",
+    "generation": "Built-in imagegen, original 1254x1254 RGBA foreground",
+    "export": "Alpha bounding-box crop, premultiplied LANCZOS contain within 40px and 28px, centered with 2px transparent border",
+    "privateMaterials": "Master, exact prompt, raw generation output and review previews retained in private art storage"
+  },
+  "entries": [
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/32.json",
+      "sha256": "ce19ed75429bb48a86dda884ff85f07694004d9cd4599f9bf818c6c9ff5e1c0d",
+      "image": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-32.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/44.json",
+      "sha256": "76aed94e76025196d681e22f1934350d84035029ee6aafc82925621248b8a4b8",
+      "image": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-44.png"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-32.png",
+      "sha256": "804fbeae41f96a8ba91dd0bf7ab4acd16782edb1163de97afde32c3a750a3450",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaBoundingBox": [
+        2,
+        2,
+        30,
+        30
+      ],
+      "sourceMasterSha256": "26abd648315a6713a41209dea525050c7bacd01377fa21ba6c3b5806bb594629"
+    },
+    {
+      "resource": "SPRITES/newHorizons/heroSpecialties/NagashHoardedPower/icon-44.png",
+      "sha256": "5cc6d8f31c34a7c584a5c9811b4e4f9dc1f1977ff2958bd8d17cb0b152b6ac64",
+      "dimensions": [
+        44,
+        44
+      ],
+      "alphaBoundingBox": [
+        2,
+        2,
+        41,
+        42
+      ],
+      "sourceMasterSha256": "26abd648315a6713a41209dea525050c7bacd01377fa21ba6c3b5806bb594629"
+    }
+  ]
+}
