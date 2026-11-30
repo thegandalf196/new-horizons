@@ -299,6 +299,8 @@ inline constexpr std::pair<const char *, const char *> newHorizonsPerkIconBindin
 		{"new-horizons:warMachines.piercingBolts", "NH_perk_piercing_bolts"},
 		{"new-horizons:warMachines.quartermaster", "NH_perk_quartermaster"},
 		{"new-horizons:warMachines.surgeon", "NH_perk_surgeon"},
+		// Stand-in until the Triage perk art is drawn (Codex queue); never a missing icon.
+		{"new-horizons:warMachines.triage", "NH_perk_battlefield_medic"},
 		{"new-horizons:warcasting.arcaneReprisal", "NH_perk_reactive_weave"},
 		{"new-horizons:warcasting.spellward", "NH_perk_spellward"},
 		{"new-horizons:wisdom.sage", "NH_perk_arcane_reservoir"},
