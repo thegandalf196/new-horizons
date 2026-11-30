@@ -29,6 +29,8 @@ namespace supportTentArt { struct Pixels; }
 class AssetGenerator
 {
 public:
+	/// Read a loaded image back as plain RGBA pixels (load-time composition only).
+	static supportTentArt::Pixels readPixels(const std::shared_ptr<IImage> & image);
 	using AnimationLayoutMap = std::map<size_t, std::vector<ImageLocator>>;
 	using CanvasPtr = std::shared_ptr<CanvasImage>;
 	using ImageGenerationFunctor = std::function<CanvasPtr()>;
@@ -136,6 +138,8 @@ private:
 	CanvasPtr createSupportTentFrame(const std::string & faction, int group, int frame) const;
 	CanvasPtr copyPixels(const supportTentArt::Pixels & pixels) const;
 	CanvasPtr copyImage(const std::shared_ptr<IImage> & image) const;
+	CanvasPtr createSupportTentPortrait(const std::string & faction) const;
+	CanvasPtr createSupportTentIcon(const std::string & faction, bool small) const;
 	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false) const;
 	CanvasPtr createCreatureInitiativeIcon() const;
 	enum class CreatureStatGlyph { RETALIATIONS, PHYSICAL_RESISTANCE, MAGICAL_RESISTANCE };

@@ -79,6 +79,9 @@ struct Recipe
 /// Cloth and piping recolour of one original pixel (alpha and shadow excluded).
 RGB tint(const RGB & original, const FactionRecipe & faction);
 
+/// Conflux-style panel colour for a cloth pixel at relative position `u` (0..1) across the cloth.
+RGB panelColour(const RGB & original, const FactionRecipe & faction, double u);
+
 /// Alpha coverage of an emblem master resampled into the given box.
 std::vector<double> emblemCoverage(const Pixels & master, int width, int height, double slope);
 

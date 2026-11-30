@@ -32,9 +32,6 @@ struct TentGroup
 // Holding, hit, defend and death groups of the original First Aid Tent animation.
 constexpr std::array<TentGroup, 4> TENT_GROUPS{{{2, 6, "idle"}, {3, 9, "hit"}, {4, 9, "defend"}, {5, 6, "destroyed"}}};
 
-// The First Aid Tent is creature 147; its portrait frames follow the two-frame portrait header.
-constexpr int TENT_ARTIFACT_FRAME = 6;
-constexpr int TENT_PORTRAIT_FRAME = 149;
 AnimationPath tentAnimation()
 {
 	return AnimationPath::builtin("SMTENT");
@@ -78,7 +75,9 @@ const LoadedRecipe & tentRecipe()
 	return loaded;
 }
 
-supportTentArt::Pixels readPixels(const std::shared_ptr<IImage> & image)
+}
+
+supportTentArt::Pixels AssetGenerator::readPixels(const std::shared_ptr<IImage> & image)
 {
 	const Point size = image->dimensions();
 	supportTentArt::Pixels pixels(size.x, size.y);
@@ -95,6 +94,9 @@ supportTentArt::Pixels readPixels(const std::shared_ptr<IImage> & image)
 		}
 	return pixels;
 }
+
+namespace
+{
 
 std::shared_ptr<IImage> loadTentLayer(int group, int frame, EImageBlitMode layer)
 {
@@ -118,7 +120,7 @@ std::optional<supportTentArt::Pixels> loadEmblem(const std::string & path)
 	const auto image = ENGINE->renderHandler().loadImage(locator);
 	if(!image)
 		return std::nullopt;
-	return readPixels(image);
+	return AssetGenerator::readPixels(image);
 }
 }
 
@@ -129,24 +131,15 @@ void AssetGenerator::registerSupportTentAssets()
 	for(const auto * faction : TENT_FACTIONS)
 	{
 		const std::string base = std::string("nh/support-review/faction-tents/") + faction;
-		imageFiles[ImagePath::builtin(base + "/icons/inventory-44.png")] = [this]()
-		{
-			return createOriginalDefFrameImage(AnimationPath::builtin("ARTIFACT"), 0, TENT_ARTIFACT_FRAME);
-		};
-		imageFiles[ImagePath::builtin(base + "/icons/small-32.png")] = [this]()
-		{
-			return createOriginalDefFrameImage(AnimationPath::builtin("CPRSMALL"), 0, TENT_PORTRAIT_FRAME);
-		};
-		imageFiles[ImagePath::builtin(base + "/icons/portrait-58x64.png")] = [this]()
-		{
-			return createOriginalDefFrameImage(AnimationPath::builtin("TWCRPORT"), 0, TENT_PORTRAIT_FRAME);
-		};
+		const std::string key = faction;
+		imageFiles[ImagePath::builtin(base + "/icons/inventory-44.png")] = [this, key](){ return createSupportTentIcon(key, false); };
+		imageFiles[ImagePath::builtin(base + "/icons/small-32.png")] = [this, key](){ return createSupportTentIcon(key, true); };
+		imageFiles[ImagePath::builtin(base + "/icons/portrait-58x64.png")] = [this, key](){ return createSupportTentPortrait(key); };
 
 		AnimationLayoutMap layout;
 		for(const auto & group : TENT_GROUPS)
 			for(int frame = 0; frame < group.frames; ++frame)
 			{
-				const std::string key = faction;
 				imageFiles[ImagePath::builtin(framePath(base, group, frame))] = [this, key, group, frame]()
 				{
 					return createSupportTentFrame(key, group.group, frame);

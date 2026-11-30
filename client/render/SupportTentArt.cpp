@@ -438,6 +438,18 @@ RGB tint(const RGB & original, const FactionRecipe & faction)
 	return original;
 }
 
+RGB panelColour(const RGB & original, const FactionRecipe & faction, double u)
+{
+	if(faction.panels.empty() || isPiping(original) || !isNeutralCloth(original))
+		return isPiping(original) ? tint(original, faction) : original;
+	const int panels = static_cast<int>(faction.panels.size());
+	const int side = std::min(static_cast<int>(std::clamp(u, 0.0, 0.999) * panels), panels - 1);
+	const auto & c = faction.panels[side];
+	const std::array<double, 3> light{c[0] + (238 - c[0]) * 0.64, c[1] + (223 - c[1]) * 0.64, c[2] + (202 - c[2]) * 0.64};
+	const auto dye = shade(luma(original), tones(c, light));
+	return {clampByte(dye[0]), clampByte(dye[1]), clampByte(dye[2])};
+}
+
 std::vector<double> emblemCoverage(const Pixels & master, int width, int height, double slope)
 {
 	std::vector<double> result(static_cast<size_t>(width) * height, 0);

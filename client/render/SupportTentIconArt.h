@@ -1,0 +1,48 @@
+/*
+ * Faction First Aid Tent icons, part of VCMI / New Horizons.
+ * Authors: listed in AUTHORS; GNU General Public License v2.0 or later.
+ * See license.txt for the complete license.
+ */
+#pragma once
+
+#include "SupportTentArt.h"
+
+/// Pure steps for the faction Tent icons, composed at load time from the player's
+/// installed original portraits; only our colours, polygon and emblems are data.
+namespace supportTentIconArt
+{
+using supportTentArt::Pixels;
+
+struct FlagBox
+{
+	int left = 0;
+	int top = 0;
+	int width = 0;
+	int height = 0;
+};
+
+/// Per-pixel consensus of one faction's creature portraits: the scenery shared by most of them.
+/// `support` receives the share of portraits agreeing with each consensus pixel.
+Pixels consensusBackdrop(const std::vector<Pixels> & portraits, std::vector<double> & support);
+
+/// Bilinear resample of `source` by `scale`, cropped to the box at (x, y).
+Pixels scaledCrop(const Pixels & source, double scale, int x, int y, int width, int height);
+
+/// Continue each row's scenery across masked runs by mirroring the nearest unmasked side.
+void mirrorFill(Pixels & image, const std::vector<uint8_t> & fill);
+
+/// Silhouette of the Tent in its original portrait: where it differs from the neutral scenery,
+/// joined with a recipe polygon and recipe pole box.
+std::vector<uint8_t> tentSilhouette(const Pixels & tent, const Pixels & neutralBackdrop,
+	const std::vector<std::array<int, 2>> & polygon, const FlagBox & pole);
+
+/// Recolour the Tent pixels (cloth, piping, Conflux panels) inside `mask`.
+void recolourTent(Pixels & image, const std::vector<uint8_t> & mask, const supportTentArt::FactionRecipe & faction);
+
+/// Paint the faction flag and emblem into the flag box (outermost pixels keep the stock pole edge).
+void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction,
+	const std::optional<Pixels> & emblem);
+
+/// Composite the recoloured Tent pixels over a finished backdrop; Tent pixels are never filled or blurred.
+Pixels composite(const Pixels & backdrop, const Pixels & tent, const std::vector<uint8_t> & mask);
+}
