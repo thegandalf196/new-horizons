@@ -25,17 +25,20 @@ public:
 class ActivationInputReadyTest : public BattleTestFixture
 {
 protected:
-	BattleSetActiveStack prepare()
+	/// startBattle() only applies BattleStart; no unit is active until the
+	/// first round begins, so start combat before preparing its actor's input.
+	void prepare(BattleSetActiveStack & pack)
 	{
 		startGame();
 		startBattle();
-		BattleSetActiveStack pack;
+		ASSERT_NO_FATAL_FAILURE(beginCombat());
+		const auto * actor = battle()->battleActiveUnit();
+		ASSERT_NE(actor, nullptr) << "combat started without an active unit";
 		pack.battleID = battle()->getBattleID();
-		pack.stack = battle()->battleActiveUnit()->unitId();
+		pack.stack = actor->unitId();
 		pack.reason = BattleUnitTurnReason::TURN_QUEUE;
 		pack.preparingActivation = true;
 		gameState()->apply(pack);
-		return pack;
 	}
 
 	BattleSetActiveStack ready(const BattleSetActiveStack & prepared) const
@@ -135,7 +138,8 @@ TEST(ActivationInputReadyProtocolTest, FileConnectionAndReplayRejectReservedEqui
 
 TEST_F(ActivationInputReadyTest, ReadyAndDuplicateDoNotRepeatActivationOrChangeItsActor)
 {
-	const auto prepared = prepare();
+	BattleSetActiveStack prepared;
+	ASSERT_NO_FATAL_FAILURE(prepare(prepared));
 	const auto serial = battle()->getActivationSerial();
 	const auto * actor = battle()->battleGetUnitByID(prepared.stack);
 	const auto health = actor->getAvailableHealth();
@@ -153,7 +157,8 @@ TEST_F(ActivationInputReadyTest, ReadyAndDuplicateDoNotRepeatActivationOrChangeI
 
 TEST_F(ActivationInputReadyTest, StaleAndMismatchedReadyLeavePendingStateIntact)
 {
-	const auto prepared = prepare();
+	BattleSetActiveStack prepared;
+	ASSERT_NO_FATAL_FAILURE(prepare(prepared));
 	const auto serial = battle()->getActivationSerial();
 	auto completed = ready(prepared);
 	++completed.readyActivationSerial;
@@ -170,7 +175,8 @@ TEST_F(ActivationInputReadyTest, StaleAndMismatchedReadyLeavePendingStateIntact)
 
 TEST_F(ActivationInputReadyTest, PendingSnapshotKeepsExactlyOneInputCompletion)
 {
-	const auto prepared = prepare();
+	BattleSetActiveStack prepared;
+	ASSERT_NO_FATAL_FAILURE(prepare(prepared));
 	auto completed = ready(prepared);
 	CGameState restoredWorld;
 	restoredWorld.preInit(LIBRARY);
@@ -201,7 +207,8 @@ TEST_F(ActivationInputReadyTest, PendingSnapshotKeepsExactlyOneInputCompletion)
 
 TEST_F(ActivationInputReadyTest, DeadPreparationCannotReleaseInputOrBlockNextActor)
 {
-	auto prepared = prepare();
+	BattleSetActiveStack prepared;
+	ASSERT_NO_FATAL_FAILURE(prepare(prepared));
 	const auto stale = ready(prepared);
 	BattleUnitsChanged remove;
 	remove.battleID = prepared.battleID;
@@ -221,7 +228,8 @@ TEST_F(ActivationInputReadyTest, DeadPreparationCannotReleaseInputOrBlockNextAct
 
 TEST_F(ActivationInputReadyTest, HistoricalBattleSnapshotDefaultsReadinessToIdle)
 {
-	const auto prepared = prepare();
+	BattleSetActiveStack prepared;
+	ASSERT_NO_FATAL_FAILURE(prepare(prepared));
 	auto completed = ready(prepared);
 	gameState()->apply(completed);
 	constexpr auto version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
