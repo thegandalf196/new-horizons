@@ -52,6 +52,11 @@ def configure(args):
         '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
         '-DCMAKE_C_COMPILER_LAUNCHER=sccache',
         '-DCMAKE_CXX_COMPILER_LAUNCHER=sccache',
+        # Release packages only: whole-program optimisation (MSVC /GL with /LTCG for
+        # executables, DLLs and static libraries). The Windows tests workflow
+        # configures the same preset directly and keeps its faster compile.
+        '-DCMAKE_POLICY_DEFAULT_CMP0069=NEW',
+        '-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON',
     ]
     return subprocess.run(command, check=False).returncode
 

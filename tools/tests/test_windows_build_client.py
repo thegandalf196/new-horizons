@@ -125,6 +125,7 @@ class WindowsBuildClientTest(unittest.TestCase):
                     '-DENABLE_NH_ART_CACHE_REGRESSION=ON', '-DENABLE_NH_PREVIEW_SURFACE_REGRESSION=ON',
                     '-DENABLE_NH_SDL3_OUTLINE_REGRESSION=ON', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
                     '-DCMAKE_C_COMPILER_LAUNCHER=sccache', '-DCMAKE_CXX_COMPILER_LAUNCHER=sccache',
+                    '-DCMAKE_POLICY_DEFAULT_CMP0069=NEW', '-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON',
                 ], check=False)
 
     def test_external_cmake_and_paths_with_spaces_preserve_environment_and_exit_status(self):
