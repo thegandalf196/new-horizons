@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Faction equipment declarations/captured shop schema; native behavior is separate."""
 import copy
+import re
 import json
 from pathlib import Path
 import unittest
@@ -90,6 +91,32 @@ class FactionEquipmentDataTest(unittest.TestCase):
         for key, item in load('Mods/new-horizons/Content/' + ART_PATH).items():
             with self.subTest(artifact=key):
                 validator.validate(item)
+
+    def test_every_tent_battle_animation_has_a_generated_layout_with_a_death_group(self):
+        # A Tent stack whose animation does not resolve has no death group, and the
+        # battle interface rejects it when the battle opens (Beta 12 rendered check).
+        source = (ROOT / 'client/render/AssetGeneratorSupportTents.cpp').read_text()
+        factions = re.search(r'TENT_FACTIONS\{(.*?)\}', source, re.S).group(1)
+        self.assertEqual(re.findall(r'"([a-z]+)"', factions), list(FACTIONS))
+        self.assertIn('std::string("nh/support-review/faction-tents/") + faction', source)
+        # RenderHandler::getAnimationLayout looks generated layouts up as SPRITES/<path>.
+        self.assertIn('animationFiles[AnimationPath::builtin("SPRITES/" + base)]', source)
+        for backend in ('clientsdl2', 'clientsdl3'):
+            handler = (ROOT / backend / 'render/RenderHandler.cpp').read_text()
+            self.assertIn('AnimationPath::builtin(scaledSpritesPath.at(scalingFactor) + pathString)', handler)
+        table = re.search(r'TENT_GROUP\w*\{\{(.*?)\}\};', source, re.S).group(1)
+        frames = {int(group): int(count) for group, count in re.findall(r'\{(\d+), (\d+)', table)}
+        # Holding, hit, defend and death groups of the original First Aid Tent.
+        self.assertEqual(sorted(frames), [2, 3, 4, 5])
+        self.assertTrue(all(count > 0 for count in frames.values()), frames)
+        tents = {key: item for key, item in load('Mods/new-horizons/Content/' + ART_PATH).items()
+                 if 'faction-tents/' in item['graphics'].get('battleAnimation', '')}
+        self.assertEqual(len(tents), len(FACTIONS))
+        for key, item in tents.items():
+            with self.subTest(artifact=key):
+                faction = item['graphics']['battleAnimation'].rsplit('/', 1)[1]
+                self.assertIn(faction, FACTIONS)
+                self.assertEqual(item['graphics']['battleAnimation'], 'nh/support-review/faction-tents/' + faction)
 
 
 if __name__ == '__main__':
