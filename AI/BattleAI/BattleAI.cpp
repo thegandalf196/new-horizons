@@ -318,7 +318,7 @@ void CBattleAI::activeStack(const BattleID & battleID, const CStack * stack )
 #endif
 			);
 			});
-			if(evaluator.canCastSpell() && recoverHeroAction(timing, evaluator, stack))
+			if(evaluator.canCastSpell() && tryHeroAction(timing, evaluator, battleID, stack))
 				return;
 		}
 
@@ -365,7 +365,7 @@ void CBattleAI::activeStack(const BattleID & battleID, const CStack * stack )
 
 	if((autobattlePreferences.enableSpellsUsage || cb->getBattle(battleID)->battleUsesHeroCommands()) && evaluator.canCastSpell())
 	{
-		if(recoverHeroAction(timing, evaluator, stack))
+		if(tryHeroAction(timing, evaluator, battleID, stack))
 			return;
 	}
 

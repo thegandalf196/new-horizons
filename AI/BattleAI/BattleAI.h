@@ -16,6 +16,7 @@
 #include "PossibleSpellcast.h"
 #include "PotentialTargets.h"
 #include "TacticsHandler.h"
+#include "HeroActionRefusalGuard.h"
 #include "StackWithBonuses.h"
 #include "HypotheticBattleTypes.h"
 #include "VinesCandidateValueReuse.h"
@@ -80,6 +81,9 @@ class DLL_LINKAGE CBattleAI : public CBattleGameInterface
 	);
 	bool attemptHeroAction(BattleEvaluator & evaluator, const CStack * stack);
 	bool recoverHeroAction(TimingScope & timing, BattleEvaluator & evaluator, const CStack * stack);
+	/// recoverHeroAction unless the authority refused this activation's previous Hero Action.
+	bool tryHeroAction(TimingScope & timing, BattleEvaluator & evaluator, const BattleID & battleID, const CStack * stack);
+	HeroActionRefusalGuard heroActionRefusals;
 
 	BattleSide side;
 	std::shared_ptr<CBattleCallback> cb;
@@ -235,7 +239,7 @@ public:
 	void battleEnd(const BattleID & battleID, const BattleResult * result, QueryID queryID) override;
 	void battleNewRound(const BattleID & battleID) override;
 	void actionFinished(const BattleID & battleID, const BattleAction & action) override;
-	//void actionStarted(const BattleAction &action) override;//occurs BEFORE every action taken by any stack or by the hero
+	void actionStarted(const BattleID & battleID, const BattleAction & action) override;
 	//void battleAttack(const BattleAttack *ba) override; //called when stack is performing attack
 	//void battleStacksAttacked(const std::vector<BattleStackAttacked> & bsa, bool ranged) override; //called when stack receives damage (after battleAttack())
 	//void battleEnd(const BattleResult *br, QueryID queryID) override;

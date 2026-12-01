@@ -109,6 +109,7 @@ set(battleAI_SRCS
 		DiagnosticBattleAIFactory.cpp
 		BattleSearchPolicy.cpp
 		BattleAIEvaluation.cpp
+		HeroActionRefusalGuard.cpp
 		BattleAITiming.cpp
 		DefendEvaluation.cpp
 		BattleEvaluator.cpp
@@ -347,6 +348,7 @@ set(battleAI_HEADERS
 		PreemptiveAttackRequest.h
 		BracePrimaryState.h
 		BattleAI.h
+		HeroActionRefusalGuard.h
 		BattleAITiming.h
 		DefendEvaluation.h
 		BattleEvaluator.h

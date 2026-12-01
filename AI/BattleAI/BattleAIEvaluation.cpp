@@ -94,3 +94,23 @@ bool CBattleAI::recoverHeroAction(TimingScope & timing, BattleEvaluator & evalua
 		return timing.measure(&TimingSummary::heroAction, [&] { return attemptHeroAction(evaluator, stack); });
 	}, [&] { return evaluator.heroSubmissionStarted() ? std::nullopt : std::optional<bool>(false); });
 }
+
+bool CBattleAI::tryHeroAction(TimingScope & timing, BattleEvaluator & evaluator, const BattleID & battleID, const CStack * stack)
+{
+	const HeroActionRefusalGuard::Activation activation{battleID, stack->unitId(), cb->getBattle(battleID)->battleGetRound()};
+	if(!heroActionRefusals.allowed(activation))
+	{
+		logAi->warn("The authority refused the Hero Action chosen for %s; it acts without one this round", stack->nodeName());
+		return false;
+	}
+	heroActionRefusals.submitting(activation);
+	const bool submitted = recoverHeroAction(timing, evaluator, stack);
+	if(!submitted)
+		heroActionRefusals.notSubmitted();
+	return submitted;
+}
+
+void CBattleAI::actionStarted(const BattleID & battleID, const BattleAction &)
+{
+	heroActionRefusals.actionStarted(battleID);
+}

@@ -2284,7 +2284,7 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 	// before applying effects as the authoritative final guard.
 	if(ba.actionType == EActionType::HERO_SPELL && !validateHeroSpellAction(battle, ba))
 	{
-		gameHandler->complain("Hero spell unavailable under authoritative target validation");
+		gameHandler->complain("Hero spell unavailable under authoritative target validation: " + ba.toString());
 		return false;
 	}
 	if(ba.actionType == EActionType::MONSTER_SPELL && !prepareUnitSpellAction(battle, effectiveAction))
