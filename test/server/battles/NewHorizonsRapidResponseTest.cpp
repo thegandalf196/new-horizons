@@ -244,10 +244,9 @@ TEST_F(NewHorizonsRapidResponseTest, EarnedQuartermasterActivationFinishesBefore
 	prepare(true, true);
 	waitBoth();
 	auto * ballista = addStack(BattleSide::DEFENDER, CreatureID::BALLISTA, BattleHex(97), 1);
-	auto * cart = addStack(BattleSide::DEFENDER, CreatureID::AMMO_CART, BattleHex(98), 1);
+	// Quartermaster follows the defender's equipped Ammo Cart variant, not a Cart unit.
+	giveArtifact(defenderSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
 	ASSERT_NE(ballista, nullptr);
-	ASSERT_NE(cart, nullptr);
-	ASSERT_TRUE(cart->alive());
 	const auto * latest = newHorizonsRapidResponse::latestWaiter(*battle(), BattleSide::ATTACKER);
 	ASSERT_NE(latest, nullptr);
 	const auto latestId = latest->unitId();

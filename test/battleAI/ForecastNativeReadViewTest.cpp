@@ -293,8 +293,9 @@ TEST_F(ForecastNativeAdapterTest, ActualForkNativeLookupsDoNotReadAnAdvancingAnc
 	EXPECT_EQ(projectedHitTest::serialized(*handler->randomizer), authority);
 	EXPECT_EQ(projectedHitTest::serialized(CRandomGenerator::getDefault()), ambient);
 }
-TEST_F(ForecastNativeAdapterTest, FrozenOrderedCartContextSurvivesAncestorDeathAndUpdatesOnlyWithNewGroup)
+TEST_F(ForecastNativeAdapterTest, CartUnitSuppliesNoForecastAmmunitionBeforeOrAfterItsDeath)
 {
+	// Ammunition follows an equipped Cart item; a Cart creature in a hero-less army supplies none.
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:archer", true));
 	uint32_t actorId = 0, cartId = 0;
 	for(const auto * unit : parent->battleGetAllUnits(false))
@@ -304,12 +305,12 @@ TEST_F(ForecastNativeAdapterTest, FrozenOrderedCartContextSurvivesAncestorDeathA
 	const forecast::NativeReadView * reader = nullptr;
 	for(const auto & view : owned.views) if(view->valuesOwner()->identity().id == actorId) reader = view.get();
 	ASSERT_NE(reader, nullptr);
-	EXPECT_FALSE(reader->unit().shots.isLimited());
+	EXPECT_TRUE(reader->unit().shots.isLimited());
 	auto cart = parent->getForUpdate(cartId);
 	int64_t lethal = cart->getAvailableHealth();
 	cart->damage(lethal, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 	ASSERT_FALSE(cart->alive());
-	EXPECT_FALSE(reader->unit().shots.isLimited());
+	EXPECT_TRUE(reader->unit().shots.isLimited());
 	auto current = captureOwned(*parent);
 	for(const auto & view : current.views)
 		if(view->valuesOwner()->identity().id == actorId)

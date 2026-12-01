@@ -514,16 +514,18 @@ TEST_F(OwnedUnitBonusFrameTest, OpaquePeerAuraReevaluatesAgainstCurrentRecipient
 	frame->load(alive); EXPECT_EQ(frame->unit().magicResistance(), 25);
 	peer.source.reset(); EXPECT_EQ(frame->unit().magicResistance(), 25); // No peer source/env/descriptor alias retained.
 }
-TEST_F(OwnedUnitBonusFrameTest, OpaqueCartHypnosisUsesCanonicalOwnershipAndReevaluatesRecipientContext)
+TEST_F(OwnedUnitBonusFrameTest, OpaqueCartPeersNeverSupplyAmmunition)
 {
+	// The Cart is a decorative prop: only the equipped item lifts the shot limit, so a Cart
+	// unit supplies nothing whether or not its Hypnosis still holds.
 	auto cart = peerFixture(true, true); auto values = withOpaquePeers({cart});
 	values.extraRecords.push_back(value(BonusType::SHOOTER, 1));
 	for(auto & [id, form] : values.forms) form.full.records.push_back(7);
 	auto frame = Frame::fromOwnedInputs(std::move(values));
 	WithoutLibrary absent; auto frozen = frame->scratch();
-	EXPECT_TRUE(frame->unit().shots.isLimited()); // Cart is hypnotized to the other army while recipient remains nearby/alive.
+	EXPECT_TRUE(frame->unit().shots.isLimited());
 	auto injury = frame->scratch(); int64_t damage = 30; injury.unit().damage(damage); frame->load(injury.unit().save());
-	EXPECT_FALSE(frame->unit().shots.isLimited()); // Conditional Hypnosis no longer accepted; original-side cart supplies ammo.
+	EXPECT_TRUE(frame->unit().shots.isLimited());
 	EXPECT_TRUE(frozen.unit().shots.isLimited());
 }
 TEST_F(OwnedUnitBonusFrameTest, OpaqueCartOrderKeepsFirstDeadMatchingOccurrence)

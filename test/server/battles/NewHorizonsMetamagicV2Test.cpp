@@ -302,8 +302,8 @@ TEST_F(MetamagicV2, CoreFriendlyDamageReductionKeepsEnemyDamageAndSculptingRepla
 TEST_F(MetamagicV2, DisruptedStackLosesCartExemptionWhileOtherStacksKeepUnlimitedSupply)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto * cart = addStack(BattleSide::DEFENDER, CreatureID::AMMO_CART, BattleHex(14, 1), 1);
-	ASSERT_NE(cart, nullptr);
+	// Unlimited ordinary ammunition follows the defender's equipped Cart item.
+	giveArtifact(defenderSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
 	for(auto * target : {second, third})
 	{
 		bonus(*target, BonusType::SHOOTER, 1);
@@ -314,7 +314,6 @@ TEST_F(MetamagicV2, DisruptedStackLosesCartExemptionWhileOtherStacksKeepUnlimite
 	newHorizonsMetamagic::destroyShots(authority, *battle(), *second);
 	EXPECT_TRUE(second->acquireState()->shots.isLimited());
 	EXPECT_FALSE(third->acquireState()->shots.isLimited());
-	EXPECT_TRUE(cart->alive());
 	EXPECT_EQ(second->acquireState()->shots.available(), before - 3);
 	newHorizonsMetamagic::destroyShots(authority, *battle(), *second);
 	EXPECT_EQ(second->acquireState()->shots.available(), before - 6);

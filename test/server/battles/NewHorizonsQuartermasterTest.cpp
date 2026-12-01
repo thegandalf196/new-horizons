@@ -26,6 +26,7 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../../lib/battle/ReducedExtraActivationState.h"
+#include "../../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../../lib/constants/EntityIdentifiers.h"
 #include "../../../lib/constants/Enumerations.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkState.h"
@@ -267,10 +268,10 @@ TEST_F(NewHorizonsQuartermasterTest, AcceptedPerkGrantsSavedHalfOutputBallistaAc
 {
 	prepareFieldBattle(true);
 	const auto * ballista = machine(BattleSide::ATTACKER, ArtifactID::BALLISTA);
-	const auto * ammoCart = machine(BattleSide::ATTACKER, ArtifactID::AMMO_CART);
 	ASSERT_NE(ballista, nullptr);
-	ASSERT_NE(ammoCart, nullptr);
-	ASSERT_TRUE(ammoCart->alive());
+	// The equipped Cart is a decorative prop, not a battle unit.
+	ASSERT_EQ(machine(BattleSide::ATTACKER, ArtifactID::AMMO_CART), nullptr);
+	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, quartermasterPerkId));
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(warMachinesSkillId, masterGunnerPerkId));
 
@@ -385,8 +386,7 @@ TEST_F(NewHorizonsQuartermasterTest, MissingPerkDoesNotGrantReducedExtraActivati
 	const auto * ballista = machine(BattleSide::ATTACKER, ArtifactID::BALLISTA);
 	ASSERT_NE(ballista, nullptr);
 	EXPECT_FALSE(battle()->battleGetReducedExtraActivationState(BattleSide::ATTACKER).enabled);
-	const auto * ammoCart = machine(BattleSide::ATTACKER, ArtifactID::AMMO_CART);
-	ASSERT_NE(ammoCart, nullptr);
+	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10000);
 	ASSERT_NE(target, nullptr);
 	advanceUntil(ballista);
@@ -406,15 +406,13 @@ TEST_F(NewHorizonsQuartermasterTest, MissingPerkDoesNotGrantReducedExtraActivati
 	}));
 }
 
-TEST_F(NewHorizonsQuartermasterTest, DestroyedAmmoCartDoesNotGrantReducedExtraActivation)
+TEST_F(NewHorizonsQuartermasterTest, UnequippedAmmoCartDoesNotGrantReducedExtraActivation)
 {
-	prepareFieldBattle(true);
+	// Quartermaster needs an equipped Ammo Cart variant; the Cart itself cannot be destroyed.
+	prepareFieldBattle(true, true, false);
 	const auto * guardedBallista = machine(BattleSide::ATTACKER, ArtifactID::BALLISTA);
-	auto * guardedCart = const_cast<CStack *>(machine(BattleSide::ATTACKER, ArtifactID::AMMO_CART));
 	ASSERT_NE(guardedBallista, nullptr);
-	ASSERT_NE(guardedCart, nullptr);
-	injure(guardedCart, guardedCart->getAvailableHealth());
-	ASSERT_FALSE(guardedCart->alive());
+	ASSERT_FALSE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10000);
 	ASSERT_NE(target, nullptr);
@@ -537,11 +535,9 @@ TEST_F(NewHorizonsQuartermasterTest, CatapultExtraActivationHalvesActualStructur
 	ASSERT_NE(defenderSurvivors, nullptr);
 
 	const auto * catapult = machine(BattleSide::ATTACKER, ArtifactID::CATAPULT);
-	const auto * ammoCart = machine(BattleSide::ATTACKER, ArtifactID::AMMO_CART);
 	ASSERT_NE(catapult, nullptr);
-	ASSERT_NE(ammoCart, nullptr);
+	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 	ASSERT_EQ(battle()->getDefendedTown(), fortifiedTown);
-	ASSERT_TRUE(ammoCart->alive());
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, quartermasterPerkId));
 
 	advanceUntil(catapult);

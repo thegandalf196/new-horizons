@@ -181,8 +181,9 @@ TEST_F(ProjectedBattleWorldArenaTest, PlacementUsesLatestAddedAndRemovedOccurren
 	EXPECT_EQ(arena->findUnit(id, true), nullptr);
 }
 
-TEST_F(ProjectedBattleWorldArenaTest, EnvironmentUsesLatestAmmoCartAndPreservesDeadFirstCartPolicy)
+TEST_F(ProjectedBattleWorldArenaTest, EnvironmentIgnoresAddedAndRemovedCartUnits)
 {
+	// Ammunition follows the equipped Cart item; projected Cart units never supply it.
 	const auto attackers = battle()->getUnitsIf([](const battle::Unit * unit)
 	{
 		return unit->unitSide() == BattleSide::ATTACKER;
@@ -196,7 +197,7 @@ TEST_F(ProjectedBattleWorldArenaTest, EnvironmentUsesLatestAmmoCartAndPreservesD
 	ASSERT_FALSE(arena->environment().unitHasAmmoCart(&subject));
 	const auto first = arena->nextUnitId();
 	arena->addUnit(first, addition(CreatureID::AMMO_CART));
-	EXPECT_TRUE(arena->environment().unitHasAmmoCart(&subject));
+	EXPECT_FALSE(arena->environment().unitHasAmmoCart(&subject));
 	ASSERT_TRUE(arena->removeValuesAndEdges(first).completed);
 	arena->addUnit(arena->nextUnitId(), addition(CreatureID::AMMO_CART));
 	EXPECT_FALSE(arena->environment().unitHasAmmoCart(&subject));

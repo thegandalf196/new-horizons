@@ -74,8 +74,9 @@ std::shared_ptr<Bonus> bonus(BonusType type, int value)
 	return std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, BonusSourceID());
 }
 }
-TEST(OwnedUnitEnvironmentTest, FirstMatchingDeadCartAndOccurrenceOrderRemainAuthoritative)
+TEST(OwnedUnitEnvironmentTest, EquippedCartGovernsAmmunitionWhateverCartUnitOrder)
 {
+	// The Cart is a decorative prop: Cart units, dead or alive, never decide ammunition.
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false), creature(true)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
@@ -84,24 +85,27 @@ TEST(OwnedUnitEnvironmentTest, FirstMatchingDeadCartAndOccurrenceOrderRemainAuth
 	auto values = facts(); values.inputs.at(BattleSide::ATTACKER)->ammoArtifact = true;
 	Environment deadFirst({subject, dead, live}, values), liveFirst({subject, live, dead}, values);
 	WithoutLibrary absent;
-	EXPECT_FALSE(deadFirst.unitHasAmmoCart(subject.get()));
+	EXPECT_TRUE(deadFirst.unitHasAmmoCart(subject.get()));
 	EXPECT_TRUE(liveFirst.unitHasAmmoCart(subject.get()));
 }
-TEST(OwnedUnitEnvironmentTest, EffectiveOwnerTransfersButAmmoTargetOriginalArmyRuleStaysAsymmetric)
+TEST(OwnedUnitEnvironmentTest, EffectiveOwnerTransfersCohesionAndEquippedCartAmmunition)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false), creature(true)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
 	auto cart = std::make_shared<OwnedFixtureUnit>(2, BattleSide::ATTACKER, types.creature(CreatureID(3)));
 	auto values = facts(); values.inputs.at(BattleSide::DEFENDER)->veteranCohesion = true;
+	values.inputs.at(BattleSide::ATTACKER)->ammoArtifact = true;
 	Environment env({subject, cart}, values);
 	WithoutLibrary absent;
 	EXPECT_EQ(env.unitEffectiveOwner(subject.get()), PlayerColor(0));
 	EXPECT_FALSE(env.unitHasVeteranCohesion(subject.get()));
+	EXPECT_TRUE(env.unitHasAmmoCart(subject.get()));
 	subject->hypnotized = true;
 	EXPECT_EQ(env.unitEffectiveOwner(subject.get()), PlayerColor(1));
 	EXPECT_TRUE(env.unitHasVeteranCohesion(subject.get()));
-	EXPECT_TRUE(env.unitHasAmmoCart(subject.get())); // cart owner compared with target ORIGINAL side.
+	// The controlling side's equipped Cart supplies ammunition; the Cart unit beside the original army does not.
+	EXPECT_FALSE(env.unitHasAmmoCart(subject.get()));
 }
 TEST(OwnedUnitEnvironmentTest, CopiedFortuneAndBloodrageUseCanonicalCurrentStateFormulas)
 {
