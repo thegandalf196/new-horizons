@@ -227,6 +227,8 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualHitBypassesAbsorptionAndPreservesNo
 		return changed;
 	}));
 	EXPECT_CALL(mechanicsMock, ownerMatches(&target)).WillRepeatedly(Return(true));
+	// The damage context reads hostility from the controlling side: the target is an enemy.
+	EXPECT_CALL(mechanicsMock, ownerMatches(&target, true)).WillRepeatedly(Return(false));
 	int damage = 100;
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillRepeatedly(Invoke([&] { return damage; }));
 	ASSERT_NO_FATAL_FAILURE(expectForceLanceCast());
@@ -297,6 +299,8 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualMagicalHitClearsFrozenBeforeApplyin
 	EXPECT_CALL(view, getBattleID()).WillRepeatedly(Return(BattleID(0)));
 	EXPECT_CALL(mechanicsMock, battle()).WillRepeatedly(Return(&view));
 	EXPECT_CALL(mechanicsMock, ownerMatches(&target)).WillRepeatedly(Return(true));
+	// The damage context reads hostility from the controlling side: the target is an enemy.
+	EXPECT_CALL(mechanicsMock, ownerMatches(&target, true)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillRepeatedly(Return(1));
 	ASSERT_NO_FATAL_FAILURE(expectForceLanceCast());
 	const auto damageContext = mechanicsMock.spellDamageContext(target);
