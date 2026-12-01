@@ -172,7 +172,7 @@ bool NativeAdapter::lifecycle(HypotheticBattle & branch, UnitId actor,
 	NH_SWAP_LIFECYCLE(forfeitedActivations);
 	exchangeSylvanLuckSides(branch.fortuneStates, future->fortuneStates);
 	NH_SWAP_LIFECYCLE(rapidResponseStates);
-	NH_SWAP_LIFECYCLE(cartEffectStates);
+	newHorizonsCartEffects::exchangeSides(branch.cartEffectStates, future->cartEffectStates);
 	NH_SWAP_LIFECYCLE(relentlessAssaultStates);
 	NH_SWAP_LIFECYCLE(sideStates);
 	NH_SWAP_LIFECYCLE(heroOrderStates);
