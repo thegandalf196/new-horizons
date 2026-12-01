@@ -293,4 +293,44 @@ Pixels composite(const Pixels & backdrop, const Pixels & tent, const std::vector
 				std::copy_n(tent.at(x, y), 4, result.at(x, y));
 	return result;
 }
+
+std::vector<uint8_t> connectedBody(const Pixels & image, int seedX, int seedY)
+{
+	std::vector<uint8_t> mask(static_cast<size_t>(image.width) * image.height, 0);
+	if(!image.contains(seedX, seedY) || image.at(seedX, seedY)[3] == 0)
+		return mask;
+	std::vector<std::pair<int, int>> stack{{seedX, seedY}};
+	mask[static_cast<size_t>(seedY) * image.width + seedX] = 1;
+	while(!stack.empty())
+	{
+		const auto [x, y] = stack.back();
+		stack.pop_back();
+		for(int dy = -1; dy <= 1; ++dy)
+			for(int dx = -1; dx <= 1; ++dx)
+			{
+				const int X = x + dx, Y = y + dy;
+				if(!image.contains(X, Y) || image.at(X, Y)[3] == 0)
+					continue;
+				auto & m = mask[static_cast<size_t>(Y) * image.width + X];
+				if(!m)
+				{
+					m = 1;
+					stack.emplace_back(X, Y);
+				}
+			}
+	}
+	return mask;
+}
+
+void neutraliseCloth(Pixels & image, const std::vector<uint8_t> & mask)
+{
+	for(int y = 0; y < image.height; ++y)
+		for(int x = 0; x < image.width; ++x)
+			if(mask[static_cast<size_t>(y) * image.width + x])
+			{
+				auto * p = image.at(x, y);
+				const auto grey = static_cast<uint8_t>(std::clamp(std::lround(0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]), 0L, 255L));
+				p[0] = p[1] = p[2] = grey;
+			}
+}
 }

@@ -45,4 +45,11 @@ void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::Fa
 
 /// Composite the recoloured Tent pixels over a finished backdrop; Tent pixels are never filled or blurred.
 Pixels composite(const Pixels & backdrop, const Pixels & tent, const std::vector<uint8_t> & mask);
+
+/// The opaque pixels 8-connected to the seed: the Tent alone in an icon that also shows other symbols.
+std::vector<uint8_t> connectedBody(const Pixels & image, int seedX, int seedY);
+
+/// Replace the masked pixels by their own luma grey, so warm-toned cloth takes the faction cloth ramp
+/// like the battle Tent's neutral cloth does.
+void neutraliseCloth(Pixels & image, const std::vector<uint8_t> & mask);
 }

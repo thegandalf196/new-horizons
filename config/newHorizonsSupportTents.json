@@ -657,6 +657,10 @@
    7,
    5
   ],
+  "inventoryTentSeed": [
+   35,
+   30
+  ],
   "portraitBackdrops": {
    "tower": "NH_academy_creature_portrait_backdrop.png"
   },

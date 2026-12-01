@@ -186,6 +186,32 @@ void checkIconSilhouette()
 	require(!at(2, 2), "matching scenery is not Tent");
 }
 
+void checkInventoryTent()
+{
+	// A separate symbol (the caduceus) is not part of the Tent; warm cloth becomes its own luma grey.
+	supportTentArt::Pixels icon(12, 6);
+	for(int y = 0; y < 6; ++y)
+		for(int x = 0; x < 12; ++x)
+		{
+			auto * p = icon.at(x, y);
+			const bool symbol = x < 3;
+			const bool tent = x >= 6 && x < 10;
+			p[0] = 200; p[1] = 150; p[2] = 90;
+			p[3] = (symbol || tent) ? 255 : 0;
+		}
+	icon.at(10, 5)[3] = 255; // diagonal neighbour of the Tent
+	const auto mask = supportTentIconArt::connectedBody(icon, 7, 3);
+	const auto at = [&](int x, int y) { return mask[static_cast<size_t>(y) * 12 + x] != 0; };
+	require(at(6, 0) && at(9, 5) && at(10, 5), "the Tent component, diagonals included");
+	require(!at(1, 3) && !at(4, 3), "neither the separate symbol nor transparency");
+	require(supportTentIconArt::connectedBody(icon, 4, 3) == std::vector<uint8_t>(72, 0), "a transparent seed selects nothing");
+	auto grey = icon;
+	supportTentIconArt::neutraliseCloth(grey, mask);
+	const auto * cloth = grey.at(7, 2);
+	require(cloth[0] == cloth[1] && cloth[1] == cloth[2] && cloth[0] > 140 && cloth[0] < 160, "warm cloth becomes its luma grey");
+	require(grey.at(1, 2)[0] == 200 && grey.at(1, 2)[2] == 90, "the symbol keeps its colours");
+}
+
 void checkShippedRecipe(const char * path)
 {
 	std::ifstream input(path, std::ios::binary);
@@ -260,6 +286,7 @@ int main(int argc, char ** argv)
 	checkFrame();
 	checkSpecialIndices();
 	checkIconSilhouette();
+	checkInventoryTent();
 	if(argc > 1)
 		checkShippedRecipe(argv[1]);
 	if(failures)

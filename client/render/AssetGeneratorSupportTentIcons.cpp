@@ -35,6 +35,7 @@ struct IconRecipe
 	FlagBox portraitFlag;
 	FlagBox smallFlag;
 	FlagBox inventoryFlag;
+	std::array<int, 2> inventoryTentSeed{};
 	std::map<std::string, std::string> portraitBackdrops; // faction -> our own backdrop image
 	std::map<std::string, std::array<double, 3>> sceneryAlignment; // faction -> creature background scale, x, y
 	std::map<std::string, supportTentArt::FactionRecipe> factions;
@@ -68,6 +69,10 @@ const IconRecipe & iconRecipe()
 			recipe.portraitFlag = readBox(icons["portraitFlag"]);
 			recipe.smallFlag = readBox(icons["smallFlag"]);
 			recipe.inventoryFlag = readBox(icons["inventoryFlag"]);
+			const auto & seed = icons["inventoryTentSeed"].Vector();
+			if(seed.size() != 2)
+				throw std::runtime_error("Support Tent inventory seed must be [x, y]");
+			recipe.inventoryTentSeed = {static_cast<int>(seed[0].Integer()), static_cast<int>(seed[1].Integer())};
 			for(const auto & [faction, image] : icons["portraitBackdrops"].Struct())
 				recipe.portraitBackdrops[faction] = image.String();
 			for(const auto & [faction, node] : icons["sceneryAlignment"].Struct())
@@ -207,9 +212,18 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentIcon(const std::strin
 		return copyPixels(*icon);
 	// Like every other creature and artifact icon at these sizes, the Tent stays transparent-backed.
 	std::vector<uint8_t> body(static_cast<size_t>(icon->width) * icon->height, 0);
-	for(int y = 0; y < icon->height; ++y)
-		for(int x = 0; x < icon->width; ++x)
-			body[static_cast<size_t>(y) * icon->width + x] = icon->at(x, y)[3] > 0;
+	if(small)
+	{
+		for(int y = 0; y < icon->height; ++y)
+			for(int x = 0; x < icon->width; ++x)
+				body[static_cast<size_t>(y) * icon->width + x] = icon->at(x, y)[3] > 0;
+	}
+	else
+	{
+		// The inventory icon keeps its gold caduceus; its warm-toned Tent takes the battle Tent's cloth.
+		body = supportTentIconArt::connectedBody(*icon, recipe.inventoryTentSeed[0], recipe.inventoryTentSeed[1]);
+		supportTentIconArt::neutraliseCloth(*icon, body);
+	}
 	supportTentIconArt::recolourTent(*icon, body, palette->second);
 	supportTentIconArt::paintIconFlag(*icon, small ? recipe.smallFlag : recipe.inventoryFlag, palette->second,
 		loadPicture(palette->second.emblem));
