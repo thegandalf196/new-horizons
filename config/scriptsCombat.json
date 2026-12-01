@@ -100,7 +100,9 @@
 		"patches" : [ ],
 		"priority" : 50,
 		"schema" : {
-			"properties" : {},
+			"properties" : {
+				"mdrPenetration" : { "type" : "object", "description" : "spell-damage penetration captured from the casting hero" }
+			},
 			"additionalProperties" : false
 		},
 		"description" : ""
@@ -114,7 +116,8 @@
 			"required" : ["damageSharePercent", "casterSide"],
 			"properties" : {
 				"damageSharePercent" : { "type" : "integer", "minimum" : 0, "maximum" : 100, "description" : "captured share of actual attack damage, including the saved Hero Luck damage multiplier" },
-				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Hex of Pain (0=attacker, 1=defender)" }
+				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Hex of Pain (0=attacker, 1=defender)" },
+				"mdrPenetration" : { "type" : "object", "description" : "spell-damage penetration captured from the casting hero" }
 			},
 			"additionalProperties" : false
 		},
@@ -167,7 +170,14 @@
 		"patches" : [ ],
 		"priority" : 0,
 		"schema" : {
-			"properties" : {},
+			"properties" : {
+				"sourceUnitId" : { "type" : "integer", "description" : "unit that carried the Plague to this one; -1 when none" },
+				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Plague" },
+				"spreadAttempts" : { "type" : "integer", "minimum" : 0, "description" : "spread attempts already made from this unit" },
+				"propagationLimit" : { "type" : "integer", "description" : "spread attempts allowed for this Plague" },
+				"lastProcessedRound" : { "type" : "integer", "description" : "last battle round whose Plague tick was resolved" },
+				"mdrPenetration" : { "type" : "object", "description" : "spell-damage penetration captured from the casting hero" }
+			},
 			"additionalProperties" : false
 		},
 		"description" : "Inert spell-status marker; Plague resolution is authoritative in the battle flow."
@@ -181,7 +191,9 @@
 			"required" : ["primaryUnitId", "casterSide"],
 			"properties" : {
 				"primaryUnitId" : { "type" : "number", "description" : "linked primary enemy unit" },
-				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Soul Chain" }
+				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Soul Chain" },
+				"damageMultiplierPercent" : { "type" : "integer", "minimum" : 0, "description" : "captured Hero Luck and Soul Binder echo multiplier" },
+				"mdrPenetration" : { "type" : "object", "description" : "spell-damage penetration captured from the casting hero" }
 			},
 			"additionalProperties" : false
 		},
@@ -195,7 +207,8 @@
 		"schema" : {
 			"required" : ["casterSide"],
 			"properties" : {
-				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Shadow Gift" }
+				"casterSide" : { "type" : "integer", "enum" : [0, 1], "description" : "battle side whose hero cast Shadow Gift" },
+				"mdrPenetration" : { "type" : "object", "description" : "spell-damage penetration captured from the casting hero" }
 			},
 			"additionalProperties" : false
 		},
