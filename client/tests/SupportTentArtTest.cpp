@@ -5,6 +5,7 @@
  */
 #include "../../lib/StdInc.h"
 #include "../render/SupportTentArt.h"
+#include "../render/SupportTentIconArt.h"
 #include "../battle/CreatureAnimationGroups.h"
 #include "../../lib/json/JsonNode.h"
 
@@ -155,6 +156,35 @@ void checkSpecialIndices()
 	}
 }
 
+void checkIconSilhouette()
+{
+	// Scenery the neutral backdrop fails to match is not Tent unless it touches the recipe polygon.
+	supportTentArt::Pixels tent(30, 30), neutral(30, 30);
+	for(int y = 0; y < 30; ++y)
+		for(int x = 0; x < 30; ++x)
+		{
+			auto * n = neutral.at(x, y);
+			n[0] = n[1] = n[2] = 100;
+			n[3] = 255;
+			auto * t = tent.at(x, y);
+			const bool body = x >= 8 && x < 16 && y >= 8 && y < 24;
+			const bool edge = (x == 16 || x == 17) && y >= 10 && y < 22;
+			const bool hill = x >= 22 && x < 28 && y >= 4 && y < 14;
+			t[0] = t[1] = t[2] = (body || edge || hill) ? 220 : 100;
+			t[3] = 255;
+		}
+	const std::vector<std::array<int, 2>> polygon{{8, 8}, {16, 8}, {16, 24}, {8, 24}};
+	const supportTentIconArt::FlagBox pole{26, 0, 2, 3};
+	tent.at(26, 1)[0] = tent.at(26, 1)[1] = tent.at(26, 1)[2] = 30;
+	const auto mask = supportTentIconArt::tentSilhouette(tent, neutral, polygon, pole);
+	const auto at = [&](int x, int y) { return mask[static_cast<size_t>(y) * 30 + x] != 0; };
+	require(at(12, 15), "the polygon is Tent");
+	require(at(17, 15), "differing pixels within two of the polygon are Tent edge");
+	require(!at(24, 8), "differing scenery far from the polygon is not Tent");
+	require(at(26, 1), "differing pixels in the pole box are Tent");
+	require(!at(2, 2), "matching scenery is not Tent");
+}
+
 void checkShippedRecipe(const char * path)
 {
 	std::ifstream input(path, std::ios::binary);
@@ -228,6 +258,7 @@ int main(int argc, char ** argv)
 	checkCoverage();
 	checkFrame();
 	checkSpecialIndices();
+	checkIconSilhouette();
 	if(argc > 1)
 		checkShippedRecipe(argv[1]);
 	if(failures)

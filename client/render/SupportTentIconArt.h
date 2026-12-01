@@ -31,8 +31,8 @@ Pixels scaledCrop(const Pixels & source, double scale, int x, int y, int width, 
 /// Continue each row's scenery across masked runs by mirroring the nearest unmasked side.
 void mirrorFill(Pixels & image, const std::vector<uint8_t> & fill);
 
-/// Silhouette of the Tent in its original portrait: where it differs from the neutral scenery,
-/// joined with a recipe polygon and recipe pole box.
+/// Silhouette of the Tent in its original portrait: the recipe polygon, plus pixels within two of it
+/// that differ from the neutral scenery, plus differing pixels in the recipe pole box.
 std::vector<uint8_t> tentSilhouette(const Pixels & tent, const Pixels & neutralBackdrop,
 	const std::vector<std::array<int, 2>> & polygon, const FlagBox & pole);
 

@@ -15,6 +15,9 @@ namespace
 {
 constexpr int AGREEMENT = 24;      // channel distance treated as the same scenery
 constexpr int TENT_DIFFERENCE = 18;
+/// Scenery differences count as Tent only this close to the recipe polygon: farther away
+/// they are scenery the neutral consensus failed to match, never part of the Tent.
+constexpr int TENT_EDGE_REACH = 2;
 
 int distance(const uint8_t * a, const uint8_t * b)
 {
@@ -199,12 +202,18 @@ std::vector<uint8_t> tentSilhouette(const Pixels & tent, const Pixels & neutralB
 	auto mask = morph(morph(diff, w, h, 1, false), w, h, 1, true);
 	mask = morph(morph(mask, w, h, 2, true), w, h, 2, false);
 	mask = fillHoles(std::move(mask), w, h);
+	std::vector<uint8_t> inside(mask.size(), 0);
+	if(polygon.size() >= 3)
+		for(int y = 0; y < h; ++y)
+			for(int x = 0; x < w; ++x)
+				inside[static_cast<size_t>(y) * w + x] = insidePolygon(polygon, x + 0.5, y + 0.5);
+	const auto nearTent = morph(inside, w, h, TENT_EDGE_REACH, true);
 	for(int y = 0; y < h; ++y)
 		for(int x = 0; x < w; ++x)
 		{
-			auto & m = mask[static_cast<size_t>(y) * w + x];
-			if(polygon.size() >= 3 && insidePolygon(polygon, x + 0.5, y + 0.5))
-				m = 1;
+			const size_t i = static_cast<size_t>(y) * w + x;
+			auto & m = mask[i];
+			m = inside[i] || (m && nearTent[i]);
 			if(x >= pole.left && x < pole.left + pole.width && y >= pole.top && y < pole.top + pole.height
 				&& distance(tent.at(x, y), neutralBackdrop.at(x, y)) > TENT_DIFFERENCE)
 				m = 1;
