@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "AssetGenerator.h"
 #include "SupportTentArt.h"
+#include "SupportTentFrameLayers.h"
 #include "../GameEngine.h"
 #include "render/Canvas.h"
 #include "render/CanvasImage.h"

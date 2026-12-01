@@ -1740,7 +1740,7 @@ add_executable(nhAnimationPhaseStartTest ../client/tests/AnimationPhaseStartTest
 add_test(NAME nhAnimationPhaseStartTest COMMAND nhAnimationPhaseStartTest)
 
 add_executable(nhSupportTentArtTest ../client/tests/SupportTentArtTest.cpp ../client/render/SupportTentArt.cpp
-	../client/render/SupportTentIconArt.cpp)
+	../client/render/SupportTentFrameLayers.cpp ../client/render/SupportTentIconArt.cpp)
 target_include_directories(nhSupportTentArtTest PRIVATE "${CMAKE_SOURCE_DIR}/client")
 target_compile_features(nhSupportTentArtTest PRIVATE cxx_std_20)
 target_link_libraries(nhSupportTentArtTest PRIVATE vcmi)

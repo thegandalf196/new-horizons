@@ -5,6 +5,7 @@
  */
 #include "../../lib/StdInc.h"
 #include "../render/SupportTentArt.h"
+#include "../render/SupportTentFrameLayers.h"
 #include "../render/SupportTentIconArt.h"
 #include "../battle/CreatureAnimationGroups.h"
 #include "../../lib/json/JsonNode.h"

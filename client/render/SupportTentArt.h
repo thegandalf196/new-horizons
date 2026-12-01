@@ -33,23 +33,6 @@ struct Pixels
 	const uint8_t * at(int x, int y) const { return &rgba[(static_cast<size_t>(y) * width + x) * 4]; }
 };
 
-/// One original def frame as palette indices, full frame size (margins included).
-/// Indices 0-7 are the special palette (transparency, shadows, selection), drawn
-/// by the engine with its own alpha rules; only indices 8 and above are body colours.
-struct IndexedFrame
-{
-	int width = 0;
-	int height = 0;
-	std::vector<uint8_t> index; // row-major
-	std::array<RGB, 256> palette{};
-};
-
-/// The body: every ordinary palette colour, opaque; all special indices transparent.
-Pixels bodyPixels(const IndexedFrame & frame);
-/// The shadow layer: the special shadow indices as black with the engine's shadow
-/// alpha (25% border, 50% body, also below selection); everything else transparent.
-Pixels shadowPixels(const IndexedFrame & frame);
-
 struct Placement
 {
 	int left = 0;

@@ -166,6 +166,7 @@ set(vcmiclientcommon_SRCS
 	render/AssetGeneratorCreaturePanel.cpp
 	render/AssetGeneratorSupportTents.cpp
 	render/SupportTentArt.cpp
+	render/SupportTentFrameLayers.cpp
 	render/AssetGeneratorSupportTentIcons.cpp
 	render/SupportTentIconArt.cpp
 	render/PointBlankCursor.cpp
@@ -536,6 +537,7 @@ set(vcmiclientcommon_HEADERS
 
 	render/AssetGenerator.h
 	render/SupportTentArt.h
+	render/SupportTentFrameLayers.h
 	render/SupportTentIconArt.h
 	render/CAnimation.h
 	render/CBitmapHandler.h
