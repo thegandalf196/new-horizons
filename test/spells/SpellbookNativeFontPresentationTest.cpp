@@ -159,8 +159,10 @@ TEST_F(SpellbookNativeFontPresentationTest, LifeDrainKeepsDamageAndHealingRateVi
 		const auto detail = spellbookPresentation::effectDetail(preview, translator);
 		EXPECT_NE(detail.find("205"), std::string::npos);
 		EXPECT_NE(detail.find(std::to_string(rate) + "% of damage"), std::string::npos);
-		EXPECT_NE(detail.find("actual damage"), std::string::npos);
+		// One healing pool: the recipient heals from actual enemy HP lost, wounds first, then casualties.
+		EXPECT_NE(detail.find("actual enemy HP lost"), std::string::npos);
 		EXPECT_NE(detail.find("wounds"), std::string::npos);
+		EXPECT_NE(detail.find("casualties"), std::string::npos);
 		EXPECT_NE(detail.find("immunities"), std::string::npos);
 		EXPECT_NE(detail.find("recipient-dependent"), std::string::npos);
 		EXPECT_NE(detail.find("unselected default"), std::string::npos);

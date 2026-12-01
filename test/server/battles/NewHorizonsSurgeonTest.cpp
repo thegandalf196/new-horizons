@@ -383,15 +383,16 @@ TEST_F(NewHorizonsSurgeonTest, FailedNoHealAndEnemyTargetActionsNeverCleanse)
 		battle()->sideToPlayer(tent->unitSide()), missingTarget));
 	EXPECT_TRUE(hasAffliction(*healthyAlly, "other"));
 
+	// A patient with no recoverable HP, no eligible cleanse and no useful rider receives no
+	// treatment, and an enemy is never a patient: both actions are refused.
 	ASSERT_TRUE(advanceUntilTent());
 	const auto healthyBefore = healthyAlly->getAvailableHealth();
-	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
 		battle()->sideToPlayer(tent->unitSide()), BattleAction::makeHeal(tent, healthyAlly)));
 	EXPECT_EQ(healthyAlly->getAvailableHealth(), healthyBefore);
 	EXPECT_TRUE(hasAffliction(*healthyAlly, "other"));
 
-	ASSERT_TRUE(advanceUntilTent());
-	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
 		battle()->sideToPlayer(tent->unitSide()), BattleAction::makeHeal(tent, woundedEnemy)));
 	EXPECT_TRUE(hasAffliction(*woundedEnemy, "bleeding"));
 }
@@ -443,7 +444,8 @@ TEST_F(NewHorizonsSurgeonTest, FullyBlockedGraveDustHealingDoesNotTriggerSurgeon
 	ASSERT_NO_FATAL_FAILURE(installGraveDust(target, 10000));
 	ASSERT_TRUE(advanceUntilTent());
 	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, target)));
+	// Fully blocked healing leaves no recoverable HP, so the Tent has no treatment to provide.
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, target)));
 	EXPECT_EQ(target->getAvailableHealth(), before);
 	EXPECT_EQ(spells::curePhysical::graveDustRemoval(*target).size(), 2u);
 }

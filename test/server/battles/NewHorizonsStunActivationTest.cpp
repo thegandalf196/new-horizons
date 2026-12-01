@@ -121,7 +121,8 @@ TEST_F(NewHorizonsStunActivationTest, NativeCureRemovesPendingPhysicalStunWithou
 	ASSERT_TRUE(spells::curePhysical::present(battle()->getMagicRules(), *actor, "stun"));
 	const auto activation = battle()->getActivationSerial();
 	BattleAction cure; cure.actionType = EActionType::HERO_SPELL; cure.side = BattleSide::ATTACKER;
-	cure.spell = SpellID::CURE; cure.spellCurePhysicalAffliction = "stun"; cure.aimToUnit(actor);
+	// Cure removes one uniformly random eligible affliction; Stun is the only one here.
+	cure.spell = SpellID::CURE; cure.aimToUnit(actor);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cure));
 	EXPECT_FALSE(newHorizonsStun::isStunned(*actor));
 	EXPECT_EQ(battle()->getActivationSerial(), activation);
