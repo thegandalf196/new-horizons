@@ -14,6 +14,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   in Conflux battles. Aura specialties no longer make the AI recheck every
   stack's absent status effects, and it finds stacks and Consecrated Arms
   prayers without scanning the whole battle each time.
+- Nagash starts with Basic Sorcery instead of Estates. Saves and maps that
+  captured his old start keep it.
+- Nagash's Hoarded Power has its own specialty icon. A new game no longer grants
+  a Buffer on the opening day, so a fresh Nagash shows 25/25 mana on day 1 and
+  the Buffer grows from day 2 up to its cap. The hero window explains the nightly
+  recovery and shows the current Buffer cap.
 
 ## 0.94.0-beta.11
 
