@@ -8,6 +8,7 @@
 #include "Unit.h"
 #include "IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/artifact/CartStores.h"
 #include <algorithm>
 #include <limits>
 
@@ -36,7 +37,7 @@ const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battl
 }
 Profile capture(const CGHeroInstance * hero, int round)
 {
-	return {newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2), cartScaling(hero), round};
+	return {activeFaction(hero), cartScaling(hero), round};
 }
 UnitPassives passives(const Profile & profile)
 {
@@ -68,9 +69,14 @@ int cartScaling(const CGHeroInstance * hero)
 	const auto capabilities = hero ? hero->getSiegeCapabilities() : std::nullopt;
 	return capabilities ? std::max(0, capabilities->siegeRating) : 0;
 }
+FactionID activeFaction(const CGHeroInstance * hero)
+{
+	return newHorizonsCartStores::hasCartStores(hero)
+		? newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2) : FactionID::NONE;
+}
 bool equipped(const CGHeroInstance * hero, FactionID faction)
 {
-	return newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2) == faction;
+	return faction != FactionID::NONE && activeFaction(hero) == faction;
 }
 int wagonBasisPoints(int value) { return linear(1500, 25, value, std::numeric_limits<int>::max()); }
 int quiverLuck(int value) { return 1 + std::max(0, value) / 60; }

@@ -46,6 +46,7 @@
 #include "../networkPacks/EstatesPacks.h"
 #include "../networkPacks/AcademySpecialtyPacks.h"
 #include "../networkPacks/NecropolisSpecialtyPacks.h"
+#include "../networkPacks/CartStoresPacks.h"
 
 /// This method defines all types that are part of Serializeable hieararchy and can be serialized as their base type
 /// Each class is registered with a unique index that is used to determine correct type on deserialization
@@ -363,4 +364,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<LowerStackMarchLeft>(317);
 	s.template registerType<RecordResidualLife>(318);
 	s.template registerType<BattleCartEffectStateChanged>(319);
+	s.template registerType<SetCartStores>(320);
 }

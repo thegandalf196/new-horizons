@@ -213,6 +213,7 @@ set(vcmiclientcommon_SRCS
 	widgets/Slider.cpp
 	widgets/CArtifactsOfHeroBase.cpp
 	widgets/SupportEquipmentPresentation.cpp
+	widgets/CartStoresPresentation.cpp
 	widgets/CArtifactsOfHeroMain.cpp
 	widgets/CArtifactsOfHeroKingdom.cpp
 	widgets/CArtifactsOfHeroAltar.cpp
@@ -585,6 +586,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/Slider.h
 	widgets/CArtifactsOfHeroBase.h
 	widgets/SupportEquipmentPresentation.h
+	widgets/CartStoresPresentation.h
 	widgets/CArtifactsOfHeroMain.h
 	widgets/CArtifactsOfHeroKingdom.h
 	widgets/CArtifactsOfHeroAltar.h

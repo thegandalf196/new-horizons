@@ -3,6 +3,7 @@
 #include "CompiledCapabilityRules.h"
 #include "../entities/artifact/CArtifact.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../GameLibrary.h"
 #include "../modding/IdentifierStorage.h"
 #include "../modding/ModScope.h"
@@ -103,9 +104,9 @@ std::optional<int> CompiledCapabilityRules::warMachineShopPrice(FactionID factio
 	if(std::find(inventory.begin(), inventory.end(), artifact) == inventory.end()) return std::nullopt;
 	if(!faction.hasValue() || !faction.toFaction() || ordinaryPrice < 0)
 		throw std::runtime_error("Invalid war-machine shop price context");
-	if(artifact.toArtifact()->manufacturingFaction().hasValue()) return ordinaryPrice;
 	const auto favored = favoredMachines.find(faction);
-	if(favored == favoredMachines.end() || favored->second != artifact) return ordinaryPrice;
+	if(favored == favoredMachines.end() || !newHorizonsHeroes::favoredMachineCovers(favored->second, artifact))
+		return ordinaryPrice;
 	const int64_t denominator = 100LL * shopRoundingGold;
 	const int64_t discounted = static_cast<int64_t>(ordinaryPrice) * shopDiscountPercent;
 	const int64_t rounded = ((discounted + denominator / 2) / denominator) * shopRoundingGold;

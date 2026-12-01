@@ -9,6 +9,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- Every Ammo Cart variant costs 3,000 Gold; Academy, Inferno and Stronghold
+  Blacksmiths sell their Cart for 2,250. A Cart holds 3 Stores and each battle
+  its hero fights uses one. Without Stores the faction benefit stops, while
+  shooters keep unlimited ammunition. Buy Stores back at any friendly town's
+  Blacksmith for 300 Gold each. The equipment icon, its tooltip and a right-click
+  on the Cart in battle show the Stores and whether the benefit is active. Saves
+  use format 1178; Carts in older saves load full.
 - Quick combat and computer battles are faster, and the battle AI's choices do
   not change: about 23% faster against Galthran, 21% against Charna and 5–8%
   in Conflux battles. Aura specialties no longer make the AI recheck every

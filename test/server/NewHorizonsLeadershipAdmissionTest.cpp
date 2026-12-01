@@ -142,8 +142,9 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 		[](const auto & offer) { return offer.artifact == ArtifactID::CATAPULT
 			|| offer.artifact == ArtifactID::AMMO_CART || offer.artifact == ArtifactID::FIRST_AID_TENT; }));
 
-	// A faction variant keeps its own price; the favoured-machine discount applies only to universal machines.
-	const int cartPrice = musterDrum.toArtifact()->getPrice();
+	// Stronghold favours the Cart: its local variant costs 75% of 3,000 Gold.
+	EXPECT_EQ(musterDrum.toArtifact()->getPrice(), 3000);
+	const int cartPrice = 2250;
 	EXPECT_EQ(offers[1].price, cartPrice);
 
 	town->setVisitingHero(hero);

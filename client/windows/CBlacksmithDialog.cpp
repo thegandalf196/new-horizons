@@ -17,10 +17,13 @@
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 #include "../widgets/SupportEquipmentPresentation.h"
+#include "../widgets/CartStoresPresentation.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -39,6 +42,70 @@ std::string hoarderWeekStatus(const CGHeroInstance * hero)
 	return hero->getNewHorizonsHoarderLastWeek() == week
 		? "Hoarder: this week's discount has been used."
 		: "Hoarder: first purchase this week costs 50% less Gold.";
+}
+
+struct ShopRow
+{
+	int top = 0;
+	int height = 0;
+	EShortcut shortcut = EShortcut::NONE;
+	bool divider = false;
+};
+
+/// The equipped Cart's refill row: its local offer's row, or one more row after the offers.
+/// -1 without a Cart.
+int cartRefillRowIndex(const CArtifactInstance * cart, const std::vector<CGTownInstance::WarMachineShopOffer> & offers)
+{
+	if(!cart)
+		return -1;
+	const auto local = std::find_if(offers.begin(), offers.end(),
+		[cart](const auto & offer) { return offer.artifact == cart->getTypeId(); });
+	return static_cast<int>(std::distance(offers.begin(), local));
+}
+
+/// The equipped Cart as a refill row. Buying the equipped Cart again buys its missing
+/// Stores through the ordinary validated purchase request.
+void addCartRefillRow(std::vector<std::shared_ptr<CIntObject>> & elements, const ShopRow & row,
+	const CGHeroInstance & hero, const CArtifactInstance & cart, int currentGold, const std::function<void()> & close)
+{
+	constexpr int iconLeft = 34;
+	constexpr int labelLeft = 102;
+	constexpr int buyLeft = 535;
+	const int contentTop = row.top + std::max(0, (row.height - 92) / 2);
+	const auto quote = newHorizonsCartStores::refillQuote(&hero, currentGold);
+	const int missing = newHorizonsCartStores::maxCartStores(&hero) - newHorizonsCartStores::storesOf(cart, &hero);
+	const int perStore = newHorizonsCartStores::refillGoldPerStore(&hero);
+	const std::string name = cart.getType()->getNameTranslated();
+
+	elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), cart.getType()->getIconIndex(),
+		Rect(iconLeft, contentTop + 20, 52, 52)));
+	elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 12, FONT_MEDIUM, ETextAlignment::TOPLEFT,
+		Colors::YELLOW, name + " (equipped)", 392));
+	elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 44, FONT_SMALL, ETextAlignment::TOPLEFT,
+		Colors::WHITE, "Stores: " + cartStoresPresentation::iconOverlay(cart, &hero) + "    Refill: "
+			+ std::to_string(perStore) + " Gold per Store", 420));
+	const std::string availability = missing <= 0 ? "Stores are full"
+		: quote.stores <= 0 ? "Not enough Gold"
+		: "Refill " + std::to_string(quote.stores) + (quote.stores == 1 ? " Store" : " Stores") + " for "
+			+ std::to_string(quote.gold) + " Gold";
+	elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 68, FONT_TINY, ETextAlignment::TOPLEFT,
+		quote.stores > 0 ? Colors::GREEN : (missing <= 0 ? Colors::YELLOW : Colors::WHITE), availability, 300));
+
+	auto refill = std::make_shared<CButton>(Point(buyLeft, contentTop + 24), AnimationPath::builtin("IBUY30.DEF"),
+		CButton::tooltip("Refill " + name + " Stores", availability + "."), [close]() { close(); }, row.shortcut);
+	if(quote.stores > 0)
+		refill->addCallback([hid = hero.id, artifactId = cart.getTypeId()]()
+		{
+			GAME->interface()->cb->buyArtifact(GAME->interface()->cb->getHero(hid), artifactId);
+		});
+	else
+		refill->block(true);
+	elements.push_back(refill);
+	elements.push_back(std::make_shared<LRClickableAreaWText>(Rect(iconLeft, row.top + 4, 472, row.height - 8),
+		"Right-click or click for " + name + " help.", cartStoresPresentation::inspection(cart, &hero, false)));
+	if(row.divider)
+		elements.push_back(std::make_shared<TransparentFilledRectangle>(Rect(30, row.top + row.height - 1, 562, 1),
+			ColorRGBA(110, 78, 48, 210)));
 }
 }
 
@@ -137,7 +204,9 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 	constexpr int shopHeight = 352;
 	elements.push_back(std::make_shared<TransparentFilledRectangle>(Rect(shopLeft, shopTop, shopWidth, shopHeight), shopRecess, shopFrame));
 
-	if(offers.empty())
+	const auto * cart = town && town->hasBuilt(BuildingID::BLACKSMITH) ? newHorizonsCartStores::equippedCart(hero) : nullptr;
+	const int refillRow = cartRefillRowIndex(cart, offers);
+	if(offers.empty() && refillRow < 0)
 	{
 		elements.push_back(std::make_shared<CMultiLineLabel>(Rect(38, 215, 564, 46), FONT_MEDIUM,
 			ETextAlignment::CENTER, Colors::WHITE,
@@ -149,11 +218,17 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 		constexpr int iconLeft = 34;
 		constexpr int labelLeft = 102;
 		constexpr int buyLeft = 535;
-		const int visibleOfferCount = static_cast<int>(offers.size());
+		const int visibleOfferCount = std::max(static_cast<int>(offers.size()), refillRow + 1);
 		const int rowHeight = (shopHeight - 16) / visibleOfferCount;
 
 		for(int index = 0; index < visibleOfferCount; ++index)
 		{
+			if(index == refillRow)
+			{
+				addCartRefillRow(elements, {firstRowTop + index * rowHeight, rowHeight,
+					vstd::next(EShortcut::SELECT_INDEX_1, index), index + 1 < visibleOfferCount}, *hero, *cart, currentGold, [this]() { close(); });
+				continue;
+			}
 			const auto & offer = offers[static_cast<size_t>(index)];
 			ResourceSet baseCost;
 			baseCost[EGameResID::GOLD] = offer.price;

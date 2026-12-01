@@ -148,7 +148,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_SORCERY_RETIREMENT
 		|| Version::CURRENT == Version::NEW_HORIZONS_SHARED_CAPTURED_RULES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)
+	else if(Version::CURRENT == Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT
+		|| Version::CURRENT == Version::NEW_HORIZONS_CART_STORES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)

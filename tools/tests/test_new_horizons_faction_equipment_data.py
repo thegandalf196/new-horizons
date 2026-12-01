@@ -32,7 +32,7 @@ class FactionEquipmentDataTest(unittest.TestCase):
         for faction in FACTIONS:
             row = table['core:' + faction]
             self.assertEqual(row[0], 'core:ballista')
-            for i, (machine, slot, price) in enumerate((('ammoCart', 'MACH2', 1000),
+            for i, (machine, slot, price) in enumerate((('ammoCart', 'MACH2', 3000),
                                                        ('firstAidTent', 'MACH3', 750)), 1):
                 key = row[i].removeprefix('new-horizons:')
                 seen.add(key)

@@ -20871,13 +20871,15 @@
       "sha256": "d9f2b3936919e09ae23d8a2bf75d8729e4665ccb61d77ad190d641fadb6c7671"
     },
     "AI/Nullkiller2/WarMachinePurchasing.cpp::NK2AI::void AIGateway::purchaseUsefulWarMachines( const CGTownInstance * onlyTown, const CGHeroInstance * onlyHero, std::optional<si64> availableGold)#1": {
-      "kind": "review",
-      "lines": 97,
-      "rationale": "Focused existing purchase loop now belongs to the war-machine shop module and uses shared hero-aware artifact quotes plus an isolated queued-allowance reservation. Pricing rules and authoritative receipts remain separate. Exact measured unit only; no future growth credit.",
-      "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "b6d32e64a3fd3bfa7d9801a915ba37c26ed40c7f378bd628c3eea1270419ccf5"
+      "kind": "exception",
+      "lines": 105,
+      "rationale": "Focused existing purchase loop now belongs to the war-machine shop module and uses shared hero-aware artifact quotes plus an isolated queued-allowance reservation. Pricing rules and authoritative receipts remain separate. Exact measured unit only; no future growth credit.\n\nCLAUDE-CART-STORES-20261201: Adds the equipped Cart Stores refill as one more candidate and routes it to the request helper; valuation (cartRefillCandidate) and the validated request (requestCartRefill) live in focused helpers in the same unit. Exact measured unit only; no future growth credit.",
+      "review": "CLAUDE-CART-STORES-20261201",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "f0304a738eea2a8bda1d2e94e31e8306cf7b970f6bc6ec4ce3ac8390ca54587d",
+      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "deferral": "Before further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation."
     },
     "AI/StupidAI/StupidAI.cpp::void CStupidAI::activeStack(const BattleID & battleID, const CStack * stack)#1": {
       "kind": "legacy",
@@ -20977,13 +20979,15 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 814,
-      "sha256": "954b9bca13708cfb3574615e12a15efcd49a31adb7d9931e0510f868858ac02e",
+      "lines": 816,
+      "sha256": "848260e15cf1613ddeb5ff017129626074b833768aaf20bc5e07ce7df0352bf1",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "review": "CLAUDE-CART-STORES-20261201",
+      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.\n\nCLAUDE-CART-STORES-20261201: Mechanical registration of CartStoresPresentation.{h,cpp}. Exact measured unit only; no future growth credit.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -21489,16 +21493,16 @@
       "sha256": "5dc6123ec415a6d9e50ee56c0a1ea028a004a400c4f416ca59a83065e165fdd0"
     },
     "client/battle/BattleFieldController.cpp": {
-      "deferral": "Before further spell-range/controller expansion, extract the spell-family highlight dispatcher into a focused owner and preserve actual target legality, hover/session identity and repaint ordering. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
+      "deferral": "Before further spell-range/controller expansion, extract the spell-family highlight dispatcher into a focused owner and preserve actual target legality, hover/session identity and repaint ordering. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "kind": "exception",
-      "lines": 1332,
+      "lines": 1338,
       "owner": "ui_developer",
-      "previous_review": "IR-STORM-TARGET-PRESENTATION-EXTRACTION-20261022",
-      "rationale": "Exact 1328 to 1332 physical lines: One approved Forced Recall highlight route and one effects-controller tick route extend existing controller dispatch. This proposed exception covers only the recorded hash/span, not future growth.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "Exact 1328 to 1332 physical lines: One approved Forced Recall highlight route and one effects-controller tick route extend existing controller dispatch. This proposed exception covers only the recorded hash/span, not future growth.\n\nCLAUDE-CART-STORES-20261201: One right-click route to the battlefield Cart prop popup (BattleHero::showCartPopup); units, towers and pending spell targeting keep precedence. Popup content lives in CartStoresPresentation. Exact measured unit only; no future growth credit.",
+      "review": "CLAUDE-CART-STORES-20261201",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "7510dbb36bd0c82375ffad7fd77d421b2f0b4dc78fda7460e73b4b51dc748b5b"
+      "sha256": "269790ee60ff38adabd672f57613270ce16d0a8d8979af43eca6af934460cadd"
     },
     "client/battle/BattleFieldController.cpp::void BattleFieldController::showHighlightedHexes(Canvas & canvas)#1": {
       "kind": "legacy",
@@ -22815,14 +22819,14 @@
     },
     "client/windows/CBlacksmithDialog.cpp::CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID hid, ArtifactID preferredArtifact): CWindowObject(BORDERED, ImagePath::builtin(\"newHorizonsOrdersBackground.png\"))#1": {
       "kind": "exception",
-      "lines": 137,
-      "rationale": "Delegates offered-item help to the hero-aware equipment formatter; the existing purchase quote, command and controls are retained. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "a8d16959ea92c995d29ca196dd1300157d41f7760ca0d5eb683adee8a70ef50e",
-      "previous_review": "CLAUDE-ORIGINAL-CLOSE-BUTTONS-20261123",
-      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
+      "lines": 145,
+      "rationale": "Delegates offered-item help to the hero-aware equipment formatter; the existing purchase quote, command and controls are retained. This record covers the measured current source only.\n\nCLAUDE-CART-STORES-20261201: Routes the equipped Cart refill row to the focused addCartRefillRow/cartRefillRowIndex helpers; the existing offer rows, quote and command are unchanged. Exact measured unit only; no future growth credit.",
+      "review": "CLAUDE-CART-STORES-20261201",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "7f999ad62d2ad4ec4e1a634ea9c5da8f9606d17296505a488348bd243cd7a912",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation."
     },
     "client/windows/CCastleInterface.cpp": {
       "completed_p_predecessor": {
@@ -24360,17 +24364,17 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2345,
-      "sha256": "3e9f6520721c9350e82d0428ec167714fed124de0e03d47ff37844372dc90be4",
+      "lines": 2350,
+      "sha256": "5256159ea7875738f7e714b65e81b9a799ee9392bcb1fc0f04c57b859631836e",
       "kind": "exception",
-      "review": "IR-EQUIPMENT-POISON-COMPOSITE-E47448",
-      "rationale": "Registers focused recovery, equipment, roster, unit JSON codec and unit packet visitor owners. The duplicated HealingPreview source is removed. This record covers the measured current source only. The focused scaled Wyvern Poison scalar decoder routing/registration is retained alongside the later equipment extraction; exact composite independently reviewed.",
-      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "CLAUDE-CART-STORES-20261201",
+      "rationale": "Registers focused recovery, equipment, roster, unit JSON codec and unit packet visitor owners. The duplicated HealingPreview source is removed. This record covers the measured current source only. The focused scaled Wyvern Poison scalar decoder routing/registration is retained alongside the later equipment extraction; exact composite independently reviewed.\n\nCLAUDE-CART-STORES-20261201: Mechanical registration of CartStores and the SetCartStores pack and game-state visitor sources. Exact measured unit only; no future growth credit.",
+      "previous_review": "IR-EQUIPMENT-POISON-COMPOSITE-E47448",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact cumulative Conflux rebase and inherited capture protections. Native and rendered acceptance remain separate. Exact two-file Poison decoder registration merged without altering retained Conflux registrations; composite independently reviewed; exact current hash only, no future growth allowance. Exact composite Poison correction independently reviewed; no future growth allowance; all existing deferrals remain.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
       "kind": "legacy",
@@ -27707,13 +27711,15 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 710,
-      "sha256": "beeb10feef70291dbfd3db46834a0a65e0bfb265b09a1d6d632c869f5a618d86",
+      "lines": 714,
+      "sha256": "abb4a5c207e763ba308f327ea64d1925661e03b217a676dddb3bf6fe73936015",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "review": "CLAUDE-CART-STORES-20261201",
+      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.\n\nCLAUDE-CART-STORES-20261201: Appends NEW_HORIZONS_CART_STORES (1178) and its append-only assertion. Exact measured unit only; no future growth credit.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
     },
     "lib/serializer/JsonSerializeFormat.h": {
       "kind": "legacy",
@@ -27732,16 +27738,16 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "2c4432454aeff417962ba783ffb63b15ff80cf27fe54bc4e6be21e8ccb7978ac"
       },
-      "deferral": "Engine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Engine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "kind": "exception",
-      "lines": 309,
+      "lines": 310,
       "owner": "Engine engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Registers the new Cart state packet at the next stable type ordinal. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Registers the new Cart state packet at the next stable type ordinal. This record covers the measured current source only.\n\nCLAUDE-CART-STORES-20261201: Registers SetCartStores at the next stable type ordinal (320). Exact measured unit only; no future growth credit.",
+      "review": "CLAUDE-CART-STORES-20261201",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "6479b4d5fb79a528adaae788973b32e50fc986d73ab7d0d685f4a2bf9535fcd1",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "277b852b1ec4c4c955bb0075210261eb86e40b3726977e685063712af75f6bcc",
       "inherited_deferral": "Keep the mechanical numeric registration table stable; never reuse retired slots in this change, and verify current serialization/type registration with final composed engine. Current exact Command/Authority scope: Engine: extract the append-only Command registration subgroup behind a typed template helper preserving exact IDs/order; require no duplicate IDs and current/historical codec checks before any later registry growth."
     },
     "lib/spells/BattleSpellMechanics.cpp": {
@@ -29444,30 +29450,30 @@
       "inherited_deferral": "Before extending this ranged core, extract ordered ordinary-sequence completion with typed attack/cleanup receipts. Preserve empty-area shots, first-strike ordering, ammunition, Last Stand stop, per-action Rain/Relentless state, hostile follow-up legality and native packet/RNG/reacquisition order."
     },
     "server/battles/BattleResultProcessor.cpp": {
-      "lines": 961,
-      "sha256": "532ccd4fbc96ab563949236ca34288805e60b80ed8a14b28ae691201e3182bcf",
+      "lines": 963,
+      "sha256": "1ea09d87a39f2a201366aba6888afcf7981b5940d7cb3d4be05e8074a4060943",
       "kind": "exception",
-      "review": "IR-CONFLUX-20261127",
-      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.",
-      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "CLAUDE-CART-STORES-20261201",
+      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.\n\nCLAUDE-CART-STORES-20261201: One call to cartStoresTransactions::consumeAfterBattle; the Stores transition lives in server/CartStoresTransactions.cpp. Exact measured unit only; no future growth credit.",
+      "previous_review": "IR-CONFLUX-20261127",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::battleFinalize(const BattleID & battleID, const BattleResult & result)#1": {
-      "lines": 386,
-      "sha256": "59d2bb198b827fe0882a7e882db403c7d773fae17f0c3437498913e93930d7b1",
+      "lines": 387,
+      "sha256": "2580a258e79fb319655b446378587139c4eeed3c0340ae089fc9c7df4647e07d",
       "kind": "exception",
-      "review": "IR-CONFLUX-20261127",
-      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.",
-      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "review": "CLAUDE-CART-STORES-20261201",
+      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.\n\nCLAUDE-CART-STORES-20261201: One call to cartStoresTransactions::consumeAfterBattle; the Stores transition lives in server/CartStoresTransactions.cpp. Exact measured unit only; no future growth credit.",
+      "previous_review": "IR-CONFLUX-20261127",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::endBattle(const CBattleInfoCallback & battle)#1": {
       "deferral": "Before result XP expansion extract authoritative battle reward snapshot with explicit result/winner/hero raw XP inputs; preserve pre-removal total, NORMAL defeat gate, no double XP scaling, survivor/reward/query ordering and current-save acceptance.",

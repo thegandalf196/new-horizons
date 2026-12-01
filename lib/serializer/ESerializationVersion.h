@@ -347,8 +347,12 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_RESERVED_EQUIPMENT = 1175, // divergent equipment layout, unsupported by this writer
 	NEW_HORIZONS_ACTIVATION_INPUT_READY = 1176, // activation preparation and input readiness
 	NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT = 1177, // captured local shops, passive carts, faction Tent riders and spell-group chronology
-	CURRENT = NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
+	NEW_HORIZONS_CART_STORES = 1178, // per-instance Ammo Cart Stores
+	CURRENT = NEW_HORIZONS_CART_STORES,
 };
+
+static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
+	"Ammo Cart Stores must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY > ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 	"Command/Authority must follow all published and reserved features");

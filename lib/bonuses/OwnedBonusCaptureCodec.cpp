@@ -72,6 +72,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 		profile = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 		break;
 	case Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT:
+	case Version::NEW_HORIZONS_CART_STORES: // Artifact-instance scalar and packet only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

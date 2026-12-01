@@ -23,11 +23,15 @@
 #include "render/Canvas.h"
 #include "render/IRenderHandler.h"
 #include "../windows/CSpellWindow.h"
+#include "../windows/InfoWindows.h"
+#include "../widgets/CComponent.h"
+#include "../widgets/CartStoresPresentation.h"
 
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/filesystem/Filesystem.h"
@@ -259,11 +263,28 @@ void BattleHero::renderSupplyCart(Canvas & canvas)
 	}
 	if(cartFrame)
 	{
-		// Stay in the hero's side margin. This prop has no battlefield object or input region.
-		const Point origin = pos.topLeft() - parent->pos.topLeft();
-		const int x = defender ? pos.w - cartFrame->dimensions().x : 0;
-		canvas.draw(cartFrame, origin + Point(x, pos.h));
+		// Stay in the hero's side margin. The prop is no battlefield object: only
+		// right-click inspection reads its area, through showCartPopup.
+		canvas.draw(cartFrame, cartArea().topLeft() - parent->pos.topLeft());
 	}
+}
+
+Rect BattleHero::cartArea() const
+{
+	if(!cartFrame)
+		return Rect();
+	const int x = defender ? pos.w - cartFrame->dimensions().x : 0;
+	return Rect(pos.topLeft() + Point(x, pos.h), cartFrame->dimensions());
+}
+
+bool BattleHero::showCartPopup(const Point & cursorPosition) const
+{
+	const auto * cart = newHorizonsCartStores::equippedCart(hero);
+	if(!cart || !displayedCart || !cartArea().isInside(cursorPosition))
+		return false;
+	CRClickPopup::createAndPush(cartStoresPresentation::inspection(*cart, hero, true),
+		std::make_shared<CComponent>(ComponentType::ARTIFACT, cart->getTypeId()));
+	return true;
 }
 
 void BattleHero::render(Canvas & canvas)

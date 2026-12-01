@@ -20,6 +20,7 @@
 #include "EstatesPacks.h"
 #include "AcademySpecialtyPacks.h"
 #include "NecropolisSpecialtyPacks.h"
+#include "CartStoresPacks.h"
 
 class ICPackVisitor
 {
@@ -45,6 +46,7 @@ public:
 	virtual void visitEstatesKingdomChanged(EstatesKingdomChanged & pack) {}
 	virtual void visitAssignTownSteward(AssignTownSteward & pack) {}
 	virtual void visitRecordResidualLife(RecordResidualLife & pack) {}
+	virtual void visitSetCartStores(SetCartStores & pack) {}
 	virtual void visitSetNewHorizonsSpellPractice(SetNewHorizonsSpellPractice & pack) {}
 	virtual void visitSetPrimarySkill(SetPrimarySkill & pack) {}
 	virtual void visitSetHeroExperience(SetHeroExperience & pack) {}

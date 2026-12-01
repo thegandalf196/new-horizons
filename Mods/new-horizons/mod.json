@@ -12432,7 +12432,8 @@
 		"config/artifacts/elementalOrbs.json",
 		"config/artifacts/adventureMovementCasts.json",
 		"config/artifacts/manaRegeneration.json",
-		"config/artifacts/factionSupportEquipment.json"
+		"config/artifacts/factionSupportEquipment.json",
+		"config/artifacts/ammoCartPrice.json"
 	],
 	"factions": [
 		"config/factions/uniqueBuildings.json",

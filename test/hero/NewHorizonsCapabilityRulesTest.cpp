@@ -272,8 +272,8 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 		EXPECT_EQ(rules["warMachineShop"]["favoredMachineByFaction"][entry.faction].String(),
 			ArtifactID::encode(entry.artifact.getNum()));
 		// Each town's shop stocks the universal Ballista and its local Cart and Tent variants,
-		// not the original Cart and Tent. Variants keep their own price; only a favoured
-		// universal machine keeps the discount.
+		// not the original Cart and Tent. A favoured Ammo Cart discounts the local Cart
+		// variant; Tent variants keep their own price.
 		const auto local = newHorizonsHeroes::capabilityWarMachineShopInventory(rules, faction);
 		ASSERT_EQ(local.size(), 3u);
 		EXPECT_EQ(local.front(), ArtifactID(ArtifactID::BALLISTA));
@@ -288,7 +288,7 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 			const auto price = newHorizonsHeroes::capabilityWarMachineShopPrice(rules,
 				faction, artifact, basePrice);
 			ASSERT_TRUE(price);
-			const int expectedPrice = artifact == entry.artifact
+			const int expectedPrice = newHorizonsHeroes::favoredMachineCovers(entry.artifact, artifact)
 				? static_cast<int>(((static_cast<int64_t>(basePrice) * 75 + 2500) / 5000) * 50)
 				: basePrice;
 			EXPECT_EQ(*price, expectedPrice);

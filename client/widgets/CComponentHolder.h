@@ -14,6 +14,8 @@
 class CGHeroInstance;
 
 class CAnimImage;
+class CLabel;
+class ColorRGBA;
 
 class CComponentHolder : public SelectableSlot
 {
@@ -50,8 +52,12 @@ public:
 	bool isLocked() const;
 	void addCombinedArtInfo(const std::map<const ArtifactID, std::vector<ArtifactID>> & arts);
 	void addChargedArtInfo(const uint16_t charges);
+	/// Small bottom-right count over the icon, such as Ammo Cart Stores; empty text hides it.
+	void setIconOverlay(const std::string & overlayText, const ColorRGBA & color);
 
 private:
+	std::shared_ptr<CLabel> iconOverlayShadow;
+	std::shared_ptr<CLabel> iconOverlay;
 	ArtifactID artId;
 	SpellID spellId;
 	bool locked;

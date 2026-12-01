@@ -7,7 +7,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:castle",
 		"text": {
@@ -53,7 +53,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:rampart",
 		"text": {
@@ -99,7 +99,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:tower",
 		"text": {
@@ -145,7 +145,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:inferno",
 		"text": {
@@ -191,7 +191,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:necropolis",
 		"text": {
@@ -237,7 +237,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:dungeon",
 		"text": {
@@ -283,7 +283,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:stronghold",
 		"text": {
@@ -329,7 +329,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:fortress",
 		"text": {
@@ -375,7 +375,7 @@
 			"MACH2"
 		],
 		"class": "SPECIAL",
-		"value": 1000,
+		"value": 3000,
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:conflux",
 		"text": {

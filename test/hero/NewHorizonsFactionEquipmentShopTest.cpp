@@ -16,7 +16,7 @@ JsonNode currentEquipmentRules() { return JsonNode(JsonPath::builtin("config/new
 using WorldEquipment = nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldCapability>;
 }
 
-TEST(NewHorizonsFactionEquipmentShop, NineLocalOffersKeepBallistaAndEqualFamilyPrices)
+TEST(NewHorizonsFactionEquipmentShop, NineLocalOffersKeepBallistaAndDiscountOnlyFavouredCarts)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = currentEquipmentRules();
@@ -33,10 +33,14 @@ TEST(NewHorizonsFactionEquipmentShop, NineLocalOffersKeepBallistaAndEqualFamilyP
 			const auto * item = raw[i].toArtifact();
 			ASSERT_NE(item, nullptr);
 			EXPECT_EQ(item->manufacturingFaction(), faction);
-			const int expected = i == 1 ? 1000 : 750;
-			EXPECT_EQ(item->getPrice(), expected);
-			EXPECT_EQ(compiled.warMachineShopPrice(faction, raw[i], expected), expected);
-			EXPECT_EQ(newHorizonsHeroes::capabilityWarMachineShopPrice(rules, faction, raw[i], expected), expected);
+			const int ordinary = i == 1 ? 3000 : 750;
+			// Academy, Inferno and Stronghold favour the Cart: 75% of 3,000 to the nearest 50 Gold.
+			// Favoured Tent factions keep the ordinary Tent price.
+			const bool favouredCart = i == 1 && (key == "core:tower" || key == "core:inferno" || key == "core:stronghold");
+			const int expected = favouredCart ? 2250 : ordinary;
+			EXPECT_EQ(item->getPrice(), ordinary);
+			EXPECT_EQ(compiled.warMachineShopPrice(faction, raw[i], ordinary), expected) << key;
+			EXPECT_EQ(newHorizonsHeroes::capabilityWarMachineShopPrice(rules, faction, raw[i], ordinary), expected) << key;
 		}
 	}
 }

@@ -88,10 +88,15 @@ class DLL_LINKAGE CArtifactInstance final
 {
 	ArtifactInstanceID id;
 	ArtifactID artTypeID;
+	/// Ammo Cart Stores; FULL_CART_STORES means full for whichever hero holds the Cart.
+	int8_t cartStores = FULL_CART_STORES;
 
 	void init();
+	static void validateCartStores(int8_t value);
 
 public:
+	static constexpr int8_t FULL_CART_STORES = -1;
+
 	CArtifactInstance(IGameInfoCallback *cb, const CArtifact * art);
 	CArtifactInstance(IGameInfoCallback *cb);
 	std::string nodeName() const override;
@@ -107,12 +112,25 @@ public:
 	
 	void attachToBonusSystem(CGameState & gs);
 
+	/// Raw saved Stores; read through newHorizonsCartStores, which resolves a full Cart for its holder.
+	int8_t getSavedCartStores() const;
+	void setSavedCartStores(int8_t value);
+
 	template <typename Handler> void serialize(Handler & h)
 	{
 		h & static_cast<CBonusSystemNode&>(*this);
 		h & static_cast<CCombinedArtifactInstance&>(*this);
 		h & artTypeID;
 		h & id;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CART_STORES))
+		{
+			h & cartStores;
+			validateCartStores(cartStores);
+		}
+		else if(h.saving && cartStores != FULL_CART_STORES)
+			throw std::runtime_error("Cannot discard Ammo Cart Stores");
+		else if(!h.saving)
+			cartStores = FULL_CART_STORES; // Older saves load every Cart full.
 
 		if(!h.saving && h.loadingGamestate)
 		{

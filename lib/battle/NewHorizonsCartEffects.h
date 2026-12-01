@@ -28,6 +28,10 @@ DLL_LINKAGE UnitPassives passives(const Profile & profile);
 DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target);
 DLL_LINKAGE int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting);
 DLL_LINKAGE int cartScaling(const CGHeroInstance * hero);
+/// The equipped Cart's faction while it has Stores; NONE without a Cart, for an empty Cart
+/// or for the original Cart. Every faction benefit, forecast and preview reads this gate.
+DLL_LINKAGE FactionID activeFaction(const CGHeroInstance * hero);
+/// The hero's Cart provides this faction's benefit now.
 DLL_LINKAGE bool equipped(const CGHeroInstance * hero, FactionID faction);
 DLL_LINKAGE int wagonBasisPoints(int siege);
 DLL_LINKAGE int quiverLuck(int siege);

@@ -2,9 +2,15 @@
 
 ## Current save boundary
 
-The public writer uses format **1177**, `NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT`.
-It preserves local equipment shops, passive Cart and Tent rider state, and
-spell-effect application chronology. Owned Bonus copies use the 1177 semantic
+The public writer uses format **1178**, `NEW_HORIZONS_CART_STORES`. Each artifact
+instance appends its Ammo Cart Stores after every older field, with -1 meaning a
+full Cart for whichever hero holds it. Supported older saves load every Cart full.
+An older writer refuses spent Stores instead of discarding them, and the
+`SetCartStores` packet requires format 1178. Owned Bonus copies keep the 1177
+semantic codec.
+
+Format 1177, `NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT`, preserves local equipment
+shops, passive Cart and Tent rider state, and spell-effect application chronology. Owned Bonus copies use the 1177 semantic
 codec so chronology survives detached ownership. Earlier writers reject nonzero
 chronology before writing a prefix.
 
@@ -15,7 +21,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174, 1176 and 1177. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1178. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 

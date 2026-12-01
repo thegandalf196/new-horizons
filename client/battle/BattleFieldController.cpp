@@ -296,6 +296,12 @@ void BattleFieldController::clickPressed(const Point & cursorPosition)
 void BattleFieldController::showPopupWindow(const Point & cursorPosition)
 {
 	BattleHex selectedHex = getHoveredHex();
+	// The Cart prop answers right-clicks only; a unit, a tower or a pending spell takes precedence.
+	if(!owner.getBattle()->battleGetUnitByPos(selectedHex, true) && !owner.actionsController->heroSpellcastingModeActive()
+		&& !owner.actionsController->creatureSpellcastingModeActive())
+		for(const auto & hero : {owner.attackingHero, owner.defendingHero})
+			if(hero && hero->showCartPopup(cursorPosition))
+				return;
 
 	if (selectedHex != BattleHex::INVALID)
 		owner.actionsController->onHexRightClicked(selectedHex);

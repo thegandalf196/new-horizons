@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "CArtifactsOfHeroBase.h"
 #include "SupportEquipmentPresentation.h"
+#include "CartStoresPresentation.h"
 
 #include "../GameEngine.h"
 #include "../GameInstance.h"
@@ -18,11 +19,13 @@
 #include "Buttons.h"
 
 #include "../CPlayerInterface.h"
+#include "../render/Colors.h"
 
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactFittingSet.h"
+#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
 
@@ -290,9 +293,14 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 
 		artPlace->lockSlot(slotInfo->locked);
 		artPlace->setArtifact(curArt->getTypeId(), curArt->getScrollSpellID());
-		if(curArt->getType()->manufacturingFaction() != FactionID::NONE
-			&& (curArt->getType()->getWarMachine() == CreatureID::AMMO_CART
-				|| curArt->getType()->getWarMachine() == CreatureID::FIRST_AID_TENT))
+		if(newHorizonsCartStores::isCart(curArt->getType()))
+		{
+			artPlace->text = cartStoresPresentation::inspection(*curArt, curHero, false);
+			artPlace->setIconOverlay(cartStoresPresentation::iconOverlay(*curArt, curHero),
+				cartStoresPresentation::empty(*curArt, curHero) ? Colors::ORANGE : Colors::WHITE);
+		}
+		else if(curArt->getType()->manufacturingFaction() != FactionID::NONE
+			&& curArt->getType()->getWarMachine() == CreatureID::FIRST_AID_TENT)
 			artPlace->text = supportEquipmentPresentation::description(*curArt->getType(), curHero);
 		if(slotInfo->locked)
 			return;

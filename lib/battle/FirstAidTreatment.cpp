@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "FirstAidTreatment.h"
 #include "NewHorizonsSupportEquipment.h"
+#include "NewHorizonsCartEffects.h"
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "Unit.h"
@@ -121,7 +122,7 @@ std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
 	if(faction == FactionID::NONE)
 		return std::nullopt;
 	const int siege = tentScaling(hero);
-	const bool supply = creatureTreatment && manufacture(hero, ArtifactPosition::MACH2) == FactionID::CASTLE;
+	const bool supply = creatureTreatment && newHorizonsCartEffects::equipped(hero, FactionID::CASTLE);
 	const bool half = creatureTreatment && target && faction == FactionID::NECROPOLIS
 		&& !target->hasBonusOfType(BonusType::UNDEAD);
 	const int specialty = creatureTreatment

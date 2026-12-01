@@ -129,6 +129,8 @@ set(vcmiservercommon_SRCS
 		HeroSkillProgression.cpp
 		RecruitmentCommit.cpp
 		RecruitmentCommit.h
+		CartStoresTransactions.cpp
+		CartStoresTransactions.h
 		processors/NewTurnEconomy.cpp
 		EstatesAdministration.cpp
 		HeroPerkProgression.cpp

@@ -465,12 +465,9 @@ std::optional<int> capabilityWarMachineShopPrice(
 	require(faction.hasValue() && faction.toFaction(), "valid town faction required for shop price");
 	require(ordinaryPrice >= 0, "ordinary war machine price must be nonnegative");
 
-	if(artifact.toArtifact()->manufacturingFaction().hasValue())
-		return ordinaryPrice;
-
 	const auto & shop = rules["warMachineShop"];
 	const auto favored = shop["favoredMachineByFaction"][faction.toFaction()->getJsonKey()];
-	if(favored.isNull() || resolveArtifact(favored.String()) != artifact)
+	if(favored.isNull() || !favoredMachineCovers(resolveArtifact(favored.String()), artifact))
 		return ordinaryPrice;
 
 	const int64_t rounding = shop["roundingGold"].Integer();

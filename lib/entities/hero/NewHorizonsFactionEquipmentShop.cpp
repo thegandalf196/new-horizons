@@ -68,6 +68,15 @@ void validateFactionEquipmentSerialization(const JsonNode & rules, bool supporte
 		throw std::runtime_error("Faction equipment rules require the equipment save format");
 }
 
+bool favoredMachineCovers(ArtifactID favored, ArtifactID offered)
+{
+	if(favored == offered)
+		return true;
+	const auto * entity = offered.toArtifact();
+	return favored == ArtifactID::AMMO_CART && entity && entity->manufacturingFaction().hasValue()
+		&& entity->getWarMachine() == CreatureID::AMMO_CART;
+}
+
 std::vector<ArtifactID> capabilityWarMachineShopInventory(const JsonNode & rules, FactionID faction)
 {
 	const auto ordinary = capabilityWarMachineShopInventory(rules);
