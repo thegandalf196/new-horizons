@@ -453,6 +453,7 @@ set(vcmiclientcommon_HEADERS
 	battle/CurrentFactionSkillPresentation.h
 	battle/NewHorizonsRealityWarpPreview.h
 	battle/CreatureAnimation.h
+	battle/CreatureAnimationGroups.h
 	battle/HeroInfoWindow.h
 	battle/QuickSpellPanel.h
 	battle/StackInfoBasicPanel.h

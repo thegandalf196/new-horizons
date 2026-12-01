@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CreatureAnimation.h"
+#include "CreatureAnimationGroups.h"
 
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/CCreatureHandler.h"
@@ -116,7 +117,20 @@ ColorRGBA AnimationControls::getNoBorder()
 std::shared_ptr<CreatureAnimation> AnimationControls::getAnimation(const CCreature * creature, const AnimationPath & variant)
 {
 	auto func = std::bind(&AnimationControls::getCreatureAnimationSpeed, creature, _1, _2);
-	return std::make_shared<CreatureAnimation>(variant.empty() ? creature->animDefName : variant, func);
+	if(!variant.empty())
+	{
+		// A variant (such as a faction Tent) that cannot be shown falls back to the creature's own animation.
+		const auto animation = ENGINE->renderHandler().loadAnimation(variant, EImageBlitMode::WITH_SHADOW_AND_SELECTION);
+		const auto missing = missingRequiredCreatureAnimationGroup([&animation](ECreatureAnimType group)
+		{
+			return animation ? animation->size(static_cast<size_t>(group)) : 0;
+		});
+		if(!missing)
+			return std::make_shared<CreatureAnimation>(variant, func);
+		logGlobal->error("Animation '%s' has no frames in group %d; '%s' is shown instead",
+			variant.getOriginalName(), static_cast<int>(*missing), creature->animDefName.getOriginalName());
+	}
+	return std::make_shared<CreatureAnimation>(creature->animDefName, func);
 }
 
 float AnimationControls::getAnimationSpeedFactor()

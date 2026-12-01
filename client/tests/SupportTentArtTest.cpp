@@ -5,6 +5,7 @@
  */
 #include "../../lib/StdInc.h"
 #include "../render/SupportTentArt.h"
+#include "../battle/CreatureAnimationGroups.h"
 #include "../../lib/json/JsonNode.h"
 
 #include <cstdlib>
@@ -127,10 +128,28 @@ void checkShippedRecipe(const char * path)
 		require(value.panels.empty() == (std::string(faction) != "conflux"), std::string("only Conflux has panels: ") + faction);
 	}
 }
+void checkRequiredAnimationGroups()
+{
+	// A Tent variant with an empty death or holding group is not shown (it would stop the battle).
+	const auto frames = [](std::size_t holding, std::size_t death)
+	{
+		return [holding, death](ECreatureAnimType group) -> std::size_t
+		{
+			if(group == ECreatureAnimType::HOLDING)
+				return holding;
+			return group == ECreatureAnimType::DEATH ? death : 0;
+		};
+	};
+	require(!missingRequiredCreatureAnimationGroup(frames(6, 6)), "holding and death frames are enough");
+	require(missingRequiredCreatureAnimationGroup(frames(6, 0)) == ECreatureAnimType::DEATH, "empty death group is reported");
+	require(missingRequiredCreatureAnimationGroup(frames(0, 6)) == ECreatureAnimType::HOLDING, "empty holding group is reported");
+	require(missingRequiredCreatureAnimationGroup(frames(0, 0)) == ECreatureAnimType::DEATH, "an empty animation reports death first");
+}
 }
 
 int main(int argc, char ** argv)
 {
+	checkRequiredAnimationGroups();
 	checkTint();
 	checkCoverage();
 	checkFrame();
