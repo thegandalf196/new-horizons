@@ -1,0 +1,2849 @@
+{
+  "format": 1,
+  "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+  "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
+  "ownerSelection": {
+    "date": "2026-11-30",
+    "scope": "The current exports: v2 where an item was redone, otherwise v1",
+    "previews": [
+      "quartermaster-skill-v2",
+      "quartermaster-perks-v2",
+      "war-machines-ballista-perks-v2",
+      "supply-attribute-icon-v2"
+    ]
+  },
+  "skill": {
+    "id": "new-horizons:quartermaster",
+    "name": "Quartermaster",
+    "images": {
+      "basic": {
+        "large": "NH_quartermaster_rankart_v1_basic_large.png",
+        "scenarioBonus": "NH_quartermaster_rankart_v1_basic_scenarioBonus.png",
+        "medium": "NH_quartermaster_rankart_v1_basic_medium.png",
+        "small": "NH_quartermaster_rankart_v1_basic_small.png"
+      },
+      "advanced": {
+        "large": "NH_quartermaster_rankart_v2_advanced_large.png",
+        "scenarioBonus": "NH_quartermaster_rankart_v2_advanced_scenarioBonus.png",
+        "medium": "NH_quartermaster_rankart_v2_advanced_medium.png",
+        "small": "NH_quartermaster_rankart_v2_advanced_small.png"
+      },
+      "expert": {
+        "large": "NH_quartermaster_rankart_v2_expert_large.png",
+        "scenarioBonus": "NH_quartermaster_rankart_v2_expert_scenarioBonus.png",
+        "medium": "NH_quartermaster_rankart_v2_expert_medium.png",
+        "small": "NH_quartermaster_rankart_v2_expert_small.png"
+      }
+    }
+  },
+  "perkBindings": [
+    {
+      "id": "new-horizons:quartermaster.swiftOrderlies",
+      "name": "Swift Orderlies",
+      "icon44": "NH_perk_swift_orderlies"
+    },
+    {
+      "id": "new-horizons:quartermaster.reinforcedPavilion",
+      "name": "Reinforced Pavilion",
+      "icon44": "NH_perk_reinforced_pavilion"
+    },
+    {
+      "id": "new-horizons:quartermaster.wellStocked",
+      "name": "Well-Stocked",
+      "icon44": "NH_perk_well_stocked"
+    },
+    {
+      "id": "new-horizons:quartermaster.forager",
+      "name": "Forager",
+      "icon44": "NH_perk_forager"
+    },
+    {
+      "id": "new-horizons:quartermaster.triage",
+      "name": "Triage",
+      "icon44": "NH_perk_triage"
+    },
+    {
+      "id": "new-horizons:warMachines.triage",
+      "name": "Triage",
+      "icon44": "NH_perk_triage"
+    },
+    {
+      "id": "new-horizons:quartermaster.supplyLine",
+      "name": "Supply Line",
+      "icon44": "NH_perk_supply_line"
+    },
+    {
+      "id": "new-horizons:warMachines.spellMarkedQuarry",
+      "name": "Spell-Marked Quarry",
+      "icon44": "NH_perk_spell_marked_quarry"
+    },
+    {
+      "id": "new-horizons:warMachines.spellConduit",
+      "name": "Spell Conduit",
+      "icon44": "NH_perk_spell_conduit"
+    },
+    {
+      "id": "new-horizons:warMachines.manaBolts",
+      "name": "Mana Bolts",
+      "icon44": "NH_perk_mana_bolts"
+    },
+    {
+      "id": "new-horizons:warMachines.runicBolts",
+      "name": "Runic Bolts",
+      "icon44": "NH_perk_runic_bolts"
+    },
+    {
+      "id": "new-horizons:warMachines.arcaneVolley",
+      "name": "Arcane Volley",
+      "icon44": "NH_perk_arcane_volley"
+    }
+  ],
+  "unchangedBindings": [
+    {
+      "id": "new-horizons:quartermaster.readyReserves",
+      "icon44": "NH_perk_quartermaster",
+      "note": "Ready Reserves keeps the existing War Machines Quartermaster icon; nothing is added."
+    }
+  ],
+  "capability": {
+    "id": "supply",
+    "name": "Supply",
+    "animation32": "NH_capability_supply_32",
+    "animation44": "NH_capability_supply",
+    "resourceSet": "Mirrors the packed Siege capability icon set"
+  },
+  "provenance": {
+    "privateRoot": "Paths are relative to the private New Horizons art-work library; raws, masters, prompts and previews are not distributed.",
+    "origin": "Owner-generated with Codex (built-in image generation) on another computer from the prepared prompts and attached references",
+    "batches": [
+      {
+        "batch": "owner batch 1, 30 Nov 2026",
+        "archive": "incoming-20261130/dl/art.zip",
+        "archiveSha256": "4dc5385ae920775d130ccd1108e558957037081d3c5a44e97345efbd5664f55c"
+      },
+      {
+        "batch": "owner batch 2 (redo of flagged images), 30 Nov 2026",
+        "archive": "incoming-20261130b/dl/art.bin",
+        "archiveSha256": "100900d8384e0f2e7c4fe0a3e2324aeb342f773f158dbd758a6580f55d3b2a31"
+      }
+    ],
+    "rankArt": {
+      "templateOrigin": "Various modder-tools-pack blankIcons; hashes equal the selected skill-rank wave",
+      "postProcessing": "Alpha matte clean, crop, premultiplied LANCZOS fit into the role content rectangle (fill basic 0.86, advanced 0.94, expert 1.0), centre, composite over the template. No painting.",
+      "ranks": {
+        "basic": {
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call1/basic_raw.png",
+              "master": "quartermaster-v1/masters/rank_basic_original.png",
+              "sha256": "ef5221e1a0c679134c7afe28fc3a3a99b131ff4c0170db421a0d18dcc0e594aa",
+              "prompt": "quartermaster-v1/prompts/call1.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/compose_rank.py",
+          "fill": 0.86
+        },
+        "advanced": {
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call1/advanced_raw.png",
+              "master": "quartermaster-v1/masters/rank_advanced_v2_original.png",
+              "sha256": "4697a24a678f73f44fe303ac41042f6d8c6cc012bb77ec8c0da7bf9f355e089e",
+              "prompt": "quartermaster-v1/prompts/call1.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/compose_rank.py",
+          "fill": 0.94
+        },
+        "expert": {
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call1/expert_raw.png",
+              "master": "quartermaster-v1/masters/rank_expert_v2_original.png",
+              "sha256": "e0b39205598e90e2cc13c546d245f1ead043a8e2f6c3e399daa504b8b74a81b6",
+              "prompt": "quartermaster-v1/prompts/call1.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/compose_rank.py",
+          "fill": 1.0
+        }
+      }
+    },
+    "icons": {
+      "postProcessing": "Opaque full-bleed vignette (War Machines perk and Siege capability convention): centre-crop to square, LANCZOS to 44x44 and 32x32 RGB. No painting. Button states and descriptors derived with the perk importer recipe and equal to the reviewed exports.",
+      "perks": [
+        {
+          "icon": "NH_perk_swift_orderlies",
+          "perks": [
+            "new-horizons:quartermaster.swiftOrderlies"
+          ],
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call2/swift_orderlies_raw.png",
+              "master": "quartermaster-v1/masters/perk_swift_orderlies_original.png",
+              "sha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+              "prompt": "quartermaster-v1/prompts/call2.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_reinforced_pavilion",
+          "perks": [
+            "new-horizons:quartermaster.reinforcedPavilion"
+          ],
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call2/reinforced_pavilion_raw.png",
+              "master": "quartermaster-v1/masters/perk_reinforced_pavilion_v2_original.png",
+              "sha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+              "prompt": "quartermaster-v1/prompts/call2.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_well_stocked",
+          "perks": [
+            "new-horizons:quartermaster.wellStocked"
+          ],
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call3/well_stocked_raw.png",
+              "master": "quartermaster-v1/masters/perk_well_stocked_original.png",
+              "sha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+              "prompt": "quartermaster-v1/prompts/call3.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_forager",
+          "perks": [
+            "new-horizons:quartermaster.forager"
+          ],
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call3/forager_raw.png",
+              "master": "quartermaster-v1/masters/perk_forager_original.png",
+              "sha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+              "prompt": "quartermaster-v1/prompts/call3.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_triage",
+          "perks": [
+            "new-horizons:quartermaster.triage",
+            "new-horizons:warMachines.triage"
+          ],
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call2/triage_raw.png",
+              "master": "quartermaster-v1/masters/perk_triage_v2_original.png",
+              "sha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+              "prompt": "quartermaster-v1/prompts/call2.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_supply_line",
+          "perks": [
+            "new-horizons:quartermaster.supplyLine"
+          ],
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call3/supply_line_raw.png",
+              "master": "quartermaster-v1/masters/perk_supply_line_v2_original.png",
+              "sha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+              "prompt": "quartermaster-v1/prompts/call3.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_spell_marked_quarry",
+          "perks": [
+            "new-horizons:warMachines.spellMarkedQuarry"
+          ],
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call4/spell_marked_quarry_raw.png",
+              "master": "quartermaster-v1/masters/perk_spell_marked_quarry_original.png",
+              "sha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+              "prompt": "quartermaster-v1/prompts/call4.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_spell_conduit",
+          "perks": [
+            "new-horizons:warMachines.spellConduit"
+          ],
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call4/spell_conduit_raw.png",
+              "master": "quartermaster-v1/masters/perk_spell_conduit_v2_original.png",
+              "sha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+              "prompt": "quartermaster-v1/prompts/call4.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_mana_bolts",
+          "perks": [
+            "new-horizons:warMachines.manaBolts"
+          ],
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call4/mana_bolts_raw.png",
+              "master": "quartermaster-v1/masters/perk_mana_bolts_original.png",
+              "sha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+              "prompt": "quartermaster-v1/prompts/call4.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_runic_bolts",
+          "perks": [
+            "new-horizons:warMachines.runicBolts"
+          ],
+          "version": "v2",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 2)",
+              "raw": "quartermaster-v1/gen/call4/runic_bolts_raw.png",
+              "master": "quartermaster-v1/masters/perk_runic_bolts_v2_original.png",
+              "sha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+              "prompt": "quartermaster-v1/prompts/call4.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        },
+        {
+          "icon": "NH_perk_arcane_volley",
+          "perks": [
+            "new-horizons:warMachines.arcaneVolley"
+          ],
+          "version": "v1",
+          "lineage": [
+            {
+              "kind": "owner generation (owner batch 1)",
+              "raw": "quartermaster-v1/gen/call4/arcane_volley_raw.png",
+              "master": "quartermaster-v1/masters/perk_arcane_volley_original.png",
+              "sha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+              "prompt": "quartermaster-v1/prompts/call4.txt"
+            }
+          ],
+          "export": "quartermaster-v1/tools/reduce_opaque.py"
+        }
+      ],
+      "supply": {
+        "version": "v2",
+        "lineage": [
+          {
+            "kind": "owner generation (owner batch 2)",
+            "raw": "quartermaster-v1/gen/call2/supply_attribute_raw.png",
+            "master": "quartermaster-v1/masters/supply_attribute_v2_original.png",
+            "sha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+            "prompt": "quartermaster-v1/prompts/call2.txt"
+          }
+        ],
+        "export": "quartermaster-v1/tools/reduce_opaque.py"
+      }
+    }
+  },
+  "entries": [
+    {
+      "resource": "SPRITES/NH_capability_supply.json",
+      "role": "supply-capability-descriptor",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "sha256": "531ffaad80df030296ee65016c94ac589fed18ec4401065d7c11ade54fa4adeb"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_32.json",
+      "role": "supply-capability-descriptor32",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "sha256": "466920527043b1431bf44d2d00b3b375d3d689ade93a8d2e429637c6da5628fd"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_32.png",
+      "role": "supply-capability-native32",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_capability_supply_v2_32.png",
+      "sourceFileSha256": "5bec3cbdbe2b658eb1126d06430b4efc034f6ba0a67ba9e75aa6105ee9f7b65b",
+      "sha256": "5bec3cbdbe2b658eb1126d06430b4efc034f6ba0a67ba9e75aa6105ee9f7b65b"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_disabled.png",
+      "role": "supply-capability-state-disabled",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_capability_supply_v2.png",
+      "sourceFileSha256": "ff8b80279da3ea893fdfe190de0bb23bf9ca359010d0e929909747840a967101",
+      "sha256": "ff8b80279da3ea893fdfe190de0bb23bf9ca359010d0e929909747840a967101"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_highlighted.png",
+      "role": "supply-capability-state-highlighted",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_capability_supply_v2.png",
+      "sourceFileSha256": "24efa78e564ea11d246d616051aa09d5a47a5ecf30aec1378be0bf33d9574794",
+      "sha256": "24efa78e564ea11d246d616051aa09d5a47a5ecf30aec1378be0bf33d9574794"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_normal.png",
+      "role": "supply-capability-state-normal",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_capability_supply_v2.png",
+      "sourceFileSha256": "cd99c293cc87c229caba79f47f661925f4dbf950ac346c439c02cc5cbbfc8157",
+      "sha256": "cd99c293cc87c229caba79f47f661925f4dbf950ac346c439c02cc5cbbfc8157"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_pressed.png",
+      "role": "supply-capability-state-pressed",
+      "capability": "Supply",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4c8d3afe9a6af233dfcd00e5e82d19e9c6e21703e21f7d28e783c8e46e9e98b7",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_capability_supply_v2.png",
+      "sourceFileSha256": "7b3427442a5179d2456be23784ce30efd3303e9dadfdf84b0fcb4aa61caef7ac",
+      "sha256": "7b3427442a5179d2456be23784ce30efd3303e9dadfdf84b0fcb4aa61caef7ac"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "sha256": "ada996656b38769d5de76ff16a2bd4c15f09ae47431e04aa29e197f604dd0bfe"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_arcane_volley_v1.png",
+      "sourceFileSha256": "04c10ec8411970fd2c67af65abcaf41794b4ff56f3ab3812dfd6d421d6e3ec36",
+      "sha256": "04c10ec8411970fd2c67af65abcaf41794b4ff56f3ab3812dfd6d421d6e3ec36"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_arcane_volley_v1_32.png",
+      "sourceFileSha256": "21c9ceeb34a32e5cb51535f0bd97e2ef0785eea9cc42682415fef212b890cb5e",
+      "sha256": "21c9ceeb34a32e5cb51535f0bd97e2ef0785eea9cc42682415fef212b890cb5e"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_arcane_volley_v1.png",
+      "sourceFileSha256": "4bf83437edf858783218ca28beb194e3968775a59fcf071f543a2e4b48747b2f",
+      "sha256": "4bf83437edf858783218ca28beb194e3968775a59fcf071f543a2e4b48747b2f"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_arcane_volley_v1.png",
+      "sourceFileSha256": "d3086507bbabb77c4f1e6a787a29db621d88f26b782c59edfdbb97329315603e",
+      "sha256": "d3086507bbabb77c4f1e6a787a29db621d88f26b782c59edfdbb97329315603e"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_arcane_volley_v1.png",
+      "sourceFileSha256": "898f0e22c19d2768423609a8c4400795c3263bb8a2eb1e8e698190e1f66ef644",
+      "sha256": "898f0e22c19d2768423609a8c4400795c3263bb8a2eb1e8e698190e1f66ef644"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:warMachines.arcaneVolley"
+      ],
+      "perkName": "Arcane Volley",
+      "tier": "Expert",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "e86d7d52bcb6f06d3a0d168e2c6577ffa90d2e8fdd0356c346c2079ce8f9e4c3",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_arcane_volley_v1.png",
+      "sourceFileSha256": "987be8dbdf177c5bc3749bc31377ad25e08f7cbbb1164a3a10dc5edeaba53feb",
+      "sha256": "987be8dbdf177c5bc3749bc31377ad25e08f7cbbb1164a3a10dc5edeaba53feb"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "sha256": "a893b1e6667a5ccbc923e6512b6e158cd750bdc9b23c579fa2893038ddb28b4c"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_forager_v1.png",
+      "sourceFileSha256": "cf8e13e41535c135f5ed79abef261c5462037147e2dbf882a5b242eac8e6b518",
+      "sha256": "cf8e13e41535c135f5ed79abef261c5462037147e2dbf882a5b242eac8e6b518"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_forager_v1_32.png",
+      "sourceFileSha256": "7b54bbe021970784f220552995c8071abb0407c7ca4307c37c5ed0e7207c3bfc",
+      "sha256": "7b54bbe021970784f220552995c8071abb0407c7ca4307c37c5ed0e7207c3bfc"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_forager_v1.png",
+      "sourceFileSha256": "f898ecc7372ea94c621906733365108af73218080b4f71b6ed1cdf29c8cea80a",
+      "sha256": "f898ecc7372ea94c621906733365108af73218080b4f71b6ed1cdf29c8cea80a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_forager_v1.png",
+      "sourceFileSha256": "17b3412e28d76e5f4815615a216e21d8390d59e0f9ea65fc13a44ad269b551a7",
+      "sha256": "17b3412e28d76e5f4815615a216e21d8390d59e0f9ea65fc13a44ad269b551a7"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_forager_v1.png",
+      "sourceFileSha256": "20c780d45b2de437a93f3d2727b620cd0a224f0fccf52f07de6b3664f712bc6d",
+      "sha256": "20c780d45b2de437a93f3d2727b620cd0a224f0fccf52f07de6b3664f712bc6d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:quartermaster.forager"
+      ],
+      "perkName": "Forager",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4b5cbbff74fd63830b20e84da0ef41ae76666ce641359f08ad11df816057ef8d",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_forager_v1.png",
+      "sourceFileSha256": "7e78f0ba2fd98ef1120181fccc9bae8bbfb12a959b1e9ce5c680baa1a8c73bf9",
+      "sha256": "7e78f0ba2fd98ef1120181fccc9bae8bbfb12a959b1e9ce5c680baa1a8c73bf9"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "sha256": "ae9b731353d04703346c44ee7573919e4a7b8d2bea0825bc8ec0b89c7b516180"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_mana_bolts_v1.png",
+      "sourceFileSha256": "e4ecff51dfa70e3f88aa8e023ae77c5b475624c73cbefa91ff523b603fdca2f0",
+      "sha256": "e4ecff51dfa70e3f88aa8e023ae77c5b475624c73cbefa91ff523b603fdca2f0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_mana_bolts_v1_32.png",
+      "sourceFileSha256": "c2f57db1a7ce11663da0aadb553804389bb1609903251b37981cc90b7685e6b0",
+      "sha256": "c2f57db1a7ce11663da0aadb553804389bb1609903251b37981cc90b7685e6b0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_mana_bolts_v1.png",
+      "sourceFileSha256": "75ac5bdd788f0c77b12c9547545650b3edb7976db8c38fb0a2f22f0930bb735d",
+      "sha256": "75ac5bdd788f0c77b12c9547545650b3edb7976db8c38fb0a2f22f0930bb735d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_mana_bolts_v1.png",
+      "sourceFileSha256": "6f78d272a391ed12ebf018076e3eee121a361db4bfe2318d9cf8ef770e0378d9",
+      "sha256": "6f78d272a391ed12ebf018076e3eee121a361db4bfe2318d9cf8ef770e0378d9"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_mana_bolts_v1.png",
+      "sourceFileSha256": "dff728f57726370cc50ef769d2eb6e084f1e140bee921e95e001f8c76f61c014",
+      "sha256": "dff728f57726370cc50ef769d2eb6e084f1e140bee921e95e001f8c76f61c014"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:warMachines.manaBolts"
+      ],
+      "perkName": "Mana Bolts",
+      "tier": "Advanced",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "1434b5f0bb3d974496f764e08e6c05609b2469e25f587031a0207ea18faf77ce",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_mana_bolts_v1.png",
+      "sourceFileSha256": "dd40930937ae50d110289305c8f017a609246ce977d3d54fa342bd2a4867f0c2",
+      "sha256": "dd40930937ae50d110289305c8f017a609246ce977d3d54fa342bd2a4867f0c2"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "sha256": "d9d588661e06b40fa948565a917ba5775b7f7c23f581f5bfecd29ee576665ee1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_reinforced_pavilion_v2.png",
+      "sourceFileSha256": "6b7330d62a9bb8fc6e04c301358c5fca9be51db01bb87040cda8731bb78cbd97",
+      "sha256": "6b7330d62a9bb8fc6e04c301358c5fca9be51db01bb87040cda8731bb78cbd97"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_reinforced_pavilion_v2_32.png",
+      "sourceFileSha256": "e7714fb86809bb29dcaa599c5fc31f55ea5a0bc607129798d62d839808d12df5",
+      "sha256": "e7714fb86809bb29dcaa599c5fc31f55ea5a0bc607129798d62d839808d12df5"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_reinforced_pavilion_v2.png",
+      "sourceFileSha256": "00c967ecd58f518613429b7c5cc722b1f0253e98a08c6f5c03b7b5bb8cc9483e",
+      "sha256": "00c967ecd58f518613429b7c5cc722b1f0253e98a08c6f5c03b7b5bb8cc9483e"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_reinforced_pavilion_v2.png",
+      "sourceFileSha256": "1fd9fc470dd6e7ff455a5efc8867290540499577da0195df9f429775aeba5b02",
+      "sha256": "1fd9fc470dd6e7ff455a5efc8867290540499577da0195df9f429775aeba5b02"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_reinforced_pavilion_v2.png",
+      "sourceFileSha256": "9e1bac82d9e6098cce0ca6456e3c0b9c59a92607e1391df27ac8f9de3b39c583",
+      "sha256": "9e1bac82d9e6098cce0ca6456e3c0b9c59a92607e1391df27ac8f9de3b39c583"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:quartermaster.reinforcedPavilion"
+      ],
+      "perkName": "Reinforced Pavilion",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "128b6d440d4a0fedf4c2aac5439e2c4524436494de583b51c746a51afb6d6a55",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_reinforced_pavilion_v2.png",
+      "sourceFileSha256": "e8abf6fcae323812a7a06e19f2c3587141741409fe02dfbf4301a66f1a20de35",
+      "sha256": "e8abf6fcae323812a7a06e19f2c3587141741409fe02dfbf4301a66f1a20de35"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "sha256": "3f21f64dcb4aa52d105158819368edf169ca9a16d397193914b76716a7b6f6fa"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_runic_bolts_v2.png",
+      "sourceFileSha256": "2cc3d800a5741cda8cce5f84c03dd8d054daf571602275e1ce6e5cbfc0b8ada3",
+      "sha256": "2cc3d800a5741cda8cce5f84c03dd8d054daf571602275e1ce6e5cbfc0b8ada3"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_runic_bolts_v2_32.png",
+      "sourceFileSha256": "04cd1bd4e816f06074595a85501bcf373c192861af7dda304523d71768763ca4",
+      "sha256": "04cd1bd4e816f06074595a85501bcf373c192861af7dda304523d71768763ca4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_runic_bolts_v2.png",
+      "sourceFileSha256": "3317131d9d30280dc283fc52a451dbc0f88b1697ea5ad56a18948dbbdb44e473",
+      "sha256": "3317131d9d30280dc283fc52a451dbc0f88b1697ea5ad56a18948dbbdb44e473"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_runic_bolts_v2.png",
+      "sourceFileSha256": "2a8e11558db872bbcf74f28d52bf31961dc7fffe2728327e806a43842d649663",
+      "sha256": "2a8e11558db872bbcf74f28d52bf31961dc7fffe2728327e806a43842d649663"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_runic_bolts_v2.png",
+      "sourceFileSha256": "5bda4042dcba3d35f6dbccb270e3411e4cc9055709d125925d640948f78a0574",
+      "sha256": "5bda4042dcba3d35f6dbccb270e3411e4cc9055709d125925d640948f78a0574"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:warMachines.runicBolts"
+      ],
+      "perkName": "Runic Bolts",
+      "tier": "Advanced",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "69413e0b0f4939b289651d1458749ae496726df5c32bbeaca4c2e1c74c235a0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_runic_bolts_v2.png",
+      "sourceFileSha256": "df1a5d0cf83c55937b924679bd610668c9db5ad6a652e7cc4eb8df09e1f1f5b1",
+      "sha256": "df1a5d0cf83c55937b924679bd610668c9db5ad6a652e7cc4eb8df09e1f1f5b1"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "sha256": "9f189036dd0759b4aa4cd6b54e28ecfad5be6d4f5a7f3ac1f76d1bc62c527e36"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_spell_conduit_v2.png",
+      "sourceFileSha256": "1f7720b7fa72b8fbf93c93a95131dcf38fc27578afaf832cd6e1b7e6c028687a",
+      "sha256": "1f7720b7fa72b8fbf93c93a95131dcf38fc27578afaf832cd6e1b7e6c028687a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_spell_conduit_v2_32.png",
+      "sourceFileSha256": "b4c4c8aaec80079442c945a240507427d5c907e05f89f20a1812d8efe1ad2313",
+      "sha256": "b4c4c8aaec80079442c945a240507427d5c907e05f89f20a1812d8efe1ad2313"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_conduit_v2.png",
+      "sourceFileSha256": "5036ca175510af0d3a5a60807e4a51da6a8760a3d4f18764cf3c37cc7f78d673",
+      "sha256": "5036ca175510af0d3a5a60807e4a51da6a8760a3d4f18764cf3c37cc7f78d673"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_conduit_v2.png",
+      "sourceFileSha256": "4a41adef7f52bce5aa4a4808afbdfeec20b1fb4d465b0c9a20d39ecd8fd94452",
+      "sha256": "4a41adef7f52bce5aa4a4808afbdfeec20b1fb4d465b0c9a20d39ecd8fd94452"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_conduit_v2.png",
+      "sourceFileSha256": "393eed324ec5a4b30043f2f6bf560ad4d7e65cdaae3eba7cffe3796d7f1c4629",
+      "sha256": "393eed324ec5a4b30043f2f6bf560ad4d7e65cdaae3eba7cffe3796d7f1c4629"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:warMachines.spellConduit"
+      ],
+      "perkName": "Spell Conduit",
+      "tier": "Basic",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "37883caed89f1f732e8059fbee0ff3abf7674d0ebf0e60a9eea114c1eada41a0",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_conduit_v2.png",
+      "sourceFileSha256": "9715a54608ef4755c5cd8f0a756dfc2dc9cba18f5eabbb67217693360e4279ae",
+      "sha256": "9715a54608ef4755c5cd8f0a756dfc2dc9cba18f5eabbb67217693360e4279ae"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "sha256": "b7bea60e73f4653b61c93ed86c65108cb7aa3ee0020a9ca78b88b135cc4122c7"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_spell_marked_quarry_v1.png",
+      "sourceFileSha256": "8e9739c89f160a125fdd3da22c1071d69dd3599ebf74cda10a8711f29d122824",
+      "sha256": "8e9739c89f160a125fdd3da22c1071d69dd3599ebf74cda10a8711f29d122824"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_spell_marked_quarry_v1_32.png",
+      "sourceFileSha256": "cb6c9eb7242398ce56db05877b54d5b84b24b8e5e74b1ac7bc653cdd9505de08",
+      "sha256": "cb6c9eb7242398ce56db05877b54d5b84b24b8e5e74b1ac7bc653cdd9505de08"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_marked_quarry_v1.png",
+      "sourceFileSha256": "d3743f70fe3f3f37c5c820ca358d4ec04362fa72fac1063a102111d283d2390d",
+      "sha256": "d3743f70fe3f3f37c5c820ca358d4ec04362fa72fac1063a102111d283d2390d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_marked_quarry_v1.png",
+      "sourceFileSha256": "189756b4dbd5157720ba806ca58c919f02e7d733beff226efce4af4554357261",
+      "sha256": "189756b4dbd5157720ba806ca58c919f02e7d733beff226efce4af4554357261"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_marked_quarry_v1.png",
+      "sourceFileSha256": "9b9c0c5487a9cc1bd1eab3c909abc47f5d5d154d1929b1549842477d28efd143",
+      "sha256": "9b9c0c5487a9cc1bd1eab3c909abc47f5d5d154d1929b1549842477d28efd143"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:warMachines.spellMarkedQuarry"
+      ],
+      "perkName": "Spell-Marked Quarry",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "ed7d363ca6c67b2b6e82ce0dc57ad5d133a0576c768a0760ab55ac43bb854cd1",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_spell_marked_quarry_v1.png",
+      "sourceFileSha256": "629e9847a5e20c93662d8c2d2f270727841b6ef3f6d030e7211d8ddfa6dbade2",
+      "sha256": "629e9847a5e20c93662d8c2d2f270727841b6ef3f6d030e7211d8ddfa6dbade2"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "sha256": "663aa0752e737805b37d9ef2fb3b489dd4ca1870d68199a670971de2cec993a4"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_supply_line_v2.png",
+      "sourceFileSha256": "e1d0416284de0b43128c08f063e741f11dad5bcf014b0b108d9b3df489392e91",
+      "sha256": "e1d0416284de0b43128c08f063e741f11dad5bcf014b0b108d9b3df489392e91"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_supply_line_v2_32.png",
+      "sourceFileSha256": "256115b7189079a7c4565aff42a3259bd07412d5b14f082b9640a2a552c9bd1e",
+      "sha256": "256115b7189079a7c4565aff42a3259bd07412d5b14f082b9640a2a552c9bd1e"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_supply_line_v2.png",
+      "sourceFileSha256": "181b37cc2b0f52150e22a2e91a2f22831a22c9554113b8e30f813dadec59456a",
+      "sha256": "181b37cc2b0f52150e22a2e91a2f22831a22c9554113b8e30f813dadec59456a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_supply_line_v2.png",
+      "sourceFileSha256": "9afd62766c371912c9727a98f44a7a2adf7b75a18a1c5510b0ed70e3499dcc8a",
+      "sha256": "9afd62766c371912c9727a98f44a7a2adf7b75a18a1c5510b0ed70e3499dcc8a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_supply_line_v2.png",
+      "sourceFileSha256": "d02897122e95e5a27ec5cf05dcf1149dc1ee702d7cdb42f560f9dbad2cffedec",
+      "sha256": "d02897122e95e5a27ec5cf05dcf1149dc1ee702d7cdb42f560f9dbad2cffedec"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:quartermaster.supplyLine"
+      ],
+      "perkName": "Supply Line",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "4bfc5748e57fc3a1408af974e57c1462e6a54402e2ce644171e6fb617a056b0e",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_supply_line_v2.png",
+      "sourceFileSha256": "213022e6c9562be7e77ac146d5073dc5b051319b13c8d368080c0f549dd9e599",
+      "sha256": "213022e6c9562be7e77ac146d5073dc5b051319b13c8d368080c0f549dd9e599"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "sha256": "2c87e95da4643a8a3e6ac587475e4ca7d58b1ce8bc3675f6cdbb9725c910369a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_swift_orderlies_v1.png",
+      "sourceFileSha256": "a1ad3fcab120a1b8fe8395b2210b91db38d0d07740532dad32c59837d9923ec0",
+      "sha256": "a1ad3fcab120a1b8fe8395b2210b91db38d0d07740532dad32c59837d9923ec0"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_swift_orderlies_v1_32.png",
+      "sourceFileSha256": "7ac3bab161bfdbf7117c0cfabb25f6a5957263610c4a8956d114c71af6f592b7",
+      "sha256": "7ac3bab161bfdbf7117c0cfabb25f6a5957263610c4a8956d114c71af6f592b7"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_swift_orderlies_v1.png",
+      "sourceFileSha256": "dabffcd89fb9ea170370b96e43a00dfd4a585e5bde3c260cc62e59ab4c60989d",
+      "sha256": "dabffcd89fb9ea170370b96e43a00dfd4a585e5bde3c260cc62e59ab4c60989d"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_swift_orderlies_v1.png",
+      "sourceFileSha256": "5993f8042ccc08076be8449d0069da09919bfa7f9622327057f5e5105758a8de",
+      "sha256": "5993f8042ccc08076be8449d0069da09919bfa7f9622327057f5e5105758a8de"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_swift_orderlies_v1.png",
+      "sourceFileSha256": "5dbbc111626374cc279abfc0e136f1d9e4b67fe8139d51f90902fc873de74bf6",
+      "sha256": "5dbbc111626374cc279abfc0e136f1d9e4b67fe8139d51f90902fc873de74bf6"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:quartermaster.swiftOrderlies"
+      ],
+      "perkName": "Swift Orderlies",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "67cc8acfbf33374e19a660fdf9c484bf8cd5022e9193c6afa84fe33a462f4b8c",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_swift_orderlies_v1.png",
+      "sourceFileSha256": "c893c5ba706d0de578c0572bb5e8b249c8e9a8f2b6bd5384db788d8ea7a19859",
+      "sha256": "c893c5ba706d0de578c0572bb5e8b249c8e9a8f2b6bd5384db788d8ea7a19859"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "sha256": "fe06533883a6b255db9c7f2fb69eb7370e9ec62ea302782b35bd463394574b6a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_triage_v2.png",
+      "sourceFileSha256": "3812106a332a8f280a8c7258eba28781333db8dcfd6c0a29844d69c98b6785c5",
+      "sha256": "3812106a332a8f280a8c7258eba28781333db8dcfd6c0a29844d69c98b6785c5"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_triage_v2_32.png",
+      "sourceFileSha256": "1792a18234a6e1ae9ec36ff2dfa1c1ab28fc25e244f4c06eec9a7a798cd8fc52",
+      "sha256": "1792a18234a6e1ae9ec36ff2dfa1c1ab28fc25e244f4c06eec9a7a798cd8fc52"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_triage_v2.png",
+      "sourceFileSha256": "331a6fc9376f9808d11180adda0c068cb9a3b8891d83c117ef8303228c5702b6",
+      "sha256": "331a6fc9376f9808d11180adda0c068cb9a3b8891d83c117ef8303228c5702b6"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_triage_v2.png",
+      "sourceFileSha256": "a2db3ffb114dc0293122e8243dc7c3f0b3502f5504a7a6ee9baa73307be96f71",
+      "sha256": "a2db3ffb114dc0293122e8243dc7c3f0b3502f5504a7a6ee9baa73307be96f71"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_triage_v2.png",
+      "sourceFileSha256": "68c02060c30f437ce9fca39e6471bd4f5b96fd4c6fea698b7c05bd9216a769ed",
+      "sha256": "68c02060c30f437ce9fca39e6471bd4f5b96fd4c6fea698b7c05bd9216a769ed"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:quartermaster.triage",
+        "new-horizons:warMachines.triage"
+      ],
+      "perkName": "Triage",
+      "tier": "Expert",
+      "version": "v2",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "0e0541bd951ea1fbcee3261b4d833bcc424b1d2a502aea54aa85bef47b910ac5",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_triage_v2.png",
+      "sourceFileSha256": "77d7dc67695590e7ec88d0dcf8f4c02029f6a7b791f7af0f27aff6961f35808a",
+      "sha256": "77d7dc67695590e7ec88d0dcf8f4c02029f6a7b791f7af0f27aff6961f35808a"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked.json",
+      "role": "perk-descriptor",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "sha256": "a1485e86e7497ca1963f42ff469b10caa068e55f443ff072428cfdacf7eb7698"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked.png",
+      "role": "perk-native44",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_well_stocked_v1.png",
+      "sourceFileSha256": "bb4246e60cc886de7e13ae8006a55b3f4dbc99888cbb3bfe0972bf9247a67b3c",
+      "sha256": "bb4246e60cc886de7e13ae8006a55b3f4dbc99888cbb3bfe0972bf9247a67b3c"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_32.png",
+      "role": "perk-native32",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "sourceFile": "quartermaster-v1/export/NH_perk_well_stocked_v1_32.png",
+      "sourceFileSha256": "7e953ce922f717eff77ff81a88d3bd8a855e9fe668f0de26dc87927e80958a48",
+      "sha256": "7e953ce922f717eff77ff81a88d3bd8a855e9fe668f0de26dc87927e80958a48"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_disabled.png",
+      "role": "perk-state-disabled",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_well_stocked_v1.png",
+      "sourceFileSha256": "f1aca260dd1fe9b57f7114081e89807f8947fba3c9e6caa6ad46f77187e07dde",
+      "sha256": "f1aca260dd1fe9b57f7114081e89807f8947fba3c9e6caa6ad46f77187e07dde"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_highlighted.png",
+      "role": "perk-state-highlighted",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_well_stocked_v1.png",
+      "sourceFileSha256": "c5ecd12e786175942f8ac289ec4a8daf01fa71a7adf5079678918a121a4b5387",
+      "sha256": "c5ecd12e786175942f8ac289ec4a8daf01fa71a7adf5079678918a121a4b5387"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_normal.png",
+      "role": "perk-state-normal",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_well_stocked_v1.png",
+      "sourceFileSha256": "2a788cde7ad29f4496329ed344d0cbcb7af7809303beb20c74a205f912563272",
+      "sha256": "2a788cde7ad29f4496329ed344d0cbcb7af7809303beb20c74a205f912563272"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_pressed.png",
+      "role": "perk-state-pressed",
+      "perks": [
+        "new-horizons:quartermaster.wellStocked"
+      ],
+      "perkName": "Well-Stocked",
+      "tier": "Basic",
+      "version": "v1",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "sourceMasterSha256": "96e3ae0454565bd8e853ac7a238b954021c894ce771894a930c6e66f14b30d41",
+      "dimensions": [
+        44,
+        44
+      ],
+      "mode": "RGBA",
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "derivedFrom": "quartermaster-v1/export/NH_perk_well_stocked_v1.png",
+      "sourceFileSha256": "927b3a279d5744b851efb9f5f362ee748f66ac4ffc9e6852a66732b35137ebb8",
+      "sha256": "927b3a279d5744b851efb9f5f362ee748f66ac4ffc9e6852a66732b35137ebb8"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_large.png",
+      "role": "quartermaster-rank-large",
+      "skill": "new-horizons:quartermaster",
+      "rank": "basic",
+      "version": "v1",
+      "dimensions": [
+        82,
+        93
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        82,
+        93
+      ],
+      "template": "secondarySkillLargeBlank.png",
+      "templateSha256": "4fe1e46fbfae83eb327ecfab0e9c33c623b439ef0d862a9a1c60031f567d114b",
+      "placement": [
+        10,
+        17
+      ],
+      "foregroundSize": [
+        62,
+        59
+      ],
+      "fill": 0.86,
+      "contentRectangle": [
+        5,
+        5,
+        77,
+        88
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v1_basic_large.png",
+      "sourceFileSha256": "6762b3aafde381aacf057caa32776dab04614eea6921e6190a0261dd2cd64907",
+      "sourceMasterSha256": "ef5221e1a0c679134c7afe28fc3a3a99b131ff4c0170db421a0d18dcc0e594aa",
+      "sha256": "6762b3aafde381aacf057caa32776dab04614eea6921e6190a0261dd2cd64907"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_medium.png",
+      "role": "quartermaster-rank-medium",
+      "skill": "new-horizons:quartermaster",
+      "rank": "basic",
+      "version": "v1",
+      "dimensions": [
+        44,
+        44
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "template": "secondarySkillBlank.png",
+      "templateSha256": "77203d8fcc0258dd0919ded950414c31cd34f04d78ade1bf15a5d06f67644333",
+      "placement": [
+        5,
+        6
+      ],
+      "foregroundSize": [
+        33,
+        31
+      ],
+      "fill": 0.86,
+      "contentRectangle": [
+        3,
+        3,
+        41,
+        41
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v1_basic_medium.png",
+      "sourceFileSha256": "162c182e754fd93e76979d83098cada47da779b72b5a1406fa1240d0a5a0c241",
+      "sourceMasterSha256": "ef5221e1a0c679134c7afe28fc3a3a99b131ff4c0170db421a0d18dcc0e594aa",
+      "sha256": "162c182e754fd93e76979d83098cada47da779b72b5a1406fa1240d0a5a0c241"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_scenarioBonus.png",
+      "role": "quartermaster-rank-scenarioBonus",
+      "skill": "new-horizons:quartermaster",
+      "rank": "basic",
+      "version": "v1",
+      "dimensions": [
+        58,
+        64
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        58,
+        64
+      ],
+      "template": "bonusBlank.png",
+      "templateSha256": "12b3f4bb28b71fd0a72eecbf1bf4d3fd3388371aa15c95b4bc04fa4249eb0ce5",
+      "placement": [
+        6,
+        11
+      ],
+      "foregroundSize": [
+        45,
+        42
+      ],
+      "fill": 0.86,
+      "contentRectangle": [
+        3,
+        3,
+        55,
+        61
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v1_basic_scenarioBonus.png",
+      "sourceFileSha256": "b650ff69436f2ce5b6c5871d21fc46bb1a9af702d71db28de96d097ced5df6fb",
+      "sourceMasterSha256": "ef5221e1a0c679134c7afe28fc3a3a99b131ff4c0170db421a0d18dcc0e594aa",
+      "sha256": "b650ff69436f2ce5b6c5871d21fc46bb1a9af702d71db28de96d097ced5df6fb"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_small.png",
+      "role": "quartermaster-rank-small",
+      "skill": "new-horizons:quartermaster",
+      "rank": "basic",
+      "version": "v1",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "template": "secondarySkillSmallBlank.png",
+      "templateSha256": "eed48ae89b037457aa783baa5e9dd3ed820a95b6a7a991a7840ce34c3d49d197",
+      "placement": [
+        4,
+        4
+      ],
+      "foregroundSize": [
+        24,
+        23
+      ],
+      "fill": 0.86,
+      "contentRectangle": [
+        2,
+        2,
+        30,
+        30
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v1_basic_small.png",
+      "sourceFileSha256": "8059a9b6ff134f11c1c177a8544f41652114e950e9897a0ece8d5a466eea8b2d",
+      "sourceMasterSha256": "ef5221e1a0c679134c7afe28fc3a3a99b131ff4c0170db421a0d18dcc0e594aa",
+      "sha256": "8059a9b6ff134f11c1c177a8544f41652114e950e9897a0ece8d5a466eea8b2d"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_large.png",
+      "role": "quartermaster-rank-large",
+      "skill": "new-horizons:quartermaster",
+      "rank": "advanced",
+      "version": "v2",
+      "dimensions": [
+        82,
+        93
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        82,
+        93
+      ],
+      "template": "secondarySkillLargeBlank.png",
+      "templateSha256": "4fe1e46fbfae83eb327ecfab0e9c33c623b439ef0d862a9a1c60031f567d114b",
+      "placement": [
+        7,
+        8
+      ],
+      "foregroundSize": [
+        68,
+        76
+      ],
+      "fill": 0.94,
+      "contentRectangle": [
+        5,
+        5,
+        77,
+        88
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_advanced_large.png",
+      "sourceFileSha256": "069d3676b344ef96fd73d1e9227299771d0a5e8234b281ab91601d57268c5a9a",
+      "sourceMasterSha256": "4697a24a678f73f44fe303ac41042f6d8c6cc012bb77ec8c0da7bf9f355e089e",
+      "sha256": "069d3676b344ef96fd73d1e9227299771d0a5e8234b281ab91601d57268c5a9a"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_medium.png",
+      "role": "quartermaster-rank-medium",
+      "skill": "new-horizons:quartermaster",
+      "rank": "advanced",
+      "version": "v2",
+      "dimensions": [
+        44,
+        44
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "template": "secondarySkillBlank.png",
+      "templateSha256": "77203d8fcc0258dd0919ded950414c31cd34f04d78ade1bf15a5d06f67644333",
+      "placement": [
+        6,
+        4
+      ],
+      "foregroundSize": [
+        32,
+        36
+      ],
+      "fill": 0.94,
+      "contentRectangle": [
+        3,
+        3,
+        41,
+        41
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_advanced_medium.png",
+      "sourceFileSha256": "d1e808b6f0ed9c4035fb266c069d73e53fe4a2c196959489ec9ac63561be6b26",
+      "sourceMasterSha256": "4697a24a678f73f44fe303ac41042f6d8c6cc012bb77ec8c0da7bf9f355e089e",
+      "sha256": "d1e808b6f0ed9c4035fb266c069d73e53fe4a2c196959489ec9ac63561be6b26"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_scenarioBonus.png",
+      "role": "quartermaster-rank-scenarioBonus",
+      "skill": "new-horizons:quartermaster",
+      "rank": "advanced",
+      "version": "v2",
+      "dimensions": [
+        58,
+        64
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        58,
+        64
+      ],
+      "template": "bonusBlank.png",
+      "templateSha256": "12b3f4bb28b71fd0a72eecbf1bf4d3fd3388371aa15c95b4bc04fa4249eb0ce5",
+      "placement": [
+        5,
+        4
+      ],
+      "foregroundSize": [
+        48,
+        55
+      ],
+      "fill": 0.94,
+      "contentRectangle": [
+        3,
+        3,
+        55,
+        61
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_advanced_scenarioBonus.png",
+      "sourceFileSha256": "ac8d5e4fef3cabfa800dc6fb24b56f2a33666ca9fa4084977c8e1ef694f0410e",
+      "sourceMasterSha256": "4697a24a678f73f44fe303ac41042f6d8c6cc012bb77ec8c0da7bf9f355e089e",
+      "sha256": "ac8d5e4fef3cabfa800dc6fb24b56f2a33666ca9fa4084977c8e1ef694f0410e"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_small.png",
+      "role": "quartermaster-rank-small",
+      "skill": "new-horizons:quartermaster",
+      "rank": "advanced",
+      "version": "v2",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "template": "secondarySkillSmallBlank.png",
+      "templateSha256": "eed48ae89b037457aa783baa5e9dd3ed820a95b6a7a991a7840ce34c3d49d197",
+      "placement": [
+        4,
+        3
+      ],
+      "foregroundSize": [
+        23,
+        26
+      ],
+      "fill": 0.94,
+      "contentRectangle": [
+        2,
+        2,
+        30,
+        30
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_advanced_small.png",
+      "sourceFileSha256": "ee47a5cadbb1c86d13ad1755d0519b4a5475c6369f9b7f7bd86ccb38820e44cf",
+      "sourceMasterSha256": "4697a24a678f73f44fe303ac41042f6d8c6cc012bb77ec8c0da7bf9f355e089e",
+      "sha256": "ee47a5cadbb1c86d13ad1755d0519b4a5475c6369f9b7f7bd86ccb38820e44cf"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_large.png",
+      "role": "quartermaster-rank-large",
+      "skill": "new-horizons:quartermaster",
+      "rank": "expert",
+      "version": "v2",
+      "dimensions": [
+        82,
+        93
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        82,
+        93
+      ],
+      "template": "secondarySkillLargeBlank.png",
+      "templateSha256": "4fe1e46fbfae83eb327ecfab0e9c33c623b439ef0d862a9a1c60031f567d114b",
+      "placement": [
+        5,
+        9
+      ],
+      "foregroundSize": [
+        72,
+        75
+      ],
+      "fill": 1.0,
+      "contentRectangle": [
+        5,
+        5,
+        77,
+        88
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_expert_large.png",
+      "sourceFileSha256": "82e4b53c6b9954f5f6515ed2c05186bf560178e7792b51fb9e30acf9c2d916b9",
+      "sourceMasterSha256": "e0b39205598e90e2cc13c546d245f1ead043a8e2f6c3e399daa504b8b74a81b6",
+      "sha256": "82e4b53c6b9954f5f6515ed2c05186bf560178e7792b51fb9e30acf9c2d916b9"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_medium.png",
+      "role": "quartermaster-rank-medium",
+      "skill": "new-horizons:quartermaster",
+      "rank": "expert",
+      "version": "v2",
+      "dimensions": [
+        44,
+        44
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        44,
+        44
+      ],
+      "template": "secondarySkillBlank.png",
+      "templateSha256": "77203d8fcc0258dd0919ded950414c31cd34f04d78ade1bf15a5d06f67644333",
+      "placement": [
+        4,
+        3
+      ],
+      "foregroundSize": [
+        36,
+        38
+      ],
+      "fill": 1.0,
+      "contentRectangle": [
+        3,
+        3,
+        41,
+        41
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_expert_medium.png",
+      "sourceFileSha256": "ec4a05483131feb7a3bbbb5a345d2959be6886f02ce781f8d9ba88927c3a65cc",
+      "sourceMasterSha256": "e0b39205598e90e2cc13c546d245f1ead043a8e2f6c3e399daa504b8b74a81b6",
+      "sha256": "ec4a05483131feb7a3bbbb5a345d2959be6886f02ce781f8d9ba88927c3a65cc"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_scenarioBonus.png",
+      "role": "quartermaster-rank-scenarioBonus",
+      "skill": "new-horizons:quartermaster",
+      "rank": "expert",
+      "version": "v2",
+      "dimensions": [
+        58,
+        64
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        58,
+        64
+      ],
+      "template": "bonusBlank.png",
+      "templateSha256": "12b3f4bb28b71fd0a72eecbf1bf4d3fd3388371aa15c95b4bc04fa4249eb0ce5",
+      "placement": [
+        3,
+        5
+      ],
+      "foregroundSize": [
+        52,
+        54
+      ],
+      "fill": 1.0,
+      "contentRectangle": [
+        3,
+        3,
+        55,
+        61
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_expert_scenarioBonus.png",
+      "sourceFileSha256": "b1c42373a056b97d192a6e222e3f0067037074cf97be19d78b032ef08744a308",
+      "sourceMasterSha256": "e0b39205598e90e2cc13c546d245f1ead043a8e2f6c3e399daa504b8b74a81b6",
+      "sha256": "b1c42373a056b97d192a6e222e3f0067037074cf97be19d78b032ef08744a308"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_small.png",
+      "role": "quartermaster-rank-small",
+      "skill": "new-horizons:quartermaster",
+      "rank": "expert",
+      "version": "v2",
+      "dimensions": [
+        32,
+        32
+      ],
+      "alphaBoundingBox": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "template": "secondarySkillSmallBlank.png",
+      "templateSha256": "eed48ae89b037457aa783baa5e9dd3ed820a95b6a7a991a7840ce34c3d49d197",
+      "placement": [
+        2,
+        2
+      ],
+      "foregroundSize": [
+        27,
+        28
+      ],
+      "fill": 1.0,
+      "contentRectangle": [
+        2,
+        2,
+        30,
+        30
+      ],
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "sourceFile": "quartermaster-v1/export/NH_quartermaster_rankart_v2_expert_small.png",
+      "sourceFileSha256": "11dc5cc4d68b81aa2e4aecb20dde321e7b40ff97f13a63388a2aab243899707f",
+      "sourceMasterSha256": "e0b39205598e90e2cc13c546d245f1ead043a8e2f6c3e399daa504b8b74a81b6",
+      "sha256": "11dc5cc4d68b81aa2e4aecb20dde321e7b40ff97f13a63388a2aab243899707f"
+    }
+  ]
+}

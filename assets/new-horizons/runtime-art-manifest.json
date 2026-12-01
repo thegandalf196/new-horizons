@@ -29,7 +29,7 @@
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
-    "builtin-skills-perks-orders-and-ui": 3855,
+    "builtin-skills-perks-orders-and-ui": 3951,
     "cabir-and-master": 218,
     "casting-glows": 864,
     "conflux-hero-portraits": 10,
@@ -68132,6 +68132,966 @@
       "sha256": "39315eee26d571618e8d31c9449fdcf4cf0bf8c49e2b2a84fcf4cc97b352d412",
       "size": 4651,
       "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/AstralSpellSculptor/icon-44.png"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply.json",
+      "source": "Mods/new-horizons/Images/NH_capability_supply.json",
+      "size": 417,
+      "sha256": "531ffaad80df030296ee65016c94ac589fed18ec4401065d7c11ade54fa4adeb",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_32.json",
+      "source": "Mods/new-horizons/Images/NH_capability_supply_32.json",
+      "size": 114,
+      "sha256": "466920527043b1431bf44d2d00b3b375d3d689ade93a8d2e429637c6da5628fd",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_32.png",
+      "source": "Mods/new-horizons/Images/NH_capability_supply_32.png",
+      "size": 2286,
+      "sha256": "5bec3cbdbe2b658eb1126d06430b4efc034f6ba0a67ba9e75aa6105ee9f7b65b",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_capability_supply_disabled.png",
+      "size": 3959,
+      "sha256": "ff8b80279da3ea893fdfe190de0bb23bf9ca359010d0e929909747840a967101",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_capability_supply_highlighted.png",
+      "size": 4800,
+      "sha256": "24efa78e564ea11d246d616051aa09d5a47a5ecf30aec1378be0bf33d9574794",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_normal.png",
+      "source": "Mods/new-horizons/Images/NH_capability_supply_normal.png",
+      "size": 4648,
+      "sha256": "cd99c293cc87c229caba79f47f661925f4dbf950ac346c439c02cc5cbbfc8157",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_capability_supply_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_capability_supply_pressed.png",
+      "size": 4384,
+      "sha256": "7b3427442a5179d2456be23784ce30efd3303e9dadfdf84b0fcb4aa61caef7ac",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley.json",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley.json",
+      "size": 421,
+      "sha256": "ada996656b38769d5de76ff16a2bd4c15f09ae47431e04aa29e197f604dd0bfe",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley.png",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley.png",
+      "size": 4661,
+      "sha256": "04c10ec8411970fd2c67af65abcaf41794b4ff56f3ab3812dfd6d421d6e3ec36",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley_32.png",
+      "size": 2607,
+      "sha256": "21c9ceeb34a32e5cb51535f0bd97e2ef0785eea9cc42682415fef212b890cb5e",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley_disabled.png",
+      "size": 4471,
+      "sha256": "4bf83437edf858783218ca28beb194e3968775a59fcf071f543a2e4b48747b2f",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley_highlighted.png",
+      "size": 5381,
+      "sha256": "d3086507bbabb77c4f1e6a787a29db621d88f26b782c59edfdbb97329315603e",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley_normal.png",
+      "size": 5263,
+      "sha256": "898f0e22c19d2768423609a8c4400795c3263bb8a2eb1e8e698190e1f66ef644",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_arcane_volley_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_arcane_volley_pressed.png",
+      "size": 5028,
+      "sha256": "987be8dbdf177c5bc3749bc31377ad25e08f7cbbb1164a3a10dc5edeaba53feb",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager.json",
+      "source": "Mods/new-horizons/Images/NH_perk_forager.json",
+      "size": 397,
+      "sha256": "a893b1e6667a5ccbc923e6512b6e158cd750bdc9b23c579fa2893038ddb28b4c",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager.png",
+      "source": "Mods/new-horizons/Images/NH_perk_forager.png",
+      "size": 4836,
+      "sha256": "cf8e13e41535c135f5ed79abef261c5462037147e2dbf882a5b242eac8e6b518",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_forager_32.png",
+      "size": 2686,
+      "sha256": "7b54bbe021970784f220552995c8071abb0407c7ca4307c37c5ed0e7207c3bfc",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_forager_disabled.png",
+      "size": 4951,
+      "sha256": "f898ecc7372ea94c621906733365108af73218080b4f71b6ed1cdf29c8cea80a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_forager_highlighted.png",
+      "size": 5511,
+      "sha256": "17b3412e28d76e5f4815615a216e21d8390d59e0f9ea65fc13a44ad269b551a7",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_forager_normal.png",
+      "size": 5452,
+      "sha256": "20c780d45b2de437a93f3d2727b620cd0a224f0fccf52f07de6b3664f712bc6d",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_forager_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_forager_pressed.png",
+      "size": 5194,
+      "sha256": "7e78f0ba2fd98ef1120181fccc9bae8bbfb12a959b1e9ce5c680baa1a8c73bf9",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts.json",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts.json",
+      "size": 409,
+      "sha256": "ae9b731353d04703346c44ee7573919e4a7b8d2bea0825bc8ec0b89c7b516180",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts.png",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts.png",
+      "size": 4463,
+      "sha256": "e4ecff51dfa70e3f88aa8e023ae77c5b475624c73cbefa91ff523b603fdca2f0",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts_32.png",
+      "size": 2548,
+      "sha256": "c2f57db1a7ce11663da0aadb553804389bb1609903251b37981cc90b7685e6b0",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts_disabled.png",
+      "size": 4201,
+      "sha256": "75ac5bdd788f0c77b12c9547545650b3edb7976db8c38fb0a2f22f0930bb735d",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts_highlighted.png",
+      "size": 5134,
+      "sha256": "6f78d272a391ed12ebf018076e3eee121a361db4bfe2318d9cf8ef770e0378d9",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts_normal.png",
+      "size": 5031,
+      "sha256": "dff728f57726370cc50ef769d2eb6e084f1e140bee921e95e001f8c76f61c014",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_mana_bolts_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_mana_bolts_pressed.png",
+      "size": 4810,
+      "sha256": "dd40930937ae50d110289305c8f017a609246ce977d3d54fa342bd2a4867f0c2",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion.json",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion.json",
+      "size": 445,
+      "sha256": "d9d588661e06b40fa948565a917ba5775b7f7c23f581f5bfecd29ee576665ee1",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion.png",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion.png",
+      "size": 4434,
+      "sha256": "6b7330d62a9bb8fc6e04c301358c5fca9be51db01bb87040cda8731bb78cbd97",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion_32.png",
+      "size": 2506,
+      "sha256": "e7714fb86809bb29dcaa599c5fc31f55ea5a0bc607129798d62d839808d12df5",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion_disabled.png",
+      "size": 4366,
+      "sha256": "00c967ecd58f518613429b7c5cc722b1f0253e98a08c6f5c03b7b5bb8cc9483e",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion_highlighted.png",
+      "size": 5086,
+      "sha256": "1fd9fc470dd6e7ff455a5efc8867290540499577da0195df9f429775aeba5b02",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion_normal.png",
+      "size": 5013,
+      "sha256": "9e1bac82d9e6098cce0ca6456e3c0b9c59a92607e1391df27ac8f9de3b39c583",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_reinforced_pavilion_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_reinforced_pavilion_pressed.png",
+      "size": 4745,
+      "sha256": "e8abf6fcae323812a7a06e19f2c3587141741409fe02dfbf4301a66f1a20de35",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts.json",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts.json",
+      "size": 413,
+      "sha256": "3f21f64dcb4aa52d105158819368edf169ca9a16d397193914b76716a7b6f6fa",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts.png",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts.png",
+      "size": 4676,
+      "sha256": "2cc3d800a5741cda8cce5f84c03dd8d054daf571602275e1ce6e5cbfc0b8ada3",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts_32.png",
+      "size": 2653,
+      "sha256": "04cd1bd4e816f06074595a85501bcf373c192861af7dda304523d71768763ca4",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts_disabled.png",
+      "size": 4432,
+      "sha256": "3317131d9d30280dc283fc52a451dbc0f88b1697ea5ad56a18948dbbdb44e473",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts_highlighted.png",
+      "size": 5391,
+      "sha256": "2a8e11558db872bbcf74f28d52bf31961dc7fffe2728327e806a43842d649663",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts_normal.png",
+      "size": 5268,
+      "sha256": "5bda4042dcba3d35f6dbccb270e3411e4cc9055709d125925d640948f78a0574",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_runic_bolts_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_runic_bolts_pressed.png",
+      "size": 5027,
+      "sha256": "df1a5d0cf83c55937b924679bd610668c9db5ad6a652e7cc4eb8df09e1f1f5b1",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit.json",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit.json",
+      "size": 421,
+      "sha256": "9f189036dd0759b4aa4cd6b54e28ecfad5be6d4f5a7f3ac1f76d1bc62c527e36",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit.png",
+      "size": 4708,
+      "sha256": "1f7720b7fa72b8fbf93c93a95131dcf38fc27578afaf832cd6e1b7e6c028687a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit_32.png",
+      "size": 2671,
+      "sha256": "b4c4c8aaec80079442c945a240507427d5c907e05f89f20a1812d8efe1ad2313",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit_disabled.png",
+      "size": 4633,
+      "sha256": "5036ca175510af0d3a5a60807e4a51da6a8760a3d4f18764cf3c37cc7f78d673",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit_highlighted.png",
+      "size": 5343,
+      "sha256": "4a41adef7f52bce5aa4a4808afbdfeec20b1fb4d465b0c9a20d39ecd8fd94452",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit_normal.png",
+      "size": 5322,
+      "sha256": "393eed324ec5a4b30043f2f6bf560ad4d7e65cdaae3eba7cffe3796d7f1c4629",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_conduit_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_conduit_pressed.png",
+      "size": 5096,
+      "sha256": "9715a54608ef4755c5cd8f0a756dfc2dc9cba18f5eabbb67217693360e4279ae",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry.json",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry.json",
+      "size": 445,
+      "sha256": "b7bea60e73f4653b61c93ed86c65108cb7aa3ee0020a9ca78b88b135cc4122c7",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry.png",
+      "size": 4848,
+      "sha256": "8e9739c89f160a125fdd3da22c1071d69dd3599ebf74cda10a8711f29d122824",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry_32.png",
+      "size": 2702,
+      "sha256": "cb6c9eb7242398ce56db05877b54d5b84b24b8e5e74b1ac7bc653cdd9505de08",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry_disabled.png",
+      "size": 4800,
+      "sha256": "d3743f70fe3f3f37c5c820ca358d4ec04362fa72fac1063a102111d283d2390d",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry_highlighted.png",
+      "size": 5661,
+      "sha256": "189756b4dbd5157720ba806ca58c919f02e7d733beff226efce4af4554357261",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry_normal.png",
+      "size": 5535,
+      "sha256": "9b9c0c5487a9cc1bd1eab3c909abc47f5d5d154d1929b1549842477d28efd143",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_spell_marked_quarry_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_spell_marked_quarry_pressed.png",
+      "size": 5300,
+      "sha256": "629e9847a5e20c93662d8c2d2f270727841b6ef3f6d030e7211d8ddfa6dbade2",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line.json",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line.json",
+      "size": 413,
+      "sha256": "663aa0752e737805b37d9ef2fb3b489dd4ca1870d68199a670971de2cec993a4",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line.png",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line.png",
+      "size": 4234,
+      "sha256": "e1d0416284de0b43128c08f063e741f11dad5bcf014b0b108d9b3df489392e91",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line_32.png",
+      "size": 2431,
+      "sha256": "256115b7189079a7c4565aff42a3259bd07412d5b14f082b9640a2a552c9bd1e",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line_disabled.png",
+      "size": 4105,
+      "sha256": "181b37cc2b0f52150e22a2e91a2f22831a22c9554113b8e30f813dadec59456a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line_highlighted.png",
+      "size": 4812,
+      "sha256": "9afd62766c371912c9727a98f44a7a2adf7b75a18a1c5510b0ed70e3499dcc8a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line_normal.png",
+      "size": 4731,
+      "sha256": "d02897122e95e5a27ec5cf05dcf1149dc1ee702d7cdb42f560f9dbad2cffedec",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_supply_line_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_supply_line_pressed.png",
+      "size": 4443,
+      "sha256": "213022e6c9562be7e77ac146d5073dc5b051319b13c8d368080c0f549dd9e599",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies.json",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies.json",
+      "size": 429,
+      "sha256": "2c87e95da4643a8a3e6ac587475e4ca7d58b1ce8bc3675f6cdbb9725c910369a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies.png",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies.png",
+      "size": 4539,
+      "sha256": "a1ad3fcab120a1b8fe8395b2210b91db38d0d07740532dad32c59837d9923ec0",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies_32.png",
+      "size": 2543,
+      "sha256": "7ac3bab161bfdbf7117c0cfabb25f6a5957263610c4a8956d114c71af6f592b7",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies_disabled.png",
+      "size": 4459,
+      "sha256": "dabffcd89fb9ea170370b96e43a00dfd4a585e5bde3c260cc62e59ab4c60989d",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies_highlighted.png",
+      "size": 5173,
+      "sha256": "5993f8042ccc08076be8449d0069da09919bfa7f9622327057f5e5105758a8de",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies_normal.png",
+      "size": 5113,
+      "sha256": "5dbbc111626374cc279abfc0e136f1d9e4b67fe8139d51f90902fc873de74bf6",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_swift_orderlies_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_swift_orderlies_pressed.png",
+      "size": 4855,
+      "sha256": "c893c5ba706d0de578c0572bb5e8b249c8e9a8f2b6bd5384db788d8ea7a19859",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage.json",
+      "source": "Mods/new-horizons/Images/NH_perk_triage.json",
+      "size": 393,
+      "sha256": "fe06533883a6b255db9c7f2fb69eb7370e9ec62ea302782b35bd463394574b6a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage.png",
+      "source": "Mods/new-horizons/Images/NH_perk_triage.png",
+      "size": 4717,
+      "sha256": "3812106a332a8f280a8c7258eba28781333db8dcfd6c0a29844d69c98b6785c5",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_triage_32.png",
+      "size": 2688,
+      "sha256": "1792a18234a6e1ae9ec36ff2dfa1c1ab28fc25e244f4c06eec9a7a798cd8fc52",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_triage_disabled.png",
+      "size": 4790,
+      "sha256": "331a6fc9376f9808d11180adda0c068cb9a3b8891d83c117ef8303228c5702b6",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_triage_highlighted.png",
+      "size": 5318,
+      "sha256": "a2db3ffb114dc0293122e8243dc7c3f0b3502f5504a7a6ee9baa73307be96f71",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_triage_normal.png",
+      "size": 5346,
+      "sha256": "68c02060c30f437ce9fca39e6471bd4f5b96fd4c6fea698b7c05bd9216a769ed",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_triage_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_triage_pressed.png",
+      "size": 5089,
+      "sha256": "77d7dc67695590e7ec88d0dcf8f4c02029f6a7b791f7af0f27aff6961f35808a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked.json",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked.json",
+      "size": 417,
+      "sha256": "a1485e86e7497ca1963f42ff469b10caa068e55f443ff072428cfdacf7eb7698",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked.png",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked.png",
+      "size": 4785,
+      "sha256": "bb4246e60cc886de7e13ae8006a55b3f4dbc99888cbb3bfe0972bf9247a67b3c",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_32.png",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked_32.png",
+      "size": 2664,
+      "sha256": "7e953ce922f717eff77ff81a88d3bd8a855e9fe668f0de26dc87927e80958a48",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_disabled.png",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked_disabled.png",
+      "size": 4862,
+      "sha256": "f1aca260dd1fe9b57f7114081e89807f8947fba3c9e6caa6ad46f77187e07dde",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_highlighted.png",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked_highlighted.png",
+      "size": 5518,
+      "sha256": "c5ecd12e786175942f8ac289ec4a8daf01fa71a7adf5079678918a121a4b5387",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_normal.png",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked_normal.png",
+      "size": 5423,
+      "sha256": "2a788cde7ad29f4496329ed344d0cbcb7af7809303beb20c74a205f912563272",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_perk_well_stocked_pressed.png",
+      "source": "Mods/new-horizons/Images/NH_perk_well_stocked_pressed.png",
+      "size": 5159,
+      "sha256": "927b3a279d5744b851efb9f5f362ee748f66ac4ffc9e6852a66732b35137ebb8",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen opaque vignette; centre-crop LANCZOS native export",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_large.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v1_basic_large.png",
+      "size": 16030,
+      "sha256": "6762b3aafde381aacf057caa32776dab04614eea6921e6190a0261dd2cd64907",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_medium.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v1_basic_medium.png",
+      "size": 5284,
+      "sha256": "162c182e754fd93e76979d83098cada47da779b72b5a1406fa1240d0a5a0c241",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_scenarioBonus.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v1_basic_scenarioBonus.png",
+      "size": 9924,
+      "sha256": "b650ff69436f2ce5b6c5871d21fc46bb1a9af702d71db28de96d097ced5df6fb",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v1_basic_small.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v1_basic_small.png",
+      "size": 2939,
+      "sha256": "8059a9b6ff134f11c1c177a8544f41652114e950e9897a0ece8d5a466eea8b2d",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_large.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_advanced_large.png",
+      "size": 17097,
+      "sha256": "069d3676b344ef96fd73d1e9227299771d0a5e8234b281ab91601d57268c5a9a",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_medium.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_advanced_medium.png",
+      "size": 5303,
+      "sha256": "d1e808b6f0ed9c4035fb266c069d73e53fe4a2c196959489ec9ac63561be6b26",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_scenarioBonus.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_advanced_scenarioBonus.png",
+      "size": 9983,
+      "sha256": "ac8d5e4fef3cabfa800dc6fb24b56f2a33666ca9fa4084977c8e1ef694f0410e",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_advanced_small.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_advanced_small.png",
+      "size": 2928,
+      "sha256": "ee47a5cadbb1c86d13ad1755d0519b4a5475c6369f9b7f7bd86ccb38820e44cf",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_large.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_expert_large.png",
+      "size": 16983,
+      "sha256": "82e4b53c6b9954f5f6515ed2c05186bf560178e7792b51fb9e30acf9c2d916b9",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_medium.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_expert_medium.png",
+      "size": 5382,
+      "sha256": "ec4a05483131feb7a3bbbb5a345d2959be6886f02ce781f8d9ba88927c3a65cc",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_scenarioBonus.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_expert_scenarioBonus.png",
+      "size": 10165,
+      "sha256": "b1c42373a056b97d192a6e222e3f0067037074cf97be19d78b032ef08744a308",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
+    },
+    {
+      "resource": "SPRITES/NH_quartermaster_rankart_v2_expert_small.png",
+      "source": "Mods/new-horizons/Images/NH_quartermaster_rankart_v2_expert_small.png",
+      "size": 2983,
+      "sha256": "11dc5cc4d68b81aa2e4aecb20dde321e7b40ff97f13a63388a2aab243899707f",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Original owner-generated Codex built-in imagegen foreground on pinned Various modder-tools-pack native template; inherited CC BY-SA 4.0 and mixed original-game dependency retained",
+      "selection": "Owner-approved Quartermaster, Supply and Ballista perk art 2026-11-30",
+      "approval": "Selected provisional runtime; not Final; rendered acceptance pending"
     }
   ]
 }
