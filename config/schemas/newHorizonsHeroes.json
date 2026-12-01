@@ -346,11 +346,21 @@
 						},
 						"practiceMakesPerfect": {
 							"type": "object", "additionalProperties": false,
-							"description": "Astral: each combat cast makes that spell's Spell Power term percentPerCast stronger for him, capped at capPercentPerLevel x level per spell.",
+							"description": "RETIRED (2026-11-30, see the wiki Graveyard page): Astral's Practice Makes Perfect, each combat cast makes that spell's Spell Power term percentPerCast stronger for him, capped at capPercentPerLevel x level per spell. Never shipped in new rules; accepted only so a capture that holds it still loads.",
 							"required": ["percentPerCast", "capPercentPerLevel"],
 							"properties": {
 								"percentPerCast": {"type": "integer", "minimum": 1, "maximum": 10},
 								"capPercentPerLevel": {"type": "integer", "minimum": 1, "maximum": 10}
+							}
+						},
+						"spellSculptor": {
+							"type": "object", "additionalProperties": false,
+							"description": "Astral's Spell Sculptor: min(maximumPercent, percent + percentPerLevel x (level - 1)) percent of an original single-target damaging hero spell's overkill spills to the nearest other living enemy stack, and his own area, chain and global spells deal that much less damage to his creatures.",
+							"required": ["percent", "percentPerLevel", "maximumPercent"],
+							"properties": {
+								"percent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"percentPerLevel": {"type": "integer", "minimum": 0, "maximum": 100},
+								"maximumPercent": {"type": "integer", "minimum": 1, "maximum": 100}
 							}
 						},
 						"wellspringOfWealth": {
@@ -1439,8 +1449,8 @@
 					}
 				},
 				"startingBookReplacements": {
-					"description": "Complete authored 37-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
-					"type": "object", "minProperties": 22, "maxProperties": 37,
+					"description": "Complete authored 38-row default-only book replacement table (the 22 rows captured before the 2026-11-20 Castle starts and the 24 rows captured before the Academy starts remain valid). Canonical hero/source/target identities and ordinary captured roster admission are checked by the shared runtime validator.",
+					"type": "object", "minProperties": 22, "maxProperties": 38,
 					"additionalProperties": {
 						"type": "object", "additionalProperties": false, "required": ["from", "to"],
 						"properties": {"from": {"type": "string", "pattern": "^[^:]+:[^:]+$"}, "to": {"type": "string", "pattern": "^[^:]+:[^:]+$"}}

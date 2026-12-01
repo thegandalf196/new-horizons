@@ -3389,9 +3389,10 @@
 						"minimumGoldPerMercury": 1000,
 						"maximumMercury": 10
 					},
-					"practiceMakesPerfect": {
-						"percentPerCast": 1,
-						"capPercentPerLevel": 2
+					"spellSculptor": {
+						"percent": 10,
+						"percentPerLevel": 2,
+						"maximumPercent": 50
 					},
 					"wellspringOfWealth": {
 						"goldPerManaPermille": 1500,
@@ -4103,6 +4104,10 @@
 						"core:merist": {
 							"from": "core:stoneSkin",
 							"to": "new-horizons:regeneration"
+						},
+						"core:astral": {
+							"from": "core:hypnotize",
+							"to": "core:magicArrow"
 						}
 					},
 					"startingPerkProfiles": {

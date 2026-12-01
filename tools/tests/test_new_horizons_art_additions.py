@@ -46,7 +46,7 @@ from .nhart_released_history import (authority_before_leadership_rework,
 from .nhart_config_revisions import config_at_revision, wave_config_revision
 from .nhart_legacy_art_lineage import validate_art_roles
 from .nhart_hero_interface_buttons import validate_hero_interface_buttons
-from .nhart_specialty_lineage import specialty_family, staffbreaker_wave
+from .nhart_specialty_lineage import specialty_family, spell_sculptor_wave, staffbreaker_wave
 from .nhart_test_resources import later_art_waves, later_art_resources, read_resource, open_image, verified_index, entries_before_wave, resource_before_wave
 
 
@@ -531,8 +531,8 @@ class ArtAdditionsTest(unittest.TestCase):
             if 'retiredInterfaceIcons' in wave:
                 validate_retirement(wave, self.manifest['entries'], verified_index())
                 continue
-            if wave is staffbreaker_wave(self.waves):
-                continue  # Exact art-only specialty wave; records checked by specialty tests.
+            if wave is staffbreaker_wave(self.waves) or wave is spell_sculptor_wave(self.waves):
+                continue  # Exact art-only specialty waves; records checked by specialty tests.
             if 'flatInterfaceRepaint' in wave:
                 validate_flat_repaint(wave, self.manifest['entries'], read_resource)
                 continue

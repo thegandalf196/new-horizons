@@ -121,15 +121,15 @@ Kyrre's Elusive is one check, `lib/pathfinder/NewHorizonsElusive`, used by the p
 guard query and the server movement guard check, so the adventure AI inherits it.
 Jenova's weekly collection is marked with an ordinary `ONE_WEEK` hero bonus per town,
 so no state is added to the save format.
-The Academy rows (`hardened`, `spoilsOfAlchemy`, `practiceMakesPerfect`,
+The Academy rows (`hardened`, `spoilsOfAlchemy`, `spellSculptor`,
 `wellspringOfWealth`, `stormLord`, `serpentsEmbraceBound`, `goldStandardDiscount`,
 `inexhaustibleKnowledge`, `halonNullifyingShot`, `focusMagicSpecialty`, `sageOfTheAges`) are parsed by
 `lib/entities/hero/NewHorizonsAcademySpecialties`. The New and Replaced rows (Neela,
 Rissa, Astral, Aine, Solmyr, Theodorus) retire that hero's historical specialty;
 `halonNullifyingShot` moves Theodorus's Nullifying Shot to Halon and retires Halon's
-flat extra Double Cast use; the stashed `spellweaver` row is retired content (listed in
-`isRetiredRevisedSpecialtyRow` and on the wiki Graveyard page): it still loads from a
-capture but is never shipped; the others revise
+flat extra Double Cast use; the stashed `spellweaver` row and Astral's `practiceMakesPerfect`
+are retired content (listed in `isRetiredRevisedSpecialtyRow` and on the wiki Graveyard page):
+they still load from a capture but are never shipped; the others revise
 the existing one, and a capture without `sageOfTheAges` keeps Thane's +1/+1. Neela's
 Hardened mark and Fafner's bound-target bonus are combat rules in
 `lib/battle/NewHorizonsAcademySpecialties`; the server applies Hardened marks, Astral's
@@ -138,6 +138,11 @@ practice, Theodorus's round-start Mana and Rissa's Mercury in
 Practice Makes Perfect scale the Spell Power term through the Spellcraft cast context.
 Astral's per-spell practice is an ordinary permanent hero bonus set by the
 `SetNewHorizonsSpellPractice` packet, so no state is added to the save format.
+Astral's Spell Sculptor (`spellSculptor`, a level-scaled percent) drives the retired
+Metamagic v2 overkill spill and friendly-damage retention through the same helpers:
+`lib/spells/NewHorizonsMetamagicOverflow` (live cast, hover preview and the battle AI's
+native projection) and `newHorizonsMetamagic::friendlyDamagePercent`. The value derives
+from his level, so nothing is saved. His Magic Arrow start is starting-book revision 8.
 Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
 (Castle) and 22-row tables of earlier captures stay valid.
 

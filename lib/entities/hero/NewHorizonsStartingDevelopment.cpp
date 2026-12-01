@@ -26,9 +26,9 @@ struct StartingBookRow
 	std::string_view hero;
 	std::string_view from;
 	std::string_view to;
-	int revision = 0; // 1: the 2026-11-20 Castle starts, 2: Academy, 3: Necropolis; absent from earlier captures.
+	int revision = 0; // 1: the 2026-11-20 Castle starts, 2: Academy, 3: Necropolis, ..., 8: Astral (2026-11-30); absent from earlier captures.
 };
-constexpr std::array<StartingBookRow, 37> startingBooks{{
+constexpr std::array<StartingBookRow, 38> startingBooks{{
 	{"core:rion", "core:stoneSkin", "new-horizons:guardianSpirit"},
 	{"core:aeris", "core:protectAir", "new-horizons:holyArmor"},
 	{"core:piquedram", "core:shield", "core:slow"},
@@ -65,17 +65,18 @@ constexpr std::array<StartingBookRow, 37> startingBooks{{
 	{"core:ciele", "core:magicArrow", "core:iceBolt", 7},
 	{"core:labetha", "core:stoneSkin", "core:earthquake", 7},
 	{"core:inteus", "core:bloodlust", "core:fireball", 7},
-	{"core:aenain", "core:disruptingRay", "new-horizons:regeneration", 7}
+	{"core:aenain", "core:disruptingRay", "new-horizons:regeneration", 7},
+	{"core:astral", "core:hypnotize", "core:magicArrow", 8}
 }};
 /// Historical and faction-specific revisions are optional complete groups.
-constexpr std::array<size_t, 8> startingBookRevisionRows{22, 2, 1, 1, 3, 1, 2, 5};
+constexpr std::array<size_t, 9> startingBookRevisionRows{22, 2, 1, 1, 3, 1, 2, 5, 1};
 
 void validateStartingBooks(const JsonNode & table)
 {
 	require(table.isStruct(), "complete starting book replacement table");
 	// Each revision's rows were captured together: a table holds every historical row and
 	// either all or none of each later faction revision.
-	std::array<size_t, 8> present{};
+	std::array<size_t, startingBookRevisionRows.size()> present{};
 	for(const auto & [hero, row] : table.Struct())
 		for(const auto & entry : startingBooks)
 			if(entry.hero == hero)

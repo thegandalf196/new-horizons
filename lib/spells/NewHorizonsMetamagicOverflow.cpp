@@ -23,6 +23,7 @@
 #include "../battle/NewHorizonsPassiveSpecialties.h"
 #include "../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../nativeRules/CompiledMetamagicRules.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
@@ -85,11 +86,14 @@ const battle::Unit * primaryTarget(const spells::Mechanics & mechanics, const sp
 	return aim.front().hexValue.isValid() ? callback->battleGetUnitByPos(aim.front().hexValue, true) : nullptr;
 }
 
+/// One spill share per cast: the retired Metamagic core's rank value or Astral's Spell
+/// Sculptor (his level curve). A world never captures both; the larger share applies.
 int percent(const spells::Mechanics & mechanics)
 {
 	const auto * hero = mechanics.getHeroCaster();
 	const auto * policy = nativeRules::metamagicRules(hero);
-	return policy ? policy->overflowPercent(nativeRules::metamagicSkillRank(hero)) : 0;
+	const int metamagic = policy ? policy->overflowPercent(nativeRules::metamagicSkillRank(hero)) : 0;
+	return std::max(metamagic, newHorizonsHeroes::spellSculptorPercent(hero));
 }
 bool forceLance(const spells::Mechanics & mechanics)
 {

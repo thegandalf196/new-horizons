@@ -20,6 +20,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   a Buffer on the opening day, so a fresh Nagash shows 25/25 mana on day 1 and
   the Buffer grows from day 2 up to its cap. The hero window explains the nightly
   recovery and shows the current Buffer cap.
+- Astral's specialty is now Spell Sculptor, replacing Practice Makes Perfect.
+  When his single-target damage spell destroys its target, part of the excess
+  damage strikes the nearest other enemy stack, which applies its normal magic
+  defenses. His own area, chain and global damage spells deal less damage to his
+  creatures. Both effects are 10% at hero level 1, +2% per further level, up to
+  50%. Each cast of a Double Cast spills separately. New Astrals start with Magic
+  Arrow instead of Phantom Army. Saved games keep the specialty and starting
+  spell they captured.
 - Computer turns no longer show "Server problem: … has to answer queries". After
   a battle, an AI hero's level-up now arrives before the AI acts again, so its
   next move, purchase or end of turn is not refused. Computer heroes now finish

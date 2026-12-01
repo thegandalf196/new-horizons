@@ -47,7 +47,23 @@ bool academyCombatPresentation(const std::string & key, const AcademySpecialtyRu
 			+ " and ends when the stack acts.";
 		return true;
 	}
-	if(key == "core:astral" && rules.practiceMakesPerfect)
+	if(key == "core:astral" && rules.spellSculptorPercent)
+	{
+		const auto & sculptor = *rules.spellSculptorPercent;
+		const auto share = std::to_string(sculptor.at(level)) + "%";
+		result.name = "Spell Sculptor";
+		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft"));
+		result.artwork = "newHorizons/heroSpecialties/AstralSpellSculptor";
+		result.summary = share + " of his single-target spells' overkill spills to the next enemy; his area spells deal "
+			+ share + " less damage to his own creatures.";
+		result.description = "When this hero's single-target damage spell destroys its target, " + share
+			+ " of the excess damage" + academyGrowthText(sculptor, false) + " strikes the nearest other enemy stack, "
+			"which applies its normal magic defenses. It happens once per cast and the spilled damage never spills again. "
+			"His own area, chain and global damage spells deal " + share + " less damage to his own creatures (the same "
+			"value).";
+		return true;
+	}
+	if(key == "core:astral" && rules.practiceMakesPerfect) // Retired; a capture that holds it keeps playing it.
 	{
 		const auto & practice = *rules.practiceMakesPerfect;
 		result.name = "Practice Makes Perfect";

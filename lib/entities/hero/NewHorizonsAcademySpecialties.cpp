@@ -76,6 +76,11 @@ void validateAcademyCombatRows(const JsonNode & row)
 		detail::require(detail::integer((*practice)["percentPerCast"], 1, 10)
 			&& detail::integer((*practice)["capPercentPerLevel"], 1, 10), "Practice Makes Perfect");
 	}
+	if(const auto * sculptor = academyChild(row, "spellSculptor"))
+	{
+		detail::fields(*sculptor, {"percent", "percentPerLevel", "maximumPercent"});
+		detail::requireScaledRow(*sculptor, "percent", "percentPerLevel", "maximumPercent", 100, "Spell Sculptor");
+	}
 	if(const auto * storm = academyChild(row, "stormLord"))
 	{
 		detail::fields(*storm, {"damagePercent", "damagePercentPerLevel", "maximumDamagePercent", "chainLightningLevel"});
@@ -176,6 +181,8 @@ AcademySpecialtyRules academySpecialtyRules(const JsonNode & development)
 	if(const auto * practice = academyChild(row, "practiceMakesPerfect"))
 		result.practiceMakesPerfect = PracticeMakesPerfectRules{academyInteger(*practice, "percentPerCast"),
 			academyInteger(*practice, "capPercentPerLevel")};
+	if(const auto * sculptor = academyChild(row, "spellSculptor"))
+		result.spellSculptorPercent = detail::scaledRow(*sculptor, "percent", "percentPerLevel", "maximumPercent");
 	if(const auto * wealth = academyChild(row, "wellspringOfWealth"))
 		result.wellspringOfWealth = WellspringOfWealthRules{academyInteger(*wealth, "goldPerManaPermille"),
 			academyInteger(*wealth, "goldPerManaPermillePerLevel"), academyInteger(*wealth, "maximumGoldPerManaPermille")};
@@ -303,6 +310,12 @@ void setSpellPractice(CGHeroInstance & hero, SpellID spell, int percent)
 	hero.addNewBonus(marker);
 }
 
+int spellSculptorPercent(const CGHeroInstance * hero)
+{
+	const auto * rules = academyRules(hero, ASTRAL);
+	return rules && rules->spellSculptorPercent ? rules->spellSculptorPercent->at(academyHeroLevel(hero)) : 0;
+}
+
 int wellspringGoldPerManaPermille(const CGHeroInstance * hero)
 {
 	const auto * rules = academyRules(hero, AINE);
@@ -424,7 +437,7 @@ bool academySpecialtyRetiresHistorical(const CGHeroInstance & hero)
 	const std::string key = hero.getHeroType()->getJsonKey();
 	return (key == NEELA && rules.hardened) || (key == RISSA && rules.spoilsOfAlchemy)
 		|| (key == THEODORUS && rules.inexhaustibleKnowledge)
-		|| (key == ASTRAL && rules.practiceMakesPerfect) || (key == AINE && rules.wellspringOfWealth)
+		|| (key == ASTRAL && (rules.practiceMakesPerfect || rules.spellSculptorPercent)) || (key == AINE && rules.wellspringOfWealth)
 		|| (key == SOLMYR && rules.stormLord);
 }
 }

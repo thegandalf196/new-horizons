@@ -47,6 +47,14 @@ protected:
 	{
 		battle()->getSide(ACADEMY_ATTACKER) = ledger;
 	}
+
+	/// A capture made before Spell Sculptor: Astral still holds the retired Practice Makes Perfect.
+	void retiredPractice()
+	{
+		stripped = {"spellSculptor"};
+		restored["practiceMakesPerfect"]["percentPerCast"].Integer() = 1;
+		restored["practiceMakesPerfect"]["capPercentPerLevel"].Integer() = 2;
+	}
 };
 }
 
@@ -184,8 +192,9 @@ TEST_F(AcademyCombatSpecialtyTest, HistoricalSolmyrKeepsMasterChainLightningRule
 	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(SpellID::CHAIN_LIGHTNING));
 }
 
-TEST_F(AcademyCombatSpecialtyTest, PracticeMakesPerfectStrengthensEachCastSpellUpToTheLevelCap)
+TEST_F(AcademyCombatSpecialtyTest, RetiredPracticeMakesPerfectStrengthensEachCastSpellUpToTheLevelCap)
 {
+	retiredPractice();
 	ASSERT_NO_FATAL_FAILURE(specialist("core:astral"));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::MAGIC_ARROW, "new-horizons:sorceryMagic"));
 	setTestSpellPointTotal(attackerSideHero, 200);
@@ -217,7 +226,7 @@ TEST_F(AcademyCombatSpecialtyTest, PracticeMakesPerfectStrengthensEachCastSpellU
 
 TEST_F(AcademyCombatSpecialtyTest, HistoricalAstralDoesNotPractice)
 {
-	stripped = {"practiceMakesPerfect"};
+	stripped = {"spellSculptor"};
 	ASSERT_NO_FATAL_FAILURE(specialist("core:astral"));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::MAGIC_ARROW, "new-horizons:sorceryMagic"));
 	setTestSpellPointTotal(attackerSideHero, 200);

@@ -168,6 +168,7 @@ set(test_SRCS
 		server/battles/StrongholdRetainedGrowthTest.cpp
 		server/battles/ConfluxCombatSpecialtyTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
+		server/battles/AstralSpellSculptorTest.cpp
 		server/battles/StaffbreakerCombatTest.cpp
 		server/battles/StrongholdVictoryRewardsTest.cpp
 		server/battles/StrongholdRewardCompletionTest.cpp

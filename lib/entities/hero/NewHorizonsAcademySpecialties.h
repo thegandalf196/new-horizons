@@ -40,7 +40,9 @@ struct DLL_LINKAGE SpoilsOfAlchemyRules
 	bool operator==(const SpoilsOfAlchemyRules &) const = default;
 };
 
-/// Astral: each cast makes that spell `percentPerCast` stronger, at most `capPercentPerLevel` x level.
+/// Astral's Practice Makes Perfect: each cast makes that spell `percentPerCast` stronger, at most
+/// `capPercentPerLevel` x level. RETIRED (2026-11-30) for Spell Sculptor: never shipped in a new
+/// capture; kept so a capture that holds the row still loads and plays.
 struct DLL_LINKAGE PracticeMakesPerfectRules
 {
 	int percentPerCast = 0;
@@ -100,7 +102,8 @@ struct DLL_LINKAGE AcademySpecialtyRules
 {
 	std::optional<HardenedRules> hardened; // Neela
 	std::optional<SpoilsOfAlchemyRules> spoilsOfAlchemy; // Rissa
-	std::optional<PracticeMakesPerfectRules> practiceMakesPerfect; // Astral
+	std::optional<PracticeMakesPerfectRules> practiceMakesPerfect; // Astral; retired, never shipped in new captures
+	std::optional<LevelScaledValue> spellSculptorPercent; // Astral: overkill spill and friendly-fire reduction
 	std::optional<WellspringOfWealthRules> wellspringOfWealth; // Aine
 	std::optional<StormLordRules> stormLord; // Solmyr
 	std::optional<LevelScaledValue> serpentsEmbraceBoundPercent; // Fafner: Naga damage to targets it binds
@@ -137,6 +140,10 @@ DLL_LINKAGE std::optional<int> practiceAfterCast(const CGHeroInstance * hero, Sp
 /// Replaces the hero's saved practice marker for `spell` (an ordinary permanent hero bonus,
 /// so no state is added to the save format). Applied by SetNewHorizonsSpellPractice.
 DLL_LINKAGE void setSpellPractice(CGHeroInstance & hero, SpellID spell, int percent);
+/// Astral's Spell Sculptor at his current level, in percent (0 when inactive): the share of a
+/// single-target spell's overkill that spills to the nearest other enemy, and the reduction of
+/// his own area, chain and global spell damage to his creatures.
+DLL_LINKAGE int spellSculptorPercent(const CGHeroInstance * hero);
 /// Aine's Gold per Mana in permille at her level (0 when inactive).
 DLL_LINKAGE int wellspringGoldPerManaPermille(const CGHeroInstance * hero);
 /// Gold Aine gains at the start of the day, from her current Mana.

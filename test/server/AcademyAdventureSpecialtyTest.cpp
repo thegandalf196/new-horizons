@@ -23,20 +23,26 @@ class AcademyAdventureSpecialtyTest : public CastleSpecialtyFixture
 {
 protected:
 	std::vector<std::string> strippedRows;
+	JsonNode restoredRows; ///< Retired rows an earlier capture still holds.
 	std::unique_ptr<GameHandlerTestServer> server;
 	std::unique_ptr<CGameHandler> handler;
 
 	void mapLoaded(CMap * loaded) override
 	{
 		CastleSpecialtyFixture::mapLoaded(loaded);
-		if(strippedRows.empty())
+		if(strippedRows.empty() && !restoredRows.isStruct())
 			return;
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		for(const auto & key : strippedRows)
 			heroes["revisedSpecialties"].Struct().erase(key);
-		// The beta.1 starting book table had no Solmyr row.
+		if(restoredRows.isStruct())
+			for(const auto & [key, row] : restoredRows.Struct())
+				heroes["revisedSpecialties"][key] = row;
+		// The beta.1 starting book table had no Solmyr row; captures before Spell Sculptor had no Astral row.
 		if(vstd::contains(strippedRows, "stormLord"))
 			heroes["startingSkills"]["startingBookReplacements"].Struct().erase("core:solmyr");
+		if(vstd::contains(strippedRows, "spellSculptor"))
+			heroes["startingSkills"]["startingBookReplacements"].Struct().erase("core:astral");
 		for(auto & [hero, rows] : heroes["startingSkills"]["startingPerkProfiles"].Struct())
 			for(auto & row : rows.Vector())
 				if(row["perk"].String() == ESTATES + ".prosperity" || row["perk"].String() == ESTATES + ".landSurveyor")
@@ -83,7 +89,7 @@ class BetaOneAcademyAdventureTest : public AcademyAdventureSpecialtyTest
 protected:
 	BetaOneAcademyAdventureTest()
 	{
-		strippedRows = {"hardened", "spoilsOfAlchemy", "practiceMakesPerfect", "wellspringOfWealth", "stormLord",
+		strippedRows = {"hardened", "spoilsOfAlchemy", "spellSculptor", "wellspringOfWealth", "stormLord",
 			"serpentsEmbraceBound", "goldStandardDiscount", "inexhaustibleKnowledge", "halonNullifyingShot", "focusMagicSpecialty",
 			"sageOfTheAges"};
 	}
@@ -199,8 +205,11 @@ TEST_F(BetaOneAcademyAdventureTest, BetaOneThaneKeepsOneAndOneThroughSaveAndLoad
 	EXPECT_NE(loaded->getSpecialtyPresentation().description.find("+1 Spell Power and +1 Knowledge"), std::string::npos);
 }
 
-TEST_F(AcademyAdventureSpecialtyTest, PracticeAndRevisedRowsSurviveSaveAndLoad)
+TEST_F(AcademyAdventureSpecialtyTest, RetiredPracticeAndRevisedRowsSurviveSaveAndLoad)
 {
+	strippedRows = {"spellSculptor"}; // A capture made before Spell Sculptor keeps Practice Makes Perfect.
+	restoredRows["practiceMakesPerfect"]["percentPerCast"].Integer() = 1;
+	restoredRows["practiceMakesPerfect"]["capPercentPerLevel"].Integer() = 2;
 	ASSERT_NO_FATAL_FAILURE(startAcademy("core:astral", 3));
 	SetNewHorizonsSpellPractice practice;
 	practice.heroID = specialist->id;
@@ -222,6 +231,45 @@ TEST_F(AcademyAdventureSpecialtyTest, RevisedAcademyHeroesShowTheirSpecialtyAndS
 	EXPECT_TRUE(specialist->spellbookContainsSpell(SpellID::LIGHTNING_BOLT));
 	EXPECT_FALSE(specialist->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:masterChainLightning"))));
 	EXPECT_FALSE(specialist->spellbookContainsSpell(SpellID::CHAIN_LIGHTNING)) << "Learned at level 10";
+}
+
+TEST_F(AcademyAdventureSpecialtyTest, FreshAstralIsASpellSculptorAndStartsWithMagicArrow)
+{
+	ASSERT_NO_FATAL_FAILURE(startAcademy("core:astral", 10));
+	const SpellID phantom(SpellID::decode("new-horizons:phantomArmy"));
+	EXPECT_TRUE(specialist->spellbookContainsSpell(SpellID::MAGIC_ARROW));
+	EXPECT_FALSE(specialist->spellbookContainsSpell(phantom));
+	EXPECT_FALSE(specialist->spellbookContainsSpell(SpellID::HYPNOTIZE));
+	const auto presentation = specialist->getSpecialtyPresentation();
+	EXPECT_EQ(presentation.name, "Spell Sculptor");
+	EXPECT_EQ(presentation.artwork, "newHorizons/heroSpecialties/AstralSpellSculptor");
+	EXPECT_NE(presentation.description.find("28%"), std::string::npos) << presentation.description;
+	EXPECT_NE(presentation.description.find("10% at hero level 1, +2% per further level, up to 50%"), std::string::npos);
+	EXPECT_EQ(newHorizonsHeroes::spellSculptorPercent(specialist), 28);
+	EXPECT_EQ(newHorizonsHeroes::practiceCapPercent(specialist), 0) << "Practice Makes Perfect is retired";
+	const auto world = reload();
+	const auto * loaded = world->getHero(specialist->id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_TRUE(loaded->spellbookContainsSpell(SpellID::MAGIC_ARROW));
+	EXPECT_EQ(newHorizonsHeroes::spellSculptorPercent(loaded), 28) << "Derived from the saved level, no new saved state";
+	EXPECT_EQ(loaded->getSpecialtyPresentation().name, "Spell Sculptor");
+}
+
+TEST_F(AcademyAdventureSpecialtyTest, MapAuthoredAstralKeepsItsAuthoredSpellbook)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("core:astral", std::vector<SpellID>{SpellID(SpellID::SLOW)}));
+	EXPECT_TRUE(specialist->spellbookContainsSpell(SpellID::SLOW));
+	EXPECT_FALSE(specialist->spellbookContainsSpell(SpellID::MAGIC_ARROW));
+	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Spell Sculptor");
+}
+
+TEST_F(BetaOneAcademyAdventureTest, EarlierCapturedAstralKeepsPhantomArmyAndNoSpellSculptor)
+{
+	ASSERT_NO_FATAL_FAILURE(startAcademy("core:astral", 10));
+	EXPECT_TRUE(specialist->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:phantomArmy"))));
+	EXPECT_FALSE(specialist->spellbookContainsSpell(SpellID::MAGIC_ARROW));
+	EXPECT_EQ(newHorizonsHeroes::spellSculptorPercent(specialist), 0);
+	EXPECT_NE(specialist->getSpecialtyPresentation().name, "Spell Sculptor");
 }
 
 TEST_F(BetaOneAcademyAdventureTest, BetaOneSolmyrKeepsMasterChainLightning)

@@ -6,6 +6,9 @@
 #include "../../lib/battle/NewHorizonsAcademySpecialties.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/spells/NewHorizonsMetamagicCore.h"
+#include "../../lib/spells/NewHorizonsMetamagicOverflow.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/HeroActionSelection.h"
 
@@ -16,7 +19,7 @@ constexpr auto ACADEMY_AI_DEFENDER = BattleSide::DEFENDER;
 
 /// The battle AI sees the revised Academy specialties through the shared rules it
 /// already forecasts with: Hardened and Serpent's Embrace in its damage cache, and
-/// Storm Lord and Practice Makes Perfect in its spell forecasts. No search branch.
+/// Storm Lord, Practice Makes Perfect and Spell Sculptor in its spell forecasts. No search branch.
 class AcademySpecialtyAITest : public CastleSpecialtyTest
 {
 protected:
@@ -137,8 +140,52 @@ TEST_F(AcademySpecialtyAITest, StormLordRaisesTheAIValueOfSolmyrsLightningBolt)
 	EXPECT_GT(level20, level1) << "The forecast reads the stronger Spell Power term";
 }
 
-TEST_F(AcademySpecialtyAITest, PracticeRaisesTheAIValueOfAstralsPracticedSpell)
+TEST_F(AcademySpecialtyAITest, SpellSculptorSpillAndFriendlyReductionReachTheAIProjection)
 {
+	ASSERT_NO_FATAL_FAILURE(specialist("core:astral", 21));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::MAGIC_ARROW, "new-horizons:sorceryMagic"));
+	attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	active = place(ACADEMY_AI_ATTACKER, "core:pikeman", BattleHex(1, 5), 50, 1000);
+	auto * ally = place(ACADEMY_AI_ATTACKER, "core:pikeman", BattleHex(5, 9), 100, 800);
+	auto * primary = place(ACADEMY_AI_DEFENDER, "core:pikeman", BattleHex(10, 5), 2, 400);
+	auto * secondary = place(ACADEMY_AI_DEFENDER, "core:pikeman", BattleHex(11, 5), 100, 300);
+	ASSERT_TRUE(active && ally && primary && secondary);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(active));
+	spells::BattleCast liveCast(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
+	const auto live = liveCast.getSpell()->battleMechanics(&liveCast);
+	const auto plan = newHorizonsMetamagic::previewOverflow(*live, {spells::Destination(primary)});
+	ASSERT_TRUE(plan);
+	ASSERT_EQ(plan->recipient, secondary->unitId());
+	// The AI's native projection branch (BattleEvaluator::prepareOverflowOutcome) on its own board.
+	academyBoard();
+	auto board = std::make_shared<HypotheticBattle>(environment.get(), parent);
+	spells::BattleCast projectedCast(board.get(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
+	const auto projected = projectedCast.getSpell()->battleMechanics(&projectedCast);
+	const spells::Target aim{spells::Destination(board->battleGetUnitByID(primary->unitId()))};
+	ASSERT_EQ(newHorizonsMetamagic::overflowSupport(*projected, aim, true), newHorizonsMetamagic::OverflowSupport::Supported);
+	projected->setMetamagicOverflowProjectionOutcome(newHorizonsMetamagic::OverflowProjectionOutcome::BothLand);
+	projected->castEval(board->getServerCallback(), aim);
+	const auto receipt = projected->metamagicOverflowReceipt();
+	ASSERT_TRUE(receipt);
+	EXPECT_EQ(receipt->recipient, plan->recipient);
+	EXPECT_EQ(receipt->rawSpill, plan->rawSpill);
+	EXPECT_EQ(receipt->damageIfLands, plan->damageIfLands);
+	EXPECT_EQ(board->battleGetUnitByID(secondary->unitId())->getAvailableHealth(),
+		secondary->getAvailableHealth() - plan->damageIfLands) << "The AI board carries the spill";
+	// Own area spells: the AI reads the same reduced friendly damage.
+	spells::BattleCast blastCast(parent.get(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::FIREBALL).toSpell());
+	const auto blast = blastCast.getSpell()->battleMechanics(&blastCast);
+	EXPECT_EQ(newHorizonsMetamagic::recipientDamagePercent(*blast, parent->battleGetUnitByID(ally->unitId())), 50);
+	EXPECT_EQ(newHorizonsMetamagic::recipientDamagePercent(*blast, parent->battleGetUnitByID(secondary->unitId())), 100);
+}
+
+TEST_F(AcademySpecialtyAITest, RetiredPracticeRaisesTheAIValueOfAstralsPracticedSpell)
+{
+	stripped = {"spellSculptor"}; // A capture made before Spell Sculptor keeps Practice Makes Perfect.
+	restored["practiceMakesPerfect"]["percentPerCast"].Integer() = 1;
+	restored["practiceMakesPerfect"]["capPercentPerLevel"].Integer() = 2;
 	ASSERT_NO_FATAL_FAILURE(specialist("core:astral", 30));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::LIGHTNING_BOLT, "new-horizons:havocMagic"));
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 400, ChangeValueMode::ABSOLUTE);

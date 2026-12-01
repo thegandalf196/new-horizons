@@ -22053,6 +22053,95 @@
         }
       ],
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending"
+    },
+    {
+      "baselineArchiveSha256": "13cf9e1826c18582aa69c18f3c4d5e043953877af376e98ac237dcc20bb89816",
+      "baselineManifestSha256": "cd13cd8980bd38a5d0145bdbfaa38ab3162eeb692dbf13ebbdc2b58705059107",
+      "baselineEntriesSha256": "18bbbdb98d43cc2db75cd4b1cb4286db26cb1dfdee7725fa4110078f8d407786",
+      "baselineCount": 6804,
+      "entryCount": 6808,
+      "newArchiveSha256": "b9fa008f7936814c6a2f4d5d63e92108e1092a49b1fbc07bfb54ffab4b17bcbf",
+      "resources": [
+        "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/32.json",
+        "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/44.json",
+        "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/icon-32.png",
+        "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/icon-44.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "specialties": [
+        {
+          "id": "core:astral",
+          "identity": "AstralSpellSculptor",
+          "version": "owner-supplied-native-v1",
+          "family": "hero-specialty-icons",
+          "normal44": "newHorizons/heroSpecialties/AstralSpellSculptor/44",
+          "normal32": "newHorizons/heroSpecialties/AstralSpellSculptor/32",
+          "native44Sha256": "39315eee26d571618e8d31c9449fdcf4cf0bf8c49e2b2a84fcf4cc97b352d412",
+          "native32Sha256": "65ffe45c5f37143b99c3618bde795bb112abe0bce287274c5c6f8a551e809445",
+          "selectedMasterSha256": "f45a7a55e260e5a8b86e674783488ffe378905f42b4c8a73cf0b61354a905b69",
+          "selectionEvidenceSha256": "a7a31ee9926c56214ac0bdc9bc7303818be8fa25c4de607033a52e62bca22c61",
+          "exportManifestSha256": "b8f917c8e68a1f2dc586f5bf694e48a201bd940b6272511e6544817e43b2292a",
+          "authoredName": "Spell Sculptor",
+          "exportProcessing": "Owner-supplied 1254x1254 RGBA master with genuine transparency; alpha bounding-box crop of the whole figure; premultiplied LANCZOS contain within 40/28; centered on clear 44/32 canvas with 2px transparent perimeter; no redraw, sharpening or threshold (the Nagash Hoarded Power recipe)",
+          "originalSourceOrigin": "Owner-supplied illustration (gandalf196); no imported game/template pixels",
+          "resources": [
+            "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/32.json",
+            "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/44.json",
+            "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/icon-32.png",
+            "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/icon-44.png"
+          ],
+          "origin": "Owner-supplied illustration; whole-figure alpha-bounds fit; premultiplied-alpha native reduction with 2px clear perimeter.",
+          "selection": "Owner-supplied Spell Sculptor specialty art for Astral, selected and approved by the owner; 2026-11-30",
+          "approval": "Owner-supplied art; owner-approved selection 2026-11-30; not Final; rendered acceptance pending",
+          "renderedAcceptance": "Not established by this private preparation.",
+          "provenanceCohort": "current-owner-supplied-astral-spell-sculptor-v1",
+          "sourceEntries": [
+            {
+              "approval": "Owner-supplied art; owner-approved selection 2026-11-30; not Final; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Authored normal group0 frame0 animation descriptor for selected specialty artwork; no raster pixels.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/32.json",
+              "selection": "Owner-supplied Spell Sculptor specialty art for Astral, selected and approved by the owner; 2026-11-30",
+              "sha256": "8c7e0fd73ad1e81740ae68b426d47e84c6e0221592634a00524fb13b73be6e5b",
+              "size": 104,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/AstralSpellSculptor/32.json"
+            },
+            {
+              "approval": "Owner-supplied art; owner-approved selection 2026-11-30; not Final; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Authored normal group0 frame0 animation descriptor for selected specialty artwork; no raster pixels.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/44.json",
+              "selection": "Owner-supplied Spell Sculptor specialty art for Astral, selected and approved by the owner; 2026-11-30",
+              "sha256": "72b8e9e116de87938e41002ef194e99bfb48d51a079540bb5f5f0b1ece622c69",
+              "size": 104,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/AstralSpellSculptor/44.json"
+            },
+            {
+              "approval": "Owner-supplied art; owner-approved selection 2026-11-30; not Final; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Owner-supplied illustration; whole-figure alpha-bounds fit; premultiplied-alpha native reduction with 2px clear perimeter.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/icon-32.png",
+              "selection": "Owner-supplied Spell Sculptor specialty art for Astral, selected and approved by the owner; 2026-11-30",
+              "sha256": "65ffe45c5f37143b99c3618bde795bb112abe0bce287274c5c6f8a551e809445",
+              "size": 2568,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/AstralSpellSculptor/icon-32.png"
+            },
+            {
+              "approval": "Owner-supplied art; owner-approved selection 2026-11-30; not Final; rendered acceptance pending",
+              "family": "hero-specialty-icons",
+              "origin": "Owner-supplied illustration; whole-figure alpha-bounds fit; premultiplied-alpha native reduction with 2px clear perimeter.",
+              "resource": "SPRITES/newHorizons/heroSpecialties/AstralSpellSculptor/icon-44.png",
+              "selection": "Owner-supplied Spell Sculptor specialty art for Astral, selected and approved by the owner; 2026-11-30",
+              "sha256": "39315eee26d571618e8d31c9449fdcf4cf0bf8c49e2b2a84fcf4cc97b352d412",
+              "size": 4651,
+              "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/AstralSpellSculptor/icon-44.png"
+            }
+          ]
+        }
+      ],
+      "approval": "Owner-supplied art; owner-approved selection 2026-11-30; not Final; rendered acceptance pending"
     }
   ]
 }

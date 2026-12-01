@@ -25,9 +25,25 @@ from .nhart_spell_school_badges import school_badge_wave
 from .nhart_warcasting_art import warcasting_wave
 from .nhart_inexhaustible_knowledge_art import inexhaustible_knowledge_wave
 from .nhart_retired_interface_icons import retirement_wave, retired_count
-from .nhart_specialty_lineage import staffbreaker_wave
+from .nhart_specialty_lineage import spell_sculptor_wave, staffbreaker_wave
+from .nhart_hoarded_power_art import hoarded_power_wave
 from .nhart_current_faction_perk_art import current_faction_perk_wave_from
 from .nhart_sylvan_ambush_art import sylvan_ambush_wave
+
+
+# Later additive waves that only append their own resources (Beta 12 portraits, support
+# equipment and Vulnavia's Embalmer icon). Each must appear exactly once.
+LATER_ADDITIVE_KEYS = ('heroPortraitArtwork', 'supportEquipmentArtwork', 'vulnaviaEmbalmerSpecialty')
+
+
+def later_additive_resources(waves):
+    total = 0
+    for key in LATER_ADDITIVE_KEYS:
+        matches = [wave for wave in waves if key in wave]
+        if len(matches) != 1:
+            raise ValueError('Missing or duplicate additive wave ' + key)
+        total += len(matches[0]['resources'])
+    return total
 
 
 class ReleasedArtHistoryTest(unittest.TestCase):
@@ -69,6 +85,9 @@ class ReleasedArtHistoryTest(unittest.TestCase):
                           + len(warcasting_wave(self.waves)['resources'])
                           + len(inexhaustible_knowledge_wave(self.waves)['resources'])
                           + len(staffbreaker_wave(self.waves)['resources'])
+                          + len(spell_sculptor_wave(self.waves)['resources'])
+                          + len(hoarded_power_wave(self.waves)['resources'])
+                          + later_additive_resources(self.waves)
                           - retired_count(self.waves), 41))
         for family in ('mummy-runtime', 'conflux-water-ice-runtime', 'wisps-and-projectiles'):
             changed = copy.deepcopy(self.entries)

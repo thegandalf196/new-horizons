@@ -12,6 +12,7 @@
 #include "../battle/IBattleState.h"
 #include "../battle/ConsecratedArms.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsAcademySpecialties.h"
 namespace newHorizonsMetamagic
 {
 namespace
@@ -203,7 +204,10 @@ int friendlyDamagePercent(const spells::Mechanics & mechanics)
 	{
 		if(nativeRules::hasMetamagicPerk(hero, nativeRules::MetamagicPerk::SpellSculpting)) return 0;
 		const auto * rules = nativeRules::metamagicRules(hero);
-		const int reduction = rules ? rules->friendlyReductionPercent(nativeRules::metamagicSkillRank(hero)) : 0;
+		// The retired Metamagic core's rank value or Astral's Spell Sculptor level curve; a
+		// world never captures both, and the larger reduction applies.
+		const int reduction = std::max(rules ? rules->friendlyReductionPercent(nativeRules::metamagicSkillRank(hero)) : 0,
+			newHorizonsHeroes::spellSculptorPercent(hero));
 		if(reduction > 0 && ((spell->isDamage() && !singleTargetSpell(mechanics)) || spell->isPersistent()
 			|| newHorizonsMagic::isLandMine(spell->getId()) || newHorizonsMagic::isFireWall(spell->getId())))
 			return 100 - reduction;
@@ -212,9 +216,9 @@ int friendlyDamagePercent(const spells::Mechanics & mechanics)
 	{
 		const auto captured = mechanics.getCapturedMdrPenetration();
 		if(captured["spellSculpting"].isBool() && captured["spellSculpting"].Bool()) return 0;
+		// Metamagic ranks retain 70/55/40; Spell Sculptor retains 50-90 (10-50% reduction).
 		const auto & factor = captured["metamagicFriendlyDamagePercent"];
-		if(factor.getType() == JsonNode::JsonType::DATA_INTEGER
-			&& (factor.Integer() == 70 || factor.Integer() == 55 || factor.Integer() == 40))
+		if(factor.getType() == JsonNode::JsonType::DATA_INTEGER && factor.Integer() >= 40 && factor.Integer() <= 99)
 			return static_cast<int>(factor.Integer());
 	}
 	return 100;

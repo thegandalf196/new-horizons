@@ -23,7 +23,7 @@ JsonNode academyShippedHeroes()
 	return JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 }
 
-constexpr std::array<const char *, 11> ACADEMY_ROWS{"hardened", "spoilsOfAlchemy", "practiceMakesPerfect",
+constexpr std::array<const char *, 11> ACADEMY_ROWS{"hardened", "spoilsOfAlchemy", "spellSculptor",
 	"wellspringOfWealth", "stormLord", "serpentsEmbraceBound", "goldStandardDiscount", "inexhaustibleKnowledge",
 	"halonNullifyingShot", "focusMagicSpecialty", "sageOfTheAges"};
 
@@ -48,12 +48,12 @@ const CHero & academyHero(const char * key)
 TEST(AcademySpecialtyRules, ShippedTableCapturesEveryRow)
 {
 	const auto rules = academySpecialtyRules(academyShippedHeroes());
-	ASSERT_TRUE(rules.hardened && rules.spoilsOfAlchemy && rules.practiceMakesPerfect && rules.wellspringOfWealth
+	ASSERT_TRUE(rules.hardened && rules.spoilsOfAlchemy && rules.spellSculptorPercent && rules.wellspringOfWealth
 		&& rules.stormLord && rules.serpentsEmbraceBoundPercent && rules.goldStandardDiscountPercent && rules.inexhaustibleKnowledge && rules.halonNullifyingShot
 		&& rules.focusMagicPermille && rules.sageOfTheAges);
 	EXPECT_EQ(rules.hardened->hitPermille, 50);
 	EXPECT_EQ(rules.spoilsOfAlchemy->maximumMercury, 10);
-	EXPECT_EQ(rules.practiceMakesPerfect->percentPerCast, 1);
+	EXPECT_FALSE(rules.practiceMakesPerfect) << "Retired for Spell Sculptor";
 	EXPECT_EQ(rules.stormLord->chainLightningLevel, 10);
 	EXPECT_EQ(rules.inexhaustibleKnowledge->minimumMana, 1);
 	EXPECT_EQ(rules.sageOfTheAges->spellPowerPerLevel, 2);
@@ -68,6 +68,11 @@ TEST(AcademySpecialtyRules, LevelScalingFollowsTheTable)
 	EXPECT_EQ(rules.hardened->totalPermille.at(11), 150);
 	EXPECT_EQ(rules.hardened->totalPermille.at(21), 200);
 	EXPECT_EQ(rules.hardened->totalPermille.at(40), 200);
+	// Astral's Spell Sculptor: 10% at level 1, +2 points per further level, max 50% (level 21).
+	EXPECT_EQ(rules.spellSculptorPercent->at(1), 10);
+	EXPECT_EQ(rules.spellSculptorPercent->at(10), 28);
+	EXPECT_EQ(rules.spellSculptorPercent->at(21), 50);
+	EXPECT_EQ(rules.spellSculptorPercent->at(30), 50);
 	// Solmyr: +3%/level, max +60%.
 	EXPECT_EQ(rules.stormLord->damagePercent.at(1), 3);
 	EXPECT_EQ(rules.stormLord->damagePercent.at(20), 60);
@@ -128,7 +133,9 @@ TEST(AcademySpecialtyRules, MalformedRowsAreRejected)
 	rejects("hardened", "maximumTotalPermille", 751);
 	rejects("spoilsOfAlchemy", "minimumGoldPerMercury", 3000);
 	rejects("spoilsOfAlchemy", "maximumMercury", 0);
-	rejects("practiceMakesPerfect", "capPercentPerLevel", 0);
+	rejects("spellSculptor", "percent", 0);
+	rejects("spellSculptor", "maximumPercent", 101);
+	rejects("spellSculptor", "maximumPercent", 9);
 	rejects("wellspringOfWealth", "maximumGoldPerManaPermille", 1000);
 	rejects("stormLord", "chainLightningLevel", 0);
 	rejects("serpentsEmbraceBound", "maximumDamagePercent", 1);
@@ -167,6 +174,22 @@ TEST(AcademySpecialtyRules, RetiredSpellweaverIsNeverShippedButStillLoadsFromACa
 	EXPECT_EQ(rules.spellweaver->increasedFromLevel, 15);
 }
 
+TEST(AcademySpecialtyRules, RetiredPracticeMakesPerfectIsNeverShippedButStillLoadsFromACapture)
+{
+	auto captured = academyShippedHeroes();
+	EXPECT_TRUE(isRetiredRevisedSpecialtyRow("practiceMakesPerfect"));
+	captured["revisedSpecialties"].Struct().erase("spellSculptor");
+	captured["revisedSpecialties"]["practiceMakesPerfect"]["percentPerCast"].Integer() = 1;
+	captured["revisedSpecialties"]["practiceMakesPerfect"]["capPercentPerLevel"].Integer() = 2;
+	EXPECT_NO_THROW(validateRevisedSpecialtiesSerialization(captured));
+	const auto rules = academySpecialtyRules(captured);
+	ASSERT_TRUE(rules.practiceMakesPerfect);
+	EXPECT_EQ(rules.practiceMakesPerfect->capPercentPerLevel, 2);
+	EXPECT_FALSE(rules.spellSculptorPercent);
+	captured["revisedSpecialties"]["practiceMakesPerfect"]["capPercentPerLevel"].Integer() = 0;
+	EXPECT_THROW(academySpecialtyRules(captured), std::runtime_error);
+}
+
 using AcademyStartingProfiles = vcmiTestData::OriginalDataTest;
 
 TEST_F(AcademyStartingProfiles, TheodorusStartsWithManaSiphonAndSolmyrWithLightningBolt)
@@ -185,6 +208,23 @@ TEST_F(AcademyStartingProfiles, TheodorusStartsWithManaSiphonAndSolmyrWithLightn
 	EXPECT_TRUE(solmyr.spells.contains(SpellID(SpellID::LIGHTNING_BOLT)));
 	EXPECT_FALSE(solmyr.spells.contains(SpellID(SpellID::decode("new-horizons:masterChainLightning"))))
 		<< "Master Chain Lightning is retired";
+}
+
+TEST_F(AcademyStartingProfiles, AstralStartsWithMagicArrowAndEarlierCapturesKeepPhantomArmy)
+{
+	if(!HeroTypeID::decode("core:astral"))
+		GTEST_SKIP() << "Requires New Horizons content";
+	const SpellID phantom(SpellID::decode("new-horizons:phantomArmy"));
+	const auto astral = projectStartingHero(academyHero("core:astral"), academyStartContext());
+	EXPECT_TRUE(astral.spells.contains(SpellID(SpellID::MAGIC_ARROW)));
+	EXPECT_FALSE(astral.spells.contains(phantom));
+	EXPECT_FALSE(astral.spells.contains(SpellID(SpellID::HYPNOTIZE)));
+	auto rules = academyShippedHeroes();
+	rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:astral");
+	EXPECT_NO_THROW(validateStartingBookSerialization(rules, true)) << "The Astral row is its own optional revision";
+	const auto earlier = projectStartingHero(academyHero("core:astral"), academyStartContext(rules));
+	EXPECT_TRUE(earlier.spells.contains(phantom));
+	EXPECT_FALSE(earlier.spells.contains(SpellID(SpellID::MAGIC_ARROW)));
 }
 
 TEST_F(AcademyStartingProfiles, BetaOneCaptureKeepsMasterChainLightning)
@@ -234,7 +274,7 @@ TEST_F(AcademyStartingProfiles, RevisedSpecialtiesPresentTheirNameLevelValuesAnd
 	const std::vector<std::tuple<const char *, const char *, const char *>> expected{
 		{"core:neela", "Hardened", "10% at hero level 1, +0.5% per further level, up to 20%"},
 		{"core:rissa", "Spoils of Alchemy", "every 1950 Gold"},
-		{"core:astral", "Practice Makes Perfect", "capped at 2% per hero level"},
+		{"core:astral", "Spell Sculptor", "10% at hero level 1, +2% per further level, up to 50%"},
 		{"core:aine", "Wellspring of Wealth", "x 1.575"},
 		{"core:solmyr", "Storm Lord", "3% at hero level 1, +3% per further level, up to 60%"},
 		{"core:fafner", "Serpent’s Embrace", "2% at hero level 1, +2% per further level, up to 40%"},

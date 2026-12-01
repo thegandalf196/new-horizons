@@ -15,11 +15,13 @@
 
 /// Castle specialty battles on the shipped New Horizons rules, with one
 /// attacking specialist. `stripped` erases those Castle rows to reproduce a
-/// 1164/1165 capture, which keeps every historical specialty.
+/// 1164/1165 capture, which keeps every historical specialty; `restored` adds
+/// retired rows that an earlier capture still holds.
 class CastleSpecialtyTest : public heroQueueTest::HeroQueueSelectorTest
 {
 protected:
 	std::vector<std::string> stripped;
+	JsonNode restored;
 
 	void SetUp() override
 	{
@@ -32,11 +34,14 @@ protected:
 	{
 		useRevisedOrders = true;
 		HeroQueueSelectorTest::mapLoaded(map);
-		if(stripped.empty())
+		if(stripped.empty() && !restored.isStruct())
 			return;
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		for(const auto & key : stripped)
 			heroes["revisedSpecialties"].Struct().erase(key);
+		if(restored.isStruct())
+			for(const auto & [key, row] : restored.Struct())
+				heroes["revisedSpecialties"][key] = row;
 		heroes.setOverrideFlag(true); // Replace, never merge with the shipped rows.
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 	}

@@ -32,14 +32,17 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 	}
 
-	void startWith(const char * hero)
+	/// `authoredSpells` gives the specialist a map-authored spellbook instead of its default one.
+	void startWith(const char * hero, std::optional<std::vector<SpellID>> authoredSpells = std::nullopt)
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36).playerActive(PLAYER)
 			.town({7, 7, 0}, FactionID::CASTLE, PLAYER).townGarrison({})
 			.hero({30, 30, 0}, HeroTypeID(HeroTypeID::decode(hero)), PLAYER)
-				.heroGarrison({{creature("core:pikeman"), 1}})
-			.hero({30, 26, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), PLAYER)
+				.heroGarrison({{creature("core:pikeman"), 1}});
+		if(authoredSpells)
+			builder.heroSpells(*authoredSpells);
+		builder.hero({30, 26, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), PLAYER)
 				.heroGarrison({{creature("core:pikeman"), 1}})
 			.dwelling({24, 20, 0}, MapObjectSubID(56), PLAYER);
 		startWithMap(std::move(builder));
