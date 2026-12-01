@@ -818,6 +818,7 @@ set(test_SRCS
 		server/battles/NewHorizonsInfernoSpellSpecialtiesTest.cpp
 		server/battles/NewHorizonsSephinrothRewardTest.cpp
 		server/battles/NewHorizonsDungeonSpellSpecialtiesTest.cpp
+		battleAI/HypotheticHiddenManaTest.cpp
 		server/battles/NewHorizonsZubinSpellcraftTest.cpp
 		server/battles/NewHorizonsFortressAdventureSpecialtiesTest.cpp
 		server/battles/NewHorizonsConfluxRetainedScalingTest.cpp

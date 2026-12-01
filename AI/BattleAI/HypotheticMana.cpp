@@ -26,6 +26,14 @@ void HypotheticBattle::restoreProjectedNormalMana(const SetMana & packet)
 			throw std::invalid_argument("Unsupported or stale projected Mana mutation");
 		return;
 	}
+	// A projected spell may restore the hidden enemy hero's Mana (Mindtap). That hero is not part
+	// of this side's forecast, so the projection ignores the change instead of discarding the action.
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		const auto * actual = subject->getBattle()->getSideHero(side);
+		if(!forecastSide(side)->hasVisibleHero() && actual && actual->id == packet.hid)
+			return;
+	}
 	throw std::invalid_argument("Projected Mana recovery requires a fighting hero");
 }
 
