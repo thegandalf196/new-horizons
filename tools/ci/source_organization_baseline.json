@@ -22889,12 +22889,12 @@
       "sha256": "427888d0b126cceea4acc1086fdfbbae5c371ac81aacbd89163b95c9547820d5"
     },
     "client/render/SupportTentArt.cpp": {
-      "lines": 566,
-      "sha256": "523ce5ef47d887cedbedf5b812113cd39bcb74baa36f152218ef0c65f5fbb015",
+      "lines": 568,
+      "sha256": "f0474b62b4123eb2f6b5fa22d7c8aeaf191c48aed5088d483d9759c2da9bd09a",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
-      "rationale": "Faction Tent recolour, icon composition, variant-icon routing and the variant animation fallback; each change is a bounded call or data addition reviewed with the Tent series. This exact record grants no future growth allowance.",
-      "previous_review": "",
+      "review": "CLAUDE-BETA12-TENT-V2-20261201",
+      "rationale": "Faction Tent v2 shadow and icon fixes: the palette-index frame layer split and body clip live in the new SupportTentFrameLayers unit; SupportTentArt.cpp gains only its include and one clip call, and the client registry adds the new unit's source and header. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
       "deferral": "Further growth must extract a cohesive owner first."
     },
     "client/render/SupportTentArt.cpp::supportTentArt::void paintPanels(Pixels & result, const Pixels & stock, const FactionRecipe & faction, int flagBottom)#1": {
