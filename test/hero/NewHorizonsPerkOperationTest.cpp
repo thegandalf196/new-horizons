@@ -61,7 +61,8 @@ TEST(NewHorizonsPerkOperation, All163AuthoredHeroesMatchPreOptimizationTraversal
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = development();
 	const auto & profiles = rules["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 164u);
+	// The historical Estates capture predates Vulnavia.
+	ASSERT_EQ(profiles.size(), 163u);
 	for(const auto & [hero, profile] : profiles)
 	{
 		SCOPED_TRACE(hero);
