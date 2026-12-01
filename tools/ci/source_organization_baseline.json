@@ -16879,7 +16879,7 @@
       "sha256": "6c41b22c70d65455927195128e95c2b006d02079c3d899632f712fd335780f23"
     },
     "AI/BattleAI/BattleAI.cpp": {
-      "sha256": "6f589727f874f89eeb36f3bb415236f5723f6555e16679e64626017e96774621",
+      "sha256": "2be02598cb7ee1048f6e7bc29ceb2e556c73bbb447e743b325f8f011559ecc12",
       "functions": [
         {
           "symbol": "#define LOGL#1",
@@ -17017,19 +17017,22 @@
           "end": 679
         }
       ],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Replaces duplicated Tent scoring with the shared FirstAidTargeting policy; the existing caller and native command gateway are retained."
+      "review": "CLAUDE-TURNSWEEP-20261130",
+      "rationale": "Replaces duplicated Tent scoring with the shared FirstAidTargeting policy; the existing caller and native command gateway are retained.",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/BattleAI/BattleAI.h": {
-      "sha256": "f84349e70ffa61a235effadb9c3cc07ac4ea8cfa3c2ef21d1778dfdbfe65c1e5",
-      "review": "CLAUDE-BATTLEAI-RECOVERY-0931",
+      "sha256": "f8cdf543d32c45a786725e80480423a3ea796aad5eb1330c341dc78f646e8c2f",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "rationale": "Exact successor for the 0.93.1 battle-AI recovery: activeStack routes stack-action selection and both Hero Action attempts through battleAI::recoverEvaluation (CBattleAI::recoverHeroAction lives in BattleAIEvaluation.cpp); BattleEvaluator gains the inline heroSubmissionStarted/beginHeroSubmission witness. Spans are the parser's for parsed callables plus unchanged mapped spans; no other callable changed. Complete exact-content callable inventory independently checked, including definitions, inline bodies, templates, lambdas and function-like macros across both NH_PERF_EXPERIMENTS branches. Original physical spans are retained; parser recovery remains explicit and does not imply empty coverage. Known recovery contexts were inspected; declaration/default-initializer syntax contributes no executable body.",
       "functions": [],
-      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117"
+      "previous_review": "CLAUDE-BATTLEAI-RECOVERY-0931",
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/BattleAI/BattleAIEvaluation.cpp": {
-      "sha256": "83de343c26315aa221f13ec6031193ff15fa790aaa5bf48ab1553714224c537d",
-      "review": "CLAUDE-BATTLEAI-RECOVERY-0931",
+      "sha256": "d7ea098a2a86a2ac782f8d452b7bd63d28bb02b25599e311515dd98fdf1dc981",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "rationale": "Exact successor for the 0.93.1 battle-AI recovery: activeStack routes stack-action selection and both Hero Action attempts through battleAI::recoverEvaluation (CBattleAI::recoverHeroAction lives in BattleAIEvaluation.cpp); BattleEvaluator gains the inline heroSubmissionStarted/beginHeroSubmission witness. Spans are the parser's for parsed callables plus unchanged mapped spans; no other callable changed. Complete exact-content callable inventory independently checked, including definitions, inline bodies, templates, lambdas and function-like macros across both NH_PERF_EXPERIMENTS branches. Original physical spans are retained; parser recovery remains explicit and does not imply empty coverage. Known recovery contexts were inspected; declaration/default-initializer syntax contributes no executable body.",
       "functions": [
         {
@@ -17071,9 +17074,20 @@
           "symbol": "CBattleAI::recoverHeroAction(TimingScope & timing, BattleEvaluator & evaluator, const CStack * stack)::[&]#2",
           "start": 95,
           "end": 95
+        },
+        {
+          "symbol": "bool CBattleAI::tryHeroAction(TimingScope & timing, BattleEvaluator & evaluator, const BattleID & battleID, const CStack * stack)#1",
+          "start": 98,
+          "end": 111
+        },
+        {
+          "symbol": "void CBattleAI::actionStarted(const BattleID & battleID, const BattleAction &)#1",
+          "start": 113,
+          "end": 116
         }
       ],
-      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117"
+      "previous_review": "CLAUDE-BATTLEAI-RECOVERY-0931",
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/BattleAI/BattleAITiming.h": {
       "sha256": "62f9fa960cdfe45b14539f7ac0348241625d144506c138667614b94a4f17a59a",
@@ -18723,9 +18737,9 @@
       "kind": "exception",
       "lines": 679,
       "owner": "ai_engineer",
-      "previous_review": "CLAUDE-BATTLEAI-RECOVERY-0931",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "rationale": "Replaces duplicated Tent scoring with the shared FirstAidTargeting policy; the existing caller and native command gateway are retained. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "review_history": [
         {
           "deferral": "AI engineer: before further substantive growth, extract continuation admission through existing continuation callbacks and BattleAITiming; preserve stale pending decline, candidate order and validated submissions. AI engineer owns further decomposition of activeStack and timing/lifecycle routing before substantive expansion. Keep command submission, callback identity, timing closure, teardown lifetime and strict branch order; require normal/exception/return scope and exact action/state/both-RNG parity. Freeze file1455 and activeStack221 with no regrowth credit; constructor observer/control are nonowning and must not outlive owners. Runtime acceptance remains separate. Current reviewed exact-size/hash record supersedes earlier numeric caps only; every substantive-growth extraction and acceptance requirement above remains binding, with no regrowth credit.",
@@ -18752,7 +18766,7 @@
       ],
       "review_scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "6f589727f874f89eeb36f3bb415236f5723f6555e16679e64626017e96774621",
+      "sha256": "2be02598cb7ee1048f6e7bc29ceb2e556c73bbb447e743b325f8f011559ecc12",
       "source_organization_review": {
         "debt_boundary": "Healing 62-190 and legacy gating 202-295 are independent policy owners mixed with activeStack 327-506 and siege/retreat policy. Callback orchestration must not accumulate additional mechanics.",
         "next_bounded_extraction": {
@@ -18774,7 +18788,8 @@
         "sha256": "419ac09b5e94f4ec10601311a45cf465af9b485e9b37aadbfc72cac8fd98a076",
         "lines": 713,
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      }
+      },
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/BattleAI/BattleAI.cpp::bool CBattleAI::shouldUseCreatureCatapult(CBattleInfoCallback & battle, const CStack * stack, const BattleAction & ordinaryAction, PlayerColor actionController)#1": {
       "kind": "legacy",
@@ -18812,9 +18827,9 @@
       "kind": "exception",
       "lines": 175,
       "owner": "ai_engineer",
-      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
+      "previous_review": "CLAUDE-BATTLEAI-RECOVERY-0931",
       "rationale": "Exact successor for the 0.93.1 battle-AI recovery (forecast failures no longer escape CBattleAI::activeStack): BattleAI.cpp and activeStack shrink because the Hero Action attempt moved to CBattleAI::recoverHeroAction in BattleAIEvaluation.cpp; submitHeroAction replaces its three decision-base closures one for one with beginHeroSubmission(). Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-BATTLEAI-RECOVERY-0931",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "review_history": [
         {
           "deferral": "AI engineer: before further substantive growth, extract continuation admission through existing continuation callbacks and BattleAITiming; preserve stale pending decline, candidate order and validated submissions. AI engineer owns further decomposition of activeStack and timing/lifecycle routing before substantive expansion. Keep command submission, callback identity, timing closure, teardown lifetime and strict branch order; require normal/exception/return scope and exact action/state/both-RNG parity. Freeze file1455 and activeStack221 with no regrowth credit; constructor observer/control are nonowning and must not outlive owners. Runtime acceptance remains separate.",
@@ -18841,7 +18856,7 @@
       ],
       "review_scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "2c97c7d87582ad4c9d4e4ac219ee5d6cc055427184a379b8a24fc9219aa2e2dd",
+      "sha256": "ef21696c12844a15af351bc9045b366a1ed6279dbf4126f82d79874e64e185e5",
       "source_organization_review": {
         "debt_boundary": "Ranged-follow-up target selection 434-473 is local policy inside orchestration. Stopped/Pursuit Hero Action admission 356-385 and timing closure also remain inherited bounded-extraction obligations.",
         "next_bounded_extraction": {
@@ -18863,7 +18878,8 @@
         "sha256": "548300eb739b94099c8e9c3798c952bb1679b0fc0688e0989d3263e5bf408f99",
         "lines": 164,
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
-      }
+      },
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/BattleAI/BattleAITiming.cpp": {
       "kind": "exception",
@@ -20158,11 +20174,11 @@
       },
       "deferral": "Before substantive gateway growth, extract the touched object-specific purchase/interaction stage, passing callback, hero, destination and authoritative quote. Preserve visible-state checks, native command order, actual buyer and once-only reservations.\n\nBefore any further gateway or turn-error growth, extract the turn-completion/error boundary into the existing turn-execution owner with explicit callback, player and interruption/termination outcome. Retain the shared read lease during state reads and turn completion/recovery. Release and reacquire it only through the synchronous request wait guard. Preserve no endTurn on planner cancellation/termination, original authoritative command order and at-most-once fallback; characterize normal, thrown-error and shutdown routes before extraction. Retain all prior purchase/interaction extraction obligations.",
       "kind": "exception",
-      "lines": 2438,
+      "lines": 2283,
       "owner": "ai_engineer",
-      "previous_review": "CLAUDE-AI-ROUTE-REFUSAL-0931",
+      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
       "rationale": "Exact successor for march fatigue (0.94.0-beta.5, rebased onto Warcasting and the Academy specialties): call-site hooks only (record the march after movement packets, the receiver limit after garrison operations, the exchange warning around existing transfer requests, the creature-card line, the AI exchange movement and actor budgets); the rule itself lives in the focused NewHorizonsMarchLeft, MarchLeftLimits, MarchLeftWarning, MarchLeftIndicator and MarchLeftTransfer units. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-DAYS-MARCH-B5-20261127",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "review_history": [
         {
           "deferral": "AI engineer owns extraction of current-node special-action dispatch/current-day execution boundary into a focused executor before any further affected-area growth. Preserve parent dependencies, composite and DimensionDoor stale recovery, current-day approaches, exact request/wait/ack ordering, exceptions and captured historical behavior; characterize them with focused native tests. Gateway file remains capped at2861 until shrinking extraction.",
@@ -20213,7 +20229,8 @@
       ],
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "47272921fdfb3f8b16cc7895254925659c93f65180e34114ed41443b544f7e38"
+      "sha256": "479a298a5c39fe4313069aef75c129f97f42cf45b1c14e9ce95e90d45e6e19c2",
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/Nullkiller2/AIGateway.cpp::NK2AI::AIGateway::pickBestArtifacts(const std::shared_ptr<CCallback> & cc, const CGHeroInstance * h, const CGHeroInstance * other)::[cc](const CGHeroInstance * h, const CGHeroInstance * otherh, bool giveStuffToFirstHero) -> void#1": {
       "kind": "legacy",
@@ -28882,12 +28899,13 @@
     },
     "server/battles/BattleActionProcessor.cpp": {
       "lines": 4789,
-      "sha256": "ddb4c9375c5485fdfc8d321bbbb9c860c74e11a19a62cc7b1b0a0e1455383b16",
+      "sha256": "61eb98e634b2fba45c410d4e9f58cb6005a1a38ed25ddddff00cbe1b03be1b47",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "server/battles/BattleActionProcessor.cpp::BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary)#1": {
       "deferral": "Owner: engine_engineer. Before further movement-preflight growth, route the stored continuation cap through its existing movement admission owner; preserve legal zero-move attacks, exact movement/obstacle/Overwatch costs and callback order, ground/flying paths and malformed-action refusal. Exact528 exception only. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase.",
@@ -29008,7 +29026,7 @@
       "lines": 483,
       "next_bounded_extraction": "Engine with Gameplay: extract2292-2397 prepared Order construction into a nonpublishing transition helper taking battle and immutable action, returning explicit FocusFire/Order/DoubleCommand/precombat optionals or a typed rejection. Reuse OrderActionTransition and shared preparation rather than new rules. Leave Hero RNG/finalization and wrappers in the coordinator. Characterize refusal state/packets/RNG and accepted snapshot equality, concealed presentation and exact dispatch/completion order; preserve inherited packet-installation extraction.",
       "owner": "gameplay_engineer",
-      "previous_review": "CLAUDE-0925-DOUBLECAST-CHOSEN-PRAYERS-PHASE23-20261120",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
       "protected_invariants": [
         "RAII restoration of voluntaryMovementAction, output continuation initialized false",
         "Invalid action/forged target/Wait/charge/Metamagic rejection before StartAction where currently guarded",
@@ -29025,10 +29043,10 @@
         "2451-2486 Order receipt projection, Hero RNG and snapshot finalization",
         "2488-2567 accepted wrappers, execution and completion"
       ],
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "review": "CLAUDE-TURNSWEEP-20261130",
       "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "a1c9de19329c14fdb345ab8eec80ded8de3548ed0b23c7aa31eae93a18cefe6b",
+      "sha256": "1a86883ec489ad242e964759df1dd271b6b92ed1cdfd704b4fc87676a02428d2",
       "previous_review_record": {
         "deferral": "Owner: Engine engineer. Interface/acceptance: Extract prepared Order effect packet installation and Order StartAction preparation into focused transition helpers; preserve remove/add/log/action/RNG order, rejected-command atomicity and immutable snapshot equality. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\n\nEngine with Gameplay: extract2292-2397 prepared Order construction into a nonpublishing transition helper taking battle and immutable action, returning explicit FocusFire/Order/DoubleCommand/precombat optionals or a typed rejection. Reuse OrderActionTransition and shared preparation rather than new rules. Leave Hero RNG/finalization and wrappers in the coordinator. Characterize refusal state/packets/RNG and accepted snapshot equality, concealed presentation and exact dispatch/completion order; preserve inherited packet-installation extraction. Protected invariants: RAII restoration of voluntaryMovementAction, output continuation initialized false; Invalid action/forged target/Wait/charge/Metamagic rejection before StartAction where currently guarded; Named/random creature spell preparation exactly once; effectiveAction used by dispatcher; Hero Luck/Morale only after preparation; concealed mines/Quicksand stripped only from presentation; StartAction then dispatch then EndAction; no new genuine activation on continuation; final obstacle placement retained. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.",
         "kind": "exception",
@@ -29063,7 +29081,8 @@
         "review_scope": "Exact recorded C14 source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
         "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
         "sha256": "1626ca868fbc52f3116b70a8a71621816d7c4efba77584c03e772fd6d2d9cff7"
-      }
+      },
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::makePlayerBattleAction(const CBattleInfoCallback & battle, PlayerColor player, const BattleAction &ba, BattleAction * effectiveActionOut, bool * masterGateActivationContinuationOut)#1": {
       "kind": "legacy",
