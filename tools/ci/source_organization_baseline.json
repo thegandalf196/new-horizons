@@ -6573,7 +6573,7 @@
       "rationale": "Adds a neutral default Cart passive query to the existing visible unit interface."
     },
     "lib/bonuses/Bonus.h": {
-      "sha256": "e7163bc6d1c01a13bdc75dc1b75fb3fc7e65e71ac1a79b6b1b42a2627e362ce2",
+      "sha256": "bc4c66f173b4b1d0a015be740f95eee88f8b555b0db8f1e14f31c79dc9bc9ca1",
       "functions": [
         {
           "symbol": "Bonus::static bool isValidStatusTag(BonusStatusTag tag)#1",
@@ -6648,96 +6648,97 @@
         {
           "symbol": "Bonus::void serialize(Handler &h)#1",
           "start": 319,
-          "end": 419
+          "end": 420
         },
         {
           "symbol": "Bonus::static bool NDays(const Bonus *hb)#1",
-          "start": 423,
-          "end": 427
+          "start": 424,
+          "end": 428
         },
         {
           "symbol": "Bonus::static bool NTurns(const Bonus *hb)#1",
-          "start": 428,
-          "end": 432
+          "start": 429,
+          "end": 433
         },
         {
           "symbol": "Bonus::static bool OneDay(const Bonus *hb)#1",
-          "start": 433,
-          "end": 437
+          "start": 434,
+          "end": 438
         },
         {
           "symbol": "Bonus::static bool OneWeek(const Bonus *hb)#1",
-          "start": 438,
-          "end": 442
+          "start": 439,
+          "end": 443
         },
         {
           "symbol": "Bonus::static bool OneBattle(const Bonus *hb)#1",
-          "start": 443,
-          "end": 447
+          "start": 444,
+          "end": 448
         },
         {
           "symbol": "Bonus::static bool Permanent(const Bonus *hb)#1",
-          "start": 448,
-          "end": 452
+          "start": 449,
+          "end": 453
         },
         {
           "symbol": "Bonus::static bool UntilGetsTurn(const Bonus *hb)#1",
-          "start": 453,
-          "end": 457
+          "start": 454,
+          "end": 458
         },
         {
           "symbol": "Bonus::static bool UntilActivationEnds(const Bonus *hb)#1",
-          "start": 458,
-          "end": 462
+          "start": 459,
+          "end": 463
         },
         {
           "symbol": "Bonus::static bool UntilNextCreatureActivation(const Bonus *hb)#1",
-          "start": 463,
-          "end": 467
+          "start": 464,
+          "end": 468
         },
         {
           "symbol": "Bonus::static bool UntilAttack(const Bonus *hb)#1",
-          "start": 468,
-          "end": 472
+          "start": 469,
+          "end": 473
         },
         {
           "symbol": "Bonus::static bool UntilTakingIndirectDamage(const Bonus *hb)#1",
-          "start": 473,
-          "end": 477
+          "start": 474,
+          "end": 478
         },
         {
           "symbol": "Bonus::static bool untilAfterAttackSequence(const Bonus *hb)#1",
-          "start": 478,
-          "end": 482
+          "start": 479,
+          "end": 483
         },
         {
           "symbol": "Bonus::static bool UntilBeingAttacked(const Bonus *hb)#1",
-          "start": 483,
-          "end": 487
+          "start": 484,
+          "end": 488
         },
         {
           "symbol": "Bonus::static bool UntilCommanderKilled(const Bonus *hb)#1",
-          "start": 488,
-          "end": 492
+          "start": 489,
+          "end": 493
         },
         {
           "symbol": "Bonus::static bool UntilOwnAttack(const Bonus *hb)#1",
-          "start": 493,
-          "end": 497
+          "start": 494,
+          "end": 498
         },
         {
           "symbol": "Bonus::inline bool operator == (const BonusType & cf) const#1",
-          "start": 498,
-          "end": 501
+          "start": 499,
+          "end": 502
         },
         {
           "symbol": "Bonus::inline void operator += (const ui32 Val) //no return#1",
-          "start": 502,
-          "end": 505
+          "start": 503,
+          "end": 506
         }
       ],
-      "review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
-      "rationale": "Keeps optional status/provenance writer admission in its own ordered compatibility guard and adds the format1175 spell-group chronology scalar. Old writers reject populated chronology before writing a prefix; old readers retain zero."
+      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. The 1177 spell-group chronology field moves after every older Bonus field; the serialize body only reorders one existing versioned block.",
+      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128"
     },
     "lib/bonuses/BonusEnum.cpp": {
       "functions": [
@@ -25196,14 +25197,14 @@
       "deferral": "Engine engineer owns extraction of the affected Bonus compatibility guard before further substantive growth; preserve enum append order, clone-versus-transport feature masks and raw Bonus current/old serialization regressions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Fafner bounded follow-up: Before further serialization-family growth, extract cohesive non-writing source-marker/captured-policy preflight while retaining direct/enclosing prefix rejection, typed source/reference validation, wire order, historical clear defaults and current malformed-input rejection.\nBefore further persistent Bonus fields, extract their typed nonwriting target-admission group with direct/enclosing prefix rejection and explicit absence/old-profile parity. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
-      "lines": 101,
+      "lines": 102,
       "owner": "Engine engineer",
-      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "rationale": "Keeps optional status/provenance writer admission in its own ordered compatibility guard and adds the format1175 spell-group chronology scalar. Old writers reject populated chronology before writing a prefix; old readers retain zero. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
+      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
+      "rationale": "The 1177 spell-group chronology field moves after every older Bonus field; the serialize body only reorders one existing versioned block. This exact record grants no future growth allowance.",
+      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "d3a8ab20c26ed4f2f8301c88cdb916bf344d842bc37431986c002fc55a8ebaae"
+      "sha256": "28cb7f4d0301852aa8b408b42b576f944518d3442609644fd47d698544fb8c61"
     },
     "lib/bonuses/BonusCustomTypes.cpp::EntityTypeEnum bonusSubtypeEntityType(BonusType type)#1": {
       "kind": "legacy",
@@ -30545,13 +30546,13 @@
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "lib/bonuses/Bonus.h": {
-      "lines": 516,
-      "sha256": "e7163bc6d1c01a13bdc75dc1b75fb3fc7e65e71ac1a79b6b1b42a2627e362ce2",
-      "kind": "review",
-      "review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
+      "lines": 517,
+      "sha256": "bc4c66f173b4b1d0a015be740f95eee88f8b555b0db8f1e14f31c79dc9bc9ca1",
+      "kind": "exception",
+      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "previous_review": "",
-      "rationale": "Keeps optional status/provenance writer admission in its own ordered compatibility guard and adds the format1175 spell-group chronology scalar. Old writers reject populated chronology before writing a prefix; old readers retain zero. This record covers the measured current source only.",
+      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
+      "rationale": "The 1177 spell-group chronology field moves after every older Bonus field; the serialize body only reorders one existing versioned block. This exact record grants no future growth allowance.",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "lib/battle/CUnitState.cpp::battle::void CUnitState::load(const JsonNode & data)#1": {
