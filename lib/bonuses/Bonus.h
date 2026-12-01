@@ -365,14 +365,6 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 		}
 		else if(!h.saving)
 			spellCasterOwner = PlayerColor::CANNOT_DETERMINE;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
-		{
-			h & spellApplicationOrder;
-			if(spellApplicationOrder < 0 || (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT))
-				throw std::runtime_error("Invalid spell-group application chronology");
-		}
-		else if(!h.saving)
-			spellApplicationOrder = 0;
 		if(h.hasFeature(Handler::Version::BONUS_STATUS_TAGS))
 		{
 			h & statusTags;
@@ -394,6 +386,15 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 			if(!h.saving && abilityDescriptor) abilityDescriptor->validate();
 		}
 		else if(!h.saving) abilityDescriptor.reset();
+		// Appended after every older field, so an older reader meets the earlier layout unchanged.
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
+		{
+			h & spellApplicationOrder;
+			if(spellApplicationOrder < 0 || (spellApplicationOrder != 0 && source != BonusSource::SPELL_EFFECT))
+				throw std::runtime_error("Invalid spell-group application chronology");
+		}
+		else if(!h.saving)
+			spellApplicationOrder = 0;
 
 		//old saves stored BATTLE_NO_FLEEING in the slot now used by BATTLE_CAN_FLEE, it blocked retreating unconditionally
 		if(!h.saving && !h.hasFeature(Handler::Version::RETREAT_PERMISSION_BONUSES) && type == BonusType::BATTLE_CAN_FLEE)
