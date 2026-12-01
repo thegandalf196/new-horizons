@@ -1676,11 +1676,12 @@ TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionSerenaMatchesRealIn
 	}
 }
 
-TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionAll163MatchesActualRanksPerksAndBooks)
+TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionAll164MatchesActualRanksPerksAndBooks)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	const auto & profiles = rules["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163);
+	// The 163 original heroes plus Vulnavia.
+	ASSERT_EQ(profiles.size(), 164);
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(72).playerActive(PlayerColor(0));
 	size_t index = 0;
