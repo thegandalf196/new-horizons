@@ -20,6 +20,16 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   a Buffer on the opening day, so a fresh Nagash shows 25/25 mana on day 1 and
   the Buffer grows from day 2 up to its cap. The hero window explains the nightly
   recovery and shows the current Buffer cap.
+- Computer turns no longer show "Server problem: … has to answer queries". After
+  a battle, an AI hero's level-up now arrives before the AI acts again, so its
+  next move, purchase or end of turn is not refused. Computer heroes now finish
+  the routes they used to abandon at that point. Computer turns take somewhat
+  longer because of that extra work, not because each action got slower.
+- The battle AI no longer repeats a hero spell the game refuses. A refused
+  spell used to stall an AI-only battle for hours.
+- The battle AI no longer skips its hero's spells against Mindtap heroes.
+- The launcher keeps the ten most recent earlier client logs in
+  `previous-logs`, so a past session's log survives the next launch.
 
 ## 0.94.0-beta.11
 
