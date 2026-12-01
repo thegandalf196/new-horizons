@@ -3,6 +3,8 @@ name: New Horizons Windows tests
 # MSVC Debug test build with checked iterators (_ITERATOR_DEBUG_LEVEL=2) and the
 # debug CRT. Separate from the release workflow: own concurrency group, no
 # packaging. Runs only tests that need no original Heroes III data.
+# Also runs on short-lived ci/<name>-<sha> branches dispatched by the local
+# ci-gate helper as the Windows check before a push to beta.
 on:
   workflow_dispatch:
   push:
@@ -41,7 +43,7 @@ concurrency:
 
 jobs:
   test:
-    if: github.repository == 'thegandalf196/new-horizons' && github.ref == 'refs/heads/beta'
+    if: github.repository == 'thegandalf196/new-horizons' && (github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ci/'))
     runs-on: windows-2025-vs2026
     timeout-minutes: 240
     env:

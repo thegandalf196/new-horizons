@@ -53,10 +53,10 @@
     },
     ".github/workflows/new-horizons-windows-tests.yml": {
       "functions": [],
-      "sha256": "5a7d383125adcd4ff4193eb98204b989eb52b1e063d11735f4c7866339eae412",
-      "review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
+      "sha256": "1e74c7d18bb22c838d20758871473a65d227fd0ea657a4e6d4eb5b064bb1c2fc",
+      "review": "CLAUDE-CI-CHECK-BRANCHES-20261130",
       "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "rationale": "Complete exact 269-line workflow callable inventory is empty. Run blocks are Bash, PowerShell and one Python step of external commands, assignments, conditionals and comprehensions; one inline python -c prints a generator expression. No shell function, def, lambda, class or function-like macro. External scripts and actions remain separately inventoried. Branch-model update: only branch names in push triggers or job gates change (main to beta, or the upstream beta push entry removed); no run body changes.",
+      "rationale": "Complete exact 271-line workflow callable inventory is empty. Run blocks are Bash, PowerShell and one Python step of external commands, assignments, conditionals and comprehensions; one inline python -c prints a generator expression. No shell function, def, lambda, class or function-like macro. External scripts and actions remain separately inventoried. Branch-model update: only branch names in push triggers or job gates change (main to beta, or the upstream beta push entry removed); no run body changes. Check-branch update: the job gate also accepts refs/heads/ci/* for owner-approved short-lived Windows check branches, plus a two-line header comment; no run body changes.",
       "review_scope": "Exact source only. The first Windows test run provides build and runtime evidence."
     },
     ".github/workflows/new-horizons-windows.yml": {
