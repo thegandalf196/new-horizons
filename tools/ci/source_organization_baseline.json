@@ -30090,14 +30090,14 @@
     "AI/BattleAI/ForecastActivationIntegration.cpp::forecast::bool NativeAdapter::lifecycle(HypotheticBattle & branch, UnitId actor, BattleUnitTurnReason reason, LifecyclePhase phase, HypotheticLifecycleTiming * timing)#1": {
       "kind": "exception",
       "lines": 91,
-      "sha256": "3a9bbd323a87d3a98afd5ba8180a7201d1e48711fc1c13cacd8973d270d88999",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Adds Cart receipts to the existing prepared lifecycle exchange inventory. This record covers the measured current source only.",
+      "sha256": "5e17ce4dff0f9d3a6dff1eacb8393c66c5bd9655b048e8f38cf86361d765f3ad",
+      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
+      "rationale": "The Cart receipts exchange through a non-allocating member swap for MSVC; the lifecycle body only replaces one swap line. This exact record grants no future growth allowance.",
       "owner": "ai_engineer",
       "review_scope": "Exact observed90-line lifecycle and8-line immutable equality extraction plus reviewed fortune storage exchange. Preserve all inherited obligations. No compiler/MSVC/native/rendered/performance or promotion acceptance.",
       "inherited_exact_source_review": {},
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "previous_review": "IR-NH0921-MSVC-FORTUNE-EXTRACTED-20261117",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "AI/BattleAI/ForecastNativeAdapter.cpp::forecast::UnitInput captureUnit(const StackWithBonuses & unit, const HypotheticBattle & source, std::shared_ptr<const forecastEffects::State> effects)#1": {
