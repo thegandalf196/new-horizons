@@ -130,17 +130,21 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	town->addBuilding(BuildingID::BLACKSMITH);
 	town->addBuilding(BuildingID::SPECIAL_3);
 
+	// The Blacksmith stocks the universal Ballista and the local Cart and Tent variants.
+	const ArtifactID musterDrum(ArtifactID::decode("new-horizons:musterDrum"));
+	const ArtifactID shamansYurt(ArtifactID::decode("new-horizons:shamansYurt"));
 	const auto offers = town->getWarMachineShopOffers();
 	ASSERT_EQ(offers.size(), 3u);
 	EXPECT_EQ(offers[0].artifact, ArtifactID::BALLISTA);
-	EXPECT_EQ(offers[1].artifact, ArtifactID::AMMO_CART);
-	EXPECT_EQ(offers[2].artifact, ArtifactID::FIRST_AID_TENT);
+	EXPECT_EQ(offers[1].artifact, musterDrum);
+	EXPECT_EQ(offers[2].artifact, shamansYurt);
 	EXPECT_FALSE(std::any_of(offers.begin(), offers.end(),
-		[](const auto & offer) { return offer.artifact == ArtifactID::CATAPULT; }));
+		[](const auto & offer) { return offer.artifact == ArtifactID::CATAPULT
+			|| offer.artifact == ArtifactID::AMMO_CART || offer.artifact == ArtifactID::FIRST_AID_TENT; }));
 
-	const int ordinaryAmmoCartPrice = ArtifactID(ArtifactID::AMMO_CART).toArtifact()->getPrice();
-	const int favoredPrice = static_cast<int>(((static_cast<int64_t>(ordinaryAmmoCartPrice) * 75 + 2500) / 5000) * 50);
-	EXPECT_EQ(offers[1].price, favoredPrice);
+	// A faction variant keeps its own price; the favoured-machine discount applies only to universal machines.
+	const int cartPrice = musterDrum.toArtifact()->getPrice();
+	EXPECT_EQ(offers[1].price, cartPrice);
 
 	town->setVisitingHero(hero);
 	grantResources(player, GameResID(EGameResID::GOLD), 10000);
@@ -148,10 +152,11 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	GameHandlerTestServer server(gameState(), player);
 	CGameHandler gameHandler(server, gameState());
 	EXPECT_FALSE(gameHandler.buyArtifact(hero->id, ArtifactID::CATAPULT));
+	EXPECT_FALSE(gameHandler.buyArtifact(hero->id, ArtifactID::AMMO_CART));
 	EXPECT_EQ(gameState()->getPlayerState(player)->resources[EGameResID::GOLD], goldAvailable);
-	ASSERT_TRUE(gameHandler.buyArtifact(hero->id, ArtifactID::AMMO_CART));
-	EXPECT_TRUE(hero->hasArt(ArtifactID::AMMO_CART));
-	EXPECT_EQ(gameState()->getPlayerState(player)->resources[EGameResID::GOLD], goldAvailable - favoredPrice);
+	ASSERT_TRUE(gameHandler.buyArtifact(hero->id, musterDrum));
+	EXPECT_TRUE(hero->hasArt(musterDrum));
+	EXPECT_EQ(gameState()->getPlayerState(player)->resources[EGameResID::GOLD], goldAvailable - cartPrice);
 
 	auto countSiegeBonuses = [hero]()
 	{

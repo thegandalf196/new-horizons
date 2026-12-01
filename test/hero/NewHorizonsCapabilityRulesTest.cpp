@@ -17,6 +17,7 @@
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/entities/hero/SiegeCapabilityRead.h"
 #include "../../lib/json/JsonUtils.h"
@@ -270,7 +271,16 @@ TEST(NewHorizonsCapabilityRules, SavedBlacksmithInventoryPricesAndLegacyFallback
 		ASSERT_TRUE(faction.hasValue());
 		EXPECT_EQ(rules["warMachineShop"]["favoredMachineByFaction"][entry.faction].String(),
 			ArtifactID::encode(entry.artifact.getNum()));
-		for(const auto artifact : inventory)
+		// Each town's shop stocks the universal Ballista and its local Cart and Tent variants,
+		// not the original Cart and Tent. Variants keep their own price; only a favoured
+		// universal machine keeps the discount.
+		const auto local = newHorizonsHeroes::capabilityWarMachineShopInventory(rules, faction);
+		ASSERT_EQ(local.size(), 3u);
+		EXPECT_EQ(local.front(), ArtifactID(ArtifactID::BALLISTA));
+		for(const auto original : {ArtifactID::AMMO_CART, ArtifactID::FIRST_AID_TENT})
+			EXPECT_FALSE(newHorizonsHeroes::capabilityWarMachineShopPrice(rules, faction, original,
+				ArtifactID(original).toArtifact()->getPrice()));
+		for(const auto artifact : local)
 		{
 			const auto * entity = artifact.toArtifact();
 			ASSERT_NE(entity, nullptr);
