@@ -116,8 +116,8 @@
 				},
 				"map" : {
 					"type" : "string",
-					"description" : ".def file for adventure map",
-					"format" : "animationFile"
+					"description" : ".def file for adventure map; empty for an artifact with no adventure map object",
+					"anyOf" : [ { "enum" : [ "" ] }, { "format" : "animationFile" } ]
 				}
 			}
 		},

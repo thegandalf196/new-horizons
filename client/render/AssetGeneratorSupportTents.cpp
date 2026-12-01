@@ -15,6 +15,7 @@
 #include "CDefFile.h"
 #include "IImageLoader.h"
 #include "../../lib/filesystem/Filesystem.h"
+#include "../../lib/filesystem/GeneratedImageRecipes.h"
 #include "../../lib/json/JsonNode.h"
 #include <array>
 #include <algorithm>
@@ -30,9 +31,6 @@
 
 namespace
 {
-constexpr std::array<const char *, 9> TENT_FACTIONS{
-	"castle", "rampart", "tower", "inferno", "necropolis", "dungeon", "stronghold", "fortress", "conflux"};
-
 struct TentGroup
 {
 	int group;
@@ -72,8 +70,11 @@ const LoadedRecipe & tentRecipe()
 		{
 			const JsonNode config(path);
 			auto recipe = supportTentArt::Recipe::fromJson(config);
-			for(const auto * faction : TENT_FACTIONS)
-				loaded.factions[faction] = supportTentArt::Recipe::factionFromJson(config["factions"][faction]);
+			for(const auto faction : generatedImageRecipes::supportTentFactions())
+			{
+				const std::string name(faction);
+				loaded.factions[name] = supportTentArt::Recipe::factionFromJson(config["factions"][name]);
+			}
 			loaded.recipe = std::move(recipe);
 		}
 		catch(const std::exception & error)
@@ -190,13 +191,19 @@ void AssetGenerator::registerSupportTentAssets()
 {
 	// Faction Tents recolour the player's installed original First Aid Tent at load
 	// time, so no original-derived pixels ship with New Horizons.
-	for(const auto * faction : TENT_FACTIONS)
+	// The icon paths and their original sources are shared with the JSON validator.
+	for(const auto faction : generatedImageRecipes::supportTentFactions())
 	{
-		const std::string base = std::string("nh/support-review/faction-tents/") + faction;
-		const std::string key = faction;
-		imageFiles[ImagePath::builtin(base + "/icons/inventory-44.png")] = [this, key](){ return createSupportTentIcon(key, false); };
-		imageFiles[ImagePath::builtin(base + "/icons/small-32.png")] = [this, key](){ return createSupportTentIcon(key, true); };
-		imageFiles[ImagePath::builtin(base + "/icons/portrait-58x64.png")] = [this, key](){ return createSupportTentPortrait(key); };
+		const std::string key(faction);
+		const std::string base = std::string("nh/support-review/faction-tents/") + key;
+		for(const auto & icon : generatedImageRecipes::supportTentIcons())
+		{
+			const std::string_view file = icon.file;
+			imageFiles[ImagePath::builtin(generatedImageRecipes::supportTentIconPath(key, file))] = [this, key, file]()
+			{
+				return file == "portrait-58x64.png" ? createSupportTentPortrait(key) : createSupportTentIcon(key, file == "small-32.png");
+			};
+		}
 
 		AnimationLayoutMap layout;
 		for(const auto & group : TENT_GROUPS)
