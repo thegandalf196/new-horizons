@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
+#include "OrdinaryCreatureSpecialtyRegistry.h"
 #include "NewHorizonsDungeonSpecialtyPresentation.h"
 #include "NewHorizonsDungeonSpecialties.h"
 #include "NewHorizonsHeroRules.h"
@@ -30,6 +32,7 @@ bool dungeonCreaturePresentation(const std::string & key, const DungeonSpecialty
 		const auto & row = *rules.featheredFeint;
 		const int attacks = std::min(row.maximumAttacks, row.attacks + level / row.levelsPerAdditionalAttack);
 		result.name = "Feathered Feint";
+		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.creature = CreatureID(CreatureID::decode("core:harpy"));
 		result.description = "After a Harpy or Harpy Hag completes an attack-and-return, the next "
 			+ std::to_string(attacks) + " attacks against its victim this round by other friendly stacks receive no ordinary retaliation. "
@@ -53,6 +56,7 @@ bool dungeonCreaturePresentation(const std::string & key, const DungeonSpecialty
 		const auto & row = *rules.toxicSting;
 		const int chance = std::min(row.maximumChancePercent, row.baseChancePercent + (level - 1) * row.chancePercentPerLevel);
 		result.name = "Toxic Sting";
+		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.creature = CreatureID(CreatureID::decode("core:manticore"));
 		result.description = "Manticores and Scorpicores have a " + std::to_string(chance)
 			+ "% chance to inflict physical Poison after a primary melee hit causes positive body Health loss, including retaliation. "
@@ -97,6 +101,7 @@ bool dungeonAdventurePresentation(const std::string & key, const DungeonSpecialt
 	{
 		const auto & row = *rules.siegeSapper;
 		result.name = "Siege Sapper";
+		result.artwork = detail::identitySpecialtyArtwork(key, "siegeSapper");
 		result.creature = CreatureID::BALLISTA;
 		result.description = "Ballista shots ignore " + std::to_string(row.defenseIgnorePercent.at(level))
 			+ "% of the target's Creature Defense, adding to Piercing Bolts up to "

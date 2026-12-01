@@ -3,6 +3,7 @@
 	* License: GNU General Public License v2.0 or later; see license.txt
 	*/
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsCastleSpecialties.h"
 #include "NewHorizonsChosenSpecialties.h"
 #include "NewHorizonsConfluxSpecialties.h"
@@ -40,7 +41,7 @@ bool resolveChosenSpecialtyPresentation(const CHero & hero, const JsonNode & dev
 	{
 		result.name = "Fervor";
 		result.summary = "The Chosen lasts +" + std::to_string(rules->inteusDurationBonus) + " rounds, beyond its ordinary duration cap.";
-		result.artwork = "newHorizons/heroSpecialties/InteusCrusade";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "new-horizons:crusade");
 		result.description = "The Chosen lasts +" + std::to_string(rules->inteusDurationBonus)
 			+ " rounds after its ordinary duration cap. Other duration extensions also apply. Its granted abilities are unchanged.";
 	}
@@ -48,7 +49,7 @@ bool resolveChosenSpecialtyPresentation(const CHero & hero, const JsonNode & dev
 	{
 		result.name = "Anointed Champions";
 		result.summary = "The Chosen costs " + std::to_string(rules->loynisManaDiscountPercent) + "% less Mana after Wisdom.";
-		result.artwork = "newHorizons/heroSpecialties/LoynisCrusade";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "new-horizons:crusade");
 		result.description = "The Chosen costs " + std::to_string(rules->loynisManaDiscountPercent)
 			+ "% less Mana after Wisdom, rounded up (minimum 1). Other cost modifiers still apply. Its granted abilities are unchanged.";
 	}

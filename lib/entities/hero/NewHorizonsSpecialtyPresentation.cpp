@@ -110,7 +110,7 @@ bool resolveDruidPresentation(const CHero & hero, const JsonNode & development, 
 		{
 			result.name = "Restorative Sorceress";
 			result.summary = "Strengthen Cure's Spell Power healing and First Aid Tent creature healing as the hero gains levels.";
-			result.artwork = "newHorizons/heroSpecialties/GemRestorativeSorceress";
+			result.artwork = detail::identitySpecialtyArtwork(identity, "restorativeSorceress");
 			result.spell = SpellID::CURE;
 			scaling = &druids->restorativeSorceress;
 			description.appendRawString("The Spell Power healing component of Cure and creature healing by the First Aid Tent increase by ");
@@ -149,6 +149,7 @@ bool resolveManaLeechesPresentation(const CHero & hero, const JsonNode & develop
 		if(const auto amount = manaLeechesAmount(development))
 		{
 			result.name = "Mana Leeches";
+			result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "manaLeeches");
 			result.summary = "Imps and Familiars steal enemy hero Mana with damaging melee attacks and retaliations; Familiars also restore the stolen Mana to their hero.";
 			result.creature = CreatureID(CreatureID::IMP);
 			result.description = "Imp and Familiar damaging primary melee attack sequences steal up to "

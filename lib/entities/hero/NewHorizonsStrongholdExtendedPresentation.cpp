@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsStrongholdExtendedPresentation.h"
 #include "NewHorizonsStrongholdSpecialties.h"
 #include "NewHorizonsHeroRules.h"
@@ -86,6 +87,7 @@ bool strongholdAdventurePresentation(const std::string & key, const StrongholdSp
 	{
 		const auto & row = *rules.spiritTeacher;
 		result.name = "Spirit Teacher";
+		result.artwork = detail::identitySpecialtyArtwork(key, "spiritTeacher");
 		result.description = "Mentor's experience award to other heroes increases by " + strongholdBasisPointText(row.at(level) * 10)
 			+ ". Starts at " + strongholdBasisPointText(row.base * 10) + ", plus " + strongholdBasisPointText(row.perLevel * 10)
 			+ " per further hero level, capped at " + strongholdBasisPointText(row.maximum * 10)

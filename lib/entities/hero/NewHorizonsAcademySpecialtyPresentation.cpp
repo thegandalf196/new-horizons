@@ -6,6 +6,7 @@
 #include "NewHorizonsAcademySpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsSpecialtyArtwork.h"
+#include "OrdinaryCreatureSpecialtyRegistry.h"
 #include "NewHorizonsRevisedSpecialties.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -102,7 +103,7 @@ bool academyChangedPresentation(const std::string & key, const AcademySpecialtyR
 		const auto & bound = *rules.serpentsEmbraceBoundPercent;
 		result.name = "Serpent’s Embrace";
 		result.creature = CreatureID(CreatureID::decode("core:naga"));
-		result.artwork = detail::resolvedSpecialtyArtwork(key, Family::Creature, "core:naga");
+		result.artwork = detail::identitySpecialtyArtwork(key, "serpentsEmbrace");
 		result.summary = "Nagas and Naga Queens bind enemies they strike, and deal " + std::to_string(bound.at(level))
 			+ "% more damage to targets they hold.";
 		result.description = "Damaging primary melee attacks by Nagas and Naga Queens bind their targets, including "
@@ -173,7 +174,7 @@ bool academyAdventurePresentation(const std::string & key, const AcademySpecialt
 		const auto & discount = *rules.goldStandardDiscountPercent;
 		result.name = "Gold Standard";
 		result.creature = CreatureID(CreatureID::decode("core:stoneGolem"));
-		result.artwork = "newHorizons/heroSpecialties/JosephineFieldReassembly";
+		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.summary = "She can upgrade Iron Golems into Gold Golems, for " + std::to_string(discount.at(level)) + "% less.";
 		result.description = "This hero can upgrade Iron Golems into Gold Golems through ordinary upgrade, ownership and "
 			"Leadership-capacity checks. That upgrade costs " + std::to_string(discount.at(level)) + "% less"
@@ -186,7 +187,7 @@ bool academyAdventurePresentation(const std::string & key, const AcademySpecialt
 		const auto gains = "+" + std::to_string(sage.spellPowerPerLevel) + " Spell Power and +"
 			+ std::to_string(sage.knowledgePerLevel) + " Knowledge";
 		result.name = "Sage of the Ages";
-		result.artwork = "newHorizons/heroSpecialties/ThaneSageOfTheAges";
+		result.artwork = detail::identitySpecialtyArtwork(key, "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
 		result.summary = "Gain " + gains + " on each level gained, in addition to ordinary growth.";
 		result.description = "Gain " + gains + " ratings on each level gained, in addition to normal class and Skill growth. "
@@ -200,7 +201,6 @@ bool academyAdventurePresentation(const std::string & key, const AcademySpecialt
 bool academySwapPresentation(const std::string & key, const JsonNode & development, const AcademySpecialtyRules & rules,
 	int level, SpecialtyPresentation & result)
 {
-	constexpr auto NULLIFYING_ART = "newHorizons/heroSpecialties/TheodorusMeasuredVolley";
 	constexpr auto KNOWLEDGE_ART = "newHorizons/heroSpecialties/TheodorusInexhaustibleKnowledge";
 	if(key == "core:theodorus" && rules.inexhaustibleKnowledge)
 	{
@@ -226,7 +226,8 @@ bool academySwapPresentation(const std::string & key, const JsonNode & developme
 	};
 	result.name = "Nullifying Shot";
 	result.creature = CreatureID(CreatureID::decode("core:mage"));
-	result.artwork = NULLIFYING_ART;
+	// The same identity as Theodorus's registered ordinary Nullifying Shot, so the same icon.
+	result.artwork = detail::ordinaryCreatureSpecialtyArtwork("core:theodorus");
 	result.summary = "Successful Mage shots have a " + std::to_string(chance("dispellingShotMageChancePercent"))
 		+ "% chance to dispel positive temporary magic; Arch Mage shots " + std::to_string(chance("dispellingShotArchMageChancePercent"))
 		+ "%.";

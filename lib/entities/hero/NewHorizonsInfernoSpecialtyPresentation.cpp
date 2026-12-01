@@ -98,7 +98,7 @@ bool resolveInfernoSpecialtyPresentation(const CHero & hero, const JsonNode & de
 	{
 		const auto & value = *rules.hellfireBattery;
 		result.name = "Hellfire Battery";
-		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Creature, "core:ballista");
+		result.artwork = detail::identitySpecialtyArtwork(key, "hellfireBattery");
 		result.creature = CreatureID::BALLISTA;
 		result.description = infernoPercentText(value.at(level) * 10)
 			+ " of Pyre's Ballista damage becomes Fire magical damage. It remains one shot with one total damage budget. "

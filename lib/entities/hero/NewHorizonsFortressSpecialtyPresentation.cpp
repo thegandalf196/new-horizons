@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsFortressSpecialtyPresentation.h"
 #include "NewHorizonsFortressSpecialties.h"
 #include "NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -123,6 +124,7 @@ bool fortressRetainedPresentation(const CHero & hero, const JsonNode & developme
 	else if(key == "core:bron" && rules.levelScaling)
 	{
 		result.name = "Petrifying Blood";
+		result.artwork = detail::identitySpecialtyArtwork(key, "petrifyingBlood");
 		result.creature = CreatureID(CreatureID::decode("core:basilisk"));
 		result.description = "Once per round per Basilisk or Greater Basilisk stack, the first enemy physical melee hit that "
 			"deals damage triggers a petrification attempt on the attacker. The chance gains " + std::to_string(std::min(20, level))

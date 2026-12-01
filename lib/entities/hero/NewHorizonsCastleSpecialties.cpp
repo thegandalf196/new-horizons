@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsCastleSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
@@ -322,7 +323,7 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 	if(key == ORRIN && rules.volleyCommand)
 	{
 		result.name = "Volley Command";
-		result.artwork = "newHorizons/heroSpecialties/OrrinArchery";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Skill, "core:archery");
 		result.summary = "When this hero issues Focus Fire!, every friendly shooter that has not acted fires one shot at the target.";
 		result.description = "When this hero issues Focus Fire!, every friendly shooter that has not acted this round immediately "
 			"fires one reduced-strength shot at the designated target. Each shot uses ammunition and receives Focus Fire!'s "
@@ -334,7 +335,7 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 	if(key == EDRIC && rules.aerialSupremacy)
 	{
 		result.name = "Aerial Supremacy";
-		result.artwork = "newHorizons/heroSpecialties/EdricAerialSupremacy";
+		result.artwork = detail::identitySpecialtyArtwork(key, "aerialSupremacy");
 		result.creature = CreatureID(CreatureID::decode("core:griffin"));
 		result.summary = "Griffins counter every ranged attack against them at any range, flying in to strike and back.";
 		result.description = "Griffins and Royal Griffins answer each ranged attack made against them, at any range, by flying "
@@ -347,7 +348,7 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 	if(key == ADELA && rules.benedictionOfArms)
 	{
 		result.name = "Benediction of Arms";
-		result.artwork = "newHorizons/heroSpecialties/AdelaBless";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "core:bless");
 		result.spell = SpellID(SpellID::BLESS);
 		result.summary = "A stack this hero Blesses also receives the prayer of her next Order.";
 		result.description = "After this hero casts Bless on a friendly stack, her next Order with a chosen Consecrated Arms "
@@ -359,7 +360,7 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 	if(key == LOYNIS && rules.sermon)
 	{
 		result.name = "Sermon";
-		result.artwork = "newHorizons/heroSpecialties/LoynisCrusade";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "new-horizons:crusade");
 		result.summary = "Each Light spell this hero casts also grants a chosen Consecrated Arms prayer to a friendly stack.";
 		result.description = "Each Light spell this hero casts also grants one chosen Consecrated Arms prayer to a friendly "
 			"stack, as an Order does, with the same Faith. " + scalingText(*rules.sermon, "Prayer potency bonus")
@@ -375,7 +376,7 @@ bool magicPresentation(const std::string & key, const CastleSpecialtyRules & rul
 	if(key == CUTHBERT && rules.pariah)
 	{
 		result.name = "Pariah";
-		result.artwork = "newHorizons/heroSpecialties/CuthbertFrailty";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "new-horizons:frailty");
 		result.summary = "Shadow spells grow stronger and every Light spell learned teaches a Shadow spell; the army has "
 			+ std::to_string(rules.pariah->morale) + " Morale.";
 		result.description = "This hero's whole army has " + std::to_string(rules.pariah->morale) + " Morale. His Shadow "
@@ -389,7 +390,7 @@ bool magicPresentation(const std::string & key, const CastleSpecialtyRules & rul
 	{
 		const auto & mantle = *rules.frostMantle;
 		result.name = "Frost Mantle";
-		result.artwork = "newHorizons/heroSpecialties/AdelaideFrostRing";
+		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "core:frostRing");
 		result.spell = SpellID(SpellID::FROST_RING);
 		result.summary = "Frost Ring cast around a friendly stack cloaks it in returning cold.";
 		result.description = "When this hero casts Frost Ring around a friendly stack, it is cloaked for "
@@ -403,7 +404,7 @@ bool magicPresentation(const std::string & key, const CastleSpecialtyRules & rul
 	{
 		const auto & study = *rules.quickStudy;
 		result.name = "Quick Study";
-		result.artwork = "newHorizons/heroSpecialties/SanyaEcumenicalScholar";
+		result.artwork = detail::identitySpecialtyArtwork(key, "ecumenicalScholar");
 		result.summary = "After any hero casts a spell in combat, this hero may cast it once at its normal cost.";
 		result.description = "After any hero, friend or foe, casts a spell in this combat, this hero may cast that spell "
 			"once in this combat at its normal Mana cost, even if it is not in her spellbook or schools. Twice per "

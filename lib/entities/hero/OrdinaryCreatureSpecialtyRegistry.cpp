@@ -157,4 +157,11 @@ std::span<const OrdinaryCreatureSpecialty> ordinaryCreatureSpecialtyRegistry()
 {
 	return ordinaryCreatureSpecialties;
 }
+std::optional<std::string> ordinaryCreatureSpecialtyArtwork(std::string_view hero)
+{
+	for(const auto & row : ordinaryCreatureSpecialties)
+		if(row.hero == hero)
+			return row.artwork;
+	return std::nullopt;
+}
 }

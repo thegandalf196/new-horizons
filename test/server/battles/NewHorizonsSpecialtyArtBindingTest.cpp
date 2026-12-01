@@ -511,6 +511,9 @@ protected:
 			const std::string_view policy = resolvedArtCases.at(GetParam()).policy;
 			if(std::string_view(currentExpectedArt(resolvedArtCases.at(GetParam())).policy) == "ordinaryCreatureSpecialties")
 				development["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+			// Mana Leeches now presents Ignatius with its own icon; a historical context lacks it too.
+			if(std::string_view(resolvedArtCases.at(GetParam()).hero) == "core:ignatius")
+				development["additionalSpecialties"].Struct().erase("manaLeeches");
 			development.Struct().erase(std::string(policy));
 			// Revised Castle adventure specialties replace the skill specialty they retire.
 			for(const auto * revised : {"forcedMarch", "wellConnected", "almsOfTheFaithful"})

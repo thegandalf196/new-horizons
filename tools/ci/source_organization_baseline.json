@@ -30483,10 +30483,13 @@
     },
     "lib/entities/hero/NewHorizonsInfernoSpecialtyPresentation.cpp::newHorizonsHeroes::bool resolveInfernoSpecialtyPresentation(const CHero & hero, const JsonNode & development, const CGHeroInstance * captured, SpecialtyPresentation & result)#1": {
       "lines": 92,
-      "sha256": "bfeacbd2f4dc1b5165a715bba790e12d89ef7f1318951083d25c5b6a072527db",
-      "kind": "review",
-      "review": "IR-INFERNO-BETA6-20261127",
-      "rationale": "Cohesive seven-identity Inferno specialty presentation with captured-row fallback and explicit approved existing icon bindings. New function remains below150 lines; no gameplay rules or artwork bytes live here."
+      "sha256": "905fcb4565d2f30a49037bb02ce6ae2b7a564edf2fab57115dfbf371f8d81445",
+      "kind": "exception",
+      "review": "CLAUDE-SPECIALTY-ICON-OWNER-20261201",
+      "rationale": "Exact one-line successor: Hellfire Battery takes Pyre's own icon from the named identity table instead of the retired Ballista-line binding. Size unchanged at 92 lines; no gameplay rule, text or state change.",
+      "previous_review": "IR-INFERNO-BETA6-20261127",
+      "deferral": "Gameplay engineer owns splitting the Inferno identity presentations into per-family resolvers before further growth; preserve captured-row fallback and each identity's icon owner. This exact successor grants no growth allowance.",
+      "owner": "Gameplay engineer"
     },
     "lib/spells/CastEffectValueInitialization.cpp::spells::void BaseMechanics::initializeEffectValue(const IBattleCast * event)#1": {
       "lines": 120,

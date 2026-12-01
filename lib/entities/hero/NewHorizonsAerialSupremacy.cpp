@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsAerialSupremacy.h"
 #include "NewHorizonsAdditionalSpecialties.h"
 #include "NewHorizonsHeroRules.h"
@@ -53,7 +54,7 @@ bool resolveAerialSupremacyPresentation(const CHero & hero, const JsonNode & rul
 		: "Aerial Supremacy is disabled for this game.";
 	result.creature = CreatureID(CreatureID::decode("core:griffin"));
 	if(*enabled)
-		result.artwork = "newHorizons/heroSpecialties/EdricAerialSupremacy";
+		result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "aerialSupremacy");
 	result.description = *enabled
 		? "Griffins answer eligible ranged attacks within movement range with a flying melee counter, then return. Each uses an ordinary retaliation. Griffins can do this once per round; Royal Griffins have no additional aerial limit. Their original battlefield position remains occupied throughout."
 		: "Aerial Supremacy is disabled for this game.";

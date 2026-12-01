@@ -5,6 +5,7 @@
 #include "NewHorizonsHoardedPower.h"
 #include "NewHorizonsGhostSpecialty.h"
 #include "NewHorizonsHeroRules.h"
+#include "OrdinaryCreatureSpecialtyRegistry.h"
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../json/JsonNode.h"
@@ -90,6 +91,7 @@ bool necropolisRetainedPresentation(const CHero & hero, const JsonNode & develop
 			row["baseCapPermille"].Integer() + (level - 1) * row["capPermillePerLevel"].Integer()));
 		result.name = "Blood Scent";
 		result.creature = CreatureID(CreatureID::decode("core:vampire"));
+		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.description = "Vampires and Vampire Lords gain primary melee damage equal to a living target's "
 			"percentage of creatures lost from its battle-start native count, capped at +" + necropolisPermilleText(cap)
 			+ ". Wounds alone do not count, restoration lowers the deficit, and native life drain is unchanged. "

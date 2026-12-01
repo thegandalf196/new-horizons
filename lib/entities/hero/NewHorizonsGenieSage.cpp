@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsGenieSage.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
@@ -64,7 +65,7 @@ bool resolveGenieSagePresentation(const CHero & hero, const JsonNode & rules,
 	{
 		result.name = "Sage of the Ages";
 		result.summary = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to ordinary growth.";
-		result.artwork = "newHorizons/heroSpecialties/ThaneSageOfTheAges";
+		result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
 		result.description = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to normal class and Skill growth. No additional ratings are granted at level 1.";
 		return true;

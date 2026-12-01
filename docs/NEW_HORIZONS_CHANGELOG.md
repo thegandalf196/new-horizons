@@ -60,6 +60,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   50%. Each cast of a Double Cast spills separately. New Astrals start with Magic
   Arrow instead of Phantom Army. Saved games keep the specialty and starting
   spell they captured.
+- Vokial, Ignatius, Pyre, Fafner, Lorelei, Arlach, Synca, Bron and Oris now
+  show the icon made for their current specialty in the hero window, instead of
+  an older or original icon.
 - Computer turns no longer show "Server problem: … has to answer queries". After
   a battle, an AI hero's level-up now arrives before the AI acts again, so its
   next move, purchase or end of turn is not refused. Computer heroes now finish

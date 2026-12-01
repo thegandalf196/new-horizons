@@ -156,6 +156,39 @@ inline constexpr std::array<SpecialtyArtworkBinding, 118> specialtyArtworkBindin
 	{"core:labetha", SpecialtyArtworkFamily::Spell, "new-horizons:guardianSpirit", "LabethaGuardianSpirit"},
 }};
 
+/// Named specialty identities whose icon is not reached through a generic family above.
+/// Every presentation branch that shows one of these identities, including a faction
+/// revision re-presenting it, takes the icon from this one row instead of a copy.
+/// Ordinary creature specialties keep theirs in OrdinaryCreatureSpecialtyRegistry.
+struct SpecialtyIdentityArtwork
+{
+	std::string_view hero;
+	std::string_view identity;
+	std::string_view stem;
+};
+inline constexpr std::array<SpecialtyIdentityArtwork, 12> specialtyIdentityArtwork = {{
+	{"core:gem", "restorativeSorceress", "GemRestorativeSorceress"},
+	{"core:ivor", "forestAmbush", "IvorForestAmbush"},
+	{"core:edric", "aerialSupremacy", "EdricAerialSupremacy"},
+	{"core:sanya", "ecumenicalScholar", "SanyaEcumenicalScholar"},
+	{"core:geon", "occultScholar", "GeonOccultScholar"},
+	{"core:thane", "sageOfTheAges", "ThaneSageOfTheAges"},
+	{"core:ignatius", "manaLeeches", "IgnatiusManaLeeches"},
+	{"core:pyre", "hellfireBattery", "PyreHellfireBattery"},
+	{"core:fafner", "serpentsEmbrace", "FafnerSerpentsEmbrace"},
+	{"core:arlach", "siegeSapper", "ArlachSiegeSapper"},
+	{"core:bron", "petrifyingBlood", "BronPetrifyingBlood"},
+	{"core:oris", "spiritTeacher", "OrisSpiritTeacher"},
+}};
+
+inline std::optional<std::string> identitySpecialtyArtwork(std::string_view hero, std::string_view identity)
+{
+	for(const auto & row : specialtyIdentityArtwork)
+		if(row.hero == hero && row.identity == identity)
+			return "newHorizons/heroSpecialties/" + std::string(row.stem);
+	return std::nullopt;
+}
+
 /// Presentation only. Call after the captured mechanic has resolved successfully;
 /// neither an installed image nor this table establishes a specialty's existence.
 inline std::optional<std::string> resolvedSpecialtyArtwork(std::string_view hero,

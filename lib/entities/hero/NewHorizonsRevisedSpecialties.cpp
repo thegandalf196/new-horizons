@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsRevisedSpecialties.h"
 #include "NewHorizonsNecropolisRetainedSpecialties.h"
 #include "NewHorizonsNecropolisCombatSpecialties.h"
@@ -351,7 +352,8 @@ bool resolveRevisedSpecialtyPresentation(const CHero & hero, const JsonNode & de
 		return false;
 	const int perLevel = crypts->skeletonGrowthPerLevel;
 	result.name = "Lord of the Crypts";
-	result.artwork = "newHorizons/heroSpecialties/GalthranSkeletonLine";
+	// Borrows Galthran's Skeleton-line icon from its one binding; Clavius has no own icon for it.
+	result.artwork = detail::resolvedSpecialtyArtwork("core:galthran", detail::SpecialtyArtworkFamily::Creature, "core:skeleton");
 	result.creature = CreatureID(CreatureID::decode("core:skeleton"));
 	result.summary = "While steward of a Necropolis town, its weekly Skeleton growth increases by "
 		+ std::to_string(perLevel) + " per hero level.";

@@ -855,6 +855,7 @@ set(test_SRCS
 		server/battles/NewHorizonsCreatureSpecialtyTest.cpp
 		server/battles/NewHorizonsSpecialtyArtBindingTest.cpp
 		server/battles/NewHorizonsThirteenSpecialtyArtTest.cpp
+		server/battles/NewHorizonsSpecialtyArtAgreementTest.cpp
 		server/battles/NewHorizonsFourSpecialtyArtTest.cpp
 		server/battles/NewHorizonsResourceSpecialtyArtTest.cpp
 		server/battles/NewHorizonsSelectedSpecialtyArtTest.cpp

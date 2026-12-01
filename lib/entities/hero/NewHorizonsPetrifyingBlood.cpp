@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
+#include "NewHorizonsSpecialtyArtwork.h"
 #include "NewHorizonsPetrifyingBlood.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsRuleValidation.h"
@@ -42,7 +43,7 @@ bool resolvePetrifyingBloodPresentation(const CHero & hero, const JsonNode & rul
 	result.summary = "Once each round, Basilisks and Greater Basilisks attempt to petrify the first melee attacker that damages them.";
 	result.description = LIBRARY->generaltexth->translate("new-horizons.heroSpecialty.petrifyingBlood.description");
 	result.creature = CreatureID(CreatureID::decode("core:basilisk"));
-	result.artwork = "newHorizons/heroSpecialties/BronPetrifyingBlood";
+	result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "petrifyingBlood");
 	return true;
 }
 }

@@ -19,7 +19,7 @@ TEST(InfernoSpecialtyArtwork, CapturedRowsUseSelectedNativeFamiliesAndAbsentRows
 		Row{"core:olema", "markedForTheKill", "OlemaFrailty"},
 		Row{"core:ash", "bloodfire", "AshFireball"},
 		Row{"core:xarfax", "burnAway", "XarfaxFireball"},
-		Row{"core:pyre", "hellfireBattery", "PyreBallistaLine"}})
+		Row{"core:pyre", "hellfireBattery", "PyreHellfireBattery"}})
 	{
 		SCOPED_TRACE(row.hero);
 		const auto * hero = HeroTypeID(HeroTypeID::decode(row.hero)).toHeroType();

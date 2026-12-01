@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "OrdinaryCreatureSpecialtyRegistry.h"
 #include "NewHorizonsRampartSpecialties.h"
 #include "NewHorizonsHeroRules.h"
 #include "NewHorizonsSpecialtyArtwork.h"
@@ -121,7 +122,7 @@ bool magicPresentation(const std::string & key, const RampartSpecialtyRules & ru
 		const auto & sorceress = *rules.sorceressOfEnroth;
 		const int spellLevel = std::min(5, sorceress.baseSpellLevel + level / sorceress.heroLevelsPerSpellLevel);
 		result.name = "Sorceress of Enroth";
-		result.artwork = "newHorizons/heroSpecialties/GemRestorativeSorceress";
+		result.artwork = detail::identitySpecialtyArtwork(key, "restorativeSorceress");
 		result.summary = "Her first spell each combat costs no Mana when it is level " + std::to_string(spellLevel)
 			+ " or lower.";
 		result.description = "The first spell this hero casts in each combat costs no Mana when its spell level is at most "
@@ -136,7 +137,7 @@ bool magicPresentation(const std::string & key, const RampartSpecialtyRules & ru
 		const int current = value.at(level);
 		result.name = "Perfect Mount";
 		result.creature = CreatureID(CreatureID::decode("core:pegasus"));
-		result.artwork = "newHorizons/heroSpecialties/AerisWingbeat";
+		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.summary = current >= 100 ? "Pegasi and Silver Pegasi are immune to magical damage."
 			: "Pegasi and Silver Pegasi take " + std::to_string(current) + "% less magical damage.";
 		result.description = "Pegasi and Silver Pegasi take " + std::to_string(current) + "% less magical damage"
@@ -184,7 +185,7 @@ bool changedPresentation(const std::string & key, const RampartSpecialtyRules & 
 		const auto & value = *rules.treantmootPercent;
 		result.name = "Treantmoot";
 		result.creature = CreatureID(CreatureID::decode("core:dendroidGuard"));
-		result.artwork = "newHorizons/heroSpecialties/RylandLivingBastion";
+		result.artwork = detail::ordinaryCreatureSpecialtyArtwork(key);
 		result.summary = "Friendly non-Dendroid stacks beside a same-army Dendroid cannot be deliberately targeted by enemy "
 			"creature attacks; Dendroids take " + std::to_string(value.at(level)) + "% less physical damage.";
 		result.description = "Friendly stacks other than Dendroid Guards and Dendroid Soldiers cannot be deliberately targeted "
@@ -199,7 +200,7 @@ bool changedPresentation(const std::string & key, const RampartSpecialtyRules & 
 		const auto luck = std::to_string(newHorizonsForestAmbush::FIRST_SHOT_LUCK);
 		result.name = "Forest Ambush";
 		result.creature = CreatureID(CreatureID::decode("core:woodElf"));
-		result.artwork = "newHorizons/heroSpecialties/IvorForestAmbush";
+		result.artwork = detail::identitySpecialtyArtwork(key, "forestAmbush");
 		result.summary = "Wood Elves and Grand Elves that Wait before being attacked hide until acting; their first delayed "
 			"shot gains +" + luck + " Luck and +" + std::to_string(value.at(level)) + "% damage.";
 		result.description = "Wood Elves and Grand Elves that Wait before receiving an attack this round become concealed "
