@@ -12,9 +12,18 @@
 #include "render/IImage.h"
 #include "IRenderHandler.h"
 #include "CDefFile.h"
+#include "IImageLoader.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/json/JsonNode.h"
 #include <array>
+#include <algorithm>
+#include <stdexcept>
+
+#ifdef VCMI_SDL3
+#include <SDL3/SDL_pixels.h>
+#else
+#include <SDL_pixels.h>
+#endif
 #include <mutex>
 #include <utility>
 
@@ -97,16 +106,68 @@ supportTentArt::Pixels AssetGenerator::readPixels(const std::shared_ptr<IImage> 
 
 namespace
 {
-
-std::shared_ptr<IImage> loadTentLayer(int group, int frame, EImageBlitMode layer)
+/// Reads one def frame as raw palette indices: the special indices must keep their
+/// meaning, which a blit to colours would lose (shadow alphas are applied at draw time).
+class IndexedFrameLoader final : public IImageLoader
 {
-	ImageLocator locator(tentAnimation(), frame, group, layer);
-	locator.originalDefFrame = true;
-	locator.scalingFactor = 1;
-	const auto image = ENGINE->renderHandler().loadImage(locator);
-	if(!image || image->dimensions().x <= 0 || image->dimensions().y <= 0)
-		return nullptr;
-	return image;
+	supportTentArt::IndexedFrame & frame;
+	size_t lineStart = 0;
+	size_t position = 0;
+public:
+	explicit IndexedFrameLoader(supportTentArt::IndexedFrame & frame) : frame(frame) {}
+	void init(Point spriteSize, Point margins, Point fullSize, SDL_Color * palette) override
+	{
+		if(spriteSize.x < 0 || spriteSize.y < 0 || margins.x < 0 || margins.y < 0
+			|| margins.x + spriteSize.x > fullSize.x || margins.y + spriteSize.y > fullSize.y)
+			throw std::runtime_error("Invalid First Aid Tent frame geometry");
+		frame.width = fullSize.x;
+		frame.height = fullSize.y;
+		frame.index.assign(static_cast<size_t>(fullSize.x) * fullSize.y, 0);
+		for(int i = 0; i < 256; ++i)
+			frame.palette[i] = {palette[i].r, palette[i].g, palette[i].b};
+		lineStart = position = static_cast<size_t>(margins.y) * fullSize.x + margins.x;
+	}
+	void load(size_t size, const ui8 * data) override
+	{
+		if(position + size > frame.index.size())
+			throw std::runtime_error("First Aid Tent frame data overflows its frame");
+		std::copy_n(data, size, frame.index.begin() + position);
+		position += size;
+	}
+	void load(size_t size, ui8 color) override
+	{
+		if(position + size > frame.index.size())
+			throw std::runtime_error("First Aid Tent frame data overflows its frame");
+		std::fill_n(frame.index.begin() + position, size, color);
+		position += size;
+	}
+	void endLine() override
+	{
+		lineStart += frame.width;
+		position = lineStart;
+	}
+};
+
+std::optional<supportTentArt::IndexedFrame> loadTentFrame(int group, int frame)
+{
+	const AnimationPath original = tentAnimation().addPrefix("SPRITES/");
+	if(group < 0 || frame < 0 || !CResourceHandler::get()->existsResource(original))
+		return std::nullopt;
+	try
+	{
+		const CDefFile definition(original);
+		if(!definition.hasFrame(frame, group))
+			return std::nullopt;
+		supportTentArt::IndexedFrame result;
+		IndexedFrameLoader loader(result);
+		definition.loadFrame(frame, group, loader);
+		return result;
+	}
+	catch(const std::exception & error)
+	{
+		logGlobal->error("First Aid Tent frame %d/%d unreadable; the plain Tent is used: %s", group, frame, error.what());
+		return std::nullopt;
+	}
 }
 
 std::optional<supportTentArt::Pixels> loadEmblem(const std::string & path)
@@ -146,7 +207,8 @@ void AssetGenerator::registerSupportTentAssets()
 				};
 				imageFiles[ImagePath::builtin(framePath(base, group, frame, "-SHADOW"))] = [this, group, frame]()
 				{
-					return copyImage(loadTentLayer(group.group, frame, EImageBlitMode::ONLY_SHADOW_HIDE_SELECTION));
+					const auto original = loadTentFrame(group.group, frame);
+					return original ? copyPixels(supportTentArt::shadowPixels(*original)) : nullptr;
 				};
 				ImageLocator locator(ImagePath::builtin(framePath(base, group, frame)), EImageBlitMode::COLORKEY);
 				locator.generateOverlay = SharedImageLocator::OverlayMode::OVERLAY_OUTLINE;
@@ -160,10 +222,10 @@ void AssetGenerator::registerSupportTentAssets()
 
 AssetGenerator::CanvasPtr AssetGenerator::createSupportTentFrame(const std::string & faction, int group, int frame) const
 {
-	const auto stockImage = loadTentLayer(group, frame, EImageBlitMode::ONLY_BODY_HIDE_SELECTION);
-	if(!stockImage)
+	const auto original = loadTentFrame(group, frame);
+	if(!original)
 		return nullptr;
-	const auto stock = readPixels(stockImage);
+	const auto stock = supportTentArt::bodyPixels(*original);
 	const auto & loaded = tentRecipe();
 	const auto recipe = loaded.factions.find(faction);
 	if(!loaded.recipe || recipe == loaded.factions.end())

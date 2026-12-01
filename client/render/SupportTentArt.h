@@ -33,6 +33,23 @@ struct Pixels
 	const uint8_t * at(int x, int y) const { return &rgba[(static_cast<size_t>(y) * width + x) * 4]; }
 };
 
+/// One original def frame as palette indices, full frame size (margins included).
+/// Indices 0-7 are the special palette (transparency, shadows, selection), drawn
+/// by the engine with its own alpha rules; only indices 8 and above are body colours.
+struct IndexedFrame
+{
+	int width = 0;
+	int height = 0;
+	std::vector<uint8_t> index; // row-major
+	std::array<RGB, 256> palette{};
+};
+
+/// The body: every ordinary palette colour, opaque; all special indices transparent.
+Pixels bodyPixels(const IndexedFrame & frame);
+/// The shadow layer: the special shadow indices as black with the engine's shadow
+/// alpha (25% border, 50% body, also below selection); everything else transparent.
+Pixels shadowPixels(const IndexedFrame & frame);
+
 struct Placement
 {
 	int left = 0;
@@ -86,7 +103,9 @@ RGB panelColour(const RGB & original, const FactionRecipe & faction, double u);
 std::vector<double> emblemCoverage(const Pixels & master, int width, int height, double slope);
 
 /// Paint the body: recolour cloth, add the optional Conflux panels and repaint the flag with the emblem.
-/// `stock` is the original frame (alpha > 0 marks the body); `group`/`frame` select the pose.
+/// `stock` is the original body (alpha > 0 marks it); `group`/`frame` select the pose.
+/// The result never covers a pixel outside the stock body, so shadow and transparent
+/// pixels keep their special meaning in the separate shadow layer.
 Pixels paintFrame(const Pixels & stock, const Recipe & recipe, const FactionRecipe & faction,
 	const std::optional<Pixels> & emblem, int group, int frame);
 }

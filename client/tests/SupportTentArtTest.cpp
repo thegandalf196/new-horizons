@@ -13,6 +13,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <utility>
 
 namespace
 {
@@ -109,6 +110,51 @@ void checkFrame()
 	require(plain.at(4, 3)[0] == plain.at(8, 4)[0] || plain.at(4, 3)[0] < 100, "no emblem leaves only the flag fill");
 }
 
+void checkSpecialIndices()
+{
+	// Special palette indices keep their meaning: never body, shadow at the engine's alphas.
+	supportTentArt::IndexedFrame frame;
+	frame.width = 9;
+	frame.height = 1;
+	frame.index = {0, 1, 2, 3, 4, 5, 6, 7, 200};
+	frame.palette[2] = {255, 100, 255};
+	frame.palette[3] = {10, 20, 30}; // not the marker colour: an ordinary unused entry
+	frame.palette[200] = {90, 80, 70};
+	const auto body = supportTentArt::bodyPixels(frame);
+	for(int x = 0; x < 8; ++x)
+		require(body.at(x, 0)[3] == 0, "special indices are never body pixels");
+	require(body.at(8, 0)[3] == 255 && body.at(8, 0)[0] == 90, "ordinary colours are opaque body");
+	const auto shadow = supportTentArt::shadowPixels(frame);
+	const std::array<int, 9> alpha{0, 64, 64, 0, 128, 0, 128, 64, 0};
+	for(int x = 0; x < 9; ++x)
+	{
+		require(shadow.at(x, 0)[3] == alpha[x], "shadow alpha of special index " + std::to_string(x));
+		require(shadow.at(x, 0)[0] == 0 && shadow.at(x, 0)[1] == 0 && shadow.at(x, 0)[2] == 0, "shadows are black");
+	}
+
+	// Painting never covers a pixel outside the stock body, for every faction recipe and pose.
+	supportTentArt::Pixels stock(12, 10);
+	for(int y = 0; y < 10; ++y)
+		for(int x = 0; x < 12; ++x)
+		{
+			auto * p = stock.at(x, y);
+			p[0] = p[1] = p[2] = 200;
+			p[3] = (x + y) % 3 == 0 ? 0 : 255;
+		}
+	supportTentArt::Pixels emblem(4, 4);
+	for(int y = 0; y < 4; ++y)
+		for(int x = 0; x < 4; ++x)
+			emblem.at(x, y)[3] = 255;
+	for(const int group : {2, 3, 4})
+	{
+		const auto painted = supportTentArt::paintFrame(stock, recipe(), necropolis(), emblem, group, 0);
+		for(int y = 0; y < 10; ++y)
+			for(int x = 0; x < 12; ++x)
+				if(stock.at(x, y)[3] == 0)
+					require(painted.at(x, y)[3] == 0, "no painted pixel outside the stock body");
+	}
+}
+
 void checkShippedRecipe(const char * path)
 {
 	std::ifstream input(path, std::ios::binary);
@@ -126,6 +172,34 @@ void checkShippedRecipe(const char * path)
 		const auto value = supportTentArt::Recipe::factionFromJson(config["factions"][faction]);
 		require(!value.emblem.empty(), std::string("emblem bound for ") + faction);
 		require(value.panels.empty() == (std::string(faction) != "conflux"), std::string("only Conflux has panels: ") + faction);
+		// Every pose of every faction keeps transparent and shadow pixels outside the painted body.
+		supportTentArt::Pixels stock(300, 300);
+		for(int y = 0; y < stock.height; ++y)
+			for(int x = 0; x < stock.width; ++x)
+			{
+				auto * p = stock.at(x, y);
+				p[0] = static_cast<uint8_t>(120 + (x * 7 + y) % 120);
+				p[1] = static_cast<uint8_t>(p[0] - 10);
+				p[2] = static_cast<uint8_t>(p[0] - 25);
+				p[3] = (x * 3 + y * 5) % 7 == 0 ? 0 : 255;
+			}
+		supportTentArt::Pixels mark(16, 16);
+		for(auto & channel : mark.rgba)
+			channel = 255;
+		for(const auto & [group, frames] : {std::pair{2, 6}, std::pair{3, 9}, std::pair{4, 9}, std::pair{5, 6}})
+			for(int frame = 0; frame < frames; ++frame)
+			{
+				const auto painted = supportTentArt::paintFrame(stock, parsed, value, mark, group, frame);
+				bool outside = false;
+				for(int y = 0; y < stock.height && !outside; ++y)
+					for(int x = 0; x < stock.width; ++x)
+						if(stock.at(x, y)[3] == 0 && painted.at(x, y)[3] != 0)
+						{
+							outside = true;
+							break;
+						}
+				require(!outside, std::string("painted pixel outside the body: ") + faction + " " + std::to_string(group) + "/" + std::to_string(frame));
+			}
 	}
 }
 void checkRequiredAnimationGroups()
@@ -153,6 +227,7 @@ int main(int argc, char ** argv)
 	checkTint();
 	checkCoverage();
 	checkFrame();
+	checkSpecialIndices();
 	if(argc > 1)
 		checkShippedRecipe(argv[1]);
 	if(failures)
