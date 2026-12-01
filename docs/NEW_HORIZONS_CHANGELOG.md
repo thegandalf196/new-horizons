@@ -7,6 +7,14 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## Unreleased
+
+- Quick combat and computer battles are faster, and the battle AI's choices do
+  not change: about 23% faster against Galthran, 21% against Charna and 5–8%
+  in Conflux battles. Aura specialties no longer make the AI recheck every
+  stack's absent status effects, and it finds stacks and Consecrated Arms
+  prayers without scanning the whole battle each time.
+
 ## 0.94.0-beta.11
 
 Conflux heroes receive revised specialties and starting profiles.
