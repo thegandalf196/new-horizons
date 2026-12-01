@@ -95,6 +95,7 @@ set(Nullkiller2_SRCS
 		Helpers/ExplorationHelper.cpp
 		Helpers/DwellingGrowthValue.cpp
 		AIGateway.cpp
+		AIStatus.cpp
 		AIGatewayLevelUp.cpp
 		WarMachinePurchasing.cpp
 		TownArtifactPurchasing.cpp

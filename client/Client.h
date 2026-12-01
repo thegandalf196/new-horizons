@@ -87,6 +87,13 @@ public:
 			throw TerminationRequestedException();
 	}
 
+	template<typename Predicate>
+	bool containsIf(Predicate && predicate)
+	{
+		TLock lock(mx);
+		return std::any_of(items.begin(), items.end(), predicate);
+	}
+
 	bool tryRemovingElement(const T & item) //returns false if element was not present
 	{
 		assert(!isTerminating);
@@ -135,7 +142,7 @@ struct ClientSession
 /// Class which handles client - server logic
 class CClient : public Environment, public IClient, public ClientSession
 {
-	int requestCounter = 1;
+	std::atomic<int> requestCounter = 1; // Adventure, battle and query-answer threads all send requests.
 
 public:
 	std::unique_ptr<BattleAction> currentBattleAction;
@@ -209,6 +216,8 @@ public:
 	void installObserverInterface(PlayerColor color);
 
 	int sendRequest(const CPackForServer & request, PlayerColor player, bool waitTillRealize) override; //returns ID given to that request
+	int nextRequestID() override;
+	bool awaitsRequestsBefore(int requestID) override;
 	std::optional<BattleAction> makeSurrenderRetreatDecision(PlayerColor player, const BattleID & battleID, const BattleStateInfoForRetreat & battleState) override;
 
 	void battleStarted(const BattleID & battle);

@@ -539,8 +539,10 @@ void AIGateway::requestRealized(PackageApplied * pa)
 		}
 	}
 
+	// Every reply pack that answers a registered query must release it here, or waitTillFree never returns.
 	if(pa->packType == CTypeList::getInstance().getTypeID<QueryReply>(nullptr)
-		|| pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr))
+		|| pa->packType == CTypeList::getInstance().getTypeID<HeroMasteryReply>(nullptr)
+		|| pa->packType == CTypeList::getInstance().getTypeID<HeroCommandEnhancementReply>(nullptr))
 		status.receivedAnswerConfirmation(pa->requestID, pa->result);
 	routeActorObservation.requestRealized(*pa, status.getQueriesCount() > 0);
 }
@@ -2005,6 +2007,8 @@ void AIGateway::requestSent(const CPackForServer * pack, int requestID)
 	}
 	if(auto reply = dynamic_cast<const HeroMasteryReply *>(pack))
 		status.attemptedAnsweringQuery(reply->qid, requestID);
+	if(auto reply = dynamic_cast<const HeroCommandEnhancementReply *>(pack))
+		status.attemptedAnsweringQuery(reply->qid, requestID);
 }
 
 std::string AIGateway::getBattleAIName() const
@@ -2026,165 +2030,6 @@ void AIGateway::validateObject(ObjectIdRef obj)
 	{
 		nullkiller->memory->removeFromMemory(obj);
 	}
-}
-
-AIStatus::AIStatus(AIGateway * aiGw)
-	: aiGw(aiGw)
-{
-	battle = NO_BATTLE;
-	havingTurn = false;
-	ongoingHeroMovement = false;
-	ongoingChannelProbing = false;
-}
-
-AIStatus::~AIStatus()
-{
-
-}
-
-void AIStatus::setBattle(BattleState BS)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	LOG_TRACE_PARAMS(logAi, "battle state=%d", (int)BS);
-	battle = BS;
-	cv.notify_all();
-}
-
-BattleState AIStatus::getBattle()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	return battle;
-}
-
-void AIStatus::addQuery(QueryID ID, std::string description)
-{
-	if(ID == QueryID(-1))
-	{
-		logAi->debug("The \"query\" has an id %d, it'll be ignored as non-query. Description: %s", ID, description);
-		return;
-	}
-
-	assert(ID.getNum() >= 0);
-	std::unique_lock<std::mutex> lock(mx);
-
-	assert(!vstd::contains(remainingQueries, ID));
-
-	remainingQueries[ID] = description;
-
-	cv.notify_all();
-	logAi->debug("Adding query %d - %s. Total queries count: %d", ID, description, remainingQueries.size());
-}
-
-void AIStatus::removeQuery(QueryID ID)
-{
-	assert(vstd::contains(remainingQueries, ID));
-
-	std::string description = remainingQueries[ID];
-	remainingQueries.erase(ID);
-
-	cv.notify_all();
-	logAi->debug("Removing query %d - %s. Total queries count: %d", ID, description, remainingQueries.size());
-}
-
-int AIStatus::getQueriesCount()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	return static_cast<int>(remainingQueries.size());
-}
-
-void AIStatus::startedTurn()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	havingTurn = true;
-	cv.notify_all();
-}
-
-void AIStatus::madeTurn()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	havingTurn = false;
-	cv.notify_all();
-}
-
-void AIStatus::waitTillFree()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	while(battle != NO_BATTLE || !remainingQueries.empty() || !objectsBeingVisited.empty() || ongoingHeroMovement)
-	{
-		cv.wait_for(lock, std::chrono::milliseconds(10));
-		aiGw->nullkiller->makingTurnInterruption.interruptionPoint();
-	}
-}
-
-bool AIStatus::haveTurn()
-{
-	std::unique_lock<std::mutex> lock(mx);
-	return havingTurn;
-}
-
-void AIStatus::attemptedAnsweringQuery(QueryID queryID, int answerRequestID)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	assert(vstd::contains(remainingQueries, queryID));
-	std::string description = remainingQueries[queryID];
-	logAi->debug("Attempted answering query %d - %s. Request id=%d. Waiting for results...", queryID, description, answerRequestID);
-	requestToQueryID[answerRequestID] = queryID;
-}
-
-void AIStatus::receivedAnswerConfirmation(int answerRequestID, int result)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	assert(vstd::contains(requestToQueryID, answerRequestID));
-	QueryID query = requestToQueryID[answerRequestID];
-	assert(vstd::contains(remainingQueries, query));
-	requestToQueryID.erase(answerRequestID);
-
-	if(result)
-	{
-		removeQuery(query);
-	}
-	else
-	{
-		logAi->error("Something went really wrong, failed to answer query %d : %s", query.getNum(), remainingQueries[query]);
-		//TODO safely retry
-	}
-}
-
-void AIStatus::heroVisit(const CGObjectInstance * obj, bool started)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	if(started)
-	{
-		objectsBeingVisited.push_back(obj);
-	}
-	else
-	{
-		// There can be more than one object visited at the time (eg. hero visits Subterranean Gate
-		// causing visit to hero on the other side.
-		// However, we are guaranteed that start/end visit notification maintain stack order.
-		assert(!objectsBeingVisited.empty());
-		objectsBeingVisited.pop_back();
-	}
-	cv.notify_all();
-}
-
-void AIStatus::setMove(bool ongoing)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	ongoingHeroMovement = ongoing;
-	cv.notify_all();
-}
-
-void AIStatus::setChannelProbing(bool ongoing)
-{
-	std::unique_lock<std::mutex> lock(mx);
-	ongoingChannelProbing = ongoing;
-	cv.notify_all();
-}
-
-bool AIStatus::channelProbing()
-{
-	return ongoingChannelProbing;
 }
 
 void AIGateway::invalidatePaths()

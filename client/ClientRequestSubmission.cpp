@@ -44,11 +44,11 @@ int CClient::sendRequest(const CPackForServer & request, PlayerColor player, boo
 	{
 		// Only a failure BEFORE entering transport proves no authority saw it.
 		// A throw inside transport is uncertain and must never regain input.
+		// A request that was never sent gets no answer: never leave it awaited.
+		if(enqueued && !transportEntered)
+			waitingRequest.tryRemovingElement(requestID);
 		if(tracked && !transportEntered)
-		{
-			if(enqueued) waitingRequest.tryRemovingElement(requestID);
 			initialAutofight->requestNotSubmitted(requestID);
-		}
 		else if(tracked)
 			initialAutofight->failedInTransport(requestID);
 		throw;
@@ -64,4 +64,14 @@ int CClient::sendRequest(const CPackForServer & request, PlayerColor player, boo
 	}
 
 	return requestID;
+}
+
+int CClient::nextRequestID()
+{
+	return requestCounter.load();
+}
+
+bool CClient::awaitsRequestsBefore(int requestID)
+{
+	return waitingRequest.containsIf([requestID](int pending){ return pending < requestID; });
 }

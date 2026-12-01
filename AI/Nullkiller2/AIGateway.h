@@ -48,6 +48,8 @@ class AIStatus
 
 	bool havingTurn;
 
+	bool busy() const; // Caller holds mx.
+
 public:
 	AIStatus(AIGateway * aiGw);
 	~AIStatus();
@@ -61,7 +63,9 @@ public:
 	int getQueriesCount();
 	DLL_LINKAGE void startedTurn();
 	void madeTurn();
-	void waitTillFree();
+	/// Waits until no battle, query, visit or movement is pending and every request sent so
+	/// far is answered, so asynchronously produced queries are registered before acting.
+	DLL_LINKAGE void waitTillFree();
 	DLL_LINKAGE bool haveTurn();
 	void attemptedAnsweringQuery(QueryID queryID, int answerRequestID);
 	void receivedAnswerConfirmation(int answerRequestID, int result);

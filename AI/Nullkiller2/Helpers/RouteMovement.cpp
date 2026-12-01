@@ -59,8 +59,9 @@ class RouteMovement
 	}
 
 	/// Submits one route command (a single step or a teleport) from the hero's current tile.
-	/// A battle's deferred level-up can reach the AI only after it sent the next command, so the
-	/// authority refuses that command; afterMovementCheck has answered the query, so resubmit once.
+	/// Safety net: waitTillFree already receives a battle's deferred level-up before the next
+	/// command. If the authority still refuses a command behind a query that afterMovementCheck
+	/// has now answered, resubmit it once.
 	template<typename Submit>
 	void submitCommand(Submit && submit)
 	{
