@@ -1871,11 +1871,12 @@ TEST_F(BasicStartingDefaultsTest, AstralStartsWithTwoBasicSkillsAndOneAuthoredPe
 	EXPECT_EQ(view.perks, perks.getSelected());
 }
 
-TEST_F(BasicStartingDefaultsTest, All163BasicDefaultsOnePerkAndSpellbookMatchPreview)
+TEST_F(BasicStartingDefaultsTest, All164BasicDefaultsOnePerkAndSpellbookMatchPreview)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	const auto & profiles = rules["startingSkills"]["startingDevelopmentProfiles"].Struct();
-	ASSERT_EQ(profiles.size(), 163u);
+	// The 163 original heroes plus Vulnavia.
+	ASSERT_EQ(profiles.size(), 164u);
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(108).playerActive(PlayerColor(0));
 	size_t index = 0;

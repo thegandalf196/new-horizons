@@ -375,6 +375,9 @@ inline JsonNode legacyEstatesHeroes()
 	starts["startingDevelopmentProfiles"]["core:gelare"]["skills"].Vector().at(1)["skill"].String() = "new-horizons:estates";
 	// It also predates Nagash starting with Basic Sorcery instead of Estates.
 	starts["startingDevelopmentProfiles"]["core:nagash"]["skills"].Vector().at(0)["skill"].String() = "new-horizons:estates";
+	// It also predates Vulnavia, the fresh default-roster replacement for Septienna.
+	starts["startingDevelopmentProfiles"].Struct().erase("new-horizons:vulnavia");
+	starts["startingPerkProfiles"].Struct().erase("new-horizons:vulnavia");
 	const auto perks = legacyEstatesPerks();
 	for(auto & [identity, profile] : starts["startingDevelopmentProfiles"].Struct())
 	{
