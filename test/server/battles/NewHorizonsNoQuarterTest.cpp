@@ -195,6 +195,14 @@ protected:
 		expected.oser & uint32_t(1);
 		expected.oser & originalId;
 		expected.oser & int32_t(1);
+		// The battle stalemate window (format 1178) follows the lifetimes; set it aside and restore it.
+		CMemorySerializer stalemateWriter;
+		auto stalemateState = battle()->getStalemateState();
+		stalemateWriter.oser & stalemateState;
+		const auto stalemate = stalemateWriter.extractBuffer();
+		if(bytes.size() < stalemate.size() || !std::equal(stalemate.rbegin(), stalemate.rend(), bytes.rbegin()))
+			throw std::logic_error("Unexpected battle stalemate serialized tail");
+		bytes.resize(bytes.size() - stalemate.size());
 		const auto tail = expected.extractBuffer();
 		if(bytes.size() < tail.size() || !std::equal(tail.rbegin(), tail.rend(), bytes.rbegin()))
 			throw std::logic_error("Unexpected No Quarter serialized tail");
@@ -208,6 +216,7 @@ protected:
 		}
 		const auto replacementBytes = replacement.extractBuffer();
 		bytes.insert(bytes.end(), replacementBytes.begin(), replacementBytes.end());
+		bytes.insert(bytes.end(), stalemate.begin(), stalemate.end());
 		return bytes;
 	}
 };
