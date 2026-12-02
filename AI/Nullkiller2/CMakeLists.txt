@@ -222,3 +222,4 @@ target_link_libraries(Nullkiller2 PUBLIC vcmiMain TBB::tbb)
 
 vcmi_set_output_dir(Nullkiller2 "AI")
 enable_pch(Nullkiller2)
+nh_enable_test_unity_build(Nullkiller2)

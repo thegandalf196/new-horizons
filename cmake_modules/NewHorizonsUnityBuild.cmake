@@ -82,3 +82,53 @@ function(nh_enable_unity_build target)
 	# CMake also keeps sources with individual compile flags/definitions outside
 	# batches, preserving the existing strict-FP and forecast-specific settings.
 endfunction()
+
+# Test-build batching for the Windows test workflow only. Release packages never
+# set this option, so the server archive and Nullkiller2 ship as before.
+#
+# Sources join one of a fixed number of groups chosen by a hash of their path,
+# not consecutive batches. Adding or removing a source therefore changes only
+# its own group's object, and the compiler cache keeps every other one.
+option(ENABLE_NH_TEST_UNITY_BUILD "Batch vcmitest and the targets it embeds (Windows test workflow)" OFF)
+# About eight sources per group; raise a count when its target grows a lot.
+set(_NH_TEST_UNITY_GROUPS_vcmitest 192)
+set(_NH_TEST_UNITY_GROUPS_vcmiservercommon 16)
+set(_NH_TEST_UNITY_GROUPS_Nullkiller2 16)
+set(_NH_TEST_UNITY_STANDALONE_LIST "${CMAKE_CURRENT_LIST_DIR}/NewHorizonsTestUnityStandalone.cmake")
+if(ENABLE_NH_TEST_UNITY_BUILD AND CMAKE_VERSION VERSION_LESS 3.18)
+	message(FATAL_ERROR "ENABLE_NH_TEST_UNITY_BUILD requires CMake 3.18 or newer")
+endif()
+
+function(nh_enable_test_unity_build target)
+	if(NOT ENABLE_NH_TEST_UNITY_BUILD)
+		return()
+	endif()
+	if(NOT DEFINED _NH_TEST_UNITY_GROUPS_${target})
+		message(FATAL_ERROR "Test-build Unity is not admitted for target ${target}")
+	endif()
+	# Sources that clash with another source of the same target when combined
+	# keep their own translation unit.
+	include("${_NH_TEST_UNITY_STANDALONE_LIST}")
+	set(standalone ${NH_TEST_UNITY_STANDALONE_${target}})
+	set_target_properties(${target} PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP)
+	get_target_property(sources ${target} SOURCES)
+	foreach(source IN LISTS sources)
+		if(NOT source MATCHES "\\.cpp$")
+			continue()
+		endif()
+		# Globbed sources are absolute; key them by a checkout-independent path.
+		get_filename_component(absolute "${source}" ABSOLUTE)
+		file(RELATIVE_PATH local "${CMAKE_CURRENT_SOURCE_DIR}" "${absolute}")
+		if(local IN_LIST standalone)
+			continue()
+		endif()
+		set(key "${source}")
+		if(IS_ABSOLUTE "${source}")
+			file(RELATIVE_PATH key "${CMAKE_SOURCE_DIR}" "${absolute}")
+		endif()
+		string(SHA1 digest "${key}")
+		string(SUBSTRING "${digest}" 0 7 digest)
+		math(EXPR group "0x${digest} % ${_NH_TEST_UNITY_GROUPS_${target}}")
+		set_source_files_properties(${source} PROPERTIES UNITY_GROUP "g${group}")
+	endforeach()
+endfunction()

@@ -228,8 +228,9 @@ jobs:
 
       - name: Configure Debug test build
         id: configure
-        # PCH stays off so sccache can cache objects; discovery of vcmitest's
-        # cases is deferred to test time because the build has no DLL path.
+        # PCH stays off so sccache can cache objects; Unity batches vcmitest and
+        # the targets it embeds instead. Discovery of vcmitest's cases is
+        # deferred to test time because the build has no DLL path.
         # Dash-form compiler flags avoid Git Bash path conversion.
         run: >-
           cmake --preset new-horizons-windows-x64
@@ -239,6 +240,7 @@ jobs:
           -DENABLE_TEST=ON -Dgtest_force_shared_crt=ON -DCOPY_CONFIG_ON_BUILD=ON
           -DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE=PRE_TEST
           -DENABLE_PCH=OFF -DENABLE_NH_UNITY_BUILD=ON -DNH_UNITY_BUILD_BATCH_SIZE=8
+          -DENABLE_NH_TEST_UNITY_BUILD=ON
           -DENABLE_CCACHE=ON -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
 
       - name: Put dependency and build DLLs on the test PATH

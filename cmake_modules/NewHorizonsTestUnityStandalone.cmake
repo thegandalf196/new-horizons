@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Test-build Unity (ENABLE_NH_TEST_UNITY_BUILD): sources that keep their own translation
+# unit, relative to their target directory. A source belongs here when it fails to compile
+# beside the other sources of its Unity group: a file-private name defined twice, or a
+# namespace-scope using-directive that makes a later name ambiguous. Configure with
+# -DENABLE_NH_TEST_UNITY_BUILD=ON and run tools/ci/unity_private_names.py on the build
+# directory to find the first kind; MSVC reports the second.
+set(NH_TEST_UNITY_STANDALONE_vcmitest
+	../AI/BattleAI/AttackPossibility.cpp
+	../AI/BattleAI/ForecastExchangeIntegration.cpp
+	../AI/BattleAI/SpellTargetGeometry.cpp
+	../AI/BattleAI/SpellTargetsEvaluator.cpp
+	battle/BattleLuckReadbackTest.cpp
+	battle/CBattleInfoCallbackTest.cpp
+	battle/CHealthTest.cpp
+	battle/CasualtyProvenanceTest.cpp
+	battle/CommandArmyBonusesTest.cpp
+	battle/GraveDustIdentityTest.cpp
+	battle/HeroOrderRecipientsTest.cpp
+	battle/IncomingHealingTest.cpp
+	battle/LeadershipProposalReadbackTest.cpp
+	battle/NecropolisCombatSpecialtiesTest.cpp
+	battle/NewHorizonsBattleFormHealthTest.cpp
+	battle/NewHorizonsBerserkForcedActionTest.cpp
+	battle/NewHorizonsConfusionChoicesTest.cpp
+	battle/NewHorizonsConfusionStateTest.cpp
+	battle/NewHorizonsFrozenTest.cpp
+	battle/NewHorizonsPassThroughRangeTest.cpp
+	battle/OwnedFrameBranchQueriesTest.cpp
+	battle/OwnedUnitAdditionResolverTest.cpp
+	battle/OwnedUnitEnvironmentTest.cpp
+	battle/PassiveDivineMandatePolicyTest.cpp
+	battle/ProjectedUnitRemovalTest.cpp
+	battle/TentRiderStateTest.cpp
+	battle/UnitShieldStateTest.cpp
+	battle/UnitUpdateAdmissionTest.cpp
+	battleAI/AttunementAllegianceProjectionTest.cpp
+	battleAI/BarrageValueTest.cpp
+	battleAI/BattleSearchPolicyTest.cpp
+	battleAI/CommandAuthorityProjectionTest.cpp
+	battleAI/ForecastSideStateTest.cpp
+	battleAI/ForecastSpellPaymentTest.cpp
+	battleAI/HypotheticSpellServerRouteTest.cpp
+	battleAI/NewHorizonsArcaneFocusAITest.cpp
+	battleAI/NewHorizonsHandOfFateAITest.cpp
+	battleAI/NewHorizonsMachineSpecialtyAITest.cpp
+	battleAI/NewHorizonsMasteryAttackCountTest.cpp
+	battleAI/NewHorizonsPuppetMasterAITest.cpp
+	battleAI/NewHorizonsSummonTrollsAITest.cpp
+	battleAI/NewHorizonsWispLongReachAITest.cpp
+	battleAI/OrdinaryEffectLifetimeAITest.cpp
+	battleAI/StaffbreakerAITest.cpp
+	battleAI/StoneboundPeriodicProjectionTest.cpp
+	benchmark/NativeEncounterBenchmarkTest.cpp
+	bonus/BonusDependencyFactsTest.cpp
+	bonus/BonusDependencyTerrainTest.cpp
+	bonus/CreatureAbilitySerializationTest.cpp
+	bonus/NewHorizonsUnstackedBonusTest.cpp
+	bonus/OwnedRecipientBonusGraphTest.cpp
+	bonus/PreparedBonusGraphFinalizationTest.cpp
+	bonus/PreparedBonusGraphStorageTest.cpp
+	bonus/ProjectedBonusLimitationTest.cpp
+	bonus/ProjectedFormTransitionTest.cpp
+	bonus/ProjectedSummonHealthQueryTest.cpp
+	bonus/SummonQueryTerrainTest.cpp
+	client/NewHorizonsCrusadeStatusTest.cpp
+	game/CastleStartingPackageTest.cpp
+	game/NewHorizonsProtectedMobilityTest.cpp
+	hero/CastleSpecialtyRulesTest.cpp
+	hero/CastleStartingProfilesTest.cpp
+	hero/CompiledPerkLookupBenchmark.cpp
+	hero/NewHorizonsDungeonAdventureSpecialtiesTest.cpp
+	hero/NewHorizonsHeroRulesTest.cpp
+	hero/NewHorizonsLearningExchangeRulesTest.cpp
+	hero/NewHorizonsManaFurnaceRulesTest.cpp
+	hero/NewHorizonsPerkRulesTest.cpp
+	map/MapScriptTest.cpp
+	nativeDamage/AttackBaseDamageRollTest.cpp
+	nullkiller2/ArmyExchangeExecutionTest.cpp
+	nullkiller2/CommandArmyAdmissionTest.cpp
+	nullkiller2/CommandEnhancementChoiceTest.cpp
+	nullkiller2/Engine/NewHorizonsLogisticsMovementAITest.cpp
+	nullkiller2/EspritDeCorpsArmySelectionTest.cpp
+	nullkiller2/Goals/ExploreNeighbourTileTest.cpp
+	nullkiller2/Helpers/AIStatusRequestBarrierTest.cpp
+	nullkiller2/NewHorizonsAdventureSpellUnlockAITest.cpp
+	nullkiller2/NewHorizonsElementalDwellingPriorityTest.cpp
+	nullkiller2/NewHorizonsEstatesIncomeAITest.cpp
+	nullkiller2/NewHorizonsExternalMusterAITest.cpp
+	nullkiller2/NewHorizonsPortalRecruitmentTest.cpp
+	nullkiller2/NewHorizonsScholarValueAITest.cpp
+	nullkiller2/NewHorizonsTeachingMeetingAITest.cpp
+	nullkiller2/Pathfinding/AdventureSpellDailyPathfindingTest.cpp
+	nullkiller2/WellConnectedAITest.cpp
+	server/AcademyAdventureSpecialtyTest.cpp
+	server/AlmsOfTheFaithfulTest.cpp
+	server/NewHorizonsAcademicStudyTest.cpp
+	server/NewHorizonsEconomyTest.cpp
+	server/NewHorizonsEstatesFinancierTest.cpp
+	server/NewHorizonsEstatesLandSurveyorTest.cpp
+	server/NewHorizonsEstatesMercenaryTest.cpp
+	server/NewHorizonsLearningFieldStudyTest.cpp
+	server/battles/CommandProgressionIntegrationTest.cpp
+	server/battles/ConsecratedArmsChoiceTest.cpp
+	server/battles/ConsecratedArmsOrderTest.cpp
+	server/battles/MetamagicDoubleCastTest.cpp
+	server/battles/NewHorizonsBloodrageDeathPerksTest.cpp
+	server/battles/NewHorizonsCrownAndAltarTest.cpp
+	server/battles/NewHorizonsElementalConvergenceTest.cpp
+	server/battles/NewHorizonsEvasiveShroudTest.cpp
+	server/battles/NewHorizonsMassRegenerationTest.cpp
+	server/battles/NewHorizonsMassSlowTest.cpp
+	server/battles/NewHorizonsMasterGunnerTest.cpp
+	server/battles/NewHorizonsMasteryTest.cpp
+	server/battles/NewHorizonsMetamagicCompletionTest.cpp
+	server/battles/NewHorizonsMoraleActivationProtocolTest.cpp
+	server/battles/NewHorizonsPurifyTest.cpp
+	server/battles/NewHorizonsRetainedSpecialtyArtTest.cpp
+	server/battles/NewHorizonsSanctuaryKeeperTest.cpp
+	server/battles/NewHorizonsSharedPurposeTest.cpp
+	server/battles/NewHorizonsTwistScriptedTest.cpp
+	server/battles/NewHorizonsUnbreakableTest.cpp
+	server/battles/SoulHarvestOptionalContentTest.cpp
+	server/battles/SylvanAmbushTest.cpp
+	server/queries/NewHorizonsGlyphsOfFearTest.cpp
+	spells/NewHorizonsMetamagicResolutionTest.cpp
+	spells/NewHorizonsVinesProjectionReceiptTest.cpp
+	spells/TargetConditionTest.cpp
+	spells/effects/DamageTest.cpp
+	spells/effects/OwnedBattleFormQueryTest.cpp
+	spells/effects/SacrificeTest.cpp
+	spells/effects/TimedTest.cpp
+	spells/targetConditions/HealthValueConditionTest.cpp
+	spells/targetConditions/ImmunityNegationConditionTest.cpp
+	spells/targetConditions/NormalSpellConditionTest.cpp
+	spells/targetConditions/ResistanceConditionTest.cpp
+)
+set(NH_TEST_UNITY_STANDALONE_vcmiservercommon
+	ArtifactPurchases.cpp
+)
+set(NH_TEST_UNITY_STANDALONE_Nullkiller2
+)

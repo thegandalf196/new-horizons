@@ -261,6 +261,7 @@ endif()
 
 vcmi_set_output_dir(vcmiservercommon "")
 enable_pch(vcmiservercommon)
+nh_enable_test_unity_build(vcmiservercommon)
 
 # Never define the test macro on the ordinary server archive or its PCH.
 # Direct OBJECT linkage supplies every flow symbol to the integration executable;

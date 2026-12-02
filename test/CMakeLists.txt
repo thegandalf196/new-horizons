@@ -1697,6 +1697,7 @@ if(ENABLE_NH_PERF_EXPERIMENTS)
 endif()
 
 add_executable(vcmitest ${test_SRCS} ${test_HEADERS} ${mock_HEADERS})
+nh_enable_test_unity_build(vcmitest)
 
 # The GUI-to-autofight owner is tested separately from the client application.
 # Link the shared facade, never a second copy of core or AI globals.
