@@ -14,8 +14,8 @@
 class JsonNode;
 
 /// Pure pixel steps for the faction Tents. They recolour the player's installed
-/// original First Aid Tent at load time; the recipe holds only our colours,
-/// placements and emblems, never original-derived pixels.
+/// original First Aid Tent at load time; the recipe holds only our colours and
+/// flag rows, never original-derived pixels.
 namespace supportTentArt
 {
 using RGB = std::array<int, 3>;
@@ -33,14 +33,6 @@ struct Pixels
 	const uint8_t * at(int x, int y) const { return &rgba[(static_cast<size_t>(y) * width + x) * 4]; }
 };
 
-struct Placement
-{
-	int left = 0;
-	int top = 0;
-	int width = 0;
-	int height = 0;
-};
-
 struct FlagRows
 {
 	int top = 0;
@@ -54,21 +46,15 @@ struct FactionRecipe
 	RGB clothMid{};
 	RGB clothLight{};
 	RGB trim{};
-	RGB flag{};
-	RGB inkLow{};
-	RGB inkHigh{};
+	RGB flag{}; // the banner colour; the banner keeps the original's folds and carries no symbol
 	bool keepIvoryCloth = false;
 	std::vector<RGB> panels; // optional vertical cloth panels (Conflux)
-	std::string emblem;      // our own emblem master, alpha coverage
 };
 
 struct Recipe
 {
-	std::array<Placement, 3> idlePlacements{};
 	std::array<FlagRows, 2> deathRows{};
-	std::array<Placement, 2> deathPlacements{};
 	std::vector<FlagRows> edgeOnRows; // death poses 2-5: flag fill only
-	double deathSlope = 0;
 	FlagRows standingRows{};
 
 	/// Throws std::runtime_error on malformed data.
@@ -82,13 +68,10 @@ RGB tint(const RGB & original, const FactionRecipe & faction);
 /// Conflux-style panel colour for a cloth pixel at relative position `u` (0..1) across the cloth.
 RGB panelColour(const RGB & original, const FactionRecipe & faction, double u);
 
-/// Alpha coverage of an emblem master resampled into the given box.
-std::vector<double> emblemCoverage(const Pixels & master, int width, int height, double slope);
-
-/// Paint the body: recolour cloth, add the optional Conflux panels and repaint the flag with the emblem.
+/// Paint the body: recolour cloth, add the optional Conflux panels and recolour the original banner (its folds
+/// and shading kept, its crest removed) in the faction's banner colour, with no symbol.
 /// `stock` is the original body (alpha > 0 marks it); `group`/`frame` select the pose.
 /// The result never covers a pixel outside the stock body, so shadow and transparent
 /// pixels keep their special meaning in the separate shadow layer.
-Pixels paintFrame(const Pixels & stock, const Recipe & recipe, const FactionRecipe & faction,
-	const std::optional<Pixels> & emblem, int group, int frame);
+Pixels paintFrame(const Pixels & stock, const Recipe & recipe, const FactionRecipe & faction, int group, int frame);
 }

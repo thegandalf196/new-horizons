@@ -114,15 +114,6 @@ RGB readRGB(const JsonNode & node, const char * what)
 	return result;
 }
 
-Placement readPlacement(const JsonNode & node)
-{
-	const auto & list = node.Vector();
-	if(list.size() != 4 || list[2].Integer() <= 0 || list[3].Integer() <= 0)
-		throw std::runtime_error("Support Tent recipe placement must be [left, top, width, height]");
-	return {static_cast<int>(list[0].Integer()), static_cast<int>(list[1].Integer()),
-		static_cast<int>(list[2].Integer()), static_cast<int>(list[3].Integer())};
-}
-
 FlagRows readRows(const JsonNode & node)
 {
 	FlagRows rows;
@@ -209,32 +200,8 @@ std::vector<double> flagLight(const Pixels & stock, const std::vector<uint8_t> &
 	return light;
 }
 
-Placement standingPlacement(const Pixels & stock, const std::vector<uint8_t> & area)
-{
-	int left = stock.width, top = stock.height, right = -1, bottom = -1;
-	int areaLeft = stock.width, areaTop = stock.height, areaRight = -1, areaBottom = -1;
-	for(int y = 0; y < stock.height; ++y)
-		for(int x = 0; x < stock.width; ++x)
-		{
-			if(!area[static_cast<size_t>(y) * stock.width + x])
-				continue;
-			areaLeft = std::min(areaLeft, x); areaTop = std::min(areaTop, y);
-			areaRight = std::max(areaRight, x); areaBottom = std::max(areaBottom, y);
-			const auto * p = stock.at(x, y);
-			const bool crest = p[0] - p[2] > 10 || luma(p) < 113;
-			if(crest && y >= 151 && y < 161 && x >= 192 && x < 205)
-			{
-				left = std::min(left, x); top = std::min(top, y);
-				right = std::max(right, x); bottom = std::max(bottom, y);
-			}
-		}
-	if(right < 0)
-		return {areaLeft + 3, areaTop + 2, std::min(11, areaRight + 1 - areaLeft - 5), std::min(9, areaBottom + 1 - areaTop - 2)};
-	return {left, top, std::max(6, std::min(right + 1 - left, 12)), std::max(7, std::min(bottom + 1 - top, 9))};
-}
-
-void paintFlag(Pixels & result, const Pixels & stock, const std::vector<uint8_t> & area,
-	const FactionRecipe & faction, const std::optional<Pixels> & emblem, const Placement & place, double slope)
+/// The original banner in the faction colour: its fold light (crest interpolated away) shades the plain colour.
+void paintFlag(Pixels & result, const Pixels & stock, const std::vector<uint8_t> & area, const FactionRecipe & faction)
 {
 	const auto light = flagLight(stock, area);
 	for(int y = 0; y < stock.height; ++y)
@@ -245,27 +212,6 @@ void paintFlag(Pixels & result, const Pixels & stock, const std::vector<uint8_t>
 				continue;
 			const double factor = 0.67 + 0.46 * std::clamp((light[i] - 125) / 130, 0.0, 1.0);
 			store(result.at(x, y), {faction.flag[0] * factor + 11, faction.flag[1] * factor + 11, faction.flag[2] * factor + 11});
-		}
-	if(!emblem || place.width <= 0 || place.height <= 0)
-		return;
-	const auto cover = emblemCoverage(*emblem, place.width, place.height, slope);
-	for(int yy = 0; yy < place.height; ++yy)
-		for(int xx = 0; xx < place.width; ++xx)
-		{
-			const double a = cover[static_cast<size_t>(yy) * place.width + xx];
-			const int x = place.left + xx;
-			const int y = place.top + yy;
-			if(a <= 0 || !result.contains(x, y) || !area[static_cast<size_t>(y) * stock.width + x])
-				continue;
-			const double field = std::clamp((light[static_cast<size_t>(y) * stock.width + x] - 130) / 125, 0.0, 1.0);
-			const double lit = (0.56 + 0.60 * field) * (0.98 - 0.27 * yy / std::max(place.height - 1, 1))
-				* (1.04 - 0.14 * xx / std::max(place.width - 1, 1));
-			const double k = std::clamp(lit - 0.14, 0.0, 1.0);
-			auto * p = result.at(x, y);
-			std::array<double, 3> blended{};
-			for(int c = 0; c < 3; ++c)
-				blended[c] = p[c] * (1 - a) + (faction.inkLow[c] + k * (faction.inkHigh[c] - faction.inkLow[c])) * a;
-			store(p, blended);
 		}
 }
 
@@ -451,44 +397,7 @@ RGB panelColour(const RGB & original, const FactionRecipe & faction, double u)
 	return {clampByte(dye[0]), clampByte(dye[1]), clampByte(dye[2])};
 }
 
-std::vector<double> emblemCoverage(const Pixels & master, int width, int height, double slope)
-{
-	std::vector<double> result(static_cast<size_t>(width) * height, 0);
-	int left = master.width, top = master.height, right = -1, bottom = -1;
-	for(int y = 0; y < master.height; ++y)
-		for(int x = 0; x < master.width; ++x)
-			if(master.at(x, y)[3] > 0)
-			{
-				left = std::min(left, x); top = std::min(top, y); right = std::max(right, x); bottom = std::max(bottom, y);
-			}
-	if(right < 0 || width <= 0 || height <= 0)
-		return result;
-	const double w = right - left + 1;
-	const double h = bottom - top + 1;
-	for(int y = 0; y < height; ++y)
-		for(int x = 0; x < width; ++x)
-		{
-			const double sx = slope != 0 ? x - slope * (y - (height - 1) / 2.0) : x;
-			const int x0 = std::max(0, static_cast<int>(std::floor(sx * w / width)));
-			const int x1 = std::min(static_cast<int>(w), static_cast<int>(std::ceil((sx + 1) * w / width)));
-			const int y0 = std::max(0, static_cast<int>(std::floor(y * h / height)));
-			const int y1 = std::min(static_cast<int>(h), static_cast<int>(std::ceil((y + 1) * h / height)));
-			double sum = 0;
-			int count = 0;
-			for(int yy = y0; yy < y1; ++yy)
-				for(int xx = x0; xx < x1; ++xx)
-				{
-					sum += master.at(left + xx, top + yy)[3] / 255.0;
-					++count;
-				}
-			const double average = count ? sum / count : 0;
-			result[static_cast<size_t>(y) * width + x] = std::clamp((average - 0.06) / 0.85, 0.0, 1.0);
-		}
-	return result;
-}
-
-Pixels paintFrame(const Pixels & stock, const Recipe & recipe, const FactionRecipe & faction,
-	const std::optional<Pixels> & emblem, int group, int frame)
+Pixels paintFrame(const Pixels & stock, const Recipe & recipe, const FactionRecipe & faction, int group, int frame)
 {
 	Pixels result = stock;
 	const bool panels = !faction.panels.empty();
@@ -516,14 +425,7 @@ Pixels paintFrame(const Pixels & stock, const Recipe & recipe, const FactionReci
 		fillEdgeOnFlag(result, stock, area, faction.flag);
 		return result;
 	}
-	Placement place;
-	if(group == 2)
-		place = recipe.idlePlacements[frame % recipe.idlePlacements.size()];
-	else if(dying)
-		place = recipe.deathPlacements[frame];
-	else
-		place = standingPlacement(stock, area);
-	paintFlag(result, stock, area, faction, emblem, place, dying && frame == 0 ? recipe.deathSlope : 0);
+	paintFlag(result, stock, area, faction);
 	clipToBody(result, stock);
 	return result;
 }
@@ -532,21 +434,14 @@ Recipe Recipe::fromJson(const JsonNode & config)
 {
 	Recipe recipe;
 	recipe.standingRows = readRows(config["standingFlag"]);
-	const auto & idle = config["idlePlacements"].Vector();
 	const auto & death = config["deathFlags"].Vector();
 	const auto & edgeOn = config["edgeOnDeathFlags"].Vector();
-	if(idle.size() != recipe.idlePlacements.size() || death.size() != recipe.deathRows.size() || edgeOn.size() != 4)
+	if(death.size() != recipe.deathRows.size() || edgeOn.size() != 4)
 		throw std::runtime_error("Support Tent recipe pose tables have the wrong size");
-	for(size_t i = 0; i < idle.size(); ++i)
-		recipe.idlePlacements[i] = readPlacement(idle[i]);
 	for(size_t i = 0; i < death.size(); ++i)
-	{
 		recipe.deathRows[i] = readRows(death[i]);
-		recipe.deathPlacements[i] = readPlacement(death[i]["emblem"]);
-	}
 	for(const auto & rows : edgeOn)
 		recipe.edgeOnRows.push_back(readRows(rows));
-	recipe.deathSlope = config["deathSlope"].Float();
 	return recipe;
 }
 
@@ -557,12 +452,9 @@ FactionRecipe Recipe::factionFromJson(const JsonNode & config)
 	faction.clothLight = readRGB(config["clothLight"], "clothLight");
 	faction.trim = readRGB(config["trim"], "trim");
 	faction.flag = readRGB(config["flag"], "flag");
-	faction.inkLow = readRGB(config["inkLow"], "inkLow");
-	faction.inkHigh = readRGB(config["inkHigh"], "inkHigh");
 	faction.keepIvoryCloth = config["keepIvoryCloth"].Bool();
 	for(const auto & panel : config["panels"].Vector())
 		faction.panels.push_back(readRGB(panel, "panels"));
-	faction.emblem = config["emblem"].String();
 	return faction;
 }
 }

@@ -8,7 +8,7 @@
 #include "SupportTentArt.h"
 
 /// Pure steps for the faction Tent icons, composed at load time from the player's
-/// installed original portraits; only our colours, polygon and emblems are data.
+/// installed original portraits and creature backgrounds; only our colours, polygon and framing are data.
 namespace supportTentIconArt
 {
 using supportTentArt::Pixels;
@@ -40,9 +40,9 @@ std::vector<uint8_t> tentSilhouette(const Pixels & tent, const Pixels & neutralB
 /// Recolour the Tent pixels (cloth, piping, Conflux panels) inside `mask`.
 void recolourTent(Pixels & image, const std::vector<uint8_t> & mask, const supportTentArt::FactionRecipe & faction);
 
-/// Paint the faction flag and emblem into the flag box (outermost pixels keep the stock pole edge).
-void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction,
-	const std::optional<Pixels> & emblem);
+/// Paint the plain faction banner into the flag box (outermost pixels keep the stock pole edge), with no symbol.
+/// With `folds` (the stock icon) only its banner pixels are recoloured, shaded by their stock folds.
+void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction, const Pixels * folds);
 
 /// Composite the recoloured Tent pixels over a finished backdrop; Tent pixels are never filled or blurred.
 Pixels composite(const Pixels & backdrop, const Pixels & tent, const std::vector<uint8_t> & mask);

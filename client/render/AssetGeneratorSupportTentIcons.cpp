@@ -196,7 +196,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentPortrait(const std::s
 	supportTentIconArt::recolourTent(tent, mask, palette->second);
 	// The Tent is composited last: no scenery fill ever touches its pixels.
 	auto result = supportTentIconArt::composite(*backdrop, tent, mask);
-	supportTentIconArt::paintIconFlag(result, recipe.portraitFlag, palette->second, loadPicture(palette->second.emblem));
+	supportTentIconArt::paintIconFlag(result, recipe.portraitFlag, palette->second, nullptr);
 	return copyPixels(result);
 }
 
@@ -210,6 +210,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentIcon(const std::strin
 	if(!recipe.valid || palette == recipe.factions.end())
 		return copyPixels(*icon);
 	// Like every other creature and artifact icon at these sizes, the Tent stays transparent-backed.
+	const Pixels stock = *icon;
 	std::vector<uint8_t> body(static_cast<size_t>(icon->width) * icon->height, 0);
 	if(small)
 	{
@@ -224,7 +225,6 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentIcon(const std::strin
 		supportTentIconArt::neutraliseCloth(*icon, body);
 	}
 	supportTentIconArt::recolourTent(*icon, body, palette->second);
-	supportTentIconArt::paintIconFlag(*icon, small ? recipe.smallFlag : recipe.inventoryFlag, palette->second,
-		loadPicture(palette->second.emblem));
+	supportTentIconArt::paintIconFlag(*icon, small ? recipe.smallFlag : recipe.inventoryFlag, palette->second, &stock);
 	return copyPixels(*icon);
 }

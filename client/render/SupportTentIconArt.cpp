@@ -276,38 +276,26 @@ void recolourTent(Pixels & image, const std::vector<uint8_t> & mask, const suppo
 	}
 }
 
-void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction,
-	const std::optional<Pixels> & emblem)
+void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction, const Pixels * folds)
 {
 	const int inner = box.width - 2, innerHeight = box.height - 2;
 	if(inner <= 0 || innerHeight <= 0)
 		return;
 	for(int y = 0; y < innerHeight; ++y)
 		for(int x = 0; x < inner; ++x)
-			if(image.contains(box.left + 1 + x, box.top + 1 + y))
-			{
-				auto * p = image.at(box.left + 1 + x, box.top + 1 + y);
-				p[0] = static_cast<uint8_t>(faction.flag[0]); p[1] = static_cast<uint8_t>(faction.flag[1]);
-				p[2] = static_cast<uint8_t>(faction.flag[2]); p[3] = 255;
-			}
-	if(!emblem)
-		return;
-	const auto cover = supportTentArt::emblemCoverage(*emblem, inner, innerHeight, 0);
-	for(int y = 0; y < innerHeight; ++y)
-		for(int x = 0; x < inner; ++x)
 		{
-			const double a = cover[static_cast<size_t>(y) * inner + x];
-			if(a <= 0 || !image.contains(box.left + 1 + x, box.top + 1 + y))
+			if(!image.contains(box.left + 1 + x, box.top + 1 + y))
 				continue;
-			const double lit = (0.56 + 0.60 * 0.78) * (0.98 - 0.27 * y / std::max(innerHeight - 1, 1))
-				* (1.04 - 0.14 * x / std::max(inner - 1, 1));
-			const double k = std::clamp(lit - 0.14, 0.0, 1.0);
 			auto * p = image.at(box.left + 1 + x, box.top + 1 + y);
+			const uint8_t * f = folds && folds->contains(box.left + 1 + x, box.top + 1 + y) ? folds->at(box.left + 1 + x, box.top + 1 + y) : nullptr;
+			if(folds && (!f || f[3] == 0))
+				continue;
+			// On an icon's own banner its stock folds shade the colour, as on the battle banner; elsewhere it is plain.
+			const double light = f ? 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2] : 0;
+			const double factor = f ? 0.67 + 0.46 * std::clamp((light - 125) / 130, 0.0, 1.0) : 1.0;
 			for(int c = 0; c < 3; ++c)
-			{
-				const double ink = faction.inkLow[c] + k * (faction.inkHigh[c] - faction.inkLow[c]);
-				p[c] = static_cast<uint8_t>(std::clamp(std::lround(p[c] * (1 - a) + ink * a), 0L, 255L));
-			}
+				p[c] = static_cast<uint8_t>(std::clamp(std::lround(faction.flag[c] * factor + (f ? 11 : 0)), 0L, 255L));
+			p[3] = 255;
 		}
 }
 

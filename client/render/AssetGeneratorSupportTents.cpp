@@ -171,20 +171,6 @@ std::optional<supportTentArt::IndexedFrame> loadTentFrame(int group, int frame)
 		return std::nullopt;
 	}
 }
-
-std::optional<supportTentArt::Pixels> loadEmblem(const std::string & path)
-{
-	const ImagePath emblem = ImagePath::builtin(path);
-	const auto * resources = CResourceHandler::get();
-	if(path.empty() || !(resources->existsResource(emblem.addPrefix("SPRITES/")) || resources->existsResource(emblem)))
-		return std::nullopt;
-	ImageLocator locator(emblem, EImageBlitMode::SIMPLE);
-	locator.scalingFactor = 1;
-	const auto image = ENGINE->renderHandler().loadImage(locator);
-	if(!image)
-		return std::nullopt;
-	return AssetGenerator::readPixels(image);
-}
 }
 
 void AssetGenerator::registerSupportTentAssets()
@@ -238,8 +224,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentFrame(const std::stri
 	const auto recipe = loaded.factions.find(faction);
 	if(!loaded.recipe || recipe == loaded.factions.end())
 		return copyPixels(stock);
-	return copyPixels(supportTentArt::paintFrame(stock, *loaded.recipe, recipe->second,
-		loadEmblem(recipe->second.emblem), group, frame));
+	return copyPixels(supportTentArt::paintFrame(stock, *loaded.recipe, recipe->second, group, frame));
 }
 
 AssetGenerator::CanvasPtr AssetGenerator::copyPixels(const supportTentArt::Pixels & pixels) const

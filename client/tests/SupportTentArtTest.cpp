@@ -37,8 +37,6 @@ supportTentArt::FactionRecipe necropolis()
 	faction.clothLight = {113, 118, 122};
 	faction.trim = {120, 104, 78};
 	faction.flag = {37, 40, 42};
-	faction.inkLow = {102, 99, 87};
-	faction.inkHigh = {223, 217, 190};
 	return faction;
 }
 
@@ -46,9 +44,7 @@ supportTentArt::Recipe recipe()
 {
 	supportTentArt::Recipe result;
 	result.standingRows = {2, 6, 2, {{2, 9}, {5, 9}}};
-	result.idlePlacements = {{{3, 2, 4, 3}, {3, 2, 4, 3}, {3, 2, 4, 3}}};
 	result.deathRows = {{{2, 6, 2, {{2, 9}}}, {2, 6, 2, {{2, 9}}}}};
-	result.deathPlacements = {{{3, 2, 4, 3}, {3, 2, 4, 3}}};
 	for(int i = 0; i < 4; ++i)
 		result.edgeOnRows.push_back({2, 6, 2, {{2, 9}}});
 	return result;
@@ -70,22 +66,6 @@ void checkTint()
 	require(supportTentArt::tint({200, 200, 190}, ivory) == supportTentArt::RGB({200, 200, 190}), "ivory cloth can be kept");
 }
 
-void checkCoverage()
-{
-	supportTentArt::Pixels master(8, 8);
-	for(int y = 2; y < 6; ++y)
-		for(int x = 2; x < 6; ++x)
-			master.at(x, y)[3] = 255;
-	const auto cover = supportTentArt::emblemCoverage(master, 4, 4, 0);
-	require(cover.size() == 16, "coverage has the requested box");
-	bool full = true;
-	for(double value : cover)
-		full = full && value > 0.99;
-	require(full, "a solid emblem covers its whole box after cropping to its bounds");
-	require(supportTentArt::emblemCoverage(supportTentArt::Pixels(4, 4), 3, 3, 0) == std::vector<double>(9, 0.0),
-		"an empty master covers nothing");
-}
-
 void checkFrame()
 {
 	supportTentArt::Pixels stock(12, 10);
@@ -96,20 +76,21 @@ void checkFrame()
 			p[0] = p[1] = p[2] = 200;
 			p[3] = (x == 11) ? 0 : 255;
 		}
-	supportTentArt::Pixels emblem(4, 4);
-	for(int y = 0; y < 4; ++y)
-		for(int x = 0; x < 4; ++x)
-			emblem.at(x, y)[3] = 255;
+	// A dark crest on the original banner: the recoloured banner keeps the folds but shows no symbol.
+	for(int y = 3; y < 5; ++y)
+		for(int x = 4; x < 7; ++x)
+		{
+			auto * p = stock.at(x, y);
+			p[0] = 120; p[1] = 20; p[2] = 20;
+		}
 	const auto faction = necropolis();
-	const auto painted = supportTentArt::paintFrame(stock, recipe(), faction, emblem, 2, 0);
+	const auto painted = supportTentArt::paintFrame(stock, recipe(), faction, 2, 0);
 	require(painted.at(11, 3)[3] == 0, "transparent pixels stay transparent");
 	require(painted.at(0, 0)[0] != 200, "body cloth outside the flag is recoloured");
 	const auto * flag = painted.at(8, 4);
 	require(flag[0] < 100 && flag[2] < 100, "the flag area takes the dark faction flag colour");
-	const auto * ink = painted.at(4, 3);
-	require(ink[0] > flag[0], "the emblem is lighter than the flag cloth");
-	const auto plain = supportTentArt::paintFrame(stock, recipe(), faction, std::nullopt, 2, 0);
-	require(plain.at(4, 3)[0] == plain.at(8, 4)[0] || plain.at(4, 3)[0] < 100, "no emblem leaves only the flag fill");
+	const auto * crest = painted.at(5, 3);
+	require(crest[0] == flag[0] && crest[1] == flag[1] && crest[2] == flag[2], "no symbol: the old crest becomes plain banner cloth");
 }
 
 void checkSpecialIndices()
@@ -143,13 +124,9 @@ void checkSpecialIndices()
 			p[0] = p[1] = p[2] = 200;
 			p[3] = (x + y) % 3 == 0 ? 0 : 255;
 		}
-	supportTentArt::Pixels emblem(4, 4);
-	for(int y = 0; y < 4; ++y)
-		for(int x = 0; x < 4; ++x)
-			emblem.at(x, y)[3] = 255;
 	for(const int group : {2, 3, 4})
 	{
-		const auto painted = supportTentArt::paintFrame(stock, recipe(), necropolis(), emblem, group, 0);
+		const auto painted = supportTentArt::paintFrame(stock, recipe(), necropolis(), group, 0);
 		for(int y = 0; y < 10; ++y)
 			for(int x = 0; x < 12; ++x)
 				if(stock.at(x, y)[3] == 0)
@@ -255,7 +232,8 @@ void checkShippedRecipe(const char * path)
 	for(const char * faction : {"castle", "rampart", "tower", "inferno", "necropolis", "dungeon", "stronghold", "fortress", "conflux"})
 	{
 		const auto value = supportTentArt::Recipe::factionFromJson(config["factions"][faction]);
-		require(!value.emblem.empty(), std::string("emblem bound for ") + faction);
+		require(config["factions"][faction]["emblem"].isNull() && config["factions"][faction]["inkHigh"].isNull(),
+			std::string("no banner symbol for ") + faction);
 		require(value.panels.empty() == (std::string(faction) != "conflux"), std::string("only Conflux has panels: ") + faction);
 		// Every pose of every faction keeps transparent and shadow pixels outside the painted body.
 		supportTentArt::Pixels stock(300, 300);
@@ -268,13 +246,10 @@ void checkShippedRecipe(const char * path)
 				p[2] = static_cast<uint8_t>(p[0] - 25);
 				p[3] = (x * 3 + y * 5) % 7 == 0 ? 0 : 255;
 			}
-		supportTentArt::Pixels mark(16, 16);
-		for(auto & channel : mark.rgba)
-			channel = 255;
 		for(const auto & [group, frames] : {std::pair{2, 6}, std::pair{3, 9}, std::pair{4, 9}, std::pair{5, 6}})
 			for(int frame = 0; frame < frames; ++frame)
 			{
-				const auto painted = supportTentArt::paintFrame(stock, parsed, value, mark, group, frame);
+				const auto painted = supportTentArt::paintFrame(stock, parsed, value, group, frame);
 				bool outside = false;
 				for(int y = 0; y < stock.height && !outside; ++y)
 					for(int x = 0; x < stock.width; ++x)
@@ -310,7 +285,6 @@ int main(int argc, char ** argv)
 {
 	checkRequiredAnimationGroups();
 	checkTint();
-	checkCoverage();
 	checkFrame();
 	checkSpecialIndices();
 	checkIconSilhouette();
