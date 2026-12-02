@@ -22888,15 +22888,6 @@
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "427888d0b126cceea4acc1086fdfbbae5c371ac81aacbd89163b95c9547820d5"
     },
-    "client/render/SupportTentArt.cpp": {
-      "lines": 568,
-      "sha256": "f0474b62b4123eb2f6b5fa22d7c8aeaf191c48aed5088d483d9759c2da9bd09a",
-      "kind": "exception",
-      "review": "CLAUDE-BETA12-TENT-V2-20261201",
-      "rationale": "Faction Tent v2 shadow and icon fixes: the palette-index frame layer split and body clip live in the new SupportTentFrameLayers unit; SupportTentArt.cpp gains only its include and one clip call, and the client registry adds the new unit's source and header. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
-      "deferral": "Further growth must extract a cohesive owner first."
-    },
     "client/render/SupportTentArt.cpp::supportTentArt::void paintPanels(Pixels & result, const Pixels & stock, const FactionRecipe & faction, int flagBottom)#1": {
       "lines": 100,
       "sha256": "4a189d1a512b1b8998797c1922a1cde0591af2515613a3ccbb879eb8f6647442",
