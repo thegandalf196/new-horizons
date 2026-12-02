@@ -24365,17 +24365,18 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2358,
-      "sha256": "e35ce869b232fa1c2f1c20afa6a443406526978e0bfe5567ff622b4042afe4f3",
+      "lines": 2360,
+      "sha256": "2ade661f2c31d2bfdbb605f52cc8131b73d7cbd68a15df365edc6651c2809d57",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
+      "review": "CLAUDE-STALEMATE-20261201",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-CART-STORES-20261201",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
       "kind": "legacy",
@@ -24576,13 +24577,14 @@
       "inherited_deferral": "Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Current setupBattle-specific obligation (the inherited specialty-init wording above is retained, not used as the rationale for this battle boundary): gameplay_engineer must extract the next touched captured faction battle-start configuration stage behind explicit hero, side and captured-policy inputs before further substantive setup expansion. Keep native startup ordering, absent-policy fallback, side independence, obstacle/placement RNG and exact initialized faction-state characterization; the helper must not own stack placement or world mutation. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit."
     },
     "lib/battle/BattleInfo.h": {
-      "lines": 1476,
-      "sha256": "88b84b5cf20603b86988ca70e48cf478f742def018e8ebef80185462ff8200b5",
+      "lines": 1483,
+      "sha256": "f2a3d5c4ebb95acbb54a90fd0eac8169aea0cfe4e5d88d279c9a928436ada8eb",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "CLAUDE-STALEMATE-20261201",
       "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected persistence growth extract the contiguous activation serial, pending readiness and active actor codec with explicit Handler/state references; preserve exact 1174/1176 order, unsupported prefixes, pending snapshot, replay and old-default tests. Existing narrower obligations remain binding.\n\nEngine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected persistence growth extract the contiguous activation serial, pending readiness and active actor codec with explicit Handler/state references; preserve exact 1174/1176 order, unsupported prefixes, pending snapshot, replay and old-default tests. Existing narrower obligations remain binding.\n\nEngine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/battle/BattleInfo.h::BattleInfo::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -24595,14 +24597,14 @@
       "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected persistence growth extract the contiguous activation serial, pending readiness and active actor codec with explicit Handler/state references; preserve exact 1174/1176 order, unsupported prefixes, pending snapshot, replay and old-default tests. Existing narrower obligations remain binding.",
       "inherited_deferral": "Next substantive persistence expansion should extract a cohesive current passive-combat serialization group with explicit Handler/state refs; preserve exact ordered layout, current1156 validation, branch state and type IDs. No historical adapter matrix required.\nBefore further side/battle codec growth, extract the next ordered nonwriting side-policy validation traversal. Preserve contiguous fields, unsupported absence/refusal and active-battle/owned-branch roundtrip; exact current serializer bound only. Prior stricter obligations remain in inherited_deferral, where present.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 617,
+      "lines": 621,
       "owner": "Engine engineer",
-      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
       "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "review": "CLAUDE-STALEMATE-20261201",
       "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "30cfbb9f0643e65c84bd2135c978ca377dfe04adb16626fe59ad32a19c618640",
+      "sha256": "b01ad1ba09b809ac9b258e046867a71ac37b248a006945e2c94f256007f99761",
       "previous_review_record": {
         "completed_p_predecessor": {
           "kind": "legacy",
@@ -24622,7 +24624,8 @@
         "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
         "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
         "sha256": "cfaa8dc26aba99b26477ced4833de832f8d45be48281882cf67148d9e1c0b8e0"
-      }
+      },
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/battle/BattleMeleeApproachQueries.cpp::BattleHex CBattleInfoCallback::ordinaryMeleeAttackSource(const battle::Unit * attacker, const BattleHex & target, const BattleHex::EDir & direction, bool allowLongWeapon) const#1": {
       "kind": "review",
@@ -25949,17 +25952,18 @@
       "sha256": "5b49a7ff2d4b8ae1750fecda2dd74cc753f8c985600187dc543e3d50f8d8368b"
     },
     "lib/gameState/GameStatePackVisitor.cpp": {
-      "lines": 3727,
-      "sha256": "94fbb1aea516fce0abb1389f6bf19162508a8aa2798b077d3b846344f8e1f792",
+      "lines": 3734,
+      "sha256": "d9733a737b82a3f696a6a3ceeaf3bb6c5517371337daf6a3aed622f18b4bf9d4",
       "kind": "exception",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "CLAUDE-STALEMATE-20261201",
       "rationale": "Extracts state-only unit packets to BattleUnitPackVisitor and shares Cart death candidate collection. The compound event defers nested harvest until all damage states are committed, preserving other aftermath ordering. Daily mana delegates to its focused owner. This record covers the measured current source only.",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/gameState/GameStatePackVisitor.cpp::void BattleStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderStateChanged & pack)#1": {
       "kind": "legacy",
@@ -26984,14 +26988,15 @@
       },
       "deferral": "Future substantive pack-dispatch expansion should use existing typed visitor owners; preserve numeric registration slots and current schema validation. Current exact Command/Authority scope: Engine: split only the Command registration/source/visitTyped subgroup into a focused registry owner on the next edit; preserve IDs310-313, no duplicate/omitted registration, same source-target linkage and dispatch order. Exception is exact current bytes/size only; build/native acceptance remains pending.",
       "kind": "exception",
-      "lines": 1401,
+      "lines": 1405,
       "owner": "engine_engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
+      "review": "CLAUDE-STALEMATE-20261201",
       "review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "ca4c1debffc603b71a92e0607c597d5460949df2f5db0463ff95b46911460b61"
+      "sha256": "684f221df3e22bd7c89e6f909010878b40dd26b10df4d61416a9eeef94692e9f",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/networkPacks/PacksForClient.h": {
       "completed_p_predecessor": {
@@ -27014,13 +27019,14 @@
       "sha256": "ba72fc52656ecaa1539b846946cefd027a3eb40c4cb16eabee3f80034b3bcbac"
     },
     "lib/networkPacks/PacksForClientBattle.h": {
-      "lines": 2390,
-      "sha256": "c2106b81ed041bce4439f1ef20222bda3e0808ad7bfa9c053b6592db450ae5d9",
+      "lines": 2403,
+      "sha256": "e735996829530020fd4a9cb0c85d41ebda3474024eecdbe8bda046b2bf0504de",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "CLAUDE-STALEMATE-20261201",
       "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "deferral": "Engine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected packet-family growth extract the bounded BattleSetActiveStack schema/admission family with complete consumer/includes/type registration review; preserve current/older packet bytes, prefix refusal and stale/duplicate/actor readiness rejection. Existing BattleStart and other narrower obligations remain binding.\n\nEngine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Engine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected packet-family growth extract the bounded BattleSetActiveStack schema/admission family with complete consumer/includes/type registration review; preserve current/older packet bytes, prefix refusal and stale/duplicate/actor readiness rejection. Existing BattleStart and other narrower obligations remain binding.\n\nEngine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/networkPacks/PacksForClientBattle.h::BattleAttack::void serialize(Handler & h)#1": {
       "deferral": "Engine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -27712,15 +27718,16 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 717,
-      "sha256": "225d152cdf7c43631cc4ae2ad126cf5e4964149efc68ad2e6a8e1b50ea13b8b4",
+      "lines": 720,
+      "sha256": "54d59c44af40b4ba64732724d9f96f8604777450e4164ae452a409f019780289",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
+      "review": "CLAUDE-STALEMATE-20261201",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-CART-STORES-20261201",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/serializer/JsonSerializeFormat.h": {
       "kind": "legacy",
@@ -27741,15 +27748,16 @@
       },
       "deferral": "Engine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "kind": "exception",
-      "lines": 310,
+      "lines": 311,
       "owner": "Engine engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "rationale": "Registers the new Cart state packet at the next stable type ordinal. This record covers the measured current source only.\n\nCLAUDE-CART-STORES-20261201: Registers SetCartStores at the next stable type ordinal (320). Exact measured unit only; no future growth credit.",
-      "review": "CLAUDE-CART-STORES-20261201",
+      "review": "CLAUDE-STALEMATE-20261201",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "277b852b1ec4c4c955bb0075210261eb86e40b3726977e685063712af75f6bcc",
-      "inherited_deferral": "Keep the mechanical numeric registration table stable; never reuse retired slots in this change, and verify current serialization/type registration with final composed engine. Current exact Command/Authority scope: Engine: extract the append-only Command registration subgroup behind a typed template helper preserving exact IDs/order; require no duplicate IDs and current/historical codec checks before any later registry growth."
+      "sha256": "d73dcefc6092acd2ae4000f2f9be2980fcae9acb5fe07519144351a53c39a04f",
+      "inherited_deferral": "Keep the mechanical numeric registration table stable; never reuse retired slots in this change, and verify current serialization/type registration with final composed engine. Current exact Command/Authority scope: Engine: extract the append-only Command registration subgroup behind a typed template helper preserving exact IDs/order; require no duplicate IDs and current/historical codec checks before any later registry growth.",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/spells/BattleSpellMechanics.cpp": {
       "lines": 2642,
@@ -29198,13 +29206,14 @@
       "sha256": "687b128f28caddc4e4c373d03cd19bea3a97fb49f5999f752677c6b6d04a35a6"
     },
     "server/battles/BattleFlowProcessor.cpp": {
-      "lines": 2362,
-      "sha256": "1516593fd8cf7da1655744a0037e5d4823289cdd07cb511d80dc4d819defd35c",
+      "lines": 2366,
+      "sha256": "c4e07c5196769dce65fb69535d2b3b67c2d833defb59f25862d22cf75f2216a9",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
+      "review": "CLAUDE-STALEMATE-20261201",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected queue growth move queue activation selection and post-effect actor reacquisition into a focused BattleQueueActivation translation unit using the existing method; preserve normal/Wait/morale/reduced, stun/frozen and lethal start-effect order. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected queue growth move queue activation selection and post-effect actor reacquisition into a focused BattleQueueActivation translation unit using the existing method; preserve normal/Wait/morale/reduced, stun/frozen and lethal start-effect order. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "server/battles/BattleFlowProcessor.cpp::bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & battle, const CStack * next)#1": {
       "kind": "legacy",
