@@ -25,8 +25,9 @@ struct FlagBox
 /// `support` receives the share of portraits agreeing with each consensus pixel.
 Pixels consensusBackdrop(const std::vector<Pixels> & portraits, std::vector<double> & support);
 
-/// Bilinear resample of `source` by `scale`, cropped to the box at (x, y).
-Pixels scaledCrop(const Pixels & source, double scale, int x, int y, int width, int height);
+/// The stock picture scaled once by `scale` and cropped to width x height at (left, top) of the scaled picture:
+/// bilinear when enlarging, area-averaged when reducing. Every pixel comes from the picture alone.
+Pixels framedCrop(const Pixels & source, double scale, int left, int top, int width, int height);
 
 /// Continue each row's scenery across masked runs by mirroring the nearest unmasked side.
 void mirrorFill(Pixels & image, const std::vector<uint8_t> & fill);

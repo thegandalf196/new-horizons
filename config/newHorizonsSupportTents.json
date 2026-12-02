@@ -661,10 +661,7 @@
    35,
    30
   ],
-  "portraitBackdrops": {
-   "tower": "NH_academy_creature_portrait_backdrop.png"
-  },
-  "sceneryAlignment": {
+  "portraitBackdropFraming": {
    "castle": [
     1.5,
     68,
@@ -674,6 +671,11 @@
     1.08,
     0,
     8
+   ],
+   "tower": [
+    0.58,
+    0,
+    6
    ],
    "inferno": [
     1.6,

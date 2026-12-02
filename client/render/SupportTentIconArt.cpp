@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace supportTentIconArt
 {
@@ -134,26 +135,52 @@ Pixels consensusBackdrop(const std::vector<Pixels> & portraits, std::vector<doub
 	return result;
 }
 
-Pixels scaledCrop(const Pixels & source, double scale, int x, int y, int width, int height)
+Pixels framedCrop(const Pixels & source, double scale, int left, int top, int width, int height)
 {
 	Pixels result(width, height);
 	if(scale <= 0 || source.width <= 0 || source.height <= 0)
-		return result;
-	for(int yy = 0; yy < height; ++yy)
-		for(int xx = 0; xx < width; ++xx)
+		return Pixels();
+	for(int y = 0; y < height; ++y)
+		for(int x = 0; x < width; ++x)
 		{
-			const double sx = std::clamp((x + xx + 0.5) / scale - 0.5, 0.0, source.width - 1.0);
-			const double sy = std::clamp((y + yy + 0.5) / scale - 0.5, 0.0, source.height - 1.0);
-			const int x0 = static_cast<int>(sx), y0 = static_cast<int>(sy);
-			const int x1 = std::min(x0 + 1, source.width - 1), y1 = std::min(y0 + 1, source.height - 1);
-			const double fx = sx - x0, fy = sy - y0;
-			auto * out = result.at(xx, yy);
-			for(int c = 0; c < 4; ++c)
+			std::array<double, 4> sum{};
+			double weight = 0;
+			if(scale >= 1)
 			{
-				const double top = source.at(x0, y0)[c] * (1 - fx) + source.at(x1, y0)[c] * fx;
-				const double bottom = source.at(x0, y1)[c] * (1 - fx) + source.at(x1, y1)[c] * fx;
-				out[c] = static_cast<uint8_t>(std::clamp(std::lround(top * (1 - fy) + bottom * fy), 0L, 255L));
+				// Enlarging: bilinear between the four nearest stock pixels.
+				const double sx = std::clamp((left + x + 0.5) / scale - 0.5, 0.0, source.width - 1.0);
+				const double sy = std::clamp((top + y + 0.5) / scale - 0.5, 0.0, source.height - 1.0);
+				const int x0 = static_cast<int>(sx), y0 = static_cast<int>(sy);
+				const int x1 = std::min(x0 + 1, source.width - 1), y1 = std::min(y0 + 1, source.height - 1);
+				const double fx = sx - x0, fy = sy - y0;
+				for(const auto & [px, py, w] : {std::tuple{x0, y0, (1 - fx) * (1 - fy)}, std::tuple{x1, y0, fx * (1 - fy)},
+						std::tuple{x0, y1, (1 - fx) * fy}, std::tuple{x1, y1, fx * fy}})
+				{
+					for(int c = 0; c < 4; ++c)
+						sum[c] += source.at(px, py)[c] * w;
+					weight += w;
+				}
 			}
+			else
+			{
+				// Reducing: the area average of the stock pixels under this output pixel.
+				const double sx0 = (left + x) / scale, sx1 = (left + x + 1) / scale;
+				const double sy0 = (top + y) / scale, sy1 = (top + y + 1) / scale;
+				for(int py = static_cast<int>(sy0); py < static_cast<int>(std::ceil(sy1)); ++py)
+					for(int px = static_cast<int>(sx0); px < static_cast<int>(std::ceil(sx1)); ++px)
+					{
+						const double w = (std::min<double>(px + 1, sx1) - std::max<double>(px, sx0)) * (std::min<double>(py + 1, sy1) - std::max<double>(py, sy0));
+						if(w <= 0)
+							continue;
+						const auto * p = source.at(std::clamp(px, 0, source.width - 1), std::clamp(py, 0, source.height - 1));
+						for(int c = 0; c < 4; ++c)
+							sum[c] += p[c] * w;
+						weight += w;
+					}
+			}
+			auto * out = result.at(x, y);
+			for(int c = 0; c < 4; ++c)
+				out[c] = static_cast<uint8_t>(std::clamp(std::lround(weight > 0 ? sum[c] / weight : 0), 0L, 255L));
 		}
 	return result;
 }

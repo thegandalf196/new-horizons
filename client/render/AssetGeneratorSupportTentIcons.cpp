@@ -36,8 +36,7 @@ struct IconRecipe
 	FlagBox smallFlag;
 	FlagBox inventoryFlag;
 	std::array<int, 2> inventoryTentSeed{};
-	std::map<std::string, std::string> portraitBackdrops; // faction -> our own backdrop image
-	std::map<std::string, std::array<double, 3>> sceneryAlignment; // faction -> creature background scale, x, y
+	std::map<std::string, std::array<double, 3>> backdropFraming; // faction -> scale, left, top of its creature background
 	std::map<std::string, supportTentArt::FactionRecipe> factions;
 	bool valid = false;
 };
@@ -73,10 +72,13 @@ const IconRecipe & iconRecipe()
 			if(seed.size() != 2)
 				throw std::runtime_error("Support Tent inventory seed must be [x, y]");
 			recipe.inventoryTentSeed = {static_cast<int>(seed[0].Integer()), static_cast<int>(seed[1].Integer())};
-			for(const auto & [faction, image] : icons["portraitBackdrops"].Struct())
-				recipe.portraitBackdrops[faction] = image.String();
-			for(const auto & [faction, node] : icons["sceneryAlignment"].Struct())
-				recipe.sceneryAlignment[faction] = {node.Vector().at(0).Float(), node.Vector().at(1).Float(), node.Vector().at(2).Float()};
+			for(const auto & [faction, node] : icons["portraitBackdropFraming"].Struct())
+			{
+				const auto & framing = node.Vector();
+				if(framing.size() != 3 || framing[0].Float() <= 0)
+					throw std::runtime_error("Support Tent portrait backdrop framing must be [scale > 0, left, top]");
+				recipe.backdropFraming[faction] = {framing[0].Float(), framing[1].Float(), framing[2].Float()};
+			}
 			for(const auto & [faction, node] : config["factions"].Struct())
 				recipe.factions[faction] = supportTentArt::Recipe::factionFromJson(node);
 			recipe.valid = true;
@@ -122,15 +124,15 @@ std::optional<Pixels> loadPicture(const std::string & path)
 	return AssetGenerator::readPixels(loaded);
 }
 
-/// Scenery shared by one faction's ordinary creature portraits; contested pixels come from the
-/// faction's clean creature background at the recipe alignment, else from the neighbouring scenery.
-std::optional<Pixels> factionScenery(FactionID faction, const Point & size, const std::optional<std::array<double, 3>> & alignment)
+/// Scenery shared by the neutral creature portraits, including the original Tent's: only used to tell the Tent
+/// from its own backdrop in the stock portrait, never shown.
+std::optional<Pixels> neutralScenery(const Point & size)
 {
 	std::vector<Pixels> portraits;
 	LIBRARY->creatures()->forEach([&](const Creature * creature, bool &)
 	{
 		const auto * full = dynamic_cast<const CCreature *>(creature);
-		if(!full || full->special || creature->getFactionID() != faction)
+		if(!full || full->special || creature->getFactionID() != FactionID::NEUTRAL)
 			return;
 		if(auto portrait = loadDefFrame("TWCRPORT", creature->getIconIndex()); portrait && portrait->width == size.x && portrait->height == size.y)
 			portraits.push_back(std::move(*portrait));
@@ -142,20 +144,23 @@ std::optional<Pixels> factionScenery(FactionID faction, const Point & size, cons
 	std::vector<uint8_t> contested(support.size(), 0);
 	for(size_t i = 0; i < support.size(); ++i)
 		contested[i] = support[i] < CONTESTED_SCENERY;
-	const CFaction * full = faction.getNum() >= 0 ? faction.toFaction() : nullptr;
-	std::optional<Pixels> clean = (alignment && full) ? loadPicture(full->creatureBg130.getOriginalName()) : std::nullopt;
-	if(!clean)
-	{
-		supportTentIconArt::mirrorFill(scenery, contested);
-		return scenery;
-	}
-	const auto aligned = supportTentIconArt::scaledCrop(*clean, (*alignment)[0], static_cast<int>((*alignment)[1]),
-		static_cast<int>((*alignment)[2]), size.x, size.y);
-	for(int y = 0; y < size.y; ++y)
-		for(int x = 0; x < size.x; ++x)
-			if(contested[static_cast<size_t>(y) * size.x + x])
-				std::copy_n(aligned.at(x, y), 3, scenery.at(x, y));
+	supportTentIconArt::mirrorFill(scenery, contested);
 	return scenery;
+}
+
+/// The faction's own stock creature background (the creature window's), scaled and cropped once to the portrait,
+/// framed like the faction's creature portraits frame the same scene.
+std::optional<Pixels> stockBackdrop(FactionID faction, const Point & size, const std::array<double, 3> & framing)
+{
+	if(faction.getNum() < 0)
+		return std::nullopt;
+	const auto picture = loadPicture(faction.toFaction()->creatureBg130.getOriginalName());
+	if(!picture)
+		return std::nullopt;
+	auto crop = supportTentIconArt::framedCrop(*picture, framing[0], static_cast<int>(framing[1]), static_cast<int>(framing[2]), size.x, size.y);
+	if(crop.width != size.x || crop.height != size.y)
+		return std::nullopt;
+	return crop;
 }
 
 FactionID factionNamed(const std::string & name)
@@ -179,17 +184,11 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentPortrait(const std::s
 	if(!recipe.valid || palette == recipe.factions.end())
 		return copyPixels(*plain);
 	const Point size(plain->width, plain->height);
-	const auto neutral = factionScenery(FactionID::NEUTRAL, size, std::nullopt);
-	std::optional<Pixels> backdrop;
-	if(const auto own = recipe.portraitBackdrops.find(faction); own != recipe.portraitBackdrops.end())
-		backdrop = loadPicture(own->second);
-	else
-	{
-		const auto alignment = recipe.sceneryAlignment.find(faction);
-		backdrop = factionScenery(factionNamed(faction), size, alignment == recipe.sceneryAlignment.end()
-			? std::nullopt : std::optional<std::array<double, 3>>(alignment->second));
-	}
-	if(!neutral || !backdrop || backdrop->width != size.x || backdrop->height != size.y)
+	const auto neutral = neutralScenery(size);
+	const auto framing = recipe.backdropFraming.find(faction);
+	// The backdrop is the faction's stock creature background alone; no scenery is rebuilt or invented.
+	const auto backdrop = framing == recipe.backdropFraming.end() ? std::nullopt : stockBackdrop(factionNamed(faction), size, framing->second);
+	if(!neutral || !backdrop)
 		return copyPixels(*plain);
 
 	const auto mask = supportTentIconArt::tentSilhouette(*plain, *neutral, recipe.portraitPolygon, recipe.portraitPole);

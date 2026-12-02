@@ -212,6 +212,27 @@ void checkInventoryTent()
 	require(grey.at(1, 2)[0] == 200 && grey.at(1, 2)[2] == 90, "the symbol keeps its colours");
 }
 
+void checkFramedCrop()
+{
+	// The portrait backdrop comes from the stock picture alone: scale 1 copies, enlarging and reducing blend
+	// only that picture's pixels.
+	supportTentArt::Pixels picture(10, 8);
+	for(int y = 0; y < 8; ++y)
+		for(int x = 0; x < 10; ++x)
+		{
+			auto * p = picture.at(x, y);
+			p[0] = static_cast<uint8_t>(x * 20); p[1] = static_cast<uint8_t>(y * 30); p[2] = 7; p[3] = 255;
+		}
+	const auto same = supportTentIconArt::framedCrop(picture, 1.0, 3, 2, 4, 5);
+	require(same.at(0, 0)[0] == 60 && same.at(0, 0)[1] == 60 && same.at(3, 4)[0] == 120 && same.at(3, 4)[1] == 180, "scale 1 copies stock pixels");
+	const auto big = supportTentIconArt::framedCrop(picture, 2.0, 0, 0, 20, 16);
+	for(int y = 0; y < 16; ++y)
+		for(int x = 0; x < 20; ++x)
+			require(big.at(x, y)[2] == 7 && big.at(x, y)[3] == 255 && big.at(x, y)[0] <= 180, "enlarging blends only stock pixels");
+	const auto small = supportTentIconArt::framedCrop(picture, 0.5, 0, 0, 5, 4);
+	require(small.at(0, 0)[0] == 10 && small.at(0, 0)[1] == 15, "reducing averages the stock pixels under each pixel");
+}
+
 void checkShippedRecipe(const char * path)
 {
 	std::ifstream input(path, std::ios::binary);
@@ -224,6 +245,13 @@ void checkShippedRecipe(const char * path)
 	const JsonNode config(reinterpret_cast<const std::byte *>(data.data()), data.size(), path);
 	const auto parsed = supportTentArt::Recipe::fromJson(config);
 	require(parsed.edgeOnRows.size() == 4, "four edge-on death poses");
+	for(const char * faction : {"castle", "rampart", "tower", "inferno", "necropolis", "dungeon", "stronghold", "fortress", "conflux"})
+	{
+		const auto & framing = config["icons"]["portraitBackdropFraming"][faction].Vector();
+		require(framing.size() == 3 && framing[0].Float() > 0 && framing[1].Float() >= 0 && framing[2].Float() >= 0
+			&& framing[1].Float() + 58 <= 100 * framing[0].Float() + 0.5 && framing[2].Float() + 64 <= 130 * framing[0].Float() + 0.5,
+			std::string("portrait backdrop framing inside the scaled creature background: ") + faction);
+	}
 	for(const char * faction : {"castle", "rampart", "tower", "inferno", "necropolis", "dungeon", "stronghold", "fortress", "conflux"})
 	{
 		const auto value = supportTentArt::Recipe::factionFromJson(config["factions"][faction]);
@@ -287,6 +315,7 @@ int main(int argc, char ** argv)
 	checkSpecialIndices();
 	checkIconSilhouette();
 	checkInventoryTent();
+	checkFramedCrop();
 	if(argc > 1)
 		checkShippedRecipe(argv[1]);
 	if(failures)
