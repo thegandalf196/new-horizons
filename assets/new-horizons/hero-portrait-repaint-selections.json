@@ -1,0 +1,191 @@
+{
+  "format": 1,
+  "selection": "Owner-approved repainted hero portraits for the hotfix after Beta 12, 2026-12-02",
+  "approval": "Owner-approved for shipping 2026-12-02; rendered in game from the built pack 2026-12-02",
+  "tools": "Generation, edits and export used the private hero-portrait kit; exact prompts, masters and receipts stay in private art storage",
+  "keyColours": "No pixel uses a Heroes III/VCMI transparency or shadow key colour (tools/check_nhart_key_colours.py)",
+  "entries": [
+    {
+      "resource": "DATA/hpl000pl.png",
+      "hero": "core:pasis",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image edit: Veyra repainted as a glowing wisp on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "becac3e81edeff3d80423831debf096b2ee4917bcb3287b8ea58f4b127220d1d",
+      "sha256": "1405476df82fa6f71d60e364eaa2869f0dd4a89f1d23c7d3906a3da5afb5975c"
+    },
+    {
+      "resource": "DATA/hpl003pl.png",
+      "hero": "core:lacus",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: the water figure first drawn for Veyra, reassigned to Lacus, on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "b365ab2538aa398d39e259b52663eebd961b3e6118802dffea0cc17fb94dccf9",
+      "sha256": "62a7919ee60ed310d6dacd5f3e4ee0587053a4bb88e375f2055df47d6b3bfae5"
+    },
+    {
+      "resource": "DATA/hpl004pl.png",
+      "hero": "core:monere",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Orun repainted on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "61b9497dd38ea0d2d68a4f4519ece6d3be57c7b2b2f7d71996b9953107a2237a",
+      "sha256": "78a9ac2d3982c62ccd1b98ff5e7ef9e5c9222968a73a86866d9b0aa1d9726a20"
+    },
+    {
+      "resource": "DATA/hpl006pl.png",
+      "hero": "core:fiur",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Finishing pass on the previously selected Fiur portrait, no repaint: same crops, levels, saturation and 245-colour dithered palette as the hero-portrait exporter",
+      "previousSha256": "0adbeb15c4ad698762a9788733bc8803ee88ff10c669e885e97c3570158903c4",
+      "sha256": "953058877068346f6f1ddf07417146eb3d786f2329593f5c0a557b63c89017e5"
+    },
+    {
+      "resource": "DATA/hpl007pl.png",
+      "hero": "core:kalt",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Kalt repainted on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "a46e1ac8e9b6acb1565ee4bd313d3fe096ce7761ffcb2fa8efc0fa612dc3f1bf",
+      "sha256": "ed95ec16599982f85610b7627223c5298f3142c223ff9f9f41776de4591c103b"
+    },
+    {
+      "resource": "DATA/hps000pl.png",
+      "hero": "core:pasis",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image edit: Veyra repainted as a glowing wisp on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "3267413f6f070e3f62a7ca173b48a2b2d3f61dd933919e871bf2bcbdc0f05462",
+      "sha256": "882018f9c5dcf2aaed849f60e4a81e33cc23c563dd4941be3f730d94bb11f157"
+    },
+    {
+      "resource": "DATA/hps003pl.png",
+      "hero": "core:lacus",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: the water figure first drawn for Veyra, reassigned to Lacus, on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "28298bc2dcb69d58be71d427aa793146f7e8cb0f513891b1eee8aff20f7d55be",
+      "sha256": "96f821d663033071e685c9b2255edd3ac49920502a7640a12e94c3cba5a9c391"
+    },
+    {
+      "resource": "DATA/hps004pl.png",
+      "hero": "core:monere",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Orun repainted on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "43549cf3fb675fd40c54d2249b19ab4b5a54efc2f5ea6cfeadeeabb1e2273e66",
+      "sha256": "4248d3cdcf9a960c506045f32c45ccc034d4df8a6bcd2d8b7a44fc0ac0419e9b"
+    },
+    {
+      "resource": "DATA/hps006pl.png",
+      "hero": "core:fiur",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Finishing pass on the previously selected Fiur portrait, no repaint: same crops, levels, saturation and 245-colour dithered palette as the hero-portrait exporter",
+      "previousSha256": "868935f2a8d54460ab6147963991ef2290da575022350644b43f59ebb7fb3cb4",
+      "sha256": "095d5ddc42f70cbaa40328fde29a93516d001c50d8a2abcf0b4c2b20f22739df"
+    },
+    {
+      "resource": "DATA/hps007pl.png",
+      "hero": "core:kalt",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Kalt repainted on a painted Conflux backdrop; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "b909c2eb8003447c9f34f53b580b4d57f8b0de892bd8157bf64edd0846e82646",
+      "sha256": "187fd1f9a6451a44313be19f80719e53967df4de0f3ad8ae88452ac655e4e2b4"
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/SethLarge.png",
+      "hero": "core:nimbus",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Seth repainted in the Heroes III portrait style, keeping the selected identity; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "441294577ede6e1b2c58b9e6640c2862905aed430952f6c33df1da16619241cb",
+      "sha256": "29dbafec89be08ff9339f09b31a18a162822303ad30ab9720e860adf72b5fa05"
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/SethSmall.png",
+      "hero": "core:nimbus",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Seth repainted in the Heroes III portrait style, keeping the selected identity; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "b6023d8880277582dc03d4197d11311eba570f0bceb4c376fe2e6aeba447ddad",
+      "sha256": "b91db915bb600d8cd4bc65dd6e40ccaaa3d2942d94ecfca388b4e2027ed45c96"
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaLarge.png",
+      "hero": "new-horizons:vulnavia",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Vulnavia repainted in the Heroes III portrait style, keeping the selected identity; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "8218e6d6ea74071fec6c3af668cda8cc2858b01581084a537a7b0ba96a0e110d",
+      "sha256": "dce7312d38fb7cd94b26655dd8d1b1ebcce2dbee33465dba6fa9188869c9b30e"
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaSmall.png",
+      "hero": "new-horizons:vulnavia",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Original Codex image generation: Vulnavia repainted in the Heroes III portrait style, keeping the selected identity; finished with the hero-portrait exporter: 58:64 crop and a separate 48:32 face crop, LANCZOS reduction, Heroes III levels and saturation, 245-colour Floyd-Steinberg palette, no key colours",
+      "previousSha256": "668f83c7b1c7e64b2600d5146ccebea8ae816788ae8841d6ea8829a8c7996141",
+      "sha256": "d391d5b451c76d0a310ba0240e56ed0d6eadecb077ac5ae053b47d79cc9b045a"
+    }
+  ]
+}

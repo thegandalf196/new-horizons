@@ -1,4 +1,8 @@
-"""Finite owner-supplied Vulnavia portrait crops and their exact provenance."""
+"""Finite owner-supplied Vulnavia portrait crops and their exact provenance.
+
+The hero portrait repaint of 2026-12-02 replaced both crops; their rows remain
+exact history proven through that wave.
+"""
 import hashlib
 from io import BytesIO
 import json
@@ -27,10 +31,28 @@ def validate_vulnavia_portrait(wave, entries, reader):
             or wave['heroPortraitArtwork'] != [{'resources': wave['resources'],
                                                 'selectionRecordSha256': SELECTION_SHA256}]):
         raise ValueError('Incomplete Vulnavia portrait pair')
+    from .nhart_hero_portrait_repaint import historical_payload, shipping_wave
+    later = {row['previous']['resource']: row for row in shipping_wave()['replacedEntries']}
     for name, dimensions in EXPECTED.items():
         data = reader(name)
-        digest = hashlib.sha256(data).hexdigest()
         meta = lookup.get(name, {})
+        replacement = later.get(name)
+        if replacement:
+            # The 2026-12-02 repaint superseded these crops: keep their exact rows and
+            # prove the replacement, never reconstructed pixels.
+            try:
+                historical_payload(shipping_wave(), replacement, data)
+            except ValueError as error:
+                raise ValueError('Vulnavia portrait bytes or provenance changed') from error
+            if meta != replacement['current']:
+                raise ValueError('Vulnavia portrait bytes or provenance changed')
+            meta = replacement['previous']
+            if (meta.get('sha256') != rows[name]['sha256'] or meta.get('family') != 'original-hero-portraits'
+                    or meta.get('selection') != selected['selection'] or meta.get('approval') != selected['approval']
+                    or meta.get('origin') != selected['origin']):
+                raise ValueError('Vulnavia portrait bytes or provenance changed')
+            continue
+        digest = hashlib.sha256(data).hexdigest()
         if (digest != rows[name]['sha256'] or digest != meta.get('sha256')
                 or meta.get('family') != 'original-hero-portraits'
                 or meta.get('selection') != selected['selection']

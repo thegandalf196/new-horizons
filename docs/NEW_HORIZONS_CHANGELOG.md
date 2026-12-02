@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- New hero portraits in the Heroes III style for Veyra (now a glowing wisp),
+  Lacus, Orun, Kalt, Seth and Vulnavia, and a touched-up Fiur.
+
 - Each faction's First Aid Tent now wears its faction's colours in battle, with
   the original Tent's banner flown plain in the faction colour. Its portrait
   stands in front of the faction's own creature background (Academy's is the

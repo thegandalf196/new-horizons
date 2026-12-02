@@ -33,6 +33,7 @@ from .nhart_spell_school_badges import validate_school_badges
 from .nhart_warcasting_art import validate_warcasting_art
 from .nhart_academy_town_masks import validate_town_masks
 from .nhart_academy_hall_icons import validate_hall_icons
+from .nhart_hero_portrait_repaint import validate_portrait_repaint
 from .nhart_inexhaustible_knowledge_art import validate_inexhaustible_knowledge
 from .nhart_hoarded_power_art import validate_hoarded_power
 from .nhart_vulnavia_embalmer_art import validate_vulnavia_embalmer
@@ -545,6 +546,9 @@ class ArtAdditionsTest(unittest.TestCase):
                 continue
             if 'academyHallIcons' in wave:
                 validate_hall_icons(wave, self.manifest['entries'], read_resource)
+                continue
+            if 'heroPortraitRepaint' in wave:
+                validate_portrait_repaint(wave, self.manifest['entries'], read_resource)
                 continue
             if 'statusIconRepaint' in wave:
                 validate_repaint(wave, self.manifest['entries'], read_resource)

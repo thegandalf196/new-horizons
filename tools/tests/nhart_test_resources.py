@@ -26,8 +26,20 @@ def later_art_resources():
     return set(names)
 
 
+class ProjectedEntries(list):
+    """Manifest rows of a projection that deliberately omits whole families.
+
+    The released-art bridge projection drops its added families entirely; a later
+    wave that replaced one of their rows has nothing to undo in that projection."""
+
+    def __init__(self, rows, omitted_families):
+        super().__init__(rows)
+        self.omitted_families = frozenset(omitted_families)
+
+
 def entries_before_wave(entries, waves, index):
     """Undo selected additions/replacements without rewriting historical anchors."""
+    omitted = getattr(entries, 'omitted_families', frozenset())
     previous = {row['resource']: row for row in entries}
     if len(previous) != len(entries):
         raise ValueError('Duplicate selected resource')
@@ -39,6 +51,8 @@ def entries_before_wave(entries, waves, index):
         for replacement in wave.get('replacedEntries', []):
             old, current = replacement['previous'], replacement['current']
             name = current['resource']
+            if name not in previous and old['family'] in omitted and current['family'] == old['family']:
+                continue
             if old['resource'] != name or previous.get(name) != current or name in wave['resources']:
                 raise ValueError('Broken resource replacement history')
             previous[name] = old
@@ -87,6 +101,10 @@ def resource_before_wave(name, waves, index, reader=None):
             if 'academyHallIcons' in wave:
                 from .nhart_academy_hall_icons import historical_payload as hall_payload
                 payload = hall_payload(wave, replacement, payload)
+                continue
+            if 'heroPortraitRepaint' in wave:
+                from .nhart_hero_portrait_repaint import historical_payload as portrait_payload
+                payload = portrait_payload(wave, replacement, payload)
                 continue
             if not name.endswith('.json') or set(replacement) != {'previous', 'current', 'removeAppendedSequence'}:
                 raise ValueError('Unsupported reversible resource change')

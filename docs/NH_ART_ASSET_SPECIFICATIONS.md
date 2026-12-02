@@ -45,6 +45,27 @@ audio are independent contracts; static PNG roles do not complete them.
 Do not stretch an opaque painting into a transparent emblem or silently invent
 an immunity dimension.
 
+## Renderer key colours
+
+The renderer turns some exact colours into holes or shadows, so artwork must not
+use them by accident:
+
+- An opaque RGB PNG (no alpha channel) uses pure cyan `(0,255,255)` as its colour
+  key: every such pixel renders transparent.
+- An indexed PNG without transparency keys an exact cyan palette entry. A magenta
+  `(255,0,255)` first entry turns entries 0, 1 and 4 into transparency and shadow,
+  and DEF-style frames treat `(255,150,255)`, `(255,100,255)`, `(255,50,255)`,
+  `(255,0,255)`, `(255,255,0)`, `(180,0,255)` and `(0,255,0)` as shadow or
+  selection colours.
+- RGBA, grey and grey+alpha PNGs carry their own alpha and have no key.
+
+Dithered or palette-reduced exports can land on these colours by chance; a
+portrait once showed eight cyan specks this way. Nudge such pixels by one step,
+for example to `(0,254,254)`, or export RGBA. Check exports with
+`tools/check_nhart_key_colours.py --files <png...>` before packing; the same tool
+checks the whole pack in repository CI. Deliberately keyed masks are listed by
+name in the tool.
+
 ## Selection, provenance and acceptance
 
 Manifest each entity/role/rank/state with exact resource mapping, dimensions,

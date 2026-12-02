@@ -65,6 +65,7 @@ jobs:
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_changed_markdown.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_git_source_snapshot.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_publication_content.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_nhart_key_colours.py
           "$PYTHON" tools/ci/test_inventory.py
       - name: Cache pinned credential detector archive
         uses: actions/cache@v4
@@ -131,6 +132,7 @@ jobs:
         run: |
           "$PYTHON" tools/update-new-horizons-module.py --check
           "$PYTHON" tools/nhart.py verify Mods/new-horizons/NewHorizons.nhart --manifest assets/new-horizons/runtime-art-manifest.json
+          "$PYTHON" tools/check_nhart_key_colours.py Mods/new-horizons/NewHorizons.nhart
 
   pure-state:
     if: github.event_name == 'workflow_dispatch' && inputs.run_native_checks

@@ -6,7 +6,7 @@ All other historical payloads retain their ordinary byte-for-byte checks.
 import copy
 import hashlib
 
-from .nhart_test_resources import entries_before_wave
+from .nhart_test_resources import ProjectedEntries, entries_before_wave
 from .nhart_force_lance import force_lance_wave
 from .nhart_skill_rank_art import skill_rank_wave
 from .nhart_release_presentation import presentation_wave
@@ -24,6 +24,7 @@ from .nhart_spell_school_badges import school_badge_wave
 from .nhart_warcasting_art import warcasting_wave
 from .nhart_quartermaster_art import quartermaster_wave
 from .nhart_academy_hall_icons import hall_icon_wave
+from .nhart_hero_portrait_repaint import portrait_repaint_wave
 from .nhart_inexhaustible_knowledge_art import inexhaustible_knowledge_wave
 
 AUTHORITY_CURRENT = (
@@ -84,7 +85,7 @@ def _reverse_bridge_records(entries):
         if (row['sha256'], row['size'], row['approval']) != (new_hash, new_size, NEW_WISP_APPROVAL):
             raise ValueError('Released Wisp replacement record changed')
         row.update(sha256=old_hash, size=old_size, approval=OLD_WISP_APPROVAL)
-    return result
+    return ProjectedEntries(result, families)
 
 
 def released_predecessor_entries(entries, waves, digest):
@@ -108,6 +109,7 @@ def released_predecessor_entries(entries, waves, digest):
     warcasting_wave(waves)
     quartermaster_wave(waves)
     hall_icon_wave(waves)
+    portrait_repaint_wave(waves)
     inexhaustible_knowledge_wave(waves)
     matches = [i for i, wave in enumerate(waves) if wave['baselineArchiveSha256'] == BRIDGE_NEXT_ARCHIVE]
     if len(matches) != 1 or matches[0] == 0:
@@ -161,6 +163,9 @@ def baseline_payload_proof(row, payload):
             return 'verified-selected-replacement'
         from .nhart_academy_hall_icons import hall_icon_replacement_proof
         if hall_icon_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
+        from .nhart_hero_portrait_repaint import hero_portrait_replacement_proof
+        if hero_portrait_replacement_proof(row, payload):
             return 'verified-selected-replacement'
         raise ValueError('Historical baseline payload changed')
     return 'verified-matching-payload'
