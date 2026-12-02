@@ -20986,15 +20986,15 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 818,
-      "sha256": "3dea965116d90ccd18251c3d2f3c75ad8debd45116c8b8b6e9ff10fbecb89a7e",
+      "lines": 826,
+      "sha256": "db9d3ec013a69e58d258cc226821e3bcb7d11f2696b13211d0372d1f8685b8ce",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-CART-STORES-20261201",
+      "review": "IR-BETA12-HOTFIX-CLIENT-REGISTRY-20261202",
+      "rationale": "Independently reviewed exact eight registration-only additions for SupportTentArt, SupportTentFrameLayers, SupportTentIconArt, AssetGeneratorSupportTentIcons and CreatureAnimationGroups atop the Beta 12 registry. Existing source order and all inherited deferrals are preserved. Exact 826-line mechanical registry only; no future growth allowance.",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
