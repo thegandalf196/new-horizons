@@ -7,6 +7,14 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## Unreleased
+
+- Each faction's First Aid Tent now wears its faction's colours in battle, with
+  the original Tent's banner flown plain in the faction colour. Its portrait
+  stands in front of the faction's own creature background (Academy's is the
+  desert), and its queue and inventory icons match. Conflux's Tent has its six
+  coloured panels and Necropolis's is the black embalming Tent.
+
 ## 0.94.0-beta.12
 
 Healing restores fallen creatures, every faction gets its own Ammo Cart and

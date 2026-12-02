@@ -3,6 +3,7 @@
 """Faction equipment declarations/captured shop schema; native behavior is separate."""
 import copy
 import re
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -64,6 +65,19 @@ class FactionEquipmentDataTest(unittest.TestCase):
                 self.assertEqual(item['graphics']['image'], prefix + '/inventory-44.png')
                 self.assertEqual(item['graphics']['scenarioBonus'], prefix + '/inventory-44.png')
                 self.assertEqual(item['graphics']['battleAnimation'], prefix)
+
+    def test_runtime_tent_approval_binds_the_shipped_recipe(self):
+        # The owner approved the load-time look on 2026-12-02 for exactly this recipe; a recipe
+        # change needs a new approval record.
+        record = load('assets/new-horizons/faction-tent-equipment-selection.json')['runtimeApproval']
+        self.assertEqual(record['date'], '2026-12-02')
+        recipe = ROOT / record['recipe']
+        self.assertEqual(hashlib.sha256(recipe.read_bytes()).hexdigest(), record['recipeSha256'])
+        data = json.loads(recipe.read_text())
+        for faction in FACTIONS:
+            row = data['factions'][faction]
+            self.assertNotIn('emblem', row)  # plain banners: no symbol anywhere
+            self.assertIn(faction, data['icons']['portraitBackdropFraming'])
 
     def test_schema_accepts_historical_absence_and_rejects_bad_local_rows(self):
         schema = load('config/schemas/newHorizonsCapabilities.json')
