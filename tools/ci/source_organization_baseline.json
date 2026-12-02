@@ -53,11 +53,12 @@
     },
     ".github/workflows/new-horizons-windows-tests.yml": {
       "functions": [],
-      "sha256": "1e74c7d18bb22c838d20758871473a65d227fd0ea657a4e6d4eb5b064bb1c2fc",
-      "review": "CLAUDE-CI-CHECK-BRANCHES-20261130",
+      "sha256": "e79ef2ac0f99b5181502b555bb238f2012373f5635d01a4481056871822b11ae",
+      "review": "CLAUDE-CISPEED-WINDOWS-TEST-CACHE-20261202",
       "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "rationale": "Complete exact 271-line workflow callable inventory is empty. Run blocks are Bash, PowerShell and one Python step of external commands, assignments, conditionals and comprehensions; one inline python -c prints a generator expression. No shell function, def, lambda, class or function-like macro. External scripts and actions remain separately inventoried. Branch-model update: only branch names in push triggers or job gates change (main to beta, or the upstream beta push entry removed); no run body changes. Check-branch update: the job gate also accepts refs/heads/ci/* for owner-approved short-lived Windows check branches, plus a two-line header comment; no run body changes.",
-      "review_scope": "Exact source only. The first Windows test run provides build and runtime evidence."
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. The Windows test workflow gains artifact cache handoff, stable Debug dependency folders and test-build Unity; every step stays a short command block.",
+      "review_scope": "Exact source only. The first Windows test run provides build and runtime evidence.",
+      "previous_review": "CLAUDE-CISPEED-WINDOWS-TEST-CACHE-20261202"
     },
     ".github/workflows/new-horizons-windows.yml": {
       "functions": [],
