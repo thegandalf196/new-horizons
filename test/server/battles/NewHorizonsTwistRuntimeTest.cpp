@@ -353,7 +353,8 @@ TEST_F(NewHorizonsTwistRuntimeTest, ActualNegativeMoraleDoesNotCreateADruidicRer
 	ASSERT_LT(afflicted->moraleVal(), 0);
 	ASSERT_TRUE(gameHandler->randomizer->isBadMoraleRollStochastic(10));
 	beginCombat();
-	for(int round = 0; round < 32
+	// Idle rounds stop short of the round limit, which would end the battle at 30.
+	for(int round = 0; round < battleStalemate::ROUND_LIMIT - 1
 		&& !battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).used; ++round)
 		endRound();
 	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).used);

@@ -334,8 +334,11 @@ void BattleTestFixture::endRound()
 
 	// every unit defending is the shortest way through a round; the flow processor hands the turn
 	// on by itself, so the loop only has to keep answering whoever it activates
-	while(battle()->getRound() == startingRound)
+	for(int actions = 0; battle()->getRound() == startingRound; ++actions)
 	{
+		// After 30 stalled rounds the round limit (lib/battle/BattleStalemate.h) ends the battle,
+		// and the round never advances again; fail instead of waiting here forever.
+		ASSERT_LT(actions, 1000) << "round " << startingRound << " never ended; the battle may be over";
 		const auto * active = battle()->battleActiveUnit();
 		ASSERT_NE(active, nullptr);
 
