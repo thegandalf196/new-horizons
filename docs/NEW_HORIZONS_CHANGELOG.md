@@ -7,15 +7,56 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## Unreleased
+## 0.94.0-beta.12
 
+Healing restores fallen creatures, every faction gets its own Ammo Cart and
+First Aid Tent, and the new Quartermaster Skill commands them.
+
+- Healing now brings fallen creatures back. Cure, Life Drain and the First Aid
+  Tent heal a stack's wounds first and spend the rest on its fallen creatures,
+  who stay in the army after the battle. Summoned, cloned and phantom creatures
+  never become permanent. The preview and the combat log show the HP healed and
+  the creatures restored.
+- Cure removes one random physical affliction, such as Poison or Disease,
+  before it heals, instead of letting you pick one. It can target a stack that
+  only needs the affliction removed. Life Drain heals from the HP the enemy
+  actually lost.
+- Each town's Blacksmith sells its faction's own Ammo Cart and First Aid Tent
+  beside the Ballista, for example Castle's Royal Supply Wagon and Hospitaller
+  Pavilion or Necropolis's Soul Reliquary and Embalmer's Pavilion. A traded item
+  keeps its faction and uses the values of the hero who carries it; its tooltip
+  in the hero window and in the town shows them.
+- The Ammo Cart is no longer a battlefield unit. It stands beside the army,
+  cannot be attacked and gives your shooters unlimited ammunition. Each faction's
+  Cart adds a passive benefit: stronger Ballista, Catapult and Tent output
+  (Castle), Luck for the first shot each round (Rampart), a Mana refund on the
+  first paid spell each round (Academy), Fire damage on the first hit of each
+  attack (Inferno), Undead restored when an enemy stack falls (Necropolis),
+  Defense-piercing shots (Dungeon), Initiative in the first round (Stronghold),
+  poisoning shots (Fortress) or Magical Damage Reduction (Conflux).
+- Each faction's First Aid Tent has 250 HP and Initiative 5, treats one ally
+  each round and adds its own effect: Castle's removes harmful spells, Rampart's
+  heals again on the patient's next turn, Academy's absorbs spell damage,
+  Inferno's burns the next melee attacker, Necropolis's restores Undead better
+  and treats living creatures at half strength, Dungeon's and Stronghold's
+  strengthen the patient's next attack, Fortress's cures Poison and reduces
+  physical damage, and Conflux's grants Magic Resistance. A Tent can treat a
+  healthy stack when its effect helps.
+- Battlefield Medic adds 50% to the part of a Tent treatment left for fallen
+  creatures after wounds are healed. The new Expert perk Triage makes the Tent
+  also treat the most injured other stack at half strength; new heroes are no
+  longer offered Fortification Engineer.
+- New hero: Vulnavia replaces Septienna in the Necropolis roster of new games;
+  maps and campaigns that name Septienna keep her. Vulnavia's Embalmer specialty
+  strengthens an Embalmer's Pavilion's treatment by 10% at level 1 and 2% per
+  further level, up to 50%. She starts with Plague.
 - Every Ammo Cart variant costs 3,000 Gold; Academy, Inferno and Stronghold
   Blacksmiths sell their Cart for 2,250. A Cart holds 3 Stores and each battle
   its hero fights uses one. Without Stores the faction benefit stops, while
   shooters keep unlimited ammunition. Buy Stores back at any friendly town's
   Blacksmith for 300 Gold each. The equipment icon, its tooltip and a right-click
-  on the Cart in battle show the Stores and whether the benefit is active. Saves
-  use format 1178; Carts in older saves load full.
+  on the Cart in battle show the Stores and whether the benefit is active. Carts
+  in older saves load full.
 - New Skill: **Quartermaster** (Martial, all heroes). It governs the First Aid
   Tent and the Ammo Cart and raises the new **Supply** rating: +20, +40 and +60
   at Basic, Advanced and Expert. Basic Quartermaster gives direct control of the
@@ -40,7 +81,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Ready Reserves move to Quartermaster at the rank they need, and War Machines
   keeps its rank. A moved perk without a Quartermaster perk below it, or a second
   one at the same rank, is returned as a fresh choice. Older saves keep their
-  rules. Saves use format 1179.
+  rules.
 - Quick combat and computer battles are faster, and the battle AI's choices do
   not change: about 23% faster against Galthran, 21% against Charna and 5–8%
   in Conflux battles. Aura specialties no longer make the AI recheck every
@@ -60,6 +101,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   50%. Each cast of a Double Cast spills separately. New Astrals start with Magic
   Arrow instead of Phantom Army. Saved games keep the specialty and starting
   spell they captured.
+- In a new game every hero lists the Faction Skill first among the starting
+  Skills; Nagash, for example, shows Necromancy before Sorcery. Saved heroes keep
+  their order.
 - Vokial, Ignatius, Pyre, Fafner, Lorelei, Arlach, Synca, Bron and Oris now
   show the icon made for their current specialty in the hero window, instead of
   an older or original icon.
@@ -71,6 +115,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - The battle AI no longer repeats a hero spell the game refuses. A refused
   spell used to stall an AI-only battle for hours.
 - The battle AI no longer skips its hero's spells against Mindtap heroes.
+- A game in which only computer players take part no longer crashes when a
+  defeated monster fades out after a battle.
 - The launcher keeps the ten most recent earlier client logs in
   `previous-logs`, so a past session's log survives the next launch.
 - A battle in which no stack falls and neither army loses at least 1% more of
@@ -80,6 +126,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Tents healed every blow could otherwise fight forever.
 - Watching a battle between computer players no longer crashes the game the
   moment the battle ends.
+- Saves use format 1180. Supported saves in formats 1164 through 1174 and 1176
+  through 1180 load with their captured rules. A battle saved by an earlier
+  build starts counting stalled rounds at its next round.
 
 ## 0.94.0-beta.11
 
