@@ -40,8 +40,9 @@ std::vector<uint8_t> tentSilhouette(const Pixels & tent, const Pixels & neutralB
 /// Recolour the Tent pixels (cloth, piping, Conflux panels) inside `mask`.
 void recolourTent(Pixels & image, const std::vector<uint8_t> & mask, const supportTentArt::FactionRecipe & faction);
 
-/// Paint the plain faction banner into the flag box (outermost pixels keep the stock pole edge), with no symbol.
-/// With `folds` (the stock icon) only its banner pixels are recoloured, shaded by their stock folds.
+/// Paint the plain faction banner, with no symbol. Without `folds`: a flat flag inside the box (outermost pixels keep
+/// the stock pole edge). With `folds` (the stock icon): its own banner right of the pole column is recoloured, shaded
+/// by its folds, with any darker crest taking the light of the surrounding cloth.
 void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction, const Pixels * folds);
 
 /// Composite the recoloured Tent pixels over a finished backdrop; Tent pixels are never filled or blurred.

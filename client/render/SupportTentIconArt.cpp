@@ -278,23 +278,42 @@ void recolourTent(Pixels & image, const std::vector<uint8_t> & mask, const suppo
 
 void paintIconFlag(Pixels & image, const FlagBox & box, const supportTentArt::FactionRecipe & faction, const Pixels * folds)
 {
-	const int inner = box.width - 2, innerHeight = box.height - 2;
-	if(inner <= 0 || innerHeight <= 0)
+	const auto luma = [](const uint8_t * p) { return 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]; };
+	if(!folds)
+	{
+		// No stock banner here: a plain flag inside the box (its outermost pixels keep the stock pole edge).
+		for(int y = box.top + 1; y < box.top + box.height - 1; ++y)
+			for(int x = box.left + 1; x < box.left + box.width - 1; ++x)
+				if(image.contains(x, y))
+				{
+					auto * p = image.at(x, y);
+					p[0] = static_cast<uint8_t>(faction.flag[0]); p[1] = static_cast<uint8_t>(faction.flag[1]);
+					p[2] = static_cast<uint8_t>(faction.flag[2]); p[3] = 255;
+				}
 		return;
-	for(int y = 0; y < innerHeight; ++y)
-		for(int x = 0; x < inner; ++x)
+	}
+	// The stock banner: right of the pole column, above the bottom row. Its folds shade the colour as on the
+	// battle banner; its dark crest pixels take the light of the surrounding cloth, so no symbol remains.
+	double bright = 0;
+	int samples = 0;
+	for(int y = box.top; y < box.top + box.height - 1; ++y)
+		for(int x = box.left + 1; x < box.left + box.width; ++x)
+			if(folds->contains(x, y) && folds->at(x, y)[3] > 0 && luma(folds->at(x, y)) >= 138)
+			{
+				bright += luma(folds->at(x, y));
+				++samples;
+			}
+	const double cloth = samples ? bright / samples : 181;
+	for(int y = box.top; y < box.top + box.height - 1; ++y)
+		for(int x = box.left + 1; x < box.left + box.width; ++x)
 		{
-			if(!image.contains(box.left + 1 + x, box.top + 1 + y))
+			if(!image.contains(x, y) || !folds->contains(x, y) || folds->at(x, y)[3] == 0)
 				continue;
-			auto * p = image.at(box.left + 1 + x, box.top + 1 + y);
-			const uint8_t * f = folds && folds->contains(box.left + 1 + x, box.top + 1 + y) ? folds->at(box.left + 1 + x, box.top + 1 + y) : nullptr;
-			if(folds && (!f || f[3] == 0))
-				continue;
-			// On an icon's own banner its stock folds shade the colour, as on the battle banner; elsewhere it is plain.
-			const double light = f ? 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2] : 0;
-			const double factor = f ? 0.67 + 0.46 * std::clamp((light - 125) / 130, 0.0, 1.0) : 1.0;
+			const double light = luma(folds->at(x, y)) >= 138 ? luma(folds->at(x, y)) : cloth;
+			const double factor = 0.67 + 0.46 * std::clamp((light - 125) / 130, 0.0, 1.0);
+			auto * p = image.at(x, y);
 			for(int c = 0; c < 3; ++c)
-				p[c] = static_cast<uint8_t>(std::clamp(std::lround(faction.flag[c] * factor + (f ? 11 : 0)), 0L, 255L));
+				p[c] = static_cast<uint8_t>(std::clamp(std::lround(faction.flag[c] * factor + 11), 0L, 255L));
 			p[3] = 255;
 		}
 }

@@ -210,6 +210,30 @@ void checkFramedCrop()
 	require(small.at(0, 0)[0] == 10 && small.at(0, 0)[1] == 15, "reducing averages the stock pixels under each pixel");
 }
 
+void checkIconBanner()
+{
+	// The icon's own stock banner becomes plain faction cloth: the dark crest leaves no symbol, the pole stays.
+	supportTentArt::Pixels icon(10, 8);
+	for(int y = 1; y < 6; ++y)
+		for(int x = 2; x < 9; ++x)
+		{
+			auto * p = icon.at(x, y);
+			const bool pole = x == 2, crest = x == 5 && y == 3;
+			p[0] = p[1] = p[2] = static_cast<uint8_t>(pole ? 90 : crest ? 60 : 250);
+			p[3] = 255;
+		}
+	auto banner = icon;
+	const auto faction = necropolis();
+	supportTentIconArt::paintIconFlag(banner, {2, 1, 7, 5}, faction, &icon);
+	require(banner.at(2, 3)[0] == 90, "the pole column keeps its stock pixels");
+	require(banner.at(5, 3)[0] == banner.at(6, 3)[0] && banner.at(5, 3)[2] == banner.at(6, 3)[2], "no crest remains on the banner");
+	require(banner.at(6, 2)[0] < 100, "the banner takes the dark faction colour");
+	require(banner.at(6, 5)[0] == 250, "the bottom row of the box is not banner");
+	auto plain = icon;
+	supportTentIconArt::paintIconFlag(plain, {2, 1, 7, 5}, faction, nullptr);
+	require(plain.at(3, 2)[0] == 37 && plain.at(2, 2)[0] == 90, "without a stock banner: a flat flag inside the box");
+}
+
 void checkShippedRecipe(const char * path)
 {
 	std::ifstream input(path, std::ios::binary);
@@ -290,6 +314,7 @@ int main(int argc, char ** argv)
 	checkIconSilhouette();
 	checkInventoryTent();
 	checkFramedCrop();
+	checkIconBanner();
 	if(argc > 1)
 		checkShippedRecipe(argv[1]);
 	if(failures)

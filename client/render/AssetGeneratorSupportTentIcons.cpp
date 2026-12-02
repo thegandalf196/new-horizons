@@ -225,6 +225,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createSupportTentIcon(const std::strin
 		supportTentIconArt::neutraliseCloth(*icon, body);
 	}
 	supportTentIconArt::recolourTent(*icon, body, palette->second);
-	supportTentIconArt::paintIconFlag(*icon, small ? recipe.smallFlag : recipe.inventoryFlag, palette->second, &stock);
+	// The inventory icon flies its own stock banner; the small icon has none, so it gets a plain flag.
+	supportTentIconArt::paintIconFlag(*icon, small ? recipe.smallFlag : recipe.inventoryFlag, palette->second, small ? nullptr : &stock);
 	return copyPixels(*icon);
 }
