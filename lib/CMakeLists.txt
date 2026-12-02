@@ -380,6 +380,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsRapidResponse.cpp
 	battle/NewHorizonsHeroicSpirit.cpp
 	battle/NewHorizonsSeizeInitiative.cpp
+	battle/BattleStalemate.cpp
 	battle/NewHorizonsOpportunist.cpp
 	battle/NewHorizonsCrisisCommand.cpp
 	battle/NewHorizonsIronWill.cpp
@@ -1523,6 +1524,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsRapidResponse.h
 	battle/NewHorizonsHeroicSpirit.h
 	battle/NewHorizonsSeizeInitiative.h
+	battle/BattleStalemate.h
 	battle/NewHorizonsOpportunist.h
 	battle/NewHorizonsCrisisCommand.h
 	battle/NewHorizonsIronWill.h

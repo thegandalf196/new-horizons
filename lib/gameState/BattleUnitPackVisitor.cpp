@@ -79,6 +79,13 @@ void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, cartDeaths);
 }
 
+void BattleStatePackVisitor::visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack)
+{
+	if(pack.battleID != battleState.getBattleID())
+		throw std::runtime_error("Stalemate state for another battle");
+	battleState.setStalemateState(pack.state);
+}
+
 void BattleStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
 {
 	pack.validateAgainst(battleState);

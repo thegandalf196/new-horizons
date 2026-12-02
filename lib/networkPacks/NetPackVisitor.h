@@ -140,6 +140,7 @@ public:
 	virtual void visitBattleMoraleSuppressionStateChanged(BattleMoraleSuppressionStateChanged & pack) {}
 	virtual void visitBattleRapidResponseStateChanged(BattleRapidResponseStateChanged & pack) {}
 	virtual void visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack) {}
+	virtual void visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack) {}
 	virtual void visitBattleReducedExtraActivationStateChanged(BattleReducedExtraActivationStateChanged & pack) {}
 	virtual void visitSetElementalAttunementState(SetElementalAttunementState & pack) {}
 	virtual void visitSetSpellResponseState(SetSpellResponseState & pack) {}

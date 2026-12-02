@@ -70,6 +70,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - The battle AI no longer skips its hero's spells against Mindtap heroes.
 - The launcher keeps the ten most recent earlier client logs in
   `previous-logs`, so a past session's log survives the next launch.
+- A battle in which no stack falls and neither army loses at least 1% more of
+  its health than its lowest point so far ends after 30 such rounds in a row:
+  the attacker retreats as if it had chosen to. From the 25th such round the
+  combat log counts down the rounds that remain. Two stacks whose First Aid
+  Tents healed every blow could otherwise fight forever.
 
 ## 0.94.0-beta.11
 

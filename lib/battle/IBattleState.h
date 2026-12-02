@@ -31,6 +31,7 @@
 #include "NewHorizonsElementalAttunement.h"
 #include "WisdomCombatState.h"
 #include "NewHorizonsSeizeInitiative.h"
+#include "BattleStalemate.h"
 #include "../spells/NewHorizonsCrossSchoolFormula.h"
 #include "OverwhelmingFormulaState.h"
 #include "PerfectFortuneState.h"
@@ -84,6 +85,11 @@ public:
 	virtual const SeizeInitiativeState & getSeizeInitiativeState() const
 	{
 		static const SeizeInitiativeState empty;
+		return empty;
+	}
+	virtual const battleStalemate::State & getStalemateState() const
+	{
+		static const battleStalemate::State empty;
 		return empty;
 	}
 
@@ -343,6 +349,7 @@ public:
 	virtual void nextRound() = 0;
 	virtual void nextTurn(uint32_t unitId, BattleUnitTurnReason reason) = 0;
 	virtual void setSeizeInitiativeState(const SeizeInitiativeState &) {}
+	virtual void setStalemateState(const battleStalemate::State &) {}
 	virtual void setPreCombatOrderState(BattleSide side, const PreCombatOrderState & state)
 	{
 		(void)side;

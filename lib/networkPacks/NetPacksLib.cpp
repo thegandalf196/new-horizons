@@ -1382,6 +1382,10 @@ void BattleCartEffectStateChanged::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitBattleCartEffectStateChanged(*this);
 }
+void BattleStalemateStateChanged::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitBattleStalemateStateChanged(*this);
+}
 void BattleCartEffectStateChanged::validateAgainst(const IBattleInfo & battle) const
 {
 	if(battleID != battle.getBattleID() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))

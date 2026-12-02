@@ -53,6 +53,7 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	int32_t pendingActivationInputSerial = -1;
 	int32_t moraleExtraDamagePercent = 100;
 	SeizeInitiativeState seizeInitiative;
+	battleStalemate::State stalemate;
 	JsonNode heroCommandRules;
 	nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldMagic> magicRules;
 	newHorizonsCrisisCommand::State crisisCommand;
@@ -68,6 +69,8 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	void restoreRangedFollowUps(const std::map<uint32_t, int32_t> & followUps);
 public:
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { return seizeInitiative; }
+	const battleStalemate::State & getStalemateState() const override { return stalemate; }
+	void setStalemateState(const battleStalemate::State & state) override { state.validate(); stalemate = state; }
 	void setSeizeInitiativeState(const SeizeInitiativeState & state) override
 	{
 		newHorizonsSeizeInitiative::validateReferences(*this, state);
@@ -1233,6 +1236,10 @@ public:
 		{
 			restoreNoQuarterLifetimes({});
 		}
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_BATTLE_STALEMATE))
+			h & stalemate;
+		else if(!h.saving)
+			stalemate = {};
 		if(!h.saving)
 		{
 			validateSeizeInitiativeSerialization(h);

@@ -66,6 +66,7 @@ public:
 	const JsonNode & getMagicRules() const override { return subject->getBattle()->getMagicRules(); }
 	std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedMagicRules() const override { return subject->getBattle()->getCapturedMagicRules(); }
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { return subject->getBattle()->getSeizeInitiativeState(); }
+	const battleStalemate::State & getStalemateState() const override { return subject->getBattle()->getStalemateState(); }
 	const newHorizonsCrisisCommand::State & getCrisisCommandState() const override
 	{
 		return subject->getBattle()->getCrisisCommandState();

@@ -29,6 +29,7 @@
 #include "../battle/MoraleSuppressionState.h"
 #include "../battle/ReducedExtraActivationState.h"
 #include "../battle/CartEffectState.h"
+#include "../battle/BattleStalemate.h"
 class IBattleInfo;
 #include "../battle/NewHorizonsBattlecraft.h"
 #include "../battle/NewHorizonsElementalRebirth.h"
@@ -471,6 +472,18 @@ struct DLL_LINKAGE BattleCartEffectStateChanged : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		h & battleID & side & state;
+	}
+};
+
+/// Replicates the authority's battle stalemate window for the round limit.
+struct DLL_LINKAGE BattleStalemateStateChanged : public CPackForClient
+{
+	BattleID battleID = BattleID::NONE;
+	battleStalemate::State state;
+	void visitTyped(ICPackVisitor & visitor) override;
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & battleID & state;
 	}
 };
 

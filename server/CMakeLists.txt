@@ -87,6 +87,7 @@ set(vcmiservercommon_SRCS
 		battles/NoQuarterAftermath.cpp
 		battles/NewHorizonsLivingInferno.cpp
 		battles/BattleFlowProcessor.cpp
+		battles/BattleStalemateRule.cpp
 		battles/BattleProcessor.cpp
 		battles/BattleRejectedActionRecovery.cpp
 		battles/BattleWisdomRecovery.cpp
@@ -185,6 +186,7 @@ set(vcmiservercommon_HEADERS
 		battles/NoQuarterAftermath.h
 		battles/NewHorizonsLivingInferno.h
 		battles/BattleFlowProcessor.h
+		battles/BattleStalemateRule.h
 		battles/BattleProcessor.h
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h

@@ -77,6 +77,7 @@
 #include "../../lib/spells/NewHorizonsTimedMagnitudes.h"
 #include "BattleRampartSpecialtyCasts.h"
 #include "BattleAcademySpecialties.h"
+#include "BattleStalemateRule.h"
 
 namespace
 {
@@ -366,6 +367,7 @@ void BattleFlowProcessor::onTacticsEnded(const CBattleInfoCallback & battle)
 	if (owner->checkBattleStateChanges(battle))
 		return;
 
+	battleStalemateRule::begin(*gameHandler, battle);
 	startNextRound(battle, true);
 	if(tryStartPreCombatOrder(battle))
 		return;
@@ -694,6 +696,8 @@ void BattleFlowProcessor::activateNextStack(const CBattleInfoCallback & battle)
 
 		if (!next)
 		{
+			if(const auto forcedEnd = battleStalemateRule::afterFullRound(*gameHandler, battle))
+				return owner->setBattleResult(battle, *forcedEnd, BattleSide::DEFENDER);
 			startNextRound(battle, false);
 			if(owner->checkBattleStateChanges(battle))
 				return;

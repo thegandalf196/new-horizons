@@ -71,6 +71,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 		// previous semantic codec deliberately rejects, without new wire fields.
 		profile = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 		break;
+	case Version::NEW_HORIZONS_BATTLE_STALEMATE: // Battle round-limit window only.
 	case Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT:
 	case Version::NEW_HORIZONS_CART_STORES: // Artifact-instance scalar and packet only.
 	case Version::NEW_HORIZONS_QUARTERMASTER: // Captured roster and Cart receipts only.

@@ -3718,6 +3718,13 @@ void BattleStatePackVisitor::visitBattleObstaclesChanged(BattleObstaclesChanged 
 	}
 }
 
+void GameStatePackVisitor::visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack)
+{
+	auto * battle = gs.getBattle(pack.battleID);
+	if(!battle) throw std::runtime_error("Missing stalemate battle");
+	battle->setStalemateState(pack.state);
+}
+
 void GameStatePackVisitor::visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack)
 {
 	auto * battle = gs.getBattle(pack.battleID);

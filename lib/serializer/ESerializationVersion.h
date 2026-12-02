@@ -349,13 +349,16 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT = 1177, // captured local shops, passive carts, faction Tent riders and spell-group chronology
 	NEW_HORIZONS_CART_STORES = 1178, // per-instance Ammo Cart Stores
 	NEW_HORIZONS_QUARTERMASTER = 1179, // Quartermaster Skill roster captures, Supply and Ballista/Cart perk receipts
-	CURRENT = NEW_HORIZONS_QUARTERMASTER,
+	NEW_HORIZONS_BATTLE_STALEMATE = 1180, // battle stalemate round-limit window
+	CURRENT = NEW_HORIZONS_BATTLE_STALEMATE,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_QUARTERMASTER > ESerializationVersion::NEW_HORIZONS_CART_STORES,
 	"Quartermaster must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE > ESerializationVersion::NEW_HORIZONS_QUARTERMASTER,
+	"The battle stalemate window must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_COMMAND_AUTHORITY > ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 	"Command/Authority must follow all published and reserved features");

@@ -159,6 +159,7 @@ public:
 	void visitBattleMoraleSuppressionStateChanged(BattleMoraleSuppressionStateChanged & pack) override;
 	void visitBattleRapidResponseStateChanged(BattleRapidResponseStateChanged & pack) override;
 	void visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack) override;
+	void visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack) override;
 	void visitBattleReducedExtraActivationStateChanged(BattleReducedExtraActivationStateChanged & pack) override;
 	void visitSetElementalAttunementState(SetElementalAttunementState & pack) override;
 	void visitSetSpellResponseState(SetSpellResponseState & pack) override;
@@ -199,6 +200,7 @@ public:
 	void visitBattleMoraleSuppressionStateChanged(BattleMoraleSuppressionStateChanged & pack) override;
 	void visitBattleRapidResponseStateChanged(BattleRapidResponseStateChanged & pack) override;
 	void visitBattleCartEffectStateChanged(BattleCartEffectStateChanged & pack) override;
+	void visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack) override;
 	void visitBattleReducedExtraActivationStateChanged(BattleReducedExtraActivationStateChanged & pack) override;
 	void visitSetElementalAttunementState(SetElementalAttunementState & pack) override;
 	void visitSetSpellResponseState(SetSpellResponseState & pack) override;

@@ -2,8 +2,14 @@
 
 ## Current save boundary
 
-The public writer uses format **1179**, `NEW_HORIZONS_QUARTERMASTER`. It
-captures the Quartermaster roster (`quartermasterPolicy` in the perk and hero
+The public writer uses format **1180**, `NEW_HORIZONS_BATTLE_STALEMATE`. It adds
+the battle's stalemate window (stalled full rounds, each side's lowest creature
+health and the units alive at the last round boundary) so the round limit keeps
+counting across save and load. Earlier battles start a new window at the next
+round boundary. Owned Bonus copies keep the 1177 semantic codec.
+
+Format 1179, `NEW_HORIZONS_QUARTERMASTER`, captures the Quartermaster roster
+(`quartermasterPolicy` in the perk and hero
 rules, the 34th Skill) and appends five round receipts to each side's Cart
 effect state after every older field: Supply Line's second Quiver shot and
 Capacitor refund, the first Ballista hit (Mana Bolts, Spell Conduit), a pending
@@ -33,7 +39,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1179. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1180. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 

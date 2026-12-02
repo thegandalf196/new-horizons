@@ -365,4 +365,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<RecordResidualLife>(318);
 	s.template registerType<BattleCartEffectStateChanged>(319);
 	s.template registerType<SetCartStores>(320);
+	s.template registerType<BattleStalemateStateChanged>(321);
 }

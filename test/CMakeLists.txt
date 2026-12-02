@@ -957,6 +957,7 @@ set(test_SRCS
 		server/battles/CapacitorAcceptedCastTest.cpp
 		server/battles/NewHorizonsTentTreatmentTest.cpp
 	server/battles/NewHorizonsDeepTranceTest.cpp
+	server/battles/BattleStalemateTest.cpp
 	server/battles/NewHorizonsManaFurnaceTest.cpp
 	server/battles/NewHorizonsManaLeechesTest.cpp
 	server/battles/NewHorizonsSerpentsEmbraceTest.cpp

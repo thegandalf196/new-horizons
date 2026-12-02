@@ -150,7 +150,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT
 		|| Version::CURRENT == Version::NEW_HORIZONS_CART_STORES
-		|| Version::CURRENT == Version::NEW_HORIZONS_QUARTERMASTER)
+		|| Version::CURRENT == Version::NEW_HORIZONS_QUARTERMASTER
+		|| Version::CURRENT == Version::NEW_HORIZONS_BATTLE_STALEMATE)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
