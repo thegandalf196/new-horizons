@@ -202,6 +202,12 @@ public:
 	}
 	/// Replace the world default capture without reinterpreting existing heroes.
 	void replaceCapturedPerkRules(JsonNode rules);
+	/// Server load: upgrade Beta 12 equipment captures to the Quartermaster roster
+	/// (newHorizonsQuartermaster::needsRosterMigration). All documents are validated
+	/// before any hero changes; a failure leaves the game on its recorded rules.
+	void migrateQuartermasterRoster();
+	/// Same upgrade from explicit shipped perk and hero rules (tests supply them directly).
+	void migrateQuartermasterRoster(const JsonNode & shippedPerks, const JsonNode & shippedHeroes);
 	const newHorizonsCreatures::CreatureCategoryRules & getCreatureCategoryRules() const override { return creatureCategoryRules; }
 	const std::set<ArtifactID> & getRandomArtifactPoolExclusions() const override { return randomArtifactPoolExclusions; }
 

@@ -3,6 +3,8 @@
 #include "../../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsCapabilityRules.h"
 #include "../../battle/NewHorizonsMachineSpecialties.h"
+#include "NewHorizonsQuartermaster.h"
+#include "CompiledPerkCatalogue.h"
 #include <algorithm>
 std::optional<newHorizonsHeroes::SiegeCapabilities> CGHeroInstance::getSiegeCapabilities() const
 {
@@ -50,6 +52,17 @@ std::optional<newHorizonsHeroes::SiegeCapabilities> CGHeroInstance::getSiegeCapa
 		result.ballistaControlChance = directControl;
 		result.catapultControlChance = directControl;
 		result.firstAidControlChance = directControl;
+		result.supplyRating = result.siegeRating;
+		if(const auto quartermaster = newHorizonsQuartermaster::usesSupply(this) && perkState.compiledCatalogue()
+			? perkState.compiledCatalogue()->skill("new-horizons:quartermaster") : std::nullopt)
+		{
+			const int supplyRank = std::clamp<int>(getSecSkillLevel(*quartermaster), 0, 3);
+			result.quartermasterRank = supplyRank;
+			result.supplyRating = newHorizonsQuartermaster::supplyForRank(supplyRank);
+			result.firstAidHealing = getCapturedSiegeOutput(result.supplyRating, "firstAidHealing");
+			result.firstAidControlChance = compiled ? compiled->directControlChance(supplyRank)
+				: newHorizonsHeroes::capabilityDirectControlChance(capabilityRules, supplyRank);
+		}
 	}
 	return result;
 }

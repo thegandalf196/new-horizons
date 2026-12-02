@@ -72,10 +72,10 @@ TEST(VulnaviaRoster, FreshProjectionHasSurgeonAndSeptiennaArmyAndSpell)
 	const auto oldView = newHorizonsHeroes::projectStartingHero(*prior, context);
 	const std::vector<std::pair<SecondarySkill, ui8>> skills{
 		{SecondarySkill(SecondarySkill::decode("new-horizons:necromancy")), MasteryLevel::BASIC},
-		{SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")), MasteryLevel::BASIC}};
+		{SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::BASIC}};
 	EXPECT_EQ(view.skills, skills);
 	ASSERT_EQ(view.perks.size(), 1);
-	EXPECT_EQ(view.perks.front().perkId, "new-horizons:warMachines.surgeon");
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:quartermaster.surgeon"); // quartermaster-skill-20261130.md: Vulnavia
 	EXPECT_EQ(view.spells, oldView.spells);
 	ASSERT_EQ(view.army.size(), oldView.army.size());
 	for(size_t i = 0; i < view.army.size(); ++i)

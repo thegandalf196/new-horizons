@@ -17,6 +17,8 @@ namespace newHorizonsCartStores
 constexpr int BASE_CAPACITY = 3;
 /// Gold for each Store bought at a friendly Blacksmith.
 constexpr int REFILL_GOLD_PER_STORE = 300;
+/// Extra Stores with the Quartermaster perk Well-Stocked.
+constexpr int WELL_STOCKED_EXTRA_STORES = 1;
 /// Bound for every saved Stores value, above any capacity rule.
 constexpr int8_t MAX_SAVED_STORES = 15;
 
@@ -44,5 +46,6 @@ struct RefillQuote
 DLL_LINKAGE RefillQuote refillQuote(const CGHeroInstance * hero, int64_t availableGold);
 /// The equipped Cart's Stores after its hero fights one battle; nullopt without a Cart.
 /// The battle that uses the last Store keeps the benefit, because consumption follows the battle.
-DLL_LINKAGE std::optional<int> storesAfterBattle(const CGHeroInstance * hero);
+/// With Forager, a Cart left empty by a won battle regains one Store.
+DLL_LINKAGE std::optional<int> storesAfterBattle(const CGHeroInstance * hero, bool wonBattle = false);
 }

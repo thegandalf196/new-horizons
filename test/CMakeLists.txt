@@ -466,6 +466,7 @@ set(test_SRCS
 		hero/NewHorizonsMovementRulesTest.cpp
 		hero/NewHorizonsMovementLevelGrowthTest.cpp
 		hero/NewHorizonsVulnaviaRosterTest.cpp
+		hero/NewHorizonsQuartermasterRosterTest.cpp
 		hero/NewHorizonsFactionEquipmentShopTest.cpp
 		hero/NewHorizonsCapabilityRulesTest.cpp
 		hero/NewHorizonsMasteryRulesTest.cpp
@@ -1099,6 +1100,7 @@ set(test_SRCS
 		server/battles/NewHorizonsFortificationEngineerTest.cpp
 		server/battles/NewHorizonsMasterGunnerTest.cpp
 		server/battles/NewHorizonsQuartermasterTest.cpp
+		server/battles/NewHorizonsQuartermasterPerksTest.cpp
 		server/battles/NewHorizonsTwistScriptedTest.cpp
 		server/battles/NewHorizonsLandMineTest.cpp
 		server/battles/NewHorizonsMineLayerTest.cpp

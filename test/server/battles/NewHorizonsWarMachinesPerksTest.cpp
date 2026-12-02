@@ -34,7 +34,9 @@ namespace
 constexpr auto SKILL = "new-horizons:warMachines";
 constexpr auto PRECISION = "new-horizons:warMachines.precisionBombardment";
 constexpr auto BREACH = "new-horizons:warMachines.breachmaker";
-constexpr auto WORKSHOP = "new-horizons:warMachines.fieldWorkshop";
+// Field Workshop moved to Quartermaster (quartermaster-skill-20261130.md, section 2).
+constexpr auto SUPPLY_SKILL = "new-horizons:quartermaster";
+constexpr auto WORKSHOP = "new-horizons:quartermaster.fieldWorkshop";
 }
 
 TEST(NewHorizonsBreachmakerGeometryTest, GateHasPhysicalNeighborsNotEnumNeighbors)
@@ -80,15 +82,16 @@ protected:
 		const auto rank = [hero](const std::string & id) { return hero->getPerkSkillRank(id); };
 		for(uint64_t seed = 0; seed < perkTestSetup::seedLimit(hero->getPerkState(), 4096); ++seed)
 		{
-			const auto offer = perkTestSetup::forSkill(hero->getPerkState(), SKILL, rank, seed, hero->getPerkOfferWeightContext());
-			const auto choice = std::ranges::find_if(offer, [perk](const auto & entry)
+			const std::string skillId = std::string_view(perk).starts_with("new-horizons:quartermaster.") ? SUPPLY_SKILL : SKILL;
+			const auto offer = perkTestSetup::forSkill(hero->getPerkState(), skillId, rank, seed, hero->getPerkOfferWeightContext());
+			const auto choice = std::ranges::find_if(offer, [perk, &skillId](const auto & entry)
 			{
-				return entry.selection.skillId == SKILL && entry.selection.perkId == perk;
+				return entry.selection.skillId == skillId && entry.selection.perkId == perk;
 			});
 			if(choice == offer.end())
 				continue;
 			gameHandler->levelUpHero(hero, offer, std::distance(offer.begin(), choice), seed, false);
-			ASSERT_TRUE(hero->hasActivePerk(SKILL, perk));
+			ASSERT_TRUE(hero->hasActivePerk(skillId, perk));
 			return;
 		}
 		FAIL() << "No ordinary active-registry offer for " << perk;
@@ -96,9 +99,9 @@ protected:
 
 	void acquire(CGHeroInstance * hero, bool workshop)
 	{
-		const SecondarySkill skill(SecondarySkill::decode(SKILL));
+		const SecondarySkill skill(SecondarySkill::decode(workshop ? SUPPLY_SKILL : SKILL));
 		hero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		ASSERT_NO_FATAL_FAILURE(choose(hero, workshop ? "new-horizons:warMachines.surgeon" : PRECISION));
+		ASSERT_NO_FATAL_FAILURE(choose(hero, workshop ? "new-horizons:quartermaster.surgeon" : PRECISION));
 		hero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 		ASSERT_NO_FATAL_FAILURE(choose(hero, workshop ? WORKSHOP : BREACH));
 		if(workshop)

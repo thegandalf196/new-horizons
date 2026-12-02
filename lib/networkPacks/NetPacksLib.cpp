@@ -1390,6 +1390,11 @@ void BattleCartEffectStateChanged::validateAgainst(const IBattleInfo & battle) c
 	const auto & old = battle.getCartEffectState(side);
 	if(state.quiverRound < old.quiverRound || state.capacitorRound < old.capacitorRound
 		|| state.quiverRound > battle.getRound() || state.capacitorRound > battle.getRound()
+		|| state.supplyLineQuiverRound < old.supplyLineQuiverRound || state.supplyLineCapacitorRound < old.supplyLineCapacitorRound
+		|| state.ballistaHitRound < old.ballistaHitRound || state.volleyRound < old.volleyRound
+		|| state.supplyLineQuiverRound > battle.getRound() || state.supplyLineCapacitorRound > battle.getRound()
+		|| state.ballistaHitRound > battle.getRound() || state.conduitRound > battle.getRound()
+		|| state.volleyRound > battle.getRound()
 		|| !std::includes(state.harvestedUnits.begin(), state.harvestedUnits.end(),
 			old.harvestedUnits.begin(), old.harvestedUnits.end()))
 		throw std::runtime_error("Supply equipment receipts cannot move backwards");

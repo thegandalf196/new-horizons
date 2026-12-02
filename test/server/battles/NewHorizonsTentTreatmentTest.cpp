@@ -107,13 +107,13 @@ protected:
 		startGame();
 		if(heroID)
 			attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode(heroID)));
-		const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
+		const SecondarySkill machines(SecondarySkill::decode("new-horizons:quartermaster"));
 		attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.surgeon"});
-		attackerSideHero->applyPerkSelection({"new-horizons:warMachines", medic
-			? "new-horizons:warMachines.battlefieldMedic" : "new-horizons:warMachines.fieldWorkshop"});
+		attackerSideHero->applyPerkSelection({"new-horizons:quartermaster", "new-horizons:quartermaster.surgeon"});
+		attackerSideHero->applyPerkSelection({"new-horizons:quartermaster", medic
+			? "new-horizons:quartermaster.battlefieldMedic" : "new-horizons:quartermaster.fieldWorkshop"});
 		if(triage)
-			attackerSideHero->applyPerkSelection({"new-horizons:warMachines", "new-horizons:warMachines.triage"});
+			attackerSideHero->applyPerkSelection({"new-horizons:quartermaster", "new-horizons:quartermaster.triage"});
 		const ArtifactID tentType = tentID ? ArtifactID(ArtifactID::decode(tentID)) : ArtifactID(ArtifactID::FIRST_AID_TENT);
 		giveArtifact(attackerSideHero, tentType, ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
@@ -442,23 +442,26 @@ TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)
 	EXPECT_FALSE(patients[0]->canMove());
 }
 
-TEST_F(FirstAidTriageTest, CastleAtSeventyFiveCleansesTwoStableTiedGroups)
+TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTheOldestStableTiedGroup)
 {
+	// Expert Quartermaster gives Supply 60: one group (S25-74). A Siege bonus does not raise Supply,
+	// and the second group needs S75, which Quartermaster alone cannot reach.
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SIEGE_RATING, BonusSource::OTHER, 15, BonusSourceID()));
+	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 60);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(60), 1);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(75), 2);
 	effects(patients[0], {spellRecord(SpellID::SLOW), spellRecord(SpellID::WEAKNESS, BonusType::MORALE),
 		spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1)});
 	const auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
-	ASSERT_EQ(plan.removed.size(), 2u);
+	ASSERT_EQ(plan.removed.size(), 1u);
 	std::vector<SpellID> expected{SpellID::SLOW, SpellID::WEAKNESS, SpellID::CURSE};
 	std::ranges::sort(expected);
 	EXPECT_EQ(plan.removed[0].sid.as<SpellID>(), expected[0]);
-	EXPECT_EQ(plan.removed[1].sid.as<SpellID>(), expected[1]);
 	ASSERT_TRUE(treat(patients[0]));
 	const auto remaining = battle()->getLocalSpellEffects(patients[0]->unitId());
-	ASSERT_EQ(remaining.size(), 1u);
-	EXPECT_EQ(remaining.front().sid.as<SpellID>(), expected[2]);
+	ASSERT_EQ(remaining.size(), 2u);
 }
 TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)
 {

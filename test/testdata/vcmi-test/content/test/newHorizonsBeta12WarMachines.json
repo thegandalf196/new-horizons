@@ -1,0 +1,141 @@
+{
+	"description": "Beta 12 equipment-era War Machines registry before the Quartermaster roster; load-time migration fixture.",
+	"new-horizons:warMachines": {
+		"id": "new-horizons:warMachines",
+		"name": "War Machines",
+		"domain": "Martial",
+		"availability": "All heroes",
+		"description": "Increase Siege and improve your Catapult, Ballista and First Aid Tent.",
+		"ranks": {
+			"basic": {
+				"description": "+20 Siege. Grants direct control over the hero's war machines.",
+				"effect": {
+					"status": "active",
+					"description": "+20 Siege. Grants direct control over the hero's war machines."
+				}
+			},
+			"advanced": {
+				"description": "+40 Siege total.",
+				"effect": {
+					"status": "active",
+					"description": "+40 Siege total."
+				}
+			},
+			"expert": {
+				"description": "+60 Siege total.",
+				"effect": {
+					"status": "active",
+					"description": "+60 Siege total."
+				}
+			}
+		},
+		"perks": [
+			{
+				"id": "new-horizons:warMachines.masterGunner",
+				"name": "Master Gunner",
+				"requires": "basic",
+				"description": "The Ballista fires twice during each activation. The second shot deals 60% normal damage and may target a different enemy.",
+				"effect": {
+					"status": "active",
+					"description": "The Ballista fires twice during each activation. The second shot deals 60% normal damage and may target a different enemy."
+				}
+			},
+			{
+				"id": "new-horizons:warMachines.precisionBombardment",
+				"name": "Precision Bombardment",
+				"requires": "basic",
+				"description": "Aim the Catapult at a wall, gate or tower; misses deal no damage, and firing stops when the selected part falls.",
+				"effect": {
+					"status": "active",
+					"description": "Aim the Catapult at a wall, gate or tower; misses deal no damage, and firing stops when the selected part falls."
+				},
+				"details": "The Catapult may target a specific wall section, gate, or defensive tower. An accuracy miss deals no damage instead of redirecting to another part; remaining shots stop once the selected part is destroyed. Accuracy and damage-quality rolls are unchanged."
+			},
+			{
+				"id": "new-horizons:warMachines.surgeon",
+				"name": "Surgeon",
+				"requires": "basic",
+				"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding.",
+				"effect": {
+					"status": "active",
+					"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding."
+				},
+				"details": "First Aid Tent healing also removes one physical affliction. Removal priority is Poison, then Disease, then Bleeding, then other eligible physical afflictions in order of application."
+			},
+			{
+				"id": "new-horizons:warMachines.quartermaster",
+				"name": "Quartermaster",
+				"requires": "basic",
+				"description": "Once per combat, your surviving Ammo Cart grants the first other allied War Machine completing an activation another activation at 50% effectiveness.",
+				"effect": {
+					"status": "active",
+					"description": "Once per combat, your surviving Ammo Cart grants the first other allied War Machine completing an activation another activation at 50% effectiveness."
+				},
+				"details": "Once per combat, while the Ammo Cart survives, the first allied war machine other than the Ammo Cart to complete an activation immediately receives one additional activation at 50% effectiveness."
+			},
+			{
+				"id": "new-horizons:warMachines.piercingBolts",
+				"name": "Piercing Bolts",
+				"requires": "advanced",
+				"description": "Ballista attacks ignore 50% of the target's Creature Defense.",
+				"effect": {
+					"status": "active",
+					"description": "Ballista attacks ignore 50% of the target's Creature Defense."
+				}
+			},
+			{
+				"id": "new-horizons:warMachines.breachmaker",
+				"name": "Breachmaker",
+				"requires": "advanced",
+				"description": "When your Catapult destroys a wall or gate, half its excess damage hits the weakest surviving adjacent outer fortification once; ties follow fortification order.",
+				"effect": {
+					"status": "active",
+					"description": "When your Catapult destroys a wall or gate, half its excess damage hits the weakest surviving adjacent outer fortification once; ties follow fortification order."
+				},
+				"details": "When a hero-controlled Catapult strike destroys a wall or gate section, half of excess final structural damage, rounded down, carries once into the surviving adjacent outer-line fortification section with the lowest positive current structural HP. Ties use fixed fortification order. No recursive overflow or second Siege scaling occurs."
+			},
+			{
+				"id": "new-horizons:warMachines.battlefieldMedic",
+				"name": "Battlefield Medic",
+				"requires": "advanced",
+				"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds.",
+				"effect": {
+					"status": "active",
+					"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds."
+				},
+				"details": "First reserve enough of the treatment pool to heal surviving wounds. Increase the remainder by 50% to restore eligible original casualties. The Embalmer's Pavilion adds another 25% of that same remainder when treating Undead."
+			},
+			{
+				"id": "new-horizons:warMachines.fieldWorkshop",
+				"name": "Field Workshop",
+				"requires": "advanced",
+				"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed.",
+				"effect": {
+					"status": "active",
+					"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed."
+				},
+				"details": "The First Aid Tent may repair surviving damaged allied war machines or friendly defended-town fortifications using its full normal Siege-scaled healing value, capped by missing HP. It does not restore fallen machines or rebuild destroyed structures. Normal troop healing remains unchanged."
+			},
+			{
+				"id": "new-horizons:warMachines.triage",
+				"name": "Triage",
+				"requires": "expert",
+				"description": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again.",
+				"effect": {
+					"status": "active",
+					"description": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again."
+				}
+			},
+			{
+				"id": "new-horizons:warMachines.counterBattery",
+				"name": "Counter-Battery",
+				"requires": "expert",
+				"description": "Ballistae and defensive towers may deliberately target enemy war machines and deal increased damage against them.",
+				"effect": {
+					"status": "active",
+					"description": "Ballistae and defensive towers may deliberately target enemy war machines and deal increased damage against them."
+				}
+			}
+		]
+	}
+}

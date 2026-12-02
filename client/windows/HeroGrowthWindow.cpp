@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "SpellPointPresentation.h"
 #include "HeroGrowthWindow.h"
 #include "HeroGrowthPerkPresentation.h"
@@ -276,6 +277,9 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 		{
 			siegeText = "War Machines: " + rankName(siege->warMachinesRank)
 				+ "; Siege rating: " + std::to_string(siege->siegeRating) + ".\n";
+			if(newHorizonsQuartermaster::usesSupply(&hero))
+				siegeText += "Quartermaster: " + rankName(siege->quartermasterRank)
+					+ "; Supply rating (First Aid Tent and Ammo Cart): " + std::to_string(siege->supplyRating) + ".\n";
 			siegeText += "Ballista base damage: " + std::to_string(siege->ballistaDamage)
 				+ "; Catapult structural damage: " + std::to_string(siege->catapultStructuralDamage) + ".\n";
 			siegeText += "First Aid healing: " + std::to_string(siege->firstAidHealing)

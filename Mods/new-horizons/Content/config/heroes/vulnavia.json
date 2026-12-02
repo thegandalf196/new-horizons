@@ -26,14 +26,14 @@
 				"level": "basic"
 			},
 			{
-				"skill": "new-horizons:warMachines",
+				"skill": "new-horizons:quartermaster",
 				"level": "basic"
 			}
 		],
 		"startingPerks": [
 			{
-				"skill": "new-horizons:warMachines",
-				"perk": "new-horizons:warMachines.surgeon"
+				"skill": "new-horizons:quartermaster",
+				"perk": "new-horizons:quartermaster.surgeon"
 			}
 		],
 		"spellbook": [

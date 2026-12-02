@@ -9,6 +9,7 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../battle/NewHorizonsSylvanTactics.h"
@@ -754,7 +755,8 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 			getHeroTypeID(), getHeroClass()->getId())
 		: std::nullopt;
 	if(defaultSecondarySkills) //set secondary skills to default
-		secSkills = startingDevelopment ? startingDevelopment->skills : getHeroType()->secSkillsInit;
+		secSkills = startingDevelopment ? startingDevelopment->skills
+			: newHorizonsQuartermaster::prototypeSkillsForRoster(*this, getHeroType()->secSkillsInit);
 	// New Horizons starting migration is a creation rule. A binary/crossover
 	// snapshot marks its resolved rules as captured (or leaves them empty for a
 	// legacy hero); never reinterpret that saved roster against newly-installed
@@ -820,7 +822,8 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 	{
 		newHorizonsHeroes::initializeStartingHeroPerks(perkState, primaryGrowthRules, getHeroTypeID(),
 			startingDevelopment ? startingDevelopment->perks : std::vector<newHorizonsHeroes::PerkSelection>{},
-			getHeroType()->startingPerks, [this](const std::string & skill){ return getPerkSkillRank(skill); });
+			newHorizonsQuartermaster::prototypePerksForRoster(*this, getHeroType()->startingPerks),
+			[this](const std::string & skill){ return getPerkSkillRank(skill); });
 	}
 
 	if(creationInitialization)

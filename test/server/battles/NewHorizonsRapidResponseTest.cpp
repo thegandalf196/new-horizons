@@ -111,12 +111,14 @@ protected:
 		}
 		if(quartermaster)
 		{
-			defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
-				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-			defenderSideHero->applyPerkSelection({"new-horizons:warMachines",
-				"new-horizons:warMachines.quartermaster"});
-			ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:warMachines",
-				"new-horizons:warMachines.quartermaster"));
+			// Ready Reserves is the Advanced Quartermaster perk that was War Machines "Quartermaster".
+			defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+				MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+			defenderSideHero->applyPerkSelection({"new-horizons:quartermaster", "new-horizons:quartermaster.surgeon"});
+			defenderSideHero->applyPerkSelection({"new-horizons:quartermaster",
+				"new-horizons:quartermaster.readyReserves"});
+			ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:quartermaster",
+				"new-horizons:quartermaster.readyReserves"));
 		}
 		startBattle();
 		BattleUnitsChanged remove;

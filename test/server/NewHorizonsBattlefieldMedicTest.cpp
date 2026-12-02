@@ -35,8 +35,8 @@
 
 namespace
 {
-constexpr auto skillId = "new-horizons:warMachines";
-constexpr auto medicId = "new-horizons:warMachines.battlefieldMedic";
+constexpr auto skillId = "new-horizons:quartermaster";
+constexpr auto medicId = "new-horizons:quartermaster.battlefieldMedic";
 constexpr int32_t initialCount = 100;
 
 class MedicEnvironment final : public Environment
@@ -107,7 +107,7 @@ protected:
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(skillId, id));
 			return;
 		}
-		FAIL() << "Missing legal War Machines offer: " << id;
+		FAIL() << "Missing legal Quartermaster offer: " << id;
 	}
 
 	void prepare(bool medic = true, const std::string & creature = "core:pikeman")
@@ -117,11 +117,11 @@ protected:
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, attackerSideHero->getSecSkillLevel(skill)));
 		gameHandler->levelUpHero(attackerSideHero, skill, false);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::BASIC);
-		ASSERT_NO_FATAL_FAILURE(acceptPerk("new-horizons:warMachines.surgeon"));
+		ASSERT_NO_FATAL_FAILURE(acceptPerk("new-horizons:quartermaster.surgeon"));
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, attackerSideHero->getSecSkillLevel(skill)));
 		gameHandler->levelUpHero(attackerSideHero, skill, false);
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::ADVANCED);
-		ASSERT_NO_FATAL_FAILURE(acceptPerk(medic ? medicId : "new-horizons:warMachines.piercingBolts"));
+		ASSERT_NO_FATAL_FAILURE(acceptPerk(medic ? medicId : "new-horizons:quartermaster.forager"));
 		EXPECT_EQ(attackerSideHero->hasActivePerk(skillId, medicId), medic);
 		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();

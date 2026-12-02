@@ -33,6 +33,7 @@
 #include "../entities/hero/NewHorizonsLeadership.h"
 
 class CGHeroInstance;
+namespace newHorizonsQuartermaster { enum class Perk : uint8_t; }
 class CStack;
 class BattleInfo;
 class ISpellCaster;
@@ -156,6 +157,8 @@ public:
 	int64_t battleGetFirstAidHealingOutput(const battle::Unit * healer) const;
 	int64_t battleGetFirstAidCreatureHealingOutput(const battle::Unit * healer, const battle::Unit * target, int treatmentPercent = 100) const;
 	bool battleHasWarMachinesPerk(const battle::Unit * machine, const std::string & perk) const;
+	/// Quartermaster Tent/Cart perk of the machine's commanding hero (or its legacy War Machines identity).
+	bool battleHasQuartermasterPerk(const battle::Unit * machine, newHorizonsQuartermaster::Perk perk) const;
 	bool battleCanRepairWarMachine(const battle::Unit * healer, const battle::Unit * target) const;
 	FirstAidStructureRepairPreview battleGetFirstAidStructureRepairPreview(
 		const battle::Unit * healer, EWallPart part) const;

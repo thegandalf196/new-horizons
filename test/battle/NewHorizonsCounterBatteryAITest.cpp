@@ -105,7 +105,7 @@ protected:
 		ASSERT_TRUE(skill.hasValue());
 		gameHandler->levelUpHero(hero, skill, false);
 		ASSERT_EQ(hero->getPerkSkillRank(skillId), MasteryLevel::BASIC);
-		ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.surgeon"));
+		ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.spellMarkedQuarry"));
 		gameHandler->levelUpHero(hero, skill, false);
 		ASSERT_EQ(hero->getPerkSkillRank(skillId), MasteryLevel::ADVANCED);
 		ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.piercingBolts"));

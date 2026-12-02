@@ -4,7 +4,7 @@
   "files": {
     "client/windows/NewHorizonsPerkIcons.h": {
       "historicalSha256": "8d67c0ddcd521aeb37566c39d5ac8cb28dd7ebec8d280773c9eca01a7dadb8aa",
-      "currentSha256": "e7a35c4a7c9885b7e365f230cf3ca31b723ded0aa192cc75586259bad666b228",
+      "currentSha256": "610876046dfb44f8c42ebcefd36392cd3dbc8afb1cc4372ba5b5af9d3281eaab",
       "changes": [
         {
           "before": "\t\t{\"new-horizons:authority.veteranCorps\", \"NH_perk_authority_veteran_corps\"},\n\t\t{\"new-horizons:metamagic.arcaneCatalyst\", \"NH_perk_arcane_acquisition\"},\n\t\t{\"new-horizons:metamagic.arcaneShield\", \"NH_perk_echoed_duration\"},\n\t\t{\"new-horizons:metamagic.manaConduit\", \"NH_perk_arcane_economy\"},\n\t\t{\"new-horizons:metamagic.lingeringMagic\", \"NH_perk_spell_sequencing\"},\n\t\t{\"new-horizons:metamagic.arcaneFeedback\", \"NH_perk_focused_pairing\"},\n\t\t{\"new-horizons:metamagic.spellFracture\", \"NH_perk_perfect_sequence\"},\n\t\t{\"new-horizons:metamagic.arcaneWellspring\", \"NH_perk_countersequence\"},\n\t\t{\"new-horizons:metamagic.arcaneAttunement\", \"NH_perk_spell_buffer_v2\"},\n\t\t{\"new-horizons:metamagic.arcaneEcho\", \"NH_perk_formula_reserve\"},\n\t\t{\"new-horizons:metamagic.arcaneSingularity\", \"NH_perk_grand_metamagic\"},\n\t\t{\"new-horizons:divineMandate.knightlyValor\", \"NH_perk_knightly_sequence\"},\n",
@@ -44,7 +44,7 @@
         },
         {
           "before": "\t\t{\"new-horizons:warMachines.surgeon\", \"NH_perk_surgeon\"},\n",
-          "after": "\t\t{\"new-horizons:warMachines.surgeon\", \"NH_perk_surgeon\"},\n\t\t// Stand-in until the Triage perk art is drawn (Codex queue); never a missing icon.\n\t\t{\"new-horizons:warMachines.triage\", \"NH_perk_battlefield_medic\"},\n"
+          "after": "\t\t{\"new-horizons:warMachines.surgeon\", \"NH_perk_surgeon\"},\n\t\t// Historical War Machines Triage keeps its captured identity and the approved Triage icon.\n\t\t{\"new-horizons:warMachines.triage\", \"NH_perk_triage\"},\n\t\t{\"new-horizons:warMachines.spellMarkedQuarry\", \"NH_perk_spell_marked_quarry\"},\n\t\t{\"new-horizons:warMachines.spellConduit\", \"NH_perk_spell_conduit\"},\n\t\t{\"new-horizons:warMachines.manaBolts\", \"NH_perk_mana_bolts\"},\n\t\t{\"new-horizons:warMachines.runicBolts\", \"NH_perk_runic_bolts\"},\n\t\t{\"new-horizons:warMachines.arcaneVolley\", \"NH_perk_arcane_volley\"},\n\t\t{\"new-horizons:quartermaster.surgeon\", \"NH_perk_surgeon\"},\n\t\t{\"new-horizons:quartermaster.swiftOrderlies\", \"NH_perk_swift_orderlies\"},\n\t\t{\"new-horizons:quartermaster.reinforcedPavilion\", \"NH_perk_reinforced_pavilion\"},\n\t\t{\"new-horizons:quartermaster.wellStocked\", \"NH_perk_well_stocked\"},\n\t\t{\"new-horizons:quartermaster.battlefieldMedic\", \"NH_perk_battlefield_medic\"},\n\t\t{\"new-horizons:quartermaster.fieldWorkshop\", \"NH_perk_field_workshop\"},\n\t\t// Ready Reserves is the renamed War Machines \"Quartermaster\" perk and keeps its icon.\n\t\t{\"new-horizons:quartermaster.readyReserves\", \"NH_perk_quartermaster\"},\n\t\t{\"new-horizons:quartermaster.forager\", \"NH_perk_forager\"},\n\t\t{\"new-horizons:quartermaster.triage\", \"NH_perk_triage\"},\n\t\t{\"new-horizons:quartermaster.supplyLine\", \"NH_perk_supply_line\"},\n"
         }
       ]
     },

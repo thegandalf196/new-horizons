@@ -3,6 +3,7 @@
 #include "CartStores.h"
 #include "CArtifact.h"
 #include "CArtifactInstance.h"
+#include "../hero/NewHorizonsQuartermaster.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include <algorithm>
 
@@ -19,10 +20,11 @@ const CArtifactInstance * equippedCart(const CGHeroInstance * hero)
 	return item && isCart(item->getType()) ? item : nullptr;
 }
 
-int maxCartStores(const CGHeroInstance *)
+int maxCartStores(const CGHeroInstance * hero)
 {
-	// Capacity rules such as perks extend this single function.
-	return BASE_CAPACITY;
+	// Quartermaster Well-Stocked: one more Store; a full Cart resolves to it.
+	const bool wellStocked = newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::WellStocked);
+	return BASE_CAPACITY + (wellStocked ? WELL_STOCKED_EXTRA_STORES : 0);
 }
 
 int storesOf(const CArtifactInstance & cart, const CGHeroInstance * holder)
@@ -43,10 +45,11 @@ bool hasCartStores(const CGHeroInstance * hero)
 	return cartStores(hero) >= 1;
 }
 
-int refillGoldPerStore(const CGHeroInstance *)
+int refillGoldPerStore(const CGHeroInstance * hero)
 {
-	// Refill price rules such as perks extend this single function.
-	return REFILL_GOLD_PER_STORE;
+	// Quartermaster Forager: Stores cost half.
+	const bool forager = newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Forager);
+	return forager ? REFILL_GOLD_PER_STORE / 2 : REFILL_GOLD_PER_STORE;
 }
 
 RefillQuote refillQuote(const CGHeroInstance * hero, int64_t availableGold)
@@ -62,11 +65,15 @@ RefillQuote refillQuote(const CGHeroInstance * hero, int64_t availableGold)
 	return {affordable, affordable * price};
 }
 
-std::optional<int> storesAfterBattle(const CGHeroInstance * hero)
+std::optional<int> storesAfterBattle(const CGHeroInstance * hero, bool wonBattle)
 {
 	const auto * cart = equippedCart(hero);
 	if(!cart)
 		return std::nullopt;
-	return std::max(0, storesOf(*cart, hero) - 1);
+	const int remaining = std::max(0, storesOf(*cart, hero) - 1);
+	// Quartermaster Forager: an empty Cart regains one Store after a won battle.
+	if(remaining == 0 && wonBattle && newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Forager))
+		return 1;
+	return remaining;
 }
 }

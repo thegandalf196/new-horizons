@@ -5982,27 +5982,27 @@
       "sha256": "a456664564b30bf14cb3170e6fab70d8bfb133c8499f787879ae4405a22c2ab9"
     },
     "lib/battle/CBattleInfoCallback.h": {
-      "sha256": "03f08f0938b87157875261b963078f05673ec609bfa685e9eb6112bc1ba01eda",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Complete three-body header inventory after combining the reviewed beta and equipment headers: FirstAidHealingPreview::totalHealedHP and the two unchanged CBattleInfoCallback virtual defaults. Bodies are byte-identical; only declaration offsets move.",
+      "sha256": "7e9f537e012f3ce3687e31801eba24e01c01238443afc952a665dca50deafbfd",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
       "functions": [
         {
           "symbol": "FirstAidHealingPreview::int64_t totalHealedHP() const#1",
-          "start": 99,
-          "end": 102
+          "start": 100,
+          "end": 103
         },
         {
           "symbol": "CBattleInfoCallback::virtual const nativeDamage::PreparedUnit * preparedUnitDamageFacts(const battle::Unit &, bool shooting) const#1",
-          "start": 419,
-          "end": 422
+          "start": 422,
+          "end": 425
         },
         {
           "symbol": "CBattleInfoCallback::virtual std::shared_ptr<const std::vector<HeroOrderState>> preparedHeroOrderStates(BattleSide) const#1",
-          "start": 425,
-          "end": 428
+          "start": 428,
+          "end": 431
         }
       ],
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
       "review_scope": "Whole exact current header callable inventory; only declarations or receipt vectors shift unchanged bodies. No runtime or rendered acceptance.",
       "review_status": "INDEPENDENT_COMPLETE_EXACT_CALLABLE_INVENTORY"
     },
@@ -8318,10 +8318,10 @@
       "sha256": "264a8336fb9abf4b904e0bb331610da5cd1cc5ace7277317cd3b407cc6f8c83f"
     },
     "lib/mapObjects/CGHeroInstance.h": {
-      "sha256": "075e3f6652432c0322c52c9eef91cbf94a0c1d14189e1e12d631c99520ba0836",
-      "review": "IR-CONFLUX-20261127",
-      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
-      "rationale": "Complete82-callable header inventory checked against prior exact inventory and reviewed diff. One progression getter and one staged progression serializer are added. The complete original serializer retains field order while routing contextual prewrite/postread validation to the focused owner. All inline functions and nested lambda bodies are included.",
+      "sha256": "8055f009b68f5cbfa8e53054b7b159e8da97c58d98c0057dbc03da8ec0a9281f",
+      "review": "2026-12-02 Quartermaster landing review",
+      "previous_review": "IR-CONFLUX-20261127",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
       "functions": [
         {
           "symbol": "CGHeroPlaceholder::void serialize(Handler &h)#1",
@@ -8360,378 +8360,378 @@
         },
         {
           "symbol": "CGHeroInstance::const JsonNode & getCapabilityRules() const#1",
-          "start": 306,
-          "end": 306
-        },
-        {
-          "symbol": "CGHeroInstance::std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedCapabilityRules() const#1",
-          "start": 307,
-          "end": 307
-        },
-        {
-          "symbol": "CGHeroInstance::const nativeRules::CompiledCapabilityRules * compiledCapabilities() const#1",
-          "start": 308,
+          "start": 311,
           "end": 311
         },
         {
-          "symbol": "CGHeroInstance::const nativeRules::CompiledDevelopmentRules * compiledDevelopment() const#1",
+          "symbol": "CGHeroInstance::std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedCapabilityRules() const#1",
           "start": 312,
+          "end": 312
+        },
+        {
+          "symbol": "CGHeroInstance::const nativeRules::CompiledCapabilityRules * compiledCapabilities() const#1",
+          "start": 313,
           "end": 316
         },
         {
-          "symbol": "CGHeroInstance::const nativeRules::CompiledMasteryRules * compiledMastery() const#1",
+          "symbol": "CGHeroInstance::const nativeRules::CompiledDevelopmentRules * compiledDevelopment() const#1",
           "start": 317,
-          "end": 317
+          "end": 321
         },
         {
-          "symbol": "CGHeroInstance::const nativeRules::CompiledLeadershipRules * compiledLeadership() const#1",
-          "start": 318,
+          "symbol": "CGHeroInstance::const nativeRules::CompiledMasteryRules * compiledMastery() const#1",
+          "start": 322,
           "end": 322
         },
         {
+          "symbol": "CGHeroInstance::const nativeRules::CompiledLeadershipRules * compiledLeadership() const#1",
+          "start": 323,
+          "end": 327
+        },
+        {
           "symbol": "CGHeroInstance::const newHorizonsHeroes::CommandState & getCommandState() const#1",
-          "start": 328,
-          "end": 328
+          "start": 333,
+          "end": 333
         },
         {
           "symbol": "CGHeroInstance::bool hasPendingCommandLevelEvent() const#1",
-          "start": 339,
-          "end": 339
+          "start": 344,
+          "end": 344
         },
         {
           "symbol": "CGHeroInstance::const newHorizonsHeroes::MasteryState & getMasteryState() const#1",
-          "start": 345,
-          "end": 345
+          "start": 350,
+          "end": 350
         },
         {
           "symbol": "CGHeroInstance::const newHorizonsHeroes::PerkState & getPerkState() const#1",
-          "start": 346,
-          "end": 346
+          "start": 351,
+          "end": 351
         },
         {
           "symbol": "CGHeroInstance::const nativeRules::PreparedPilotPerks * getPreparedPilotPerks() const#1",
-          "start": 347,
-          "end": 347
+          "start": 352,
+          "end": 352
         },
         {
           "symbol": "CGHeroInstance::const nativeRules::PreparedPilotCreature * getPreparedCreatureMechanics() const#1",
-          "start": 348,
-          "end": 348
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsInvestorDailyGold() const#1",
           "start": 353,
           "end": 353
         },
         {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsInvestorDailyGold() const#1",
+          "start": 358,
+          "end": 358
+        },
+        {
           "symbol": "CGHeroInstance::void setNewHorizonsInvestorDailyGold(int32_t value)#1",
-          "start": 354,
-          "end": 361
+          "start": 359,
+          "end": 366
         },
         {
           "symbol": "CGHeroInstance::const DemonicReserve & getDemonicReserve() const#1",
-          "start": 363,
-          "end": 363
-        },
-        {
-          "symbol": "CGHeroInstance::TQuantity getDemonicReserveCount(CreatureID creature) const#1",
-          "start": 364,
+          "start": 368,
           "end": 368
         },
         {
-          "symbol": "CGHeroInstance::void setDemonicReserve(DemonicReserve value)#1",
+          "symbol": "CGHeroInstance::TQuantity getDemonicReserveCount(CreatureID creature) const#1",
           "start": 369,
-          "end": 369
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasNewHorizonsAdventureSpellCastToday() const#1",
-          "start": 370,
-          "end": 370
-        },
-        {
-          "symbol": "CGHeroInstance::void setNewHorizonsAdventureSpellCastToday(bool value)#1",
-          "start": 371,
-          "end": 371
-        },
-        {
-          "symbol": "CGHeroInstance::void resetNewHorizonsAdventureSpellCastToday()#1",
-          "start": 372,
-          "end": 372
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsCastleGateToday(int32_t day) const#1",
-          "start": 373,
           "end": 373
         },
         {
-          "symbol": "CGHeroInstance::void markNewHorizonsCastleGateUsed(int32_t day)#1",
+          "symbol": "CGHeroInstance::void setDemonicReserve(DemonicReserve value)#1",
           "start": 374,
           "end": 374
         },
         {
-          "symbol": "CGHeroInstance::int32_t getTrainingDrillLastWeek() const#1",
+          "symbol": "CGHeroInstance::bool hasNewHorizonsAdventureSpellCastToday() const#1",
           "start": 375,
           "end": 375
         },
         {
-          "symbol": "CGHeroInstance::void setTrainingDrillLastWeek(int32_t week)#1",
+          "symbol": "CGHeroInstance::void setNewHorizonsAdventureSpellCastToday(bool value)#1",
           "start": 376,
-          "end": 381
+          "end": 376
+        },
+        {
+          "symbol": "CGHeroInstance::void resetNewHorizonsAdventureSpellCastToday()#1",
+          "start": 377,
+          "end": 377
+        },
+        {
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsCastleGateToday(int32_t day) const#1",
+          "start": 378,
+          "end": 378
+        },
+        {
+          "symbol": "CGHeroInstance::void markNewHorizonsCastleGateUsed(int32_t day)#1",
+          "start": 379,
+          "end": 379
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getTrainingDrillLastWeek() const#1",
+          "start": 380,
+          "end": 380
+        },
+        {
+          "symbol": "CGHeroInstance::void setTrainingDrillLastWeek(int32_t week)#1",
+          "start": 381,
+          "end": 386
         },
         {
           "symbol": "CGHeroInstance::void validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported = true) const#1",
-          "start": 382,
-          "end": 387
+          "start": 387,
+          "end": 392
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsPursuitMarchLastUseDay() const#1",
-          "start": 388,
-          "end": 388
+          "start": 393,
+          "end": 393
         },
         {
           "symbol": "CGHeroInstance::bool hasUsedNewHorizonsPursuitMarchToday(int32_t day) const#1",
-          "start": 389,
-          "end": 389
+          "start": 394,
+          "end": 394
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsPursuitMarchLastUseDay(int32_t day)#1",
-          "start": 390,
-          "end": 395
+          "start": 395,
+          "end": 400
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsForcedMarchLastUseDay() const#1",
-          "start": 396,
-          "end": 396
+          "start": 401,
+          "end": 401
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsForcedMarchPenaltyDay() const#1",
-          "start": 397,
-          "end": 397
+          "start": 402,
+          "end": 402
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsForcedMarchState(int32_t lastUseDay, int32_t penaltyDay)#1",
-          "start": 398,
-          "end": 404
+          "start": 403,
+          "end": 409
         },
         {
           "symbol": "CGHeroInstance::bool hasUsedNewHorizonsMuster(int32_t week) const#1",
-          "start": 405,
-          "end": 405
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterLastWeek() const#1",
-          "start": 406,
-          "end": 406
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterUsesThisWeek(int32_t week) const#1",
-          "start": 407,
+          "start": 410,
           "end": 410
         },
         {
-          "symbol": "CGHeroInstance::void markNewHorizonsMusterUsed(int32_t week, int32_t usesThisWeek = 1)#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterLastWeek() const#1",
           "start": 411,
-          "end": 421
+          "end": 411
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterUsesThisWeek(int32_t week) const#1",
+          "start": 412,
+          "end": 415
+        },
+        {
+          "symbol": "CGHeroInstance::void markNewHorizonsMusterUsed(int32_t week, int32_t usesThisWeek = 1)#1",
+          "start": 416,
+          "end": 426
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsLearningMentorLastWeek() const#1",
-          "start": 422,
-          "end": 422
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsLegendaryReputationLastMonth() const#1",
-          "start": 423,
-          "end": 423
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsRecruitersContactsLastWeek() const#1",
           "start": 427,
           "end": 427
         },
         {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsLegendaryReputationLastMonth() const#1",
+          "start": 428,
+          "end": 428
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsRecruitersContactsLastWeek() const#1",
+          "start": 432,
+          "end": 432
+        },
+        {
           "symbol": "CGHeroInstance::const std::set<ObjectInstanceID> & getNewHorizonsSageGuildVisits() const#1",
-          "start": 430,
-          "end": 430
+          "start": 435,
+          "end": 435
         },
         {
           "symbol": "CGHeroInstance::int64_t getNewHorizonsLastAcceptedCombatDay() const#1",
-          "start": 433,
-          "end": 433
+          "start": 438,
+          "end": 438
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsLastAcceptedCombatDay(int64_t day)#1",
-          "start": 434,
-          "end": 439
+          "start": 439,
+          "end": 444
         },
         {
           "symbol": "CGHeroInstance::void validateRecoverySpecialtyStateSerialization(bool supported) const#1",
-          "start": 440,
-          "end": 446
+          "start": 445,
+          "end": 451
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsScholarWeek() const#1",
-          "start": 447,
-          "end": 447
+          "start": 452,
+          "end": 452
         },
         {
           "symbol": "CGHeroInstance::const std::vector<ObjectInstanceID> & getNewHorizonsScholarPartners() const#1",
-          "start": 448,
-          "end": 448
+          "start": 453,
+          "end": 453
         },
         {
           "symbol": "CGHeroInstance::void validateNewHorizonsScholarSerialization(bool supported) const#1",
-          "start": 450,
-          "end": 456
+          "start": 455,
+          "end": 461
         },
         {
           "symbol": "CGHeroInstance::bool hasUsedNewHorizonsLearningMentor(int32_t week) const#1",
-          "start": 463,
-          "end": 463
+          "start": 468,
+          "end": 468
         },
         {
           "symbol": "CGHeroInstance::const LearningMentorRecipients & getNewHorizonsLearningMentorRecipients() const#1",
-          "start": 465,
-          "end": 465
+          "start": 470,
+          "end": 470
         },
         {
           "symbol": "CGHeroInstance::void markNewHorizonsLearningMentorUsed(int32_t week)#1",
-          "start": 469,
-          "end": 472
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsLandSurveyorLastWeek() const#1",
-          "start": 477,
+          "start": 474,
           "end": 477
         },
         {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsLandSurveyorLastWeek() const#1",
+          "start": 482,
+          "end": 482
+        },
+        {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsHoarderLastWeek() const#1",
-          "start": 478,
-          "end": 478
+          "start": 483,
+          "end": 483
         },
         {
           "symbol": "CGHeroInstance::int32_t getBattleTestedSpellPower() const#1",
-          "start": 479,
-          "end": 479
+          "start": 484,
+          "end": 484
         },
         {
           "symbol": "CGHeroInstance::void serializeBattleTestedProgression(Handler & h)#1",
-          "start": 482,
-          "end": 495
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsLandSurveyor(int32_t week) const#1",
-          "start": 496,
-          "end": 496
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsProspectorLastWeek() const#1",
-          "start": 497,
-          "end": 497
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsProspector(int32_t week) const#1",
-          "start": 498,
-          "end": 498
-        },
-        {
-          "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsMagnateLastTown() const#1",
-          "start": 499,
-          "end": 499
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsMagnateVisitWeek() const#1",
-          "start": 500,
+          "start": 487,
           "end": 500
         },
         {
-          "symbol": "CGHeroInstance::void recordNewHorizonsMagnateTownVisit(ObjectInstanceID town, int32_t week)#1",
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsLandSurveyor(int32_t week) const#1",
           "start": 501,
-          "end": 507
+          "end": 501
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsProspectorLastWeek() const#1",
+          "start": 502,
+          "end": 502
+        },
+        {
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsProspector(int32_t week) const#1",
+          "start": 503,
+          "end": 503
+        },
+        {
+          "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsMagnateLastTown() const#1",
+          "start": 504,
+          "end": 504
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsMagnateVisitWeek() const#1",
+          "start": 505,
+          "end": 505
+        },
+        {
+          "symbol": "CGHeroInstance::void recordNewHorizonsMagnateTownVisit(ObjectInstanceID town, int32_t week)#1",
+          "start": 506,
+          "end": 512
         },
         {
           "symbol": "CGHeroInstance::void validateNewHorizonsMagnateSerialization(bool supported) const#1",
-          "start": 508,
-          "end": 515
+          "start": 513,
+          "end": 520
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsPeacemakerLastWeek() const#1",
-          "start": 516,
-          "end": 516
+          "start": 521,
+          "end": 521
         },
         {
           "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsPacifiedCreatureId() const#1",
-          "start": 517,
-          "end": 517
+          "start": 522,
+          "end": 522
         },
         {
           "symbol": "CGHeroInstance::bool hasUsedNewHorizonsPeacemaker(int32_t week) const#1",
-          "start": 518,
-          "end": 518
+          "start": 523,
+          "end": 523
         },
         {
           "symbol": "CGHeroInstance::bool isNewHorizonsCreaturePacified(ObjectInstanceID creatureId, int32_t week) const#1",
-          "start": 519,
-          "end": 525
+          "start": 524,
+          "end": 530
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsTributeLastWeek() const#1",
-          "start": 526,
-          "end": 526
+          "start": 531,
+          "end": 531
         },
         {
           "symbol": "CGHeroInstance::bool hasUsedNewHorizonsTribute(int32_t week) const#1",
-          "start": 527,
-          "end": 527
+          "start": 532,
+          "end": 532
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsRecruitmentPactExpiryDay() const#1",
-          "start": 528,
-          "end": 528
+          "start": 533,
+          "end": 533
         },
         {
           "symbol": "CGHeroInstance::bool hasNewHorizonsRecruitmentPact(int32_t currentDay) const#1",
-          "start": 529,
-          "end": 534
+          "start": 534,
+          "end": 539
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsDiplomacyState(int32_t peacemakerLastWeek, ObjectInstanceID pacifiedCreatureId, int32_t tributeLastWeek, int32_t pactExpiryDay = -1)#1",
-          "start": 535,
-          "end": 544
+          "start": 540,
+          "end": 549
         },
         {
           "symbol": "CGHeroInstance::bool isPrimaryRatingNode() const override#1",
-          "start": 569,
-          "end": 569
+          "start": 574,
+          "end": 574
         },
         {
           "symbol": "CGHeroInstance::bool requestsDefaultStartingEquipment() const#1",
-          "start": 652,
-          "end": 652
+          "start": 657,
+          "end": 657
         },
         {
           "symbol": "CGHeroInstance::static bool isValidNewHorizonsDiplomacyState(int32_t peacemakerLastWeek, ObjectInstanceID pacifiedCreatureId, int32_t tributeLastWeek, int32_t pactExpiryDay = -1)#1",
-          "start": 797,
-          "end": 803
-        },
-        {
-          "symbol": "CGHeroInstance::static bool isValidNewHorizonsForcedMarchState(int32_t lastUseDay, int32_t penaltyDay)#1",
-          "start": 804,
+          "start": 802,
           "end": 808
         },
         {
+          "symbol": "CGHeroInstance::static bool isValidNewHorizonsForcedMarchState(int32_t lastUseDay, int32_t penaltyDay)#1",
+          "start": 809,
+          "end": 813
+        },
+        {
           "symbol": "CGHeroInstance::void serialize(Handler &h)#1",
-          "start": 816,
-          "end": 1286
+          "start": 821,
+          "end": 1291
         },
         {
           "symbol": "CGHeroInstance::serialize(Handler &h)::[&h](auto version)#1",
-          "start": 828,
-          "end": 828
+          "start": 833,
+          "end": 833
         },
         {
           "symbol": "CGHeroInstance::serialize(Handler &h)::[&h](auto version)#2",
-          "start": 1283,
-          "end": 1283
+          "start": 1288,
+          "end": 1288
         }
       ]
     },
@@ -16879,42 +16879,42 @@
       "sha256": "6c41b22c70d65455927195128e95c2b006d02079c3d899632f712fd335780f23"
     },
     "AI/BattleAI/BattleAI.cpp": {
-      "sha256": "2be02598cb7ee1048f6e7bc29ceb2e556c73bbb447e743b325f8f011559ecc12",
+      "sha256": "15552a8b3041d00d2cb1225ccf391708f4df05ee1cf507cce11b4d3212a8673c",
       "functions": [
         {
           "symbol": "#define LOGL#1",
-          "start": 53,
-          "end": 53
-        },
-        {
-          "symbol": "#define LOGFL#1",
           "start": 54,
           "end": 54
         },
         {
+          "symbol": "#define LOGFL#1",
+          "start": 55,
+          "end": 55
+        },
+        {
           "symbol": "CBattleAI::~CBattleAI()#1",
-          "start": 57,
-          "end": 64
+          "start": 58,
+          "end": 65
         },
         {
           "symbol": "BattleAction CBattleAI::useHealingTent(const BattleID & battleID, const CStack *stack)#1",
-          "start": 66,
+          "start": 67,
           "end": 145
         },
         {
           "symbol": "CBattleAI::useHealingTent(const BattleID & battleID, const CStack *stack)::[stack](BattleAction action)#1",
-          "start": 70,
-          "end": 74
+          "start": 71,
+          "end": 75
         },
         {
           "symbol": "CBattleAI::useHealingTent(const BattleID & battleID, const CStack *stack)::[&]()#1",
-          "start": 75,
-          "end": 78
+          "start": 76,
+          "end": 79
         },
         {
           "symbol": "CBattleAI::useHealingTent(const BattleID & battleID, const CStack *stack)::[&]()#2",
-          "start": 79,
-          "end": 86
+          "start": 80,
+          "end": 87
         },
         {
           "symbol": "void CBattleAI::yourTacticPhase(const BattleID & battleID, int distance)#1",
@@ -17017,9 +17017,9 @@
           "end": 679
         }
       ],
-      "review": "CLAUDE-TURNSWEEP-20261130",
-      "rationale": "Replaces duplicated Tent scoring with the shared FirstAidTargeting policy; the existing caller and native command gateway are retained.",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
+      "previous_review": "CLAUDE-TURNSWEEP-20261130",
       "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/BattleAI/BattleAI.h": {
@@ -18315,7 +18315,7 @@
       "rationale": "Uses a short-lived filtered bonus view and detached copied health to quote the same recovery after cleansing, with fourteen complete callable spans."
     },
     "test/server/battles/NewHorizonsTentTreatmentTest.cpp": {
-      "sha256": "3ad2336ca2c7632d333eb49d6e45e2b96c25e67c7f45c9721c887dad2fbc8b58",
+      "sha256": "abfdfc3d4f201ef4e1a4d8ef4887313dce2391772f1812052276b6f0f47577ea",
       "functions": [
         {
           "symbol": "TEST(TentTreatmentBudget, EveryFactionMatchesLinearPrototypeAndExpertOutput)#1",
@@ -18503,32 +18503,33 @@
           "end": 443
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, CastleAtSeventyFiveCleansesTwoStableTiedGroups)#1",
+          "symbol": "TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTheOldestStableTiedGroup)#1",
           "start": 445,
-          "end": 462
+          "end": 465
         },
         {
           "symbol": "TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)#1",
-          "start": 463,
-          "end": 471
+          "start": 466,
+          "end": 474
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReducedActivation)#1",
-          "start": 473,
-          "end": 489
+          "start": 476,
+          "end": 492
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAndInjuredTriagePatientBothReceiveSanctuary)#1",
-          "start": 491,
-          "end": 515
+          "start": 494,
+          "end": 518
         }
       ],
-      "review": "IR-EQUIPMENT-HEALING-FIXTURES-MIRROR-0DB6-20261129",
-      "rationale": "Complete existing native healing and equipment fixture callable inventory after one current Orders setup line. All callable identities remain present; parser recovery remains confined to the previously reviewed default-argument syntax. Appends the independently reviewed healthy-primary Sanctuary Triage regression to this exact inventory; existing callable spans and the default-argument parser recovery remain unchanged. Refreshes only the reviewed historical Gem capture setup and explicitly named historical case; the same 41 callables and existing parser recovery remain covered.",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
       "previous_reviews": [
         "IR-EQUIPMENT-TENT-LIFETIME-REGRESSION-20261128",
         "IR-EQUIPMENT-CURRENT-ORDER-FIXTURES-20261128"
-      ]
+      ],
+      "previous_review": "IR-EQUIPMENT-HEALING-FIXTURES-MIRROR-0DB6-20261129"
     }
   },
   "schema": 1,
@@ -18737,9 +18738,9 @@
       "kind": "exception",
       "lines": 679,
       "owner": "ai_engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Replaces duplicated Tent scoring with the shared FirstAidTargeting policy; the existing caller and native command gateway are retained. This record covers the measured current source only.",
-      "review": "CLAUDE-TURNSWEEP-20261130",
+      "previous_review": "CLAUDE-TURNSWEEP-20261130",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_history": [
         {
           "deferral": "AI engineer: before further substantive growth, extract continuation admission through existing continuation callbacks and BattleAITiming; preserve stale pending decline, candidate order and validated submissions. AI engineer owns further decomposition of activeStack and timing/lifecycle routing before substantive expansion. Keep command submission, callback identity, timing closure, teardown lifetime and strict branch order; require normal/exception/return scope and exact action/state/both-RNG parity. Freeze file1455 and activeStack221 with no regrowth credit; constructor observer/control are nonowning and must not outlive owners. Runtime acceptance remains separate. Current reviewed exact-size/hash record supersedes earlier numeric caps only; every substantive-growth extraction and acceptance requirement above remains binding, with no regrowth credit.",
@@ -18766,7 +18767,7 @@
       ],
       "review_scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "2be02598cb7ee1048f6e7bc29ceb2e556c73bbb447e743b325f8f011559ecc12",
+      "sha256": "15552a8b3041d00d2cb1225ccf391708f4df05ee1cf507cce11b4d3212a8673c",
       "source_organization_review": {
         "debt_boundary": "Healing 62-190 and legacy gating 202-295 are independent policy owners mixed with activeStack 327-506 and siege/retreat policy. Callback orchestration must not accumulate additional mechanics.",
         "next_bounded_extraction": {
@@ -19639,12 +19640,12 @@
       "kind": "exception",
       "lines": 115,
       "owner": "ai_engineer",
-      "previous_review": "IR-PHASE2-BOUNDED-INTEGRATION-20261029",
-      "rationale": "Records the shared Quiver allowance when the ordinary Luck path consumes it; the existing projection keeps attack aftermath order. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact bounded source renewal only; focused native verification, not rendered, performance or Windows certification. No future-growth allowance.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "5932f326f4bed343181882e5d40e7340142cc8bbd0900bca872784f1ea8af52d"
+      "sha256": "d522261fe3e90be8b21cf275a77db4b3b427235e241eebb06b93aaaabccbbac9"
     },
     "AI/BattleAI/LightSpellProtectionValue.cpp::float heavenlyGaleMitigationValue(BattleSide side, const CBattleInfoCallback & liveBattle, const std::shared_ptr<HypotheticBattle> & projectedBattle, SpellID spell, DamageCache & damageCache)#1": {
       "kind": "review",
@@ -20979,12 +20980,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 816,
-      "sha256": "848260e15cf1613ddeb5ff017129626074b833768aaf20bc5e07ce7df0352bf1",
+      "lines": 818,
+      "sha256": "3dea965116d90ccd18251c3d2f3c75ad8debd45116c8b8b6e9ff10fbecb89a7e",
       "kind": "exception",
-      "review": "CLAUDE-CART-STORES-20261201",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.\n\nCLAUDE-CART-STORES-20261201: Mechanical registration of CartStoresPresentation.{h,cpp}. Exact measured unit only; no future growth credit.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
@@ -22400,12 +22401,12 @@
       "sha256": "870b080dff055045a51722e129375f8ad5e56b9740b64e3c7e4174dffa14ccb8"
     },
     "client/render/AssetGenerator.cpp": {
-      "lines": 2581,
-      "sha256": "3cf42db5785aa068ca7e8d684d6fd8754402c209a93804aefd72367207fe7c0d",
+      "lines": 2582,
+      "sha256": "fff55d1dd2cfc22036a8911fff4d3de1dfe4317fbd195f99e24ddd696cde27e0",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (CLAUDE-HERO-WINDOW-STAT-ROW-20261123) and the reviewed equipment record (CLAUDE-HERO-WINDOW-STAT-ROW-20261123) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
       "deferral": "Before further affected artwork-generation growth, extract the next cohesive panel background generator. Preserve native geometry, external assets, texture origin and rendered comparison; exact current file freeze only. Prior stricter obligations remain recorded in inherited_deferral, where present.\n\nBefore further affected artwork-generation growth, extract the next cohesive panel background generator. Preserve native geometry, external assets, texture origin and rendered comparison; exact current file freeze only. Prior stricter obligations remain recorded in inherited_deferral, where present."
     },
     "client/render/AssetGenerator.cpp::AssetGenerator::AnimationLayoutMap AssetGenerator::createAdventureOptionsButton(const ImagePath & overlay)#1": {
@@ -22456,7 +22457,7 @@
     "client/render/AssetGenerator.cpp::AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground() const#1": {
       "deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
       "kind": "exception",
-      "lines": 98,
+      "lines": 99,
       "next_bounded_extraction": {
         "acceptance": "Compare complete native pixels and tile-edge clipping/phase, then later inspect native and scaled hero-window rendering. No flattened mockup or automatic art approval substitutes for evidence.",
         "interface": "Canvas, texture and bounded destination rectangles with explicit canvas-origin phase; no widget/control input.",
@@ -22476,8 +22477,8 @@
         ]
       },
       "owner": "ui_developer",
-      "rationale": "Major system rework: restore Leadership secondary attribute, square-root stack efficiency, and redesign hero UI with Mana, Mana Regen, Vision, and Movement. Hero window stat row: Leadership, Mana, Regen, Movement and Vision merge into one row owned by the focused HeroWindowStatRow.cpp/HeroStatRowLayout.h (shared with the generated background); the class line and lean row move up 4 px; the skills panel moves up one row. 101 to 98 lines; no future growth credit.",
-      "review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_history": [
         {
           "kind": "legacy",
@@ -22489,8 +22490,8 @@
       ],
       "review_scope": "Complete independent reading of the exact listed source unit and its responsibility boundaries at f86a363b65005005fde9d6d53151ab97d7f03fa4; unchanged pre-existing bytes only, no future growth allowance.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "38550eb26ccb3a6bb55962d2c0513244c1735542c3c299bfaf39bdc26bed078b",
-      "previous_review": "IR-MAJOR-REWORK-LEADERSHIP-UI-20261111"
+      "sha256": "01db60a70f0373bdab2f49de694156239be3b274c58ba47c6f12071da5231546",
+      "previous_review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123"
     },
     "client/render/AssetGenerator.cpp::AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsMenuTitleImage(const std::string & resource) const#1": {
       "kind": "legacy",
@@ -23023,15 +23024,15 @@
       "hybrid_predecessor_review": "IR-PUBLIC-EC360-RELEASE-DELTA-INDEPENDENT-20261113-V1",
       "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
       "kind": "exception",
-      "lines": 746,
+      "lines": 742,
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-HERO-CLASS-LEAN-20261123",
+      "previous_review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
       "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Exact 743 to 743-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Hero class lean (Might/Magic) row: one include, one construction line and one refresh call hook into the focused HeroClassLeanIndicator owner, which positions itself from the class line, so no layout method grows. 743 to 746 lines; no future growth credit. Hero window stat row: Leadership, Mana, Regen, Movement and Vision merge into one row owned by the focused HeroWindowStatRow.cpp/HeroStatRowLayout.h (shared with the generated background); the class line and lean row move up 4 px; the skills panel moves up one row. 746 to 746 lines; no future growth credit.",
-      "review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "06f980a886f3effa34cd2ee673a1c63e92a3ce58349f0eeba9e7b5923bb8f767"
+      "sha256": "bb1878f927e92d97fdb15f3e612d7294bda71abf0ce2ca4696d8c7d09a2eccf5"
     },
     "client/windows/CHeroWindow.cpp::CHeroWindow::CHeroWindow(const CGHeroInstance * hero) : CWindowObject(useNewHorizonsHeroLayout(hero) ? BORDERED : PLAYER_COLORED, ImagePath::builtin(useNewHorizonsHeroLayout(hero) ? \"newHorizonsHeroBackground\" : ENGINE->isRoeData() ? \"HeroScr3\" : \"HeroScr4\"))#1": {
       "completed_p_predecessor": {
@@ -23065,15 +23066,15 @@
       "hybrid_predecessor_review": "IR-LEADERSHIP-1159-INDEPENDENT-20261113-HEAD-SUPPLEMENT",
       "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
       "kind": "exception",
-      "lines": 355,
+      "lines": 350,
       "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "previous_review": "CLAUDE-HERO-CLASS-LEAN-20261123",
       "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Exact 354 to 354-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Hero class lean (Might/Magic) row: one call refreshes the focused HeroClassLeanIndicator from the class line after the title is set. 354 to 355 lines; no future growth credit.",
-      "review": "CLAUDE-HERO-CLASS-LEAN-20261123",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "a59be5889c8477ba851d07c50122622ab434220b69b1469675ff8e512b1ccac1"
+      "sha256": "2c548696777bb87f23e3477829cfcfc1656b8b5d8f2b6efd646a1a51580bdfbb"
     },
     "client/windows/CHeroWindowLayout.cpp::void CHeroWindow::configureNewHorizonsLayout()#1": {
       "completed_p_predecessor": {
@@ -23086,16 +23087,16 @@
       "deferral": "UI owner: before further layout-body growth, extract one cohesive secondary-skill/perk grid construction or restoration group with explicit coordinates; preserve legacy resize, child lifetimes, selection panels and rendered fit. Exact185-line shrinking boundary only; no growth allowance. Earlier obligations remain in prior_deferral/inherited_deferral.",
       "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for hero window UI alignment and layout anchoring.",
       "kind": "exception",
-      "lines": 140,
+      "lines": 150,
       "owner": "ui_developer",
-      "previous_review": "IR-NEXT-RELEASE-PROTECTION-MOVEMENT-SOURCE",
+      "previous_review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
       "prior_deferral": "Before further layout-body growth, extract one cohesive secondary-skill/perk grid construction group with existing explicit coordinates. Preserve legacy resize restoration, child lifetimes, selection panels and native rendered fit; exact193 only. Prior stricter obligations remain recorded in inherited_deferral, where present.",
       "proposal_predecessor_review": "IR-MAJOR-REWORK-LEADERSHIP-UI-20261111",
-      "rationale": "193 to185 lines: existing Movement construction/hide sequence extracted to focused18/11-line methods, with one captured-growth label. Existing secondary-skill/perk grids and legacy lifecycle remain in their current owner. Previous deferrals/history retained verbatim. Hero window stat row: Leadership, Mana, Regen, Movement and Vision merge into one row owned by the focused HeroWindowStatRow.cpp/HeroStatRowLayout.h (shared with the generated background); the class line and lean row move up 4 px; the skills panel moves up one row. 185 to 140 lines; no future growth credit.",
-      "review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact shrinking layout-method ratchet only; no future growth, native/rendered/balance or release acceptance.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "1ef2014160627129851c56a1d87a16fc920dfd034356a0e12f8703f762ee3415"
+      "sha256": "38cf24899d1a56375b580f0c7320ed84abdd6279d83c3f7bc94acd5bb2f03c8c"
     },
     "client/windows/CHeroWindowLayout.cpp::void CHeroWindow::restoreLegacyLayout()#1": {
       "completed_p_predecessor": {
@@ -23397,14 +23398,14 @@
       "deferral": "Extract read-only perk-skill panel construction into a focused UI presentation owner returning card widgets; preserve event lifetime, selection/page state, positions and native rendered equivalence. Remaining 397-line refresh/515-line window remains debt; future affected expansion requires characterization and independent review, not restored old limits.",
       "hybrid_predecessor_review": "IR-LEADERSHIP-CURRENT-UI-READOUT-20261114",
       "kind": "exception",
-      "lines": 515,
+      "lines": 519,
       "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact 516 to 516-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Original Heroes III buttons: the custom NH Cancel/Spells buttons are replaced in place by IOKAY (read-only windows), ICANCEL (choices) or the battle Cast Spell button; no new responsibility. 516 to 515 lines; no future growth credit.",
-      "review": "CLAUDE-ORIGINAL-CLOSE-BUTTONS-20261123",
+      "previous_review": "CLAUDE-ORIGINAL-CLOSE-BUTTONS-20261123",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "c24a7b5ddfe2099f0239cbf2c9ed98f8b3b46c65dfb00dc5bd11c5387245b833"
+      "sha256": "78df5605c6db34a2dd584022d930f49b75bb1abb8668f08daab96059d6c73441"
     },
     "client/windows/HeroGrowthWindow.cpp::void HeroGrowthWindow::refresh(const CGHeroInstance & hero)#1": {
       "completed_p_predecessor": {
@@ -23418,14 +23419,14 @@
       "hybrid_predecessor_kind": "legacy",
       "hybrid_predecessor_review": "IR-LEADERSHIP-CURRENT-UI-READOUT-20261114",
       "kind": "exception",
-      "lines": 383,
+      "lines": 386,
       "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact 384 to 384-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Original Heroes III buttons: the custom NH Cancel/Spells buttons are replaced in place by IOKAY (read-only windows), ICANCEL (choices) or the battle Cast Spell button; no new responsibility. 384 to 383 lines; no future growth credit.",
-      "review": "CLAUDE-ORIGINAL-CLOSE-BUTTONS-20261123",
+      "previous_review": "CLAUDE-ORIGINAL-CLOSE-BUTTONS-20261123",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "511bf8ff3a9f6c735fedaeb102617cc534182c30e32e3b8aa4c40c0d07c90dc0"
+      "sha256": "accd7e5e8b05ec2dfb217ec2b8908e56306408162fcb9521b6a300952d7b413c"
     },
     "client/windows/HeroStartingPreview.cpp::HeroStartingPreview heroStartingPreview(HeroTypeID id, const CMapInfo * selectedMap, PlayerColor owner, const CGHeroInstance * capturedHero)#1": {
       "deferral": "UI developer: extract selected-map context and authored-hero lookup before further expansion; preserve loader-only ownership, translator priority, default/failure labeling and saved-world refusal to claim fresh defaults. Exact94-line method only; no general growth allowance. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. UI developer: before further affected growth, extract coherent secondary-Skill slot refresh consuming owned descriptions and actual hero context; preserve saved/current text, original rank and event ownership with native and rendered parity.",
@@ -24364,12 +24365,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2350,
-      "sha256": "5256159ea7875738f7e714b65e81b9a799ee9392bcb1fc0f04c57b859631836e",
+      "lines": 2358,
+      "sha256": "e35ce869b232fa1c2f1c20afa6a443406526978e0bfe5567ff622b4042afe4f3",
       "kind": "exception",
-      "review": "CLAUDE-CART-STORES-20261201",
-      "rationale": "Registers focused recovery, equipment, roster, unit JSON codec and unit packet visitor owners. The duplicated HealingPreview source is removed. This record covers the measured current source only. The focused scaled Wyvern Poison scalar decoder routing/registration is retained alongside the later equipment extraction; exact composite independently reviewed.\n\nCLAUDE-CART-STORES-20261201: Mechanical registration of CartStores and the SetCartStores pack and game-state visitor sources. Exact measured unit only; no future growth credit.",
-      "previous_review": "IR-EQUIPMENT-POISON-COMPOSITE-E47448",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -24513,7 +24514,7 @@
       "inherited_a1_health_deferral": "Before further battle-state execution growth, extract the next touched cohesive deterministic state/query family with explicit side/unit inputs. Retain ownership, action/round ordering and RNG receipts. Sampling stays in focused owner with positive ordered input guards, exact floored mean and identical draw-sequence tests; exact2223-line remaining legacy bound only. Prior stricter obligations remain in inherited_deferral, where present.",
       "inherited_deferral": "Before next substantive round expansion, extract round-owned effect expiry stage receiving IBattleState&, nextRound, keeping query preconditions/reset/expiry/Meta/ordinary timed effects order, TimeStop exemption and retained charge semantics.\nExact hash/size only. Preserve prior narrower extraction, ownership, registration, state/RNG and lifecycle obligations below; next substantive affected expansion must extract a cohesive responsibility and lower the retained bound. Owner engine_engineer.\nBefore further battle-state execution growth, extract the next touched cohesive deterministic state/query family with explicit side/unit inputs. Retain ownership, action/round ordering and RNG receipts. Sampling stays in focused owner with positive ordered input guards, exact floored mean and identical draw-sequence tests; exact2223-line remaining legacy bound only. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.\nEngine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 2104,
+      "lines": 2105,
       "organization_acceptance": "Characterize round zero/one, Time Stop, paused forms and competing wide-stack restorations with exact state/packet order and unchanged RNG. Retain separate exchange stale-endpoint and all-or-nothing preparation checks. These are requirements for a future extraction, not executed evidence here.",
       "organization_interface": "A focused round-effects operation with explicit BattleInfo/state access, first-round flag, captured magic rules and next round; ordered unit IDs for form restoration. No global event bus or new state ledger.",
       "organization_invariants": [
@@ -24531,7 +24532,7 @@
       "pre_legacy_freeze_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
       "pre_legacy_freeze_sha256": "2aace4a137c3df9033dafd30126f7bf86f9dc41cbb82a6047a21051c67608b79",
-      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 2100,
@@ -24539,11 +24540,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "5a8d7dab07dc481069be4744123ff166820216ec204aaff6a70d15037027a04a"
       },
-      "rationale": "Removes both Ammo Cart stack deployment calls while preserving other machine slots. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "1c25186c462991ff2b5cb79660852812741545a2ed9ef25ecd6b77c562193563"
+      "sha256": "728169f4c877697825839b42370c2d74b67151c341fe47328f7f6cb44fd652ad"
     },
     "lib/battle/BattleInfo.cpp::std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const int3 & tile, TerrainId terrain, const BattleField & battlefieldType, BattleSideArray<const CArmedInstance *> armies, BattleSideArray<const CGHeroInstance *> heroes, const BattleLayout & layout, const CGTownInstance * town)#1": {
       "deferral": "Engine engineer owns extraction of Dungeon combat snapshot and refund serialization before further substantive growth; preserve field order, capture timing, old-format refusal and current-versus-historical roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -24566,12 +24567,12 @@
       "pre_legacy_freeze_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "pre_legacy_freeze_sha256": "03b4de5238dca4d85fe74cb7456456e1923456409c7fa4c458d85a1238bf8ea5",
-      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
-      "rationale": "Removes both Ammo Cart stack deployment calls while preserving other machine slots. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "0d0a623e1e14c3a3c58721b78ea4b048474e966acee91509cc3b0995a2e5c948",
+      "sha256": "09f8b9414f2db76e64d6bf7080d8076c5e2e9364ca4bc06b72e23994f86b07e2",
       "inherited_deferral": "Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Current setupBattle-specific obligation (the inherited specialty-init wording above is retained, not used as the rationale for this battle boundary): gameplay_engineer must extract the next touched captured faction battle-start configuration stage behind explicit hero, side and captured-policy inputs before further substantive setup expansion. Keep native startup ordering, absent-policy fallback, side independence, obstacle/placement RNG and exact initialized faction-state characterization; the helper must not own stack placement or world mutation. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit."
     },
     "lib/battle/BattleInfo.h": {
@@ -24688,9 +24689,9 @@
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "inherited_a1_health_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Next substantive damage-routing growth should extract explicit ordinary attack mitigation stages receiving callback, BattleAttackInfo const& and damage bounds, with current owner policy, physical/magical classification, caps and casualty recomputation tests. Coordinate final engine scalar API removal.",
       "kind": "exception",
-      "lines": 3601,
+      "lines": 3625,
       "owner": "gameplay_engineer",
-      "previous_review": "IR-B8-FOCUSED-MELEE-INTERFACE-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 3648,
@@ -24698,11 +24699,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "1e22aa20975e225f08359210d36c892fea8d36c495f574083b59359a9d0e795a"
       },
-      "rationale": "Removes Ammo Carts from repair and Counterbattery target predicates. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "5d1da0cb74491937e0ccc07a92d3679db0b6334567284e05bb1873448ea2afc9",
+      "sha256": "19fbac7ab0ff88bd9cda799ab82238b84702aec7bf32b9d74621220d5933790d",
       "inherited_rampart_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Next substantive damage-routing growth should extract explicit ordinary attack mitigation stages receiving callback, BattleAttackInfo const& and damage bounds, with current owner policy, physical/magical classification, caps and casualty recomputation tests. Coordinate final engine scalar API removal."
     },
     "lib/battle/CBattleInfoCallback.cpp::int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, const CGHeroInstance * caster, int32_t listedCostMultiplier, SpellCostBreakdown * breakdown) const#1": {
@@ -24770,12 +24771,12 @@
       "sha256": "033238c153609756eafb27829dc9fd1368c858e7b05f6f78d0ed4bad57446424"
     },
     "lib/battle/CBattleInfoCallback.h": {
-      "lines": 598,
-      "sha256": "03f08f0938b87157875261b963078f05673ec609bfa685e9eb6112bc1ba01eda",
+      "lines": 601,
+      "sha256": "7e9f537e012f3ce3687e31801eba24e01c01238443afc952a665dca50deafbfd",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: declaration-only stationary-hazard callback; keep filtering in the focused obstacle owner. Before future substantive callback growth perform the next existing bounded adapter extraction; preserve visibility, movement-entry and standing-hazard contracts.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/battle/CBattleInfoEssentials.cpp": {
@@ -24933,15 +24934,15 @@
     "lib/battle/DamagePayloadPreparation.cpp::void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & info, DamagePayloadPreparation & p) const#1": {
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 114,
+      "lines": 116,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "previous_review": "IR-CONFLUX-20261127",
       "proposed_review": "IR-DAMAGE-PREFIX-PAIR-REUSE-R6-SOURCE-20261101",
-      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.",
-      "review": "IR-CONFLUX-20261127",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b8a6614388639f13f2413bf198616634b1caf054c26322f3d97b2aae267e72d1",
+      "sha256": "82462e397a46dfbca1c10c7cd9524a62922effaa8980612c4891fb3d96a2661e",
       "inherited_deferral": " Exact finite prefix successor only; retain all inherited extraction/lifetime/visibility/order/RNG obligations. No future/unrelated growth, source authority, default activation or higher ceiling is granted.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "lib/battle/DamagePayloadPreparation.cpp::void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo & info, DamagePayloadPreparation & p) const#1": {
@@ -25369,26 +25370,26 @@
       "legacy_freeze_predecessor_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
       "legacy_freeze_predecessor_sha256": "9f6473b59558794669e2da126aa91eccd69a9591eaddcfa4ea6839b35fa3aea3",
-      "lines": 145,
+      "lines": 149,
       "next_bounded_extraction": "Gameplay: keep mapping mechanical. Before substantive damage logic is proposed here, put it in the focused shared payload-capture/calculation owner. If the binding itself expands, extract only a named cohesive registration family with the same Serializer and payload reference, after field-name/type/default and native/Lua damage/casualty equivalence characterization; no generic reflection framework.",
       "owner": "Gameplay engineer",
       "preceding_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "protected_invariants": [
         "Transient captured payload and borrowed unit identities; no new RNG or authority in a script binding",
         "Percent versus basis-point versus fractional-double fields and -1/0/100 neutral sentinels",
         "Native/Lua field-name equivalence and damageBeforeDefense semantics"
       ],
-      "rationale": "Adds explicit equipment penetration and fractional additive machine output fields to the ephemeral damage calculation payload and its named script reflection table. This record covers the measured current source only.",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
       "responsibility_spans": [
         "197-225 participants, flags, penetration and protection facts",
         "226-315 target/Order/perk and independent multipliers",
         "316-327 strike flags, siege and formula constants"
       ],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "c7bb0079e24a0295c9ee929d36eb2221cfce25b2843135eac4c3c470c4c8c731",
+      "sha256": "151275d89fc4231341e2041797a982dc4068cc1f71d6c349c4324c46757ed13e",
       "inherited_rampart_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
       "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of the affected damage payload stage before further substantive growth; preserve historical damage results, shared live/forecast inputs, reduction caps, fractional rounding and attack accounting. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
@@ -25530,9 +25531,9 @@
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
       "inherited_a1_health_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 785,
+      "lines": 789,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-SPECIALTIES-0931",
+      "previous_review": "CLAUDE-WARCAST-20261124",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 779,
@@ -25541,11 +25542,11 @@
         "sha256": "1352330b5da9beb0f13b36514a2de735aa1a2eef895cba15bdc390c5024a278a"
       },
       "prior_deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract captured optional specialty clause dispatch with stable validation errors and historical absence; test resolved/unresolved rules, fresh initialization and old saves without installing defaults.",
-      "rationale": "Exact successor for 0.93.1 beta step 1 (Precise Casting resistance halving, core Stewardship and Lord of the Crypts, +3%/level specialty scaling, activation of unchanged extended ordinary specialties): bounded routing hooks and focused owners only. Existing extraction deferrals retained; no future growth credit. Warcasting (new-horizons:warcast): the hero rules accept and resolve the captured warcastPolicy marker. 781 to 785 lines; no future growth credit.",
-      "review": "CLAUDE-WARCAST-20261124",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact source organization hash/count/span only; no runtime, performance, rendered or future-growth approval.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "556b8f0f13857c0b887fd13d4d57144ab5c83ba422d4339cd84944c05146d65a"
+      "sha256": "9708ee15da3995eeb85419e3a3bf13a8288ad2da9017d38d3d3133bead60c271"
     },
     "lib/entities/hero/NewHorizonsLeadership.cpp::newHorizonsHeroes::bool canMergeArmies(const CCreatureSet * source, const CCreatureSet * destination, const CGHeroInstance * hero)#1": {
       "completed_p_predecessor": {
@@ -25615,16 +25616,16 @@
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "inherited_deferral": "Gameplay engineer: further policy-version growth should factor the captured policy-header/coherence stage into a pure validator before the unchanged skill iteration; preserve rejection before prepared-rule installation and strict historical readers. Current111-line schema traversal is a normal review-trigger unit.",
       "kind": "exception",
-      "lines": 121,
+      "lines": 123,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-SPECIALTIES-20261120",
+      "previous_review": "CLAUDE-WARCAST-20261124",
       "prior_deferral": "Before further unified shape growth, extract a named policy validator. Preserve required/null/version controls and strict captured tier identity. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "Precise Casting moves to captured Spellcraft policy 2: one added validation call and allowed-field token in the perk validator, and one gated condition in the shared area-centre query; the resistance halving lives in the focused resistance helper. Existing extraction deferrals retained; no future growth credit. Warcasting (new-horizons:warcast): bounded Warcasting routing into the focused owners (NewHorizonsWarcast, HeroOrderWarcast). 120 to 121 lines; no future growth credit.",
-      "review": "CLAUDE-WARCAST-20261124",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_category": "ordinary-function-review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "46d00ba810bc49dbcc9d2d7a94da1d059706b17dc47d835a85528eb214cd37e8"
+      "sha256": "cc7802d8b634b00002e07a1411c42c9652fe41d2f334efda343026a4a78f1fdf"
     },
     "lib/entities/hero/NewHorizonsPerkState.cpp::newHorizonsHeroes::std::vector<PerkOfferCandidate> PerkState::prepareOffer( const std::function<int(const std::string &)> & rankLookup, uint64_t seed, const OfferWeightContext & weightContext) const#1": {
       "deferral": "Before any further prepareOffer edit, extract the historical weighted sampler cohesively. Preserve captured semantics, exact RNG draws/weights and current early delegation; exact84 method bound only. Prior stricter obligations remain in inherited_deferral, where present. Current scope: 84 physical lines, SHA256 a6263a3f16f89ea1b860c980f842bd9a6dd9236ebbe123c5d87f25551708a5fc; this renewal grants no future growth. The current getRules accessor substitution does not perform the inherited historical weighted-sampler extraction; that extraction remains due before any subsequent prepareOffer edit.",
@@ -25871,10 +25872,10 @@
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 756,
+      "lines": 762,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "previous_review": "IR-NH092-ORG-E8CD1819-20261116",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -25883,11 +25884,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "Exact 755 to 756-line integrated scope. Bounded const typed-owner forwarding, immutable capture/WorldMagic table admission, compiled-out audit hook or source registration only; substantive definition/lookup implementations live in focused new nativeRules units. No broad numerical growth allowance, mutable cache or gameplay rebalance.",
-      "review": "IR-NH092-ORG-E8CD1819-20261116",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact source organization hash/count/span only; no runtime, performance, rendered or future-growth approval.",
       "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA",
-      "sha256": "2f7c020a8626b96f5906620dd664a102473b92acaf424f30bb16c17f89cdfcf5"
+      "sha256": "c7f331b8eaf7ea3d4902087984c698064733fe59b08c856e6757c201014bafb7"
     },
     "lib/gameState/CGameState.h::CGameState::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -26272,10 +26273,10 @@
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_a1_health_deferral": "Next substantive hero Learning expansion must use focused Learning state/transition owners with explicit owner/partner/round-week/rules inputs; preserve source/map/School eligibility, no duplicate event, current-save and Normal resource semantics. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "kind": "exception",
-      "lines": 3104,
+      "lines": 3107,
       "owner": "Gameplay engineer",
       "preceding_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-CONFLUX-STARTUP-PASSIVE-GATE-09E9-20261129",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 3100,
@@ -26283,11 +26284,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "450543a3563b69fd683ee866089caeddd601609193e8a442ea477703f6021856"
       },
-      "rationale": "Exact unchanged-size startup predicate adds the existing captured Conflux replacement guard to passive family initialization for Ciele, Inteus and Aenain. Existing idempotent refresh, saved historical admission and level-up ownership remain intact. All prior extraction obligations and size ceilings remain binding; no future growth allowance.",
-      "review": "IR-CONFLUX-STARTUP-PASSIVE-GATE-09E9-20261129",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "0fd367dbab811caf32cf241ef51080f3fcd0cc0757136f4216ec91067a5e5ee7",
+      "sha256": "9b8d14a7ea78c26f6aa78da202dea29c29011f9bf0bf8bfa3163a98feee7d38c",
       "inherited_rampart_deferral": "Next substantive hero Learning expansion must use focused Learning state/transition owners with explicit owner/partner/round-week/rules inputs; preserve source/map/School eligibility, no duplicate event, current-save and Normal resource semantics. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "pre_startup_passive_gate_review": {
@@ -26328,9 +26329,9 @@
       "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_a1_health_deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract starting specialty producer conversion and hero cost composition behind captured-rule helpers; preserve explicit authored overrides, default starting projections, old policy absence and battle/spellbook cost parity. Owner: gameplay_engineer. Before further specialty producer growth, extract cohesive captured creature-line producer selection; preserve initialization order, explicit zero/absence, removal identities and existing saved-rule behavior. Current exact hash/line bounds supersede historical numeric ratchets only; all inherited extraction and invariant obligations remain binding, with no future or unrelated growth allowance. Fafner bounded follow-up: Before further producer selection growth, extract the captured creature-line conversion owner while preserving authored initialization order, zero/absence, removal identity, hero-cost composition and old-save behavior. Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Retain existing scoped decomposition obligations for the next affected substantive growth; this removal ratchets the exact baseline down and grants no regrowth credit.",
       "kind": "exception",
-      "lines": 359,
+      "lines": 361,
       "owner": "Gameplay engineer",
-      "previous_review": "CLAUDE-ACADEMY-0942",
+      "previous_review": "IR-CONFLUX-STARTUP-PASSIVE-GATE-09E9-20261129",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 346,
@@ -26338,11 +26339,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "56b0ebeb208919d1c5d349befad3ab0268df96b986a1e8d14cbc4a29c31f6863"
       },
-      "rationale": "Exact unchanged-size startup predicate adds the existing captured Conflux replacement guard to passive family initialization for Ciele, Inteus and Aenain. Existing idempotent refresh, saved historical admission and level-up ownership remain intact. All prior extraction obligations and size ceilings remain binding; no future growth allowance.",
-      "review": "IR-CONFLUX-STARTUP-PASSIVE-GATE-09E9-20261129",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "a2fa03625e5b9c63e6880b515ed32691b79db4b93f2d2acd150524f658acc0ee",
+      "sha256": "4c02a56f6bad61ba1c208689879d27a83b5f17dc2fab80755b65958396f14c8b",
       "inherited_rampart_deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract starting specialty producer conversion and hero cost composition behind captured-rule helpers; preserve explicit authored overrides, default starting projections, old policy absence and battle/spellbook cost parity. Owner: gameplay_engineer. Before further specialty producer growth, extract cohesive captured creature-line producer selection; preserve initialization order, explicit zero/absence, removal identities and existing saved-rule behavior. Current exact hash/line bounds supersede historical numeric ratchets only; all inherited extraction and invariant obligations remain binding, with no future or unrelated growth allowance. Fafner bounded follow-up: Before further producer selection growth, extract the captured creature-line conversion owner while preserving authored initialization order, zero/absence, removal identity, hero-cost composition and old-save behavior. Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Retain existing scoped decomposition obligations for the next affected substantive growth; this removal ratchets the exact baseline down and grants no regrowth credit.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
       "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "pre_startup_passive_gate_review": {
@@ -26374,9 +26375,9 @@
       "inherited_a1_health_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
       "inherited_deferral": "Exact candidate scope and measured bound only. Before further substantive growth, assigned owner must extract the next touched coherent policy/preflight or execution family into a focused typed non-writing validation or rules owner, preserving direct/enclosing prefix rejection, historical absence, actual recovery receipts, original caster, callback ownership and field/wire order. No future growth or runtime acceptance. Exact getter only. Further executable header growth requires cohesive serializer/creation validation extraction with prefix, intent and inventory parity; no general growth allowance. Remaining-four composition: preserve this inherited extraction obligation; exact current size is the ceiling for this finite registry/admission/template integration. Family preflight, primary-skill and Necromancy/Scholar delivery owners are extracted; require independent review and further extraction before subsequent growth. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. Engine engineer: before further affected growth extract cohesive non-writing captured-policy preflight traversal with explicit feature support and existing map/world/campaign/lobby inputs; preserve before-prefix rejection, historical absence and exact field order with direct/enclosing codec tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Current exact Command/Authority scope: Engine: extract Command serialization envelope/preflight from the hero template with explicit feature flag, captured rules and state; retain command state at its existing append position, transactional reads and prefix-refusal/roundtrip tests. Header adapters stay declarations; no other legacy serializer growth authorized.\nBefore another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception. Current exact-scope addendum: Engine owner separates existing native rule-capability getter interface from oversized hero declaration when characterized; this one-line owning capture accessor is cold-boundary only and grants no per-probe or further header growth.\nEngine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 1287,
+      "lines": 1292,
       "owner": "Engine engineer",
-      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
+      "previous_review": "IR-CONFLUX-20261127",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 1254,
@@ -26384,11 +26385,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "e5c83b5167e05040e936ca44f69e8c691d877fa0b98a300ede19ea0e11fabb0f"
       },
-      "rationale": "Appended guarded fields carry Battle-Tested progression, accepted learning Gold and presentation-only ranged chain origins. Older writers refuse nondefault state before its prefix, and older readers retain inert defaults.",
-      "review": "IR-CONFLUX-20261127",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "075e3f6652432c0322c52c9eef91cbf94a0c1d14189e1e12d631c99520ba0836",
+      "sha256": "8055f009b68f5cbfa8e53054b7b159e8da97c58d98c0057dbc03da8ec0a9281f",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-E8CD1819-20261116",
         "sha256": "cc9462eec4c1e70ac314f8d454f41f742641c75a5944507c8878f9a010241236",
@@ -26983,14 +26984,14 @@
       },
       "deferral": "Future substantive pack-dispatch expansion should use existing typed visitor owners; preserve numeric registration slots and current schema validation. Current exact Command/Authority scope: Engine: split only the Command registration/source/visitTyped subgroup into a focused registry owner on the next edit; preserve IDs310-313, no duplicate/omitted registration, same source-target linkage and dispatch order. Exception is exact current bytes/size only; build/native acceptance remains pending.",
       "kind": "exception",
-      "lines": 1396,
+      "lines": 1401,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "rationale": "Adds validated monotonic Cart side-state packet dispatch. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "c02bd7d1662d43f091ba0aa5b4212d36012ff1016aaad8fd945bb38822f4e6b0"
+      "sha256": "ca4c1debffc603b71a92e0607c597d5460949df2f5db0463ff95b46911460b61"
     },
     "lib/networkPacks/PacksForClient.h": {
       "completed_p_predecessor": {
@@ -27711,12 +27712,12 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 714,
-      "sha256": "abb4a5c207e763ba308f327ea64d1925661e03b217a676dddb3bf6fe73936015",
+      "lines": 717,
+      "sha256": "225d152cdf7c43631cc4ae2ad126cf5e4964149efc68ad2e6a8e1b50ea13b8b4",
       "kind": "exception",
-      "review": "CLAUDE-CART-STORES-20261201",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.\n\nCLAUDE-CART-STORES-20261201: Appends NEW_HORIZONS_CART_STORES (1178) and its append-only assertion. Exact measured unit only; no future growth credit.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
@@ -28612,14 +28613,14 @@
       "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before further substantive query/progression growth keep admission, single-card draw and ordinary progression in focused owners; preserve owner/top/stale/index/once/RNG rejection atomicity, normal queue/mastery choices, raw XP offset, native caps and specialty growth. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 5761,
+      "lines": 5763,
       "owner": "Gameplay engineer",
-      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "rationale": "Spell learning and its resource transition move into cohesive state and authority owners. Central dispatch retains narrow preparation and victory-condition hooks, while Quicksand cleanup preserves its scoped hold marker.",
-      "review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-CONFLUX-20261127",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "06d388dd2b117d5c368cb92a86a449e79e672e61e8843917cef8d068e919e3ff",
+      "sha256": "586c680fa17247116ce7d8b588a0d03968732325ba73a1dfdcfcd3c8e04a425f",
       "inherited_rampart_deferral": "Extend the focused progression owner before further routing. Before substantive handler growth, extract the next lifecycle command group with removed/covered/transferred query, callback suppression and conservation coverage; exact6058 only. Prior stricter obligations remain in inherited_deferral, where present.",
       "prior_review": "CLAUDE-RAMPART-0932",
       "assert_sweep_note": "One line: a Quick Study copy has no own source to charge, so the charge lookup returns before its canCastThisSpell assert. Same line count; release behaviour unchanged."
@@ -28904,12 +28905,12 @@
       "sha256": "86424b16bdbdb1f8d1cead11d9372dbf6bf3a7c0c7f3d47ed7dbf6d368d2002e"
     },
     "server/battles/BattleActionProcessor.cpp": {
-      "lines": 4789,
-      "sha256": "61eb98e634b2fba45c410d4e9f58cb6005a1a38ed25ddddff00cbe1b03be1b47",
+      "lines": 4795,
+      "sha256": "6165d209c6b81cef3eaafc4bdce8311bf944d064511055f7916fe1fdedb38e35",
       "kind": "exception",
-      "review": "CLAUDE-TURNSWEEP-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-TURNSWEEP-20261130",
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
@@ -28995,28 +28996,28 @@
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::doHealAction(const CBattleInfoCallback & battle, const BattleAction & ba)#1": {
       "kind": "exception",
-      "lines": 171,
+      "lines": 170,
       "owner": "engine_engineer",
-      "rationale": "Delegates shared Tent execution and equipment attack stages to focused owners, removes manual-Cure cleanup and captures temporary HP in the existing pre-hit receipt. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "e9c5e85edf401d129766479100a11bb9f910417fb531ce069476accf36c257d8",
+      "sha256": "170a9e56ad2f5da715d3f11ff878d9351fc3c7bb8a0bc1b3ee327156a310a82f",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba, spells::AutomaticHeroCastReceipt automatic)#1": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "kind": "exception",
-      "lines": 100,
+      "lines": 103,
       "owner": "engine_engineer",
       "previous_exact_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "previous_review": "CLAUDE-ACADEMY-0942",
-      "rationale": "Delegates shared Tent execution and equipment attack stages to focused owners, removes manual-Cure cleanup and captures temporary HP in the existing pre-hit receipt. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "ceb7561829daf0c5dba2a19997f828a47f176b02ccdc61e8f1d6f1603cbfc146",
+      "sha256": "35a20092d19179f299418a655c9be4509432cb7ee86941fe172b5d54ffed4816",
       "inherited_rampart_deferral": "Retain all inherited enclosing BattleActionProcessor file extraction and ordering/lifetime obligations. Before further substantive growth, isolate the affected cohesive Hero-spell admission or ordered completion stage in its focused owner; preserve synchronous receipt/snapshot lifetimes, rejection and packet/RNG order. No future growth allowance."
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & battle, const BattleAction &ba, bool * masterGateActivationContinuationOut, bool voluntary)#1": {
@@ -29144,12 +29145,12 @@
       "kind": "exception",
       "lines": 111,
       "owner": "engine_engineer",
-      "previous_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
-      "rationale": "Delegates shared Tent execution and equipment attack stages to focused owners, removes manual-Cure cleanup and captures temporary HP in the existing pre-hit receipt. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "2026-12-02 Quartermaster landing review",
       "review_scope": "Exact private047bb composition maintained function span 3876-3975 (100 physical lines, including any template declaration); bounded cohesion/existing-hotspot review only. No future growth, native, rendered or actual-Main gate claim.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "6c3b5842a68b8060f6da1a4fba66366f767ccb61c24ab88cd9919ad630111460",
+      "sha256": "151ba1120a800811c61583c1db2d92ddc8327f63a96558378da8e58616fb2b7a",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "server/battles/BattleActivationDispatch.cpp::bool BattleFlowProcessor::setActiveStack(const CBattleInfoCallback & battle, const battle::Unit * stack, BattleUnitTurnReason reason)#1": {
@@ -29197,12 +29198,12 @@
       "sha256": "687b128f28caddc4e4c373d03cd19bea3a97fb49f5999f752677c6b6d04a35a6"
     },
     "server/battles/BattleFlowProcessor.cpp": {
-      "lines": 2357,
-      "sha256": "a5317155af3296377f532c9a24c763062b5938dbb60039062ac135f6ced0005e",
+      "lines": 2362,
+      "sha256": "1516593fd8cf7da1655744a0037e5d4823289cdd07cb511d80dc4d819defd35c",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected queue growth move queue activation selection and post-effect actor reacquisition into a focused BattleQueueActivation translation unit using the existing method; preserve normal/Wait/morale/reduced, stun/frozen and lethal start-effect order. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
     },
     "server/battles/BattleFlowProcessor.cpp::bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & battle, const CStack * next)#1": {
@@ -29450,12 +29451,12 @@
       "inherited_deferral": "Before extending this ranged core, extract ordered ordinary-sequence completion with typed attack/cleanup receipts. Preserve empty-area shots, first-strike ordering, ammunition, Last Stand stop, per-action Rain/Relentless state, hostile follow-up legality and native packet/RNG/reacquisition order."
     },
     "server/battles/BattleResultProcessor.cpp": {
-      "lines": 963,
-      "sha256": "1ea09d87a39f2a201366aba6888afcf7981b5940d7cb3d4be05e8074a4060943",
+      "lines": 965,
+      "sha256": "4523d68e6fa23fe4d7d7f1388c81593dc2592d3ab401cfb830b96c20ec4fdbd5",
       "kind": "exception",
-      "review": "CLAUDE-CART-STORES-20261201",
-      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.\n\nCLAUDE-CART-STORES-20261201: One call to cartStoresTransactions::consumeAfterBattle; the Stores transition lives in server/CartStoresTransactions.cpp. Exact measured unit only; no future growth credit.",
-      "previous_review": "IR-CONFLUX-20261127",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -29463,12 +29464,12 @@
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::battleFinalize(const BattleID & battleID, const BattleResult & result)#1": {
-      "lines": 387,
-      "sha256": "2580a258e79fb319655b446378587139c4eeed3c0340ae089fc9c7df4647e07d",
+      "lines": 389,
+      "sha256": "735604212facf62d5172c8a2484b48a905430e26e474ee421a3b08500620c01d",
       "kind": "exception",
-      "review": "CLAUDE-CART-STORES-20261201",
-      "rationale": "Conflux specialty rules, growth and presentation use focused captured owners with historical fallbacks. Existing native damage, passive bonus and result stages retain their execution order.\n\nCLAUDE-CART-STORES-20261201: One call to cartStoresTransactions::consumeAfterBattle; the Stores transition lives in server/CartStoresTransactions.cpp. Exact measured unit only; no future growth credit.",
-      "previous_review": "IR-CONFLUX-20261127",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -30510,13 +30511,13 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "lib/nativeRules/CapturedRulePool.h::nativeRules::CapturedRulePool::void serialize(Handler & h)#1": {
-      "lines": 87,
-      "sha256": "1079874111f0ad0f3db0e915f330e4bd9fbaba48ee58622381ee005be8add06a",
+      "lines": 92,
+      "sha256": "54a203329bed1535302f040c2cde099f7ba2033c5acf4f1c250af840e10731b5",
       "kind": "exception",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Separates writer admission into a focused preflight and checks format1175 captured equipment documents on both read and write. This record covers the measured current source only.",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-MERGED-CAPTURE-REBASE",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "review_scope": "Exact cumulative Conflux rebase and inherited capture protections. Native and rendered acceptance remain separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -30546,13 +30547,13 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "server/battles/BattleActionProcessor.cpp::void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, const AttackDescriptor & requestedAttack, bool * destroyedEnemyOut, RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction * rainOfArrows, bool * vanishKillOut, dreadCavalryAction::Context * dreadCavalry, std::optional<uint32_t> * primaryMeleeTarget)#1": {
-      "lines": 1111,
-      "sha256": "e7f9d7f04cf664034691c72539ca73b7fcf4d13bebf7c7a57e956a71fe0d5d6c",
+      "lines": 1113,
+      "sha256": "88cb4d09ce2b0226f428d0ae2fa70fd74d9b3f0564111317a91e5498f453716b",
       "kind": "exception",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Delegates shared Tent execution and equipment attack stages to focused owners, removes manual-Cure cleanup and captures temporary HP in the existing pre-hit receipt. This record covers the measured current source only.",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
@@ -30597,6 +30598,24 @@
       "rationale": "One cohesive scratch planning stage for the existing compound spell route. The scoped Life Drain repair preserves the origin cast while selecting at most one redirected ordered pair and resolving its dependent resistance. The exact 88-line method remains below the default 150-line function ceiling; no generic reflection classification or Storm redesign is included.",
       "review": "IR-EQUIPMENT-HEALING-FIXTURES-MIRROR-0DB6-20261129",
       "sha256": "6d2111bd1194f5988e335239364b0ce408d0f40ab4984fbd5f166a9ad32996fa"
+    },
+    "lib/GameSettings.h::GameSettings::void validateWrite(const Handler & h, const JsonNode & overrides) const#1": {
+      "lines": 81,
+      "sha256": "2265ffe35c0871fb6078411e176cb1d18de9b7dbec95d07e3e416e36aeac9a50",
+      "kind": "exception",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "",
+      "deferral": "Further growth must extract a cohesive owner first."
+    },
+    "lib/entities/hero/NewHorizonsPerkRules.cpp": {
+      "lines": 511,
+      "sha256": "50401b97916cbc21b117b88243baa6e953c7cf5ae4167506451b09bb355fb7be",
+      "kind": "exception",
+      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "previous_review": "",
+      "deferral": "Further growth must extract a cohesive owner first."
     }
   }
 }

@@ -44,7 +44,7 @@
 namespace
 {
 constexpr auto warMachinesSkillId = "new-horizons:warMachines";
-constexpr auto surgeonPerkId = "new-horizons:warMachines.surgeon";
+constexpr auto basicPerkId = "new-horizons:warMachines.spellMarkedQuarry";
 constexpr auto piercingBoltsPerkId = "new-horizons:warMachines.piercingBolts";
 
 bool setPerkActive(JsonNode & rules, std::string_view perkId)
@@ -90,7 +90,7 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!setPerkActive(perkRules, surgeonPerkId) || !setPerkActive(perkRules, piercingBoltsPerkId))
+		if(!setPerkActive(perkRules, basicPerkId) || !setPerkActive(perkRules, piercingBoltsPerkId))
 			throw std::runtime_error("Missing Surgeon or Piercing Bolts from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 
@@ -141,7 +141,7 @@ protected:
 			hero->getSecSkillLevel(skill)));
 		gameHandler->levelUpHero(hero, skill, false);
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::BASIC);
-		acceptPerkThroughOffer(hero, surgeonPerkId);
+		acceptPerkThroughOffer(hero, basicPerkId);
 
 		const int currentRank = hero->getPerkSkillRank(warMachinesSkillId);
 		ASSERT_EQ(currentRank, MasteryLevel::BASIC);

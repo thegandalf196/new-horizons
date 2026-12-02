@@ -294,6 +294,11 @@ public:
 	/// Validated capture/import replacement; publishes immutable rules and native
 	/// projections together. Existing acquired ranks/perks are preserved.
 	void replaceCapturedPrimaryGrowthRules(JsonNode rules);
+	/// Load-time Quartermaster roster upgrade of a Beta 12 capture: binds the
+	/// already validated documents, the migrated selections and the needed rank.
+	void adoptQuartermasterMigration(std::shared_ptr<const nativeRules::CapturedRuleDocument> perks,
+		std::shared_ptr<const nativeRules::CapturedRuleDocument> growth,
+		std::vector<newHorizonsHeroes::PerkSelection> selections, int quartermasterRank);
 	std::optional<newHorizonsHeroes::DruidSpecialtyRules> getDruidSpecialtyRules(
 		newHorizonsHeroes::DruidSpecialtyKind specialty) const;
 	int64_t getHighLoreManaBonus() const;

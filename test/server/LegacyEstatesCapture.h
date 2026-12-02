@@ -401,14 +401,24 @@ inline JsonNode legacyEstatesHeroes()
 			if(key != own) profile["startingPerks"].Vector().push_back(choice);
 		}
 	}
+	// The perk registry here is the installed one, where Surgeon belongs to
+	// Quartermaster: Rion, Gem and Verdish keep Surgeon under its current parent.
+	const auto currentParent = [](const HistoricalGenericStart & authored)
+	{
+		const std::string_view perk(authored.perk);
+		return perk == "new-horizons:warMachines.surgeon"
+			? std::pair<std::string, std::string>{"new-horizons:quartermaster", "new-horizons:quartermaster.surgeon"}
+			: std::pair<std::string, std::string>{authored.skill, authored.perk};
+	};
 	for(const auto & authored : HISTORICAL_GENERIC_STARTS)
 	{
+		const auto [skill, perk] = currentParent(authored);
 		JsonNode choice;
-		choice["skill"].String() = authored.skill;
-		choice["perk"].String() = authored.perk;
+		choice["skill"].String() = skill;
+		choice["perk"].String() = perk;
 		starts["startingDevelopmentProfiles"][authored.hero]["startingPerks"].Vector() = {choice};
 		for(auto & candidate : starts["startingPerkProfiles"][authored.hero].Vector())
-			if(candidate["skill"].String() == authored.skill) candidate = choice;
+			if(candidate["skill"].String() == skill) candidate = choice;
 	}
 	constexpr std::array<const char *, 7> prosperity = {"core:rissa", "core:calid", "core:sephinroth",
 		"core:saurug", "core:grindan", "core:mutare", "core:mutareDrake"};

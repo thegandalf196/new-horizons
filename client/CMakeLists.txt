@@ -245,6 +245,7 @@ set(vcmiclientcommon_SRCS
 	windows/HeroStartingPreview.cpp
 	windows/CHeroWindow.cpp
 	windows/CHeroWindowLayout.cpp
+	windows/HeroCapabilityText.cpp
 	windows/HeroClassLeanIndicator.cpp
 	windows/HeroExperienceBar.cpp
 	windows/HeroWindowCommandReadout.cpp
@@ -621,6 +622,7 @@ set(vcmiclientcommon_HEADERS
 	windows/HeroWindowLabelText.h
 	windows/HeroClassLean.h
 	windows/HeroStatRowLayout.h
+	windows/HeroCapabilityText.h
 	windows/SpellSchoolBadge.h
 	windows/HeroClassLeanIndicator.h
 	windows/HeroExperienceBar.h

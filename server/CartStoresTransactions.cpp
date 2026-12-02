@@ -24,11 +24,12 @@ void publishCartStores(CGameHandler & handler, const CGHeroInstance & hero, cons
 }
 }
 
-void consumeAfterBattle(CGameHandler & handler, const CGHeroInstance * attacker, const CGHeroInstance * defender)
+void consumeAfterBattle(CGameHandler & handler, const CGHeroInstance * attacker, const CGHeroInstance * defender,
+	const CGHeroInstance * winner)
 {
 	for(const auto * hero : {attacker, defender})
 	{
-		const auto next = newHorizonsCartStores::storesAfterBattle(hero);
+		const auto next = newHorizonsCartStores::storesAfterBattle(hero, hero && hero == winner);
 		if(!next)
 			continue;
 		const auto * cart = newHorizonsCartStores::equippedCart(hero);

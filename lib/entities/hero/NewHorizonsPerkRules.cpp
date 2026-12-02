@@ -205,6 +205,24 @@ bool usesWarcastPolicy(const JsonNode & rules)
 	return true;
 }
 
+bool usesQuartermasterPolicy(const JsonNode & rules)
+{
+	if(!rules.isStruct() || !rules.Struct().contains("quartermasterPolicy"))
+		return false;
+	const auto & policy = rules["quartermasterPolicy"];
+	fields(policy, {"version"});
+	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+		&& policy["version"].Integer() == 1, "quartermasterPolicy version");
+	require(usesWarcastPolicy(rules), "Quartermaster requires the Warcasting policy");
+	return true;
+}
+
+bool requiresQuartermasterFormat(const JsonNode & rules)
+{
+	// Never throw for unrelated documents: callers scan every captured kind.
+	return rules.isStruct() && rules.Struct().contains("quartermasterPolicy");
+}
+
 bool requiresWarcastFormat(const JsonNode & rules)
 {
 	// Never throw for unrelated documents: callers scan every captured kind.
@@ -222,8 +240,17 @@ void validateRosterPolicyFormats(const JsonNode & perks, const JsonNode & heroes
 			: "Older format claims Warcasting rules");
 }
 
+void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving)
+{
+	if(!supported && (requiresQuartermasterFormat(perks) || requiresQuartermasterFormat(heroes)))
+		throw std::runtime_error(saving ? "Cannot write Quartermaster rules to an older format"
+			: "Older format claims Quartermaster rules");
+}
+
 size_t canonicalSkillCount(const JsonNode & rules)
 {
+	if(usesQuartermasterPolicy(rules))
+		return PERK_QUARTERMASTER_SKILL_COUNT;
 	if(usesWarcastPolicy(rules))
 		return PERK_WARCAST_SKILL_COUNT;
 	return usesCommandAuthorityPolicy(rules) ? PERK_CANONICAL_SKILL_COUNT : PERK_LEGACY_SKILL_COUNT;
@@ -237,6 +264,8 @@ void validateSkillOfferWeightRow(const JsonNode & classWeights, const JsonNode &
 		"Authority offer row requires the Command/Authority policy");
 	require(classWeights.Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules),
 		"Warcasting offer row requires the Warcasting policy");
+	require(classWeights.Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
+		"Quartermaster offer row requires the Quartermaster policy");
 
 	std::set<int> seenSkills;
 	for(const auto & [skill, weight] : classWeights.Struct())
@@ -299,7 +328,7 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	fields(rules, {"schemaVersion", "rulesetVersion", "sourceDocument", "sourceSha256",
 		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion",
 		"perkOfferNormalization", "perkProgressionPolicyVersion", "necromancyPolicy", "sylvanTacticsPolicy", "commandPolicyVersion", "elementalAttunementPolicy", "connoisseurPolicy",
-		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
+		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
 	usesResistancePreciseCasting(rules);
 	newHorizonsEstates::validateRevisedPolicy(rules);
 	validatePassiveFactionPolicies(rules);
@@ -364,6 +393,8 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	require(rules["skills"].Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
 		"Authority requires the Command/Authority policy");
 	require(rules["skills"].Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules), "Warcasting requires the Warcasting policy");
+	require(rules["skills"].Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
+		"Quartermaster requires the Quartermaster policy");
 	std::set<std::string> skills;
 	std::set<std::string> identities;
 	if(nhLoadProfile::active())
@@ -472,6 +503,8 @@ void validateWeightedPerkCapture(const JsonNode & development, const JsonNode & 
 		"hero and perk Command/Authority markers must agree");
 	require(usesWarcastPolicy(development) == usesWarcastPolicy(perks),
 		"hero and perk Warcasting markers must agree");
+	require(usesQuartermasterPolicy(development) == usesQuartermasterPolicy(perks),
+		"hero and perk Quartermaster markers must agree");
 }
 
 

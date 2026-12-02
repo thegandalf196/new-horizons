@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "NewHorizonsBallistaPerks.h"
 #include "../entities/hero/NewHorizonsDungeonAdventureSpecialties.h"
 #include "../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "CBattleInfoCallback.h"
@@ -140,6 +141,8 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	if(info.physicalDamage && info.shooting
 		&& battleIsCounterBatteryMachineTarget(info.attacker, info.defender))
 		p.payload.counterBatteryFinalDamageMultiplier = 150;
+	p.payload.warMachinesSpellMarkedQuarryPercent = newHorizonsBallistaPerks::spellMarkedQuarryPercent(*this, info);
+	p.payload.warMachinesRunicBoltsPart = info.runicBoltsPart;
 	if(info.physicalDamage && info.shooting && info.attacker && info.attacker->isBallista() && info.defender)
 	{
 		const auto * controllerHero = p.readAttackerHero(*this, info);

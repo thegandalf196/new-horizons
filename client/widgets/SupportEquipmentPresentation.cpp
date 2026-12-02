@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "SupportEquipmentPresentation.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
@@ -85,9 +86,9 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 		result += " (Restorative Sorceress).";
 	}
 	result += "\n" + rider(faction, siege);
-	if(hero && hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.battlefieldMedic"))
+	if(newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::BattlefieldMedic))
 		result += " Battlefield Medic adds 50% to the pool remaining after surviving wounds (additive with Pavilion's Undead bonus).";
-	if(hero && hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.triage"))
+	if(newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Triage))
 	{
 		result += "\nTriage: " + std::to_string(pool(50, false)) + " HP direct pool for a second eligible injured ally";
 		if(faction == FactionID::NECROPOLIS)
@@ -118,8 +119,9 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	result = artifact.getNameTranslated() + ". ";
 	result += machine == CreatureID::AMMO_CART
 		? "Supplies unlimited ordinary ammunition. Passive equipment with no battlefield unit."
-		: "Treats one eligible ally. Destructible Tent: 250 HP, Initiative 5, one normal turn per round.";
-	result += "\n\nCurrent Siege: " + std::to_string(siege) + ".\n";
+		: "Treats one eligible ally. Destructible Tent: " + std::to_string(newHorizonsQuartermaster::tentMaxHealth(hero, 250))
+			+ " HP, Initiative " + std::to_string(newHorizonsQuartermaster::tentInitiative(hero, 5)) + ", one normal turn per round.";
+	result += "\n\nCurrent Supply: " + std::to_string(siege) + ".\n";
 	result += machine == CreatureID::AMMO_CART ? cart(faction, siege) : tent(hero, faction, newHorizonsEquipment::tentScaling(hero));
 	return result;
 }

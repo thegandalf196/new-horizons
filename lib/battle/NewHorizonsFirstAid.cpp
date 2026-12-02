@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "CBattleInfoCallback.h"
 #include "IBattleInfoCallback.h"
 #include "CUnitState.h"
@@ -77,8 +78,7 @@ int64_t CBattleInfoCallback::battleGetFirstAidCreatureHealingOutput(
 	}
 	if(newHorizonsEquipment::usesSharedTentTreatment(hero))
 	{
-		const int medic = hero && hero->hasActivePerk("new-horizons:warMachines",
-			"new-horizons:warMachines.battlefieldMedic") ? 50 : 0;
+		const int medic = newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::BattlefieldMedic) ? 50 : 0;
 		const int embalmer = newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3) == FactionID::NECROPOLIS
 			&& target->hasBonusOfType(BonusType::UNDEAD) ? 25 : 0;
 		return newHorizonsEquipment::tentPoolWithCasualtyBonus(specialtyBudget,
@@ -101,7 +101,7 @@ int64_t CBattleInfoCallback::battleGetBattlefieldMedicRestorationBudget(
 
 	const auto * hero = battleGetOwnerHero(healer);
 	if(!hero || hero->getCapabilityRules()["rulesetVersion"].Integer() < 3
-		|| !hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.battlefieldMedic"))
+		|| !newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::BattlefieldMedic))
 		return 0;
 
 	// Calculated output, not the HP actually healed or the unused healing remainder.
@@ -182,7 +182,7 @@ const battle::Unit * CBattleInfoCallback::battleGetFirstAidTriageTarget(
 	const battle::Unit * healer, const battle::Unit * primary) const
 {
 	const auto * hero = healer ? battleGetOwnerHero(healer) : nullptr;
-	if(!hero || !hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.triage"))
+	if(!hero || !newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Triage))
 		return nullptr;
 	const battle::Unit * selected = nullptr;
 	int64_t mostInjured = 0;

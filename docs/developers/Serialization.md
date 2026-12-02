@@ -2,8 +2,20 @@
 
 ## Current save boundary
 
-The public writer uses format **1178**, `NEW_HORIZONS_CART_STORES`. Each artifact
-instance appends its Ammo Cart Stores after every older field, with -1 meaning a
+The public writer uses format **1179**, `NEW_HORIZONS_QUARTERMASTER`. It
+captures the Quartermaster roster (`quartermasterPolicy` in the perk and hero
+rules, the 34th Skill) and appends five round receipts to each side's Cart
+effect state after every older field: Supply Line's second Quiver shot and
+Capacitor refund, the first Ballista hit (Mana Bolts, Spell Conduit), a pending
+Spell Conduit reduction and Arcane Volley. Older writers reject a Quartermaster
+capture or a populated receipt before writing a prefix; older readers refuse a
+capture that claims it. On load the server upgrades Beta 12 equipment captures
+(Warcasting roster with War Machines Triage) to the Quartermaster roster: moved
+Tent and Cart perks and their tiers follow the hero, and older historical captures
+keep their recorded War Machines perks.
+
+Format 1178, `NEW_HORIZONS_CART_STORES`, appends each artifact instance's
+Ammo Cart Stores after every older field, with -1 meaning a
 full Cart for whichever hero holds it. Supported older saves load every Cart full.
 An older writer refuses spent Stores instead of discarding them, and the
 `SetCartStores` packet requires format 1178. Owned Bonus copies keep the 1177
@@ -21,7 +33,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1178. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1179. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 

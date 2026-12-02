@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "SpellPointPresentation.h"
 #include "CHeroWindow.h"
+#include "HeroCapabilityText.h"
 #include "HeroSpecialtyPresentation.h"
 #include "HeroWindowLabelText.h"
 #include "HeroClassLeanIndicator.h"
@@ -562,14 +563,9 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 		alignAttributeReadouts();
 		const auto siege = curHero->getSiegeCapabilities();
 		legacySiegeValue->setText(siege ? std::to_string(siege->siegeRating) : "--");
-		legacySiegeArea->text = "Siege rating used by Ballista, Catapult, First Aid Tent and defensive tower formulas. It is not spent.\n";
-		if(siege)
-			legacySiegeArea->text += (curHero->getCapabilityRules()["rulesetVersion"].Integer() >= 3
-				? "War Machines rank: " + std::to_string(siege->warMachinesRank) + ". Open Hero development for saved damage/control details."
-				: "Skill ranks: Artillery " + std::to_string(siege->artilleryRank) + ", Ballistics " + std::to_string(siege->ballisticsRank)
-					+ ", First Aid " + std::to_string(siege->firstAidRank) + ". Open Hero development for saved damage/control details.");
-		else
-			legacySiegeArea->text += "No saved siege capability rules for this hero.";
+		legacySiegeArea->text = heroCapabilityText::siege(*curHero, siege);
+		supplyValue->setText(siege ? std::to_string(siege->supplyRating) : "--");
+		supplyArea->text = heroCapabilityText::supply(*curHero, siege);
 	}
 	else
 	{

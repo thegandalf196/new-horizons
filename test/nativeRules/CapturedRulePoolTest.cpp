@@ -147,8 +147,8 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_CART_STORES);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1178);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_QUARTERMASTER);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1179);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_WARCAST), 1168);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH), 1167);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES), 1166);
@@ -161,9 +161,41 @@ TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 
 namespace
 {
+/// Captures written before format 1179 never held the 34th Skill, Quartermaster;
+/// its starts and Surgeon belonged to War Machines.
+JsonNode beforeQuartermaster(JsonNode rules)
+{
+	constexpr auto quartermaster = "new-horizons:quartermaster";
+	rules.Struct().erase("quartermasterPolicy");
+	if(rules.Struct().contains("skills"))
+		rules["skills"].Struct().erase(quartermaster);
+	if(rules.Struct().contains("skillOfferWeights"))
+		for(auto & [heroClass, row] : rules["skillOfferWeights"].Struct())
+			row.Struct().erase(quartermaster);
+	auto & starts = rules["startingSkills"];
+	if(starts.isStruct())
+	{
+		for(auto & [hero, profile] : starts["startingPerkProfiles"].Struct())
+			for(auto & choice : profile.Vector())
+				if(choice["skill"].String() == quartermaster)
+				{
+					choice["skill"].String() = "new-horizons:warMachines";
+					choice["perk"].String() = "new-horizons:warMachines.surgeon";
+				}
+		for(auto & [hero, profile] : starts["startingDevelopmentProfiles"].Struct())
+			for(auto & entry : profile["skills"].Vector())
+				if(entry["skill"].String() == quartermaster)
+					entry["skill"].String() = "new-horizons:warMachines";
+	}
+	else
+		rules.Struct().erase("startingSkills");
+	return rules;
+}
+
 /// Captures written before format 1168 never held the 33rd Skill, Warcasting.
 JsonNode beforeWarcast(JsonNode rules)
 {
+	rules = beforeQuartermaster(std::move(rules));
 	rules.Struct().erase("warcastPolicy");
 	if(rules.Struct().contains("skills"))
 		rules["skills"].Struct().erase("new-horizons:warcast");

@@ -507,7 +507,9 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	const auto crystalRewards = battleDungeonSpecialties::captureCrystallizedMana(**battle);
 	const auto attackerHero = (*battle)->battleGetFightingHero(BattleSide::ATTACKER);
 	const auto defenderHero = (*battle)->battleGetFightingHero(BattleSide::DEFENDER);
-	cartStoresTransactions::consumeAfterBattle(*gameHandler, attackerHero, defenderHero);
+	const auto * cartWinner = result.winner == BattleSide::ATTACKER ? attackerHero
+		: result.winner == BattleSide::DEFENDER ? defenderHero : nullptr;
+	cartStoresTransactions::consumeAfterBattle(*gameHandler, attackerHero, defenderHero, cartWinner);
 	const int64_t attackerHeroManaSpent = (*battle)->getSide(BattleSide::ATTACKER).acceptedHeroManaSpent;
 	const int64_t defenderHeroManaSpent = (*battle)->getSide(BattleSide::DEFENDER).acceptedHeroManaSpent;
 	const bool attackerCast = !(*battle)->getWisdomCombatState(BattleSide::ATTACKER).completedCasts.empty();

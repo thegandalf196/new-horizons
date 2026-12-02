@@ -38,11 +38,12 @@ class VulnaviaDataTest(unittest.TestCase):
         starts = rules['startingSkills']
         self.assertEqual(starts['startingDevelopmentProfiles']['new-horizons:vulnavia'], {
             'skills': [{'skill': 'new-horizons:necromancy', 'rank': 1},
-                       {'skill': 'new-horizons:warMachines', 'rank': 1}]})
+                       {'skill': 'new-horizons:quartermaster', 'rank': 1}]})
+        # quartermaster-skill-20261130.md, section 4: Basic Necromancy, Basic Quartermaster and Surgeon.
         self.assertEqual(starts['startingPerkProfiles']['new-horizons:vulnavia'], [
-            {'skill': 'new-horizons:warMachines', 'perk': 'new-horizons:warMachines.surgeon'}])
-        perks = load('config/newHorizonsPerks.json')['skills']['new-horizons:warMachines']['perks']
-        surgeon = next(p for p in perks if p['id'] == 'new-horizons:warMachines.surgeon')
+            {'skill': 'new-horizons:quartermaster', 'perk': 'new-horizons:quartermaster.surgeon'}])
+        perks = load('config/newHorizonsPerks.json')['skills']['new-horizons:quartermaster']['perks']
+        surgeon = next(p for p in perks if p['id'] == 'new-horizons:quartermaster.surgeon')
         self.assertEqual(surgeon['name'], 'Surgeon')
         self.assertEqual(surgeon['requires'], 'basic')
         self.assertEqual(surgeon['effect']['status'], 'active')

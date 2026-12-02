@@ -19,8 +19,13 @@ void refundPaidSpell(ServerCallback & server, const CBattleInfoCallback & battle
 		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || battle.getBattle()->getSideHero(side) != &hero)
 		return;
 	auto receipt = battle.getBattle()->getCartEffectState(side);
-	if(receipt.capacitorRound == battle.battleGetRound()) return;
-	receipt.capacitorRound = battle.battleGetRound();
+	const int round = battle.battleGetRound();
+	if(receipt.capacitorRound != round)
+		receipt.capacitorRound = round;
+	else if(supplyLine(&hero) && receipt.supplyLineCapacitorRound != round)
+		receipt.supplyLineCapacitorRound = round;
+	else
+		return;
 	BattleCartEffectStateChanged consumed;
 	consumed.battleID = battle.getBattle()->getBattleID();
 	consumed.side = side;

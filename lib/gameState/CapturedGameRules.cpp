@@ -3,6 +3,8 @@
 #include "CGameState.h"
 #include "../mapping/CMap.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/NewHorizonsQuartermasterMigration.h"
+#include "../IGameSettings.h"
 
 nativeRules::CapturedRulePool * IGameInfoCallback::getCapturedRulePoolForAdmission() const
 {
@@ -49,4 +51,122 @@ void CGameState::replaceCapturedPerkRules(JsonNode rules)
 	const auto id = capturedRulePool.adopt(candidate.owner());
 	candidate.bind(capturedRulePool.document(id, nativeRules::CapturedRuleKind::Perks));
 	heroPerkRules = std::move(candidate);
+}
+
+namespace
+{
+/// Strict progression saves only legal ordered prefixes: a perk needs every lower
+/// tier of its Skill filled first. Keep the migrated selections that form such a
+/// prefix (reordered by tier) and drop the rest; their tiers reopen as mandatory
+/// offers. Returns the number dropped.
+int keepLegalQuartermasterMigrationPrefix(const std::shared_ptr<const nativeRules::CapturedPerkRules> & rules,
+	std::vector<newHorizonsHeroes::PerkSelection> & selections)
+{
+	newHorizonsHeroes::PerkState prefix;
+	prefix.bindCapturedRules(rules);
+	std::vector<newHorizonsHeroes::PerkSelection> kept;
+	auto remaining = selections;
+	for(bool progressed = true; progressed;)
+	{
+		progressed = false;
+		for(auto entry = remaining.begin(); entry != remaining.end();)
+		{
+			if(!prefix.canAcquirePerk(entry->skillId, entry->perkId, 3))
+			{
+				++entry;
+				continue;
+			}
+			kept.push_back(*entry);
+			prefix.replaceSelected(kept);
+			entry = remaining.erase(entry);
+			progressed = true;
+		}
+	}
+	selections = std::move(kept);
+	return static_cast<int>(remaining.size());
+}
+}
+
+void CGameState::migrateQuartermasterRoster()
+{
+	if(map && newHorizonsQuartermaster::needsRosterMigration(heroPerkRules.document()))
+		migrateQuartermasterRoster(getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS),
+			getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS));
+}
+
+void CGameState::migrateQuartermasterRoster(const JsonNode & shippedPerks, const JsonNode & shippedHeroes)
+{
+	using nativeRules::CapturedRuleDocument;
+	using nativeRules::CapturedRuleKind;
+	if(!map || !newHorizonsQuartermaster::needsRosterMigration(heroPerkRules.document()))
+		return;
+	struct HeroPlan
+	{
+		CGHeroInstance * hero;
+		std::shared_ptr<const CapturedRuleDocument> perks;
+		std::shared_ptr<const CapturedRuleDocument> growth;
+		newHorizonsQuartermaster::SelectionMigration selections;
+	};
+	std::vector<HeroPlan> plans;
+	std::shared_ptr<const CapturedRuleDocument> worldPerks;
+	std::shared_ptr<const CapturedRuleDocument> worldDevelopment;
+	try
+	{
+		worldPerks = CapturedRuleDocument::compile(CapturedRuleKind::Perks,
+			newHorizonsQuartermaster::migratedPerkRules(heroPerkRules.document(), shippedPerks));
+		worldDevelopment = CapturedRuleDocument::compile(CapturedRuleKind::WorldDevelopment,
+			newHorizonsQuartermaster::migratedWorldDevelopment(heroDevelopmentRules.document(), shippedHeroes));
+		std::map<const JsonNode *, std::shared_ptr<const CapturedRuleDocument>> perkDocuments;
+		std::map<const JsonNode *, std::shared_ptr<const CapturedRuleDocument>> growthDocuments;
+		const auto plan = [&](CGHeroInstance * hero)
+		{
+			const auto & perks = hero->getPerkState().getRules();
+			if(!newHorizonsQuartermaster::needsRosterMigration(perks))
+				return;
+			auto & perkDocument = perkDocuments[&perks];
+			if(!perkDocument)
+				perkDocument = CapturedRuleDocument::compile(CapturedRuleKind::Perks,
+					newHorizonsQuartermaster::migratedPerkRules(perks, shippedPerks));
+			const auto & growth = hero->getPrimaryGrowthRules();
+			auto & growthDocument = growthDocuments[&growth];
+			if(!growthDocument)
+				growthDocument = CapturedRuleDocument::compile(CapturedRuleKind::ResolvedDevelopment,
+					newHorizonsQuartermaster::migratedResolvedDevelopment(growth, shippedHeroes,
+						HeroClassID::encode(hero->getHeroClassID().getNum())));
+			auto selections = newHorizonsQuartermaster::migratedSelections(
+				hero->getPerkState().getSelected(), hero->canLearnSkill());
+			selections.refunded += keepLegalQuartermasterMigrationPrefix(perkDocument->perks(), selections.selections);
+			// Validate the complete hero result before any hero changes.
+			newHorizonsHeroes::PerkState candidate;
+			candidate.bindCapturedRules(perkDocument->perks());
+			candidate.replaceSelected(selections.selections);
+			plans.push_back({hero, perkDocument, growthDocument, std::move(selections)});
+		};
+		for(const auto & object : map->objects)
+			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()))
+				plan(hero);
+		for(const auto identity : map->getHeroesInPool())
+			if(auto * hero = map->tryGetFromHeroPool(identity))
+				plan(hero);
+	}
+	catch(const std::exception & error)
+	{
+		logGlobal->error("Quartermaster roster migration skipped; the game keeps its recorded rules: %s", error.what());
+		return;
+	}
+	int moved = 0;
+	int refunded = 0;
+	for(auto & entry : plans)
+	{
+		moved += entry.selections.quartermasterRank > 0;
+		refunded += entry.selections.refunded;
+		entry.hero->adoptQuartermasterMigration(entry.perks, entry.growth,
+			std::move(entry.selections.selections), entry.selections.quartermasterRank);
+	}
+	heroPerkRules.bind(worldPerks);
+	heroDevelopmentRules.bind(worldDevelopment);
+	capturedRulePool = nativeRules::CapturedRulePool();
+	prepareCapturedRulePool();
+	logGlobal->info("Quartermaster roster migration: %d heroes upgraded, %d gained Quartermaster, %d perks refunded",
+		plans.size(), moved, refunded);
 }

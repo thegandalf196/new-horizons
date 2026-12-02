@@ -12,7 +12,7 @@
 		"manufacturedBy": "core:castle",
 		"text": {
 			"name": "Royal Supply Wagon",
-			"description": "Supplies unlimited ordinary ammunition. Adds 15% + 0.25 percentage points per Siege of each machine's Siege-zero base output to direct Ballista damage, Catapult structural damage and Tent treatment. Delayed healing, wards, cleansing and repairs are excluded. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. Adds 15% + 0.25 percentage points per Supply of each machine's Siege-zero base output to direct Ballista damage, Catapult structural damage and Tent treatment. Delayed healing, wards, cleansing and repairs are excluded. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -35,7 +35,7 @@
 		"manufacturedBy": "core:castle",
 		"text": {
 			"name": "Hospitaller Pavilion",
-			"description": "Treats one eligible ally for 40 + 2 HP per Siege. Removes the oldest eligible harmful spell effect at Siege 25, or two at Siege 75. A healthy ally with an eligible harmful spell effect can be treated. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 40 + 2 HP per Supply. Removes the oldest eligible harmful spell effect at Supply 25, or two at Supply 75. A healthy ally with an eligible harmful spell effect can be treated. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -58,7 +58,7 @@
 		"manufacturedBy": "core:rampart",
 		"text": {
 			"name": "Enchanted Quiver",
-			"description": "Supplies unlimited ordinary ammunition. The army's first eligible physical shot each round gains 1 + floor(Siege / 60) Luck; the allowance is shared across its shooters. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. The army's first eligible physical shot each round gains 1 + floor(Supply / 60) Luck; the allowance is shared across its shooters. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -81,7 +81,7 @@
 		"manufacturedBy": "core:rampart",
 		"text": {
 			"name": "Grove Sanctuary",
-			"description": "Treats one eligible ally for 35 + 2.1 HP per Siege. At the start of its next normal activation, heals up to 10 + 0.3 HP per Siege of surviving wounds once. Reapplication retains the larger pending recovery. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 35 + 2.1 HP per Supply. At the start of its next normal activation, heals up to 10 + 0.3 HP per Supply of surviving wounds once. Reapplication retains the larger pending recovery. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -104,7 +104,7 @@
 		"manufacturedBy": "core:tower",
 		"text": {
 			"name": "Arcane Capacitor",
-			"description": "Supplies unlimited ordinary ammunition. After the hero's first accepted paid spell each round, refunds up to floor(3 + 0.05 per Siege) Mana, limited to half the net Mana spent after other refunds and the pre-cast balance. Grants no extra Hero Action. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. After the hero's first accepted paid spell each round, refunds up to floor(3 + 0.05 per Supply) Mana, limited to half the net Mana spent after other refunds and the pre-cast balance. Grants no extra Hero Action. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -127,7 +127,7 @@
 		"manufacturedBy": "core:tower",
 		"text": {
 			"name": "Arcane Ward Tent",
-			"description": "Treats one eligible ally for 32 + 2 HP per Siege and grants a ward of 20 + 0.8 HP per Siege against hostile spell damage after magical damage reduction. The ward expires when depleted or at the start of its next normal activation; reapplication keeps the larger remaining ward. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 32 + 2 HP per Supply and grants a ward of 20 + 0.8 HP per Supply against hostile spell damage after magical damage reduction. The ward expires when depleted or at the start of its next normal activation; reapplication keeps the larger remaining ward. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -150,7 +150,7 @@
 		"manufacturedBy": "core:inferno",
 		"text": {
 			"name": "Hellforge",
-			"description": "Supplies unlimited ordinary ammunition. The first direct primary hit of each chosen creature attack adds Fire damage equal to 10% + 0.10 percentage points per Siege of actual creature HP lost. Retaliation, collateral and triggered damage do not trigger it; the original target must survive. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. The first direct primary hit of each chosen creature attack adds Fire damage equal to 10% + 0.10 percentage points per Supply of actual creature HP lost. Retaliation, collateral and triggered damage do not trigger it; the original target must survive. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -173,7 +173,7 @@
 		"manufacturedBy": "core:inferno",
 		"text": {
 			"name": "Pain Altar",
-			"description": "Treats one eligible ally for 28 + 1.8 HP per Siege. Returns 10% + 0.15 percentage points per Siege of actual HP lost to the next direct primary melee hit as Fire damage, including retaliation or a lethal hit. Uses the stronger applicable Fire return, spends one hit, and expires at the start of the next normal activation. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 28 + 1.8 HP per Supply. Returns 10% + 0.15 percentage points per Supply of actual HP lost to the next direct primary melee hit as Fire damage, including retaliation or a lethal hit. Uses the stronger applicable Fire return, spends one hit, and expires at the start of the next normal activation. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -196,7 +196,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Soul Reliquary",
-			"description": "Supplies unlimited ordinary ammunition. On the first completed destruction of each original enemy stack, converts 15% + 0.25 percentage points per Siege of its starting HP, capped at 100%, into temporary casualty restoration for a surviving friendly Undead stack. Summoned, copied and machine stacks, prevented deaths and repeat deaths are excluded. Restored creatures disappear after combat. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. On the first completed destruction of each original enemy stack, converts 15% + 0.25 percentage points per Supply of its starting HP, capped at 100%, into temporary casualty restoration for a surviving friendly Undead stack. Summoned, copied and machine stacks, prevented deaths and repeat deaths are excluded. Restored creatures disappear after combat. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -219,7 +219,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Embalmer's Pavilion",
-			"description": "Treats an eligible Undead ally for 30 + 2 HP per Siege, or a living ally at half strength. Increases the remaining Undead casualty-restoration pool by 25%, additive with Battlefield Medic. Constructs and Elementals are excluded unless Undead. Restoration is permanent within the shared original-army limits. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats an eligible Undead ally for 30 + 2 HP per Supply, or a living ally at half strength. Increases the remaining Undead casualty-restoration pool by 25%, additive with Battlefield Medic. Constructs and Elementals are excluded unless Undead. Restoration is permanent within the shared original-army limits. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -242,7 +242,7 @@
 		"manufacturedBy": "core:dungeon",
 		"text": {
 			"name": "Obelisk of Malassa",
-			"description": "Supplies unlimited ordinary ammunition. Direct physical shots ignore 15% + 0.25 percentage points per Siege of the primary target's remaining positive Creature Defense. Uses the stronger of this and Shadow Apothecary penetration, capped at the available Defense. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. Direct physical shots ignore 15% + 0.25 percentage points per Supply of the primary target's remaining positive Creature Defense. Uses the stronger of this and Shadow Apothecary penetration, capped at the available Defense. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -265,7 +265,7 @@
 		"manufacturedBy": "core:dungeon",
 		"text": {
 			"name": "Shadow Apothecary",
-			"description": "Treats one eligible ally for 30 + 2 HP per Siege. Its next chosen physical attack's first direct primary strike ignores 10% + 0.20 percentage points per Siege of remaining positive Creature Defense. Retaliation does not consume it. Expires after the next normal activation; reapplication keeps the stronger preparation. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 30 + 2 HP per Supply. Its next chosen physical attack's first direct primary strike ignores 10% + 0.20 percentage points per Supply of remaining positive Creature Defense. Retaliation does not consume it. Expires after the next normal activation; reapplication keeps the stronger preparation. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -288,7 +288,7 @@
 		"manufacturedBy": "core:stronghold",
 		"text": {
 			"name": "Muster Drum",
-			"description": "Supplies unlimited ordinary ammunition. Friendly creatures gain 1 + floor(Siege / 60) Initiative during round one. This does not change movement Speed and is separate from Bloodrage's War Drums perk. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. Friendly creatures gain 1 + floor(Supply / 60) Initiative during round one. This does not change movement Speed and is separate from Bloodrage's War Drums perk. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -311,7 +311,7 @@
 		"manufacturedBy": "core:stronghold",
 		"text": {
 			"name": "Shaman's Yurt",
-			"description": "Treats one eligible ally for 42 + 1.7 HP per Siege. Its first chosen attack during its next normal activation deals 5% + 0.20 percentage points per Siege extra direct primary-target creature damage, including innate follow-up strikes. Retaliation, collateral and triggered damage are excluded. Reapplication keeps the stronger bonus. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 42 + 1.7 HP per Supply. Its first chosen attack during its next normal activation deals 5% + 0.20 percentage points per Supply extra direct primary-target creature damage, including innate follow-up strikes. Retaliation, collateral and triggered damage are excluded. Reapplication keeps the stronger bonus. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -334,7 +334,7 @@
 		"manufacturedBy": "core:fortress",
 		"text": {
 			"name": "Venom Cauldron",
-			"description": "Supplies unlimited ordinary ammunition. The first damaging direct primary hit of an ordinary physical shot Poisons a susceptible target for two normal activations. Each physical tick equals 5% + 0.05 percentage points per Siege of actual HP lost to the original hit. Equal or stronger Poison replaces the existing schedule; weaker Poison does not. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. The first damaging direct primary hit of an ordinary physical shot Poisons a susceptible target for two normal activations. Each physical tick equals 5% + 0.05 percentage points per Supply of actual HP lost to the original hit. Equal or stronger Poison replaces the existing schedule; weaker Poison does not. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -357,7 +357,7 @@
 		"manufacturedBy": "core:fortress",
 		"text": {
 			"name": "Witch Doctors' Hut",
-			"description": "Treats one eligible ally for 38 + 2 HP per Siege, clears eligible Poison, and grants 8% + 0.12 percentage points per Siege Physical Damage Reduction until the start of its next normal activation, within the global cap. Reapplication keeps the stronger equipment reduction. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 38 + 2 HP per Supply, clears eligible Poison, and grants 8% + 0.12 percentage points per Supply Physical Damage Reduction until the start of its next normal activation, within the global cap. Reapplication keeps the stronger equipment reduction. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -380,7 +380,7 @@
 		"manufacturedBy": "core:conflux",
 		"text": {
 			"name": "Elemental Prism",
-			"description": "Supplies unlimited ordinary ammunition. Friendly creatures receive 10% + 0.10 percentage points per Siege Magical Damage Reduction through the normal combined reduction and penetration rules, capped at 95%. Does not stop non-damaging spells. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition. Friendly creatures receive 10% + 0.10 percentage points per Supply Magical Damage Reduction through the normal combined reduction and penetration rules, capped at 95%. Does not stop non-damaging spells. Passive equipment: no battlefield unit, target or activation. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -403,7 +403,7 @@
 		"manufacturedBy": "core:conflux",
 		"text": {
 			"name": "Elemental Sanctuary",
-			"description": "Treats one eligible ally for 34 + 2.1 HP per Siege and grants 10% + 0.20 percentage points per Siege Magic Resistance until the start of its next normal activation, within the global 75% cap. Reapplication keeps the stronger equipment contribution. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
+			"description": "Treats one eligible ally for 34 + 2.1 HP per Supply and grants 10% + 0.20 percentage points per Supply Magic Resistance until the start of its next normal activation, within the global 75% cap. Reapplication keeps the stronger equipment contribution. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Siege comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {

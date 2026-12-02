@@ -2258,10 +2258,11 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground() cons
 		canvas.drawColorBlended(army, ColorRGBA(0, 0, 0, 36));
 		recessed(army, false);
 	}
-	for(int column = 0; column < 4; ++column)
-		recessed(Rect(236 + column * 82, 12, 82, 76), false);
-	for(const Rect cell : {Rect(564, 12, 55, 76), Rect(619, 12, 55, 76), Rect(674, 12, 54, 76)})
-		recessed(cell, false);
+	for(std::size_t column = 0; column < 4; ++column)
+		recessed(Rect(heroHeaderRow::primaryLeft(column), heroHeaderRow::TOP, heroHeaderRow::PRIMARY_WIDTH, heroHeaderRow::HEIGHT), false);
+	for(int cell = 0; cell < heroHeaderRow::CELL_COUNT; ++cell)
+		recessed(Rect(heroHeaderRow::cellLeft(static_cast<heroHeaderRow::Cell>(cell)), heroHeaderRow::TOP,
+			heroHeaderRow::CELL_WIDTH, heroHeaderRow::HEIGHT), false);
 
 	// Line 1: Specialty (left) and Experience (right)
 	recessed(Rect(12, 88, 136, 44), false);

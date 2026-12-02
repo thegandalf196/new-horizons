@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "NewHorizonsRunningStart.h"
 #include "ConsecratedArmsOrder.h"
 #include "MetamagicDoubleCast.h"
@@ -765,8 +766,8 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 				"new-horizons:discipline", "new-horizons:discipline.unbreakable");
 			currentBattle->sides[i].rapidResponse.enabled = heroes[i]->hasActivePerk(
 				"new-horizons:battlecraft", std::string(newHorizonsRapidResponse::PERK_KEY));
-			currentBattle->sides[i].reducedExtraActivation.enabled = heroes[i]->hasActivePerk(
-				"new-horizons:warMachines", "new-horizons:warMachines.quartermaster");
+			currentBattle->sides[i].reducedExtraActivation.enabled = newHorizonsQuartermaster::hasPerk(
+				heroes[i], newHorizonsQuartermaster::Perk::ReadyReserves);
 			auto & fortune = currentBattle->sides[i].sylvanLuck;
 			fortune.secondChance = heroes[i]->hasActivePerk("new-horizons:luck", "new-horizons:luck.secondChance");
 			fortune.gambler = false;

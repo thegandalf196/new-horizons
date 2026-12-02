@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "FirstAidTargeting.h"
 #include "FirstAidTreatment.h"
 #include "CBattleInfoCallback.h"
@@ -26,7 +27,7 @@ bool savesActivation(const CBattleInfoCallback & battle, const battle::Unit * he
 	const auto * hero = battle.battleGetOwnerHero(healer);
 	const bool surgeon = battle.battleGetActivationOutputPercent(healer) == 100
 		&& patient->isLiving() && preview.survivorHealedHP > 0 && hero
-		&& hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.surgeon");
+		&& newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Surgeon);
 	battle::withBonusesRemoved(*patient, removed, [&](battle::CUnitState & afterIntrinsic)
 	{
 		if(cleanse.storedPoison)

@@ -40,6 +40,8 @@ double multiplyPercents(const std::vector<int> & values)
 double defenseIgnored(const DamageAttackInfo & info, double reduction, double defense, bool targetDefense)
 {
 	reduction /= 100;
+	if(targetDefense && info.warMachinesRunicBoltsPart == 2)
+		return std::max(0.0, defense);
 	double ignored = reduction > 0 ? std::floor(reduction * defense) + 1 : 0;
 	if(targetDefense && info.shooting && info.luckyStrike)
 		ignored += std::floor(static_cast<double>(info.luckyRangedDefenseIgnorePercent) * defense / 100);
@@ -267,7 +269,9 @@ FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts
 	result.phantom = facts.defender.phantomIntegrity > 0 ? (info.physicalDamage ? 0.25 : 2.0) : 1.0;
 	result.immovable = nonnegativePercent(info.bulwarkImmovableFinalDamageMultiplier);
 	result.bastion = nonnegativePercent(info.armorerBastionFinalDamageMultiplier);
-	result.counterBattery = nonnegativePercent(info.counterBatteryFinalDamageMultiplier);
+	result.counterBattery = nonnegativePercent(info.counterBatteryFinalDamageMultiplier)
+		* nonnegativePercent(info.warMachinesSpellMarkedQuarryPercent)
+		* (info.warMachinesRunicBoltsPart != 0 ? 0.5 : 1.0);
 	result.shatter = static_cast<double>(info.frozenShatterFinalDamageMultiplier) / 100;
 	result.inspiration = (100.0 + info.arcaneInspirationDamageBonusPercent) / 100
 		* (100.0 - info.spellshockOutputPenaltyPercent) / 100;

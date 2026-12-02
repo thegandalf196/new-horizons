@@ -41,8 +41,10 @@ constexpr size_t PERK_LEGACY_SKILL_COUNT = 31;
 constexpr size_t PERK_CANONICAL_SKILL_COUNT = 32;
 /// The captured Warcasting policy adds new-horizons:warcast as the 33rd Skill.
 constexpr size_t PERK_WARCAST_SKILL_COUNT = 33;
+/// The captured Quartermaster policy adds new-horizons:quartermaster as the 34th Skill.
+constexpr size_t PERK_QUARTERMASTER_SKILL_COUNT = 34;
 /// Upper bound of any captured roster, for iteration limits.
-constexpr size_t PERK_MAX_SKILL_COUNT = PERK_WARCAST_SKILL_COUNT;
+constexpr size_t PERK_MAX_SKILL_COUNT = PERK_QUARTERMASTER_SKILL_COUNT;
 constexpr size_t PERK_CANONICAL_POOL_SIZE = 10;
 constexpr size_t PERK_BASIC_POOL_SIZE = 4;
 constexpr size_t PERK_ADVANCED_POOL_SIZE = 4;
@@ -132,6 +134,12 @@ DLL_LINKAGE bool usesCommandAuthorityPolicy(const JsonNode & rules);
 DLL_LINKAGE bool usesWarcastPolicy(const JsonNode & rules);
 /// A Warcasting capture needs NEW_HORIZONS_WARCAST; older formats cannot hold it.
 DLL_LINKAGE bool requiresWarcastFormat(const JsonNode & rules);
+/// Strict captured {version:1} marker for the 34-Skill roster with Quartermaster
+/// (new-horizons:quartermaster) and the Supply attribute. It requires the Warcasting marker.
+DLL_LINKAGE bool usesQuartermasterPolicy(const JsonNode & rules);
+/// A Quartermaster capture needs NEW_HORIZONS_QUARTERMASTER; older formats cannot hold it.
+DLL_LINKAGE bool requiresQuartermasterFormat(const JsonNode & rules);
+DLL_LINKAGE void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving);
 /// Sylvan Tactics 5 and Warcasting captures in the perk/hero override envelopes need their formats.
 DLL_LINKAGE void validateRosterPolicyFormats(const JsonNode & perks, const JsonNode & heroes,
 	bool sylvanAmbushSupported, bool warcastSupported, bool saving);

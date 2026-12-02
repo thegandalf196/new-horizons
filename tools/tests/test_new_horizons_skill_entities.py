@@ -151,6 +151,7 @@ RUNTIME_ACTIVE_RANKS = {
     "battlecraft",
     "command",
     "warMachines",
+    "quartermaster",
     "discipline",
     "recruitment",
     "wisdom",
@@ -205,7 +206,7 @@ class NewHorizonsSkillEntitiesTest(unittest.TestCase):
         canonical_ids = tuple(self.perks["skills"])
         runtime_ids = tuple(f"new-horizons:{key}" for key in self.skills)
         self.assertEqual(runtime_ids, canonical_ids)
-        self.assertEqual(len(runtime_ids), 33)
+        self.assertEqual(len(runtime_ids), 34)
         for key, skill in self.skills.items():
             with self.subTest(skill=key):
                 self.assertNotIn(":", key)

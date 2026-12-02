@@ -2499,6 +2499,8 @@ void CGameHandler::load(const StartInfo &info)
 
 	gs->preInit(LIBRARY);
 	gs->updateOnLoad(info);
+	// Beta 12 equipment captures adopt the Quartermaster roster before any client sees the state.
+	gs->migrateQuartermasterRoster();
 	auto * startInfo = gs->getStartInfo();
 	if(startInfo->campState && startInfo->campState->getStartTime() == 0)
 		startInfo->campState->setStartTime(startInfo->startTime);

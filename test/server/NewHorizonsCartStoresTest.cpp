@@ -231,3 +231,63 @@ TEST_F(NewHorizonsCartStores, CurrentSavesKeepStoresAndOlderSavesLoadFull)
 	EXPECT_THROW(cart->setSavedCartStores(newHorizonsCartStores::MAX_SAVED_STORES + 1), std::runtime_error);
 	EXPECT_THROW(cart->setSavedCartStores(-2), std::runtime_error);
 }
+
+namespace
+{
+/// Strict progression fills lower tiers first, so an Advanced perk follows Swift Orderlies (Tent only).
+void grantQuartermasterPerk(CGHeroInstance * hero, const char * perk, MasteryLevel::Type rank)
+{
+	const SecondarySkill quartermaster(SecondarySkill::decode("new-horizons:quartermaster"));
+	hero->setSecSkillLevel(quartermaster, rank, ChangeValueMode::ABSOLUTE);
+	if(rank >= MasteryLevel::ADVANCED)
+		hero->applyPerkSelection({"new-horizons:quartermaster", "new-horizons:quartermaster.swiftOrderlies"});
+	hero->applyPerkSelection({"new-horizons:quartermaster", perk});
+}
+}
+
+// Quartermaster Well-Stocked: a fourth Store; a new Cart comes full and a transfer caps at the holder's capacity.
+TEST_F(NewHorizonsCartStores, WellStockedHoldsAFourthStore)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	ASSERT_NO_FATAL_FAILURE(grantQuartermasterPerk(first, "new-horizons:quartermaster.wellStocked", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(equip(first, "new-horizons:royalSupplyWagon"));
+	EXPECT_EQ(newHorizonsCartStores::maxCartStores(first), 4);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 4);
+	EXPECT_EQ(newHorizonsCartStores::maxCartStores(second), 3);
+	cartStoresTransactions::consumeAfterBattle(*handler, first, nullptr);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 3);
+	setStores(first, 4);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 4);
+	handler->heroExchange(first->id, second->id);
+	ASSERT_TRUE(handler->moveArtifact(CART_PLAYER, ArtifactLocation(first->id, ArtifactPosition::MACH2),
+		ArtifactLocation(second->id, ArtifactPosition::MACH2)));
+	EXPECT_EQ(newHorizonsCartStores::cartStores(second), 3);
+}
+
+// Quartermaster Forager: half-price Stores, and a won battle refills an emptied Cart with one Store.
+TEST_F(NewHorizonsCartStores, ForagerHalvesTheRefillAndRestoresAStoreAfterAWin)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	ASSERT_NO_FATAL_FAILURE(grantQuartermasterPerk(first, "new-horizons:quartermaster.forager", MasteryLevel::ADVANCED));
+	ASSERT_NO_FATAL_FAILURE(equip(first, "new-horizons:musterDrum"));
+	ASSERT_NO_FATAL_FAILURE(equip(second, "new-horizons:musterDrum"));
+	EXPECT_EQ(newHorizonsCartStores::refillGoldPerStore(first), 150);
+	EXPECT_EQ(newHorizonsCartStores::refillGoldPerStore(second), 300);
+	const auto quote = [this]() { return newHorizonsCartStores::refillQuote(first, 10000); };
+	setStores(first, 1);
+	EXPECT_EQ(quote().stores, 2);
+	EXPECT_EQ(quote().gold, 300);
+	// A won battle that spends the last Store leaves one; a lost battle or a stocked Cart do not.
+	cartStoresTransactions::consumeAfterBattle(*handler, first, second, first);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 1);
+	cartStoresTransactions::consumeAfterBattle(*handler, first, second, second);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 0);
+	setStores(second, 1);
+	cartStoresTransactions::consumeAfterBattle(*handler, first, second, second);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(second), 0);
+	cartStoresTransactions::consumeAfterBattle(*handler, first, nullptr, first);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 1);
+	setStores(first, 3);
+	cartStoresTransactions::consumeAfterBattle(*handler, first, nullptr, first);
+	EXPECT_EQ(newHorizonsCartStores::cartStores(first), 2);
+}

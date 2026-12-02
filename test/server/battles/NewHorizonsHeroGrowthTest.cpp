@@ -1130,6 +1130,9 @@ TEST_F(NewHorizonsWarMachinesTest, CanonicalRanksProvideExactSiegeOutputAndContr
 	{
 		SCOPED_TRACE(rank);
 		attackerSideHero->setSecSkillLevel(warMachines(), rank, ChangeValueMode::ABSOLUTE);
+		// The Tent's healing and control follow Quartermaster (Supply) at the same rank.
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+			rank, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(ours->getAttack(true), 10);
 		ASSERT_EQ(enemy->getDefense(true), 5);
 		const auto capabilities = attackerSideHero->getSiegeCapabilities();
@@ -1197,6 +1200,8 @@ TEST_F(NewHorizonsWarMachinesTest, SavedRankAndCapabilitySnapshotRoundTrip)
 	ASSERT_EQ(attackerSideHero->getCapabilityRules()["rulesetVersion"].Integer(), 3);
 	ASSERT_EQ(SecondarySkill::encode(warMachines().getNum()), "new-horizons:warMachines");
 	attackerSideHero->setSecSkillLevel(warMachines(), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+		MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	CMemorySerializer memory;
 	memory.oser & *gameState();
 	CGameState restored;
@@ -1216,7 +1221,7 @@ TEST_F(NewHorizonsWarMachinesTest, SavedRankAndCapabilitySnapshotRoundTrip)
 	EXPECT_EQ(hero->getCapabilityRules(), attackerSideHero->getCapabilityRules());
 }
 
-TEST_F(NewHorizonsWarMachinesTest, FirstAidPreviewUsesExactSiegeFormula)
+TEST_F(NewHorizonsWarMachinesTest, FirstAidPreviewUsesExactSupplyFormula)
 {
 	prepareCommands();
 	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:azureDragon"), BattleHex(leftHex), 1);
@@ -1233,15 +1238,15 @@ TEST_F(NewHorizonsWarMachinesTest, FirstAidPreviewUsesExactSiegeFormula)
 	for(const auto & [rank, expected] : {std::pair{0, 75}, std::pair{1, 135}, std::pair{2, 195}, std::pair{3, 255}})
 	{
 		SCOPED_TRACE(rank);
-		attackerSideHero->setSecSkillLevel(warMachines(), rank, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), rank, ChangeValueMode::ABSOLUTE);
 		EXPECT_EQ(battle()->getFirstAidHealValue(attackerSideHero, target), expected);
 	}
 }
 
-TEST_F(NewHorizonsWarMachinesTest, ExpertFirstAidActionHealsExactSiegeAmount)
+TEST_F(NewHorizonsWarMachinesTest, ExpertFirstAidActionHealsExactSupplyAmount)
 {
 	startGame();
-	attackerSideHero->setSecSkillLevel(warMachines(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 	startBattle();
 	const auto tents = battle()->battleGetStacksIf([](const CStack * stack)

@@ -38,6 +38,10 @@ struct DLL_LINKAGE SiegeCapabilities
 	int catapultStructuralDamage = 100;
 	int firstAidHealing = 75;
 	int defensiveTowerDamage = 60;
+	// Quartermaster captures: Supply scales the Tent and Cart, and Quartermaster
+	// Basic grants Tent control. Older captures project Supply from Siege.
+	int quartermasterRank = 0;
+	int supplyRating = 0;
 };
 
 struct DLL_LINKAGE LeadershipSlotCapacity

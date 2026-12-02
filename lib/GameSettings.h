@@ -286,6 +286,8 @@ private:
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH), h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST), true);
+		newHorizonsHeroes::validateQuartermasterFormat(perkContext, overrides["heroes"]["newHorizons"],
+			h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER), true);
 		newHorizonsHeroes::validateCrisisCommandProfileSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 		newHorizonsHeroes::validateStartingDevelopmentSerialization(overrides["heroes"]["newHorizons"],
@@ -354,6 +356,8 @@ private:
 		newHorizonsHeroes::validateSylvanTacticsSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 		newHorizonsHeroes::validateRosterPolicyFormats(perkContext, overrides["heroes"]["newHorizons"], h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH), h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST), false);
+		newHorizonsHeroes::validateQuartermasterFormat(perkContext, overrides["heroes"]["newHorizons"],
+			h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER), false);
 		newHorizonsHeroes::validateCrisisCommandProfileSerialization(perkContext,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_CRISIS_COMMAND));
 		newHorizonsHeroes::validateNavigationStartSerialization(overrides["heroes"]["newHorizons"],

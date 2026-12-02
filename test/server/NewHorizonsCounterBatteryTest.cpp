@@ -79,7 +79,7 @@ protected:
 			ASSERT_EQ(hero->getPerkSkillRank(WAR_MACHINES), rank);
 			if(rank == MasteryLevel::BASIC)
 			{
-				ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.surgeon"));
+				ASSERT_NO_FATAL_FAILURE(acceptPerk(hero, "new-horizons:warMachines.spellMarkedQuarry"));
 			}
 			else if(rank == MasteryLevel::ADVANCED)
 			{

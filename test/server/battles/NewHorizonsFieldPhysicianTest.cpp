@@ -18,7 +18,7 @@
 
 namespace
 {
-constexpr auto machines = "new-horizons:warMachines";
+constexpr auto machines = "new-horizons:quartermaster";
 class NewHorizonsFieldPhysicianTest : public HeroCommandFixture
 {
 protected:
@@ -85,7 +85,7 @@ protected:
 				rank(skill.String().c_str(), MasteryLevel::NONE);
 		rank("new-horizons:spellcraft", MasteryLevel::NONE);
 		rank(machines, advancedMachinePerk ? MasteryLevel::ADVANCED : MasteryLevel::BASIC);
-		attackerSideHero->applyPerkSelection({machines, "new-horizons:warMachines.surgeon"});
+		attackerSideHero->applyPerkSelection({machines, "new-horizons:quartermaster.surgeon"});
 		if(advancedMachinePerk)
 			attackerSideHero->applyPerkSelection({machines, advancedMachinePerk});
 		if(healer)
@@ -199,7 +199,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, HistoricalAbsentRionKeepsOrdinaryCureAndPo
 }
 TEST_F(NewHorizonsFieldPhysicianTest, TentMedicUsesEnhancedCreatureBudgetAndSurgeonRemovesOnlyOneAffliction)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, false, "new-horizons:warMachines.battlefieldMedic"));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, false, "new-horizons:quartermaster.battlefieldMedic"));
 	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
 	ASSERT_NO_FATAL_FAILURE(reachTent());
 	for(const auto kind : {"poison", "disease"})
@@ -231,7 +231,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, TentMedicUsesEnhancedCreatureBudgetAndSurg
 }
 TEST_F(NewHorizonsFieldPhysicianTest, TentWorkshopRepairRetainsOrdinaryOutput)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, false, "new-horizons:warMachines.fieldWorkshop"));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, false, "new-horizons:quartermaster.fieldWorkshop"));
 	auto * machine = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(4, 8), 1);
 	ASSERT_NE(machine, nullptr);
 	ASSERT_NO_FATAL_FAILURE(injure(machine, 100));
@@ -245,7 +245,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, TentWorkshopRepairRetainsOrdinaryOutput)
 
 TEST_F(NewHorizonsFieldPhysicianTest, GemMedicKeepsItsHistoricalUnenhancedCasualtyBudget)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("core:gem", 10, false, "new-horizons:warMachines.battlefieldMedic"));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:gem", 10, false, "new-horizons:quartermaster.battlefieldMedic"));
 	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
 	ASSERT_NO_FATAL_FAILURE(reachTent());
 	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 40);
@@ -298,7 +298,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, CapturedRionWithLegacyMagicKeepsOrdinaryCu
 TEST_F(NewHorizonsFieldPhysicianTest, VerdishCreatureTentBudgetFeedsMedicButDoesNotImproveCure)
 {
 	herbalPolicy = true;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:warMachines.battlefieldMedic"));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:quartermaster.battlefieldMedic"));
 	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
 	ASSERT_NO_FATAL_FAILURE(reachTent());
 	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 40);
@@ -315,7 +315,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, VerdishCreatureTentBudgetFeedsMedicButDoes
 TEST_F(NewHorizonsFieldPhysicianTest, VerdishWorkshopRepairKeepsOrdinaryOutput)
 {
 	herbalPolicy = true;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:warMachines.fieldWorkshop"));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:quartermaster.fieldWorkshop"));
 	auto * machine = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(4, 8), 1);
 	ASSERT_NE(machine, nullptr);
 	ASSERT_NO_FATAL_FAILURE(injure(machine, 100));

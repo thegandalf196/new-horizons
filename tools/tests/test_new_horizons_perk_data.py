@@ -152,13 +152,26 @@ ACTIVE_PERKS = {
     "new-horizons:havocMagic.pyromancer",
     "new-horizons:havocMagic.cryomancer",
     "new-horizons:havocMagic.controlledBlast",
-    "new-horizons:warMachines.quartermaster",
     "new-horizons:warMachines.masterGunner",
-    "new-horizons:warMachines.surgeon",
     "new-horizons:warMachines.piercingBolts",
-    "new-horizons:warMachines.triage",
     "new-horizons:warMachines.counterBattery",
-    "new-horizons:warMachines.battlefieldMedic",
+    # Ballista spell perks (quartermaster-skill-20261130.md, section 3).
+    "new-horizons:warMachines.spellMarkedQuarry",
+    "new-horizons:warMachines.spellConduit",
+    "new-horizons:warMachines.manaBolts",
+    "new-horizons:warMachines.runicBolts",
+    "new-horizons:warMachines.arcaneVolley",
+    # Quartermaster pool (quartermaster-skill-20261130.md, section 2).
+    "new-horizons:quartermaster.surgeon",
+    "new-horizons:quartermaster.swiftOrderlies",
+    "new-horizons:quartermaster.reinforcedPavilion",
+    "new-horizons:quartermaster.wellStocked",
+    "new-horizons:quartermaster.battlefieldMedic",
+    "new-horizons:quartermaster.fieldWorkshop",
+    "new-horizons:quartermaster.readyReserves",
+    "new-horizons:quartermaster.forager",
+    "new-horizons:quartermaster.triage",
+    "new-horizons:quartermaster.supplyLine",
     "new-horizons:spellcraft.counterpressure",
     "new-horizons:spellcraft.arcaneFocus",
     "new-horizons:spellcraft.grandFormula",
@@ -332,6 +345,7 @@ ACTIVE_PERKS = {
 }
 ACTIVE_RANK_SKILLS = {
     "new-horizons:warcast",
+    "new-horizons:quartermaster",
     "new-horizons:elementalRebirth",
     "new-horizons:divineMandate",
     "new-horizons:diplomacy",
@@ -397,6 +411,7 @@ EXPECTED_SKILLS = (
     "new-horizons:bulwarkOfTheMire",
     "new-horizons:elementalRebirth",
     "new-horizons:warcast",
+    "new-horizons:quartermaster",
 )
 
 
@@ -543,6 +558,8 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         absent = json.loads(json.dumps(strict_legacy))
         del absent['necromancyPolicy']
         self.assertFalse(validator.is_valid(absent))
+        absent.pop('quartermasterPolicy')
+        absent['skills'].pop('new-horizons:quartermaster')
         absent.pop('warcastPolicy')
         absent['skills'].pop('new-horizons:warcast')
         absent.pop('commandAuthorityPolicy')
@@ -625,9 +642,9 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         self.assertEqual(self.rules["maxPerkChoices"], 2)
         self.assertEqual(self.rules["maxPerksPerSkill"], 3)
 
-    def test_current_33_skill_roster(self):
+    def test_current_34_skill_roster(self):
         self.assertEqual(tuple(self.rules["skills"]), EXPECTED_SKILLS)
-        self.assertEqual(len(self.rules["skills"]), 33)
+        self.assertEqual(len(self.rules["skills"]), 34)
 
     def test_cleave_is_active_advanced_offense_perk(self):
         cleave = next(
@@ -766,8 +783,8 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                     self.assertTrue(perk["description"])
                     all_perk_ids.append(perk["id"])
 
-        self.assertEqual(len(all_perk_ids), 330)
-        self.assertEqual(len(set(all_perk_ids)), 330)
+        self.assertEqual(len(all_perk_ids), 340)
+        self.assertEqual(len(set(all_perk_ids)), 340)
 
     def test_historical_metamagic_text_describes_round_long_optional_spell_actions(self):
         metamagic = self.historical["skills"]["new-horizons:metamagic"]

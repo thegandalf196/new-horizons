@@ -7,6 +7,9 @@
 	"warcastPolicy": {
 		"version": 1
 	},
+	"quartermasterPolicy": {
+		"version": 1
+	},
 	"warfarePolicyVersion": 1,
 	"offerWeightPolicyVersion": 2,
 	"perkProgressionPolicyVersion": 2,
@@ -633,13 +636,13 @@
 			"name": "War Machines",
 			"domain": "Martial",
 			"availability": "All heroes",
-			"description": "Increase Siege and improve your Catapult, Ballista and First Aid Tent.",
+			"description": "Increase Siege and improve your Ballista, Catapult and town towers.",
 			"ranks": {
 				"basic": {
-					"description": "+20 Siege. Grants direct control over the hero's war machines.",
+					"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.",
 					"effect": {
 						"status": "active",
-						"description": "+20 Siege. Grants direct control over the hero's war machines."
+						"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult."
 					}
 				},
 				"advanced": {
@@ -680,26 +683,25 @@
 					"details": "The Catapult may target a specific wall section, gate, or defensive tower. An accuracy miss deals no damage instead of redirecting to another part; remaining shots stop once the selected part is destroyed. Accuracy and damage-quality rolls are unchanged."
 				},
 				{
-					"id": "new-horizons:warMachines.surgeon",
-					"name": "Surgeon",
+					"id": "new-horizons:warMachines.spellMarkedQuarry",
+					"name": "Spell-Marked Quarry",
 					"requires": "basic",
-					"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding.",
+					"description": "Ballista shots deal +25% damage to an enemy stack affected by one of your harmful spells.",
 					"effect": {
 						"status": "active",
-						"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding."
-					},
-					"details": "First Aid Tent healing also removes one physical affliction. Removal priority is Poison, then Disease, then Bleeding, then other eligible physical afflictions in order of application."
+						"description": "Ballista shots deal +25% damage to an enemy stack affected by one of your harmful spells."
+					}
 				},
 				{
-					"id": "new-horizons:warMachines.quartermaster",
-					"name": "Quartermaster",
+					"id": "new-horizons:warMachines.spellConduit",
+					"name": "Spell Conduit",
 					"requires": "basic",
-					"description": "Once per combat, your surviving Ammo Cart grants the first other allied War Machine completing an activation another activation at 50% effectiveness.",
+					"description": "Each round, your Ballista's first hit makes your next spell that round cost 2 less Mana, to a minimum of 1.",
 					"effect": {
 						"status": "active",
-						"description": "Once per combat, your surviving Ammo Cart grants the first other allied War Machine completing an activation another activation at 50% effectiveness."
+						"description": "Each round, your Ballista's first hit makes your next spell that round cost 2 less Mana, to a minimum of 1."
 					},
-					"details": "Once per combat, while the Ammo Cart survives, the first allied war machine other than the Ammo Cart to complete an activation immediately receives one additional activation at 50% effectiveness."
+					"details": "The first hit of your Ballista in a round lowers the Mana cost of your next spell in that round by 2, to a minimum of 1. This is a cost reduction, not a refund. An unused reduction expires at the end of the round."
 				},
 				{
 					"id": "new-horizons:warMachines.piercingBolts",
@@ -723,36 +725,26 @@
 					"details": "When a hero-controlled Catapult strike destroys a wall or gate section, half of excess final structural damage, rounded down, carries once into the surviving adjacent outer-line fortification section with the lowest positive current structural HP. Ties use fixed fortification order. No recursive overflow or second Siege scaling occurs."
 				},
 				{
-					"id": "new-horizons:warMachines.battlefieldMedic",
-					"name": "Battlefield Medic",
+					"id": "new-horizons:warMachines.manaBolts",
+					"name": "Mana Bolts",
 					"requires": "advanced",
-					"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds.",
+					"description": "Your Ballista's first hit each round restores 2 Mana, plus 1 per 20 Siege.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds."
+						"description": "Your Ballista's first hit each round restores 2 Mana, plus 1 per 20 Siege."
 					},
-					"details": "First reserve enough of the treatment pool to heal surviving wounds. Increase the remainder by 50% to restore eligible original casualties. The Embalmer's Pavilion adds another 25% of that same remainder when treating Undead."
+					"details": "The first hit of your Ballista in each round restores 2 + Siege / 20 Mana (rounded down) to you, never above your maximum Mana. It is recovery, not a refund."
 				},
 				{
-					"id": "new-horizons:warMachines.fieldWorkshop",
-					"name": "Field Workshop",
+					"id": "new-horizons:warMachines.runicBolts",
+					"name": "Runic Bolts",
 					"requires": "advanced",
-					"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed.",
+					"description": "Half of each Ballista shot's damage becomes Magic damage that ignores Creature Defense.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed."
+						"description": "Half of each Ballista shot's damage becomes Magic damage that ignores Creature Defense."
 					},
-					"details": "The First Aid Tent may repair surviving damaged allied war machines or friendly defended-town fortifications using its full normal Siege-scaled healing value, capped by missing HP. It does not restore fallen machines or rebuild destroyed structures. Normal troop healing remains unchanged."
-				},
-				{
-					"id": "new-horizons:warMachines.triage",
-					"name": "Triage",
-					"requires": "expert",
-					"description": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again.",
-					"effect": {
-						"status": "active",
-						"description": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again."
-					}
+					"details": "Half of each Ballista shot's damage is dealt as a separate Magic damage packet. That packet ignores Creature Defense and is reduced by Magic Resistance and Magical Damage Reduction; the other half stays physical."
 				},
 				{
 					"id": "new-horizons:warMachines.counterBattery",
@@ -763,6 +755,17 @@
 						"status": "active",
 						"description": "Ballistae and defensive towers may deliberately target enemy war machines and deal increased damage against them."
 					}
+				},
+				{
+					"id": "new-horizons:warMachines.arcaneVolley",
+					"name": "Arcane Volley",
+					"requires": "expert",
+					"description": "Once per round, after you cast a single-target damage spell on an enemy stack, your Ballista fires a free bolt at it at 50% damage.",
+					"effect": {
+						"status": "active",
+						"description": "Once per round, after you cast a single-target damage spell on an enemy stack, your Ballista fires a free bolt at it at 50% damage."
+					},
+					"details": "Once per round, after you cast a single-target damage spell on an enemy stack that survives it, your surviving Ballista immediately fires one bolt at that stack at 50% effectiveness. This does not spend the Ballista's activation and Master Gunner does not repeat it."
 				}
 			]
 		},
@@ -4849,6 +4852,144 @@
 				}
 			],
 			"details": "Warcasting links your spells to your Orders without any extra action: the spells already on your stacks make the Orders you issue to them stronger. Spell rounds and Order rounds follow from the board rather than from a required sequence."
+		},
+		"new-horizons:quartermaster": {
+			"id": "new-horizons:quartermaster",
+			"name": "Quartermaster",
+			"domain": "Martial",
+			"availability": "All heroes",
+			"description": "Increase Supply and improve your First Aid Tent and Ammo Cart.",
+			"ranks": {
+				"basic": {
+					"description": "+20 Supply. Grants direct control over the hero's First Aid Tent.",
+					"effect": {
+						"status": "active",
+						"description": "+20 Supply. Grants direct control over the hero's First Aid Tent."
+					}
+				},
+				"advanced": {
+					"description": "+40 Supply total.",
+					"effect": {
+						"status": "active",
+						"description": "+40 Supply total."
+					}
+				},
+				"expert": {
+					"description": "+60 Supply total.",
+					"effect": {
+						"status": "active",
+						"description": "+60 Supply total."
+					}
+				}
+			},
+			"perks": [
+				{
+					"id": "new-horizons:quartermaster.surgeon",
+					"name": "Surgeon",
+					"requires": "basic",
+					"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding.",
+					"effect": {
+						"status": "active",
+						"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding."
+					},
+					"details": "First Aid Tent healing also removes one physical affliction. Removal priority is Poison, then Disease, then Bleeding, then other eligible physical afflictions in order of application."
+				},
+				{
+					"id": "new-horizons:quartermaster.swiftOrderlies",
+					"name": "Swift Orderlies",
+					"requires": "basic",
+					"description": "Your First Aid Tent's Initiative rises from 5 to 8.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent's Initiative rises from 5 to 8."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.reinforcedPavilion",
+					"name": "Reinforced Pavilion",
+					"requires": "basic",
+					"description": "Your First Aid Tent has 50% more maximum HP.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent has 50% more maximum HP."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.wellStocked",
+					"name": "Well-Stocked",
+					"requires": "basic",
+					"description": "Your Ammo Cart holds 4 Stores instead of 3, and a newly bought Cart comes full.",
+					"effect": {
+						"status": "active",
+						"description": "Your Ammo Cart holds 4 Stores instead of 3, and a newly bought Cart comes full."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.battlefieldMedic",
+					"name": "Battlefield Medic",
+					"requires": "advanced",
+					"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds."
+					},
+					"details": "First reserve enough of the treatment pool to heal surviving wounds. Increase the remainder by 50% to restore eligible original casualties. The Embalmer's Pavilion adds another 25% of that same remainder when treating Undead."
+				},
+				{
+					"id": "new-horizons:quartermaster.fieldWorkshop",
+					"name": "Field Workshop",
+					"requires": "advanced",
+					"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed.",
+					"effect": {
+						"status": "active",
+						"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed."
+					},
+					"details": "The First Aid Tent may repair surviving damaged allied war machines or friendly defended-town fortifications using its full normal Supply-scaled healing value, capped by missing HP. It does not restore fallen machines or rebuild destroyed structures. Normal troop healing remains unchanged."
+				},
+				{
+					"id": "new-horizons:quartermaster.readyReserves",
+					"name": "Ready Reserves",
+					"requires": "advanced",
+					"description": "Once per combat, while your Cart has a Store, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%.",
+					"effect": {
+						"status": "active",
+						"description": "Once per combat, while your Cart has a Store, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%."
+					},
+					"details": "Once per combat, while the hero has an Ammo Cart with at least 1 Store equipped, the first allied Ballista, Catapult or First Aid Tent to complete a normal activation immediately receives one additional activation at 50% effectiveness."
+				},
+				{
+					"id": "new-horizons:quartermaster.forager",
+					"name": "Forager",
+					"requires": "advanced",
+					"description": "Refilling Cart Stores costs half. After a won battle, an empty Cart regains 1 Store for free.",
+					"effect": {
+						"status": "active",
+						"description": "Refilling Cart Stores costs half. After a won battle, an empty Cart regains 1 Store for free."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.triage",
+					"name": "Triage",
+					"requires": "expert",
+					"description": "After treating its patient, your Tent treats the most injured other eligible friendly stack at 50% effectiveness.",
+					"effect": {
+						"status": "active",
+						"description": "After treating its patient, your Tent treats the most injured other eligible friendly stack at 50% effectiveness."
+					},
+					"details": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again."
+				},
+				{
+					"id": "new-horizons:quartermaster.supplyLine",
+					"name": "Supply Line",
+					"requires": "expert",
+					"description": "Cart benefits limited to the first use each round apply to the first two; standing Cart benefits gain 25%.",
+					"effect": {
+						"status": "active",
+						"description": "Cart benefits limited to the first use each round apply to the first two; standing Cart benefits gain 25%."
+					},
+					"details": "A Cart benefit limited to the first use each round (the Quiver's shot, the Capacitor's paid spell, the Hellforge's hit and the like) applies to the first two instead. Standing Cart benefits (Prism, Obelisk, Muster Drum, Reliquary and Wagon) are increased by 25% of their Supply-scaled value."
+				}
+			]
 		}
 	},
 	"elementalAttunementPolicy": {

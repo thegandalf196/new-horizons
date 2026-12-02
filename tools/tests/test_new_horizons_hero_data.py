@@ -43,8 +43,18 @@ CANONICAL_SKILLS = (
     'new-horizons:metamagic', 'new-horizons:demonicGating', 'new-horizons:necromancy',
     'new-horizons:shroudOfMalassa', 'new-horizons:bloodrage',
     'new-horizons:bulwarkOfTheMire', 'new-horizons:elementalRebirth', 'new-horizons:authority',
-    'new-horizons:warcast',
+    'new-horizons:warcast', 'new-horizons:quartermaster',
 )
+# Final offer weights derived from Heroes III (quartermaster-skill-20261130.md,
+# "Offer weights, final"): War Machines = round((Ballistics + Artillery) / 3) +1 for
+# Ballista factions; Quartermaster = round(2 + First Aid / 2) +1 for Cart/Tent factions.
+MACHINE_WEIGHTS = {
+    'core:knight': (5, 3), 'core:cleric': (3, 7), 'core:ranger': (3, 5), 'core:druid': (2, 7),
+    'core:alchemist': (3, 4), 'core:wizard': (2, 7), 'core:demoniac': (4, 4), 'core:heretic': (3, 6),
+    'core:deathknight': (4, 3), 'core:necromancer': (3, 3), 'core:overlord': (6, 3), 'core:warlock': (3, 5),
+    'core:barbarian': (5, 4), 'core:battlemage': (3, 5), 'core:beastmaster': (5, 6), 'core:witch': (3, 7),
+    'core:planeswalker': (6, 3), 'core:elementalist': (3, 4),
+}
 # Warcasting favours balanced classes: 10 minus half the class's per-level
 # Might/Magic growth imbalance (Attack+Defense against Spell Power+Knowledge).
 WARCAST_WEIGHTS = {
@@ -101,7 +111,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:adela': 'lightMagic.benediction',
     'core:cuthbert': 'spellcraft.spellPenetration',
     'core:loynis': 'lightMagic.benediction',
-    'core:rion': 'warMachines.surgeon',
+    'core:rion': 'quartermaster.surgeon',  # owner choice 2026-12-01
     'core:mephala': 'armorer.pavise',
     'core:ufretin': 'warcasting.spellward',
     'core:jenova': 'estates.supervisor',
@@ -109,7 +119,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:ivor': 'archery.targetCaller',
     'core:kyrre': 'logistics.scouting',
     'core:uland': 'lightMagic.healer',
-    'core:gem': 'warMachines.surgeon',
+    'core:gem': 'quartermaster.surgeon',  # owner choice 2026-12-01
     'core:melodia': 'luck.fortuneSFavor',
     'core:alagar': 'havocMagic.cryomancer',
     'core:josephine': 'armorer.pavise',
@@ -169,7 +179,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:korbac': 'logistics.pathfinding',
     'core:gerwulf': 'warMachines.masterGunner',
     'core:broghild': 'logistics.scouting',
-    'core:verdish': 'warMachines.surgeon',
+    'core:verdish': 'quartermaster.surgeon',  # owner choice 2026-12-01
     'core:merist': 'natureMagic.herbalist',
     'core:styg': 'spellcraft.spellPenetration',
     'core:pasis': 'offense.executioner',
@@ -537,11 +547,13 @@ class HeroDataTest(unittest.TestCase):
 
     def test_every_class_has_exact_canonical_skill_offer_weights(self):
         self.assertEqual(set(self.rules['skillOfferWeights']), set(CANONICAL_WEIGHT_ROWS))
-        self.assertEqual(len(CANONICAL_SKILLS), 33)
+        self.assertEqual(len(CANONICAL_SKILLS), 34)
         authority_weights = dict(zip(CANONICAL_STARTS, (8, 3, 8, 2, 6, 1, 8, 3, 7, 3, 8, 2, 10, 6, 10, 2, 6, 1)))
         for class_id, row in CANONICAL_WEIGHT_ROWS.items():
             with self.subTest(hero_class=class_id):
-                values = [int(value) for value in row.split()] + [authority_weights[class_id], WARCAST_WEIGHTS[class_id]]
+                values = [int(value) for value in row.split()] + [authority_weights[class_id], WARCAST_WEIGHTS[class_id],
+                                                                   MACHINE_WEIGHTS[class_id][1]]
+                values[CANONICAL_SKILLS.index('new-horizons:warMachines')] = MACHINE_WEIGHTS[class_id][0]
                 self.assertEqual(len(values), len(CANONICAL_SKILLS))
                 self.assertEqual(self.rules['skillOfferWeights'][class_id],
                                  dict(zip(CANONICAL_SKILLS, values)))

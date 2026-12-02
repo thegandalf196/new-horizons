@@ -49,16 +49,17 @@ void CHeroWindow::configureNewHorizonsLayout()
 
 	for(size_t i = 0; i < primSkillAreas.size(); ++i)
 	{
-		const int x = 236 + static_cast<int>(i) * 82;
-		move(primSkillAreas[i], Point(x, 12));
-		primSkillAreas[i]->pos.w = 82;
-		primSkillAreas[i]->pos.h = 76;
-		move(primSkillValues[i], Point(x + 40, 80));
-		move(primSkillImages[i == 3 ? 5 : i], Point(x + 20, 30));
-		move(labels[i], Point(x + 41, 21));
-		labels[i]->setMaxWidth(74);
+		const int x = heroHeaderRow::primaryLeft(i);
+		const int center = heroHeaderRow::primaryCenter(i);
+		move(primSkillAreas[i], Point(x, heroHeaderRow::TOP));
+		primSkillAreas[i]->pos.w = heroHeaderRow::PRIMARY_WIDTH;
+		primSkillAreas[i]->pos.h = heroHeaderRow::HEIGHT;
+		move(primSkillValues[i], Point(center - 1, 80));
+		move(primSkillImages[i == 3 ? 5 : i], Point(center - 21, 30));
+		move(labels[i], Point(center, 21));
+		labels[i]->setMaxWidth(heroHeaderRow::PRIMARY_WIDTH - 2);
 		labels[i]->setText(labels[i]->getText());
-		growthValues.push_back(std::make_shared<CLabel>(x + 54, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN, "", 32));
+		growthValues.push_back(std::make_shared<CLabel>(center + 13, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN, "", 32));
 	}
 	primSkillImages[3]->disable();
 	move(primSkillImages[4], Point(156, 90));
@@ -76,10 +77,10 @@ void CHeroWindow::configureNewHorizonsLayout()
 	luck->small = true;
 	morale->centeredReadout = true;
 	luck->centeredReadout = true;
-	move(morale, Point(576, 30));
+	move(morale, Point(heroHeaderRow::cellCenter(heroHeaderRow::MORALE) - 15, 30));
 	morale->pos.w = 30;
 	morale->pos.h = 58;
-	move(luck, Point(631, 30));
+	move(luck, Point(heroHeaderRow::cellCenter(heroHeaderRow::LUCK) - 15, 30));
 	luck->pos.w = 30;
 	luck->pos.h = 58;
 
@@ -108,24 +109,33 @@ void CHeroWindow::configureNewHorizonsLayout()
 	// One row: Leadership, Mana, Regen, Movement, Vision
 	configureStatRow();
 
-	// Siege and Morale / Luck
-	legacySiegeArea = std::make_shared<LRClickableAreaWText>(Rect(674, 12, 54, 76), "Siege rating available to this hero");
-	move(legacySiegeArea, Point(674, 12));
-	auto siegeIcon = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_capability_siege_32"),
-		0, Rect(686, 36, 30, 30));
-	move(siegeIcon, Point(686, 36));
-	capabilityIcons.push_back(siegeIcon);
-	auto siegeLabel = std::make_shared<CLabel>(701, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "Siege", 50);
-	move(siegeLabel, Point(701, 21));
-	labels.push_back(siegeLabel);
-	legacySiegeValue = std::make_shared<CLabel>(701, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "", 44);
-	move(legacySiegeValue, Point(701, 80));
-	auto moraleLabel = std::make_shared<CLabel>(591, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "Morale", 50);
-	move(moraleLabel, Point(591, 21));
-	labels.push_back(moraleLabel);
-	auto luckLabel = std::make_shared<CLabel>(646, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "Luck", 50);
-	move(luckLabel, Point(646, 21));
-	labels.push_back(luckLabel);
+	// Morale, Luck, Siege and Supply
+	const auto capabilityCell = [&](heroHeaderRow::Cell cell, const std::string & icon, const std::string & label,
+		std::shared_ptr<LRClickableAreaWText> & area, std::shared_ptr<CLabel> & value)
+	{
+		const int left = heroHeaderRow::cellLeft(cell);
+		const int center = heroHeaderRow::cellCenter(cell);
+		area = std::make_shared<LRClickableAreaWText>(Rect(left, heroHeaderRow::TOP, heroHeaderRow::CELL_WIDTH, heroHeaderRow::HEIGHT),
+			label + " rating available to this hero");
+		move(area, Point(left, heroHeaderRow::TOP));
+		auto image = std::make_shared<CAnimImage>(AnimationPath::builtin(icon), 0, Rect(center - 15, 36, 30, 30));
+		move(image, Point(center - 15, 36));
+		capabilityIcons.push_back(image);
+		auto heading = std::make_shared<CLabel>(center, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, label, 50);
+		move(heading, Point(center, 21));
+		labels.push_back(heading);
+		value = std::make_shared<CLabel>(center, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, "", 44);
+		move(value, Point(center, 80));
+	};
+	capabilityCell(heroHeaderRow::SIEGE, "NH_capability_siege_32", "Siege", legacySiegeArea, legacySiegeValue);
+	capabilityCell(heroHeaderRow::SUPPLY, "NH_capability_supply_32", "Supply", supplyArea, supplyValue);
+	for(const auto & [cell, text] : {std::pair(heroHeaderRow::MORALE, "Morale"), std::pair(heroHeaderRow::LUCK, "Luck")})
+	{
+		const int center = heroHeaderRow::cellCenter(cell);
+		auto heading = std::make_shared<CLabel>(center, 21, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, text, 50);
+		move(heading, Point(center, 21));
+		labels.push_back(heading);
+	}
 
 	const auto skillsHeading = std::make_shared<CLabel>(16, heroStatRow::SKILLS_TOP + 1, FONT_SMALL, ETextAlignment::TOPLEFT,
 		Colors::YELLOW, "Skills / learned perks", 376);

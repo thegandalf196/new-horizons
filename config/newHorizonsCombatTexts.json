@@ -251,7 +251,7 @@
 	"new-horizons.combat.luck.readback.maximumLuckLimit": "Attack Luck is capped at %VALUE%.",
 	"new-horizons.combat.luck.readback.noSources": "No Luck modifiers are listed.",
 	"new-horizons.combat.queueExtraMorale": "Extra activation: positive Morale.",
-	"new-horizons.combat.queueExtraQuartermaster": "Extra activation: Quartermaster. Reduced activation output applies.",
+	"new-horizons.combat.queueExtraQuartermaster": "Extra activation: Ready Reserves. Reduced activation output applies.",
 	"new-horizons.combat.queueExtraSecondWind": "Extra activation: Second Wind.",
 	"new-horizons.heroSpecialty.staffbreaker.name": "Staffbreaker",
 	"new-horizons.heroSpecialty.staffbreaker.summary": "Each spell the enemy hero casts gives his next Order +%d% Command Efficiency, stacking up to %d times.",

@@ -79,6 +79,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleActivationEffects.cpp
 	battles/BattleMaintenanceRecovery.cpp
 	battles/BattleRangedFollowup.cpp
+	battles/BattleBallistaPerks.cpp
 	battles/BattleDefendAction.cpp
 	battles/NewHorizonsParalyzingGaze.cpp
 	battles/NewHorizonsAerialSupremacy.cpp
@@ -178,6 +179,7 @@ set(vcmiservercommon_HEADERS
 	battles/BattleActivationEffects.h
 	battles/BattleMaintenanceRecovery.h
 	battles/BattleRangedFollowup.h
+	battles/BattleBallistaPerks.h
 	battles/NewHorizonsParalyzingGaze.h
 		battles/DefiantDenial.h
 		battles/NoQuarterAftermath.h

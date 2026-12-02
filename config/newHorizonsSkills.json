@@ -246,7 +246,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "+20 Siege. Grants direct control over the hero's war machines.",
+			"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.",
 			"images": {
 				"small": "SECSK32:0:33",
 				"medium": "SECSKILL:0:33",
@@ -1928,6 +1928,65 @@
 				"medium": "NH_warcasting2_rankart_v5_expert_medium.png",
 				"large": "NH_warcasting2_rankart_v5_expert_large.png",
 				"scenarioBonus": "NH_warcasting2_rankart_v5_expert_scenarioBonus.png"
+			},
+			"effects": {
+				"newHorizonsPlaceholder": {
+					"type": "MORALE",
+					"valueType": "BASE_NUMBER",
+					"val": 0
+				}
+			}
+		}
+	},
+	"quartermaster": {
+		"name": "Quartermaster",
+		"specialty": [],
+		"tags": {
+			"special": true
+		},
+		"gainChance": {
+			"might": 0,
+			"magic": 0
+		},
+		"basic": {
+			"description": "+20 Supply. Grants direct control over the hero's First Aid Tent.",
+			"images": {
+				"small": "NH_quartermaster_rankart_v1_basic_small.png",
+				"medium": "NH_quartermaster_rankart_v1_basic_medium.png",
+				"large": "NH_quartermaster_rankart_v1_basic_large.png",
+				"scenarioBonus": "NH_quartermaster_rankart_v1_basic_scenarioBonus.png"
+			},
+			"effects": {
+				"newHorizonsPlaceholder": {
+					"type": "MORALE",
+					"valueType": "BASE_NUMBER",
+					"val": 0
+				}
+			}
+		},
+		"advanced": {
+			"description": "+40 Supply total.",
+			"images": {
+				"small": "NH_quartermaster_rankart_v2_advanced_small.png",
+				"medium": "NH_quartermaster_rankart_v2_advanced_medium.png",
+				"large": "NH_quartermaster_rankart_v2_advanced_large.png",
+				"scenarioBonus": "NH_quartermaster_rankart_v2_advanced_scenarioBonus.png"
+			},
+			"effects": {
+				"newHorizonsPlaceholder": {
+					"type": "MORALE",
+					"valueType": "BASE_NUMBER",
+					"val": 0
+				}
+			}
+		},
+		"expert": {
+			"description": "+60 Supply total.",
+			"images": {
+				"small": "NH_quartermaster_rankart_v2_expert_small.png",
+				"medium": "NH_quartermaster_rankart_v2_expert_medium.png",
+				"large": "NH_quartermaster_rankart_v2_expert_large.png",
+				"scenarioBonus": "NH_quartermaster_rankart_v2_expert_scenarioBonus.png"
 			},
 			"effects": {
 				"newHorizonsPlaceholder": {

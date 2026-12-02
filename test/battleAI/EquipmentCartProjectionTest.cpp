@@ -18,6 +18,8 @@ protected:
 		attackerSideHero->setSecSkillLevel(
 			SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		// Cart benefits scale with Supply: Expert Quartermaster gives 60.
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), ArtifactPosition::MACH2);
 		while(battle()->getRound() < 1)
 		{

@@ -43,6 +43,22 @@ JsonNode beforeStronghold(JsonNode rules)
 		rules["revisedSpecialties"].Struct().erase(key);
 	for(const auto * key : {"embalmer", "defaultHeroRosterReplacements"})
 		rules["revisedSpecialties"].Struct().erase(key);
+	// So did the Quartermaster roster (format 1179): its marker, offer weights and the
+	// Quartermaster starts, which were War Machines with Surgeon.
+	rules.Struct().erase("quartermasterPolicy");
+	for(auto & [heroClass, row] : rules["skillOfferWeights"].Struct())
+		row.Struct().erase("new-horizons:quartermaster");
+	for(auto & [hero, profile] : rules["startingSkills"]["startingDevelopmentProfiles"].Struct())
+		for(auto & entry : profile["skills"].Vector())
+			if(entry["skill"].String() == "new-horizons:quartermaster")
+				entry["skill"].String() = "new-horizons:warMachines";
+	for(auto & [hero, profile] : rules["startingSkills"]["startingPerkProfiles"].Struct())
+		for(auto & choice : profile.Vector())
+			if(choice["skill"].String() == "new-horizons:quartermaster")
+			{
+				choice["skill"].String() = "new-horizons:warMachines";
+				choice["perk"].String() = "new-horizons:warMachines.surgeon";
+			}
 	for(const auto * hero : {"core:terek", "core:voy", "core:merist", "core:brissa", "core:ciele",
 		"core:labetha", "core:inteus", "core:aenain", "core:kalt"})
 		rules["startingSkills"]["startingBookReplacements"].Struct().erase(hero);

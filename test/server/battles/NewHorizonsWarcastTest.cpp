@@ -409,6 +409,9 @@ JsonNode betaOneCapture()
 	auto rules = installedPerks();
 	rules.Struct().erase("warcastPolicy");
 	rules["skills"].Struct().erase(SKILL);
+	// Beta 1 also predates Quartermaster (format 1179), which requires Warcasting.
+	rules.Struct().erase("quartermasterPolicy");
+	rules["skills"].Struct().erase("new-horizons:quartermaster");
 	rules["skills"]["new-horizons:warcasting"]["name"].String() = "Warcasting";
 	for(auto & perk : rules["skills"]["new-horizons:warcasting"]["perks"].Vector())
 		if(perk["id"].String() == "new-horizons:warcasting.battleFocus")
@@ -428,7 +431,7 @@ TEST(NewHorizonsWarcastPersistence, NewGamesCaptureThirtyThreeSkillsAndTheirMark
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = installedPerks();
 	EXPECT_TRUE(newHorizonsHeroes::usesWarcastPolicy(rules));
-	EXPECT_EQ(newHorizonsHeroes::canonicalSkillCount(rules), newHorizonsHeroes::PERK_WARCAST_SKILL_COUNT);
+	EXPECT_EQ(newHorizonsHeroes::canonicalSkillCount(rules), newHorizonsHeroes::PERK_QUARTERMASTER_SKILL_COUNT);
 	EXPECT_NO_THROW(newHorizonsHeroes::validatePerkRules(rules));
 	EXPECT_TRUE(newHorizonsHeroes::requiresWarcastFormat(rules));
 	const auto old = betaOneCapture();
@@ -437,6 +440,8 @@ TEST(NewHorizonsWarcastPersistence, NewGamesCaptureThirtyThreeSkillsAndTheirMark
 	EXPECT_NO_THROW(newHorizonsHeroes::validatePerkRules(old));
 	auto mismatched = rules;
 	mismatched.Struct().erase("warcastPolicy");
+	mismatched.Struct().erase("quartermasterPolicy");
+	mismatched["skills"].Struct().erase("new-horizons:quartermaster");
 	EXPECT_THROW(newHorizonsHeroes::validatePerkRules(mismatched), std::runtime_error);
 	const SecondarySkill spellForge(SecondarySkill::decode("new-horizons:warcasting"));
 	const SecondarySkill warcasting(SecondarySkill::decode(SKILL));

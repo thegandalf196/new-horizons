@@ -43,6 +43,7 @@ struct DLL_LINKAGE BattleAttackInfo
 	int ordinaryAttackIndex = 0;
 	bool equipmentChosenAttack = true;
 	int equipmentAttackIndex = 0; // Exact chosen action index used only by equipment.
+	uint8_t runicBoltsPart = 0; // Runic Bolts half of a split Ballista shot; zero for every other attack. // Ephemeral.
 	bool equipmentPoisonAvailable = true; // One first qualifying hit of the chosen attack. // Ephemeral; never serialized or inferred from activation history.
 	bool secondaryAttack = false; // Collateral cannot inherit a targeted primary-shot Order.
 	bool protectIntercepted = false; // This exact blow was redirected by Protect.

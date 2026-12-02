@@ -71,6 +71,25 @@ void CGHeroInstance::replaceCapturedPrimaryGrowthRules(JsonNode rules)
 	nodeHasChanged();
 }
 
+void CGHeroInstance::adoptQuartermasterMigration(std::shared_ptr<const nativeRules::CapturedRuleDocument> perks,
+	std::shared_ptr<const nativeRules::CapturedRuleDocument> growth,
+	std::vector<newHorizonsHeroes::PerkSelection> selections, int quartermasterRank)
+{
+	newHorizonsHeroes::PerkState candidate;
+	candidate.bindCapturedRules(perks->perks());
+	candidate.replaceSelected(std::move(selections));
+	auto preparedPerks = candidate.prepareNativeRules();
+	auto preparedGrowth = growth->development()->preparedCreature(getHeroTypeID());
+	perkState = std::move(candidate);
+	preparedPilotPerks = std::move(preparedPerks);
+	primaryGrowthRules.bind(std::move(growth));
+	preparedCreatureMechanics = std::move(preparedGrowth);
+	if(quartermasterRank > 0)
+		setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+			quartermasterRank, ChangeValueMode::ABSOLUTE);
+	nodeHasChanged();
+}
+
 void CGHeroInstance::captureDefaultCreatureLineTarget()
 {
 	if(const auto target = compiledDevelopment()->defaultCreature(getHeroTypeID()))

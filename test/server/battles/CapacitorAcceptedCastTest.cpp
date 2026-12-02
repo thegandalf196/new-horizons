@@ -57,6 +57,8 @@ protected:
 				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		// The Capacitor's limit scales with Supply: Expert Quartermaster gives 60.
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		const SecondarySkill luck(SecondarySkill::decode("new-horizons:luck"));
 		attackerSideHero->setSecSkillLevel(luck, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({"new-horizons:luck", "new-horizons:luck.fortuneSFavor"});

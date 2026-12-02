@@ -8,6 +8,8 @@
  *
  */
 #include "StdInc.h"
+#include "NewHorizonsBallistaPerks.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "NewHorizonsWarcast.h"
 #include "ConsecratedArmsCombat.h"
 #include "NewHorizonsFocusMagic.h"
@@ -228,6 +230,17 @@ bool CBattleInfoCallback::battleHasWarMachinesPerk(
 		&& hero->hasActivePerk("new-horizons:warMachines", perk);
 }
 
+bool CBattleInfoCallback::battleHasQuartermasterPerk(
+	const battle::Unit * machine, newHorizonsQuartermaster::Perk perk) const
+{
+	if(!getBattle() || !machine || !machine->alive() || machine->isFrozen())
+		return false;
+	const auto * hero = battleGetOwnerHero(machine);
+	return hero && hero->getCapabilityRules()["rulesetVersion"].Integer() >= 3
+		&& battleGetActionController(machine) == hero->getOwner()
+		&& newHorizonsQuartermaster::hasPerk(hero, perk);
+}
+
 bool CBattleInfoCallback::battleCanRepairWarMachine(
 	const battle::Unit * healer, const battle::Unit * target) const
 {
@@ -237,7 +250,7 @@ bool CBattleInfoCallback::battleCanRepairWarMachine(
 		&& battleMatchActionController(healer, target, true)
 		&& target->getFirstHPleft() < target->getMaxHealth()
 		&& battleGetFirstAidHealingOutput(healer) > 0
-		&& battleHasWarMachinesPerk(healer, "new-horizons:warMachines.fieldWorkshop");
+		&& battleHasQuartermasterPerk(healer, newHorizonsQuartermaster::Perk::FieldWorkshop);
 }
 
 FirstAidStructureRepairPreview CBattleInfoCallback::battleGetFirstAidStructureRepairPreview(
@@ -246,7 +259,7 @@ FirstAidStructureRepairPreview CBattleInfoCallback::battleGetFirstAidStructureRe
 	FirstAidStructureRepairPreview result;
 	if(!healer || !healer->isFirstAidTent() || !battleGetDefendedTown()
 		|| playerToSide(battleGetActionController(healer)) != BattleSide::DEFENDER
-		|| !battleHasWarMachinesPerk(healer, "new-horizons:warMachines.fieldWorkshop")
+		|| !battleHasQuartermasterPerk(healer, newHorizonsQuartermaster::Perk::FieldWorkshop)
 		|| !isWallPartAttackable(part))
 		return result;
 	const auto hp = getWallStructuralHP(part);
@@ -2406,6 +2419,17 @@ bool CBattleInfoCallback::battleCanShootActionWithoutCounterBatteryRestriction(
 
 DamageEstimation CBattleInfoCallback::calculateDmgRange(const BattleAttackInfo & info) const
 {
+	if(newHorizonsBallistaPerks::runicBolts(*this, info))
+	{
+		// Runic Bolts: half physical; half Magic that ignores Creature Defense and
+		// takes the magical reductions of a non-physical attack.
+		auto physical = info;
+		physical.runicBoltsPart = newHorizonsBallistaPerks::RUNIC_PHYSICAL_HALF;
+		auto magical = info;
+		magical.runicBoltsPart = newHorizonsBallistaPerks::RUNIC_MAGICAL_HALF;
+		magical.physicalDamage = false;
+		return newHorizonsBallistaPerks::combineRunicHalves(info, calculateDmgRange(physical), calculateDmgRange(magical));
+	}
 	damageCalculationTiming::Scope payloadTiming(damageCalculationTiming::Phase::NATIVE_PAYLOAD);
 	const auto * script = LIBRARY->scriptTypes()->getDamageCalculator();
 	if(!script)

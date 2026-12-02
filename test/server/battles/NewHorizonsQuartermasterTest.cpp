@@ -29,6 +29,7 @@
 #include "../../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../../lib/constants/EntityIdentifiers.h"
 #include "../../../lib/constants/Enumerations.h"
+#include "../../../lib/entities/artifact/CartStores.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkState.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -37,6 +38,7 @@
 #include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/networkPacks/CartStoresPacks.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
@@ -57,12 +59,17 @@
 namespace
 {
 constexpr auto warMachinesSkillId = "new-horizons:warMachines";
-constexpr auto quartermasterPerkId = "new-horizons:warMachines.quartermaster";
+// Ready Reserves: the old War Machines "Quartermaster" perk, now the Advanced
+// Quartermaster perk (quartermaster-skill-20261130.md, section 2).
+constexpr auto quartermasterSkillId = "new-horizons:quartermaster";
+constexpr auto quartermasterPerkId = "new-horizons:quartermaster.readyReserves";
+constexpr auto surgeonPerkId = "new-horizons:quartermaster.surgeon";
 constexpr auto masterGunnerPerkId = "new-horizons:warMachines.masterGunner";
 
 bool setPerkActive(JsonNode & rules, const std::string_view perkId)
 {
-	auto & perks = rules["skills"][warMachinesSkillId]["perks"].Vector();
+	const std::string skill = perkId.starts_with("new-horizons:quartermaster.") ? quartermasterSkillId : warMachinesSkillId;
+	auto & perks = rules["skills"][skill]["perks"].Vector();
 	const auto found = std::find_if(perks.begin(), perks.end(), [perkId](const JsonNode & perk)
 	{
 		return perk["id"].String() == perkId;
@@ -105,7 +112,7 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!setPerkActive(perkRules, quartermasterPerkId)
+		if(!setPerkActive(perkRules, quartermasterPerkId) || !setPerkActive(perkRules, surgeonPerkId)
 			|| !setPerkActive(perkRules, masterGunnerPerkId))
 			throw std::runtime_error("Missing Quartermaster or Master Gunner from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
@@ -121,7 +128,8 @@ protected:
 		return SecondarySkill(decoded);
 	}
 
-	void acceptPerkThroughOffer(CGHeroInstance * hero, const std::string_view perkId)
+	void acceptPerkThroughOffer(CGHeroInstance * hero, const std::string_view perkId,
+		const char * skillId = warMachinesSkillId)
 	{
 		const auto rankLookup = [hero](const std::string & skillId)
 		{
@@ -130,10 +138,10 @@ protected:
 
 		for(uint64_t seed = 0; seed < perkTestSetup::seedLimit(hero->getPerkState(), 4096); ++seed)
 		{
-			const auto offer = perkTestSetup::forSkill(hero->getPerkState(), warMachinesSkillId, rankLookup, seed, hero->getPerkOfferWeightContext());
-			const auto selected = std::find_if(offer.begin(), offer.end(), [perkId](const auto & candidate)
+			const auto offer = perkTestSetup::forSkill(hero->getPerkState(), skillId, rankLookup, seed, hero->getPerkOfferWeightContext());
+			const auto selected = std::find_if(offer.begin(), offer.end(), [perkId, skillId](const auto & candidate)
 			{
-				return candidate.selection.skillId == warMachinesSkillId
+				return candidate.selection.skillId == skillId
 					&& candidate.selection.perkId == perkId;
 			});
 			if(selected == offer.end())
@@ -141,7 +149,7 @@ protected:
 
 			const auto choice = static_cast<size_t>(std::distance(offer.begin(), selected));
 			gameHandler->levelUpHero(hero, offer, choice, seed, false);
-			ASSERT_TRUE(hero->hasActivePerk(warMachinesSkillId, std::string(perkId)));
+			ASSERT_TRUE(hero->hasActivePerk(skillId, std::string(perkId)));
 			return;
 		}
 
@@ -157,13 +165,20 @@ protected:
 		ASSERT_EQ(hero->getPerkSkillRank(warMachinesSkillId), MasteryLevel::BASIC);
 
 		if(quartermaster)
-			acceptPerkThroughOffer(hero, quartermasterPerkId);
+		{
+			const SecondarySkill supply(SecondarySkill::decode(quartermasterSkillId));
+			gameHandler->levelUpHero(hero, supply, false);
+			ASSERT_NO_FATAL_FAILURE(acceptPerkThroughOffer(hero, surgeonPerkId, quartermasterSkillId));
+			gameHandler->levelUpHero(hero, supply, false);
+			ASSERT_EQ(hero->getPerkSkillRank(quartermasterSkillId), MasteryLevel::ADVANCED);
+			ASSERT_NO_FATAL_FAILURE(acceptPerkThroughOffer(hero, quartermasterPerkId, quartermasterSkillId));
+		}
 		else
-			ASSERT_FALSE(hero->hasActivePerk(warMachinesSkillId, quartermasterPerkId));
+			ASSERT_FALSE(hero->hasActivePerk(quartermasterSkillId, quartermasterPerkId));
 	}
 
 	void prepareFieldBattle(const bool quartermaster,
-		const bool includeBallista = true, const bool includeAmmoCart = true)
+		const bool includeBallista = true, const bool includeAmmoCart = true, const bool emptyStores = false)
 	{
 		startGame();
 		prepareWarMachines(attackerSideHero, quartermaster);
@@ -171,6 +186,14 @@ protected:
 			giveArtifact(attackerSideHero, ArtifactID::BALLISTA, ArtifactPosition::MACH1);
 		if(includeAmmoCart)
 			giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
+		if(emptyStores)
+		{
+			SetCartStores empty;
+			empty.hero = attackerSideHero->id;
+			empty.artifact = newHorizonsCartStores::equippedCart(attackerSideHero)->getId();
+			empty.stores = 0;
+			gameHandler->sendAndApply(empty);
+		}
 		startBattle();
 	}
 
@@ -272,7 +295,7 @@ TEST_F(NewHorizonsQuartermasterTest, AcceptedPerkGrantsSavedHalfOutputBallistaAc
 	// The equipped Cart is a decorative prop, not a battle unit.
 	ASSERT_EQ(machine(BattleSide::ATTACKER, ArtifactID::AMMO_CART), nullptr);
 	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
-	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, quartermasterPerkId));
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(quartermasterSkillId, quartermasterPerkId));
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(warMachinesSkillId, masterGunnerPerkId));
 
 	auto * firstTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10000);
@@ -406,6 +429,25 @@ TEST_F(NewHorizonsQuartermasterTest, MissingPerkDoesNotGrantReducedExtraActivati
 	}));
 }
 
+TEST_F(NewHorizonsQuartermasterTest, EmptyCartStoresDoNotGrantReducedExtraActivation)
+{
+	// Ready Reserves needs a Cart with at least one Store; the empty Cart stays equipped.
+	prepareFieldBattle(true, true, true, true);
+	const auto * ballista = machine(BattleSide::ATTACKER, ArtifactID::BALLISTA);
+	ASSERT_NE(ballista, nullptr);
+	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
+	ASSERT_FALSE(newHorizonsCartStores::hasCartStores(attackerSideHero));
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10000);
+	ASSERT_NE(target, nullptr);
+	advanceUntil(ballista);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
+		battle()->sideToPlayer(ballista->unitSide()), BattleAction::makeShotAttack(ballista, target)));
+	const auto state = battle()->battleGetReducedExtraActivationState(BattleSide::ATTACKER);
+	EXPECT_TRUE(state.enabled);
+	EXPECT_FALSE(state.used);
+	EXPECT_FALSE(state.hasActiveUnit());
+}
+
 TEST_F(NewHorizonsQuartermasterTest, UnequippedAmmoCartDoesNotGrantReducedExtraActivation)
 {
 	// Quartermaster needs an equipped Ammo Cart variant; the Cart itself cannot be destroyed.
@@ -443,7 +485,7 @@ TEST_F(NewHorizonsQuartermasterTest, TentExtraActivationAppliesHalfRawHealingToW
 
 	const auto * tent = machine(BattleSide::ATTACKER, ArtifactID::FIRST_AID_TENT);
 	ASSERT_NE(tent, nullptr);
-	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, quartermasterPerkId));
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(quartermasterSkillId, quartermasterPerkId));
 	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:azureDragon"), BattleHex(leftHex), 1);
 	ASSERT_NE(target, nullptr);
 	const auto fullHealth = target->getAvailableHealth();
@@ -538,7 +580,7 @@ TEST_F(NewHorizonsQuartermasterTest, CatapultExtraActivationHalvesActualStructur
 	ASSERT_NE(catapult, nullptr);
 	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 	ASSERT_EQ(battle()->getDefendedTown(), fortifiedTown);
-	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, quartermasterPerkId));
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(quartermasterSkillId, quartermasterPerkId));
 
 	advanceUntil(catapult);
 	const auto normalPerHit = battle()->battleGetCatapultStructuralDamage(catapult, 1);

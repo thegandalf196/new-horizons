@@ -5,6 +5,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../battle/NewHorizonsBallistaPerks.h"
 #include "../battle/NewHorizonsWarcast.h"
 
 #include "BattleSpellMechanics.h"
@@ -143,6 +144,8 @@ int32_t Mechanics::getTargetAwareManaCost(const Target & target) const
 			result, getOvercharge()).value_or(std::numeric_limits<int32_t>::max());
 	if(!target.empty() && target.front().unitValue && result != std::numeric_limits<int32_t>::max())
 		result = newHorizonsWarcast::fieldEnchanterCost(*this, target.front().unitValue, result);
+	if(result != std::numeric_limits<int32_t>::max())
+		result = newHorizonsBallistaPerks::conduitCost(*callback, hero, result);
 	return result;
 }
 

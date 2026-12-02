@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/battle/FirstAidTargeting.h"
 #include "SearchBudget.h"
 #include "SearchIncumbent.h"
@@ -97,8 +98,7 @@ BattleAction CBattleAI::useHealingTent(const BattleID & battleID, const CStack *
 	}
 
 	const auto * tentOwner = battle->battleGetOwnerHero(stack);
-	const bool surgeon = tentOwner && tentOwner->hasActivePerk(
-		"new-horizons:warMachines", "new-horizons:warMachines.surgeon");
+	const bool surgeon = newHorizonsQuartermaster::hasPerk(tentOwner, newHorizonsQuartermaster::Perk::Surgeon);
 	const bool canonicalSiegeRules = tentOwner
 		&& tentOwner->getCapabilityRules()["rulesetVersion"].Integer() >= 3;
 	if(!canonicalSiegeRules)

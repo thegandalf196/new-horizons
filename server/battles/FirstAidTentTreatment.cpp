@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "BattleActionProcessor.h"
 #include "BattleTentRiders.h"
 #include "../CGameHandler.h"
@@ -91,7 +92,7 @@ bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback &
 	const auto * owner = battle.battleGetOwnerHero(tent);
 	patient = battle.battleGetUnitByID(id);
 	if(normal && owner && patient->isLiving() && wounded > 0 && receipt.healedHealthPoints > 0
-		&& owner->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.surgeon"))
+		&& newHorizonsQuartermaster::hasPerk(owner, newHorizonsQuartermaster::Perk::Surgeon))
 		applySurgeon(*gameHandler, battle, *patient);
 	if(normal)
 	{

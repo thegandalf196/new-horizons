@@ -8,6 +8,8 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
+#include "BattleBallistaPerks.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "BattleTentRiders.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
@@ -1055,6 +1057,9 @@ bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle
 		}
 	}
 
+	battleBallistaPerks::afterHeroSpell(*gameHandler, battle, *h, *s, target.size() == 1 ? target.front().unitValue : nullptr,
+		[&](const CStack * ballista, const CStack * enemy)
+		{ makeAttack(battle, ballista, enemy, {.targetHex = enemy->getPosition(), .first = true, .ranged = true}); });
 	gameHandler->useChargeBasedSpell(h->id, ba.spell);
 
 	return true;
@@ -1705,8 +1710,7 @@ bool BattleActionProcessor::doHealAction(const CBattleInfoCallback & battle, con
 	else
 	{
 		const auto * tentOwner = stack->isFirstAidTent() ? battle.battleGetOwnerHero(stack) : nullptr;
-		const bool surgeon = tentOwner && tentOwner->hasActivePerk(
-			"new-horizons:warMachines", "new-horizons:warMachines.surgeon");
+		const bool surgeon = newHorizonsQuartermaster::hasPerk(tentOwner, newHorizonsQuartermaster::Perk::Surgeon);
 		const bool friendlyLivingTentTarget = stack->isFirstAidTent() && destCreatureStack
 			&& destCreatureStack->alive() && destCreatureStack->canBeHealed()
 			&& battle.battleMatchOwner(stack, destStack, true);
@@ -3062,7 +3066,7 @@ void BattleActionProcessor::rollAttackFlags(const CBattleInfoCallback & battle, 
 	if(!guaranteedPositiveLuck && newHorizonsCartEffects::shotLuck(battle, attacker, bat.shot()) > 0)
 	{
 		auto state = battle.getBattle()->getCartEffectState(side);
-		state.quiverRound = battle.battleGetRound();
+		newHorizonsCartEffects::consumeQuiver(state, battle.battleGetRound());
 		BattleCartEffectStateChanged update;
 		update.battleID = battle.getBattle()->getBattleID();
 		update.side = side;
@@ -3239,6 +3243,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	if(chainJumps > 0) attack.sharedBaseRoll = &shotRoll;
 	if(!admitAttack(battle, attacker, defender, attack))
 		return;
+	if(attack.ranged && attacker->isBallista())
+		battleBallistaPerks::onBallistaHit(*gameHandler, battle, attacker);
 	if(dreadCavalry && !dreadCavalryAction::acceptedBlowStillLegal(battle, attacker, defender, *dreadCavalry))
 		return;
 	std::array<bool, 2> lastStandUsedThisAttack{};

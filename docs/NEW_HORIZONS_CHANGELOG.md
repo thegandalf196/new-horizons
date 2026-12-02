@@ -16,6 +16,31 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Blacksmith for 300 Gold each. The equipment icon, its tooltip and a right-click
   on the Cart in battle show the Stores and whether the benefit is active. Saves
   use format 1178; Carts in older saves load full.
+- New Skill: **Quartermaster** (Martial, all heroes). It governs the First Aid
+  Tent and the Ammo Cart and raises the new **Supply** rating: +20, +40 and +60
+  at Basic, Advanced and Expert. Basic Quartermaster gives direct control of the
+  Tent; without it the Tent picks its own patients. Every Tent and Cart formula
+  now reads Supply instead of Siege, including the Royal Supply Wagon's rate.
+  Siege still drives the Ballista, Catapult and town towers.
+- Quartermaster perks: Surgeon, Swift Orderlies (Tent Initiative 8),
+  Reinforced Pavilion (Tent HP +50%), Well-Stocked (the Cart holds 4 Stores),
+  Battlefield Medic, Field Workshop, Ready Reserves (the former War Machines
+  perk "Quartermaster", now Advanced, which needs a Cart with a Store), Forager
+  (Stores cost 150 Gold, and a won battle that empties the Cart leaves it 1
+  Store), Triage and Supply Line (Cart benefits limited to the first use each
+  round apply to the first two; standing Cart benefits +25%).
+- War Machines gains Ballista perks that work with your spells: Spell-Marked
+  Quarry, Spell Conduit, Mana Bolts, Runic Bolts and Arcane Volley. Class offer
+  weights for both Skills now follow the Heroes III class tables.
+- Vulnavia, Rion, Gem and Verdish start with Basic Quartermaster and Surgeon
+  instead of Basic War Machines and Surgeon.
+- The hero window shows Supply beside Siege, with its own icon and help.
+- Saves started on an earlier Beta 12 build with faction equipment adopt
+  Quartermaster on load: Surgeon, Battlefield Medic, Field Workshop, Triage and
+  Ready Reserves move to Quartermaster at the rank they need, and War Machines
+  keeps its rank. A moved perk without a Quartermaster perk below it, or a second
+  one at the same rank, is returned as a fresh choice. Older saves keep their
+  rules. Saves use format 1179.
 - Quick combat and computer battles are faster, and the battle AI's choices do
   not change: about 23% faster against Galthran, 21% against Charna and 5–8%
   in Conflux battles. Aura specialties no longer make the AI recheck every

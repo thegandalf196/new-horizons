@@ -33,6 +33,9 @@ newHorizonsHeroes::PerkState state()
 	// ... and the 33rd Skill, Warcasting (format 1168).
 	rules.Struct().erase("warcastPolicy");
 	rules["skills"].Struct().erase("new-horizons:warcast");
+	// ... and the 34th, Quartermaster (format 1179), which requires Warcasting.
+	rules.Struct().erase("quartermasterPolicy");
+	rules["skills"].Struct().erase("new-horizons:quartermaster");
 	rules.Struct().erase("quickStudyPolicy");
 	// Pure legacy offer states do not carry later faction or reroll captures.
 	for(const auto * key : {"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "connoisseurPolicy"})
@@ -1591,8 +1594,9 @@ TEST(NewHorizonsPerkState, R2WizardFourParentsUseFullClassBoundsRegardlessOfPerk
 	std::map<std::string, int> row;
 	for(const auto & [id, value] : development["skillOfferWeights"]["core:wizard"].Struct())
 		row[id] = static_cast<int>(value.Integer());
-	ASSERT_EQ(row.size(), newHorizonsHeroes::PERK_WARCAST_SKILL_COUNT);
+	ASSERT_EQ(row.size(), newHorizonsHeroes::PERK_QUARTERMASTER_SKILL_COUNT);
 	row.erase("new-horizons:warcast"); // The fixture registry is a 32-Skill capture.
+	row.erase("new-horizons:quartermaster");
 	const std::array<std::string, 4> ids = {"new-horizons:sorceryMagic", "new-horizons:spellcraft",
 		"new-horizons:havocMagic", "new-horizons:offense"};
 	const std::array<int, 4> authoredWeights = {10, 9, 8, 1};

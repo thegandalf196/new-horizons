@@ -37,6 +37,28 @@ constexpr int SKILLS_TOP = TOP + HEIGHT + 6;
 constexpr std::array<Geometry, COUNT> CELLS = {{
 	{LEFT, 88, 20}, {100, 76, 23}, {176, 78, 23}, {254, 100, 20}, {354, 78, 27}}};
 
+}
+
+/// Top band of the New Horizons hero window: four primary columns, then Morale,
+/// Luck, Siege and Supply cells of equal width ending at the hero-list strip (728).
+namespace heroHeaderRow
+{
+constexpr int TOP = 12;
+constexpr int HEIGHT = 76;
+constexpr int PRIMARY_LEFT = 236;
+constexpr int PRIMARY_WIDTH = 69;
+constexpr int CELL_LEFT = PRIMARY_LEFT + 4 * PRIMARY_WIDTH; // 512
+constexpr int CELL_WIDTH = 54;
+enum Cell : int { MORALE, LUCK, SIEGE, SUPPLY, CELL_COUNT };
+constexpr int primaryLeft(std::size_t column) { return PRIMARY_LEFT + static_cast<int>(column) * PRIMARY_WIDTH; }
+constexpr int primaryCenter(std::size_t column) { return primaryLeft(column) + PRIMARY_WIDTH / 2; }
+constexpr int cellLeft(Cell cell) { return CELL_LEFT + static_cast<int>(cell) * CELL_WIDTH; }
+constexpr int cellCenter(Cell cell) { return cellLeft(cell) + CELL_WIDTH / 2; }
+static_assert(cellLeft(SUPPLY) + CELL_WIDTH == 728, "the header row ends at the hero-list strip");
+}
+
+namespace heroStatRow
+{
 constexpr int iconLeft(Cell cell) { return CELLS[cell].x + 3; }
 constexpr int iconTop() { return TOP + (HEIGHT - ICON_HEIGHT) / 2; }
 constexpr int textLeft(Cell cell) { return iconLeft(cell) + CELLS[cell].iconWidth + 1; }

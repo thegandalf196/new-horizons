@@ -17,7 +17,7 @@ enum class TentTreatmentOrigin : uint8_t
 };
 
 DLL_LINKAGE bool usesSharedTentTreatment(const CGHeroInstance * hero);
-/// The value faction Tent treatment and riders scale with: currently the commanding hero's Siege.
+/// The value faction Tent treatment and riders scale with: the commanding hero's Supply.
 DLL_LINKAGE int tentScaling(const CGHeroInstance * hero);
 DLL_LINKAGE int tentMagicalCleanseLimit(int siege);
 struct DLL_LINKAGE TentCleansePlan
@@ -29,7 +29,7 @@ struct DLL_LINKAGE TentCleansePlan
 DLL_LINKAGE TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 	const battle::Unit * healer, const battle::Unit * patient);
 /// Final raw output after the reduced-activation stage. Castle supply adds
-/// a fraction of the Siege-zero base, before that stage.
+/// a fraction of the Supply-zero base, before that stage.
 DLL_LINKAGE int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent,
 	bool royalSupply = false, bool halfLiving = false, int specialtyPercent = 0);
 /// One pool: reserve surviving wounds, then strengthen only its remainder.

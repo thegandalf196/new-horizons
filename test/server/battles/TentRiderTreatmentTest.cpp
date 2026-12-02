@@ -38,6 +38,8 @@ protected:
 		startGame();
 		const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
 		attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		// Tent riders scale with Supply: Expert Quartermaster gives 60.
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(item)), ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), count));
@@ -231,6 +233,7 @@ TEST_P(PainAltarBarrierTest, AcceptedMeleeReturnsOnlyBodyHealthLossAndSpendsOnly
 	startGame();
 	const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
 	attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:painAltar")), ArtifactPosition::MACH3);
 	startBattle();
 	auto * shielded = addStack(BattleSide::ATTACKER, creatureByName("core:behemoth"), BattleHex(leftHex), 10);

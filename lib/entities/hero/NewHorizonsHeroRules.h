@@ -50,11 +50,11 @@ DLL_LINKAGE SpecialtyPresentation resolveSpecialtyPresentation(const CHero & her
 	const CGHeroInstance * capturedHero = nullptr);
 
 constexpr int HERO_RULESET_VERSION = 1;
-/// The current offer table covers 33 Skills (32 plus Warcasting); the explicit
-/// policy markers select it.
+/// The current offer table covers 34 Skills (32 plus Warcasting and Quartermaster);
+/// the explicit policy markers select it.
 /// Keep this count beside the runtime validator
 /// so an incomplete table cannot silently fall back to legacy chances.
-constexpr size_t HERO_SKILL_OFFER_COUNT = 33;
+constexpr size_t HERO_SKILL_OFFER_COUNT = 34;
 
 struct DLL_LINKAGE SkillGrowthChance
 {

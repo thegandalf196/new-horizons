@@ -125,6 +125,8 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CLabel> legacySiegeValue;
 	std::shared_ptr<LRClickableAreaWText> movementArea;
 	std::shared_ptr<LRClickableAreaWText> legacySiegeArea;
+	std::shared_ptr<CLabel> supplyValue;
+	std::shared_ptr<LRClickableAreaWText> supplyArea;
 	std::shared_ptr<CTextBox> learnedPerksSummary;
 	std::shared_ptr<CLabel> legacyLeadershipLabel;
 	std::shared_ptr<CLabel> legacySiegeLabel;

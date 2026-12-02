@@ -9,6 +9,7 @@
 #include "IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/artifact/CartStores.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include <algorithm>
 #include <limits>
 
@@ -37,12 +38,14 @@ const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battl
 }
 Profile capture(const CGHeroInstance * hero, int round)
 {
-	return {activeFaction(hero), cartScaling(hero), round};
+	return {activeFaction(hero), cartScaling(hero), round,
+		newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::SupplyLine)};
 }
 UnitPassives passives(const Profile & profile)
 {
-	return {profile.faction == FactionID::CONFLUX ? prismBasisPoints(profile.siege) : 0,
-		profile.faction == FactionID::STRONGHOLD && profile.round == 1 ? drumInitiative(profile.siege) : 0};
+	return {profile.faction == FactionID::CONFLUX ? std::min(9500, standing(profile.supplyLine, prismBasisPoints(profile.siege))) : 0,
+		profile.faction == FactionID::STRONGHOLD && profile.round == 1
+			? standing(profile.supplyLine, drumInitiative(profile.siege)) : 0};
 }
 UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
@@ -58,16 +61,35 @@ int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bo
 		|| source->hasBonusOfType(BonusType::NO_LUCK) || source->hasBonusOfType(BonusType::MAX_LUCK))
 		return 0;
 	const auto side = battle.playerToSide(battle.battleGetActionController(source));
-	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != source->unitSide()
-		|| battle.getBattle()->getCartEffectState(side).quiverRound == battle.battleGetRound())
+	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != source->unitSide())
 		return 0;
 	const auto * hero = commander(battle, source);
+	if(!quiverAvailable(battle.getBattle()->getCartEffectState(side), battle.battleGetRound(), supplyLine(hero)))
+		return 0;
 	return equipped(hero, FactionID::RAMPART) ? quiverLuck(cartScaling(hero)) : 0;
+}
+bool supplyLine(const CGHeroInstance * hero)
+{
+	return newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::SupplyLine);
+}
+int standing(bool enabled, int value)
+{
+	return enabled ? value + value / 4 : value;
+}
+bool quiverAvailable(const State & state, int round, bool secondShot)
+{
+	return state.quiverRound != round || (secondShot && state.supplyLineQuiverRound != round);
+}
+void consumeQuiver(State & state, int round)
+{
+	if(state.quiverRound == round)
+		state.supplyLineQuiverRound = round;
+	else
+		state.quiverRound = round;
 }
 int cartScaling(const CGHeroInstance * hero)
 {
-	const auto capabilities = hero ? hero->getSiegeCapabilities() : std::nullopt;
-	return capabilities ? std::max(0, capabilities->siegeRating) : 0;
+	return newHorizonsQuartermaster::supplyRating(hero);
 }
 FactionID activeFaction(const CGHeroInstance * hero)
 {
@@ -98,7 +120,7 @@ int64_t fraction(int64_t amount, int basisPoints)
 }
 int64_t wagonAddition(const CGHeroInstance * hero, int64_t base)
 {
-	return equipped(hero, FactionID::CASTLE) ? fraction(base, wagonBasisPoints(cartScaling(hero))) : 0;
+	return equipped(hero, FactionID::CASTLE) ? fraction(base, standing(supplyLine(hero), wagonBasisPoints(cartScaling(hero)))) : 0;
 }
 int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
@@ -106,12 +128,12 @@ int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
 		return 0;
 	const auto * hero = commander(battle, attack.attacker);
-	return equipped(hero, FactionID::DUNGEON) ? obeliskBasisPoints(cartScaling(hero)) : 0;
+	return equipped(hero, FactionID::DUNGEON) ? std::min(10000, standing(supplyLine(hero), obeliskBasisPoints(cartScaling(hero)))) : 0;
 }
 int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return 0;
 	const auto * hero = commander(battle, target);
-	return equipped(hero, FactionID::CONFLUX) ? prismBasisPoints(cartScaling(hero)) : 0;
+	return equipped(hero, FactionID::CONFLUX) ? std::min(9500, standing(supplyLine(hero), prismBasisPoints(cartScaling(hero)))) : 0;
 }
 }

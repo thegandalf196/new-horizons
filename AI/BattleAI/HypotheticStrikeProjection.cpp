@@ -163,7 +163,7 @@ void HypotheticBattle::projectFortuneStrike(const BattleAttackInfo & attack,
 	{
 		const auto side = playerToSide(battleGetActionController(attack.attacker));
 		auto receipt = getCartEffectState(side);
-		receipt.quiverRound = battleGetRound();
+		newHorizonsCartEffects::consumeQuiver(receipt, battleGetRound());
 		setCartEffectState(side, receipt);
 	}
 	if(perfectFortune && (perfectFortuneSide == BattleSide::ATTACKER || perfectFortuneSide == BattleSide::DEFENDER)

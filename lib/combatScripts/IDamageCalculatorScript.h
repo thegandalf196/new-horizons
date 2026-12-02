@@ -103,6 +103,10 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int warMachinesPiercingBoltsDefenseIgnorePercent = 0;
 	/// Independent final ranged physical multiplier against enemy war machines.
 	int counterBatteryFinalDamageMultiplier = 100;
+	/// Independent final Ballista multiplier from Spell-Marked Quarry.
+	int warMachinesSpellMarkedQuarryPercent = 100;
+	/// Runic Bolts half of a split Ballista shot: 1 physical, 2 magical (Defense ignored); 0 unsplit.
+	int warMachinesRunicBoltsPart = 0;
 	/// Independent final physical creature-hit multiplier against Frozen.
 	int frozenShatterFinalDamageMultiplier = 100;
 	/// Captured ordinary creature specialty; separate from Orders and native effects.
@@ -259,6 +263,10 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Percentage of target Creature Defense ignored by a Ballista shot under Piercing Bolts.");
 		s("counterBatteryFinalDamageMultiplier", counterBatteryFinalDamageMultiplier,
 			"Independent final physical shot multiplier from Counter-Battery against an enemy war machine.");
+		s("warMachinesSpellMarkedQuarryPercent", warMachinesSpellMarkedQuarryPercent,
+			"Independent final Ballista shot multiplier from Spell-Marked Quarry against a stack carrying the hero's harmful spell.");
+		s("warMachinesRunicBoltsPart", warMachinesRunicBoltsPart,
+			"Runic Bolts half of a split Ballista shot: 1 physical, 2 magical with Creature Defense ignored, 0 unsplit.");
 		s("frozenShatterFinalDamageMultiplier", frozenShatterFinalDamageMultiplier,
 			"Final physical creature damage multiplier for a Frozen target.");
 		s("ordinaryCreatureSpecialtyDamagePercent", ordinaryCreatureSpecialtyDamagePercent,

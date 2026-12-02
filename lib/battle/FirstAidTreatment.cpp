@@ -15,6 +15,7 @@
 #include "../entities/hero/CompiledPerkCatalogue.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsHerbalSurgeon.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <algorithm>
 #include <array>
@@ -28,14 +29,14 @@ bool usesSharedTentTreatment(const CGHeroInstance * hero)
 		return false;
 	const auto * catalogue = hero->getPerkState().compiledCatalogue();
 	return manufacture(hero, ArtifactPosition::MACH3) != FactionID::NONE
-		|| (catalogue && catalogue->find("new-horizons:warMachines", "new-horizons:warMachines.triage"));
+		|| (catalogue && (catalogue->find("new-horizons:warMachines", "new-horizons:warMachines.triage")
+			|| catalogue->skill("new-horizons:quartermaster")));
 }
 
 
 int tentScaling(const CGHeroInstance * hero)
 {
-	const auto capabilities = hero ? hero->getSiegeCapabilities() : std::nullopt;
-	return capabilities ? std::max(0, capabilities->siegeRating) : 0;
+	return newHorizonsQuartermaster::supplyRating(hero);
 }
 
 int tentMagicalCleanseLimit(int siege)

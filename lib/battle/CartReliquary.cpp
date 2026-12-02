@@ -56,7 +56,8 @@ void resolveDestroyed(IBattleState & state, const CBattleInfoCallback & battle,
 		state.setCartEffectState(beneficiary, receipt); // No eligible recipient still spends this event.
 		const auto * target = recipient(battle, beneficiary);
 		if(!target) continue;
-		int64_t budget = fraction(victim->getBattleStartMaximumAggregateHP(), reliquaryBasisPoints(cartScaling(hero)));
+		int64_t budget = fraction(victim->getBattleStartMaximumAggregateHP(),
+			std::min(10000, standing(supplyLine(hero), reliquaryBasisPoints(cartScaling(hero)))));
 		auto healed = target->acquireState();
 		const auto result = healed->restoreCasualties(budget, EHealPower::ONE_BATTLE);
 		if(result.healedHealthPoints > 0)

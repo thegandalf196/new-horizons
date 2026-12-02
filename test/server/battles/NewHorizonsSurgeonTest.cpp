@@ -41,8 +41,8 @@
 
 namespace
 {
-constexpr auto warMachinesSkillId = "new-horizons:warMachines";
-constexpr auto surgeonPerkId = "new-horizons:warMachines.surgeon";
+constexpr auto warMachinesSkillId = "new-horizons:quartermaster"; // Surgeon moved from War Machines (quartermaster-skill-20261130.md, section 2).
+constexpr auto surgeonPerkId = "new-horizons:quartermaster.surgeon";
 
 bool setPerkActive(JsonNode & rules, std::string_view skillId, std::string_view perkId)
 {

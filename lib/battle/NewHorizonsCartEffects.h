@@ -27,10 +27,17 @@ DLL_LINKAGE Profile capture(const CGHeroInstance * hero, int round);
 DLL_LINKAGE UnitPassives passives(const Profile & profile);
 DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target);
 DLL_LINKAGE int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting);
+/// The commanding hero's Supply (Siege for captures without Quartermaster).
 DLL_LINKAGE int cartScaling(const CGHeroInstance * hero);
 /// The equipped Cart's faction while it has Stores; NONE without a Cart, for an empty Cart
 /// or for the original Cart. Every faction benefit, forecast and preview reads this gate.
 DLL_LINKAGE FactionID activeFaction(const CGHeroInstance * hero);
+/// Quartermaster Supply Line: "first each round" benefits apply to the first two,
+/// and standing benefits gain 25% of their value (before their own caps).
+DLL_LINKAGE bool supplyLine(const CGHeroInstance * hero);
+DLL_LINKAGE int standing(bool enabled, int value);
+DLL_LINKAGE bool quiverAvailable(const State & state, int round, bool secondShot);
+DLL_LINKAGE void consumeQuiver(State & state, int round);
 /// The hero's Cart provides this faction's benefit now.
 DLL_LINKAGE bool equipped(const CGHeroInstance * hero, FactionID faction);
 DLL_LINKAGE int wagonBasisPoints(int siege);

@@ -8,6 +8,8 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/artifact/CartStores.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/battle/FirstAidTargeting.h"
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/UnitEnvironmentQueries.h"
@@ -251,14 +253,15 @@ namespace
 		if(controllerSide != BattleSide::ATTACKER && controllerSide != BattleSide::DEFENDER)
 			return false;
 		const auto * hero = battle.battleGetOwnerHero(unit);
-		if(!hero || !hero->hasActivePerk("new-horizons:warMachines", "new-horizons:warMachines.quartermaster"))
+		if(!hero || !newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::ReadyReserves))
 			return false;
 
 		auto state = battle.battleGetReducedExtraActivationState(controllerSide);
 		if(!state.enabled || state.used || state.hasActiveUnit())
 			return false;
 
-		if(!battle::heroHasAmmoCartArtifact(hero))
+		// Ready Reserves needs an equipped Cart with at least one Store.
+		if(!newHorizonsCartStores::hasCartStores(hero))
 			return false;
 
 		state.used = true;
@@ -274,7 +277,9 @@ namespace
 		feedback.battleID = update.battleID;
 		MetaString line;
 		line.appendTextID(hero->getNameTextID());
-		line.appendRawString(" uses Quartermaster: %s receives an additional activation at 50% effectiveness.");
+		line.appendRawString(newHorizonsQuartermaster::usesSupply(hero)
+			? " uses Ready Reserves: %s receives an additional activation at 50% effectiveness."
+			: " uses Quartermaster: %s receives an additional activation at 50% effectiveness.");
 		unit->addNameReplacement(line, unit->getCount());
 		feedback.lines.push_back(std::move(line));
 		gameHandler->sendAndApply(feedback);

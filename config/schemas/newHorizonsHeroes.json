@@ -12,21 +12,27 @@
 			"oneOf": [
 				{
 					"required": ["commandAuthorityPolicy", "skillOfferWeights"],
-					"not": {"required": ["warcastPolicy"]},
+					"not": {"anyOf": [{"required": ["warcastPolicy"]}, {"required": ["quartermasterPolicy"]}]},
 					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 32, "maxProperties": 32, "required": ["new-horizons:authority"], "not": {"required": ["new-horizons:warcast"]}, "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
 				},
 				{
 					"required": ["commandAuthorityPolicy", "warcastPolicy", "skillOfferWeights"],
-					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 33, "maxProperties": 33, "required": ["new-horizons:authority", "new-horizons:warcast"], "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
+					"not": {"required": ["quartermasterPolicy"]},
+					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 33, "maxProperties": 33, "required": ["new-horizons:authority", "new-horizons:warcast"], "not": {"required": ["new-horizons:quartermaster"]}, "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
 				},
 				{
-					"not": {"anyOf": [{"required": ["commandAuthorityPolicy"]}, {"required": ["warcastPolicy"]}]},
+					"required": ["commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferWeights"],
+					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 34, "maxProperties": 34, "required": ["new-horizons:authority", "new-horizons:warcast", "new-horizons:quartermaster"], "properties": {"new-horizons:authority": {"type": "integer", "minimum": 1, "maximum": 100}}}}}
+				},
+				{
+					"not": {"anyOf": [{"required": ["commandAuthorityPolicy"]}, {"required": ["warcastPolicy"]}, {"required": ["quartermasterPolicy"]}]},
 					"properties": {"skillOfferWeights": {"additionalProperties": {"minProperties": 31, "maxProperties": 31, "not": {"required": ["new-horizons:authority"]}}}}
 				}
 			],
 			"properties": {
 				"commandAuthorityPolicy": {"$ref": "newHorizonsPerks.json#/definitions/commandAuthorityPolicy"},
 				"warcastPolicy": {"$ref": "newHorizonsPerks.json#/definitions/warcastPolicy"},
+				"quartermasterPolicy": {"$ref": "newHorizonsPerks.json#/definitions/quartermasterPolicy"},
 				"lighthouseDeparture": {
 					"type": "object", "additionalProperties": false,
 					"required": ["enabled", "seaMovementPercent"],

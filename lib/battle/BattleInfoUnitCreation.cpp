@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsRunningStart.h"
 #include "NewHorizonsWindWitch.h"
+#include "NewHorizonsQuartermasterTent.h"
 #include "BattleInfo.h"
 #include "UnitAdditionRules.h"
 #include "UnitTransitionSidecars.h"
@@ -29,6 +30,7 @@ void BattleInfo::generateNewStack(uint32_t id, const CStackBasicDescriptor & bas
 	auto ret = std::make_unique<CStack>(&base, owner, id, side, slot);
 	ret->initialPosition = position;
 	newHorizonsWindWitch::apply(*this, *ret);
+	newHorizonsQuartermasterTent::apply(*this, *ret);
 	stacks.push_back(std::move(ret));
 }
 
