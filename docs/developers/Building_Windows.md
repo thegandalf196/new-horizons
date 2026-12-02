@@ -331,9 +331,33 @@ The build is Debug with the v142 toolset, the debug CRT and checked iterators
 (`_ITERATOR_DEBUG_LEVEL=2`), plus `/RTC1`. Checked iterators change the layout
 of standard containers. For this reason, Boost and oneTBB are rebuilt as Debug
 from the restored Conan recipes, and the C libraries keep their prebuilt Release
-binaries. The rebuilt packages are cached by the Conan recipe and profile hash.
-The build turns off PCH so that sccache can cache objects. Both caches are saved
-even when a later step fails, so each run warms the next one.
+binaries. `tools/ci/conan_stable_deploy.py` deploys these rebuilt packages to
+fixed folders. Otherwise every rebuild or archive restore moves their headers
+to a new Conan folder, every preprocessed path changes, and sccache misses
+every translation unit.
+
+The build turns off PCH, which sccache cannot cache. Instead,
+`ENABLE_NH_TEST_UNITY_BUILD` batches `vcmitest`, the server archive and
+Nullkiller2 into Unity objects. Only this workflow sets that option. Release
+builds do not use it. Each source joins one of a fixed number of groups, chosen
+by a hash of its path. Adding or removing a test therefore changes only its own
+group's object, and the cache keeps every other object. Some sources cannot share
+an object with others: they define the same file-private name twice, or a
+namespace-scope `using namespace` makes a later name ambiguous. These sources are
+listed in `cmake_modules/NewHorizonsTestUnityStandalone.cmake`.
+`tools/ci/unity_private_names.py` reports the first kind from a build directory
+configured with the option. MSVC reports the second kind in this workflow.
+
+The compiler cache and the rebuilt Debug packages pass from run to run as the
+`nh-windows-test-cache-v1` artifact, not as Actions caches. Actions caches are
+scoped to a branch, so the short-lived `ci/` check branches could never read
+beta's cache. `tools/ci/windows_test_cache.py` chooses which earlier runs to
+restore. It prefers a run of the same commit. Otherwise it restores the newest
+beta run and, on `ci/<name>-<sha>`, the newest earlier `ci/<name>-` run. If
+neither exists, it restores the newest run of any branch.
+After the build it removes the entries that this run did not use, so each
+artifact holds one current object set of about 2 GB. The artifact is uploaded
+even when a test fails.
 
 The job runs `ctest -L nh-pure` and a short list of other standalone checks
 that need no game data. It then compiles `vcmitest`, lists its cases and runs
