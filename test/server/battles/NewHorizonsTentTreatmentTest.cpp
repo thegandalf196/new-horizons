@@ -386,6 +386,10 @@ TEST_F(FirstAidTriageTest, VulnaviaAndRoyalWagonUseIndependentContributions)
 TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
+	// Advanced Quartermaster (Supply 40) clears one group; ordering is checked one group at a time.
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+		MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 40);
 	const auto slow = spellRecord(SpellID::SLOW);
 	const auto curse = spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
 	effects(patients[0], {slow});
@@ -401,6 +405,10 @@ TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge
 TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
+	// Advanced Quartermaster (Supply 40) clears one group; ordering is checked one group at a time.
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+		MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 40);
 	const auto slow = spellRecord(SpellID::SLOW);
 	const auto curse = spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
 	effects(patients[0], {slow});
@@ -442,26 +450,35 @@ TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)
 	EXPECT_FALSE(patients[0]->canMove());
 }
 
-TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTheOldestStableTiedGroup)
+TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTwoStableTiedGroups)
 {
-	// Expert Quartermaster gives Supply 60: one group (S25-74). A Siege bonus does not raise Supply,
-	// and the second group needs S75, which Quartermaster alone cannot reach.
+	// Expert Quartermaster gives Supply 60, which clears two groups (owner decision, 2 December 2026).
+	// A Siege bonus does not raise Supply.
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SIEGE_RATING, BonusSource::OTHER, 15, BonusSourceID()));
 	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 60);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(60), 1);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(75), 2);
 	effects(patients[0], {spellRecord(SpellID::SLOW), spellRecord(SpellID::WEAKNESS, BonusType::MORALE),
 		spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1)});
 	const auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
-	ASSERT_EQ(plan.removed.size(), 1u);
+	ASSERT_EQ(plan.removed.size(), 2u);
 	std::vector<SpellID> expected{SpellID::SLOW, SpellID::WEAKNESS, SpellID::CURSE};
 	std::ranges::sort(expected);
 	EXPECT_EQ(plan.removed[0].sid.as<SpellID>(), expected[0]);
+	EXPECT_EQ(plan.removed[1].sid.as<SpellID>(), expected[1]);
 	ASSERT_TRUE(treat(patients[0]));
 	const auto remaining = battle()->getLocalSpellEffects(patients[0]->unitId());
-	ASSERT_EQ(remaining.size(), 2u);
+	ASSERT_EQ(remaining.size(), 1u);
+	EXPECT_EQ(remaining.front().sid.as<SpellID>(), expected[2]);
+}
+TEST(TentTreatmentBudget, HospitallerCleansesOneGroupFromSupplyTwentyFiveAndTwoFromSixty)
+{
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(0), 0);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(24), 0);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(25), 1);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(59), 1);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(60), 2);
+	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(120), 2);
 }
 TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)
 {

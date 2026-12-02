@@ -39,9 +39,10 @@ int tentScaling(const CGHeroInstance * hero)
 	return newHorizonsQuartermaster::supplyRating(hero);
 }
 
-int tentMagicalCleanseLimit(int siege)
+int tentMagicalCleanseLimit(int supply)
 {
-	return siege >= 75 ? 2 : siege >= 25 ? 1 : 0;
+	// Hospitaller Pavilion: one group at Supply 25, two at Supply 60 (Expert Quartermaster).
+	return supply >= 60 ? 2 : supply >= 25 ? 1 : 0;
 }
 
 TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,

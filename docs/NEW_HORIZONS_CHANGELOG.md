@@ -9,6 +9,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- Castle's Hospitaller Pavilion now clears two harmful spell effects at Supply
+  60 instead of 75, so a hero with Expert Quartermaster reaches it. Faction
+  Tent and Cart descriptions now say that their strength comes from Supply.
+
 - The Blacksmith shows each faction Ammo Cart and First Aid Tent with its own
   icon, and the Gold coin no longer covers the first digit of the price.
 

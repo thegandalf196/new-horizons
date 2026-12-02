@@ -19,7 +19,7 @@ enum class TentTreatmentOrigin : uint8_t
 DLL_LINKAGE bool usesSharedTentTreatment(const CGHeroInstance * hero);
 /// The value faction Tent treatment and riders scale with: the commanding hero's Supply.
 DLL_LINKAGE int tentScaling(const CGHeroInstance * hero);
-DLL_LINKAGE int tentMagicalCleanseLimit(int siege);
+DLL_LINKAGE int tentMagicalCleanseLimit(int supply);
 struct DLL_LINKAGE TentCleansePlan
 {
 	std::vector<Bonus> removed;

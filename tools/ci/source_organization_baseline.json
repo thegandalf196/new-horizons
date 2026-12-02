@@ -18316,7 +18316,7 @@
       "rationale": "Uses a short-lived filtered bonus view and detached copied health to quote the same recovery after cleansing, with fourteen complete callable spans."
     },
     "test/server/battles/NewHorizonsTentTreatmentTest.cpp": {
-      "sha256": "abfdfc3d4f201ef4e1a4d8ef4887313dce2391772f1812052276b6f0f47577ea",
+      "sha256": "4826921e8a579502ec505425fc7ef925d4fbbca40fff0fca85efbe25f63cb240",
       "functions": [
         {
           "symbol": "TEST(TentTreatmentBudget, EveryFactionMatchesLinearPrototypeAndExpertOutput)#1",
@@ -18486,51 +18486,56 @@
         {
           "symbol": "TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)#1",
           "start": 386,
-          "end": 400
+          "end": 404
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)#1",
-          "start": 401,
-          "end": 416
+          "start": 405,
+          "end": 424
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidoteBeforeLivingSurgeon)#1",
-          "start": 417,
-          "end": 431
+          "start": 425,
+          "end": 439
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)#1",
-          "start": 432,
-          "end": 443
+          "start": 440,
+          "end": 451
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTheOldestStableTiedGroup)#1",
-          "start": 445,
-          "end": 465
+          "symbol": "TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTwoStableTiedGroups)#1",
+          "start": 453,
+          "end": 473
+        },
+        {
+          "symbol": "TEST(TentTreatmentBudget, HospitallerCleansesOneGroupFromSupplyTwentyFiveAndTwoFromSixty)#1",
+          "start": 474,
+          "end": 482
         },
         {
           "symbol": "TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)#1",
-          "start": 466,
-          "end": 474
+          "start": 483,
+          "end": 491
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReducedActivation)#1",
-          "start": 476,
-          "end": 492
+          "start": 493,
+          "end": 509
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAndInjuredTriagePatientBothReceiveSanctuary)#1",
-          "start": 494,
-          "end": 518
+          "start": 511,
+          "end": 535
         }
       ],
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
+      "review": "2026-12-02 Hospitaller threshold hotfix review",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Hospitaller Pavilion cleanse-threshold tests added; inventory reviewed.",
       "previous_reviews": [
         "IR-EQUIPMENT-TENT-LIFETIME-REGRESSION-20261128",
         "IR-EQUIPMENT-CURRENT-ORDER-FIXTURES-20261128"
       ],
-      "previous_review": "IR-EQUIPMENT-HEALING-FIXTURES-MIRROR-0DB6-20261129"
+      "previous_review": "2026-12-02 Hospitaller threshold hotfix review"
     }
   },
   "schema": 1,
