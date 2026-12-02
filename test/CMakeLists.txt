@@ -1753,8 +1753,10 @@ set_tests_properties(
 	nhBattleStackColorPresentationTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
 	nhBattleEndDispatchTest nhBattleCallbackRegistryTest nhBattleActivationInputDispatchTest
-	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest nhSupportTentArtTest
+	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest
 	PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 10)
+# Image-sized pixel work: Debug builds (the Windows CI) need more than the 10 s pure-state budget.
+set_tests_properties(nhSupportTentArtTest PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 30)
 add_executable(nhReleaseUpdatePolicyTest
 	../client/tests/ReleaseUpdatePolicyTest.cpp
 	../client/mainmenu/ReleaseUpdatePolicy.cpp)

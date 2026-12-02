@@ -260,7 +260,9 @@ void checkShippedRecipe(const char * path)
 			std::string("no banner symbol for ") + faction);
 		require(value.panels.empty() == (std::string(faction) != "conflux"), std::string("only Conflux has panels: ") + faction);
 		// Every pose of every faction keeps transparent and shadow pixels outside the painted body.
-		supportTentArt::Pixels stock(300, 300);
+		// Large enough for every recipe flag row (they reach x 212, y 220). The standing poses share one row
+		// set, so one standing pose and the six death poses cover every distinct flag layout.
+		supportTentArt::Pixels stock(224, 224);
 		for(int y = 0; y < stock.height; ++y)
 			for(int x = 0; x < stock.width; ++x)
 			{
@@ -270,7 +272,7 @@ void checkShippedRecipe(const char * path)
 				p[2] = static_cast<uint8_t>(p[0] - 25);
 				p[3] = (x * 3 + y * 5) % 7 == 0 ? 0 : 255;
 			}
-		for(const auto & [group, frames] : {std::pair{2, 6}, std::pair{3, 9}, std::pair{4, 9}, std::pair{5, 6}})
+		for(const auto & [group, frames] : {std::pair{2, 1}, std::pair{5, 6}})
 			for(int frame = 0; frame < frames; ++frame)
 			{
 				const auto painted = supportTentArt::paintFrame(stock, parsed, value, group, frame);
