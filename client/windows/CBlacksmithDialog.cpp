@@ -18,6 +18,7 @@
 #include "../widgets/TextControls.h"
 #include "../widgets/SupportEquipmentPresentation.h"
 #include "../widgets/CartStoresPresentation.h"
+#include "WarMachineShopRowLayout.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -63,6 +64,16 @@ int cartRefillRowIndex(const CArtifactInstance * cart, const std::vector<CGTownI
 	return static_cast<int>(std::distance(offers.begin(), local));
 }
 
+/// The Gold coin and, after it, the offer's quoted price.
+void addOfferPrice(std::vector<std::shared_ptr<CIntObject>> & elements, int labelLeft, int contentTop, TResource price)
+{
+	const auto layout = warMachineShopRow::priceLayout(labelLeft, contentTop);
+	elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("RESOURCE"),
+		GameResID(EGameResID::GOLD).getNum(), 0, layout.coin.x, layout.coin.y));
+	elements.push_back(std::make_shared<CLabel>(layout.price.x, layout.price.y, FONT_SMALL,
+		ETextAlignment::TOPLEFT, Colors::WHITE, std::to_string(price), 120));
+}
+
 /// The equipped Cart as a refill row. Buying the equipped Cart again buys its missing
 /// Stores through the ordinary validated purchase request.
 void addCartRefillRow(std::vector<std::shared_ptr<CIntObject>> & elements, const ShopRow & row,
@@ -77,7 +88,7 @@ void addCartRefillRow(std::vector<std::shared_ptr<CIntObject>> & elements, const
 	const int perStore = newHorizonsCartStores::refillGoldPerStore(&hero);
 	const std::string name = cart.getType()->getNameTranslated();
 
-	elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), cart.getType()->getIconIndex(),
+	elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), warMachineShopRow::iconFrame(*cart.getType()),
 		Rect(iconLeft, contentTop + 20, 52, 52)));
 	elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 12, FONT_MEDIUM, ETextAlignment::TOPLEFT,
 		Colors::YELLOW, name + " (equipped)", 392));
@@ -240,17 +251,14 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 			if(!artifact)
 				continue;
 
-			auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), offer.artifact.getNum(),
+			auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"), warMachineShopRow::iconFrame(*artifact),
 				Rect(iconLeft, contentTop + 20, 52, 52));
 			elements.push_back(icon);
 
 			const std::string machineName = artifact->getNameTranslated();
 			elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 12, FONT_MEDIUM,
 				ETextAlignment::TOPLEFT, Colors::YELLOW, machineName, 392));
-			elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("RESOURCE"),
-				GameResID(EGameResID::GOLD).getNum(), 0, labelLeft, contentTop + 42));
-			elements.push_back(std::make_shared<CLabel>(labelLeft + 28, contentTop + 44, FONT_SMALL,
-				ETextAlignment::TOPLEFT, Colors::WHITE, std::to_string(price), 120));
+			addOfferPrice(elements, labelLeft, contentTop, price);
 
 			const ArtifactID existingArtifact = hero ? hero->getReplacedWarMachine(offer.artifact) : ArtifactID::NONE;
 			const bool alreadyEquipped = existingArtifact.hasValue() && existingArtifact == offer.artifact;
@@ -260,7 +268,7 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 				: (!hero ? "No visiting hero" : (canAfford ? "Ready to buy" : "Not enough Gold"));
 			const ColorRGBA availabilityColor = alreadyEquipped ? Colors::YELLOW
 				: (hero && canAfford ? Colors::GREEN : Colors::WHITE);
-			elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + 68, FONT_TINY,
+			elements.push_back(std::make_shared<CLabel>(labelLeft, contentTop + warMachineShopRow::AVAILABILITY_TOP, FONT_TINY,
 				ETextAlignment::TOPLEFT, availabilityColor,
 				availability + (quote.usesHoarder ? " — Hoarder price" : ""), 300));
 

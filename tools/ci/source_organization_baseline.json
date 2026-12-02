@@ -23159,13 +23159,13 @@
     },
     "client/windows/CBlacksmithDialog.cpp::CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID hid, ArtifactID preferredArtifact): CWindowObject(BORDERED, ImagePath::builtin(\"newHorizonsOrdersBackground.png\"))#1": {
       "kind": "exception",
-      "lines": 145,
-      "rationale": "Delegates offered-item help to the hero-aware equipment formatter; the existing purchase quote, command and controls are retained. This record covers the measured current source only.\n\nCLAUDE-CART-STORES-20261201: Routes the equipped Cart refill row to the focused addCartRefillRow/cartRefillRowIndex helpers; the existing offer rows, quote and command are unchanged. Exact measured unit only; no future growth credit.",
-      "review": "CLAUDE-CART-STORES-20261201",
+      "lines": 142,
+      "rationale": "Draws each offer with its artifact's own icon frame through WarMachineShopRowLayout and moves the coin and price drawing into the focused addOfferPrice helper; the constructor shrinks from 145 to 142 lines. Purchase quote, command, controls and availability are unchanged. This exact record grants no future growth allowance.",
+      "review": "CLAUDE-BLACKSMITH-ICONS-20261202",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "7f999ad62d2ad4ec4e1a634ea9c5da8f9606d17296505a488348bd243cd7a912",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "sha256": "44402b4b7233af6285fef3860187970ad509a72f7e3090a3c729a9eab94041fc",
+      "previous_review": "CLAUDE-CART-STORES-20261201",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation."
     },
     "client/windows/CCastleInterface.cpp": {

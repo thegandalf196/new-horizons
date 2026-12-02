@@ -51,6 +51,11 @@ def geometry_checks(body: str) -> None:
 		for previous, current in zip(rows, rows[1:]):
 			require(previous[1] == current[0], f"{count} offer rows have a gap or overlap")
 
+	# Three offers plus a foreign equipped Cart's refill row give four 84 px rows. The drawn
+	# content (52 px icon at +20, tiny availability line at +68) still ends inside each row.
+	four_row_height = (shop_height - 16) // 4
+	require(max(20 + 52, 68 + 10) <= four_row_height, "four rows clip the icon or availability line")
+
 	# The help target occupies x=34..506 while the tactile buy control begins at x=535.
 	require(constants["iconLeft"] + 472 < constants["buyLeft"], "machine help area intercepts the buy button")
 	# The footer status bar ends before the close button's native position.
@@ -73,8 +78,15 @@ def check(source: str, header: str) -> None:
 		"classic single-offer fallback runs before the New Horizons branch")
 	require("const auto offers = town ? town->getWarMachineShopOffers()" in body,
 		"the panel does not read authoritative town shop offers")
-	require("const int visibleOfferCount = static_cast<int>(offers.size());" in body,
-		"the panel does not iterate every town offer")
+	require("const int visibleOfferCount = std::max(static_cast<int>(offers.size()), refillRow + 1);" in body,
+		"the panel does not iterate every town offer and the equipped Cart's refill row")
+	require("warMachineShopRow::iconFrame(*artifact)" in body and "warMachineShopRow::iconFrame(*cart.getType())" in source,
+		"shop rows must draw each machine's own artifact icon frame")
+	require(not re.search(r'builtin\("artifact"\),\s*\w+(\.artifact)?\.getNum\(\)', source),
+		"an artifact id is used as an artifact icon frame")
+	require("addOfferPrice(elements, labelLeft, contentTop, price);" in body
+		and "warMachineShopRow::priceLayout(labelLeft, contentTop)" in source,
+		"the price does not use the coin-aware row layout")
 	require("getPrice()" not in body, "the New Horizons panel substitutes base artifact prices")
 	require("baseCost[EGameResID::GOLD] = offer.price;" in body, "the quote ignores the effective town offer")
 	require("newHorizonsEstates::artifactPurchaseQuote(baseCost, hero)" in body, "the preview bypasses the authoritative Hoarder quote")

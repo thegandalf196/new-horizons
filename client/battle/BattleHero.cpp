@@ -252,7 +252,7 @@ void BattleHero::renderSupplyCart(Canvas & canvas)
 		{
 			const auto & path = cart->getBattleAnimation();
 			if(path.empty())
-				cartFrame = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ARTIFACT"), EImageBlitMode::COLORKEY)->getImage(5);
+				cartFrame = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("ARTIFACT"), EImageBlitMode::COLORKEY)->getImage(cart->getIconIndex());
 			else
 			{
 				auto prop = ENGINE->renderHandler().loadAnimation(path, EImageBlitMode::SIMPLE);

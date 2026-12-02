@@ -101,6 +101,7 @@ set(test_SRCS
 		client/CreatureDamagePresentationTest.cpp
 		client/LeadershipEfficiencyRowTest.cpp
 		client/SpellSchoolBadgeLayoutTest.cpp
+		client/WarMachineShopRowLayoutTest.cpp
 		client/CreatureAbilityGroupingTest.cpp
 		client/ShortcutSharedBindingTest.cpp
 		../client/gui/ShortcutHandler.cpp

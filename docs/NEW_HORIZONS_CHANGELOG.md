@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- The Blacksmith shows each faction Ammo Cart and First Aid Tent with its own
+  icon, and the Gold coin no longer covers the first digit of the price.
+
 - New hero portraits in the Heroes III style for Veyra (now a glowing wisp),
   Lacus, Orun, Kalt, Seth and Vulnavia, and a touched-up Fiur.
 
