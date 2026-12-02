@@ -41,6 +41,16 @@ registry. The GUI witnesses are an all-AI `--testmap` fight against neutrals and
 a human game watching an AI fight neutrals in sight: no crash and no "still
 listed" line.
 
+A repaint that `CIntObject::redraw()` defers from the network thread is drawn at
+the next frame only while its widget is still active (`takeDrawable`). Retiring a
+battle without a result window (spectator, replay) pops its window, which stays
+parked in `disposed` until the frame ends, and releases the `BattleInterface` at
+once. An all-AI `--testmap` fight in view once crashed the next frame (exit 139)
+painting the queue's `StackBox`, which read the released interface in
+`getHoveredStacksUnitIds`. `nhWindowSceneRedrawTest` covers the parked repaint.
+The GUI witness is an all-AI `--testmap` hero battle on screen ending without a
+crash and the adventure map continuing.
+
 Generated user Maps must remain refreshable after initialization and resolve through the core resource origin before map/header loading, without losing user-map override precedence. Retain `GeneratedMapCreatedAfterInitializationIsRefreshable` and `LateGeneratedUserMapHasCoreOriginAndLoadsHeader`; these filesystem fixtures do not establish rendered Battle Only Begin acceptance.
 
 ## Gameplay and forecast integrity

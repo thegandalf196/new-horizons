@@ -78,6 +78,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the attacker retreats as if it had chosen to. From the 25th such round the
   combat log counts down the rounds that remain. Two stacks whose First Aid
   Tents healed every blow could otherwise fight forever.
+- Watching a battle between computer players no longer crashes the game the
+  moment the battle ends.
 
 ## 0.94.0-beta.11
 

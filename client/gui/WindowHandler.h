@@ -49,6 +49,17 @@ public:
 		return result;
 	}
 
+	/// The pending objects that may still paint. A repaint is queued only for an active object,
+	/// but its window can be popped before the frame: the window is deactivated and parked until
+	/// the frame ends, and whatever its widgets draw from (a battle's interface) may already be
+	/// released. Re-checking at draw time keeps the deferred path to redraw()'s own rule.
+	std::vector<Object *> takeDrawable()
+	{
+		auto result = takePending();
+		result.erase(std::remove_if(result.begin(), result.end(), [](const Object * object) { return !object->isActive(); }), result.end());
+		return result;
+	}
+
 	void requestFullRedraw() { fullRedraw = true; }
 	bool fullRedrawRequested() const { return fullRedraw; }
 	void finishFrame() { fullRedraw = false; }
@@ -98,7 +109,7 @@ public:
 	/// Drops a pending repaint, so that a destroyed object is never drawn
 	void cancelRedraw(CIntObject * object);
 
-	/// Repaints everything deferred by requestRedraw(). Runs on the rendering thread.
+	/// Repaints what requestRedraw() deferred and is still active. Runs on the rendering thread.
 	void processPendingRedraws();
 
 	/// update only top windows and draw background from buffer, sets a flag, method gets called at the end of the rendering
