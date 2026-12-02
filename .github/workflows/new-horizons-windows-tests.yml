@@ -27,6 +27,8 @@ on:
       - tools/ci/run_gtest_batches.py
       - tools/ci/seed_windows_conan_sources.sh
       - tools/ci/verify_vendored_dependencies.py
+      - tools/ci/conan_stable_deploy.py
+      - tools/ci/windows_test_cache.py
       - CMakeLists.txt
       - CMakePresets.json
       - conanfile.py
@@ -34,6 +36,8 @@ on:
 
 permissions:
   contents: read
+  # Reads earlier runs' compiler-cache artifacts (see tools/ci/windows_test_cache.py).
+  actions: read
 
 # A running build finishes; newer pushes replace the one waiting run, so beta
 # pushes during a long build still get a complete result.
@@ -57,6 +61,10 @@ jobs:
         nhBattleMovementSolverTest nhBattleMovementCompilationTest nhPresentedCanvasStateTest
         nhMapCacheBandsTest nhAerialSupremacyPresentationTest nhReleaseUpdatePolicyTest
         nhReleaseUpdateTransportCancelled nhNativeMapImportTest
+      # Compiler cache handed from run to run as an artifact; never evicted mid-build.
+      WARM_CACHE_ARTIFACT: nh-windows-test-cache-v1
+      SCCACHE_CACHE_SIZE: 12G
+      SCCACHE_IDLE_TIMEOUT: '0'
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
       SDL_VIDEO_DRIVER: dummy
@@ -79,7 +87,8 @@ jobs:
       - name: Verify preserved dependency recipes without upstream lookup
         run: python tools/ci/verify_vendored_dependencies.py
 
-      - name: Install upstream MSVC v142 toolset
+      - name: Start installing upstream MSVC v142 toolset
+        # Runs alongside the Conan steps; "Finish installing" waits for it.
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -87,9 +96,10 @@ jobs:
           $version = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationVersion
           "MSBUILD_VS_VERSION=$(($version -split '\.')[0])" >> $env:GITHUB_ENV
           $installation = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+          "VS_INSTALLATION=$installation" >> $env:GITHUB_ENV
           $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
-          $process = Start-Process -FilePath $installer -ArgumentList @('modify', '--installPath', "`"$installation`"", '--add', 'Microsoft.VisualStudio.Component.VC.v142.x86.x64', '--quiet', '--norestart') -Wait -PassThru
-          if ($process.ExitCode -notin @(0, 3010)) { throw "VS installer failed: $($process.ExitCode)" }
+          $process = Start-Process -FilePath $installer -ArgumentList @('modify', '--installPath', "`"$installation`"", '--add', 'Microsoft.VisualStudio.Component.VC.v142.x86.x64', '--quiet', '--norestart') -PassThru
+          "VS_INSTALLER_PID=$($process.Id)" >> $env:GITHUB_ENV
 
       - name: Restore upstream Conan binary cache
         run: |
@@ -107,23 +117,49 @@ jobs:
           SDL_IMAGE_SOURCE_BYTES: 11123077
         run: bash tools/ci/seed_windows_conan_sources.sh sdl_image
 
-      - name: Restore Debug dependency binaries
-        id: debug-deps
-        uses: actions/cache/restore@v4
+      - name: Choose earlier runs to warm the compiler cache
+        id: warm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python tools/ci/windows_test_cache.py select --repository "$GITHUB_REPOSITORY"
+          --name "$WARM_CACHE_ARTIFACT" --sha "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --run-id "$GITHUB_RUN_ID"
+
+      # The secondary (older-branch) cache first, so the primary one wins any overlap.
+      - name: Restore the secondary compiler cache
+        if: steps.warm.outputs.secondary != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
         with:
-          path: ${{ runner.temp }}/nh-windows-test-conan.tgz
-          # The workflow is hashed too because it holds the Conan install settings.
-          key: nh-windows-tests-conan-debug-v2-6772d2e9-${{ hashFiles('.github/workflows/new-horizons-windows-tests.yml', 'conanfile.py', 'dependencies/conanfile.py', 'dependencies/luajit_version', 'dependencies/conan_profiles/**', 'tools/conan/sdl_image/**') }}
+          name: ${{ env.WARM_CACHE_ARTIFACT }}
+          path: ${{ runner.temp }}/nh-warm
+          run-id: ${{ steps.warm.outputs.secondary }}
+          github-token: ${{ github.token }}
+
+      - name: Restore the primary compiler cache
+        if: steps.warm.outputs.primary != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.WARM_CACHE_ARTIFACT }}
+          path: ${{ runner.temp }}/nh-warm
+          run-id: ${{ steps.warm.outputs.primary }}
+          github-token: ${{ github.token }}
 
       - name: Resolve Debug dependencies
         env:
-          DEBUG_DEPS_ARCHIVE: ${{ runner.temp }}/nh-windows-test-conan.tgz
-          DEBUG_DEPS_HIT: ${{ steps.debug-deps.outputs.cache-hit }}
+          WARM_ROOT: ${{ runner.temp }}/nh-warm
+          # The workflow is hashed too because it holds the Conan install settings.
+          DEBUG_DEPS_KEY: nh-windows-tests-conan-debug-v3-6772d2e9-${{ hashFiles('.github/workflows/new-horizons-windows-tests.yml', 'conanfile.py', 'dependencies/conanfile.py', 'dependencies/luajit_version', 'dependencies/conan_profiles/**', 'tools/conan/sdl_image/**', 'tools/ci/conan_stable_deploy.py') }}
         run: |
           set -euo pipefail
-          if [[ "$DEBUG_DEPS_HIT" == true ]]; then
-            conan cache restore "$DEBUG_DEPS_ARCHIVE"
+          deps="$WARM_ROOT/conan-debug"
+          mkdir -p "$deps"
+          hit=false
+          if [[ -f "$deps/key" && "$(cat "$deps/key")" == "$DEBUG_DEPS_KEY" && -f "$deps/archive.tgz" ]]; then
+            conan cache restore "$deps/archive.tgz" && hit=true
           fi
+          echo "Debug dependency binaries restored: $hit"
           conan profile detect
           conan export tools/conan/sdl_image --version=3.4.4 --user=newhorizons --channel=patched
           # Checked iterators change the layout of standard containers, so every
@@ -141,33 +177,54 @@ jobs:
             -s '&:compiler.runtime_type=Debug' -s 'boost/*:compiler.runtime_type=Debug' \
             -s 'onetbb/*:compiler.runtime_type=Debug' \
             -o '&:target_pre_windows10=True' -o '&:with_onnxruntime=False' -o '&:with_discord_presence=False' \
+            --deployer=tools/ci/conan_stable_deploy.py \
             --format=json > conan-test-graph.json
-          if [[ "$DEBUG_DEPS_HIT" != true ]]; then
+          if [[ "$hit" != true ]]; then
             # Keep only the binaries built here; a failed archive only skips the cache.
+            rm -f "$deps/key" "$deps/archive.tgz"
             conan list --graph=conan-test-graph.json --graph-binaries=build --format=json > conan-built.json
-            conan cache save --list=conan-built.json --no-source --file="$DEBUG_DEPS_ARCHIVE" \
-              || echo '::warning::Debug dependency binaries were not archived for the cache'
+            if conan cache save --list=conan-built.json --no-source --file="$deps/archive.tgz"; then
+              printf '%s' "$DEBUG_DEPS_KEY" > "$deps/key"
+            else
+              echo '::warning::Debug dependency binaries were not archived for the next run'
+            fi
           fi
 
-      - name: Save Debug dependency binaries
-        if: always() && steps.debug-deps.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/nh-windows-test-conan.tgz
-          key: ${{ steps.debug-deps.outputs.cache-primary-key }}
+      - name: Finish installing upstream MSVC v142 toolset
+        shell: pwsh
+        # Waits for the background installer, then repeats the idempotent
+        # request in the foreground, which also reports any failure.
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $background = Get-Process -Id $env:VS_INSTALLER_PID -ErrorAction SilentlyContinue
+          if ($background) { $background | Wait-Process -Timeout 1200 }
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+          $process = Start-Process -FilePath $installer -ArgumentList @('modify', '--installPath', "`"$env:VS_INSTALLATION`"", '--add', 'Microsoft.VisualStudio.Component.VC.v142.x86.x64', '--quiet', '--norestart') -Wait -PassThru
+          if ($process.ExitCode -notin @(0, 3010)) { throw "VS installer failed: $($process.ExitCode)" }
 
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1, upstream; no private-repository subscription gate
         with:
           arch: x64
           toolset: '14.29'
 
-      - name: Cache compiler outputs between test runs
-        uses: hendrikmuhs/ccache-action@5ebbd400eff9e74630f759d94ddd7b6c26299639 # v1, upstream
-        with:
-          variant: sccache
-          key: new-horizons-msvc-x64-v142-tests-debug
-          create-symlink: false
-          max-size: 3G
+      - name: Install sccache and mark the cache entries restored so far
+        env:
+          SCCACHE_VERSION: v0.10.0
+          SCCACHE_SHA256: 0d499d0f73fa575f805df014af6ece49b840195fb7de0c552230899d77186ceb
+        run: |
+          set -euo pipefail
+          name="sccache-$SCCACHE_VERSION-x86_64-pc-windows-msvc"
+          temp=$(cygpath -u "$RUNNER_TEMP")
+          curl --fail --location --retry 3 --output "$temp/$name.tar.gz" \
+            "https://github.com/mozilla/sccache/releases/download/$SCCACHE_VERSION/$name.tar.gz"
+          echo "$SCCACHE_SHA256  $temp/$name.tar.gz" | sha256sum --check
+          tar -xzf "$temp/$name.tar.gz" -C "$temp"
+          cygpath -w "$temp/$name" >> "$GITHUB_PATH"
+          mkdir -p "$temp/nh-warm/sccache"
+          echo "SCCACHE_DIR=$(cygpath -w "$temp/nh-warm/sccache")" >> "$GITHUB_ENV"
+          echo "Restored cache entries: $(find "$temp/nh-warm/sccache" -type f | wc -l)"
+          # Entries older than this mark were neither read nor written by this run.
+          sleep 2; touch "$temp/nh-warm-mark"; sleep 2
 
       - name: Configure Debug test build
         id: configure
@@ -250,11 +307,24 @@ jobs:
             --log "$LOG_ROOT/vcmitest-no-data.log" --title 'vcmitest without original data' \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Stop the compiler cache server before the cache is saved
-        if: always()
-        # A cancelled or failed compile can leave sccache writing; its archive
-        # then fails with "file changed as we read it".
-        run: sccache --stop-server || true
+      - name: Stop the compiler cache and keep only this run's entries
+        id: trim
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        # Stopping first also ends any write still in progress.
+        run: |
+          sccache --stop-server || true
+          python tools/ci/windows_test_cache.py trim "$SCCACHE_DIR" "$RUNNER_TEMP/nh-warm-mark"
+
+      - name: Hand the compiler cache to the next run
+        if: ${{ !cancelled() && steps.trim.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.WARM_CACHE_ARTIFACT }}
+          path: ${{ runner.temp }}/nh-warm
+          # sccache entries are compressed already.
+          compression-level: 0
+          retention-days: ${{ github.ref == 'refs/heads/beta' && 5 || 2 }}
+          if-no-files-found: ignore
 
       - name: Retain test logs and Ninja timings, including failures
         if: always()
