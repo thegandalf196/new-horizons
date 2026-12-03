@@ -5842,34 +5842,42 @@
           "symbol": "ResourceSet::ResourceSet & operator=(const TResource &rhs)#1"
         },
         {
-          "end": 198,
+          "symbol": "ResourceSet::void swap(ResourceSet & other) noexcept#1",
           "start": 191,
+          "end": 191
+        },
+        {
+          "end": 200,
+          "start": 193,
           "symbol": "ResourceSet::ResourceSet& operator=(const ResourceSet& rhs)#1"
         },
         {
-          "end": 206,
-          "start": 200,
+          "end": 208,
+          "start": 202,
           "symbol": "ResourceSet::ResourceSet operator-() const#1"
         },
         {
-          "end": 214,
-          "start": 208,
+          "end": 216,
+          "start": 210,
           "symbol": "ResourceSet::ResourceSet multipliedBy(double factor) const#1"
         },
         {
-          "end": 219,
-          "start": 216,
+          "end": 221,
+          "start": 218,
           "symbol": "ResourceSet::bool operator==(const ResourceSet &rhs) const#1"
         },
         {
-          "end": 224,
-          "start": 221,
+          "end": 226,
+          "start": 223,
           "symbol": "ResourceSet::void serialize(Handler &h)#1"
         }
       ],
-      "rationale": "Three function-like operator-generation macro definitions scalarOperator36\u201344/vectorOperator46\u201354/twoOperands56\u201361 measured in full, not expanded duplicate functions at invocation sites63\u201374. Eighteen explicit member bodies87\u201391/93\u2013100/102\u2013106/108\u2013115/117\u2013124/127\u2013130/132\u2013135/137\u2013140/142\u2013145/147\u2013150/153\u2013161/164\u2013181/183\u2013189/191\u2013198/200\u2013206/208\u2013214/216\u2013219/221\u2013224. All fallback/loop branches read; declarations and aggregate defaults do not count.",
-      "review": "IR-MANUAL-BATCH6-fd2cb4d2-20261015",
-      "sha256": "6fca1f4d9d2a0f59dbc4db9191f6aacd3c7111d5526033cfc7fc5fdab7ed8210"
+      "rationale": "Complete exact inventory of 3 function-like operator macros and 19 explicit member bodies. All 21 preceding measured bodies are byte-identical after line remapping. The only new callable is the one-line noexcept container swap at line191. Macro invocations63-74 are covered by their full macro definitions36-44/46-54/56-61. All other methods, including nested nziterator methods, are bodyless declarations.",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "sha256": "4d77f83ada05f2c8441db2380642fa0d17064adef8f0e21958788554518fe51a",
+      "previous_review": "IR-MANUAL-BATCH6-fd2cb4d2-20261015",
+      "review_status": "INDEPENDENT_EXACT_CALLABLE_COVERAGE_REVIEWED_RUNTIME_SEPARATE",
+      "review_scope": "Exact manual header coverage and mechanical registry organization only. Native/rendered acceptance and unrelated source organization are separate."
     },
     "lib/battle/AccessibilityInfo.h": {
       "functions": [],
@@ -8319,10 +8327,10 @@
       "sha256": "264a8336fb9abf4b904e0bb331610da5cd1cc5ace7277317cd3b407cc6f8c83f"
     },
     "lib/mapObjects/CGHeroInstance.h": {
-      "sha256": "8055f009b68f5cbfa8e53054b7b159e8da97c58d98c0057dbc03da8ec0a9281f",
-      "review": "2026-12-02 Quartermaster landing review",
-      "previous_review": "IR-CONFLUX-20261127",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
+      "sha256": "4c835b575c992211bff9480d26accbce70f2ce1ad3fbf98db84e76309e040a25",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Complete exact inventory of 82 callable bodies including nested lambdas. Every recorded body is byte-identical to the b7feef9985 baseline after line remapping. The delta adds only caravan friendship or bodyless entry-point/projection declarations. Aggregate defaults and conditional inheritance are not callable implementations. No callable was added or removed.",
       "functions": [
         {
           "symbol": "CGHeroPlaceholder::void serialize(Handler &h)#1",
@@ -8331,410 +8339,412 @@
         },
         {
           "symbol": "CGHeroInstance::IGameInfoCallback * getCallback() const final#1",
-          "start": 116,
-          "end": 116
+          "start": 117,
+          "end": 117
         },
         {
           "symbol": "CGHeroInstance::Patrol::void serialize(Handler &h)#1",
-          "start": 153,
-          "end": 158
+          "start": 154,
+          "end": 159
         },
         {
           "symbol": "CGHeroInstance::inline bool isInitialized() const#1",
-          "start": 161,
-          "end": 164
+          "start": 162,
+          "end": 165
         },
         {
           "symbol": "CGHeroInstance::bool areSpellPointsInitialized() const#1",
-          "start": 170,
-          "end": 170
+          "start": 171,
+          "end": 171
         },
         {
           "symbol": "CGHeroInstance::EPathfindingLayer getProtectedAdventureFlightLayer() const#1",
-          "start": 256,
-          "end": 256
+          "start": 257,
+          "end": 257
         },
         {
           "symbol": "CGHeroInstance::const JsonNode & getPrimaryGrowthRules() const#1",
-          "start": 293,
-          "end": 293
+          "start": 294,
+          "end": 294
         },
         {
           "symbol": "CGHeroInstance::const JsonNode & getCapabilityRules() const#1",
-          "start": 311,
-          "end": 311
+          "start": 313,
+          "end": 313
         },
         {
           "symbol": "CGHeroInstance::std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedCapabilityRules() const#1",
-          "start": 312,
-          "end": 312
+          "start": 314,
+          "end": 314
         },
         {
           "symbol": "CGHeroInstance::const nativeRules::CompiledCapabilityRules * compiledCapabilities() const#1",
-          "start": 313,
-          "end": 316
+          "start": 315,
+          "end": 318
         },
         {
           "symbol": "CGHeroInstance::const nativeRules::CompiledDevelopmentRules * compiledDevelopment() const#1",
-          "start": 317,
-          "end": 321
+          "start": 319,
+          "end": 323
         },
         {
           "symbol": "CGHeroInstance::const nativeRules::CompiledMasteryRules * compiledMastery() const#1",
-          "start": 322,
-          "end": 322
+          "start": 324,
+          "end": 324
         },
         {
           "symbol": "CGHeroInstance::const nativeRules::CompiledLeadershipRules * compiledLeadership() const#1",
-          "start": 323,
-          "end": 327
+          "start": 325,
+          "end": 329
         },
         {
           "symbol": "CGHeroInstance::const newHorizonsHeroes::CommandState & getCommandState() const#1",
-          "start": 333,
-          "end": 333
+          "start": 335,
+          "end": 335
         },
         {
           "symbol": "CGHeroInstance::bool hasPendingCommandLevelEvent() const#1",
-          "start": 344,
-          "end": 344
+          "start": 346,
+          "end": 346
         },
         {
           "symbol": "CGHeroInstance::const newHorizonsHeroes::MasteryState & getMasteryState() const#1",
-          "start": 350,
-          "end": 350
-        },
-        {
-          "symbol": "CGHeroInstance::const newHorizonsHeroes::PerkState & getPerkState() const#1",
-          "start": 351,
-          "end": 351
-        },
-        {
-          "symbol": "CGHeroInstance::const nativeRules::PreparedPilotPerks * getPreparedPilotPerks() const#1",
           "start": 352,
           "end": 352
         },
         {
-          "symbol": "CGHeroInstance::const nativeRules::PreparedPilotCreature * getPreparedCreatureMechanics() const#1",
+          "symbol": "CGHeroInstance::const newHorizonsHeroes::PerkState & getPerkState() const#1",
           "start": 353,
           "end": 353
         },
         {
+          "symbol": "CGHeroInstance::const nativeRules::PreparedPilotPerks * getPreparedPilotPerks() const#1",
+          "start": 354,
+          "end": 354
+        },
+        {
+          "symbol": "CGHeroInstance::const nativeRules::PreparedPilotCreature * getPreparedCreatureMechanics() const#1",
+          "start": 355,
+          "end": 355
+        },
+        {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsInvestorDailyGold() const#1",
-          "start": 358,
-          "end": 358
+          "start": 360,
+          "end": 360
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsInvestorDailyGold(int32_t value)#1",
-          "start": 359,
-          "end": 366
-        },
-        {
-          "symbol": "CGHeroInstance::const DemonicReserve & getDemonicReserve() const#1",
-          "start": 368,
+          "start": 361,
           "end": 368
         },
         {
+          "symbol": "CGHeroInstance::const DemonicReserve & getDemonicReserve() const#1",
+          "start": 370,
+          "end": 370
+        },
+        {
           "symbol": "CGHeroInstance::TQuantity getDemonicReserveCount(CreatureID creature) const#1",
-          "start": 369,
-          "end": 373
-        },
-        {
-          "symbol": "CGHeroInstance::void setDemonicReserve(DemonicReserve value)#1",
-          "start": 374,
-          "end": 374
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasNewHorizonsAdventureSpellCastToday() const#1",
-          "start": 375,
+          "start": 371,
           "end": 375
         },
         {
-          "symbol": "CGHeroInstance::void setNewHorizonsAdventureSpellCastToday(bool value)#1",
+          "symbol": "CGHeroInstance::void setDemonicReserve(DemonicReserve value)#1",
           "start": 376,
           "end": 376
         },
         {
-          "symbol": "CGHeroInstance::void resetNewHorizonsAdventureSpellCastToday()#1",
+          "symbol": "CGHeroInstance::bool hasNewHorizonsAdventureSpellCastToday() const#1",
           "start": 377,
           "end": 377
         },
         {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsCastleGateToday(int32_t day) const#1",
+          "symbol": "CGHeroInstance::void setNewHorizonsAdventureSpellCastToday(bool value)#1",
           "start": 378,
           "end": 378
         },
         {
-          "symbol": "CGHeroInstance::void markNewHorizonsCastleGateUsed(int32_t day)#1",
+          "symbol": "CGHeroInstance::void resetNewHorizonsAdventureSpellCastToday()#1",
           "start": 379,
           "end": 379
         },
         {
-          "symbol": "CGHeroInstance::int32_t getTrainingDrillLastWeek() const#1",
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsCastleGateToday(int32_t day) const#1",
           "start": 380,
           "end": 380
         },
         {
-          "symbol": "CGHeroInstance::void setTrainingDrillLastWeek(int32_t week)#1",
+          "symbol": "CGHeroInstance::void markNewHorizonsCastleGateUsed(int32_t day)#1",
           "start": 381,
-          "end": 386
+          "end": 381
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getTrainingDrillLastWeek() const#1",
+          "start": 382,
+          "end": 382
+        },
+        {
+          "symbol": "CGHeroInstance::void setTrainingDrillLastWeek(int32_t week)#1",
+          "start": 383,
+          "end": 388
         },
         {
           "symbol": "CGHeroInstance::void validateRecruitmentTrainingSerialization(bool supported, bool cohortsSupported = true) const#1",
-          "start": 387,
-          "end": 392
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsPursuitMarchLastUseDay() const#1",
-          "start": 393,
-          "end": 393
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsPursuitMarchToday(int32_t day) const#1",
-          "start": 394,
+          "start": 389,
           "end": 394
         },
         {
-          "symbol": "CGHeroInstance::void setNewHorizonsPursuitMarchLastUseDay(int32_t day)#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsPursuitMarchLastUseDay() const#1",
           "start": 395,
-          "end": 400
+          "end": 395
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsForcedMarchLastUseDay() const#1",
-          "start": 401,
-          "end": 401
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsPursuitMarchToday(int32_t day) const#1",
+          "start": 396,
+          "end": 396
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsForcedMarchPenaltyDay() const#1",
-          "start": 402,
+          "symbol": "CGHeroInstance::void setNewHorizonsPursuitMarchLastUseDay(int32_t day)#1",
+          "start": 397,
           "end": 402
         },
         {
-          "symbol": "CGHeroInstance::void setNewHorizonsForcedMarchState(int32_t lastUseDay, int32_t penaltyDay)#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsForcedMarchLastUseDay() const#1",
           "start": 403,
-          "end": 409
+          "end": 403
         },
         {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsMuster(int32_t week) const#1",
-          "start": 410,
-          "end": 410
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsForcedMarchPenaltyDay() const#1",
+          "start": 404,
+          "end": 404
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterLastWeek() const#1",
-          "start": 411,
+          "symbol": "CGHeroInstance::void setNewHorizonsForcedMarchState(int32_t lastUseDay, int32_t penaltyDay)#1",
+          "start": 405,
           "end": 411
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterUsesThisWeek(int32_t week) const#1",
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsMuster(int32_t week) const#1",
           "start": 412,
-          "end": 415
+          "end": 412
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterLastWeek() const#1",
+          "start": 413,
+          "end": 413
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsMusterUsesThisWeek(int32_t week) const#1",
+          "start": 414,
+          "end": 417
         },
         {
           "symbol": "CGHeroInstance::void markNewHorizonsMusterUsed(int32_t week, int32_t usesThisWeek = 1)#1",
-          "start": 416,
-          "end": 426
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsLearningMentorLastWeek() const#1",
-          "start": 427,
-          "end": 427
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsLegendaryReputationLastMonth() const#1",
-          "start": 428,
+          "start": 418,
           "end": 428
         },
         {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsLearningMentorLastWeek() const#1",
+          "start": 429,
+          "end": 429
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsLegendaryReputationLastMonth() const#1",
+          "start": 430,
+          "end": 430
+        },
+        {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsRecruitersContactsLastWeek() const#1",
-          "start": 432,
-          "end": 432
+          "start": 434,
+          "end": 434
         },
         {
           "symbol": "CGHeroInstance::const std::set<ObjectInstanceID> & getNewHorizonsSageGuildVisits() const#1",
-          "start": 435,
-          "end": 435
+          "start": 437,
+          "end": 437
         },
         {
           "symbol": "CGHeroInstance::int64_t getNewHorizonsLastAcceptedCombatDay() const#1",
-          "start": 438,
-          "end": 438
+          "start": 440,
+          "end": 440
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsLastAcceptedCombatDay(int64_t day)#1",
-          "start": 439,
-          "end": 444
+          "start": 441,
+          "end": 446
         },
         {
           "symbol": "CGHeroInstance::void validateRecoverySpecialtyStateSerialization(bool supported) const#1",
-          "start": 445,
-          "end": 451
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsScholarWeek() const#1",
-          "start": 452,
-          "end": 452
-        },
-        {
-          "symbol": "CGHeroInstance::const std::vector<ObjectInstanceID> & getNewHorizonsScholarPartners() const#1",
-          "start": 453,
+          "start": 447,
           "end": 453
         },
         {
-          "symbol": "CGHeroInstance::void validateNewHorizonsScholarSerialization(bool supported) const#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsScholarWeek() const#1",
+          "start": 454,
+          "end": 454
+        },
+        {
+          "symbol": "CGHeroInstance::const std::vector<ObjectInstanceID> & getNewHorizonsScholarPartners() const#1",
           "start": 455,
-          "end": 461
+          "end": 455
+        },
+        {
+          "symbol": "CGHeroInstance::void validateNewHorizonsScholarSerialization(bool supported) const#1",
+          "start": 457,
+          "end": 463
         },
         {
           "symbol": "CGHeroInstance::bool hasUsedNewHorizonsLearningMentor(int32_t week) const#1",
-          "start": 468,
-          "end": 468
-        },
-        {
-          "symbol": "CGHeroInstance::const LearningMentorRecipients & getNewHorizonsLearningMentorRecipients() const#1",
           "start": 470,
           "end": 470
         },
         {
+          "symbol": "CGHeroInstance::const LearningMentorRecipients & getNewHorizonsLearningMentorRecipients() const#1",
+          "start": 472,
+          "end": 472
+        },
+        {
           "symbol": "CGHeroInstance::void markNewHorizonsLearningMentorUsed(int32_t week)#1",
-          "start": 474,
-          "end": 477
+          "start": 476,
+          "end": 479
         },
         {
           "symbol": "CGHeroInstance::int32_t getNewHorizonsLandSurveyorLastWeek() const#1",
-          "start": 482,
-          "end": 482
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsHoarderLastWeek() const#1",
-          "start": 483,
-          "end": 483
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getBattleTestedSpellPower() const#1",
           "start": 484,
           "end": 484
         },
         {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsHoarderLastWeek() const#1",
+          "start": 485,
+          "end": 485
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getBattleTestedSpellPower() const#1",
+          "start": 486,
+          "end": 486
+        },
+        {
           "symbol": "CGHeroInstance::void serializeBattleTestedProgression(Handler & h)#1",
-          "start": 487,
-          "end": 500
-        },
-        {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsLandSurveyor(int32_t week) const#1",
-          "start": 501,
-          "end": 501
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsProspectorLastWeek() const#1",
-          "start": 502,
+          "start": 489,
           "end": 502
         },
         {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsProspector(int32_t week) const#1",
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsLandSurveyor(int32_t week) const#1",
           "start": 503,
           "end": 503
         },
         {
-          "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsMagnateLastTown() const#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsProspectorLastWeek() const#1",
           "start": 504,
           "end": 504
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsMagnateVisitWeek() const#1",
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsProspector(int32_t week) const#1",
           "start": 505,
           "end": 505
         },
         {
-          "symbol": "CGHeroInstance::void recordNewHorizonsMagnateTownVisit(ObjectInstanceID town, int32_t week)#1",
+          "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsMagnateLastTown() const#1",
           "start": 506,
-          "end": 512
+          "end": 506
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsMagnateVisitWeek() const#1",
+          "start": 507,
+          "end": 507
+        },
+        {
+          "symbol": "CGHeroInstance::void recordNewHorizonsMagnateTownVisit(ObjectInstanceID town, int32_t week)#1",
+          "start": 508,
+          "end": 514
         },
         {
           "symbol": "CGHeroInstance::void validateNewHorizonsMagnateSerialization(bool supported) const#1",
-          "start": 513,
-          "end": 520
-        },
-        {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsPeacemakerLastWeek() const#1",
-          "start": 521,
-          "end": 521
-        },
-        {
-          "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsPacifiedCreatureId() const#1",
-          "start": 522,
+          "start": 515,
           "end": 522
         },
         {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsPeacemaker(int32_t week) const#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsPeacemakerLastWeek() const#1",
           "start": 523,
           "end": 523
         },
         {
-          "symbol": "CGHeroInstance::bool isNewHorizonsCreaturePacified(ObjectInstanceID creatureId, int32_t week) const#1",
+          "symbol": "CGHeroInstance::ObjectInstanceID getNewHorizonsPacifiedCreatureId() const#1",
           "start": 524,
-          "end": 530
+          "end": 524
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsTributeLastWeek() const#1",
-          "start": 531,
-          "end": 531
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsPeacemaker(int32_t week) const#1",
+          "start": 525,
+          "end": 525
         },
         {
-          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsTribute(int32_t week) const#1",
-          "start": 532,
+          "symbol": "CGHeroInstance::bool isNewHorizonsCreaturePacified(ObjectInstanceID creatureId, int32_t week) const#1",
+          "start": 526,
           "end": 532
         },
         {
-          "symbol": "CGHeroInstance::int32_t getNewHorizonsRecruitmentPactExpiryDay() const#1",
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsTributeLastWeek() const#1",
           "start": 533,
           "end": 533
         },
         {
-          "symbol": "CGHeroInstance::bool hasNewHorizonsRecruitmentPact(int32_t currentDay) const#1",
+          "symbol": "CGHeroInstance::bool hasUsedNewHorizonsTribute(int32_t week) const#1",
           "start": 534,
-          "end": 539
+          "end": 534
+        },
+        {
+          "symbol": "CGHeroInstance::int32_t getNewHorizonsRecruitmentPactExpiryDay() const#1",
+          "start": 535,
+          "end": 535
+        },
+        {
+          "symbol": "CGHeroInstance::bool hasNewHorizonsRecruitmentPact(int32_t currentDay) const#1",
+          "start": 536,
+          "end": 541
         },
         {
           "symbol": "CGHeroInstance::void setNewHorizonsDiplomacyState(int32_t peacemakerLastWeek, ObjectInstanceID pacifiedCreatureId, int32_t tributeLastWeek, int32_t pactExpiryDay = -1)#1",
-          "start": 540,
-          "end": 549
+          "start": 542,
+          "end": 551
         },
         {
           "symbol": "CGHeroInstance::bool isPrimaryRatingNode() const override#1",
-          "start": 574,
-          "end": 574
+          "start": 576,
+          "end": 576
         },
         {
           "symbol": "CGHeroInstance::bool requestsDefaultStartingEquipment() const#1",
-          "start": 657,
-          "end": 657
+          "start": 659,
+          "end": 659
         },
         {
           "symbol": "CGHeroInstance::static bool isValidNewHorizonsDiplomacyState(int32_t peacemakerLastWeek, ObjectInstanceID pacifiedCreatureId, int32_t tributeLastWeek, int32_t pactExpiryDay = -1)#1",
-          "start": 802,
-          "end": 808
+          "start": 805,
+          "end": 811
         },
         {
           "symbol": "CGHeroInstance::static bool isValidNewHorizonsForcedMarchState(int32_t lastUseDay, int32_t penaltyDay)#1",
-          "start": 809,
-          "end": 813
+          "start": 812,
+          "end": 816
         },
         {
           "symbol": "CGHeroInstance::void serialize(Handler &h)#1",
-          "start": 821,
-          "end": 1291
+          "start": 824,
+          "end": 1294
         },
         {
           "symbol": "CGHeroInstance::serialize(Handler &h)::[&h](auto version)#1",
-          "start": 833,
-          "end": 833
+          "start": 836,
+          "end": 836
         },
         {
           "symbol": "CGHeroInstance::serialize(Handler &h)::[&h](auto version)#2",
-          "start": 1288,
-          "end": 1288
+          "start": 1291,
+          "end": 1291
         }
-      ]
+      ],
+      "review_status": "INDEPENDENT_EXACT_CALLABLE_COVERAGE_REVIEWED_RUNTIME_SEPARATE",
+      "review_scope": "Exact manual header coverage and mechanical registry organization only. Native/rendered acceptance and unrelated source organization are separate."
     },
     "lib/mapping/MapReaderH3M.h": {
       "functions": [],
@@ -11190,34 +11200,37 @@
     "server/CGameHandler.h": {
       "functions": [
         {
-          "end": 107,
-          "start": 107,
+          "end": 108,
+          "start": 108,
           "symbol": "CGameHandler::const CGameState & gameState() const#1"
         },
         {
-          "end": 347,
-          "start": 316,
+          "end": 350,
+          "start": 319,
           "symbol": "CGameHandler::void serialize(Handler &h)#1"
         }
       ],
-      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments. Bonus serialize, when present, additionally has its explicitly reviewed pre-prefix precise-damage guard. No added inline callable; all spans are remapped.",
-      "review": "IR-CONFLUX-20261127",
-      "review_scope": "Complete callable measurement proposal only; not compiler, gameplay, native, rendered or publication acceptance.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "3a18eff9aed5dbd9c56493b03e4d97967a467e59af48793e7202d78bf6792544",
-      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127"
+      "rationale": "Complete exact inventory of 2 callable bodies including nested lambdas. Every recorded body is byte-identical to the b7feef9985 baseline after line remapping. The delta adds only caravan friendship or bodyless entry-point/projection declarations. Aggregate defaults and conditional inheritance are not callable implementations. No callable was added or removed.",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "review_scope": "Exact manual header coverage and mechanical registry organization only. Native/rendered acceptance and unrelated source organization are separate.",
+      "review_status": "INDEPENDENT_EXACT_CALLABLE_COVERAGE_REVIEWED_RUNTIME_SEPARATE",
+      "sha256": "1799022a8e78ac038f9172821cc2637dae3c73f867811bbff51c98d417ff35cd",
+      "previous_review": "IR-CONFLUX-20261127"
     },
     "server/CVCMIServer.h": {
       "functions": [
         {
-          "end": 68,
-          "start": 65,
+          "end": 70,
+          "start": 67,
           "symbol": "CVCMIServer::uint16_t getPort() const override#1"
         }
       ],
-      "rationale": "Complete159-line header inventory: one unchanged getPort inline body65-68. Conditional inheritance at38/40 and default aggregate at121 cause retained declaration/initializer recovery, not omitted functions. All other methods are declarations; no lambda or function-like macro. Source coverage only, no numeric growth/runtime approval.",
-      "review": "IR-CONSUMED-CURRENT-INTEGRATION-20261017",
-      "sha256": "c61223ed73547a17eb9646d198333338be9c5d8ffdfc6bb128493ffb2cb27623"
+      "rationale": "Complete exact inventory of 1 callable bodies including nested lambdas. Every recorded body is byte-identical to the b7feef9985 baseline after line remapping. The delta adds only caravan friendship or bodyless entry-point/projection declarations. Aggregate defaults and conditional inheritance are not callable implementations. No callable was added or removed.",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "sha256": "c3d5cd928ec4b8df5c69f83959dcc542c60213b08abab9bacfac9d2ff6f31383",
+      "previous_review": "IR-CONSUMED-CURRENT-INTEGRATION-20261017",
+      "review_status": "INDEPENDENT_EXACT_CALLABLE_COVERAGE_REVIEWED_RUNTIME_SEPARATE",
+      "review_scope": "Exact manual header coverage and mechanical registry organization only. Native/rendered acceptance and unrelated source organization are separate."
     },
     "test/battle/AutocombatPreferencesTest.cpp": {
       "functions": [
@@ -20986,12 +20999,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 826,
-      "sha256": "db9d3ec013a69e58d258cc226821e3bcb7d11f2696b13211d0372d1f8685b8ce",
+      "lines": 833,
+      "sha256": "f044b28169fc5d82439886e71214f0ad86bebc5ca323a5f88b5cbc3d2aa4b42b",
       "kind": "exception",
-      "review": "IR-BETA12-HOTFIX-CLIENT-REGISTRY-20261202",
-      "rationale": "Independently reviewed exact eight registration-only additions for SupportTentArt, SupportTentFrameLayers, SupportTentIconArt, AssetGeneratorSupportTentIcons and CreatureAnimationGroups atop the Beta 12 registry. Existing source order and all inherited deferrals are preserved. Exact 826-line mechanical registry only; no future growth allowance.",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "rationale": "Seven source/header registrations only for caravan windows and the extracted ClientGarrisonPackets/ClientInterfaceEvents owners. Existing command order and build behavior are unchanged. Exact833-line mechanical registry successor only. No future growth allowance. Retain every inherited extraction obligation.",
+      "previous_review": "IR-BETA12-HOTFIX-CLIENT-REGISTRY-20261202",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
@@ -24371,17 +24384,17 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2360,
-      "sha256": "2ade661f2c31d2bfdbb605f52cc8131b73d7cbd68a15df365edc6651c2809d57",
+      "lines": 2377,
+      "sha256": "8929f1bbeae33fe4c4e28a1e98af93ad4f5f4c6331dae90f375bc79125fb37fb",
       "kind": "exception",
-      "review": "CLAUDE-STALEMATE-20261201",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "rationale": "Seventeen source/header registrations only for caravan model/rules/packet/routing/prepared owners and focused state-removal, frontier and write-preflight extractions. Existing command order and build behavior are unchanged. Exact2377-line mechanical registry successor only. No future growth allowance. Retain every inherited extraction obligation.",
+      "previous_review": "CLAUDE-STALEMATE-20261201",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -26385,9 +26398,9 @@
       "inherited_a1_health_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
       "inherited_deferral": "Exact candidate scope and measured bound only. Before further substantive growth, assigned owner must extract the next touched coherent policy/preflight or execution family into a focused typed non-writing validation or rules owner, preserving direct/enclosing prefix rejection, historical absence, actual recovery receipts, original caster, callback ownership and field/wire order. No future growth or runtime acceptance. Exact getter only. Further executable header growth requires cohesive serializer/creation validation extraction with prefix, intent and inventory parity; no general growth allowance. Remaining-four composition: preserve this inherited extraction obligation; exact current size is the ceiling for this finite registry/admission/template integration. Family preflight, primary-skill and Necromancy/Scholar delivery owners are extracted; require independent review and further extraction before subsequent growth. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. Engine engineer: before further affected growth extract cohesive non-writing captured-policy preflight traversal with explicit feature support and existing map/world/campaign/lobby inputs; preserve before-prefix rejection, historical absence and exact field order with direct/enclosing codec tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Current exact Command/Authority scope: Engine: extract Command serialization envelope/preflight from the hero template with explicit feature flag, captured rules and state; retain command state at its existing append position, transactional reads and prefix-refusal/roundtrip tests. Header adapters stay declarations; no other legacy serializer growth authorized.\nBefore another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception. Current exact-scope addendum: Engine owner separates existing native rule-capability getter interface from oversized hero declaration when characterized; this one-line owning capture accessor is cold-boundary only and grants no per-probe or further header growth.\nEngine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 1292,
+      "lines": 1295,
       "owner": "Engine engineer",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 1254,
@@ -26395,11 +26408,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "e5c83b5167e05040e936ca44f69e8c691d877fa0b98a300ede19ea0e11fabb0f"
       },
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Three-line declaration-only growth: narrow PreparedCaravanArmy friendship plus two bodyless projected-capacity query overloads. All inline bodies, including the471-line serialize owner, remain byte-identical. Existing executable responsibility boundaries and serialized field order are unchanged. Exact1295-line declaration successor only. No future growth allowance. Retain every inherited extraction obligation.",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8055f009b68f5cbfa8e53054b7b159e8da97c58d98c0057dbc03da8ec0a9281f",
+      "sha256": "4c835b575c992211bff9480d26accbce70f2ce1ad3fbf98db84e76309e040a25",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-E8CD1819-20261116",
         "sha256": "cc9462eec4c1e70ac314f8d454f41f742641c75a5944507c8878f9a010241236",
@@ -27724,15 +27737,15 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 720,
-      "sha256": "54d59c44af40b4ba64732724d9f96f8604777450e4164ae452a409f019780289",
+      "lines": 721,
+      "sha256": "9dd2d91e308c266bd65133666740c58c89b3caf50f96792445bdbcb2412bb65c",
       "kind": "exception",
-      "review": "CLAUDE-STALEMATE-20261201",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "rationale": "Append provisional caravan epoch1181 after shipped1180 and select it as CURRENT. Every preceding explicit epoch and existing version-admission body remains unchanged. Exact721-line mechanical version registry successor only. No future growth allowance. Retain every inherited extraction obligation.",
+      "previous_review": "CLAUDE-STALEMATE-20261201",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/serializer/JsonSerializeFormat.h": {
@@ -27754,14 +27767,14 @@
       },
       "deferral": "Engine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "kind": "exception",
-      "lines": 311,
+      "lines": 313,
       "owner": "Engine engineer",
-      "previous_review": "CLAUDE-CART-STORES-20261201",
-      "rationale": "Registers the new Cart state packet at the next stable type ordinal. This record covers the measured current source only.\n\nCLAUDE-CART-STORES-20261201: Registers SetCartStores at the next stable type ordinal (320). Exact measured unit only; no future growth credit.",
-      "review": "CLAUDE-STALEMATE-20261201",
+      "previous_review": "CLAUDE-STALEMATE-20261201",
+      "rationale": "Append CaravanCommand322 and CaravanUpdate323 to the stable type registry. All preceding type IDs and their source order are unchanged. Exact313-line registerTypes body at60-372 only. No future growth allowance. Retain every inherited extraction obligation.",
+      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "d73dcefc6092acd2ae4000f2f9be2980fcae9acb5fe07519144351a53c39a04f",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "b14f5fa5a897233391e7b533e4722ff1a0adcf62c7d986e718751bd30469878f",
       "inherited_deferral": "Keep the mechanical numeric registration table stable; never reuse retired slots in this change, and verify current serialization/type registration with final composed engine. Current exact Command/Authority scope: Engine: extract the append-only Command registration subgroup behind a typed template helper preserving exact IDs/order; require no duplicate IDs and current/historical codec checks before any later registry growth.",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
