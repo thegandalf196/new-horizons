@@ -135,7 +135,6 @@ TEST_F(CaravanStateTest, ReplicaTransferAndWorldRoundTripPreserveCargoAndPositio
 	EXPECT_TRUE(restored.caravans.empty());
 	EXPECT_EQ(restored.nextCaravanId, 2u);
 	EXPECT_EQ(restored.getTown(target->id)->getStackCount(deliveredSlot), beforeDelivery + 7);
-	EXPECT_THROW(restored.validateCaravanSerialization(false), std::runtime_error);
 
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
@@ -187,10 +186,12 @@ TEST_F(CaravanStateTest, IssuedIdentifierRemainsProtectedAfterCargoIsGone)
 {
 	historicalRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_THROW(gameState()->validateCaravanSerialization(false));
+	CMemorySerializer initial;
+	initial.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
+	ASSERT_NO_THROW(initial.oser & *gameState());
+	EXPECT_FALSE(initial.extractBuffer().empty());
 	gameState()->nextCaravanId = 2;
 	ASSERT_TRUE(gameState()->caravans.empty());
-	EXPECT_THROW(gameState()->validateCaravanSerialization(false), std::runtime_error);
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
 	EXPECT_THROW(old.oser & *gameState(), std::runtime_error);
