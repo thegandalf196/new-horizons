@@ -12,8 +12,10 @@ New proposals belong in the private library. The archival DOCX and [Overrides mi
 are comparison history, not additional precedence layers.
 
 Version 1.0 includes primary attributes, Skills and their perks, six magic schools,
-Core/Elite/Champion creatures and Commands. Governors/Castellans and Caravans are
-future work; a single-expeditionary-Hero restriction is not implicitly authorized.
+Core/Elite/Champion creatures and Commands. The standalone Caravan preview provides
+town reinforcement in Beta 13. Governors, regional administration, interception and
+regional logistics remain future work. The single-expeditionary-Hero experiment is
+outside this scope.
 Doctrine is retired, apart from narrowly necessary historical-save reading.
 The Sorcery roster uses Magic Arrow with Overcharge, not the superseded Magic
 Missile summary. See [release scope](NH_VERSION_1_0_SCOPE.md).
