@@ -32,8 +32,8 @@ request so retransmitting an accepted basket cannot purchase it twice.
 Dwelling purchases use `townRecruitmentOffers::query` and the dwelling's normal
 recruitment price without a hero buyer. Species alternatives on a stock row
 share one quantity. A town transfer uses the town object's physical garrison
-slots. The transaction detaches whole stacks and uses the normal army split
-operation for partial amounts. The transferred stack retains experience and
+slots. The transaction prepares whole-stack transfers and partial splits before
+committing. Partial splits follow the ordinary army split rules. The transferred stack retains experience and
 portable training data. Recruiter-specific training follows the normal rule
 for crossing an army boundary. There is no transportation fee.
 
@@ -45,9 +45,9 @@ be recalled to its origin while that town is friendly. Redirection and recall
 leave the current tile and accrued movement intact.
 
 Delivery plans space for the whole cargo before changing the destination. The
-planner uses the existing army placement rules. Stacks carrying equipment need
-an empty slot because the ordinary merge operation would discard incoming
-equipment. If the whole cargo does not fit, it waits intact. A garrison engaged
+planner uses the existing army placement rules. Incoming stacks carrying equipment or
+independent local bonuses need an empty slot. Field Instructor bonuses derived
+from training receipts can be rebuilt after a merge. If the whole cargo does not fit, it waits intact. A garrison engaged
 in battle is unavailable for transfers and deliveries.
 
 | Status | Transition |
@@ -60,7 +60,8 @@ in battle is unavailable for transfers and deliveries.
 ## Configuration
 
 Set `settings.caravans.rules` in [gameConfig.json](../../config/gameConfig.json)
-or in the normal map or mod settings. `enabled` controls access to dispatch and
+or in a mod's settings. Map initialization code can override the rules with
+`CMap::overrideGameSetting`. The `enabled` flag controls access to dispatch and
 the town button. A disabled world uses the original Split Army button.
 `dailyMovement` defaults to 1,500 and accepts a positive 32-bit integer. The
 game captures both values when it creates the world. Changing installed settings
@@ -128,7 +129,9 @@ garrison fit rules for both the AI forecast and authoritative delivery.
 | --- | --- |
 | [CaravanTest](../../test/game/CaravanTest.cpp) | Batched dwelling recruitment, cost and stock, duplicate dispatch, town transfer, blockades, alternate routes, capture, redirection and recall, full garrison and turn resumption |
 | [CaravanRoutingTest](../../test/pathfinder/CaravanRoutingTest.cpp) | Terrain and roads, explored tiles, guards, hostile occupation and whole-step travel estimates |
-| [CaravanStateTest](../../test/serializer/CaravanStateTest.cpp) | Replay packet application, duplicate update rejection, settings, position, cargo and status round-trip, compatibility with format 1164 |
+| [CaravanArmyTest](../../test/game/CaravanArmyTest.cpp) | Splits, experience, training, local traits, projected morale and mana, and atomic delivery refusal |
+| [CaravanPublicationTest](../../test/network/CaravanPublicationTest.cpp) | Accepted update delivery, replay recording, and rejection before world state changes |
+| [CaravanStateTest](../../test/serializer/CaravanStateTest.cpp) | Replay packet application, duplicate update rejection, settings, cargo and status round-trip, and compatibility with pre-Caravan saves |
 | [CaravanReinforcementTest](../../test/nullkiller2/CaravanReinforcementTest.cpp) | Nullkiller recruitment and defense planning, budget and timing gates, garrison capacity, donor protection and accepted dispatch and redirection commands |
 
 Configure the existing Linux native tests and use their isolated TEST resource
