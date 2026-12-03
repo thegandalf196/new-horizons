@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../OriginalDataRequirement.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/caravan/CaravanDelivery.h"
@@ -251,21 +252,32 @@ TEST(CaravanSerialization, HistoricalLoadClearsReusedRulesCounterAndJourneys)
 	}
 }
 
-TEST(CaravanSerialization, PacketsRefuseHistoricalReadersAndWritersBeforeFields)
+namespace
+{
+template<typename Packet> void expectHistoricalPacketRefusal()
 {
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS,
 		ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE})
 	{
 		SCOPED_TRACE(static_cast<int>(version));
-		CaravanCommand command;
-		CaravanUpdate update;
+		Packet packet;
 		CMemorySerializer old;
 		old.oser.version = old.iser.version = version;
-		EXPECT_THROW(command.serialize(old.oser), std::runtime_error);
+		EXPECT_THROW(packet.serialize(old.oser), std::runtime_error);
 		EXPECT_TRUE(old.extractBuffer().empty());
-		EXPECT_THROW(update.serialize(old.oser), std::runtime_error);
+		EXPECT_THROW(packet.serialize(old.iser), std::runtime_error);
 		EXPECT_TRUE(old.extractBuffer().empty());
-		EXPECT_THROW(command.serialize(old.iser), std::runtime_error);
-		EXPECT_THROW(update.serialize(old.iser), std::runtime_error);
 	}
+}
+}
+
+TEST(CaravanSerialization, CommandsRefuseHistoricalReadersAndWritersBeforeFields)
+{
+	expectHistoricalPacketRefusal<CaravanCommand>();
+}
+
+TEST(CaravanSerialization, UpdatesRefuseHistoricalReadersAndWritersBeforeFields)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	expectHistoricalPacketRefusal<CaravanUpdate>();
 }
