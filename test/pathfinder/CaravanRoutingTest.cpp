@@ -16,7 +16,7 @@
 
 namespace
 {
-const PlayerColor OWNER(0);
+const PlayerColor CARAVAN_ROUTING_OWNER(0);
 const PlayerColor ENEMY(1);
 constexpr int3 START{5, 5, 0};
 constexpr int3 END{9, 5, 0};
@@ -32,13 +32,13 @@ protected:
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("Caravan routing")
-			.playerActive(OWNER).playerActive(ENEMY)
-			.hero({17, 16, 0}, HeroTypeID(0), OWNER)
+			.playerActive(CARAVAN_ROUTING_OWNER).playerActive(ENEMY)
+			.hero({17, 16, 0}, HeroTypeID(0), CARAVAN_ROUTING_OWNER)
 			.hero({17, 18, 0}, HeroTypeID(1), ENEMY);
 		if(withGuard)
 			builder.monster(BYPASS, CreatureID(0), 12);
 		startWithMap(std::move(builder));
-		revealMap(OWNER);
+		revealMap(CARAVAN_ROUTING_OWNER);
 		for(int x = 0; x < map()->width; ++x)
 			for(int y = 0; y < map()->height; ++y)
 				map()->getTile({x, y, 0}).terrainType = ETerrainId::ROCK;
@@ -57,7 +57,7 @@ protected:
 
 	std::optional<std::vector<CaravanRouteStep>> route(int dailyMovement = 1500) const
 	{
-		return findCaravanRoute(*gameState(), OWNER, START, END, dailyMovement);
+		return findCaravanRoute(*gameState(), CARAVAN_ROUTING_OWNER, START, END, dailyMovement);
 	}
 };
 
@@ -95,7 +95,7 @@ TEST_F(CaravanRoutingTest, RoadsAndRoughGroundAffectDistanceAndTravelDays)
 TEST_F(CaravanRoutingTest, UnexploredChokeBlocksRouteUntilRevealed)
 {
 	openCorridor();
-	auto & fog = gameState()->getPlayerTeam(OWNER)->fogOfWarMap;
+	auto & fog = gameState()->getPlayerTeam(CARAVAN_ROUTING_OWNER)->fogOfWarMap;
 	fog[CHOKE] = 0;
 	EXPECT_FALSE(route());
 
@@ -136,7 +136,7 @@ TEST_F(CaravanRoutingTest, ADefeatedNeutralGuardReopensThePassage)
 	ASSERT_TRUE(map()->guardingCreaturePosition(CHOKE).isValid());
 	EXPECT_FALSE(route());
 
-	RemoveObject defeated(guard->id, OWNER);
+	RemoveObject defeated(guard->id, CARAVAN_ROUTING_OWNER);
 	gameState()->apply(defeated);
 	EXPECT_TRUE(route());
 }
