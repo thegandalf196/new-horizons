@@ -9,6 +9,7 @@
 */
 #pragma once
 
+#include "../Goals/CGoal.h"
 #include <cstdint>
 #include <vector>
 
@@ -21,9 +22,11 @@ namespace NK2AI
 
 struct AIPath;
 struct HitMapInfo;
+class Nullkiller;
 
 namespace Goals
 {
+	void enqueueTownDefenceRecruitment(TGoalVec & tasks, const CGTownInstance & town, const Nullkiller & ai);
 	uint64_t estimateTownFortificationDefence(const CGTownInstance & town, bool hasDefenders);
 	uint64_t estimateTownDefence(const CGTownInstance & town, const CGHeroInstance * committedDefender);
 	bool isTownDefenceSufficient(uint64_t defenceStrength, const HitMapInfo & threat, float safeAttackRatio);

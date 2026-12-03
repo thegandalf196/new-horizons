@@ -5,6 +5,20 @@
 	"description" : "Format used to define game settings in VCMI",
 	"additionalProperties" : false,
 	"properties" : {
+		"caravans" : {
+			"type" : "object",
+			"additionalProperties" : false,
+			"properties" : {
+				"rules" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"enabled" : { "type" : "boolean" },
+						"dailyMovement" : { "type" : "integer", "minimum" : 1, "maximum" : 2147483647 }
+					}
+				}
+			}
+		},
 		"artifacts" : {
 			"type" : "object",
 			"additionalProperties" : false,

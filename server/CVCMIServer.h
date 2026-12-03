@@ -19,6 +19,7 @@ class CMapInfo;
 class PreparedGameConnectionBatch;
 class PreparedBattleWorldPublication;
 struct BattleUnitsChanged;
+struct CaravanUpdate;
 
 struct CPackForLobby;
 
@@ -61,6 +62,7 @@ class CVCMIServer : public LobbyInfo, public INetworkServerListener, public INet
 	std::shared_ptr<IServerDiscoveryListener> discoveryListener;
 
 	bool loadSavedGame(CGameHandler & handler, const StartInfo & info);
+	void publishCaravanUpdate(CaravanUpdate & packet);
 public:
 	uint16_t getPort() const override
 	{

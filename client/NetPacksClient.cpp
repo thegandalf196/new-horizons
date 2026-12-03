@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "PerfTrace.h"
 #include "ClientNetPackVisitors.h"
+#include "ClientInterfaceEvents.h"
 #include "ClientBattleInterfaceDispatch.h"
 #include "BattleEndDispatch.h"
 
@@ -18,6 +19,7 @@
 #include "windows/GUIClasses.h"
 #include "windows/HeroGrowthWindow.h"
 #include "windows/CCastleInterface.h"
+#include "windows/CaravanWindow.h"
 #include "mapView/mapHandler.h"
 #include "mainmenu/CMainMenu.h"
 #include "adventureMap/AdventureMapInterface.h"
@@ -52,27 +54,8 @@
 #include "../lib/battle/BattleInfo.h"
 #include "../lib/GameConstants.h"
 #include "../lib/CPlayerState.h"
-
-// TODO: as Tow suggested these template should all be part of CClient
-// This will require rework spectator interface properly though
-
-template<typename T, typename ... Args, typename ... Args2>
-bool callOnlyThatInterface(CClient & cl, PlayerColor player, void (T::*ptr)(Args...), Args2 && ...args)
-{
-	if(vstd::contains(cl.playerint, player))
-	{
-		((*cl.playerint[player]).*ptr)(std::forward<Args2>(args)...);
-		return true;
-	}
-	return false;
-}
-
-template<typename T, typename ... Args, typename ... Args2>
-bool callInterfaceIfPresent(CClient & cl, PlayerColor player, void (T::*ptr)(Args...), Args2 && ...args)
-{
-	bool called = callOnlyThatInterface(cl, player, ptr, std::forward<Args2>(args)...);
-	return called;
-}
+#include "../lib/networkPacks/CaravanPacks.h"
+#include "../lib/serializer/CTypeList.h"
 
 template<typename T, typename ... Args, typename ... Args2>
 void callBattleInterfaceIfPresent(CClient & cl, PlayerColor player, void (T::*ptr)(Args...), Args2 && ...args)
@@ -219,77 +202,6 @@ void ApplyClientNetPackVisitor::visitFoWChange(FoWChange & pack)
 		}
 	}
 	callAllInterfaces(cl, &CGameInterface::invalidatePaths);
-}
-
-static void dispatchGarrisonChange(CClient & cl, ObjectInstanceID army1, ObjectInstanceID army2)
-{
-	auto obj1 = cl.gameInfo().getObj(army1);
-	if(!obj1)
-	{
-		logNetwork->error("Cannot find army with pack.id %d", army1.getNum());
-		return;
-	}
-
-	callInterfaceIfPresent(cl, obj1->tempOwner, &IGameEventsReceiver::garrisonsChanged, army1, army2);
-
-	if(army2 != ObjectInstanceID() && army2 != army1)
-	{
-		auto obj2 = cl.gameInfo().getObj(army2);
-		if(!obj2)
-		{
-			logNetwork->error("Cannot find army with pack.id %d", army2.getNum());
-			return;
-		}
-
-		if(obj1->tempOwner != obj2->tempOwner)
-			callInterfaceIfPresent(cl, obj2->tempOwner, &IGameEventsReceiver::garrisonsChanged, army1, army2);
-	}
-}
-
-void ApplyClientNetPackVisitor::visitRecruitTrainedStack(RecruitTrainedStack & pack)
-{
-	dispatchGarrisonChange(cl, pack.change.army, ObjectInstanceID::NONE);
-}
-
-void ApplyClientNetPackVisitor::visitChangeStackCount(ChangeStackCount & pack)
-{
-	dispatchGarrisonChange(cl, pack.army, ObjectInstanceID());
-}
-
-void ApplyClientNetPackVisitor::visitSetStackType(SetStackType & pack)
-{
-	dispatchGarrisonChange(cl, pack.army, ObjectInstanceID());
-}
-
-void ApplyClientNetPackVisitor::visitEraseStack(EraseStack & pack)
-{
-	dispatchGarrisonChange(cl, pack.army, ObjectInstanceID());
-}
-
-void ApplyClientNetPackVisitor::visitSwapStacks(SwapStacks & pack)
-{
-	dispatchGarrisonChange(cl, pack.srcArmy, pack.dstArmy);
-}
-
-void ApplyClientNetPackVisitor::visitInsertNewStack(InsertNewStack & pack)
-{
-	dispatchGarrisonChange(cl, pack.army, ObjectInstanceID());
-}
-
-void ApplyClientNetPackVisitor::visitRebalanceStacks(RebalanceStacks & pack)
-{
-	dispatchGarrisonChange(cl, pack.srcArmy, pack.dstArmy);
-}
-
-void ApplyClientNetPackVisitor::visitBulkRebalanceStacks(BulkRebalanceStacks & pack)
-{
-	if(!pack.moves.empty())
-	{
-		auto destArmy = pack.moves[0].srcArmy == pack.moves[0].dstArmy
-			? ObjectInstanceID()
-			: pack.moves[0].dstArmy;
-		dispatchGarrisonChange(cl, pack.moves[0].srcArmy, destArmy);
-	}
 }
 
 void ApplyClientNetPackVisitor::visitPutArtifact(PutArtifact & pack)
@@ -541,6 +453,7 @@ void ApplyClientNetPackVisitor::visitRemoveObject(RemoveObject & pack)
 
 	for(auto i=cl.playerint.begin(); i!=cl.playerint.end(); i++)
 		i->second->objectRemovedAfter();
+	CaravanWindow::mapStateChanged();
 }
 
 void ApplyFirstClientNetPackVisitor::visitTryMoveHero(TryMoveHero & pack)
@@ -747,6 +660,7 @@ void ApplyClientNetPackVisitor::visitSetObjectProperty(SetObjectProperty & pack)
 	{
 		auto object = gs.getObjInstance(pack.id);
 		GAME->map().onObjectInstantAdd(object, object->getOwner());
+		CaravanWindow::mapStateChanged();
 	}
 }
 
@@ -1002,6 +916,8 @@ void ApplyClientNetPackVisitor::visitEndAction(EndAction & pack)
 void ApplyClientNetPackVisitor::visitPackageApplied(PackageApplied & pack)
 {
 	PerfTrace::acknowledged(pack.requestID, pack.player.getNum(), pack.result);
+	if(pack.packType == CTypeList::getInstance().getTypeID<CaravanCommand>(nullptr))
+		CaravanWindow::requestRealized(pack.player, pack);
 	callInterfaceIfPresent(cl, pack.player, &IGameEventsReceiver::requestRealized, &pack);
 	if(!cl.waitingRequest.tryRemovingElement(pack.requestID))
 		logNetwork->warn("Surprising server message! PackageApplied for unknown requestID!");

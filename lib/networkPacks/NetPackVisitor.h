@@ -21,6 +21,7 @@
 #include "AcademySpecialtyPacks.h"
 #include "NecropolisSpecialtyPacks.h"
 #include "CartStoresPacks.h"
+#include "CaravanPacks.h"
 
 class ICPackVisitor
 {
@@ -30,6 +31,8 @@ public:
 	virtual void visitForLobby(CPackForLobby & pack) {}
 	virtual void visitForServer(CPackForServer & pack) {}
 	virtual void visitForClient(CPackForClient & pack) {}
+	virtual void visitCaravanCommand(CaravanCommand & pack) {}
+	virtual void visitCaravanUpdate(CaravanUpdate & pack) {}
 	virtual void visitPackageApplied(PackageApplied & pack) {}
 	virtual void visitQueryResolved(QueryResolved & pack) {}
 	virtual void visitPackageReceived(PackageReceived & pack) {}

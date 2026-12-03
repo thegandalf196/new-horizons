@@ -37,6 +37,7 @@ private:
 	bool spellPointBonusGraphChanged = false;
 	bool deferCartDestruction = false;
 
+	void removeDefeatedHero(CGObjectInstance * obj);
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
 
 public:
@@ -56,6 +57,7 @@ public:
 	void visitRecordResidualLife(RecordResidualLife & pack) override;
 	void visitSetCartStores(SetCartStores & pack) override;
 	void visitSetNewHorizonsSpellPractice(SetNewHorizonsSpellPractice & pack) override;
+	void visitCaravanUpdate(CaravanUpdate & pack) override;
 	void visitSetPrimarySkill(SetPrimarySkill & pack) override;
 	void visitSetHeroExperience(SetHeroExperience & pack) override;
 	void visitGiveStackExperience(GiveStackExperience & pack) override;

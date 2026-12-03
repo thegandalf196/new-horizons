@@ -120,6 +120,9 @@ set(vcmiservercommon_SRCS
 
 		CGameHandler.cpp
 		SpellLearningRewards.cpp
+		CaravanDispatch.cpp
+		CaravanMovement.cpp
+		CaravanPublication.cpp
 		CreatureRecruitment.cpp
 		CreatureRewardTransfer.cpp
 		NeutralMonsterPopulation.cpp

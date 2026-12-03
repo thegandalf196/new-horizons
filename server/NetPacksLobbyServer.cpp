@@ -90,8 +90,9 @@ void ClientPermissionsCheckerNetPackVisitor::visitLobbyClientConnected(LobbyClie
 
 void ApplyOnServerNetPackVisitor::visitLobbyClientConnected(LobbyClientConnected & pack)
 {
-	auto compatibleVersion = std::min(pack.version, ESerializationVersion::CURRENT);
-	connection->setSerializationVersion(compatibleVersion);
+	if(pack.version != ESerializationVersion::CURRENT)
+		throw std::runtime_error("New Horizons gameplay requires matching protocol versions");
+	connection->setSerializationVersion(pack.version);
 
 	srv.clientConnected(connection, pack.names, pack.uuid, pack.mode);
 
@@ -99,7 +100,6 @@ void ApplyOnServerNetPackVisitor::visitLobbyClientConnected(LobbyClientConnected
 	pack.clientId = connection->connectionID;
 	pack.mode = srv.si->mode;
 	pack.hostClientId = srv.hostClientId;
-	pack.version = compatibleVersion;
 
 	result = true;
 }

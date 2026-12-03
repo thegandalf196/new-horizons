@@ -1,0 +1,345 @@
+/*
+ * CaravanRouting.cpp, part of New Horizons
+ *
+ * License: GNU General Public License v2.0 or later
+ * Full text of license available in license.txt file, in main folder
+ */
+#include "StdInc.h"
+#include "CaravanRouting.h"
+
+#include "CPathfinder.h"
+#include "INodeStorage.h"
+#include "NewHorizonsMovement.h"
+#include "PathfinderOptions.h"
+#include "PathfindingRules.h"
+#include "TurnInfo.h"
+
+#include "../IGameSettings.h"
+#include "../RoadHandler.h"
+#include "../caravan/Caravan.h"
+#include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../gameState/CGameState.h"
+#include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/MiscObjects.h"
+#include "../mapObjects/Quest.h"
+#include "../mapping/CMap.h"
+
+#include <algorithm>
+#include <unordered_map>
+
+CPathfinderHelper::CPathfinderHelper(
+	const IGameInfoCallback & gameInfo, PlayerColor owner, const PathfinderOptions & options)
+	: gameInfo(gameInfo)
+	, patrolState(PATROL_NONE)
+	, turn(0)
+	, owner(owner)
+	, hero(nullptr)
+	, options(options)
+	, canCastFly(false)
+	, canCastWaterWalk(false)
+	, whirlpoolProtection(false)
+{
+}
+
+namespace
+{
+class CaravanMovementCost
+{
+	const bool newHorizons;
+	const int baseCost;
+
+public:
+	explicit CaravanMovementCost(const CGameState & gameState)
+		: newHorizons(newHorizonsHeroes::usesRules(gameState.getHeroCapabilityRules()))
+		, baseCost(gameState.getSettings().getInteger(EGameSettings::HEROES_MOVEMENT_COST_BASE))
+	{
+	}
+
+	int step(const TerrainTile & from, const TerrainTile & to, bool diagonal) const
+	{
+		const bool road = from.hasRoad() && to.hasRoad();
+		const int terrainCost = from.getTerrain()->moveCost;
+		if(newHorizons)
+		{
+			// Caravan budgets use the classic map-point scale (100 points per ordinary step).
+			constexpr int movementPointScale = 10;
+			const bool desert = from.getTerrainID() == ETerrainId::SAND;
+			const bool ordinaryTerrain = !desert && terrainCost <= baseCost;
+			return movementPointScale * newHorizonsMovement::stepCost(diagonal, ordinaryTerrain, desert, road);
+		}
+
+		const int cost = road ? from.getRoad()->movementCost : std::max(baseCost, terrainCost);
+		return diagonal ? static_cast<int>(cost * M_SQRT2) : cost;
+	}
+};
+
+bool isHostile(const CGameState & gameState, const CGObjectInstance & object, PlayerColor owner)
+{
+	return gameState.getPlayerRelations(owner, object.getOwner()) == PlayerRelations::ENEMIES;
+}
+
+bool canEnterObject(const CGameState & gameState, const CGObjectInstance & object, PlayerColor owner, bool finalTile)
+{
+	if(object.ID == Obj::HERO)
+		return !isHostile(gameState, object, owner);
+	if(object.ID == Obj::TOWN)
+	{
+		const auto * town = dynamic_cast<const CGTownInstance *>(&object);
+		return finalTile && caravans::isFriendlyTown(gameState, owner, town) && caravans::isTownGarrisonAvailable(*town);
+	}
+	if(object.ID == Obj::GARRISON || object.ID == Obj::GARRISON2)
+		return !(object.getOwner().isValidPlayer() && isHostile(gameState, object, owner)) && object.passableFor(owner);
+	if(object.ID == Obj::EVENT || object.ID == Obj::SUBTERRANEAN_GATE)
+		return true;
+
+	// Claimable, toll and hero-specific quest obstacles require an adventuring hero.
+	const auto * source = object.asQuestSource();
+	const auto * quest = source ? source->getActiveQuest() : nullptr;
+	return source && source->requiresQuestToPass() && !object.isBlockedVisitable()
+		&& (!quest || quest->missionKind == EQuestMission::KEYMASTER) && object.passableFor(owner);
+}
+
+bool canEnterTile(const CGameState & gameState, int3 position, PlayerColor owner, bool finalTile)
+{
+	const auto & tile = gameState.getMap().getTile(position);
+	if(!gameState.isVisibleFor(position, owner) || !tile.isLand() || !tile.getTerrain()->isPassable())
+		return false;
+
+	for(const auto objectID : tile.blockingObjects)
+		if(!vstd::contains(tile.visitableObjects, objectID))
+			return false;
+
+	for(const auto objectID : tile.visitableObjects)
+	{
+		const auto * object = gameState.getObjInstance(objectID);
+		if(!object || !canEnterObject(gameState, *object, owner, finalTile))
+			return false;
+	}
+
+	return std::ranges::none_of(gameState.guardingCreatures(position), [&](const auto * guard)
+	{
+		return isHostile(gameState, *guard, owner);
+	});
+}
+
+const CGSubterraneanGate * findGate(const CGameState & gameState, const TerrainTile & tile)
+{
+	for(const auto objectID : tile.visitableObjects)
+		if(const auto * gate = dynamic_cast<const CGSubterraneanGate *>(gameState.getObjInstance(objectID)))
+			return gate;
+	return nullptr;
+}
+
+struct CaravanPathNode : CGPathNode
+{
+	int stepCost = 0;
+	int remaining = 0;
+	int64_t elapsed = 0;
+};
+
+class CaravanPathSearch final : public INodeStorage, public IPathfindingRule
+{
+	struct Edge
+	{
+		CaravanPathNode * node;
+		int cost;
+		bool crossesGate;
+	};
+
+	const CGameState & gameState;
+	const PlayerColor owner;
+	const int3 from;
+	const int3 to;
+	const int dailyMovement;
+	const CaravanMovementCost movement;
+	std::unordered_map<int3, CaravanPathNode> nodes;
+	boost::container::static_vector<Edge, 8> edges;
+
+	CaravanPathNode & nodeAt(int3 position)
+	{
+		auto [entry, inserted] = nodes.try_emplace(position);
+		if(inserted)
+		{
+			const bool accessible = canEnterTile(gameState, position, owner, position == to);
+			entry->second.update(position, ELayer::LAND,
+				accessible ? EPathAccessibility::ACCESSIBLE : EPathAccessibility::BLOCKED);
+		}
+		return entry->second;
+	}
+
+	std::optional<int3> gateExit(const CGSubterraneanGate & gate) const
+	{
+		if(!gameState.getSettings().getBoolean(EGameSettings::PATHFINDER_USE_MONOLITH_TWO_WAY)
+			|| !gameState.isTeleportEntrancePassable(&gate, owner))
+			return std::nullopt;
+		for(const auto id : gameState.getTeleportChannelExits(gate.channel, owner))
+		{
+			const auto * exit = gameState.getObjInstance(id);
+			if(exit && exit->id != gate.id && exit->ID == Obj::SUBTERRANEAN_GATE)
+				return exit->visitablePos();
+		}
+		return std::nullopt;
+	}
+
+public:
+	CaravanPathSearch(const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement)
+		: gameState(gameState)
+		, owner(owner)
+		, from(from)
+		, to(to)
+		, dailyMovement(dailyMovement)
+		, movement(gameState)
+	{
+	}
+
+	void initialize(const PathfinderOptions &, const IGameInfoCallback &) override {}
+
+	std::vector<CGPathNode *> getInitialNodes() override
+	{
+		auto & start = nodeAt(from);
+		start.setCost(0);
+		start.turns = 0;
+		start.moveRemains = 1;
+		start.remaining = dailyMovement;
+		return {&start};
+	}
+
+	void calculateNeighbours(std::vector<CGPathNode *> & result, const PathNodeInfo & source,
+		EPathfindingLayer, const PathfinderConfig *, const CPathfinderHelper * helper) override
+	{
+		result.clear();
+		edges.clear();
+		NeighbourTilesVector neighbours;
+		helper->calculateNeighbourTiles(neighbours, source);
+		for(const auto position : neighbours)
+		{
+			auto & adjacent = nodeAt(position);
+			if(adjacent.accessible != EPathAccessibility::ACCESSIBLE || !helper->canMoveBetween(source.coord, position))
+				continue;
+
+			const auto & tile = gameState.getMap().getTile(position);
+			const auto * gate = findGate(gameState, tile);
+			const auto destination = gate ? gateExit(*gate) : std::optional<int3>(position);
+			if(!destination)
+				continue;
+			auto & node = nodeAt(*destination);
+			if(node.locked || node.accessible != EPathAccessibility::ACCESSIBLE)
+				continue;
+			const bool diagonal = source.coord.x != position.x && source.coord.y != position.y;
+			const int cost = movement.step(*source.tile, tile, diagonal);
+			if(cost <= 0 || cost > dailyMovement)
+				continue;
+			edges.push_back({&node, cost, gate != nullptr});
+			result.push_back(&node);
+		}
+	}
+
+	std::vector<CGPathNode *> calculateTeleportations(const PathNodeInfo &,
+		const PathfinderConfig *, const CPathfinderHelper *) override
+	{
+		return {};
+	}
+
+	void process(const PathNodeInfo & source, CDestinationNodeInfo & destination,
+		const PathfinderConfig * config, CPathfinderHelper *) const override
+	{
+		const auto & previous = *static_cast<const CaravanPathNode *>(source.node);
+		const auto edge = std::ranges::find_if(edges, [&](const Edge & candidate)
+		{
+			return candidate.node == destination.node;
+		});
+		assert(edge != edges.end());
+		const bool fitsToday = edge->cost <= previous.remaining;
+		const int64_t elapsed = previous.elapsed + (fitsToday ? 0 : previous.remaining) + edge->cost;
+
+		auto & node = *static_cast<CaravanPathNode *>(destination.node);
+		if(node.reachable() && elapsed >= node.elapsed)
+		{
+			destination.blocked = true;
+			return;
+		}
+		node.elapsed = elapsed;
+		node.remaining = (fitsToday ? previous.remaining : dailyMovement) - edge->cost;
+		node.stepCost = edge->cost;
+		destination.action = edge->crossesGate ? EPathNodeAction::TELEPORT_NORMAL : EPathNodeAction::NORMAL;
+		config->nodeStorage->commit(destination, source);
+	}
+
+	void commit(CDestinationNodeInfo & destination, const PathNodeInfo & source) override
+	{
+		auto & node = *static_cast<CaravanPathNode *>(destination.node);
+		// The queue uses one uniform movement profile. Movement-day bookkeeping stays
+		// in CaravanPathNode so its route length is independent of hero turn counters.
+		node.setCost(static_cast<float>(node.elapsed), false);
+		node.turns = 0;
+		node.moveRemains = 1;
+		node.theNodeBefore = source.node;
+		node.action = destination.action;
+	}
+
+	std::optional<std::vector<CaravanRouteStep>> route() const
+	{
+		const auto end = nodes.find(to);
+		if(end == nodes.end() || !end->second.locked)
+			return std::nullopt;
+		std::vector<CaravanRouteStep> steps;
+		for(const CGPathNode * node = &end->second; node->theNodeBefore; node = node->theNodeBefore)
+			steps.push_back({node->coord, static_cast<const CaravanPathNode *>(node)->stepCost});
+		std::reverse(steps.begin(), steps.end());
+		return steps;
+	}
+};
+
+class CaravanPathfinderConfig final : public PathfinderConfig
+{
+	CPathfinderHelper helper;
+
+public:
+	CaravanPathfinderConfig(const CGameState & gameState, PlayerColor owner, std::shared_ptr<CaravanPathSearch> search)
+		: PathfinderConfig(search, gameState, {search})
+		, helper(gameState, owner, options)
+	{
+	}
+
+	CPathfinderHelper * getOrCreatePathfinderHelper(const PathNodeInfo &, const IGameInfoCallback &) override
+	{
+		return &helper;
+	}
+};
+}
+
+std::optional<std::vector<CaravanRouteStep>> findCaravanRoute(
+	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement)
+{
+	if(dailyMovement <= 0 || !owner.isValidPlayer() || !gameState.getPlayerTeam(owner)
+		|| !gameState.isInTheMap(from) || !gameState.isInTheMap(to)
+		|| !gameState.isVisibleFor(from, owner) || !canEnterTile(gameState, to, owner, true))
+		return std::nullopt;
+	if(!gameState.getMap().getTile(from).entrableTerrain(true, false))
+		return std::nullopt;
+	if(from == to)
+		return std::vector<CaravanRouteStep>{};
+
+	auto search = std::make_shared<CaravanPathSearch>(gameState, owner, from, to, dailyMovement);
+	CPathfinder pathfinder(gameState, std::make_shared<CaravanPathfinderConfig>(gameState, owner, search));
+	pathfinder.calculatePaths(to);
+	return search->route();
+}
+
+int estimateCaravanRouteDays(std::span<const CaravanRouteStep> route, int dailyMovement)
+{
+	int days = 0;
+	int remaining = 0;
+	for(const auto & step : route)
+	{
+		if(step.cost <= 0 || step.cost > dailyMovement)
+			return 0;
+		if(step.cost > remaining)
+		{
+			++days;
+			remaining = dailyMovement;
+		}
+		remaining -= step.cost;
+	}
+	return days;
+}

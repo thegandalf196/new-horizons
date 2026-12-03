@@ -316,6 +316,9 @@ set(vcmiclientcommon_SRCS
 	windows/InfoWindows.cpp
 	windows/InfoWindowDetails.cpp
 	windows/KingdomHeroHelp.cpp
+	windows/CaravanTownButton.cpp
+	windows/CaravanWindow.cpp
+	windows/CaravanWindowPages.cpp
 	windows/QuickRecruitmentWindow.cpp
 	windows/QuickRecruitmentPricing.cpp
 	windows/CHeroBackpackWindow.cpp
@@ -366,6 +369,7 @@ set(vcmiclientcommon_SRCS
 	GameChatHandler.cpp
 	HeroMovementController.cpp
 	NetPacksClient.cpp
+	ClientGarrisonPackets.cpp
 	NetPacksLobbyClient.cpp
 	ServerRunner.cpp
 	UIHelper.cpp
@@ -698,6 +702,8 @@ set(vcmiclientcommon_HEADERS
 	windows/LevelUpChoiceCards.h
 	windows/NewHorizonsMusterUI.h
 	windows/InfoWindows.h
+	windows/CaravanTownButton.h
+	windows/CaravanWindow.h
 	windows/QuickRecruitmentWindow.h
 	windows/CHeroBackpackWindow.h
 	windows/CWindowWithArtifacts.h
@@ -726,6 +732,7 @@ set(vcmiclientcommon_HEADERS
 	PerfTrace.h
 	ClientCommandManager.h
 	ClientNetPackVisitors.h
+	ClientInterfaceEvents.h
 	HeroMovementController.h
 	GameChatHandler.h
 	LobbyClientNetPackVisitors.h

@@ -147,6 +147,9 @@
 
 	"settings":
 	{
+		"caravans": {
+			"rules": { "enabled": true, "dailyMovement": 1500 }
+		},
 		// Number of entries of each type to load from Heroes III text files
 		"textData" :
 		{

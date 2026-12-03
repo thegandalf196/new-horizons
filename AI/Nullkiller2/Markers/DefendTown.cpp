@@ -32,6 +32,12 @@ DefendTown::DefendTown(const CGTownInstance * town, const HitMapInfo & threat, c
 	sethero(defender);
 }
 
+DefendTown::DefendTown(const CGTownInstance * town, const HitMapInfo & threat, uint64_t defenceStrength, uint8_t arrivalDays)
+	: CGoal(Goals::DEFEND_TOWN), defenceArmyStrength(defenceStrength), threat(threat), turn(arrivalDays), caravanDelivery(true)
+{
+	settown(town);
+}
+
 bool DefendTown::operator==(const DefendTown & other) const
 {
 	return false;

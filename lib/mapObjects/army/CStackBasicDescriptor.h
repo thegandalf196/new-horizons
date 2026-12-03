@@ -18,8 +18,11 @@ class CArmedInstance;
 class CCreatureArtifactSet;
 class JsonSerializeFormat;
 
+namespace caravans { class PreparedCaravanArmy; }
+
 class DLL_LINKAGE CStackBasicDescriptor
 {
+	friend class caravans::PreparedCaravanArmy;
 	CreatureID typeID;
 	TQuantity count = -1; //exact quantity or quantity ID from CCreature::getQuantityID when getting info about enemy army
 

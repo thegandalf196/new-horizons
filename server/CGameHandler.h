@@ -40,6 +40,7 @@ struct SetResources;
 struct NewStructures;
 struct SetStackEffect;
 struct ChangeSpells;
+struct CaravanCommand;
 
 class HeroPoolProcessor;
 class CVCMIServer;
@@ -271,6 +272,8 @@ public:
 	bool recruitToSlot(const StackLocation & slot, const CCreature * creature, TQuantity count) override;
 	bool recruitCreatures(ObjectInstanceID objid, ObjectInstanceID dst, CreatureID crid, int32_t cram, int32_t level,
 		PlayerColor player, ObjectInstanceID portalTownId = ObjectInstanceID::NONE);
+	bool handleCaravanCommand(const CaravanCommand & command);
+	void advanceCaravans(PlayerColor player);
 	bool selectPortalDwelling(ObjectInstanceID townId, ObjectInstanceID sourceDwellingId, PlayerColor player);
 	bool musterCreatures(ObjectInstanceID heroId, ObjectInstanceID targetId, CreatureID creatureId, PlayerColor player,
 		CreatureID secondCreatureId = CreatureID::NONE, int32_t firstAmount = 0);
@@ -386,6 +389,7 @@ public:
 	friend class CVCMIServer;
 private:
 	class StackArrangement;
+	bool redirectCaravan(const CaravanCommand & command);
 	void notifyCannotMoveLastCreature(PlayerColor player);
 	/// Lowers each hero that received marched troops in this operation (Day's March).
 	void applyMarchLeftLimits(const CGarrisonOperationPack & pack);

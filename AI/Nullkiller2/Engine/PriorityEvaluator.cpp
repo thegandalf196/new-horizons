@@ -15,6 +15,7 @@
 #include <limits>
 
 #include "Nullkiller.h"
+#include "TownDefenceEvaluation.h"
 #include "../Helpers/DwellingGrowthValue.h"
 #include "../Helpers/LeadershipEvaluation.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
@@ -912,55 +913,6 @@ void addTileDanger(EvaluationContext & evaluationContext, const int3 & tile, uin
 	}
 }
 
-class DefendTownEvaluator : public IEvaluationContextBuilder
-{
-public:
-	void buildEvaluationContext(EvaluationContext & evaluationContext, Goals::TSubgoal task) const override
-	{
-		if(task->goalType != Goals::DEFEND_TOWN)
-			return;
-
-		Goals::DefendTown & defendTown = dynamic_cast<Goals::DefendTown &>(*task);
-		const CGTownInstance * town = defendTown.town;
-		auto & threat = defendTown.getThreat();
-
-		auto strategicalValue = evaluationContext.evaluator.getStrategicalValue(town);
-
-		float multiplier = 1;
-
-		if(threat.turn < defendTown.getTurn())
-			multiplier /= 1 + (defendTown.getTurn() - threat.turn);
-
-		multiplier /= 1.0f + threat.turn / 5.0f;
-
-		if(defendTown.getTurn() > 0 && defendTown.isCounterAttack())
-		{
-			auto ourSpeed = defendTown.hero->movementPointsLimit();
-			auto enemySpeed = threat.heroPtr.get()->movementPointsLimit();
-
-			if(enemySpeed > ourSpeed) multiplier *= 0.7f;
-		}
-
-		auto dailyIncome = town->dailyIncome()[EGameResID::GOLD];
-		auto armyGrowth = evaluationContext.evaluator.townArmyGrowth(town);
-
-		evaluationContext.armyGrowth += armyGrowth * multiplier;
-		evaluationContext.goldReward += dailyIncome * 5 * multiplier;
-
-		if(evaluationContext.evaluator.aiNk->buildAnalyzer->getDevelopmentInfo().size() == 1)
-			vstd::amax(evaluationContext.strategicalValue, 2.5f * multiplier * strategicalValue);
-		else
-			evaluationContext.addNonCriticalStrategicalValue(1.7f * multiplier * strategicalValue);
-
-		evaluationContext.defenseValue = town->fortLevel();
-		evaluationContext.isDefend = true;
-		evaluationContext.threatTurns = threat.turn;
-
-		vstd::amax(evaluationContext.danger, defendTown.getThreat().danger);
-		vstd::amax(evaluationContext.threat, defendTown.getThreat().danger);
-		addTileDanger(evaluationContext, town->visitablePos(), defendTown.getTurn(), defendTown.getDefenceStrength());
-	}
-};
 
 class ExecuteHeroChainEvaluationContextBuilder : public IEvaluationContextBuilder
 {

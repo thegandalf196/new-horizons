@@ -30,8 +30,11 @@ class CArmedInstance;
 class CCreatureArtifactSet;
 class JsonSerializeFormat;
 
+namespace caravans { class PreparedCaravanArmy; }
+
 class DLL_LINKAGE CStackInstance : public CBonusSystemNode, public CStackBasicDescriptor, public CArtifactSet, public ACreature, public GameCallbackHolder, public scripting::ApiRawPointer<CStackInstance>
 {
+	friend class caravans::PreparedCaravanArmy;
 	std::pair<int32_t, int32_t> getMoraleLimits() const override;
 	TConstBonusListPtr getMoraleBonuses() const override;
 	BonusValueCache nativeTerrain;

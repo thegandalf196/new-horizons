@@ -39,7 +39,8 @@ public:
 		const IGameInfoCallback & gameInfo,
 		std::shared_ptr<PathfinderConfig> config);
 
-	void calculatePaths(); //calculates possible paths for hero, uses current hero position and movement left; returns pointer to newly allocated CPath or nullptr if path does not exists
+	/// Fills the configured node storage, optionally stopping when a target tile is settled.
+	void calculatePaths(std::optional<int3> stopAt = std::nullopt);
 
 private:
 	const IGameInfoCallback & gameInfo;
@@ -59,6 +60,8 @@ private:
 	bool isDestinationGuardian() const;
 
 	void initializeGraph();
+	void expandNeighbours(std::vector<CGPathNode *> & neighbourNodes, CPathfinderHelper * helper,
+		uint8_t turn, int movement, float cost);
 
 	inline
 	void push(CGPathNode * node);
@@ -77,6 +80,7 @@ struct DLL_LINKAGE PathfinderRuleSnapshot
 	std::vector<int3> holes; ///< Sorted Obj::HOLE anchors, collected only when holes block.
 	std::optional<bool> protectedMobility;
 	std::optional<bool> tracksFlight;
+	PathfinderRuleSnapshot() = default; ///< Land-only routing has no hero travel state to capture.
 	PathfinderRuleSnapshot(const IGameInfoCallback & gameInfo, const CGHeroInstance & hero);
 };
 
@@ -108,6 +112,8 @@ public:
 	bool whirlpoolProtection;
 
 	CPathfinderHelper(const IGameInfoCallback & gameInfo, const CGHeroInstance * Hero, const PathfinderOptions & Options);
+	/// Land-only profile for rule sets that supply their own movement and object access rules.
+	CPathfinderHelper(const IGameInfoCallback & gameInfo, PlayerColor owner, const PathfinderOptions & options);
 	virtual ~CPathfinderHelper();
 	void initializePatrol();
 	bool isHeroPatrolLocked() const;

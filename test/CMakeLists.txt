@@ -658,6 +658,9 @@ set(test_SRCS
 		hero/CompiledPerkCatalogueTest.cpp
 		hero/CompiledPerkLookupBenchmark.cpp
 		nativeRules/CapturedRulePoolTest.cpp
+		game/CaravanTest.cpp
+		pathfinder/CaravanRoutingTest.cpp
+		serializer/CaravanStateTest.cpp
 		nativeRules/CapturedMagicRulesTest.cpp
 		nativeRules/CompiledDevelopmentPolicyTest.cpp
 		nativeRules/CompiledDevelopmentRulesTest.cpp
@@ -718,6 +721,7 @@ set(test_SRCS
 		server/battles/BattleTestFixture.cpp
 		server/battles/PacketUpdateAtomicityTest.cpp
 		network/PacketUpdatePublicationTest.cpp
+		network/CaravanPublicationTest.cpp
 		battle/PreparedReplayBatchTest.cpp
 		bonus/ReadOnlyBonusGraphParticipantTest.cpp
 		client/PreparedClientBattleReplayTest.cpp
@@ -1541,6 +1545,7 @@ endif()
 
 if(ENABLE_NULLKILLER2_AI)
 	list(APPEND test_SRCS
+		nullkiller2/CaravanReinforcementTest.cpp
 		nullkiller2/LeadershipEvaluationTest.cpp
 		nullkiller2/CommandArmyAdmissionTest.cpp
 		nullkiller2/CommandEnhancementChoiceTest.cpp
@@ -1700,6 +1705,28 @@ endif()
 add_executable(vcmitest ${test_SRCS} ${test_HEADERS} ${mock_HEADERS})
 nh_enable_test_unity_build(vcmitest)
 
+add_executable(nhCaravanTest
+	main.cpp
+	CVcmiTestConfig.cpp
+	mock/mock_MapService.cpp
+	mock/mock_MapServiceTinyH3M.cpp
+	mock/TinyMapGameTest.cpp
+	mock/TinyH3MWriter.cpp
+	mock/TinyH3MBuilder.cpp
+	mock/GameHandlerTestServer.cpp
+	game/CaravanTest.cpp
+	network/CaravanPublicationTest.cpp
+	pathfinder/CaravanRoutingTest.cpp
+	serializer/CaravanStateTest.cpp
+)
+target_include_directories(nhCaravanTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}")
+target_link_libraries(nhCaravanTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})
+vcmi_set_output_dir(nhCaravanTest "")
+enable_pch(nhCaravanTest)
+add_test(NAME nhCaravanTest COMMAND nhCaravanTest)
+set_tests_properties(nhCaravanTest PROPERTIES
+	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/" TIMEOUT 180 LABELS "adventure;caravan")
+
 # The GUI-to-autofight owner is tested separately from the client application.
 # Link the shared facade, never a second copy of core or AI globals.
 add_executable(nhInitialAutofightTaskTest
@@ -1790,6 +1817,31 @@ if(ENABLE_NULLKILLER2_AI)
 			list(APPEND vcmitest_LIBS ${optional_vcmitest_target})
 		endif()
 	endforeach()
+
+	# Exercise internal Nullkiller goals through the normal command entry point.
+	# As in vcmitest, the executable owns the AI objects and a single core.
+	add_executable(nhCaravanAITest
+		main.cpp
+		CVcmiTestConfig.cpp
+		mock/mock_MapService.cpp
+		mock/mock_MapServiceTinyH3M.cpp
+		mock/TinyMapGameTest.cpp
+		mock/TinyH3MWriter.cpp
+		mock/TinyH3MBuilder.cpp
+		mock/GameHandlerTestServer.cpp
+		nullkiller2/CaravanReinforcementTest.cpp
+		$<TARGET_OBJECTS:Nullkiller2>
+	)
+	target_include_directories(nhCaravanAITest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}")
+	target_link_libraries(nhCaravanAITest PRIVATE ${vcmitest_LIBS} Threads::Threads)
+	if(WIN32)
+		target_compile_definitions(nhCaravanAITest PRIVATE VCMI_DLL_STATIC=1)
+	endif()
+	vcmi_set_output_dir(nhCaravanAITest "")
+	enable_pch(nhCaravanAITest)
+	add_test(NAME nhCaravanAITest COMMAND nhCaravanAITest)
+	set_tests_properties(nhCaravanAITest PROPERTIES
+		WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/" TIMEOUT 180 LABELS "adventure;caravan;ai")
 else()
 	set(vcmitest_LIBS gtest gmock vcmi vcmiservercommon ${SYSTEM_LIBS})
 endif()

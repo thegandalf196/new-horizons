@@ -98,10 +98,9 @@ Saves are stored in <profile>/data/new-horizons/Saves. Earlier releases used
 <profile>/data/vcmi/Saves; those files are not moved or deleted.
 
 SAVE COMPATIBILITY
-The current and minimum accepted save format is 1164. Earlier saves are rejected before payload
-loading, not converted, rewritten or deleted. Keep your old save files and backups;
-use the matching older version to continue those games. Copying an old save into
-the new directory does not make it compatible.
+The current save format is 1165 and the minimum accepted format is 1164. A 1164
+world starts with an empty caravan list when loaded. To continue a save from an
+earlier format, keep the original file and use the matching older game version.
 
 Consult the release notes for acceptance evidence and known limitations.
 Numerical balance remains provisional; Linux checks do not establish native

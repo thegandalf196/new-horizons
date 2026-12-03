@@ -76,6 +76,7 @@ protected:
 
 class DLL_LINKAGE CGHeroInstance : public CArmedInstance, public IBoatGenerator, public CArtifactSet, public spells::Caster, public AFactionMember, public ICreatureUpgrader, public IOwnableObject, public scripting::ApiRawPointer<CGHeroInstance>
 {
+	friend class caravans::PreparedCaravanArmy;
 public:
 	// Disambiguate the scripting tag: CGHeroInstance is ApiRawPointer both directly and via CGObjectInstance
 	using ScriptingApiName = CGHeroInstance;
@@ -302,6 +303,7 @@ public:
 	std::optional<newHorizonsHeroes::DruidSpecialtyRules> getDruidSpecialtyRules(
 		newHorizonsHeroes::DruidSpecialtyKind specialty) const;
 	int64_t getHighLoreManaBonus() const;
+	int64_t getHighLoreManaBonus(int knowledge) const;
 	int64_t getBottomlessMindManaBonus() const;
 	int getMasterSpellwardExtraBasisPoints(int ordinaryBasisPoints) const;
 	/// Only the captured exact native Daremyth producer contributes this Luck.
@@ -681,6 +683,7 @@ public:
 	CBonusSystemNode & whereShouldBeAttached(CGameState & gs) override;
 	std::string nodeName() const override;
 	si32 manaLimit() const override;
+	si32 manaLimitForKnowledge(int knowledge, int legacyPercentage) const;
 
 	///IConstBonusProvider
 	const IBonusBearer* getBonusBearer() const override;

@@ -350,7 +350,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_CART_STORES = 1178, // per-instance Ammo Cart Stores
 	NEW_HORIZONS_QUARTERMASTER = 1179, // Quartermaster Skill roster captures, Supply and Ballista/Cart perk receipts
 	NEW_HORIZONS_BATTLE_STALEMATE = 1180, // battle stalemate round-limit window
-	CURRENT = NEW_HORIZONS_BATTLE_STALEMATE,
+	NEW_HORIZONS_CARAVANS = 1181, // provisional until final Beta 13 rebase
+	CURRENT = NEW_HORIZONS_CARAVANS,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,

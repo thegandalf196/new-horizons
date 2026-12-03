@@ -25,10 +25,12 @@ namespace Goals
 		HitMapInfo threat;
 		uint8_t turn;
 		bool counterattack = false;
+		bool caravanDelivery = false;
 
 	public:
 		DefendTown(const CGTownInstance * town, const HitMapInfo & threat, const AIPath & defencePath, bool isCounterAttack = false);
 		DefendTown(const CGTownInstance * town, const HitMapInfo & threat, const CGHeroInstance * defender);
+		DefendTown(const CGTownInstance * town, const HitMapInfo & threat, uint64_t defenceStrength, uint8_t arrivalDays);
 
 		bool operator==(const DefendTown & other) const override;
 		std::string toString() const override;
@@ -40,6 +42,7 @@ namespace Goals
 		uint8_t getTurn() const { return turn; }
 
 		bool isCounterAttack() { return counterattack; }
+		bool isCaravanDelivery() const { return caravanDelivery; }
 	};
 }
 

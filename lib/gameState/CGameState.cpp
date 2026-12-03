@@ -263,6 +263,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	}
 	randomArtifactPoolExclusions = artifactRandomPool::exclusionsFromSetting(
 		getSettings().getValue(EGameSettings::ARTIFACTS_RANDOM_POOL_EXCLUSIONS));
+	initCaravans();
 	logGlobal->info("Map loaded!");
 	newHorizonsNeutralArmies::applyStartOption(*map, *scenarioOps);
 
@@ -274,27 +275,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	// script `init` runs from here, so it sees the map before object randomization and hero placement -
 	// it can only bind handlers by instance name, not inspect object contents
 	mapEventDispatcher = LIBRARY->scripts()->createMapScriptDispatcher(*this, true);
-	heroCommandRules = getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS);
-	// Fresh worlds freeze effective scalar rules; binary load has a separate
-	// absent-row normalization in GameSettings::serialize.
-	map->captureCombatScalarSettings();
-	heroCommands::validateRules(heroCommandRules);
-	magicRules = getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-	newHorizonsMagic::validateRules(magicRules);
-	auto capturedHeroDevelopmentRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
-	newHorizonsHeroes::validateHeroRules(capturedHeroDevelopmentRules, true);
-	heroDevelopmentRules = std::move(capturedHeroDevelopmentRules);
-	heroCapabilityRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES);
-	newHorizonsHeroes::validateCapabilityRules(heroCapabilityRules, true);
-	heroMasteryRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES);
-	newHorizonsHeroes::validateMasteryRules(heroMasteryRules);
-	auto capturedHeroPerkRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-	heroPerkRules = std::move(capturedHeroPerkRules);
-	newHorizonsHeroes::validateWeightedPerkCapture(heroDevelopmentRules, heroPerkRules);
-	admitWorldRuleDocuments();
-	creatureCategoryRules = newHorizonsCreatures::captureCreatureCategoryRules(getSettings().getValue(EGameSettings::CREATURES_NEW_HORIZONS_CATEGORIES));
-	if(newHorizonsHeroes::usesRules(heroDevelopmentRules) && !newHorizonsHeroes::usesRules(heroCommandRules))
-		throw std::runtime_error("New Horizons hero ratings require enabled hero commands");
+	captureFreshWorldRules();
 	initGlobalBonuses();
 	initPlayerStates();
 	if (campaign)

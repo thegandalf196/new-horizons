@@ -30,6 +30,7 @@ public:
 	}
 
 	void visitSetResources(SetResources & pack) override;
+	void visitCaravanUpdate(CaravanUpdate & pack) override;
 	void visitEstatesKingdomChanged(EstatesKingdomChanged & pack) override;
 	void visitSetPrimarySkill(SetPrimarySkill & pack) override;
 	void visitSetHeroExperience(SetHeroExperience & pack) override;

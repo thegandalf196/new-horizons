@@ -113,9 +113,9 @@ struct DLL_LINKAGE CGPathNode
 	}
 
 	inline
-	void setCost(float value)
+	void setCost(float value, bool approximate = true)
 	{
-		if(vstd::isAlmostEqual(value, cost))
+		if(value == cost || (approximate && vstd::isAlmostEqual(value, cost)))
 			return;
 
 		bool getUpNode = value < cost;

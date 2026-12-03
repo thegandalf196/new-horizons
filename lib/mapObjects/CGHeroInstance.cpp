@@ -1958,12 +1958,17 @@ std::optional<newHorizonsHeroes::DruidSpecialtyRules> CGHeroInstance::getDruidSp
 
 int64_t CGHeroInstance::getHighLoreManaBonus() const
 {
+	return getHighLoreManaBonus(getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+}
+
+int64_t CGHeroInstance::getHighLoreManaBonus(int projectedKnowledge) const
+{
 	const auto rules = getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::HIGH_LORE);
 	if(!rules || !newHorizonsMagic::spellPointRulesActive(getMagicRules())
 		|| !perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 		|| !hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"))
 		return 0;
-	const int64_t knowledge = std::max<int64_t>(0, getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+	const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
 	const auto ordinaryIntelligenceGain = std::max<int64_t>(0,
 		knowledge * newHorizonsMagic::spellPointsIntelligenceMaximumPercent(getMagicRules()) / 100 - knowledge);
 	return newHorizonsHeroes::druidSpecialtyExtra(ordinaryIntelligenceGain,
@@ -2034,9 +2039,15 @@ int CGHeroInstance::getMasterSpellwardExtraBasisPoints(int ordinaryBasisPoints) 
 
 si32 CGHeroInstance::manaLimit() const
 {
+	return manaLimitForKnowledge(getPrimSkillLevel(PrimarySkill::KNOWLEDGE),
+		newHorizonsMagic::spellPointRulesActive(getMagicRules()) ? 0 : manaPerKnowledgeCached.getValue());
+}
+
+si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPercentage) const
+{
 	if(newHorizonsMagic::spellPointRulesActive(getMagicRules()))
 	{
-		const int64_t knowledge = std::max<int64_t>(0, getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+		const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
 		const bool intelligence = perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 			&& hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence");
 		const int32_t percent = intelligence
@@ -2044,13 +2055,13 @@ si32 CGHeroInstance::manaLimit() const
 			: 100;
 		const int64_t knowledgeCapacity = knowledge * percent / 100;
 		return static_cast<si32>(std::min<int64_t>(
-			knowledgeCapacity + getHighLoreManaBonus() + getBottomlessMindManaBonus(), std::numeric_limits<si32>::max()));
+			knowledgeCapacity + getHighLoreManaBonus(projectedKnowledge) + getBottomlessMindManaBonus(), std::numeric_limits<si32>::max()));
 	}
 
 	// Existing cache has a 1000% (ten mana/Knowledge) base. Normalize that
 	// base to one in the new scale, preserving Intelligence/artifact modifiers.
 	const int percentageBase = usesPrimaryGrowth() ? 1000 : 100;
-	const auto value = static_cast<int64_t>(getPrimSkillLevel(PrimarySkill::KNOWLEDGE)) * manaPerKnowledgeCached.getValue() / percentageBase;
+	const auto value = static_cast<int64_t>(projectedKnowledge) * legacyPercentage / percentageBase;
 	return std::clamp<int64_t>(value, 0, std::numeric_limits<int32_t>::max());
 }
 

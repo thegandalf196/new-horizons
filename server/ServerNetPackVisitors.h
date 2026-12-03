@@ -49,6 +49,7 @@ public:
 	void visitUnlockNewHorizonsAdventureSpell(UnlockNewHorizonsAdventureSpell & pack) override;
 	void visitVisitTownBuilding(VisitTownBuilding & pack) override;
 	void visitRecruitCreatures(RecruitCreatures & pack) override;
+	void visitCaravanCommand(CaravanCommand & pack) override;
 	void visitSelectPortalDwelling(SelectPortalDwelling & pack) override;
 	void visitMusterCreatures(MusterCreatures & pack) override;
 	void visitArrangeDemonicReserve(ArrangeDemonicReserve & pack) override;

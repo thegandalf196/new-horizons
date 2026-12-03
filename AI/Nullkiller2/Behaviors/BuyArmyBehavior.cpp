@@ -9,6 +9,7 @@
 */
 #include "StdInc.h"
 #include "BuyArmyBehavior.h"
+#include "CaravanReinforcement.h"
 #include "../AIGateway.h"
 #include "../AIUtility.h"
 #include "../Goals/BuyArmy.h"
@@ -29,6 +30,11 @@ std::string BuyArmyBehavior::toString() const
 Goals::TGoalVec BuyArmyBehavior::decompose(const Nullkiller * aiNk) const
 {
 	Goals::TGoalVec tasks;
+	if(aiNk->cc->caravansEnabled())
+		for(const auto * caravan : aiNk->cc->getActiveCaravans())
+			if(const auto redirection = planCaravanRedirection(*aiNk, *caravan))
+				tasks.push_back(Goals::sptr(*redirection));
+
 	const auto heroes = aiNk->cc->getHeroesInfo();
 	if(heroes.empty())
 		return tasks;
@@ -44,6 +50,9 @@ Goals::TGoalVec BuyArmyBehavior::decompose(const Nullkiller * aiNk) const
 		{
 			return tasks;
 		}
+
+		if(const auto caravan = planCaravanReinforcement(*aiNk, *town))
+			tasks.push_back(Goals::sptr(*caravan));
 
 		const auto * buyer = newHorizonsEstates::recruitmentBuyer(town->getUpperArmy());
 		auto townArmyAvailableToBuy = aiNk->armyManager->getArmyAvailableToBuyAsCCreatureSet(town, aiNk->getFreeResources(), buyer);

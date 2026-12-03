@@ -834,6 +834,7 @@ set(lib_MAIN_SRCS
 	gameState/CGameStateCampaign.cpp
 	gameState/AcceptedHeroSpellHistory.cpp
 	gameState/GameStatePackVisitor.cpp
+	gameState/GameStateObjectRemoval.cpp
 	gameState/NewHorizonsDailySpellPoints.cpp
 	gameState/GameStateDemonicGating.cpp
 	gameState/BattleEffectPackVisitor.cpp
@@ -901,6 +902,13 @@ set(lib_MAIN_SRCS
 	networkPacks/AcademySpecialtyPacks.cpp
 	gameState/NecropolisSpecialtyPacks.cpp
 	gameState/AcademySpecialtyPacks.cpp
+	caravan/Caravan.cpp
+	caravan/CaravanDelivery.cpp
+	caravan/PreparedCaravanArmy.cpp
+	callback/CaravanCallback.cpp
+	gameState/CaravanPacks.cpp
+	gameState/CaravanState.cpp
+	networkPacks/CaravanPacks.cpp
 	mapObjects/TownCapitol.cpp
 	mapObjects/NewHorizonsFourOfferLevelUp.cpp
 	gameState/EstatesState.cpp
@@ -983,6 +991,8 @@ set(lib_MAIN_SRCS
 
 	pathfinder/CGPathNode.cpp
 	pathfinder/CPathfinder.cpp
+	pathfinder/PathfinderFrontier.cpp
+	pathfinder/CaravanRouting.cpp
 	pathfinder/NewHorizonsTravelSafety.cpp
 	pathfinder/NewHorizonsElusive.cpp
 	pathfinder/NodeStorage.cpp
@@ -1874,6 +1884,8 @@ set(lib_MAIN_HEADERS
 	json/JsonKeyExtractor.h
 
 	gameState/CGameState.h
+	gameState/CGameStateWriteCompatibility.h
+	gameState/PreparedCaravanUpdate.h
 	gameState/CGameStateCampaign.h
 	gameState/EVictoryLossCheckResult.h
 	gameState/AcceptedHeroSpellHistory.h
@@ -1943,6 +1955,10 @@ set(lib_MAIN_HEADERS
 	networkPacks/NecropolisSpecialtyPacks.h
 	networkPacks/CartStoresPacks.h
 	networkPacks/AcademySpecialtyPacks.h
+	networkPacks/CaravanPacks.h
+	caravan/Caravan.h
+	caravan/CaravanDelivery.h
+	caravan/PreparedCaravanArmy.h
 	gameState/EstatesState.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h
@@ -2024,6 +2040,7 @@ set(lib_MAIN_HEADERS
 	pathfinder/INodeStorage.h
 	pathfinder/CGPathNode.h
 	pathfinder/CPathfinder.h
+	pathfinder/CaravanRouting.h
 	pathfinder/NewHorizonsTravelSafety.h
 	pathfinder/NewHorizonsElusive.h
 	pathfinder/NodeStorage.h

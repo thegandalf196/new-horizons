@@ -49,6 +49,7 @@ set(Nullkiller2_SRCS
 		Goals/Trade.cpp
 		Goals/CaptureObject.cpp
 		Goals/RecruitHero.cpp
+		Goals/DispatchCaravan.cpp
 		Goals/DigAtTile.cpp
 		Goals/ExecuteHeroChain.cpp
 		Goals/ExchangeSwapTownHeroes.cpp
@@ -64,6 +65,7 @@ set(Nullkiller2_SRCS
 		Engine/TaskExecution.cpp
 		Engine/DeepDecomposer.cpp
 		Engine/PriorityEvaluator.cpp
+		Engine/TownDefenceEvaluation.cpp
 		Engine/AdventureSpecialtyRewards.cpp
 		Engine/ConfluxAdventureRewards.cpp
 		Engine/SkillRewardEvaluator.cpp
@@ -75,8 +77,10 @@ set(Nullkiller2_SRCS
 		Behaviors/CaptureObjectsBehavior.cpp
 		Behaviors/RecruitHeroBehavior.cpp
 		Behaviors/BuyArmyBehavior.cpp
+		Behaviors/CaravanReinforcement.cpp
 		Behaviors/TownGarrisonAdmission.cpp
 		Behaviors/DefenceBehavior.cpp
+		Behaviors/DefenceBehaviorUtils.cpp
 		Behaviors/EscapeBehavior.cpp
 		Behaviors/StartupBehavior.cpp
 		Behaviors/BuildingBehavior.cpp
@@ -161,6 +165,7 @@ set(Nullkiller2_HEADERS
 		Goals/Trade.h
 		Goals/CaptureObject.h
 		Goals/RecruitHero.h
+		Goals/DispatchCaravan.h
 		Goals/DigAtTile.h
 		Goals/ExecuteHeroChain.h
 		Goals/ExchangeSwapTownHeroes.h
@@ -188,9 +193,11 @@ set(Nullkiller2_HEADERS
 		Behaviors/CaptureObjectsBehavior.h
 		Behaviors/RecruitHeroBehavior.h
 		Behaviors/BuyArmyBehavior.h
+		Behaviors/CaravanReinforcement.h
 		Behaviors/TownGarrisonAdmission.h
 		Behaviors/DefenceBehavior.h
 		Behaviors/DefenceBehaviorUtils.h
+		Engine/TownDefenceEvaluation.h
 		Behaviors/EscapeBehavior.h
 		Behaviors/StartupBehavior.h
 		Behaviors/BuildingBehavior.h

@@ -16,6 +16,31 @@ const nativeRules::CompiledCapabilityRules * IGameInfoCallback::getCompiledHeroC
 	return nullptr;
 }
 
+void CGameState::captureFreshWorldRules()
+{
+	heroCommandRules = getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS);
+	// Fresh worlds freeze effective scalar rules; binary load has a separate
+	// absent-row normalization in GameSettings::serialize.
+	map->captureCombatScalarSettings();
+	heroCommands::validateRules(heroCommandRules);
+	magicRules = getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	newHorizonsMagic::validateRules(magicRules);
+	auto capturedHeroDevelopmentRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+	newHorizonsHeroes::validateHeroRules(capturedHeroDevelopmentRules, true);
+	heroDevelopmentRules = std::move(capturedHeroDevelopmentRules);
+	heroCapabilityRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES);
+	newHorizonsHeroes::validateCapabilityRules(heroCapabilityRules, true);
+	heroMasteryRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES);
+	newHorizonsHeroes::validateMasteryRules(heroMasteryRules);
+	auto capturedHeroPerkRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+	heroPerkRules = std::move(capturedHeroPerkRules);
+	newHorizonsHeroes::validateWeightedPerkCapture(heroDevelopmentRules, heroPerkRules);
+	admitWorldRuleDocuments();
+	creatureCategoryRules = newHorizonsCreatures::captureCreatureCategoryRules(getSettings().getValue(EGameSettings::CREATURES_NEW_HORIZONS_CATEGORIES));
+	if(newHorizonsHeroes::usesRules(heroDevelopmentRules) && !newHorizonsHeroes::usesRules(heroCommandRules))
+		throw std::runtime_error("New Horizons hero ratings require enabled hero commands");
+}
+
 void CGameState::admitWorldRuleDocuments()
 {
 	const auto admit = [this](auto & reference, nativeRules::CapturedRuleKind kind)

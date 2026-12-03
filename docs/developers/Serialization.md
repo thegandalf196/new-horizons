@@ -2,7 +2,14 @@
 
 ## Current save boundary
 
-The public writer uses format **1180**, `NEW_HORIZONS_BATTLE_STALEMATE`. It adds
+The caravan development writer uses provisional format **1181**,
+`NEW_HORIZONS_CARAVANS`, appending captured settings, the next journey ID and
+active journeys with detached cargo. Earlier supported worlds load with caravans
+disabled and an empty list. Earlier writers reject enabled rules and issued
+journeys. Packet IDs 322 and 323 append caravan commands and updates. The final
+format number is assigned when the feature lands.
+
+The preceding public writer uses format **1180**, `NEW_HORIZONS_BATTLE_STALEMATE`. It adds
 the battle's stalemate window (stalled full rounds, each side's lowest creature
 health and the units alive at the last round boundary) so the round limit keeps
 counting across save and load. Earlier battles start a new window at the next
@@ -129,7 +136,8 @@ components own their lifetimes independently of a live world. Native prepared
 pointers and dense runtime perk handles are reconstructed, never persisted.
 
 Connection admission independently validates the fixed protocol header before
-packet interpretation, including the first packet. See
+packet interpretation, including the first packet. Live gameplay peers require
+matching protocol versions for the caravan commands and state updates. See
 [Networking](Networking.md#gameplay-communication). A save-format minimum alone
 does not protect this boundary.
 

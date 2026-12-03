@@ -11,6 +11,8 @@
 
 class GameConnection;
 class PreparedBattleWorldPublication;
+class PreparedCaravanPublication;
+struct CaravanUpdate;
 struct BattleUnitsChanged;
 
 /// Packet-specific encoding/outbox preparation; never applies simulation state.
@@ -21,16 +23,22 @@ class DLL_LINKAGE PreparedGameConnectionBatch final : boost::noncopyable
 	struct State;
 	std::unique_ptr<State> state;
 	friend class PreparedBattleWorldPublication;
+	friend class PreparedCaravanPublication;
 	void acceptPrepared() noexcept;
 
 public:
 	PreparedGameConnectionBatch(NetworkContext & publisher,
 		const std::vector<std::shared_ptr<GameConnection>> & recipients,
 		const BattleUnitsChanged & packet);
+	PreparedGameConnectionBatch(NetworkContext & publisher,
+		const std::vector<std::shared_ptr<GameConnection>> & recipients,
+		const CaravanUpdate & packet);
 	~PreparedGameConnectionBatch();
 	/// Exact post-writer packet for subsequent world preparation. The caller's
 	/// input is unchanged; zero recipients means no writer mutation.
+	/// Use the accessor matching the constructor packet type.
 	const BattleUnitsChanged & packet() const noexcept;
+	const CaravanUpdate & caravanPacket() const noexcept;
 	bool ready() const noexcept;
 	/// Standalone publication only. World/graph/replay atomicity is NOT implied.
 	bool accept() noexcept;

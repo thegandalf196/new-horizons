@@ -52,6 +52,9 @@ GameSettings::GameSettings()
 	const auto calibration = static_cast<size_t>(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION);
 	baseSettings[calibration] = newHorizonsNeutralArmies::calibration::disabledSnapshot();
 	actualSettings[calibration] = baseSettings[calibration];
+	const auto caravans = static_cast<size_t>(EGameSettings::CARAVANS_RULES);
+	baseSettings[caravans].Struct();
+	actualSettings[caravans] = baseSettings[caravans];
 }
 GameSettings::~GameSettings() = default;
 
@@ -61,6 +64,7 @@ const std::vector<GameSettings::SettingOption> GameSettings::settingProperties =
 		{EGameSettings::BONUSES_GLOBAL,                                   "bonuses",   "global"                               },
 		{EGameSettings::BONUSES_PER_HERO,                                 "bonuses",   "perHero"                              },
 		{EGameSettings::CAMPAIGN_UNLOCK_ALL,                              "campaign",  "unlockAll"                            },
+		{EGameSettings::CARAVANS_RULES,                                   "caravans",  "rules"                                },
 		{EGameSettings::CHEATS_BUILD_WITHOUT_GRAIL,                       "cheats",    "buildWithoutGrail"                    },
 		{EGameSettings::COMBAT_ABILITY_BIAS,                              "combat",    "abilityBias"                          },
 		{EGameSettings::COMBAT_AREA_SHOT_CAN_TARGET_EMPTY_HEX,            "combat",    "areaShotCanTargetEmptyHex"            },
@@ -366,6 +370,7 @@ const JsonNode & GameSettings::getValue(EGameSettings option) const
 	auto index = static_cast<size_t>(option);
 
 	assert(option == EGameSettings::MAGIC_NEW_HORIZONS
+		|| option == EGameSettings::CARAVANS_RULES
 		|| option == EGameSettings::COMBAT_HERO_COMMANDS
 		|| option == EGameSettings::COMBAT_NEW_HORIZONS_FINAL_LUCK
 		|| option == EGameSettings::HEROES_NEW_HORIZONS

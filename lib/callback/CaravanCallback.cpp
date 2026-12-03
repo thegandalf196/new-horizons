@@ -1,0 +1,95 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "CCallback.h"
+
+#include "../caravan/CaravanDelivery.h"
+#include "../gameState/CGameState.h"
+#include "../mapObjects/CGTownInstance.h"
+#include "../networkPacks/CaravanPacks.h"
+#include "../pathfinder/CaravanRouting.h"
+
+bool CCallback::caravansEnabled() const
+{
+	return gameState().getCaravanSettings().enabled;
+}
+
+bool CCallback::isCaravanDestination(const CGTownInstance * town) const
+{
+	const auto player = getPlayerID();
+	return player && player->isValidPlayer() && caravans::isFriendlyTown(gameState(), *player, town);
+}
+
+std::vector<const caravans::Caravan *> CCallback::getActiveCaravans() const
+{
+	std::vector<const caravans::Caravan *> result;
+	const auto player = getPlayerID();
+	if(!player || !player->isValidPlayer())
+		return result;
+	for(const auto & [id, caravan] : std::views::reverse(gameState().caravans))
+		if(caravan.owner == *player)
+			result.push_back(&caravan);
+	return result;
+}
+
+std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(int3 from, const CGTownInstance * town) const
+{
+	if(!caravansEnabled() || !isCaravanDestination(town))
+		return std::nullopt;
+	const int dailyMovement = gameState().getCaravanSettings().dailyMovement;
+	const auto route = findCaravanRoute(gameState(), *getPlayerID(), from, town->visitablePos(), dailyMovement);
+	if(!route)
+		return std::nullopt;
+	uint64_t movement = 0;
+	for(const auto & step : *route)
+		movement += step.cost;
+	return caravans::TravelEstimate{std::max(1, estimateCaravanRouteDays(*route, dailyMovement)), movement};
+}
+
+int CCallback::dispatchDwellingCaravans(ObjectInstanceID destination, const std::vector<caravans::DwellingOrder> & selections)
+{
+	CaravanCommand command;
+	command.action = caravans::Action::Recruit;
+	command.destination = destination;
+	command.expectedNextId = gameState().nextCaravanId;
+	command.purchases = selections;
+	return sendRequest(command);
+}
+
+bool CCallback::canReceiveCaravanCargo(const CGTownInstance * town, const std::vector<caravans::CargoStack> & cargo) const
+{
+	const auto player = getPlayerID();
+	if(!caravansEnabled() || !player || !player->isValidPlayer() || !town || town->getOwner() != *player
+		|| cargo.empty() || !caravans::isTownGarrisonAvailable(*town))
+		return false;
+
+	std::vector<const caravans::Caravan *> inbound;
+	for(const auto & [id, caravan] : gameState().caravans)
+		if(caravan.owner == *player && caravan.destination == town->id && caravan.destinationOwner == *player
+			&& caravan.status != caravans::Status::AwaitingRedirection)
+			inbound.push_back(&caravan);
+	return caravans::canFitCargo(*town, inbound, cargo);
+}
+
+int CCallback::dispatchTownCaravan(ObjectInstanceID origin, ObjectInstanceID destination, const std::vector<caravans::TownOrder> & selections)
+{
+	CaravanCommand command;
+	command.action = caravans::Action::Transfer;
+	command.origin = origin;
+	command.destination = destination;
+	command.expectedNextId = gameState().nextCaravanId;
+	command.transfers = selections;
+	return sendRequest(command);
+}
+
+int CCallback::redirectCaravan(uint32_t id, ObjectInstanceID destination)
+{
+	CaravanCommand command;
+	const auto found = gameState().caravans.find(id);
+	if(found == gameState().caravans.end())
+		return -1;
+	command.expectedJourney = found->second;
+	command.action = caravans::Action::Redirect;
+	command.id = id;
+	command.destination = destination;
+	return sendRequest(command);
+}

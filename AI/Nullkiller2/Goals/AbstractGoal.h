@@ -77,7 +77,8 @@ namespace Goals
 		EXPLORATION_BEHAVIOR,
 		ESCAPE_BEHAVIOR,
 		EXPLORATION_POINT,
-		EXPLORE_NEIGHBOUR_TILE
+		EXPLORE_NEIGHBOUR_TILE,
+		DISPATCH_CARAVAN
 	};
 
 	class DLL_EXPORT TSubgoal : public std::shared_ptr<AbstractGoal>
