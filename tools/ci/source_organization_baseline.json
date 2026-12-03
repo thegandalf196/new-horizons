@@ -20511,22 +20511,26 @@
       "sha256": "4bdd1a3772a8a858abb2996ff56296ee5c1c62ed97aac3f8f4f675c840d06025"
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp": {
-      "kind": "legacy",
-      "lines": 747,
+      "kind": "exception",
+      "lines": 594,
       "owner": "ai_engineer",
-      "rationale": "Arriving-chain append and concrete post-exchange army garrison forecast move to focused TownGarrisonAdmission; Defence routing shrinks749 to747 lines and evaluateDefence260 to258. Remaining inherited defence/recruitment responsibility stays frozen at this lower exact size, with no growth exception or runtime certification.",
-      "review": "IR-ARRIVING-TOWN-DEFENCE-SOURCE-ORGANIZATION-20261025",
-      "review_scope": "exact-source-organization-only-no-native-or-gameplay-acceptance",
-      "sha256": "10491b9793c19a99aa7ae46d35ae65eb72432001ff76f0eb5dd5e043e9055be5"
+      "rationale": "Shrinks747 to594 by extracting existing town-defence utility functions into the focused DefenceBehaviorUtils.cpp owner and the buy-army queue stage into enqueueTownDefenceRecruitment. Caravan planning enters through one existing-position domain call. The original per-threat defence decision ordering remains in this owner. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "sha256": "9b1c83c6d5678ad2a241e8a6e777097fdd16a46e99bc24241d527be597968afd",
+      "previous_review": "IR-ARRIVING-TOWN-DEFENCE-SOURCE-ORGANIZATION-20261025",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp::NK2AI::void DefenceBehavior::evaluateDefence(Goals::TGoalVec & tasks, const CGTownInstance * town, const Nullkiller * aiNk) const#1": {
-      "kind": "legacy",
-      "lines": 258,
+      "kind": "exception",
+      "lines": 250,
       "owner": "ai_engineer",
-      "rationale": "Arriving-chain append and concrete post-exchange army garrison forecast move to focused TownGarrisonAdmission; Defence routing shrinks749 to747 lines and evaluateDefence260 to258. Remaining inherited defence/recruitment responsibility stays frozen at this lower exact size, with no growth exception or runtime certification.",
-      "review": "IR-ARRIVING-TOWN-DEFENCE-SOURCE-ORGANIZATION-20261025",
-      "review_scope": "exact-source-organization-only-no-native-or-gameplay-acceptance",
-      "sha256": "05bde9402c597efaf7f1701393f72f701542e9a4820ebc356239db270e483c18"
+      "rationale": "Existing258-line decision method shrinks to250 by extracting town recruitment queueing. One caravan goal-admission call occurs after path lookup and before unchanged per-threat decisions. No new nested strategy policy in this method; keep the next per-threat response family extraction as the follow-up before further substantive additions. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "sha256": "8e9ceb650aa4082d7958d7417d9667a479cbeb2f36698ffddaa88136d105ca6b",
+      "previous_review": "IR-ARRIVING-TOWN-DEFENCE-SOURCE-ORGANIZATION-20261025",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp::NK2AI::void DefenceBehavior::evaluateRecruitingHero(Goals::TGoalVec & tasks, const HitMapInfo & threat, const CGTownInstance * town, const Nullkiller * aiNk)#1": {
       "kind": "legacy",
@@ -20617,14 +20621,14 @@
       "deferral": "AI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. This exact two-line routing exception keeps the new state-free aggregation in ConfluxAdventureRewards and grants no further growth allowance. Preserve ordinary object utility, current captured entitlements, native selection semantics, duplicate teaching and resource headroom through focused tests. Existing narrower obligations remain inherited.",
       "inherited_deferral": "Keep deterministic eligibility, affordability and discounts in their shared owners; AI owns candidate policy and utility. Before further substantive growth, extract the next touched object-specific quote/command stage preserving actual buyer, current resources, iteration/command order, visibility, exactly-once reservation and source/RNG purity. Existing above-ceiling command/dispatcher debt must continue shrinking.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nAI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. Preserve normal resource/town/recruitment utility and current versus historical reward quotations, supported selection modes, capped resource arithmetic, legal hero visibility and actual-versus-estimated reward tests. Existing narrower obligations remain inherited.",
       "kind": "exception",
-      "lines": 1791,
+      "lines": 1743,
       "owner": "AI engineer",
-      "previous_review": "IR-DUNGEON-AI-REWARDS-20261127",
-      "rationale": "Adds one immediate read-only Wise Benefactor aggregate call outside the existing generic reward loop. The cohesive ConfluxAdventureRewards owner handles eligible teaching, reward selection, duplicate spells and ordered resource headroom. Existing Damacon and generic resource utility retain their paths. The central evaluator grows exactly two routing/accumulator lines, 1789 to 1791, while the new helper is 66 lines.",
-      "review": "IR-CONFLUX-LATE-AI-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "previous_review": "IR-CONFLUX-LATE-AI-20261127",
+      "rationale": "Shrinks1791 to1743 by extracting DefendTownEvaluator into TownDefenceEvaluation.cpp with its evaluation interface declared in the corresponding header. Existing builder registration remains at the same position. Caravan-delivery valuation is confined to that focused evaluator. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b0bbc9eb0f93c1e14ee8401e19ccd6ca2378682e1742ac5e7a535020626c814f",
+      "sha256": "b26b7b1d952713cd43f957b517f1558ebf8c2598696c7315c5e89eeeab96ab34",
       "inherited_rampart_deferral": "Before further upgrade-reward growth, extract getUpgradeArmyReward into the focused upgrade valuation boundary. Preserve bounded request counts versus full power and ordinary/saturation tests; no future file growth allowance. Prior stricter obligations remain in inherited_deferral, where present."
     },
     "AI/Nullkiller2/Engine/PriorityEvaluator.cpp::NK2AI::BuildThisEvaluationContextBuilder::void buildEvaluationContext(EvaluationContext & evaluationContext, Goals::TSubgoal task) const override#1": {
@@ -21156,14 +21160,14 @@
       },
       "deferral": "Engine engineer, coordinated with UI ownership, must extract cohesive battle-interface admission/routing behind explicit CClient, battle-ID and receiver contracts before further substantive routing growth. Characterize admitted receiver identity/lifetime, primary/additional/side ordering, spectator gate, before/state/after packet order, restart and shutdown. Retain snapshot terminal ownership and reduce this file baseline below1276; do not move the whole visitor collection into another oversized helper or reuse this one-time +21 allowance. UI developer must separately extract cohesive Mage Guild packet-to-window refresh routing behind explicit headless-session and town-ID presentation inputs before substantive presentation growth. Characterize all three visitors, both AdventureSpellUnlock window types, no-engine headless skip and unchanged graphical refresh; preserve before/state/after application ordering and reduce the1282-line baseline. Keep authoritative state in the shared visitor and do not move the full packet visitor collection. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit. Before substantive level-up packet routing growth, move cohesive hero-choice presentation delivery behind its explicit client/query contract; retain all existing dispatcher ownership/order/teardown deferrals. Engine engineer with UI developer: before further substantive attack-presentation growth, extract cohesive physical packet-to-receipt/completion delivery with explicit admitted receiver and BattleID inputs. Preserve primary/additional/spectator routing, both pre-state callbacks, retained battle owner, existing wait unlock/relock, spell per-recipient batching and restart/shutdown. Characterize lucky/unlucky/death-blow melee/ranged then retaliation and multi-recipient projectile/chain before growth.",
       "kind": "exception",
-      "lines": 1217,
+      "lines": 1133,
       "owner": "ui_developer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "Exact 1217 to 1217-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "996a73b8dbeebc3ffeeb64b5d95aea17d2a544c317aa93720667339e9c9f9d20"
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "Shrinks1217 to1133 by extracting garrison packet dispatch into ClientGarrisonPackets.cpp and the unchanged interface templates into ClientInterfaceEvents.h. New call sites only notify the CaravanWindow on object removal/ownership change and matching request acknowledgement, preserving prior interface callback ordering. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "98bd9c3c84adbbe4738df843100099c03f579ef5b256f8320e9484309fa07f79"
     },
     "client/UIHelper.cpp::std::string UIHelper::getNewHorizonsNecromancyInfoWindowText(const newHorizonsNecromancy::NecromancyResult & result)#1": {
       "deferral": "UI developer: before further substantive summary logic growth, extract cohesive remaining casualty-pool and delivery-format stages with explicit immutable NecromancyResult, selected creature-name and destination presentation inputs. Retain existing appendConversions ownership, packet-authoritative amounts, paragraph/conditional order, creature localization, blocked/zero output and historical/current text controls. Do not introduce empty wrappers or move the whole body to another oversized helper.",
@@ -22858,14 +22862,14 @@
       },
       "deferral": "UI owner: before further substantive expansion of this affected purchase panel, extract CMageGuildAdventureSpellWindow and its exclusive price/help presentation into a focused town-purchase component, preserving public callback interface, authoritative refresh/ownership/turn/affordability ordering and native geometry. Verify owner-visiting/no-visitor/garrison-only price agreement with shared authority and guarded rendered transitions; no general file/function growth credit. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Exact bounded declaration/include/UI removal only; no new rule responsibilities. Preserve prior UI extraction duties before future substantive affected growth.",
       "kind": "exception",
-      "lines": 3523,
+      "lines": 3522,
       "owner": "ui_developer",
-      "previous_review": "PROPOSED-CLAUDE-SPELL-ELEMENT-LINE-20261124",
-      "rationale": "Exact successor for march fatigue (0.94.0-beta.5, rebased onto Warcasting and the Academy specialties): call-site hooks only (record the march after movement packets, the receiver limit after garrison operations, the exchange warning around existing transfer requests, the creature-card line, the AI exchange movement and actor budgets); the rule itself lives in the focused NewHorizonsMarchLeft, MarchLeftLimits, MarchLeftWarning, MarchLeftIndicator and MarchLeftTransfer units. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "review_scope": "Exact bounded source organization and failure-path review only; native/rendered acceptance and future growth unapproved.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "266a0ca0dee245aef224b84d72a7012a1a34a0634c6f9cefd94e7b64f8dae019"
+      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
+      "rationale": "Shrinks3523 to3522. Town garrison construction and split/caravan action construction move to the focused CaravanTownButton.cpp boundary. Existing constructor layout and setup ordering remain; this owner receives only helper calls. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "7cf8fe0a8c1b97022759e0f4172ebe300c3de6c1771a2387ed5dcfa2560c4950"
     },
     "client/windows/CCastleInterface.cpp::CFortScreen::CFortScreen(const CGTownInstance * town): CWindowObject(PLAYER_COLORED | BORDERED, {})#1": {
       "kind": "legacy",
@@ -22920,14 +22924,14 @@
     "client/windows/CCastleInterface.h": {
       "deferral": "Before further town-purchase interface expansion, extract the affected nested declaration family into the focused Fort presentation owner while preserving existing public callbacks and all inherited purchase/visibility obligations.",
       "kind": "exception",
-      "lines": 507,
+      "lines": 508,
       "owner": "ui_developer",
-      "previous_review": "IR-REACH-CURSOR-FORT-ENTRY-EDGE-INDEPENDENT-20261113-V1",
-      "rationale": "Exact508 to507-line shrinking declaration successor removes the unused Town Hall stewardButton member; accepted-state refreshIncome declaration remains. No new inline implementation or state ownership; prior Fort/purchase declaration extraction obligations remain.",
-      "review": "IR-NH0923-FOLLOWUP-TOOLTIPS-ABILITY-20261118",
-      "review_scope": "Exact bounded source organization and failure-path review only; native/rendered acceptance and future growth unapproved.",
-      "review_status": "INDEPENDENT_SOURCE_REVIEW_NATIVE_RENDERED_UNRUN",
-      "sha256": "d343bdf90a5a771d92cfeb6772a262cb30f3695e4c9a363426cd1a3f6e3d64db"
+      "previous_review": "IR-NH0923-FOLLOWUP-TOOLTIPS-ABILITY-20261118",
+      "rationale": "One retained garrisonAction shared_ptr field is added to keep the action button alive. No callable body, serialization field or unrelated declaration changes. Exact508-line declaration-only successor. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "e0e1f9b800f941e6fd15bc37c10fe32895a31c0fc1207784c7810bb8945c9f6b"
     },
     "client/windows/CCreatureWindow.cpp": {
       "completed_p_predecessor": {
@@ -25787,10 +25791,10 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "2ff6b1ae390ad5938f81791f770839e87bc16585786ceafbca16a75e5a9bf905",
-      "lines": 2216,
+      "lines": 2197,
       "next_bounded_extraction": "Engine: extract one touched nonwriting captured-policy admission family from1905-2173 into the existing serialization/domain owner using explicit world/map/start inputs. Preserve prefixes and traversal order. Separately, when Guild initialization is next touched, extract the1015-1160 generation phase with explicit town, captured magic rules and RNG, retaining every draw/order. Require world/map/lobby/replay refusal and absence controls, fixed-seed complete initialization and retirement/restore characterization; no broad world-context object.",
       "owner": "Engine engineer",
-      "previous_review": "IR-NH092-ORG-E8CD1819-20261116",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 2201,
@@ -25806,7 +25810,7 @@
         "Fixed-school matching/mandatory priority, school draw and shuffle order, legacy weighted spell generation",
         "Map/pooled/campaign compatibility traversal, null-map handling and no load-time army rescaling"
       ],
-      "rationale": "Bounded Hoarded Power hooks preserve actual Normal and Buffer provenance during fixed recovery, refunds, post-load reconciliation and capacity changes. Formulas live in the focused HoardedPower component.",
+      "rationale": "Shrinks2216 to2197. Fresh rule capture moves byte-identically into existing CapturedGameRules.cpp as captureFreshWorldRules at the same initialization boundary. One initCaravans call captures the new domain before ordinary object initialization. The init method is now below the80-line review threshold. Exact content and size only. No future growth allowance.",
       "responsibility_spans": [
         "85-122 school-slot matching",
         "124-325 environment, hero allocation, destruction and world init",
@@ -25818,10 +25822,10 @@
         "1905-2173 nonwriting compatibility forwarding",
         "2175-2197 save/load and script context"
       ],
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "3163473993c721be27f787b704b26bc5db4c2501758496be93ea1ebf6050840f",
+      "sha256": "f6d2fa254bb5e89965c56f49369f2955c3f156e47905c5d834c16c938add62f1",
       "inherited_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception."
     },
     "lib/gameState/CGameState.cpp::bool CGameState::checkForVictory(const PlayerColor & player, const EventCondition & condition) const#1": {
@@ -25832,37 +25836,6 @@
       "review": "source-size-legacy-freeze-cf2e62f9-v1",
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "d0ce54e01bca9e8a6d37e7f5b75ac319522d812f3fde83450eae1782dbd40cdd"
-    },
-    "lib/gameState/CGameState.cpp::void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRandomizer & gameRandomizer, Load::ProgressAccumulator & progressTracking, bool allowSavingRandomMap)#1": {
-      "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
-      "kind": "exception",
-      "legacy_freeze_predecessor_kind": "exception",
-      "legacy_freeze_predecessor_lines": 84,
-      "legacy_freeze_predecessor_rationale": "One fresh-map option-application call is inserted before script initialization, randomization and object initialization; all validation/application behavior resides in the focused NeutralArmyStartOption.cpp. Existing initialization stage order and RNG consumption remain unchanged outside the selected neutral count rule. The caller grows83to84 lines while its enclosing world implementation shrinks2218to2195 through the separate load-update extraction. This is an exact one-route exception, no future growth allowance.",
-      "legacy_freeze_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
-      "legacy_freeze_predecessor_review_scope": "Exact feature-owned neutral start-option routing and bounded load/visitor extraction for format1147; no native, rendered, first-writer, balance or delivery certification.",
-      "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDER_PENDING",
-      "legacy_freeze_predecessor_sha256": "ee567de7a353e8fe1608d5b442ebec5c31504aecf6fbadd3022622ddfcc2cf2c",
-      "lines": 88,
-      "next_bounded_extraction": "Engine: extract the273-293 capture/validate stage as a class-owned helper with explicit effective settings/map and captured result installation; retain dispatcher creation and ordered entity calls here. Characterize full seeded new-game/campaign state and RNG, authored defaults/overrides, script visibility and save/reload no-rescale. Preserve inherited host/NEW_GAME option restrictions.",
-      "owner": "engine_engineer",
-      "previous_review": "IR-0911-SETUP-LOAD-WALKING-OBSERVERS",
-      "prior_deferral": "Before further substantive world-initialization growth, extract the next cohesive capture/setup phase with explicit map/start inputs, retaining ordering, RNG and old-save boundary tests. Require newgame authored-default/explicit endpoints, global immutability, save/reload no-rescale, and script/RMG integration acceptance. Preserve all existing world ownership and serialization obligations.\n\nEngine: extract the273-293 capture/validate stage as a class-owned helper with explicit effective settings/map and captured result installation; retain dispatcher creation and ordered entity calls here. Characterize full seeded new-game/campaign state and RNG, authored defaults/overrides, script visibility and save/reload no-rescale. Preserve inherited host/NEW_GAME option restrictions. Protected invariants: No caller StartInfo alias; neutral option before scripts and randomization; Validate captured candidate before installing hero-development/perk rules; weighted capture consistency; Campaign placement, randomization, hero/town initialization, bonus attachment and objective order; no extra RNG draws.",
-      "protected_invariants": [
-        "No caller StartInfo alias; neutral option before scripts and randomization",
-        "Validate captured candidate before installing hero-development/perk rules; weighted capture consistency",
-        "Campaign placement, randomization, hero/town initialization, bonus attachment and objective order; no extra RNG draws"
-      ],
-      "rationale": "Exact 88 to 88-line scope. Existing state/content/serialization responsibility integrates current captured rules and explicit native routing. Preserve independent captures, validation boundaries, deterministic order, existing ownership and saved absence.",
-      "responsibility_spans": [
-        "242-264 start copies, mode/map and fresh neutral option",
-        "265-293 day/scripts and captured rules",
-        "294-325 ordered entity/bonus/fog/objective initialization"
-      ],
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "115aa66c011a4ec4f622a53c054f3c7787fe2fe1f9f3d7ddf73857cfe52d4de1"
     },
     "lib/gameState/CGameState.cpp::void CGameState::initTowns(vstd::RNG & randomGenerator)#1": {
       "kind": "legacy",
@@ -25894,10 +25867,10 @@
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 762,
+      "lines": 663,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-NH092-ORG-E8CD1819-20261116",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -25906,11 +25879,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "Exact source organization hash/count/span only; no runtime, performance, rendered or future-growth approval.",
-      "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA",
-      "sha256": "c7f331b8eaf7ea3d4902087984c698064733fe59b08c856e6757c201014bafb7"
+      "rationale": "Shrinks762 to663 and its serializer376 to263 by extracting the complete nonwriting prefix compatibility stage into the named CGameState::validateWorldWriteCompatibility method. Original serialized field order is preserved. New caravan fields use the appended feature gate and delegated domain serialization, plus read validation. The remaining contiguous historical codec is retained as a finite shrinking exception. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "3b0ba463abd1ddd16e57fb8fc8198dd129f9d0c41b62accc1edbd7c802e76a3d"
     },
     "lib/gameState/CGameState.h::CGameState::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -25923,16 +25896,16 @@
       "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Before next substantive growth, extract the next touched ordered non-writing captured-policy preflight traversal into an existing focused serialization/policy owner. Inputs: explicit supported feature set, captured development/Sylvan state and relevant map/world/hero/side references; output: success or rejection BEFORE existing field prefix. Keep field serialization order and version-gated defaults with current serializer. Required characterization: Direct and enclosing before-prefix downgrade rejection, old-policy absence/exact resave, malformed captures, newly populated state roundtrip and unchanged old field order. No generic context framework or Part-file splitting. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 376,
+      "lines": 263,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "Exact world-owned immutable RuleSet pool/reference framing is emitted before map/hero decode; substantive capture, compilation, interning and standalone scope logic is extracted to CapturedGameRules and focused nativeRules components. The template retains ordered world fields and mutable validation; this exact exception does not approve future serializer growth.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "23a5a9707f181c1e5df1947f4dc8a45ed4b5c2627e25783b9c77f9317e3df37e"
+      "rationale": "Existing376-line codec shrinks to263. Complete prefix-only compatibility checks are delegated before the first field, preserving all historical check order. Remaining versioned fields remain in contiguous source order. New caravan state is serialized through its own domain helper between teams and heroesPool, guarded by epoch1181. Existing historical codec cannot be split arbitrarily without changing pointer/context ordering. Next touched independent prefix/validation family must move to its domain owner before future substantive growth. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "a5897e19f4627076714a2bff93dedfb146d1e2fa33732f6d5309c1bfbfb68593"
     },
     "lib/gameState/CGameStateCampaign.cpp": {
       "kind": "legacy",
@@ -25971,16 +25944,16 @@
       "sha256": "5b49a7ff2d4b8ae1750fecda2dd74cc753f8c985600187dc543e3d50f8d8368b"
     },
     "lib/gameState/GameStatePackVisitor.cpp": {
-      "lines": 3734,
-      "sha256": "d9733a737b82a3f696a6a3ceeaf3bb6c5517371337daf6a3aed622f18b4bf9d4",
+      "lines": 3635,
+      "sha256": "efcfbc3c16b302202fcce6ad9812a111f3873e7cef7f850bf542f02db45fe117",
       "kind": "exception",
-      "review": "CLAUDE-STALEMATE-20261201",
-      "rationale": "Extracts state-only unit packets to BattleUnitPackVisitor and shares Cart death candidate collection. The compound event defers nested harvest until all damage states are committed, preserving other aftermath ordering. Daily mana delegates to its focused owner. This record covers the measured current source only.",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "rationale": "Shrinks3734 to3635 by moving object removal to GameStateObjectRemoval.cpp, separately extracting defeated-hero cleanup there. Caravan ownership suspension adds two narrow calls at the existing town owner-change boundary. Existing dispatch, callback and state ordering remains in its owner. Exact content and size only. No future growth allowance.",
+      "previous_review": "CLAUDE-STALEMATE-20261201",
       "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
@@ -26058,15 +26031,6 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
-    },
-    "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)#1": {
-      "kind": "legacy",
-      "lines": 100,
-      "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 100 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "ba82120d10d74f201ba7dafb8ba1e21344909c80165f8f1c1b2802ea0f2da480"
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitStartAction(StartAction & pack)#1": {
       "lines": 347,
@@ -26293,13 +26257,13 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "9b9cde90767a03db5602c906a44cc79ef8ea01736716c92fa4dc993f95a57d03"
       },
-      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer extracts the shared spellpoint-capacity/HighLore numerical query owner into a focused HeroSpellPointCapacity component before further substantive growth in these methods. Preserve native/projected formula equality, normal no-refill clamps, Hoarded Power and battle temporary Buffer provenance. Existing stricter obligations remain.",
       "inherited_a1_health_deferral": "Next substantive hero Learning expansion must use focused Learning state/transition owners with explicit owner/partner/round-week/rules inputs; preserve source/map/School eligibility, no duplicate event, current-save and Normal resource semantics. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "kind": "exception",
-      "lines": 3107,
+      "lines": 3118,
       "owner": "Gameplay engineer",
       "preceding_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
-      "previous_review": "IR-CONFLUX-STARTUP-PASSIVE-GATE-09E9-20261129",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 3100,
@@ -26307,11 +26271,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "450543a3563b69fd683ee866089caeddd601609193e8a442ea477703f6021856"
       },
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "rationale": "Bounded11-line growth3107 to3118 supplies the two narrowly authorized projected-Knowledge query overloads while ordinary public queries delegate to exactly the same mana/HighLore arithmetic. Prepared caravan capacity needs the scalar input to compute the precommit state without postcommit allocation. No new formula or duplicated policy is introduced. This is a finite technical correctness exception, not a general exemption for this oversized file. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "9b8d14a7ea78c26f6aa78da202dea29c29011f9bf0bf8bfa3163a98feee7d38c",
+      "sha256": "1a45fcd38968ba9e2bbb962884feb22c7987c413390f2b50e038cf043f9ac87c",
       "inherited_rampart_deferral": "Next substantive hero Learning expansion must use focused Learning state/transition owners with explicit owner/partner/round-week/rules inputs; preserve source/map/School eligibility, no duplicate event, current-save and Normal resource semantics. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "pre_startup_passive_gate_review": {
@@ -27186,14 +27150,14 @@
     },
     "lib/pathfinder/CPathfinder.cpp": {
       "kind": "exception",
-      "lines": 887,
+      "lines": 727,
       "owner": "engine_engineer",
-      "rationale": "Exact successor for the 0.93.2 Rampart hero specialties (Use the Ground, Elusive, Patroness, Giant-Slayer, Living Remedy, Sorceress of Enroth, Brittle, Against the Odds, revised Perfect Mount, Treantmoot and Forest Ambush): one-line routing hooks into the focused new owners lib/entities/hero/NewHorizonsRampartSpecialties, lib/battle/NewHorizonsRampartSpecialties, lib/pathfinder/NewHorizonsElusive, server/battles/BattleRampartSpecialtyCasts, server/processors/PatronessVisit and AI/BattleAI/RampartSpecialtyValue. Existing extraction deferrals retained; no future growth credit. Adventure turn-time fix: rule facts and hole tiles are read once per helper (PathfinderRuleSnapshot, owned by NewHorizonsTravelSafety); this unit only routes to it.",
-      "review": "CLAUDE-ADVFIX-20261125",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "9f50defc0eb6e6a712369416872c4db8651b5551878dad4773a1d415ec99629e",
-      "previous_review": "CLAUDE-RAMPART-0932",
+      "rationale": "Shrinks887 to727 by extracting frontier/queue traversal into PathfinderFrontier.cpp and the neighbouring-node stage into expandNeighbours. Existing hero routing retains traversal order. The remaining main unit has only narrow null-hero guards for the new land-only profile. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "b846360bfed2938f04b2cb9848e8e02d105c014742764895ef927749a6d569e5",
+      "previous_review": "CLAUDE-ADVFIX-20261125",
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance."
     },
     "lib/pathfinder/CPathfinder.cpp::int CPathfinderHelper::getMovementCost( const int3 & src, const int3 & dst, const EPathfindingLayer & dstLayer, const int remainingMovePoints, const bool checkLast, const TerrainTile * srcTile, const TerrainTile * dstTile, const EPathfindingLayer & srcLayer) const#1": {
@@ -27207,15 +27171,6 @@
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
       "sha256": "dcf0181ebbe392112e2d87e73866212d710d8c834e37a0fb15c1fbc3d4ce70e5",
       "previous_review": "IR-FLY-V2-SCOPED-GROWTH-20261020"
-    },
-    "lib/pathfinder/CPathfinder.cpp::void CPathfinder::calculatePaths()#1": {
-      "kind": "legacy",
-      "lines": 143,
-      "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 143 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "04adabb07a7e521a458e53ca24998a4093260b91877d19ab199f3f04ce847a51"
     },
     "lib/pathfinder/PathfindingRules.cpp": {
       "deferral": "engine_engineer owns next substantive movement-cost change: extract ordered cost settlement (ordinary versus embark/disembark/lighthouse conversion) into a focused component returning an explicit immutable cost/remaining-MP/departure result, with a narrow read-only source/destination/turn-info interface. Keep preparation/day selection, reserve/barrier validation and node commit in their existing visible order. Characterize exact-budget path/server agreement, rollover, WATER/AIR reserve rejection, barriers and boat preference. Whole95-line method relocation alone does not discharge this boundary; no extraction required in this urgent2-line fix.",
@@ -28899,12 +28854,12 @@
       "kind": "exception",
       "lines": 513,
       "owner": "engine_engineer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "Existing file owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 513 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral. Exact neutral start-option derivative: new behavior remains in the focused feature owner; world load-update and lobby extra-option admission are cohesively extracted without changing unrelated ordering. Only the gated trailing ExtraOptions optional changes wire layout; typed owner preflights stay before payload prefixes. No general ceiling increase or future growth credit. Exact six macro-gated include/call lines at the actual LobbyStartGame pre-write owner; substantive value-only witness remains in its focused126-line test owner. Ordinary macro-disabled visitor bytes are exact. This source-only integration boundary grants no ordinary runtime, wire, native, transport or future growth permission.",
-      "review": "IR-NEUTRAL-START-OPTION-1147-20261030; IR-FIRST-WRITER-WITNESS-SOURCE-1152-20261101",
-      "review_scope": "Exact feature-owned neutral start-option routing and bounded load/visitor extraction for format1147; no native, rendered, first-writer, balance or delivery certification. IR-FIRST-WRITER-WITNESS-SOURCE-1152-20261101: exact37a408 revision2 source/wiring review only; actual configure/link, negotiated transport, first-writer/save/replay and rendered acceptance UNRUN.",
-      "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_LINK_TRANSPORT_PENDING",
-      "sha256": "d441c530ed17bd54d574acb3c362ce11533a421db798baf12f376481d568275d"
+      "previous_review": "IR-NEUTRAL-START-OPTION-1147-20261030; IR-FIRST-WRITER-WITNESS-SOURCE-1152-20261101",
+      "rationale": "Exact513-line bounded protocol correctness change: replace min-version negotiation with equality rejection before connection version assignment and notification. New appended caravan packets require current live peers. The existing admission method remains cohesive and below the function review threshold; no unrelated lobby behavior is added. Exact content and size only. No future growth allowance.",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "81caf07850e7fd1adf7bef320633e38d895b62125c58ee02df4efef18cf7efa1"
     },
     "server/NetPacksServer.cpp": {
       "completed_p_predecessor": {
@@ -30656,6 +30611,26 @@
       "rationale": "Faction Tent recolour, icon composition, variant-icon routing and the variant animation fallback; each change is a bounded call or data addition reviewed with the Tent series. This exact record grants no future growth allowance.",
       "previous_review": "",
       "deferral": "Further growth must extract a cohesive owner first."
+    },
+    "lib/gameState/CGameStateWriteCompatibility.h::void CGameState::validateWorldWriteCompatibility(Handler & h) const#1": {
+      "lines": 123,
+      "sha256": "8a98bbc1f7fffe61ef4ba034c9ff283e03038d172f93ea269c6b2d5e12603b8f",
+      "kind": "exception",
+      "previous_review": "",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "rationale": "New123-line coherent nonwriting compatibility admission stage. It contains every old prefix check in the exact prior order modulo indentation and adds the caravan compatibility check first. No fields are emitted and no wire state is rearranged. This named member owns the entire before-prefix phase; future policy additions should use typed family helpers and must keep this finite bound rather than grow the registry. No future growth allowance."
+    },
+    "lib/pathfinder/PathfinderFrontier.cpp::void CPathfinder::calculatePaths(std::optional<int3> stopAt)#1": {
+      "lines": 106,
+      "sha256": "7522a848f09222a2f37890b55aab0c5e732ab218bc4d3e399c64cce2b9909163",
+      "kind": "exception",
+      "previous_review": "",
+      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
+      "rationale": "New106-line frontier coordinator is below150. Extracted from the139-line original calculatePaths with neighbour relaxation separated into the46-line expandNeighbours stage. Both stages belong to the same191-line focused frontier owner. Existing hero traversal ordering remains; new stopAt and null-hero guards serve the land-only profile. This record is independently measured and does not inherit the old owner allowance. No future growth allowance."
     }
   }
 }
