@@ -20526,6 +20526,7 @@
       "lines": 250,
       "owner": "ai_engineer",
       "rationale": "Existing258-line decision method shrinks to250 by extracting town recruitment queueing. One caravan goal-admission call occurs after path lookup and before unchanged per-threat decisions. No new nested strategy policy in this method; keep the next per-threat response family extraction as the follow-up before further substantive additions. No future growth allowance.",
+      "deferral": "The ai_engineer owns extraction of the next per-threat response family before further substantive additions to DefenceBehavior::evaluateDefence. Retain the reviewed 250-line shrinking boundary and existing defence/recruitment routing order. This exact successor grants no future growth allowance or native/gameplay certification.",
       "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
       "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
       "sha256": "8e9ceb650aa4082d7958d7417d9667a479cbeb2f36698ffddaa88136d105ca6b",
