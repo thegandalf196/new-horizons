@@ -9,6 +9,16 @@
 
 namespace caravans
 {
+bool requiresEmptySlot(const CStackInstance & stack)
+{
+	if(!stack.artifactsWorn.empty() || !stack.artifactsInBackpack.empty()) return true;
+	return std::ranges::any_of(stack.getExportedBonusList(), [](const auto & bonus)
+	{
+		return bonus->source != BonusSource::SECONDARY_SKILL
+			|| bonus->stacking != "new-horizons:fieldInstructor";
+	});
+}
+
 namespace
 {
 using newHorizonsHeroes::RecruitmentSlot;
@@ -19,7 +29,7 @@ std::vector<CargoStack> describeCargo(const Caravan & caravan)
 	result.reserve(caravan.cargo.size());
 	for(const auto & stack : caravan.cargo)
 		result.push_back({stack->getCreatureID(), stack->getCount(),
-			!stack->artifactsWorn.empty() || !stack->artifactsInBackpack.empty() || !stack->getExportedBonusList().empty()});
+			requiresEmptySlot(*stack)});
 	return result;
 }
 

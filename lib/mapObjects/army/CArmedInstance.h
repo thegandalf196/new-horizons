@@ -26,12 +26,9 @@ class BattleInfo;
 class CGameState;
 class JsonSerializeFormat;
 
-namespace caravans { class PreparedCaravanArmy; }
-
 class DLL_LINKAGE CArmedInstance: public CGObjectInstance, public CBonusSystemNode, public CCreatureSet, public IConstBonusProvider
 {
 private:
-	friend class caravans::PreparedCaravanArmy;
 	BonusValueCache alignmentMix;
 
 	/// Returns true if creatures of this alignment can be mixed with others without morale penalty

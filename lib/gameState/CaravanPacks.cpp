@@ -8,6 +8,7 @@
 
 #include "../CCreatureHandler.h"
 #include "../caravan/PreparedCaravanArmy.h"
+#include "../caravan/CaravanDelivery.h"
 #include "../CPlayerState.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/TownRecruitmentOffers.h"
@@ -168,11 +169,6 @@ void prepareMovement(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdat
 	data.movement = std::move(staged);
 }
 
-bool equipped(const CStackInstance & stack)
-{
-	return !stack.artifactsWorn.empty() || !stack.artifactsInBackpack.empty() || !stack.getExportedBonusList().empty();
-}
-
 void prepareDelivery(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate::Data & data)
 {
 	require(pack.journeys.size() == 1, "Invalid caravan delivery");
@@ -195,7 +191,7 @@ void prepareDelivery(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdat
 	std::vector<size_t> order;
 	for(bool equippedFirst : {true, false})
 		for(size_t i = 0; i < caravan.cargo.size(); ++i)
-			if(equipped(*caravan.cargo[i]) == equippedFirst)
+			if(requiresEmptySlot(*caravan.cargo[i]) == equippedFirst)
 				order.push_back(i);
 	for(size_t i : order)
 	{
@@ -207,7 +203,7 @@ void prepareDelivery(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdat
 		if(!inserted)
 		{
 			auto & target = entry->second;
-			require(!equipped(stack) && target.creature == stack.getCreatureID()
+			require(!requiresEmptySlot(stack) && target.creature == stack.getCreatureID()
 				&& target.count + stack.getCount() <= std::numeric_limits<int32_t>::max(),
 				"Caravan delivery cannot fit the destination garrison");
 			target.count += stack.getCount();

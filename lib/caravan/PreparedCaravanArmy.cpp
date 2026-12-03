@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "PreparedCaravanArmy.h"
+#include "CaravanDelivery.h"
 #include "../bonuses/NativeBonusGraphAccess.h"
 #include "../bonuses/PreparedBonusGraphFinalization.h"
 #include "../bonuses/ProjectedBonusGraph.h"
@@ -97,11 +98,18 @@ struct PreparedCaravanArmy::Data
 			undead = undead || graph.view(*stack).hasBonusOfType(BonusType::UNDEAD);
 		}
 		size_t count = factions.size();
-		if(town.hasBonusOfType(BonusType::ALIGNMENT_MIX) || town.hasBonusOfType(BonusType::NONEVIL_ALIGNMENT_MIX))
+		const auto & townView = graph.view(town);
+		if(townView.hasBonusOfType(BonusType::ALIGNMENT_MIX) || townView.hasBonusOfType(BonusType::NONEVIL_ALIGNMENT_MIX))
 		{
 			size_t mixable = 0;
 			for(auto faction : factions)
-				if(town.canMixAlignment(LIBRARY->factions()->getById(faction)->getAlignment())) ++mixable;
+			{
+				const auto alignment = LIBRARY->factions()->getById(faction)->getAlignment();
+				const bool compatible = (alignment == EAlignment::GOOD || alignment == EAlignment::NEUTRAL)
+					&& townView.hasBonusOfType(BonusType::NONEVIL_ALIGNMENT_MIX);
+				if(compatible || townView.hasBonusOfType(BonusType::ALIGNMENT_MIX, BonusCustomSubtype::alignment(alignment)))
+					++mixable;
+			}
 			if(mixable) count -= mixable - 1;
 		}
 		std::shared_ptr<Bonus> oldMorale, oldUndead;
@@ -328,7 +336,7 @@ std::unique_ptr<PreparedCaravanArmy> PreparedCaravanArmy::prepareDelivery(
 		for(size_t index = 0; index < caravan.cargo.size(); ++index)
 		{
 			const auto & stack = *caravan.cargo[index];
-			if((!stack.artifactsWorn.empty() || !stack.artifactsInBackpack.empty() || !stack.getExportedBonusList().empty()) == equipped)
+			if(requiresEmptySlot(stack) == equipped)
 				order.push_back(index);
 		}
 	for(size_t index : order)
@@ -345,7 +353,14 @@ std::unique_ptr<PreparedCaravanArmy> PreparedCaravanArmy::prepareDelivery(
 		{
 			auto & merged = data.value(*target->second);
 			merged.count += incoming.getCount();
-			if(target->second->canGainExperience()) merged.experience += incoming.getTotalExperience();
+			if(target->second->canGainExperience())
+			{
+				const auto extra = incoming.getTotalExperience();
+				if((extra > 0 && merged.experience > std::numeric_limits<TExpType>::max() - extra)
+					|| (extra < 0 && merged.experience < std::numeric_limits<TExpType>::min() - extra))
+					throw std::overflow_error("Caravan merged experience is not representable");
+				merged.experience += extra;
+			}
 			merged.training.merge(incoming.getTrainingReceipt());
 			if(incoming.marchLeftDay >= merged.marchDay && incoming.marchLeft < 10000)
 			{

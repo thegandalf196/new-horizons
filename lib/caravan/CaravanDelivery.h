@@ -7,6 +7,9 @@
 
 namespace caravans
 {
+/// Equipment and source-local traits need their own slot. Derived training is merged from its receipt.
+DLL_LINKAGE bool requiresEmptySlot(const CStackInstance & stack);
+
 /// Plans one atomic delivery against the physical town garrison.
 DLL_LINKAGE std::optional<std::vector<SlotID>> planDelivery(const Caravan & caravan, const CGTownInstance & destination);
 

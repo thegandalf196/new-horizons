@@ -659,6 +659,7 @@ set(test_SRCS
 		hero/CompiledPerkLookupBenchmark.cpp
 		nativeRules/CapturedRulePoolTest.cpp
 		game/CaravanTest.cpp
+		game/CaravanArmyTest.cpp
 		pathfinder/CaravanRoutingTest.cpp
 		serializer/CaravanStateTest.cpp
 		nativeRules/CapturedMagicRulesTest.cpp
@@ -1715,6 +1716,7 @@ add_executable(nhCaravanTest
 	mock/TinyH3MBuilder.cpp
 	mock/GameHandlerTestServer.cpp
 	game/CaravanTest.cpp
+	game/CaravanArmyTest.cpp
 	network/CaravanPublicationTest.cpp
 	pathfinder/CaravanRoutingTest.cpp
 	serializer/CaravanStateTest.cpp
