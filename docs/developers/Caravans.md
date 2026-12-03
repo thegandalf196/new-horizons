@@ -91,6 +91,13 @@ update packet. Replay uses those packets and the normal world snapshot. Live
 peers need compatible software. See
 [Serialization](Serialization.md#current-save-boundary).
 
+The in-memory revision is an unsigned 64-bit integer. Its wire encoding appends
+two unsigned 32-bit values through the standard integer codec. The low word
+precedes the high word. Loading
+widenes the high word before shifting it left by 32 bits and combines the low
+word. The pre-caravan world gate omits the whole caravan state in historical
+formats. Replay packets use the same Journey codec as world snapshots.
+
 ## AI integration
 
 Nullkiller considers caravan orders in its existing recruitment and town

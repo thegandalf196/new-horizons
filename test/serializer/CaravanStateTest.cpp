@@ -91,6 +91,11 @@ TEST_F(CaravanStateTest, ReplicaTransferAndWorldRoundTripPreserveCargoAndPositio
 	ASSERT_EQ(replica.caravans.size(), 1u);
 	EXPECT_EQ(replica.caravans.at(1).cargo.front()->getCount(), 7);
 
+	// Cross a low-word carry with a nonzero upper word in both replay and world snapshots.
+	constexpr uint64_t beforeRevision = (uint64_t{0x12345678} << 32) | uint64_t{0xffffffff};
+	journey.revision = beforeRevision;
+	state->caravans.at(1).revision = beforeRevision;
+	replica.caravans.at(1).revision = beforeRevision;
 	CaravanUpdate progress;
 	progress.journeys.push_back(journey);
 	progress.previousJourneys.push_back(journey);
@@ -99,6 +104,16 @@ TEST_F(CaravanStateTest, ReplicaTransferAndWorldRoundTripPreserveCargoAndPositio
 	progress.journeys.front().travelled = 840;
 	progress.journeys.front().status = caravans::Status::Blocked;
 	progress.journeys.front().remainingDays = -1;
+	const auto progressWire = ReplayPackSerializer::write(progress);
+	auto readProgress = ReplayPackSerializer::read(progressWire, &replica);
+	auto * replicaProgress = dynamic_cast<CaravanUpdate *>(readProgress.get());
+	ASSERT_NE(replicaProgress, nullptr);
+	ASSERT_EQ(replicaProgress->previousJourneys.size(), 1u);
+	ASSERT_EQ(replicaProgress->journeys.size(), 1u);
+	EXPECT_EQ(replicaProgress->previousJourneys.front().revision, beforeRevision);
+	EXPECT_EQ(replicaProgress->journeys.front().revision, beforeRevision + 1);
+	replica.apply(*replicaProgress);
+	EXPECT_EQ(replica.caravans.at(1).revision, beforeRevision + 1);
 	state->apply(progress);
 	EXPECT_THROW(state->apply(progress), std::runtime_error);
 	EXPECT_EQ(state->caravans.at(1).position, int3(15, 15, 0));
@@ -113,6 +128,7 @@ TEST_F(CaravanStateTest, ReplicaTransferAndWorldRoundTripPreserveCargoAndPositio
 	EXPECT_EQ(caravan.destination, target->id);
 	EXPECT_EQ(caravan.status, caravans::Status::Blocked);
 	EXPECT_EQ(caravan.travelled, 840u);
+	EXPECT_EQ(caravan.revision, beforeRevision + 1);
 	ASSERT_EQ(caravan.cargo.size(), 1u);
 	EXPECT_EQ(caravan.cargo.front()->getCreatureID(), creature);
 	EXPECT_EQ(caravan.cargo.front()->getCount(), 7);

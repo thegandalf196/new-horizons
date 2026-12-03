@@ -68,7 +68,18 @@ struct Journey
 	template<typename Handler> void serialize(Handler & h)
 	{
 		h & id & owner & origin & destination & destinationOwner & originName;
-		h & position & status & remainingDays & travelled & revision;
+		h & position & status & remainingDays & travelled;
+		// Encode both halves through the supported 32-bit integer codec.
+		uint32_t low = 0;
+		uint32_t high = 0;
+		if(h.saving)
+		{
+			low = static_cast<uint32_t>(revision);
+			high = static_cast<uint32_t>(revision >> 32);
+		}
+		h & low & high;
+		if(!h.saving)
+			revision = (uint64_t{high} << 32) | uint64_t{low};
 	}
 };
 
