@@ -2,12 +2,11 @@
 
 ## Current save boundary
 
-The caravan development writer uses provisional format **1181**,
+The current writer uses format **1181**,
 `NEW_HORIZONS_CARAVANS`, appending captured settings, the next journey ID and
 active journeys with detached cargo. Earlier supported worlds load with caravans
 disabled and an empty list. Earlier writers reject enabled rules and issued
-journeys. Packet IDs 322 and 323 append caravan commands and updates. The final
-format number is assigned when the feature lands.
+journeys. Packet IDs 322 and 323 append caravan commands and updates. This is the Beta 13 save boundary.
 
 The preceding public writer uses format **1180**, `NEW_HORIZONS_BATTLE_STALEMATE`. It adds
 the battle's stalemate window (stalled full rounds, each side's lowest creature
@@ -46,7 +45,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1180. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1181. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 

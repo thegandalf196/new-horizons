@@ -7,7 +7,29 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## Unreleased
+## 0.94.0-beta.13
+
+Caravans move recruited creatures and town garrisons between friendly towns.
+This release also includes the approved hero portraits and faction Tent artwork.
+
+- A town's Caravan button opens Dwellings, Towns and In Transit. Buy creatures
+  from owned external dwellings or send creatures from an owned town's physical
+  garrison to a town belonging to you or an ally. Transport has no extra fee.
+- Caravans begin moving on their owner's next turn. They follow explored land
+  routes and paired Subterranean Gates, using a daily movement allowance of
+  1,500 points. If a route is blocked or the destination cannot fit the whole
+  cargo, the shipment waits intact and retries on a later turn.
+- Redirect travelling cargo to another friendly town, or recall a town shipment
+  while its origin remains friendly. A captured destination suspends delivery
+  until you choose a friendly destination. Cargo retains its experience,
+  equipment and portable training through travel and save/load.
+- The computer can order caravans through its ordinary recruitment and town
+  defense planning. It accounts for incoming shipments, reserved resources and
+  arrival times, and leaves at least half of each donor stack at its origin.
+- Start a new game to enable Caravans. Earlier supported saves keep Caravans
+  disabled and the original Split Army button. Saves use format 1181, retaining
+  captured caravan settings, journey progress and cargo. Supported formats
+  1164 through 1174 and 1176 through 1181 remain readable.
 
 - Castle's Hospitaller Pavilion now clears two harmful spell effects at Supply
   60 instead of 75, so a hero with Expert Quartermaster reaches it. Faction
