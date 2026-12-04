@@ -7,6 +7,19 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.16
+
+- Towns display their development level. Higher-tier buildings can require town
+  development alongside their building prerequisites.
+- Town specializations provide local benefits. Click the town name to inspect
+  its specialization.
+- Governor experience at each eligible dawn reflects town development and
+  applicable specialization and skill bonuses.
+- Foundries provide a shared weekly Ammo Cart Stores allowance. New Cisterns
+  refill portable Buffer Mana.
+- Beta 16 writes save format 1187. Supported older saves retain their captured
+  rules, including the original Cistern recovery in Beta 15 saves.
+
 ## 0.94.0-beta.15
 
 - Governor commissions are grouped into Terrain, Economic, Military, Magic,
