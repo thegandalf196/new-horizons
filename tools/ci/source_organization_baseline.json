@@ -21205,12 +21205,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 858,
-      "sha256": "5924003f3bf6899b272a3ca48cd194926a8330c31b14491acef04824109056f8",
+      "lines": 859,
+      "sha256": "bb55db5c4b6b863e04a6a44560277d89f8e9305339dfb946df7410d91b69e9c0",
       "kind": "exception",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "rationale": "Mechanical explicit registrations of focused Governor UI and extracted Portal/building presentation units only; no build-policy expansion. Exact reviewed source only; no future growth allowance.",
-      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
+      "review": "town-specialization-registration-20261204",
+      "rationale": "Registers the focused TownSpecializationUI implementation in the existing client source list. The exact single-line addition introduces no build policy or control flow.",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "review_scope": "Independent review of exact source size and responsibilities.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",

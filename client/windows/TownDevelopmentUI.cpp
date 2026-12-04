@@ -2,15 +2,11 @@
 #include "StdInc.h"
 #include "TownDevelopmentUI.h"
 
-#include "InfoWindows.h"
+#include "CCastleInterface.h"
+#include "CMessage.h"
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
-#include "../gui/Shortcut.h"
-#include "../gui/WindowHandler.h"
-#include "../widgets/Buttons.h"
-#include "../widgets/CComponent.h"
-#include "../widgets/CTextInput.h"
 #include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
@@ -24,7 +20,6 @@
 #include "../../lib/mapObjects/GovernorExperience.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/TownDevelopment.h"
-#include "../../lib/mapObjects/TownSpecialization.h"
 #include "../../lib/texts/MetaString.h"
 
 #include <boost/algorithm/string/join.hpp>
@@ -42,78 +37,6 @@ std::string numberText(const char * id, int64_t value)
 	message.replaceNumber(value);
 	return message.toString(&GAME->translator());
 }
-
-void showSpecialization(const CGTownInstance & town)
-{
-	const auto specialty = newHorizonsTowns::specialization(town);
-	if(!specialty)
-	{
-		GAME->interface()->showInfoDialog(CInfoWindow::genText(text("new-horizons.town.specialization.title"),
-			text("new-horizons.town.specialization.none")));
-		return;
-	}
-
-	std::shared_ptr<CComponent> icon;
-	if(specialty->dailyResource > 0)
-		icon = std::make_shared<CComponent>(ComponentType::RESOURCE_PER_DAY, specialty->resource, specialty->dailyResource);
-	else if(specialty->weeklyGrowth > 0)
-		icon = std::make_shared<CComponent>(ComponentType::CREATURE, specialty->creature, specialty->weeklyGrowth);
-	else if(specialty->governorExperience > 0)
-		icon = std::make_shared<CComponent>(ComponentType::EXPERIENCE, ComponentSubType(), specialty->governorExperience);
-
-	const auto description = specialty->description();
-	CInfoWindow::TCompsInfo components;
-	if(icon)
-	{
-		icon->customDescription = description;
-		components.push_back(icon);
-	}
-	GAME->interface()->showInfoDialog(CInfoWindow::genText(specialty->name, description), components);
-}
-
-class TownRenameWindow final : public CWindowObject
-{
-	ObjectInstanceID townId;
-	std::shared_ptr<CFilledTexture> texture;
-	std::shared_ptr<CLabel> heading;
-	std::shared_ptr<TransparentFilledRectangle> inputFrame;
-	std::shared_ptr<CTextInput> input;
-	std::shared_ptr<CButton> confirmButton;
-	std::shared_ptr<CButton> cancelButton;
-
-	void confirm()
-	{
-		const auto * town = GAME->interface()->cb->getTown(townId);
-		auto name = input->getText();
-		if(town && town->getOwner() == GAME->interface()->playerID
-			&& !name.empty() && name != GAME->translator().translate(town->getNameTextID()))
-			GAME->interface()->cb->setTownName(town, name);
-		close();
-	}
-
-public:
-	explicit TownRenameWindow(const CGTownInstance & town)
-		: CWindowObject(BORDERED), townId(town.id)
-	{
-		OBJECT_CONSTRUCTION;
-		pos.w = 250;
-		pos.h = 112;
-		center();
-		updateShadow();
-
-		texture = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, pos.w, pos.h));
-		heading = std::make_shared<CLabel>(125, 19, FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW,
-			text("new-horizons.town.rename"));
-		inputFrame = std::make_shared<TransparentFilledRectangle>(Rect(16, 36, 218, 24),
-			ColorRGBA(0, 0, 0, 85), Colors::METALLIC_GOLD);
-		input = std::make_shared<CTextInput>(Rect(20, 39, 210, 18), FONT_MEDIUM, ETextAlignment::CENTER, true);
-		input->setText(GAME->translator().translate(town.getNameTextID()));
-		confirmButton = std::make_shared<CButton>(Point(44, 73), AnimationPath::builtin("IOKAY.DEF"),
-			CButton::tooltip(), [this] { confirm(); }, EShortcut::GLOBAL_ACCEPT);
-		cancelButton = std::make_shared<CButton>(Point(142, 73), AnimationPath::builtin("ICANCEL.DEF"),
-			CButton::tooltip(), [this] { close(); }, EShortcut::GLOBAL_CANCEL);
-	}
-};
 
 class TownLevelHelp final : public CIntObject
 {
@@ -136,19 +59,33 @@ class TownLevelHelp final : public CIntObject
 					newHorizonsGovernors::isServing(town) ? quote.total : 0);
 			}
 
+		const auto * castle = GAME->interface()->castleInt;
+		const auto bounds = castle ? castle->pos : Rect(Point(), ENGINE->screenDimensions());
+		const int maximumWidth = std::clamp(bounds.w - 20, 32, 340);
+		auto lines = CMessage::breakText(level, maximumWidth - 14, FONT_SMALL);
+		const size_t headingLines = lines.size();
+		for(const auto & message : {explanation, experience})
+		{
+			const auto wrapped = CMessage::breakText(message, maximumWidth - 14, FONT_SMALL);
+			lines.insert(lines.end(), wrapped.begin(), wrapped.end());
+		}
+
 		const auto & font = ENGINE->renderHandler().loadFont(FONT_SMALL);
 		const int lineHeight = static_cast<int>(font->getLineHeight()) + 2;
-		const int width = static_cast<int>(std::max({font->getStringWidth(level), font->getStringWidth(explanation),
-			font->getStringWidth(experience)})) + 14;
-		const int height = lineHeight * (experience.empty() ? 2 : 3) + 10;
-		texture->pos = Rect(pos.x, pos.y - height - 3, width, height);
+		int width = 0;
+		for(const auto & line : lines)
+			width = std::max(width, static_cast<int>(font->getStringWidth(line)));
+		width += 14;
+		const int height = lineHeight * static_cast<int>(lines.size()) + 10;
+		const int left = bounds.x + 10;
+		const int x = std::clamp(pos.x, left, std::max(left, bounds.x + bounds.w - width - 10));
+		const int y = std::max(bounds.y + 10, pos.y - height - 4);
+		texture->pos = Rect(x, y, width, height);
 		texture->showAll(to);
 		to.drawBorder(texture->pos, Colors::METALLIC_GOLD);
-		const Point firstLine = texture->pos.topLeft() + Point(7, 5);
-		to.drawText(firstLine, FONT_SMALL, Colors::YELLOW, ETextAlignment::TOPLEFT, level);
-		to.drawText(firstLine + Point(0, lineHeight), FONT_SMALL, Colors::WHITE, ETextAlignment::TOPLEFT, explanation);
-		if(!experience.empty())
-			to.drawText(firstLine + Point(0, 2 * lineHeight), FONT_SMALL, Colors::WHITE, ETextAlignment::TOPLEFT, experience);
+		for(size_t i = 0; i < lines.size(); ++i)
+			to.drawText(texture->pos.topLeft() + Point(7, 5 + static_cast<int>(i) * lineHeight),
+				FONT_SMALL, i < headingLines ? Colors::YELLOW : Colors::WHITE, ETextAlignment::TOPLEFT, lines[i]);
 	}
 
 public:
@@ -167,6 +104,7 @@ public:
 class TownTitle final : public CIntObject
 {
 	const CGTownInstance & town;
+	std::shared_ptr<TransparentFilledRectangle> levelFrame;
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> level;
 	std::shared_ptr<CHoverableArea> nameHover;
@@ -186,13 +124,14 @@ class TownTitle final : public CIntObject
 
 		level->setText(numberText("new-horizons.town.level.short", currentLevel));
 		const int levelWidth = static_cast<int>(level->getWidth());
-		name->setMaxWidth(std::max(1, pos.w - levelWidth - 5));
+		name->setMaxWidth(std::max(1, pos.w - levelWidth - 10));
 		name->setText(currentName);
 		const int nameWidth = static_cast<int>(name->getWidth());
-		level->moveTo(pos.topLeft() + Point(nameWidth + 5, 1));
+		level->moveTo(pos.topLeft() + Point(nameWidth + 7, 2));
 		nameAction->pos = Rect(pos.topLeft(), Point(nameWidth, pos.h));
 		nameHover->pos = nameAction->pos;
-		levelHelp->pos = Rect(level->pos.topLeft(), Point(levelWidth, pos.h - 1));
+		levelFrame->pos = Rect(level->pos.x - 2, pos.y + 1, levelWidth + 4, level->pos.h + 2);
+		levelHelp->pos = levelFrame->pos;
 
 		const auto message = town.getOwner() == GAME->interface()->playerID
 			? "new-horizons.town.specialization.hoverOwned" : "new-horizons.town.specialization.hover";
@@ -207,15 +146,16 @@ public:
 		pos = area + pos.topLeft();
 		setRedrawParent(true);
 
+		levelFrame = std::make_shared<TransparentFilledRectangle>(Rect(),
+			ColorRGBA(0, 0, 0, 85), Colors::METALLIC_GOLD);
 		name = std::make_shared<CLabel>(0, 0, FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::WHITE);
 		level = std::make_shared<CLabel>(0, 1, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW);
 		name->setAutoRedraw(false);
 		level->setAutoRedraw(false);
 		nameHover = std::make_shared<CHoverableArea>();
-		nameAction = std::make_shared<LRClickableArea>(Rect(), [this] { showSpecialization(this->town); }, [this] {
-			if(this->town.getOwner() == GAME->interface()->playerID)
-				ENGINE->windows().createAndPushWindow<TownRenameWindow>(this->town);
-		});
+		nameAction = std::make_shared<LRClickableArea>(Rect(),
+			[this] { townDevelopmentUI::inspectSpecialization(this->town); },
+			[this] { townDevelopmentUI::showSpecializationPopup(this->town, nameAction->pos); });
 		levelHelp = std::make_shared<TownLevelHelp>(town);
 		refresh();
 	}

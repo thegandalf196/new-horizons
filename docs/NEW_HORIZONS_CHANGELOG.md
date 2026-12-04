@@ -12,7 +12,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - Towns display their development level. Higher-tier buildings can require town
   development alongside their building prerequisites.
 - Town specializations provide local benefits. Click the town name to inspect
-  its specialization.
+  the specialization or rename an owned town. Hold right-click for a compact
+  preview. Hover the Town Level to see how buildings and governor XP apply.
 - Governor experience at each eligible dawn reflects town development and
   applicable specialization and skill bonuses.
 - Foundries provide a shared weekly Ammo Cart Stores allowance. New Cisterns

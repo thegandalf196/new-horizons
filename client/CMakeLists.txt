@@ -352,6 +352,7 @@ set(vcmiclientcommon_SRCS
 	widgets/MarchLeftWarning.cpp
 	windows/CBlacksmithDialog.cpp
 	windows/TownConstructionUI.cpp
+	windows/TownSpecializationUI.cpp
 	windows/TownDevelopmentUI.cpp
 	windows/TownDevelopmentUI.h
 	windows/TownEstateUI.cpp
