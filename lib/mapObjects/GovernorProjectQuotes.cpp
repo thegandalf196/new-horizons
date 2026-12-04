@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GovernorProjectQuotes.h"
+#include "GovernorFoundry.h"
 #include "GovernorProjectBalance.h"
 #include "GovernorProjectRanks.h"
 #include "GovernorResearch.h"
@@ -9,10 +10,53 @@
 #include "CGDwelling.h"
 #include "MiscObjects.h"
 #include "../CCreatureHandler.h"
+#include "../callback/Calendar.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../gameState/CGameState.h"
 #include "../mapping/CMap.h"
 #include <limits>
+
+namespace newHorizonsGovernors
+{
+std::optional<ProjectQuote> foundryProjectQuote(const CGTownInstance & town)
+{
+	if(!terrainProvisioningEnabled(*town.cb) || !town.getOwner().isValidPlayer())
+		return std::nullopt;
+	const int rank = currentLevel(town, ProjectType::FOUNDRY);
+	const int siteCapacity = effectiveTerrainProjectStep(town, ProjectType::FOUNDRY, 5);
+	if(rank >= 5 || siteCapacity == 0)
+		return std::nullopt;
+
+	ProjectQuote quote;
+	quote.targetLevel = rank + 1;
+	quote.eligibleTiles = terrainEligibleTiles(town, ProjectType::FOUNDRY);
+	quote.nextCapacity = std::min(siteCapacity, quote.targetLevel);
+	const int before = std::min(siteCapacity, rank);
+	quote.cartStoresPerWeekIncrease = quote.nextCapacity - before;
+	quote.cost[GameResID::GOLD] = 1000 * quote.targetLevel;
+	quote.cost[GameResID::WOOD] = 3 * quote.targetLevel;
+	quote.cost[GameResID::ORE] = 3 * quote.targetLevel;
+	quote.requiredWork = (400 + 200LL * quote.targetLevel) * WORK_SCALE;
+	quote.effectDescription = std::to_string(quote.eligibleTiles) + " eligible Lava tiles. "
+		+ "Weekly Ammo Cart Stores for resident heroes " + std::to_string(before) + " -> " + std::to_string(quote.nextCapacity) + ".";
+	return quote;
+}
+
+int foundryWeek(const Calendar & calendar)
+{
+	return std::max(0, calendar.getCurrentDay() - 1) / calendar.getDaysInWeek();
+}
+
+int foundryStoresRemaining(const CGTownInstance & town)
+{
+	if(!terrainProvisioningEnabled(*town.cb))
+		return 0;
+	const auto week = foundryWeek(town.cb->getCalendar());
+	const auto & map = town.cb->gameState().getMap();
+	const int capacity = effectiveTerrainProjectStep(town, ProjectType::FOUNDRY, currentLevel(town, ProjectType::FOUNDRY));
+	return std::max(0, capacity - map.governorFoundryStoresUsed(town.id, week));
+}
+}
 
 namespace newHorizonsGovernors::detail
 {

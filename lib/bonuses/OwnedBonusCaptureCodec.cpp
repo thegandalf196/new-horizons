@@ -76,6 +76,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_GOVERNORS: // Administration and jurisdiction state only.
 	case Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS: // Regional project state only.
 	case Version::NEW_HORIZONS_FIRST_TAVERN_HIRE: // Player recruitment state only.
+	case Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS: // Intrinsic town ID and settings only.
+	case Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES: // Governor project rules and receipts only.
 	case Version::NEW_HORIZONS_BATTLE_STALEMATE: // Battle round-limit window only.
 	case Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT:
 	case Version::NEW_HORIZONS_CART_STORES: // Artifact-instance scalar and packet only.

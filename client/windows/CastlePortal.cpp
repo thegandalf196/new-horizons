@@ -10,6 +10,7 @@
 #include "../../lib/CPlayerState.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/Calendar.h"
+#include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/entities/faction/CTownHandler.h"
 #include "../../lib/mapObjects/CGDwelling.h"

@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "TownEstateUI.h"
+#include "../../lib/mapObjects/TownSpecialization.h"
+#include "TownDevelopmentUI.h"
 #include "GovernorProjectUI.h"
 #include "CCastleInterface.h"
 #include "CMarketWindow.h"
@@ -98,6 +100,8 @@ public:
 		const auto * governor = newHorizonsEstates::townSteward(*town);
 		std::string help = governor ? "Governor: " + GAME->translator().translate(governor->getNameTextID())
 			: "The governor's office is vacant.";
+		if(governor && newHorizonsGovernors::enabled(*town->cb))
+			help += "\n" + townDevelopmentUI::governorExperienceText(*town, *governor);
 		help += "\n\nClick this town portrait or press S to manage administration.";
 		CRClickPopup::createAndPush(CInfoWindow::genText("Town Governor", help));
 	}
@@ -135,6 +139,15 @@ bool coreStewardship()
 	{
 		return newHorizonsEstates::usesCoreStewardship(hero->getPerkState().getRules());
 	});
+}
+
+std::string stewardAssignmentSummary(const CGTownInstance & town, bool governorRules)
+{
+	if(!governorRules)
+		return coreStewardship() ? "A steward adds 500 Gold daily, or 1,000 with Stewardship." : "Adds 1,000 Gold daily.";
+	const auto * governor = newHorizonsEstates::townSteward(town);
+	const std::string summary = "Dawn service grants XP, Gold and research.";
+	return governor ? summary + "\n" + townDevelopmentUI::governorExperienceText(town, *governor) : summary;
 }
 
 void showStewards(ObjectInstanceID townID)
@@ -186,9 +199,7 @@ void showStewards(ObjectInstanceID townID)
 	// Income and assignment readbacks change only with the accepted state pack.
 	auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_perk_steward"), 0);
 	auto window = std::make_shared<CObjectListWindow>(labels, icon, governorRules ? "Town Governor" : "Town Steward",
-		governorRules ? "Dawn service grants XP, Gold and research."
-			: coreStewardship() ? "A steward adds 500 Gold daily, or 1,000 with Stewardship." : "Adds 1,000 Gold daily.",
-		std::move(select));
+		stewardAssignmentSummary(*town, governorRules), std::move(select));
 	const bool districtService = newHorizonsGovernors::projectTracksEnabled(*callback);
 	window->onPopup = [candidates, governorRules, districtService](int index) {
 		if(index < 0 || static_cast<size_t>(index) >= candidates.size())
@@ -264,6 +275,7 @@ std::string incomeHelp(const CGTownInstance & town)
 		case TownIncomeSource::FISHERY: return "Fishery";
 		case TownIncomeSource::TOWN_BONUS: return "Town bonuses";
 		case TownIncomeSource::BRIMSTONE: return "Brimstone Stormclouds";
+		case TownIncomeSource::SPECIALIZATION: return newHorizonsTowns::specialization(town)->name;
 		case TownIncomeSource::HANDICAP: return "Income handicap";
 		}
 		return {};

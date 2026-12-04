@@ -9,6 +9,46 @@ Each building requires following assets:
 - Selection area (1 image)
 - Town hall icon (1 image)
 
+## Town development
+
+`developmentPoints` is an optional integer from 0 to 1,000 on each building
+definition. The default is 1 for ordinary construction, including upgrades, and
+0 for automatic, special and Grail structures. The shared building library
+assigns Town Hall, City Hall and Capitol 2, 3 and 3 points, and Fort, Citadel and
+Castle 2, 2 and 3 points. Ships contribute 0.
+
+The game sums the points of the town's built structures and compares them
+with the total possible points of its faction's building tree. The town level
+is `1 + floor(29 × built points / possible points)`, with level 1 for a tree
+with no positive weights. The nominal range is 1–30 for every built-in faction.
+Map restrictions and the one-Capitol rule can limit how much of the tree an
+individual settlement can build.
+
+### Construction levels
+
+Set `requiredTownLevel` on a building to require an integer level from 1 to 30.
+The default is 1. For ordinary construction and Grail placement, the game
+checks the town's existing infrastructure before it spends resources or the
+Grail. The regular construction requirements still apply. Automatic,
+author-placed and scripted structures keep their existing behavior. A built
+structure continues to operate if the town's level falls.
+
+| Building | Minimum town level |
+| --- | ---: |
+| Town Hall | 3 |
+| City Hall | 8 |
+| Capitol | 15 |
+| Citadel | 5 |
+| Castle | 10 |
+| Mage Guild IV | 10 |
+| Mage Guild V | 15 |
+| Tier 7 dwelling | 15 |
+
+New games capture the construction prerequisite rule. Existing saves that lack
+this capture keep their previous construction availability. Validate custom
+thresholds with the entire prerequisite tree. A positive-weight building
+cannot contribute the points needed to construct itself.
+
 ## Examples
 
 These are just a couple of examples of what can be done in VCMI. See vcmi configuration files to check how buildings from Heroes III are implemented or other mods for more examples

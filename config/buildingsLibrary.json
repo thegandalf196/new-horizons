@@ -2,8 +2,8 @@
 	"mageGuild1":     { "id" : 0 },
 	"mageGuild2":     { "id" : 1,  "upgrades" : "mageGuild1" },
 	"mageGuild3":     { "id" : 2,  "upgrades" : "mageGuild2" },
-	"mageGuild4":     { "id" : 3,  "upgrades" : "mageGuild3" },
-	"mageGuild5":     { "id" : 4,  "upgrades" : "mageGuild4" },
+	"mageGuild4":     { "id" : 3,  "upgrades" : "mageGuild3", "requiredTownLevel" : 10 },
+	"mageGuild5":     { "id" : 4,  "upgrades" : "mageGuild4", "requiredTownLevel" : 15 },
 	"tavern": {
 		"id" : 5,
 		"bonuses": [
@@ -21,6 +21,7 @@
 	"shipyard":       { "id" : 6 },
 	"fort": {
 		"id" : 7,
+		"developmentPoints" : 2,
 		"fortifications" : {
 			"wallsHealth" : 2
 		}
@@ -28,6 +29,8 @@
 	
 	"citadel": {
 		"id" : 8,
+		"requiredTownLevel" : 5,
+		"developmentPoints" : 2,
 		"upgrades" : "fort",
 		"fortifications" : {
 			"citadelHealth" : 2,
@@ -37,6 +40,8 @@
 	
 	"castle": {
 		"id" : 9,
+		"requiredTownLevel" : 10,
+		"developmentPoints" : 3,
 		"upgrades" : "citadel",
 		"fortifications" : {
 			"wallsHealth" : 3,
@@ -62,19 +67,25 @@
 	},
 
 	"townHall": {
-		"id" : 11, 
+		"id" : 11,
+		"requiredTownLevel" : 3,
+		"developmentPoints" : 2,
 		"upgrades" : "villageHall", 
 		"requires" : [ "tavern" ], 
 		"produce": { "gold": 1000 }
 	},
 	"cityHall": {
 		"id" : 12,
+		"requiredTownLevel" : 8,
+		"developmentPoints" : 3,
 		"upgrades" : "townHall",
 		"requires" : [ "allOf", [ "mageGuild1" ], [ "marketplace" ], [ "blacksmith" ] ],
 		"produce": { "gold": 2000 }
 	},
 	"capitol": {
 		"id" : 13,
+		"requiredTownLevel" : 15,
+		"developmentPoints" : 3,
 		"upgrades" : "cityHall",
 		"requires" : [ "castle" ],
 		"produce": { "gold": 4000 }
@@ -94,7 +105,7 @@
 	"resourceSilo":   { "id" : 15, "requires" : [ "marketplace" ] },
 	"blacksmith":     { "id" : 16 },
 	"special1":       { "id" : 17 },
-	"ship" :          { "id" : 20, "upgrades" : "shipyard" },
+	"ship" :          { "id" : 20, "upgrades" : "shipyard", "developmentPoints" : 0 },
 	"special2":       { "id" : 21 },
 	"special3":       { "id" : 22 },
 	"special4":       { "id" : 23 },
@@ -307,7 +318,7 @@
 	"dwellingLvl4": { "id" : 33 },
 	"dwellingLvl5": { "id" : 34 },
 	"dwellingLvl6": { "id" : 35 },
-	"dwellingLvl7": { "id" : 36 },
+	"dwellingLvl7": { "id" : 36, "requiredTownLevel" : 15 },
 
 	"dwellingUpLvl1": { "id" : 37 },
 	"dwellingUpLvl2": { "id" : 38 },

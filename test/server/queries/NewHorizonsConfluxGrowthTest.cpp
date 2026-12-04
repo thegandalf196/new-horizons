@@ -190,8 +190,13 @@ TEST_F(NewHorizonsConfluxGrowthTest, LibraryCandidateValuesMageRowAndBuiltLibrar
 
 	// Satisfy the Tower row and Library prerequisites through accepted builds.
 	// The mage row is the fifth dwelling after the authored Genie/Mage swap.
-	const std::array<BuildingID, 10> prerequisites = {
+	const std::array<BuildingID, 15> prerequisites = {
 		BuildingID::FORT,
+		BuildingID::TAVERN,
+		BuildingID::TOWN_HALL,
+		BuildingID::MARKETPLACE,
+		BuildingID::BLACKSMITH,
+		BuildingID::RESOURCE_SILO,
 		BuildingID::MAGES_GUILD_1,
 		BuildingID::DWELL_LVL_1,
 		BuildingID::MAGES_GUILD_2,

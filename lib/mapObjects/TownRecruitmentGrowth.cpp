@@ -8,6 +8,7 @@
 #include "GovernorLandUse.h"
 #include "IOwnableObject.h"
 #include "NewHorizonsRecruitmentGrowth.h"
+#include "TownSpecialization.h"
 #include "../CCreatureHandler.h"
 #include "../CPlayerState.h"
 #include "../GameLibrary.h"
@@ -46,6 +47,26 @@ int CGTownInstance::creatureBuildingGrowth(BuildingID building, CreatureID creat
 	const auto mage = CreatureID(CreatureID::decode("core:mage"));
 	const auto archMage = CreatureID(CreatureID::decode("core:archMage"));
 	return creature == mage || creature == archMage ? 1 : 0;
+}
+
+namespace
+{
+void addSettlementGrowth(GrowthInfo & growth, const CGTownInstance & town, int level, CreatureID creature)
+{
+	if(const auto * steward = newHorizonsEstates::townSteward(town))
+		if(!newHorizonsGovernors::enabled(*town.cb) || newHorizonsGovernors::isServing(town))
+			if(const int crypts = newHorizonsHeroes::lordOfTheCryptsGrowth(*steward, town, level))
+				growth.entries.emplace_back(crypts, "\n" + LIBRARY->generaltexth->translate("new-horizons.economy.stewardship.lordOfTheCrypts") + " +" + std::to_string(crypts));
+
+	if(const int projectGrowth = newHorizonsGovernors::factionCreatureGrowthBonus(town, creature))
+		growth.entries.emplace_back(projectGrowth, "\nGovernor building project +" + std::to_string(projectGrowth));
+	if(const int salted = newHorizonsGovernors::saltedGroundGrowth(town, creature))
+		growth.entries.emplace_back(salted, "\nSalted Ground +" + std::to_string(salted));
+
+	if(const auto specialty = newHorizonsTowns::specialization(town);
+		specialty && specialty->weeklyGrowth > 0 && vstd::contains(town.getTown()->creatures.at(level), specialty->creature))
+		growth.entries.emplace_back(specialty->weeklyGrowth, "\n" + specialty->name + " +" + std::to_string(specialty->weeklyGrowth));
+}
 }
 
 GrowthInfo CGTownInstance::getGrowthInfo(int level) const
@@ -118,15 +139,7 @@ GrowthInfo CGTownInstance::getGrowthInfo(int level) const
 	if(dwellingBonus)
 		ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[591], dwellingBonus); // \nExternal dwellings %+d
 
-	if(const auto * steward = newHorizonsEstates::townSteward(*this))
-		if(!newHorizonsGovernors::enabled(*cb) || newHorizonsGovernors::isServing(*this))
-			if(const int crypts = newHorizonsHeroes::lordOfTheCryptsGrowth(*steward, *this, level))
-				ret.entries.emplace_back(crypts, "\n" + LIBRARY->generaltexth->translate("new-horizons.economy.stewardship.lordOfTheCrypts") + " +" + std::to_string(crypts));
-
-	if(const int projectGrowth = newHorizonsGovernors::factionCreatureGrowthBonus(*this, creature->getId()))
-		ret.entries.emplace_back(projectGrowth, "\nGovernor building project +" + std::to_string(projectGrowth));
-	if(const int salted = newHorizonsGovernors::saltedGroundGrowth(*this, creature->getId()))
-		ret.entries.emplace_back(salted, "\nSalted Ground +" + std::to_string(salted));
+	addSettlementGrowth(ret, *this, level, creature->getId());
 
 	if(hasBuilt(BuildingID::GRAIL)) //grail - +50% to ALL (so far added) growth
 		ret.entries.emplace_back(subID, BuildingID::GRAIL, ret.totalGrowth() / 2);

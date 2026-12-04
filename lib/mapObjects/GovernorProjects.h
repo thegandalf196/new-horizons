@@ -30,6 +30,7 @@ struct ProjectQuote
 	int nextCapacity = 0;
 	int manaRecoveryIncrease = 0;
 	int constructionOreDiscountIncrease = 0;
+	int cartStoresPerWeekIncrease = 0;
 	std::string effectDescription;
 	std::vector<ProjectFocus> focusChoices;
 };

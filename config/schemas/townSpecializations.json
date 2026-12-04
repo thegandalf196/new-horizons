@@ -1,0 +1,70 @@
+{
+	"type": "object",
+	"$schema": "http://json-schema.org/draft-04/schema",
+	"additionalProperties": false,
+	"properties": {
+		"randomNoneWeight": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 1000
+		},
+		"definitions": {
+			"type": "object",
+			"maxProperties": 256,
+			"additionalProperties": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"name",
+					"effect",
+					"amount"
+				],
+				"properties": {
+					"name": {
+						"type": "string",
+						"minLength": 1
+					},
+					"nameTextId": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128
+					},
+					"effect": {
+						"type": "string",
+						"enum": [
+							"resources",
+							"creatureGrowth",
+							"governorExperience"
+						],
+						"description": "Resource and creature effects require their corresponding target. Governor experience has no target."
+					},
+					"faction": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128
+					},
+					"resource": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128
+					},
+					"creature": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128
+					},
+					"amount": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 1000000
+					},
+					"randomWeight": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 1000
+					}
+				}
+			}
+		}
+	}
+}

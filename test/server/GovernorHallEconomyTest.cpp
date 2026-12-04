@@ -28,6 +28,7 @@ protected:
 			rules["hallCostPercent"].Integer() = 50;
 		}
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
+		loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
 	}
 
 	void useVillageHall()

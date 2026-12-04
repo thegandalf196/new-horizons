@@ -13,6 +13,7 @@
 #include "CGTownInstance.h"
 
 #include "TownBuildingInstance.h"
+#include "TownSpecialization.h"
 
 #include "../IGameSettings.h"
 #include "../bonuses/Bonus.h"
@@ -39,11 +40,9 @@
 #include "../mapObjectConstructors/AObjectTypeHandler.h"
 #include "../mapObjectConstructors/CObjectClassesHandler.h"
 #include "CGHeroInstance.h"
-#include "../modding/ModScope.h"
 #include "../networkPacks/StackLocation.h"
 #include "../networkPacks/PacksForClient.h"
 #include "../networkPacks/PacksForClientBattle.h"
-#include "../serializer/JsonSerializeFormat.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 #include "../spells/CSpell.h"
@@ -449,6 +448,7 @@ void CGTownInstance::pickRandomObject(IGameRandomizer & gameRandomizer)
 void CGTownInstance::initObj(IGameRandomizer & gameRandomizer) ///initialize town structures
 {
 	blockVisit = true;
+	newHorizonsTowns::specialization(*this); // Validate the authored choice after random faction selection.
 
 	if(townEnvisagesBuilding(BuildingSubID::PORTAL_OF_SUMMONING)) //Dungeon for example
 		creatures.resize(getTown()->creatures.size() + 1);
@@ -962,123 +962,6 @@ void CGTownInstance::afterAddToMap(CMap * map)
 void CGTownInstance::afterRemoveFromMap(CMap * map)
 {
 	map->townRemovedFromMap(this);
-}
-
-void CGTownInstance::serializeJsonOptions(JsonSerializeFormat & handler)
-{
-	CGObjectInstance::serializeJsonOwner(handler);
-	if(!handler.saving)
-		handler.serializeEnum("tightFormation", formation, NArmyFormation::names); //for old format
-	CArmedInstance::serializeJsonOptions(handler);
-	handler.serializeBool("customInitialGarrison", customInitialGarrison, false);
-	handler.serializeString("name", nameTextId);
-
-	{
-		auto decodeBuilding = [this](const std::string & identifier) -> si32
-		{
-			auto rawId = LIBRARY->identifiers()->getIdentifier(ModScope::scopeMap(), getTown()->getBuildingScope(), identifier);
-
-			if(rawId)
-				return rawId.value();
-			else
-				return -1;
-		};
-
-		auto encodeBuilding = [this](si32 index) -> std::string
-		{
-			return getTown()->buildings.at(BuildingID(index))->getJsonKey();
-		};
-
-		const std::set<si32> standard = getTown()->getAllBuildings();//by default all buildings are allowed
-		JsonSerializeFormat::LICSet buildingsLIC(standard, decodeBuilding, encodeBuilding);
-
-		if(handler.saving)
-		{
-			bool customBuildings = false;
-
-			bool hasFort = false;
-
-			for(const BuildingID & id : forbiddenBuildings)
-			{
-				buildingsLIC.none.insert(id.getNum());
-				customBuildings = true;
-			}
-
-			for(const BuildingID & id : builtBuildings)
-			{
-				if(id == BuildingID::DEFAULT)
-					continue;
-
-				const auto & building = getTown()->buildings.at(id);
-
-				if(building->mode == CBuilding::BUILD_AUTO)
-					continue;
-
-				if(id == BuildingID::FORT)
-				{
-					hasFort = true;
-					continue;
-				}
-
-				buildingsLIC.all.insert(id.getNum());
-				customBuildings = true;
-			}
-
-			// The default marker and a Fort are the ordinary RMG starting layout.
-			// An authored Fort without that marker remains an explicit custom set.
-			customBuildings = customBuildings || (hasFort && !hasBuilt(BuildingID::DEFAULT));
-			if(customBuildings)
-			{
-				if(hasFort)
-					buildingsLIC.all.insert(static_cast<si32>(BuildingID::FORT));
-				handler.serializeLIC("buildings", buildingsLIC);
-			}
-			else
-				handler.serializeBool("hasFort",hasFort);
-		}
-		else
-		{
-			handler.serializeLIC("buildings", buildingsLIC);
-
-			addBuilding(BuildingID::VILLAGE_HALL);
-
-			if(buildingsLIC.none.empty() && buildingsLIC.all.empty())
-			{
-				addBuilding(BuildingID::DEFAULT);
-
-				bool hasFort = false;
-				handler.serializeBool("hasFort",hasFort);
-				if(hasFort)
-					addBuilding(BuildingID::FORT);
-			}
-			else
-			{
-				for(const si32 item : buildingsLIC.none)
-					forbiddenBuildings.insert(BuildingID(item));
-				for(const si32 item : buildingsLIC.all)
-					addBuilding(BuildingID(item));
-			}
-		}
-	}
-
-	{
-		handler.serializeIdArray( "possibleSpells", possibleSpells);
-		handler.serializeIdArray( "obligatorySpells", obligatorySpells);
-
-		if (!handler.saving)
-		{
-			// Workaround for invalid spells in	loaded map
-			vstd::erase(possibleSpells, SpellID());
-			vstd::erase(obligatorySpells, SpellID());
-		}
-	}
-
-	{
-		auto eventsHandler = handler.enterArray("events");
-		eventsHandler.syncSize(events, JsonNode::JsonType::DATA_VECTOR);
-		eventsHandler.serializeStruct(events);
-	}
-	handler.serializeId("alignmentToPlayer", alignmentToPlayer, PlayerColor::NEUTRAL);
 }
 
 const CFaction * CGTownInstance::getFaction() const

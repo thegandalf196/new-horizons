@@ -355,8 +355,15 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_GOVERNORS = 1183, // persistent Governor jurisdictions and administration
 	NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS = 1184, // five-rank programs, regional tracks and targeted land use
 	NEW_HORIZONS_FIRST_TAVERN_HIRE = 1185, // per-player first paid Tavern hire availability
-	CURRENT = NEW_HORIZONS_FIRST_TAVERN_HIRE,
+	NEW_HORIZONS_TOWN_SPECIALIZATIONS = 1186, // intrinsic town specialty and development-based Governor experience
+	NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES = 1187, // Cistern Buffer rule and Foundry receipts
+	CURRENT = NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES,
 };
+
+static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
+	"Town specializations must preserve the published first Tavern hire format");
+static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES > ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS,
+	"Terrain provisioning must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

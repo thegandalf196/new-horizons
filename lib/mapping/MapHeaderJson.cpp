@@ -5,6 +5,7 @@
 #include "GovernorRules.h"
 #include "MapFormat.h"
 #include "../IGameSettings.h"
+#include "../mapObjects/TownSpecialization.h"
 #include "../json/JsonUtils.h"
 #include "../modding/ModScope.h"
 #include "../modding/ModVerificationInfo.h"
@@ -16,6 +17,8 @@
 const int CMapFormatJson::VERSION_MAJOR_WITH_MAGIC_OVERRIDE = 4;
 const int CMapFormatJson::VERSION_MAJOR_WITH_PROTECTED_MOBILITY = 5;
 const int CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_RESEARCH = 6;
+const int CMapFormatJson::VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS = 9;
+const int CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES = 10;
 namespace
 {
 constexpr int governorAdministrationMapVersion = 7;
@@ -31,7 +34,9 @@ void validateGovernorMapHeader(const JsonNode & header, int version)
 	{
 		if(version < governorAdministrationMapVersion || !hasGovernors)
 			throw std::runtime_error("Authored Governor rules require an explicit Governors selection in map format version 7 or later");
-		governors::validateRules(header["newHorizonsGovernorRules"], true, version >= governorTracksMapVersion);
+		governors::validateRules(header["newHorizonsGovernorRules"], true, version >= governorTracksMapVersion,
+			version >= CMapFormatJson::VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS,
+			version >= CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES);
 	}
 	if(hasGovernors && header["newHorizonsGovernors"].Bool()
 		&& header["newHorizonsGovernorResearchPoc"].isBool() && header["newHorizonsGovernorResearchPoc"].Bool())
@@ -60,13 +65,17 @@ void writeGovernorMapSettings(const CMap & map, JsonNode & header)
 	governors::validateRules(rules, true);
 	const bool tracks = !rules["projectTrackVersion"].isNull() || !rules["hallIncomePercent"].isNull()
 		|| !rules["hallCostPercent"].isNull();
-	header["versionMajor"].Integer() = tracks ? governorTracksMapVersion : governorAdministrationMapVersion;
+	const bool developmentExperience = !rules["townExperienceBase"].isNull();
+	const bool terrainProvisioning = !rules["terrainProvisioningVersion"].isNull();
+	header["versionMajor"].Integer() = terrainProvisioning ? CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES
+		: developmentExperience ? CMapFormatJson::VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS
+		: tracks ? governorTracksMapVersion : governorAdministrationMapVersion;
 	if(!rules.Struct().empty())
 		header["newHorizonsGovernorRules"] = rules;
 }
 }
 
-const int CMapFormatJson::VERSION_MAJOR = governorTracksMapVersion;
+const int CMapFormatJson::VERSION_MAJOR = VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES;
 const int CMapFormatJson::VERSION_MAJOR_WITHOUT_MAGIC_OVERRIDE = 3;
 const int CMapFormatJson::VERSION_MINOR = 0;
 
@@ -97,6 +106,13 @@ void CMapLoaderJson::readHeader(const bool complete)
 		throw std::runtime_error("Governor research requires a boolean map setting in map format version 6 or later");
 
 	validateGovernorMapHeader(header, fileVersionMajor);
+	const bool hasTownSpecializations = header.Struct().contains("newHorizonsTownSpecializations");
+	if(hasTownSpecializations)
+	{
+		if(fileVersionMajor < VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS)
+			throw std::runtime_error("Authored town specialization definitions require map format version 9");
+		newHorizonsTowns::validateSpecializationRules(header["newHorizonsTownSpecializations"]);
+	}
 
 	fileVersionMinor = static_cast<int>(header["versionMinor"].Integer());
 
@@ -158,6 +174,8 @@ void CMapLoaderJson::readHeader(const bool complete)
 		if(hasGovernorResearch)
 			map->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, header["newHorizonsGovernorResearchPoc"]);
 		readGovernorMapSettings(*map, header);
+		if(hasTownSpecializations)
+			map->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, header["newHorizonsTownSpecializations"]);
 	}
 }
 
@@ -235,6 +253,12 @@ void CMapSaverJson::writeHeader()
 		header["newHorizonsGovernorResearchPoc"].Bool() = true;
 	}
 	writeGovernorMapSettings(*map, header);
+	if(newHorizonsTowns::hasSpecializedTowns(*map))
+	{
+		newHorizonsTowns::validateMapSpecializations(*map, true);
+		header["versionMajor"].Integer() = std::max<int64_t>(header["versionMajor"].Integer(), VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS);
+		header["newHorizonsTownSpecializations"] = map->getSettings().getValue(EGameSettings::TOWNS_SPECIALIZATIONS);
+	}
 	header["versionMinor"].Float() = VERSION_MINOR;
 
 	//write mods

@@ -15,4 +15,6 @@ void consumeAfterBattle(CGameHandler & handler, const CGHeroInstance * attacker,
 	const CGHeroInstance * winner = nullptr);
 /// Validated paid refill in a friendly town with a Blacksmith; false after a complaint.
 bool refill(CGameHandler & handler, const CGHeroInstance * hero, const CGTownInstance * town);
+/// Distribute the town's remaining weekly Foundry supply to eligible resident carts.
+void refillFromFoundry(CGameHandler & handler, const CGTownInstance & town);
 }

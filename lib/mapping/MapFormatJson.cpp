@@ -28,8 +28,6 @@
 #include "../mapObjectConstructors/CObjectClassesHandler.h"
 #include "../mapObjects/ObjectTemplate.h"
 #include "../mapObjects/CGHeroInstance.h"
-#include "../mapObjects/CGTownInstance.h"
-#include "../mapObjects/MiscObjects.h"
 #include "../modding/ModScope.h"
 #include "../modding/ModUtility.h"
 #include "../CSkillHandler.h"
@@ -1081,50 +1079,6 @@ void CMapLoaderJson::MapObjectLoader::construct()
 	instance->instanceName = instanceName;
 	instance->setAnchorPos(pos);
 	owner->map->addNewObject(instance);
-}
-
-void CMapLoaderJson::MapObjectLoader::configure()
-{
-	if(nullptr == instance)
-		return;
-
-	JsonDeserializer handler(owner->mapObjectResolver.get(), configuration);
-
-	instance->serializeJson(handler);
-
-	//artifact instance serialization requires access to Map object, handle it here for now
-	//todo: find better solution for artifact instance serialization
-
-	if(auto art = std::dynamic_pointer_cast<CGArtifact>(instance))
-	{
-		ArtifactID artID = ArtifactID::NONE;
-		SpellID spellID = SpellID::NONE;
-
-		if(art->ID == Obj::SPELL_SCROLL)
-		{
-			auto spellIdentifier = configuration["options"]["spell"].String();
-			auto rawId = LIBRARY->identifiers()->getIdentifier(ModScope::scopeMap(), "spell", spellIdentifier);
-			if(rawId)
-				spellID = rawId.value();
-			else
-				spellID = 0;
-			artID = ArtifactID::SPELL_SCROLL;
-		}
-		else if (art->ID == Obj::ARTIFACT)
-		{
-			//specific artifact
-			artID = art->getArtifactType();
-		}
-
-		if (art->ID == Obj::SPELL_SCROLL || art->ID == Obj::ARTIFACT)
-			art->setArtifactInstance(owner->map->createArtifact(artID, spellID.getNum()));
- 	}
-
-	if(auto hero = std::dynamic_pointer_cast<CGHeroInstance>(instance))
-	{
-		auto o = handler.enterStruct("options");
-		hero->serializeJsonArtifacts(handler, "artifacts", owner->map);
-	}
 }
 
 void CMapLoaderJson::readObjects()

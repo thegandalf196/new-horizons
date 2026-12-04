@@ -109,7 +109,7 @@ void CGameHandler::advanceGovernorResearch()
 			const auto maximum = LIBRARY->heroh->reqExp(levelLimit != 0 ? levelLimit : LIBRARY->heroh->maxSupportedLevel());
 			if(governor->exp < maximum)
 			{
-				const auto experience = std::min<TExpType>(governor->calculateXp(150), maximum - governor->exp);
+				const auto experience = std::min<TExpType>(newHorizonsGovernors::serviceExperience(*town, *governor), maximum - governor->exp);
 				if(experience > 0)
 					giveExperienceWithoutLevelUp(governor, experience);
 			}

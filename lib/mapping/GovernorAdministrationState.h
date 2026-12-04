@@ -7,6 +7,18 @@
 
 namespace newHorizonsGovernors
 {
+struct FoundryWeeklyUse
+{
+	int week = -1;
+	int stores = 0;
+
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & week;
+		h & stores;
+	}
+};
+
 struct GovernorAdministrationState
 {
 	std::map<ObjectInstanceID, ProjectState> projects;
@@ -15,11 +27,12 @@ struct GovernorAdministrationState
 	std::map<ProjectTrackKey, int> trackRanks;
 	std::map<int3, ObjectInstanceID> saltedGround;
 	std::map<ProjectTrackKey, ProjectFocus> trackFocus;
+	std::map<ObjectInstanceID, FoundryWeeklyUse> foundryWeeklyUses;
 
 	bool empty() const
 	{
 		return projects.empty() && developmentLevels.empty() && lastServiceDays.empty()
-			&& trackRanks.empty() && saltedGround.empty() && trackFocus.empty();
+			&& trackRanks.empty() && saltedGround.empty() && trackFocus.empty() && foundryWeeklyUses.empty();
 	}
 
 	template<typename Handler> void serialize(Handler & h)
@@ -27,6 +40,9 @@ struct GovernorAdministrationState
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
 			&& (!trackRanks.empty() || !saltedGround.empty() || !trackFocus.empty()))
 			throw std::runtime_error("Governor project tracks require the five-rank project format");
+		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
+		if(h.saving && !supportsFoundry && !foundryWeeklyUses.empty())
+			throw std::runtime_error("Foundry weekly use requires the terrain project prototype save format");
 		h & projects;
 		h & developmentLevels;
 		h & lastServiceDays;
@@ -42,6 +58,10 @@ struct GovernorAdministrationState
 			saltedGround.clear();
 			trackFocus.clear();
 		}
+		if(supportsFoundry)
+			h & foundryWeeklyUses;
+		else if(!h.saving)
+			foundryWeeklyUses.clear();
 	}
 };
 }

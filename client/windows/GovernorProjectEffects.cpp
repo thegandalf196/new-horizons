@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "GovernorProjectEffects.h"
 #include "GovernorProjectUI.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/GovernorTerrainEconomy.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 
 namespace governorProjectUI
@@ -53,7 +55,12 @@ std::string shortProjectEffect(newHorizonsGovernors::ProjectType type,
 		case ProjectType::LIBRARY_OBSERVATORY:
 			return "Faster spell research";
 		case ProjectType::CISTERNS:
+			if(const auto * town = dynamic_cast<const CGTownInstance *>(target))
+				if(newHorizonsGovernors::terrainProvisioningEnabled(*town->cb))
+					return "Buffer refill up to " + std::to_string(quote.nextCapacity);
 			return "+" + std::to_string(quote.manaRecoveryIncrease) + " normal mana/dawn";
+		case ProjectType::FOUNDRY:
+			return "+" + std::to_string(quote.cartStoresPerWeekIncrease) + " shared Cart Stores/week";
 		case ProjectType::DESERT_WAYSTATIONS:
 			return "Faster Caravans on Sand";
 		case ProjectType::STONE_QUARRY:

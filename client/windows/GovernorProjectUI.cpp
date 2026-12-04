@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "GovernorProjectUI.h"
 #include "GovernorResearchUI.h"
+#include "TownDevelopmentUI.h"
 #include "CCastleInterface.h"
 #include "GUIClasses.h"
 #include "InfoWindows.h"
@@ -9,6 +10,7 @@
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
+#include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
 #include "../render/IFont.h"
 #include "../render/IRenderHandler.h"
@@ -26,9 +28,11 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/mapObjects/GovernorAppointments.h"
+#include "../../lib/mapObjects/GovernorFoundry.h"
 #include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/GovernorProjectRanks.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
+#include "../../lib/mapObjects/GovernorTerrainEconomy.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/networkPacks/GovernorProjectPacks.h"
 #include "../../lib/networkPacks/PacksForClient.h"
@@ -44,7 +48,7 @@ std::string completedProgramsText(const CGTownInstance & town)
 {
 	std::string text;
 	for(const auto type : {ProjectType::RESEARCH_PROGRAM,
-		ProjectType::PASTURES, ProjectType::FISHERY, ProjectType::CISTERNS, ProjectType::DESERT_WAYSTATIONS,
+		ProjectType::PASTURES, ProjectType::FISHERY, ProjectType::CISTERNS, ProjectType::FOUNDRY, ProjectType::DESERT_WAYSTATIONS,
 		ProjectType::STONE_QUARRY, ProjectType::SNOW_ROADS, ProjectType::SALTING_PROGRAM,
 		ProjectType::RECLAMATION_PROGRAM, ProjectType::RELAY_STABLES, ProjectType::LIBRARY_OBSERVATORY,
 		ProjectType::MYSTIC_POND, ProjectType::DEEP_PORTAL, ProjectType::GATE_RELAY,
@@ -68,6 +72,8 @@ std::string administrationText(const CGTownInstance & town)
 	const auto callback = GAME->interface()->cb;
 	const auto * hero = newHorizonsEstates::townSteward(town);
 	std::string text = "Governor: " + (hero ? GAME->translator().translate(hero->getNameTextID()) : "Office vacant");
+	if(hero)
+		text += "\n" + townDevelopmentUI::governorExperienceText(town, *hero);
 	const auto day = callback->getCalendar().getCurrentDay();
 	const auto ready = townAppointmentReadyDay(town);
 	if(ready > static_cast<uint32_t>(day))
@@ -113,6 +119,34 @@ std::string administrationText(const CGTownInstance & town)
 	return text;
 }
 
+std::string completedProvisioningDetails(const CGTownInstance & town)
+{
+	if(!terrainProvisioningEnabled(*town.cb))
+		return {};
+
+	std::string details;
+	const auto cisternRank = currentLevel(town, ProjectType::CISTERNS);
+	if(cisternRank > 0)
+	{
+		const auto capacity = cisternBufferCapacity(town, cisternRank);
+		details += "\nCisterns refill up to " + std::to_string(capacity)
+			+ " Buffer Spell Points for friendly heroes at dawn on claimed Sand. A smaller hero cap takes precedence.";
+	}
+
+	const auto foundryRank = currentLevel(town, ProjectType::FOUNDRY);
+	if(foundryRank > 0)
+	{
+		const auto weeklyCapacity = effectiveTerrainProjectStep(town, ProjectType::FOUNDRY, foundryRank);
+		details += "\nFoundry supplies up to " + std::to_string(weeklyCapacity)
+			+ " Ammo Cart Stores per week across your heroes visiting or garrisoned here at dawn. Each Cart's capacity applies."
+			"\nStores remaining this week: " + std::to_string(foundryStoresRemaining(town)) + ".";
+	}
+
+	if(details.empty())
+		return {};
+	return "\n\nRegional supplies" + details + "\nThese services require the governor within the district.";
+}
+
 class GovernorDetailsArea final : public CIntObject
 {
 	ObjectInstanceID townId;
@@ -125,7 +159,7 @@ public:
 	{
 		const auto * town = GAME->interface()->cb->getTown(townId);
 		if(town && town->getOwner() == GAME->interface()->playerID)
-			CRClickPopup::createAndPush(administrationText(*town));
+			CRClickPopup::createAndPush(administrationText(*town) + completedProvisioningDetails(*town));
 	}
 };
 }

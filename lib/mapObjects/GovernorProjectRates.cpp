@@ -2,12 +2,15 @@
 #include "StdInc.h"
 #include "GovernorProjects.h"
 #include "GovernorProjectBalance.h"
+#include "GovernorExperience.h"
 #include "GovernorResearch.h"
 #include "GovernorProjectRanks.h"
 #include "GovernorFactionProjects.h"
 #include "CGHeroInstance.h"
 #include "CGTownInstance.h"
 #include "EstatesStewardship.h"
+#include "TownDevelopment.h"
+#include "TownSpecialization.h"
 #include "../IGameSettings.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../bonuses/PrimarySkillPolicy.h"
@@ -159,10 +162,37 @@ int64_t workPerDawn(const CGTownInstance & town, ProjectType type, SpellID spell
 		rate.total + rate.base * bonus / 100);
 }
 
+ServiceExperienceBreakdown serviceExperienceBreakdown(const CGTownInstance & town, const CGHeroInstance & hero)
+{
+	ServiceExperienceBreakdown rate;
+	if(!enabled(*town.cb))
+		return rate;
+
+	if(!projectsEnabled(*town.cb))
+		rate.base = 150;
+	else if(!town.cb->getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES)["townExperienceBase"].isNull())
+	{
+		rate.usesTownDevelopment = true;
+		rate.base = detail::balance(*town.cb, "townExperienceBase", 55);
+		rate.development = static_cast<int64_t>(newHorizonsTowns::developmentLevel(town))
+			* detail::balance(*town.cb, "townExperiencePerLevel", 7);
+	}
+	else
+	{
+		const auto tier = std::clamp(town.hallLevel(), 0, 3);
+		rate.base = detail::balanceAt(*town.cb, "hallExperience", tier, 50 + 25 * tier);
+	}
+	if(const auto specialty = newHorizonsTowns::specialization(town))
+		rate.specialization = specialty->governorExperience;
+
+	const auto rawExperience = rate.base + rate.development + rate.specialization;
+	rate.total = hero.calculateXp(rawExperience);
+	rate.learning = rate.total - rawExperience;
+	return rate;
+}
+
 int64_t serviceExperience(const CGTownInstance & town, const CGHeroInstance & hero)
 {
-	const size_t tier = static_cast<size_t>(std::clamp(town.hallLevel(), 0, 3));
-	const int base = detail::balanceAt(*town.cb, "hallExperience", tier, 50 + 25 * static_cast<int>(tier));
-	return hero.calculateXp(base);
+	return serviceExperienceBreakdown(town, hero).total;
 }
 }

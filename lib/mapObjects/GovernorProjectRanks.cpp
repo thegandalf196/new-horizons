@@ -20,8 +20,8 @@ bool projectTracksEnabled(const IGameInfoCallback & callback)
 
 bool independentProjectTrack(ProjectType type)
 {
-	return type >= ProjectType::RESEARCH_PROGRAM && type <= ProjectType::RECLAMATION_PROGRAM
-		&& type != ProjectType::SALT_THE_EARTH && type != ProjectType::LAND_RECLAMATION;
+	return type == ProjectType::FOUNDRY || (type >= ProjectType::RESEARCH_PROGRAM && type <= ProjectType::RECLAMATION_PROGRAM
+		&& type != ProjectType::SALT_THE_EARTH && type != ProjectType::LAND_RECLAMATION);
 }
 
 int currentLevel(const CGTownInstance & town, ProjectType type, ObjectInstanceID target)

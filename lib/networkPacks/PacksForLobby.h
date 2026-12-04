@@ -188,7 +188,7 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
 	void validateGovernorResearchSerialization(bool supported) const;
-	void validateGovernorJurisdictionSerialization(bool supported, bool tracksSupported = true) const;
+	void validateGovernorJurisdictionSerialization(bool supported, bool tracksSupported = true, bool terrainProvisioningSupported = true) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
@@ -196,7 +196,8 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 		nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::LobbyWrite : nhLoadProfile::Metric::LobbyRead);
 		if(h.saving)
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
 		if(h.saving)
 			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		if(h.saving)

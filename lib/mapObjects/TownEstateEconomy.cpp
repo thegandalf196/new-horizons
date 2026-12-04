@@ -17,6 +17,7 @@
 #include "GovernorTerrainEconomy.h"
 #include "GovernorFactionProjects.h"
 #include "TownIncomeBreakdown.h"
+#include "TownSpecialization.h"
 #include "../CPlayerState.h"
 #include "../GameLibrary.h"
 #include "../StartInfo.h"
@@ -134,6 +135,12 @@ ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIn
 	}
 	if(!town.getOwner().isValidPlayer())
 		return ret;
+
+	if(const auto specialty = newHorizonsTowns::specialization(town); specialty && specialty->dailyResource > 0)
+	{
+		ret[specialty->resource] += specialty->dailyResource;
+		recordScalarIncome(rows, TownIncomeSource::SPECIALIZATION, specialty->resource, specialty->dailyResource);
+	}
 
 	const auto steward = town.getStewardGoldBeforeHandicap();
 	ret[EGameResID::GOLD] += steward;

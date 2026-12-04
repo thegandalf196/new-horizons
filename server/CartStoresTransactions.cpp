@@ -8,18 +8,28 @@
 #include "../lib/entities/artifact/CartStores.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/mapObjects/CGTownInstance.h"
+#include "../lib/mapObjects/GovernorFoundry.h"
+#include "../lib/mapObjects/GovernorResearch.h"
+#include "../lib/gameState/CGameState.h"
+#include "../lib/mapping/CMap.h"
 #include "../lib/networkPacks/CartStoresPacks.h"
+
+#include <array>
 
 namespace cartStoresTransactions
 {
 namespace
 {
-void publishCartStores(CGameHandler & handler, const CGHeroInstance & hero, const CArtifactInstance & cart, int stores)
+void publishCartStores(CGameHandler & handler, const CGHeroInstance & hero, const CArtifactInstance & cart, int stores,
+	ObjectInstanceID foundry = ObjectInstanceID::NONE, int week = -1, int spent = 0)
 {
 	SetCartStores pack;
 	pack.hero = hero.id;
 	pack.artifact = cart.getId();
 	pack.stores = static_cast<int8_t>(stores);
+	pack.foundryTown = foundry;
+	pack.foundryWeek = week;
+	pack.foundrySpentBefore = spent;
 	handler.sendAndApply(pack);
 }
 }
@@ -35,6 +45,39 @@ void consumeAfterBattle(CGameHandler & handler, const CGHeroInstance * attacker,
 		const auto * cart = newHorizonsCartStores::equippedCart(hero);
 		if(*next != cart->getSavedCartStores())
 			publishCartStores(handler, *hero, *cart, *next);
+	}
+}
+
+void refillFromFoundry(CGameHandler & handler, const CGTownInstance & town)
+{
+	using namespace newHorizonsGovernors;
+	if(!isServing(town))
+		return;
+	int remaining = foundryStoresRemaining(town);
+	if(remaining <= 0)
+		return;
+
+	const auto week = foundryWeek(handler.gameInfo().getCalendar());
+	int spent = handler.gameState().getMap().governorFoundryStoresUsed(town.id, week);
+	std::array residents{town.getVisitingHero(), town.getGarrisonHero()};
+	if(residents[0] == residents[1])
+		residents[1] = nullptr;
+	if(residents[0] && residents[1] && residents[1]->id < residents[0]->id)
+		std::swap(residents[0], residents[1]);
+	for(const auto * hero : residents)
+	{
+		if(remaining <= 0 || !hero || hero->getOwner() != town.getOwner())
+			continue;
+		const auto * cart = newHorizonsCartStores::equippedCart(hero);
+		if(!cart)
+			continue;
+		const int current = newHorizonsCartStores::storesOf(*cart, hero);
+		const int added = std::min(remaining, newHorizonsCartStores::maxCartStores(hero) - current);
+		if(added <= 0)
+			continue;
+		publishCartStores(handler, *hero, *cart, current + added, town.id, week, spent);
+		spent += added;
+		remaining -= added;
 	}
 }
 

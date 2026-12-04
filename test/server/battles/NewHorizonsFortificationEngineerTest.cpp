@@ -167,8 +167,10 @@ protected:
 		fortifiedTown = towns.front();
 		ASSERT_EQ(fortifiedTown->fortLevel(), CGTownInstance::FORT);
 
-		// The tiny map gives this town its standard Fort. Build its Citadel through
-		// the authoritative, prerequisite-checked path; this supplies a real tower.
+		// Seed ordinary infrastructure and build the Citadel through the checked path.
+		for(const auto building : {BuildingID::TAVERN, BuildingID::MARKETPLACE, BuildingID::BLACKSMITH, BuildingID::RESOURCE_SILO})
+			if(!fortifiedTown->hasBuilt(building))
+				ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, building, true));
 		for(const auto resource : {GameResID(GameResID::WOOD), GameResID(GameResID::ORE), GameResID(GameResID::GOLD)})
 			grantResources(PlayerColor(1), resource, 100000);
 		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL));

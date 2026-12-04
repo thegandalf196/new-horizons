@@ -152,6 +152,7 @@ TEST_F(DisabledGovernorJurisdictionTest, Legacy1182ReadKeepsGovernorsDisabledDes
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	EXPECT_EQ(map()->governorJurisdictionExpansion(first->id), -1);
 	EXPECT_FALSE(map()->expandGovernorJurisdiction(first->id));
+	map()->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
 	CMemorySerializer wire;
 	wire.oser.version = wire.iser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_RESEARCH;
 	wire.iser.cb = gameState().get();
@@ -159,6 +160,7 @@ TEST_F(DisabledGovernorJurisdictionTest, Legacy1182ReadKeepsGovernorsDisabledDes
 	CMap restored(gameState().get());
 	wire.iser & restored;
 	EXPECT_FALSE(restored.getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS));
+	EXPECT_FALSE(restored.getSettings().getBoolean(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES));
 	EXPECT_TRUE(restored.getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES).Struct().empty());
 	EXPECT_EQ(restored.governorJurisdictionExpansion(first->id), -1);
 }

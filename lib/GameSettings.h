@@ -9,6 +9,9 @@
  */
 #pragma once
 
+#include "mapObjects/TownDevelopment.h"
+#include "mapObjects/TownSpecialization.h"
+
 #include "IGameSettings.h"
 #include "mapObjects/NewHorizonsNeutralArmies.h"
 #include "mapObjects/NewHorizonsNeutralCalibration.h"
@@ -62,9 +65,11 @@ public:
 		newHorizonsHeroes::validateCommandOverrides(overrides, supported, leadershipSupported, fourOfferSupported, estatesSupported);
 	}
 	static void validateCombatScalarOverrides(const JsonNode & input, bool finalLuckSupported, bool moraleSupported);
-	static void validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported = true);
+	static void validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported = true,
+		bool developmentExperienceSupported = true, bool terrainProvisioningSupported = true);
 	static void validateGovernorResearchOverrides(const JsonNode & input, bool supported);
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
+	void validateLegacyTownDevelopmentSerialization() const;
 	void validateProtectedAdventureMobilitySerialization(bool supported) const
 	{
 		newHorizonsProtectedMobility::validateRulesSerialization(getAllOverrides()["magic"]["newHorizons"], supported);
@@ -427,7 +432,11 @@ public:
 		{
 			JsonNode overrides = getAllOverrides();
 			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
+			newHorizonsTowns::validateSpecializationOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			newHorizonsTowns::validateTownConstructionOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateWrite(h, overrides);
 			h & overrides;
@@ -437,7 +446,11 @@ public:
 			JsonNode overrides;
 			h & overrides;
 			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
-				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
+			newHorizonsTowns::validateSpecializationOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			newHorizonsTowns::validateTownConstructionOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateRead(h, overrides);
 			loadSavedOverrides(overrides);

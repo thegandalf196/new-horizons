@@ -8,6 +8,7 @@
 
 class CGHeroInstance;
 class CGTownInstance;
+class IGameInfoCallback;
 
 namespace newHorizonsGovernors
 {
@@ -36,4 +37,8 @@ DLL_LINKAGE int64_t terrainDailyGold(const CGTownInstance & town);
 DLL_LINKAGE ResourceSet applyQuarryConstructionDiscount(const CGTownInstance & town, ResourceSet cost);
 /// Normal mana only. Consumers must apply this after personal overflow recovery.
 DLL_LINKAGE int cisternManaRecovery(const CGHeroInstance & hero);
+DLL_LINKAGE bool terrainProvisioningEnabled(const IGameInfoCallback & callback);
+DLL_LINKAGE int effectiveTerrainProjectStep(const CGTownInstance & town, ProjectType type, int completedRank);
+DLL_LINKAGE int cisternBufferCapacity(const CGTownInstance & town, int completedRank);
+DLL_LINKAGE int cisternBufferCapacity(const CGHeroInstance & hero);
 }

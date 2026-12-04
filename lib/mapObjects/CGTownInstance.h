@@ -59,6 +59,7 @@ public:
 private:
 	friend class CTownInstanceConstructor;
 	std::string nameTextId; // identifier of town name, registered in the map text container
+	std::string specializationId; // Stable definition ID, independent of the town owner.
 
 	std::map<BuildingID, TownRewardableBuildingInstance*> convertOldBuildings(std::vector<TownRewardableBuildingInstance*> oldVector);
 	std::set<BuildingID> builtBuildings;
@@ -262,6 +263,13 @@ public:
 		else if(!h.saving)
 			newHorizonsMagnateIncome = {};
 
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS))
+			h & specializationId;
+		else if(h.saving && !specializationId.empty())
+			throw std::runtime_error("Town specializations require save format 1186");
+		else if(!h.saving)
+			specializationId.clear();
+
 		if(!h.saving)
 			for(const auto guildLevel : newHorizonsAdventureSpellGuildLevelsUnlocked)
 				if(guildLevel < 1 || guildLevel > 5)
@@ -294,6 +302,9 @@ public:
 	/// Only set when loading a pre-TOWN_NAME_TEXT_ID save, consumed by CGameState::updateOnLoad
 	std::string legacyCustomName;
 	void setNameTextId(const std::string & newName);
+	const std::string & getSpecializationId() const { return specializationId; }
+	/// Used by authored map setup and the random map generator.
+	void setSpecializationId(std::string id) { specializationId = std::move(id); }
 	/// Registers the player-chosen name in the map text container and points this town at it
 	void setCustomName(CMap & map, const std::string & newName);
 
@@ -426,6 +437,7 @@ private:
 	void onTownCaptured(IGameEventCallback & gameEvents, const PlayerColor & winner) const;
 	int getDwellingBonus(const std::vector<CreatureID>& creatureIds, const std::vector<const CGObjectInstance* >& dwellings) const;
 	bool townEnvisagesBuilding(BuildingSubID::EBuildingSubID bid) const;
+	void serializeJsonBuildings(JsonSerializeFormat & handler);
 	void initializeConfigurableBuildings(IGameRandomizer & gameRandomizer);
 	void initializeNeutralTownGarrison(vstd::RNG & rand);
 };

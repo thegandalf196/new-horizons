@@ -13,6 +13,7 @@
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/GovernorLandUse.h"
+#include "../../lib/mapObjects/GovernorTerrainEconomy.h"
 #include "../../lib/spells/CSpell.h"
 
 #include <map>
@@ -30,6 +31,32 @@ bool ranksHigher(const GovernorProjectDecision & left, const GovernorProjectDeci
 	if(left.score != right.score)
 		return left.score > right.score;
 	return std::tie(left.type, left.target, left.spell) < std::tie(right.type, right.target, right.spell);
+}
+
+struct GovernorHoldings
+{
+	std::map<ObjectInstanceID, std::vector<const CGObjectInstance *>> claimed;
+	std::vector<const CGObjectInstance *> unclaimed;
+};
+
+GovernorHoldings collectGovernorHoldings(const Nullkiller & ai, const PlayerState & owner, GovernorAdministrationStats & stats)
+{
+	GovernorHoldings holdings;
+	auto objects = owner.getOwnedObjects();
+	std::ranges::sort(objects, {}, &CGObjectInstance::id);
+	for(const auto * object : objects)
+	{
+		if(!dynamic_cast<const CGMine *>(object)
+			&& (!dynamic_cast<const CGDwelling *>(object) || dynamic_cast<const CGTownInstance *>(object)))
+			continue;
+		++stats.holdings;
+		const auto town = ai.cc->getGovernorJurisdictionObject(object->id);
+		if(town.hasValue())
+			holdings.claimed[town].push_back(object);
+		else if(holdings.unclaimed.size() < MAX_HOLDING_QUOTES)
+			holdings.unclaimed.push_back(object);
+	}
+	return holdings;
 }
 }
 
@@ -51,22 +78,7 @@ std::vector<GovernorProjectDecision> planGovernorProjects(const Nullkiller & ai,
 	if(towns.empty())
 		return result;
 	std::ranges::sort(towns, {}, &CGTownInstance::id);
-	std::map<ObjectInstanceID, std::vector<const CGObjectInstance *>> holdings;
-	std::vector<const CGObjectInstance *> unclaimed;
-	auto objects = owner->getOwnedObjects();
-	std::ranges::sort(objects, {}, &CGObjectInstance::id);
-	for(const auto * object : objects)
-	{
-		if(!dynamic_cast<const CGMine *>(object)
-			&& (!dynamic_cast<const CGDwelling *>(object) || dynamic_cast<const CGTownInstance *>(object)))
-			continue;
-		++stats.holdings;
-		const auto town = ai.cc->getGovernorJurisdictionObject(object->id);
-		if(town.hasValue())
-			holdings[town].push_back(object);
-		else if(unclaimed.size() < MAX_HOLDING_QUOTES)
-			unclaimed.push_back(object);
-	}
+	auto [holdings, unclaimed] = collectGovernorHoldings(ai, *owner, stats);
 	std::vector<const CGHeroInstance *> learners;
 	for(const auto * hero : ai.cc->getHeroesInfo())
 		if(ai.heroManager->getHeroRoleOrDefaultInefficient(hero) == HeroRole::MAIN)
@@ -119,6 +131,8 @@ std::vector<GovernorProjectDecision> planGovernorProjects(const Nullkiller & ai,
 				ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS,
 				ProjectType::SALTING_PROGRAM, ProjectType::RECLAMATION_PROGRAM})
 				consider(type, town->id);
+			if(newHorizonsGovernors::terrainProvisioningEnabled(*ai.cc))
+				consider(ProjectType::FOUNDRY, town->id);
 			for(const auto type : {ProjectType::SALT_THE_EARTH, ProjectType::LAND_RECLAMATION})
 			{
 				auto tiles = newHorizonsGovernors::eligibleGovernorLandTiles(*town, type);

@@ -26,7 +26,10 @@ void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)
 	CGObjectInstance *obj = gs.getObjInstance(pack.objectID);
 	logGlobal->debug("removing object id=%d; address=%x; name=%s", pack.objectID, (intptr_t)obj, obj->getObjectNameTextID());
 	if(obj->ID == Obj::TOWN)
+	{
 		gs.suspendCaravansTo(obj->id);
+		gs.getMap().removeGovernorFoundry(obj->id);
+	}
 
 	gs.getMap().cancelGovernorProjectsForLostObject(obj->id);
 

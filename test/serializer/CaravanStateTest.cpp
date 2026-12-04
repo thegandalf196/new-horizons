@@ -29,6 +29,7 @@ protected:
 		if(historicalRules)
 		{
 			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
+			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
 			JsonNode governorRules;
 			governorRules.Struct();
 			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, governorRules);

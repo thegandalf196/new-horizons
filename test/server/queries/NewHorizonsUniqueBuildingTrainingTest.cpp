@@ -642,13 +642,18 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, MissingMageGuildLevelsBuildSequent
 	}
 	EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources, resourcesBeforeRejectedBuilds);
 
-	// Fixture setup supplies the existing tiers. The missing IV/V levels below
-	// are always constructed through the authoritative game handler.
+	// Prebuild the earlier guild tiers and supporting infrastructure. The
+	// missing IV/V levels still use the normal paid construction path.
+	const std::array infrastructure = {
+		BuildingID::MAGES_GUILD_1, BuildingID::MAGES_GUILD_2, BuildingID::MAGES_GUILD_3,
+		BuildingID::TAVERN, BuildingID::MARKETPLACE, BuildingID::RESOURCE_SILO, BuildingID::BLACKSMITH,
+		BuildingID::FORT, BuildingID::CITADEL, BuildingID::CASTLE, BuildingID::TOWN_HALL, BuildingID::CITY_HALL,
+		BuildingID::DWELL_LVL_1, BuildingID::DWELL_LVL_2, BuildingID::DWELL_LVL_3
+	};
 	for(const auto & guildTown : guildTowns)
 	{
-		guildTown.town->addBuilding(BuildingID::MAGES_GUILD_1);
-		guildTown.town->addBuilding(BuildingID::MAGES_GUILD_2);
-		guildTown.town->addBuilding(BuildingID::MAGES_GUILD_3);
+		for(const auto building : infrastructure)
+			guildTown.town->addBuilding(building);
 		ASSERT_EQ(guildTown.town->mageGuildLevel(), 3);
 		EXPECT_FALSE(gameHandler.buildStructure(guildTown.town->id, guildTown.level5));
 		EXPECT_FALSE(guildTown.town->hasBuilt(guildTown.level5));

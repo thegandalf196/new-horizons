@@ -3,6 +3,7 @@
 #include "CGameState.h"
 #include "../mapping/CMap.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../mapObjects/TownSpecialization.h"
 #include "../entities/hero/NewHorizonsQuartermasterMigration.h"
 #include "../IGameSettings.h"
 
@@ -22,6 +23,9 @@ void CGameState::captureFreshWorldRules()
 	// Fresh worlds freeze effective scalar rules; binary load has a separate
 	// absent-row normalization in GameSettings::serialize.
 	map->captureCombatScalarSettings();
+	newHorizonsTowns::captureSpecializations(*map);
+	const auto developmentPrerequisites = EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES;
+	map->overrideGameSetting(developmentPrerequisites, JsonNode(getSettings().getBoolean(developmentPrerequisites)));
 	heroCommands::validateRules(heroCommandRules);
 	magicRules = getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
 	newHorizonsMagic::validateRules(magicRules);

@@ -17,6 +17,7 @@ set(vcmiclientcommon_SRCS
 	adventureMap/CInGameConsole.cpp
 	adventureMap/CInfoBar.cpp
 	adventureMap/CList.cpp
+	adventureMap/TownList.cpp
 	adventureMap/CMinimap.cpp
 	adventureMap/CResDataBar.cpp
 	adventureMap/MapAudioPlayer.cpp
@@ -350,6 +351,9 @@ set(vcmiclientcommon_SRCS
 	widgets/MarchLeftIndicator.cpp
 	widgets/MarchLeftWarning.cpp
 	windows/CBlacksmithDialog.cpp
+	windows/TownConstructionUI.cpp
+	windows/TownDevelopmentUI.cpp
+	windows/TownDevelopmentUI.h
 	windows/TownEstateUI.cpp
 	windows/TownEstateUI.h
 	windows/GovernorResearchUI.cpp

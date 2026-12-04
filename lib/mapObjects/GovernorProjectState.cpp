@@ -7,7 +7,7 @@ namespace newHorizonsGovernors
 {
 void ProjectState::validate() const
 {
-	if(type < ProjectType::NONE || type > ProjectType::CHANGE_LIBRARY_FOCUS)
+	if(type < ProjectType::NONE || type > ProjectType::FOUNDRY)
 		throw std::runtime_error("Unknown Governor project type");
 	for(const auto amount : paidCost)
 		if(amount < 0)

@@ -99,9 +99,7 @@ protected:
 		const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns();
 		ASSERT_EQ(towns.size(), 1u);
 		fortifiedTown = towns.front();
-		for(const auto resource : {GameResID(GameResID::WOOD), GameResID(GameResID::ORE), GameResID(GameResID::GOLD)})
-			grantResources(PlayerColor(1), resource, 100000);
-		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL));
+		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL, true));
 		ASSERT_NO_FATAL_FAILURE(acquire(defenderSideHero, selected));
 		startBattle(fortifiedTown);
 	}

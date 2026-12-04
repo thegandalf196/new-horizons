@@ -154,6 +154,7 @@ class CTownList	: public CList
 
 		CTownItem(CTownList *parent, const CGTownInstance * town);
 
+		void showAll(Canvas & to) override;
 		std::shared_ptr<CIntObject> genSelection() override;
 		void update();
 		void select(bool on) override;

@@ -329,6 +329,7 @@ std::string projectName(const newHorizonsGovernors::ProjectState & project)
 		case ProjectType::PASTURES: return "Expand Pastures";
 		case ProjectType::FISHERY: return "Work the Fishery";
 		case ProjectType::CISTERNS: return "Dig Cisterns";
+		case ProjectType::FOUNDRY: return "Foundry";
 		case ProjectType::DESERT_WAYSTATIONS: return "Desert Waystations";
 		case ProjectType::STONE_QUARRY: return "Cut a Stone Quarry";
 		case ProjectType::SNOW_ROADS: return "Mark the Snow Roads";

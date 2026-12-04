@@ -886,7 +886,9 @@ set(lib_MAIN_SRCS
 	mapObjects/CGHeroSkillBonuses.cpp
 	mapObjects/HeroLeadershipQueries.cpp
 	mapObjects/HeroEstateIncome.cpp
+	mapObjects/TownDevelopment.cpp
 	mapObjects/TownEstateEconomy.cpp
+	mapObjects/TownSpecialization.cpp
 	mapObjects/DwellingRecruitmentCost.cpp
 	mapObjects/NewHorizonsEstates.cpp
 	mapObjects/MineCompanyDefense.cpp
@@ -1272,6 +1274,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsWarcast.cpp
 	battle/UnitHotStats.cpp
 	battle/StackSerializationChecks.cpp
+	mapping/MapObjectOptionsJson.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)

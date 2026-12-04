@@ -25,6 +25,9 @@ struct DLL_LINKAGE GovernorProjectChanged : CPackForClient
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
 			&& (before.requiresProjectTracksFormat() || after.requiresProjectTracksFormat()))
 			throw std::runtime_error("Project update requires the five-rank project format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES)
+			&& (before.type == newHorizonsGovernors::ProjectType::FOUNDRY || after.type == newHorizonsGovernors::ProjectType::FOUNDRY))
+			throw std::runtime_error("Foundry project update requires the terrain project prototype save format");
 		h & town;
 		h & owner;
 		h & before;
@@ -55,9 +58,14 @@ struct DLL_LINKAGE CommissionGovernorProject : CPackForServer
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
 			&& (type > newHorizonsGovernors::ProjectType::MINE_GUARDS || !targetTiles.empty() || focus != newHorizonsGovernors::ProjectFocus::NONE))
 			throw std::runtime_error("Project commission requires the five-rank project format");
+		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
+		if(h.saving && !supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
+			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		h & static_cast<CPackForServer &>(*this);
 		h & town;
 		h & type;
+		if(!supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
+			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		h & target;
 		h & spell;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))

@@ -1,7 +1,9 @@
 /* Part of VCMI engine; GNU General Public License v2.0 or later. */
 #include "StdInc.h"
 #include "CMap.h"
+#include "../CPlayerState.h"
 #include "../GameLibrary.h"
+#include "../GameSettings.h"
 #include "../IGameSettings.h"
 #include "../gameState/CGameState.h"
 #include "../json/JsonNode.h"
@@ -61,6 +63,19 @@ void CMap::validateGovernorResearchSerialization(bool supported, const JsonNode 
 			throw std::runtime_error("Governor research state requires enabled research mode");
 		validateTownResearch(*town, capturedMagic);
 	}
+}
+
+void CMap::validateTownDevelopmentSerialization(bool supported) const
+{
+	if(!supported)
+		gameSettings->validateLegacyTownDevelopmentSerialization();
+	newHorizonsTowns::validateMapSpecializations(*this, supported);
+}
+
+void CGameState::validateTownDevelopmentSerialization(bool supported) const
+{
+	if(map && !supported)
+		map->validateTownDevelopmentSerialization(supported);
 }
 
 void CGameState::validateGovernorResearchSerialization(bool supported) const

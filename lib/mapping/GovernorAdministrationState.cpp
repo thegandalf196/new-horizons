@@ -9,6 +9,7 @@
 #include "GovernorRules.h"
 #include "../gameState/CGameState.h"
 #include "../mapObjects/GovernorProjectRanks.h"
+#include "../mapObjects/GovernorFoundry.h"
 
 #include "../spells/NewHorizonsMagic.h"
 
@@ -77,6 +78,30 @@ void CMap::storeGovernorDevelopment(ObjectInstanceID target, int level)
 void CMap::storeGovernorServiceDay(ObjectInstanceID town, int day)
 {
 	governorAdministration.lastServiceDays.insert_or_assign(town, day);
+}
+
+int CMap::governorFoundryStoresUsed(ObjectInstanceID town, int week) const
+{
+	const auto found = governorAdministration.foundryWeeklyUses.find(town);
+	return found != governorAdministration.foundryWeeklyUses.end() && found->second.week == week ? found->second.stores : 0;
+}
+
+void CMap::spendGovernorFoundryStores(ObjectInstanceID town, int week, int stores)
+{
+	const auto found = governorAdministration.foundryWeeklyUses.find(town);
+	if(!town.hasValue() || week < 0 || stores < 1 || stores > 5
+		|| (found != governorAdministration.foundryWeeklyUses.end() && found->second.week > week))
+		throw std::runtime_error("Invalid Foundry use");
+	const int total = governorFoundryStoresUsed(town, week) + stores;
+	if(total > 5)
+		throw std::runtime_error("Foundry weekly use exceeds the maximum rank");
+	governorAdministration.foundryWeeklyUses.insert_or_assign(town, newHorizonsGovernors::FoundryWeeklyUse{week, total});
+}
+
+void CMap::removeGovernorFoundry(ObjectInstanceID town)
+{
+	governorAdministration.foundryWeeklyUses.erase(town);
+	governorAdministration.trackRanks.erase({newHorizonsGovernors::ProjectType::FOUNDRY, town});
 }
 
 void CMap::cancelGovernorProjectsForLostObject(ObjectInstanceID id)
@@ -215,6 +240,32 @@ void CMap::validateGovernorAdministrationSerialization(bool supported, const Jso
 	for(const auto & [town, day] : governorAdministration.lastServiceDays)
 		if(town.getNum() < 0 || day <= 0)
 			throw std::runtime_error("Invalid Governor dawn receipt");
+
+	// The full world supplies its captured magic after binding the map.
+	if(capturedMagic && cb && !governorAdministration.foundryWeeklyUses.empty())
+	{
+		const int currentWeek = newHorizonsGovernors::foundryWeek(cb->getCalendar());
+		for(const auto & [town, receipt] : governorAdministration.foundryWeeklyUses)
+			if(receipt.week > currentWeek)
+				throw std::runtime_error("Foundry receipt is dated after the current week");
+	}
+}
+
+void CMap::validateGovernorFoundrySerialization(bool supported) const
+{
+	using newHorizonsGovernors::ProjectType;
+	const auto & rules = getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES);
+	governors::validateTerrainProvisioningSerialization(rules, supported);
+	const bool enabled = supported && getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS)
+		&& rules["terrainProvisioningVersion"].Integer() == 1 && rules["projectTrackVersion"].Integer() == 2;
+	if(!enabled && (!governorAdministration.foundryWeeklyUses.empty()
+		|| std::ranges::any_of(governorAdministration.projects, [](const auto & entry) { return entry.second.type == ProjectType::FOUNDRY; })
+		|| std::ranges::any_of(governorAdministration.trackRanks, [](const auto & entry) { return entry.first.type == ProjectType::FOUNDRY; })))
+		throw std::runtime_error("Foundry state requires its captured terrain project prototype rules");
+	for(const auto & [town, receipt] : governorAdministration.foundryWeeklyUses)
+		if(!dynamic_cast<const CGTownInstance *>(getObject(town)) || receipt.week < 0 || receipt.stores < 1
+			|| receipt.stores > governorProjectRank(ProjectType::FOUNDRY, town))
+			throw std::runtime_error("Invalid Foundry weekly use receipt");
 }
 
 void CMap::validateGovernorProjectTracksSerialization(bool supported) const

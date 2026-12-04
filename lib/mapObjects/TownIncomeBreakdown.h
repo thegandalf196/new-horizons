@@ -19,6 +19,7 @@ enum class TownIncomeSource
 	FISHERY,
 	TOWN_BONUS,
 	BRIMSTONE,
+	SPECIALIZATION,
 	HANDICAP
 };
 

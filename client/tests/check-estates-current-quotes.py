@@ -8,6 +8,7 @@ quick += (ROOT / "client/windows/QuickRecruitmentPricing.cpp").read_text()
 cards = (ROOT / "client/windows/CreaturePurchaseCard.cpp").read_text()
 town = (ROOT / "client/windows/CCastleInterface.cpp").read_text()
 town += (ROOT / "client/windows/TownEstateUI.cpp").read_text()
+town += (ROOT / "client/windows/TownConstructionUI.cpp").read_text()
 bar = (ROOT / "client/adventureMap/CResDataBar.cpp").read_text()
 market = (ROOT / "client/widgets/markets/CMarketResources.cpp").read_text()
 assert "maxRecruitableAmount(" not in ordinary

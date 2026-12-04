@@ -205,9 +205,7 @@ protected:
 		fortifiedTown = towns.front();
 		ASSERT_EQ(fortifiedTown->fortLevel(), CGTownInstance::FORT);
 
-		for(const auto resource : {GameResID(GameResID::WOOD), GameResID(GameResID::ORE), GameResID(GameResID::GOLD)})
-			grantResources(PlayerColor(1), resource, 100000);
-		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL));
+		ASSERT_TRUE(gameHandler->buildStructure(fortifiedTown->id, BuildingID::CITADEL, true));
 		ASSERT_GT(fortifiedTown->fortificationsLevel().wallsHealth, 0);
 
 		prepareWarMachines(attackerSideHero, true);

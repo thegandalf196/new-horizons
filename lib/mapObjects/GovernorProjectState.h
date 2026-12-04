@@ -45,7 +45,8 @@ enum class ProjectType : int8_t
 	SALTING_PROGRAM,
 	RECLAMATION_PROGRAM,
 	CHANGE_POND_FOCUS,
-	CHANGE_LIBRARY_FOCUS
+	CHANGE_LIBRARY_FOCUS,
+	FOUNDRY
 };
 
 struct ProjectTrackKey
@@ -59,7 +60,12 @@ struct ProjectTrackKey
 	}
 	template<typename Handler> void serialize(Handler & h)
 	{
+		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
+		if(h.saving && !supportsFoundry && type == ProjectType::FOUNDRY)
+			throw std::runtime_error("Foundry rank requires the terrain project prototype save format");
 		h & type;
+		if(!supportsFoundry && type == ProjectType::FOUNDRY)
+			throw std::runtime_error("Foundry rank requires the terrain project prototype save format");
 		h & target;
 	}
 };
@@ -89,6 +95,9 @@ struct DLL_LINKAGE ProjectState
 	template<typename Handler> void serialize(Handler & h)
 	{
 		const bool tracksSupported = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS);
+		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
+		if(h.saving && !supportsFoundry && type == ProjectType::FOUNDRY)
+			throw std::runtime_error("Foundry requires the terrain project prototype save format");
 		if(h.saving && !tracksSupported && requiresProjectTracksFormat())
 			throw std::runtime_error("Governor project requires the five-rank project format");
 		const auto fields = [&h](ProjectState & state)
@@ -116,6 +125,8 @@ struct DLL_LINKAGE ProjectState
 		{
 			ProjectState candidate;
 			fields(candidate);
+			if(!supportsFoundry && candidate.type == ProjectType::FOUNDRY)
+				throw std::runtime_error("Foundry requires the terrain project prototype save format");
 			candidate.validate();
 			*this = std::move(candidate);
 		}

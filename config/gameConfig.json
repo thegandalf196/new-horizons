@@ -567,15 +567,35 @@
 		{
 			// How many new building can be built in a town per day
 			"buildingsPerTurnCap" : 1,
+			"developmentPrerequisites": true,
 			// Chances for a town with default buildings to receive corresponding dwelling level built in start
 			"startingDwellingChances": [100, 50],
 			// Enable spell research in mage guild
 			"spellResearch": false,
 			"governorResearchPoc": false,
 			"governors": true,
+			"specializations": {
+				"randomNoneWeight": 3,
+				"definitions": {
+					"tradeCharter": { "name": "Trade Charter", "nameTextId": "new-horizons.town.specialization.name.tradeCharter", "effect": "resources", "resource": "core:gold", "amount": 150, "randomWeight": 1 },
+					"civicAcademy": { "name": "Civic Academy", "nameTextId": "new-horizons.town.specialization.name.civicAcademy", "effect": "governorExperience", "amount": 40, "randomWeight": 1 },
+					"archeryRange": { "name": "Archery Range", "nameTextId": "new-horizons.town.specialization.name.archeryRange", "effect": "creatureGrowth", "faction": "core:castle", "creature": "core:archer", "amount": 2, "randomWeight": 1 },
+					"woodlandBowyers": { "name": "Woodland Bowyers", "nameTextId": "new-horizons.town.specialization.name.woodlandBowyers", "effect": "creatureGrowth", "faction": "core:rampart", "creature": "core:woodElf", "amount": 2, "randomWeight": 1 },
+					"gargoyleMasons": { "name": "Gargoyle Masons", "nameTextId": "new-horizons.town.specialization.name.gargoyleMasons", "effect": "creatureGrowth", "faction": "core:tower", "creature": "core:stoneGargoyle", "amount": 2, "randomWeight": 1 },
+					"kennels": { "name": "Infernal Kennels", "nameTextId": "new-horizons.town.specialization.name.kennels", "effect": "creatureGrowth", "faction": "core:inferno", "creature": "core:hellHound", "amount": 2, "randomWeight": 1 },
+					"spiritVaults": { "name": "Spirit Vaults", "nameTextId": "new-horizons.town.specialization.name.spiritVaults", "effect": "creatureGrowth", "faction": "core:necropolis", "creature": "core:wight", "amount": 2, "randomWeight": 1 },
+					"harpyRoosts": { "name": "Harpy Roosts", "nameTextId": "new-horizons.town.specialization.name.harpyRoosts", "effect": "creatureGrowth", "faction": "core:dungeon", "creature": "core:harpy", "amount": 2, "randomWeight": 1 },
+					"wolfPens": { "name": "Wolf Pens", "nameTextId": "new-horizons.town.specialization.name.wolfPens", "effect": "creatureGrowth", "faction": "core:stronghold", "creature": "core:goblinWolfRider", "amount": 2, "randomWeight": 1 },
+					"marshArchers": { "name": "Marsh Archers", "nameTextId": "new-horizons.town.specialization.name.marshArchers", "effect": "creatureGrowth", "faction": "core:fortress", "creature": "core:lizardman", "amount": 2, "randomWeight": 1 },
+					"tidalSanctuary": { "name": "Tidal Sanctuary", "nameTextId": "new-horizons.town.specialization.name.tidalSanctuary", "effect": "creatureGrowth", "faction": "core:conflux", "creature": "core:waterElemental", "amount": 2, "randomWeight": 1 }
+				}
+			},
 			"governorRules": {
 				"aiAdministration": true,
 				"projectTrackVersion": 2,
+				"terrainProvisioningVersion": 1,
+				"terrainProvisioningTilesPerStep": 6,
+				"cisternBufferPerStep": 2,
 				"hallIncomePercent": 50,
 				"hallCostPercent": 50,
 				"interregnumDays": 7,
@@ -595,6 +615,8 @@
 				"researchRarePerLevel": 1,
 				"initialRadii": [5, 7, 9, 11],
 				"hallExperience": [50, 75, 100, 125],
+				"townExperienceBase": 55,
+				"townExperiencePerLevel": 7,
 				"jurisdictionWork": [700, 1000, 1300, 1700, 2200],
 				"jurisdictionGold": [2500, 5000, 10000, 20000, 40000],
 				"mineWork": [700, 1100, 1600, 2200],

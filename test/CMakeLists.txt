@@ -1157,10 +1157,12 @@ set(test_SRCS
 		server/GovernorProjectTest.cpp
 		server/GovernorHallEconomyTest.cpp
 		server/GovernorTerrainEconomyTest.cpp
+		server/GovernorTerrainProvisioningTest.cpp
 		server/GovernorLandUseTest.cpp
 		server/GovernorFactionProjectsTest.cpp
 		server/GovernorMineGuardsTest.cpp
 		server/GovernorAppointmentTest.cpp
+		server/TownDevelopmentTest.cpp
 		server/battles/GovernorFortificationTest.cpp
 		server/GovernorResearchTest.cpp
 		server/ForcedMarchSpecialtyTest.cpp
@@ -1764,10 +1766,12 @@ add_executable(nhGovernorResearchTest EXCLUDE_FROM_ALL
 	server/GovernorProjectTest.cpp
 	server/GovernorHallEconomyTest.cpp
 	server/GovernorTerrainEconomyTest.cpp
+	server/GovernorTerrainProvisioningTest.cpp
 	server/GovernorLandUseTest.cpp
 	server/GovernorFactionProjectsTest.cpp
 	server/GovernorMineGuardsTest.cpp
 	server/GovernorAppointmentTest.cpp
+	server/TownDevelopmentTest.cpp
 	server/battles/BattleTestFixture.cpp
 	server/battles/GovernorFortificationTest.cpp
 	server/GovernorResearchTest.cpp

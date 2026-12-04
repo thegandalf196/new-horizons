@@ -75,6 +75,7 @@ void BuildAnalyzer::update()
 
 		updateDwellings(tdi, aiNk->armyManager, aiNk->cc);
 		updateOtherBuildings(tdi, aiNk->armyManager, aiNk->cc);
+		addTownDevelopmentFallback(tdi, aiNk->armyManager, aiNk->cc);
 		requiredResources += tdi.requiredResources;
 		totalDevelopmentCost += tdi.townDevelopmentCost;
 
@@ -135,6 +136,11 @@ void TownDevelopmentInfo::addBuildingBuilt(const BuildingInfo & bi)
 
 void TownDevelopmentInfo::addBuildingToBuild(const BuildingInfo & bi)
 {
+	if(bi.isTownLevelRequired)
+	{
+		hasLevelBlockedBuilding = true;
+		return;
+	}
 	townDevelopmentCost += bi.buildCostWithPrerequisites;
 	townDevelopmentCost += BuildAnalyzer::goldRemove(bi.armyCost);
 
@@ -211,7 +217,7 @@ void BuildAnalyzer::updateDwellings(TownDevelopmentInfo & developmentInfo, std::
 				continue;
 
 			const auto & info = getBuildingOrPrerequisite(developmentInfo.town, buildID, armyManager, cc);
-			if (info.isBuildable || info.isMissingResources)
+			if(info.isBuildable || info.isMissingResources || info.isTownLevelRequired)
 				developmentInfo.addBuildingToBuild(info);
 		}
 	}
@@ -404,6 +410,7 @@ BuildingInfo BuildAnalyzer::getBuildingOrPrerequisite(
 		}
 		else
 		{
+			info.isTownLevelRequired = canBuild == EBuildingState::TOWN_LEVEL_REQUIRED;
 #if NK2AI_TRACE_LEVEL >= 1
 			logAi->trace("Can't build. Reason: %d", static_cast<int>(canBuild));
 #endif

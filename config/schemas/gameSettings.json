@@ -100,9 +100,11 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"properties" : {
+				"developmentPrerequisites": { "type": "boolean" },
 				"buildingsPerTurnCap"  :                   { "type" : "number" },
 				"startingDwellingChances" :                { "type" : "array" },
 				"spellResearch" :                          { "type" : "boolean" },
+				"specializations": { "$ref": "townSpecializations.json" },
 				"governorRules": {
 					"type": "object",
 					"additionalProperties": false,
@@ -111,6 +113,9 @@
 						"hallCostPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
 						"hallIncomePercent": { "type": "integer", "minimum": 0, "maximum": 100 },
 						"projectTrackVersion": { "type": "integer", "minimum": 2, "maximum": 2 },
+						"terrainProvisioningVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+						"terrainProvisioningTilesPerStep": { "type": "integer", "minimum": 1, "maximum": 1000 },
+						"cisternBufferPerStep": { "type": "integer", "minimum": 1, "maximum": 100 },
 						"interregnumDays": {
 							"type": "integer",
 							"minimum": 0,
@@ -195,6 +200,16 @@
 							},
 							"minItems": 4,
 							"maxItems": 4
+						},
+						"townExperienceBase": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
+						},
+						"townExperiencePerLevel": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
 						},
 						"hallExperience": {
 							"type": "array",

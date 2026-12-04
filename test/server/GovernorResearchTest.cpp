@@ -451,10 +451,11 @@ TEST_F(DisabledGovernorResearchTest, HistoricalRemoteStewardshipKeepsItsIncomeAn
 TEST_F(DisabledGovernorResearchTest, Beta13MapSnapshotLoadsWithoutGovernorResearchState)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());
-	// This fixture models a historical capture, before the fresh-world Hall policy existed.
+	// Model a historical capture without the later Hall or town development rules.
 	JsonNode historicalRules;
 	historicalRules.Struct();
 	map()->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, historicalRules);
+	map()->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
 	CMemorySerializer wire;
 	wire.oser.version = wire.iser.version = ESerializationVersion::NEW_HORIZONS_CARAVANS;
 	wire.iser.cb = gameState().get();

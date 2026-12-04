@@ -6,6 +6,7 @@
 	"required" : [ "victoryIconIndex", "victoryString", "defeatIconIndex", "defeatString" ],
 	"additionalProperties" : false,
 	"properties" : {
+		"newHorizonsTownSpecializations": { "$ref": "townSpecializations.json" },
 		"protectedAdventureMobilityTiles" : {
 			"type" : "array",
 			"uniqueItems" : true,

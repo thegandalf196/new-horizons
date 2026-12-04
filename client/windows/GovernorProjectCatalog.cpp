@@ -16,6 +16,7 @@ constexpr std::array listings = {
 	ProjectListing{ProjectType::PASTURES, Category::TERRAIN, Target::TOWN, "pastures"},
 	ProjectListing{ProjectType::FISHERY, Category::TERRAIN, Target::TOWN, "fishery"},
 	ProjectListing{ProjectType::CISTERNS, Category::TERRAIN, Target::TOWN, "cisterns"},
+	ProjectListing{ProjectType::FOUNDRY, Category::TERRAIN, Target::TOWN, "foundry"},
 	ProjectListing{ProjectType::DESERT_WAYSTATIONS, Category::TERRAIN, Target::TOWN, "desert-waystations"},
 	ProjectListing{ProjectType::STONE_QUARRY, Category::TERRAIN, Target::TOWN, "stone-quarry"},
 	ProjectListing{ProjectType::SNOW_ROADS, Category::TERRAIN, Target::TOWN, "snow-roads"},
@@ -46,7 +47,7 @@ constexpr std::array listings = {
 };
 
 static_assert([] {
-	std::array<bool, static_cast<size_t>(ProjectType::CHANGE_LIBRARY_FOCUS) + 1> present{};
+	std::array<bool, static_cast<size_t>(ProjectType::FOUNDRY) + 1> present{};
 	present[static_cast<size_t>(ProjectType::NONE)] = true;
 	for(const auto & listing : listings)
 	{

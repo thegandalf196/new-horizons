@@ -15,6 +15,7 @@
 #include "../mapObjects/NewHorizonsNeutralArmies.h"
 #include "../mapObjects/NewHorizonsNeutralCalibration.h"
 #include "../mapObjects/NewHorizonsRecruitmentGrowth.h"
+#include "../mapObjects/TownSpecialization.h"
 
 #include "../entities/hero/NewHorizonsSpecialtySerialization.h"
 #include "CMapEvent.h"
@@ -231,6 +232,11 @@ public:
 	void storeGovernorProject(ObjectInstanceID town, const newHorizonsGovernors::ProjectState & project);
 	void storeGovernorDevelopment(ObjectInstanceID target, int level);
 	void storeGovernorServiceDay(ObjectInstanceID town, int day);
+	int governorFoundryStoresUsed(ObjectInstanceID town, int week) const;
+	void spendGovernorFoundryStores(ObjectInstanceID town, int week, int stores);
+	void removeGovernorFoundry(ObjectInstanceID town);
+	void validateGovernorFoundrySerialization(bool supported) const;
+	void validateTownDevelopmentSerialization(bool supported) const;
 	void cancelGovernorProjectsForLostObject(ObjectInstanceID target);
 	void validateGovernorAdministrationSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
 	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
@@ -404,6 +410,8 @@ public:
 	{
 		if(h.saving)
 		{
+			validateTownDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 			validateGovernorAdministrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
@@ -539,6 +547,8 @@ public:
 		h & townMerchantArtifacts;
 		h & instanceNames;
 		h & *gameSettings;
+		if(!h.saving)
+			newHorizonsTowns::validateMapSpecializations(*this, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 		h & uidCounter;
 
 		if(h.hasFeature(Handler::Version::SCRIPT_VARIABLES))
@@ -567,6 +577,7 @@ public:
 		}
 		if(!h.saving)
 		{
+			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 			validateGovernorAdministrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));

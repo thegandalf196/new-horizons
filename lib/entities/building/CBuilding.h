@@ -30,6 +30,8 @@ class DLL_LINKAGE CBuilding : public scripting::ApiRawPointer<CBuilding>
 	std::string modScope;
 	std::string identifier;
 
+	void loadConstructionData(const JsonNode & source);
+
 public:
 	using TRequired = LogicalExpression<BuildingID>;
 
@@ -61,6 +63,8 @@ public:
 		BUILD_SPECIAL, // 2 - special - building can not be built normally
 		BUILD_GRAIL    // 3 - grail - building requires grail to be built
 	} mode;
+	int developmentPoints = 1;
+	int requiredTownLevel = 1;
 
 	static const std::map<std::string, CBuilding::EBuildMode> MODES;
 

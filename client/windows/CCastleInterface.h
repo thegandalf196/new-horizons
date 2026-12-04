@@ -40,7 +40,6 @@ class CComponent;
 class CComponentBox;
 class LRClickableArea;
 class LRClickableAreaWText;
-class CTextInputWithConfirm;
 class CSpellScrollPresentation;
 
 /// Building "button"
@@ -238,7 +237,7 @@ public:
 /// Class which manages the castle window
 class CCastleInterface final : public CStatusbarWindow, public IGarrisonHolder, public IArtifactsHolder
 {
-	std::shared_ptr<CTextInputWithConfirm> title;
+	std::shared_ptr<CIntObject> title;
 	std::shared_ptr<CLabel> income;
 	std::shared_ptr<CAnimImage> icon;
 

@@ -18,6 +18,9 @@ struct RuleShape
 };
 const RuleShape governorRuleShapes[] = {
 	{"projectTrackVersion", 0, 2, 2},
+	{"terrainProvisioningVersion", 0, 1, 1},
+	{"terrainProvisioningTilesPerStep", 0, 1, 1000},
+	{"cisternBufferPerStep", 0, 1, 100},
 	{"hallIncomePercent", 0, 0, 100},
 	{"hallCostPercent", 0, 0, 100},
 	{"interregnumDays", 0, 0, 365},
@@ -37,6 +40,8 @@ const RuleShape governorRuleShapes[] = {
 	{"researchRarePerLevel", 0, 0, 1000000},
 	{"initialRadii", 4, 1, 32},
 	{"hallExperience", 4, 0, 1000000},
+	{"townExperienceBase", 0, 0, 1000000},
+	{"townExperiencePerLevel", 0, 0, 1000000},
 	{"jurisdictionWork", 3, 1, 1000000},
 	{"jurisdictionGold", 3, 0, 1000000},
 	{"mineWork", 2, 1, 1000000},
@@ -71,13 +76,32 @@ void validateGovernorInteger(const JsonNode & value, const RuleShape & shape)
 }
 }
 
-void validateRules(const JsonNode & rules, bool supported, bool tracksSupported)
+void validateTerrainProvisioningSerialization(const JsonNode & rules, bool supported)
+{
+	if(!supported && (!rules["terrainProvisioningVersion"].isNull()
+		|| !rules["terrainProvisioningTilesPerStep"].isNull() || !rules["cisternBufferPerStep"].isNull()))
+		throw std::runtime_error("Terrain provisioning requires the Governor terrain prototype format");
+}
+
+void validateRules(const JsonNode & rules, bool supported, bool tracksSupported, bool developmentExperienceSupported,
+	bool terrainProvisioningSupported)
 {
 	if(!rules.isStruct())
 		throw std::runtime_error("Governor rules must be an object");
 	if(!supported && !rules.Struct().empty())
 		throw std::runtime_error("Captured Governor rules require save format 1183");
+	const bool developmentExperience = !rules["townExperienceBase"].isNull();
+	if(developmentExperience != !rules["townExperiencePerLevel"].isNull())
+		throw std::runtime_error("Town development experience requires both the base and per-level values");
+	if(developmentExperience && !developmentExperienceSupported)
+		throw std::runtime_error("Town development experience requires the town specialization format");
+
 	const bool tracks = !rules["projectTrackVersion"].isNull();
+	validateTerrainProvisioningSerialization(rules, terrainProvisioningSupported);
+	const bool provisioning = !rules["terrainProvisioningVersion"].isNull();
+	if((provisioning && !tracks) || (!provisioning && (!rules["terrainProvisioningTilesPerStep"].isNull()
+		|| !rules["cisternBufferPerStep"].isNull())))
+		throw std::runtime_error("Terrain provisioning requires captured Governor project tracks and policy");
 	bool newKeys = tracks || !rules["hallIncomePercent"].isNull() || !rules["hallCostPercent"].isNull();
 	for(const auto key : {"guardProgramWork", "guardProgramGold", "guardProgramCapacity", "researchProgramWork", "researchProgramGold", "researchProgramBonusPercent"})
 	{

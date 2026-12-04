@@ -94,6 +94,7 @@
 #include "../lib/mapObjects/TownBuildingInstance.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/mapObjects/CGTownInstance.h"
+#include "../lib/mapObjects/TownDevelopment.h"
 #include "../lib/mapObjects/SkeletonTransformer.h"
 #include "../lib/mapObjects/MiscObjects.h"
 #include "../lib/mapObjectConstructors/AObjectTypeHandler.h"
@@ -2858,14 +2859,12 @@ bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, 
 		case CBuilding::BUILD_SPECIAL:
 			COMPLAIN_RET("This building can not be constructed normally!");
 
-		case CBuilding::BUILD_GRAIL  :
-			if(requestedBuilding->mode == CBuilding::BUILD_GRAIL) //needs grail
-			{
-				if(!t->getVisitingHero() || !t->getVisitingHero()->hasArt(ArtifactID::GRAIL))
-					COMPLAIN_RET("Cannot build this without grail!")
-				else
-					removeArtifact(ArtifactLocation(t->getVisitingHero()->id, t->getVisitingHero()->getArtPos(ArtifactID::GRAIL, false)));
-			}
+		case CBuilding::BUILD_GRAIL:
+			if(!newHorizonsTowns::meetsConstructionLevel(*t, *requestedBuilding))
+				COMPLAIN_RET("Town development is too low for this building!");
+			if(!t->getVisitingHero() || !t->getVisitingHero()->hasArt(ArtifactID::GRAIL))
+				COMPLAIN_RET("Cannot build this without grail!");
+			removeArtifact(ArtifactLocation(t->getVisitingHero()->id, t->getVisitingHero()->getArtPos(ArtifactID::GRAIL, false)));
 			break;
 		}
 	}

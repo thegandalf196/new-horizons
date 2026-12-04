@@ -2,8 +2,10 @@
 #include "StdInc.h"
 #include "GovernorTerrainEconomy.h"
 #include "GovernorLandUse.h"
+#include "GovernorProjectBalance.h"
 #include "CGHeroInstance.h"
 #include "CGTownInstance.h"
+#include "../IGameSettings.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../gameState/CGameState.h"
 #include "../mapping/CMap.h"
@@ -77,6 +79,32 @@ int boundedRank(int rank)
 {
 	return std::clamp(rank, 0, 5);
 }
+
+int provisioningStep(const IGameInfoCallback & callback, int rank, int eligible)
+{
+	return std::min(boundedRank(rank), eligible / detail::balance(callback, "terrainProvisioningTilesPerStep", 6));
+}
+
+int cisternBuffer(const IGameInfoCallback & callback, int step)
+{
+	return step * detail::balance(callback, "cisternBufferPerStep", 2);
+}
+
+const CGTownInstance * workingCisternTown(const CGHeroInstance & hero)
+{
+	if(!hero.cb || !projectTracksEnabled(*hero.cb) || !hero.getOwner().isValidPlayer())
+		return nullptr;
+	const auto & map = hero.cb->gameState().getMap();
+	const auto position = hero.visitablePos();
+	if(!map.isInTheMap(position) || map.getTile(position).getTerrainID() != ETerrainId::SAND)
+		return nullptr;
+	const auto * town = dynamic_cast<const CGTownInstance *>(map.getObject(map.governorJurisdictionTown(position)));
+	if(!town || !town->getOwner().isValidPlayer()
+		|| hero.cb->getPlayerRelations(hero.getOwner(), town->getOwner()) == PlayerRelations::ENEMIES
+		|| !canWorkOnProject(*town))
+		return nullptr;
+	return town;
+}
 }
 
 bool isFertileGovernorTile(const CGTownInstance & town, const int3 & position)
@@ -115,8 +143,11 @@ int terrainEligibleTiles(const CGTownInstance & town, ProjectType type)
 		if(!isClaimedOpenTile(town, position))
 			continue;
 		const auto & tile = map.getTile(position);
-		if(type == ProjectType::CISTERNS)
-			result += tile.getTerrainID() == ETerrainId::SAND && tile.getTerrain()->isPassable();
+		if(type == ProjectType::CISTERNS || type == ProjectType::FOUNDRY)
+		{
+			const auto terrain = type == ProjectType::CISTERNS ? ETerrainId::SAND : ETerrainId::LAVA;
+			result += tile.getTerrainID() == terrain && tile.getTerrain()->isPassable();
+		}
 		else if(type == ProjectType::STONE_QUARRY)
 			result += tile.getTerrainID() == ETerrainId::ROUGH || tile.getTerrainID() == ETerrainId::ROCK;
 	}
@@ -151,7 +182,8 @@ std::optional<ProjectQuote> terrainProjectQuote(const CGTownInstance & town, Pro
 		return std::nullopt;
 	const int rank = currentLevel(town, type);
 	const int eligible = terrainEligibleTiles(town, type);
-	if(rank >= 5 || eligible == 0)
+	const bool bufferCisterns = type == ProjectType::CISTERNS && terrainProvisioningEnabled(*town.cb);
+	if(rank >= 5 || eligible == 0 || (bufferCisterns && provisioningStep(*town.cb, 1, eligible) == 0))
 		return std::nullopt;
 	ProjectQuote result;
 	result.targetLevel = rank + 1;
@@ -173,6 +205,16 @@ std::optional<ProjectQuote> terrainProjectQuote(const CGTownInstance & town, Pro
 			+ std::to_string(capacity) + " -> " + std::to_string(result.nextCapacity) + " tiles.\n"
 			+ (pasture ? "Pasture" : "Fishery") + " income before handicap "
 			+ std::to_string(before) + " -> " + std::to_string(after) + " Gold per day.";
+	}
+	else if(bufferCisterns)
+	{
+		const int before = cisternBuffer(*town.cb, provisioningStep(*town.cb, rank, eligible));
+		const int after = cisternBuffer(*town.cb, provisioningStep(*town.cb, result.targetLevel, eligible));
+		result.manaRecoveryIncrease = after - before;
+		result.nextCapacity = after;
+		result.effectDescription = std::to_string(eligible) + " eligible Sand tiles. At dawn, friendly heroes on claimed Sand"
+			+ " refill portable Buffer Spell Points up to " + std::to_string(after) + " (currently " + std::to_string(before) + ")."
+			+ "\nHeroes keep their Buffer when they leave. Lower personal caps still apply.";
 	}
 	else if(type == ProjectType::CISTERNS)
 	{
@@ -217,19 +259,36 @@ ResourceSet applyQuarryConstructionDiscount(const CGTownInstance & town, Resourc
 	return cost;
 }
 
+bool terrainProvisioningEnabled(const IGameInfoCallback & callback)
+{
+	return projectTracksEnabled(callback)
+		&& callback.getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES)["terrainProvisioningVersion"].Integer() == 1;
+}
+
+int effectiveTerrainProjectStep(const CGTownInstance & town, ProjectType type, int completedRank)
+{
+	return completedRank > 0 ? provisioningStep(*town.cb, completedRank, terrainEligibleTiles(town, type)) : 0;
+}
+
+int cisternBufferCapacity(const CGTownInstance & town, int completedRank)
+{
+	return terrainProvisioningEnabled(*town.cb)
+		? cisternBuffer(*town.cb, effectiveTerrainProjectStep(town, ProjectType::CISTERNS, completedRank)) : 0;
+}
+
+int cisternBufferCapacity(const CGHeroInstance & hero)
+{
+	if(!hero.cb || !terrainProvisioningEnabled(*hero.cb))
+		return 0;
+	const auto * town = workingCisternTown(hero);
+	return town ? cisternBufferCapacity(*town, currentLevel(*town, ProjectType::CISTERNS)) : 0;
+}
+
 int cisternManaRecovery(const CGHeroInstance & hero)
 {
-	if(!hero.cb || !projectTracksEnabled(*hero.cb) || !hero.getOwner().isValidPlayer())
+	if(!hero.cb || terrainProvisioningEnabled(*hero.cb))
 		return 0;
-	const auto & map = hero.cb->gameState().getMap();
-	const auto position = hero.visitablePos();
-	if(!map.isInTheMap(position) || map.getTile(position).getTerrainID() != ETerrainId::SAND)
-		return 0;
-	const auto * town = dynamic_cast<const CGTownInstance *>(map.getObject(map.governorJurisdictionTown(position)));
-	if(!town || !town->getOwner().isValidPlayer()
-		|| hero.cb->getPlayerRelations(hero.getOwner(), town->getOwner()) == PlayerRelations::ENEMIES
-		|| !canWorkOnProject(*town))
-		return 0;
-	return 2 * boundedRank(currentLevel(*town, ProjectType::CISTERNS));
+	const auto * town = workingCisternTown(hero);
+	return town ? 2 * boundedRank(currentLevel(*town, ProjectType::CISTERNS)) : 0;
 }
 }

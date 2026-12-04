@@ -6,6 +6,7 @@
 #include "GovernorProjectRanks.h"
 #include "GovernorTerrainEconomy.h"
 #include "GovernorFactionProjects.h"
+#include "GovernorFoundry.h"
 #include "GovernorLandUse.h"
 #include "GovernorFactionFocus.h"
 #include "../caravan/GovernorCaravanProjects.h"
@@ -52,6 +53,8 @@ std::optional<ProjectQuote> projectQuote(const CGTownInstance & town, ProjectTyp
 		return programProjectQuote(town, type, targetId);
 	if(landProjectType(type))
 		return targetId == town.id ? landProjectQuote(town, type, targetTiles) : std::nullopt;
+	if(type == ProjectType::FOUNDRY)
+		return targetId == town.id ? foundryProjectQuote(town) : std::nullopt;
 	if(terrainProjectType(type))
 		return targetId == town.id ? terrainProjectQuote(town, type) : std::nullopt;
 	if(factionProjectType(type) || type == ProjectType::CHANGE_POND_FOCUS || type == ProjectType::CHANGE_LIBRARY_FOCUS)

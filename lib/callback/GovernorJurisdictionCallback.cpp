@@ -73,11 +73,18 @@ void CGameState::validateGovernorJurisdictionSerialization(bool supported) const
 		battle->si.validateSerialization(supported);
 }
 
-void LobbyStartGame::validateGovernorJurisdictionSerialization(bool supported, bool tracksSupported) const
+void CGameState::validateGovernorFoundrySerialization(bool supported) const
+{
+	if(map)
+		map->validateGovernorFoundrySerialization(supported);
+}
+
+void LobbyStartGame::validateGovernorJurisdictionSerialization(bool supported, bool tracksSupported, bool terrainProvisioningSupported) const
 {
 	if(initializedGameState)
 	{
 		initializedGameState->validateGovernorJurisdictionSerialization(supported);
 		initializedGameState->validateGovernorProjectTracksSerialization(tracksSupported);
+		initializedGameState->validateGovernorFoundrySerialization(terrainProvisioningSupported);
 	}
 }

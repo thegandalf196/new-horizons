@@ -2,7 +2,25 @@
 
 ## Current save boundary
 
-The current writer uses format **1185**, `NEW_HORIZONS_FIRST_TAVERN_HIRE`.
+The current writer uses format **1187**,
+`NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES`. It captures terrain provisioning
+rules and persists each Foundry's weekly Stores receipt. Foundries use the
+existing project and Cart Stores packet IDs. The Cart Stores packet carries
+the Foundry receipt and applies it with the refill. Earlier saves retain their
+captured Cistern recovery and have no Foundry receipt. Earlier writers reject
+enabled provisioning rules and Foundry state before the relevant prefix.
+JSON map format 10 can capture these rules in `newHorizonsGovernorRules`.
+
+Format **1186**, `NEW_HORIZONS_TOWN_SPECIALIZATIONS`, saves each town's
+specialization ID and captures the definitions, development-based governor XP
+coefficients and construction prerequisite rule in game settings. Town
+level is derived from the existing building set. Earlier saves start without a
+specialization and retain their captured governor XP and construction rules.
+The format adds no network packet IDs. Both formats retain the 1177 semantic
+codec for owned Bonus copies.
+
+The published Beta 15 writer uses format **1185**,
+`NEW_HORIZONS_FIRST_TAVERN_HIRE`.
 It appends each player's remaining first paid Tavern hire availability. Fresh
 players receive one 1,000 Gold hire. Successful Tavern recruitment consumes it
 on both simulation and client state. Starting heroes, free grants and changes
@@ -73,7 +91,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1185. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1187. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 
