@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../../lib/CPlayerState.h"
@@ -193,6 +194,7 @@ TEST_F(GovernorAppointmentTest, ForgedCooldownBypassChangesNeitherTreasuryNorOff
 
 TEST(GovernorInterregnumState, DeadlinesRoundTripAndRefuseUnsupportedWrites)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	newHorizonsGovernors::InterregnumState state;
 	state.townReadyDays.emplace(ObjectInstanceID(10), 14);
 	state.heroReadyDays.emplace(HeroTypeID(4), 14);

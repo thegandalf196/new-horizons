@@ -536,6 +536,9 @@ TEST(NewHorizonsPerkRules, R2RawPreviousSettingsReaderRejectsBeforeReplacingPoli
 	target.addOverride(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
 	target.addOverride(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION,
 		newHorizonsNeutralArmies::calibration::disabledSnapshot());
+	target.addOverride(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(false));
+	target.addOverride(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
+	target.addOverride(EGameSettings::TOWNS_GOVERNOR_RULES, JsonNode(JsonMap{}));
 	const auto snapshot = [](GameSettings & settings)
 	{
 		CMemorySerializer memory;

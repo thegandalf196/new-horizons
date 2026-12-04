@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 #include "CaravanTestFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/CPlayerState.h"
@@ -290,6 +291,7 @@ TEST_F(GovernorGateRelayTest, BothWorkingOwnedGatesAreRequiredForTheTeleport)
 
 TEST(GovernorCaravanSerialization, OlderPacketAndContainerWritersRefuseBeforeTheirPrefixes)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	caravans::Journey journey;
 	journey.governorSponsor = ObjectInstanceID(0);
 	journey.governorSupportWeek = 0;

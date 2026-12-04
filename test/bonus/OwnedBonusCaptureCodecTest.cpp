@@ -152,7 +152,10 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_CART_STORES
 		|| Version::CURRENT == Version::NEW_HORIZONS_QUARTERMASTER
 		|| Version::CURRENT == Version::NEW_HORIZONS_BATTLE_STALEMATE
-		|| Version::CURRENT == Version::NEW_HORIZONS_CARAVANS)
+		|| Version::CURRENT == Version::NEW_HORIZONS_CARAVANS
+		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_RESEARCH
+		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNORS
+		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
@@ -162,6 +165,24 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_CONSECRATED_ARMS);
 	else
 		EXPECT_THROW(OwnedBonusCaptureCodec::current(), std::invalid_argument);
+}
+
+TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnknownOrMismatchedSources)
+{
+	const auto equipment = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
+	const auto equipmentCapabilities = capabilities(equipment);
+	const auto olderCapabilities = capabilities(Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
+	for(const auto epoch : {Version::NEW_HORIZONS_GOVERNOR_RESEARCH,
+		Version::NEW_HORIZONS_GOVERNORS, Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS})
+	{
+		SCOPED_TRACE(static_cast<int>(epoch));
+		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);
+		EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(epoch)).version(), equipment);
+		EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, olderCapabilities), std::invalid_argument);
+	}
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), equipment);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(
+		static_cast<Version>(static_cast<int>(Version::CURRENT) + 1), equipmentCapabilities), std::invalid_argument);
 }
 
 TEST(OwnedBonusCaptureCodecTest, NecropolisStateUsesExistingBonusProfileWithoutChangingFamilyAdmission)

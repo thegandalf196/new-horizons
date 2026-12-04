@@ -127,8 +127,8 @@ TEST(GameConnectionSourceCapabilitiesTest, IndependentCurrentWriterReaderKeepWir
 	auto decoded = reader.retrievePack(bytes);
 	const auto target = reader.captureSpecialtySerializationContext(receiving, &after);
 	EXPECT_EQ(before, ESerializationVersion::CURRENT); EXPECT_EQ(after, ESerializationVersion::CURRENT);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(before, source).version(), ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(after, target).version(), ESerializationVersion::NEW_HORIZONS_LEADERSHIP_EFFICIENCY);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(before, source).version(), ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(after, target).version(), ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	EXPECT_EQ(source, target);
 	const auto * restored = dynamic_cast<const HeroLevelUp *>(decoded.get());
 	ASSERT_NE(restored, nullptr);

@@ -72,6 +72,9 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 		profile = Version::NEW_HORIZONS_FORTRESS_SPECIALTIES;
 		break;
 	case Version::NEW_HORIZONS_CARAVANS: // Detached cargo retains the current Bonus representation.
+	case Version::NEW_HORIZONS_GOVERNOR_RESEARCH: // Town research state only.
+	case Version::NEW_HORIZONS_GOVERNORS: // Administration and jurisdiction state only.
+	case Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS: // Regional project state only.
 	case Version::NEW_HORIZONS_BATTLE_STALEMATE: // Battle round-limit window only.
 	case Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT:
 	case Version::NEW_HORIZONS_CART_STORES: // Artifact-instance scalar and packet only.
