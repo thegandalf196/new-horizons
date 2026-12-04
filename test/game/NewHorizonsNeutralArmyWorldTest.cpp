@@ -828,6 +828,7 @@ TEST_F(NewHorizonsNeutralArmyWorldTest, HistoricalReplayOriginRejectsWhileCurren
 	ASSERT_EQ(installed.getSettings().getValue(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION),
 		newHorizonsNeutralArmies::calibration::disabledSnapshot());
 	map()->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION, JsonNode());
+	useHistoricalTavernPrices();
 	const auto randomBefore = bytes(dynamic_cast<CRandomGenerator &>(*getRNG()));
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;

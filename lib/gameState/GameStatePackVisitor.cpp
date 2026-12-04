@@ -1239,6 +1239,7 @@ void GameStatePackVisitor::visitHeroRecruited(HeroRecruited & pack)
 
 	if(t)
 		t->setVisitingHero(h.get());
+	p->firstTavernHireAvailable = false;
 }
 
 void GameStatePackVisitor::visitGiveHero(GiveHero & pack)

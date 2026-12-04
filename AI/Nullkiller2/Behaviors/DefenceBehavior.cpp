@@ -509,12 +509,13 @@ void DefenceBehavior::evaluateDefence(Goals::TGoalVec & tasks, const CGTownInsta
 void DefenceBehavior::evaluateRecruitingHero(Goals::TGoalVec & tasks, const HitMapInfo & threat, const CGTownInstance * town, const Nullkiller * aiNk)
 {
 	// TODO: Mircea: Replace with aiNk->heroManager->canRecruitHero(town) but skip limit?
-	if(town->hasBuilt(BuildingID::TAVERN) && aiNk->cc->getResourceAmount(EGameResID::GOLD) > GameConstants::HERO_GOLD_COST)
+	const auto recruitmentGoldCost = aiNk->cc->getHeroRecruitmentGoldCost(aiNk->playerID);
+	if(town->hasBuilt(BuildingID::TAVERN) && aiNk->cc->getResourceAmount(EGameResID::GOLD) >= recruitmentGoldCost)
 	{
 		const auto heroesInTavern = aiNk->cc->getAvailableHeroes(town);
 		for(auto hero : heroesInTavern)
 		{
-			if(!RecruitHeroBehavior::isDefensiveRecruitEmergency(*town, *hero, threat, aiNk->settings->getSafeAttackRatio()))
+			if(!RecruitHeroBehavior::isDefensiveRecruitEmergency(*town, *hero, threat, aiNk->settings->getSafeAttackRatio(), recruitmentGoldCost))
 				continue;
 
 			bool heroAlreadyHiredInOtherTown = false;

@@ -63,6 +63,7 @@ public:
 	TeamID team;
 	TResources resources;
 	newHorizonsEstates::KingdomState estates;
+	bool firstTavernHireAvailable = false;
 
 	/// list of objects that were "destroyed" by player, either via simple pick-up (e.g. resources) or defeated heroes or wandering monsters
 	std::set<ObjectInstanceID> destroyedObjects;
@@ -125,13 +126,16 @@ public:
 	}
 
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
+	void validateFirstTavernHireSerialization(bool supported) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
+		{
 			estates.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-		if(h.saving)
 			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
+			validateFirstTavernHireSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRST_TAVERN_HIRE));
+		}
 		h & color;
 		h & human;
 		h & team;
@@ -161,6 +165,10 @@ public:
 			h & estates;
 		else if(!h.saving)
 			estates = {};
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRST_TAVERN_HIRE))
+			h & firstTavernHireAvailable;
+		else if(!h.saving)
+			firstTavernHireAvailable = false;
 	}
 
 	private:

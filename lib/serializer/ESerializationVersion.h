@@ -354,7 +354,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_GOVERNOR_RESEARCH = 1182, // local Governor research preview on Beta 13
 	NEW_HORIZONS_GOVERNORS = 1183, // persistent Governor jurisdictions and administration
 	NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS = 1184, // five-rank programs, regional tracks and targeted land use
-	CURRENT = NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS,
+	NEW_HORIZONS_FIRST_TAVERN_HIRE = 1185, // per-player first paid Tavern hire availability
+	CURRENT = NEW_HORIZONS_FIRST_TAVERN_HIRE,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,

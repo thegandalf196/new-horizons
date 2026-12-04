@@ -332,6 +332,7 @@ public:
 	void validateGovernorResearchSerialization(bool supported) const;
 	void validateGovernorJurisdictionSerialization(bool supported) const;
 	void validateGovernorProjectTracksSerialization(bool supported) const;
+	void validateFirstTavernHireSerialization(bool supported) const;
 
 	template <typename Handler> void validateWorldWriteCompatibility(Handler & h) const;
 
@@ -341,11 +342,12 @@ public:
 		nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::WorldWrite : nhLoadProfile::Metric::WorldRead);
 		validateWorldWriteCompatibility(h);
 		if(h.saving)
+		{
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
-		if(h.saving)
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
-		if(h.saving)
 			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
+			validateFirstTavernHireSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FIRST_TAVERN_HIRE));
+		}
 		h & scenarioOps;
 		std::optional<nativeRules::CapturedRuleWireScope<Handler>> rulesScope;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))

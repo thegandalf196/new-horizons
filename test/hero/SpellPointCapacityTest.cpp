@@ -1649,6 +1649,7 @@ TEST_F(BottomlessMindAbsentCapacityTest, PreviousCapturedAbsenceStaysInertThroug
 	grantBuffer(attackerSideHero, 17);
 	EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 0);
 	expectPools(attackerSideHero, 10, 17, 130);
+	useHistoricalTavernPrices();
 	CMemorySerializer wire;
 	wire.oser.version = ESerializationVersion::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION;
 	wire.iser.version = wire.oser.version;

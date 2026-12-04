@@ -116,6 +116,7 @@ TEST_P(VanguardSourceWorldTest, Explicit1152WorldAndDescriptorPreservePendingAct
 	CMemorySerializer currentDescriptor;
 	EXPECT_NO_THROW(battleStartFixture::writeDescriptors(*battle(), currentDescriptor));
 	EXPECT_FALSE(currentDescriptor.extractBuffer().empty());
+	useHistoricalTavernPrices();
 	CMemorySerializer historical;
 	historical.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
 	EXPECT_THROW(historical.oser & *gameState(), std::runtime_error);

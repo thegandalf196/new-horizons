@@ -345,6 +345,7 @@ TEST_P(RangefinderOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAnd
 	}
 	if(location != OwnedLocation::PLAYER_BATTLE) ASSERT_NE(target, nullptr);
 	// These real old writers must succeed before injection; no JSON policy rejection may mask the marker.
+	useHistoricalTavernPrices();
 	for(const auto epoch : oldEpochs)
 	{
 		CMemorySerializer world, mapped;

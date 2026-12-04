@@ -163,6 +163,7 @@ TEST_F(DivinePayoutSerializationTest, HistoricalReadersRejectAnActual1155Receipt
 TEST_F(DivinePayoutSerializationTest, HeroMapWorldAndLobbyRejectBeforeTheirOldPrefixes)
 {
 	startGame(true);
+	useHistoricalTavernPrices();
 	CMemorySerializer baseline; baseline.oser.version = historical;
 	ASSERT_NO_THROW(baseline.oser & *gameState());
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(marker(BonusType::DIVINE_RETRIBUTION, 3000)));

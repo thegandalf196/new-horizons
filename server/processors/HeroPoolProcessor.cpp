@@ -153,9 +153,9 @@ bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTy
 	const CGTownInstance * town = gameHandler->gameInfo().getTown(objectID);
 	const auto & heroesPool = gameHandler->gameState().heroesPool;
 
-	if (!mapObject)
+	if (!mapObject || (!town && mapObject->ID != Obj::TAVERN))
 	{
-		gameHandler->complain("Invalid map object!");
+		gameHandler->complain("Invalid tavern object!");
 		return false;
 	}
 
@@ -165,7 +165,8 @@ bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTy
 		return false;
 	}
 
-	if (playerState->resources[EGameResID::GOLD] < GameConstants::HERO_GOLD_COST && gameHandler->complain("Not enough gold for buying hero!"))
+	const int recruitmentCost = gameHandler->gameInfo().getHeroRecruitmentGoldCost(player);
+	if (playerState->resources[EGameResID::GOLD] < recruitmentCost && gameHandler->complain("Not enough gold for buying hero!"))
 		return false;
 
 	if (gameHandler->gameInfo().getHeroCount(player, false) >= gameHandler->gameInfo().getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP) && gameHandler->complain("Cannot hire hero, too many wandering heroes already!"))
@@ -243,13 +244,12 @@ bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTy
 
 	// apply netpack -> this will remove hired hero from pool
 	gameHandler->sendAndApply(hr);
+	gameHandler->giveResource(player, EGameResID::GOLD, -recruitmentCost);
 
 	if(recruitableHeroes[0] == recruitedHero)
 		selectNewHeroForSlot(player, TavernHeroSlot::NATIVE, false, false, nextHero);
 	else
 		selectNewHeroForSlot(player, TavernHeroSlot::RANDOM, false, false, nextHero);
-
-	gameHandler->giveResource(player, EGameResID::GOLD, -GameConstants::HERO_GOLD_COST);
 
 	if(town)
 		gameHandler->objectVisited(town, recruitedHero);

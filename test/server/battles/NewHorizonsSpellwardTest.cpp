@@ -756,6 +756,7 @@ TEST_F(MasterSpellwardAbsentTest, OlderWorldAbsenceRemainsOrdinarySpellwardWitho
 		ASSERT_TRUE(gameState()->getHeroDevelopmentRules()[key].isNull());
 	defenderSideHero->level = 20;
 	EXPECT_EQ(defenderSideHero->getMasterSpellwardExtraBasisPoints(1000), 0);
+	useHistoricalTavernPrices();
 	CMemorySerializer wire;
 	wire.oser.version = ESerializationVersion::NEW_HORIZONS_BOTTOMLESS_MIND;
 	wire.iser.version = wire.oser.version;

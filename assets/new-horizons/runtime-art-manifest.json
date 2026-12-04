@@ -38,7 +38,7 @@
     "force-lance-provisional-effects": 7,
     "ghost-creature-animation": 1,
     "ghost-creature-portraits": 2,
-    "governor-project-icons": 6,
+    "governor-project-icons": 43,
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
     "hero-specialty-icons": 256,
@@ -116,6 +116,66 @@
       "source": "Mods/new-horizons/Content/data/BoFMage5.pcx"
     },
     {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/category-economic.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "7d61c8da2629e46097a60faca196856f0334ecb9a9b8794972dbcdff5c9274b2",
+      "size": 5959,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/category-economic.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/category-faction.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "81b2bf6454d2cf24292dc29ed2270722485cc641d5fc10ad805fdff5fbc93338",
+      "size": 6266,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/category-faction.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/category-logistics.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "82fdac44e61af90b15fb87df6df884effe5608b33b5439cf9ab9a79cdd43e21e",
+      "size": 6493,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/category-logistics.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/category-magic.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "70a4df5a92e1ba33c1687ae0c4ccc080098cdd109b130adc21ee521f8639d517",
+      "size": 6624,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/category-magic.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/category-military.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "98f648315d7d2454a7e68dd05922b5519c6c2e0a18cf4b58165521bef3fd6fea",
+      "size": 6290,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/category-military.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/category-terrain.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "429f7ece866063796b6c0280a37481dde6b1a96b3001d2e4fb73ede3eca27884",
+      "size": 6581,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/category-terrain.png"
+    },
+    {
       "approval": "user-authorized-for-beta14-release; provisional-artwork",
       "family": "governor-project-icons",
       "origin": "original-ImageGen-concepts-resampled-to-native-RGBA",
@@ -164,6 +224,316 @@
       "sha256": "b8d8d24d0b853cc961bb13b965bdabcd5a1836df0ee2bb1e2042ce900c953dab",
       "size": 1486,
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/mine.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-arcane-reservoir.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "5fd0a09a7bb1b2711e960cf9fa9daaaf23c75f58a2eb384b9712639beca07162",
+      "size": 6639,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-arcane-reservoir.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-captains-quarters.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "85145883c893e7305f599fdda89b6d4db83d87580f621b9cef2ada154145179e",
+      "size": 6688,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-captains-quarters.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-change-library-focus.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "c1ce0278e98d5944d5d70cb624dfb9047a4a14743c87fcd0d04f5af6fa92ab44",
+      "size": 6495,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-change-library-focus.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-change-pond-focus.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "eb02d98227d3dc0b2d894a3679f9a35a719765568356a5513ad78d198f3a09c2",
+      "size": 6493,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-change-pond-focus.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-cisterns.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "c13a8ae3a8f7d2a1382da2764b23ae624dcdc2a56cce61d48af516726fd93e93",
+      "size": 6637,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-cisterns.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-deep-portal.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "e4b70ab36e0e372d034ade07a02be90310bd8b55f6cecf88428e204485e9eadc",
+      "size": 6426,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-deep-portal.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-desert-waystations.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "c7ba852f476834847863a6870e8add83ed8349ca2d9e8da8a38e15ba004bce0b",
+      "size": 6670,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-desert-waystations.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-dwelling.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "9edcb88b2d65883504f9a469ac40bb12b4a7a66b5ccc2712364eb83acc91af20",
+      "size": 6689,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-dwelling.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-fishery.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "720cd9284be8e804896693844ab788f96ea4a731e6717fbcbfa3c07641a96820",
+      "size": 6569,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-fishery.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-fortifications.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "bfd54d8005dfb0d512b28575ab4cea66657d37990bf13bb63985a705f7adbcb3",
+      "size": 6442,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-fortifications.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-foundry.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "764804091adcf30544b2d9a0b80cab296b4f3f36d6121043063eddde3e38a387",
+      "size": 6366,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-foundry.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-gate-relay.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "967d05f88781d5dce321d914a5e571a748f7c08a21e11920507835485a840504",
+      "size": 6420,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-gate-relay.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-guard-program.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "5847a82fabb6a75988c18776d7ade10be3235390d547dfebdcbefde8bdcb98b4",
+      "size": 6463,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-guard-program.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-jurisdiction.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "d7261b73f70e2cf020466cda78751f306fde7751ace4851393c1f36d74efaf3a",
+      "size": 6607,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-jurisdiction.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-land-reclamation.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "9f485f13a1d472fc6de897d34179e220f290b5b5ae1ff90aa3576d42a824cd11",
+      "size": 6475,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-land-reclamation.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-library-observatory.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "81faddc1d4d0c50cd3ee063861b9339116b4219fda43e31519dac2ec8bf4c2b9",
+      "size": 6190,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-library-observatory.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-mess-hall.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "0d64d543a02cd105f92eca947e81ddeeb783386c74cb11bd5e0bdf898186531c",
+      "size": 6388,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-mess-hall.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-mine-guards.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "4b3245c496383706590a2f8c1f509d75bb7aae2528569fd09c48b94e1a3dac3b",
+      "size": 6119,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-mine-guards.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-mine.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "a95ff2f7cf6addbc58bc114a99a07dd1ccbef365b531c4e4af17574fb65bcb22",
+      "size": 6453,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-mine.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-mystic-pond.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "1299c9a60dac5f039e8516d8e8ad98b03e8782d3b2bd8ed7c7046e538d904ff3",
+      "size": 6576,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-mystic-pond.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-pastures.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "e8d245bde84d07b8feadb4aa891f4f9cfeef6fdef082693004ea3957041011cc",
+      "size": 6591,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-pastures.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-reclamation-program.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "b17172e8cd1a334cadf2d85ac1479a271423dfd45e0877df0ef6e968b5a92fe4",
+      "size": 6626,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-reclamation-program.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-relay-stables.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "78a0b7816238b2519c42d7251dbb9e3b3ce8f1cd602b84fec4ceb41440d3619c",
+      "size": 6210,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-relay-stables.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-research-program.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "fcd9203278e6840d72832052c7acf9a76562692f47bcdd1df489da9d6045ab46",
+      "size": 6391,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-research-program.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-salt-the-earth.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "7333e002721268ea7e3aaf10d4ba0799c7e00c6000b91470864f31ce3e216e7b",
+      "size": 6702,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-salt-the-earth.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-salting-program.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "5de2e5ca61b29ed50e7e4af8f221dc175dd4b9b79d0ba01caed64cbfe0972c89",
+      "size": 6528,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-salting-program.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-snow-roads.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "381693bb84061a9c727d5f87fb230f5c2b6a6ad0c2316a52550469d30871a62f",
+      "size": 6682,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-snow-roads.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-spell-research.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "203013f9ce9a43a5aff1a0bb04c79f973b0efe09a46f4f6dc5bcd65af2794eb5",
+      "size": 6519,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-spell-research.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-stone-quarry.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "37df3a4f6201f22478ea282034297f0704f2b9d68e7ba9f067fb253d76be118c",
+      "size": 6524,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-stone-quarry.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-stormclouds.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "e106cfc95a14a1f3fcfba1c7c76eeccd6f1dbcb28b9edabe1e69a45858397f99",
+      "size": 6233,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-stormclouds.png"
+    },
+    {
+      "approval": "Selected for local governor menu development; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
+      "resource": "DATA/GovernorProjectIcons/project-visiting-fellows.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "1e3c2b8e7df2e161bdc70112dde502b78f87331be13f5f38b4843defa1ad144f",
+      "size": 6463,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-visiting-fellows.png"
     },
     {
       "approval": "user-authorized-for-beta14-release; provisional-artwork",

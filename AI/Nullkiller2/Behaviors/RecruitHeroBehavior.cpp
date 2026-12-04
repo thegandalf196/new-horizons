@@ -70,7 +70,8 @@ Goals::TGoalVec RecruitHeroBehavior::decompose(const Nullkiller * aiNk) const
 				*town,
 				townThreats,
 				aiNk->settings->getSafeAttackRatio(),
-				visitabilityRatio);
+				visitabilityRatio,
+				aiNk->cc->getHeroRecruitmentGoldCost(aiNk->playerID));
 		}
 
 		if(town->hasCapitol())
@@ -107,7 +108,8 @@ void RecruitHeroBehavior::calculateBestHero(
 	const CGTownInstance & town,
 	const std::vector<HitMapInfo> & townThreats,
 	const float safeAttackRatio,
-	const float visitabilityRatio
+	const float visitabilityRatio,
+	const int recruitmentGoldCost
 )
 {
 	uint8_t closestThreatTurn = UINT8_MAX;
@@ -116,7 +118,7 @@ void RecruitHeroBehavior::calculateBestHero(
 
 	for(const auto * const hero : availableHeroes)
 	{
-		if((town.getVisitingHero() || town.getGarrisonHero()) && closestThreatTurn < 1 && hero->getArmyCost() < GameConstants::HERO_GOLD_COST / 3.0)
+		if((town.getVisitingHero() || town.getGarrisonHero()) && closestThreatTurn < 1 && hero->getArmyCost() < recruitmentGoldCost / 3.0)
 			continue;
 
 		const float heroScore = heroManager.evaluateHero(hero);
@@ -134,7 +136,7 @@ void RecruitHeroBehavior::calculateBestHero(
 		bool defensiveEmergency = false;
 		for(const auto & threat : townThreats)
 		{
-			if(isDefensiveRecruitEmergency(town, *hero, threat, safeAttackRatio))
+			if(isDefensiveRecruitEmergency(town, *hero, threat, safeAttackRatio, recruitmentGoldCost))
 			{
 				defensiveEmergency = true;
 				break;
@@ -169,7 +171,8 @@ void RecruitHeroBehavior::calculateFinalDecision(
 			   haveCapitol,
 			   treasureSourcesCount,
 			   aiNk.getFreeResources()[EGameResID::GOLD],
-			   aiNk.buildAnalyzer->isGoldPressureOverMax()))
+			   aiNk.buildAnalyzer->isGoldPressureOverMax(),
+			   aiNk.cc->getHeroRecruitmentGoldCost(aiNk.playerID)))
 		{
 			if(bestChoice.defensiveEmergency)
 			{

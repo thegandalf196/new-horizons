@@ -170,6 +170,7 @@ TEST_F(CaravanStateTest, Beta12WorldLoadsWithDisabledCaravansAndAnEmptyList)
 {
 	historicalRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	useHistoricalTavernPrices();
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
 	old.oser & *gameState();
@@ -210,6 +211,7 @@ TEST_F(CaravanStateTest, IssuedIdentifierRemainsProtectedAfterCargoIsGone)
 {
 	historicalRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	useHistoricalTavernPrices();
 	CMemorySerializer initial;
 	initial.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
 	ASSERT_NO_THROW(initial.oser & *gameState());

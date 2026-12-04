@@ -247,6 +247,7 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, OldWorldIsAbsentButCurrentBattlePac
 	legacyWholeWorldSave = true;
 	InstalledCategoryOverride installed(authoredRules, true);
 	startGame();
+	useHistoricalTavernPrices();
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
 	old.iser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;

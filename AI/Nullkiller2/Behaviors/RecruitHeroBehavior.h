@@ -62,7 +62,8 @@ namespace Goals
 			const CGTownInstance & town,
 			const std::vector<HitMapInfo> & townThreats,
 			float safeAttackRatio,
-			float visitabilityRatio
+			float visitabilityRatio,
+			int recruitmentGoldCost = GameConstants::HERO_GOLD_COST
 		);
 
 		/// Returns true when recruiting a hero is urgent enough for town defence.
@@ -74,7 +75,8 @@ namespace Goals
 			const CGTownInstance & town,
 			const CGHeroInstance & hero,
 			const HitMapInfo & threat,
-			float safeAttackRatio
+			float safeAttackRatio,
+			int recruitmentGoldCost = GameConstants::HERO_GOLD_COST
 		)
 		{
 			if(threat.danger == 0 || threat.turn > 1)
@@ -93,7 +95,7 @@ namespace Goals
 			if(recruitedDefence < requiredDefence)
 				return false;
 
-			return threat.danger >= GameConstants::HERO_GOLD_COST / 2;
+			return threat.danger >= recruitmentGoldCost / 2;
 		}
 
 		static bool shouldRecruitHero(
@@ -102,7 +104,8 @@ namespace Goals
 			bool haveCapitol,
 			int treasureSourcesCount,
 			TResource freeGold,
-			bool goldPressureOverMax
+			bool goldPressureOverMax,
+			int recruitmentGoldCost = GameConstants::HERO_GOLD_COST
 		)
 		{
 			if(bestChoice.hero == nullptr || vstd::isAlmostZero(bestChoice.score))
@@ -111,7 +114,7 @@ namespace Goals
 			return heroesCount == 0
 				   || treasureSourcesCount > heroesCount * 5
 				   // TODO: Mircea: The next condition should always consider a hero if under attack especially if it has towers
-				   || (bestChoice.hero->getArmyCost() > GameConstants::HERO_GOLD_COST / 2.0
+				   || (bestChoice.hero->getArmyCost() > recruitmentGoldCost / 2.0
 					   && (bestChoice.defensiveEmergency || !goldPressureOverMax))
 				   || (freeGold > 10000 && !goldPressureOverMax && haveCapitol)
 				   || (freeGold > 30000 && !goldPressureOverMax);

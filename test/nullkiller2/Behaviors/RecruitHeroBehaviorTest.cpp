@@ -65,3 +65,38 @@ TEST_F(Nullkiller2_Behaviors_RecruitHeroBehavior, defensiveEmergencyAllowsSevere
 		NK2AI::Goals::RecruitHeroBehavior::isDefensiveRecruitEmergency(threatenedTown, tavernHero, threat, 1.0f)
 	) << "severe next-turn threats should force recruitment when the tavern hero can cover them";
 }
+
+TEST_F(Nullkiller2_Behaviors_RecruitHeroBehavior, firstHireQuoteChangesArmyValueRecruitDecision)
+{
+	CGHeroInstance tavernHero(nullptr);
+	ASSERT_TRUE(tavernHero.setCreature(SlotID(0), CreatureID::ARCHER, 10));
+	ASSERT_GT(tavernHero.getArmyCost(), 1000 / 2.0);
+	ASSERT_LE(tavernHero.getArmyCost(), GameConstants::HERO_GOLD_COST / 2.0);
+
+	NK2AI::Goals::RecruitHeroChoice choice;
+	choice.score = 1.0f;
+	choice.hero = &tavernHero;
+	choice.defensiveEmergency = true;
+
+	EXPECT_TRUE(NK2AI::Goals::RecruitHeroBehavior::shouldRecruitHero(1, choice, false, 0, 0, true, 1000));
+	EXPECT_FALSE(NK2AI::Goals::RecruitHeroBehavior::shouldRecruitHero(
+		1, choice, false, 0, 0, true, GameConstants::HERO_GOLD_COST));
+}
+
+TEST_F(Nullkiller2_Behaviors_RecruitHeroBehavior, firstHireQuoteChangesMeaningfulDefenceThreshold)
+{
+	CGTownInstance town(nullptr);
+	CGHeroInstance tavernHero(nullptr);
+	ASSERT_TRUE(tavernHero.setCreature(SlotID(0), CreatureID::ARCHER, 100));
+
+	NK2AI::HitMapInfo threat;
+	threat.turn = 1;
+	threat.danger = 600;
+	ASSERT_GT(tavernHero.getTotalStrength(), threat.danger);
+	EXPECT_TRUE(NK2AI::Goals::RecruitHeroBehavior::isDefensiveRecruitEmergency(town, tavernHero, threat, 1.0f, 1000));
+	EXPECT_FALSE(NK2AI::Goals::RecruitHeroBehavior::isDefensiveRecruitEmergency(
+		town, tavernHero, threat, 1.0f, GameConstants::HERO_GOLD_COST));
+
+	threat.danger = 499;
+	EXPECT_FALSE(NK2AI::Goals::RecruitHeroBehavior::isDefensiveRecruitEmergency(town, tavernHero, threat, 1.0f, 1000));
+}

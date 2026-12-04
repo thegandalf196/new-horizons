@@ -1,39 +1,28 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GovernorProjectUI.h"
+#include "GovernorProjectPicker.h"
+#include "GovernorProjectEffects.h"
 #include "../../lib/mapObjects/GovernorFactionProjects.h"
-#include "GovernorResearchUI.h"
-#include "CCastleInterface.h"
-#include "GUIClasses.h"
 #include "InfoWindows.h"
-#include "../ClientNetPackVisitors.h"
 #include "../CPlayerInterface.h"
-#include "../GameEngine.h"
 #include "../GameInstance.h"
-#include "../gui/WindowHandler.h"
-#include "../render/IFont.h"
-#include "../render/IRenderHandler.h"
-#include "render/IImage.h"
-#include "../widgets/Buttons.h"
-#include "../widgets/TextControls.h"
-#include "../../lib/CConfigHandler.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/SiegeInfo.h"
 #include "../../lib/callback/CCallback.h"
-#include "../../lib/callback/Calendar.h"
 #include "../../lib/entities/ResourceTypeHandler.h"
-#include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
-#include "../../lib/mapObjects/GovernorAppointments.h"
 #include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/MiscObjects.h"
-#include "../../lib/networkPacks/GovernorProjectPacks.h"
-#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/texts/MetaString.h"
+
+#include <memory>
+#include <optional>
+#include <utility>
 
 namespace governorProjectUI
 {
@@ -60,7 +49,7 @@ struct Choice
 	ProjectType type;
 	ObjectInstanceID target;
 	SpellID spell = SpellID::NONE;
-	std::vector<int3> targetTiles;
+	std::vector<int3> targetTiles{};
 	ProjectFocus focus = ProjectFocus::NONE;
 };
 
@@ -108,23 +97,56 @@ std::string targetDescription(ProjectType type, int level, int guardQuota)
 	return "Rank " + romanStep(level - 1);
 }
 
-std::string choiceRowLabel(const Choice & choice, const ProjectQuote & quote)
+std::string projectRankBadge(ProjectType type, int level)
 {
-	if(choice.type == ProjectType::MINE || choice.type == ProjectType::DWELLING)
-		if(const auto * object = GAME->interface()->cb->getObj(choice.target, false))
-			return object->getObjectName().toString(&GAME->translator()) + " " + romanStep(quote.targetLevel);
-	if(choice.type == ProjectType::MINE_GUARDS)
-		if(const auto * object = GAME->interface()->cb->getObj(choice.target, false))
-			return "Guards: " + object->getObjectName().toString(&GAME->translator());
-	if(choice.type == ProjectType::FORTIFICATIONS)
-		return "Fortifications " + romanStep(quote.targetLevel);
-	if(choice.type == ProjectType::JURISDICTION)
-		return "Expand Jurisdiction " + romanStep(quote.targetLevel - 1);
-	if(choice.type == ProjectType::SPELL_RESEARCH)
-		return choice.spell.toSpell()->getNameTranslated();
-	if(choice.type == ProjectType::SALT_THE_EARTH || choice.type == ProjectType::LAND_RECLAMATION)
-		return choiceName(choice) + " (" + std::to_string(quote.eligibleTiles) + " tiles)";
-	return choiceName(choice) + " " + romanStep(quote.targetLevel - 1);
+	switch(type)
+	{
+		case ProjectType::NONE:
+		case ProjectType::SPELL_RESEARCH:
+		case ProjectType::MINE_GUARDS:
+		case ProjectType::SALT_THE_EARTH:
+		case ProjectType::LAND_RECLAMATION:
+		case ProjectType::CHANGE_POND_FOCUS:
+		case ProjectType::CHANGE_LIBRARY_FOCUS:
+			return {};
+		case ProjectType::MINE:
+		case ProjectType::DWELLING:
+		case ProjectType::FORTIFICATIONS:
+			return romanStep(level);
+		default:
+			return romanStep(level - 1);
+	}
+}
+
+ProjectPickerEntry choicePickerEntry(const Choice & choice, const ProjectQuote & quote)
+{
+	ProjectState project;
+	project.type = choice.type;
+	project.spell = choice.spell;
+	ProjectPickerEntry entry{choice.type, projectName(project), {}, projectRankBadge(choice.type, quote.targetLevel),
+		shortProjectEffect(choice.type, quote, GAME->interface()->cb->getObj(choice.target, false))};
+	switch(choice.type)
+	{
+		case ProjectType::MINE:
+		case ProjectType::DWELLING:
+		case ProjectType::MINE_GUARDS:
+		case ProjectType::GUARD_PROGRAM:
+			if(const auto * object = GAME->interface()->cb->getObj(choice.target, false))
+				entry.detail = object->getObjectName().toString(&GAME->translator());
+			break;
+		case ProjectType::SPELL_RESEARCH:
+			entry.title = choice.spell.toSpell()->getNameTranslated();
+			entry.detail = targetDescription(choice.type, quote.targetLevel);
+			break;
+		case ProjectType::SALT_THE_EARTH:
+		case ProjectType::LAND_RECLAMATION:
+			entry.detail = std::to_string(quote.eligibleTiles)
+				+ (quote.eligibleTiles == 1 ? " eligible tile" : " eligible tiles");
+			break;
+		default:
+			break;
+	}
+	return entry;
 }
 
 std::string mineIncomeText(const CGMine & mine, int64_t quantity)
@@ -204,109 +226,60 @@ std::string quoteText(const CGTownInstance & town, const Choice & choice, const 
 		+ "\n\n" + dawnService;
 }
 
-std::shared_ptr<IImage> projectIcon(ProjectType type)
-{
-	const char * portrait = nullptr;
-	switch(type)
-	{
-		case ProjectType::PASTURES:
-		case ProjectType::DESERT_WAYSTATIONS:
-		case ProjectType::RELAY_STABLES: portrait = "BoCsCv2S.pcx"; break;
-		case ProjectType::FISHERY: portrait = "BoCsDock.pcx"; break;
-		case ProjectType::CHANGE_LIBRARY_FOCUS:
-		case ProjectType::LIBRARY_OBSERVATORY: portrait = "BoTGldL.pcx"; break;
-		case ProjectType::ARCANE_RESERVOIR: portrait = "BoTGldW.pcx"; break;
-		case ProjectType::CHANGE_POND_FOCUS:
-		case ProjectType::MYSTIC_POND: portrait = "BoRGar1.pcx"; break;
-		case ProjectType::DEEP_PORTAL: portrait = "BoDPort.pcx"; break;
-		case ProjectType::GATE_RELAY: portrait = "BoICasG.pcx"; break;
-		case ProjectType::STORMCLOUDS: portrait = "BoICasB.pcx"; break;
-		case ProjectType::VISITING_FELLOWS: portrait = "BoEUniv.pcx"; break;
-		case ProjectType::MESS_HALL: portrait = "BoSGob1H.pcx"; break;
-		case ProjectType::CAPTAINS_QUARTERS: portrait = "BoFGno1H.pcx"; break;
-		default: break;
-	}
-	if(portrait)
-	{
-		auto image = ENGINE->renderHandler().loadImage(ImagePath::builtin(portrait), EImageBlitMode::COLORKEY);
-		if(image)
-			image->scaleTo(Point(20, 22), EScalingAlgorithm::NEAREST);
-		return image;
-	}
-	const char * animation = nullptr;
-	int frame = 0;
-	switch(type)
-	{
-		case ProjectType::STONE_QUARRY: animation = "RESOURCE"; frame = 2; break;
-		case ProjectType::SALT_THE_EARTH:
-		case ProjectType::SALTING_PROGRAM: animation = "DIRTTL"; frame = 21; break;
-		case ProjectType::LAND_RECLAMATION:
-		case ProjectType::RECLAMATION_PROGRAM: animation = "GRASTL"; frame = 49; break;
-		case ProjectType::CISTERNS: animation = "AVXwelg0"; break;
-		case ProjectType::SNOW_ROADS: animation = "COBBRD"; frame = 12; break;
-		default: break;
-	}
-	if(animation)
-	{
-		auto image = ENGINE->renderHandler().loadImage(AnimationPath::builtin(animation), frame, 0, EImageBlitMode::COLORKEY);
-		if(image)
-			image->scaleTo(Point(22, 22), EScalingAlgorithm::NEAREST);
-		return image;
-	}
-	if(type == ProjectType::RESEARCH_PROGRAM)
-		type = ProjectType::SPELL_RESEARCH;
-	if(type == ProjectType::GUARD_PROGRAM)
-		type = ProjectType::MINE_GUARDS;
-	static const std::array<const char *, 7> names = {"", "jurisdiction", "mine", "dwelling", "fortifications", "research", "mine-guards"};
-	const auto index = static_cast<size_t>(type);
-	if(index >= names.size())
-		return {};
-	const auto path = ImagePath::builtin("GovernorProjectIcons/" + std::string(names[index]) + ".png");
-	if(!CResourceHandler::get()->existsResource(path.addPrefix("DATA/")))
-		return {};
-	return ENGINE->renderHandler().loadImage(path, EImageBlitMode::COLORKEY);
-}
-
-void showChoices(ObjectInstanceID townId, std::vector<Choice> choices)
+std::vector<Choice> categoryChoices(const CGTownInstance & town, ProjectCategory category)
 {
 	const auto callback = GAME->interface()->cb;
-	const auto * town = callback->getTown(townId);
-	if(!town || town->getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn)
+	std::optional<decltype(callback->getMyObjects())> ownedHoldings;
+	std::vector<Choice> choices;
+	for(const auto & listing : projectListings())
+	{
+		if(listing.category != category)
+			continue;
+		switch(listing.target)
+		{
+			case ProjectTarget::TOWN:
+				choices.push_back({listing.type, town.id});
+				break;
+			case ProjectTarget::HOLDING:
+				if(!ownedHoldings)
+					ownedHoldings = callback->getMyObjects();
+				for(const auto * holding : *ownedHoldings)
+					choices.push_back({listing.type, holding->id});
+				break;
+			case ProjectTarget::SPELL:
+				for(const auto spell : newHorizonsGovernors::candidates(town))
+					choices.push_back({listing.type, town.id, spell});
+				break;
+		}
+	}
+	return choices;
+}
+
+void showChoices(const CGTownInstance & town, ProjectCategory category, std::function<void()> back)
+{
+	const auto callback = GAME->interface()->cb;
+	const auto townId = town.id;
+	if(town.getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn)
 		return;
-	if(!callback->getGovernorProject(townId).empty() || !newHorizonsEstates::townSteward(*town))
+	if(!callback->getGovernorProject(townId).empty() || !newHorizonsEstates::townSteward(town))
 	{
 		GAME->interface()->showInfoDialog("Appoint a governor and finish the current project before commissioning another.");
 		return;
 	}
-	std::vector<Choice> legal;
-	std::vector<std::string> labels;
-	std::vector<std::shared_ptr<IImage>> images;
-	std::map<ProjectType, std::shared_ptr<IImage>> icons;
-	const auto font = ENGINE->renderHandler().loadFont(FONT_SMALL);
-	for(const auto & choice : choices)
-		if(const auto quote = projectQuote(*town, choice.type, choice.target, choice.spell, choice.targetTiles, choice.focus))
+	auto legal = std::make_shared<std::vector<Choice>>();
+	std::vector<ProjectPickerEntry> entries;
+	for(const auto & choice : categoryChoices(town, category))
+		if(const auto quote = projectQuote(town, choice.type, choice.target, choice.spell, choice.targetTiles, choice.focus))
 		{
-			legal.push_back(choice);
-			labels.push_back(choiceRowLabel(choice, *quote));
-			if(!icons.contains(choice.type))
-				icons[choice.type] = projectIcon(choice.type);
-			// Centered text must leave the native22px icon clear at the left.
-			images.push_back(font->getStringWidth(labels.back()) <= 208 ? icons[choice.type] : nullptr);
+			legal->push_back(choice);
+			entries.push_back(choicePickerEntry(choice, *quote));
 		}
-	if(legal.empty())
+
+	auto select = [townId, legal](size_t index)
 	{
-		GAME->interface()->showInfoDialog("No eligible projects are available for this town.");
-		return;
-	}
-	auto select = [townId, legal](int index)
-	{
-		if(index < 0 || static_cast<size_t>(index) >= legal.size())
+		if(index >= legal->size())
 			return;
-		const auto callback = GAME->interface()->cb;
-		const auto * town = callback->getTown(townId);
-		if(!town || town->getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn)
-			return;
-		const auto & choice = legal[index];
+		const auto & choice = (*legal)[index];
 		ProjectState project;
 		project.type = choice.type;
 		project.target = choice.target;
@@ -315,71 +288,29 @@ void showChoices(ObjectInstanceID townId, std::vector<Choice> choices)
 		project.focus = choice.focus;
 		confirmProject(townId, project);
 	};
-	auto window = std::make_shared<CObjectListWindow>(labels, nullptr, "Governor Projects",
-		"Right-click for effects.", select, 0, images);
-	window->onPopup = [townId, legal](int index)
+	auto help = [townId, legal](size_t index)
 	{
-		if(index < 0 || static_cast<size_t>(index) >= legal.size())
+		if(index >= legal->size())
 			return;
+		const auto & choice = (*legal)[index];
 		const auto * town = GAME->interface()->cb->getTown(townId);
 		if(town && town->getOwner() == GAME->interface()->playerID)
-			if(const auto quote = projectQuote(*town, legal[index].type, legal[index].target, legal[index].spell, legal[index].targetTiles, legal[index].focus))
-				CRClickPopup::createAndPush(quoteText(*town, legal[index], *quote));
+			if(const auto quote = projectQuote(*town, choice.type, choice.target, choice.spell, choice.targetTiles, choice.focus))
+				CRClickPopup::createAndPush(quoteText(*town, choice, *quote));
 	};
-	ENGINE->windows().pushWindow(window);
+	showProjectPicker(category, std::move(entries), std::move(select), std::move(help), std::move(back));
 }
 
 void showDevelopmentCommissions(ObjectInstanceID townId)
 {
 	const auto * town = GAME->interface()->cb->getTown(townId);
-	if(!town)
+	if(!town || town->getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn)
 		return;
-	const std::vector<std::string> categories = {
-		"Mines and dwellings", "Town works and research", "Regional economy",
-		"Faction buildings", "Salt or reclaim land"
-	};
-	auto select = [townId](int category)
-	{
-		std::vector<Choice> choices;
-		if(category == 0)
-		{
-			for(const auto * object : GAME->interface()->cb->getMyObjects())
-				for(const auto type : {ProjectType::MINE, ProjectType::MINE_GUARDS,
-					ProjectType::GUARD_PROGRAM, ProjectType::DWELLING})
-					choices.push_back({type, object->id});
-		}
-		else if(category == 1)
-		{
-			for(const auto type : {ProjectType::JURISDICTION, ProjectType::FORTIFICATIONS,
-				ProjectType::RESEARCH_PROGRAM})
-				choices.push_back({type, townId});
-		}
-		else if(category == 2)
-		{
-			for(const auto type : {ProjectType::PASTURES, ProjectType::FISHERY, ProjectType::CISTERNS,
-				ProjectType::DESERT_WAYSTATIONS, ProjectType::STONE_QUARRY, ProjectType::SNOW_ROADS,
-				ProjectType::SALTING_PROGRAM, ProjectType::RECLAMATION_PROGRAM})
-				choices.push_back({type, townId});
-		}
-		else if(category == 3)
-		{
-			for(const auto type : {ProjectType::RELAY_STABLES, ProjectType::LIBRARY_OBSERVATORY,
-				ProjectType::MYSTIC_POND, ProjectType::DEEP_PORTAL, ProjectType::GATE_RELAY,
-				ProjectType::VISITING_FELLOWS, ProjectType::ARCANE_RESERVOIR, ProjectType::STORMCLOUDS,
-				ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS,
-				ProjectType::CHANGE_POND_FOCUS, ProjectType::CHANGE_LIBRARY_FOCUS})
-				choices.push_back({type, townId});
-		}
-		else if(category == 4)
-		{
-			choices.push_back({ProjectType::SALT_THE_EARTH, townId});
-			choices.push_back({ProjectType::LAND_RECLAMATION, townId});
-		}
-		showChoices(townId, std::move(choices));
-	};
-	auto window = std::make_shared<CObjectListWindow>(categories, nullptr, "Governor Projects",
-		"Choose a field of work.", select);
-	ENGINE->windows().pushWindow(window);
+
+	showProjectCategories([townId](ProjectCategory category) {
+		if(const auto * currentTown = GAME->interface()->cb->getTown(townId))
+			showChoices(*currentTown, category, [townId] { showDevelopmentCommissions(townId); });
+	});
 }
 
 std::string projectName(const newHorizonsGovernors::ProjectState & project)
@@ -475,9 +406,6 @@ void confirmProject(ObjectInstanceID townId, const ProjectState & project)
 
 void showResearchCommissions(const CGTownInstance & town)
 {
-	std::vector<Choice> choices{{ProjectType::RESEARCH_PROGRAM, town.id}};
-	for(const auto spell : newHorizonsGovernors::candidates(town))
-		choices.push_back({newHorizonsGovernors::ProjectType::SPELL_RESEARCH, town.id, spell});
-	showChoices(town.id, std::move(choices));
+	showChoices(town, ProjectCategory::MAGIC, {});
 }
 }

@@ -270,6 +270,7 @@ TEST_P(NewHorizonsCoordinatedMarkTest, MarksExpireAtRoundEndAndCurrentIdentityRo
 	ASSERT_GE(current.oser.version, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	EXPECT_NO_THROW(current.oser & *gameState());
 	EXPECT_FALSE(current.extractBuffer().empty());
+	useHistoricalTavernPrices();
 	CMemorySerializer historical;
 	historical.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
 	if(GetParam() == 1)

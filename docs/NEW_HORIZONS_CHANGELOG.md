@@ -7,6 +7,20 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.15
+
+- Governor commissions are grouped into Terrain, Economic, Military, Magic,
+  Logistics and Faction. The picker uses new project art and shows each offer's
+  effect, target and next rank where applicable. Right-click for the full cost,
+  effect and work estimate. The Mage Guild workbench leads directly to Magic
+  offers through the Spell Research window.
+- The Steward Reminder again warns about a vacant governorship when a hero is
+  eligible, and says when that hero needs to enter town.
+- In a fresh match, each player's first paid Tavern hire costs 1,000 Gold.
+  Later hires cost 2,500 Gold. Starting heroes and free recruits leave the
+  discount available. Supported older saves keep the ordinary Tavern price.
+  Beta 15 writes save format 1185.
+
 ## 0.94.0-beta.14
 
 Governors administer towns and the surrounding region. Assign a hero from the

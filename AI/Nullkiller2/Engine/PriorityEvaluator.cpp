@@ -714,7 +714,7 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 	case Obj::PANDORAS_BOX:
 		return 2500;
 	case Obj::PRISON:
-		//Objectively saves us 2500 to hire hero
+		// Freeing a prisoner preserves the first-hire discount; use ordinary hero value.
 		return GameConstants::HERO_GOLD_COST;
 	case Obj::HERO:
 		return relations == PlayerRelations::ENEMIES
@@ -1141,7 +1141,7 @@ public:
 
 		evaluationContext.movementCost += mpLeft;
 		evaluationContext.movementCostByRole.at(static_cast<size_t>(role)) += mpLeft;
-		evaluationContext.goldCost += GameConstants::HERO_GOLD_COST + getArmyCost(dismissedHero);
+		evaluationContext.goldCost += aiNk->cc->getHeroRecruitmentGoldCost(aiNk->playerID) + getArmyCost(dismissedHero);
 	}
 };
 

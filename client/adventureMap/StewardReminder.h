@@ -9,8 +9,10 @@ class PlayerState;
 
 namespace stewardReminder
 {
-/// "<Town> has no steward, and <Hero> is free to be one." for the first owned
-/// town without a steward while an eligible owned hero stewards no town.
+/// Warns first about paused governor service, then a vacant office with an
+/// available hero. Governor reminders prefer an appointment available now;
+/// otherwise they explain that the available hero must enter the town.
+/// Historical stewardship retains its original eligible-hero vacancy reminder.
 std::optional<std::string> pendingReminder(const PlayerState & player);
 /// Ends the turn directly, or after the player confirms a pending reminder
 /// when the adventure "stewardReminder" setting is enabled.

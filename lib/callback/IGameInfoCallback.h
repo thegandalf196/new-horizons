@@ -149,6 +149,8 @@ public:
 	virtual const TeamState * getPlayerTeam(PlayerColor color) const = 0;
 	/// Returns current state of a specific player. Player must be valid
 	virtual const PlayerState * getPlayerState(PlayerColor color, bool verbose = true) const = 0;
+	/// Gold price for the next successful Tavern hire by this player.
+	int getHeroRecruitmentGoldCost(PlayerColor player) const;
 	/// Returns starting settings of a specified player. Player must be valid
 	virtual const PlayerSettings * getPlayerSettings(PlayerColor color) const = 0;
 	/// Returns relations (allies, enemies, etc) of two specified, valid players

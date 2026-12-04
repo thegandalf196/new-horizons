@@ -339,6 +339,7 @@ TEST_F(RandomArtifactPoolExclusionsTest, OldSaveDefaultsCapturedPolicyToEmpty)
 		static_cast<int32_t>(ESerializationVersion::NEW_HORIZONS_RANDOM_ARTIFACT_POOL) - 1);
 	InstalledArtifactPoolSetting emptyBase(settingFor(ArtifactSet{}));
 	startGame();
+	useHistoricalTavernPrices();
 	CMemorySerializer writer;
 	writer.oser.version = oldVersion;
 	writer.oser & *gameState();

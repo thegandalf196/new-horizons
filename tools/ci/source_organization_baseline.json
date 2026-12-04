@@ -18570,25 +18570,29 @@
         },
         {
           "symbol": "PlayerState::bool checkVanquished() const#1",
-          "start": 122,
-          "end": 125
+          "start": 123,
+          "end": 126
         },
         {
           "symbol": "PlayerState::void serialize(Handler &h)#1",
-          "start": 129,
-          "end": 164
+          "start": 131,
+          "end": 172
         },
         {
           "symbol": "TeamState::void serialize(Handler &h)#1",
-          "start": 182,
-          "end": 191
+          "start": 190,
+          "end": 199
         }
       ],
-      "rationale": "Complete five-body inline inventory independently inspected: VisitedObjectGlobal comparison/identifier codec, PlayerState vanquished predicate and codec, and TeamState codec. The new dailyResourceIncome aggregate default argument is declaration-only and causes parser recovery; no callable was added there.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "review_scope": "Complete exact-file callable inventory and grammar-recovery coverage only. No native, rendered, release or publication acceptance.",
+      "rationale": "Complete five-body inline inventory independently inspected. The new first-hire declaration and field add no callable. Player serialization keeps estate and Bonus preflight order, checks availability before color, appends the 1185 flag after older fields and clears it on historical reads. The dailyResourceIncome aggregate default argument remains declaration-only and causes the same grammar recovery.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Complete exact-file inline callable inventory and grammar-recovery coverage. Physical spans only, no size exception or runtime acceptance.",
       "review_status": "INDEPENDENT_EXACT_CALLABLE_SOURCE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "9c5bb3cdd15a6fc99d95d22e876d96e73ef94a200bf41701a67fd7a6920ef6b2"
+      "sha256": "f2a16dc6946e12cf6abc5ad49f619c5a9cf5cef69ea96a55ab3310adef7035f5",
+      "first_tavern_predecessor": {
+        "sha256": "9c5bb3cdd15a6fc99d95d22e876d96e73ef94a200bf41701a67fd7a6920ef6b2",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
+      }
     },
     "lib/callback/CCallback.h": {
       "functions": [
@@ -20667,14 +20671,21 @@
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp": {
       "kind": "exception",
-      "lines": 594,
+      "lines": 595,
       "owner": "ai_engineer",
-      "rationale": "Shrinks747 to594 by extracting existing town-defence utility functions into the focused DefenceBehaviorUtils.cpp owner and the buy-army queue stage into enqueueTownDefenceRecruitment. Caravan planning enters through one existing-position domain call. The original per-threat defence decision ordering remains in this owner. Exact content and size only. No future growth allowance.",
-      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
-      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
-      "sha256": "9b1c83c6d5678ad2a241e8a6e777097fdd16a46e99bc24241d527be597968afd",
+      "rationale": "594 to 595 lines. The existing emergency recruitment decision reads the shared current-player Tavern quote once, admits an exactly affordable hire, and passes that same quote to its cost-relative eligibility helper. No candidate enumeration, command or threat lifecycle is added. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "sha256": "951383838d9b2dcdcc31f0ebe049b121c860e283a4e151c7ad6f242a5e18884f",
       "previous_review": "IR-ARRIVING-TOWN-DEFENCE-SOURCE-ORGANIZATION-20261025",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 594,
+        "sha256": "9b1c83c6d5678ad2a241e8a6e777097fdd16a46e99bc24241d527be597968afd",
+        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
+      },
+      "deferral": "AI engineer owns extraction of the existing evaluateRecruitingHero offer-admission and reservation decision into a focused recruitment owner before further substantive expansion. Preserve threat ordering, actual-player resources, exact-price affordability, existing duplicate-recruit reservation and command order."
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp::NK2AI::void DefenceBehavior::evaluateDefence(Goals::TGoalVec & tasks, const CGTownInstance * town, const Nullkiller * aiNk) const#1": {
       "kind": "exception",
@@ -20689,13 +20700,21 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp::NK2AI::void DefenceBehavior::evaluateRecruitingHero(Goals::TGoalVec & tasks, const HitMapInfo & threat, const CGTownInstance * town, const Nullkiller * aiNk)#1": {
-      "kind": "legacy",
-      "lines": 84,
+      "kind": "exception",
+      "lines": 85,
       "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 84 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "eb681b3e25ba4b7168a2825ec5c833f4f8f689e85c4aa9c24cecbb47f64602a2"
+      "rationale": "84 to 85 lines. One current-player quote local feeds the existing affordability comparison and emergency eligibility call. This narrow integration prevents the AI refusing the first affordable 1000 Gold hire. The remaining threat and reservation decision is unchanged. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "sha256": "359021099fa47300c169607fa59af076ef25683d69d2fd3024002691d2128b8b",
+      "first_tavern_predecessor": {
+        "kind": "legacy",
+        "lines": 84,
+        "sha256": "eb681b3e25ba4b7168a2825ec5c833f4f8f689e85c4aa9c24cecbb47f64602a2",
+        "review": "source-size-legacy-freeze-cf2e62f9-v1"
+      },
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "deferral": "AI engineer extracts the existing Tavern-offer eligibility and task-reservation stage before further substantive growth. Preserve stable offer iteration, duplicate-town reservations, precise affordability and existing threat decisions. This exception grants no further growth allowance."
     },
     "AI/Nullkiller2/Behaviors/ExplorationBehavior.cpp::NK2AI::Goals::TGoalVec ExplorationBehavior::decompose(const Nullkiller * aiNk) const#1": {
       "kind": "legacy",
@@ -20788,18 +20807,24 @@
       "deferral": "AI engineer: before further substantive updateState coordinator growth, extract the ordered threat/role/hero-lock refresh stage into a focused helper with the existing aiStateMutex ownership. Preserve role refresh before Governor retention, ready-hit-map failure behavior, and Governor release on absence/threat; compare ordinary hero locks and task candidates."
     },
     "AI/Nullkiller2/Engine/PriorityEvaluator.cpp": {
-      "deferral": "AI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. This exact two-line routing exception keeps the new state-free aggregation in ConfluxAdventureRewards and grants no further growth allowance. Preserve ordinary object utility, current captured entitlements, native selection semantics, duplicate teaching and resource headroom through focused tests. Existing narrower obligations remain inherited.",
+      "deferral": "AI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. This exact two-line routing exception keeps the new state-free aggregation in ConfluxAdventureRewards and grants no further growth allowance. Preserve ordinary object utility, current captured entitlements, native selection semantics, duplicate teaching and resource headroom through focused tests. Existing narrower obligations remain inherited.\n\nRetain every inherited extraction obligation. Before further substantive changes to dismissal replacement, extract its actual-cost preparation into the existing recruitment evaluation owner and verify quoted payment, army replacement value and task ordering.",
       "inherited_deferral": "Keep deterministic eligibility, affordability and discounts in their shared owners; AI owns candidate policy and utility. Before further substantive growth, extract the next touched object-specific quote/command stage preserving actual buyer, current resources, iteration/command order, visibility, exactly-once reservation and source/RNG purity. Existing above-ceiling command/dispatcher debt must continue shrinking.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nAI engineer owns extraction of the remaining object-kind Gold reward valuation switch before further substantive growth. Preserve normal resource/town/recruitment utility and current versus historical reward quotations, supported selection modes, capped resource arithmetic, legal hero visibility and actual-versus-estimated reward tests. Existing narrower obligations remain inherited.",
       "kind": "exception",
       "lines": 1743,
       "owner": "AI engineer",
       "previous_review": "IR-CONFLUX-LATE-AI-20261127",
-      "rationale": "Shrinks1791 to1743 by extracting DefendTownEvaluator into TownDefenceEvaluation.cpp with its evaluation interface declared in the corresponding header. Existing builder registration remains at the same position. Caravan-delivery valuation is confined to that focused evaluator. Exact content and size only. No future growth allowance.",
-      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
-      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b26b7b1d952713cd43f957b517f1558ebf8c2598696c7315c5e89eeeab96ab34",
-      "inherited_rampart_deferral": "Before further upgrade-reward growth, extract getUpgradeArmyReward into the focused upgrade valuation boundary. Preserve bounded request counts versus full power and ordinary/saturation tests; no future file growth allowance. Prior stricter obligations remain in inherited_deferral, where present."
+      "rationale": "1743 to 1743 lines. The dismissal-replacement context uses the shared current-player hire quote. The prison reference comment explains why its ordinary hero valuation remains unchanged. Existing evaluation ownership and ordering are retained. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "sha256": "cd96fd17a892bbf683a05a5cac8827a7bc562b31b010ce1d28c4fa9bd18c80f6",
+      "inherited_rampart_deferral": "Before further upgrade-reward growth, extract getUpgradeArmyReward into the focused upgrade valuation boundary. Preserve bounded request counts versus full power and ordinary/saturation tests; no future file growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 1743,
+        "sha256": "b26b7b1d952713cd43f957b517f1558ebf8c2598696c7315c5e89eeeab96ab34",
+        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
+      }
     },
     "AI/Nullkiller2/Engine/PriorityEvaluator.cpp::NK2AI::BuildThisEvaluationContextBuilder::void buildEvaluationContext(EvaluationContext & evaluationContext, Goals::TSubgoal task) const override#1": {
       "kind": "legacy",
@@ -21179,12 +21204,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 849,
-      "sha256": "401bed42cc9a6f40d356b4046c7e8237fb589349374c69e4f0a943c1e7e134ee",
+      "lines": 854,
+      "sha256": "635f31062cc52eb371d28e157aa2cfee7f27170637b7dba6df89e21ae7de412c",
       "kind": "exception",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "rationale": "Mechanical explicit registrations of focused Governor UI and extracted Portal/building presentation units only; no build-policy expansion. Exact reviewed source only; no future growth allowance.",
-      "previous_review": "IR-BETA12-HOTFIX-CLIENT-REGISTRY-20261202",
+      "review": "IR-GOVERNOR-PICKER-REGISTRY-EXACT-STRUCTURE-20261204-V1",
+      "rationale": "Five mechanical source/header registrations for the focused governor picker, catalog and short-effect presentation only; no build-policy expansion. Existing commissions routing shrinks from 483 to 411 lines, and each new unit remains below review thresholds. Exact reviewed source only; no future growth allowance.",
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
@@ -21205,6 +21230,12 @@
         "sha256": "4f7c985dfc710353652723fc5557ab2c1e4eb3811e0b129732032a125314d43c",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "governor_picker_predecessor": {
+        "lines": 849,
+        "sha256": "401bed42cc9a6f40d356b4046c7e8237fb589349374c69e4f0a943c1e7e134ee",
+        "kind": "exception",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       }
     },
     "client/CPlayerInterface.cpp": {
@@ -23623,18 +23654,24 @@
         "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
         "sha256": "b1887dff7fe7245277f9fa936597e13ad57d391fcd68ecb26e9e913220eea2a9"
       },
-      "deferral": "Preserve all inherited dialog extraction obligations; do not regrow this umbrella.",
+      "deferral": "Preserve all inherited dialog extraction obligations; do not regrow this umbrella.\n\nRetain every inherited dialog extraction obligation. UI developer extracts the existing CTavernWindow quote and offer-control construction into a focused Tavern component before substantive growth, preserving native placement, input, callbacks, quote/display agreement and ordinary cancellation.",
       "inherited_deferral": "\nUI developer owns extraction of CUniversityWindow/CUnivConfirmWindow and cohesive helpers into a focused UniversityWindow component before expansion. Preserve interfaces, original art/layout and command submission. Acceptance requires local compile, existing regression coverage and rendered offer/acquired rank, tuition/help, affordability/payment, cancellation and close checks; decrease this exact3066-line baseline. No unrelated GUI extraction is approved. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. UI developer: before further affected growth, extract coherent secondary-Skill slot refresh consuming owned descriptions and actual hero context; preserve saved/current text, original rank and event ownership with native and rendered parity. UI developer: before further substantive garrison-dialog growth, extract cohesive CGarrisonWindow construction/update/holdsGarrison into its focused owner; preserve CArmedInstance/hero inputs, original panels, CGarrisonInt ownership and validated transfer callbacks. Verify neutral blank marker, all valid player crests, town visiting hero portrait, split/transfer and normal close; retain all earlier deferrals and decreasing bounds. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "kind": "exception",
       "lines": 2236,
       "owner": "ui_developer",
       "preceding_review": "IR-SYLVAN-CAPTURED-ICONS-LINEAGE-EXACT-20261029",
       "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact 2231 to 2231-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Spell school badge: the scroll presentation creates the focused SpellSchoolBadge owner, and the House of Wisdom layout reserves its overhang; no new responsibility in this file. 2231 to 2236 lines; no future growth credit.",
-      "review": "CLAUDE-SPELL-SCHOOL-BADGE-20261123",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "8618b4adb8251c254047089efb4a2ad14ee75f17a35e763b9437b921ee8b4fa0"
+      "rationale": "2236 to 2236 lines. CTavernWindow captures one shared quote for both its existing price label and affordability check, common to town and adventure-map Taverns. Equivalent final else-if flattening keeps the existing dialog owner size stable. No new widget, native layout or command mutation is added. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "sha256": "c6a825fa1c6f1e00a554ccbc59cbc84dd4c6388c30049f3fef1b6e354aeacbcd",
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 2236,
+        "sha256": "8618b4adb8251c254047089efb4a2ad14ee75f17a35e763b9437b921ee8b4fa0",
+        "review": "CLAUDE-SPELL-SCHOOL-BADGE-20261123"
+      }
     },
     "client/windows/GUIClasses.cpp::CSplitWindow::CSplitWindow(const CCreature * creature, std::function<void(int, int)> callback_, int leftMin_, int rightMin_, int leftAmount_, int rightAmount_, CSplitWindowOwner leftOwnerInfo, CSplitWindowOwner rightOwnerInfo) : CWindowObject(0, splitDialogBackgroundImage()), callback(callback_), leftAmount(leftAmount_), rightAmount(rightAmount_), initialLeftAmount(leftAmount_), initialRightAmount(rightAmount_), splitCreature(creature), leftArmy(leftOwnerInfo.army), rightArmy(rightOwnerInfo.army), leftSlot(leftOwnerInfo.slot), rightSlot(rightOwnerInfo.slot), leftMin(leftMin_), rightMin(rightMin_)#1": {
       "kind": "review",
@@ -23644,13 +23681,21 @@
       "sha256": "12e74d0f0bf75b4bd6146b21b6c12939574050050bda167d33db6bebcda3dd30"
     },
     "client/windows/GUIClasses.cpp::CTavernWindow::CTavernWindow(const CGObjectInstance * TavernObj, const std::function<void()> & onWindowClosed) : CWindowObject(PLAYER_COLORED, ImagePath::builtin(\"TPTAVERN\")), onWindowClosed(onWindowClosed), tavernObj(TavernObj), heroToInvite(nullptr)#1": {
-      "kind": "legacy",
+      "kind": "exception",
       "lines": 82,
       "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 82 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "ead00d77128cab3804b7ecc57c2be42bed741f4294c74a78aa5d3d6fb9628a0c"
+      "rationale": "82 to 82 lines. One shared recruitment quote replaces two fixed-price reads. The final nested selected-hero branch is equivalently flattened. Quote display, affordability and existing selection/action ownership remain together. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "sha256": "8fae7d58ec06fac9fb0a9982eed147145509dd1ebb3299fdc8c8d583e116b0fe",
+      "first_tavern_predecessor": {
+        "kind": "legacy",
+        "lines": 82,
+        "sha256": "ead00d77128cab3804b7ecc57c2be42bed741f4294c74a78aa5d3d6fb9628a0c",
+        "review": "source-size-legacy-freeze-cf2e62f9-v1"
+      },
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "deferral": "UI developer extracts the existing Tavern offer and recruitment-control construction before substantive expansion. Preserve one quoted price, resource/button agreement, hero-cap checks, occupied-gate refusal, native controls and callback lifetime. Exact source review grants no future growth credit."
     },
     "client/windows/GUIClasses.cpp::CThievesGuildWindow::CThievesGuildWindow(const CGObjectInstance * _owner): CWindowObject(PLAYER_COLORED | BORDERED, ImagePath::builtin(\"TpRank\")), owner(_owner)#1": {
       "kind": "legacy",
@@ -26154,7 +26199,7 @@
       "review_status": "INDEPENDENT_EXACT_SOURCE_ONLY_NATIVE_WINDOWS_PENDING"
     },
     "lib/gameState/CGameState.cpp": {
-      "deferral": "Engine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "deferral": "Engine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nThis one-line fresh-match lifecycle assignment is bounded to the exact hash and size. Retain all inherited world initialization extractions. Before substantive player-start growth, engine engineer extracts the existing player-state initialization loop with explicit fresh-match inputs, preserving campaign/new-game scope, team registration, old-load behavior and deterministic initialization order.",
       "inherited_a1_health_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
       "legacy_freeze_predecessor_kind": "exception",
@@ -26164,7 +26209,7 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "2ff6b1ae390ad5938f81791f770839e87bc16585786ceafbca16a75e5a9bf905",
-      "lines": 2197,
+      "lines": 2198,
       "next_bounded_extraction": "Engine: extract one touched nonwriting captured-policy admission family from1905-2173 into the existing serialization/domain owner using explicit world/map/start inputs. Preserve prefixes and traversal order. Separately, when Guild initialization is next touched, extract the1015-1160 generation phase with explicit town, captured magic rules and RNG, retaining every draw/order. Require world/map/lobby/replay refusal and absence controls, fixed-seed complete initialization and retirement/restore characterization; no broad world-context object.",
       "owner": "Engine engineer",
       "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
@@ -26183,7 +26228,7 @@
         "Fixed-school matching/mandatory priority, school draw and shuffle order, legacy weighted spell generation",
         "Map/pooled/campaign compatibility traversal, null-map handling and no load-time army rescaling"
       ],
-      "rationale": "Shrinks2216 to2197. Fresh rule capture moves byte-identically into existing CapturedGameRules.cpp as captureFreshWorldRules at the same initialization boundary. One initCaravans call captures the new domain before ordinary object initialization. The init method is now below the80-line review threshold. Exact content and size only. No future growth allowance.",
+      "rationale": "2197 to 2198 lines. Fresh player initialization assigns the newly saved first-hire availability flag once, adjacent to the existing player identity initialization. Save loads retain their decoded value and never run this initialization. Price and compatibility logic live in the focused PlayerState implementation. Exact source review only. Runtime acceptance remains separate.",
       "responsibility_spans": [
         "85-122 school-slot matching",
         "124-325 environment, hero allocation, destruction and world init",
@@ -26195,11 +26240,17 @@
         "1905-2173 nonwriting compatibility forwarding",
         "2175-2197 save/load and script context"
       ],
-      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
-      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "f6d2fa254bb5e89965c56f49369f2955c3f156e47905c5d834c16c938add62f1",
-      "inherited_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception."
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "sha256": "8a75917389ff93ef4d38f25a335259cf056f0352b5e472b7c1f5e55014205a55",
+      "inherited_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 2197,
+        "sha256": "f6d2fa254bb5e89965c56f49369f2955c3f156e47905c5d834c16c938add62f1",
+        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
+      }
     },
     "lib/gameState/CGameState.cpp::bool CGameState::checkForVictory(const PlayerColor & player, const EventCondition & condition) const#1": {
       "kind": "legacy",
@@ -26236,11 +26287,11 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "db7a4259eff5143fbb1137254fc2e1ac474ea30edee69e81348380aae0fa9d22"
       },
-      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited codec extraction obligations. This bounded mechanical declaration/preflight integration grants no further growth. Before another substantive preflight family, engine engineer extracts the next touched ordered nonwriting captured-policy group while preserving historical defaults, independent rejection reasons and all world/lobby/replay prefixes.",
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 686,
+      "lines": 688,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
       "previous_review": "2026-12-02 Quartermaster landing review",
@@ -26252,11 +26303,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "Only saved Governor dispatch/interregnum fields, ordered versioned codec dispatch and zero-prefix/post-read compatibility checks; mechanics remain in focused owners. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
+      "rationale": "686 to 688 lines. One declaration and one before-prefix first-hire validation call integrate the saved player entitlement. Existing Governor preflight checks share their original saving condition and retain their relative order. Actual new validation traversals live in PlayerState.cpp. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "c97c7877e901f5d4f7f2cabb1159c3b29efd9812ce2924bb759d5e35e9598c11",
+      "sha256": "20c22ee86e2672942d374e8a6a4a388201000f53df5fd272be1654d564d4d3fa",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 663,
@@ -26274,6 +26325,12 @@
         "sha256": "d682c41d0adc93792319f56f4bb028dd9d846510eec758bf427564ccce589ec0",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 686,
+        "sha256": "c97c7877e901f5d4f7f2cabb1159c3b29efd9812ce2924bb759d5e35e9598c11",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       }
     },
     "lib/gameState/CGameState.h::CGameState::void serialize(Handler &h)#1": {
@@ -26284,19 +26341,19 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "5ef8ab48f8de00c24604805a4a5c85d420b05ac97fd10f10591db7916661b03c"
       },
-      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nPreserve every inherited ordered-codec extraction obligation. Engine engineer must extract the next touched cohesive nonwriting compatibility group before substantive serializer growth. No new field-order, capability or future-growth allowance is granted by this exact one-line span increase.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Before next substantive growth, extract the next touched ordered non-writing captured-policy preflight traversal into an existing focused serialization/policy owner. Inputs: explicit supported feature set, captured development/Sylvan state and relevant map/world/hero/side references; output: success or rejection BEFORE existing field prefix. Keep field serialization order and version-gated defaults with current serializer. Required characterization: Direct and enclosing before-prefix downgrade rejection, old-policy absence/exact resave, malformed captures, newly populated state roundtrip and unchanged old field order. No generic context framework or Part-file splitting. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 280,
+      "lines": 281,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
       "previous_review": "IR-NH092-ORG-3E82D142-20261116",
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "Only saved Governor dispatch/interregnum fields, ordered versioned codec dispatch and zero-prefix/post-read compatibility checks; mechanics remain in focused owners. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
+      "rationale": "280 to 281 lines. The first-hire compatibility check follows all existing world and Governor checks immediately before scenarioOps. It rejects unsupported available entitlement before writing while preserving existing rejection specificity. The existing three Governor checks share one saving block without changing wire order. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "3dc7781838db3540bdb8ed7bd3cbc64186d0776b56ff14d684480063e80a02ae",
+      "sha256": "3cf2e7e0b557b3681b61b22d63b99aeb603ec5a69c04bb8085617325d56e13b1",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 263,
@@ -26314,6 +26371,12 @@
         "sha256": "c82a472794477772fec598736dbfdb8e747b83a7139fb272d7813b835389d1eb",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 280,
+        "sha256": "3dc7781838db3540bdb8ed7bd3cbc64186d0776b56ff14d684480063e80a02ae",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       }
     },
     "lib/gameState/CGameStateCampaign.cpp": {
@@ -26353,16 +26416,16 @@
       "sha256": "5b49a7ff2d4b8ae1750fecda2dd74cc753f8c985600187dc543e3d50f8d8368b"
     },
     "lib/gameState/GameStatePackVisitor.cpp": {
-      "lines": 3545,
-      "sha256": "07863777b3eadccdbfffbe877893311c81621c6750bf5c3ebfc22f0ca9374a28",
+      "lines": 3546,
+      "sha256": "dd425820ecc2d18928298193518d6f67b0fe6234bcf9bdec88c39d3a0c170be6",
       "kind": "exception",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "rationale": "Object-property and town-structure replication extracted to focused owners. Remaining Portal replication validates monotone weekly counts and the focused faction quota; repair validates captured maximum HP. Exact reviewed source only; no future growth allowance.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "rationale": "3545 to 3546 lines. The successful HeroRecruited visitor consumes first-hire availability after the existing hero insertion, bonus attachment and town association. This is one assignment at the authoritative applied receipt. Price validation and debit remain server-owned and free GiveHero/start routes do not consume it. Exact source review only. Runtime acceptance remains separate.",
       "previous_review": "CLAUDE-STALEMATE-20261201",
-      "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nThis exact one-line receipt lifecycle assignment grants no future growth. Retain all inherited visitor extractions. Before substantive hero-recruitment visitor growth, engine engineer extracts the existing accepted hero insertion/town association transition into a focused pack application owner, preserving object identity, source lifetime, replay order and exactly-once ownership publication.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
@@ -26382,6 +26445,12 @@
         "sha256": "fb9078d3971078e74ec420034b7ae4940fce064f68cecdc2117ab1dd1daa2af2",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 3545,
+        "sha256": "07863777b3eadccdbfffbe877893311c81621c6750bf5c3ebfc22f0ca9374a28",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       }
     },
     "lib/gameState/GameStatePackVisitor.cpp::void BattleStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderStateChanged & pack)#1": {
@@ -28245,14 +28314,14 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 724,
-      "sha256": "4bc739b831c91998c1fd9ea84f863baa108e24ee9c83958698b124e974e9bdaf",
+      "lines": 725,
+      "sha256": "bd6178002bc9523d2614881143bf22f99ef98392a9f149ebf4f89e2898500d68",
       "kind": "exception",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "rationale": "Append-only Governor preview, administration and project-track epochs1182..1184 plus CURRENT update; mechanical registry only. Exact reviewed source only; no future growth allowance.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "rationale": "724 to 725 lines. Append-only first Tavern hire epoch 1185 and CURRENT selection. The enum remains a mechanical version registry with the existing supported-format predicate. Owned Bonus semantic mapping is handled separately in its focused codec. Exact source review only. Runtime acceptance remains separate.",
       "previous_review": "CLAUDE-STALEMATE-20261201",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
@@ -28272,6 +28341,12 @@
         "sha256": "4ca1875b3670f19345a9b98cd51c3ebef2e6c956fb9b7c3e64a7ac1593cddb89",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "first_tavern_predecessor": {
+        "kind": "exception",
+        "lines": 724,
+        "sha256": "4bc739b831c91998c1fd9ea84f863baa108e24ee9c83958698b124e974e9bdaf",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       }
     },
     "lib/serializer/JsonSerializeFormat.h": {
@@ -30157,13 +30232,21 @@
       "inherited_deferral": "Keep Order presentation separate from authoritative calculations; future expansion should extract native cause formatting with explicit validated Order facts and preserve displayed result agreement."
     },
     "server/processors/HeroPoolProcessor.cpp::bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTypeID & heroToRecruit, const PlayerColor & player, const HeroTypeID & nextHero)#1": {
-      "kind": "legacy",
+      "kind": "exception",
       "lines": 112,
       "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 112 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "271de9a4fe6a4453ef9c393c962f783da3f2896c7b1ad53636700a9c46ff94e1"
+      "rationale": "112 to 112 lines. The existing hire route snapshots the shared quote before applying HeroRecruited, validates exact affordability and debits the same quote immediately after that receipt. Target admission restricts the route to a town or Tavern. Remaining offer replacement, visit and fog ordering is preserved. Exact source review only. Runtime acceptance remains separate.",
+      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
+      "sha256": "94c16e0835fe330d39ae0495a39808d4c3f011ba564f239b4749708d1b311d28",
+      "first_tavern_predecessor": {
+        "kind": "legacy",
+        "lines": 112,
+        "sha256": "271de9a4fe6a4453ef9c393c962f783da3f2896c7b1ad53636700a9c46ff94e1",
+        "review": "source-size-legacy-freeze-cf2e62f9-v1"
+      },
+      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "deferral": "Engine engineer extracts the existing Tavern target/admission and accepted-hire publication stages before substantive growth. Preserve player visibility, target ownership, occupied gate and pool checks, captured price, first-hire receipt consumption, resource debit, replacement offer RNG and visit/fog ordering. Exact current size/hash grants no future growth credit."
     },
     "server/processors/NeutralTownGarrison.cpp::void NewTurnProcessor::updateNeutralTownGarrison(const CGTownInstance * t, int currentWeek) const#1": {
       "deferral": "Before enlarging this decision, separate recruitment-stock bookkeeping from reinforcement selection with explicit inputs and deterministic parity; do not introduce new town policy in a generic helper.",

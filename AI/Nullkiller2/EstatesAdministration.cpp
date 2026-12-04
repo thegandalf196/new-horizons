@@ -39,7 +39,7 @@ ResourceSet spareAdministrationBudget(const Nullkiller & ai)
 		budget -= development.armyCost;
 	}
 	// Preserve a cash reserve for recruitment and an emergency defensive hero.
-	budget[EGameResID::GOLD] -= 2 * GameConstants::HERO_GOLD_COST;
+	budget[EGameResID::GOLD] -= ai.cc->getHeroRecruitmentGoldCost(ai.playerID) + GameConstants::HERO_GOLD_COST;
 	budget.positive();
 	return budget;
 }

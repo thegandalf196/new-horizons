@@ -2,7 +2,16 @@
 
 ## Current save boundary
 
-The Beta 14 writer uses format **1184**,
+The current writer uses format **1185**, `NEW_HORIZONS_FIRST_TAVERN_HIRE`.
+It appends each player's remaining first paid Tavern hire availability. Fresh
+players receive one 1,000 Gold hire. Successful Tavern recruitment consumes it
+on both simulation and client state. Starting heroes, free grants and changes
+in the owned hero roster do not consume or renew it. Earlier saves load with
+this availability disabled. An older writer refuses an available discount
+before writing a player or world prefix. Owned Bonus copies retain the 1177
+semantic codec.
+
+The published Beta 14 writer uses format **1184**,
 `NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS`. It retains five-rank regional and
 faction programs, commissioned land targets, salted land, project focus and
 Governor caravan dispatch reservations. Earlier supported saves keep the rules
@@ -64,7 +73,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1184. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1185. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 

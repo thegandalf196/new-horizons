@@ -25,6 +25,8 @@
 #include "texts/CGeneralTextHandler.h"
 #include "json/JsonNode.h"
 
+#include <stdexcept>
+
 PlayerState::PlayerState(IGameInfoCallback *cb)
 	: CBonusSystemNode(BonusNodeType::PLAYER)
 	, GameCallbackHolder(cb)
@@ -39,6 +41,25 @@ PlayerState::PlayerState(IGameInfoCallback *cb)
 }
 
 PlayerState::~PlayerState() = default;
+
+int IGameInfoCallback::getHeroRecruitmentGoldCost(PlayerColor player) const
+{
+	const auto * state = getPlayerState(player, false);
+	return state && state->firstTavernHireAvailable
+		? GameConstants::FIRST_HERO_GOLD_COST : GameConstants::HERO_GOLD_COST;
+}
+
+void PlayerState::validateFirstTavernHireSerialization(bool supported) const
+{
+	if(!supported && firstTavernHireAvailable)
+		throw std::runtime_error("First Tavern hire availability requires save format 1185");
+}
+
+void CGameState::validateFirstTavernHireSerialization(bool supported) const
+{
+	for(const auto & [color, player] : players)
+		player.validateFirstTavernHireSerialization(supported);
+}
 
 std::string PlayerState::nodeName() const
 {

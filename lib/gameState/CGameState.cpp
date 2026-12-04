@@ -620,6 +620,7 @@ void CGameState::initPlayerStates()
 	{
 		players.try_emplace(elem.first, this);
 		PlayerState & p = players.at(elem.first);
+		p.firstTavernHireAvailable = true;
 		p.color=elem.first;
 		p.human = elem.second.isControlledByHuman();
 		p.team = map->players[elem.first.getNum()].team;

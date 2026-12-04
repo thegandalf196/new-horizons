@@ -349,6 +349,7 @@ TEST_F(NewHorizonsDeepTranceTest, ReplayPredecessorAbsentWorldRetainsAbsentPolic
 	captured = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(attackerSideHero->getPrimaryGrowthRules()["recoverySpecialties"].isNull());
+	useHistoricalTavernPrices();
 	CMemorySerializer old;
 	old.oser.version = old.iser.version = ESerializationVersion::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS;
 	ASSERT_NO_THROW(old.oser & *gameState());

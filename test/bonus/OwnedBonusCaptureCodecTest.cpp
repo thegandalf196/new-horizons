@@ -155,7 +155,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_CARAVANS
 		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_RESEARCH
 		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNORS
-		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
+		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS
+		|| Version::CURRENT == Version::NEW_HORIZONS_FIRST_TAVERN_HIRE)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
@@ -173,7 +174,8 @@ TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnkn
 	const auto equipmentCapabilities = capabilities(equipment);
 	const auto olderCapabilities = capabilities(Version::NEW_HORIZONS_CONFLUX_SPECIALTIES);
 	for(const auto epoch : {Version::NEW_HORIZONS_GOVERNOR_RESEARCH,
-		Version::NEW_HORIZONS_GOVERNORS, Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS})
+		Version::NEW_HORIZONS_GOVERNORS, Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS,
+		Version::NEW_HORIZONS_FIRST_TAVERN_HIRE})
 	{
 		SCOPED_TRACE(static_cast<int>(epoch));
 		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);

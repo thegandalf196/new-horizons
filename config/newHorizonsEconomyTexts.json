@@ -9,6 +9,8 @@
 	"new-horizons.economy.stewardship.help": "Each Stewardship holder who ends the day visiting or garrisoned in this owned town contributes +250 Gold on the next day. Two distinct holders contribute +500. This preview uses current residents; moving them before the day ends changes the next day's income.",
 	"new-horizons.economy.stewardship.lordOfTheCrypts": "Lord of the Crypts (steward)",
 	"new-horizons.economy.stewardship.endTurnReminder": "%s has no steward, and %s is free to be one. End the turn anyway?",
+	"new-horizons.governors.reminder.vacant": "%s has no governor. %s can be appointed now. End the turn anyway?",
+	"new-horizons.governors.reminder.vacantOffsite": "%s has no governor. %s is available and can be appointed after entering the town. End the turn anyway?",
 	"new-horizons.governors.reminder.away": "%s is away from %s. Service Experience and governor benefits pause at dawn. End the turn anyway?",
 	"new-horizons.governors.reminder.project": "%s is away from %s. Spell research, service Experience, and governor benefits pause at dawn. End the turn anyway?",
 	"new-horizons.economy.stewardship.reminderOption.hover": "Steward reminder",

@@ -268,6 +268,7 @@ TEST_P(NewHorizonsCoordinatedMarkAITest, DefaultSnapshotPreservesNonemptyReplayO
 	ASSERT_FALSE(before.empty());
 	ASSERT_GE(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
 	EXPECT_NO_THROW(gameState()->saveToMemory());
+	useHistoricalTavernPrices();
 	NativeBonusGraphAccess graph;
 	CMemorySerializer historical;
 	historical.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;

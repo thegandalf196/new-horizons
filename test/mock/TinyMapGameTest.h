@@ -97,6 +97,8 @@ public:
 	std::shared_ptr<CCallback> makeCallback(PlayerColor player, IClient * client = nullptr) const;
 	void grantResources(PlayerColor player, GameResID resource, int amount);
 	void overrideSettingBeforeInit(EGameSettings option, bool value);
+	/// Explicit old-world fixture state for historical serializers with ordinary Tavern prices.
+	void useHistoricalTavernPrices();
 
 protected:
 	virtual void onMapStarted() {}

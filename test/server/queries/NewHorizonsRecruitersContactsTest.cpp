@@ -348,6 +348,7 @@ TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveG
 	EXPECT_NO_THROW(map()->validateNewHorizonsRecruitersContactsSerialization(false));
 	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization(false));
 	EXPECT_NO_THROW(lobby.validateNewHorizonsRecruitersContactsSerialization(false));
+	useHistoricalTavernPrices();
 	try
 	{
 		unused.oser & *gameState();

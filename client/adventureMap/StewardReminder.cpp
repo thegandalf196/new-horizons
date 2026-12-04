@@ -5,10 +5,12 @@
 #include "../GameInstance.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/callback/Calendar.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
+#include "../../lib/mapObjects/GovernorAppointments.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/texts/MetaString.h"
@@ -19,6 +21,48 @@ namespace stewardReminder
 {
 namespace
 {
+std::string vacancyText(const CGTownInstance & town, const CGHeroInstance & hero, const char * textId)
+{
+	MetaString text = MetaString::createFromTextID(textId);
+	text.replaceTextID(town.getNameTextID());
+	text.replaceTextID(hero.getNameTextID());
+	return text.toString(&GAME->translator());
+}
+
+std::optional<std::string> governorVacancyReminder(const std::vector<const CGTownInstance *> & towns,
+	const std::vector<const CGHeroInstance *> & heroes)
+{
+	const CGTownInstance * vacantTown = nullptr;
+	const CGHeroInstance * availableHero = nullptr;
+	for(const auto * town : towns)
+	{
+		const auto day = static_cast<uint32_t>(town->cb->getCalendar().getCurrentDay());
+		if(newHorizonsEstates::townSteward(*town) || newHorizonsGovernors::townAppointmentReadyDay(*town) > day)
+			continue;
+		const auto available = [town, day](const auto * hero)
+		{
+			return hero->getOwner() == town->getOwner() && newHorizonsEstates::eligibleSteward(hero)
+				&& !newHorizonsEstates::stewardedTown(*hero)
+				&& newHorizonsGovernors::heroAppointmentReadyDay(*hero) <= day;
+		};
+		const auto resident = std::ranges::find_if(heroes, [town, &available](const auto * hero)
+		{
+			return available(hero) && newHorizonsGovernors::canAppoint(*town, *hero);
+		});
+		if(resident != heroes.end())
+			return vacancyText(*town, **resident, "new-horizons.governors.reminder.vacant");
+		const auto candidate = std::ranges::find_if(heroes, available);
+		if(!vacantTown && candidate != heroes.end())
+		{
+			vacantTown = town;
+			availableHero = *candidate;
+		}
+	}
+	if(vacantTown)
+		return vacancyText(*vacantTown, *availableHero, "new-horizons.governors.reminder.vacantOffsite");
+	return std::nullopt;
+}
+
 std::optional<std::string> projectGovernorReminder(const std::vector<const CGTownInstance *> & towns)
 {
 	const CGTownInstance * away = nullptr;
@@ -79,8 +123,13 @@ std::optional<std::string> pendingReminder(const PlayerState & player)
 	std::ranges::sort(heroes, {}, &CGHeroInstance::id);
 	std::ranges::sort(towns, {}, &CGTownInstance::id);
 	if(!towns.empty() && newHorizonsGovernors::enabled(*towns.front()->cb))
-		return newHorizonsGovernors::projectsEnabled(*towns.front()->cb)
+	{
+		const auto away = newHorizonsGovernors::projectsEnabled(*towns.front()->cb)
 			? projectGovernorReminder(towns) : governorReminder(towns);
+		if(away)
+			return away;
+		return governorVacancyReminder(towns, heroes);
+	}
 	const auto freeHero = std::ranges::find_if(heroes, [](const auto * hero)
 	{
 		return newHorizonsEstates::eligibleSteward(hero) && !newHorizonsEstates::stewardedTown(*hero);
