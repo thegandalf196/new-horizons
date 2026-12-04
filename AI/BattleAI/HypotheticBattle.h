@@ -454,6 +454,7 @@ public:
 	bool hasWallChanges() const { return wallChanges; }
 	EWallState getWallState(EWallPart part) const override;
 	int32_t getWallStructuralHP(EWallPart part) const override;
+	int32_t getWallStructuralMaximumHP(EWallPart part) const override;
 	EGateState getGateState() const override;
 	/// The existing intact defender gate opens before a committed flying return.
 	void openGateForReturn();
@@ -765,6 +766,7 @@ private:
 	bool obstacleChanges = false;
 	std::map<EWallPart, EWallState> projectedWalls;
 	std::map<EWallPart, int32_t> projectedStructuralHP;
+	std::map<EWallPart, int32_t> projectedStructuralMaximumHP;
 	bool canonicalStructuralHP = false;
 	EGateState initialGateState = EGateState::NONE;
 	bool wallChanges = false;

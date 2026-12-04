@@ -58,6 +58,8 @@ public:
 	void visitSetCartStores(SetCartStores & pack) override;
 	void visitSetNewHorizonsSpellPractice(SetNewHorizonsSpellPractice & pack) override;
 	void visitCaravanUpdate(CaravanUpdate & pack) override;
+	void visitGovernorResearchChanged(GovernorResearchChanged & pack) override;
+	void visitGovernorProjectChanged(GovernorProjectChanged & pack) override;
 	void visitSetPrimarySkill(SetPrimarySkill & pack) override;
 	void visitSetHeroExperience(SetHeroExperience & pack) override;
 	void visitGiveStackExperience(GiveStackExperience & pack) override;

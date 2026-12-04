@@ -14,6 +14,7 @@
 #include "IMarket.h"
 #include "CGDwelling.h"
 #include "NewHorizonsMagnateIncome.h"
+#include "GovernorResearchState.h"
 #include "../GameConstants.h"
 #include <array>
 #include "../entities/faction/CFaction.h" // TODO: remove
@@ -39,7 +40,7 @@ struct DLL_LINKAGE GrowthInfo
 		std::string description;
 		Entry(const std::string &format, int _count);
 		Entry(int subID, const BuildingID & building, int _count);
-		Entry(int _count, std::string fullDescription);
+		DLL_LINKAGE Entry(int _count, std::string fullDescription);
 	};
 
 	std::vector<Entry> entries;
@@ -89,6 +90,7 @@ public:
 	std::vector<std::vector<SpellSchool>> newHorizonsMageGuildVisibleSpellSchools;
 	/// Additional publicly visible spells, appended after the ordinary prefix.
 	std::array<std::vector<SpellID>, GameConstants::SPELL_LEVELS> newHorizonsSageRevealedSpells;
+	newHorizonsGovernors::ResearchState governorResearch;
 	void validateNewHorizonsSageSerialization(bool supported) const;
 	void revealNewHorizonsSageSpell(int level, SpellID spell);
 	std::vector<CCastleEvent> events;
@@ -114,6 +116,7 @@ public:
 	ObjectInstanceID portalSourceDwellingId = ObjectInstanceID::NONE;
 	/// Absolute week in which this town last replaced its Portal source.
 	int32_t portalLastSelectionWeek = -1;
+	int32_t portalSelectionsThisWeek = 0;
 	void validateTownBonusSerialization(BonusSerializationContext context) const;
 
 	/// Map author supplied the initial army, including an explicitly empty army.
@@ -128,12 +131,21 @@ public:
 			newHorizonsMagnateIncome.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGNATE));
 		if(h.saving)
 			validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
+		if(h.saving)
+			governorResearch.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		if(h.saving && ((portalSourceDwellingId == ObjectInstanceID::NONE && portalLastSelectionWeek != -1)
 			|| (portalSourceDwellingId != ObjectInstanceID::NONE && portalLastSelectionWeek < 0)))
 			throw std::runtime_error("Invalid New Horizons Portal source state");
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_PORTAL_SOURCE)
 			&& (portalSourceDwellingId != ObjectInstanceID::NONE || portalLastSelectionWeek != -1))
 			throw std::runtime_error("New Horizons Portal source requires the new save format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
+			&& portalSelectionsThisWeek > 1)
+			throw std::runtime_error("Multiple Portal selections require Governor project tracks");
+		if(h.saving && (portalSelectionsThisWeek < 0 || portalSelectionsThisWeek > 6
+			|| (portalLastSelectionWeek < 0 && portalSelectionsThisWeek != 0)
+			|| (portalLastSelectionWeek >= 0 && portalSelectionsThisWeek == 0)))
+			throw std::runtime_error("Invalid New Horizons Portal weekly selection count");
 
 		h & static_cast<CGDwelling&>(*this);
 		h & nameTextId;
@@ -163,6 +175,10 @@ public:
 		h & spellResearchAllowed;
 		h & rewardableBuildings;
 		h & townAndVis;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH))
+			h & governorResearch;
+		else if(!h.saving)
+			governorResearch = {};
 
 		if(h.hasFeature(Handler::Version::SPELL_RESEARCH_IMPROVEMENTS))
 			h & spellResearchPendingRerollsCounters;
@@ -179,6 +195,14 @@ public:
 		if((portalSourceDwellingId == ObjectInstanceID::NONE && portalLastSelectionWeek != -1)
 			|| (portalSourceDwellingId != ObjectInstanceID::NONE && portalLastSelectionWeek < 0))
 			throw std::runtime_error("Invalid New Horizons Portal source state");
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
+			h & portalSelectionsThisWeek;
+		else if(!h.saving)
+			portalSelectionsThisWeek = portalLastSelectionWeek < 0 ? 0 : 1;
+		if(portalSelectionsThisWeek < 0 || portalSelectionsThisWeek > 6
+			|| (portalLastSelectionWeek < 0 && portalSelectionsThisWeek != 0)
+			|| (portalLastSelectionWeek >= 0 && portalSelectionsThisWeek == 0))
+			throw std::runtime_error("Invalid New Horizons Portal weekly selection count");
 
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAGE_GUILD_SLOTS))
 		{

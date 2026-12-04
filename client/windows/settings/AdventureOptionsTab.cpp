@@ -37,6 +37,82 @@ static void setIntSetting(std::string group, std::string field, int value)
 	entry->Float() = value;
 }
 
+static void setTownJurisdictionVisible(bool value)
+{
+	setBoolSetting("adventure", "showTownJurisdiction", value);
+	ENGINE->windows().totalRedraw();
+}
+
+static void initializeAdventureWidgets(
+	const std::function<std::shared_ptr<CToggleGroup>(const std::string &)> & findGroup,
+	const std::function<std::shared_ptr<CToggleButton>(const std::string &)> & findCheckbox)
+{
+	std::shared_ptr<CToggleGroup> playerHeroSpeedToggle = findGroup("heroMovementSpeedPicker");
+	playerHeroSpeedToggle->setSelected(static_cast<int>(settings["adventure"]["heroMoveTime"].Float()));
+
+	std::shared_ptr<CToggleGroup> enemyHeroSpeedToggle = findGroup("enemyMovementSpeedPicker");
+	enemyHeroSpeedToggle->setSelected(static_cast<int>(settings["adventure"]["enemyMoveTime"].Float()));
+
+	std::shared_ptr<CToggleGroup> mapScrollSpeedToggle = findGroup("mapScrollSpeedPicker");
+	mapScrollSpeedToggle->setSelected(static_cast<int>(settings["adventure"]["scrollSpeedPixels"].Float()));
+
+	std::shared_ptr<CToggleButton> heroReminderCheckbox = findCheckbox("heroReminderCheckbox");
+	heroReminderCheckbox->setSelected(settings["adventure"]["heroReminder"].Bool());
+
+	if(auto stewardReminderCheckbox = findCheckbox("stewardReminderCheckbox"))
+		stewardReminderCheckbox->setSelected(settings["adventure"]["stewardReminder"].Bool());
+	if(auto showTownJurisdictionCheckbox = findCheckbox("showTownJurisdictionCheckbox"))
+		showTownJurisdictionCheckbox->setSelected(settings["adventure"]["showTownJurisdiction"].Bool());
+
+	std::shared_ptr<CToggleButton> quickCombatCheckbox = findCheckbox("quickCombatCheckbox");
+	quickCombatCheckbox->setSelected(settings["adventure"]["quickCombat"].Bool());
+
+	std::shared_ptr<CToggleButton> numericQuantitiesCheckbox = findCheckbox("numericQuantitiesCheckbox");
+	numericQuantitiesCheckbox->setSelected(settings["gameTweaks"]["numericCreaturesQuantities"].Bool());
+
+	std::shared_ptr<CToggleButton> forceMovementInfoCheckbox = findCheckbox("forceMovementInfoCheckbox");
+	forceMovementInfoCheckbox->setSelected(settings["gameTweaks"]["forceMovementInfo"].Bool());
+
+	std::shared_ptr<CToggleButton> showGridCheckbox = findCheckbox("showGridCheckbox");
+	showGridCheckbox->setSelected(settings["gameTweaks"]["showGrid"].Bool());
+
+	std::shared_ptr<CToggleButton> infoBarPickCheckbox = findCheckbox("infoBarPickCheckbox");
+	infoBarPickCheckbox->setSelected(settings["gameTweaks"]["infoBarPick"].Bool());
+
+	std::shared_ptr<CToggleButton> borderScrollCheckbox = findCheckbox("borderScrollCheckbox");
+	borderScrollCheckbox->setSelected(settings["adventure"]["borderScroll"].Bool());
+
+	std::shared_ptr<CToggleButton> infoBarCreatureManagementCheckbox = findCheckbox("infoBarCreatureManagementCheckbox");
+	infoBarCreatureManagementCheckbox->setSelected(settings["gameTweaks"]["infoBarCreatureManagement"].Bool());
+
+	std::shared_ptr<CToggleButton> leftButtonDragCheckbox = findCheckbox("leftButtonDragCheckbox");
+	if (leftButtonDragCheckbox)
+		leftButtonDragCheckbox->setSelected(settings["adventure"]["leftButtonDrag"].Bool());
+
+	std::shared_ptr<CToggleButton> rightButtonDragCheckbox = findCheckbox("rightButtonDragCheckbox");
+	if (rightButtonDragCheckbox)
+		rightButtonDragCheckbox->setSelected(settings["adventure"]["rightButtonDrag"].Bool());
+
+	std::shared_ptr<CToggleButton> smoothDraggingCheckbox = findCheckbox("smoothDraggingCheckbox");
+	if (smoothDraggingCheckbox)
+		smoothDraggingCheckbox->setSelected(settings["adventure"]["smoothDragging"].Bool());
+
+	std::shared_ptr<CToggleButton> skipAdventureMapAnimationsCheckbox = findCheckbox("skipAdventureMapAnimationsCheckbox");
+	skipAdventureMapAnimationsCheckbox->setSelected(settings["gameTweaks"]["skipAdventureMapAnimations"].Bool());
+
+	std::shared_ptr<CToggleButton> hideBackgroundCheckbox = findCheckbox("hideBackgroundCheckbox");
+	hideBackgroundCheckbox->setSelected(settings["adventure"]["hideBackground"].Bool());
+
+	std::shared_ptr<CToggleButton> minimapShowHeroesCheckbox = findCheckbox("minimapShowHeroesCheckbox");
+	minimapShowHeroesCheckbox->setSelected(settings["adventure"]["minimapShowHeroes"].Bool());
+
+	std::shared_ptr<CToggleButton> showMovePathCheckbox = findCheckbox("showMovePathCheckbox");
+	showMovePathCheckbox->setSelected(settings["adventure"]["showMovePath"].Bool());
+
+	std::shared_ptr<CToggleButton> replayShowBattlesCheckbox = findCheckbox("replayShowBattlesCheckbox");
+	replayShowBattlesCheckbox->setSelected(settings["adventure"]["replayShowBattles"].Bool());
+}
+
 AdventureOptionsTab::AdventureOptionsTab()
 		: InterfaceObjectConfigurable()
 {
@@ -107,6 +183,7 @@ AdventureOptionsTab::AdventureOptionsTab()
 	{
 		return setBoolSetting("adventure", "stewardReminder", value);
 	});
+	addCallback("showTownJurisdictionChanged", setTownJurisdictionVisible);
 	addCallback("quickCombatChanged", [](bool value)
 	{
 		return setBoolSetting("adventure", "quickCombat", value);
@@ -179,66 +256,7 @@ AdventureOptionsTab::AdventureOptionsTab()
 	});
 	build(config);
 
-	std::shared_ptr<CToggleGroup> playerHeroSpeedToggle = widget<CToggleGroup>("heroMovementSpeedPicker");
-	playerHeroSpeedToggle->setSelected(static_cast<int>(settings["adventure"]["heroMoveTime"].Float()));
-
-	std::shared_ptr<CToggleGroup> enemyHeroSpeedToggle = widget<CToggleGroup>("enemyMovementSpeedPicker");
-	enemyHeroSpeedToggle->setSelected(static_cast<int>(settings["adventure"]["enemyMoveTime"].Float()));
-
-	std::shared_ptr<CToggleGroup> mapScrollSpeedToggle = widget<CToggleGroup>("mapScrollSpeedPicker");
-	mapScrollSpeedToggle->setSelected(static_cast<int>(settings["adventure"]["scrollSpeedPixels"].Float()));
-
-	std::shared_ptr<CToggleButton> heroReminderCheckbox = widget<CToggleButton>("heroReminderCheckbox");
-	heroReminderCheckbox->setSelected(settings["adventure"]["heroReminder"].Bool());
-
-	if(auto stewardReminderCheckbox = widget<CToggleButton>("stewardReminderCheckbox"))
-		stewardReminderCheckbox->setSelected(settings["adventure"]["stewardReminder"].Bool());
-
-	std::shared_ptr<CToggleButton> quickCombatCheckbox = widget<CToggleButton>("quickCombatCheckbox");
-	quickCombatCheckbox->setSelected(settings["adventure"]["quickCombat"].Bool());
-
-	std::shared_ptr<CToggleButton> numericQuantitiesCheckbox = widget<CToggleButton>("numericQuantitiesCheckbox");
-	numericQuantitiesCheckbox->setSelected(settings["gameTweaks"]["numericCreaturesQuantities"].Bool());
-
-	std::shared_ptr<CToggleButton> forceMovementInfoCheckbox = widget<CToggleButton>("forceMovementInfoCheckbox");
-	forceMovementInfoCheckbox->setSelected(settings["gameTweaks"]["forceMovementInfo"].Bool());
-
-	std::shared_ptr<CToggleButton> showGridCheckbox = widget<CToggleButton>("showGridCheckbox");
-	showGridCheckbox->setSelected(settings["gameTweaks"]["showGrid"].Bool());
-
-	std::shared_ptr<CToggleButton> infoBarPickCheckbox = widget<CToggleButton>("infoBarPickCheckbox");
-	infoBarPickCheckbox->setSelected(settings["gameTweaks"]["infoBarPick"].Bool());
-
-	std::shared_ptr<CToggleButton> borderScrollCheckbox = widget<CToggleButton>("borderScrollCheckbox");
-	borderScrollCheckbox->setSelected(settings["adventure"]["borderScroll"].Bool());
-
-	std::shared_ptr<CToggleButton> infoBarCreatureManagementCheckbox = widget<CToggleButton>("infoBarCreatureManagementCheckbox");
-	infoBarCreatureManagementCheckbox->setSelected(settings["gameTweaks"]["infoBarCreatureManagement"].Bool());
-
-	std::shared_ptr<CToggleButton> leftButtonDragCheckbox = widget<CToggleButton>("leftButtonDragCheckbox");
-	if (leftButtonDragCheckbox)
-		leftButtonDragCheckbox->setSelected(settings["adventure"]["leftButtonDrag"].Bool());
-
-	std::shared_ptr<CToggleButton> rightButtonDragCheckbox = widget<CToggleButton>("rightButtonDragCheckbox");
-	if (rightButtonDragCheckbox)
-		rightButtonDragCheckbox->setSelected(settings["adventure"]["rightButtonDrag"].Bool());
-
-	std::shared_ptr<CToggleButton> smoothDraggingCheckbox = widget<CToggleButton>("smoothDraggingCheckbox");
-	if (smoothDraggingCheckbox)
-		smoothDraggingCheckbox->setSelected(settings["adventure"]["smoothDragging"].Bool());
-
-	std::shared_ptr<CToggleButton> skipAdventureMapAnimationsCheckbox = widget<CToggleButton>("skipAdventureMapAnimationsCheckbox");
-	skipAdventureMapAnimationsCheckbox->setSelected(settings["gameTweaks"]["skipAdventureMapAnimations"].Bool());
-
-	std::shared_ptr<CToggleButton> hideBackgroundCheckbox = widget<CToggleButton>("hideBackgroundCheckbox");
-	hideBackgroundCheckbox->setSelected(settings["adventure"]["hideBackground"].Bool());
-
-	std::shared_ptr<CToggleButton> minimapShowHeroesCheckbox = widget<CToggleButton>("minimapShowHeroesCheckbox");
-	minimapShowHeroesCheckbox->setSelected(settings["adventure"]["minimapShowHeroes"].Bool());
-
-	std::shared_ptr<CToggleButton> showMovePathCheckbox = widget<CToggleButton>("showMovePathCheckbox");
-	showMovePathCheckbox->setSelected(settings["adventure"]["showMovePath"].Bool());
-
-	std::shared_ptr<CToggleButton> replayShowBattlesCheckbox = widget<CToggleButton>("replayShowBattlesCheckbox");
-	replayShowBattlesCheckbox->setSelected(settings["adventure"]["replayShowBattles"].Bool());
+	initializeAdventureWidgets(
+		[this](const std::string & name) { return widget<CToggleGroup>(name); },
+		[this](const std::string & name) { return widget<CToggleButton>(name); });
 }

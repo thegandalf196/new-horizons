@@ -35,6 +35,8 @@ public:
 class HypotheticWallTest : public HeroCommandFixture
 {
 protected:
+	HypotheticWallTest() { useRevisedOrders = true; }
+
 	std::shared_ptr<WallEnvironment> environment;
 	std::shared_ptr<CPlayerBattleCallback> callback;
 
@@ -288,4 +290,28 @@ TEST_F(HypotheticWallTest, RealEarthquakeCanDestroyTheLastGateInModelAndAuthorit
 	EXPECT_EQ(battle()->battleGetWallState(EWallPart::GATE), EWallState::DESTROYED);
 	EXPECT_EQ(battle()->battleGetGateState(), EGateState::DESTROYED);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 1000 - cost);
+}
+
+TEST_F(HypotheticWallTest, DevelopedMaximumAndDamageSurviveParentChildProjection)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareSiege());
+	battle()->si.canonicalStructuralHP = true;
+	battle()->si.structuralMaximumHP[EWallPart::BOTTOM_WALL] = 400;
+	battle()->si.structuralMaximumHP[EWallPart::GATE] = 550;
+	battle()->si.structuralHP[EWallPart::BOTTOM_WALL] = 400;
+	battle()->si.structuralHP[EWallPart::GATE] = 550;
+	auto parent = std::make_shared<HypotheticBattle>(environment.get(), callback);
+	EXPECT_EQ(parent->getWallStructuralMaximumHP(EWallPart::BOTTOM_WALL), 400);
+	parent->setWallStructuralHP(EWallPart::BOTTOM_WALL, 350);
+	parent->setWallStructuralHP(EWallPart::GATE, 525);
+	HypotheticBattle child(environment.get(), parent);
+	EXPECT_EQ(child.getWallStructuralHP(EWallPart::BOTTOM_WALL), 350);
+	EXPECT_EQ(child.getWallStructuralMaximumHP(EWallPart::BOTTOM_WALL), 400);
+	EXPECT_EQ(child.getWallStructuralHP(EWallPart::GATE), 525);
+	child.setWallStructuralHP(EWallPart::GATE, 10000);
+	EXPECT_EQ(child.getWallStructuralHP(EWallPart::GATE), 550);
+	EXPECT_EQ(parent->getWallStructuralHP(EWallPart::GATE), 525);
+	EXPECT_EQ(battle()->getWallStructuralHP(EWallPart::GATE), 550);
+	child.setWallStructuralHP(EWallPart::BOTTOM_WALL, 200);
+	EXPECT_EQ(child.getWallState(EWallPart::BOTTOM_WALL), EWallState::DAMAGED);
 }

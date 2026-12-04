@@ -409,6 +409,9 @@
 				},
 				{
 					"text": "new-horizons.economy.stewardship.reminderOption.hover"
+				},
+				{
+					"text": "new-horizons.governors.jurisdictionOption.hover"
 				}
 			]
 		},
@@ -477,6 +480,11 @@
 					"name": "stewardReminderCheckbox",
 					"help": "new-horizons.economy.stewardship.reminderOption",
 					"callback": "stewardReminderChanged"
+				},
+				{
+					"name": "showTownJurisdictionCheckbox",
+					"help": "new-horizons.governors.jurisdictionOption",
+					"callback": "showTownJurisdictionChanged"
 				}
 			]
 		}

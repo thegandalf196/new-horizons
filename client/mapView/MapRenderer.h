@@ -9,6 +9,8 @@
  */
 #pragma once
 
+#include "GovernorBorderOverlay.h"
+
 #include "../../lib/int3.h"
 #include "../../lib/Point.h"
 #include "../../lib/filesystem/ResourcePath.h"
@@ -210,9 +212,10 @@ class MapRenderer
 	MapRendererObjects rendererObjects;
 	MapRendererPath rendererPath;
 	MapRendererOverlay rendererOverlay;
+	GovernorBorderOverlay governorBorder;
 
 public:
-	using TileChecksum = std::array<uint8_t, 8>;
+	using TileChecksum = std::array<uint8_t, 9>;
 
 	/// Refreshes state that is constant for the whole frame. Must be called before the
 	/// per-tile getTileChecksum() / renderTile() calls of that frame.

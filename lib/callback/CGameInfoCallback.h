@@ -94,11 +94,21 @@ public:
 	std::vector<const CGObjectInstance*> getGuardingCreatures (int3 pos) const override;
 	bool isTileGuardedUnchecked(int3 tile) const override;
 	const TerrainTile * getTile(int3 tile, bool verbose = true) const override;
+	newHorizonsGovernors::ProjectState getGovernorProject(ObjectInstanceID town) const override;
+	int getGovernorDevelopmentLevel(ObjectInstanceID target) const override;
+	int getGovernorProjectRank(newHorizonsGovernors::ProjectType type, ObjectInstanceID target) const override;
+	int getGovernorLastServiceDay(ObjectInstanceID town) const override;
 	const TerrainTile * getTileUnchecked(int3 tile) const override;
 	void getVisibleTilesInRange(FowTilesType &tiles, int3 pos, int radious, int3::EDistanceFormula distanceFormula = int3::DIST_2D) const;
 	void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const override;
 	EDiggingStatus getTileDigStatus(int3 tile, bool verbose = true) const override;
 	bool checkForVisitableDir(const int3 & src, const int3 & dst) const override;
+
+	ObjectInstanceID getGovernorJurisdictionTown(const int3 & tile) const override;
+	ObjectInstanceID getGovernorJurisdictionObject(ObjectInstanceID object) const override;
+	std::vector<int3> getGovernorJurisdictionTiles(ObjectInstanceID town) const override;
+	int getGovernorJurisdictionExpansion(ObjectInstanceID town) const override;
+	bool canGovernorJurisdictionClaimNext(ObjectInstanceID town, ObjectInstanceID object) const override;
 
 	//town
 

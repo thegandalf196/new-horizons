@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "CGDwelling.h"
 #include "NewHorizonsRecruitmentGrowth.h"
+#include "GovernorProjects.h"
 #include "../GameLibrary.h"
 #include "../CCreatureHandler.h"
 #include "../IGameSettings.h"
@@ -29,7 +30,7 @@ int64_t CGDwelling::normalWeeklyGrowth(size_t row) const
 	const auto ordinary = static_cast<int64_t>(base) * (1 + definition->valOfBonuses(BonusType::CREATURE_GROWTH_PERCENT) / 100)
 		+ definition->valOfBonuses(BonusType::CREATURE_GROWTH,
 			BonusCustomSubtype::creatureLevel(definition->getLevel()));
-	return newHorizonsRecruitmentGrowth::scale(ordinary,
+	return newHorizonsRecruitmentGrowth::scale(ordinary + newHorizonsGovernors::dwellingGrowthBonus(*this, row),
 		newHorizonsRecruitmentGrowth::percentage(cb->getSettings()));
 }
 

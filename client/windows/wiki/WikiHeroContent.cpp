@@ -49,6 +49,92 @@ static constexpr int GAP    = 10;
 static constexpr int CELL_L = 4;
 static constexpr int CELL_T = 2;
 
+static void appendStartingWarMachines(std::vector<std::shared_ptr<CIntObject>> & widgets,
+	const HeroStartingPreview & starting, int W, int & curY, bool blueStyle,
+	const WikiHeroNavigateCallback & navigateCallback, const Rect & clipRect)
+{
+	// Like CHeroOverview: always show catapult + any war machines from initialArmy.
+	struct WMRow { const CCreature * cr; };
+	std::vector<WMRow> wmRows;
+
+	// Slot 0: catapult is always present
+	const CreatureID catapultId = CreatureID::CATAPULT;
+	if(catapultId.getNum() >= 0 && catapultId.getNum() < (int)LIBRARY->creh->objects.size())
+	{
+		const auto & cr = LIBRARY->creh->objects[catapultId.getNum()];
+		if(cr) wmRows.push_back({cr.get()});
+	}
+
+	// Additional war machines from hero's starting army
+	for(const auto & stack : starting.values.army)
+	{
+		if(stack.creature.getNum() < 0 || stack.creature.getNum() >= (int)LIBRARY->creh->objects.size())
+			continue;
+		const auto & cr = LIBRARY->creh->objects[stack.creature.getNum()];
+		if(cr && cr->warMachine != ArtifactID::NONE)
+			wmRows.push_back({cr.get()});
+	}
+
+	if(!wmRows.empty())
+	{
+		curY += 16;
+		widgets.push_back(std::make_shared<CLabel>(
+			W / 2, curY,
+			FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW,
+			LIBRARY->generaltexth->translate("vcmi.heroOverview.warMachine")));
+		curY += 20;
+
+		const int iconW  = 36;
+		const int tableW = W - MARGIN * 2;
+		const int nameW  = tableW - iconW;
+		const std::vector<int> cols = { iconW, nameW };
+		const int rowH   = 36;
+
+		widgets.push_back(std::make_shared<WikiTableGrid>(MARGIN, curY, tableW, cols,
+			0, rowH, static_cast<int>(wmRows.size()), blueStyle));
+
+		for(const auto & wr : wmRows)
+		{
+			const auto presentation = startingWarMachinePresentation(starting, *wr.cr);
+			widgets.push_back(std::make_shared<CAnimImage>(
+				presentation.animation,
+				presentation.frame, 0,
+				MARGIN + 2, curY + 2));
+			widgets.push_back(std::make_shared<CLabel>(
+				MARGIN + iconW + CELL_L, curY + rowH / 2 - 5,
+				FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
+				presentation.name));
+
+			const CCreature * crPtr = wr.cr;
+			std::function<void()> lclick;
+			std::function<void()> popup = [crPtr]()
+			{
+				ENGINE->windows().createAndPushWindow<CStackWindow>(crPtr, true);
+			};
+			if(presentation.artifact)
+			{
+				const auto * artifact = presentation.artifact;
+				if(navigateCallback)
+					lclick = [navigateCallback, key = artifact->getJsonKey()](){ navigateCallback(WikiCategory::ARTIFACT, key); };
+				popup = [artifact]()
+				{
+					CRClickPopup::createAndPush(CInfoWindow::genText(artifact->getNameTranslated(), artifact->getDescriptionTranslated()));
+				};
+			}
+			else if(navigateCallback)
+			{
+				const std::string crKey = crPtr->getJsonKey();
+				lclick = [navigateCallback, crKey](){ navigateCallback(WikiCategory::CREATURE, crKey); };
+			}
+			widgets.push_back(std::make_shared<WikiClickable>(
+				Rect(MARGIN, curY, tableW, rowH),
+				std::move(lclick), std::move(popup), blueStyle, clipRect));
+			curY += rowH;
+		}
+		curY += GAP;
+	}
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // buildHeroContent
 // ─────────────────────────────────────────────────────────────────────────────
@@ -322,76 +408,7 @@ std::vector<std::shared_ptr<CIntObject>> buildHeroContent(
 		}
 	}
 
-	// ── 5.5. War machines ───────────────────────────────────────────────
-	{
-		// Like CHeroOverview: always show catapult + any war machines from initialArmy.
-		struct WMRow { const CCreature * cr; };
-		std::vector<WMRow> wmRows;
-
-		// Slot 0: catapult is always present
-		const CreatureID catapultId = CreatureID::CATAPULT;
-		if(catapultId.getNum() >= 0 && catapultId.getNum() < (int)LIBRARY->creh->objects.size())
-		{
-			const auto & cr = LIBRARY->creh->objects[catapultId.getNum()];
-			if(cr) wmRows.push_back({cr.get()});
-		}
-
-		// Additional war machines from hero's starting army
-		for(const auto & stack : effective.army)
-		{
-			if(stack.creature.getNum() < 0 || stack.creature.getNum() >= (int)LIBRARY->creh->objects.size())
-				continue;
-			const auto & cr = LIBRARY->creh->objects[stack.creature.getNum()];
-			if(cr && cr->warMachine != ArtifactID::NONE)
-				wmRows.push_back({cr.get()});
-		}
-
-		if(!wmRows.empty())
-		{
-			curY += 16;
-			widgets.push_back(std::make_shared<CLabel>(
-				W / 2, curY,
-				FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW,
-				LIBRARY->generaltexth->translate("vcmi.heroOverview.warMachine")));
-			curY += 20;
-
-			const int iconW  = 36;
-			const int tableW = W - MARGIN * 2;
-			const int nameW  = tableW - iconW;
-			const std::vector<int> cols = { iconW, nameW };
-			const int rowH   = 36;
-
-			widgets.push_back(std::make_shared<WikiTableGrid>(MARGIN, curY, tableW, cols,
-				0, rowH, static_cast<int>(wmRows.size()), blueStyle));
-
-			for(const auto & wr : wmRows)
-			{
-				widgets.push_back(std::make_shared<CAnimImage>(
-					AnimationPath::builtin("CPRSMALL"),
-					wr.cr->getIconIndex(), 0,
-					MARGIN + 2, curY + 2));
-				widgets.push_back(std::make_shared<CLabel>(
-					MARGIN + iconW + CELL_L, curY + rowH / 2 - 5,
-					FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
-					wr.cr->getNameSingularTranslated()));
-
-				const CCreature * crPtr = wr.cr;
-				std::function<void()> lclick;
-				if(navigateCallback)
-				{
-					const std::string crKey = crPtr->getJsonKey();
-					lclick = [navigateCallback, crKey](){ navigateCallback(WikiCategory::CREATURE, crKey); };
-				}
-				widgets.push_back(std::make_shared<WikiClickable>(
-					Rect(MARGIN, curY, tableW, rowH),
-					std::move(lclick),
-					[crPtr](){ ENGINE->windows().createAndPushWindow<CStackWindow>(crPtr, true); },
-					blueStyle, clipRect));
-				curY += rowH;
-			}
-			curY += GAP;
-		}
-	}
+	appendStartingWarMachines(widgets, starting, W, curY, blueStyle, navigateCallback, clipRect);
 
 	// ── 6. Secondary skills ──────────────────────────────────────────────
 	if(!effective.skills.empty())

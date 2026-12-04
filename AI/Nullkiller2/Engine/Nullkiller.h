@@ -42,7 +42,9 @@ enum class HeroLockedReason
 
 	DEFENCE = 2,
 
-	HERO_CHAIN = 3
+	HERO_CHAIN = 3,
+
+	GOVERNOR = 4
 };
 
 enum class ScanDepth
@@ -109,6 +111,7 @@ public:
 	std::unique_ptr<SharedPool<PriorityEvaluator>> priorityEvaluators;
 	std::unique_ptr<AIPathfinder> pathfinder;
 	std::atomic_int32_t pathfinderTurnStorageMisses;
+	uint64_t governorAdministrationMicroseconds = 0;
 	std::unique_ptr<HeroManager> heroManager;
 	std::unique_ptr<ArmyManager> armyManager;
 	std::unique_ptr<AIMemory> memory;

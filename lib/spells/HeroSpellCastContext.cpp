@@ -16,6 +16,7 @@
 #include "../battle/NewHorizonsDivineMandate.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/GovernorFactionProjects.h"
 namespace newHorizonsMagic
 {
 namespace
@@ -87,6 +88,7 @@ int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoC
 	const auto * defendedTown = callback.battleGetDefendedTown();
 	return rulesActive(hero.getMagicRules()) && defendedTown && defendedTown->getFactionID() == FactionID::INFERNO
 		&& defendedTown->hasBuilt(BuildingID::SPECIAL_2)
-		&& callback.battleGetFightingHero(BattleSide::DEFENDER) == &hero ? 20 : 0;
+		&& callback.battleGetFightingHero(BattleSide::DEFENDER) == &hero
+		? 20 + newHorizonsGovernors::factionBrimstoneSpellPowerBonus(*defendedTown) : 0;
 }
 }

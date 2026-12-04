@@ -5,6 +5,7 @@
 #include "../../../lib/callback/IGameInfoCallback.h"
 #include "../../../lib/entities/faction/CTown.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
+#include "../../../lib/mapObjects/GovernorHallEconomy.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
 
 namespace NK2AI
@@ -58,7 +59,7 @@ BuildingInfo::BuildingInfo(
 	id = building->bid;
 	buildCost = town->getBuildingCost(id);
 	buildCostWithPrerequisites = buildCost;
-	dailyIncome = building->produce;
+	dailyIncome = newHorizonsGovernors::buildingIncome(*town, id);
 	isBuilt = town->hasBuilt(id);
 	prerequisitesCount = 1;
 	name = building->getNameTranslated();

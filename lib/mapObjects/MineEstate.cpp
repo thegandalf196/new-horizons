@@ -9,6 +9,7 @@
 #include "MiscObjects.h"
 #include "CGHeroInstance.h"
 #include "NewHorizonsEstatesPolicy.h"
+#include "GovernorProjects.h"
 #include "../CPlayerState.h"
 #include "../CCreatureHandler.h"
 #include "../StartInfo.h"
@@ -119,20 +120,28 @@ std::vector<CreatureID> CGMine::providedCreatures() const
 
 ResourceSet CGMine::dailyIncome() const
 {
+	return newHorizonsGovernors::mineIncomeWithAdditionalOutput(*this, 0);
+}
+
+ResourceSet newHorizonsGovernors::mineIncomeWithAdditionalOutput(const CGMine & mine, int64_t extraBaseOutput)
+{
 	ResourceSet result;
+	const auto resource = mine.producedResource;
+	for(GameResID k : LIBRARY->resourceTypeHandler->getAllObjects())
+		result[k] += mine.valOfBonuses(BonusType::GENERATE_RESOURCE, BonusSubtypeID(k));
 
-	for (GameResID k : LIBRARY->resourceTypeHandler->getAllObjects())
-		result[k] += valOfBonuses(BonusType::GENERATE_RESOURCE, BonusSubtypeID(k));
-
-	const auto * owner = getOwner().isValidPlayer() ? cb->getPlayerState(getOwner()) : nullptr;
-	const bool supervisor = !isAbandoned() && (producedResource == GameResID::WOOD || producedResource == GameResID::ORE)
+	const auto ownerColor = mine.getOwner();
+	const auto * owner = ownerColor.isValidPlayer() ? mine.cb->getPlayerState(ownerColor) : nullptr;
+	const bool supervisor = !mine.isAbandoned() && (resource == GameResID::WOOD || resource == GameResID::ORE)
 		&& owner && newHorizonsEstates::anyRevisedHolder(*owner, "new-horizons:estates.supervisor");
-	result[producedResource] += supervisor
-		? newHorizonsEstates::mineBaseProduction(producedQuantity, producedResource, owner) : defaultResProduction();
+	result[resource] += supervisor
+		? newHorizonsEstates::mineBaseProduction(mine.producedQuantity, resource, owner) : mine.defaultResProduction();
+	const int64_t developedProduction = static_cast<int64_t>(result[resource]) + mineProductionBonus(mine) + extraBaseOutput;
+	result[resource] = static_cast<TResource>(std::min<int64_t>(developedProduction,
+		std::numeric_limits<TResource>::max()));
 
-	const auto & playerSettings = cb->getPlayerSettings(getOwner());
+	const auto & playerSettings = mine.cb->getPlayerSettings(ownerColor);
 	result.applyHandicap(playerSettings->handicap.percentIncome);
-
 	return result;
 }
 
@@ -237,6 +246,8 @@ ui32 CGMine::defaultResProduction() const
 
 ui32 CGMine::getProducedQuantity() const
 {
+	if(newHorizonsGovernors::mineProductionBonus(*this) > 0)
+		return dailyIncome()[producedResource];
 	const auto * owner = getOwner().isValidPlayer() ? cb->getPlayerState(getOwner()) : nullptr;
 	if(!isAbandoned() && (producedResource == GameResID::WOOD || producedResource == GameResID::ORE)
 		&& owner && newHorizonsEstates::anyRevisedHolder(*owner, "new-horizons:estates.supervisor"))

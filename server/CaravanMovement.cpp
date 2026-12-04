@@ -4,6 +4,7 @@
 
 #include "../lib/CPlayerState.h"
 #include "../lib/caravan/CaravanDelivery.h"
+#include "../lib/caravan/GovernorCaravanProjects.h"
 #include "../lib/gameState/CGameState.h"
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/networkPacks/CaravanPacks.h"
@@ -46,7 +47,7 @@ void advanceCaravan(CGameHandler & handler, const Caravan & caravan)
 		return;
 
 	const auto & state = handler.gameState();
-	const int dailyMovement = state.getCaravanSettings().dailyMovement;
+	const int dailyMovement = governorDailyMovement(state, caravan);
 	const auto * target = state.getTown(caravan.destination);
 	Journey next = caravan;
 	if(!isFriendlyTown(state, caravan.owner, target) || target->getOwner() != caravan.destinationOwner)
@@ -54,7 +55,7 @@ void advanceCaravan(CGameHandler & handler, const Caravan & caravan)
 		next.status = Status::AwaitingRedirection;
 		next.remainingDays = -1;
 	}
-	else if(const auto route = findCaravanRoute(state, caravan.owner, caravan.position, target->visitablePos(), dailyMovement))
+	else if(const auto route = governorRoute(state, caravan))
 	{
 		next.status = Status::Travelling;
 		moveAlongRoute(next, *route, dailyMovement);
@@ -104,8 +105,10 @@ bool CGameHandler::redirectCaravan(const CaravanCommand & command)
 	Journey journey = at->second;
 	journey.destination = target->id;
 	journey.destinationOwner = target->getOwner();
-	const int dailyMovement = state.getCaravanSettings().dailyMovement;
-	const auto route = findCaravanRoute(state, journey.owner, journey.position, target->visitablePos(), dailyMovement);
+	if(journey.destination != at->second.destination)
+		journey.governorGateRelay = false;
+	const int dailyMovement = governorDailyMovement(state, journey);
+	const auto route = governorRoute(state, journey);
 	journey.status = route ? Status::Travelling : Status::Blocked;
 	journey.remainingDays = route ? std::max(1, estimateCaravanRouteDays(*route, dailyMovement)) : -1;
 	if(journey == static_cast<const Journey &>(at->second))

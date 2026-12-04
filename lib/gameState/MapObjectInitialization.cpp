@@ -7,6 +7,8 @@
  */
 #include "StdInc.h"
 #include "CGameState.h"
+#include "../IGameSettings.h"
+#include "../json/JsonNode.h"
 #include "../mapping/CMap.h"
 #include "../mapObjects/MiscObjects.h"
 #include "../mapObjects/Quest.h"
@@ -20,8 +22,11 @@ void CGameState::initMapObjects(IGameRandomizer & gameRandomizer)
 	for(auto & obj : map->getObjects())
 		obj->initObj(gameRandomizer);
 
+	map->initializeGovernorJurisdiction();
 	newHorizonsNeutralArmies::initializeWorld(*map);
 	newHorizonsRecruitmentGrowth::initializeWorld(*map);
+	const auto governorResearch = EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC;
+	map->overrideGameSetting(governorResearch, JsonNode(map->getSettings().getBoolean(governorResearch)));
 
 	logGlobal->debug("\tObject initialization done");
 

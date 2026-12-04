@@ -12,6 +12,7 @@
 #include "../constants/EntityIdentifiers.h"
 #include "../networkPacks/TradeItem.h"
 #include "../int3.h"
+#include "../mapObjects/GovernorProjectFocus.h"
 
 struct ArtifactLocation;
 
@@ -25,6 +26,7 @@ class CGObjectInstance;
 
 enum class EMarketMode : int8_t;
 enum class EArmyFormation : int8_t;
+namespace newHorizonsGovernors { enum class ProjectType : int8_t; }
 
 class IGameActionCallback
 {
@@ -46,6 +48,11 @@ public:
 	virtual int selectPortalDwelling(const CGTownInstance * town, ObjectInstanceID source) { return -1; }
 	/// Assign, replace, reassign or dismiss (hero == NONE) a remote town steward.
 	virtual int assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero) { return -1; }
+	/// Commission an additive research project in an owned Governor's Mage Guild.
+	virtual int commissionGovernorResearch(ObjectInstanceID town, SpellID spell) { return -1; }
+	virtual int commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
+		ObjectInstanceID target, SpellID spell = SpellID::NONE, const std::vector<int3> & targetTiles = {},
+		newHorizonsGovernors::ProjectFocus focus = newHorizonsGovernors::ProjectFocus::NONE) { return -1; }
 	/// Requests one New Horizons Recruitment Muster operation at a town or
 	/// eligible external dwelling. The server derives amount/category eligibility
 	/// and validates target context and weekly use markers. Optional Broad Muster

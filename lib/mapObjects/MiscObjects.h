@@ -172,7 +172,7 @@ private:
 	PlayerColor companyDefenseOwner = PlayerColor::NEUTRAL;
 	SlotID companyDefenseSlot = SlotID(-1);
 public:
-	void validateCompanyDefenseSerialization(bool supported) const;
+	void validateCompanyDefenseSerialization(bool supported, bool governorSupported = true) const;
 private:
     void validateMercenaryState() const;
     void setPropertyDer(ObjProperty what, ObjPropertyID value) override;
@@ -183,13 +183,18 @@ public:
     void deliverPendingMercenaries(IGameEventCallback & events) const;
 	bool isCompanySlot(SlotID slot) const;
 	bool hasCompanyDefenders() const;
+	int companyDefenderCount() const;
+	bool canReceiveGovernorGuards() const;
+	/// Validated Governor completion only; uses the owner-cleared nontransferable Company slot.
+	void replenishGovernorGuards(int capacity = 5);
 	PlayerColor getCompanyOwner() const { return companyDefenseOwner; }
 	int32_t getCompanyDefenseLastWeek() const { return companyDefenseLastWeek; }
 	void grantWeeklyCompanyDefenders(IGameEventCallback & events, int32_t week, int32_t level) const;
 	template <typename Handler> void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateCompanyDefenseSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+			validateCompanyDefenseSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 		h & static_cast<CArmedInstance&>(*this);
 		h & producedResource;
 		h & producedQuantity;
@@ -217,7 +222,7 @@ public:
 			companyDefenseOwner = PlayerColor::NEUTRAL;
 			companyDefenseSlot = SlotID(-1);
 		}
-		validateCompanyDefenseSerialization(true);
+		validateCompanyDefenseSerialization(true, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 	}
 	ui32 defaultResProduction() const;
 	ui32 getProducedQuantity() const;

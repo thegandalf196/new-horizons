@@ -123,6 +123,7 @@ public:
 	/// Returns canonical New Horizons structural durability, or zero for legacy
 	/// battles and wall parts that are not present.
 	int32_t getWallStructuralHP(EWallPart partOfWall) const override;
+	int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const override;
 	EGateState battleGetGateState() const;
 	bool battleIsGatePassable() const;
 

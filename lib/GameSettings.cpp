@@ -15,6 +15,7 @@
 #include "mapObjects/NewHorizonsNeutralCalibration.h"
 #include "mapObjects/NewHorizonsRecruitmentGrowth.h"
 #include "json/JsonUtils.h"
+#include "mapping/GovernorRules.h"
 
 bool IGameSettings::getBoolean(EGameSettings option) const
 {
@@ -55,6 +56,15 @@ GameSettings::GameSettings()
 	const auto caravans = static_cast<size_t>(EGameSettings::CARAVANS_RULES);
 	baseSettings[caravans].Struct();
 	actualSettings[caravans] = baseSettings[caravans];
+	const auto governorResearch = static_cast<size_t>(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC);
+	baseSettings[governorResearch].Bool() = false;
+	actualSettings[governorResearch] = baseSettings[governorResearch];
+	const auto governors = static_cast<size_t>(EGameSettings::TOWNS_GOVERNORS);
+	baseSettings[governors].Bool() = false;
+	actualSettings[governors] = baseSettings[governors];
+	const auto governorRules = static_cast<size_t>(EGameSettings::TOWNS_GOVERNOR_RULES);
+	baseSettings[governorRules].Struct();
+	actualSettings[governorRules] = baseSettings[governorRules];
 }
 GameSettings::~GameSettings() = default;
 
@@ -171,6 +181,9 @@ const std::vector<GameSettings::SettingOption> GameSettings::settingProperties =
 		{EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP,                     "towns",     "buildingsPerTurnCap"                  },
 		{EGameSettings::TOWNS_STARTING_DWELLING_CHANCES,                  "towns",     "startingDwellingChances"              },
 		{EGameSettings::TOWNS_SPELL_RESEARCH,                             "towns",     "spellResearch"                        },
+		{EGameSettings::TOWNS_GOVERNOR_RULES,                             "towns",     "governorRules"                        },
+		{EGameSettings::TOWNS_GOVERNORS,                                  "towns",     "governors"                            },
+		{EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC,                      "towns",     "governorResearchPoc"                  },
 		{EGameSettings::TOWNS_SPELL_RESEARCH_COST,                        "towns",     "spellResearchCost"                    },
 		{EGameSettings::TOWNS_SPELL_RESEARCH_PER_DAY,                     "towns",     "spellResearchPerDay"                  },
 		{EGameSettings::TOWNS_SPELL_RESEARCH_COST_MULTIPLIER_PER_RESEARCH, "towns",     "spellResearchCostMultiplierPerResearch" },
@@ -203,6 +216,7 @@ void GameSettings::loadBase(const JsonNode & input)
 		return;
 	}
 	JsonUtils::validate(input, "vcmi:gameSettings", input.getModScope());
+	validateGovernorOverrides(input, true);
 	validatePilotPerkMerge(baseSettings[static_cast<size_t>(EGameSettings::HEROES_NEW_HORIZONS_PERKS)], input["heroes"]["newHorizonsPerks"]);
 	validateOrdinaryHeroRuleMerge(baseSettings[static_cast<size_t>(EGameSettings::HEROES_NEW_HORIZONS)],
 		input["heroes"]["newHorizons"]);
@@ -256,6 +270,31 @@ void GameSettings::validateCombatScalarSerialization(bool finalLuckSupported, bo
 	validateCombatScalarOverrides(getAllOverrides(), finalLuckSupported, moraleSupported);
 }
 
+void GameSettings::validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported)
+{
+	const auto & towns = input["towns"];
+	if(towns.isStruct() && towns.Struct().contains("governorRules"))
+		governors::validateRules(towns["governorRules"], supported, tracksSupported);
+	if(!towns.isStruct() || !towns.Struct().contains("governors"))
+		return;
+	const auto & value = towns["governors"];
+	if(!value.isBool() || (!supported && value.Bool()))
+		throw std::runtime_error("Governors require a boolean capture and save format 1183");
+}
+
+void GameSettings::validateGovernorResearchOverrides(const JsonNode & input, bool supported)
+{
+	const auto & towns = input["towns"];
+	if(towns.isStruct() && towns.Struct().contains("governorResearchPoc"))
+	{
+		const auto & value = towns["governorResearchPoc"];
+		if(!value.isBool())
+			throw std::runtime_error("Saved governor research profile must be boolean");
+		if(value.Bool() && !supported)
+			throw std::runtime_error("Governor research requires its supported save format");
+	}
+}
+
 void GameSettings::loadSavedOverrides(const JsonNode & input)
 {
 	JsonNode saved = input;
@@ -273,6 +312,12 @@ void GameSettings::loadSavedOverrides(const JsonNode & input)
 		saved["creatures"][newHorizonsRecruitmentGrowth::SETTING_KEY].Integer() = 100;
 	if(!saved["creatures"].Struct().contains(newHorizonsNeutralArmies::calibration::SETTING_KEY))
 		saved["creatures"][newHorizonsNeutralArmies::calibration::SETTING_KEY] = newHorizonsNeutralArmies::calibration::disabledSnapshot();
+	if(!saved["towns"].Struct().contains("governorResearchPoc"))
+		saved["towns"]["governorResearchPoc"].Bool() = false;
+	if(!saved["towns"].Struct().contains("governors"))
+		saved["towns"]["governors"].Bool() = false;
+	if(!saved["towns"].Struct().contains("governorRules"))
+		saved["towns"]["governorRules"].Struct();
 	loadOverrides(saved);
 }
 
@@ -295,6 +340,8 @@ void GameSettings::loadOverrides(const JsonNode & input)
 	validateCombatScalarOverrides(input, true, true);
 	newHorizonsNeutralArmies::validateOverrides(input, true);
 	newHorizonsRecruitmentGrowth::validateOverrides(input, true);
+	validateGovernorResearchOverrides(input, true);
+	validateGovernorOverrides(input, true);
 	newHorizonsNeutralArmies::calibration::validate(input["creatures"][newHorizonsNeutralArmies::calibration::SETTING_KEY]);
 	for(const auto & option : settingProperties)
 	{
@@ -339,6 +386,10 @@ void GameSettings::addOverride(EGameSettings option, const JsonNode & input)
 		scalar["creatures"][newHorizonsRecruitmentGrowth::SETTING_KEY] = input;
 		newHorizonsRecruitmentGrowth::validateOverrides(scalar, true);
 	}
+	if((option == EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC || option == EGameSettings::TOWNS_GOVERNORS) && !input.isBool())
+		throw std::runtime_error("Governor research profile must be boolean");
+	if(option == EGameSettings::TOWNS_GOVERNOR_RULES)
+		governors::validateRules(input, true);
 	size_t index = static_cast<size_t>(option);
 
 	overridenSettings[index] = input;
@@ -355,7 +406,7 @@ void GameSettings::addOverride(EGameSettings option, const JsonNode & input)
 		heroCommandsOverridePresent = true;
 		actualSettings[index] = input;
 	}
-	else if(option == EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION)
+	else if(option == EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION || option == EGameSettings::TOWNS_GOVERNOR_RULES)
 		actualSettings[index] = input; // Captured absence/disabled must not inherit new installed defaults.
 	else
 	{

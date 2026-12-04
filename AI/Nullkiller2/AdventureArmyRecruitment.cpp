@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "AIGateway.h"
+#include "GovernorRecruitmentAI.h"
 #include "AIUtility.h"
 #include "Helpers/ArmyFormation.h"
 #include "Helpers/RecruitmentRowPlan.h"
@@ -81,7 +82,12 @@ void AIGateway::recruitCreatures(const CGDwelling * dwelling, const CArmedInstan
 		if(count > 0) cc->recruitCreatures(dwelling, recruiter, creature, count, static_cast<int>(i), portalTownId);
 	}
 	if(portalTownId == ObjectInstanceID::NONE)
-		if(const auto * town = dynamic_cast<const CGTownInstance *>(dwelling)) recruitPortalCreatures(town, recruiter);
+		if(const auto * town = dynamic_cast<const CGTownInstance *>(dwelling))
+		{
+			for(const auto * source : governedRecruitmentDwellings(*this, *town))
+				recruitCreatures(source, recruiter, town->id);
+			recruitPortalCreatures(town, recruiter);
+		}
 }
 
 uint64_t externalMusterArmyReward(const Nullkiller * ai, const CGHeroInstance * hero, const CGDwelling * dwelling)

@@ -62,6 +62,8 @@ public:
 		newHorizonsHeroes::validateCommandOverrides(overrides, supported, leadershipSupported, fourOfferSupported, estatesSupported);
 	}
 	static void validateCombatScalarOverrides(const JsonNode & input, bool finalLuckSupported, bool moraleSupported);
+	static void validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported = true);
+	static void validateGovernorResearchOverrides(const JsonNode & input, bool supported);
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
 	void validateProtectedAdventureMobilitySerialization(bool supported) const
 	{
@@ -424,6 +426,9 @@ public:
 		if (h.saving)
 		{
 			JsonNode overrides = getAllOverrides();
+			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateWrite(h, overrides);
 			h & overrides;
 		}
@@ -431,6 +436,9 @@ public:
 		{
 			JsonNode overrides;
 			h & overrides;
+			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateRead(h, overrides);
 			loadSavedOverrides(overrides);
 		}

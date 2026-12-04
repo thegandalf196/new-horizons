@@ -4,6 +4,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/networkPacks/CaravanPacks.h"
+#include "../../lib/network/NetworkContextOperations.h"
 #include "../../lib/serializer/GameConnection.h"
 #include "../../server/CGameHandler.h"
 #include "../../server/CVCMIServer.h"
@@ -44,7 +45,7 @@ protected:
 	void drainReceiver()
 	{
 		clientNetwork->getContext().restart();
-		clientNetwork->getContext().poll();
+		networkContextOperations::poll(clientNetwork->getContext());
 		EXPECT_FALSE(clientNetwork->getContext().stopped());
 	}
 
@@ -78,7 +79,7 @@ protected:
 			catch(...) { failure = std::current_exception(); }
 		});
 		context.restart();
-		context.poll();
+		networkContextOperations::poll(context);
 		if(failure) std::rethrow_exception(failure);
 	}
 	void TearDown() override
@@ -98,21 +99,44 @@ TEST_F(CaravanPublicationTest, RejectedAuthorityReceiptDoesNotRecordReplayOrMuta
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	CaravanUpdate invalid;
 	const auto nextId = gameState()->nextCaravanId;
-	try
+	bool rejected = false;
+	onAuthority([&]
 	{
-		onAuthority([&] { authority->applyPack(invalid); });
-		FAIL() << "Empty caravan receipt was accepted";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Invalid or disabled caravan transaction");
-	}
+		try
+		{
+			authority->applyPack(invalid);
+			ADD_FAILURE() << "Empty caravan receipt was accepted";
+		}
+		catch(const std::runtime_error & error)
+		{
+			rejected = true;
+			EXPECT_STREQ(error.what(), "Invalid or disabled caravan transaction");
+		}
+	});
+	EXPECT_TRUE(rejected);
 	drainReceiver();
 	EXPECT_EQ(deliveredFrames, 0);
 	EXPECT_TRUE(receivedUpdates.empty());
 	EXPECT_EQ(gameState()->nextCaravanId, nextId);
 	EXPECT_TRUE(gameState()->caravans.empty());
 	EXPECT_TRUE(gameState()->replayLog.getChapters().empty());
+}
+
+TEST_F(CaravanPublicationTest, AffinityMatchesOnlyThePolledContextAndEndsWhenPollingReturns)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	auto & context = authority->getNetworkHandler().getContext();
+	NetworkContext unrelated;
+	EXPECT_FALSE(networkContextOperations::isRunningInThisThread(context));
+	bool entered = false;
+	onAuthority([&]
+	{
+		entered = true;
+		EXPECT_TRUE(networkContextOperations::isRunningInThisThread(context));
+		EXPECT_FALSE(networkContextOperations::isRunningInThisThread(unrelated));
+	});
+	EXPECT_TRUE(entered);
+	EXPECT_FALSE(networkContextOperations::isRunningInThisThread(context));
 }
 
 TEST_F(CaravanPublicationTest, AcceptedCommandAppliesAndRecordsExactlyOnce)

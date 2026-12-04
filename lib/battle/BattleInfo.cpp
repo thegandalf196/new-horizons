@@ -22,6 +22,7 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "../mapObjects/GovernorProjects.h"
 #include "BattleEntryEffects.h"
 #include "NewHorizonsSerpentsEmbrace.h"
 #include "NewHorizonsParalyzingGaze.h"
@@ -822,9 +823,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 			currentBattle->si.wallState[EWallPart::BOTTOM_TOWER] = static_cast<EWallState>(fortification.lowerTowerHealth);
 
 		if(canonicalSiege)
-			for(const auto & [part, state] : currentBattle->si.wallState)
-				if(state != EWallState::NONE)
-					currentBattle->si.structuralHP[part] = SiegeInfo::maximumStructuralHP(part);
+			currentBattle->si.initializeStructuralHP(newHorizonsGovernors::fortificationHitPointsBonus(*town));
 	}
 
 	//randomize obstacles
@@ -1293,27 +1292,6 @@ const CGTownInstance * BattleInfo::getDefendedTown() const
 	return nullptr;
 }
 
-EWallState BattleInfo::getWallState(EWallPart partOfWall) const
-{
-	if(si.canonicalStructuralHP)
-		if(const auto it = si.structuralHP.find(partOfWall); it != si.structuralHP.end())
-		{
-			if(it->second == SiegeInfo::maximumStructuralHP(partOfWall))
-				return si.wallState.at(partOfWall); // preserve full-strength REINFORCED visuals
-			return SiegeInfo::stateFromStructuralHP(partOfWall, it->second);
-		}
-	return si.wallState.at(partOfWall);
-}
-
-int32_t BattleInfo::getWallStructuralHP(EWallPart partOfWall) const
-{
-	if(!si.canonicalStructuralHP)
-		return 0;
-	if(const auto it = si.structuralHP.find(partOfWall); it != si.structuralHP.end())
-		return it->second;
-	return 0;
-}
-
 EGateState BattleInfo::getGateState() const
 {
 	return si.gateState;
@@ -1737,21 +1715,6 @@ void BattleInfo::exchangeBattleEffects(const battle::BattleEffectExchange & exch
 uint32_t BattleInfo::nextUnitId() const
 {
 	return battle::nextUnitAdditionId(stacks.size(), heroCommandRules);
-}
-
-void BattleInfo::setWallState(EWallPart partOfWall, EWallState state)
-{
-	si.wallState[partOfWall] = state;
-	if(si.canonicalStructuralHP && state == EWallState::DESTROYED)
-		si.structuralHP[partOfWall] = 0;
-}
-
-void BattleInfo::setWallStructuralHP(EWallPart partOfWall, int32_t hp)
-{
-	if(!si.canonicalStructuralHP)
-		return;
-	si.structuralHP[partOfWall] = std::clamp(hp, 0, SiegeInfo::maximumStructuralHP(partOfWall));
-	si.wallState[partOfWall] = SiegeInfo::stateFromStructuralHP(partOfWall, si.structuralHP[partOfWall]);
 }
 
 void BattleInfo::addObstacle(const ObstacleChanges & changes)

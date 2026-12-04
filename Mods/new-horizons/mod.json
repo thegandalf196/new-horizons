@@ -8197,24 +8197,24 @@
 						"description": "Increase Siege and improve your Ballista, Catapult and town towers.",
 						"ranks": {
 							"basic": {
-								"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.",
+								"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to fortification projects at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult."
+									"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to fortification projects at each eligible dawn.}"
 								}
 							},
 							"advanced": {
-								"description": "+40 Siege total.",
+								"description": "+40 Siege total.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to fortification projects at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "+40 Siege total."
+									"description": "+40 Siege total.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to fortification projects at each eligible dawn.}"
 								}
 							},
 							"expert": {
-								"description": "+60 Siege total.",
+								"description": "+60 Siege total.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to fortification projects at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "+60 Siege total."
+									"description": "+60 Siege total.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to fortification projects at each eligible dawn.}"
 								}
 							}
 						},
@@ -8517,24 +8517,24 @@
 						"description": "Improve troop recruitment, training and replenishment.",
 						"ranks": {
 							"basic": {
-								"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.",
+								"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool."
+									"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}"
 								}
 							},
 							"advanced": {
-								"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.",
+								"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to dwelling development at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling."
+									"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to dwelling development at each eligible dawn.}"
 								}
 							},
 							"expert": {
-								"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.",
+								"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to dwelling development at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool."
+									"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to dwelling development at each eligible dawn.}"
 								}
 							}
 						},
@@ -8553,10 +8553,10 @@
 								"id": "new-horizons:recruitment.externalRecruiter",
 								"name": "External Recruiter",
 								"requires": "basic",
-								"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there.",
+								"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there."
+									"description": "The hero may spend the weekly Muster use at an owned external Core dwelling instead of a town, adding 2 Core recruits there.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}"
 								}
 							},
 							{
@@ -9009,26 +9009,26 @@
 						"description": "Strengthen Light spells and unlock higher-level healing, blessings, protection and purification.",
 						"ranks": {
 							"basic": {
-								"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Light spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"advanced": {
-								"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Light spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"expert": {
-								"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Light spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							}
@@ -9156,26 +9156,26 @@
 						"description": "Strengthen Shadow spells and unlock higher-level curses, life stealing and reanimation.",
 						"ranks": {
 							"basic": {
-								"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Shadow spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"advanced": {
-								"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Shadow spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"expert": {
-								"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Shadow spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							}
@@ -9291,26 +9291,26 @@
 						"description": "Strengthen Nature spells and unlock higher-level regeneration, plants, poison and elemental magic.",
 						"ranks": {
 							"basic": {
-								"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Nature spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"advanced": {
-								"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Nature spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"expert": {
-								"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Nature spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							}
@@ -9426,26 +9426,26 @@
 						"description": "Strengthen Havoc spells and unlock higher-level fire, frost, lightning and destructive magic.",
 						"ranks": {
 							"basic": {
-								"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Havoc spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"advanced": {
-								"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Havoc spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"expert": {
-								"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Havoc spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							}
@@ -9562,26 +9562,26 @@
 						"description": "Strengthen Sorcery spells and unlock higher-level dispelling, teleportation, illusions and control of time.",
 						"ranks": {
 							"basic": {
-								"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Sorcery spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"advanced": {
-								"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Sorcery spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"expert": {
-								"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Sorcery spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							}
@@ -9697,26 +9697,26 @@
 						"description": "Strengthen Chaos spells and unlock higher-level spells that alter luck, minds, forms and magical effects.",
 						"ranks": {
 							"basic": {
-								"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Chaos spells up to Level 3 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 15%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"advanced": {
-								"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Chaos spells up to Level 4 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 30%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							},
 							"expert": {
-								"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+								"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 								"effect": {
 									"status": "active",
-									"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank."
+									"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}"
 								},
 								"details": "Learn Chaos spells up to Level 5 through ordinary learning. Where a spell uses School rank, strengthen the part of its effect determined by Spell Power by 45%; fixed values are unchanged.\n\nA combat spell already inscribed in your spellbook can still be cast at any School rank."
 							}
@@ -10546,24 +10546,24 @@
 						"description": "Develop your kingdom through income, resource rewards, mines, markets and town management.",
 						"ranks": {
 							"basic": {
-								"description": "The kingdom receives +125 Gold per day while the hero is active.",
+								"description": "The kingdom receives +125 Gold per day while the hero is active.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "The kingdom receives +125 Gold per day while the hero is active."
+									"description": "The kingdom receives +125 Gold per day while the hero is active.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}"
 								}
 							},
 							"advanced": {
-								"description": "Daily income from Estates increases to +250 Gold.",
+								"description": "Daily income from Estates increases to +250 Gold.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "Daily income from Estates increases to +250 Gold."
+									"description": "Daily income from Estates increases to +250 Gold.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}"
 								}
 							},
 							"expert": {
-								"description": "Daily income from Estates increases to +500 Gold.",
+								"description": "Daily income from Estates increases to +500 Gold.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "Daily income from Estates increases to +500 Gold."
+									"description": "Daily income from Estates increases to +500 Gold.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}"
 								}
 							}
 						},
@@ -10616,10 +10616,10 @@
 								"id": "new-horizons:estates.stewardship",
 								"name": "Stewardship",
 								"requires": "advanced",
-								"description": "As a steward, this hero adds 1,000 Gold daily to the town instead of 500.",
+								"description": "As a steward, this hero adds 1,000 Gold daily to the town instead of 500.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}",
 								"effect": {
 									"status": "active",
-									"description": "As a steward, this hero adds 1,000 Gold daily to the town instead of 500."
+									"description": "As a steward, this hero adds 1,000 Gold daily to the town instead of 500.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}"
 								},
 								"details": "Any hero may be appointed remotely as steward of one owned town for 500 additional Gold through normal daily production; this hero adds 1,000 instead. One hero may administer one town, and each town may have one steward. The hero may continue adventuring. Reassignment grants no immediate income. Capture, hero loss or loss of control ends the assignment."
 							},
@@ -10689,24 +10689,24 @@
 						"description": "Increase experience gains and improve learning and teaching.",
 						"ranks": {
 							"basic": {
-								"description": "Experience gained by the hero increases by 10%.",
+								"description": "Experience gained by the hero increases by 10%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 								"effect": {
 									"status": "active",
-									"description": "Experience gained by the hero increases by 10%."
+									"description": "Experience gained by the hero increases by 10%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}"
 								}
 							},
 							"advanced": {
-								"description": "Experience gained increases by 20%.",
+								"description": "Experience gained increases by 20%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 								"effect": {
 									"status": "active",
-									"description": "Experience gained increases by 20%."
+									"description": "Experience gained increases by 20%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}"
 								}
 							},
 							"expert": {
-								"description": "Experience gained increases by 30%.",
+								"description": "Experience gained increases by 30%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 								"effect": {
 									"status": "active",
-									"description": "Experience gained increases by 30%."
+									"description": "Experience gained increases by 30%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}"
 								}
 							}
 						},
@@ -10715,10 +10715,10 @@
 								"id": "new-horizons:learning.scholar",
 								"name": "Scholar",
 								"requires": "basic",
-								"description": "Meeting allied heroes teach each other all eligible unknown spells.",
+								"description": "Meeting allied heroes teach each other all eligible unknown spells.\n\n{yellowBold|Governor:} {white|Adds 20% of base work to spell research at each eligible dawn.}",
 								"effect": {
 									"status": "active",
-									"description": "Meeting allied heroes teach each other all eligible unknown spells."
+									"description": "Meeting allied heroes teach each other all eligible unknown spells.\n\n{yellowBold|Governor:} {white|Adds 20% of base work to spell research at each eligible dawn.}"
 								},
 								"details": "When two allied heroes meet and either has Scholar, each teaches the other every permanently known spell the recipient does not know and can legally learn. Apply ordinary School, map and spell-learning restrictions. There is no one-spell limit or weekly hero-pair limit."
 							},
@@ -12911,7 +12911,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.",
+				"description": "+20 Siege. Grants direct control over the hero's Ballista and Catapult.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to fortification projects at each eligible dawn.}",
 				"images": {
 					"small": "SECSK32:0:33",
 					"medium": "SECSKILL:0:33",
@@ -12927,7 +12927,7 @@
 				}
 			},
 			"advanced": {
-				"description": "+40 Siege total.",
+				"description": "+40 Siege total.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to fortification projects at each eligible dawn.}",
 				"images": {
 					"small": "SECSK32:0:34",
 					"medium": "SECSKILL:0:34",
@@ -12943,7 +12943,7 @@
 				}
 			},
 			"expert": {
-				"description": "+60 Siege total.",
+				"description": "+60 Siege total.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to fortification projects at each eligible dawn.}",
 				"images": {
 					"small": "SECSK32:0:35",
 					"medium": "SECSKILL:0:35",
@@ -13029,7 +13029,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.",
+				"description": "Muster once per week in a friendly town: add 2 Core creatures to one Core dwelling's recruitment pool.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to dwelling development at each eligible dawn.}",
 				"images": {
 					"small": "NH_recruitment_rankart_v2_basic_small.png",
 					"medium": "NH_recruitment_rankart_v2_basic_medium.png",
@@ -13045,7 +13045,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.",
+				"description": "Muster once per week: add either 4 Core creatures to one Core dwelling or 1 Elite creature to one Elite dwelling.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to dwelling development at each eligible dawn.}",
 				"images": {
 					"small": "NH_recruitment_rankart_v2_advanced_small.png",
 					"medium": "NH_recruitment_rankart_v2_advanced_medium.png",
@@ -13061,7 +13061,7 @@
 				}
 			},
 			"expert": {
-				"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.",
+				"description": "Muster once per week: add either 6 Core creatures, 2 Elite creatures, or 1 Champion creature to one corresponding dwelling pool.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to dwelling development at each eligible dawn.}",
 				"images": {
 					"small": "NH_recruitment_rankart_v2_expert_small.png",
 					"medium": "NH_recruitment_rankart_v2_expert_medium.png",
@@ -13188,7 +13188,7 @@
 				"magic": 6
 			},
 			"basic": {
-				"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Light spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_lightMagic_basic_small.png",
 					"medium": "NH_lightMagic_basic_medium.png",
@@ -13205,7 +13205,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Light spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_lightMagic_advanced_small.png",
 					"medium": "NH_lightMagic_advanced_medium.png",
@@ -13222,7 +13222,7 @@
 				}
 			},
 			"expert": {
-				"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Light spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Light spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_lightMagic_expert_small.png",
 					"medium": "NH_lightMagic_expert_medium.png",
@@ -13250,7 +13250,7 @@
 				"magic": 6
 			},
 			"basic": {
-				"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Shadow spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_shadowMagic_basic_small.png",
 					"medium": "NH_shadowMagic_basic_medium.png",
@@ -13267,7 +13267,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Shadow spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_shadowMagic_advanced_small.png",
 					"medium": "NH_shadowMagic_advanced_medium.png",
@@ -13284,7 +13284,7 @@
 				}
 			},
 			"expert": {
-				"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Shadow spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Shadow spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_shadowMagic_expert_small.png",
 					"medium": "NH_shadowMagic_expert_medium.png",
@@ -13312,7 +13312,7 @@
 				"magic": 6
 			},
 			"basic": {
-				"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Nature spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_natureMagic_basic_small.png",
 					"medium": "NH_natureMagic_basic_medium.png",
@@ -13329,7 +13329,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Nature spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_natureMagic_advanced_small.png",
 					"medium": "NH_natureMagic_advanced_medium.png",
@@ -13346,7 +13346,7 @@
 				}
 			},
 			"expert": {
-				"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Nature spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Nature spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_natureMagic_expert_small.png",
 					"medium": "NH_natureMagic_expert_medium.png",
@@ -13374,7 +13374,7 @@
 				"magic": 6
 			},
 			"basic": {
-				"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Havoc spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_havocMagic_basic_small.png",
 					"medium": "NH_havocMagic_basic_medium.png",
@@ -13391,7 +13391,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Havoc spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_havocMagic_advanced_small.png",
 					"medium": "NH_havocMagic_advanced_medium.png",
@@ -13408,7 +13408,7 @@
 				}
 			},
 			"expert": {
-				"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Havoc spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Havoc spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_havocMagic_expert_small.png",
 					"medium": "NH_havocMagic_expert_medium.png",
@@ -13436,7 +13436,7 @@
 				"magic": 6
 			},
 			"basic": {
-				"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Sorcery spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_sorceryMagic_basic_small.png",
 					"medium": "NH_sorceryMagic_basic_medium.png",
@@ -13453,7 +13453,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Sorcery spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_sorceryMagic_advanced_small.png",
 					"medium": "NH_sorceryMagic_advanced_medium.png",
@@ -13470,7 +13470,7 @@
 				}
 			},
 			"expert": {
-				"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Sorcery spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Sorcery spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_sorceryMagic_expert_small.png",
 					"medium": "NH_sorceryMagic_expert_medium.png",
@@ -13498,7 +13498,7 @@
 				"magic": 6
 			},
 			"basic": {
-				"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Chaos spells up to Level 3 and increase their Spell Power contribution by 15%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_chaosMagic_basic_small.png",
 					"medium": "NH_chaosMagic_basic_medium.png",
@@ -13515,7 +13515,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Chaos spells up to Level 4 and increase their Spell Power contribution by 30%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_chaosMagic_advanced_small.png",
 					"medium": "NH_chaosMagic_advanced_medium.png",
@@ -13532,7 +13532,7 @@
 				}
 			},
 			"expert": {
-				"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.",
+				"description": "Learn Chaos spells up to Level 5 and increase their Spell Power contribution by 45%; inscribed combat spells remain castable at any rank.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to research of Chaos spells at each eligible dawn. For spells in several schools, use the highest matching school rank.}",
 				"images": {
 					"small": "NH_chaosMagic_expert_small.png",
 					"medium": "NH_chaosMagic_expert_medium.png",
@@ -13876,7 +13876,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "The kingdom receives +125 Gold per day while the hero is active.",
+				"description": "The kingdom receives +125 Gold per day while the hero is active.\n\n{yellowBold|Governor:} {white|Adds 15% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 				"images": {
 					"small": "SECSK32:0:42",
 					"medium": "SECSKILL:0:42",
@@ -13893,7 +13893,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Daily income from Estates increases to +250 Gold.",
+				"description": "Daily income from Estates increases to +250 Gold.\n\n{yellowBold|Governor:} {white|Adds 30% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 				"images": {
 					"small": "SECSK32:0:43",
 					"medium": "SECSKILL:0:43",
@@ -13910,7 +13910,7 @@
 				}
 			},
 			"expert": {
-				"description": "Daily income from Estates increases to +500 Gold.",
+				"description": "Daily income from Estates increases to +500 Gold.\n\n{yellowBold|Governor:} {white|Adds 45% of base work to mine development, hiring mine guards, and jurisdiction expansion at each eligible dawn.}",
 				"images": {
 					"small": "SECSK32:0:44",
 					"medium": "SECSKILL:0:44",
@@ -13938,7 +13938,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Experience gained by the hero increases by 10%.",
+				"description": "Experience gained by the hero increases by 10%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 				"images": {
 					"small": "SECSK32:0:66",
 					"medium": "SECSKILL:0:66",
@@ -13954,7 +13954,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Experience gained increases by 20%.",
+				"description": "Experience gained increases by 20%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 				"images": {
 					"small": "SECSK32:0:67",
 					"medium": "SECSKILL:0:67",
@@ -13970,7 +13970,7 @@
 				}
 			},
 			"expert": {
-				"description": "Experience gained increases by 30%.",
+				"description": "Experience gained increases by 30%.\n\n{yellowBold|Governor:} {white|Learning's experience bonus also increases administrative XP earned on eligible dawns.}",
 				"images": {
 					"small": "SECSK32:0:68",
 					"medium": "SECSKILL:0:68",
@@ -15279,8 +15279,12 @@
 		"new-horizons.economy.stewardship.help": "Each Stewardship holder who ends the day visiting or garrisoned in this owned town contributes +250 Gold on the next day. Two distinct holders contribute +500. This preview uses current residents; moving them before the day ends changes the next day's income.",
 		"new-horizons.economy.stewardship.lordOfTheCrypts": "Lord of the Crypts (steward)",
 		"new-horizons.economy.stewardship.endTurnReminder": "%s has no steward, and %s is free to be one. End the turn anyway?",
+		"new-horizons.governors.reminder.away": "%s is away from %s. Service Experience and governor benefits pause at dawn. End the turn anyway?",
+		"new-horizons.governors.reminder.project": "%s is away from %s. Spell research, service Experience, and governor benefits pause at dawn. End the turn anyway?",
 		"new-horizons.economy.stewardship.reminderOption.hover": "Steward reminder",
-		"new-horizons.economy.stewardship.reminderOption.help": "{Steward reminder}\n\nWhen ending the turn, warn if an owned town has no steward while one of your heroes stewards no town.",
+		"new-horizons.economy.stewardship.reminderOption.help": "{Steward reminder}\n\nAt the end of your turn, warn when a governor is away or when an eligible steward can fill a vacant assignment.",
+		"new-horizons.governors.jurisdictionOption.hover": "Town jurisdiction",
+		"new-horizons.governors.jurisdictionOption.help": "{Town jurisdiction}\n\nShow the selected town's jurisdiction in your player color, including water, blocked terrain and fog. Shift+J toggles the same setting.",
 		"new-horizons.bank.pendingCreatures": "Troops remaining. Visit to collect:",
 		"new-horizons.economy.mercenaryCompany.pending": "Mercenary Company: %d Rogues await room in this mine’s garrison.",
 		"new-horizons.rampart.patroness.collect": "Patroness: the people of %s present their patroness with part of the town's income.",

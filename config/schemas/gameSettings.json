@@ -103,6 +103,329 @@
 				"buildingsPerTurnCap"  :                   { "type" : "number" },
 				"startingDwellingChances" :                { "type" : "array" },
 				"spellResearch" :                          { "type" : "boolean" },
+				"governorRules": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"aiAdministration": { "type": "boolean" },
+						"hallCostPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+						"hallIncomePercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+						"projectTrackVersion": { "type": "integer", "minimum": 2, "maximum": 2 },
+						"interregnumDays": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 365
+						},
+						"maximumExpansions": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 5
+						},
+						"baseWork": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 1000000
+						},
+						"rankBonusPercent": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000
+						},
+						"rateCapPercent": {
+							"type": "integer",
+							"minimum": 100,
+							"maximum": 1000
+						},
+						"attributeCapPercent": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000
+						},
+						"scholarBonusPercent": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000
+						},
+						"externalRecruiterBonusPercent": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000
+						},
+						"dwellingCoreGrowthPerGrade": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
+						},
+						"dwellingEliteGrowthPerGrade": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
+						},
+						"fortHpPerGrade": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
+						},
+						"researchBaseWork": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 1000000
+						},
+						"researchLevelWork": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 1000000
+						},
+						"researchGoldPerLevel": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
+						},
+						"researchRarePerLevel": {
+							"type": "integer",
+							"minimum": 0,
+							"maximum": 1000000
+						},
+						"initialRadii": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 32
+							},
+							"minItems": 4,
+							"maxItems": 4
+						},
+						"hallExperience": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 4,
+							"maxItems": 4
+						},
+						"jurisdictionWork": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 1000000
+							},
+							"minItems": 3,
+							"maxItems": 5
+						},
+						"jurisdictionGold": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 3,
+							"maxItems": 5
+						},
+						"mineWork": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"mineGold": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"mineWood": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"mineOre": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"mineCostMultiplierPercent": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000
+							},
+							"minItems": 7,
+							"maxItems": 7
+						},
+						"mineOutputPerGrade": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 7,
+							"maxItems": 7
+						},
+						"dwellingCoreWork": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"dwellingEliteWork": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"dwellingBaseGold": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"dwellingCreatureGoldMultiplier": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"dwellingWood": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"dwellingOre": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"fortWork": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"fortGold": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"fortWood": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						},
+						"guardProgramWork": {
+							"type": "array",
+							"items": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+							"minItems": 5,
+							"maxItems": 5
+						},
+						"guardProgramGold": {
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 5,
+							"maxItems": 5
+						},
+						"guardProgramCapacity": {
+							"type": "array",
+							"items": { "type": "integer", "minimum": 1, "maximum": 100 },
+							"minItems": 5,
+							"maxItems": 5
+						},
+						"researchProgramWork": {
+							"type": "array",
+							"items": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+							"minItems": 5,
+							"maxItems": 5
+						},
+						"researchProgramGold": {
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 5,
+							"maxItems": 5
+						},
+						"researchProgramBonusPercent": {
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 100 },
+							"minItems": 5,
+							"maxItems": 5
+						},
+						"fortOre": {
+							"type": "array",
+							"items": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 1000000
+							},
+							"minItems": 2,
+							"maxItems": 4
+						}
+					}
+				},
+				"governors" :                              { "type" : "boolean" },
+				"governorResearchPoc" :                    { "type" : "boolean" },
 				"spellResearchCost" :                      { "type" : "array" },
 				"spellResearchPerDay" :                    { "type" : "array" },
 				"spellResearchCostMultiplierPerResearch" : { "type" : "array" },

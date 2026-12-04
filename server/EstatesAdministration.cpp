@@ -8,10 +8,18 @@
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/mapObjects/NewHorizonsEstatesPolicy.h"
 #include "../lib/mapObjects/EstatesStewardship.h"
+#include "../lib/mapObjects/GovernorResearch.h"
+#include "../lib/mapObjects/GovernorAppointments.h"
+#include "processors/TurnOrderProcessor.h"
 #include "../lib/networkPacks/EstatesPacks.h"
 
 bool CGameHandler::assignTownSteward(ObjectInstanceID townID, ObjectInstanceID heroID, PlayerColor player)
 {
+	if(newHorizonsGovernors::governorsModeEnabled(gameInfo()) && !turnOrder->isPlayerMakingTurn(player))
+	{
+		complain("Governor appointments require the owner's active turn");
+		return false;
+	}
 	const auto * town = gameInfo().getTown(townID);
 	if(!town || town->getOwner() != player || !player.isValidPlayer())
 	{
@@ -29,6 +37,11 @@ bool CGameHandler::assignTownSteward(ObjectInstanceID townID, ObjectInstanceID h
 		complain("The selected hero is not an eligible active steward");
 		return false;
 	}
+	if(hero && newHorizonsGovernors::enabled(gameInfo()) && !newHorizonsGovernors::canAppoint(*town, *hero))
+	{
+		complain("The governor must be visiting or garrisoned in this town when appointed");
+		return false;
+	}
 	EstatesKingdomChanged update;
 	update.owner = player;
 	update.before = update.after = state->estates;
@@ -37,6 +50,11 @@ bool CGameHandler::assignTownSteward(ObjectInstanceID townID, ObjectInstanceID h
 	{
 		std::erase_if(update.after.stewards, [heroID](const auto & entry) { return entry.second == heroID; });
 		update.after.stewards.emplace(townID, heroID);
+	}
+	if(!newHorizonsGovernors::validAppointmentTransition(*state, update.after))
+	{
+		complain("Dismiss the current governor and wait until the town and hero interregnums end");
+		return false;
 	}
 	update.after.validate();
 	if(update.after != update.before)

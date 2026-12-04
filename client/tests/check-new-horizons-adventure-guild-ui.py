@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = (ROOT / "client/windows/CCastleInterface.h").read_text(encoding="utf-8")
 UI = (ROOT / "client/windows/CCastleInterface.cpp").read_text(encoding="utf-8")
+HOTSPOTS = (ROOT / "client/windows/MageGuildHotspots.cpp").read_text(encoding="utf-8")
 ASSET_GENERATOR = (ROOT / "client/render/AssetGenerator.cpp").read_text(encoding="utf-8")
 VISITORS = (ROOT / "client/ClientNetPackVisitors.h").read_text(encoding="utf-8")
 PACKS = (ROOT / "client/NetPacksClient.cpp").read_text(encoding="utf-8")
@@ -28,26 +29,25 @@ def main() -> None:
     require(ASSET_GENERATOR,
             'addDialogBackground("newHorizonsAdventureGuildBackground.png", Point(640, 440));',
             "registered compact 640-by-440 leather background")
-    require(UI, "class MageGuildExteriorHotspot final : public CPicture", "picture-sized exterior hotspot")
-    require(UI, ": CPicture(image, position.x, position.y)", "hitbox uses the loaded image's native bounds")
-    require(UI, "addUsedEvents(HOVER)", "native picture hover interaction")
-    require(UI, "setRedrawParent(true)", "hover outline redraws the Mage Guild surface")
-    require(UI, "cacheImageSilhouette();", "outline is derived from the loaded image's color-key silhouette")
-    require(UI, "surface->isTransparent(Point(x, y))", "outline scan respects transparent picture pixels")
-    require(UI, "cacheConfiguredArchOutline();", "opaque exterior images use the configured arched opening profile")
-    require(UI, "origin + segment.from,", "cached outline follows the picture's current position")
-    require(UI, "origin + segment.to,", "cached outline follows the picture's current position")
-    require(UI, "cacheHoverOutline();", "silhouette is cached once when the picture hotspot is constructed")
-    hotspot = UI.split("class MageGuildExteriorHotspot final : public CPicture", 1)[1].split(
-        "const CCreature * creatureAtDwellingLevel", 1
+    hotspot = HOTSPOTS.split("class MageGuildExteriorHotspot final : public CPicture", 1)[1].split(
+        "class MageGuildResearchHotspot", 1
     )[0]
+    require(hotspot, ": CPicture(image, position.x, position.y)", "hitbox uses the loaded image's native bounds")
+    require(hotspot, "addUsedEvents(HOVER)", "native picture hover interaction")
+    require(hotspot, "setRedrawParent(true)", "hover outline redraws the Mage Guild surface")
+    require(hotspot, "cacheImageSilhouette();", "outline is derived from the loaded image's color-key silhouette")
+    require(hotspot, "surface->isTransparent(Point(x, y))", "outline scan respects transparent picture pixels")
+    require(hotspot, "cacheConfiguredArchOutline();", "opaque exterior images use the configured arched opening profile")
+    require(hotspot, "origin + segment.from,", "cached outline follows the picture's current position")
+    require(hotspot, "origin + segment.to,", "cached outline follows the picture's current position")
+    require(hotspot, "cacheHoverOutline();", "silhouette is cached once when the picture hotspot is constructed")
     if "drawBorder(Rect::createAround(pos" in hotspot:
         raise AssertionError("Mage Guild hover outline must trace the arched picture silhouette, not its rectangle")
     draw_hover = hotspot.split("void drawHoverBorder", 1)[1].split("public:", 1)[0]
     if "isTransparent" in draw_hover:
         raise AssertionError("image transparency must be scanned only while the hotspot is constructed")
-    require(UI, "addLClickCallback([townId]()", "exterior picture click callback")
-    require(UI, "createAndPushWindow<CMageGuildAdventureSpellWindow>(townId)", "hotspot opens the existing purchase panel")
+    require(hotspot, "addLClickCallback([townId]()", "exterior picture click callback")
+    require(hotspot, "createAndPushWindow<CMageGuildAdventureSpellWindow>(townId)", "hotspot opens the existing purchase panel")
     screen = UI.split("CMageGuildScreen::CMageGuildScreen", 1)[1].split(
         "void CMageGuildScreen::updateSpells", 1
     )[0]

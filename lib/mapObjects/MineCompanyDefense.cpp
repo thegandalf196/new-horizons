@@ -19,20 +19,59 @@ bool CGMine::hasCompanyDefenders() const
 	return isCompanySlot(companyDefenseSlot) && hasStackAtSlot(companyDefenseSlot);
 }
 
-void CGMine::validateCompanyDefenseSerialization(bool supported) const
+void CGMine::validateCompanyDefenseSerialization(bool supported, bool governorSupported) const
 {
 	if(companyDefenseLastWeek < -1 || companyDefenseSlot.getNum() < -1
 		|| (companyDefenseSlot.getNum() != -1 && !companyDefenseSlot.validSlot())
 		|| (companyDefenseSlot.validSlot() && (!companyDefenseOwner.isValidPlayer()
-			|| companyDefenseOwner != getOwner() || companyDefenseLastWeek < 0))
+			|| companyDefenseOwner != getOwner()))
 		|| (companyDefenseOwner != PlayerColor::NEUTRAL && !companyDefenseOwner.isValidPlayer()))
 		throw std::runtime_error("Invalid defensive Mercenary Company provenance");
+	if(companyDefenseSlot.validSlot() && companyDefenseLastWeek < 0 && !governorSupported)
+		throw std::runtime_error("Governor-created mine guards require the Governors format");
 	if(companyDefenseSlot.validSlot() && hasStackAtSlot(companyDefenseSlot)
 		&& getStack(companyDefenseSlot).getCreatureID() != CreatureID(CreatureID::decode("core:rogue")))
 		throw std::runtime_error("Defensive Company provenance must refer to a Rogue stack");
 	if(!supported && (companyDefenseLastWeek != -1 || companyDefenseOwner != PlayerColor::NEUTRAL
 		|| companyDefenseSlot.getNum() != -1))
 		throw std::runtime_error("Defensive Mercenary Company requires revised Estates format");
+}
+
+int CGMine::companyDefenderCount() const
+{
+	return hasCompanyDefenders() ? getStackCount(companyDefenseSlot) : 0;
+}
+
+bool CGMine::canReceiveGovernorGuards() const
+{
+	return getOwner().isValidPlayer() && !isAbandoned()
+		&& (hasCompanyDefenders() || !getFreeSlots().empty());
+}
+
+void CGMine::replenishGovernorGuards(int capacity)
+{
+	validateCompanyDefenseSerialization(true);
+	const int target = capacity;
+	if(target < 1)
+		throw std::runtime_error("Invalid Governor guard capacity");
+	if(companyDefenderCount() >= target)
+		return; // Independent weekly Company growth may already have met the paid target.
+	if(!canReceiveGovernorGuards())
+		throw std::runtime_error("Governor guards require a protected or free mine army slot");
+	if(hasCompanyDefenders())
+		setStackCount(companyDefenseSlot, target);
+	else
+	{
+		const auto free = getFreeSlots();
+		const SlotID slot = isCompanySlot(companyDefenseSlot) && !hasStackAtSlot(companyDefenseSlot)
+			? companyDefenseSlot : free.front();
+		const CreatureID rogue(CreatureID::decode("core:rogue"));
+		if(!rogue.toCreature() || !setCreature(slot, rogue, target))
+			throw std::runtime_error("Validated Governor guard insertion failed");
+		companyDefenseOwner = getOwner();
+		companyDefenseSlot = slot;
+	}
+	// Keep the weekly receipt untouched: a project is not a weekly Company grant.
 }
 
 void CGMine::grantWeeklyCompanyDefenders(IGameEventCallback & events, int32_t week, int32_t level) const

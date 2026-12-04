@@ -222,6 +222,7 @@ set(lib_MAIN_SRCS
 	battle/HeroCommandCoefficientMath.cpp
 	battle/HeroCommandCoefficientQueries.cpp
 	battle/BattleInfo.cpp
+	battle/BattleFortifications.cpp
 	battle/BattleOrderPresence.cpp
 	battle/AttackBaseDamageRoll.cpp
 	battle/BattleDamageSampling.cpp
@@ -834,6 +835,7 @@ set(lib_MAIN_SRCS
 	gameState/CGameStateCampaign.cpp
 	gameState/AcceptedHeroSpellHistory.cpp
 	gameState/GameStatePackVisitor.cpp
+	gameState/TownStructurePacks.cpp
 	gameState/GameStateObjectRemoval.cpp
 	gameState/NewHorizonsDailySpellPoints.cpp
 	gameState/GameStateDemonicGating.cpp
@@ -893,8 +895,29 @@ set(lib_MAIN_SRCS
 	mapObjects/NewHorizonsEstatesPolicy.cpp
 	mapObjects/EstatesRecruitmentQuote.cpp
 	mapObjects/EstatesStewardship.cpp
+	mapObjects/GovernorResearch.cpp
+	mapObjects/GovernorAppointments.cpp
+	mapObjects/GovernorProjectRates.cpp
+	mapObjects/GovernorProjects.cpp
+	mapObjects/GovernorProjectQuotes.cpp
+	mapObjects/GovernorProjectRanks.cpp
+	mapObjects/GovernorProjectState.cpp
+	mapObjects/GovernorTerrainEconomy.cpp
+	mapObjects/GovernorLandUse.cpp
+	mapObjects/GovernorFactionProjects.cpp
+	mapObjects/GovernorFactionFocus.cpp
+	mapObjects/HouseOfWisdomStock.cpp
+	mapObjects/TownRecruitmentGrowth.cpp
+	callback/GovernorJurisdictionCallback.cpp
+	callback/TownAdministration.cpp
+	mapping/GovernorRules.cpp
+	mapping/GovernorJurisdiction.cpp
+	mapping/GovernorResearchSerialization.cpp
+	mapping/GovernorAdministrationState.cpp
 	mapObjects/EstatesArtifactQuote.cpp
 	networkPacks/EstatesPacks.cpp
+	networkPacks/GovernorResearchPacks.cpp
+	networkPacks/GovernorProjectPacks.cpp
 	gameState/EstatesPacks.cpp
 	networkPacks/NecropolisSpecialtyPacks.cpp
 	networkPacks/CartStoresPacks.cpp
@@ -903,12 +926,17 @@ set(lib_MAIN_SRCS
 	gameState/NecropolisSpecialtyPacks.cpp
 	gameState/AcademySpecialtyPacks.cpp
 	caravan/Caravan.cpp
+	caravan/GovernorCaravanProjects.cpp
 	caravan/CaravanDelivery.cpp
 	caravan/PreparedCaravanArmy.cpp
 	callback/CaravanCallback.cpp
 	gameState/CaravanPacks.cpp
 	gameState/CaravanState.cpp
 	networkPacks/CaravanPacks.cpp
+	gameState/GovernorResearchPacks.cpp
+	gameState/GovernorProjectPacks.cpp
+	callback/GovernorAdministrationCallback.cpp
+	gameState/ObjectPropertyPacks.cpp
 	mapObjects/TownCapitol.cpp
 	mapObjects/NewHorizonsFourOfferLevelUp.cpp
 	gameState/EstatesState.cpp
@@ -972,6 +1000,7 @@ set(lib_MAIN_SRCS
 	mapping/MapFormatH3M.cpp
 	mapping/MapReaderH3M.cpp
 	mapping/MapFormatJson.cpp
+	mapping/MapHeaderJson.cpp
 	mapping/MapFormatSettings.cpp
 	mapping/ObstacleProxy.cpp
 
@@ -1301,6 +1330,7 @@ set(lib_HEADERS
 
 	network/InitializationProfile.h
 	network/NetworkConnection.h
+	network/NetworkContextOperations.h
 	network/NetworkWriteAllocation.h
 	network/NetworkWriteFailureInfo.h
 	network/PreparedNetworkBatch.h
@@ -1950,6 +1980,26 @@ set(lib_MAIN_HEADERS
 	mapObjects/NewHorizonsEstatesPolicy.h
 	mapObjects/EstatesRecruitmentQuote.h
 	mapObjects/EstatesStewardship.h
+	mapObjects/GovernorResearch.h
+	mapping/GovernorRules.h
+	mapping/GovernorJurisdiction.h
+	mapObjects/GovernorResearchState.h
+	mapObjects/GovernorAppointments.h
+	mapObjects/GovernorProjectBalance.h
+	mapObjects/GovernorProjectState.h
+	mapObjects/GovernorProjects.h
+	mapObjects/GovernorProjectQuotes.h
+	mapObjects/GovernorProjectRanks.h
+	mapObjects/TownIncomeBreakdown.h
+	mapObjects/GovernorHallEconomy.h
+	mapObjects/GovernorTerrainEconomy.h
+	mapObjects/GovernorLandUse.h
+	mapObjects/GovernorFactionProjects.h
+	mapObjects/GovernorFactionFocus.h
+	mapObjects/GovernorProjectFocus.h
+	mapObjects/HouseOfWisdomStock.h
+	mapping/GovernorAdministrationState.h
+	gameState/GovernorInterregnum.h
 	mapObjects/EstatesArtifactQuote.h
 	networkPacks/EstatesPacks.h
 	networkPacks/NecropolisSpecialtyPacks.h
@@ -1957,8 +2007,11 @@ set(lib_MAIN_HEADERS
 	networkPacks/AcademySpecialtyPacks.h
 	networkPacks/CaravanPacks.h
 	caravan/Caravan.h
+	caravan/GovernorCaravanProjects.h
 	caravan/CaravanDelivery.h
 	caravan/PreparedCaravanArmy.h
+	networkPacks/GovernorResearchPacks.h
+	networkPacks/GovernorProjectPacks.h
 	gameState/EstatesState.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h

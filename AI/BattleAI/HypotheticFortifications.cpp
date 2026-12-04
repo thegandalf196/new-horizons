@@ -17,6 +17,12 @@ int32_t HypotheticBattle::getWallStructuralHP(EWallPart part) const
 	return 0;
 }
 
+int32_t HypotheticBattle::getWallStructuralMaximumHP(EWallPart part) const
+{
+	const auto found = projectedStructuralMaximumHP.find(part);
+	return found == projectedStructuralMaximumHP.end() ? 0 : found->second;
+}
+
 EGateState HypotheticBattle::getGateState() const
 {
 	// The authoritative BattleProcessor derives this after catapult/earthquake
@@ -38,14 +44,14 @@ void HypotheticBattle::setWallStructuralHP(EWallPart partOfWall, int32_t hp)
 	if(!canonicalStructuralHP)
 		return;
 
-	const auto maximum = SiegeInfo::maximumStructuralHP(partOfWall);
+	const auto maximum = getWallStructuralMaximumHP(partOfWall);
 	if(maximum <= 0)
 		return;
 
 	const auto bounded = std::clamp(hp, 0, maximum);
 	wallChanges |= getWallStructuralHP(partOfWall) != bounded;
 	projectedStructuralHP[partOfWall] = bounded;
-	setWallState(partOfWall, SiegeInfo::stateFromStructuralHP(partOfWall, bounded));
+	setWallState(partOfWall, SiegeInfo::stateFromStructuralHP(bounded, maximum));
 }
 
 void HypotheticBattle::openGateForReturn()

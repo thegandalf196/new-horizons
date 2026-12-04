@@ -105,6 +105,9 @@ public:
 	std::vector<CGTownInstance* > getTowns();
 
 	std::vector<const CGObjectInstance* > getOwnedObjects() const;
+	/// Recurring income at the current snapshot, excluding weekly/event receipts.
+	/// Authoritative dawn may pass weekly receipts into the same handicap/AI rounding subtotal.
+	ResourceSet dailyResourceIncome(const ResourceSet & extraIncome = {}) const;
 
 	void addOwnedObject(CGObjectInstance * object);
 	void removeOwnedObject(CGObjectInstance * object);

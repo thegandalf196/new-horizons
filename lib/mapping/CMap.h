@@ -18,6 +18,8 @@
 
 #include "../entities/hero/NewHorizonsSpecialtySerialization.h"
 #include "CMapEvent.h"
+#include "GovernorJurisdiction.h"
+#include "GovernorAdministrationState.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "CMapHeader.h"
 #include "TerrainTile.h"
@@ -203,6 +205,34 @@ public:
 	/// Returns list of identities of heroes currently present in pool
 	std::vector<HeroTypeID> getHeroesInPool() const;
 	void validateNativePilotSerialization(bool supported) const;
+	void validateGovernorResearchSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
+	void initializeGovernorJurisdiction();
+	ObjectInstanceID governorJurisdictionTown(const int3 & tile) const;
+	std::vector<int3> governorJurisdictionTiles(ObjectInstanceID town) const;
+	int governorJurisdictionExpansion(ObjectInstanceID town) const;
+	bool canExpandGovernorJurisdiction(ObjectInstanceID town) const;
+	bool canGovernorJurisdictionClaimNext(ObjectInstanceID town, const int3 & tile) const;
+	/// Simulation/validated replication only; call simultaneous completions in town-ID order.
+	bool expandGovernorJurisdiction(ObjectInstanceID town);
+	void validateGovernorJurisdictionSerialization(bool supported) const;
+	void validateGovernorProjectTracksSerialization(bool supported) const;
+	const newHorizonsGovernors::ProjectState & governorProject(ObjectInstanceID town) const;
+	int governorDevelopmentLevel(ObjectInstanceID target) const;
+	int governorProjectRank(newHorizonsGovernors::ProjectType type, ObjectInstanceID target) const;
+	newHorizonsGovernors::ProjectFocus governorProjectFocus(newHorizonsGovernors::ProjectType type, ObjectInstanceID target) const;
+	void storeGovernorProjectFocus(newHorizonsGovernors::ProjectType type, ObjectInstanceID target, newHorizonsGovernors::ProjectFocus focus);
+	void refreshGovernorJurisdiction(ObjectInstanceID town);
+	void storeGovernorProjectRank(newHorizonsGovernors::ProjectType type, ObjectInstanceID target, int rank);
+	ObjectInstanceID governorSaltedGround(const int3 & tile) const;
+	bool hasGovernorSaltedGround() const { return !governorAdministration.saltedGround.empty(); }
+	int governorSaltedTileCount(ObjectInstanceID town) const;
+	void applyGovernorLandUse(ObjectInstanceID town, const std::vector<int3> & tiles, bool salted);
+	int governorLastServiceDay(ObjectInstanceID town) const;
+	void storeGovernorProject(ObjectInstanceID town, const newHorizonsGovernors::ProjectState & project);
+	void storeGovernorDevelopment(ObjectInstanceID target, int level);
+	void storeGovernorServiceDay(ObjectInstanceID town, int day);
+	void cancelGovernorProjectsForLostObject(ObjectInstanceID target);
+	void validateGovernorAdministrationSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
 	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
 	/// Validate all serialized hero receipts before an enclosing writer's prefix.
 	void validateNewHorizonsProspectorSerialization(bool supported) const;
@@ -360,6 +390,8 @@ public:
 
 private:
 	std::vector<int3> protectedAdventureMobilityTiles;
+	governors::Jurisdiction governorJurisdiction;
+	newHorizonsGovernors::GovernorAdministrationState governorAdministration;
 
 	/// a 3-dimensional array of terrain tiles
 	MapTilesStorage<TerrainTile> terrain;
@@ -370,6 +402,14 @@ public:
 	template <typename Handler>
 	void serialize(Handler &h)
 	{
+		if(h.saving)
+		{
+			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			validateGovernorAdministrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+		}
+		if(h.saving)
+			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		if(h.saving)
 			validateNativePilotSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		if(h.saving)
@@ -515,6 +555,24 @@ public:
 		}
 		else if(!h.saving)
 			protectedAdventureMobilityTiles.clear();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS))
+		{
+			h & governorJurisdiction;
+			h & governorAdministration;
+		}
+		else if(!h.saving)
+		{
+			governorJurisdiction = {};
+			governorAdministration = {};
+		}
+		if(!h.saving)
+		{
+			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			validateGovernorAdministrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+		}
+		if(!h.saving)
+			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 	}
 };
 

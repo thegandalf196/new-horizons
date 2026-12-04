@@ -7,6 +7,33 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.14
+
+Governors administer towns and the surrounding region. Assign a hero from the
+town portrait. The crown shows whether the town has a governor.
+
+- Governors earn administrative experience, advance projects and grant their
+  benefits at dawn while inside the assigned jurisdiction. Fortifications and
+  the Expand Jurisdiction project increase its reach. Show the boundary from
+  Adventure Options or with Shift+J. The preference starts off, and the
+  Steward Reminder starts on.
+- Commission projects to develop mines and dwellings, post Rogue guards, and
+  improve town buildings. Developed dwellings can share their recruitment stock
+  with the town. Regional and faction projects develop through rank V.
+- The Mage Guild workbench opens Spell Research. Completed research adds
+  spells to the town's teaching list alongside its original spells.
+- Hall construction and income use the new lower Gold values in fresh games.
+  Pastures, Fisheries and other regional projects can supplement town income.
+  Necropolis can salt eligible land for Skeleton growth. Land orders select
+  eligible tiles automatically and preserve the adventure map's terrain art.
+- The adventure map shows reserve and daily income for each resource. Town and
+  Kingdom Overview bars display stock amounts. Right-click the town's income
+  to see its sources, including its Hall, governor and active projects.
+- Rion, Gem and Vulnavia receive their faction's Tent in fresh default starts.
+  Authored starting equipment and equipment already in play are preserved.
+- Start a new game for the new regional rules. Supported older saves retain
+  their captured rules. Beta 14 writes save format 1184.
+
 ## 0.94.0-beta.13
 
 Caravans move recruited creatures and town garrisons between friendly towns.

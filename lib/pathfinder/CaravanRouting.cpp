@@ -17,6 +17,7 @@
 #include "../IGameSettings.h"
 #include "../RoadHandler.h"
 #include "../caravan/Caravan.h"
+#include "../caravan/GovernorCaravanProjects.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../gameState/CGameState.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -45,17 +46,23 @@ namespace
 {
 class CaravanMovementCost
 {
+	const CGameState & gameState;
+	const ObjectInstanceID sponsor;
+	const PlayerColor owner;
 	const bool newHorizons;
 	const int baseCost;
 
 public:
-	explicit CaravanMovementCost(const CGameState & gameState)
-		: newHorizons(newHorizonsHeroes::usesRules(gameState.getHeroCapabilityRules()))
+	CaravanMovementCost(const CGameState & gameState, ObjectInstanceID sponsor, PlayerColor owner)
+		: gameState(gameState)
+		, sponsor(sponsor)
+		, owner(owner)
+		, newHorizons(newHorizonsHeroes::usesRules(gameState.getHeroCapabilityRules()))
 		, baseCost(gameState.getSettings().getInteger(EGameSettings::HEROES_MOVEMENT_COST_BASE))
 	{
 	}
 
-	int step(const TerrainTile & from, const TerrainTile & to, bool diagonal) const
+	int step(int3 position, const TerrainTile & from, const TerrainTile & to, bool diagonal) const
 	{
 		const bool road = from.hasRoad() && to.hasRoad();
 		const int terrainCost = from.getTerrain()->moveCost;
@@ -65,11 +72,15 @@ public:
 			constexpr int movementPointScale = 10;
 			const bool desert = from.getTerrainID() == ETerrainId::SAND;
 			const bool ordinaryTerrain = !desert && terrainCost <= baseCost;
-			return movementPointScale * newHorizonsMovement::stepCost(diagonal, ordinaryTerrain, desert, road);
+			const int cost = movementPointScale * newHorizonsMovement::stepCost(diagonal, ordinaryTerrain, desert, road);
+			const int ordinary = movementPointScale * newHorizonsMovement::stepCost(diagonal, true, false, road);
+			return caravans::governorTerrainCost(gameState, sponsor, owner, position, cost, ordinary);
 		}
 
 		const int cost = road ? from.getRoad()->movementCost : std::max(baseCost, terrainCost);
-		return diagonal ? static_cast<int>(cost * M_SQRT2) : cost;
+		const int original = diagonal ? static_cast<int>(cost * M_SQRT2) : cost;
+		const int ordinary = road ? original : (diagonal ? static_cast<int>(baseCost * M_SQRT2) : baseCost);
+		return caravans::governorTerrainCost(gameState, sponsor, owner, position, original, ordinary);
 	}
 };
 
@@ -182,13 +193,14 @@ class CaravanPathSearch final : public INodeStorage, public IPathfindingRule
 	}
 
 public:
-	CaravanPathSearch(const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement)
+	CaravanPathSearch(const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement,
+		ObjectInstanceID sponsor)
 		: gameState(gameState)
 		, owner(owner)
 		, from(from)
 		, to(to)
 		, dailyMovement(dailyMovement)
-		, movement(gameState)
+		, movement(gameState, sponsor, owner)
 	{
 	}
 
@@ -226,7 +238,7 @@ public:
 			if(node.locked || node.accessible != EPathAccessibility::ACCESSIBLE)
 				continue;
 			const bool diagonal = source.coord.x != position.x && source.coord.y != position.y;
-			const int cost = movement.step(*source.tile, tile, diagonal);
+			const int cost = movement.step(source.coord, *source.tile, tile, diagonal);
 			if(cost <= 0 || cost > dailyMovement)
 				continue;
 			edges.push_back({&node, cost, gate != nullptr});
@@ -309,7 +321,8 @@ public:
 }
 
 std::optional<std::vector<CaravanRouteStep>> findCaravanRoute(
-	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement)
+	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement,
+	ObjectInstanceID governorSponsor)
 {
 	if(dailyMovement <= 0 || !owner.isValidPlayer() || !gameState.getPlayerTeam(owner)
 		|| !gameState.isInTheMap(from) || !gameState.isInTheMap(to)
@@ -320,7 +333,7 @@ std::optional<std::vector<CaravanRouteStep>> findCaravanRoute(
 	if(from == to)
 		return std::vector<CaravanRouteStep>{};
 
-	auto search = std::make_shared<CaravanPathSearch>(gameState, owner, from, to, dailyMovement);
+	auto search = std::make_shared<CaravanPathSearch>(gameState, owner, from, to, dailyMovement, governorSponsor);
 	CPathfinder pathfinder(gameState, std::make_shared<CaravanPathfinderConfig>(gameState, owner, search));
 	pathfinder.calculatePaths(to);
 	return search->route();

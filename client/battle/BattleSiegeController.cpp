@@ -477,7 +477,8 @@ void BattleSiegeController::refreshWallPiece(EWallPart part)
 	auto state = owner.getBattle()->battleGetWallState(part);
 	// Canonical HP uses INTACT above half health; the original Castle art
 	// numbers its fully intact wall as REINFORCED. Restore that native pose.
-	if(owner.getBattle()->getWallStructuralHP(part) == SiegeInfo::maximumStructuralHP(part))
+	if(const auto maximum = owner.getBattle()->getWallStructuralMaximumHP(part);
+		maximum > 0 && owner.getBattle()->getWallStructuralHP(part) == maximum)
 		state = static_cast<EWallState>(town->fortificationsLevel().wallsHealth);
 	if(visual == EWallVisual::GATE)
 	{

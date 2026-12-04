@@ -15,6 +15,7 @@
 #include "../../../lib/pathfinder/PathfinderCache.h"
 #include "../../../lib/pathfinder/PathfinderOptions.h"
 #include "../AIGateway.h"
+#include "../GovernorAdministrationAI.h"
 #include "../Behaviors/BuildingBehavior.h"
 #include "../Behaviors/BuyArmyBehavior.h"
 #include "../Behaviors/CaptureObjectsBehavior.h"
@@ -47,6 +48,8 @@ const char * heroLockReasonName(HeroLockedReason reason)
 		return "defence";
 	case HeroLockedReason::HERO_CHAIN:
 		return "hero chain";
+	case HeroLockedReason::GOVERNOR:
+		return "governor";
 	case HeroLockedReason::NOT_LOCKED:
 		return "not locked";
 	}
@@ -307,6 +310,7 @@ void Nullkiller::resetState()
 	lockedResources = TResources();
 	scanDepth = ScanDepth::MAIN_FULL;
 	lockedHeroes.clear();
+	governorAdministrationMicroseconds = 0;
 	dangerHitMap->resetHitmap();
 	useHeroChain = true;
 	objectClusterizer->reset();
@@ -397,6 +401,10 @@ void Nullkiller::updateState()
 	startMethod = std::chrono::high_resolution_clock::now();
 	armyManager->update();
 	methodToElapsedMs.emplace("armyManager->update()", timeElapsed(startMethod));
+	const auto reservationStart = std::chrono::steady_clock::now();
+	reserveResidentGovernors(*this);
+	governorAdministrationMicroseconds += std::chrono::duration_cast<std::chrono::microseconds>(
+		std::chrono::steady_clock::now() - reservationStart).count();
 
 	if(const auto timeElapsedMs = timeElapsed(start); timeElapsedMs > 250)
 	{
@@ -803,6 +811,11 @@ bool Nullkiller::updateStateAndExecutePriorityPass(
 	Goals::TTask bestPrioPassTask = taskptr(Goals::Invalid());
 	for(int i = 1; i <= settings->getMaxPriorityPass() && cc->getPlayerStatus(playerID) == EPlayerStatus::INGAME; i++)
 	{
+		const auto administrationStart = std::chrono::steady_clock::now();
+		appointResidentGovernors(*this);
+		reserveResidentGovernors(*this);
+		governorAdministrationMicroseconds += std::chrono::duration_cast<std::chrono::microseconds>(
+			std::chrono::steady_clock::now() - administrationStart).count();
 		tempResults.clear();
 
 		// TODO: Mircea: Should merge recruiting from DefenseBehavior

@@ -6,6 +6,7 @@
 #include "HeroStartingProjection.h"
 #include "NewHorizonsChosenSpecialties.h"
 #include "NewHorizonsStartingPerks.h"
+#include "NewHorizonsFactionEquipmentShop.h"
 #include "CHeroClass.h"
 #include "CHeroHandler.h"
 #include "../../IGameSettings.h"
@@ -56,18 +57,42 @@ bool guaranteesDefaultFirstAidTent(HeroTypeID hero, const JsonNode & development
 	return identity == "core:rion" || identity == "core:verdish";
 }
 
+std::optional<ArtifactID> defaultStartingFirstAidTent(const CHero & hero,
+	const JsonNode & development, const JsonNode & capabilities)
+{
+	if(!usesRules(development))
+		return std::nullopt;
+	const auto & identity = hero.getJsonKey();
+	if((identity == "core:rion" || identity == "core:gem" || identity == "new-horizons:vulnavia")
+		&& requiresFactionEquipmentFormat(capabilities) && hero.heroClass)
+	{
+		for(const auto artifact : capabilityWarMachineShopInventory(capabilities, hero.heroClass->faction))
+			if(artifact.toArtifact()->getWarMachine() == CreatureID::FIRST_AID_TENT)
+				return artifact;
+		throw std::runtime_error("Captured faction shop has no starting First Aid Tent");
+	}
+	return guaranteesDefaultFirstAidTent(hero.getId(), development)
+		? std::optional<ArtifactID>(ArtifactID::FIRST_AID_TENT) : std::nullopt;
+}
+
 namespace
 {
 void projectStartingEquipment(const CHero & hero, const JsonNode & development,
 	const StartingHeroContext & context, const StartingHeroOverrides & overrides, StartingHeroProjection & result)
 {
-	if(context.resolved || !context.freshEquipmentDefaults
-		|| !guaranteesDefaultFirstAidTent(hero.getId(), development))
+	if(context.resolved || !context.freshEquipmentDefaults)
+		return;
+	const auto tent = defaultStartingFirstAidTent(hero, development, context.capabilities);
+	if(!tent)
 		return;
 	const bool defaults = overrides.defaultEquipment.value_or(true);
 	if(!defaults && !overrides.authoredFirstAidTent.has_value())
 		return; // No authored inventory was resolved: never invent a 100% claim.
 	result.firstAidTentChance = defaults || overrides.authoredFirstAidTent.value_or(false) ? 100 : 0;
+	if(defaults)
+		result.firstAidTentArtifact = tent;
+	else if(overrides.authoredFirstAidTent.value_or(false))
+		result.firstAidTentArtifact = overrides.authoredFirstAidTentArtifact;
 	if(*result.firstAidTentChance == 0 || std::ranges::any_of(result.army, [](const auto & row)
 		{ return row.creature.hasValue() && row.creature.toCreature()->warMachine == ArtifactID::FIRST_AID_TENT; }))
 		return;
@@ -235,7 +260,9 @@ StartingHeroOverrides authoredStartingHeroOverrides(const CGHeroInstance & hero,
 		const auto * slot = hero.getSlot(ArtifactPosition::MACH3);
 		const auto * artifact = slot && !slot->locked && slot->getID().hasValue()
 			? map->getArtifactInstance(slot->getID()) : nullptr;
-		result.authoredFirstAidTent = artifact && artifact->getTypeId() == ArtifactID::FIRST_AID_TENT;
+		result.authoredFirstAidTent = artifact && artifact->getType()->getWarMachine() == CreatureID::FIRST_AID_TENT;
+		if(*result.authoredFirstAidTent)
+			result.authoredFirstAidTentArtifact = artifact->getTypeId();
 	}
 	result.leadershipBonus = hero.valOfBonuses(BonusType::LEADERSHIP);
 	if(hero.hasBonusFrom(BonusSource::HERO_BASE_SKILL))

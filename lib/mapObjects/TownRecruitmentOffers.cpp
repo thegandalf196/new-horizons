@@ -4,12 +4,26 @@
 #include "CGDwelling.h"
 #include "CGTownInstance.h"
 #include "CGHeroInstance.h"
+#include "GovernorProjects.h"
+#include "../callback/IGameInfoCallback.h"
 #include "../CCreatureHandler.h"
 #include "../entities/hero/NewHorizonsAdditionalSpecialties.h"
 #include "../gameState/UpgradeInfo.h"
+#include "../gameState/CGameState.h"
+#include "../mapping/CMap.h"
 
 namespace townRecruitmentOffers
 {
+bool canRecruitAtGoverningTown(const CGDwelling & source, const CGTownInstance & town)
+{
+	return newHorizonsGovernors::projectsEnabled(*town.cb)
+		&& source.id.hasValue() && town.id.hasValue()
+		&& town.getOwner().isValidPlayer() && source.getOwner() == town.getOwner()
+		&& (source.ID == Obj::CREATURE_GENERATOR1 || source.ID == Obj::CREATURE_GENERATOR4)
+		&& town.cb->getGovernorDevelopmentLevel(source.id) >= 2
+		&& town.cb->gameState().getMap().governorJurisdictionTown(source.visitablePos()) == town.id;
+}
+
 namespace
 {
 // Existing Necropolis Tomb of Souls / upgraded Tomb use dwelling level three.

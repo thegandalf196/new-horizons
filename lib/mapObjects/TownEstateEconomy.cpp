@@ -11,6 +11,12 @@
 #include "NewHorizonsEstates.h"
 #include "NewHorizonsEstatesPolicy.h"
 #include "EstatesStewardship.h"
+#include "GovernorResearch.h"
+#include "GovernorHallEconomy.h"
+#include "GovernorProjectBalance.h"
+#include "GovernorTerrainEconomy.h"
+#include "GovernorFactionProjects.h"
+#include "TownIncomeBreakdown.h"
 #include "../CPlayerState.h"
 #include "../GameLibrary.h"
 #include "../StartInfo.h"
@@ -19,9 +25,47 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTownHandler.h"
 
+#include <optional>
+
+namespace
+{
+bool isHall(BuildingID building)
+{
+	switch(building.toEnum())
+	{
+	case BuildingID::VILLAGE_HALL:
+	case BuildingID::TOWN_HALL:
+	case BuildingID::CITY_HALL:
+	case BuildingID::CAPITOL:
+		return true;
+	default:
+		return false;
+	}
+}
+
+void scaleHallGold(const CGTownInstance & town, BuildingID building, ResourceSet & resources, const char * rule)
+{
+	if(isHall(building))
+	{
+		const int percent = newHorizonsGovernors::detail::balance(*town.cb, rule, 100);
+		resources[EGameResID::GOLD] = vstd::divideAndCeil(
+			static_cast<int64_t>(resources[EGameResID::GOLD]) * percent, 100);
+	}
+}
+}
+
+ResourceSet newHorizonsGovernors::buildingIncome(const CGTownInstance & town, BuildingID building)
+{
+	auto result = town.getTown()->buildings.at(building)->produce;
+	scaleHallGold(town, building, result, "hallIncomePercent");
+	return result;
+}
+
 int32_t CGTownInstance::getStewardGoldBeforeHandicap(const CGHeroInstance * excluded) const
 {
 	if(!getOwner().isValidPlayer())
+		return 0;
+	if(newHorizonsGovernors::enabled(*cb) && !newHorizonsGovernors::isServing(*this))
 		return 0;
 	if(const auto * steward = newHorizonsEstates::townSteward(*this))
 		return steward == excluded ? 0 : newHorizonsEstates::stewardGold(*steward);
@@ -38,37 +82,92 @@ int32_t CGTownInstance::getStewardGoldBeforeHandicap(const CGHeroInstance * excl
 		+ (garrison != visitor && qualifies(garrison) ? goldPerHero : 0);
 }
 
-TResources CGTownInstance::dailyIncome() const
+namespace
+{
+using namespace newHorizonsGovernors;
+
+void recordIncome(std::vector<TownIncomeRow> * rows, TownIncomeSource source,
+	const ResourceSet & amount, BuildingID building = BuildingID::NONE)
+{
+	if(rows && !amount.empty())
+		rows->push_back({source, amount, building});
+}
+
+void recordScalarIncome(std::vector<TownIncomeRow> * rows, TownIncomeSource source,
+	GameResID resource, int64_t amount)
+{
+	if(!rows || amount == 0)
+		return;
+	ResourceSet contribution;
+	contribution[resource] = static_cast<TResource>(amount);
+	recordIncome(rows, source, contribution);
+}
+
+ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIncomeRow> * rows)
 {
 	ResourceSet ret;
+	std::optional<ResourceSet> bonus;
+	if(rows)
+		bonus.emplace();
+	for(GameResID resource : LIBRARY->resourceTypeHandler->getAllObjects())
+	{
+		const auto amount = town.valOfBonuses(BonusType::GENERATE_RESOURCE, BonusSubtypeID(resource));
+		ret[resource] += amount;
+		if(bonus)
+			(*bonus)[resource] = amount;
+	}
+	if(bonus)
+		recordIncome(rows, TownIncomeSource::TOWN_BONUS, *bonus);
 
-	for (GameResID k : LIBRARY->resourceTypeHandler->getAllObjects())
-		ret[k] += valOfBonuses(BonusType::GENERATE_RESOURCE, BonusSubtypeID(k));
-
-	for(const auto & p : getTown()->buildings)
+	for(const auto & [building, definition] : town.getTown()->buildings)
 	{
 		BuildingID buildingUpgrade;
-
-		for(const auto & p2 : getTown()->buildings)
+		for(const auto & [candidate, upgrade] : town.getTown()->buildings)
+			if(upgrade->upgrade == building)
+				buildingUpgrade = candidate;
+		if(!town.hasBuilt(buildingUpgrade) && town.hasBuilt(building))
 		{
-			if (p2.second->upgrade == p.first)
-			{
-				buildingUpgrade = p2.first;
-			}
-		}
-		if (!hasBuilt(buildingUpgrade)&&(hasBuilt(p.first)))
-		{
-			ret += p.second->produce;
+			const auto amount = buildingIncome(town, building);
+			ret += amount;
+			recordIncome(rows, TownIncomeSource::BUILDING, amount, building);
 		}
 	}
-
-	if (!getOwner().isValidPlayer())
+	if(!town.getOwner().isValidPlayer())
 		return ret;
 
-	ret[EGameResID::GOLD] += getStewardGoldBeforeHandicap();
-	const auto & playerSettings = cb->getPlayerSettings(getOwner());
+	const auto steward = town.getStewardGoldBeforeHandicap();
+	ret[EGameResID::GOLD] += steward;
+	recordScalarIncome(rows, enabled(*town.cb) ? TownIncomeSource::GOVERNOR : TownIncomeSource::STEWARD,
+		GameResID::GOLD, steward);
+	const auto terrain = terrainDailyIncome(town);
+	ret[EGameResID::GOLD] += terrain.pastures + terrain.fishery;
+	recordScalarIncome(rows, TownIncomeSource::PASTURES, GameResID::GOLD, terrain.pastures);
+	recordScalarIncome(rows, TownIncomeSource::FISHERY, GameResID::GOLD, terrain.fishery);
+	const auto sulfur = factionBrimstoneDailySulfurBonus(town);
+	ret[EGameResID::SULFUR] += sulfur;
+	recordScalarIncome(rows, TownIncomeSource::BRIMSTONE, GameResID::SULFUR, sulfur);
+
+	std::optional<ResourceSet> beforeHandicap;
+	if(rows)
+		beforeHandicap = ret;
+	const auto & playerSettings = town.cb->getPlayerSettings(town.getOwner());
 	ret.applyHandicap(playerSettings->handicap.percentIncome);
+	if(beforeHandicap)
+		recordIncome(rows, TownIncomeSource::HANDICAP, ret - *beforeHandicap);
 	return ret;
+}
+}
+
+TResources CGTownInstance::dailyIncome() const
+{
+	return accumulateTownIncome(*this, nullptr);
+}
+
+newHorizonsGovernors::TownIncomeBreakdown newHorizonsGovernors::townIncomeBreakdown(const CGTownInstance & town)
+{
+	TownIncomeBreakdown breakdown;
+	breakdown.total = accumulateTownIncome(town, &breakdown.rows);
+	return breakdown;
 }
 
 
@@ -103,8 +202,13 @@ double CGTownInstance::getResourceExchangeEffectiveness(GameResID sell, GameResI
 TResources CGTownInstance::getBuildingCost(const BuildingID & buildingID) const
 {
 	if (vstd::contains(getTown()->buildings, buildingID))
-		return newHorizonsEstates::buildingCost(getTown()->buildings.at(buildingID)->resources,
+	{
+		auto cost = getTown()->buildings.at(buildingID)->resources;
+		scaleHallGold(*this, buildingID, cost, "hallCostPercent");
+		cost = newHorizonsEstates::buildingCost(cost,
 			newHorizonsEstates::townHasPerk(*this, "new-horizons:estates.architect"));
+		return newHorizonsGovernors::applyQuarryConstructionDiscount(*this, std::move(cost));
+	}
 	else
 	{
 		logGlobal->error("Town %s at %s has no possible building %d!", getNameTextID(), anchorPos().toString(), buildingID.toEnum());

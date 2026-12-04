@@ -110,6 +110,7 @@ public:
 	virtual const CGTownInstance * getDefendedTown() const = 0;
 	virtual EWallState getWallState(EWallPart partOfWall) const = 0;
 	virtual int32_t getWallStructuralHP(EWallPart partOfWall) const { return 0; }
+	virtual int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const { (void)partOfWall; return 0; }
 	virtual EGateState getGateState() const = 0;
 
 	virtual PlayerColor getSidePlayer(BattleSide side) const = 0;

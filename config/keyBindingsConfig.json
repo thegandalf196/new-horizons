@@ -38,6 +38,7 @@
 		"adventureSetHeroAwake":    "W",
 		"adventureThievesGuild":    "G",
 		"adventureToggleGrid":      "F6",
+		"adventureToggleJurisdiction": "Shift+J",
 		"adventureToggleVisitable": [],
 		"adventureToggleBlocked":   [],
 		"adventureToggleMapLevel":  "U",

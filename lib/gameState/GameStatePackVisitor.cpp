@@ -46,6 +46,7 @@
 #include "../entities/creature/NewHorizonsMusterRules.h"
 #include "../entities/hero/NewHorizonsLegendaryReputation.h"
 #include "GameStatePackVisitor.h"
+#include "../mapObjects/GovernorFactionProjects.h"
 #include "NewHorizonsDailySpellPoints.h"
 #include "CombatDestructionAftermath.h"
 #include "AcceptedHeroSpellAllowance.h"
@@ -753,11 +754,15 @@ void GameStatePackVisitor::visitSetPortalDwellingSource(SetPortalDwellingSource 
 	const auto * source = dynamic_cast<const CGDwelling *>(gs.getObjInstance(pack.sourceDwellingId));
 	if(!town || !source
 		|| (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| pack.lastSelectionWeek < 0)
+		|| pack.lastSelectionWeek < 0 || pack.lastSelectionWeek < town->portalLastSelectionWeek
+		|| pack.selectionsThisWeek != (pack.lastSelectionWeek == town->portalLastSelectionWeek
+			? town->portalSelectionsThisWeek + 1 : 1)
+		|| pack.selectionsThisWeek > newHorizonsGovernors::factionPortalWeeklyChoices(*town))
 		throw std::runtime_error("Invalid New Horizons Portal source state packet");
 
 	town->portalSourceDwellingId = pack.sourceDwellingId;
 	town->portalLastSelectionWeek = pack.lastSelectionWeek;
+	town->portalSelectionsThisWeek = pack.selectionsThisWeek;
 }
 
 void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
@@ -1140,37 +1145,6 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 	if (fromTile.getTerrainID() != destTile.getTerrainID())
 		h->nodeHasChanged(); // update bonuses with terrain limiter
 	newHorizonsMarchLeft::recordMarch(*h, gs.getCalendar().getCurrentDay());
-}
-
-void GameStatePackVisitor::visitNewStructures(NewStructures & pack)
-{
-	spellPointBonusGraphChanged = true;
-	CGTownInstance *t = gs.getTown(pack.tid);
-
-	for(const auto & id : pack.bid)
-	{
-		assert(t->getTown()->buildings.at(id) != nullptr);
-		t->addBuilding(id);
-	}
-	t->updateAppearance();
-	t->built = pack.built;
-	t->recreateBuildingsBonuses();
-	if(pack.nextAstrologyWeek)
-		gs.nextAstrologyWeek = *pack.nextAstrologyWeek;
-}
-
-void GameStatePackVisitor::visitRazeStructures(RazeStructures & pack)
-{
-	spellPointBonusGraphChanged = true;
-	CGTownInstance *t = gs.getTown(pack.tid);
-	for(const auto & id : pack.bid)
-	{
-		t->removeBuilding(id);
-
-		t->updateAppearance();
-	}
-	t->destroyed = pack.destroyed; //yeaha
-	t->recreateBuildingsBonuses();
 }
 
 void GameStatePackVisitor::visitSetAvailableCreatures(SetAvailableCreatures & pack)
@@ -1920,71 +1894,6 @@ void GameStatePackVisitor::visitSetQuestHint(SetQuestHint & pack)
 		throw std::runtime_error("SetQuestHint: object is not a quest source!");
 
 	questSource->getQuest().scriptHintText = pack.hint;
-}
-
-void GameStatePackVisitor::visitSetObjectProperty(SetObjectProperty & pack)
-{
-	// A weekly use marker does not alter the bonus graph or Mana capacity.
-	if(pack.what != ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK
-		&& pack.what != ObjProperty::NEW_HORIZONS_PROSPECTOR_LAST_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_HOARDER_LAST_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_OWNER
-        && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_SLOT
-        && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_PENDING)
-		spellPointBonusGraphChanged = true;
-	CGObjectInstance *obj = gs.getObjInstance(pack.id);
-	if(!obj)
-	{
-		logNetwork->error("Wrong object ID - property cannot be set!");
-		return;
-	}
-
-	if(pack.what == ObjProperty::OWNER && obj->asOwnable())
-	{
-		PlayerColor oldOwner = obj->getOwner();
-		PlayerColor newOwner = pack.identifier.as<PlayerColor>();
-		if(oldOwner.isValidPlayer())
-			gs.getPlayerState(oldOwner)->removeOwnedObject(obj);
-
-		if(newOwner.isValidPlayer())
-			gs.getPlayerState(newOwner)->addOwnedObject(obj);
-	}
-
-	if(pack.what == ObjProperty::OWNER)
-	{
-		if(obj->ID == Obj::TOWN)
-		{
-			auto * t = dynamic_cast<CGTownInstance *>(obj);
-			assert(t);
-
-			PlayerColor oldOwner = t->tempOwner;
-			if(oldOwner != pack.identifier.as<PlayerColor>())
-				gs.suspendCaravansTo(t->id);
-			if(oldOwner.isValidPlayer())
-			{
-				auto * state = gs.getPlayerState(oldOwner);
-				if(state->getTowns().empty())
-					state->daysWithoutCastle = 0;
-			}
-			if(pack.identifier.as<PlayerColor>().isValidPlayer())
-			{
-				//reset counter before NewTurn to avoid no town message if game loaded at turn when one already captured
-				PlayerState * p = gs.getPlayerState(pack.identifier.as<PlayerColor>());
-				if(p->daysWithoutCastle)
-					p->daysWithoutCastle = std::nullopt;
-			}
-		}
-
-		obj->detachFromBonusSystem(gs);
-		obj->setProperty(pack.what, pack.identifier);
-		obj->attachToBonusSystem(gs);
-	}
-	else //not an armed instance
-	{
-		obj->setProperty(pack.what, pack.identifier);
-	}
 }
 
 void GameStatePackVisitor::visitCommanderLevelUp(CommanderLevelUp & pack)
@@ -3596,7 +3505,8 @@ void BattleStatePackVisitor::visitBattleStructureRepaired(BattleStructureRepaire
 	const auto * healer = callback->battleGetUnitByID(pack.healerID);
 	const auto preview = callback->battleGetFirstAidStructureRepairPreview(healer, pack.part);
 	if(preview.part != pack.part || preview.expectedHP != pack.expectedHP
-		|| preview.replacementHP != pack.replacementHP)
+		|| preview.replacementHP != pack.replacementHP
+		|| pack.replacementHP > battleState.getWallStructuralMaximumHP(pack.part))
 		throw std::runtime_error("Stale or unauthorized fortification repair");
 	battleState.setWallStructuralHP(pack.part, pack.replacementHP);
 }

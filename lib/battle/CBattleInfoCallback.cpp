@@ -263,7 +263,7 @@ FirstAidStructureRepairPreview CBattleInfoCallback::battleGetFirstAidStructureRe
 		|| !isWallPartAttackable(part))
 		return result;
 	const auto hp = getWallStructuralHP(part);
-	const auto maximum = SiegeInfo::maximumStructuralHP(part);
+	const auto maximum = getWallStructuralMaximumHP(part);
 	const auto output = battleGetFirstAidHealingOutput(healer);
 	if(hp <= 0 || hp >= maximum || output <= 0)
 		return result;

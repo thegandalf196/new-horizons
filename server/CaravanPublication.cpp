@@ -9,6 +9,7 @@
 #include "../lib/bonuses/NativeBonusGraphAdmission.h"
 #include "../lib/gameState/CGameState.h"
 #include "../lib/gameState/PreparedCaravanUpdate.h"
+#include "../lib/network/NetworkContextOperations.h"
 #include "../lib/serializer/PreparedGameConnectionBatch.h"
 #include <shared_mutex>
 #include <stdexcept>
@@ -40,7 +41,7 @@ public:
 
 void CVCMIServer::publishCaravanUpdate(CaravanUpdate & packet)
 {
-	if(!networkHandler || !networkHandler->getContext().get_executor().running_in_this_thread())
+	if(!networkHandler || !networkContextOperations::isRunningInThisThread(networkHandler->getContext()))
 		throw std::logic_error("Caravan publication requires its actual publisher context");
 	NativeBonusGraphPreparation::checkEntry();
 	if(!gh || !gh->gs)

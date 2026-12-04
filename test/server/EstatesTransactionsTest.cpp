@@ -286,8 +286,7 @@ TEST_F(EstatesTransactionsTest, SaveLoadPreservesSpentLedgerAssignmentsMineProve
 TEST_F(EstatesTransactionsTest, WarMachineRecruitmentUsesArtifactDiscountAndLeavesArmyLedgerUntouched)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame());
-	ASSERT_NO_FATAL_FAILURE(select(first, "taxCollector", "conscription"));
-	first->applyPerkSelection({ESTATES, ESTATES + ".hoarder"});
+	ASSERT_NO_FATAL_FAILURE(select(first, "taxCollector", "hoarder"));
 	town->setVisitingHero(first);
 	GameHandlerTestServer server(gameState(), PLAYER);
 	CGameHandler handler(server, gameState());

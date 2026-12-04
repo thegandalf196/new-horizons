@@ -26,6 +26,13 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		if(historicalRules)
+		{
+			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
+			JsonNode governorRules;
+			governorRules.Struct();
+			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, governorRules);
+		}
 		if(customRules || historicalRules)
 		{
 			JsonNode rules;
@@ -244,7 +251,8 @@ TEST(CaravanSerialization, HistoricalLoadClearsReusedRulesCounterAndJourneys)
 		journeys.try_emplace(41);
 		CMemorySerializer old;
 		old.iser.version = version;
-		caravans::serializeState(old.iser, settings, nextId, journeys);
+		caravans::GovernorDispatchState governorDispatches;
+		caravans::serializeState(old.iser, settings, nextId, journeys, governorDispatches);
 		EXPECT_FALSE(settings.enabled);
 		EXPECT_EQ(settings.dailyMovement, caravans::DEFAULT_DAILY_MOVEMENT);
 		EXPECT_EQ(nextId, 1u);

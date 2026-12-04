@@ -3,9 +3,11 @@
 
 #include "../constants/EntityIdentifiers.h"
 #include "../int3.h"
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <string>
+#include <stdexcept>
 #include <vector>
 
 class CGameState;
@@ -49,6 +51,21 @@ enum class Status : uint8_t { Travelling, Blocked, AwaitingRedirection, Awaiting
 enum class Action : uint8_t { Recruit, Transfer, Redirect };
 enum class Update : uint8_t { Recruit, Transfer, Move, Deliver };
 
+struct GovernorDispatchReceipt
+{
+	PlayerColor owner = PlayerColor::NEUTRAL;
+	int32_t week = -1;
+	int32_t supported = 0;
+	int32_t gates = 0;
+	bool operator==(const GovernorDispatchReceipt &) const = default;
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & owner & week & supported & gates;
+	}
+};
+
+using GovernorDispatchState = std::map<ObjectInstanceID, GovernorDispatchReceipt>;
+
 struct Journey
 {
 	uint32_t id = 0;
@@ -62,11 +79,20 @@ struct Journey
 	int remainingDays = -1;
 	uint32_t travelled = 0;
 	uint64_t revision = 1;
+	ObjectInstanceID governorSponsor = ObjectInstanceID::NONE;
+	int32_t governorSupportWeek = -1;
+	bool governorGateRelay = false;
+
+	bool hasGovernorSupport() const { return governorSponsor != ObjectInstanceID::NONE; }
+	bool requiresGovernorFormat() const { return hasGovernorSupport() || governorSupportWeek != -1 || governorGateRelay; }
 
 	bool operator==(const Journey &) const = default;
 
 	template<typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
+			&& requiresGovernorFormat())
+			throw std::runtime_error("Governor caravan support requires the five-rank project format");
 		h & id & owner & origin & destination & destinationOwner & originName;
 		h & position & status & remainingDays & travelled;
 		// Encode both halves through the supported 32-bit integer codec.
@@ -80,6 +106,14 @@ struct Journey
 		h & low & high;
 		if(!h.saving)
 			revision = (uint64_t{high} << 32) | uint64_t{low};
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
+			h & governorSponsor & governorSupportWeek & governorGateRelay;
+		else if(!h.saving)
+		{
+			governorSponsor = ObjectInstanceID::NONE;
+			governorSupportWeek = -1;
+			governorGateRelay = false;
+		}
 	}
 };
 
@@ -100,8 +134,13 @@ struct DLL_LINKAGE Caravan : Journey
 };
 
 template<typename Handler>
-void serializeState(Handler & h, Settings & settings, uint32_t & nextId, std::map<uint32_t, Caravan> & active)
+void serializeState(Handler & h, Settings & settings, uint32_t & nextId, std::map<uint32_t, Caravan> & active,
+	GovernorDispatchState & governorDispatches)
 {
+	if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS)
+		&& (!governorDispatches.empty() || std::ranges::any_of(active,
+			[](const auto & entry) { return entry.second.requiresGovernorFormat(); })))
+		throw std::runtime_error("Governor dispatch receipts require the five-rank project format");
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS))
 		h & settings & nextId & active;
 	else if(!h.saving)
@@ -111,6 +150,10 @@ void serializeState(Handler & h, Settings & settings, uint32_t & nextId, std::ma
 		nextId = 1;
 		active.clear();
 	}
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
+		h & governorDispatches;
+	else if(!h.saving)
+		governorDispatches.clear();
 }
 
 struct DwellingOrder

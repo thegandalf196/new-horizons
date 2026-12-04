@@ -16,8 +16,9 @@
 #include "../lib/pathfinder/NewHorizonsElusive.h"
 #include "processors/PatronessVisit.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
-#include "../lib/mapObjects/NewHorizonsSage.h"
 #include "CGameHandler.h"
+#include "GovernorProjectService.h"
+#include "../lib/mapObjects/GovernorFactionProjects.h"
 #include "NewHorizonsScholar.h"
 #include "../lib/entities/hero/NewHorizonsLegendaryReputation.h"
 #include "../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -686,6 +687,7 @@ void CGameHandler::onNewTurn()
 		sendAndApply(saa);
 	}
 
+	const auto governorDawn = newHorizonsGovernors::snapshotGovernorDawn(*this);
 	newTurnProcessor->onNewTurn();
 
 	if (!firstTurn)
@@ -697,6 +699,7 @@ void CGameHandler::onNewTurn()
 		if (elem)
 			elem->newTurn(*this, *randomizer);
 	}
+	newHorizonsGovernors::settleGovernorDawn(*this, governorDawn);
 }
 
 void CGameHandler::start(bool resume)
@@ -716,68 +719,6 @@ void CGameHandler::start(bool resume)
 void CGameHandler::tick(int millisecondsPassed)
 {
 	turnTimerHandler->update(millisecondsPassed);
-}
-
-void CGameHandler::giveSpells(const CGTownInstance *t, const CGHeroInstance *h, bool includeAdventureSpells)
-{
-	const bool firstGuildVisit = h->getVisitedTown() == t && newHorizonsSage::firstGuildVisit(*h, *t);
-	const bool learnSageSpell = firstGuildVisit && newHorizonsSage::learningSelected(*h);
-	if(firstGuildVisit && newHorizonsSage::hasVisitReward(*h, *t))
-	{
-		SetNewHorizonsSageGuildVisit receipt;
-		receipt.hero = h->id;
-		receipt.town = t->id;
-		receipt.revealedSpell = newHorizonsSage::wisdomReveal(*h, *t).value_or(SpellID::NONE);
-		sendAndApply(receipt);
-	}
-	if (!h->hasSpellbook())
-		return; //hero hasn't spellbook
-	const auto & magicRules = gameInfo().getMagicRules();
-	ChangeSpells cs;
-	cs.hid = h->id;
-	cs.learn = true;
-	if (t->hasBuilt(BuildingSubID::AURORA_BOREALIS) && t->hasBuilt(BuildingID::MAGES_GUILD_1))
-	{
-		// Aurora Borealis give spells of all levels even if only level 1 mages guild built
-		for (int i = 0; i < GameConstants::SPELL_LEVELS; i++)
-		{
-			std::vector<SpellID> spells;
-			gameState().getAllowedSpells(spells, i+1);
-			for (const auto & spell : spells)
-				if(!newHorizonsMagic::isAdventureSpell(magicRules, spell) && h->canLearnSpell(spell.toSpell()))
-					cs.spells.insert(spell);
-		}
-	}
-	else
-	{
-		for (int i = 0; i < t->mageGuildLevel(); i++)
-		{
-			for (int j = 0; j < t->spellsAtLevel(i+1, true) && j < t->spells.at(i).size(); j++)
-			{
-				const auto spellID = t->spells.at(i).at(j);
-				if(!newHorizonsMagic::isAdventureSpell(magicRules, spellID) && h->canLearnSpell(spellID.toSpell()))
-					cs.spells.insert(spellID);
-			}
-		}
-	}
-	if(includeAdventureSpells && newHorizonsMagic::adventureSpellRulesActive(gameInfo().getMagicRules()))
-	{
-		for(int guildLevel = 1; guildLevel <= 5; ++guildLevel)
-		{
-			if(!t->hasNewHorizonsAdventureSpellUnlocked(guildLevel))
-				continue;
-
-			const auto spellID = newHorizonsMagic::adventureSpellForGuildLevel(magicRules, guildLevel);
-			const auto * spell = spellID.toSpell();
-			if(spell && gameInfo().isAllowed(spellID) && h->canLearnAdventureSpellFromGuild(spell, t))
-				cs.spells.insert(spellID);
-		}
-	}
-	if (!cs.spells.empty())
-		sendAndApply(cs);
-	if(learnSageSpell)
-		if(const auto spell = newHorizonsSage::selectSpell(*h, *t))
-			changeSpells(h, true, {*spell});
 }
 
 bool CGameHandler::removeObject(const CGObjectInstance * obj, const PlayerColor & initiator)
@@ -3211,13 +3152,14 @@ bool CGameHandler::selectPortalDwelling(ObjectInstanceID townId, ObjectInstanceI
 
 	const int week = newHorizonsMuster::absoluteWeek(gameInfo().getCalendar().getCurrentDay(),
 		gameInfo().getCalendar().getDaysInWeek());
-	COMPLAIN_RET_FALSE_IF(town->portalLastSelectionWeek >= week,
+	COMPLAIN_RET_FALSE_IF(!newHorizonsGovernors::canSelectFactionPortalSource(*town, week),
 		"This Portal has already changed its source this week!");
 
 	SetPortalDwellingSource update;
 	update.townId = townId;
 	update.sourceDwellingId = sourceDwellingId;
 	update.lastSelectionWeek = week;
+	update.selectionsThisWeek = town->portalLastSelectionWeek == week ? town->portalSelectionsThisWeek + 1 : 1;
 	sendAndApply(update);
 	return true;
 }

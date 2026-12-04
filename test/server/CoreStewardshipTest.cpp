@@ -2,7 +2,10 @@
 #include "StdInc.h"
 #include "RevisedEstatesFixture.h"
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../../lib/entities/faction/CTownHandler.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
+#include "../../lib/mapObjects/GovernorResearch.h"
+#include "../../server/processors/TurnOrderProcessor.h"
 
 namespace
 {
@@ -23,6 +26,7 @@ class LordOfTheCryptsTest : public RevisedFixture
 {
 protected:
 	bool historicalSpecialties = false;
+	bool governorResearch = false;
 	CGHeroInstance * clavius = nullptr;
 	CGHeroInstance * other = nullptr;
 	CGTownInstance * necropolis = nullptr;
@@ -36,6 +40,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		RevisedFixture::mapLoaded(loaded);
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(governorResearch));
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(historicalSpecialties)
 		{
@@ -148,6 +153,35 @@ TEST_F(LordOfTheCryptsTest, OtherStewardsAddNoSkeletonGrowth)
 	EXPECT_FALSE(newHorizonsHeroes::benefitsFromStewardship(*other, *necropolis));
 }
 
+TEST_F(LordOfTheCryptsTest, GovernorClaviusSuppliesWeeklyGrowthOnlyWhileResidentInHisTown)
+{
+	governorResearch = true;
+	ASSERT_NO_FATAL_FAILURE(startNecropolisGame());
+	GameHandlerTestServer server(gameState(), PLAYER);
+	CGameHandler handler(server, gameState());
+	clavius->level = 3;
+	const int ordinaryGrowth = necropolis->getGrowthInfo(0).unscaledGrowth();
+	const int3 entrance = necropolis->visitablePos();
+	handler.changeObjPos(clavius->id, entrance, PLAYER);
+	necropolis->setVisitingHero(clavius);
+	ASSERT_TRUE(handler.assignTownSteward(necropolis->id, clavius->id, PLAYER));
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), ordinaryGrowth + 3);
+
+	necropolis->setVisitingHero(nullptr);
+	handler.changeObjPos(clavius->id, entrance + int3(3, 0, 0), PLAYER);
+	ASSERT_TRUE(newHorizonsGovernors::isInside(*necropolis, *clavius));
+	EXPECT_FALSE(newHorizonsGovernors::isServing(*necropolis));
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), ordinaryGrowth);
+	handler.changeObjPos(clavius->id, int3(30, 30, 0), PLAYER);
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), ordinaryGrowth);
+	EXPECT_EQ(newHorizonsEstates::townSteward(*necropolis), clavius);
+	handler.changeObjPos(clavius->id, entrance, PLAYER);
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), ordinaryGrowth);
+	necropolis->setGarrisonedHero(clavius);
+	EXPECT_TRUE(newHorizonsGovernors::isServing(*necropolis));
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), ordinaryGrowth + 3);
+}
+
 TEST_F(LordOfTheCryptsTest, RevisedClaviusNoLongerGeneratesDailyGold)
 {
 	ASSERT_NO_FATAL_FAILURE(startNecropolisGame());
@@ -191,4 +225,64 @@ TEST(RevisedSpecialtyRules, LordOfTheCryptsRowIsStrict)
 	EXPECT_THROW(newHorizonsHeroes::validateRevisedSpecialtiesSerialization(invalid), std::runtime_error);
 	heroes.Struct().erase("revisedSpecialties");
 	EXPECT_FALSE(newHorizonsHeroes::lordOfTheCryptsRules(heroes).has_value());
+}
+
+
+namespace
+{
+class DistrictClaviusTest : public LordOfTheCryptsTest
+{
+protected:
+	void mapLoaded(CMap * loaded) override
+	{
+		LordOfTheCryptsTest::mapLoaded(loaded);
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(true));
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(false));
+		JsonNode rules;
+		rules["projectTrackVersion"].Integer() = 2;
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
+	}
+};
+}
+
+TEST_F(DistrictClaviusTest, FreshDistrictGrowthAndGoldUseSavedClaimRatherThanDistanceOrResidence)
+{
+	ASSERT_NO_FATAL_FAILURE(startNecropolisGame());
+	GameHandlerTestServer server(gameState(), PLAYER);
+	CGameHandler handler(server, gameState());
+	// Restore the full town row shape before first-day growth; higher dwellings stay unbuilt.
+	necropolis->creatures.resize(necropolis->getTown()->creatures.size());
+	castle->creatures.resize(castle->getTown()->creatures.size());
+	handler.onNewTurn();
+	handler.turnOrder->addPlayer(PLAYER);
+	handler.turnOrder->onGameStarted();
+	clavius->level = 3;
+	const int ordinaryGrowth = necropolis->getGrowthInfo(0).unscaledGrowth();
+	const auto entrance = necropolis->visitablePos();
+	handler.changeObjPos(clavius->id, entrance, PLAYER);
+	necropolis->setVisitingHero(clavius);
+	ASSERT_TRUE(handler.assignTownSteward(necropolis->id, clavius->id, PLAYER));
+	const int gold = necropolis->getStewardGoldBeforeHandicap();
+	ASSERT_GT(gold, 0);
+	necropolis->setVisitingHero(nullptr);
+	handler.changeObjPos(clavius->id, entrance + int3(3, 0, 0), PLAYER);
+	ASSERT_EQ(map()->governorJurisdictionTown(clavius->visitablePos()), necropolis->id);
+	EXPECT_TRUE(newHorizonsGovernors::isServing(*necropolis));
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), ordinaryGrowth + 3);
+	EXPECT_EQ(necropolis->getStewardGoldBeforeHandicap(), gold);
+
+	necropolis->addBuilding(BuildingID::CASTLE);
+	map()->refreshGovernorJurisdiction(necropolis->id);
+	const int castleOrdinaryGrowth = necropolis->getGrowthInfo(0).unscaledGrowth() - 3;
+	handler.changeObjPos(clavius->id, castle->visitablePos() - int3(0, 4, 0), PLAYER);
+	ASSERT_TRUE(newHorizonsGovernors::isInside(*necropolis, *clavius));
+	ASSERT_EQ(map()->governorJurisdictionTown(clavius->visitablePos()), castle->id);
+	EXPECT_FALSE(newHorizonsGovernors::isServing(*necropolis));
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), castleOrdinaryGrowth);
+	EXPECT_EQ(necropolis->getStewardGoldBeforeHandicap(), 0);
+	EXPECT_EQ(newHorizonsEstates::townSteward(*necropolis), clavius);
+	handler.changeObjPos(clavius->id, {30, 30, 0}, PLAYER);
+	EXPECT_FALSE(newHorizonsGovernors::isServing(*necropolis));
+	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), castleOrdinaryGrowth);
+	EXPECT_EQ(necropolis->getStewardGoldBeforeHandicap(), 0);
 }

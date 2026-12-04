@@ -26,6 +26,7 @@
 #include "events/InputHandler.h"
 
 #include "../../lib/IGameSettings.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/spells/CSpellHandler.h"
@@ -164,37 +165,7 @@ void CHeroOverview::genControls()
 		iStack++;
 	}
 
-	// war machine title
-	r = Rect(302, 4 * borderOffset + yOffset + 94, 292, 30);
-	backgroundRectangles.push_back(std::make_shared<TransparentFilledRectangle>(r.resize(1), rectangleColor, borderColor));
-	labelWarMachineTitle = std::make_shared<CLabel>(r.x + borderOffset, r.y + borderOffset + 2, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->translate("vcmi.heroOverview.warMachine"));
-
-	// war machine
-	space = (260 - 4 * 32) / 3;
-	for(int i = 0; i < 4; i++)
-	{
-		r = Rect(318 + i * (32 + space), 5 * borderOffset + yOffset + 124, 32, 32);
-		backgroundRectangles.push_back(std::make_shared<TransparentFilledRectangle>(r.resize(1), rectangleColor, borderColor));
-	}
-	i = 0;
-	iStack = 0;
-	for(auto & army : starting.values.army)
-	{
-		if(i == 0)
-		{
-			imageWarMachine.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("CPRSMALL"), (*LIBRARY->creh)[army.creature.CATAPULT]->getIconIndex(), 0, 302 + i * (32 + space) + 16, 5 * borderOffset + yOffset + 124));
-			labelArmyCount.push_back(std::make_shared<CLabel>(302 + i * (32 + space) + 51, 5 * borderOffset + yOffset + 144, FONT_SMALL, ETextAlignment::TOPLEFT, grayedColor, "100%"));
-			i++;
-		}
-		if(army.creature.hasValue() && army.creature.toCreature()->warMachine != ArtifactID::NONE)
-		{
-			imageWarMachine.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("CPRSMALL"), (*LIBRARY->creh)[army.creature]->getIconIndex(), 0, 302 + i * (32 + space) + 16, 5 * borderOffset + yOffset + 124));
-			if(iStack<stacksCountChances.size())
-				labelArmyCount.push_back(std::make_shared<CLabel>(302 + i * (32 + space) + 51, 5 * borderOffset + yOffset + 144, FONT_SMALL, ETextAlignment::TOPLEFT, grayedColor, std::to_string(stacksCountChances[iStack]) + "%"));
-			i++;
-		}
-		iStack++;
-	}
+	genStartingWarMachines();
 
 	// secskill title
 	r = Rect(302, 6 * borderOffset + yOffset + 156, (292 / 2) - 2 * borderOffset, 30);
@@ -256,5 +227,46 @@ void CHeroOverview::genControls()
 		Rect labelPos(302 + (292 / 2) + 2 * borderOffset + 32 + borderOffset + 5, 7 * borderOffset + yOffset + 186 + i * (32 + borderOffset), (292 / 2) - 32 - 3 * borderOffset - 10, 32);
 		labelSpellsNames.push_back(std::make_shared<CMultiLineLabel>(labelPos, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::WHITE, (*LIBRARY->spellh)[spell]->getNameTranslated()));
 		i++;
+	}
+}
+
+void CHeroOverview::genStartingWarMachines()
+{
+	// war machine title
+	Rect r = Rect(302, 4 * borderOffset + yOffset + 94, 292, 30);
+	backgroundRectangles.push_back(std::make_shared<TransparentFilledRectangle>(r.resize(1), rectangleColor, borderColor));
+	labelWarMachineTitle = std::make_shared<CLabel>(r.x + borderOffset, r.y + borderOffset + 2, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->translate("vcmi.heroOverview.warMachine"));
+
+	// war machine
+	const int space = (260 - 4 * 32) / 3;
+	for(int i = 0; i < 4; i++)
+	{
+		r = Rect(318 + i * (32 + space), 5 * borderOffset + yOffset + 124, 32, 32);
+		backgroundRectangles.push_back(std::make_shared<TransparentFilledRectangle>(r.resize(1), rectangleColor, borderColor));
+	}
+	int i = 0;
+	int iStack = 0;
+	const auto & stacksCountChances = starting.stackChances;
+	for(auto & army : starting.values.army)
+	{
+		if(i == 0)
+		{
+			imageWarMachine.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("CPRSMALL"), (*LIBRARY->creh)[army.creature.CATAPULT]->getIconIndex(), 0, 302 + i * (32 + space) + 16, 5 * borderOffset + yOffset + 124));
+			labelArmyCount.push_back(std::make_shared<CLabel>(302 + i * (32 + space) + 51, 5 * borderOffset + yOffset + 144, FONT_SMALL, ETextAlignment::TOPLEFT, grayedColor, "100%"));
+			i++;
+		}
+		if(army.creature.hasValue() && army.creature.toCreature()->warMachine != ArtifactID::NONE)
+		{
+			const auto presentation = startingWarMachinePresentation(starting, *army.creature.toCreature());
+			const Point position(302 + i * (32 + space) + 16, 5 * borderOffset + yOffset + 124);
+			imageWarMachine.push_back(std::make_shared<CAnimImage>(presentation.animation, presentation.frame, 0, position.x, position.y));
+			if(presentation.artifact)
+				startingEquipmentHelp.push_back(std::make_shared<LRClickableAreaWText>(Rect(position, Point(32, 32)),
+					presentation.name, presentation.name + "\n\n" + presentation.artifact->getDescriptionTranslated()));
+			if(iStack<stacksCountChances.size())
+				labelArmyCount.push_back(std::make_shared<CLabel>(302 + i * (32 + space) + 51, 5 * borderOffset + yOffset + 144, FONT_SMALL, ETextAlignment::TOPLEFT, grayedColor, std::to_string(stacksCountChances[iStack]) + "%"));
+			i++;
+		}
+		iStack++;
 	}
 }

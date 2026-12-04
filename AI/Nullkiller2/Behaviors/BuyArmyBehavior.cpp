@@ -12,6 +12,7 @@
 #include "CaravanReinforcement.h"
 #include "../AIGateway.h"
 #include "../AIUtility.h"
+#include "../GovernorRecruitmentAI.h"
 #include "../Goals/BuyArmy.h"
 #include "../Engine/Nullkiller.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
@@ -55,40 +56,29 @@ Goals::TGoalVec BuyArmyBehavior::decompose(const Nullkiller * aiNk) const
 			tasks.push_back(Goals::sptr(*caravan));
 
 		const auto * buyer = newHorizonsEstates::recruitmentBuyer(town->getUpperArmy());
-		auto townArmyAvailableToBuy = aiNk->armyManager->getArmyAvailableToBuyAsCCreatureSet(town, aiNk->getFreeResources(), buyer);
-		const auto * portalSource = aiNk->aiGw->getBestPortalRecruitmentDwelling(town, town->getUpperArmy());
-		auto portalArmyAvailableToBuy = portalSource
-			? aiNk->armyManager->getArmyAvailableToBuyAsCCreatureSet(portalSource, aiNk->getFreeResources(), buyer)
-			: nullptr;
+		auto sources = governedRecruitmentDwellings(*aiNk->aiGw, *town);
+		if(const auto * portal = aiNk->aiGw->getBestPortalRecruitmentDwelling(town, town->getUpperArmy()))
+			if(!vstd::contains(sources, portal))
+				sources.push_back(portal);
+		sources.insert(sources.begin(), town);
+		std::vector<std::shared_ptr<CCreatureSet>> supply;
+		for(const auto * source : sources)
+			supply.push_back(aiNk->armyManager->getArmyAvailableToBuyAsCCreatureSet(source, aiNk->getFreeResources(), buyer));
 
 		for(const CGHeroInstance * targetHero : heroes)
 		{
 			if(aiNk->heroManager->getHeroRoleOrDefaultInefficient(targetHero) == HeroRole::MAIN)
 			{
-				auto reinforcement = aiNk->armyManager->howManyReinforcementsCanGet(
-					targetHero,
-					targetHero,
-					&*townArmyAvailableToBuy,
-					TerrainId::NONE);
-
-				// TODO: Mircea: Shouldn't matter if hero is MAIN when buying reinforcements if there's a threat around
-				// Evaluate the entire code with the outside towns loop too.
-				if(reinforcement)
-					vstd::amin(reinforcement, aiNk->armyManager->howManyReinforcementsCanBuy(town->getUpperArmy(), town));
-
-				// Portal stock belongs to the linked external dwelling, so value it
-				// from that real source rather than the town's legacy display row.
-				if(portalSource && portalArmyAvailableToBuy)
+				uint64_t reinforcement = 0;
+				for(size_t index = 0; index < sources.size(); ++index)
 				{
-					auto portalReinforcement = aiNk->armyManager->howManyReinforcementsCanGet(
-						targetHero,
-						targetHero,
-						&*portalArmyAvailableToBuy,
-						TerrainId::NONE);
-					if(portalReinforcement)
-						vstd::amin(portalReinforcement,
-							aiNk->armyManager->howManyReinforcementsCanBuy(town->getUpperArmy(), portalSource));
-					reinforcement = std::max(reinforcement, portalReinforcement);
+					if(!supply[index])
+						continue;
+					auto available = aiNk->armyManager->howManyReinforcementsCanGet(
+						targetHero, targetHero, supply[index].get(), TerrainId::NONE);
+					if(available)
+						vstd::amin(available, aiNk->armyManager->howManyReinforcementsCanBuy(town->getUpperArmy(), sources[index]));
+					reinforcement = std::max(reinforcement, available);
 				}
 
 				if(reinforcement)

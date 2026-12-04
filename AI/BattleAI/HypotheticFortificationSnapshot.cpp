@@ -16,6 +16,8 @@ void HypotheticBattle::captureFortificationState(const CBattleInfoCallback & act
 		const auto part = static_cast<EWallPart>(index);
 		projectedWalls[part] = ownedParent ? parent->getWallState(part) : source.battleGetWallState(part);
 		projectedStructuralHP[part] = ownedParent ? parent->getWallStructuralHP(part) : source.getWallStructuralHP(part);
+		projectedStructuralMaximumHP[part] = ownedParent ? parent->getWallStructuralMaximumHP(part)
+			: source.getWallStructuralMaximumHP(part);
 		canonicalStructuralHP |= projectedStructuralHP[part] > 0;
 	}
 	initialGateState = ownedParent ? parent->getGateState() : source.battleGetGateState();

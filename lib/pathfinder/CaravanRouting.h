@@ -23,7 +23,8 @@ struct CaravanRouteStep
 
 /// Validates the route on the present map. The steps exclude the origin and include the destination.
 DLL_LINKAGE std::optional<std::vector<CaravanRouteStep>> findCaravanRoute(
-	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement);
+	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement,
+	ObjectInstanceID governorSponsor = ObjectInstanceID::NONE);
 
 /// Counts daily allowances needed to complete a route without splitting a step across turns.
 DLL_LINKAGE int estimateCaravanRouteDays(std::span<const CaravanRouteStep> route, int dailyMovement);

@@ -9,7 +9,6 @@
  */
 
 #include "StdInc.h"
-#include "NewHorizonsRecruitmentGrowth.h"
 #include "../callback/Calendar.h"
 #include "CGTownInstance.h"
 
@@ -36,8 +35,6 @@
 #include "../entities/faction/CTownHandler.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
-#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
-#include "EstatesStewardship.h"
 #include "../entities/ResourceTypeHandler.h"
 #include "../mapObjectConstructors/AObjectTypeHandler.h"
 #include "../mapObjectConstructors/CObjectClassesHandler.h"
@@ -52,40 +49,10 @@
 #include "../spells/CSpell.h"
 #include "../spells/CSpellHandler.h"
 #include "CGMarket.h"
+#include "HouseOfWisdomStock.h"
 
 #include <vstd/RNG.h>
 
-namespace
-{
-constexpr size_t HOUSE_OF_WISDOM_STOCK_SIZE = 6;
-
-bool isHouseOfWisdomCandidate(const JsonNode & magicRules, SpellID spellId, const IGameInfoCallback & callback)
-{
-	if(!newHorizonsMagic::rulesActive(magicRules)
-		|| !newHorizonsMagic::spellAllowedBySavedRoster(magicRules, spellId)
-		|| !newHorizonsMagic::spellAvailableForOrdinaryAcquisition(magicRules, spellId)
-		|| !callback.isAllowed(spellId))
-		return false;
-
-	const auto * spell = spellId.toSpell();
-	return spell && spell->isCommonHeroSpell() && !spell->isAdventure() && spell->getLevel() > 0;
-}
-
-std::vector<SpellID> houseOfWisdomCandidates(const JsonNode & magicRules, const IGameInfoCallback & callback)
-{
-	std::vector<SpellID> result;
-	if(!newHorizonsMagic::rulesActive(magicRules))
-		return result;
-
-	for(const auto & spell : LIBRARY->spellh->objects)
-	{
-		if(!spell || !isHouseOfWisdomCandidate(magicRules, spell->getId(), callback))
-			continue;
-		result.push_back(spell->getId());
-	}
-	return result;
-}
-}
 
 int CGTownInstance::getSightRadius() const
 {
@@ -171,133 +138,6 @@ int CGTownInstance::getHordeLevel(const int & HID)  const//HID - 0 or 1; returns
 	return getTown()->hordeLvl.at(HID);
 }
 
-int CGTownInstance::creatureGrowth(const int & level) const
-{
-	return getGrowthInfo(level).totalGrowth();
-}
-
-int CGTownInstance::creatureBaseGrowth(CreatureID creature) const
-{
-	return cb->getCreatureBaseGrowth(creature);
-}
-
-int CGTownInstance::creatureHordeGrowth(CreatureID creature) const
-{
-	const auto * entity = creature.toCreature();
-	if(!entity)
-		return 0;
-	return cb->getCreatureHordeGrowthOverride(creature).value_or(entity->getHorde());
-}
-
-int CGTownInstance::creatureBuildingGrowth(BuildingID building, CreatureID creature) const
-{
-	if(building != BuildingID::SPECIAL_3
-		|| !newHorizonsMagic::rulesActive(cb->getMagicRules())
-		|| getFactionID() != FactionID::TOWER)
-		return 0;
-
-	const auto mage = CreatureID(CreatureID::decode("core:mage"));
-	const auto archMage = CreatureID(CreatureID::decode("core:archMage"));
-	return creature == mage || creature == archMage ? 1 : 0;
-}
-
-GrowthInfo CGTownInstance::getGrowthInfo(int level) const
-{
-	GrowthInfo ret;
-
-	if (level<0 || level >=getTown()->creatures.size())
-		return ret;
-	if (creatures[level].second.empty())
-		return ret; //no dwelling
-
-	const Creature *creature = creatures[level].second.back().toEntity(LIBRARY);
-	const int base = creatureBaseGrowth(creature->getId());
-	int castleBonus = 0;
-
-	if(tempOwner.isValidPlayer())
-	{
-		auto * playerSettings = cb->getPlayerSettings(tempOwner);
-		ret.handicapPercentage = playerSettings->handicap.percentGrowth;
-	}
-	else
-		ret.handicapPercentage = 100;
-
-	ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[590], base); // \n\nBasic growth %d"
-
-	if (hasBuilt(BuildingID::CASTLE))
-		ret.entries.emplace_back(subID, BuildingID::CASTLE, castleBonus = base);
-	else if (hasBuilt(BuildingID::CITADEL))
-		ret.entries.emplace_back(subID, BuildingID::CITADEL, castleBonus = base / 2);
-
-	if(getTown()->hordeLvl.at(0) == level)//horde 1
-		if(hasBuilt(BuildingID::HORDE_1))
-			ret.entries.emplace_back(subID, BuildingID::HORDE_1, creatureHordeGrowth(creature->getId()));
-
-	if(getTown()->hordeLvl.at(1) == level)//horde 2
-		if(hasBuilt(BuildingID::HORDE_2))
-			ret.entries.emplace_back(subID, BuildingID::HORDE_2, creatureHordeGrowth(creature->getId()));
-
-	//statue-of-legion-like bonus: % to base+castle
-	TConstBonusListPtr bonuses2 = getBonusesOfType(BonusType::CREATURE_GROWTH_PERCENT);
-	for(const auto & b : *bonuses2)
-	{
-		const auto growth = b->val * (base + castleBonus) / 100;
-		if (growth)
-		{
-			ret.entries.emplace_back(growth, b->Description(cb, growth));
-		}
-	}
-
-	//other *-of-legion-like bonuses (%d to growth cumulative with grail)
-	// Note: bonus uses 1-based levels (Pikeman is level 1), town list uses 0-based (Pikeman in 0-th creatures entry)
-	TConstBonusListPtr bonuses = getBonusesOfType(BonusType::CREATURE_GROWTH, BonusCustomSubtype::creatureLevel(level+1));
-	for(const auto & b : *bonuses)
-		ret.entries.emplace_back(b->val, b->Description(cb));
-
-	// New Horizons' Tower Library contribution is intentionally narrower than
-	// the legacy library bonus and is shared with prospective AI valuation.
-	if(hasBuilt(BuildingID::SPECIAL_3))
-	{
-		const auto libraryGrowth = creatureBuildingGrowth(BuildingID::SPECIAL_3, creature->getId());
-		if(libraryGrowth > 0)
-			ret.entries.emplace_back(subID, BuildingID::SPECIAL_3, libraryGrowth);
-	}
-
-	int dwellingBonus = 0;
-	if(const PlayerState *p = cb->getPlayerState(tempOwner, false))
-	{
-		dwellingBonus = getDwellingBonus(creatures[level].second, p->getOwnedObjects());
-	}
-	if(dwellingBonus)
-		ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[591], dwellingBonus); // \nExternal dwellings %+d
-
-	if(const auto * steward = newHorizonsEstates::townSteward(*this))
-		if(const int crypts = newHorizonsHeroes::lordOfTheCryptsGrowth(*steward, *this, level))
-			ret.entries.emplace_back(crypts, "\n" + LIBRARY->generaltexth->translate("new-horizons.economy.stewardship.lordOfTheCrypts") + " +" + std::to_string(crypts));
-
-	if(hasBuilt(BuildingID::GRAIL)) //grail - +50% to ALL (so far added) growth
-		ret.entries.emplace_back(subID, BuildingID::GRAIL, ret.totalGrowth() / 2);
-
-	ret.recruitmentGrowthPercentage = newHorizonsRecruitmentGrowth::percentage(cb->getSettings());
-	return ret;
-}
-
-int CGTownInstance::getDwellingBonus(const std::vector<CreatureID>& creatureIds, const std::vector<const CGObjectInstance * >& dwellings) const
-{
-	int totalBonus = 0;
-	for (const auto& dwelling : dwellings)
-	{
-		const auto & dwellingCreatures = dwelling->asOwnable()->providedCreatures();
-		bool hasMatch = false;
-		for (const auto& creature : dwellingCreatures)
-			hasMatch |= vstd::contains(creatureIds, creature);
-
-		if (hasMatch)
-			totalBonus += 1;
-	}
-	return totalBonus;
-}
-
 std::vector<CreatureID> CGTownInstance::providedCreatures() const
 {
 	return {};
@@ -349,21 +189,6 @@ const std::vector<SpellID> & CGTownInstance::getHouseOfWisdomScrolls() const
 	return newHorizonsHouseOfWisdomScrolls;
 }
 
-void CGTownInstance::initializeHouseOfWisdomScrolls(IGameRandomizer & gameRandomizer)
-{
-	if(newHorizonsHouseOfWisdomInitialized
-		|| !newHorizonsHouseOfWisdom::eligible(this, cb->getMagicRules()))
-		return;
-
-	std::vector<SpellID> remaining = houseOfWisdomCandidates(cb->getMagicRules(), *cb);
-	while(!remaining.empty() && newHorizonsHouseOfWisdomScrolls.size() < HOUSE_OF_WISDOM_STOCK_SIZE)
-	{
-		const auto selected = gameRandomizer.getDefault().nextInt(0, static_cast<int>(remaining.size()) - 1);
-		newHorizonsHouseOfWisdomScrolls.push_back(remaining[selected]);
-		remaining.erase(remaining.begin() + selected);
-	}
-	newHorizonsHouseOfWisdomInitialized = true;
-}
 
 void CGTownInstance::setHouseOfWisdomScrolls(std::vector<SpellID> scrolls)
 {
@@ -764,7 +589,7 @@ std::vector<TradeItemBuy> CGTownInstance::availableItemsIds(EMarketMode mode) co
 				// Stored stock is authoritative and is never rerolled, but an old
 				// or edited save must not expose spells no longer admitted by the
 				// current persisted magic profile.
-				if(isHouseOfWisdomCandidate(cb->getMagicRules(), spell, *cb))
+				if(newHorizonsHouseOfWisdom::candidate(cb->getMagicRules(), spell, *cb))
 					result.emplace_back(spell);
 			}
 			return result;

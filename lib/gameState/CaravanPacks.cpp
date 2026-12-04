@@ -9,6 +9,7 @@
 #include "../CCreatureHandler.h"
 #include "../caravan/PreparedCaravanArmy.h"
 #include "../caravan/CaravanDelivery.h"
+#include "../caravan/GovernorCaravanProjects.h"
 #include "../CPlayerState.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/TownRecruitmentOffers.h"
@@ -18,13 +19,15 @@ struct PreparedCaravanUpdate::Data
 	CGameState & gs;
 	CaravanUpdate pack;
 	std::map<uint32_t, caravans::Caravan> staged;
+	caravans::GovernorDispatchState governorDispatches;
 	ResourceSet resources;
 	std::map<std::pair<CGDwelling *, int32_t>, uint32_t> stock;
 	std::vector<caravans::Journey> movement;
 	std::unique_ptr<caravans::PreparedCaravanArmy> army;
 	std::unique_ptr<PreparedReplayAppend> replay;
 	bool committed = false;
-	Data(CGameState & state, const CaravanUpdate & packet) : gs(state), pack(packet) {}
+	Data(CGameState & state, const CaravanUpdate & packet)
+		: gs(state), pack(packet), governorDispatches(state.caravanGovernorDispatches) {}
 };
 
 namespace
@@ -56,11 +59,13 @@ void validateJourney(const CGameState & gs, const Journey & journey)
 		&& journey.destinationOwner.isValidPlayer() && gs.isInTheMap(journey.position)
 		&& journey.origin != ObjectInstanceID::NONE && journey.destination != ObjectInstanceID::NONE
 		&& journey.status <= Status::AwaitingGarrisonSpace && journey.remainingDays >= -1
-		&& journey.revision > 0 && journey.revision < std::numeric_limits<uint64_t>::max(),
+		&& journey.revision > 0 && journey.revision < std::numeric_limits<uint64_t>::max()
+		&& validGovernorJourney(journey),
 		"Invalid caravan journey");
 }
 
-std::map<uint32_t, Caravan> stageDispatch(CGameState & gs, const CaravanUpdate & pack)
+std::map<uint32_t, Caravan> stageDispatch(CGameState & gs, const CaravanUpdate & pack,
+	GovernorDispatchState & reservations)
 {
 	std::map<uint32_t, Caravan> staged;
 	const auto & first = pack.journeys.front();
@@ -75,6 +80,9 @@ std::map<uint32_t, Caravan> stageDispatch(CGameState & gs, const CaravanUpdate &
 			&& journey.status == Status::Travelling && journey.remainingDays >= 0 && journey.revision == 1,
 			"Stale or invalid caravan dispatch");
 		destination(gs, journey);
+		auto expected = journey;
+		reserveGovernorDispatch(gs, expected, reservations);
+		require(expected == journey, "Caravan Governor support disagrees with its dispatch reservation");
 		static_cast<Journey &>(staged.try_emplace(next++).first->second) = journey;
 	}
 	return staged;
@@ -82,7 +90,7 @@ std::map<uint32_t, Caravan> stageDispatch(CGameState & gs, const CaravanUpdate &
 
 void prepareRecruit(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate::Data & data)
 {
-	auto staged = stageDispatch(gs, pack);
+	auto staged = stageDispatch(gs, pack, data.governorDispatches);
 	std::map<ObjectInstanceID, Caravan *> origins;
 	for(auto & [id, caravan] : staged)
 		require(origins.emplace(caravan.origin, &caravan).second, "Duplicate caravan dwelling");
@@ -124,7 +132,7 @@ void prepareRecruit(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate
 void prepareTransfer(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate::Data & data)
 {
 	require(pack.journeys.size() == 1 && !pack.transfers.empty(), "Invalid town caravan transfer");
-	auto staged = stageDispatch(gs, pack);
+	auto staged = stageDispatch(gs, pack, data.governorDispatches);
 	auto & caravan = staged.begin()->second;
 	auto * origin = townAt(gs, caravan.origin);
 	require(origin && caravan.origin != caravan.destination && isTownGarrisonAvailable(*origin), "Invalid town caravan origin");
@@ -148,7 +156,12 @@ Caravan & existing(CGameState & gs, const Journey & journey)
 	const auto found = gs.caravans.find(journey.id);
 	require(found != gs.caravans.end() && found->second.owner == journey.owner
 		&& found->second.origin == journey.origin && found->second.originName == journey.originName
-		&& found->second.travelled <= journey.travelled, "Unknown or stale caravan update");
+		&& found->second.travelled <= journey.travelled
+		&& found->second.governorSponsor == journey.governorSponsor
+		&& found->second.governorSupportWeek == journey.governorSupportWeek
+		&& (found->second.governorGateRelay == journey.governorGateRelay
+			|| (!journey.governorGateRelay && found->second.destination != journey.destination)),
+		"Unknown or stale caravan update");
 	return found->second;
 }
 
@@ -276,6 +289,7 @@ bool PreparedCaravanUpdate::commit() noexcept
 			gs.players.find(data->pack.journeys.front().owner)->second.resources.swap(data->resources);
 			[[fallthrough]];
 		case caravans::Update::Transfer:
+			gs.caravanGovernorDispatches.swap(data->governorDispatches);
 			gs.nextCaravanId += static_cast<uint32_t>(data->staged.size());
 			gs.caravans.merge(data->staged);
 			break;

@@ -2,7 +2,26 @@
 
 ## Current save boundary
 
-The current writer uses format **1181**,
+The Beta 14 writer uses format **1184**,
+`NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS`. It retains five-rank regional and
+faction programs, commissioned land targets, salted land, project focus and
+Governor caravan dispatch reservations. Earlier supported saves keep the rules
+captured in their own format.
+
+Format **1183** introduced Governor administration as
+`NEW_HORIZONS_GOVERNORS`. It captures Governor rules, persistent jurisdiction
+claims, project progress and completed development, absolute appointment
+deadlines, and any improved maximum wall or gate HP captured by an active
+siege. Projects add packet IDs 326 and 327. Earlier saves retain their captured
+rules, including the separate 1182 research preview.
+
+The local Beta 13 Governor research preview uses format **1182**,
+`NEW_HORIZONS_GOVERNOR_RESEARCH`. It captures the opt-in governor rules
+and persists active and completed spell research on each town. Earlier saves
+load with the preview rules disabled and no research. The preview appends
+packet IDs 324 and 325 for research updates and commission requests.
+
+The Beta 13 public writer uses format **1181**,
 `NEW_HORIZONS_CARAVANS`, appending captured settings, the next journey ID and
 active journeys with detached cargo. Earlier supported worlds load with caravans
 disabled and an empty list. Earlier writers reject enabled rules and issued
@@ -45,7 +64,7 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1181. Format 1175
+Public readers support formats 1164 through 1174 and 1176 through 1184. Format 1175
 identifies the separate equipment preview layout and is rejected before save,
 replay-payload or connection decoding.
 

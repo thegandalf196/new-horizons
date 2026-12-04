@@ -5,7 +5,8 @@ template <typename Handler>
 void CGameState::validateWorldWriteCompatibility(Handler & h) const
 {
 	if(h.saving)
-		validateCaravanSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS));
+		validateCaravanSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 	if(h.saving)
 		validateNeutralArmyStartOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
 	if(h.saving)

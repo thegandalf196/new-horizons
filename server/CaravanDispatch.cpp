@@ -4,6 +4,7 @@
 #include "ServerNetPackVisitors.h"
 
 #include "../lib/CPlayerState.h"
+#include "../lib/caravan/GovernorCaravanProjects.h"
 #include "../lib/gameState/CGameState.h"
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/mapObjects/TownRecruitmentOffers.h"
@@ -24,14 +25,9 @@ bool rejectCaravan(CGameHandler & handler, const char * reason)
 }
 
 std::optional<caravans::Journey> prepareJourney(const CGameState & state, PlayerColor owner,
-	const CGObjectInstance & origin, const CGTownInstance & destination, uint32_t id)
+	const CGObjectInstance & origin, const CGTownInstance & destination, uint32_t id,
+	caravans::GovernorDispatchState & reservations)
 {
-	const int dailyMovement = state.getCaravanSettings().dailyMovement;
-	const auto route = findCaravanRoute(state, owner, origin.visitablePos(), destination.visitablePos(),
-		dailyMovement);
-	if(!route)
-		return std::nullopt;
-
 	caravans::Journey journey;
 	journey.id = id;
 	journey.owner = owner;
@@ -42,6 +38,11 @@ std::optional<caravans::Journey> prepareJourney(const CGameState & state, Player
 	journey.destination = destination.id;
 	journey.destinationOwner = destination.getOwner();
 	journey.position = origin.visitablePos();
+	caravans::reserveGovernorDispatch(state, journey, reservations);
+	const int dailyMovement = caravans::governorDailyMovement(state, journey);
+	const auto route = caravans::governorRoute(state, journey);
+	if(!route)
+		return std::nullopt;
 	journey.remainingDays = std::max(1, estimateCaravanRouteDays(*route, dailyMovement));
 	return journey;
 }
@@ -101,9 +102,10 @@ bool prepareRecruitment(CGameHandler & handler, const CaravanCommand & command,
 		return rejectCaravan(handler, "No more caravan identifiers are available.");
 
 	uint32_t id = state.nextCaravanId;
+	auto reservations = state.caravanGovernorDispatches;
 	for(const auto & [object, source] : stock)
 	{
-		auto journey = prepareJourney(state, command.player, *source.dwelling, destination, id++);
+		auto journey = prepareJourney(state, command.player, *source.dwelling, destination, id++, reservations);
 		if(!journey)
 			return rejectCaravan(handler, "A selected dwelling has no open route through explored land.");
 		update.journeys.push_back(std::move(*journey));
@@ -141,7 +143,8 @@ bool prepareTransfer(CGameHandler & handler, const CaravanCommand & command,
 	if(state.nextCaravanId == std::numeric_limits<uint32_t>::max())
 		return rejectCaravan(handler, "No more caravan identifiers are available.");
 
-	auto journey = prepareJourney(state, command.player, *origin, destination, state.nextCaravanId);
+	auto reservations = state.caravanGovernorDispatches;
+	auto journey = prepareJourney(state, command.player, *origin, destination, state.nextCaravanId, reservations);
 	if(!journey)
 		return rejectCaravan(handler, "The selected towns have no open route through explored land.");
 	update.type = caravans::Update::Transfer;

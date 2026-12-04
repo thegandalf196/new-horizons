@@ -2377,6 +2377,7 @@ struct DLL_LINKAGE SetPortalDwellingSource : public CPackForClient
 	ObjectInstanceID townId = ObjectInstanceID::NONE;
 	ObjectInstanceID sourceDwellingId = ObjectInstanceID::NONE;
 	int32_t lastSelectionWeek = -1;
+	int32_t selectionsThisWeek = 1;
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
@@ -2386,11 +2387,20 @@ struct DLL_LINKAGE SetPortalDwellingSource : public CPackForClient
 			throw std::runtime_error(h.saving
 				? "Portal source state requires the new wire format"
 				: "Portal source state is unavailable in the old wire format");
-		if(h.saving && (townId == ObjectInstanceID::NONE || sourceDwellingId == ObjectInstanceID::NONE || lastSelectionWeek < 0))
+		if(h.saving && (townId == ObjectInstanceID::NONE || sourceDwellingId == ObjectInstanceID::NONE || lastSelectionWeek < 0
+			|| selectionsThisWeek < 1 || selectionsThisWeek > 6))
 			throw std::runtime_error("Invalid Portal source state packet");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS) && selectionsThisWeek != 1)
+			throw std::runtime_error("Multiple Portal selections require Governor project tracks");
 		h & townId;
 		h & sourceDwellingId;
 		h & lastSelectionWeek;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
+			h & selectionsThisWeek;
+		else if(!h.saving)
+			selectionsThisWeek = 1;
+		if(selectionsThisWeek < 1 || selectionsThisWeek > 6)
+			throw std::runtime_error("Invalid Portal source selection count");
 		if(!h.saving && (townId == ObjectInstanceID::NONE || sourceDwellingId == ObjectInstanceID::NONE || lastSelectionWeek < 0))
 			throw std::runtime_error("Invalid Portal source state packet");
 	}

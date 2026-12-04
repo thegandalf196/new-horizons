@@ -10,6 +10,7 @@
 #include "../StdInc.h"
 #include "BuyArmy.h"
 #include "../Helpers/LeadershipEvaluation.h"
+#include "../GovernorRecruitmentAI.h"
 #include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
@@ -30,6 +31,7 @@ struct RecruitmentCandidate
 	const CGDwelling * source = nullptr;
 	ObjectInstanceID portalTownId = ObjectInstanceID::NONE;
 	creInfo creature;
+	bool selectsPortal = false;
 };
 
 std::vector<RecruitmentCandidate> buildRecruitmentCandidates(
@@ -47,9 +49,13 @@ std::vector<RecruitmentCandidate> buildRecruitmentCandidates(
 			continue;
 		candidates.push_back({town, ObjectInstanceID::NONE, creature});
 	}
+	const auto governed = governedRecruitmentDwellings(*aiGw, *town);
+	for(const auto * source : governed)
+		for(const auto & creature : aiGw->nullkiller->armyManager->getArmyAvailableToBuy(town->getUpperArmy(), source))
+			candidates.push_back({source, town->id, creature});
 
 	const auto * portalDwelling = aiGw->getBestPortalRecruitmentDwelling(town, town->getUpperArmy());
-	if(portalDwelling)
+	if(portalDwelling && !vstd::contains(governed, portalDwelling))
 	{
 		auto portalArmy = aiGw->nullkiller->armyManager->getArmyAvailableToBuy(
 			town->getUpperArmy(), portalDwelling);
@@ -57,7 +63,7 @@ std::vector<RecruitmentCandidate> buildRecruitmentCandidates(
 		{
 			if(objid != CreatureID::NONE && creature.creID.getNum() != objid)
 				continue;
-			candidates.push_back({portalDwelling, town->id, creature});
+			candidates.push_back({portalDwelling, town->id, creature, true});
 		}
 	}
 	return candidates;
@@ -123,7 +129,7 @@ void BuyArmy::accept(AIGateway * aiGw)
 		{
 			if(!newHorizonsHeroes::planCommandRecruitment(*hero,
 				newHorizonsHeroes::commandArmySlots(*hero), ci.creID, ci.count)) continue;
-			if(candidate.portalTownId != ObjectInstanceID::NONE && !portalSourceSelectionSubmitted)
+			if(candidate.selectsPortal && !portalSourceSelectionSubmitted)
 			{
 				aiGw->selectPortalRecruitmentDwelling(town, candidate.source);
 				portalSourceSelectionSubmitted = true;
@@ -191,7 +197,7 @@ void BuyArmy::accept(AIGateway * aiGw)
 			if (ci.count > 0 && (town->getUpperArmy()->stacksCount() < GameConstants::ARMY_SIZE
 				|| recruitmentDestination.validSlot())) //It is possible we don't scrap despite we wanted to due to not scrapping stacks that fit our faction
 			{
-				if(candidate.portalTownId != ObjectInstanceID::NONE && !portalSourceSelectionSubmitted)
+				if(candidate.selectsPortal && !portalSourceSelectionSubmitted)
 				{
 					aiGw->selectPortalRecruitmentDwelling(town, candidate.source);
 					portalSourceSelectionSubmitted = true;

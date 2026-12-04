@@ -352,6 +352,22 @@ set(vcmiclientcommon_SRCS
 	windows/CBlacksmithDialog.cpp
 	windows/TownEstateUI.cpp
 	windows/TownEstateUI.h
+	windows/GovernorResearchUI.cpp
+	windows/GovernorResearchUI.h
+	windows/GovernorProjectUI.cpp
+	windows/GovernorProjectCommissions.cpp
+	windows/GovernorProjectFocusUI.cpp
+	windows/TownBuildingPresentation.cpp
+	windows/TownBuildingPresentation.h
+	windows/CastlePortal.cpp
+	windows/GovernorDwellingRecruitmentUI.cpp
+	windows/GovernorMineGuardsUI.cpp
+	windows/GovernorProjectUI.h
+	windows/MageGuildHotspots.cpp
+	windows/MageGuildHotspots.h
+	mapView/GovernorBorderOverlay.cpp
+	mapView/GovernorBorderOverlay.h
+	mapView/MapRendererOverlay.cpp
 	CPlayerInterfaceFourOfferLevel.cpp
 	CPlayerInterfaceLevelDialogs.cpp
 	PlayerLocalState.cpp

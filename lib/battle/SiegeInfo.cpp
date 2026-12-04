@@ -42,7 +42,11 @@ int32_t SiegeInfo::maximumStructuralHP(EWallPart part)
 
 EWallState SiegeInfo::stateFromStructuralHP(EWallPart part, int32_t hp)
 {
-	const int32_t maximum = maximumStructuralHP(part);
+	return stateFromStructuralHP(hp, maximumStructuralHP(part));
+}
+
+EWallState SiegeInfo::stateFromStructuralHP(int32_t hp, int32_t maximum)
+{
 	if(maximum <= 0 || hp <= 0)
 		return EWallState::DESTROYED;
 	return hp * 2 <= maximum ? EWallState::DAMAGED : EWallState::INTACT;
@@ -57,4 +61,45 @@ EWallState SiegeInfo::applyDamage(EWallState state, unsigned int value)
 	// so decrement numerically instead of stepping through named states
 	int reduced = static_cast<int>(state) - static_cast<int>(value);
 	return static_cast<EWallState>(std::max(reduced, static_cast<int>(EWallState::DESTROYED)));
+}
+
+int32_t SiegeInfo::structuralMaximum(EWallPart part) const
+{
+	const auto found = structuralMaximumHP.find(part);
+	return found == structuralMaximumHP.end() ? maximumStructuralHP(part) : found->second;
+}
+
+void SiegeInfo::initializeStructuralHP(int32_t reinforcementBonus)
+{
+	if(reinforcementBonus < 0 || reinforcementBonus > MAX_GOVERNOR_STRUCTURAL_BONUS)
+		throw std::runtime_error("Invalid Governor fortification reinforcement");
+	structuralHP.clear();
+	structuralMaximumHP.clear();
+	for(const auto & [part, state] : wallState)
+	{
+		if(state == EWallState::NONE)
+			continue;
+		const auto base = maximumStructuralHP(part);
+		const bool reinforcedPart = part == EWallPart::GATE || base == 300;
+		if(reinforcedPart && reinforcementBonus > 0)
+			structuralMaximumHP[part] = base + reinforcementBonus;
+		structuralHP[part] = structuralMaximum(part);
+	}
+}
+
+void SiegeInfo::validateSerialization(bool governorsSupported) const
+{
+	if(!governorsSupported && !structuralMaximumHP.empty())
+		throw std::runtime_error("Developed fortifications require the Governors save format");
+	for(const auto & [part, maximum] : structuralMaximumHP)
+	{
+		const auto base = maximumStructuralHP(part);
+		const auto state = wallState.find(part);
+		const auto hp = structuralHP.find(part);
+		if(!canonicalStructuralHP || (part != EWallPart::GATE && base != 300)
+			|| state == wallState.end() || state->second == EWallState::NONE
+			|| maximum <= base || maximum > base + MAX_GOVERNOR_STRUCTURAL_BONUS
+			|| hp == structuralHP.end() || hp->second < 0 || hp->second > maximum)
+			throw std::runtime_error("Invalid developed fortification durability");
+	}
 }

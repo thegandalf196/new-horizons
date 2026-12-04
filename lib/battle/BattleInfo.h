@@ -649,6 +649,8 @@ public:
 
 	template <typename Handler> void serialize(Handler &h)
 	{
+		if(h.saving)
+			si.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 		if(h.saving && pendingActivationInputSerial >= 0
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_ACTIVATION_INPUT_READY))
 			throw std::runtime_error("Pending activation input requires its format");
@@ -1340,6 +1342,7 @@ public:
 	const CGTownInstance * getDefendedTown() const override;
 	EWallState getWallState(EWallPart partOfWall) const override;
 	int32_t getWallStructuralHP(EWallPart partOfWall) const override;
+	int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const override;
 	EGateState getGateState() const override;
 
 	const WisdomCombatState & getWisdomCombatState(BattleSide side) const override

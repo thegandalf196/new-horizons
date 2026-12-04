@@ -3411,7 +3411,7 @@ std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattle
 				auto text = MetaString::createFromTextID("new-horizons.combat.firstAid.structureRepair");
 				text.replaceRawString(std::to_string(repair.repairedHP()));
 				text.replaceRawString(std::to_string(repair.replacementHP));
-				text.replaceRawString(std::to_string(SiegeInfo::maximumStructuralHP(repair.part)));
+				text.replaceRawString(std::to_string(owner.getBattle()->getWallStructuralMaximumHP(repair.part)));
 				return text.toString(&GAME->translator());
 			}
 			spells::effects::SpellEffectValue value = {};

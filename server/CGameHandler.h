@@ -13,6 +13,7 @@
 
 #include "../lib/callback/IGameEventCallback.h"
 #include "../lib/LoadProgress.h"
+#include "../lib/mapObjects/GovernorProjectState.h"
 #include "../lib/gameState/GameStatistics.h"
 #include "../lib/networkPacks/PacksForServer.h"
 #include "../lib/networkPacks/PacksForClient.h"
@@ -281,6 +282,11 @@ public:
 		TQuantity amount, bool toReserve, PlayerColor player);
 	bool buildStructure(ObjectInstanceID tid, BuildingID bid, bool force=false);//force - for events: no cost, no checkings
 	bool assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero, PlayerColor player);
+	bool commissionGovernorResearch(ObjectInstanceID town, SpellID spell, PlayerColor player);
+	bool commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
+		ObjectInstanceID target, SpellID spell, PlayerColor player, const std::vector<int3> & targetTiles = {}, newHorizonsGovernors::ProjectFocus focus = newHorizonsGovernors::ProjectFocus::NONE);
+	void advanceGovernorResearch();
+	void giveGovernorResearchSpells(const CGTownInstance * town, const CGHeroInstance * hero);
 	bool visitTownBuilding(ObjectInstanceID tid, BuildingID bid);
 	bool razeStructure(ObjectInstanceID tid, BuildingID bid);
 	bool spellResearch(ObjectInstanceID tid, SpellID spellAtSlot, bool accepted);

@@ -9,8 +9,12 @@
 	"new-horizons.economy.stewardship.help": "Each Stewardship holder who ends the day visiting or garrisoned in this owned town contributes +250 Gold on the next day. Two distinct holders contribute +500. This preview uses current residents; moving them before the day ends changes the next day's income.",
 	"new-horizons.economy.stewardship.lordOfTheCrypts": "Lord of the Crypts (steward)",
 	"new-horizons.economy.stewardship.endTurnReminder": "%s has no steward, and %s is free to be one. End the turn anyway?",
+	"new-horizons.governors.reminder.away": "%s is away from %s. Service Experience and governor benefits pause at dawn. End the turn anyway?",
+	"new-horizons.governors.reminder.project": "%s is away from %s. Spell research, service Experience, and governor benefits pause at dawn. End the turn anyway?",
 	"new-horizons.economy.stewardship.reminderOption.hover": "Steward reminder",
-	"new-horizons.economy.stewardship.reminderOption.help": "{Steward reminder}\n\nWhen ending the turn, warn if an owned town has no steward while one of your heroes stewards no town.",
+	"new-horizons.economy.stewardship.reminderOption.help": "{Steward reminder}\n\nAt the end of your turn, warn when a governor is away or when an eligible steward can fill a vacant assignment.",
+	"new-horizons.governors.jurisdictionOption.hover": "Town jurisdiction",
+	"new-horizons.governors.jurisdictionOption.help": "{Town jurisdiction}\n\nShow the selected town's jurisdiction in your player color, including water, blocked terrain and fog. Shift+J toggles the same setting.",
 	"new-horizons.bank.pendingCreatures": "Troops remaining. Visit to collect:",
 	"new-horizons.economy.mercenaryCompany.pending": "Mercenary Company: %d Rogues await room in this mine’s garrison.",
 	"new-horizons.rampart.patroness.collect": "Patroness: the people of %s present their patroness with part of the town's income."

@@ -26,6 +26,7 @@ public:
 	const CGTownInstance * getDefendedTown() const override { throw std::logic_error("Owned battle query is outside its captured scope: getDefendedTown"); }
 	EWallState getWallState(EWallPart partOfWall) const override { throw std::logic_error("Owned battle query is outside its captured scope: getWallState"); }
 	int32_t getWallStructuralHP(EWallPart partOfWall) const override { throw std::logic_error("Owned battle query is outside its captured scope: getWallStructuralHP"); }
+	int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const override { throw std::logic_error("Owned battle query is outside its captured scope: getWallStructuralMaximumHP"); }
 	EGateState getGateState() const override { throw std::logic_error("Owned battle query is outside its captured scope: getGateState"); }
 	PlayerColor getSidePlayer(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getSidePlayer"); }
 	const CArmedInstance * getSideArmy(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getSideArmy"); }

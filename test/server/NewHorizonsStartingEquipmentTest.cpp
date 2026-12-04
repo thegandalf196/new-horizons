@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "battles/HeroCommandFixture.h"
 #include "../../lib/CCreatureHandler.h"
+#include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
@@ -26,7 +27,10 @@ protected:
 	bool machineRowEnabled = false;
 	bool explicitArmy = false;
 	bool legacy = false;
+	bool legacyFactionEquipment = false;
 	bool poolHero = false;
+
+	NewHorizonsStartingEquipmentTest() { useRevisedOrders = true; }
 
 	HeroTypeID type() const { return HeroTypeID(HeroTypeID::decode(GetParam())); }
 	CGHeroInstance * actor() const
@@ -44,6 +48,15 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, empty);
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, empty);
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, empty);
+		}
+		if(legacyFactionEquipment)
+		{
+			JsonNode capabilities(JsonPath::builtin("config/newHorizonsCapabilities"));
+			capabilities["warMachineShop"].Struct().erase("inventoryByFaction");
+			capabilities.setOverrideFlag(true); // A historical capture replaces the installed shop table.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
+			ASSERT_TRUE(loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES)
+				["warMachineShop"]["inventoryByFaction"].isNull());
 		}
 		JsonNode chances;
 		chances.Vector().emplace_back(100);
@@ -103,7 +116,8 @@ protected:
 	{
 		const auto * tent = actor()->getArt(ArtifactPosition::MACH3);
 		ASSERT_NE(tent, nullptr);
-		EXPECT_EQ(tent->getTypeId(), ArtifactID::FIRST_AID_TENT);
+		EXPECT_EQ(tent->getTypeId(), std::string(GetParam()) == "core:rion" && !legacyFactionEquipment
+			? ArtifactID(ArtifactID::decode("new-horizons:hospitallerPavilion")) : ArtifactID(ArtifactID::FIRST_AID_TENT));
 	}
 	void removeTent()
 	{
@@ -113,7 +127,7 @@ protected:
 	}
 };
 
-TEST_P(NewHorizonsStartingEquipmentTest, DefaultGuaranteesOriginalTentWhenMachineStackChanceIsZero)
+TEST_P(NewHorizonsStartingEquipmentTest, DefaultGuaranteesCapturedTentWhenMachineStackChanceIsZero)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto & rows = actor()->getHeroType()->initialArmy;
@@ -231,4 +245,109 @@ TEST_P(NewHorizonsStartingEquipmentTest, LegacyRulesDoNotGainTheNewDefaultGuaran
 INSTANTIATE_TEST_SUITE_P(RionAndVerdish, NewHorizonsStartingEquipmentTest,
 	::testing::Values("core:rion", "core:verdish"),
 	[](const auto & info) { return std::string(info.param).substr(5); });
+
+class FactionStartingTentTest : public NewHorizonsStartingEquipmentTest
+{
+protected:
+	ArtifactID expectedTent() const
+	{
+		const std::string hero(GetParam());
+		return ArtifactID(ArtifactID::decode(hero == "core:rion" ? "new-horizons:hospitallerPavilion"
+			: hero == "core:gem" ? "new-horizons:groveSanctuary" : "new-horizons:embalmersPavilion"));
+	}
+};
+
+TEST_P(FactionStartingTentTest, DefaultUsesExactCapturedFactionArtifactAndNeverDuplicatesOnReinitialization)
+{
+	machineRowEnabled = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * tent = actor()->getArt(ArtifactPosition::MACH3);
+	ASSERT_NE(tent, nullptr);
+	EXPECT_EQ(tent->getTypeId(), expectedTent());
+	if(std::string(GetParam()) == "new-horizons:vulnavia")
+		EXPECT_GT(newHorizonsEquipment::embalmerTreatmentPercent(actor()), 0);
+	const auto id = tent->getId();
+	GameRandomizer randomizer(*gameState());
+	actor()->initHero(randomizer);
+	EXPECT_EQ(actor()->getArtID(ArtifactPosition::MACH3), id);
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	const auto * copy = restored.getMap().getHero(type());
+	ASSERT_NE(copy, nullptr);
+	ASSERT_NE(copy->getArt(ArtifactPosition::MACH3), nullptr);
+	EXPECT_EQ(copy->getArt(ArtifactPosition::MACH3)->getTypeId(), expectedTent());
+}
+
+TEST_P(FactionStartingTentTest, ZeroMachineChanceStillGetsFactionDefault)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NE(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+	EXPECT_EQ(actor()->getArt(ArtifactPosition::MACH3)->getTypeId(), expectedTent());
+}
+
+TEST_P(FactionStartingTentTest, AuthoredEmptyNeverReceivesFactionEquipment)
+{
+	equipment = Equipment::JSON_EMPTY;
+	machineRowEnabled = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	EXPECT_EQ(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+}
+
+TEST_P(FactionStartingTentTest, AuthoredGenericTentRemainsTheSameArtifact)
+{
+	equipment = Equipment::H3M_TENT;
+	machineRowEnabled = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NE(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+	EXPECT_EQ(actor()->getArt(ArtifactPosition::MACH3)->getTypeId(), ArtifactID::FIRST_AID_TENT);
+}
+
+TEST_P(FactionStartingTentTest, RemovedFactionTentStaysAbsentThroughSaveCrossoverAndReinitialization)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NE(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+	gameHandler->removeArtifact(ArtifactLocation(actor()->id, ArtifactPosition::MACH3));
+	actor()->clearSlots();
+	GameRandomizer randomizer(*gameState());
+	actor()->initHero(randomizer);
+	EXPECT_EQ(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	auto * copy = restored.getMap().getHero(type());
+	ASSERT_NE(copy, nullptr);
+	GameRandomizer restoredRandomizer(restored);
+	copy->initHero(restoredRandomizer);
+	EXPECT_EQ(copy->getArt(ArtifactPosition::MACH3), nullptr);
+	CampaignState campaign;
+	const auto saved = campaign.crossoverSerialize(actor());
+	auto crossover = campaign.crossoverDeserialize(saved, &gameState()->getMap());
+	ASSERT_NE(crossover, nullptr);
+	crossover->initHero(randomizer);
+	EXPECT_EQ(crossover->getArt(ArtifactPosition::MACH3), nullptr);
+}
+
+TEST_P(FactionStartingTentTest, HistoricalShopAbsencePreservesExistingDefaultBehavior)
+{
+	legacyFactionEquipment = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_TRUE(actor()->getCapabilityRules()["warMachineShop"]["inventoryByFaction"].isNull());
+	if(std::string(GetParam()) == "core:rion")
+	{
+		ASSERT_NE(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+		EXPECT_EQ(actor()->getArt(ArtifactPosition::MACH3)->getTypeId(), ArtifactID::FIRST_AID_TENT);
+	}
+	else
+		EXPECT_EQ(actor()->getArt(ArtifactPosition::MACH3), nullptr);
+}
+
+INSTANTIATE_TEST_SUITE_P(CapturedFactions, FactionStartingTentTest,
+	::testing::Values("core:rion", "core:gem", "new-horizons:vulnavia"),
+	[](const auto & info)
+	{
+		const std::string key(info.param);
+		return key.substr(key.find(':') + 1);
+	});
+
 }

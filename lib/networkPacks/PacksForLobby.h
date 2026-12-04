@@ -187,11 +187,18 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validateCrisisCommandSerialization(bool supported) const;
 
 	void validateOwnedBonusSerialization(BonusSerializationContext context) const;
+	void validateGovernorResearchSerialization(bool supported) const;
+	void validateGovernorJurisdictionSerialization(bool supported, bool tracksSupported = true) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
 		nhLoadProfile::Phase phase(h.saving ? "authority-lobby-write" : "client-lobby-read");
 		nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::LobbyWrite : nhLoadProfile::Metric::LobbyRead);
+		if(h.saving)
+			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+		if(h.saving)
+			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		if(h.saving)
 			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving)

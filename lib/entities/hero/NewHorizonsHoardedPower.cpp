@@ -7,6 +7,7 @@
 #include "CHero.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../mapObjects/CGTownInstance.h"
+#include "../../mapObjects/GovernorTerrainEconomy.h"
 #include <limits>
 #include "../../battle/SideInBattle.h"
 
@@ -92,6 +93,9 @@ DailySpellPointRecovery dailySpellPointRecovery(const CGHeroInstance & hero, boo
 		if(const auto cap = hoardedPowerCap(hero))
 			result.bufferGain = static_cast<int32_t>(std::min(std::max<int64_t>(0, recovery - room),
 				std::max<int64_t>(0, int64_t{*cap} - hero.getBufferSpellPoints())));
+	if(completedDay)
+		result.normal = static_cast<int32_t>(std::max<int64_t>(normal, std::min<int64_t>(maximum,
+			int64_t{result.normal} + newHorizonsGovernors::cisternManaRecovery(hero))));
 	// A guild refill is separate from ordinary fixed recovery and contributes no overflow.
 	if(hero.getVisitedTown() && hero.getVisitedTown()->hasBuilt(BuildingID::MAGES_GUILD_1))
 		result.normal = std::max(normal, maximum);

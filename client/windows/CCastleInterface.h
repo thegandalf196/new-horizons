@@ -154,6 +154,7 @@ class CCastleBuildings : public CIntObject
 	ObjectInstanceID pendingPortalSource = ObjectInstanceID::NONE;
 	std::optional<uint32_t> pendingPortalRequestID;
 	int32_t pendingPortalWeek = -1;
+	int32_t pendingPortalCount = 0;
 
 	const CGTownInstance * town;
 
@@ -252,7 +253,7 @@ class CCastleInterface final : public CStatusbarWindow, public IGarrisonHolder, 
 	std::shared_ptr<CButton> fastTownHall;
 	std::shared_ptr<CButton> fastArmyPurchase;
 	std::shared_ptr<LRClickableArea> fastMarket;
-	std::shared_ptr<LRClickableArea> fastWiki;
+	std::shared_ptr<CIntObject> fastAdministration;
 	std::shared_ptr<CIntObject> townRadialArea;
 
 	std::vector<std::shared_ptr<CCreaInfo>> creainfo;//small icons of creatures (bottom-left corner);
@@ -475,6 +476,7 @@ class CMageGuildScreen : public CStatusbarWindow
 
 	std::shared_ptr<CPicture> window;
 	std::shared_ptr<CPicture> guildBookOverlay;
+	std::shared_ptr<CIntObject> researchWorkbench;
 	std::shared_ptr<CButton> exit;
 	std::vector<std::shared_ptr<Scroll>> spells;
 	std::vector<std::shared_ptr<CAnimImage>> emptyScrolls;

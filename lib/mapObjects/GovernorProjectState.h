@@ -1,0 +1,124 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+
+#include "../ResourceSet.h"
+#include "../constants/EntityIdentifiers.h"
+#include "../int3.h"
+#include "GovernorProjectFocus.h"
+
+#include <cstdint>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace newHorizonsGovernors
+{
+enum class ProjectType : int8_t
+{
+	NONE,
+	JURISDICTION,
+	MINE,
+	DWELLING,
+	FORTIFICATIONS,
+	SPELL_RESEARCH,
+	MINE_GUARDS,
+	RESEARCH_PROGRAM,
+	GUARD_PROGRAM,
+	PASTURES,
+	FISHERY,
+	CISTERNS,
+	DESERT_WAYSTATIONS,
+	STONE_QUARRY,
+	SNOW_ROADS,
+	SALT_THE_EARTH,
+	LAND_RECLAMATION,
+	RELAY_STABLES,
+	LIBRARY_OBSERVATORY,
+	MYSTIC_POND,
+	DEEP_PORTAL,
+	GATE_RELAY,
+	VISITING_FELLOWS,
+	ARCANE_RESERVOIR,
+	STORMCLOUDS,
+	MESS_HALL,
+	CAPTAINS_QUARTERS,
+	SALTING_PROGRAM,
+	RECLAMATION_PROGRAM,
+	CHANGE_POND_FOCUS,
+	CHANGE_LIBRARY_FOCUS
+};
+
+struct ProjectTrackKey
+{
+	ProjectType type = ProjectType::NONE;
+	ObjectInstanceID target = ObjectInstanceID::NONE;
+	bool operator==(const ProjectTrackKey &) const = default;
+	bool operator<(const ProjectTrackKey & other) const
+	{
+		return type != other.type ? type < other.type : target < other.target;
+	}
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & type;
+		h & target;
+	}
+};
+
+inline constexpr int64_t WORK_SCALE = 100;
+// The rule schema bounds base and per-level work to one million each.
+inline constexpr int64_t MAX_PROJECT_WORK = WORK_SCALE * 5'000'000;
+
+struct DLL_LINKAGE ProjectState
+{
+	ProjectType type = ProjectType::NONE;
+	ObjectInstanceID target = ObjectInstanceID::NONE;
+	SpellID spell = SpellID::NONE;
+	PlayerColor owner = PlayerColor::NEUTRAL;
+	int32_t targetLevel = 0;
+	int64_t requiredWork = 0;
+	int64_t completedWork = 0;
+	ResourceSet paidCost;
+	std::vector<int3> targetTiles;
+	ProjectFocus focus = ProjectFocus::NONE;
+
+	bool operator==(const ProjectState &) const = default;
+	bool empty() const { return type == ProjectType::NONE; }
+	void validate() const;
+	bool requiresProjectTracksFormat() const;
+
+	template<typename Handler> void serialize(Handler & h)
+	{
+		const bool tracksSupported = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS);
+		if(h.saving && !tracksSupported && requiresProjectTracksFormat())
+			throw std::runtime_error("Governor project requires the five-rank project format");
+		const auto fields = [&h](ProjectState & state)
+		{
+			h & state.type;
+			h & state.target;
+			h & state.spell;
+			h & state.owner;
+			h & state.targetLevel;
+			h & state.requiredWork;
+			h & state.completedWork;
+			h & state.paidCost;
+			if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS))
+			{
+				h & state.targetTiles;
+				h & state.focus;
+			}
+		};
+		if(h.saving)
+		{
+			validate();
+			fields(*this);
+		}
+		else
+		{
+			ProjectState candidate;
+			fields(candidate);
+			candidate.validate();
+			*this = std::move(candidate);
+		}
+	}
+};
+}

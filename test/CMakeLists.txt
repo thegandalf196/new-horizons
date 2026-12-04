@@ -659,6 +659,7 @@ set(test_SRCS
 		hero/CompiledPerkLookupBenchmark.cpp
 		nativeRules/CapturedRulePoolTest.cpp
 		game/CaravanTest.cpp
+		game/GovernorCaravanProjectsTest.cpp
 		game/CaravanArmyTest.cpp
 		pathfinder/CaravanRoutingTest.cpp
 		serializer/CaravanStateTest.cpp
@@ -1150,6 +1151,18 @@ set(test_SRCS
 		server/EstatesHoarderQuoteTest.cpp
 		server/EstatesTransactionsTest.cpp
 		server/CoreStewardshipTest.cpp
+		server/GovernorResearchFixtureExportTest.cpp
+		server/GovernorJurisdictionTest.cpp
+		server/GovernorProjectFixtureExportTest.cpp
+		server/GovernorProjectTest.cpp
+		server/GovernorHallEconomyTest.cpp
+		server/GovernorTerrainEconomyTest.cpp
+		server/GovernorLandUseTest.cpp
+		server/GovernorFactionProjectsTest.cpp
+		server/GovernorMineGuardsTest.cpp
+		server/GovernorAppointmentTest.cpp
+		server/battles/GovernorFortificationTest.cpp
+		server/GovernorResearchTest.cpp
 		server/ForcedMarchSpecialtyTest.cpp
 		server/RampartAdventureSpecialtyTest.cpp
 		server/AcademyAdventureSpecialtyTest.cpp
@@ -1547,6 +1560,7 @@ endif()
 if(ENABLE_NULLKILLER2_AI)
 	list(APPEND test_SRCS
 		nullkiller2/CaravanReinforcementTest.cpp
+		nullkiller2/GovernorAdministrationAITest.cpp
 		nullkiller2/LeadershipEvaluationTest.cpp
 		nullkiller2/CommandArmyAdmissionTest.cpp
 		nullkiller2/CommandEnhancementChoiceTest.cpp
@@ -1716,6 +1730,7 @@ add_executable(nhCaravanTest
 	mock/TinyH3MBuilder.cpp
 	mock/GameHandlerTestServer.cpp
 	game/CaravanTest.cpp
+	game/GovernorCaravanProjectsTest.cpp
 	game/CaravanArmyTest.cpp
 	network/CaravanPublicationTest.cpp
 	pathfinder/CaravanRoutingTest.cpp
@@ -1728,6 +1743,39 @@ enable_pch(nhCaravanTest)
 add_test(NAME nhCaravanTest COMMAND nhCaravanTest)
 set_tests_properties(nhCaravanTest PROPERTIES
 	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin/" TIMEOUT 180 LABELS "adventure;caravan")
+
+# Let local feature validation run without compiling the full native suite.
+add_executable(nhGovernorResearchTest EXCLUDE_FROM_ALL
+	main.cpp
+	CVcmiTestConfig.cpp
+	mock/mock_MapService.cpp
+	mock/mock_MapServiceTinyH3M.cpp
+	mock/TinyMapGameTest.cpp
+	mock/TinyH3MWriter.cpp
+	mock/TinyH3MBuilder.cpp
+	mock/GameHandlerTestServer.cpp
+	game/NewHorizonsRecruitmentGrowthTest.cpp
+	hero/NewHorizonsStartingEquipmentProjectionTest.cpp
+	server/CoreStewardshipTest.cpp
+	server/EstatesTransactionsTest.cpp
+	server/NewHorizonsStartingEquipmentTest.cpp
+	server/GovernorJurisdictionTest.cpp
+	server/GovernorProjectFixtureExportTest.cpp
+	server/GovernorProjectTest.cpp
+	server/GovernorHallEconomyTest.cpp
+	server/GovernorTerrainEconomyTest.cpp
+	server/GovernorLandUseTest.cpp
+	server/GovernorFactionProjectsTest.cpp
+	server/GovernorMineGuardsTest.cpp
+	server/GovernorAppointmentTest.cpp
+	server/battles/BattleTestFixture.cpp
+	server/battles/GovernorFortificationTest.cpp
+	server/GovernorResearchTest.cpp
+	server/GovernorResearchFixtureExportTest.cpp
+	server/NewHorizonsPortalSummoningTest.cpp
+)
+target_include_directories(nhGovernorResearchTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(nhGovernorResearchTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})
 
 # The GUI-to-autofight owner is tested separately from the client application.
 # Link the shared facade, never a second copy of core or AI globals.
@@ -1832,12 +1880,13 @@ if(ENABLE_NULLKILLER2_AI)
 		mock/TinyH3MBuilder.cpp
 		mock/GameHandlerTestServer.cpp
 		nullkiller2/CaravanReinforcementTest.cpp
+		nullkiller2/GovernorAdministrationAITest.cpp
 		$<TARGET_OBJECTS:Nullkiller2>
 	)
 	target_include_directories(nhCaravanAITest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}")
 	target_link_libraries(nhCaravanAITest PRIVATE ${vcmitest_LIBS} Threads::Threads)
 	if(TARGET BattleAI)
-		target_sources(nhCaravanAITest PRIVATE $<TARGET_OBJECTS:BattleAI>)
+		target_sources(nhCaravanAITest PRIVATE server/battles/BattleTestFixture.cpp battleAI/HypotheticWallTest.cpp $<TARGET_OBJECTS:BattleAI>)
 	endif()
 	if(WIN32)
 		target_compile_definitions(nhCaravanAITest PRIVATE VCMI_DLL_STATIC=1)

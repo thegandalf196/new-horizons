@@ -9,6 +9,7 @@
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "NewHorizonsSkillPresentation.h"
 
 #include <optional>
@@ -120,7 +121,13 @@ inline std::string skillDescription(const CGHeroInstance * hero, SecondarySkill 
 		return fallback;
 	const auto id = definition->getJsonKey() == "core:necromancy" && hero->usesNewHorizonsNecromancy()
 		? "new-horizons:necromancy" : definition->getJsonKey();
-	return newHorizonsSkillPresentation::rankDescription(hero->getPerkState().getRules(), id, rank, fallback);
+	auto description = newHorizonsSkillPresentation::rankDescription(hero->getPerkState().getRules(), id, rank, fallback);
+	constexpr std::string_view governorParagraph = "\n\n{yellowBold|Governor:}";
+	const auto installedParagraph = fallback.find(governorParagraph);
+	if(installedParagraph != std::string::npos && description.find(governorParagraph) == std::string::npos
+		&& hero->cb && newHorizonsGovernors::projectsEnabled(*hero->cb))
+		description += fallback.substr(installedParagraph);
+	return description;
 }
 
 inline std::string skillDetails(const CGHeroInstance * hero, SecondarySkill skill, int rank)

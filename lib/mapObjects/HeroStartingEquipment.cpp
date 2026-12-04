@@ -13,11 +13,24 @@
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsStartingPerks.h"
 #include "../entities/hero/NewHorizonsCommandArmy.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
 #include "../gameState/CGameState.h"
 #include "../IGameSettings.h"
 #include "../serializer/JsonSerializeFormat.h"
 #include <vstd/RNG.h>
 #include <utility>
+
+namespace
+{
+std::optional<ArtifactID> startingTent(const CGHeroInstance & hero)
+{
+	const auto & resolved = hero.getCapabilityRules();
+	// Shop inventory resolves world captures; retain the hero's historical opt-in boundary.
+	const auto & captured = newHorizonsHeroes::requiresFactionEquipmentFormat(resolved)
+		? hero.cb->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES) : resolved;
+	return newHorizonsHeroes::defaultStartingFirstAidTent(*hero.getHeroType(), hero.getPrimaryGrowthRules(), captured);
+}
+}
 
 void CGHeroInstance::initializeBasicStartingEquipment(bool isFake)
 {
@@ -43,7 +56,7 @@ void CGHeroInstance::initializeBasicStartingEquipment(bool isFake)
 
 bool CGHeroInstance::usesGuaranteedDefaultTent() const
 {
-	return newHorizonsHeroes::guaranteesDefaultFirstAidTent(getHeroTypeID(), primaryGrowthRules);
+	return startingTent(*this).has_value();
 }
 
 void CGHeroInstance::initializeDefaultStartingEquipment(bool creationInitialization)
@@ -57,17 +70,17 @@ void CGHeroInstance::initializeDefaultStartingEquipment(bool creationInitializat
 		auto * book = cb->gameState().createArtifact(ArtifactID::SPELLBOOK);
 		putArtifact(ArtifactPosition::SPELLBOOK, book);
 	}
-	if(!usesGuaranteedDefaultTent())
+	const auto tent = startingTent(*this);
+	if(!tent)
 		return;
 	const bool useDefault = std::exchange(defaultStartingEquipmentRequested, false);
 	if(!useDefault)
 		return;
-	const ArtifactID tent(ArtifactID::FIRST_AID_TENT);
-	const auto * type = tent.toArtifact();
+	const auto * type = tent->toArtifact();
 	const auto & slots = type->getPossibleSlots().at(ArtBearer::HERO);
 	if(slots.empty() || !isPositionFree(slots.front()))
 		return;
-	auto * artifact = cb->gameState().createArtifact(tent);
+	auto * artifact = cb->gameState().createArtifact(*tent);
 	putArtifact(slots.front(), artifact);
 }
 
@@ -123,7 +136,7 @@ void CGHeroInstance::initArmy(vstd::RNG & rand, IArmyDescriptor * dst)
 		if(creature->warMachine != ArtifactID::NONE) //war machine
 		{
 			warMachinesGiven++;
-			// These two NH default machines have explicit creation/equipment intent, not a stack roll.
+			// Guaranteed NH defaults have explicit creation/equipment intent, not a stack roll.
 			if(creature->warMachine == ArtifactID::FIRST_AID_TENT && usesGuaranteedDefaultTent())
 				continue;
 			if(dst != this)

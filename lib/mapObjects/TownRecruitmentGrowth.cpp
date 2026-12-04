@@ -1,0 +1,152 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "CGTownInstance.h"
+#include "CGHeroInstance.h"
+#include "EstatesStewardship.h"
+#include "GovernorResearch.h"
+#include "GovernorFactionProjects.h"
+#include "GovernorLandUse.h"
+#include "IOwnableObject.h"
+#include "NewHorizonsRecruitmentGrowth.h"
+#include "../CCreatureHandler.h"
+#include "../CPlayerState.h"
+#include "../GameLibrary.h"
+#include "../StartInfo.h"
+#include "../callback/IGameInfoCallback.h"
+#include "../entities/faction/CTownHandler.h"
+#include "../entities/hero/NewHorizonsRevisedSpecialties.h"
+#include "../spells/NewHorizonsMagic.h"
+#include "../texts/CGeneralTextHandler.h"
+
+int CGTownInstance::creatureGrowth(const int & level) const
+{
+	return getGrowthInfo(level).totalGrowth();
+}
+
+int CGTownInstance::creatureBaseGrowth(CreatureID creature) const
+{
+	return cb->getCreatureBaseGrowth(creature);
+}
+
+int CGTownInstance::creatureHordeGrowth(CreatureID creature) const
+{
+	const auto * entity = creature.toCreature();
+	if(!entity)
+		return 0;
+	return cb->getCreatureHordeGrowthOverride(creature).value_or(entity->getHorde());
+}
+
+int CGTownInstance::creatureBuildingGrowth(BuildingID building, CreatureID creature) const
+{
+	if(building != BuildingID::SPECIAL_3
+		|| !newHorizonsMagic::rulesActive(cb->getMagicRules())
+		|| getFactionID() != FactionID::TOWER)
+		return 0;
+
+	const auto mage = CreatureID(CreatureID::decode("core:mage"));
+	const auto archMage = CreatureID(CreatureID::decode("core:archMage"));
+	return creature == mage || creature == archMage ? 1 : 0;
+}
+
+GrowthInfo CGTownInstance::getGrowthInfo(int level) const
+{
+	GrowthInfo ret;
+
+	if (level<0 || level >=getTown()->creatures.size())
+		return ret;
+	if (creatures[level].second.empty())
+		return ret; //no dwelling
+
+	const Creature *creature = creatures[level].second.back().toEntity(LIBRARY);
+	const int base = creatureBaseGrowth(creature->getId());
+	int castleBonus = 0;
+
+	if(tempOwner.isValidPlayer())
+	{
+		auto * playerSettings = cb->getPlayerSettings(tempOwner);
+		ret.handicapPercentage = playerSettings->handicap.percentGrowth;
+	}
+	else
+		ret.handicapPercentage = 100;
+
+	ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[590], base); // \n\nBasic growth %d"
+
+	if (hasBuilt(BuildingID::CASTLE))
+		ret.entries.emplace_back(subID, BuildingID::CASTLE, castleBonus = base);
+	else if (hasBuilt(BuildingID::CITADEL))
+		ret.entries.emplace_back(subID, BuildingID::CITADEL, castleBonus = base / 2);
+
+	if(getTown()->hordeLvl.at(0) == level)//horde 1
+		if(hasBuilt(BuildingID::HORDE_1))
+			ret.entries.emplace_back(subID, BuildingID::HORDE_1, creatureHordeGrowth(creature->getId()));
+
+	if(getTown()->hordeLvl.at(1) == level)//horde 2
+		if(hasBuilt(BuildingID::HORDE_2))
+			ret.entries.emplace_back(subID, BuildingID::HORDE_2, creatureHordeGrowth(creature->getId()));
+
+	//statue-of-legion-like bonus: % to base+castle
+	TConstBonusListPtr bonuses2 = getBonusesOfType(BonusType::CREATURE_GROWTH_PERCENT);
+	for(const auto & b : *bonuses2)
+	{
+		const auto growth = b->val * (base + castleBonus) / 100;
+		if (growth)
+		{
+			ret.entries.emplace_back(growth, b->Description(cb, growth));
+		}
+	}
+
+	//other *-of-legion-like bonuses (%d to growth cumulative with grail)
+	// Note: bonus uses 1-based levels (Pikeman is level 1), town list uses 0-based (Pikeman in 0-th creatures entry)
+	TConstBonusListPtr bonuses = getBonusesOfType(BonusType::CREATURE_GROWTH, BonusCustomSubtype::creatureLevel(level+1));
+	for(const auto & b : *bonuses)
+		ret.entries.emplace_back(b->val, b->Description(cb));
+
+	// New Horizons' Tower Library contribution is intentionally narrower than
+	// the legacy library bonus and is shared with prospective AI valuation.
+	if(hasBuilt(BuildingID::SPECIAL_3))
+	{
+		const auto libraryGrowth = creatureBuildingGrowth(BuildingID::SPECIAL_3, creature->getId());
+		if(libraryGrowth > 0)
+			ret.entries.emplace_back(subID, BuildingID::SPECIAL_3, libraryGrowth);
+	}
+
+	int dwellingBonus = 0;
+	if(const PlayerState *p = cb->getPlayerState(tempOwner, false))
+	{
+		dwellingBonus = getDwellingBonus(creatures[level].second, p->getOwnedObjects());
+	}
+	if(dwellingBonus)
+		ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[591], dwellingBonus); // \nExternal dwellings %+d
+
+	if(const auto * steward = newHorizonsEstates::townSteward(*this))
+		if(!newHorizonsGovernors::enabled(*cb) || newHorizonsGovernors::isServing(*this))
+			if(const int crypts = newHorizonsHeroes::lordOfTheCryptsGrowth(*steward, *this, level))
+				ret.entries.emplace_back(crypts, "\n" + LIBRARY->generaltexth->translate("new-horizons.economy.stewardship.lordOfTheCrypts") + " +" + std::to_string(crypts));
+
+	if(const int projectGrowth = newHorizonsGovernors::factionCreatureGrowthBonus(*this, creature->getId()))
+		ret.entries.emplace_back(projectGrowth, "\nGovernor building project +" + std::to_string(projectGrowth));
+	if(const int salted = newHorizonsGovernors::saltedGroundGrowth(*this, creature->getId()))
+		ret.entries.emplace_back(salted, "\nSalted Ground +" + std::to_string(salted));
+
+	if(hasBuilt(BuildingID::GRAIL)) //grail - +50% to ALL (so far added) growth
+		ret.entries.emplace_back(subID, BuildingID::GRAIL, ret.totalGrowth() / 2);
+
+	ret.recruitmentGrowthPercentage = newHorizonsRecruitmentGrowth::percentage(cb->getSettings());
+	return ret;
+}
+
+int CGTownInstance::getDwellingBonus(const std::vector<CreatureID>& creatureIds, const std::vector<const CGObjectInstance * >& dwellings) const
+{
+	int totalBonus = 0;
+	for (const auto& dwelling : dwellings)
+	{
+		const auto & dwellingCreatures = dwelling->asOwnable()->providedCreatures();
+		bool hasMatch = false;
+		for (const auto& creature : dwellingCreatures)
+			hasMatch |= vstd::contains(creatureIds, creature);
+
+		if (hasMatch)
+			totalBonus += 1;
+	}
+	return totalBonus;
+}

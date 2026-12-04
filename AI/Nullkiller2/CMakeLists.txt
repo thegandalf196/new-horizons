@@ -106,6 +106,13 @@ set(Nullkiller2_SRCS
 		Engine/VisitResourceValue.cpp
 		EstatesAdministration.cpp
 		EstatesAdministration.h
+		GovernorAdministrationAI.cpp
+		GovernorAdministrationAI.h
+		GovernorProjectAI.cpp
+		GovernorProjectValuation.cpp
+		GovernorRecruitmentAI.cpp
+		GovernorRecruitmentAI.h
+		GovernorProjectAI.h
 		EstatesArmyEvaluation.cpp
 		AIGatewayLevelUpChoice.cpp
 		AIGatewayFourOfferLevelUp.cpp

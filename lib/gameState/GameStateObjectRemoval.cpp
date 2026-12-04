@@ -28,6 +28,8 @@ void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)
 	if(obj->ID == Obj::TOWN)
 		gs.suspendCaravansTo(obj->id);
 
+	gs.getMap().cancelGovernorProjectsForLostObject(obj->id);
+
 	if (pack.initiator.isValidPlayer())
 		gs.getPlayerState(pack.initiator)->destroyedObjects.insert(pack.objectID);
 

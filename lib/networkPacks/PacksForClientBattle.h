@@ -63,6 +63,8 @@ struct DLL_LINKAGE BattleStart : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving && info)
+			info->si.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+		if(h.saving && info)
 			info->validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving && info) info->validateSylvanTacticsSerialization(h);
 		if(h.saving && info)
@@ -2221,7 +2223,8 @@ struct DLL_LINKAGE BattleStructureRepaired : public CPackForClient
 	{
 		const auto maximum = SiegeInfo::maximumStructuralHP(part);
 		if(battleID == BattleID::NONE || maximum <= 0 || expectedHP <= 0
-			|| expectedHP >= maximum || replacementHP <= expectedHP || replacementHP > maximum)
+			|| expectedHP >= maximum + SiegeInfo::MAX_GOVERNOR_STRUCTURAL_BONUS
+			|| replacementHP <= expectedHP || replacementHP > maximum + SiegeInfo::MAX_GOVERNOR_STRUCTURAL_BONUS)
 			throw std::runtime_error("Invalid surviving fortification repair");
 	}
 
@@ -2232,7 +2235,12 @@ struct DLL_LINKAGE BattleStructureRepaired : public CPackForClient
 		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_WAR_MACHINES_REPAIR))
 			throw std::runtime_error("Fortification repair requires its serialization feature");
 		if(h.saving)
+		{
 			validateShape();
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS)
+				&& replacementHP > SiegeInfo::maximumStructuralHP(part))
+				throw std::runtime_error("Developed fortification repair requires the Governors save format");
+		}
 		h & battleID;
 		h & part;
 		h & healerID;

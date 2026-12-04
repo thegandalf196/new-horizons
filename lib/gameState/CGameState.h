@@ -38,6 +38,7 @@
 #include "../callback/CNonConstInfoCallback.h"
 #include "../callback/GameCallbackHolder.h"
 #include "../caravan/Caravan.h"
+#include "GovernorInterregnum.h"
 #include "../entities/artifact/EArtifactClass.h"
 #include "../LoadProgress.h"
 
@@ -139,6 +140,8 @@ public:
 	AstrologyWeek nextAstrologyWeek;
 	std::map<PlayerColor, PlayerState> players;
 	std::map<uint32_t, caravans::Caravan> caravans;
+	caravans::GovernorDispatchState caravanGovernorDispatches;
+	newHorizonsGovernors::InterregnumState governorInterregnum;
 	uint32_t nextCaravanId = 1;
 	const caravans::Settings & getCaravanSettings() const { return caravanSettings; }
 	void validateCaravanState() const;
@@ -326,6 +329,9 @@ public:
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
 	void validateCrisisCommandSerialization(bool supported) const;
+	void validateGovernorResearchSerialization(bool supported) const;
+	void validateGovernorJurisdictionSerialization(bool supported) const;
+	void validateGovernorProjectTracksSerialization(bool supported) const;
 
 	template <typename Handler> void validateWorldWriteCompatibility(Handler & h) const;
 
@@ -334,6 +340,12 @@ public:
 		nhLoadProfile::Phase phase(h.saving ? "unclassified-world-write" : "unclassified-world-read");
 		nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::WorldWrite : nhLoadProfile::Metric::WorldRead);
 		validateWorldWriteCompatibility(h);
+		if(h.saving)
+			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+		if(h.saving)
+			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+		if(h.saving)
+			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 		h & scenarioOps;
 		std::optional<nativeRules::CapturedRuleWireScope<Handler>> rulesScope;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
@@ -356,7 +368,7 @@ public:
 			validateNewHorizonsLegendaryReputationSerialization(true);
 		h & players;
 		h & teams;
-		caravans::serializeState(h, caravanSettings, nextCaravanId, caravans);
+		caravans::serializeState(h, caravanSettings, nextCaravanId, caravans, caravanGovernorDispatches);
 		if(!h.saving)
 			validateCaravanState();
 		h & *heroesPool;
@@ -589,6 +601,17 @@ public:
 		else if(!h.saving)
 			randomArtifactPoolExclusions.clear();
 
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS))
+			h & governorInterregnum;
+		else if(!h.saving)
+			governorInterregnum = {};
+
+		if(!h.saving)
+		{
+			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
+			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
+			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
+		}
 		if(!h.saving && h.loadingGamestate)
 			restoreBonusSystemTree();
 	}
@@ -596,7 +619,7 @@ public:
 private:
 	caravans::Settings caravanSettings;
 	void initCaravans();
-	void validateCaravanSerialization(bool supported) const;
+	void validateCaravanSerialization(bool supported, bool governorSupported) const;
 	// Mutable only at authoritative capture/load admission, never by rule queries.
 	mutable nativeRules::CapturedRulePool capturedRulePool;
 	void captureFreshWorldRules();

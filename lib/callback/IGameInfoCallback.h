@@ -47,6 +47,8 @@ class IMarket;
 
 using FowTilesType = std::set<int3>;
 
+namespace newHorizonsGovernors { enum class ProjectType : int8_t; struct ProjectState; }
+
 namespace scripting
 {
 class Pool;
@@ -74,6 +76,10 @@ public:
 
 	/// Returns Calendar wrapper for current in-game date.
 	virtual Calendar getCalendar() const = 0;
+	virtual newHorizonsGovernors::ProjectState getGovernorProject(ObjectInstanceID town) const;
+	virtual int getGovernorDevelopmentLevel(ObjectInstanceID target) const { return 0; }
+	virtual int getGovernorProjectRank(newHorizonsGovernors::ProjectType type, ObjectInstanceID target) const { return 0; }
+	virtual int getGovernorLastServiceDay(ObjectInstanceID town) const { return 0; }
 
 	/// Returns Calendar wrapper for arbitrary day count, interpreted using current game settings.
 	Calendar getCalendar(int day) const { return Calendar(getSettings(), day); }
@@ -99,6 +105,12 @@ public:
 
 	//// Returns game settings for current map
 	virtual const IGameSettings & getSettings() const = 0;
+	/// Administrative information is restricted to owned towns and visible tiles.
+	virtual ObjectInstanceID getGovernorJurisdictionTown(const int3 & tile) const { return ObjectInstanceID::NONE; }
+	virtual ObjectInstanceID getGovernorJurisdictionObject(ObjectInstanceID object) const { return ObjectInstanceID::NONE; }
+	virtual std::vector<int3> getGovernorJurisdictionTiles(ObjectInstanceID town) const { return {}; }
+	virtual int getGovernorJurisdictionExpansion(ObjectInstanceID town) const { return -1; }
+	virtual bool canGovernorJurisdictionClaimNext(ObjectInstanceID town, ObjectInstanceID object) const { return false; }
 	/// Artifacts excluded from generated random pools in this saved world. Empty for legacy contexts.
 	virtual const std::set<ArtifactID> & getRandomArtifactPoolExclusions() const;
 	/// Saved ruleset snapshot, not the currently loaded mod defaults. Empty means legacy.

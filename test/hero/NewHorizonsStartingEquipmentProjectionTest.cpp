@@ -139,3 +139,56 @@ TEST(NewHorizonsStartingEquipmentProjection, SinglePerkPolicyGuaranteesFreshSpel
 	cuthbert.back()["skill"].String() = "new-horizons:spellcraft";
 	EXPECT_FALSE(projectStartingHero(prototype("core:christian"), historical, authored).spellBook);
 }
+
+
+TEST(NewHorizonsStartingEquipmentProjection, FactionDefaultsExposeExactArtifactBeyondSharedTentCreature)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	for(const auto & [hero, artifact] : {std::pair{"core:rion", "new-horizons:hospitallerPavilion"},
+		std::pair{"core:gem", "new-horizons:groveSanctuary"},
+		std::pair{"new-horizons:vulnavia", "new-horizons:embalmersPavilion"}})
+	{
+		SCOPED_TRACE(hero);
+		const auto expected = ArtifactID(ArtifactID::decode(artifact));
+		ASSERT_TRUE(expected.hasValue());
+		const auto view = projectStartingHero(prototype(hero), configured());
+		EXPECT_EQ(view.firstAidTentChance, 100);
+		ASSERT_TRUE(view.firstAidTentArtifact);
+		EXPECT_EQ(*view.firstAidTentArtifact, expected);
+		EXPECT_EQ(startingArmyChances(view, {}, {})[tentIndex(view)], 100);
+		EXPECT_EQ(std::ranges::count_if(view.army, [](const auto & row)
+		{
+			return row.creature.toCreature()->warMachine == ArtifactID::FIRST_AID_TENT;
+		}), 1);
+		StartingHeroOverrides empty;
+		empty.defaultEquipment = false;
+		empty.authoredFirstAidTent = false;
+		const auto authored = projectStartingHero(prototype(hero), configured(), empty);
+		EXPECT_EQ(authored.firstAidTentChance, 0);
+		EXPECT_FALSE(authored.firstAidTentArtifact);
+		empty.authoredFirstAidTent = true;
+		empty.authoredFirstAidTentArtifact = ArtifactID::FIRST_AID_TENT;
+		const auto existing = projectStartingHero(prototype(hero), configured(), empty);
+		EXPECT_EQ(existing.firstAidTentChance, 100);
+		EXPECT_EQ(existing.firstAidTentArtifact, ArtifactID::FIRST_AID_TENT);
+	}
+}
+
+TEST(NewHorizonsStartingEquipmentProjection, HistoricalFactionAbsenceKeepsGenericAndGemDefaults)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	auto historical = configured();
+	historical.capabilities["warMachineShop"].Struct().erase("inventoryByFaction");
+	for(const char * hero : {"core:rion", "core:verdish"})
+	{
+		const auto view = projectStartingHero(prototype(hero), historical);
+		EXPECT_EQ(view.firstAidTentArtifact, ArtifactID::FIRST_AID_TENT);
+		EXPECT_EQ(view.firstAidTentChance, 100);
+	}
+	for(const char * hero : {"core:gem", "new-horizons:vulnavia"})
+	{
+		const auto view = projectStartingHero(prototype(hero), historical);
+		EXPECT_FALSE(view.firstAidTentChance);
+		EXPECT_FALSE(view.firstAidTentArtifact);
+	}
+}

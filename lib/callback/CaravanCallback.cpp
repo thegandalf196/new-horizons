@@ -3,8 +3,10 @@
 #include "CCallback.h"
 
 #include "../caravan/CaravanDelivery.h"
+#include "../caravan/GovernorCaravanProjects.h"
 #include "../gameState/CGameState.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapping/CMap.h"
 #include "../networkPacks/CaravanPacks.h"
 #include "../pathfinder/CaravanRouting.h"
 
@@ -35,8 +37,28 @@ std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(int3 fr
 {
 	if(!caravansEnabled() || !isCaravanDestination(town))
 		return std::nullopt;
-	const int dailyMovement = gameState().getCaravanSettings().dailyMovement;
-	const auto route = findCaravanRoute(gameState(), *getPlayerID(), from, town->visitablePos(), dailyMovement);
+	if(!gameState().isInTheMap(from))
+		return std::nullopt;
+	caravans::Journey journey;
+	journey.owner = *getPlayerID();
+	journey.destination = town->id;
+	journey.destinationOwner = town->getOwner();
+	journey.position = from;
+	for(const auto id : gameState().getMap().getTile(from).visitableObjects)
+	{
+		const auto * origin = gameState().getObj(id, false);
+		if(origin && origin->getOwner() == journey.owner
+			&& (dynamic_cast<const CGTownInstance *>(origin)
+				|| caravans::isExternalDwelling(dynamic_cast<const CGDwelling *>(origin))))
+		{
+			journey.origin = id;
+			break;
+		}
+	}
+	auto reservations = gameState().caravanGovernorDispatches;
+	caravans::reserveGovernorDispatch(gameState(), journey, reservations);
+	const int dailyMovement = caravans::governorDailyMovement(gameState(), journey);
+	const auto route = caravans::governorRoute(gameState(), journey);
 	if(!route)
 		return std::nullopt;
 	uint64_t movement = 0;

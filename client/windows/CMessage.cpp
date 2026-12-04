@@ -90,9 +90,11 @@ std::vector<std::string> CMessage::breakText(std::string text, size_t maxLineWid
 		size_t symbolSize = 0; // width of character, in bytes
 
 		std::string printableString;
+		size_t boldExtraWidth = 0;
+		bool boldRunStarted = false;
 
 		// loops till line is full or end of text reached
-		while(currPos < text.length() && text[currPos] != 0x0a && fontPtr->getStringWidth(printableString) <= maxLineWidth)
+		while(currPos < text.length() && text[currPos] != 0x0a && fontPtr->getStringWidth(printableString) + boldExtraWidth <= maxLineWidth)
 		{
 			symbolSize = TextOperations::getUnicodeCharacterSize(text[currPos]);
 
@@ -108,6 +110,7 @@ std::vector<std::string> CMessage::breakText(std::string text, size_t maxLineWid
 			if(text[currPos] == '{')
 			{
 				opened = true;
+				boldRunStarted = false;
 
 				std::smatch match;
 				std::regex expr("^\\{(.*?)\\|");
@@ -115,7 +118,7 @@ std::vector<std::string> CMessage::breakText(std::string text, size_t maxLineWid
 				if(std::regex_search(tmp, match, expr))
 				{
 					std::string colorText = match[1].str();
-					if(auto c = Colors::parseColor(colorText))
+					if(colorText == "yellowBold" || Colors::parseColor(colorText))
 					{
 						color = colorText + "|";
 						currPos += colorText.length() + 1;
@@ -128,13 +131,20 @@ std::vector<std::string> CMessage::breakText(std::string text, size_t maxLineWid
 				color = "";
 			}
 			else
+			{
+				if(color == "yellowBold|" && !boldRunStarted)
+				{
+					++boldExtraWidth;
+					boldRunStarted = true;
+				}
 				printableString.append(text.data() + currPos, symbolSize);
+			}
 			currPos += symbolSize;
 		}
 
 		// not all line has been processed - it turned out to be too long, so erase everything after last word break
 		// if string consists from a single word (or this is Chinese/Korean) - erase only last symbol to bring line back to allowed length
-		if(fontPtr->getStringWidth(printableString) > maxLineWidth && (text[currPos] != 0x0a))
+		if(fontPtr->getStringWidth(printableString) + boldExtraWidth > maxLineWidth && (text[currPos] != 0x0a))
 		{
 			if(wordBreak != ui32(-1))
 			{
@@ -142,8 +152,16 @@ std::vector<std::string> CMessage::breakText(std::string text, size_t maxLineWid
 				opened = wordBreakOpened;
 				color = wordBreakColor;
 			}
-			else
+			else if(boldExtraWidth == 0 || printableString.size() != symbolSize)
 				currPos -= symbolSize;
+			else if(currPos < text.size() && text[currPos] == '}')
+			{
+				// Keep an oversized first bold glyph to guarantee progress, and
+				// consume its closing tag to avoid a subsequent empty line.
+				++currPos;
+				opened = false;
+				color.clear();
+			}
 		}
 
 		//non-blank line

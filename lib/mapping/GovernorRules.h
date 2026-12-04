@@ -1,0 +1,7 @@
+/* Part of VCMI engine; GNU General Public License v2.0 or later. */
+#pragma once
+class JsonNode;
+namespace governors
+{
+DLL_LINKAGE void validateRules(const JsonNode & rules, bool supported, bool tracksSupported = true);
+}

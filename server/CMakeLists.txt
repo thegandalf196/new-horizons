@@ -138,6 +138,15 @@ set(vcmiservercommon_SRCS
 		CartStoresTransactions.h
 		processors/NewTurnEconomy.cpp
 		EstatesAdministration.cpp
+		GovernorResearch.cpp
+		GovernorResearchPacks.cpp
+		GovernorProjectPacks.cpp
+		GovernorProjects.cpp
+		GovernorFactionProjectService.cpp
+		GovernorFactionProjectService.h
+		GovernorProjectService.cpp
+		GovernorProjectService.h
+		TownSpellTeaching.cpp
 		HeroPerkProgression.cpp
 		NewHorizonsLearningMentor.cpp
 		NewHorizonsScholar.cpp

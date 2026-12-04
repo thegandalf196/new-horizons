@@ -653,6 +653,8 @@ void NewTurnProcessor::onNewTurn()
 	bool newMonth = calendar.nextDay().getDayOfMonth() == 1;
 
 	gameHandler->sendAndApply(n);
+	if(!firstTurn)
+		gameHandler->advanceGovernorResearch();
 	if(newWeek)
 		grantWeeklyMineDefenders(newHorizonsMuster::absoluteWeek(n.day, calendar.getDaysInWeek()));
 	// The NewTurn pack expires prior-day ONE_DAY bonuses and refills regular Movement first.

@@ -41,6 +41,20 @@
 #include "../../lib/entities/ResourceTypeHandler.h"
 #include "../../lib/MapLayerHandler.h"
 
+namespace
+{
+constexpr int legacyResourceBarWidth = 794;
+constexpr int additionalResourceCellWidth = 84;
+
+int additionalResourceReserve(int footerWidth)
+{
+	const int slots = std::max(0, (footerWidth - legacyResourceBarWidth) / additionalResourceCellWidth);
+	const int resources = std::ranges::count_if(LIBRARY->resourceTypeHandler->getAllObjects(),
+		[](GameResID resource) { return resource.getNum() >= GameConstants::RESOURCE_QUANTITY; });
+	return std::min(slots, resources) * additionalResourceCellWidth;
+}
+}
+
 AdventureMapWidget::AdventureMapWidget( std::shared_ptr<AdventureMapShortcuts> shortcuts )
 	: shortcuts(shortcuts)
 	, mapLevel(0)
@@ -298,7 +312,10 @@ std::shared_ptr<CIntObject> AdventureMapWidget::buildResourceDateBar(const JsonN
 	Rect area = readTargetArea(input["area"]);
 	auto image = ImagePath::fromJson(input["image"]);
 
+	const bool portraitLayout = pos.w < pos.h && settings["video"]["allowPortrait"].Bool();
+	const int reserve = portraitLayout ? 0 : additionalResourceReserve(area.w);
 	auto result = std::make_shared<CResDataBar>(image, area.topLeft());
+	result->setAdventureLayout(area.dimensions(), reserve);
 
 	for (const auto & i : LIBRARY->resourceTypeHandler->getAllObjects())
 	{
@@ -340,18 +357,39 @@ std::shared_ptr<CIntObject> AdventureMapWidget::buildResourceAdditional(const Js
 	Rect area = readTargetArea(input["area"]);
 	auto obj = std::make_shared<CIntObject>();
 
-	int remainingSpace = area.w;
-	int resElementSize = 84;
-	int fitOffset = 2;
+	const int fullWidth = area.w + legacyResourceBarWidth;
+	constexpr int railWidth = 3;
+	const int mapWidth = CResDataBar::adventureMapAreaWidth(fullWidth);
+	// Fill through the lower edge before assembling the straight native rim.
+	auto texture = std::make_shared<FilledTexturePlayerColored>(Rect(area.topLeft(),
+		Point(mapWidth, area.h + railWidth)));
+	addWidget("", texture);
+	obj->addChild(texture.get());
+
+	const auto addRail = [&](const Rect & target, const Rect & source)
+	{
+		auto rail = std::make_shared<CFilledTexture>(ImagePath::builtin("AdvMap.pcx"), target, source);
+		addWidget("", rail);
+		obj->addChild(rail.get());
+	};
+	addRail(Rect(area.x - railWidth, area.y, railWidth, area.h + railWidth), Rect(0, 500, 3, 32));
+	addRail(Rect(area.x + mapWidth - railWidth, area.y, railWidth, area.h + railWidth), Rect(0, 500, 3, 32));
+	addRail(Rect(area.x - railWidth, area.y + area.h, mapWidth + railWidth, railWidth), Rect(185, 597, 160, 3));
+
+	const int reserve = additionalResourceReserve(fullWidth);
+	int right = area.x + CResDataBar::adventureLeftOffset(fullWidth, reserve);
+	int remainingSpace = reserve;
 	for(const auto & resource : LIBRARY->resourceTypeHandler->getAllObjects())
 	{
 		if(resource.getNum() < GameConstants::RESOURCE_QUANTITY)
 			continue;
 
-		if(remainingSpace < resElementSize)
+		if(remainingSpace < additionalResourceCellWidth)
 			break;
 
-		auto res = std::make_shared<CResDataBar>(ImagePath::builtin("ResBarElement"), area.topRight() + Point(remainingSpace - area.w - resElementSize + fitOffset, 0));
+		right -= additionalResourceCellWidth;
+		auto res = std::make_shared<CResDataBar>(ImagePath::builtin("ResBarElement"), Point(right, area.y));
+		res->setAdditionalAdventureLayout(area.h);
 		res->setResourcePosition(resource, Point(35, 3));
 		addWidget("", res);
 		obj->addChild(res.get());
@@ -360,14 +398,8 @@ std::shared_ptr<CIntObject> AdventureMapWidget::buildResourceAdditional(const Js
 		addWidget("", resIcon);
 		obj->addChild(resIcon.get());
 
-		remainingSpace -= resElementSize;
+		remainingSpace -= additionalResourceCellWidth;
 	}
-	
-	area.w = remainingSpace + fitOffset;
-	auto texture = std::make_shared<FilledTexturePlayerColored>(area);
-	addWidget("", texture);
-	obj->addChild(texture.get());
-
 	return obj;
 }
 
