@@ -26,6 +26,43 @@ not proof that the intended design has been implemented correctly.
 Read more specific `AGENTS.md` files for the area being changed. Read additional
 reference documents when relevant to the task, rather than loading every guide.
 
+## Checkouts and cleanup
+
+Keep two permanent New Horizons source checkouts. `main` is for Stable
+maintenance, and `beta` is for development and beta validation. Start work in
+the relevant checkout after checking its branch, revision and local changes.
+A release tag identifies a specific build. Use the tag or exact commit for
+release verification. The private design repository has its own checkout.
+
+Specialists normally use the same checkout with distinct file ownership.
+Coordinate edits to shared files and serialize compilation and graphical tests.
+Use a private patch when a handoff needs separation. Create a temporary linked
+worktree only when isolation is needed, for example to verify an exact
+released revision or to edit overlapping files independently. Use the existing
+repository for temporary worktrees. At creation, record the owner, purpose,
+base revision and removal condition in the private queue.
+
+The creator removes their temporary worktree and temporary local branch after
+integration, supersession or cancellation. The orchestrator owns the final
+audit, including abandoned worktrees and standalone source copies. Check at
+handoff and task close. Check `git worktree list --porcelain`, local branches,
+the private queue and the project storage that holds source checkouts. Before
+removal, inspect tracked, untracked and ignored files. Check whether a running
+task, build or launcher uses the path. Integrate or recover unique work still
+needed for an active task.
+Discard confirmed obsolete prototypes and redundant copies without archiving
+them. Use `git worktree remove` for linked worktrees. Check for relocated
+directories before pruning stale registrations.
+
+At task close, remove obsolete compiler output and disposable test caches.
+Retire duplicate staging and test extractions after verifying the retained
+copy. Keep the active build and at most one inactive warm build unless current
+validation needs another. Keep saves, authoring masters, active handoffs,
+selected playable snapshots and one verified copy of each retained release
+archive outside disposable checkouts and builds. Routine cleanup covers
+local temporary work. Remote branches, release tags and published history
+require a separate owner decision.
+
 ## Current priority and work tracking
 
 An explicit active user goal takes precedence over the default phase priorities
@@ -35,9 +72,9 @@ user directs; do not silently return to its backlog after a task handoff.
 Current phase: **Phase 2 - stabilization and integration**.
 See `docs/NH_PHASE1_EXIT_AUDIT.md` for the Phase 1 exit evidence and
 `docs/NH_DEVELOPMENT_PHASES.md` for detailed phase criteria.
-Current source metadata targets **0.92.1**. The initial 0.92.0 package was
-withdrawn; its replacement is under implementation and validation.
-Phase 2 remains active; the development version is not a Version 1.0 release candidate.
+Use `config/newHorizonsVersion.json` for the checkout's version and the
+release tag for a published build. Version 1.0 readiness is governed by the
+phase criteria.
 
 Prioritize crashes/corruption, save/load, incorrect mechanics, action and
 activation integrity, initiative, targeting, effect lifecycles, interactions,
@@ -123,10 +160,10 @@ tasks can proceed independently. Restore assignments from private handoffs when
 recovering context, and route completed tasks to their next eligible handoff.
 
 Give each assignment a bounded objective, file ownership, constraints, expected
-result, and acceptance criteria. Avoid concurrent edits to the same files;
-use isolated worktrees or private patches where appropriate. Keep frozen test
-candidates unchanged. Inspect and route real follow-up work at task handoffs;
-let specialists wait when no eligible task exists. Do not invent filler work.
+result, and acceptance criteria. Follow the checkout and cleanup rules above
+when assigning file ownership. Keep frozen test candidates unchanged.
+Route real follow-up work at task handoffs. Let specialists wait when no
+eligible task exists.
 Respect the capacity configured in the local Codex settings; never interrupt
 unrelated user work to reclaim slots. Keep allocation and session bookkeeping
 in private coordination records, not in tracked contributor instructions.
@@ -253,16 +290,15 @@ instructions in private project storage.
 2. Prefer regenerable compiler objects, precompiled headers, stale compiler
    cache entries and extracted runtime caches from completed disposable
    profiles. Verify the source revision, build configuration, rebuild command
-   and packed assets first. Keep at most one inactive warm build for rollback
-   alongside the active build unless a current validation requires another.
+   and packed assets first. Apply the build retention rule above.
 3. Keep the verified shipping archive, checksum manifest and any separately
    selected playable snapshot. Remove duplicate staging or extraction trees
    after checking file hashes, modes and symlinks against the archive and
-   preserving any extra evidence. For superseded disposable contract worktrees,
-   verify the exact commit is retained and the tree has no unique changes,
-   untracked inputs or ignored assets before using `git worktree remove`.
-4. Preserve saves, artwork and authoring masters, handoffs, source changes,
-   release evidence, active test inputs and launcher rollback targets. Compress
+   preserving any required evidence. For disposable source checkouts, apply
+   the checkout and cleanup rules above.
+4. Preserve saves, artwork and authoring masters, active handoffs, needed
+   source changes, release evidence, active test inputs and launcher rollback
+   targets. Compress
    inactive logs losslessly with a verified readback and a recorded restore path.
    Recheck usage between batches and stop at the target. If project-owned
    cleanup cannot reach it, report the remaining space requirement before
