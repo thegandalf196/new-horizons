@@ -215,6 +215,28 @@ $record=New-Object Management.Automation.ErrorRecord($wrapped, 'fixture', 'NotSp
 Require ((Get-NHOperationError $record) -ceq 'Could not reach GitHub (Timeout): The operation has timed out.') (Get-NHOperationError $record)
 ''')
 
+    def test_child_script_scope_worker_logs_without_strict_mode_error(self):
+        self.execute(r'''
+Start-NHLauncherSession $runtime
+$session=$script:NHLogPath
+$script:NHLogPath=''
+Open-NHLauncherLog $session 'install'
+$child=Join-Path $env:FIXTURE 'child-worker.ps1'
+[IO.File]::WriteAllText($child, @'
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+. (Join-Path $env:SOURCE 'tools/windows/Prepare-NHReleaseUpdate.ps1')
+Write-UpdateLog ('Child worker ' + $env:USERPROFILE + '\payload')
+Get-NHLauncherLogHint
+'@)
+$hint=& $child
+$expectedHint=' Details: %LOCALAPPDATA%' + $sep + 'HeroesIII-NewHorizons' + $sep + 'logs' + $sep + 'launcher.log'
+Require ($hint -ceq $expectedHint) $hint
+$log=Read-Log
+Require ($log -cmatch '(?m) install +Child worker %USERPROFILE%\\payload\r?$') $log
+Require (-not $log.Contains($env:USERPROFILE)) 'Profile path leaked from child worker'
+''')
+
 
 if __name__ == '__main__':
     unittest.main()

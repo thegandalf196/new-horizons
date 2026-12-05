@@ -179,9 +179,11 @@ function Assert-UpdateTransportURI([Uri]$URI) {
 
 function Write-UpdateLog([string]$Message, $Failure = $null) {
     # The launcher session log is optional; a standalone worker has none.
-    if ($null -eq (Get-Command Write-NHLauncherLog -CommandType Function -ErrorAction SilentlyContinue)) { return }
-    if ($null -ne $Failure) { $Message += ': ' + (Format-NHLogError $Failure) }
-    Write-NHLauncherLog $Message
+    try {
+        if ($null -eq (Get-Command Write-NHLauncherLog -CommandType Function -ErrorAction SilentlyContinue)) { return }
+        if ($null -ne $Failure) { $Message += ': ' + (Format-NHLogError $Failure) }
+        Write-NHLauncherLog $Message
+    } catch { }
 }
 
 function Get-UpdateProxyUse($Request, [Uri]$URI) {

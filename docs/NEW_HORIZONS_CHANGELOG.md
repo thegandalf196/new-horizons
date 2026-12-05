@@ -7,6 +7,11 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.18
+
+- Fixed a Windows launcher error (`$script:NHLogPath` undefined under strict
+  mode) that prevented **Install update** from installing newer beta releases.
+
 ## 0.94.0-beta.17
 
 - The hero window displays the green Leadership gain for the next level beside

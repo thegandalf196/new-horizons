@@ -51,7 +51,9 @@ function Protect-NHLogText([string]$Text) {
     # One log line per entry; personal folders and the user name in paths are replaced.
     if (-not $Text) { return '' }
     $Text = $Text.Replace("`r`n", ' | ').Replace("`n", ' | ').Replace("`r", ' | ')
-    foreach ($pair in $script:NHLogRedactions) {
+    $redactionsVar = Get-Variable -Name NHLogRedactions -ErrorAction SilentlyContinue
+    $redactions = if ($null -ne $redactionsVar -and $null -ne $redactionsVar.Value) { @($redactionsVar.Value) } else { @() }
+    foreach ($pair in $redactions) {
         $Text = [regex]::Replace($Text, [regex]::Escape($pair.Value), $pair.Name.Replace('$', '$$'), 'IgnoreCase')
     }
     $user = [Environment]::UserName
@@ -91,19 +93,27 @@ function Open-NHLauncherLog([string]$Path, [string]$Role, [bool]$Rotate = $false
 }
 
 function Write-NHLauncherLog([string]$Message) {
-    if (-not $script:NHLogPath) { return }
     try {
+        $pathVar = Get-Variable -Name NHLogPath -ErrorAction SilentlyContinue
+        if ($null -eq $pathVar -or -not $pathVar.Value) { return }
+        $clockVar = Get-Variable -Name NHLogClock -ErrorAction SilentlyContinue
+        $roleVar = Get-Variable -Name NHLogRole -ErrorAction SilentlyContinue
+        $maxVar = Get-Variable -Name NHLogMaximumBytes -ErrorAction SilentlyContinue
+        $fullVar = Get-Variable -Name NHLogFull -ErrorAction SilentlyContinue
+        if ($null -eq $clockVar -or $null -eq $clockVar.Value) { return }
+        $role = if ($null -ne $roleVar -and $roleVar.Value) { [string]$roleVar.Value } else { 'launcher' }
+        $limit = if ($null -ne $maxVar -and $null -ne $maxVar.Value) { [long]$maxVar.Value } else { 1048576L }
         $culture = [Globalization.CultureInfo]::InvariantCulture
         $prefix = [string]::Format($culture, '{0} +{1:0.000}s {2,-8} ',
             [DateTimeOffset]::Now.ToString('yyyy-MM-dd HH:mm:ss.fff zzz', $culture),
-            $script:NHLogClock.Elapsed.TotalSeconds, $script:NHLogRole)
+            $clockVar.Value.Elapsed.TotalSeconds, $role)
         $text = Protect-NHLogText $Message
         $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
-        $stream = [IO.File]::Open($script:NHLogPath, [IO.FileMode]::Append, [IO.FileAccess]::Write, $share)
+        $stream = [IO.File]::Open([string]$pathVar.Value, [IO.FileMode]::Append, [IO.FileAccess]::Write, $share)
         try {
-            if ($stream.Length -ge $script:NHLogMaximumBytes) {
-                if ($script:NHLogFull) { return }
-                $script:NHLogFull = $true
+            if ($stream.Length -ge $limit) {
+                if ($null -ne $fullVar -and $fullVar.Value) { return }
+                if ($null -ne $fullVar) { $fullVar.Value = $true }
                 $text = 'Log size limit reached; later lines are omitted.'
             }
             # One write per line keeps concurrent parent and child lines whole.
@@ -132,8 +142,9 @@ function Format-NHLogError($Failure) {
 
 function Get-NHLauncherLogHint {
     # The status line names the log so a player can open or send it.
-    if (-not $script:NHLogPath) { return '' }
-    return ' Details: ' + (Protect-NHLogText $script:NHLogPath)
+    $pathVar = Get-Variable -Name NHLogPath -ErrorAction SilentlyContinue
+    if ($null -eq $pathVar -or -not $pathVar.Value) { return '' }
+    return ' Details: ' + (Protect-NHLogText ([string]$pathVar.Value))
 }
 
 function Get-NHLauncherLogPath {
