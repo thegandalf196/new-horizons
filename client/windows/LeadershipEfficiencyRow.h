@@ -36,8 +36,10 @@ struct Row
 	std::string help;
 };
 
-inline Row describe(int64_t count, int64_t capacity, double efficiency)
+inline Row describe(int64_t count, int64_t capacity, double efficiency, bool bypassed = false)
 {
+	if(bypassed)
+		return {"100%", "{Leadership bypass is enabled.}\n\nAll creatures contribute their full damage regardless of stack size."};
 	if(efficiency >= 1.0 || count <= capacity)
 	{
 		return {"100%",

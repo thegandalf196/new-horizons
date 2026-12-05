@@ -184,6 +184,7 @@ struct DLL_LINKAGE PlayerCheated : public CPackForClient
 {
 	PlayerColor player;
 	bool localOnlyCheat = false;
+	std::optional<bool> leadershipBypass;
 
 	bool losingCheatCode = false;
 	bool winningCheatCode = false;
@@ -193,11 +194,17 @@ struct DLL_LINKAGE PlayerCheated : public CPackForClient
 
 	template <typename Handler> void serialize(Handler & h)
 	{
+		if(h.saving && leadershipBypass.has_value() && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
+			throw std::runtime_error("Cannot write Leadership bypass packet to an older format");
 		h & player;
 		h & localOnlyCheat;
 		h & losingCheatCode;
 		h & winningCheatCode;
 		h & colorScheme;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
+			h & leadershipBypass;
+		else if(!h.saving)
+			leadershipBypass.reset();
 	}
 };
 

@@ -32,3 +32,11 @@ TEST(LeadershipEfficiencyRow, SingularWording)
 	const auto row = leadershipEfficiencyRow::describe(2, 1, newHorizonsHeroes::squareRootLeadershipEfficiency(2, 1));
 	EXPECT_NE(row.help.find("The first creature deals full damage. The 1 above capacity adds another"), std::string::npos);
 }
+
+TEST(LeadershipEfficiencyRow, BypassedOverCapacityStackExplainsFullDamage)
+{
+	const auto row = leadershipEfficiencyRow::describe(10000, 10, 1.0, true);
+	EXPECT_EQ(row.value, "100%");
+	EXPECT_NE(row.help.find("Leadership bypass is enabled."), std::string::npos);
+	EXPECT_EQ(row.help.find("within capacity"), std::string::npos);
+}

@@ -119,6 +119,7 @@ public:
 	virtual std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedMagicRules() const { return {}; }
 	virtual const JsonNode & getHeroDevelopmentRules() const;
 	virtual const JsonNode & getHeroCapabilityRules() const;
+	virtual bool isLeadershipBypassed() const { return false; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable

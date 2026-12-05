@@ -49,6 +49,7 @@ struct DLL_LINKAGE LeadershipHeroReadout
 struct DLL_LINKAGE LeadershipStackReadout
 {
 	bool active = false;
+	bool bypassed = false;
 	int64_t count = 0;
 	int64_t baseLeadership = 0;
 	int64_t effectiveLeadership = 0;
@@ -59,6 +60,7 @@ struct DLL_LINKAGE LeadershipStackReadout
 };
 
 DLL_LINKAGE bool usesLeadershipEfficiency(const JsonNode & rules);
+DLL_LINKAGE bool leadershipBypassed(const CGHeroInstance * hero);
 DLL_LINKAGE LeadershipModifiers captureLeadershipModifiers(const CGHeroInstance & hero);
 DLL_LINKAGE LeadershipHeroReadout leadershipHeroReadout(const CGHeroInstance & hero);
 DLL_LINKAGE LeadershipComposition captureLeadershipComposition(const CGHeroInstance & hero,

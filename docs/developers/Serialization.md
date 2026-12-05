@@ -2,7 +2,20 @@
 
 ## Current save boundary
 
-The current writer uses format **1187**,
+The current writer uses format **1188**,
+`NEW_HORIZONS_LEADERSHIP_BYPASS`. It appends a default-off match-wide
+Leadership efficiency bypass to the world header after the day. Supported
+older saves load with the bypass disabled. An older writer refuses an
+enabled bypass before writing the world prefix.
+
+The existing `PlayerCheated` packet carries an optional bypass value at
+1188. Absence leaves the match setting unchanged, and explicit false turns
+the bypass off. Older packet readers clear this field. Older packet writers
+reject any explicit bypass value before writing the packet payload. Both
+endpoints must use the same format. The issuer retains the ordinary cheated
+score flag even after disabling the bypass.
+
+The published Beta 16 writer uses format **1187**,
 `NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES`. It captures terrain provisioning
 rules and persists each Foundry's weekly Stores receipt. Foundries use the
 existing project and Cart Stores packet IDs. The Cart Stores packet carries

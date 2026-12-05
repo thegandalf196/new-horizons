@@ -1,5 +1,8 @@
 {
 	//	                        VCMI                       VCMI simple        SoD/HotA                   AB                    RoE
+	"matchCheats" : {
+		"leadershipBypass" : ["nhnoleadership"]
+	},
 	"localCheats" : {
 		"color" :             [                            "vcmicolor",       "nwcphisherprice"                                                      ],
 		"gray" :              [                            "vcmigray"                                                                                ],

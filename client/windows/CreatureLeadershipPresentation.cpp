@@ -44,7 +44,7 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 		addStatLabel(EStat::LEADERSHIP_EFFICIENCY, "--");
 		return;
 	}
-	const auto row = leadershipEfficiencyRow::describe(readout.count, readout.capacity, readout.efficiency);
+	const auto row = leadershipEfficiencyRow::describe(readout.count, readout.capacity, readout.efficiency, readout.bypassed);
 	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, row.value);
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
 		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20),

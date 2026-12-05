@@ -111,6 +111,8 @@ class DLL_LINKAGE CGameState : public CNonConstInfoCallback, public Serializeabl
 	std::unique_ptr<scripting::MapEventDispatcher> mapEventDispatcher;
 
 public:
+	bool leadershipBypass = false;
+
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
 	/// ID that can be allocated to next battle
@@ -363,6 +365,10 @@ public:
 		h & initialOpts;
 		h & actingPlayers;
 		h & day;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
+			h & leadershipBypass;
+		else if(!h.saving)
+			leadershipBypass = false;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 			h & nextAstrologyWeek;
 		else if(h.saving && nextAstrologyWeek.known())

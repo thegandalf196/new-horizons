@@ -25,7 +25,7 @@ DamageCache::CachedDamage DamageCache::CachedDamage::capture(int64_t damage,
 	result.creature = actor.creatureId();
 	result.capturedOrderDamageState = mayHaveHeroOrderDamageState(battle);
 	const auto leadership = battle.battleLeadershipReadout(&actor);
-	result.leadershipCapacity = leadership.active ? leadership.capacity : 0;
+	result.leadershipCapacity = leadership.active && !leadership.bypassed ? leadership.capacity : 0;
 	return result;
 }
 
@@ -35,7 +35,7 @@ bool DamageCache::CachedDamage::matchesLeadership(const battle::Unit & actor,
 	if(creature != actor.creatureId())
 		return false;
 	const auto leadership = battle.battleLeadershipReadout(&actor);
-	return leadershipCapacity == (leadership.active ? leadership.capacity : 0);
+	return leadershipCapacity == (leadership.active && !leadership.bypassed ? leadership.capacity : 0);
 }
 
 int64_t DamageCache::CachedDamage::atCount(int64_t requestedCount) const

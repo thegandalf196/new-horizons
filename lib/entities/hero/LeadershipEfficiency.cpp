@@ -6,6 +6,7 @@
 #include "../creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../CCreatureHandler.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../callback/IGameInfoCallback.h"
 #include <algorithm>
 #include <limits>
 
@@ -70,6 +71,11 @@ bool usesLeadershipEfficiency(const JsonNode & rules)
 		&& rules["rulesetVersion"].Integer() >= 7
 		&& rules["leadership"]["efficiencyPolicy"]["version"].getType() == JsonNode::JsonType::DATA_INTEGER
 		&& rules["leadership"]["efficiencyPolicy"]["version"].Integer() == 1;
+}
+
+bool leadershipBypassed(const CGHeroInstance * hero)
+{
+	return hero && hero->cb && hero->cb->isLeadershipBypassed();
 }
 
 LeadershipModifiers captureLeadershipModifiers(const CGHeroInstance & hero)
@@ -138,7 +144,8 @@ LeadershipStackReadout leadershipStackReadout(const CGHeroInstance * hero, Creat
 		authorityPercent(*hero, creature, modifiers, captured));
 	result.requirement = requirement(*hero, creature, modifiers);
 	result.capacity = computeFullEfficiencyCapacity(result.effectiveLeadership, result.requirement);
-	result.efficiency = squareRootLeadershipEfficiency(result.count, result.capacity);
+	result.bypassed = leadershipBypassed(hero);
+	result.efficiency = result.bypassed ? 1.0 : squareRootLeadershipEfficiency(result.count, result.capacity);
 	return result;
 }
 }

@@ -38,6 +38,7 @@ class PlayerMessageProcessor
 	JsonNode cheatConfig;
 
 	void executeCheatCode(const std::string & cheatName, PlayerColor player, ObjectInstanceID currObj, const std::vector<std::string> & arguments );
+	bool handleLeadershipCheat(const std::string & cheatName, PlayerColor player, const std::vector<std::string> & arguments);
 	bool handleCheatCode(const std::string & cheatFullCommand, PlayerColor player, ObjectInstanceID currObj);
 	void handleCommand(PlayerColor player, const std::string & message);
 

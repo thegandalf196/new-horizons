@@ -37,6 +37,7 @@ class LeadershipDamageCacheTest : public BattleTestFixture
 {
 protected:
 	bool leadershipEnabled = true;
+	bool leadershipBypass = false;
 	std::unique_ptr<CacheEnvironment> environment;
 	std::shared_ptr<CBattleInfoCallback> live;
 	std::shared_ptr<HypotheticBattle> parent;
@@ -92,6 +93,7 @@ protected:
 		defenderSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), pikeman, count));
 		ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), pikeman, 10000));
+		gameState()->leadershipBypass = leadershipBypass;
 		if(heroLess)
 			ASSERT_NO_FATAL_FAILURE(startHeroLessBattle());
 		else
@@ -304,4 +306,29 @@ TEST_F(LeadershipDamageCacheTest, MachinesKeepTheirCacheHitWhenHeroLeadershipCha
 	EXPECT_EQ(timing.dynamicBypasses, 0u);
 	EXPECT_EQ(timing.rootCacheHits, 1u);
 	EXPECT_EQ(timing.cacheFillCalls, 0u);
+}
+
+TEST_F(LeadershipDamageCacheTest, BypassedCapacityUsesLinearDamageForCasualtyForecasts)
+{
+	leadershipBypass = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * actor = parent->battleGetUnitByID(actorId);
+	const auto readout = parent->battleLeadershipReadout(actor);
+	ASSERT_TRUE(readout.bypassed);
+	ASSERT_EQ(readout.capacity, 100);
+	ASSERT_DOUBLE_EQ(readout.efficiency, 1.0);
+	DamageCache cache;
+	cache.cacheDamage(actor, parent->battleGetUnitByID(targetId), parent);
+	const auto baseline = damage(parent);
+	const auto branch = child();
+	const auto changed = branch->getForUpdate(actorId);
+	int64_t lost = static_cast<int64_t>(500) * changed->getMaxHealth();
+	changed->damage(lost);
+	ASSERT_EQ(changed->getCount(), 500);
+	DamageCacheProbeTiming timing;
+	const auto projected = cached(cache, branch, &timing);
+	EXPECT_NEAR(projected, damage(branch), 2);
+	EXPECT_NEAR(projected, baseline * 0.5, 2);
+	EXPECT_EQ(timing.rootCacheHits, 1u);
+	EXPECT_EQ(timing.dynamicBypasses, 0u);
 }

@@ -116,6 +116,7 @@ set(vcmiservercommon_SRCS
 		processors/DwellingRecruitmentGrowth.cpp
 		processors/NeutralTownGarrison.cpp
 		processors/PlayerMessageProcessor.cpp
+		processors/PlayerMessageLeadershipCheat.cpp
 		processors/TurnOrderProcessor.cpp
 
 		CGameHandler.cpp

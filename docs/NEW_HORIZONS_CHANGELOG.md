@@ -7,6 +7,14 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.17
+
+- The hero window displays the green Leadership gain for the next level beside
+  the current rating.
+- Type `nhnoleadership` in adventure chat to toggle Leadership efficiency for
+  the whole match. While bypassed, stacks on both sides fight at full efficiency.
+  Type the command again to restore the normal rules.
+
 ## 0.94.0-beta.16
 
 - Towns display their development level. Higher-tier buildings can require town

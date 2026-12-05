@@ -357,7 +357,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_FIRST_TAVERN_HIRE = 1185, // per-player first paid Tavern hire availability
 	NEW_HORIZONS_TOWN_SPECIALIZATIONS = 1186, // intrinsic town specialty and development-based Governor experience
 	NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES = 1187, // Cistern Buffer rule and Foundry receipts
-	CURRENT = NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES,
+	NEW_HORIZONS_LEADERSHIP_BYPASS = 1188, // saved match-wide Leadership efficiency cheat
+	CURRENT = NEW_HORIZONS_LEADERSHIP_BYPASS,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,

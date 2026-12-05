@@ -37,6 +37,7 @@ class ReadoutCache
 	std::array<CreatureID, 7> composition{};
 	newHorizonsHeroes::LeadershipStackReadout value;
 	bool valid = false;
+	bool bypassed = false;
 
 	bool matches(const CGHeroInstance * owner, CreatureID type, int64_t amount,
 		const CCreatureSet * army, const void * capture) const;

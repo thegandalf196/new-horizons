@@ -186,3 +186,35 @@ TEST_F(LeadershipEfficiencyBattleTest, DownlevelLobbyEnvelopeRejectsCapturedRule
 	EXPECT_THROW(packet.serialize(writer.oser), std::runtime_error);
 	EXPECT_TRUE(writer.extractBuffer().empty());
 }
+
+TEST_F(LeadershipEfficiencyBattleTest, MatchBypassPreservesRatingsAndGrantsFullEfficiencyToBothSides)
+{
+	using namespace newHorizonsHeroes;
+	startGame();
+	const auto pikeman = id("core:pikeman");
+	const auto normal = leadershipStackReadout(attackerSideHero, pikeman, 10000);
+	ASSERT_TRUE(normal.active);
+	ASSERT_FALSE(normal.bypassed);
+	ASSERT_LT(normal.efficiency, 1.0);
+	gameState()->leadershipBypass = true;
+	for(const auto * hero : {attackerSideHero, defenderSideHero})
+	{
+		const auto bypass = leadershipStackReadout(hero, pikeman, 10000);
+		EXPECT_TRUE(bypass.active);
+		EXPECT_TRUE(bypass.bypassed);
+		EXPECT_DOUBLE_EQ(bypass.efficiency, 1.0);
+		EXPECT_DOUBLE_EQ(bypass.effectiveCount(), 10000);
+	}
+	const auto bypass = leadershipStackReadout(attackerSideHero, pikeman, 10000);
+	EXPECT_EQ(bypass.baseLeadership, normal.baseLeadership);
+	EXPECT_EQ(bypass.effectiveLeadership, normal.effectiveLeadership);
+	EXPECT_EQ(bypass.requirement, normal.requirement);
+	EXPECT_EQ(bypass.capacity, normal.capacity);
+	startBattle();
+	auto * actor = addStack(BattleSide::ATTACKER, pikeman, BattleHex(leftHex), 1000);
+	auto * target = addStack(BattleSide::DEFENDER, pikeman, BattleHex(rightHex), 10000);
+	EXPECT_TRUE(battle()->battleLeadershipReadout(actor).bypassed);
+	EXPECT_TRUE(battle()->battleLeadershipReadout(target).bypassed);
+	EXPECT_DOUBLE_EQ(battle()->battleLeadershipReadout(actor).efficiency, 1.0);
+	EXPECT_DOUBLE_EQ(battle()->battleLeadershipReadout(target).efficiency, 1.0);
+}

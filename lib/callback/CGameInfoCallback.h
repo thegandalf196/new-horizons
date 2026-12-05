@@ -30,6 +30,7 @@ public:
 	std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedMagicRules() const override;
 	const JsonNode & getHeroDevelopmentRules() const override;
 	const JsonNode & getHeroCapabilityRules() const override;
+	bool isLeadershipBypassed() const override;
 	const JsonNode & getHeroMasteryRules() const override;
 	const JsonNode & getHeroPerkRules() const override;
 	const nativeRules::CompiledCapabilityRules * getCompiledHeroCapabilityRules() const override;

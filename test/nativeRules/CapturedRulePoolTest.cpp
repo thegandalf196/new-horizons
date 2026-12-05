@@ -147,8 +147,9 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1187);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_LEADERSHIP_BYPASS);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1188);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES), 1187);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE), 1185);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS), 1186);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_WARCAST), 1168);

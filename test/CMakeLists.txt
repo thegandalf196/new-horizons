@@ -440,6 +440,7 @@ set(test_SRCS
 		game/NewHorizonsNeutralArmyWorldTest.cpp
 		game/NeutralArmyStartOptionTest.cpp
 		serializer/NeutralArmyStartOptionSerializationTest.cpp
+		serializer/LeadershipBypassSerializationTest.cpp
 		server/NeutralArmyLobbyOptionsTest.cpp
 		game/HeroRecruitmentTest.cpp
 		game/HeroSecondarySkillsTest.cpp
