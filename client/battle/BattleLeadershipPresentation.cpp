@@ -25,7 +25,8 @@ void BattleStacksController::showLeadershipEfficiency(Canvas & canvas, const CSt
 		// Hit animation stages the count until the impact frame. Only the badge
 		// follows that visual count; authoritative previews use the actual count.
 		result.count = displayedCount;
-		result.efficiency = newHorizonsHeroes::squareRootLeadershipEfficiency(displayedCount, result.capacity);
+		if(!result.bypassed)
+			result.efficiency = newHorizonsHeroes::squareRootLeadershipEfficiency(displayedCount, result.capacity);
 		return result;
 	});
 	if(!readout.active || !leadershipPresentation::reducedEfficiency(readout.efficiency))
