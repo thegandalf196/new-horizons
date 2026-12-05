@@ -63,6 +63,7 @@ void CHeroWindow::configureStatRow()
 	commandArea = std::make_shared<LRClickableAreaWText>(cellRect(Cell::LEADERSHIP), LIBRARY->generaltexth->translate("new-horizons.command.description"));
 	leadershipLabel = statLabel(Cell::LEADERSHIP, heroStatRow::LABEL_Y, Colors::YELLOW, "Leadership");
 	commandValue = statLabel(Cell::LEADERSHIP, heroStatRow::VALUE_Y, Colors::WHITE);
+	leadershipGrowthValue = statLabel(Cell::LEADERSHIP, heroStatRow::VALUE_Y, Colors::GREEN);
 
 	manaOrbImage = statPicture("heroWindow/manaOrb", Cell::MANA);
 	place(spellPointsArea, cellRect(Cell::MANA));
@@ -103,7 +104,6 @@ void CHeroWindow::fitStatRow()
 			heroWindowLabelText::setFittingText(*label, label->getText(), heroStatRow::textWidth(cell), {FONT_SMALL, FONT_TINY});
 	};
 	fit(leadershipLabel, Cell::LEADERSHIP);
-	fit(commandValue, Cell::LEADERSHIP);
 	fit(labels[6], Cell::MANA);
 	fit(manaValue, Cell::MANA);
 	fit(manaRegenLabel, Cell::REGEN);
@@ -111,20 +111,26 @@ void CHeroWindow::fitStatRow()
 	fit(movementDynamicLabel, Cell::MOVEMENT);
 	fit(visionLabel, Cell::VISION);
 	fit(visionValue, Cell::VISION);
-	if(!movementValue || !movementGrowthValue)
-		return;
 	// The value and its green growth share one line and one font.
-	const auto width = [](EFonts font, const std::shared_ptr<CLabel> & label)
+	const auto fitGrowth = [](const std::shared_ptr<CLabel> & value,
+		const std::shared_ptr<CLabel> & growth, Cell cell)
 	{
-		return static_cast<int>(ENGINE->renderHandler().loadFont(font)->getStringWidth(label->getText()));
-	};
-	const bool growth = !movementGrowthValue->getText().empty();
-	const int small = width(FONT_SMALL, movementValue) + (growth ? 4 + width(FONT_SMALL, movementGrowthValue) : 0);
-	const auto font = small <= heroStatRow::textWidth(Cell::MOVEMENT) ? FONT_SMALL : FONT_TINY;
-	for(const auto & label : {movementValue, movementGrowthValue})
-		if(label->font != font)
+		if(!value || !growth)
+			return;
+		const auto width = [](EFonts font, const std::shared_ptr<CLabel> & label)
 		{
-			label->font = font;
-			label->setText(label->getText());
-		}
+			return static_cast<int>(ENGINE->renderHandler().loadFont(font)->getStringWidth(label->getText()));
+		};
+		const int gap = growth->getText().empty() ? 0 : 4;
+		const int small = width(FONT_SMALL, value) + gap + width(FONT_SMALL, growth);
+		const auto font = small <= heroStatRow::textWidth(cell) ? FONT_SMALL : FONT_TINY;
+		for(const auto & label : {value, growth})
+			if(label->font != font)
+			{
+				label->font = font;
+				label->setText(label->getText());
+			}
+	};
+	fitGrowth(commandValue, leadershipGrowthValue, Cell::LEADERSHIP);
+	fitGrowth(movementValue, movementGrowthValue, Cell::MOVEMENT);
 }

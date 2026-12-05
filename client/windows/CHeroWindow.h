@@ -107,6 +107,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CLabel> movementValue;
 	std::shared_ptr<CLabel> movementGrowthValue;
 	std::shared_ptr<CLabel> commandValue;
+	std::shared_ptr<CLabel> leadershipGrowthValue;
 	std::shared_ptr<LRClickableAreaWText> commandArea;
 	std::shared_ptr<CLabel> leadershipLabel;
 	std::shared_ptr<CLabel> manaRegenLabel;

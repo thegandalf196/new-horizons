@@ -21,6 +21,8 @@
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
+#include "../../lib/nativeRules/CompiledLeadershipRules.h"
+#include <limits>
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/TurnInfo.h"
@@ -33,6 +35,8 @@ void CHeroWindow::refreshCommandPresentation()
 
 void CHeroWindow::refreshLegacyCommandReadout()
 {
+	if(leadershipGrowthValue)
+		leadershipGrowthValue->disable();
 	const bool efficiency = newHorizonsHeroes::usesLeadershipEfficiency(curHero->getCapabilityRules());
 	const auto command = curHero->getArmyCommand();
 	const bool available = efficiency || command.has_value();
@@ -57,11 +61,21 @@ void CHeroWindow::refreshLegacyCommandReadout()
 
 void CHeroWindow::refreshCommandReadout()
 {
+	leadershipGrowthValue->setText("");
 	commandArea->text = commandPresentation::commandHelp(*curHero);
 	commandArea->hoverText = commandArea->text;
 	if(newHorizonsHeroes::usesLeadershipEfficiency(curHero->getCapabilityRules()))
 	{
 		commandValue->setText(std::to_string(newHorizonsHeroes::leadershipHeroReadout(*curHero).baseLeadership));
+		if(const auto * rules = curHero->compiledLeadership();
+			rules && curHero->level < static_cast<uint32_t>(std::numeric_limits<int>::max()))
+		{
+			const int level = static_cast<int>(curHero->level);
+			const int growth = rules->rating(level + 1) - rules->rating(level);
+			leadershipGrowthValue->setText("+" + std::to_string(growth));
+			commandArea->text += "\nNext level grants +" + std::to_string(growth) + " Leadership.";
+			commandArea->hoverText = commandArea->text;
+		}
 		return;
 	}
 	const auto capacity = curHero->getLeadershipCapacity();
@@ -104,6 +118,9 @@ void CHeroWindow::alignAttributeReadouts()
 	for(size_t i = 0; i < primSkillValues.size(); ++i)
 		centerGroup(primSkillValues[i], growthValues[i], heroHeaderRow::primaryCenter(i), 80);
 	fitStatRow();
+	if(commandValue && leadershipGrowthValue)
+		centerGroup(commandValue, leadershipGrowthValue,
+			heroStatRow::textCenter(heroStatRow::LEADERSHIP), heroStatRow::VALUE_Y);
 	if(movementValue && movementGrowthValue)
 		centerGroup(movementValue, movementGrowthValue,
 			heroStatRow::textCenter(heroStatRow::MOVEMENT), heroStatRow::VALUE_Y);

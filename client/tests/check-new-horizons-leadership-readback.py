@@ -30,6 +30,24 @@ def check_hero_windows() -> None:
     require(compact, "commandPresentation::commandHelp(*curHero)", "compact shared Leadership help")
     require(compact, "std::to_string(command->effective())", "historical Command value remains available")
 
+    numeric = readout.split("void CHeroWindow::refreshCommandReadout()", 1)[1].split(
+        "void CHeroWindow::alignAttributeReadouts()", 1
+    )[0]
+    require(numeric, 'leadershipGrowthValue->setText("")', "hero switch clears previous Leadership growth")
+    require(numeric, "curHero->compiledLeadership()", "captured Leadership growth source")
+    require(numeric, "rules->rating(level + 1) - rules->rating(level)", "next-level scaled and capped gain")
+    require(numeric, 'Next level grants +', "Leadership growth help")
+    row = source("client/windows/HeroWindowStatRow.cpp")
+    require(row, "leadershipGrowthValue = statLabel(Cell::LEADERSHIP, heroStatRow::VALUE_Y, Colors::GREEN)",
+            "Leadership uses Movement's green growth style")
+    require(row, "fitGrowth(commandValue, leadershipGrowthValue, Cell::LEADERSHIP)",
+            "Leadership value and growth share measured cell width")
+    require(readout, "centerGroup(commandValue, leadershipGrowthValue,", "Leadership pair centered together")
+    legacy = readout.split("void CHeroWindow::refreshLegacyCommandReadout()", 1)[1].split(
+        "void CHeroWindow::refreshCommandReadout()", 1
+    )[0]
+    require(legacy, "leadershipGrowthValue->disable()", "legacy layout hides new pane growth")
+
     growth = source("client/windows/HeroGrowthWindow.cpp")
     section = growth.split("std::optional<std::string> leadershipSection", 1)[1].split(
         "void HeroGrowthWindow::selectPerkSkill", 1
