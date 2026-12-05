@@ -7,7 +7,7 @@ namespace NK2AI
 LevelUpOfferState::Event LevelUpOfferState::observe(ObjectInstanceID hero, QueryID query, QueryID replaces, bool available)
 {
 	if(hero < ObjectInstanceID(0) || query < QueryID(0))
-		return Event::IGNORE;
+		return Event::IGNORED;
 	std::lock_guard lock(mutex);
 	const auto found = latest.find(hero);
 	if(found != latest.end())
@@ -21,14 +21,14 @@ LevelUpOfferState::Event LevelUpOfferState::observe(ObjectInstanceID hero, Query
 				pending.mayReroll = false; // This AI already attempted; server eligibility is unchanged.
 				return Event::CONFIRMED_REJECTION;
 			}
-			return Event::IGNORE;
+			return Event::IGNORED;
 		}
 		if(query < pending.query || (replaces >= QueryID(0)
 			&& (replaces != pending.query || pending.phase != Phase::REROLL_REQUESTED)))
-			return Event::IGNORE;
+			return Event::IGNORED;
 	}
 	else if(replaces >= QueryID(0))
-		return Event::IGNORE;
+		return Event::IGNORED;
 	latest.insert_or_assign(hero, Pending{query, Phase::READY, available && replaces < QueryID(0)});
 	return replaces >= QueryID(0) ? Event::REPLACEMENT : Event::INITIAL;
 }

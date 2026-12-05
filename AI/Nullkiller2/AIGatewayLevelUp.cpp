@@ -37,7 +37,7 @@ void AIGateway::heroGotLevelWithReroll(const CGHeroInstance * hero, PrimarySkill
 	if(!player || hero->getOwner() != *player)
 		return;
 	const auto event = levelUpOffers.observe(hero->id, queryID, replacesQueryID, optionalRerollAvailable);
-	if(event == LevelUpOfferState::Event::IGNORE)
+	if(event == LevelUpOfferState::Event::IGNORED)
 		return;
 	const bool registerQuery = event != LevelUpOfferState::Event::CONFIRMED_REJECTION;
 	if(registerQuery)
