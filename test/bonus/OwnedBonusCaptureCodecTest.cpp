@@ -179,7 +179,7 @@ TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnkn
 	for(const auto epoch : {Version::NEW_HORIZONS_GOVERNOR_RESEARCH,
 		Version::NEW_HORIZONS_GOVERNORS, Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS,
 		Version::NEW_HORIZONS_FIRST_TAVERN_HIRE, Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS,
-		Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES})
+		Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES, Version::NEW_HORIZONS_LEADERSHIP_BYPASS})
 	{
 		SCOPED_TRACE(static_cast<int>(epoch));
 		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);

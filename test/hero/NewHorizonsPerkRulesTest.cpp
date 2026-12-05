@@ -539,6 +539,8 @@ TEST(NewHorizonsPerkRules, R2RawPreviousSettingsReaderRejectsBeforeReplacingPoli
 	target.addOverride(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(false));
 	target.addOverride(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
 	target.addOverride(EGameSettings::TOWNS_GOVERNOR_RULES, JsonNode(JsonMap{}));
+	target.addOverride(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
+	target.addOverride(EGameSettings::TOWNS_SPECIALIZATIONS, JsonNode(JsonMap{}));
 	const auto snapshot = [](GameSettings & settings)
 	{
 		CMemorySerializer memory;
