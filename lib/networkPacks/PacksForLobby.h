@@ -182,6 +182,7 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validateNeutralArmySizeSerialization(bool supported) const;
 	void validateNeutralLeadershipCalibrationSerialization(bool supported) const;
 	void validateNeutralArmyStartOptionSerialization(bool supported) const;
+	void validateLeadershipModeSerialization(bool supported) const;
 	void validateRecruitmentGrowthSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateCrisisCommandSerialization(bool supported) const;
@@ -204,6 +205,8 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 			validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 		if(h.saving)
 			validateNeutralArmyStartOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
+		if(h.saving)
+			validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
 		if(h.saving)
 			validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
 		if(h.saving)

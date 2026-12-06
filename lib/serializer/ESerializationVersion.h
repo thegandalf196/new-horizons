@@ -358,13 +358,16 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_TOWN_SPECIALIZATIONS = 1186, // intrinsic town specialty and development-based Governor experience
 	NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES = 1187, // Cistern Buffer rule and Foundry receipts
 	NEW_HORIZONS_LEADERSHIP_BYPASS = 1188, // saved match-wide Leadership efficiency cheat
-	CURRENT = NEW_HORIZONS_LEADERSHIP_BYPASS,
+	NEW_HORIZONS_LEADERSHIP_MODES = 1189, // No/Soft/Hard Leadership match policy and its new-game request
+	CURRENT = NEW_HORIZONS_LEADERSHIP_MODES,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
 	"Town specializations must preserve the published first Tavern hire format");
 static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES > ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS,
 	"Terrain provisioning must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_MODES > ESerializationVersion::NEW_HORIZONS_LEADERSHIP_BYPASS,
+	"Leadership modes must preserve the published Leadership bypass format");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

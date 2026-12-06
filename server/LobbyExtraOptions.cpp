@@ -15,13 +15,19 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		result = false;
 		return;
 	}
-	try { pack.extraOptionsInfo.validateNeutralArmySize(); }
+	try
+	{
+		pack.extraOptionsInfo.validateNeutralArmySize();
+		pack.extraOptionsInfo.validateLeadershipModeSerialization(true);
+	}
 	catch(const std::exception &)
 	{
 		result = false;
 		return;
 	}
-	const bool changed = pack.extraOptionsInfo.neutralArmySizePercent != srv.si->extraOptionsInfo.neutralArmySizePercent;
+	const auto & current = srv.si->extraOptionsInfo;
+	const bool changed = pack.extraOptionsInfo.neutralArmySizePercent != current.neutralArmySizePercent
+		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode();
 	const bool freshScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::NEW_GAME
 		&& (!srv.mi || !srv.mi->mapHeader || !srv.mi->mapHeader->battleOnly);
 	if(changed && !freshScenario)

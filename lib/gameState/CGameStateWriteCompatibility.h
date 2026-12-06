@@ -7,6 +7,8 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 	if(h.saving && leadershipBypass && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
 		throw std::runtime_error("Cannot write Leadership bypass to an older save format");
 	if(h.saving)
+		validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
+	if(h.saving)
 		validateCaravanSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 	if(h.saving)

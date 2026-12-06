@@ -880,6 +880,7 @@ set(lib_MAIN_SRCS
 	mapObjects/NewHorizonsNeutralCalibration.cpp
 	mapObjects/NewHorizonsNeutralArmies.cpp
 	gameState/NeutralArmyStartOption.cpp
+	gameState/LeadershipModeStartOption.cpp
 	mapObjects/NewHorizonsRecruitmentGrowth.cpp
 	mapObjects/CGHeroInstance.cpp
 	mapObjects/CGHeroCreatureSpecialties.cpp
@@ -2339,6 +2340,7 @@ set(lib_MAIN_HEADERS
 	CStopWatch.h
 	ExceptionsCommon.h
 	ExtraOptionsInfo.h
+	LeadershipMode.h
 	FunctionList.h
 	GameConstants.h
 	GameSettings.h

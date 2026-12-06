@@ -2,7 +2,18 @@
 
 ## Current save boundary
 
-The current writer uses format **1188**,
+The current writer uses format **1189**,
+`NEW_HORIZONS_LEADERSHIP_MODES`. It adds the match-wide Leadership mode
+(No, Soft or Hard; wire values 0, 1 and 2) to the world header after the
+Leadership bypass, and an optional new-game request to `ExtraOptionsInfo`
+after the neutral army start option. The host captures the request into the
+world before map and hero initialization; loading never re-reads it. Readers
+reject unknown mode values. Saves before 1189 load as Soft, so a 1188 save
+with the bypass on loads as Soft plus its saved bypass. An older writer
+refuses a non-Soft world mode or request before writing the world, start,
+lobby or map-information prefix; Soft is the meaning of the absent field.
+
+The published Beta 17 writer uses format **1188**,
 `NEW_HORIZONS_LEADERSHIP_BYPASS`. It appends a default-off match-wide
 Leadership efficiency bypass to the world header after the day. Supported
 older saves load with the bypass disabled. An older writer refuses an

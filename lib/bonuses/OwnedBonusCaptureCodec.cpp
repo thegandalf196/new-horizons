@@ -83,6 +83,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_CART_STORES: // Artifact-instance scalar and packet only.
 	case Version::NEW_HORIZONS_QUARTERMASTER: // Captured roster and Cart receipts only.
 	case Version::NEW_HORIZONS_LEADERSHIP_BYPASS: // Saved match-wide cheat flag only.
+	case Version::NEW_HORIZONS_LEADERSHIP_MODES: // Match Leadership mode and its request only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

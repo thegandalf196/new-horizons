@@ -41,6 +41,7 @@
 #include "GovernorInterregnum.h"
 #include "../entities/artifact/EArtifactClass.h"
 #include "../LoadProgress.h"
+#include "../LeadershipMode.h"
 
 #include "GameStatistics.h"
 #include "NewHorizonsAstrology.h"
@@ -112,6 +113,9 @@ class DLL_LINKAGE CGameState : public CNonConstInfoCallback, public Serializeabl
 
 public:
 	bool leadershipBypass = false;
+	/// Admitted match-wide Leadership rule, captured from the new-game request before
+	/// map and hero initialization. Saves before format 1189 load as Soft.
+	LeadershipMode leadershipMode = leadershipModes::DEFAULT;
 
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
@@ -327,6 +331,9 @@ public:
 	void validateNeutralArmySizeSerialization(bool supported) const;
 	void validateNeutralLeadershipCalibrationSerialization(bool supported) const;
 	void validateNeutralArmyStartOptionSerialization(bool supported) const;
+	void validateLeadershipModeSerialization(bool supported) const;
+	/// Admits the new-game Leadership request into the world (host initialization only).
+	void captureLeadershipMode();
 	void validateRecruitmentGrowthSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
@@ -369,6 +376,15 @@ public:
 			h & leadershipBypass;
 		else if(!h.saving)
 			leadershipBypass = false;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES))
+		{
+			int32_t wire = leadershipModes::toWire(leadershipMode);
+			h & wire;
+			if(!h.saving)
+				leadershipMode = leadershipModes::fromWire(wire);
+		}
+		else if(!h.saving)
+			leadershipMode = leadershipModes::DEFAULT;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 			h & nextAstrologyWeek;
 		else if(h.saving && nextAstrologyWeek.known())

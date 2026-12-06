@@ -13,6 +13,7 @@
 #include "../constants/EntityIdentifiers.h"
 #include "../constants/Enumerations.h"
 #include "../int3.h"
+#include "../LeadershipMode.h"
 #include "Calendar.h"
 #include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
 
@@ -120,6 +121,8 @@ public:
 	virtual const JsonNode & getHeroDevelopmentRules() const;
 	virtual const JsonNode & getHeroCapabilityRules() const;
 	virtual bool isLeadershipBypassed() const { return false; }
+	/// Captured match-wide Leadership rule; contexts without a world use the historical Soft rule.
+	virtual LeadershipMode getLeadershipMode() const { return leadershipModes::DEFAULT; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable

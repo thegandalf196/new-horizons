@@ -96,8 +96,12 @@ void CGameState::updateOnLoad(const StartInfo & si)
 		}
 
 	const auto capturedNeutralRequest = scenarioOps->extraOptionsInfo.neutralArmySizePercent;
+	const auto capturedLeadershipRequest = scenarioOps->extraOptionsInfo.leadershipMode;
 	scenarioOps->extraOptionsInfo = si.extraOptionsInfo;
 	scenarioOps->extraOptionsInfo.neutralArmySizePercent = capturedNeutralRequest;
+	scenarioOps->extraOptionsInfo.leadershipMode = capturedLeadershipRequest;
+	logGlobal->info("Loaded Leadership mode: %s%s", leadershipModes::key(leadershipMode),
+		leadershipBypass ? " with the nhnoleadership bypass on" : "");
 	scenarioOps->turnTimerInfo = si.turnTimerInfo;
 	scenarioOps->simturnsInfo = si.simturnsInfo;
 }

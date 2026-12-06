@@ -57,6 +57,11 @@ bool CGameInfoCallback::isLeadershipBypassed() const
 	return gameState().leadershipBypass;
 }
 
+LeadershipMode CGameInfoCallback::getLeadershipMode() const
+{
+	return gameState().leadershipMode;
+}
+
 const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const
 {
 	return gameState().getHeroCapabilityRules();

@@ -7004,12 +7004,12 @@
       "sha256": "ab56ef17dd077955794f5fe8c372782d7c4e49b20eb734814f403740154b8b38"
     },
     "lib/callback/CGameInfoCallback.cpp": {
-      "previous_review": "CLAUDE-RAMPART-0932",
-      "rationale": "The complete 86-callable inventory keeps the existing 85 owners and adds one read-only world flag accessor. Parser recovery remains outside the new method.",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
+      "rationale": "Complete 87-callable parser inventory after the change. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "aec7b60da7b924569f487aecb925902c892fe7c21b9e0f350e632d8f60b47516",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "f4111f4c479735e0e4d33c65b29be4c2259619728a37a07458e84e37e0324d3b",
       "functions": [
         {
           "symbol": "#define ERROR_VERBOSE_OR_NOT_RET_VAL_IF#1",
@@ -7047,399 +7047,404 @@
           "end": 58
         },
         {
-          "symbol": "const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const#1",
+          "symbol": "LeadershipMode CGameInfoCallback::getLeadershipMode() const#1",
           "start": 60,
           "end": 63
         },
         {
-          "symbol": "const JsonNode & CGameInfoCallback::getHeroMasteryRules() const#1",
+          "symbol": "const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const#1",
           "start": 65,
           "end": 68
         },
         {
-          "symbol": "const JsonNode & IGameInfoCallback::getHeroPerkRules() const#1",
+          "symbol": "const JsonNode & CGameInfoCallback::getHeroMasteryRules() const#1",
           "start": 70,
-          "end": 74
+          "end": 73
+        },
+        {
+          "symbol": "const JsonNode & IGameInfoCallback::getHeroPerkRules() const#1",
+          "start": 75,
+          "end": 79
         },
         {
           "symbol": "const std::set<ArtifactID> & IGameInfoCallback::getRandomArtifactPoolExclusions() const#1",
-          "start": 76,
-          "end": 80
+          "start": 81,
+          "end": 85
         },
         {
           "symbol": "std::vector<const CGObjectInstance *> IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const#1",
-          "start": 82,
-          "end": 95
-        },
-        {
-          "symbol": "IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const::[this, hero, &pos](const CGObjectInstance * guardian)#1",
-          "start": 90,
-          "end": 93
-        },
-        {
-          "symbol": "const nativeRules::CompiledCapabilityRules * CGameInfoCallback::getCompiledHeroCapabilityRules() const#1",
-          "start": 97,
+          "start": 87,
           "end": 100
         },
         {
-          "symbol": "const JsonNode & CGameInfoCallback::getHeroPerkRules() const#1",
+          "symbol": "IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const::[this, hero, &pos](const CGObjectInstance * guardian)#1",
+          "start": 95,
+          "end": 98
+        },
+        {
+          "symbol": "const nativeRules::CompiledCapabilityRules * CGameInfoCallback::getCompiledHeroCapabilityRules() const#1",
           "start": 102,
           "end": 105
         },
         {
-          "symbol": "const newHorizonsCreatures::CreatureCategoryRules & CGameInfoCallback::getCreatureCategoryRules() const#1",
+          "symbol": "const JsonNode & CGameInfoCallback::getHeroPerkRules() const#1",
           "start": 107,
           "end": 110
         },
         {
-          "symbol": "const std::set<ArtifactID> & CGameInfoCallback::getRandomArtifactPoolExclusions() const#1",
+          "symbol": "const newHorizonsCreatures::CreatureCategoryRules & CGameInfoCallback::getCreatureCategoryRules() const#1",
           "start": 112,
           "end": 115
         },
         {
-          "symbol": "const IMarket * CGameInfoCallback::getMarket(ObjectInstanceID objid) const#1",
+          "symbol": "const std::set<ArtifactID> & CGameInfoCallback::getRandomArtifactPoolExclusions() const#1",
           "start": 117,
-          "end": 121
+          "end": 120
+        },
+        {
+          "symbol": "const IMarket * CGameInfoCallback::getMarket(ObjectInstanceID objid) const#1",
+          "start": 122,
+          "end": 126
         },
         {
           "symbol": "int CGameInfoCallback::getResource(PlayerColor Player, GameResID which) const#1",
-          "start": 123,
-          "end": 129
-        },
-        {
-          "symbol": "const PlayerSettings * CGameInfoCallback::getPlayerSettings(PlayerColor color) const#1",
-          "start": 131,
+          "start": 128,
           "end": 134
         },
         {
-          "symbol": "std::optional<PlayerColor> CGameInfoCallback::getPlayerID() const#1",
+          "symbol": "const PlayerSettings * CGameInfoCallback::getPlayerSettings(PlayerColor color) const#1",
           "start": 136,
           "end": 139
         },
         {
-          "symbol": "const Player * CGameInfoCallback::getPlayer(PlayerColor color) const#1",
+          "symbol": "std::optional<PlayerColor> CGameInfoCallback::getPlayerID() const#1",
           "start": 141,
           "end": 144
         },
         {
-          "symbol": "const PlayerState * CGameInfoCallback::getPlayerState(PlayerColor color, bool verbose) const#1",
+          "symbol": "const Player * CGameInfoCallback::getPlayer(PlayerColor color) const#1",
           "start": 146,
-          "end": 172
+          "end": 149
+        },
+        {
+          "symbol": "const PlayerState * CGameInfoCallback::getPlayerState(PlayerColor color, bool verbose) const#1",
+          "start": 151,
+          "end": 177
         },
         {
           "symbol": "TurnTimerInfo CGameInfoCallback::getPlayerTurnTime(PlayerColor color) const#1",
-          "start": 174,
-          "end": 188
+          "start": 179,
+          "end": 193
         },
         {
           "symbol": "const CGObjectInstance * CGameInfoCallback::getObj(const ObjectInstanceID objId, const bool verbose) const#1",
-          "start": 194,
-          "end": 208
+          "start": 199,
+          "end": 213
         },
         {
           "symbol": "void CGameInfoCallback::fillUpgradeInfo(const CArmedInstance *obj, SlotID stackPos, UpgradeInfo & out) const#1",
-          "start": 210,
-          "end": 244
-        },
-        {
-          "symbol": "const StartInfo * CGameInfoCallback::getStartInfo() const#1",
-          "start": 246,
+          "start": 215,
           "end": 249
         },
         {
-          "symbol": "const StartInfo * CGameInfoCallback::getInitialStartInfo() const#1",
+          "symbol": "const StartInfo * CGameInfoCallback::getStartInfo() const#1",
           "start": 251,
           "end": 254
         },
         {
-          "symbol": "const scripting::Pool & CGameInfoCallback::getScriptContextPool() const#1",
+          "symbol": "const StartInfo * CGameInfoCallback::getInitialStartInfo() const#1",
           "start": 256,
           "end": 259
         },
         {
-          "symbol": "int32_t CGameInfoCallback::getSpellCost(const spells::Spell * sp, const CGHeroInstance * caster) const#1",
+          "symbol": "const scripting::Pool & CGameInfoCallback::getScriptContextPool() const#1",
           "start": 261,
-          "end": 272
+          "end": 264
+        },
+        {
+          "symbol": "int32_t CGameInfoCallback::getSpellCost(const spells::Spell * sp, const CGHeroInstance * caster) const#1",
+          "start": 266,
+          "end": 277
         },
         {
           "symbol": "SpellCostBreakdown CGameInfoCallback::getSpellCostBreakdown(const spells::Spell * sp, const CGHeroInstance * caster) const#1",
-          "start": 274,
-          "end": 296
+          "start": 279,
+          "end": 301
         },
         {
           "symbol": "int64_t CGameInfoCallback::estimateSpellDamage(const CSpell * sp, const CGHeroInstance * hero) const#1",
-          "start": 298,
-          "end": 306
+          "start": 303,
+          "end": 311
         },
         {
           "symbol": "void CGameInfoCallback::getThievesGuildInfo(SThievesGuildInfo & thi, const CGObjectInstance * obj)#1",
-          "start": 308,
-          "end": 323
+          "start": 313,
+          "end": 328
         },
         {
           "symbol": "int CGameInfoCallback::howManyTowns(PlayerColor Player) const#1",
-          "start": 325,
-          "end": 329
+          "start": 330,
+          "end": 334
         },
         {
           "symbol": "bool CGameInfoCallback::getTownInfo(const CGObjectInstance * town, InfoAboutTown & dest, const CGObjectInstance * selectedObject) const#1",
-          "start": 331,
-          "end": 352
+          "start": 336,
+          "end": 357
         },
         {
           "symbol": "int3 CGameInfoCallback::guardingCreaturePosition (int3 pos) const#1",
-          "start": 354,
-          "end": 358
+          "start": 359,
+          "end": 363
         },
         {
           "symbol": "std::vector<const CGObjectInstance*> CGameInfoCallback::getGuardingCreatures (int3 pos) const#1",
-          "start": 360,
-          "end": 369
-        },
-        {
-          "symbol": "bool CGameInfoCallback::isTileGuardedUnchecked(int3 tile) const#1",
-          "start": 371,
+          "start": 365,
           "end": 374
         },
         {
-          "symbol": "bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const#1",
+          "symbol": "bool CGameInfoCallback::isTileGuardedUnchecked(int3 tile) const#1",
           "start": 376,
-          "end": 494
+          "end": 379
         },
         {
-          "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[](InfoAboutHero & info)#1",
-          "start": 417,
-          "end": 438
-        },
-        {
-          "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[&doBasicDisguise](InfoAboutHero & info)#1",
-          "start": 440,
-          "end": 446
-        },
-        {
-          "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[this,h](InfoAboutHero & info)#1",
-          "start": 448,
-          "end": 470
-        },
-        {
-          "symbol": "Calendar CGameInfoCallback::getCalendar() const#1",
-          "start": 496,
+          "symbol": "bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const#1",
+          "start": 381,
           "end": 499
         },
         {
-          "symbol": "bool CGameInfoCallback::isVisibleFor(int3 pos, PlayerColor player) const#1",
+          "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[](InfoAboutHero & info)#1",
+          "start": 422,
+          "end": 443
+        },
+        {
+          "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[&doBasicDisguise](InfoAboutHero & info)#1",
+          "start": 445,
+          "end": 451
+        },
+        {
+          "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[this,h](InfoAboutHero & info)#1",
+          "start": 453,
+          "end": 475
+        },
+        {
+          "symbol": "Calendar CGameInfoCallback::getCalendar() const#1",
           "start": 501,
           "end": 504
         },
         {
-          "symbol": "bool CGameInfoCallback::isVisible(int3 pos) const#1",
+          "symbol": "bool CGameInfoCallback::isVisibleFor(int3 pos, PlayerColor player) const#1",
           "start": 506,
-          "end": 516
+          "end": 509
         },
         {
-          "symbol": "bool CGameInfoCallback::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const#1",
-          "start": 518,
+          "symbol": "bool CGameInfoCallback::isVisible(int3 pos) const#1",
+          "start": 511,
           "end": 521
         },
         {
-          "symbol": "bool CGameInfoCallback::isVisible(const CGObjectInstance * obj) const#1",
+          "symbol": "bool CGameInfoCallback::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const#1",
           "start": 523,
-          "end": 538
+          "end": 526
+        },
+        {
+          "symbol": "bool CGameInfoCallback::isVisible(const CGObjectInstance * obj) const#1",
+          "start": 528,
+          "end": 543
         },
         {
           "symbol": "CGameInfoCallback::isVisible(const CGObjectInstance * obj) const::[this](const int3 & pos) -> bool#1",
-          "start": 530,
-          "end": 533
+          "start": 535,
+          "end": 538
         },
         {
           "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getBlockingObjs( int3 pos ) const#1",
-          "start": 540,
-          "end": 549
+          "start": 545,
+          "end": 554
         },
         {
           "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getVisitableObjs(int3 pos, bool verbose) const#1",
-          "start": 551,
-          "end": 567
+          "start": 556,
+          "end": 572
         },
         {
           "symbol": "std::vector<const CGObjectInstance *> CGameInfoCallback::getAllVisitableObjs() const#1",
-          "start": 569,
-          "end": 577
-        },
-        {
-          "symbol": "const CGObjectInstance * CGameInfoCallback::getTopObj(int3 pos) const#1",
-          "start": 579,
+          "start": 574,
           "end": 582
         },
         {
-          "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getFlaggableObjects(int3 pos) const#1",
+          "symbol": "const CGObjectInstance * CGameInfoCallback::getTopObj(int3 pos) const#1",
           "start": 584,
-          "end": 596
+          "end": 587
+        },
+        {
+          "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getFlaggableObjects(int3 pos) const#1",
+          "start": 589,
+          "end": 601
         },
         {
           "symbol": "std::vector<const CGHeroInstance *> CGameInfoCallback::getAvailableHeroes(const CGObjectInstance * townOrTavern) const#1",
-          "start": 598,
-          "end": 609
+          "start": 603,
+          "end": 614
         },
         {
           "symbol": "const TerrainTile * CGameInfoCallback::getTile(int3 tile, bool verbose) const#1",
-          "start": 611,
-          "end": 619
+          "start": 616,
+          "end": 624
         },
         {
           "symbol": "const TerrainTile * CGameInfoCallback::getTileUnchecked(int3 tile) const#1",
-          "start": 621,
-          "end": 627
+          "start": 626,
+          "end": 632
         },
         {
           "symbol": "EDiggingStatus CGameInfoCallback::getTileDigStatus(int3 tile, bool verbose) const#1",
-          "start": 629,
-          "end": 640
-        },
-        {
-          "symbol": "const CMap * CGameInfoCallback::getMapConstPtr() const#1",
-          "start": 642,
+          "start": 634,
           "end": 645
         },
         {
-          "symbol": "bool CGameInfoCallback::hasAccess(std::optional<PlayerColor> playerId) const#1",
+          "symbol": "const CMap * CGameInfoCallback::getMapConstPtr() const#1",
           "start": 647,
           "end": 650
         },
         {
-          "symbol": "EPlayerStatus CGameInfoCallback::getPlayerStatus(PlayerColor player, bool verbose) const#1",
+          "symbol": "bool CGameInfoCallback::hasAccess(std::optional<PlayerColor> playerId) const#1",
           "start": 652,
-          "end": 658
+          "end": 655
+        },
+        {
+          "symbol": "EPlayerStatus CGameInfoCallback::getPlayerStatus(PlayerColor player, bool verbose) const#1",
+          "start": 657,
+          "end": 663
         },
         {
           "symbol": "std::string CGameInfoCallback::getTavernRumor(const CGObjectInstance * townOrTavern, const ITranslator * translator) const#1",
-          "start": 660,
-          "end": 691
-        },
-        {
-          "symbol": "PlayerRelations CGameInfoCallback::getPlayerRelations( PlayerColor color1, PlayerColor color2 ) const#1",
-          "start": 693,
+          "start": 665,
           "end": 696
         },
         {
-          "symbol": "bool CGameInfoCallback::canGetFullInfo(const CGObjectInstance *obj) const#1",
+          "symbol": "PlayerRelations CGameInfoCallback::getPlayerRelations( PlayerColor color1, PlayerColor color2 ) const#1",
           "start": 698,
           "end": 701
         },
         {
-          "symbol": "int CGameInfoCallback::getHeroCount( PlayerColor player, bool includeGarrisoned ) const#1",
+          "symbol": "bool CGameInfoCallback::canGetFullInfo(const CGObjectInstance *obj) const#1",
           "start": 703,
-          "end": 716
+          "end": 706
+        },
+        {
+          "symbol": "int CGameInfoCallback::getHeroCount( PlayerColor player, bool includeGarrisoned ) const#1",
+          "start": 708,
+          "end": 721
         },
         {
           "symbol": "std::vector<const CGHeroInstance*> CGameInfoCallback::getHeroes(PlayerColor player) const#1",
-          "start": 718,
-          "end": 730
-        },
-        {
-          "symbol": "bool CGameInfoCallback::isPlayerMakingTurn(PlayerColor player) const#1",
-          "start": 732,
+          "start": 723,
           "end": 735
         },
         {
-          "symbol": "const TeamState * CGameInfoCallback::getTeam( TeamID teamID ) const#1",
+          "symbol": "bool CGameInfoCallback::isPlayerMakingTurn(PlayerColor player) const#1",
           "start": 737,
-          "end": 763
+          "end": 740
+        },
+        {
+          "symbol": "const TeamState * CGameInfoCallback::getTeam( TeamID teamID ) const#1",
+          "start": 742,
+          "end": 768
         },
         {
           "symbol": "const TeamState * CGameInfoCallback::getPlayerTeam( PlayerColor color ) const#1",
-          "start": 765,
-          "end": 776
-        },
-        {
-          "symbol": "void CGameInfoCallback::getVisibleTilesInRange(FowTilesType &tiles, int3 pos, int radious, int3::EDistanceFormula distanceFormula) const#1",
-          "start": 778,
+          "start": 770,
           "end": 781
         },
         {
-          "symbol": "void CGameInfoCallback::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const#1",
+          "symbol": "void CGameInfoCallback::getVisibleTilesInRange(FowTilesType &tiles, int3 pos, int radious, int3::EDistanceFormula distanceFormula) const#1",
           "start": 783,
           "end": 786
         },
         {
-          "symbol": "const CArtifactSet * CGameInfoCallback::getArtSet(const ArtifactLocation & loc) const#1",
+          "symbol": "void CGameInfoCallback::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const#1",
           "start": 788,
-          "end": 792
+          "end": 791
+        },
+        {
+          "symbol": "const CArtifactSet * CGameInfoCallback::getArtSet(const ArtifactLocation & loc) const#1",
+          "start": 793,
+          "end": 797
         },
         {
           "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getVisibleTeleportObjects(std::vector<ObjectInstanceID> ids, PlayerColor player) const#1",
-          "start": 794,
-          "end": 802
-        },
-        {
-          "symbol": "CGameInfoCallback::getVisibleTeleportObjects(std::vector<ObjectInstanceID> ids, PlayerColor player) const::[&](const ObjectInstanceID & id) -> bool#1",
-          "start": 796,
-          "end": 800
-        },
-        {
-          "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getTeleportChannelEntrances(TeleportChannelID id, PlayerColor player) const#1",
-          "start": 804,
+          "start": 799,
           "end": 807
         },
         {
-          "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getTeleportChannelExits(TeleportChannelID id, PlayerColor player) const#1",
+          "symbol": "CGameInfoCallback::getVisibleTeleportObjects(std::vector<ObjectInstanceID> ids, PlayerColor player) const::[&](const ObjectInstanceID & id) -> bool#1",
+          "start": 801,
+          "end": 805
+        },
+        {
+          "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getTeleportChannelEntrances(TeleportChannelID id, PlayerColor player) const#1",
           "start": 809,
           "end": 812
         },
         {
-          "symbol": "ETeleportChannelType CGameInfoCallback::getTeleportChannelType(TeleportChannelID id, PlayerColor player) const#1",
+          "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getTeleportChannelExits(TeleportChannelID id, PlayerColor player) const#1",
           "start": 814,
-          "end": 831
+          "end": 817
         },
         {
-          "symbol": "bool CGameInfoCallback::isTeleportChannelImpassable(TeleportChannelID id, PlayerColor player) const#1",
-          "start": 833,
+          "symbol": "ETeleportChannelType CGameInfoCallback::getTeleportChannelType(TeleportChannelID id, PlayerColor player) const#1",
+          "start": 819,
           "end": 836
         },
         {
-          "symbol": "bool CGameInfoCallback::isTeleportChannelBidirectional(TeleportChannelID id, PlayerColor player) const#1",
+          "symbol": "bool CGameInfoCallback::isTeleportChannelImpassable(TeleportChannelID id, PlayerColor player) const#1",
           "start": 838,
           "end": 841
         },
         {
-          "symbol": "bool CGameInfoCallback::isTeleportChannelUnidirectional(TeleportChannelID id, PlayerColor player) const#1",
+          "symbol": "bool CGameInfoCallback::isTeleportChannelBidirectional(TeleportChannelID id, PlayerColor player) const#1",
           "start": 843,
           "end": 846
         },
         {
-          "symbol": "bool CGameInfoCallback::isTeleportEntrancePassable(const CGTeleport * obj, PlayerColor player) const#1",
+          "symbol": "bool CGameInfoCallback::isTeleportChannelUnidirectional(TeleportChannelID id, PlayerColor player) const#1",
           "start": 848,
           "end": 851
         },
         {
-          "symbol": "void CGameInfoCallback::getFreeTiles(std::vector<int3> & tiles, bool skipIfNearbyGuarded) const#1",
+          "symbol": "bool CGameInfoCallback::isTeleportEntrancePassable(const CGTeleport * obj, PlayerColor player) const#1",
           "start": 853,
-          "end": 888
+          "end": 856
+        },
+        {
+          "symbol": "void CGameInfoCallback::getFreeTiles(std::vector<int3> & tiles, bool skipIfNearbyGuarded) const#1",
+          "start": 858,
+          "end": 893
         },
         {
           "symbol": "void CGameInfoCallback::getTilesInRange(FowTilesType & tiles, const int3 & pos, int radious, ETileVisibility mode, std::optional<PlayerColor> player, int3::EDistanceFormula distanceFormula) const#1",
-          "start": 890,
-          "end": 925
+          "start": 895,
+          "end": 930
         },
         {
           "symbol": "CGameInfoCallback::getTilesInRange(FowTilesType & tiles, const int3 & pos, int radious, ETileVisibility mode, std::optional<PlayerColor> player, int3::EDistanceFormula distanceFormula) const::[](auto * tile)#1",
-          "start": 903,
-          "end": 903
+          "start": 908,
+          "end": 908
         },
         {
           "symbol": "void CGameInfoCallback::getAllTiles(FowTilesType & tiles, std::optional<PlayerColor> Player, int level, const std::function<bool(const TerrainTile *)> & filter) const#1",
-          "start": 927,
-          "end": 958
+          "start": 932,
+          "end": 963
         },
         {
           "symbol": "void CGameInfoCallback::getAllowedSpells(std::vector<SpellID> & out, std::optional<ui16> level) const#1",
-          "start": 960,
-          "end": 974
+          "start": 965,
+          "end": 979
         },
         {
           "symbol": "bool CGameInfoCallback::checkForVisitableDir(const int3 & src, const int3 & dst) const#1",
-          "start": 976,
-          "end": 981
+          "start": 981,
+          "end": 986
         }
       ]
     },
@@ -24758,17 +24763,17 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2433,
-      "sha256": "3382900aa0f881ccc193f1fbb6f1ee40e412e529fcc79f2e66fe088f26a00bf0",
+      "lines": 2435,
+      "sha256": "f0f7a00abc8ce9721eee673a953110b17e2960a8121952c55247c93cb37f326b",
       "kind": "exception",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "rationale": "Registers the focused town development, intrinsic specialization, and extracted map-object options sources. The options source is appended to preserve existing Unity batch membership.",
-      "previous_review": "CLAUDE-STALEMATE-20261201",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "rationale": "2433 to 2435 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
         "kind": "exception",
@@ -24787,6 +24792,12 @@
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2433,
+        "sha256": "3382900aa0f881ccc193f1fbb6f1ee40e412e529fcc79f2e66fe088f26a00bf0",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -25704,9 +25715,9 @@
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\n\nBefore adding another match-policy query, extract a cohesive captured-rule read-only forwarding unit and verify state and callback lifetime.",
       "inherited_a1_health_deferral": "Before further New Horizons callback expansion, extract a cohesive capability/rule forwarding translation unit; preserve callback visibility and world lifetime, with no mutable query cache. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
-      "lines": 981,
+      "lines": 986,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-RAMPART-0932",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 970,
@@ -25714,12 +25725,18 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "93ea2f0b1e5985627fdadd9de0a6868550d41f91cdc50dcc8652673f84ddb246"
       },
-      "rationale": "976 to 981 physical lines. One read-only forwarder exposes the saved match flag. No extra cache, packet policy, or game mutation was added here.",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "aec7b60da7b924569f487aecb925902c892fe7c21b9e0f350e632d8f60b47516",
-      "inherited_rampart_deferral": "Before further New Horizons callback expansion, extract a cohesive capability/rule forwarding translation unit; preserve callback visibility and world lifetime, with no mutable query cache. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception."
+      "rationale": "981 to 986 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "f4111f4c479735e0e4d33c65b29be4c2259619728a37a07458e84e37e0324d3b",
+      "inherited_rampart_deferral": "Before further New Horizons callback expansion, extract a cohesive capability/rule forwarding translation unit; preserve callback visibility and world lifetime, with no mutable query cache. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 981,
+        "sha256": "aec7b60da7b924569f487aecb925902c892fe7c21b9e0f350e632d8f60b47516",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+      }
     },
     "lib/callback/CGameInfoCallback.cpp::bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const#1": {
       "kind": "legacy",
@@ -26208,10 +26225,10 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "2ff6b1ae390ad5938f81791f770839e87bc16585786ceafbca16a75e5a9bf905",
-      "lines": 2198,
+      "lines": 2199,
       "next_bounded_extraction": "Engine: extract one touched nonwriting captured-policy admission family from1905-2173 into the existing serialization/domain owner using explicit world/map/start inputs. Preserve prefixes and traversal order. Separately, when Guild initialization is next touched, extract the1015-1160 generation phase with explicit town, captured magic rules and RNG, retaining every draw/order. Require world/map/lobby/replay refusal and absence controls, fixed-seed complete initialization and retirement/restore characterization; no broad world-context object.",
       "owner": "Engine engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "previous_review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 2201,
@@ -26227,7 +26244,7 @@
         "Fixed-school matching/mandatory priority, school draw and shuffle order, legacy weighted spell generation",
         "Map/pooled/campaign compatibility traversal, null-map handling and no load-time army rescaling"
       ],
-      "rationale": "2197 to 2198 lines. Fresh player initialization assigns the newly saved first-hire availability flag once, adjacent to the existing player identity initialization. Save loads retain their decoded value and never run this initialization. Price and compatibility logic live in the focused PlayerState implementation. Exact source review only. Runtime acceptance remains separate.",
+      "rationale": "2198 to 2199 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
       "responsibility_spans": [
         "85-122 school-slot matching",
         "124-325 environment, hero allocation, destruction and world init",
@@ -26239,16 +26256,22 @@
         "1905-2173 nonwriting compatibility forwarding",
         "2175-2197 save/load and script context"
       ],
-      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
-      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "8a75917389ff93ef4d38f25a335259cf056f0352b5e472b7c1f5e55014205a55",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "09da70eb528808a3e2b79e4800554cb7cf4ad509876a5ff0cf83419ee14ba132",
       "inherited_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
       "first_tavern_predecessor": {
         "kind": "exception",
         "lines": 2197,
         "sha256": "f6d2fa254bb5e89965c56f49369f2955c3f156e47905c5d834c16c938add62f1",
         "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2198,
+        "sha256": "8a75917389ff93ef4d38f25a335259cf056f0352b5e472b7c1f5e55014205a55",
+        "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1"
       }
     },
     "lib/gameState/CGameState.cpp::bool CGameState::checkForVictory(const PlayerColor & player, const EventCondition & condition) const#1": {
@@ -26290,10 +26313,10 @@
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 698,
+      "lines": 714,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -26302,11 +26325,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "692 to 698 physical lines. One world-owned Boolean and its version-gated scalar codec, with explicit historical absence. The older field order is preserved.",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "1034a89487309b798566993546c73d99f9fb8393d4c80ac2527a584bf8a196db",
+      "rationale": "698 to 714 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "0c57de8f4f85b4c3a06e78cf62d4835f536c78b733902d9fe411c47667ecba41",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 663,
@@ -26330,6 +26353,12 @@
         "lines": 686,
         "sha256": "c97c7877e901f5d4f7f2cabb1159c3b29efd9812ce2924bb759d5e35e9598c11",
         "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 698,
+        "sha256": "1034a89487309b798566993546c73d99f9fb8393d4c80ac2527a584bf8a196db",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
       }
     },
     "lib/gameState/CGameState.h::CGameState::void serialize(Handler &h)#1": {
@@ -26343,16 +26372,16 @@
       "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nPreserve every inherited ordered-codec extraction obligation. Engine engineer must extract the next touched cohesive nonwriting compatibility group before substantive serializer growth. No new field-order, capability or future-growth allowance is granted by this exact one-line span increase.\n\nBefore adding another state family, extract a coherent header or preflight codec phase with historical-save, roundtrip and replay characterization.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Before next substantive growth, extract the next touched ordered non-writing captured-policy preflight traversal into an existing focused serialization/policy owner. Inputs: explicit supported feature set, captured development/Sylvan state and relevant map/world/hero/side references; output: success or rejection BEFORE existing field prefix. Keep field serialization order and version-gated defaults with current serializer. Required characterization: Direct and enclosing before-prefix downgrade rejection, old-policy absence/exact resave, malformed captures, newly populated state roundtrip and unchanged old field order. No generic context framework or Part-file splitting. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 287,
+      "lines": 296,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "283 to 287 physical lines. One world-owned Boolean and its version-gated scalar codec, with explicit historical absence. The older field order is preserved.",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "e53aa5570d632864ba92b8e3678c6bd9695b8b8e518de9807116daf8590e464f",
+      "rationale": "287 to 296 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "b45b5b94d293f54b26464941a530ee38cf86320b85b30890724a9485aa551b59",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 263,
@@ -26376,6 +26405,12 @@
         "lines": 280,
         "sha256": "3dc7781838db3540bdb8ed7bd3cbc64186d0776b56ff14d684480063e80a02ae",
         "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 287,
+        "sha256": "e53aa5570d632864ba92b8e3678c6bd9695b8b8e518de9807116daf8590e464f",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
       }
     },
     "lib/gameState/CGameStateCampaign.cpp": {
@@ -27666,16 +27701,16 @@
     "lib/networkPacks/PacksForLobby.h": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 607,
+      "lines": 610,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-0911-SETUP-LOAD-WALKING-OBSERVERS",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "Admits the captured Foundry state through the existing lobby preflight before writing packet fields.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "f0c8f4501d0d86f481ce33d09a380aaa3da52982e0774a813ca1afd13c0f70f7",
+      "rationale": "607 to 610 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "b7aa1ad797edb518f1456ef89ce43e278bacef3f859497a5feb35544422be54b",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 599,
@@ -27693,21 +27728,27 @@
         "sha256": "02d8cf333b0e51486ef324f33c38c19b4b4bb4c0ef075fc88bf876ce9559b011",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 607,
+        "sha256": "f0c8f4501d0d86f481ce33d09a380aaa3da52982e0774a813ca1afd13c0f70f7",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "lib/networkPacks/PacksForLobby.h::LobbyStartGame::void serialize(Handler &h)#1": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 114,
+      "lines": 116,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-0911-SETUP-LOAD-WALKING-OBSERVERS",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "Admits the captured Foundry state through the existing lobby preflight before writing packet fields.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "deaef3852c410d81d2062eb6889642d877cf6377584439b4b7c12510ea4f2234",
+      "rationale": "114 to 116 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "af3da2ca8452170918f2af805514b8e0efea1ef0e6dde550dc1694b9eb4dc309",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 108,
@@ -27725,6 +27766,12 @@
         "sha256": "9fd63f1fd8319ae4ff37583bd25421cf791ac77e954bd0d97b13afb863076850",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 114,
+        "sha256": "deaef3852c410d81d2062eb6889642d877cf6377584439b4b7c12510ea4f2234",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "lib/networkPacks/PacksForServer.h": {
@@ -28303,15 +28350,15 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 733,
-      "sha256": "08012ed9dd067f5315389ab307b48bb2d2fca068bc83c51367200eed862abce9",
+      "lines": 736,
+      "sha256": "e4d4c84f2efde5e822dfd6df69050442d89ee454d832690e21266bfa3e11c7fa",
       "kind": "exception",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "rationale": "732 to 733 physical lines. One append-only epoch in the existing version registry gates the world field and the optional PlayerCheated field.",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "rationale": "733 to 736 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
         "kind": "exception",
@@ -28336,6 +28383,12 @@
         "lines": 724,
         "sha256": "4bc739b831c91998c1fd9ea84f863baa108e24ee9c83958698b124e974e9bdaf",
         "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 733,
+        "sha256": "08012ed9dd067f5315389ab307b48bb2d2fca068bc83c51367200eed862abce9",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
       }
     },
     "lib/serializer/JsonSerializeFormat.h": {
@@ -31303,21 +31356,27 @@
       "deferral": "Further growth must extract a cohesive owner first."
     },
     "lib/gameState/CGameStateWriteCompatibility.h::void CGameState::validateWorldWriteCompatibility(Handler & h) const#1": {
-      "lines": 126,
-      "sha256": "f2731f77a4d81b0341d89e7568d539bbd236ec836793baae991611143794ea20",
+      "lines": 128,
+      "sha256": "310b88d88c382c91899c58092408653ce76ba30aec13d87aabca2d999fcc401a",
       "kind": "exception",
-      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
-      "rationale": "124 to 126 physical lines. One preflight rejects saving an enabled toggle into an older epoch before writing the world prefix.",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
+      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "126 to 128 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
       "publication_predecessor": {
         "lines": 123,
         "sha256": "8a98bbc1f7fffe61ef4ba034c9ff283e03038d172f93ea269c6b2d5e12603b8f",
         "kind": "exception",
         "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
       },
-      "deferral": "Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nBefore another scalar policy addition, extract the next coherent preflight family with zero-prefix rejection characterization."
+      "deferral": "Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nBefore another scalar policy addition, extract the next coherent preflight family with zero-prefix rejection characterization.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 126,
+        "sha256": "f2731f77a4d81b0341d89e7568d539bbd236ec836793baae991611143794ea20",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+      }
     },
     "lib/pathfinder/PathfinderFrontier.cpp::void CPathfinder::calculatePaths(std::optional<int3> stopAt)#1": {
       "lines": 106,

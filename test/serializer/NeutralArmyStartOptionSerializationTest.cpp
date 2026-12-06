@@ -50,7 +50,12 @@ std::vector<std::byte> directExtraWire(const ExtraOptionsInfo & flags, std::opti
 	wire.oser & flags.cheatsAllowed;
 	wire.oser & flags.unlimitedReplay;
 	wire.oser & flags.recordGame;
-	if(withOption) wire.oser & value;
+	if(withOption)
+	{
+		wire.oser & value;
+		std::optional<int32_t> absentLeadershipMode; // Current-format trailing request (1189).
+		wire.oser & absentLeadershipMode;
+	}
 	return wire.extractBuffer();
 }
 class NeutralArmyStartOptionSerializationTest : public ::testing::TestWithParam<int> {};

@@ -266,6 +266,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initCaravans();
 	logGlobal->info("Map loaded!");
 	newHorizonsNeutralArmies::applyStartOption(*map, *scenarioOps);
+	captureLeadershipMode();
 
 	day = 0;
 
