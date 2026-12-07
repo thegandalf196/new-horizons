@@ -6,6 +6,7 @@
 #include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../HistoricalFactionPerkRules.h"
+#include "../hero/PinnedStartingPerks.h"
 #include "../hero/HistoricalCapabilityRules.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
@@ -95,6 +96,8 @@ protected:
 			auto perks = historicalFactionPerkRules(loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS));
 			perks.Struct().erase("connoisseurPolicy");
 			perks.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
+				heroesForPinnedPerks(perks, loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)));
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		}
 		for(auto * pile : loaded->getObjects<CGResource>())

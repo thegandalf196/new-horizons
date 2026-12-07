@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "BattleTestFixture.h"
@@ -54,8 +55,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			historicalFactionPerkRules());
+		const auto perks = historicalFactionPerkRules();
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		for(const auto & object : loaded->objects)
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:calh")));

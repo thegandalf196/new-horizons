@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../HistoricalFactionPerkRules.h"
+#include "../hero/PinnedStartingPerks.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 
 #include <gtest/gtest.h>
@@ -37,13 +38,12 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
 			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		if(!temporaryPolicy)
 			perks = historicalFactionPerkRules(std::move(perks));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
 	}
 

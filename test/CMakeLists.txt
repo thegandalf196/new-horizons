@@ -1148,6 +1148,7 @@ set(test_SRCS
 		server/NewHorizonsEconomyTest.cpp
 		server/NewHorizonsEstatesPricesTest.cpp
 		hero/HistoricalLevelOfferFixture.h
+		hero/PinnedStartingPerks.h
 		PerkTestSetup.h
 		hero/FourOfferProgressionTest.cpp
 		server/EstatesHoarderQuoteTest.cpp
