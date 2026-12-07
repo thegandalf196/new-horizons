@@ -2,8 +2,18 @@
 
 ## Current save boundary
 
-The current writer uses format **1189**,
-`NEW_HORIZONS_LEADERSHIP_MODES`. It adds the match-wide Leadership mode
+The current writer uses format **1190**,
+`NEW_HORIZONS_GOVERNORS_OPTION`. It appends an optional new-game Governors
+request (wire values 0 for off and 1 for on) to `ExtraOptionsInfo` after the
+Leadership mode request. The world needs no new field: the host writes the
+request into the map's existing `towns.governors` setting before map objects
+initialize, and saves have carried that captured setting since 1183. Loading
+never re-reads the request, so every older save keeps its captured value
+(Beta 14 and later saves are on). Readers reject unknown request values. An
+older writer refuses an off request before writing the start, lobby,
+map-information or world prefix; on is the meaning of the absent field.
+
+Format **1189**, `NEW_HORIZONS_LEADERSHIP_MODES`, adds the match-wide Leadership mode
 (No, Soft or Hard; wire values 0, 1 and 2) to the world header after the
 Leadership bypass, and an optional new-game request to `ExtraOptionsInfo`
 after the neutral army start option. The host captures the request into the

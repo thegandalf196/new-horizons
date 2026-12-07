@@ -883,6 +883,7 @@ set(lib_MAIN_SRCS
 	mapObjects/NewHorizonsNeutralArmies.cpp
 	gameState/NeutralArmyStartOption.cpp
 	gameState/LeadershipModeStartOption.cpp
+	gameState/GovernorsStartOption.cpp
 	mapObjects/NewHorizonsRecruitmentGrowth.cpp
 	mapObjects/CGHeroInstance.cpp
 	mapObjects/CGHeroCreatureSpecialties.cpp
@@ -1992,6 +1993,7 @@ set(lib_MAIN_HEADERS
 	mapping/GovernorJurisdiction.h
 	mapObjects/GovernorResearchState.h
 	mapObjects/GovernorAppointments.h
+	mapObjects/GovernorsMatchOption.h
 	mapObjects/GovernorProjectBalance.h
 	mapObjects/GovernorProjectState.h
 	mapObjects/GovernorProjects.h

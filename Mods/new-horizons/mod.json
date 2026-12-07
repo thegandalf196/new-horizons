@@ -15294,6 +15294,7 @@
 		"new-horizons.town.specialization.hover": "Click to inspect this town's specialization. Hold right-click for a quick view.",
 		"new-horizons.town.specialization.hoverOwned": "Click to inspect the specialization or rename this town. Hold right-click for a quick view.",
 		"new-horizons.town.specialization.effect.experience": "A serving governor earns +%d XP per day before Learning.",
+		"new-horizons.town.specialization.effect.withoutGovernors": "This match has no governors, so this specialization has no effect.",
 		"new-horizons.town.specialization.effect.resource": "This town produces +%d %s per day for its owner before income modifiers.",
 		"new-horizons.town.specialization.effect.growth": "The %s dwelling adds +%d to weekly growth before growth modifiers. The bonus applies to its upgraded forms.",
 		"new-horizons.town.specialization.name.tradeCharter": "Trade Charter",

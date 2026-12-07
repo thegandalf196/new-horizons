@@ -15,6 +15,7 @@
 #include "../battle/NewHorizonsPlague.h"
 #include "CGameState.h"
 #include "../mapObjects/NewHorizonsNeutralArmies.h"
+#include "../mapObjects/GovernorsMatchOption.h"
 #include "../bonuses/NativeBonusGraphAdmission.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 
@@ -266,6 +267,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initCaravans();
 	logGlobal->info("Map loaded!");
 	newHorizonsNeutralArmies::applyStartOption(*map, *scenarioOps);
+	newHorizonsGovernors::applyGovernorsStartOption(*map, *scenarioOps);
 	captureLeadershipMode();
 
 	day = 0;
@@ -369,6 +371,8 @@ void CGameState::initNewGame(const IMapService * mapService, vstd::RNG & randomG
 
 		// Gen map
 		CMapGenerator mapGenerator(*scenarioOps->mapGenOptions, this, randomGenerator.nextInt());
+		// Random town specialties depend on whether this match has Governors.
+		mapGenerator.setGovernorsRequest(scenarioOps->extraOptionsInfo.governors);
 		progressTracking.include(mapGenerator);
 
 		map = mapGenerator.generate();

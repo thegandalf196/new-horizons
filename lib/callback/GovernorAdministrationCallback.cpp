@@ -3,10 +3,16 @@
 #include "CCallback.h"
 #include "CGameInfoCallback.h"
 #include "../gameState/CGameState.h"
+#include "../IGameSettings.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/GovernorProjectState.h"
 #include "../mapping/CMap.h"
 #include "../networkPacks/GovernorProjectPacks.h"
+
+bool IGameInfoCallback::areGovernorsEnabled() const
+{
+	return getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS);
+}
 
 newHorizonsGovernors::ProjectState IGameInfoCallback::getGovernorProject(ObjectInstanceID town) const
 {

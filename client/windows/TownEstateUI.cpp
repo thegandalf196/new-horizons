@@ -98,12 +98,14 @@ public:
 		if(!town)
 			return;
 		const auto * governor = newHorizonsEstates::townSteward(*town);
-		std::string help = governor ? "Governor: " + GAME->translator().translate(governor->getNameTextID())
-			: "The governor's office is vacant.";
-		if(governor && newHorizonsGovernors::enabled(*town->cb))
+		const bool governorRules = newHorizonsGovernors::enabled(*town->cb);
+		const std::string office = governorRules ? "Governor" : "Steward";
+		std::string help = governor ? office + ": " + GAME->translator().translate(governor->getNameTextID())
+			: governorRules ? "The governor's office is vacant." : "This town has no steward.";
+		if(governor && governorRules)
 			help += "\n" + townDevelopmentUI::governorExperienceText(*town, *governor);
 		help += "\n\nClick this town portrait or press S to manage administration.";
-		CRClickPopup::createAndPush(CInfoWindow::genText("Town Governor", help));
+		CRClickPopup::createAndPush(CInfoWindow::genText("Town " + office, help));
 	}
 
 	void show(Canvas & to) override { drawCrown(to); }

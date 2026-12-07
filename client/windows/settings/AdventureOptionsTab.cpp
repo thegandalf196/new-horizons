@@ -23,6 +23,7 @@
 #include "../../widgets/TextControls.h"
 
 #include "../../../lib/CConfigHandler.h"
+#include "../../../lib/callback/CCallback.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 
 static void setBoolSetting(std::string group, std::string field, bool value)
@@ -62,7 +63,12 @@ static void initializeAdventureWidgets(
 	if(auto stewardReminderCheckbox = findCheckbox("stewardReminderCheckbox"))
 		stewardReminderCheckbox->setSelected(settings["adventure"]["stewardReminder"].Bool());
 	if(auto showTownJurisdictionCheckbox = findCheckbox("showTownJurisdictionCheckbox"))
+	{
 		showTownJurisdictionCheckbox->setSelected(settings["adventure"]["showTownJurisdiction"].Bool());
+		// A match without Governors has no jurisdictions to show.
+		if(GAME->interface() && GAME->interface()->cb && !GAME->interface()->cb->areGovernorsEnabled())
+			showTownJurisdictionCheckbox->block(true);
+	}
 
 	std::shared_ptr<CToggleButton> quickCombatCheckbox = findCheckbox("quickCombatCheckbox");
 	quickCombatCheckbox->setSelected(settings["adventure"]["quickCombat"].Bool());

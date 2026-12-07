@@ -334,6 +334,7 @@ public:
 	void validateLeadershipModeSerialization(bool supported) const;
 	/// Admits the new-game Leadership request into the world (host initialization only).
 	void captureLeadershipMode();
+	void validateGovernorsOptionSerialization(bool supported) const;
 	void validateRecruitmentGrowthSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;

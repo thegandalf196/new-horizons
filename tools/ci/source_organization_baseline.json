@@ -24764,12 +24764,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2438,
-      "sha256": "23c8a00955221aab8de1d040509af3558bac9c7b37ba7ec0fad8770d8e4f72b5",
+      "lines": 2440,
+      "sha256": "5318d7509dc9bd6255847b4bd5f475d039fb3f4e1f5e154e4e6ebd3fec586bbb",
       "kind": "exception",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "rationale": "Registers the shared Hard Leadership admission rule (HardLeadershipAdmission) and its localized text (HardLeadershipText).",
-      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review": "IR-GOVERNORS-OPTION-20261206",
+      "rationale": "2438 to 2440 physical lines. Registers lib/gameState/GovernorsStartOption.cpp and lib/mapObjects/GovernorsMatchOption.h.",
+      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -26226,10 +26226,10 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "2ff6b1ae390ad5938f81791f770839e87bc16585786ceafbca16a75e5a9bf905",
-      "lines": 2199,
+      "lines": 2203,
       "next_bounded_extraction": "Engine: extract one touched nonwriting captured-policy admission family from1905-2173 into the existing serialization/domain owner using explicit world/map/start inputs. Preserve prefixes and traversal order. Separately, when Guild initialization is next touched, extract the1015-1160 generation phase with explicit town, captured magic rules and RNG, retaining every draw/order. Require world/map/lobby/replay refusal and absence controls, fixed-seed complete initialization and retirement/restore characterization; no broad world-context object.",
       "owner": "Engine engineer",
-      "previous_review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 2201,
@@ -26245,7 +26245,7 @@
         "Fixed-school matching/mandatory priority, school draw and shuffle order, legacy weighted spell generation",
         "Map/pooled/campaign compatibility traversal, null-map handling and no load-time army rescaling"
       ],
-      "rationale": "2198 to 2199 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "rationale": "2199 to 2203 physical lines. One applyGovernorsStartOption() call after the neutral army start option, one generator request line and one include.",
       "responsibility_spans": [
         "85-122 school-slot matching",
         "124-325 environment, hero allocation, destruction and world init",
@@ -26257,10 +26257,10 @@
         "1905-2173 nonwriting compatibility forwarding",
         "2175-2197 save/load and script context"
       ],
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review": "IR-GOVERNORS-OPTION-20261206",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "09da70eb528808a3e2b79e4800554cb7cf4ad509876a5ff0cf83419ee14ba132",
+      "sha256": "25c67dd9c922c46ad0fac2065391228dc4df4308a0a2aa800d5ad1102afb476a",
       "inherited_deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
       "first_tavern_predecessor": {
         "kind": "exception",
@@ -26314,10 +26314,10 @@
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 714,
+      "lines": 715,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -26326,11 +26326,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "698 to 714 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "rationale": "714 to 715 physical lines. Adds the new-game Governors on/off request: one ExtraOptionsInfo field with its version-gated codec and before-prefix older-writer checks. The captured rule stays the existing towns.governors map setting; validation and capture live in lib/gameState/GovernorsStartOption.cpp. One validator declaration.",
+      "review": "IR-GOVERNORS-OPTION-20261206",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "0c57de8f4f85b4c3a06e78cf62d4835f536c78b733902d9fe411c47667ecba41",
+      "sha256": "da1dbbe5f84adabb137b5bc6048d0e7e236716af196881e26cb34bbe32219d1a",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 663,
@@ -27707,16 +27707,16 @@
     "lib/networkPacks/PacksForLobby.h": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 610,
+      "lines": 613,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "607 to 610 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "rationale": "610 to 613 physical lines. One validator declaration and one before-prefix older-writer check in LobbyStartGame.",
+      "review": "IR-GOVERNORS-OPTION-20261206",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "b7aa1ad797edb518f1456ef89ce43e278bacef3f859497a5feb35544422be54b",
+      "sha256": "605a1fcf59019dc58d4de230fc106c4c2fe15c27ffccf349a698714d14715812",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 599,
@@ -27745,16 +27745,16 @@
     "lib/networkPacks/PacksForLobby.h::LobbyStartGame::void serialize(Handler &h)#1": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 116,
+      "lines": 118,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "114 to 116 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "rationale": "116 to 118 physical lines. One before-prefix older-writer check for a Governors-off request.",
+      "review": "IR-GOVERNORS-OPTION-20261206",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "af3da2ca8452170918f2af805514b8e0efea1ef0e6dde550dc1694b9eb4dc309",
+      "sha256": "b68a74212c9c7b54904f78c3718d94209da53cd802df2d902dc3d1f54605190e",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 108,
@@ -27991,13 +27991,15 @@
     },
     "lib/rmg/CMapGenerator.cpp": {
       "kind": "exception",
-      "lines": 644,
+      "lines": 646,
       "owner": "engine_engineer",
-      "rationale": "Routes specialty assignment after parallel zone placement using a separate seeded random stream. Eligibility and roll weights stay in the focused TownSpecialization owner.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "644 to 646 physical lines. Applies the new-game Governors request to the generated map before random town specializations are rolled, so an Off match never rolls Civic Academy.",
+      "review": "IR-GOVERNORS-OPTION-20261206",
       "review_scope": "Independent review of exact source size and responsibilities.",
-      "sha256": "7aacfbc7efc17171e59c33e5e7ecd1b972e27f69f63fb6de17f4f7c60e0949e4",
-      "deferral": "Engine engineer: before substantive generator-message or finalization growth, extract the touched post-placement finalization stage and preserve seeded generation, undo lifetime and randomized map regressions."
+      "sha256": "78d586d0b9234b6c2bec02e69b900f2e34ec03405232b4de59f14096e38d1795",
+      "deferral": "Engine engineer: before substantive generator-message or finalization growth, extract the touched post-placement finalization stage and preserve seeded generation, undo lifetime and randomized map regressions.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
     },
     "lib/rmg/CMapGenerator.cpp::void CMapGenerator::addPlayerInfo()#1": {
       "kind": "legacy",
@@ -28356,12 +28358,12 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 736,
-      "sha256": "e4d4c84f2efde5e822dfd6df69050442d89ee454d832690e21266bfa3e11c7fa",
+      "lines": 739,
+      "sha256": "9152dae914a5d1b657376bf0d5bd928ab4e4612df8d5a0c4c020af0dfac85a99",
       "kind": "exception",
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
-      "rationale": "733 to 736 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
-      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
+      "review": "IR-GOVERNORS-OPTION-20261206",
+      "rationale": "736 to 739 physical lines. One append-only save format for the Governors request and its ordering static_assert.",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -28395,7 +28397,8 @@
         "lines": 733,
         "sha256": "08012ed9dd067f5315389ab307b48bb2d2fca068bc83c51367200eed862abce9",
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
-      }
+      },
+      "owner": "gameplay_engineer"
     },
     "lib/serializer/JsonSerializeFormat.h": {
       "kind": "legacy",
@@ -31365,14 +31368,14 @@
       "deferral": "Further growth must extract a cohesive owner first."
     },
     "lib/gameState/CGameStateWriteCompatibility.h::void CGameState::validateWorldWriteCompatibility(Handler & h) const#1": {
-      "lines": 128,
-      "sha256": "310b88d88c382c91899c58092408653ce76ba30aec13d87aabca2d999fcc401a",
+      "lines": 130,
+      "sha256": "d92617090d68b3cf522d7f178a97bd77d614694bd894ccb9a83b0ca53ab211a3",
       "kind": "exception",
-      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "review": "IR-GOVERNORS-OPTION-20261206",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "rationale": "126 to 128 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
+      "rationale": "128 to 130 physical lines. One before-prefix older-writer check for a Governors-off request.",
       "publication_predecessor": {
         "lines": 123,
         "sha256": "8a98bbc1f7fffe61ef4ba034c9ff283e03038d172f93ea269c6b2d5e12603b8f",
@@ -31385,7 +31388,8 @@
         "lines": 126,
         "sha256": "f2731f77a4d81b0341d89e7568d539bbd236ec836793baae991611143794ea20",
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
-      }
+      },
+      "owner": "gameplay_engineer"
     },
     "lib/pathfinder/PathfinderFrontier.cpp::void CPathfinder::calculatePaths(std::optional<int3> stopAt)#1": {
       "lines": 106,

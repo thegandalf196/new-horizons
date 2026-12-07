@@ -4,6 +4,7 @@
 #include "AI/Nullkiller2/GovernorAdministrationAI.h"
 #include "AI/Nullkiller2/GovernorProjectAI.h"
 #include "AI/Nullkiller2/GovernorRecruitmentAI.h"
+#include "AI/Nullkiller2/EstatesAdministration.h"
 #include "AI/Nullkiller2/Goals/BuyArmy.h"
 #include "AI/Nullkiller2/Engine/TaskExecution.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
@@ -79,7 +80,13 @@ protected:
 	bool newTracks = false;
 	bool addDwelling = false;
 	bool enemyHeroPresent = true;
+	bool governorsOff = false;
 	Services * gameServices() override { return LIBRARY; }
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(governorsOff)
+			info.extraOptionsInfo.governors = false;
+	}
 	void configurePlayer(PlayerSettings & settings) const override
 	{
 		settings.connectedPlayerIDs.clear();
@@ -134,7 +141,7 @@ protected:
 		gateway = makeGateway(governorOwner, client.get());
 		gateway->nullkiller->heroManager->update();
 		gateway->nullkiller->dangerHitMap->updateHitMap();
-		ASSERT_EQ(NK2AI::governorAdministrationEnabled(*gateway->cc), policyEnabled);
+		ASSERT_EQ(NK2AI::governorAdministrationEnabled(*gateway->cc), policyEnabled && !governorsOff);
 		ASSERT_TRUE(newHorizonsGovernors::canAppoint(*town, *scout));
 		ASSERT_TRUE(gateway->nullkiller->dangerHitMap->isHitMapUpToDate());
 		if(!immediateThreat)
@@ -461,4 +468,30 @@ TEST_F(GovernorAdministrationAITest, GovernedRecruitmentStopsOnOwnershipLossAndP
 	EXPECT_TRUE(NK2AI::governedRecruitmentDwellings(*gateway, *town).empty());
 	EXPECT_EQ(source->creatures, stock);
 	EXPECT_EQ(client->requests, 0);
+}
+
+TEST_F(GovernorAdministrationAITest, GovernorsOffMatchKeepsCoreStewardsAndIssuesNoGovernorCommands)
+{
+	governorsOff = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_FALSE(gateway->cc->areGovernorsEnabled());
+	gameState()->getPlayerState(governorOwner)->resources = projectBudget();
+	NK2AI::appointResidentGovernors(*gateway->nullkiller);
+	NK2AI::reserveResidentGovernors(*gateway->nullkiller);
+	const auto stats = NK2AI::commissionAffordableGovernorProjects(*gateway->nullkiller);
+	NK2AI::commissionAffordableGovernorResearch(*gateway->cc, *gateway->nullkiller);
+	EXPECT_EQ(client->requests, 0);
+	EXPECT_EQ(stats.commissioned, 0);
+	EXPECT_TRUE(client->projects.empty());
+
+	// Core Stewardship replaces the office: any hero may steward remotely, with no lock.
+	NK2AI::appointAvailableStewards(*gateway->cc, governorOwner);
+	EXPECT_NE(newHorizonsEstates::townSteward(*town), nullptr);
+	EXPECT_TRUE(client->projects.empty());
+	EXPECT_EQ(client->movements, 0);
+	NK2AI::reserveResidentGovernors(*gateway->nullkiller);
+	EXPECT_FALSE(gateway->nullkiller->isHeroLocked(scout));
+	EXPECT_FALSE(gateway->nullkiller->isHeroLocked(mainHero));
+	EXPECT_TRUE(gameState()->getMap().governorProject(town->id).empty());
+	EXPECT_TRUE(gameState()->governorInterregnum.empty());
 }

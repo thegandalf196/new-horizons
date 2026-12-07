@@ -19,6 +19,7 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 	{
 		pack.extraOptionsInfo.validateNeutralArmySize();
 		pack.extraOptionsInfo.validateLeadershipModeSerialization(true);
+		pack.extraOptionsInfo.validateGovernorsSerialization(true);
 	}
 	catch(const std::exception &)
 	{
@@ -27,7 +28,8 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 	}
 	const auto & current = srv.si->extraOptionsInfo;
 	const bool changed = pack.extraOptionsInfo.neutralArmySizePercent != current.neutralArmySizePercent
-		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode();
+		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode()
+		|| pack.extraOptionsInfo.governors.value_or(true) != current.governors.value_or(true);
 	const bool freshScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::NEW_GAME
 		&& (!srv.mi || !srv.mi->mapHeader || !srv.mi->mapHeader->battleOnly);
 	if(changed && !freshScenario)

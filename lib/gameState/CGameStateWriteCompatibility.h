@@ -9,6 +9,8 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
 	if(h.saving)
+		validateGovernorsOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
+	if(h.saving)
 		validateCaravanSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 	if(h.saving)

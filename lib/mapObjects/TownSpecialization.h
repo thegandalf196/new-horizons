@@ -22,6 +22,8 @@ struct DLL_LINKAGE Specialization
 	int dailyResource = 0;
 	CreatureID creature;
 	int weeklyGrowth = 0;
+	/// Governor experience with nobody to receive it: the match has Governors off.
+	bool inactiveWithoutGovernors = false;
 
 	std::string description() const;
 };
@@ -32,7 +34,7 @@ DLL_LINKAGE std::optional<Specialization> specialization(const CGTownInstance & 
 void serializeSpecializationId(JsonSerializeFormat & handler, std::string & id);
 bool hasSpecializedTowns(const CMap & map);
 void captureSpecializations(CMap & map);
-void assignRandomSpecializations(CMap & map, vstd::RNG & random);
+DLL_LINKAGE void assignRandomSpecializations(CMap & map, vstd::RNG & random);
 void validateSpecializationRules(const JsonNode & rules, bool supported = true);
 void validateTownSpecialization(const CGTownInstance & town, const IGameSettings & settings);
 DLL_LINKAGE void validateMapSpecializations(const CMap & map, bool supported);

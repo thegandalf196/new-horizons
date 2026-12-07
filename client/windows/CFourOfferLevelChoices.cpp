@@ -54,7 +54,7 @@ std::shared_ptr<CSelectableComponent> CFourOfferLevelWindow::offerComponent(size
 		+ " — choose a perk");
 	component->customDescription = "Choose one perk from " + newHorizonsPerkHelp::skillName(hero, id) + ".";
 	for(const auto & perk : group)
-		component->customDescription += "\n\n" + perk.name + ": " + perk.description;
+		component->customDescription += "\n\n" + perk.name + ": " + newHorizonsPerkHelp::governorAwareText(hero, perk.description);
 	return component;
 }
 

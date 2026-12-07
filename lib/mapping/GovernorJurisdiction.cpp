@@ -4,6 +4,7 @@
 #include "GovernorRules.h"
 #include "../IGameSettings.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/GovernorsMatchOption.h"
 #include "../json/JsonNode.h"
 
 namespace
@@ -38,11 +39,14 @@ void CMap::initializeGovernorJurisdiction()
 	JsonNode rules = getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES);
 	if(!enabled)
 	{
+		// Without Governors only the Hall rules could still apply; the named
+		// policy keeps vanilla Halls unless the owner chooses otherwise.
 		JsonNode hallRules;
 		hallRules.Struct();
-		for(const auto key : {"hallIncomePercent", "hallCostPercent"})
-			if(!rules[key].isNull())
-				hallRules[key] = rules[key];
+		if(newHorizonsGovernors::GOVERNORS_OFF_KEEPS_REDUCED_HALLS)
+			for(const auto key : {"hallIncomePercent", "hallCostPercent"})
+				if(!rules[key].isNull())
+					hallRules[key] = rules[key];
 		rules = std::move(hallRules);
 	}
 	governors::validateRules(rules, true);

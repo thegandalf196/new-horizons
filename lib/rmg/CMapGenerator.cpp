@@ -12,6 +12,7 @@
 
 #include "../mapping/CMap.h"
 #include "../mapObjects/TownSpecialization.h"
+#include "../mapObjects/GovernorsMatchOption.h"
 #include "../mapping/MapFormat.h"
 #include "../GameLibrary.h"
 #include "../texts/CGeneralTextHandler.h"
@@ -146,6 +147,7 @@ std::unique_ptr<CMap> CMapGenerator::generate()
 		map->addModificators();
 		Load::Progress::step(3);
 		fillZones();
+		newHorizonsGovernors::applyGovernorsRequest(*map->mapInstance, governorsRequest);
 		CRandomGenerator specializationRandom(randomSeed);
 		newHorizonsTowns::assignRandomSpecializations(*map->mapInstance, specializationRandom);
 		//updated guarded tiles will be calculated in CGameState::initMapObjects()

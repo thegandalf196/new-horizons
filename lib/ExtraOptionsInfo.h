@@ -26,12 +26,18 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// Fresh-world Leadership mode request; absence means the default (Soft).
 	/// The host captures the admitted mode into the world before initialization.
 	std::optional<LeadershipMode> leadershipMode;
+	/// Fresh-world Governors request; absence keeps the authored map/installed rule (On).
+	/// The host captures it into the map's Governors setting before map objects initialize.
+	std::optional<bool> governors;
 
 	void validateNeutralArmySize() const;
 	void validateNeutralArmySizeSerialization(bool supported) const;
 	/// An older format cannot carry a non-default request; refuse before any prefix.
 	void validateLeadershipModeSerialization(bool supported) const;
 	LeadershipMode requestedLeadershipMode() const { return leadershipMode.value_or(leadershipModes::DEFAULT); }
+	/// An older format cannot carry a Governors-off request; refuse before any prefix.
+	void validateGovernorsSerialization(bool supported) const;
+	static bool governorsFromWire(int32_t value);
 
 	bool operator == (const ExtraOptionsInfo & other) const = default;
 
@@ -42,6 +48,8 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
 		if(h.saving)
 			validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
+		if(h.saving)
+			validateGovernorsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
 		h & cheatsAllowed;
 		h & unlimitedReplay;
 		if(h.hasFeature(Handler::Version::GAME_REPLAY_RECORDING))
@@ -66,5 +74,16 @@ struct DLL_LINKAGE ExtraOptionsInfo
 		}
 		else if(!h.saving)
 			leadershipMode.reset();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION))
+		{
+			std::optional<int32_t> wire;
+			if(h.saving && governors)
+				wire = *governors ? 1 : 0;
+			h & wire;
+			if(!h.saving)
+				governors = wire ? std::optional(governorsFromWire(*wire)) : std::nullopt;
+		}
+		else if(!h.saving)
+			governors.reset();
 	}
 };

@@ -1,0 +1,290 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "../mock/TinyMapGameTest.h"
+#include "../mock/GameHandlerTestServer.h"
+#include "battles/FullGameSnapshotTypes.h"
+#include "../../lib/CPlayerState.h"
+#include "../../lib/CRandomGenerator.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/GameSettings.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/EstatesStewardship.h"
+#include "../../lib/mapObjects/GovernorHallEconomy.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
+#include "../../lib/mapObjects/GovernorsMatchOption.h"
+#include "../../lib/mapObjects/TownSpecialization.h"
+#include "../../lib/mapping/CMap.h"
+#include "../../lib/mapping/CMapInfo.h"
+#include "../../lib/modding/CModHandler.h"
+#include "../../lib/networkPacks/PacksForLobby.h"
+#include "../../lib/serializer/CMemorySerializer.h"
+#include "../../server/CGameHandler.h"
+#include "../../server/GovernorProjectService.h"
+#include "../../server/processors/TurnOrderProcessor.h"
+
+namespace
+{
+using Version = ESerializationVersion;
+constexpr auto PREVIOUS = Version::NEW_HORIZONS_LEADERSHIP_MODES;
+const PlayerColor matchOwner(0);
+const PlayerColor matchOpponent(1);
+
+class GovernorsMatchFixture : public TinyMapGameTest
+{
+protected:
+	std::optional<bool> request;
+	CGTownInstance * town = nullptr;
+	CGTownInstance * neutralTown = nullptr;
+	CGHeroInstance * hero = nullptr;
+
+	Services * gameServices() override { return LIBRARY; }
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.governors = request;
+	}
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		// The installed rule: the shipped configuration enables Governors.
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(true));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
+			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	}
+	void startGame()
+	{
+		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+			GTEST_SKIP() << "Requires New Horizons content";
+		const CreatureID gremlin(CreatureID::decode("core:gremlin"));
+		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+		builder.size(36).playerActive(matchOwner).playerActive(matchOpponent)
+			.town({8, 10, 0}, FactionID::TOWER, matchOwner).townGarrison({})
+			.town({20, 8, 0}, FactionID::CASTLE, PlayerColor::NEUTRAL).townGarrison({})
+			.town({31, 31, 0}, FactionID::CASTLE, matchOpponent).townGarrison({})
+			.hero({25, 25, 0}, HeroTypeID(HeroTypeID::decode("core:solmyr")), matchOwner)
+				.heroGarrison({{gremlin, 1}})
+			.hero({30, 28, 0}, HeroTypeID(0), matchOpponent).heroGarrison({{gremlin, 1}});
+		startWithMap(std::move(builder));
+		town = expectAt<CGTownInstance>({8, 10, 0});
+		neutralTown = expectAt<CGTownInstance>({20, 8, 0});
+		hero = findHeroAt({25, 25, 0});
+		ASSERT_TRUE(town && neutralTown && hero);
+	}
+	void startTurn(CGameHandler & handler)
+	{
+		handler.turnOrder->addPlayer(matchOwner);
+		handler.turnOrder->addPlayer(matchOpponent);
+		handler.turnOrder->onGameStarted();
+		ASSERT_TRUE(handler.turnOrder->isPlayerMakingTurn(matchOwner));
+	}
+	bool expected() const { return request.value_or(true); }
+};
+
+class GovernorsStartOptionTest : public GovernorsMatchFixture,
+	public ::testing::WithParamInterface<std::optional<bool>>
+{
+protected:
+	GovernorsStartOptionTest() { request = GetParam(); }
+};
+
+std::string requestName(const ::testing::TestParamInfo<std::optional<bool>> & info)
+{
+	return info.param ? (*info.param ? "on" : "off") : "absent";
+}
+}
+
+TEST_P(GovernorsStartOptionTest, FreshCaptureMatchesRequestAndSurvivesSaveAndReload)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	EXPECT_EQ(gameState()->areGovernorsEnabled(), expected());
+	EXPECT_FALSE(gameState()->getSettings().getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC));
+	EXPECT_EQ(map()->governorJurisdictionTown(town->visitablePos()), expected() ? town->id : ObjectInstanceID::NONE);
+	if(!expected())
+		EXPECT_TRUE(gameState()->getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES).Struct().empty());
+	EXPECT_EQ(gameState()->getStartInfo()->extraOptionsInfo.governors, request);
+	EXPECT_EQ(town->cb->areGovernorsEnabled(), expected());
+
+	CGameState loaded;
+	loaded.preInit(LIBRARY);
+	ASSERT_NO_THROW(loaded.loadFromMemory(gameState()->saveToMemory()));
+	EXPECT_EQ(loaded.areGovernorsEnabled(), expected());
+	StartInfo incoming = *loaded.getStartInfo();
+	incoming.mode = EStartMode::LOAD_GAME;
+	incoming.extraOptionsInfo.governors = !expected();
+	loaded.updateOnLoad(incoming);
+	EXPECT_EQ(loaded.areGovernorsEnabled(), expected()) << "A lobby choice never changes a saved match";
+	EXPECT_EQ(loaded.getStartInfo()->extraOptionsInfo.governors, request);
+
+	CGameState reread;
+	reread.preInit(LIBRARY);
+	ASSERT_NO_THROW(reread.loadFromMemory(loaded.saveToMemory()));
+	EXPECT_EQ(reread.areGovernorsEnabled(), expected());
+}
+
+TEST_P(GovernorsStartOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderReaderKeepsTheCapturedRule)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	CMemorySerializer old;
+	old.oser.version = PREVIOUS;
+	if(!expected())
+	{
+		EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
+		EXPECT_TRUE(old.extractBuffer().empty());
+		LobbyStartGame begin;
+		begin.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
+		begin.initializedGameState = gameState();
+		CMemorySerializer lobbyWire;
+		lobbyWire.oser.version = PREVIOUS;
+		EXPECT_THROW(begin.serialize(lobbyWire.oser), std::runtime_error);
+		EXPECT_TRUE(lobbyWire.extractBuffer().empty());
+		return;
+	}
+	ASSERT_NO_THROW(gameState()->serialize(old.oser));
+	CGameState historic;
+	historic.preInit(LIBRARY);
+	ASSERT_NO_THROW(historic.loadReplaySnapshot(ReplayPayload{old.extractBuffer(), PREVIOUS}));
+	EXPECT_TRUE(historic.areGovernorsEnabled()) << "Older saves keep their captured Governors setting";
+	EXPECT_FALSE(historic.getStartInfo()->extraOptionsInfo.governors);
+}
+
+INSTANTIATE_TEST_SUITE_P(AllRequests, GovernorsStartOptionTest,
+	::testing::Values(std::nullopt, std::optional(true), std::optional(false)), requestName);
+
+TEST_F(GovernorsMatchFixture, OffTownsUseVanillaHallsCoreStewardsAndNoGovernorService)
+{
+	request = false;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	EXPECT_FALSE(newHorizonsGovernors::GOVERNORS_OFF_KEEPS_REDUCED_HALLS);
+	EXPECT_EQ(newHorizonsGovernors::buildingIncome(*town, BuildingID::TOWN_HALL)[EGameResID::GOLD], 1000);
+	EXPECT_EQ(newHorizonsGovernors::buildingIncome(*town, BuildingID::CAPITOL)[EGameResID::GOLD], 4000);
+	EXPECT_EQ(town->getBuildingCost(BuildingID::CITY_HALL)[EGameResID::GOLD], 5000);
+
+	town->addBuilding(BuildingID::DWELL_LVL_1);
+	EXPECT_GT(town->creatureGrowth(0), 0);
+	for(const auto & entry : town->getGrowthInfo(0).entries)
+		EXPECT_EQ(entry.description.find("Governor"), std::string::npos) << entry.description;
+
+	GameHandlerTestServer server(gameState(), matchOwner);
+	CGameHandler handler(server, gameState());
+	ASSERT_NO_FATAL_FAILURE(startTurn(handler));
+	const auto before = town->dailyIncome()[EGameResID::GOLD];
+	ASSERT_TRUE(handler.assignTownSteward(town->id, hero->id, matchOwner)) << "Core Stewardship admits a remote steward";
+	EXPECT_EQ(newHorizonsEstates::townSteward(*town), hero);
+	EXPECT_EQ(town->dailyIncome()[EGameResID::GOLD], before + newHorizonsEstates::stewardGold(*hero));
+
+	const auto resources = gameState()->getPlayerState(matchOwner)->resources;
+	EXPECT_FALSE(handler.commissionGovernorProject(town->id, newHorizonsGovernors::ProjectType::FORTIFICATIONS,
+		town->id, SpellID::NONE, matchOwner));
+	EXPECT_FALSE(handler.commissionGovernorResearch(town->id, SpellID(SpellID::MAGIC_ARROW), matchOwner));
+	EXPECT_EQ(gameState()->getPlayerState(matchOwner)->resources, resources);
+	EXPECT_TRUE(map()->governorProject(town->id).empty());
+
+	gameState()->day = 3;
+	EXPECT_TRUE(newHorizonsGovernors::snapshotGovernorDawn(handler).empty());
+	const auto experience = hero->exp;
+	handler.advanceGovernorResearch();
+	EXPECT_EQ(hero->exp, experience) << "No administrative experience without Governors";
+
+	ASSERT_TRUE(handler.assignTownSteward(town->id, ObjectInstanceID::NONE, matchOwner));
+	EXPECT_TRUE(gameState()->governorInterregnum.empty()) << "Dismissing a steward has no interregnum";
+}
+
+TEST_F(GovernorsMatchFixture, OnTownsKeepReducedHallsAndGovernorService)
+{
+	request = true;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	EXPECT_EQ(newHorizonsGovernors::buildingIncome(*town, BuildingID::TOWN_HALL)[EGameResID::GOLD], 500);
+	EXPECT_EQ(town->getBuildingCost(BuildingID::CITY_HALL)[EGameResID::GOLD], 2500);
+	GameHandlerTestServer server(gameState(), matchOwner);
+	CGameHandler handler(server, gameState());
+	ASSERT_NO_FATAL_FAILURE(startTurn(handler));
+	EXPECT_FALSE(handler.assignTownSteward(town->id, hero->id, matchOwner)) << "A governor must be resident";
+	town->setVisitingHero(hero);
+	ASSERT_TRUE(handler.assignTownSteward(town->id, hero->id, matchOwner));
+	gameState()->day = 3;
+	EXPECT_EQ(newHorizonsGovernors::snapshotGovernorDawn(handler).size(), 1u);
+}
+
+TEST_F(GovernorsMatchFixture, RandomSpecializationsAndCivicAcademyFollowTheMatchRule)
+{
+	request = false;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	const auto installed = gameState()->getSettings().getValue(EGameSettings::TOWNS_SPECIALIZATIONS);
+	ASSERT_FALSE(installed["definitions"]["civicAcademy"].isNull());
+	JsonNode onlyAcademy;
+	onlyAcademy["randomNoneWeight"].Integer() = 0;
+	onlyAcademy["definitions"]["civicAcademy"] = installed["definitions"]["civicAcademy"];
+	map()->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, onlyAcademy);
+
+	for(const bool governors : {false, true})
+	{
+		SCOPED_TRACE(governors);
+		newHorizonsGovernors::applyGovernorsRequest(*map(), governors);
+		neutralTown->setSpecializationId("");
+		CRandomGenerator random(7);
+		newHorizonsTowns::assignRandomSpecializations(*map(), random);
+		EXPECT_EQ(neutralTown->getSpecializationId(), governors ? "civicAcademy" : "");
+	}
+
+	newHorizonsGovernors::applyGovernorsRequest(*map(), false);
+	town->setSpecializationId("civicAcademy");
+	const auto academy = newHorizonsTowns::specialization(*town);
+	ASSERT_TRUE(academy);
+	EXPECT_TRUE(academy->inactiveWithoutGovernors);
+	EXPECT_NE(academy->description().find("no effect"), std::string::npos) << academy->description();
+	newHorizonsGovernors::applyGovernorsRequest(*map(), true);
+	EXPECT_FALSE(newHorizonsTowns::specialization(*town)->inactiveWithoutGovernors);
+}
+
+TEST(GovernorsOptionSerialization, RequestRoundTripsOlderPacketsDropItAndUnknownValuesAreRejected)
+{
+	for(const auto value : {std::optional<bool>{}, std::optional(true), std::optional(false)})
+	{
+		ExtraOptionsInfo source;
+		source.governors = value;
+		CMemorySerializer wire;
+		source.serialize(wire.oser);
+		ExtraOptionsInfo target;
+		target.serialize(wire.iser);
+		EXPECT_EQ(target.governors, value);
+	}
+	ExtraOptionsInfo on;
+	on.governors = true;
+	CMemorySerializer older;
+	older.oser.version = older.iser.version = PREVIOUS;
+	ASSERT_NO_THROW(on.serialize(older.oser)) << "On is the meaning of an absent older field";
+	ExtraOptionsInfo target;
+	target.governors = false;
+	target.serialize(older.iser);
+	EXPECT_FALSE(target.governors);
+
+	StartInfo start;
+	start.mode = EStartMode::NEW_GAME;
+	start.extraOptionsInfo.governors = false;
+	CMemorySerializer startWire;
+	startWire.oser.version = PREVIOUS;
+	EXPECT_THROW(start.serialize(startWire.oser), std::runtime_error);
+	EXPECT_TRUE(startWire.extractBuffer().empty());
+	LobbyState lobby;
+	lobby.si->extraOptionsInfo.governors = false;
+	CMemorySerializer lobbyWire;
+	lobbyWire.oser.version = PREVIOUS;
+	EXPECT_THROW(lobby.serialize(lobbyWire.oser), std::runtime_error);
+	EXPECT_TRUE(lobbyWire.extractBuffer().empty());
+
+	CMemorySerializer forged;
+	bool cheats = true, replay = false, record = false;
+	std::optional<int32_t> neutral;
+	std::optional<int32_t> leadership;
+	std::optional<int32_t> governors = 2;
+	forged.oser & cheats;
+	forged.oser & replay;
+	forged.oser & record;
+	forged.oser & neutral;
+	forged.oser & leadership;
+	forged.oser & governors;
+	ExtraOptionsInfo rejected;
+	EXPECT_THROW(rejected.serialize(forged.iser), std::runtime_error);
+}

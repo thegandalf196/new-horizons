@@ -52,6 +52,7 @@ public:
 	void countPlayers();
 	void validateNeutralArmyStartOptionSerialization(bool supported) const;
 	void validateLeadershipModeSerialization(bool supported) const;
+	void validateGovernorsOptionSerialization(bool supported) const;
 	
 	std::string getNameTranslated(const ITranslator * translator) const;
 	std::string getNameForList(const ITranslator * translator) const;
@@ -66,6 +67,8 @@ public:
 			validateNeutralArmyStartOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
 		if(h.saving)
 			validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
+		if(h.saving)
+			validateGovernorsOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
 		h & mapHeader;
 		h & campaign;
 		h & scenarioOptionsOfSave;

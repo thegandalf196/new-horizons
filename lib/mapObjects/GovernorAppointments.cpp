@@ -33,7 +33,7 @@ uint32_t readyDay(const std::map<Key, uint32_t> & days, Key key)
 
 bool governorsModeEnabled(const IGameInfoCallback & callback)
 {
-	return callback.getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS);
+	return callback.areGovernorsEnabled();
 }
 
 uint32_t appointmentInterregnumDays(const IGameInfoCallback & callback)

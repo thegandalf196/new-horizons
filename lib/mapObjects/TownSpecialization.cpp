@@ -142,8 +142,11 @@ std::string Specialization::description() const
 	MetaString text;
 	if(governorExperience > 0)
 	{
-		text = formatText("experience", "A serving governor earns +%d XP per day before Learning.");
-		text.replaceNumber(governorExperience);
+		text = inactiveWithoutGovernors
+			? formatText("withoutGovernors", "This match has no governors, so this specialization has no effect.")
+			: formatText("experience", "A serving governor earns +%d XP per day before Learning.");
+		if(!inactiveWithoutGovernors)
+			text.replaceNumber(governorExperience);
 	}
 	else if(dailyResource > 0)
 	{
@@ -164,7 +167,11 @@ std::optional<Specialization> specialization(const CGTownInstance & town)
 {
 	if(town.getSpecializationId().empty())
 		return std::nullopt;
-	return resolveTownSpecialization(town, town.cb->getSettings());
+	auto result = resolveTownSpecialization(town, town.cb->getSettings());
+	if(result)
+		result->inactiveWithoutGovernors = result->governorExperience > 0 && !town.cb->areGovernorsEnabled()
+			&& !town.cb->getSettings().getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC);
+	return result;
 }
 
 void serializeSpecializationId(JsonSerializeFormat & handler, std::string & id)
