@@ -25,6 +25,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Necromancy description drops its Leadership discount, and Develop Dwelling
   works at a fixed rate. The hero window omits its Leadership cell and the
   creature window omits its Leadership rows.
+- The **Governors** checkbox on NH Options turns the governor system on (the
+  default and the current rules) or off for each new match. Without Governors,
+  towns have no governors, jurisdictions or governor projects; Halls earn and
+  cost the classic Heroes III amounts; any hero can still steward a town for
+  extra Gold; and skill and perk descriptions drop their Governor effects.
+  Existing saves keep their rules.
 
 ## 0.94.0-beta.18
 

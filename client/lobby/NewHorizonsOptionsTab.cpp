@@ -10,11 +10,13 @@
 #include "NewHorizonsOptionsRows.h"
 #include "CSelectionBase.h"
 #include "../CServerHandler.h"
+#include "../CPlayerInterface.h"
 #include "../GameInstance.h"
 #include "../widgets/Images.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
+#include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/NewHorizonsNeutralArmies.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"
@@ -28,6 +30,19 @@ namespace
 std::string nhOptionsText(const std::string & textId)
 {
 	return LIBRARY->generaltexth->translate(textId);
+}
+
+/// Send one headless start request to the host and wait until the lobby admits it.
+void submitCommandLineRequest(const std::string & name, const std::function<void(ExtraOptionsInfo &)> & change,
+	const std::function<bool(const ExtraOptionsInfo &)> & admitted)
+{
+	auto info = GAME->server().si->extraOptionsInfo;
+	change(info);
+	GAME->server().setExtraOptionsInfo(info);
+	for(int attempt = 0; attempt < 200 && !admitted(GAME->server().si->extraOptionsInfo); ++attempt)
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
+	if(!admitted(GAME->server().si->extraOptionsInfo))
+		throw std::runtime_error(name + " request was not admitted by the host");
 }
 
 bool nhHardModeSelectable()
@@ -47,23 +62,29 @@ std::vector<LeadershipMode> NewHorizonsOptionsTab::selectableModes()
 
 void NewHorizonsOptionsTab::applyCommandLineRequest()
 {
-	const auto & requested = settings["session"]["leadershipMode"];
-	if(!requested.isString() || requested.String().empty())
-		return;
-	std::optional<LeadershipMode> mode;
-	for(const auto candidate : {LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD})
-		if(requested.String() == leadershipModes::key(candidate))
-			mode = candidate;
-	if(!mode)
-		throw std::runtime_error("Unknown --leadership-mode " + requested.String() + "; use no, soft or hard");
-	auto info = GAME->server().si->extraOptionsInfo;
-	info.leadershipMode = mode;
-	GAME->server().setExtraOptionsInfo(info);
-	for(int attempt = 0; attempt < 200 && GAME->server().si->extraOptionsInfo.leadershipMode != mode; ++attempt)
-		std::this_thread::sleep_for(std::chrono::milliseconds(50));
-	if(GAME->server().si->extraOptionsInfo.leadershipMode != mode)
-		throw std::runtime_error("Leadership mode request was not admitted by the host");
-	logGlobal->info("Requested Leadership mode from the command line: %s", leadershipModes::key(*mode));
+	const auto & leadership = settings["session"]["leadershipMode"];
+	if(leadership.isString() && !leadership.String().empty())
+	{
+		std::optional<LeadershipMode> mode;
+		for(const auto candidate : {LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD})
+			if(leadership.String() == leadershipModes::key(candidate))
+				mode = candidate;
+		if(!mode)
+			throw std::runtime_error("Unknown --leadership-mode " + leadership.String() + "; use no, soft or hard");
+		submitCommandLineRequest("Leadership mode", [mode](ExtraOptionsInfo & info) { info.leadershipMode = mode; },
+			[mode](const ExtraOptionsInfo & info) { return info.leadershipMode == mode; });
+		logGlobal->info("Requested Leadership mode from the command line: %s", leadershipModes::key(*mode));
+	}
+	const auto & governors = settings["session"]["governors"];
+	if(governors.isString() && !governors.String().empty())
+	{
+		if(governors.String() != "on" && governors.String() != "off")
+			throw std::runtime_error("Unknown --governors " + governors.String() + "; use on or off");
+		const std::optional<bool> enabled = governors.String() == "on";
+		submitCommandLineRequest("Governors", [enabled](ExtraOptionsInfo & info) { info.governors = enabled; },
+			[enabled](const ExtraOptionsInfo & info) { return info.governors == enabled; });
+		logGlobal->info("Requested Governors from the command line: %s", governors.String());
+	}
 }
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
@@ -79,6 +100,7 @@ void NewHorizonsOptionsTab::buildRows()
 	// One line per match rule, top to bottom. Add new rows at the end.
 	addLeadershipRow();
 	addNeutralArmyRow();
+	addGovernorsRow();
 }
 
 template<typename Row, typename Definition>
@@ -162,6 +184,27 @@ void NewHorizonsOptionsTab::addNeutralArmyRow()
 		return help.toString(&GAME->translator());
 	};
 	addRow<NewHorizonsSliderRow>(std::move(row));
+}
+
+void NewHorizonsOptionsTab::addGovernorsRow()
+{
+	NewHorizonsToggleRow::Definition row;
+	row.titleTextId = "vcmi.optionsTab.governors.title";
+	row.helpTextId = "vcmi.optionsTab.governors.help";
+	row.helpHeight = 28;
+	row.enabled = [](const StartInfo & start)
+	{
+		// In a running game the captured rule is exact: saves older than the
+		// request (and maps that disabled Governors) carry no request.
+		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
+			return GAME->interface()->cb->areGovernorsEnabled();
+		return start.extraOptionsInfo.governors.value_or(true);
+	};
+	row.apply = [](ExtraOptionsInfo & info, bool enabled)
+	{
+		info.governors = enabled;
+	};
+	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 
 void NewHorizonsOptionsTab::recreate(bool campaign)

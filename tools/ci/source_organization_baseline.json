@@ -3665,45 +3665,45 @@
         {
           "symbol": "conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1",
           "start": 144,
-          "end": 509
+          "end": 512
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg)#1",
-          "start": 267,
-          "end": 273
+          "start": 268,
+          "end": 274
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg, si64 defaultValue)#1",
-          "start": 274,
-          "end": 280
+          "start": 275,
+          "end": 281
         },
         {
           "symbol": "[]()#1",
-          "start": 336,
-          "end": 340
+          "start": 337,
+          "end": 341
         },
         {
           "symbol": "[]()#2",
-          "start": 413,
-          "end": 432
+          "start": 416,
+          "end": 435
         },
         {
           "symbol": "[&reports]()#1",
-          "start": 434,
-          "end": 494
+          "start": 437,
+          "end": 497
         },
         {
           "symbol": "void handleFatalError(const std::string & message, bool terminate)#1",
-          "start": 513,
-          "end": 526
+          "start": 516,
+          "end": 529
         }
       ],
-      "rationale": "Existing reviewed inventory with spans shifted for one --leadership-mode option line and its two-line session hand-off in main.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "Existing reviewed inventory with spans shifted for one --governors option line and its two-line session hand-off in main, beside --leadership-mode.",
+      "review": "IR-GOVERNORS-ROW-20261207",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1d40aaf0fe7551ebc20c4a87b0fc8ba1558a085d727b5b5aebaed960454ba8dd",
+      "sha256": "65fbec092e256d8e7f99eaac242052eb1a3808b2868b21c7b1185de15850e1bc",
       "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
-      "previous_review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124"
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206"
     },
     "clientapp/ios/GameChatKeyboardHandler.h": {
       "functions": [],
@@ -24046,14 +24046,14 @@
     "clientapp/EntryPoint.cpp": {
       "deferral": "Existing startup/configuration or cleanup lifecycle extraction remains required before further substantive entrypoint growth. This reviewed six-line urgent mutex-precondition correction only updates exact546-line file and385-line unified conditional entrypoint; no ceiling raise or transferred allowance. Preserve OS/SDL/thread variants, network waiter shutdown, GUI mutex release/reacquire, deferred repaint and normal exit; focused extraction still needs characterization and ordinary restart/menu-new-scenario rendered evidence. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 526,
+      "lines": 529,
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
-      "rationale": "523 to 526 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "526 to 529 physical lines. Adds the --governors on|off option and copies it into session.governors for --testmap games, beside --leadership-mode.",
+      "review": "IR-GOVERNORS-ROW-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1d40aaf0fe7551ebc20c4a87b0fc8ba1558a085d727b5b5aebaed960454ba8dd",
+      "sha256": "65fbec092e256d8e7f99eaac242052eb1a3808b2868b21c7b1185de15850e1bc",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 523,
@@ -24064,14 +24064,14 @@
     "clientapp/EntryPoint.cpp::conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1": {
       "deferral": "Urgent correctness exception only; retain characterized extraction obligation before further substantive shared-entrypoint growth, shrinking this385-line entrypoint and546-line file together. Preserve every platform branch, initialization ordering, GUI/network temporary-unlock wait contracts, destruction/async ordering and rendered transition verification. No generic function ceiling increase or testing/gameplay expansion admitted. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 366,
+      "lines": 369,
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
-      "rationale": "363 to 366 physical lines. Leadership modes phase 1: one --leadership-mode option for --testmap starts and its session hand-off.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "366 to 369 physical lines. One --governors option line for --testmap starts and its two-line session hand-off, beside --leadership-mode.",
+      "review": "IR-GOVERNORS-ROW-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "a0c90b97c95efbc751cb7ff51c05f2121044024ae24ecabecbdf99c104e6eb73",
+      "sha256": "60b128d07dd11f311af0d1db01404da510c0233dcd48bd9e9c045f5d54ad843b",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 363,

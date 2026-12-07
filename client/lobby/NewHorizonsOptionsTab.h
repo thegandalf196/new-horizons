@@ -30,6 +30,7 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addRow(Definition definition);
 	void addLeadershipRow();
 	void addNeutralArmyRow();
+	void addGovernorsRow();
 
 public:
 	NewHorizonsOptionsTab();
@@ -38,7 +39,8 @@ public:
 	/// Modes offered on the New Game slider (Off and Soft). Hard stays behind
 	/// the NH_DEV_LEADERSHIP_HARD=1 developer flag until its admission rules land.
 	static std::vector<LeadershipMode> selectableModes();
-	/// Headless/test starts: `--leadership-mode=no|soft|hard` fills the new-game
-	/// request (session.leadershipMode) before the game starts. Hard needs no flag here.
+	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode)
+	/// and `--governors=on|off` (session.governors) fill the new-game request
+	/// before the game starts. Hard needs no flag here.
 	static void applyCommandLineRequest();
 };

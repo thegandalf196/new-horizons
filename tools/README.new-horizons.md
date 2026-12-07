@@ -131,6 +131,8 @@ Add `--leadership-mode no|soft|hard` to start the `--testmap` game in that
 Leadership mode (default Soft, as on the New Game screen). The host logs
 `Leadership mode: <mode>` when it captures the request, which smoke scripts
 can check, for example to run the All for One AI smokes in No mode.
+Add `--governors on|off` the same way to choose whether the `--testmap` game
+has Governors (default on); the host logs `Governors: on` or `Governors: off`.
 To validate an unpromoted Linux snapshot, follow the explicit candidate/profile
 recipe in [LINUX_PLAYABLE_SNAPSHOT.md](ci/LINUX_PLAYABLE_SNAPSHOT.md).
 Do not launch the original binary directly and assume this profile is applied.
