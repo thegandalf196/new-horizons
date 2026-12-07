@@ -10,8 +10,19 @@
 				},
 				"special3": {
 					"name": "Brotherhood of the Sword",
-					"description": "Defending creatures gain +2 Morale. Also improves access to Thieves' Guild information.",
-					"configuration": null
+					"description": "Defending creatures gain +2 Morale. Each Brotherhood permanently trains each visiting hero's Leadership once. Also improves access to Thieves' Guild information.",
+					"configuration": {
+						"visitMode": "hero",
+						"notVisitedTooltip": "Training available for this hero.",
+						"visitedTooltip": "This hero has already trained here.",
+						"onVisitedMessage": "This hero has already received training from the Brotherhood of the Sword.",
+						"rewards": [
+							{
+								"message": "The Brotherhood of the Sword permanently increases this hero's Leadership by 100.",
+								"bonuses": [ { "type": "LEADERSHIP", "val": 100 } ]
+							}
+						]
+					}
 				}
 			}
 		}

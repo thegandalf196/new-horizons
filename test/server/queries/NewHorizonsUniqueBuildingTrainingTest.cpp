@@ -175,6 +175,8 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, TrainingPersistsAndAstralNexusAlwa
 	ASSERT_NE(strongholdTown, nullptr);
 	ASSERT_TRUE(dungeonTown->rewardableBuildings.contains(BuildingID::SPECIAL_2));
 
+	// Per-slot Leadership capacity exists only under Hard Leadership.
+	gameState()->leadershipMode = LeadershipMode::HARD;
 	const int leadershipBefore = hero->valOfBonuses(BonusType::LEADERSHIP);
 	const auto leadershipCapacityBefore = hero->getLeadershipCapacity()->capacity;
 	const CreatureID pikeman(CreatureID::decode("core:pikeman"));
