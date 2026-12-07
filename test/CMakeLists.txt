@@ -747,6 +747,7 @@ set(test_SRCS
 		server/battles/NewHorizonsMoraleCreatureSpellTest.cpp
 		server/battles/NewHorizonsSecondWindCreatureSpellTest.cpp
 		server/battles/NewHorizonsRetainedTownMechanicsTest.cpp
+		server/battles/NewHorizonsSecretTunnelTest.cpp
 		server/battles/NewHorizonsHoldAnchorUITest.cpp
 		server/battles/DeathStareTest.cpp
 		server/battles/DestructionTest.cpp

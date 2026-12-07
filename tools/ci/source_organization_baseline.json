@@ -6790,27 +6790,27 @@
     "lib/bonuses/BonusEnum.h": {
       "functions": [
         {
-          "end": 294,
-          "start": 294,
+          "end": 295,
+          "start": 295,
           "symbol": "#define BONUS_NAME#1"
         },
         {
-          "end": 331,
-          "start": 331,
+          "end": 332,
+          "start": 332,
           "symbol": "#define BONUS_SOURCE#1"
         },
         {
-          "end": 345,
-          "start": 345,
+          "end": 346,
+          "start": 346,
           "symbol": "#define BONUS_VALUE#1"
         }
       ],
-      "rationale": "Complete exact callable inventory verified against the prior recorded content hash. Every retained inline body is byte-identical and uniquely located. Changes in this scope are declarations, state fields or registry comments. Bonus serialize, when present, additionally has its explicitly reviewed pre-prefix precise-damage guard. No added inline callable; all spans are remapped.",
-      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Complete exact callable inventory; the only change is one appended SIEGE_SORTIE entry in BONUS_LIST, which shifts the three single-line X-macro definitions down by one line. No added inline callable.",
+      "review": "IR-SECRET-TUNNEL-20261207",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "e8a9f1f3d9d18305d71d098721b1e09c048975f613464b0052b2ab44d0d1e571",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127"
+      "sha256": "625c3841921178c0e8ece28a20cf7362ab624d346a0a93c1263061fe82dd6e56",
+      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127"
     },
     "lib/bonuses/BonusSelector.h": {
       "functions": [
@@ -19825,11 +19825,11 @@
     "AI/BattleAI/PotentialTargets.cpp::PotentialTargets::PotentialTargets( const battle::Unit * attacker, DamageCache & damageCache, std::shared_ptr<HypotheticBattle> state)#1": {
       "deferral": "Existing owner: before further substantive growth, extract the relevant cohesive state-aware admission or ordered serializer routing into its existing typed domain owner with old-policy, sequencing and branch-isolation characterization. AI engineer must extract a cohesive candidate-generation responsibility before substantive affected-area expansion, retaining source-world ownership, detached branch lifetime, exact candidate order/ties, target-sensitive legality, state and both RNGs. Exact129-line constructor cap remains; this mechanical move permits no future or unrelated growth. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Current exact-scope addendum: Retain the inherited before-growth extraction and characterization triggers; this reduction grants no regrowth credit.",
       "kind": "legacy",
-      "lines": 85,
+      "lines": 83,
       "owner": "ai_engineer",
-      "previous_review": "IR-CREATURE-SPECIALIST-FINAL-AI-SOURCE-20261029",
-      "rationale": "Exact shrinking legacy boundary: substantive forecast/search implementation moves into focused shared components, preserving current native action/effect authority and inherited characterization obligations.",
-      "review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
+      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
+      "rationale": "Exact shrinking legacy boundary, 85 to 83 lines: melee sources now include Secret Tunnel sortie hexes through newHorizonsSecretTunnel::meleeSources (one call wrapped over two lines); two redundant blank lines removed. Candidate generation, order and branch lifetime unchanged.",
+      "review": "IR-SECRET-TUNNEL-20261207",
       "review_history": [
         {
           "kind": "exception",
@@ -19841,9 +19841,9 @@
           "sha256": "5389354c90b5df65be01c2a3d763bfdfcd2cf3207112aff553dd23d87a798d65"
         }
       ],
-      "review_scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "56df39c8fe8818da48e9168d7aaa7e39a1c0b208edd6b1b8034be149b9150f5a",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "6e70b4cf0d7f4428f58ea1392818f2113eac56289bf32971bfa12df858d10191",
       "source_organization_review": {
         "debt_boundary": "Per-defender candidate generation84-144 can be extracted while branch/reachability setup and lifetime/cleanup stay in PotentialTargets. Forced and ordinary paths must remain distinct.",
         "next_bounded_extraction": {
@@ -21164,12 +21164,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 869,
-      "sha256": "ca5a209010f2e83eea5480474486a542cbf418ae314899a9e9e9504b4274b06f",
+      "lines": 870,
+      "sha256": "9d853d31bd982e1d46337e0b8d0cda9e6ea7980a12e1fae72711dc71e7ee55f8",
       "kind": "exception",
-      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
-      "rationale": "865 to 869 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "rationale": "869 to 870 physical lines: one source registration for client/battle/BattleFieldAttackSources.cpp, which takes the attack-direction and melee-source selection out of BattleFieldController and BattleActionsController.",
+      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -21495,7 +21495,7 @@
     "client/battle/BattleActionsController.cpp": {
       "deferral": "UI developer owns extraction of the affected reach-attack presentation stage before further substantive growth; preserve native animation lifecycle, primary-only hits and rendered ordinary-versus-reach transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 4573,
+      "lines": 4553,
       "next_bounded_extraction": {
         "acceptance": "Characterize moved/dead/stale targets, primary order, undo/cancel/reopen, Autofight/tactics/side changes and late callbacks; compare submitted action fields and preview order. Ratchet controller and affected functions down, inventory destination units, and later obtain guarded rendered input/transition evidence. Existing stronger deferrals remain.",
         "interface": "Explicit battle/hero/player/round/casting-session identity plus ordered unit IDs; synchronous read-only mechanics queries return value previews and an optional complete BattleAction. Widget/statusbar/command dispatch remains with the current UI owner.",
@@ -21524,9 +21524,9 @@
         ]
       },
       "owner": "UI developer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Exact 4573 to 4573 physical lines. One existing repair-tooltip maximum lookup now uses the actual saved battle maximum; no new status dispatch branch or formatting responsibility. No future growth allowance; inherited deferrals remain binding.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "rationale": "4573 to 4553 physical lines: findAttackFromHex moves to BattleFieldController (BattleFieldAttackSources.cpp); attack legality reads the field controller melee sources so Secret Tunnel sorties are legal targets; the melee status message names a sortie. Shrinks; inherited deferrals remain binding.",
+      "review": "IR-SECRET-TUNNEL-20261207",
       "review_history": [
         {
           "kind": "exception",
@@ -21537,9 +21537,9 @@
           "sha256": "cb919d313ef9e998439539ab0c770c00878ed8dffe6dde50cd3f45963b5bf744"
         }
       ],
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "faaafee7af07d5341eb4240dcc633c145caf149bc7106494c4af5c946a7158a3",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "2ee680c3fba82b0114d53d4dbcc9e15032657eebf9f4aa714197ec28eb3ed9ee",
       "inherited_deferral": "Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance.\n\nNext bounded extraction (ui_developer; gameplay_engineer retains spell rules, spans [[1157, 1468], [2862, 2934], [3174, 3194]]): Before the next substantive Storm targeting change, extract that single ordered selection session and preview builder; reduce the controller to start/hover/select/undo/confirm/cancel routing, rather than moving all selectors into another giant file. Interface: Explicit battle/hero/player/round/casting-session identity plus ordered unit IDs; synchronous read-only mechanics queries return value previews and an optional complete BattleAction. Widget/statusbar/command dispatch remains with the current UI owner. Invariants: Ordered distinct IDs and complete-vector legality are re-read before submission; Friendly-fire confirmation and weak callback lifetime remain on the existing path; Cancel/reset invalidates preview and session before redraw or input reentry; Paint getters do not evaluate mechanics, draw authoritative RNG or mutate gameplay; Continuation/action-controller identity and shared command validation remain unchanged. Acceptance: Characterize moved/dead/stale targets, primary order, undo/cancel/reopen, Autofight/tactics/side changes and late callbacks; compare submitted action fields and preview order. Ratchet controller and affected functions down, inventory destination units, and later obtain guarded rendered input/transition evidence. Existing stronger deferrals remain.",
       "governor_beta14_predecessor": {
         "kind": "exception",
@@ -21561,13 +21561,14 @@
     },
     "client/battle/BattleActionsController.cpp::bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, const BattleHex & targetHex)#1": {
       "kind": "legacy",
-      "lines": 149,
+      "lines": 148,
       "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 191 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral. Current independent release review: Extracted Gating status/blocked/legality/click/action assembly into BattleDemonicGateUI; new Mana hover is one read-only presentation route into BattleSpellManaPreview. No gameplay validation moves into UI; command submission remains existing authoritative path. Exact191->149 physical lines; new lower size/hash is a ratchet, not regrowth credit. Prior review source-size-legacy-freeze-cf2e62f9-v1 retained as history.",
-      "review": "IR-RELEASE0882-CLIENT-STRUCTURE-20261103",
-      "review_scope": "numeric-legacy-debt-freeze-only Independent bounded client source organization review versus public2488cb6bdc17eabddb04c664e9ada09faab9c1bb only. No rendered/native acceptance, global gate, future growth credit or unrelated waiver.",
-      "review_status": "INDEPENDENT_BOUNDED_SOURCE_ORGANIZATION_ONLY",
-      "sha256": "d14d56f60b8bad62c05560b3a03d89ce506e9dd684ece02a8a25fe4df7225e8c"
+      "rationale": "4573 to 4553 physical lines: findAttackFromHex moves to BattleFieldController (BattleFieldAttackSources.cpp); attack legality reads the field controller melee sources so Secret Tunnel sorties are legal targets; the melee status message names a sortie. Shrinks; inherited deferrals remain binding.",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "d4d83d1a4a33bcd83d3f243a90955ae92d41a8afddea030e3f7c63f7bcd5312b",
+      "previous_review": "IR-RELEASE0882-CLIENT-STRUCTURE-20261103"
     },
     "client/battle/BattleActionsController.cpp::std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & owner, const BattleAction & action, uint64_t castingSession)#1": {
       "kind": "legacy",
@@ -21630,12 +21631,12 @@
       "kind": "exception",
       "lines": 259,
       "owner": "ui_developer",
-      "rationale": "Removes the post-target Cure picker and redundant targeting fallback. Tent and Life Drain hover text delegate to focused presentation units using shared recovery previews. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "numeric-legacy-debt-freeze-only Independent bounded client source organization review versus public2488cb6bdc17eabddb04c664e9ada09faab9c1bb only. No rendered/native acceptance, global gate, future growth credit or unrelated waiver.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "e73c7193c5f0b39bdd9a20921a353fa6b05c36e2fa6b03bd1267ff1fc2ff8113",
-      "previous_review": "IR-RELEASE0882-CLIENT-STRUCTURE-20261103",
+      "rationale": "4573 to 4553 physical lines: findAttackFromHex moves to BattleFieldController (BattleFieldAttackSources.cpp); attack legality reads the field controller melee sources so Secret Tunnel sorties are legal targets; the melee status message names a sortie. Shrinks; inherited deferrals remain binding.",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "f1ffbcf2d4cf1e22d89920543f9ca38621e4f30e77e9119162229e62bb42c249",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "client/battle/BattleActionsController.cpp::void BattleActionsController::castThisSpell(SpellID spellID)#1": {
@@ -21745,14 +21746,14 @@
     "client/battle/BattleFieldController.cpp": {
       "deferral": "Before further spell-range/controller expansion, extract the spell-family highlight dispatcher into a focused owner and preserve actual target legality, hover/session identity and repaint ordering. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "kind": "exception",
-      "lines": 1338,
+      "lines": 1285,
       "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact 1328 to 1332 physical lines: One approved Forced Recall highlight route and one effects-controller tick route extend existing controller dispatch. This proposed exception covers only the recorded hash/span, not future growth.\n\nCLAUDE-CART-STORES-20261201: One right-click route to the battlefield Cart prop popup (BattleHero::showCartPopup); units, towers and pending spell targeting keep precedence. Popup content lives in CartStoresPresentation. Exact measured unit only; no future growth credit.",
-      "review": "CLAUDE-CART-STORES-20261201",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "269790ee60ff38adabd672f57613270ce16d0a8d8979af43eca6af934460cadd"
+      "previous_review": "CLAUDE-CART-STORES-20261201",
+      "rationale": "1338 to 1285 physical lines: selectAttackDirection moves to BattleFieldAttackSources.cpp beside the new cached melee-source query; attack shading and movement-target highlights use the melee sources so Secret Tunnel targets show. Shrinks.",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "9b87a0ed39349b93b7d5f931b7f48e94394e3010419e128d12eb99ef9f7714f4"
     },
     "client/battle/BattleFieldController.cpp::void BattleFieldController::showHighlightedHexes(Canvas & canvas)#1": {
       "kind": "legacy",
@@ -22076,12 +22077,14 @@
     },
     "client/battle/BattleStacksController.cpp": {
       "lines": 951,
-      "sha256": "01ec8047c6959ec97d10a5369521ff46dd60f8dd6bb3e432f94ab6bb1648ad70",
+      "sha256": "d0033dde466105fca4a59a33b0482cf53f7964d5f16c5248e8a4c07ecd913053",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (IR-LUNA-SAND-COMPOSED-46B-20261129) and the reviewed equipment record (IR-EQUIPMENT-PREVIEW-SCOPED-20261128) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "deferral": "Future Leadership rendering belongs in those owners. Before controller growth, extract another count/readout presentation group, preserving hit-animation timing, repaint ownership and restart transitions. Prior stricter obligations remain in inherited_deferral, where present.\n\nFuture Leadership rendering belongs in those owners. Before controller growth, extract another count/readout presentation group, preserving hit-animation timing, repaint ownership and restart transitions. Prior stricter obligations remain in inherited_deferral, where present."
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "rationale": "Exact 951 to 951 lines: the hovered multi-hex attack highlight reads the field controller melee sources (Secret Tunnel aware); no new responsibility.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Future Leadership rendering belongs in those owners. Before controller growth, extract another count/readout presentation group, preserving hit-animation timing, repaint ownership and restart transitions. Prior stricter obligations remain in inherited_deferral, where present.\n\nFuture Leadership rendering belongs in those owners. Before controller growth, extract another count/readout presentation group, preserving hit-animation timing, repaint ownership and restart transitions. Prior stricter obligations remain in inherited_deferral, where present.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "client/battle/BattleWindow.cpp": {
       "completed_p_predecessor": {
@@ -24714,12 +24717,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2451,
-      "sha256": "1ba567d74ab87d471fcf19a6b57bf71a6989343557b1ba3928e7e43082705cb8",
+      "lines": 2453,
+      "sha256": "bb00288e02ea667bb9b89a18b2ba5a9c04db857eb5523610e4d2c58d64a3a145",
       "kind": "exception",
-      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
-      "rationale": "2445 to 2451 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
-      "previous_review": "IR-CARAVANS-OPTION-20261207",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "rationale": "Two registrations for lib/battle/NewHorizonsSecretTunnel.cpp/.h, which own the Secret Tunnel sortie geometry and reachability.",
+      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -26959,12 +26962,12 @@
       "kind": "exception",
       "lines": 160,
       "owner": "engine_engineer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "Appends a single format-gated intrinsic ID, following the existing fields and preserving the historical empty value. The town stores neither development level nor specialization effect values.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "e91fa7cf6398a9eccaedd392b12258600172bd148f3fc1206db96b031d5aae0b",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "Exact 160 to 160 lines: the one-time building-bonus rebuild on load now keys on the Secret Tunnel save format, so older Strongholds trade the Escape Tunnel retreat for sorties.",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "7f690ef31b1a8ca9a5ec5279d5b51f76ad787d62eb4ceed3545d5f1f7cbeb846",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 132,
@@ -28344,12 +28347,12 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 748,
-      "sha256": "5668777e94b914fab96a2f3ffacbd768dd34b908203ccc9a9709bd2b731b0aff",
+      "lines": 751,
+      "sha256": "195ab8abb623915584c78ba11bde4a046ca819c383637218140ad0ebc65c4414",
       "kind": "exception",
-      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
-      "rationale": "745 to 748 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
-      "previous_review": "IR-CARAVANS-OPTION-20261207",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "rationale": "748 to 751 physical lines. One append-only save format for the Secret Tunnel building-bonus rebuild and its ordering static_assert.",
+      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -29649,13 +29652,15 @@
     },
     "server/battles/BattleActionProcessor.cpp": {
       "lines": 4795,
-      "sha256": "6165d209c6b81cef3eaafc4bdce8311bf944d064511055f7916fe1fdedb38e35",
+      "sha256": "a32a05c4b03b4c3077216df108657bd4cf42dcd76c45dcdb1f69f9e4508c1dcc",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-TURNSWEEP-20261130",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "rationale": "Exact 4795 to 4795 lines: the attack approach calls moveToAttackSource, which lives in server/battles/BattleSecretTunnel.cpp with the sortie teleport and return; no new rule in this file.",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "server/battles/BattleActionProcessor.cpp::BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary)#1": {
       "deferral": "Owner: engine_engineer. Before further movement-preflight growth, route the stored continuation cap through its existing movement admission owner; preserve legal zero-move attacks, exact movement/obstacle/Overwatch costs and callback order, ground/flying paths and malformed-action refusal. Exact528 exception only. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase.",
@@ -29682,14 +29687,14 @@
       "lines": 301,
       "next_bounded_extraction": "Gameplay with Engine: extract the1327-1362 Skirmisher multihit sequence into its focused ranged sequence owner taking actor/primary target, original movement receipt and PerfectMoment side, returning sequence completion. Retain ordinary melee and existing Dread/MeleeMovementContinuation boundaries. Require exact first-strike/counter order, shots, RainOfArrows, expiry and RNG/packets; retain the inherited broader melee/aftermath, Rebirth and no-state-change refusal characterization.",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
       "protected_invariants": [
         "Move cost versus hex distance versus voluntary flight; obstacle hit interrupts attack while retaining accepted movement",
         "Capture sequence-expiry bonuses before new effects; Protect resolves per blow, original Ward passed for consumption",
         "Frozen-before-hit retaliation denial survives Shatter; LastStand prevents further hits/extras",
         "Whole-command PetrifyingBlood after all hits/return/obstacle and before movement tail; one Mana Leech sequence receipt"
       ],
-      "rationale": "Bounded Dungeon integration retains existing action ownership and captured historical behavior, with substantive rules in focused components. Source review covers Running Start capture, weekly resource quotations and creature/spell specialization boundaries.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
+      "rationale": "Exact 4795 to 4795 lines: the attack approach calls moveToAttackSource, which lives in server/battles/BattleSecretTunnel.cpp with the sortie teleport and return; no new rule in this file.",
       "responsibility_spans": [
         "1202-1282 actor/target and attack-position admission",
         "1283-1326 movement and post-move attack legality",
@@ -29697,10 +29702,10 @@
         "1365-1471 ordinary multihit and retaliation",
         "1473-1490 return movement, lifecycle cleanup and continuation"
       ],
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "1a474657a95eecf4d47a01e86d5524295e157398b56d86ba7747504f1d5ec9bf",
+      "review": "IR-SECRET-TUNNEL-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "bdc75160105b09e59a43b53c94c2d3d324dafbd8c2c349b689129118b298d0fa",
       "inherited_deferral": "Owner: gameplay_engineer. Before further physical attack aftermath growth, extract ordered aftermath coordinator with captured pre-hit entitlements and post-packet resource application; preserve preemptive exclusions, ordinary retaliation, RNG/packet order and both hero pools. Owner: gameplay_engineer with engine_engineer. Before further accepted-melee orchestration growth, extract the next cohesive stage at existing DreadCavalryAction/MeleeMovementContinuation boundaries. Preserve whole-command PetrifyingBlood resolution after all hits and before tail, captured scalar across Rebirth, actual movement, native retaliation, hit/RNG/packet order and no-state-change refusal; require mixed-feature native characterization. Exact native receipt/registration integration only; before further substantive growth extract another cohesive phase preserving damage/movement/authority/order characterization. No future growth credit.\n\nGameplay with Engine: extract the1327-1362 Skirmisher multihit sequence into its focused ranged sequence owner taking actor/primary target, original movement receipt and PerfectMoment side, returning sequence completion. Retain ordinary melee and existing Dread/MeleeMovementContinuation boundaries. Require exact first-strike/counter order, shots, RainOfArrows, expiry and RNG/packets; retain the inherited broader melee/aftermath, Rebirth and no-state-change refusal characterization. Protected invariants: Move cost versus hex distance versus voluntary flight; obstacle hit interrupts attack while retaining accepted movement; Capture sequence-expiry bonuses before new effects; Protect resolves per blow, original Ward passed for consumption; Frozen-before-hit retaliation denial survives Shatter; LastStand prevents further hits/extras; Whole-command PetrifyingBlood after all hits/return/obstacle and before movement tail; one Mana Leech sequence receipt. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.",
       "previous_review_record": {
         "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -31626,15 +31631,16 @@
       "owner": "Gameplay engineer"
     },
     "lib/bonuses/OwnedBonusCaptureCodec.cpp::OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVersion epoch, const newHorizonsHeroes::SpecialtySerializationContext & capabilities)#1": {
-      "lines": 81,
-      "sha256": "4210b3f59cb7c45570e139a2b5d0ec1166e31d5d48ded23bc654bc5e1b6dca43",
-      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "lines": 82,
+      "sha256": "00e2e4bfb83bb22fe0f7fd2193e6d8a7fc12396bfa0e9291b38d6266a564f962",
+      "review": "IR-SECRET-TUNNEL-20261207",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "rationale": "80 to 81 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "rationale": "81 to 82 lines: one append-only case maps the Secret Tunnel save format (town building bonuses rebuilt on load; no new Bonus representation) to the existing Faction Support Equipment profile. Mechanical epoch table only.",
       "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "owner": "Gameplay engineer"
+      "owner": "Gameplay engineer",
+      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207"
     }
   }
 }

@@ -22,6 +22,7 @@
 #include "../../lib/battle/NewHorizonsArchery.h"
 #include "../../lib/battle/NewHorizonsBerserk.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
+#include "../../lib/battle/NewHorizonsSecretTunnel.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "HypotheticBattle.h"
 
@@ -153,7 +154,8 @@ PotentialTargets::PotentialTargets(
 	forecast::NativeAdapter::prepareExchange(*evaluationState);
 	attackerInfo = evaluationState->battleGetUnitByID(attacker->unitId());
 	auto reachability = evaluationState->getReachability(attackerInfo);
-	auto avHexes = evaluationState->battleGetAvailableHexes(reachability, attackerInfo, false);
+	auto avHexes = newHorizonsSecretTunnel::meleeSources(*evaluationState, *attackerInfo,
+		evaluationState->battleGetAvailableHexes(reachability, attackerInfo, false));
 	DamageCache forcedDamageCache;
 	DamageCache & actionDamageCache = forcedActivationBonus ? forcedDamageCache : damageCache;
 	if(berserk)
@@ -162,7 +164,6 @@ PotentialTargets::PotentialTargets(
 		if(forcedBerserkActions.empty())
 			forcedBerserkActions.push_back({EActionType::NO_ACTION, attackerInfo->getPosition(), nullptr});
 	}
-
 
 	std::shared_ptr<battleSearch::SearchBudget> cleanupWork;
 	if(forcedActivationBonus && evaluationState->searchBudget())
@@ -206,8 +207,6 @@ PotentialTargets::PotentialTargets(
 			if(attack.effectPreview) removeScopedSpeed(attack.effectPreview);
 		removeScopedSpeed(forcedBerserkState);
 	}
-
-
 }
 
 int64_t PotentialTargets::bestActionValue() const

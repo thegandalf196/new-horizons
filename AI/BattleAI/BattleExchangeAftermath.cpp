@@ -18,6 +18,7 @@
 #include "HypotheticBattle.h"
 #include "StackWithBonuses.h"
 #include "../../lib/battle/NewHorizonsPlague.h"
+#include "../../lib/battle/NewHorizonsSecretTunnel.h"
 BattleScore battleExchangeAftermath::finalizeExchangeScore(BattleScore score,
 	int simulationTurnsCount, int totalTurnsCount, int turn)
 {
@@ -169,9 +170,10 @@ void BattleExchangeVariant::completeSelectedAttack(const AttackPossibility & ap,
 {
 	bool returned = returnCommitted;
 	if(!ap.coordinatedReturnHandled && !ap.attack.shooting && ap.from.isValid() && attacker.alive()
-		&& attacker.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE)
+		&& ((attacker.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE)
 		&& !attacker.hasBonusOfType(BonusType::NOT_ACTIVE)
 		&& !attacker.hasBonusOfType(BonusType::BIND_EFFECT))
+		|| newHorizonsSecretTunnel::returnsFrom(*hb, attacker, originalPosition)))
 	{
 		attacker.setPosition(originalPosition);
 		returned = true;

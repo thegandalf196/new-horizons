@@ -363,7 +363,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_DAYS_MARCH_OPTION = 1191, // match-wide Day's March on/off and its new-game request
 	NEW_HORIZONS_CARAVANS_OPTION = 1192, // new-game Caravans on/off request
 	NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION = 1193, // seven new Governor projects, weekly allowance receipts, growth Fishery
-	CURRENT = NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION,
+	NEW_HORIZONS_SECRET_TUNNEL = 1194, // town building bonuses rebuilt once: Secret Tunnel sorties replace its retreat
+	CURRENT = NEW_HORIZONS_SECRET_TUNNEL,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -380,6 +381,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_CARAVANS_OPTION > ESerializati
 	"The Caravans option must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION > ESerializationVersion::NEW_HORIZONS_CARAVANS_OPTION,
 	"The Governor project expansion must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_SECRET_TUNNEL > ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION,
+	"The Secret Tunnel bonus rebuild must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

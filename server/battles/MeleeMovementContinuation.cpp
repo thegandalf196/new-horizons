@@ -11,6 +11,7 @@
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/NewHorizonsOpportunist.h"
+#include "../../lib/battle/NewHorizonsSecretTunnel.h"
 #include "../../lib/battle/NewHorizonsShroud.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -64,6 +65,8 @@ BattleActionProcessor::MeleeReturnResult BattleActionProcessor::returnAfterMelee
 	const CStack * stack, const battle::Target & target, BattleHex startingPos,
 	int beforeAttackSpeed, int movementSpent, bool reducedBudget, const battle::Unit * victim)
 {
+	if(newHorizonsSecretTunnel::returnsFrom(battle, *stack, startingPos))
+		return returnThroughSecretTunnel(battle, *stack, startingPos);
 	MeleeReturnResult result;
 	if(!stack->armorerLastStandEndedActivation
 		&& stack->hasBonusOfType(BonusType::RETURN_AFTER_STRIKE)

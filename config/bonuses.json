@@ -56,6 +56,11 @@
 		"blockDescriptionPropagation": true
 	},
 
+	"SIEGE_SORTIE":
+	{
+		"blockDescriptionPropagation": true
+	},
+
 	"BEFORE_BATTLE_REPOSITION":
 	{
 		"blockDescriptionPropagation": true

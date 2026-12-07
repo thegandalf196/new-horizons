@@ -20,6 +20,10 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/modding/IdentifierStorage.h"
 #include "../../../lib/modding/ModScope.h"
+#include "../../../lib/bonuses/NativeBonusGraphAccess.h"
+#include "../../../lib/GameSettings.h"
+#include "../../../lib/gameState/CGameState.h"
+#include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/queries/BattleQueries.h"
@@ -209,49 +213,66 @@ TEST_F(NewHorizonsRetainedTownMechanicsTest, CoverOfDarknessReshroudsEnemiesOnNe
 	EXPECT_TRUE(gameState()->isVisibleFor(outside, PlayerColor(0)));
 }
 
-TEST_F(NewHorizonsRetainedTownMechanicsTest, EscapeTunnelChangesRejectedSiegeRetreatIntoAcceptedDefenderEscape)
+TEST_F(NewHorizonsRetainedTownMechanicsTest, SecretTunnelGrantsSortiesButNoSiegeRetreat)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(FactionID::STRONGHOLD));
 	ASSERT_NO_FATAL_FAILURE(build(BuildingID::FORT));
+	const auto lockedIn = town->valOfBonuses(BonusType::BATTLE_CAN_FLEE);
+	ASSERT_LT(lockedIn, 0) << "The Village Hall locks the defender in";
+	ASSERT_NO_FATAL_FAILURE(build(BuildingID::SPECIAL_1));
+	const auto & tunnel = *town->getTown()->buildings.at(BuildingID::SPECIAL_1);
+	EXPECT_EQ(tunnel.getNameTranslated(), "Secret Tunnel");
+	EXPECT_TRUE(town->hasBonusOfType(BonusType::SIEGE_SORTIE));
+	EXPECT_EQ(town->valOfBonuses(BonusType::BATTLE_CAN_FLEE), lockedIn) << "The tunnel no longer offsets the lock";
 	town->setVisitingHero(defenderSideHero);
-	ASSERT_FALSE(town->hasBuilt(BuildingID::SPECIAL_1));
 	ASSERT_NO_FATAL_FAILURE(startTownBattle());
 	ASSERT_NO_FATAL_FAILURE(activateDefender());
 	EXPECT_FALSE(battle()->battleCanFlee(PlayerColor(1)));
 	const auto active = battle()->getActiveStackID();
-	const auto firstBattleID = battle()->battleID;
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(battle()->battleID,
 		PlayerColor(1), BattleAction::makeRetreat(BattleSide::DEFENDER)));
 	EXPECT_EQ(battle()->getActiveStackID(), active);
-	ASSERT_NO_FATAL_FAILURE(cancelBattle());
-	ASSERT_NO_FATAL_FAILURE(build(BuildingID::SPECIAL_1));
-	ASSERT_NO_FATAL_FAILURE(startTownBattle());
-	ASSERT_GT(battle()->battleID.getNum(), firstBattleID.getNum());
-	ASSERT_NO_FATAL_FAILURE(activateDefender());
-	ASSERT_TRUE(battle()->battleCanFlee(PlayerColor(1)));
-	const auto query = std::make_shared<CBattleQuery>(gameHandler.get(), battle());
-	gameHandler->queries->addQuery(query);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(battle()->battleID,
-		PlayerColor(1), BattleAction::makeRetreat(BattleSide::DEFENDER)));
-	ASSERT_TRUE(query->result.has_value());
-	EXPECT_EQ(query->result->result, EBattleResult::ESCAPE);
-	EXPECT_EQ(query->result->winner, BattleSide::ATTACKER);
 }
 
-TEST_F(NewHorizonsRetainedTownMechanicsTest, EscapeTunnelDoesNotOverrideShacklesOfWarRetreatProhibition)
+TEST_F(NewHorizonsRetainedTownMechanicsTest, OlderSavesRebuildEscapeTunnelRetreatIntoSecretTunnelSorties)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(FactionID::STRONGHOLD));
 	ASSERT_NO_FATAL_FAILURE(build(BuildingID::FORT));
 	ASSERT_NO_FATAL_FAILURE(build(BuildingID::SPECIAL_1));
-	town->setVisitingHero(defenderSideHero);
-	const ArtifactID shackles(ArtifactID::decode("core:shacklesOfWar"));
-	ASSERT_GE(shackles.getNum(), 0);
-	giveArtifact(attackerSideHero, shackles, ArtifactPosition::MISC1);
-	ASSERT_NO_FATAL_FAILURE(startTownBattle());
-	ASSERT_NO_FATAL_FAILURE(activateDefender());
-	EXPECT_FALSE(battle()->battleCanFlee(PlayerColor(1)));
-	const auto active = battle()->getActiveStackID();
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(battle()->battleID,
-		PlayerColor(1), BattleAction::makeRetreat(BattleSide::DEFENDER)));
-	EXPECT_EQ(battle()->getActiveStackID(), active);
+	const auto lockedIn = town->valOfBonuses(BonusType::BATTLE_CAN_FLEE);
+	// Recreate the town bonuses an Escape Tunnel save carried before this format.
+	town->removeBonuses(Selector::type()(BonusType::SIEGE_SORTIE));
+	town->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::BATTLE_CAN_FLEE,
+		BonusSource::TOWN_STRUCTURE, 10, BonusSourceID(BuildingTypeUniqueID(FactionID::STRONGHOLD, BuildingID::SPECIAL_1))));
+	ASSERT_FALSE(town->hasBonusOfType(BonusType::SIEGE_SORTIE));
+	ASSERT_EQ(town->valOfBonuses(BonusType::BATTLE_CAN_FLEE), lockedIn + 10);
+
+	const auto roundTrip = [&](ESerializationVersion version)
+	{
+		NativeBonusGraphAccess graphAccess;
+		CMemorySerializer memory;
+		memory.oser.version = memory.iser.version = version;
+		memory.oser & *gameState();
+		auto restored = std::make_shared<CGameState>();
+		restored->preInit(LIBRARY);
+		memory.iser.loadingGamestate = true;
+		memory.iser.cb = restored.get();
+		memory.iser & *restored;
+		return restored;
+	};
+	const auto restoredTown = [&](const std::shared_ptr<CGameState> & restored)
+	{
+		return dynamic_cast<const CGTownInstance *>(restored->getObjInstance(town->id));
+	};
+
+	const auto older = roundTrip(ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION);
+	const auto * olderTown = restoredTown(older);
+	ASSERT_NE(olderTown, nullptr);
+	EXPECT_TRUE(olderTown->hasBonusOfType(BonusType::SIEGE_SORTIE));
+	EXPECT_EQ(olderTown->valOfBonuses(BonusType::BATTLE_CAN_FLEE), lockedIn);
+
+	const auto current = roundTrip(ESerializationVersion::CURRENT);
+	const auto * currentTown = restoredTown(current);
+	ASSERT_NE(currentTown, nullptr);
+	EXPECT_FALSE(currentTown->hasBonusOfType(BonusType::SIEGE_SORTIE)) << "Current saves keep their captured town bonuses";
 }

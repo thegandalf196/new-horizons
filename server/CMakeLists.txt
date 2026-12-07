@@ -35,6 +35,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleWaitState.cpp
 		battles/DreadCavalryAction.cpp
 		battles/MeleeMovementContinuation.cpp
+		battles/BattleSecretTunnel.cpp
 		battles/MeleeContinuationRequest.cpp
 		battles/HeroOrderLog.cpp
 		battles/FrozenAttackResolution.cpp

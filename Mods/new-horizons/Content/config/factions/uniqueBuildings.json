@@ -187,6 +187,11 @@
 	"core:stronghold": {
 		"town": {
 			"buildings": {
+				"special1": {
+					"name": "Secret Tunnel",
+					"description": "During a siege of this town, defending melee creatures that do not fly can make sorties through the Secret Tunnel. They pass beneath the walls, gate and moat to attack an enemy outside the walls within their movement range, then return to their starting hex. The tunnel does not allow a retreat.",
+					"bonuses": [ { "type": "SIEGE_SORTIE" } ]
+				},
 				"special4": {
 					"name": "Hall of Valhalla",
 					"description": "The Hall of Valhalla permanently strengthens each visiting hero's Attack.",

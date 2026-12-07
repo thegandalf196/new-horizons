@@ -88,6 +88,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_DAYS_MARCH_OPTION: // Match Day's March switch and its request only.
 	case Version::NEW_HORIZONS_CARAVANS_OPTION: // New-game Caravans request only.
 	case Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION: // Governor project rules and receipts only.
+	case Version::NEW_HORIZONS_SECRET_TUNNEL: // Town building bonuses rebuilt on load only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

@@ -279,8 +279,8 @@ public:
 		{
 			postDeserialize();
 
-			//buildings of towns saved before this version did not provide any retreat permission bonuses
-			if(!h.hasFeature(Handler::Version::RETREAT_PERMISSION_BONUSES) && getFactionID().hasValue())
+			//older towns lack retreat permission bonuses or still carry the Escape Tunnel's retreat instead of sorties
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_SECRET_TUNNEL) && getFactionID().hasValue())
 				recreateBuildingsBonuses();
 		}
 	}

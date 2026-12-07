@@ -206,6 +206,10 @@ class BattleActionProcessor : boost::noncopyable
 		const CStack * retaliator, const CStack * shooter);
 	bool tryAerialRetaliation(const CBattleInfoCallback & battle, const CStack * griffin, const CStack * shooter);
 	MovementResult moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary = false);
+	/// Ordinary approach, or a validated Secret Tunnel sortie (lib/battle/NewHorizonsSecretTunnel.h).
+	MovementResult moveToAttackSource(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, const CStack * target);
+	bool tunnelStack(const CBattleInfoCallback & battle, const CStack & stack, BattleHex dest, int distance);
+	MeleeReturnResult returnThroughSecretTunnel(const CBattleInfoCallback & battle, const CStack & stack, BattleHex home);
 	bool commitFlyingMovement(const CBattleInfoCallback & battle, const CStack & unit,
 		const FlightMovementInput & input, newHorizonsLivingInferno::Trail & trail, MovementResult & result);
 	void resolveOverwatch(const CBattleInfoCallback & battle, const CStack * mover,

@@ -48,6 +48,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the town Caravans button (the classic Split button returns) and every
   caravan order; heroes carry armies and dwellings recruit as in Heroes III.
   Saved games keep their setting.
+- The Stronghold's Escape Tunnel is now the **Secret Tunnel**. During a siege
+  of the town, defending melee creatures that do not fly can make sorties:
+  they pass beneath the walls, gate and moat to attack an enemy outside the
+  walls within their movement range, take its retaliation and return to their
+  starting hex. The tunnel no longer allows a retreat from the siege. Towns in
+  older saves get the new effect when loaded.
 
 ## 0.94.0-beta.18
 

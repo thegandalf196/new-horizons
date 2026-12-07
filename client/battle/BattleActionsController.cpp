@@ -45,6 +45,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/battle/NewHorizonsArchery.h"
+#include "../../lib/battle/NewHorizonsSecretTunnel.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/CUnitState.h"
@@ -623,27 +624,6 @@ static std::string prepareHydrasVitalityText(
 		"no immediate healing or casualty restoration; at each genuine activation start, regenerates 10% of "
 		"enhanced maximum HP per surviving creature)";
 	return result;
-}
-
-static BattleHex findAttackFromHex(const BattleInterface & owner, const CStack * attacker, const BattleHex & targetHex, bool allowLongWeapon)
-{
-	if(!attacker || !targetHex.isValid())
-		return BattleHex::INVALID;
-
-	const auto preferredDirection = owner.fieldController->selectAttackDirection(targetHex);
-	BattleHex attackFromHex = owner.getBattle()->fromWhichHexAttack(attacker, targetHex, preferredDirection, allowLongWeapon);
-
-	if(attackFromHex.isValid())
-		return attackFromHex;
-
-	for(int direction = 0; direction < 8; ++direction)
-	{
-		attackFromHex = owner.getBattle()->fromWhichHexAttack(attacker, targetHex, static_cast<BattleHex::EDir>(direction), allowLongWeapon);
-		if(attackFromHex.isValid())
-			return attackFromHex;
-	}
-
-	return BattleHex::INVALID;
 }
 
 BattleActionsController::BattleActionsController(BattleInterface & owner):
@@ -3137,11 +3117,12 @@ static std::string meleeAttackStatusMessage(BattleInterface & owner, PossiblePla
 {
 	const auto * attacker = owner.stacksController->getActiveStack();
 	bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
-	BattleHex attackFromHex = findAttackFromHex(owner, attacker, targetHex, allowLongWeapon);
+	BattleHex attackFromHex = owner.fieldController->findAttackFromHex(attacker, targetHex, allowLongWeapon);
 	assert(attackFromHex.isValid());
 	if(!attackFromHex.isValid())
 		return "";
-	int distance = attacker->getPosition().isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
+	const auto sortie = newHorizonsSecretTunnel::sortieDistance(*owner.getBattle(), *attacker, attackFromHex);
+	int distance = sortie ? *sortie : attacker->getPosition().isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
 	DamageEstimation retaliation;
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
@@ -3180,7 +3161,7 @@ static std::string meleeAttackStatusMessage(BattleInterface & owner, PossiblePla
 	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName())
 		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled)
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
-		+ battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex);
+		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));
 }
 
 std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattleAction action, const BattleHex & targetHex)
@@ -3571,11 +3552,10 @@ bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, c
 		case PossiblePlayerBattleAction::ATTACK_AND_RETURN:
 			{
 				const CStack * currentStack = owner.stacksController->getActiveStack();
-				bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
 				return currentStack &&
 					owner.getBattle()->battleCanAttackUnitAction(currentStack, targetStack) &&
-					owner.getBattle()->battleCanAttackHex(currentStack, targetHex) &&
-					findAttackFromHex(owner, currentStack, targetHex, allowLongWeapon).isValid();
+					owner.getBattle()->battleCanAttackHex(owner.fieldController->getMeleeSourceHexes(), currentStack, targetHex) &&
+					owner.fieldController->findAttackFromHex(currentStack, targetHex, action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK).isValid();
 			}
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 			{
@@ -3730,7 +3710,7 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 			bool returnAfterAttack = action.get() == PossiblePlayerBattleAction::ATTACK_AND_RETURN;
 			bool allowLongWeapon = action.get() == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK;
 			auto attacker = owner.stacksController->getActiveStack();
-			BattleHex attackFromHex = findAttackFromHex(owner, attacker, targetHex, allowLongWeapon);
+			BattleHex attackFromHex = owner.fieldController->findAttackFromHex(attacker, targetHex, allowLongWeapon);
 			assert(attackFromHex.isValid());
 			if(!attackFromHex.isValid())
 				return;
@@ -3754,7 +3734,7 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 		{
 			auto stack = owner.stacksController->getActiveStack();
-			BattleHex attackFromHex = owner.getBattle()->fromWhichHexAttack(stack, targetHex, owner.fieldController->selectAttackDirection(targetHex));
+			BattleHex attackFromHex = owner.getBattle()->fromWhichHexAttack(stack, targetHex, owner.fieldController->selectAttackDirection(targetHex, false));
 			if (attackFromHex.isValid())
 			{
 				BattleAction command = BattleAction::makeWalkAndCast(stack, attackFromHex, targetStack, getStackSpellToCast(targetHex)->id);

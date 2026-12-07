@@ -521,6 +521,7 @@ void BattleFieldController::redrawBackgroundWithHexes()
 	// which must not take the GL context away from the rendering thread.
 	backgroundNeedsRebuild = true;
 	reachability.invalidate();
+	meleeReachability.invalidate();
 	teleportPreviewNeedsRefresh = true;
 }
 
@@ -556,7 +557,7 @@ void BattleFieldController::rebuildBackgroundWithHexes()
 			//shade occupiable and attackable hexes
 			if (occupiableHexes.contains(hex) ||
 				(owner.getBattle()->battleCanAttackUnitAction(activeStack, owner.getBattle()->battleGetStackByPos(hex, true)) &&
-					owner.getBattle()->battleCanAttackHex(availableHexes, activeStack, hex)) ||
+					owner.getBattle()->battleCanAttackHex(getMeleeSourceHexes(), activeStack, hex)) ||
 				(owner.getBattle()->battleGetStackByPos(hex, true) &&
 					owner.getBattle()->battleCanShootAction(activeStack, hex)))
 				showHighlightedHex(*backgroundWithHexes, cellShade, hex, false);
@@ -717,7 +718,8 @@ BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()
 	auto hoveredStack = owner.getBattle()->battleGetStackByPos(hoveredHex, false);
 
 	bool canReach = owner.getBattle()->battleCanAttackHex(availableHexes, stack, hoveredHex);
-	bool canAttack = canReach && (owner.getBattle()->battleCanAttackUnitAction(stack, hoveredStack));
+	bool canAttack = owner.getBattle()->battleCanAttackHex(getMeleeSourceHexes(), stack, hoveredHex)
+		&& owner.getBattle()->battleCanAttackUnitAction(stack, hoveredStack);
 	bool adjacentSpellCaster = stack->hasBonusOfType(BonusType::ADJACENT_SPELLCASTER) && stack->canCast();
 	bool canCastAdjacentSpell = false;
 	if (canReach && adjacentSpellCaster && hoveredStack)
@@ -739,7 +741,7 @@ BattleHexArray BattleFieldController::getHighlightedHexesForMovementTarget()
 	if(canAttack || canCastAdjacentSpell)
 	{
 		const bool allowLongWeapon = owner.actionsController->currentActionUsesLongWeapon(hoveredHex);
-		BattleHex fromHex = owner.getBattle()->fromWhichHexAttack(stack, hoveredHex, selectAttackDirection(hoveredHex), allowLongWeapon);
+		BattleHex fromHex = owner.getBattle()->fromWhichHexAttack(stack, hoveredHex, selectAttackDirection(hoveredHex, canAttack), allowLongWeapon);
 		assert(fromHex.isValid());
 		if(stack->doubleWide())
 			return {fromHex, stack->occupiedHex(fromHex)};
@@ -1215,61 +1217,6 @@ BattleHex BattleFieldController::getHexAtPosition(Point hoverPos)
 	}
 
 	return BattleHex::INVALID;
-}
-
-BattleHex::EDir BattleFieldController::selectAttackDirection(const BattleHex & myNumber) const
-{
-	auto attacker = owner.stacksController->getActiveStack();
-	assert(attacker);
-	const auto & availableHexes = getAvailableHexes();
-
-	// When the target is pointed at through the battle queue there is no meaningful mouse
-	// position on the battlefield to derive an approach direction from, so the raw cursor
-	// position would always yield the same corner. Instead, pretend the cursor sits on the
-	// attacker: the nearest-test-point logic below then selects the attack-from hex closest
-	// to the attacker, which is what a player usually wants when simply saying "attack that
-	// stack".
-	Point originPoint = currentAttackOriginPoint;
-	if(!pos.isInside(originPoint) && getQueueHoveredStack() != nullptr)
-		originPoint = hexPositionAbsolute(attacker->getPosition()).center();
-
-	const BattleHexArray & neighbours = myNumber.getAllNeighbouringTiles();
-	// For each valid direction, select position to test against
-	std::array<Point, 8> testPoint;
-	testPoint.fill(Point::makeInvalid());
-
-	for (size_t i = 0; i < 6; ++i)
-		if (owner.getBattle()->battleCanAttackHex(availableHexes, attacker, myNumber, BattleHex::EDir(i)))
-			testPoint[i] = hexPositionAbsolute(neighbours[i]).center();
-
-	// For bottom/top directions select central point, but move it a bit away from true center to reduce zones allocated to them
-	if (owner.getBattle()->battleCanAttackHex(availableHexes, attacker, myNumber, BattleHex::EDir(6)))
-		testPoint[6] = (hexPositionAbsolute(neighbours[0]).center() + hexPositionAbsolute(neighbours[1]).center()) / 2 + Point(0, -5);
-
-	if (owner.getBattle()->battleCanAttackHex(availableHexes, attacker, myNumber, BattleHex::EDir(7)))
-		testPoint[7] = (hexPositionAbsolute(neighbours[3]).center() + hexPositionAbsolute(neighbours[4]).center()) / 2 + Point(0,  5);
-
-	// Compute distance between tested position & cursor position and pick nearest
-	int nearestDistance = std::numeric_limits<int>::max();
-	size_t nearest = -1;
-
-	for (size_t i = 0; i < 8; ++i)
-	{
-		if (testPoint[i].isValid())
-		{
-			int distance = (testPoint[i].y - originPoint.y)*(testPoint[i].y - originPoint.y) + (testPoint[i].x - originPoint.x)*(testPoint[i].x - originPoint.x);
-			if (nearest == -1 || distance < nearestDistance)
-			{
-				nearestDistance = distance;
-				nearest = i;
-			}
-		}
-	}
-
-	if (nearest == -1)
-		// Zero available tiles to attack from
-		logGlobal->error("Error: cannot find a hex to attack hex %d from!", myNumber);
-	return BattleHex::EDir(nearest);
 }
 
 void BattleFieldController::updateAccessibleHexes()

@@ -253,6 +253,7 @@ class JsonNode;
 	BONUS_NAME(NATIVE_RESISTANCE_REFLECTION) /*native Magic Resistance share redirected on its existing resistance draw*/ \
 	BONUS_NAME(ASSIMILATION) /*intrinsic permission to occupy any unlocked permanent army slot; never changes actual creature tier*/ \
 	BONUS_NAME(GENERAL_DAMAGE_PREMY_PERMILLE) /*exact common outgoing damage premium in tenths of one percent*/ \
+	BONUS_NAME(SIEGE_SORTIE) /*town building: defending melee stacks may attack outside the walls and return, see NewHorizonsSecretTunnel.h*/ \
 
 	/* end of list */
 

@@ -427,6 +427,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsArmorer.cpp
 	battle/NewHorizonsCombatSkills.cpp
 	battle/NewHorizonsShroud.cpp
+	battle/NewHorizonsSecretTunnel.cpp
 	battle/NewHorizonsFactionSpellDamage.cpp
 	battle/NewHorizonsShadowGift.cpp
 	battle/BattleLayout.cpp
@@ -1641,6 +1642,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsArmorer.h
 	battle/NewHorizonsCombatSkills.h
 	battle/NewHorizonsShroud.h
+	battle/NewHorizonsSecretTunnel.h
 	battle/NewHorizonsFactionSpellDamage.h
 	battle/BattleLayout.h
 	battle/BattleSide.h

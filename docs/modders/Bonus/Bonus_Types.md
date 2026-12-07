@@ -509,6 +509,10 @@ Controls whether affected hero can surrender. Works in the same way as `BATTLE_C
 
 - val: see `BATTLE_CAN_FLEE`
 
+### SIEGE_SORTIE
+
+Town building bonus (New Horizons Secret Tunnel). During a siege of the town, a defending melee stack that does not fly and starts inside the walls may attack from a hex outside them. Its path passes the wall line, gate and moat, costs normal movement, and the stack returns to its starting hex after the attack. Ordinary movement is unaffected.
+
 ### NEGATE_ALL_NATURAL_IMMUNITIES
 
 Negates all natural immunities for affected stacks. (Orb of Vulnerability)

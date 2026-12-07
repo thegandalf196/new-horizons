@@ -924,7 +924,7 @@ std::vector<const CStack *> BattleStacksController::selectHoveredStacks()
 	stacks.push_back(target);
 
 	// affected units by multi-hex attacks
-	if(owner.getBattle()->battleCanAttackHex(activeStack, hoveredHex) && owner.getBattle()->battleCanAttackUnitAction(activeStack, target))
+	if(owner.getBattle()->battleCanAttackHex(owner.fieldController->getMeleeSourceHexes(), activeStack, hoveredHex) && owner.getBattle()->battleCanAttackUnitAction(activeStack, target))
 	{
 		const bool allowLongWeapon = owner.actionsController->currentActionUsesLongWeapon(hoveredHex);
 		BattleHex fromHex = owner.getBattle()->fromWhichHexAttack(activeStack, hoveredHex, owner.fieldController->selectAttackDirection(hoveredHex), allowLongWeapon);

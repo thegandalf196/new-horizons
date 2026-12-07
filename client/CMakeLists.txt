@@ -42,6 +42,7 @@ set(vcmiclientcommon_SRCS
 	battle/ForceLancePresentation.cpp
 	battle/ForceLancePresentation.h
 	battle/BattleFieldController.cpp
+	battle/BattleFieldAttackSources.cpp
 	battle/BattleHero.cpp
 	battle/BattleHeroActionWindow.cpp
 	battle/BattleHeroStatus.cpp

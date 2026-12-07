@@ -67,6 +67,7 @@ class BattleFieldController : public CIntObject
 
 	/// hexes to which the currently active stack can move (for double-wide units only the head is considered)
 	mutable BattleFieldReachability reachability;
+	mutable BattleFieldReachability meleeReachability;
 	const BattleHexArray & getAvailableHexes() const;
 
 	/// Expensive Teleport destination prediction is rebuilt only on selection,
@@ -173,7 +174,11 @@ public:
 	/// returns true if stack should render its stack count image in default position - outside own hex
 	bool stackCountOutsideHex(const BattleHex & number) const;
 
-	BattleHex::EDir selectAttackDirection(const BattleHex & myNumber) const;
+	BattleHex::EDir selectAttackDirection(const BattleHex & myNumber, bool includeSorties = true) const;
+	/// Movement hexes plus Secret Tunnel sortie positions; melee targeting only.
+	const BattleHexArray & getMeleeSourceHexes() const;
+	/// Attack hex for the cursor's direction, else the first legal one.
+	BattleHex findAttackFromHex(const CStack * attacker, const BattleHex & targetHex, bool allowLongWeapon) const;
 
 	/// starts screen shake effect (used by earthquake spell)
 	void startShakeAnimation();

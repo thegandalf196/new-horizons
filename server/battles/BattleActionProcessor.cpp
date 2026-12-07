@@ -1202,7 +1202,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			return false;
 		}
 	}
-	const auto movementResult = moveStack(battle, ba.stackNumber, attackPos, voluntaryMovementAction);
+	const auto movementResult = moveToAttackSource(battle, *stack, attackPos, destinationStack);
 	int movementSpent = movementResult.movementCost;
 	dreadCavalry.movementSpent = movementSpent;
 
