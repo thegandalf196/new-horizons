@@ -913,6 +913,10 @@ set(lib_MAIN_SRCS
 	mapObjects/GovernorProjectRanks.cpp
 	mapObjects/GovernorProjectState.cpp
 	mapObjects/GovernorTerrainEconomy.cpp
+	mapObjects/GovernorProjectExpansion.cpp
+	mapObjects/GovernorEconomicProjects.cpp
+	mapObjects/GovernorWoodlandFishery.cpp
+	mapObjects/GovernorServiceProjects.cpp
 	mapObjects/GovernorLandUse.cpp
 	mapObjects/GovernorFactionProjects.cpp
 	mapObjects/GovernorFactionFocus.cpp
@@ -924,6 +928,7 @@ set(lib_MAIN_SRCS
 	mapping/GovernorJurisdiction.cpp
 	mapping/GovernorResearchSerialization.cpp
 	mapping/GovernorAdministrationState.cpp
+	mapping/GovernorExpansionState.cpp
 	mapObjects/EstatesArtifactQuote.cpp
 	networkPacks/EstatesPacks.cpp
 	networkPacks/GovernorResearchPacks.cpp
@@ -2007,6 +2012,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/TownIncomeBreakdown.h
 	mapObjects/GovernorHallEconomy.h
 	mapObjects/GovernorTerrainEconomy.h
+	mapObjects/GovernorProjectExpansion.h
 	mapObjects/GovernorLandUse.h
 	mapObjects/GovernorFactionProjects.h
 	mapObjects/GovernorFactionFocus.h

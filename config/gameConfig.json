@@ -640,7 +640,30 @@
 				"guardProgramCapacity": [5, 10, 15, 20, 25],
 				"researchProgramWork": [400, 700, 1100, 1600, 2200],
 				"researchProgramGold": [1000, 2000, 4000, 8000, 16000],
-				"researchProgramBonusPercent": [5, 10, 15, 20, 25]
+				"researchProgramBonusPercent": [5, 10, 15, 20, 25],
+				// Provisional project expansion (New Horizons, awaiting playtest). Quote rows are
+				// gold, wood and ore per rank, base work, work per rank and the maximum rank.
+				"projectExpansionVersion": 1,
+				"taxReformGoldPerRank": 100,
+				"publicWorksOrdersPerWeek": 1,
+				"commodityExchangeMarkets": 1,
+				"forestryTilesPerStep": 4,
+				"forestryWoodPerStep": 1,
+				"fisheryTilesPerStep": 6,
+				"fisheryGrowthPerStep": 1,
+				"armoryDrillsSkillPerRank": 1,
+				"armoryDrillsPerWeek": 1,
+				"scriptoriumGoldPerLevel": 500,
+				"scriptoriumBaseWork": 200,
+				"scriptoriumLevelWork": 100,
+				"ossuaryRitesHitPointsPerRank": 120,
+				"taxReformQuote": [1000, 3, 3, 400, 200, 5],
+				"publicWorksQuote": [3000, 5, 5, 800, 0, 1],
+				"commodityExchangeQuote": [2500, 2, 2, 600, 0, 1],
+				"forestryQuote": [1000, 3, 3, 400, 200, 5],
+				"armoryDrillsQuote": [1500, 3, 5, 400, 200, 3],
+				"ossuaryRitesQuote": [1500, 3, 3, 400, 200, 5],
+				"fisheryQuote": [1000, 3, 3, 400, 200, 5]
 			},
 			// Cost for an spell research (array index is spell tier)
 			"spellResearchCost": [

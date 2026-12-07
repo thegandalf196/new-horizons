@@ -375,4 +375,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<CommissionGovernorResearch>(325);
 	s.template registerType<GovernorProjectChanged>(326);
 	s.template registerType<CommissionGovernorProject>(327);
+	s.template registerType<GovernorAllowanceSpent>(328);
 }

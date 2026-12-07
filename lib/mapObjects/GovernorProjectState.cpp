@@ -7,7 +7,7 @@ namespace newHorizonsGovernors
 {
 void ProjectState::validate() const
 {
-	if(type < ProjectType::NONE || type > ProjectType::FOUNDRY)
+	if(type < ProjectType::NONE || type > ProjectType::LAST)
 		throw std::runtime_error("Unknown Governor project type");
 	for(const auto amount : paidCost)
 		if(amount < 0)
@@ -22,7 +22,7 @@ void ProjectState::validate() const
 	if(target.getNum() < 0 || !owner.isValidPlayer() || targetLevel < 1 || targetLevel > 5 || requiredWork < 1 || requiredWork > MAX_PROJECT_WORK
 		|| completedWork < 0 || completedWork >= requiredWork
 		|| (type == ProjectType::MINE_GUARDS && targetLevel != 5)
-		|| (type == ProjectType::SPELL_RESEARCH ? spell.getNum() < 0 : spell != SpellID::NONE))
+		|| (spellProjectType(type) ? spell.getNum() < 0 : spell != SpellID::NONE))
 		throw std::runtime_error("Invalid Governor project state");
 	if(focus < ProjectFocus::NONE || focus > ProjectFocus::CHAOS
 		|| (focus != ProjectFocus::NONE && type != ProjectType::MYSTIC_POND && type != ProjectType::LIBRARY_OBSERVATORY

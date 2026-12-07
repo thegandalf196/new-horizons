@@ -2,8 +2,22 @@
 
 ## Current save boundary
 
-The current writer uses format **1192**,
-`NEW_HORIZONS_CARAVANS_OPTION`. It appends an optional new-game Caravans
+The current writer uses format **1193**,
+`NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION`. It adds the seven new Governor
+project types (Tax Reform, Public Works, Commodity Exchange, Forestry, Armory
+Drills, Scriptorium and Ossuary Rites) to project and track keys, and appends
+the per-town weekly allowance receipts (Public Works orders, Armory drills and
+Ossuary hit points) to the Governor
+administration state after the Foundry receipts. The captured
+`towns.governorRules.projectExpansionVersion` marker and its rule keys enable
+the projects and the growth Fishery; saves before 1193 have no marker, offer
+none of the new projects and keep the Gold Fishery. An older writer refuses
+captured expansion rules, new project types or allowance receipts before
+writing the world, start, lobby or map-information prefix. The
+`GovernorAllowanceSpent` pack (type 328) requires this format.
+
+Format **1192**,
+`NEW_HORIZONS_CARAVANS_OPTION`, appends an optional new-game Caravans
 request to `ExtraOptionsInfo` after the Day's March request. The world needs
 no new field: initialization writes an off request into the captured
 `caravans::Settings::enabled` flag, which every caravan format since 1181

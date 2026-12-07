@@ -52,8 +52,8 @@ int CCallback::commissionGovernorProject(ObjectInstanceID town, newHorizonsGover
 {
 	using newHorizonsGovernors::ProjectType;
 	const auto player = getPlayerID();
-	if(!player || !town.hasValue() || !target.hasValue() || type <= ProjectType::NONE || type > ProjectType::FOUNDRY
-		|| (type == ProjectType::SPELL_RESEARCH) != spell.hasValue())
+	if(!player || !town.hasValue() || !target.hasValue() || type <= ProjectType::NONE || type > ProjectType::LAST
+		|| newHorizonsGovernors::spellProjectType(type) != spell.hasValue())
 		return -1;
 
 	CommissionGovernorProject pack;

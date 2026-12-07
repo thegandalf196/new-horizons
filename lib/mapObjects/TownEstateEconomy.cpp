@@ -16,6 +16,7 @@
 #include "GovernorProjectBalance.h"
 #include "GovernorTerrainEconomy.h"
 #include "GovernorFactionProjects.h"
+#include "GovernorProjectExpansion.h"
 #include "TownIncomeBreakdown.h"
 #include "TownSpecialization.h"
 #include "../CPlayerState.h"
@@ -150,6 +151,9 @@ ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIn
 	ret[EGameResID::GOLD] += terrain.pastures + terrain.fishery;
 	recordScalarIncome(rows, TownIncomeSource::PASTURES, GameResID::GOLD, terrain.pastures);
 	recordScalarIncome(rows, TownIncomeSource::FISHERY, GameResID::GOLD, terrain.fishery);
+	const auto taxes = taxReformDailyGold(town);
+	ret[EGameResID::GOLD] += taxes;
+	recordScalarIncome(rows, TownIncomeSource::TAX_REFORM, GameResID::GOLD, taxes);
 	const auto sulfur = factionBrimstoneDailySulfurBonus(town);
 	ret[EGameResID::SULFUR] += sulfur;
 	recordScalarIncome(rows, TownIncomeSource::BRIMSTONE, GameResID::SULFUR, sulfur);
@@ -203,6 +207,9 @@ int CGTownInstance::getMarketEfficiency() const
 
 double CGTownInstance::getResourceExchangeEffectiveness(GameResID sell, GameResID buy) const
 {
+	// Commodity Exchange: this town's resource quotes count extra Marketplaces under the ordinary cap.
+	if(const int extra = newHorizonsGovernors::commodityExchangeMarkets(*this))
+		return std::min((getMarketEfficiency() + extra + 1.0) / 20.0, 0.5);
 	return IMarket::getResourceExchangeEffectiveness(sell, buy);
 }
 
@@ -214,7 +221,8 @@ TResources CGTownInstance::getBuildingCost(const BuildingID & buildingID) const
 		scaleHallGold(*this, buildingID, cost, "hallCostPercent");
 		cost = newHorizonsEstates::buildingCost(cost,
 			newHorizonsEstates::townHasPerk(*this, "new-horizons:estates.architect"));
-		return newHorizonsGovernors::applyQuarryConstructionDiscount(*this, std::move(cost));
+		cost = newHorizonsGovernors::applyQuarryConstructionDiscount(*this, std::move(cost));
+		return newHorizonsGovernors::applyForestryConstructionDiscount(*this, std::move(cost));
 	}
 	else
 	{

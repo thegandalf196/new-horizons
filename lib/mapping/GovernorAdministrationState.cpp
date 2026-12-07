@@ -102,6 +102,12 @@ void CMap::removeGovernorFoundry(ObjectInstanceID town)
 {
 	governorAdministration.foundryWeeklyUses.erase(town);
 	governorAdministration.trackRanks.erase({newHorizonsGovernors::ProjectType::FOUNDRY, town});
+	// A removed town also drops its expansion ranks and weekly receipts, which name it.
+	std::erase_if(governorAdministration.weeklyAllowances, [town](const auto & entry) { return entry.first.target == town; });
+	std::erase_if(governorAdministration.trackRanks, [town](const auto & entry)
+	{
+		return entry.first.target == town && newHorizonsGovernors::requiresProjectExpansionFormat(entry.first.type);
+	});
 }
 
 void CMap::cancelGovernorProjectsForLostObject(ObjectInstanceID id)
@@ -172,6 +178,7 @@ bool validProjectTarget(const CMap & map, const CGTownInstance & town, const CGO
 				&& project.targetLevel <= (map.getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES)["projectTrackVersion"].isNull() ? 2 : 4) && project.targetLevel == map.governorDevelopmentLevel(target.id) + 1;
 		}
 		case ProjectType::SPELL_RESEARCH:
+		case ProjectType::SCRIPTORIUM:
 		{
 			if(!townTarget || project.targetLevel > town.mageGuildLevel() || project.targetLevel > GameConstants::SPELL_LEVELS
 				|| project.spell.getNum() < 0 || static_cast<size_t>(project.spell.getNum()) >= LIBRARY->spellh->objects.size())
@@ -242,12 +249,15 @@ void CMap::validateGovernorAdministrationSerialization(bool supported, const Jso
 			throw std::runtime_error("Invalid Governor dawn receipt");
 
 	// The full world supplies its captured magic after binding the map.
-	if(capturedMagic && cb && !governorAdministration.foundryWeeklyUses.empty())
+	if(capturedMagic && cb && (!governorAdministration.foundryWeeklyUses.empty() || !governorAdministration.weeklyAllowances.empty()))
 	{
 		const int currentWeek = newHorizonsGovernors::foundryWeek(cb->getCalendar());
 		for(const auto & [town, receipt] : governorAdministration.foundryWeeklyUses)
 			if(receipt.week > currentWeek)
 				throw std::runtime_error("Foundry receipt is dated after the current week");
+		for(const auto & [key, receipt] : governorAdministration.weeklyAllowances)
+			if(receipt.week > currentWeek)
+				throw std::runtime_error("Governor weekly allowance receipt is dated after the current week");
 	}
 }
 

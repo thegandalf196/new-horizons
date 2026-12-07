@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "GovernorProjectAI.h"
 #include "GovernorAdministrationAI.h"
+#include "GovernorExpansionAI.h"
 #include "EstatesAdministration.h"
 #include "Engine/Nullkiller.h"
 #include "../../lib/CPlayerState.h"
@@ -155,6 +156,7 @@ std::vector<GovernorProjectDecision> planGovernorProjects(const Nullkiller & ai,
 		});
 		for(size_t index = 0; index < std::min(MAX_SPELL_QUOTES, spells.size()); ++index)
 			consider(ProjectType::SPELL_RESEARCH, town->id, spells[index]);
+		considerExpansionProjects(*ai.cc, *town, MAX_SPELL_QUOTES, consider);
 		if(best)
 		{
 			budget -= best->quote.cost;

@@ -275,6 +275,7 @@ std::string incomeHelp(const CGTownInstance & town)
 		case TownIncomeSource::STEWARD: return "Steward";
 		case TownIncomeSource::PASTURES: return "Pastures";
 		case TownIncomeSource::FISHERY: return "Fishery";
+		case TownIncomeSource::TAX_REFORM: return "Tax Reform";
 		case TownIncomeSource::TOWN_BONUS: return "Town bonuses";
 		case TownIncomeSource::BRIMSTONE: return "Brimstone Stormclouds";
 		case TownIncomeSource::SPECIALIZATION: return newHorizonsTowns::specialization(town)->name;

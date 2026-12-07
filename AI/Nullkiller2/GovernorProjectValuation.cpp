@@ -139,7 +139,8 @@ int64_t researchServiceValue(const Nullkiller & ai, const CGTownInstance & town,
 	return useful * bonusPercent * remaining / (100 * ECONOMIC_HORIZON_DAYS);
 }
 
-int64_t constructionSavings(const Nullkiller & ai, const CGTownInstance & town, int discount)
+int64_t constructionSavings(const Nullkiller & ai, const CGTownInstance & town, int discount,
+	GameResID resource = GameResID::ORE)
 {
 	int64_t result = 0;
 	for(const auto & development : ai.buildAnalyzer->getDevelopmentInfo())
@@ -147,11 +148,21 @@ int64_t constructionSavings(const Nullkiller & ai, const CGTownInstance & town, 
 			for(const auto & building : development.toBuild)
 			{
 				ResourceSet saving;
-				saving[GameResID::ORE] = std::min<TResource>(discount, building.buildCost[GameResID::ORE]);
+				saving[resource] = std::min<TResource>(discount, building.buildCost[resource]);
 				result += saving.marketValue();
 			}
 	return result;
 }
+
+size_t remainingConstruction(const Nullkiller & ai, const CGTownInstance & town)
+{
+	size_t result = 0;
+	for(const auto & development : ai.buildAnalyzer->getDevelopmentInfo())
+		if(development.town == &town)
+			result += development.toBuild.size();
+	return result;
+}
+
 
 int64_t logisticsValue(const Nullkiller & ai, const CGTownInstance & town, int64_t remaining)
 {
@@ -194,6 +205,37 @@ int64_t landProgramValue(const Nullkiller & ai, const CGTownInstance & town,
 	return value - future->cost.marketValue();
 }
 
+/// Expansion services: provisional gold equivalents per remaining week of the horizon.
+int64_t expansionServiceValue(const Nullkiller & ai, const CGTownInstance & town,
+	const GovernorProjectDecision & candidate, const std::vector<const CGHeroInstance *> & learners, int64_t remaining)
+{
+	const int64_t weeks = remaining / ai.cc->getCalendar().getDaysInWeek();
+	const auto & quote = candidate.quote;
+	switch(candidate.type)
+	{
+		case ProjectType::FORESTRY:
+			return constructionSavings(ai, town, quote.constructionWoodDiscountIncrease, GameResID::WOOD);
+		case ProjectType::PUBLIC_WORKS:
+			// Reaching one queued building a day sooner each week, while the queue lasts.
+			return 1000 * std::min<int64_t>(weeks, remainingConstruction(ai, town));
+		case ProjectType::COMMODITY_EXCHANGE:
+			// No trade-volume model: a small saving on an occasional exchange.
+			return 300 * weeks;
+		case ProjectType::ARMORY_DRILLS:
+			return learners.empty() ? 0 : 400LL * weeks * std::max(1, quote.nextCapacity / std::max(1, quote.targetLevel));
+		case ProjectType::OSSUARY_RITES:
+		{
+			// Half the added hit points become Skeletons, and the Transformer is used about half the weeks.
+			const auto skeleton = CreatureID(CreatureID::SKELETON).toCreature();
+			const int64_t perRank = quote.nextCapacity / std::max(1, quote.targetLevel);
+			return skeleton ? weeks * perRank / 2 / std::max<int64_t>(1, skeleton->getMaxHealth())
+				* skeleton->getFullRecruitCost().marketValue() / 2 : 0;
+		}
+		default:
+			return 0;
+	}
+}
+
 int64_t serviceValue(const Nullkiller & ai, const CGTownInstance & town, const GovernorProjectDecision & candidate,
 	const std::vector<const CGHeroInstance *> & learners, int64_t remaining)
 {
@@ -223,6 +265,12 @@ int64_t serviceValue(const Nullkiller & ai, const CGTownInstance & town, const G
 		}
 		case ProjectType::VISITING_FELLOWS:
 			return learners.empty() ? 0 : 2000;
+		case ProjectType::FORESTRY:
+		case ProjectType::PUBLIC_WORKS:
+		case ProjectType::COMMODITY_EXCHANGE:
+		case ProjectType::ARMORY_DRILLS:
+		case ProjectType::OSSUARY_RITES:
+			return expansionServiceValue(ai, town, candidate, learners, remaining);
 		case ProjectType::DEEP_PORTAL:
 		case ProjectType::GATE_RELAY:
 		case ProjectType::RELAY_STABLES:
@@ -257,7 +305,7 @@ int64_t governorProjectValue(const Nullkiller & ai, const CGTownInstance & town,
 	for(const auto & [creatureId, growth] : candidate.quote.weeklyGrowthIncrease)
 		value += static_cast<int64_t>(growth) * creatureId.toCreature()->getFullRecruitCost().marketValue()
 			* (remainingDays / ai.cc->getCalendar().getDaysInWeek());
-	if(candidate.type == ProjectType::SPELL_RESEARCH)
+	if(newHorizonsGovernors::spellProjectType(candidate.type))
 	{
 		const auto count = std::ranges::count_if(learners, [&](const auto * hero)
 			{ return !hero->spellbookContainsSpell(candidate.spell) && hero->canLearnSpell(candidate.spell.toSpell()); });

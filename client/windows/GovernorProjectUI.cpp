@@ -53,7 +53,9 @@ std::string completedProgramsText(const CGTownInstance & town)
 		ProjectType::RECLAMATION_PROGRAM, ProjectType::RELAY_STABLES, ProjectType::LIBRARY_OBSERVATORY,
 		ProjectType::MYSTIC_POND, ProjectType::DEEP_PORTAL, ProjectType::GATE_RELAY,
 		ProjectType::VISITING_FELLOWS, ProjectType::ARCANE_RESERVOIR, ProjectType::STORMCLOUDS,
-		ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS})
+		ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS, ProjectType::TAX_REFORM, ProjectType::PUBLIC_WORKS,
+		ProjectType::COMMODITY_EXCHANGE, ProjectType::FORESTRY, ProjectType::ARMORY_DRILLS,
+		ProjectType::OSSUARY_RITES})
 	{
 		const auto rank = currentLevel(town, type);
 		if(rank <= 0)

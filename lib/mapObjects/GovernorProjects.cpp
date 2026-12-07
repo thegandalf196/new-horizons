@@ -7,6 +7,7 @@
 #include "GovernorTerrainEconomy.h"
 #include "GovernorFactionProjects.h"
 #include "GovernorFoundry.h"
+#include "GovernorProjectExpansion.h"
 #include "GovernorLandUse.h"
 #include "GovernorFactionFocus.h"
 #include "../caravan/GovernorCaravanProjects.h"
@@ -41,7 +42,7 @@ bool canWorkOnProject(const CGTownInstance & town)
 std::optional<ProjectQuote> projectQuote(const CGTownInstance & town, ProjectType type, ObjectInstanceID targetId, SpellID spell, const std::vector<int3> & targetTiles, ProjectFocus focus)
 {
 	if(!projectsEnabled(*town.cb) || !town.getOwner().isValidPlayer()
-		|| (type != ProjectType::SPELL_RESEARCH && spell != SpellID::NONE))
+		|| (!spellProjectType(type) && spell != SpellID::NONE))
 		return std::nullopt;
 
 	if(!targetTiles.empty() && type != ProjectType::SALT_THE_EARTH && type != ProjectType::LAND_RECLAMATION)
@@ -55,6 +56,10 @@ std::optional<ProjectQuote> projectQuote(const CGTownInstance & town, ProjectTyp
 		return targetId == town.id ? landProjectQuote(town, type, targetTiles) : std::nullopt;
 	if(type == ProjectType::FOUNDRY)
 		return targetId == town.id ? foundryProjectQuote(town) : std::nullopt;
+	if(requiresProjectExpansionFormat(type))
+		return targetId == town.id ? expansionProjectQuote(town, type, spell) : std::nullopt;
+	if(type == ProjectType::FISHERY && projectExpansionEnabled(*town.cb))
+		return targetId == town.id ? fisheryGrowthQuote(town) : std::nullopt;
 	if(terrainProjectType(type))
 		return targetId == town.id ? terrainProjectQuote(town, type) : std::nullopt;
 	if(factionProjectType(type) || type == ProjectType::CHANGE_POND_FOCUS || type == ProjectType::CHANGE_LIBRARY_FOCUS)
@@ -102,7 +107,7 @@ bool canAdvanceProject(const CGTownInstance & town, const ProjectState & project
 		return mine && !mine->isAbandoned() && project.targetLevel == 5 && mine->getOwner() == town.getOwner()
 			&& town.cb->gameState().getMap().governorJurisdictionTown(mine->visitablePos()) == town.id;
 	}
-	if(project.type == ProjectType::SPELL_RESEARCH)
+	if(spellProjectType(project.type))
 		return project.target == town.id && canCompleteResearch(town, project.spell);
 	if(landProjectType(project.type))
 		return canAdvanceLandProject(town, project);

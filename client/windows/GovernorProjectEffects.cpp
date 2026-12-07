@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "GovernorProjectEffects.h"
 #include "GovernorProjectUI.h"
+#include "GovernorExpansionEffects.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/GovernorTerrainEconomy.h"
 #include "../../lib/mapObjects/MiscObjects.h"
@@ -22,6 +23,7 @@ std::string growthEffect(const newHorizonsGovernors::ProjectQuote & quote, const
 std::string shortProjectEffect(newHorizonsGovernors::ProjectType type,
 	const newHorizonsGovernors::ProjectQuote & quote, const CGObjectInstance * target)
 {
+	if(auto expansion = expansionProjectEffect(type, quote, target)) return *expansion;
 	using newHorizonsGovernors::ProjectType;
 	switch(type)
 	{

@@ -3,6 +3,7 @@
 #include "GovernorTerrainEconomy.h"
 #include "GovernorLandUse.h"
 #include "GovernorProjectBalance.h"
+#include "GovernorProjectExpansion.h"
 #include "CGHeroInstance.h"
 #include "CGTownInstance.h"
 #include "../IGameSettings.h"
@@ -241,8 +242,9 @@ TerrainDailyIncome terrainDailyIncome(const CGTownInstance & town)
 {
 	if(!projectTracksEnabled(*town.cb) || !canWorkOnProject(town))
 		return {};
+	// The revised Fishery of an expansion match grows core creatures instead of earning Gold.
 	return {pastureDailyGold(town, currentLevel(town, ProjectType::PASTURES)),
-		fisheryDailyGold(town, currentLevel(town, ProjectType::FISHERY))};
+		projectExpansionEnabled(*town.cb) ? 0 : fisheryDailyGold(town, currentLevel(town, ProjectType::FISHERY))};
 }
 
 int64_t terrainDailyGold(const CGTownInstance & town)

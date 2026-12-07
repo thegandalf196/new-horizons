@@ -18627,11 +18627,12 @@
     },
     "lib/mapObjects/GovernorProjects.h": {
       "functions": [],
-      "rationale": "Declaration-only header inspected. The Foundry quote adds one default-initialized scalar; ProjectQuote and WorkRate contain only fields. The empty targetTiles default remains a grammar recovery with no callable body.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "Declaration-only header inspected. The Foundry quote adds one default-initialized scalar; ProjectQuote and WorkRate contain only fields. The empty targetTiles default remains a grammar recovery with no callable body. Governor project expansion: ProjectQuote gains one default-initialized scalar field; no callable is added.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "review_scope": "Complete exact-file callable inventory and grammar-recovery coverage only. Native, rendered and platform acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_CALLABLE_SOURCE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "54c1638efbdb2d6d18a073e53154bb33c3be6c2ea0e6141439d02dde2286824e"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "3654605d9bac520d1c10a51d27fbc49a342bbf15a39ee235e7bd5b6478b9dc1b",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
     },
     "lib/mapObjects/GovernorTerrainEconomy.h": {
       "functions": [],
@@ -21163,13 +21164,13 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 865,
-      "sha256": "e16de37242f7890a65ee0f7a3fd12c4f02304e399261421e01ef56ec2f094bee",
+      "lines": 869,
+      "sha256": "ca5a209010f2e83eea5480474486a542cbf418ae314899a9e9e9504b4274b06f",
       "kind": "exception",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "rationale": "861 to 865 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
-      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "rationale": "865 to 869 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "governor_predecessor": {
@@ -21202,6 +21203,12 @@
         "lines": 861,
         "sha256": "d955e38696226828925fdd0a52212b8fbccd459b427dd9d152e8421a1ad153fc",
         "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 865,
+        "sha256": "e16de37242f7890a65ee0f7a3fd12c4f02304e399261421e01ef56ec2f094bee",
+        "review": "IR-LEADERSHIP-MODES-P1-20261206"
       }
     },
     "client/CPlayerInterface.cpp": {
@@ -23092,16 +23099,16 @@
         "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
         "sha256": "38e0b1aa790e897bcfe72e03dd3431ad9df94fe5b60bf8d6cafa7212d460186c"
       },
-      "deferral": "UI owner: before further substantive expansion of this affected purchase panel, extract CMageGuildAdventureSpellWindow and its exclusive price/help presentation into a focused town-purchase component, preserving public callback interface, authoritative refresh/ownership/turn/affordability ordering and native geometry. Verify owner-visiting/no-visitor/garrison-only price agreement with shared authority and guarded rendered transitions; no general file/function growth credit. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Exact bounded declaration/include/UI removal only; no new rule responsibilities. Preserve prior UI extraction duties before future substantive affected growth. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "UI owner: before further substantive expansion of this affected purchase panel, extract CMageGuildAdventureSpellWindow and its exclusive price/help presentation into a focused town-purchase component, preserving public callback interface, authoritative refresh/ownership/turn/affordability ordering and native geometry. Verify owner-visiting/no-visitor/garrison-only price agreement with shared authority and guarded rendered transitions; no general file/function growth credit. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Exact bounded declaration/include/UI removal only; no new rule responsibilities. Preserve prior UI extraction duties before future substantive affected growth. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 2905,
+      "lines": 2906,
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "rationale": "Growth, House stock, Portal interaction, project UI and building-presentation responsibilities are extracted to cohesive owners. The shrinking screen retains native hotspot/panel construction and delegates project rules and rendering details. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "6ec9aae6bd7875881d768360d2cda61836f7ce9b46e243754ebfb899db0fd437",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "2905 to 2906 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "42b70f6c133a7220f4f3d0de1df3e513108334effbadda5fc107c960d45d6895",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 3522,
@@ -23125,6 +23132,12 @@
         "sha256": "099bd1a35993fdf6966691595987a84b130a5fa6234c6ea98ebb0e1072539f5a",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 2905,
+        "sha256": "6ec9aae6bd7875881d768360d2cda61836f7ce9b46e243754ebfb899db0fd437",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "client/windows/CCastleInterface.cpp::CFortScreen::CFortScreen(const CGTownInstance * town): CWindowObject(PLAYER_COLORED | BORDERED, {})#1": {
@@ -23376,16 +23389,23 @@
       "sha256": "9d2bea42e17f8348134bc3ce8efa97c65b65df0acf95958f54364076eb2c2d71"
     },
     "client/windows/CKingdomInterface.cpp": {
-      "deferral": "UI owner: before further substantive Kingdom help growth, extract InfoBoxHeroData presentation/help construction into a focused hero-info owner, preserving unchanged town/custom implementations, native components, empty slots and captured hero rules. Characterize info click vs popup before moving ownership.",
+      "deferral": "UI owner: before further substantive Kingdom help growth, extract InfoBoxHeroData presentation/help construction into a focused hero-info owner, preserving unchanged town/custom implementations, native components, empty slots and captured hero rules. Characterize info click vs popup before moving ownership.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 1225,
+      "lines": 1226,
       "owner": "ui_developer",
       "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "1219 to1225: optional info-data details getter forwarding and captured specialty/learned-Skill summary lookup only. Native components and empty-Skill guard retained. Substantive deep-details resolution resides in KingdomHeroHelp.cpp14. A narrowly bounded presentation-routing exception is proposed for this frozen source; no broad approval of1225-line organization. This exact current hash/line bound supersedes only contradictory predecessor numeric no-growth wording; inherited responsibilities, invariant protections and extraction obligations remain binding.",
-      "review": "IR-CURRENT225-CLIENT-EXACT-SOURCEORG-20261103",
-      "review_scope": "Exact current225 source hash/line bound and complete manual callable coverage only; no gameplay/render/save acceptance, no future growth allowance.",
-      "review_status": "independently_approved_exact_source",
-      "sha256": "21d58f2669b4dd45e210d8f3986f2fc5639390d7f054097d95086b1d7cb20df0"
+      "rationale": "1225 to 1226 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "c91b00f49a559b3aa548929692d5bacc80c806fee993092bcf9e0df4136336e7",
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 1225,
+        "sha256": "21d58f2669b4dd45e210d8f3986f2fc5639390d7f054097d95086b1d7cb20df0",
+        "review": "IR-CURRENT225-CLIENT-EXACT-SOURCEORG-20261103"
+      },
+      "previous_review": "IR-CURRENT225-CLIENT-EXACT-SOURCEORG-20261103"
     },
     "client/windows/CKingdomInterface.cpp::CHeroItem::CHeroItem(const CGHeroInstance * Hero) : hero(Hero)#1": {
       "kind": "legacy",
@@ -23571,23 +23591,29 @@
         "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
         "sha256": "b1887dff7fe7245277f9fa936597e13ad57d391fcd68ecb26e9e913220eea2a9"
       },
-      "deferral": "Preserve all inherited dialog extraction obligations; do not regrow this umbrella.\n\nRetain every inherited dialog extraction obligation. UI developer extracts the existing CTavernWindow quote and offer-control construction into a focused Tavern component before substantive growth, preserving native placement, input, callbacks, quote/display agreement and ordinary cancellation.",
+      "deferral": "Preserve all inherited dialog extraction obligations; do not regrow this umbrella.\n\nRetain every inherited dialog extraction obligation. UI developer extracts the existing CTavernWindow quote and offer-control construction into a focused Tavern component before substantive growth, preserving native placement, input, callbacks, quote/display agreement and ordinary cancellation.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_deferral": "\nUI developer owns extraction of CUniversityWindow/CUnivConfirmWindow and cohesive helpers into a focused UniversityWindow component before expansion. Preserve interfaces, original art/layout and command submission. Acceptance requires local compile, existing regression coverage and rendered offer/acquired rank, tuition/help, affordability/payment, cancellation and close checks; decrease this exact3066-line baseline. No unrelated GUI extraction is approved. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. UI developer: before further affected growth, extract coherent secondary-Skill slot refresh consuming owned descriptions and actual hero context; preserve saved/current text, original rank and event ownership with native and rendered parity. UI developer: before further substantive garrison-dialog growth, extract cohesive CGarrisonWindow construction/update/holdsGarrison into its focused owner; preserve CArmedInstance/hero inputs, original panels, CGarrisonInt ownership and validated transfer callbacks. Verify neutral blank marker, all valid player crests, town visiting hero portrait, split/transfer and normal close; retain all earlier deferrals and decreasing bounds. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "kind": "exception",
-      "lines": 2236,
+      "lines": 2237,
       "owner": "ui_developer",
       "preceding_review": "IR-SYLVAN-CAPTURED-ICONS-LINEAGE-EXACT-20261029",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "2236 to 2236 lines. CTavernWindow captures one shared quote for both its existing price label and affordability check, common to town and adventure-map Taverns. Equivalent final else-if flattening keeps the existing dialog owner size stable. No new widget, native layout or command mutation is added. Exact source review only. Runtime acceptance remains separate.",
-      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
-      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "c6a825fa1c6f1e00a554ccbc59cbc84dd4c6388c30049f3fef1b6e354aeacbcd",
+      "previous_review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "rationale": "2236 to 2237 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "e6c604570e8512fe2b82c12caeab3a35cadf04df1819c28cfd5507138c977b5c",
       "first_tavern_predecessor": {
         "kind": "exception",
         "lines": 2236,
         "sha256": "8618b4adb8251c254047089efb4a2ad14ee75f17a35e763b9437b921ee8b4fa0",
         "review": "CLAUDE-SPELL-SCHOOL-BADGE-20261123"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 2236,
+        "sha256": "c6a825fa1c6f1e00a554ccbc59cbc84dd4c6388c30049f3fef1b6e354aeacbcd",
+        "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1"
       }
     },
     "client/windows/GUIClasses.cpp::CSplitWindow::CSplitWindow(const CCreature * creature, std::function<void(int, int)> callback_, int leftMin_, int rightMin_, int leftAmount_, int rightAmount_, CSplitWindowOwner leftOwnerInfo, CSplitWindowOwner rightOwnerInfo) : CWindowObject(0, splitDialogBackgroundImage()), callback(callback_), leftAmount(leftAmount_), rightAmount(rightAmount_), initialLeftAmount(leftAmount_), initialRightAmount(rightAmount_), splitCreature(creature), leftArmy(leftOwnerInfo.army), rightArmy(rightOwnerInfo.army), leftSlot(leftOwnerInfo.slot), rightSlot(rightOwnerInfo.slot), leftMin(leftMin_), rightMin(rightMin_)#1": {
@@ -24688,13 +24714,13 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2445,
-      "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde",
+      "lines": 2451,
+      "sha256": "1ba567d74ab87d471fcf19a6b57bf71a6989343557b1ba3928e7e43082705cb8",
       "kind": "exception",
-      "review": "IR-CARAVANS-OPTION-20261207",
-      "rationale": "2444 to 2445 physical lines. One source registration for gameState/CaravansStartOption.cpp (Caravans option older-writer checks).",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "rationale": "2445 to 2451 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "previous_review": "IR-CARAVANS-OPTION-20261207",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
@@ -24723,6 +24749,12 @@
         "lines": 2442,
         "sha256": "f5b7b89f57a83f0e0fbb358adb5836457457cef8bd2834f66ae9bbb1c29af0d4",
         "review": "IR-DAYS-MARCH-OPTION-20261206"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 2445,
+        "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde",
+        "review": "IR-CARAVANS-OPTION-20261207"
       }
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -26234,14 +26266,14 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "db7a4259eff5143fbb1137254fc2e1ac474ea30edee69e81348380aae0fa9d22"
       },
-      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited codec extraction obligations. This bounded mechanical declaration/preflight integration grants no further growth. Before another substantive preflight family, engine engineer extracts the next touched ordered nonwriting captured-policy group while preserving historical defaults, independent rejection reasons and all world/lobby/replay prefixes.\n\nBefore adding another state family, extract a coherent header or preflight codec phase with historical-save, roundtrip and replay characterization.",
+      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited codec extraction obligations. This bounded mechanical declaration/preflight integration grants no further growth. Before another substantive preflight family, engine engineer extracts the next touched ordered nonwriting captured-policy group while preserving historical defaults, independent rejection reasons and all world/lobby/replay prefixes.\n\nBefore adding another state family, extract a coherent header or preflight codec phase with historical-save, roundtrip and replay characterization.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 726,
+      "lines": 728,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
+      "previous_review": "IR-CARAVANS-OPTION-20261207",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -26250,11 +26282,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "725 to 726 physical lines. One declaration of the before-prefix older-writer check for a Caravans-off request; no new world state (the captured rule stays caravans::Settings::enabled).",
-      "review": "IR-CARAVANS-OPTION-20261207",
+      "rationale": "726 to 728 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "2f4f529e671cac94e9f44171b0dbd1d09245fffcc2829001a121343ee0a3b725",
+      "sha256": "877509a83916a6f633f12ee570ff733f26125b2a8f797afaf82dc25a291d4159",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 663,
@@ -26284,6 +26316,12 @@
         "lines": 698,
         "sha256": "1034a89487309b798566993546c73d99f9fb8393d4c80ac2527a584bf8a196db",
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 726,
+        "sha256": "2f4f529e671cac94e9f44171b0dbd1d09245fffcc2829001a121343ee0a3b725",
+        "review": "IR-CARAVANS-OPTION-20261207"
       }
     },
     "lib/gameState/CGameState.h::CGameState::void serialize(Handler &h)#1": {
@@ -26294,19 +26332,19 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "5ef8ab48f8de00c24604805a4a5c85d420b05ac97fd10f10591db7916661b03c"
       },
-      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nPreserve every inherited ordered-codec extraction obligation. Engine engineer must extract the next touched cohesive nonwriting compatibility group before substantive serializer growth. No new field-order, capability or future-growth allowance is granted by this exact one-line span increase.\n\nBefore adding another state family, extract a coherent header or preflight codec phase with historical-save, roundtrip and replay characterization.",
+      "deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nPreserve every inherited ordered-codec extraction obligation. Engine engineer must extract the next touched cohesive nonwriting compatibility group before substantive serializer growth. No new field-order, capability or future-growth allowance is granted by this exact one-line span increase.\n\nBefore adding another state family, extract a coherent header or preflight codec phase with historical-save, roundtrip and replay characterization.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Before next substantive growth, extract the next touched ordered non-writing captured-policy preflight traversal into an existing focused serialization/policy owner. Inputs: explicit supported feature set, captured development/Sylvan state and relevant map/world/hero/side references; output: success or rejection BEFORE existing field prefix. Keep field serialization order and version-gated defaults with current serializer. Required characterization: Direct and enclosing before-prefix downgrade rejection, old-policy absence/exact resave, malformed captures, newly populated state roundtrip and unchanged old field order. No generic context framework or Part-file splitting. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 300,
+      "lines": 301,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "296 to 300 physical lines. Four version-gated lines for the Day's March world boolean after the Leadership mode, preserving field order.",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "rationale": "300 to 301 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "d7afc652fe498a698544ac8ed80220a03066c117d34e80f85064d21da467cc8c",
+      "sha256": "49c0e9c0958aa09a34ce691910153c3923908fc04b799c41bf0a9e931c7315e3",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 263,
@@ -26336,6 +26374,12 @@
         "lines": 287,
         "sha256": "e53aa5570d632864ba92b8e3678c6bd9695b8b8e518de9807116daf8590e464f",
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 300,
+        "sha256": "d7afc652fe498a698544ac8ed80220a03066c117d34e80f85064d21da467cc8c",
+        "review": "IR-DAYS-MARCH-OPTION-20261206"
       }
     },
     "lib/gameState/CGameStateCampaign.cpp": {
@@ -27053,25 +27097,6 @@
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "3406f0aa64a9247fbd61f4d57221d8b58677a96b7f9b60273b3fa00a1c53dc9d"
     },
-    "lib/mapObjects/SkeletonTransformer.cpp::newHorizonsSkeletonTransformer::Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> selectedSlots, std::optional<int> percent)#1": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 138,
-        "review": "source-size-legacy-freeze-cf2e62f9-v1",
-        "sha256": "00204d7bcdfcfaa0a02f9b55f8232da6b32215a9aebe2ccaf2a74110f50a8354"
-      },
-      "deferral": "Gameplay engineer: any further output-distribution expansion should extract the pure Skeleton output placement stage from HP accounting, returning a complete Plan with the same ordering/status codes. Retain preview/server equality and rejection atomicity; do not cross150 without renewed decomposition review.",
-      "kind": "exception",
-      "lines": 140,
-      "owner": "engine_engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Skeleton maximum and the final-army Hard check delegate to the file-local transformerSkeletonMaximum and transformerBreaksHardLimit helpers.",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "review_category": "ordinary-function-review",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "7ae269d7dfed7cca40014bb27456c1161345d2f2b2c9c477a5cb2f30132c063a"
-    },
     "lib/mapObjects/army/CArmedInstance.cpp::void CArmedInstance::updateMoraleBonusFromArmy()#1": {
       "kind": "legacy",
       "lines": 94,
@@ -27139,18 +27164,18 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "2c485a273bc8da837e4af3cc8469abc573e4abef1f46b6c7efb74f09d1f0ac17"
       },
-      "deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: consolidate captured-map save-profile preflight in CommandAuthorityAdmission using immutable map/settings/hero references; retain prefix-refusal and unchanged map stream comparisons.",
       "kind": "exception",
-      "lines": 609,
+      "lines": 614,
       "neutral_predecessor_review": "IR-SERIALIZATION-FOUNDATION-19-FINAL-EXACT-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-LEADERSHIP-1159-INDEPENDENT-20261113-V1-UNITS",
-      "rationale": "Registers town-development and Foundry validation around the existing map fields. Domain validation remains in the settings and administration owners.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "787a149da38d3d23f09baf5dc485eb8652ce0a69719d6d78dc061fc45f3ba62b",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "609 to 614 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "13f421a161d666bc26bf3beeb5df3f2669b0381b3a641806b5f983b9208e63b2",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 540,
@@ -27168,6 +27193,12 @@
         "sha256": "5dbf684ba037410a5ea4303c83e8a750b6965a71a6039fde510e3b5a02e564db",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 609,
+        "sha256": "787a149da38d3d23f09baf5dc485eb8652ce0a69719d6d78dc061fc45f3ba62b",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "lib/mapping/CMap.h::CMap::void serialize(Handler &h)#1": {
@@ -27178,18 +27209,18 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "a2265bc376471baf7a93d058b8758d361027594e32140e7cf49b6e630a0273f9"
       },
-      "deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: consolidate captured-map save-profile preflight in CommandAuthorityAdmission using immutable map/settings/hero references; retain prefix-refusal and unchanged map stream comparisons.",
       "kind": "exception",
-      "lines": 180,
+      "lines": 182,
       "neutral_predecessor_review": "IR-SERIALIZATION-FOUNDATION-19-FINAL-EXACT-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-LEADERSHIP-1159-INDEPENDENT-20261113-V1-UNITS",
-      "rationale": "Registers town-development and Foundry validation around the existing map fields. Domain validation remains in the settings and administration owners.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "b354d3bb2f0acb64b76c6d0badc36aa2f50ba21b971c90f0fc2de8b171c5b1d4",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "180 to 182 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "c0694cb521ba850b0182d4700d720e00edbe0c253690b3be223e79caffa2623b",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 149,
@@ -27207,6 +27238,12 @@
         "sha256": "f15bf725c2cc1fc2a7bb326357c1fed4763eb82a8f51bd87f47bc1752b142d56",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 180,
+        "sha256": "b354d3bb2f0acb64b76c6d0badc36aa2f50ba21b971c90f0fc2de8b171c5b1d4",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "lib/mapping/CMapOperation.cpp": {
@@ -28307,13 +28344,13 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 745,
-      "sha256": "df5cc6f1383aa0a5c0d85e39bcd336ab07c2852052a6dca035d7ef241c50f882",
+      "lines": 748,
+      "sha256": "5668777e94b914fab96a2f3ffacbd768dd34b908203ccc9a9709bd2b731b0aff",
       "kind": "exception",
-      "review": "IR-CARAVANS-OPTION-20261207",
-      "rationale": "742 to 745 physical lines. One append-only save format for the Caravans option request and its ordering static_assert.",
-      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
-      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "rationale": "745 to 748 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "previous_review": "IR-CARAVANS-OPTION-20261207",
+      "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
@@ -28347,7 +28384,13 @@
         "sha256": "08012ed9dd067f5315389ab307b48bb2d2fca068bc83c51367200eed862abce9",
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
       },
-      "owner": "gameplay_engineer"
+      "owner": "gameplay_engineer",
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 745,
+        "sha256": "df5cc6f1383aa0a5c0d85e39bcd336ab07c2852052a6dca035d7ef241c50f882",
+        "review": "IR-CARAVANS-OPTION-20261207"
+      }
     },
     "lib/serializer/JsonSerializeFormat.h": {
       "kind": "legacy",
@@ -28366,16 +28409,16 @@
         "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
         "sha256": "2c4432454aeff417962ba783ffb63b15ff80cf27fe54bc4e6be21e8ccb7978ac"
       },
-      "deferral": "Engine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
+      "deferral": "Engine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 317,
+      "lines": 318,
       "owner": "Engine engineer",
-      "previous_review": "CLAUDE-STALEMATE-20261201",
-      "rationale": "Exact 315 to 317 physical lines. One header and appended packet IDs326/327 preserve prior identities; mechanical packet registry only. No future growth allowance; inherited deferrals remain binding.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "8f290f74c10dbb74a9fe5ed59c11cb4505f73d1672b7e19c4e16c973ec0ed941",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "rationale": "317 to 318 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "89f12a5e5b6ce76891415eea3843ef423f9a694a833a83938093fbf3c7477f78",
       "inherited_deferral": "Keep the mechanical numeric registration table stable; never reuse retired slots in this change, and verify current serialization/type registration with final composed engine. Current exact Command/Authority scope: Engine: extract the append-only Command registration subgroup behind a typed template helper preserving exact IDs/order; require no duplicate IDs and current/historical codec checks before any later registry growth.",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
@@ -28389,6 +28432,12 @@
         "lines": 315,
         "sha256": "599cd163222bf526b57e1bc06b823dd766c6b195e58b8301b80640071e9ff991",
         "review": "IR-GOVERNOR-BETA13-POC-STRUCTURE-20261203-V2"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 317,
+        "sha256": "8f290f74c10dbb74a9fe5ed59c11cb4505f73d1672b7e19c4e16c973ec0ed941",
+        "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
       }
     },
     "lib/spells/BattleSpellMechanics.cpp": {
@@ -29250,17 +29299,17 @@
         "review_status": "INDEPENDENT_BOUNDED_EXACT_SOURCE_STRUCTURE_REVIEWED",
         "sha256": "2684efa10fa6f0390c42bcc9aa1e2040e3ee8220667acd63da588ab4fb07be39"
       },
-      "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
+      "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before further substantive query/progression growth keep admission, single-card draw and ordinary progression in focused owners; preserve owner/top/stale/index/once/RNG rejection atomicity, normal queue/mastery choices, raw XP offset, native caps and specialty growth. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 5494,
+      "lines": 5496,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "rationale": "Garrison stack primitives (insert, erase, count change, add, move, swap) are extracted to server/StackPrimitives.cpp; the remaining Hard hooks are one admission call per published bulk/type/recruitment pack and delegations to server/HardLeadershipGate.",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "review_scope": "Independent review of exact source size and responsibilities.",
+      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "rationale": "5494 to 5496 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "3a9c85d873fdfa1c420ef5d730fe50f6cd5117d011ee95c345b4f00ca8c4b08c",
+      "sha256": "641866ed426cdd32f16f76dfe636dc7b0adda236496ec93b0bb1d459798fd324",
       "inherited_rampart_deferral": "Extend the focused progression owner before further routing. Before substantive handler growth, extract the next lifecycle command group with removed/covered/transferred query, callback suppression and conservation coverage; exact6058 only. Prior stricter obligations remain in inherited_deferral, where present.",
       "prior_review": "CLAUDE-RAMPART-0932",
       "assert_sweep_note": "One line: a Quick Study copy has no own source to charge, so the charge lookup returns before its canCastThisSpell assert. Same line count; release behaviour unchanged.",
@@ -29281,18 +29330,31 @@
         "sha256": "8ad9948a7d3b8bec6ed00d48d9def2454ac48570f37b98fd2bd1b9f4924c5be2",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      },
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 5494,
+        "sha256": "3a9c85d873fdfa1c420ef5d730fe50f6cd5117d011ee95c345b4f00ca8c4b08c",
+        "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
       }
     },
     "server/CGameHandler.cpp::bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, bool force)#1": {
-      "kind": "review",
-      "lines": 145,
+      "kind": "exception",
+      "lines": 146,
       "owner": "engine_engineer",
-      "previous_review": "IR-RECRUITMENT-GROWTH-ENGINE-V2-20261028",
-      "rationale": "Checks an authored Grail construction level before artifact removal and keeps forced building independent of ordinary admission. Grail possession and removal retain their order.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
-      "sha256": "a99a061c57d6a027deb857b7bd28bc2481aff77ea18b4a72d41ab008cebd4b72"
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "145 to 146 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "d76e8b3fcba5e9690de7afffbf0093dc09c121c3305abb315fc55437e9a7267c",
+      "nine_projects_predecessor": {
+        "kind": "review",
+        "lines": 145,
+        "sha256": "a99a061c57d6a027deb857b7bd28bc2481aff77ea18b4a72d41ab008cebd4b72",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
+      },
+      "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance."
     },
     "server/CGameHandler.cpp::bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destArmy, SlotID srcSlot)#1": {
       "deferral": "Before further substantive expansion, extract the next touched coherent responsibility into a focused owner while preserving authority, packet/RNG order, lifetime and historical wire behavior. This exact mechanical or bounded routing proposal grants no future growth allowance.",
@@ -29390,17 +29452,23 @@
         "review": "source-size-legacy-freeze-cf2e62f9-v1",
         "sha256": "05e4dad713eef2f67f38552ce6b8d3ab7b4698d3d4bddc5c5cdf244eb5eddffe"
       },
-      "deferral": "Engine/gameplay engineer: retain pure conversion planning in SkeletonTransformer; if this executor expands, factor typed output-packet preparation from final publication without changing positive-output-before-erase order. Preserve invalid-slot/no-partial-state and last-stack controls.82 lines is an ordinary trigger, not a ceiling violation.",
+      "deferral": "Engine/gameplay engineer: retain pure conversion planning in SkeletonTransformer; if this executor expands, factor typed output-packet preparation from final publication without changing positive-output-before-erase order. Preserve invalid-slot/no-partial-state and last-stack controls.82 lines is an ordinary trigger, not a ceiling violation.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 89,
+      "lines": 90,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "rationale": "One final-army Hard check through hardLeadershipGate::admitConversion before the first change.",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "rationale": "89 to 90 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "review_category": "ordinary-function-review",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "4a05f367768f78809f95283aaccd645142697929e30daf0647d9413b7e5a40fc"
+      "sha256": "4735cac117a42e1bd96acc0a28c8818454aaecf95f9eb615da7cd730169db054",
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 89,
+        "sha256": "4a05f367768f78809f95283aaccd645142697929e30daf0647d9413b7e5a40fc",
+        "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
+      }
     },
     "server/CGameHandler.cpp::std::function<void()> CGameHandler::prepareChargeBasedSpellCompletion(const ObjectInstanceID & heroObjectID, const SpellID & spellID)#1": {
       "deferral": "Next substantive source-completion expansion should extract the selected charged-source completion receipt with explicit hero/artifact/spell/cost IDs, re-resolve after effects and preserve permanent/reusable priority, charge amount and exactly-once debit; retain source-consumption native regression.",
@@ -31387,20 +31455,28 @@
     "AI/Nullkiller2/GovernorProjectAI.cpp::NK2AI::std::vector<GovernorProjectDecision> planGovernorProjects(const Nullkiller & ai, ResourceSet budget, GovernorAdministrationStats & stats)#1": {
       "owner": "ai_engineer",
       "governor_beta14_predecessor": {},
-      "lines": 103,
-      "sha256": "3fcc7b639aabdac4eb4b4603b314f4ef0b28e978e028eea0dcd29968c75d7dbe",
-      "kind": "review",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "rationale": "Extract deterministic owned-holding collection from the planner. Foundry joins the existing quote and value path only on eligible rules. Holding caps, tie ordering and budget reservation retain their existing policy.",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "lines": 104,
+      "sha256": "4ec474f217800069366c2500e5e38698b4b8f278356ff7c0374940cdc20e2d09",
+      "kind": "exception",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "rationale": "103 to 104 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "publication_predecessor": {
         "lines": 84,
         "sha256": "d0bb9d8673bae568415ed392b465229789cf31fc1ace4dc535835cf29eeda229",
         "kind": "review",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
       },
-      "deferral": "AI engineer: before further planner expansion, extract owned-holdings grouping and candidate-family enumeration with explicit visible-state inputs; retain one enumeration, candidate caps, stable ties, shared quote/value, reserved budget and legal same-claim recruitment."
+      "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
+      "nine_projects_predecessor": {
+        "kind": "review",
+        "lines": 103,
+        "sha256": "3fcc7b639aabdac4eb4b4603b314f4ef0b28e978e028eea0dcd29968c75d7dbe",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
+      },
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "inherited_deferral": "AI engineer: before further planner expansion, extract owned-holdings grouping and candidate-family enumeration with explicit visible-state inputs; retain one enumeration, candidate caps, stable ties, shared quote/value, reserved budget and legal same-claim recruitment."
     },
     "client/windows/wiki/WikiHeroContent.cpp::static void appendStartingWarMachines(std::vector<std::shared_ptr<CIntObject>> & widgets, const HeroStartingPreview & starting, int W, int & curY, bool blueStyle, const WikiHeroNavigateCallback & navigateCallback, const Rect & clipRect)#1": {
       "lines": 85,
@@ -31413,11 +31489,21 @@
     },
     "lib/GameSettings.cpp": {
       "lines": 508,
-      "sha256": "ea1c04d0d26a582593657c2bbedcd190167a0fa1dc0df8af9fe14a034bf948f3",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "kind": "review",
-      "rationale": "Registers and validates the captured town-development policy through existing settings admission.",
-      "review_scope": "Independent review of exact source size and responsibilities."
+      "sha256": "be6d2787ea62bf5021099be8a0e0b1d8217c975fadae6849f7d5558660c578a4",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "kind": "exception",
+      "rationale": "508 to 508 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "nine_projects_predecessor": {
+        "kind": "review",
+        "lines": 508,
+        "sha256": "ea1c04d0d26a582593657c2bbedcd190167a0fa1dc0df8af9fe14a034bf948f3",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
+      },
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
+      "owner": "Gameplay engineer"
     },
     "lib/mapping/MapObjectOptionsJson.cpp::void CGTownInstance::serializeJsonBuildings(JsonSerializeFormat & handler)#1": {
       "lines": 88,
@@ -31501,6 +31587,54 @@
       "rationale": "None to 205 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
       "kind": "exception",
       "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
+    },
+    "lib/mapObjects/SkeletonTransformer.cpp::newHorizonsSkeletonTransformer::Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> selectedSlots, std::optional<int> percent, int64_t losslessAllowance = 0)#1": {
+      "completed_p_predecessor": {
+        "kind": "legacy",
+        "lines": 138,
+        "review": "source-size-legacy-freeze-cf2e62f9-v1",
+        "sha256": "00204d7bcdfcfaa0a02f9b55f8232da6b32215a9aebe2ccaf2a74110f50a8354"
+      },
+      "deferral": "Gameplay engineer: any further output-distribution expansion should extract the pure Skeleton output placement stage from HP accounting, returning a complete Plan with the same ordering/status codes. Retain preview/server equality and rejection atomicity; do not cross150 without renewed decomposition review.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
+      "kind": "exception",
+      "lines": 139,
+      "owner": "engine_engineer",
+      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "rationale": "140 to 139 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_category": "ordinary-function-review",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "100a277877b78edb063f93143b89a622bf4e222f476d489db95d3c23dedc2f2c",
+      "renamed_from": "lib/mapObjects/SkeletonTransformer.cpp::newHorizonsSkeletonTransformer::Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> selectedSlots, std::optional<int> percent)#1",
+      "nine_projects_predecessor": {
+        "kind": "exception",
+        "lines": 140,
+        "sha256": "7ae269d7dfed7cca40014bb27456c1161345d2f2b2c9c477a5cb2f30132c063a",
+        "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
+      }
+    },
+    "client/windows/GovernorProjectEffects.cpp::governorProjectUI::std::string shortProjectEffect(newHorizonsGovernors::ProjectType type, const newHorizonsGovernors::ProjectQuote & quote, const CGObjectInstance * target)#1": {
+      "lines": 81,
+      "sha256": "f6425e7be43c0e7ed00ad9762a0fa143e558cb747230eb8c774ef3e829beea1e",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "80 to 81 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
+      "kind": "exception",
+      "owner": "Gameplay engineer"
+    },
+    "lib/bonuses/OwnedBonusCaptureCodec.cpp::OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVersion epoch, const newHorizonsHeroes::SpecialtySerializationContext & capabilities)#1": {
+      "lines": 81,
+      "sha256": "4210b3f59cb7c45570e139a2b5d0ec1166e31d5d48ded23bc654bc5e1b6dca43",
+      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "80 to 81 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
+      "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
+      "kind": "exception",
+      "owner": "Gameplay engineer"
     }
   }
 }

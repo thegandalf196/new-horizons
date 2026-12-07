@@ -348,6 +348,7 @@ public:
 	void validateCrisisCommandSerialization(bool supported) const;
 	void validateGovernorResearchSerialization(bool supported) const;
 	void validateGovernorJurisdictionSerialization(bool supported) const;
+	void validateGovernorExpansionSerialization(bool supported) const;
 	void validateGovernorProjectTracksSerialization(bool supported) const;
 	void validateGovernorFoundrySerialization(bool supported) const;
 	void validateTownDevelopmentSerialization(bool supported) const;
@@ -364,6 +365,7 @@ public:
 		{
 			validateTownDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
+			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 			validateGovernorResearchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));

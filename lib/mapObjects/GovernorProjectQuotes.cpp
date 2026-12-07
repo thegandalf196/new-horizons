@@ -3,6 +3,7 @@
 #include "GovernorProjectQuotes.h"
 #include "GovernorFoundry.h"
 #include "GovernorProjectBalance.h"
+#include "GovernorProjectExpansion.h"
 #include "GovernorProjectRanks.h"
 #include "GovernorResearch.h"
 #include "GovernorTerrainEconomy.h"
@@ -164,6 +165,7 @@ std::optional<ProjectQuote> townProjectQuote(const CGTownInstance & town, Projec
 		if(canWorkOnProject(town))
 			quote.cost[GameResID::ORE] = std::max(0, quote.cost[GameResID::ORE]
 				- quarryConstructionOreDiscount(town, currentLevel(town, ProjectType::STONE_QUARRY)));
+		quote.cost = applyForestryConstructionDiscount(town, quote.cost);
 		quote.fortificationHpIncrease = detail::balance(*town.cb, "fortHpPerGrade", 50);
 	}
 	else if(type == ProjectType::SPELL_RESEARCH)

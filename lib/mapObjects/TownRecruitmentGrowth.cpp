@@ -6,6 +6,7 @@
 #include "GovernorResearch.h"
 #include "GovernorFactionProjects.h"
 #include "GovernorLandUse.h"
+#include "GovernorProjectExpansion.h"
 #include "IOwnableObject.h"
 #include "NewHorizonsRecruitmentGrowth.h"
 #include "TownSpecialization.h"
@@ -60,6 +61,8 @@ void addSettlementGrowth(GrowthInfo & growth, const CGTownInstance & town, int l
 
 	if(const int projectGrowth = newHorizonsGovernors::factionCreatureGrowthBonus(town, creature))
 		growth.entries.emplace_back(projectGrowth, "\nGovernor building project +" + std::to_string(projectGrowth));
+	if(const int fishery = newHorizonsGovernors::fisheryCreatureGrowth(town, creature))
+		growth.entries.emplace_back(fishery, "\nFishery +" + std::to_string(fishery));
 	if(const int salted = newHorizonsGovernors::saltedGroundGrowth(town, creature))
 		growth.entries.emplace_back(salted, "\nSalted Ground +" + std::to_string(salted));
 

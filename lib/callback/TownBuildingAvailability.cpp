@@ -11,6 +11,7 @@
 #include "../entities/faction/CTownHandler.h"
 #include "../gameState/CGameState.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/GovernorProjectExpansion.h"
 #include "../mapObjects/NewHorizonsEstatesPolicy.h"
 #include "../mapObjects/TownDevelopment.h"
 #include "../mapping/CMap.h"
@@ -77,7 +78,7 @@ EBuildingState CGameInfoCallback::canBuildStructure( const CGTownInstance *t, Bu
 	if(!newHorizonsTowns::meetsConstructionLevel(*t, *t->getTown()->buildings.at(ID)))
 		return EBuildingState::TOWN_LEVEL_REQUIRED;
 
-	if(t->built >= getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP))
+	if(t->built >= newHorizonsGovernors::dailyBuildingOrderCap(*t))
 		return EBuildingState::CANT_BUILD_TODAY; //building limit
 
 	//checking resources

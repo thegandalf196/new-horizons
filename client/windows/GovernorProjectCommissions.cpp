@@ -4,6 +4,7 @@
 #include "GovernorProjectPicker.h"
 #include "GovernorProjectEffects.h"
 #include "../../lib/mapObjects/GovernorFactionProjects.h"
+#include "../../lib/mapObjects/GovernorProjectExpansion.h"
 #include "InfoWindows.h"
 #include "../CPlayerInterface.h"
 #include "../GameInstance.h"
@@ -84,7 +85,7 @@ std::string targetDescription(ProjectType type, int level, int guardQuota)
 {
 	if(type == ProjectType::JURISDICTION)
 		return "Expansion step " + romanStep(level - 1);
-	if(type == ProjectType::SPELL_RESEARCH)
+	if(spellProjectType(type))
 		return "Spell level " + std::to_string(level);
 	if(type == ProjectType::MINE_GUARDS)
 		return guardQuota > 0 ? "Protected Rogue quota: " + std::to_string(guardQuota) : "Replenish protected mine guards";
@@ -103,6 +104,7 @@ std::string projectRankBadge(ProjectType type, int level)
 	{
 		case ProjectType::NONE:
 		case ProjectType::SPELL_RESEARCH:
+		case ProjectType::SCRIPTORIUM:
 		case ProjectType::MINE_GUARDS:
 		case ProjectType::SALT_THE_EARTH:
 		case ProjectType::LAND_RECLAMATION:
@@ -135,6 +137,7 @@ ProjectPickerEntry choicePickerEntry(const Choice & choice, const ProjectQuote &
 				entry.detail = object->getObjectName().toString(&GAME->translator());
 			break;
 		case ProjectType::SPELL_RESEARCH:
+		case ProjectType::SCRIPTORIUM:
 			entry.title = choice.spell.toSpell()->getNameTranslated();
 			entry.detail = targetDescription(choice.type, quote.targetLevel);
 			break;
@@ -247,7 +250,8 @@ std::vector<Choice> categoryChoices(const CGTownInstance & town, ProjectCategory
 					choices.push_back({listing.type, holding->id});
 				break;
 			case ProjectTarget::SPELL:
-				for(const auto spell : newHorizonsGovernors::candidates(town))
+				for(const auto spell : listing.type == ProjectType::SCRIPTORIUM
+					? newHorizonsGovernors::scriptoriumCandidates(town) : newHorizonsGovernors::candidates(town))
 					choices.push_back({listing.type, town.id, spell});
 				break;
 		}
@@ -349,6 +353,14 @@ std::string projectName(const newHorizonsGovernors::ProjectState & project)
 		case ProjectType::CAPTAINS_QUARTERS: return "Captain's Quarters";
 		case ProjectType::CHANGE_POND_FOCUS: return "Direct the Mystic Pond";
 		case ProjectType::CHANGE_LIBRARY_FOCUS: return "Refocus the Observatory";
+		case ProjectType::TAX_REFORM: return "Tax Reform";
+		case ProjectType::PUBLIC_WORKS: return "Public Works";
+		case ProjectType::COMMODITY_EXCHANGE: return "Commodity Exchange";
+		case ProjectType::FORESTRY: return "Forestry";
+		case ProjectType::ARMORY_DRILLS: return "Armory Drills";
+		case ProjectType::SCRIPTORIUM:
+			return project.spell.hasValue() ? "Copy " + project.spell.toSpell()->getNameTranslated() : "Scriptorium";
+		case ProjectType::OSSUARY_RITES: return "Ossuary Rites";
 		default: return "No project";
 	}
 }

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "GovernorProjectService.h"
 #include "GovernorFactionProjectService.h"
+#include "GovernorExpansionService.h"
 #include "CGameHandler.h"
 #include "CartStoresTransactions.h"
 #include "../lib/CPlayerState.h"
@@ -68,6 +69,7 @@ void settleGovernorDawn(CGameHandler & handler, const std::vector<ServiceSnapsho
 			|| newHorizonsEstates::townSteward(*town) != hero)
 			continue;
 		cartStoresTransactions::refillFromFoundry(handler, *town);
+		drillResidentsAtDawn(handler, *town);
 		GovernorProjectChanged update;
 		update.town = snapshot.town;
 		update.owner = snapshot.owner;
@@ -80,7 +82,7 @@ void settleGovernorDawn(CGameHandler & handler, const std::vector<ServiceSnapsho
 			const bool paused = eligible && mineGuardProjectPaused(*town, snapshot.project);
 			update.workAward = eligible && !paused ? snapshot.work : 0;
 			const int64_t remaining = snapshot.project.requiredWork - snapshot.project.completedWork;
-			const bool alreadyTaught = snapshot.project.type == ProjectType::SPELL_RESEARCH
+			const bool alreadyTaught = spellProjectType(snapshot.project.type)
 				&& canCompleteResearch(*town, snapshot.project.spell) && !eligibleResearchSpell(*town, snapshot.project.spell);
 			update.completed = eligible && !paused && (update.workAward >= remaining || alreadyTaught);
 			if(!eligible || update.completed)
@@ -94,7 +96,7 @@ void settleGovernorDawn(CGameHandler & handler, const std::vector<ServiceSnapsho
 				snapshot.day, snapshot.owner.getNum(), static_cast<int>(snapshot.project.type), snapshot.town.getNum(), snapshot.project.target.getNum());
 		if(update.completed)
 			completeFactionProject(handler, *town, snapshot.project);
-		if(update.completed && snapshot.project.type == ProjectType::SPELL_RESEARCH)
+		if(update.completed && spellProjectType(snapshot.project.type))
 		{
 			if(const auto * resident = town->getVisitingHero())
 				handler.giveGovernorResearchSpells(town, resident);

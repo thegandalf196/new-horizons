@@ -11,6 +11,8 @@
 #include "../mapObjects/GovernorResearch.h"
 #include "../mapObjects/GovernorProjectRanks.h"
 #include "../mapObjects/GovernorLandUse.h"
+#include "../mapObjects/GovernorFoundry.h"
+#include "../mapObjects/GovernorProjectExpansion.h"
 #include "../mapping/CMap.h"
 
 namespace
@@ -64,7 +66,7 @@ void validateService(const CGTownInstance & town, const GovernorProjectChanged &
 	}
 
 	const auto remaining = pack.before.requiredWork - pack.before.completedWork;
-	const bool taughtElsewhere = pack.before.type == ProjectType::SPELL_RESEARCH
+	const bool taughtElsewhere = spellProjectType(pack.before.type)
 		&& !eligibleResearchSpell(town, pack.before.spell);
 	if(pack.workAward >= remaining || taughtElsewhere)
 	{
@@ -112,6 +114,7 @@ void applyCompletion(CMap & map, CGTownInstance & town, const ProjectState & pro
 				throw std::runtime_error("Invalid Governor jurisdiction expansion");
 			return;
 		case ProjectType::SPELL_RESEARCH:
+		case ProjectType::SCRIPTORIUM:
 			town.governorResearch.completed.insert(project.spell);
 			return;
 		case ProjectType::MINE_GUARDS:
@@ -162,4 +165,13 @@ void GameStatePackVisitor::visitGovernorProjectChanged(GovernorProjectChanged & 
 	if(serving)
 		map.storeGovernorServiceDay(pack.town, pack.serviceDayAfter);
 	resources -= pack.cost;
+}
+
+void GameStatePackVisitor::visitGovernorAllowanceSpent(GovernorAllowanceSpent & pack)
+{
+	const auto * town = gs.getTown(pack.town);
+	if(!town || !town->getOwner().isValidPlayer() || !projectExpansionEnabled(*town->cb)
+		|| !weeklyAllowanceType(pack.type) || pack.week != foundryWeek(gs.getCalendar()))
+		throw std::runtime_error("Governor allowance use requires an owned town in the current week");
+	gs.getMap().spendGovernorWeeklyAllowance(pack.type, pack.town, pack.week, pack.amount);
 }

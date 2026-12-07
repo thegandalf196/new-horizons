@@ -46,8 +46,35 @@ enum class ProjectType : int8_t
 	RECLAMATION_PROGRAM,
 	CHANGE_POND_FOCUS,
 	CHANGE_LIBRARY_FOCUS,
-	FOUNDRY
+	FOUNDRY,
+	// Project expansion: captured by projectExpansionVersion and its save format.
+	TAX_REFORM,
+	PUBLIC_WORKS,
+	COMMODITY_EXCHANGE,
+	FORESTRY,
+	ARMORY_DRILLS,
+	SCRIPTORIUM,
+	OSSUARY_RITES,
+	LAST = OSSUARY_RITES
 };
+
+/// Types after Foundry need the project expansion save format.
+inline bool requiresProjectExpansionFormat(ProjectType type)
+{
+	return type > ProjectType::FOUNDRY;
+}
+
+/// Orders that name a spell rather than a rank.
+inline bool spellProjectType(ProjectType type)
+{
+	return type == ProjectType::SPELL_RESEARCH || type == ProjectType::SCRIPTORIUM;
+}
+
+template<typename Handler> void rejectUnsupportedProjectType(const Handler & h, ProjectType type)
+{
+	if(requiresProjectExpansionFormat(type) && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION))
+		throw std::runtime_error("This Governor project requires the project expansion save format");
+}
 
 struct ProjectTrackKey
 {
@@ -63,9 +90,12 @@ struct ProjectTrackKey
 		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
 		if(h.saving && !supportsFoundry && type == ProjectType::FOUNDRY)
 			throw std::runtime_error("Foundry rank requires the terrain project prototype save format");
+		if(h.saving)
+			rejectUnsupportedProjectType(h, type);
 		h & type;
 		if(!supportsFoundry && type == ProjectType::FOUNDRY)
 			throw std::runtime_error("Foundry rank requires the terrain project prototype save format");
+		rejectUnsupportedProjectType(h, type);
 		h & target;
 	}
 };
@@ -100,6 +130,8 @@ struct DLL_LINKAGE ProjectState
 			throw std::runtime_error("Foundry requires the terrain project prototype save format");
 		if(h.saving && !tracksSupported && requiresProjectTracksFormat())
 			throw std::runtime_error("Governor project requires the five-rank project format");
+		if(h.saving)
+			rejectUnsupportedProjectType(h, type);
 		const auto fields = [&h](ProjectState & state)
 		{
 			h & state.type;
@@ -127,6 +159,7 @@ struct DLL_LINKAGE ProjectState
 			fields(candidate);
 			if(!supportsFoundry && candidate.type == ProjectType::FOUNDRY)
 				throw std::runtime_error("Foundry requires the terrain project prototype save format");
+			rejectUnsupportedProjectType(h, candidate.type);
 			candidate.validate();
 			*this = std::move(candidate);
 		}

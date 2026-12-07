@@ -281,16 +281,16 @@ void GameSettings::validateCombatScalarSerialization(bool finalLuckSupported, bo
 void GameSettings::validateLegacyTownDevelopmentSerialization() const
 {
 	const auto overrides = getAllOverrides();
-	validateGovernorOverrides(overrides, true, true, false, true);
+	validateGovernorOverrides(overrides, true, true, false, true, false);
 	newHorizonsTowns::validateSpecializationOverrides(overrides, false);
 	newHorizonsTowns::validateTownConstructionOverrides(overrides, false);
 }
 
-void GameSettings::validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported, bool developmentExperienceSupported, bool terrainProvisioningSupported)
+void GameSettings::validateGovernorOverrides(const JsonNode & input, bool supported, bool tracksSupported, bool developmentExperienceSupported, bool terrainProvisioningSupported, bool expansionSupported)
 {
 	const auto & towns = input["towns"];
 	if(towns.isStruct() && towns.Struct().contains("governorRules"))
-		governors::validateRules(towns["governorRules"], supported, tracksSupported, developmentExperienceSupported, terrainProvisioningSupported);
+		governors::validateRules(towns["governorRules"], supported, tracksSupported, developmentExperienceSupported, terrainProvisioningSupported, expansionSupported);
 	if(!towns.isStruct() || !towns.Struct().contains("governors"))
 		return;
 	const auto & value = towns["governors"];

@@ -369,6 +369,10 @@ set(vcmiclientcommon_SRCS
 	windows/GovernorProjectCatalog.cpp
 	windows/GovernorProjectEffects.cpp
 	windows/GovernorProjectEffects.h
+	windows/GovernorExpansionEffects.cpp
+	windows/GovernorExpansionEffects.h
+	windows/OssuaryRitesPreview.cpp
+	windows/OssuaryRitesPreview.h
 	windows/GovernorProjectFocusUI.cpp
 	windows/TownBuildingPresentation.cpp
 	windows/TownBuildingPresentation.h

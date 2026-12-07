@@ -38,7 +38,7 @@
     "force-lance-provisional-effects": 7,
     "ghost-creature-animation": 1,
     "ghost-creature-portraits": 2,
-    "governor-project-icons": 43,
+    "governor-project-icons": 49,
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
     "hero-specialty-icons": 256,
@@ -236,6 +236,16 @@
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-arcane-reservoir.png"
     },
     {
+      "approval": "Selected for provisional governor project expansion playtest; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export (handoff proposal portrait)",
+      "resource": "DATA/GovernorProjectIcons/project-armory-drills.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "94749a638c17283e350c89b89775003047c09dcc99a43f350773a7f419058906",
+      "size": 6443,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-armory-drills.png"
+    },
+    {
       "approval": "Selected for local governor menu development; provisional art",
       "family": "governor-project-icons",
       "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
@@ -276,6 +286,16 @@
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-cisterns.png"
     },
     {
+      "approval": "Selected for provisional governor project expansion playtest; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export (handoff proposal portrait)",
+      "resource": "DATA/GovernorProjectIcons/project-commodity-exchange.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "af88caba5612426df5490a18dad3033ae140045777898461cf2440633136c6ed",
+      "size": 6116,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-commodity-exchange.png"
+    },
+    {
       "approval": "Selected for local governor menu development; provisional art",
       "family": "governor-project-icons",
       "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
@@ -314,6 +334,16 @@
       "sha256": "720cd9284be8e804896693844ab788f96ea4a731e6717fbcbfa3c07641a96820",
       "size": 6569,
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-fishery.png"
+    },
+    {
+      "approval": "Selected for provisional governor project expansion playtest; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export (handoff proposal portrait)",
+      "resource": "DATA/GovernorProjectIcons/project-forestry.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "6c69990f8e84e97defc615ea37195e57d8e15fc7f8b7b502e2aa307cecb88099",
+      "size": 6591,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-forestry.png"
     },
     {
       "approval": "Selected for local governor menu development; provisional art",
@@ -436,6 +466,16 @@
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-pastures.png"
     },
     {
+      "approval": "Selected for provisional governor project expansion playtest; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export (handoff proposal portrait)",
+      "resource": "DATA/GovernorProjectIcons/project-public-works.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "4185db7ffcc692ce5066158ed3fb339c493402b1398b1a65a604c4d08cc65136",
+      "size": 6610,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-public-works.png"
+    },
+    {
       "approval": "Selected for local governor menu development; provisional art",
       "family": "governor-project-icons",
       "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
@@ -486,6 +526,16 @@
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-salting-program.png"
     },
     {
+      "approval": "Selected for provisional governor project expansion playtest; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export (handoff proposal portrait)",
+      "resource": "DATA/GovernorProjectIcons/project-scriptorium.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "07839bc0070fc66f517e534559cf694a0cf3011243c9a6d8d305a23b93f5b9c9",
+      "size": 6473,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-scriptorium.png"
+    },
+    {
       "approval": "Selected for local governor menu development; provisional art",
       "family": "governor-project-icons",
       "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export",
@@ -524,6 +574,16 @@
       "sha256": "e106cfc95a14a1f3fcfba1c7c76eeccd6f1dbcb28b9edabe1e69a45858397f99",
       "size": 6233,
       "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-stormclouds.png"
+    },
+    {
+      "approval": "Selected for provisional governor project expansion playtest; provisional art",
+      "family": "governor-project-icons",
+      "origin": "Original ImageGen medieval miniature atlas; square crop and bicubic RGBA export (handoff proposal portrait)",
+      "resource": "DATA/GovernorProjectIcons/project-tax-reform.png",
+      "selection": "Governor category and commission selector at native 44x44",
+      "sha256": "333796970491088f2534ed7d7d74cf19e631d7b2e3b7e71eb1e4697e870daa73",
+      "size": 6403,
+      "source": "Mods/new-horizons/Images/GovernorProjectIcons/project-tax-reform.png"
     },
     {
       "approval": "Selected for local governor menu development; provisional art",

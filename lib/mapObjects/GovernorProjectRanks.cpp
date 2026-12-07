@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "GovernorProjectRanks.h"
 #include "GovernorProjectBalance.h"
+#include "GovernorProjectExpansion.h"
 #include "CGTownInstance.h"
 #include "MiscObjects.h"
 #include "../IGameSettings.h"
@@ -20,7 +21,7 @@ bool projectTracksEnabled(const IGameInfoCallback & callback)
 
 bool independentProjectTrack(ProjectType type)
 {
-	return type == ProjectType::FOUNDRY || (type >= ProjectType::RESEARCH_PROGRAM && type <= ProjectType::RECLAMATION_PROGRAM
+	return type == ProjectType::FOUNDRY || expansionTrackType(type) || (type >= ProjectType::RESEARCH_PROGRAM && type <= ProjectType::RECLAMATION_PROGRAM
 		&& type != ProjectType::SALT_THE_EARTH && type != ProjectType::LAND_RECLAMATION);
 }
 
@@ -42,6 +43,8 @@ int maximumLevel(const CGTownInstance & town, ProjectType type)
 		return projectTracksEnabled(*town.cb) ? 5 : 3;
 	if(type == ProjectType::MINE || type == ProjectType::DWELLING || type == ProjectType::FORTIFICATIONS)
 		return projectTracksEnabled(*town.cb) ? 4 : 2;
+	if(expansionTrackType(type))
+		return expansionMaximumRank(*town.cb, type);
 	return projectTracksEnabled(*town.cb) && independentProjectTrack(type) ? 5 : 0;
 }
 

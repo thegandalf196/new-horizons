@@ -36,6 +36,7 @@ void validateGovernorMapHeader(const JsonNode & header, int version)
 			throw std::runtime_error("Authored Governor rules require an explicit Governors selection in map format version 7 or later");
 		governors::validateRules(header["newHorizonsGovernorRules"], true, version >= governorTracksMapVersion,
 			version >= CMapFormatJson::VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS,
+			version >= CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES,
 			version >= CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES);
 	}
 	if(hasGovernors && header["newHorizonsGovernors"].Bool()

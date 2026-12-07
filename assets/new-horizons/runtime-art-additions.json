@@ -22758,6 +22758,33 @@
         "height": 44
       },
       "approval": "Selected for local governor menu development; provisional art"
+    },
+    {
+      "baselineArchiveSha256": "fd24f62acfdc09624c974930afb29454213b7e283df6d736a89bb1f330c192b9",
+      "baselineManifestSha256": "a8954c80dec7ab4ea50d69ca5103eadd9cb8237d0271db76c27c0af2042b70f6",
+      "baselineEntriesSha256": "dbe9a4d940d4df8aadd6f4a7782ed4492f1326bf65bd60beab68d528886242bc",
+      "baselineHeaderSha256": "610876046dfb44f8c42ebcefd36392cd3dbc8afb1cc4372ba5b5af9d3281eaab",
+      "baselineCount": 6947,
+      "entryCount": 6953,
+      "newArchiveSha256": "aeeb047f8869c93b3f9abcb2f21d55adef7def2eeb4e47ed814f9c018c08a894",
+      "resources": [
+        "DATA/GovernorProjectIcons/project-armory-drills.png",
+        "DATA/GovernorProjectIcons/project-commodity-exchange.png",
+        "DATA/GovernorProjectIcons/project-forestry.png",
+        "DATA/GovernorProjectIcons/project-public-works.png",
+        "DATA/GovernorProjectIcons/project-scriptorium.png",
+        "DATA/GovernorProjectIcons/project-tax-reform.png"
+      ],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "governorProjectMenuArtwork": {
+        "categories": 0,
+        "projects": 6,
+        "width": 44,
+        "height": 44
+      },
+      "approval": "Selected for provisional governor project expansion playtest; provisional art"
     }
   ]
 }

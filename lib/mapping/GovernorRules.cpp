@@ -4,6 +4,7 @@
 #include "../json/JsonNode.h"
 #include <algorithm>
 #include <iterator>
+#include <string_view>
 
 namespace governors
 {
@@ -66,7 +67,45 @@ const RuleShape governorRuleShapes[] = {
 	{"researchProgramWork", 5, 1, 1000000},
 	{"researchProgramGold", 5, 0, 1000000},
 	{"researchProgramBonusPercent", 5, 0, 100},
+	// Project expansion. Quote rows: gold, wood, ore per rank, base work, work per rank, maximum rank.
+	{"projectExpansionVersion", 0, 1, 1},
+	{"taxReformGoldPerRank", 0, 0, 100000},
+	{"publicWorksOrdersPerWeek", 0, 1, 7},
+	{"commodityExchangeMarkets", 0, 1, 8},
+	{"forestryTilesPerStep", 0, 1, 1000},
+	{"forestryWoodPerStep", 0, 0, 100},
+	{"fisheryTilesPerStep", 0, 1, 1000},
+	{"fisheryGrowthPerStep", 0, 0, 100},
+	{"armoryDrillsSkillPerRank", 0, 0, 100},
+	{"armoryDrillsPerWeek", 0, 1, 7},
+	{"scriptoriumGoldPerLevel", 0, 0, 1000000},
+	{"scriptoriumBaseWork", 0, 1, 1000000},
+	{"scriptoriumLevelWork", 0, 0, 1000000},
+	{"ossuaryRitesHitPointsPerRank", 0, 0, 100000},
+	{"taxReformQuote", 6, 0, 1000000},
+	{"publicWorksQuote", 6, 0, 1000000},
+	{"commodityExchangeQuote", 6, 0, 1000000},
+	{"forestryQuote", 6, 0, 1000000},
+	{"armoryDrillsQuote", 6, 0, 1000000},
+	{"ossuaryRitesQuote", 6, 0, 1000000},
+	{"fisheryQuote", 6, 0, 1000000},
 };
+
+bool expansionRule(std::string_view key)
+{
+	// Every rule from the expansion marker onwards belongs to the expansion policy.
+	const auto first = std::find_if(std::begin(governorRuleShapes), std::end(governorRuleShapes),
+		[](const RuleShape & shape) { return std::string_view(shape.key) == "projectExpansionVersion"; });
+	return std::any_of(first, std::end(governorRuleShapes), [key](const RuleShape & shape) { return key == shape.key; });
+}
+
+void validateExpansionQuote(const JsonNode & row, const std::string & key)
+{
+	// Base work and the maximum rank must allow a commission; ranks stay within the five-rank track.
+	const auto & values = row.Vector();
+	if(values.at(3).Integer() < 1 || values.at(5).Integer() < 1 || values.at(5).Integer() > 5)
+		throw std::runtime_error("Invalid Governor expansion quote: " + key);
+}
 
 void validateGovernorInteger(const JsonNode & value, const RuleShape & shape)
 {
@@ -83,8 +122,24 @@ void validateTerrainProvisioningSerialization(const JsonNode & rules, bool suppo
 		throw std::runtime_error("Terrain provisioning requires the Governor terrain prototype format");
 }
 
+void validateProjectExpansionSerialization(const JsonNode & rules, bool supported)
+{
+	if(!rules.isStruct())
+		return;
+	const bool marker = !rules["projectExpansionVersion"].isNull();
+	for(const auto & [key, value] : rules.Struct())
+	{
+		if(!expansionRule(key))
+			continue;
+		if(!supported)
+			throw std::runtime_error("Governor project expansion rules require the project expansion save format");
+		if(!marker)
+			throw std::runtime_error("Governor project expansion rules require the captured expansion policy");
+	}
+}
+
 void validateRules(const JsonNode & rules, bool supported, bool tracksSupported, bool developmentExperienceSupported,
-	bool terrainProvisioningSupported)
+	bool terrainProvisioningSupported, bool expansionSupported)
 {
 	if(!rules.isStruct())
 		throw std::runtime_error("Governor rules must be an object");
@@ -113,6 +168,9 @@ void validateRules(const JsonNode & rules, bool supported, bool tracksSupported,
 	}
 	if(!tracksSupported && newKeys)
 		throw std::runtime_error("Five-rank Governor rules require save format 1184");
+	validateProjectExpansionSerialization(rules, expansionSupported);
+	if(!rules["projectExpansionVersion"].isNull() && (!tracks || !provisioning))
+		throw std::runtime_error("Governor project expansion requires the captured track and terrain policies");
 	if(!tracks && rules["maximumExpansions"].getType() == JsonNode::JsonType::DATA_INTEGER
 		&& rules["maximumExpansions"].Integer() > 3)
 		throw std::runtime_error("Legacy Governor expansion cap exceeds three");
@@ -138,6 +196,8 @@ void validateRules(const JsonNode & rules, bool supported, bool tracksSupported,
 				throw std::runtime_error("Invalid Governor rule array: " + key);
 			for(const auto & item : value.Vector())
 				validateGovernorInteger(item, *shape);
+			if(shape->length == 6)
+				validateExpansionQuote(value, key);
 		}
 	}
 }

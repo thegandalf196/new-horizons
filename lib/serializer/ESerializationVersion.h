@@ -362,7 +362,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_GOVERNORS_OPTION = 1190, // new-game Governors on/off request
 	NEW_HORIZONS_DAYS_MARCH_OPTION = 1191, // match-wide Day's March on/off and its new-game request
 	NEW_HORIZONS_CARAVANS_OPTION = 1192, // new-game Caravans on/off request
-	CURRENT = NEW_HORIZONS_CARAVANS_OPTION,
+	NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION = 1193, // seven new Governor projects, weekly allowance receipts, growth Fishery
+	CURRENT = NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -377,6 +378,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_DAYS_MARCH_OPTION > ESerializa
 	"The Day's March option must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_CARAVANS_OPTION > ESerializationVersion::NEW_HORIZONS_DAYS_MARCH_OPTION,
 	"The Caravans option must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION > ESerializationVersion::NEW_HORIZONS_CARAVANS_OPTION,
+	"The Governor project expansion must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

@@ -14,7 +14,7 @@
 #include "../lib/pathfinder/NewHorizonsProtectedMobility.h"
 #include "../lib/pathfinder/NewHorizonsLighthouse.h"
 #include "../lib/pathfinder/NewHorizonsElusive.h"
-#include "processors/PatronessVisit.h"
+#include "GovernorExpansionService.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
 #include "CGameHandler.h"
 #include "GovernorProjectService.h"
@@ -1438,7 +1438,7 @@ void CGameHandler::heroVisitCastle(const CGTownInstance * obj, const CGHeroInsta
 			giveExperience(hero, academicExperience);
 	}
 	if(arrival)
-		newHorizonsPatroness::collectOnArrival(*this, *obj, *hero);
+		newHorizonsGovernors::serveTownArrival(*this, *obj, *hero);
 	visitCastleObjects(obj, hero);
 
 	if (obj->getVisitingHero() && obj->getGarrisonHero())
@@ -2933,6 +2933,7 @@ bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, 
 		initializeRecruitmentForBuilding(t, builtID);
 
 	//Take cost
+	newHorizonsGovernors::spendPublicWorksOrder(*this, *t, *requestedBuilding, force);
 	if(!force)
 	{
 		const PlayerColor ownerBeforePay = t->tempOwner;
@@ -4192,7 +4193,7 @@ bool CGameHandler::transformInUndead(const IMarket * market, const CGHeroInstanc
 	}
 	if(!market->allowsTrade(EMarketMode::CREATURE_UNDEAD))
 		COMPLAIN_RET("Skeleton Transformer is not available at this market!");
-	const auto projection = newHorizonsSkeletonTransformer::plan(*army, slots, gameInfo());
+	const auto projection = newHorizonsGovernors::transformerPlan(*this, *market, *army, slots);
 	if(!projection.isReady())
 		COMPLAIN_RET("Skeleton Transformer selection cannot be converted!");
 	if(projection.projectedArmy.empty() && army->needsLastStack())
@@ -4250,6 +4251,7 @@ bool CGameHandler::transformInUndead(const IMarket * market, const CGHeroInstanc
 		change->slot = slot;
 		changes.push_back(std::move(change));
 	}
+	newHorizonsGovernors::spendOssuaryAllowance(*this, *market, projection.losslessHitPoints);
 	const int marchLeft = lowestMarchLeft(*army, slots); // the skeletons keep the converted troops' march
 	// Ordinary authoritative packets still synchronize each update. Run derived
 	// victory/loss processing once, on the complete admitted transaction.

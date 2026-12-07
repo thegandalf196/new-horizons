@@ -119,6 +119,7 @@ WorkRate workRate(const CGHeroInstance & hero, ProjectType type, SpellID spell)
 			break;
 		}
 		case ProjectType::SPELL_RESEARCH:
+		case ProjectType::SCRIPTORIUM:
 			for(const auto skill : newHorizonsMagic::spellSchoolSkills(callback.getMagicRules(), spell))
 				rank = std::max(rank, static_cast<int>(hero.getSecSkillLevel(skill)));
 			attributeNumerator = 75LL * std::max(0, administrativePrimary(hero, PrimarySkill::KNOWLEDGE))
@@ -161,7 +162,7 @@ int64_t workPerDawn(const CGTownInstance & town, ProjectType type, SpellID spell
 	if(!governor)
 		return 0;
 	const auto rate = workRate(*governor, type, spell);
-	const int bonus = type == ProjectType::SPELL_RESEARCH
+	const int bonus = spellProjectType(type)
 		? researchProgramWorkBonusPercent(town) + factionResearchWorkBonusPercent(town, spell) : 0;
 	return std::min(rate.base * detail::balance(*town.cb, "rateCapPercent", 200) / 100,
 		rate.total + rate.base * bonus / 100);

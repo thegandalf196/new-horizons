@@ -56,6 +56,7 @@ public:
 	virtual void visitGovernorResearchChanged(GovernorResearchChanged & pack) {}
 	virtual void visitCommissionGovernorResearch(CommissionGovernorResearch & pack) {}
 	virtual void visitGovernorProjectChanged(GovernorProjectChanged & pack) {}
+	virtual void visitGovernorAllowanceSpent(GovernorAllowanceSpent & pack) {}
 	virtual void visitCommissionGovernorProject(CommissionGovernorProject & pack) {}
 	virtual void visitSetPrimarySkill(SetPrimarySkill & pack) {}
 	virtual void visitSetHeroExperience(SetHeroExperience & pack) {}

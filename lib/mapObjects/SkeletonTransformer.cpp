@@ -67,8 +67,16 @@ bool transformerBreaksHardLimit(const CArmedInstance & army, std::span<const Pro
 		&& !hard::evaluate(*hero, transformerSlots(before), transformerSlots(after)).accepted();
 }
 
+/// Ordinary hit points convert at the percentage; an Ossuary Rites allowance converts at full value.
+int64_t convertedHitPoints(int64_t sacrificed, int64_t lossless, int percent)
+{
+	// Divide before multiplying to keep even large valid aggregate HP safe.
+	const int64_t ordinary = sacrificed - lossless;
+	return (ordinary / 100) * percent + ((ordinary % 100) * percent) / 100 + lossless;
+}
+
 Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> selectedSlots,
-	std::optional<int> percent)
+	std::optional<int> percent, int64_t losslessAllowance = 0)
 {
 	Plan result;
 	for(const auto & [slot, stack] : army.Slots())
@@ -125,9 +133,8 @@ Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> select
 		}
 		result.sacrificedHitPoints += count * health;
 	}
-	// Divide before multiplying to keep even large valid aggregate HP safe.
-	result.convertedHitPoints = (result.sacrificedHitPoints / 100) * *percent
-		+ ((result.sacrificedHitPoints % 100) * *percent) / 100;
+	result.losslessHitPoints = std::clamp<int64_t>(losslessAllowance, 0, result.sacrificedHitPoints);
+	result.convertedHitPoints = convertedHitPoints(result.sacrificedHitPoints, result.losslessHitPoints, *percent);
 	// Output HP comes from the live creature definition, without attaching a
 	// hypothetical Skeleton stack to the hero's bonus graph.
 	const auto * skeleton = CreatureID(CreatureID::SKELETON).toCreature();
@@ -214,12 +221,13 @@ Plan plan(const CArmedInstance & army, std::span<const SlotID> selectedSlots, co
 	return planWithPercent(army, selectedSlots, newHorizonsHeroes::capabilitySkeletonTransformerHealthPercent(rules));
 }
 
-Plan plan(const CArmedInstance & army, std::span<const SlotID> selectedSlots, const IGameInfoCallback & world)
+Plan plan(const CArmedInstance & army, std::span<const SlotID> selectedSlots, const IGameInfoCallback & world,
+	int64_t losslessAllowance)
 {
 	const auto * compiled = world.getCompiledHeroCapabilityRules();
 	const auto percent = compiled ? compiled->skeletonTransformerHealthPercent()
 		: newHorizonsHeroes::capabilitySkeletonTransformerHealthPercent(world.getHeroCapabilityRules());
-	return planWithPercent(army, selectedSlots, percent);
+	return planWithPercent(army, selectedSlots, percent, losslessAllowance);
 }
 
 }

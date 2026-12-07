@@ -19,6 +19,7 @@
 #include "../../lib/IGameSettings.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/GovernorProjectExpansion.h"
 #include "../../lib/mapObjects/TownDevelopment.h"
 #include "../../lib/texts/MetaString.h"
 
@@ -48,7 +49,7 @@ std::shared_ptr<CIntObject> CTownList::CTownItem::genSelection()
 
 void CTownList::CTownItem::update()
 {
-	size_t iconIndex = town->getTown()->clientInfo.icons[town->hasFort()][town->built >= GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP)];
+	size_t iconIndex = town->getTown()->clientInfo.icons[town->hasFort()][town->built >= newHorizonsGovernors::dailyBuildingOrderCap(*town)];
 
 	picture->setFrame(iconIndex + 2);
 	redraw();

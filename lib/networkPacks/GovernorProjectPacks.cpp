@@ -12,3 +12,8 @@ void CommissionGovernorProject::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitCommissionGovernorProject(*this);
 }
+
+void GovernorAllowanceSpent::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitGovernorAllowanceSpent(*this);
+}

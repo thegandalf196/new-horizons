@@ -67,6 +67,7 @@
 #include "../../lib/mapObjects/CGMarket.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/SkeletonTransformer.h"
+#include "OssuaryRitesPreview.h"
 #include "../../lib/mapObjects/ObjectTemplate.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/gameState/CGameState.h"
@@ -843,7 +844,7 @@ void CTransformerWindow::makeDeal()
 	if(callback && army)
 	{
 		const auto preview = newHorizonsSkeletonTransformer::plan(
-			*army, selectedSlots, *callback);
+			*army, selectedSlots, *callback, ossuaryRitesPreview::allowance(*callback, market, *army));
 		if(preview.status != newHorizonsSkeletonTransformer::PlanStatus::LEGACY_RULES)
 		{
 			if(!preview.isReady())
@@ -957,8 +958,8 @@ void CTransformerWindow::updateConversionPreview()
 		return;
 
 	const auto selectedSlots = selectedSourceSlots();
-	const auto preview = newHorizonsSkeletonTransformer::plan(
-		*army, selectedSlots, *GAME->interface()->cb);
+	const auto preview = newHorizonsSkeletonTransformer::plan(*army, selectedSlots, *GAME->interface()->cb,
+		ossuaryRitesPreview::allowance(*GAME->interface()->cb, market, *army));
 	if(preview.status == newHorizonsSkeletonTransformer::PlanStatus::LEGACY_RULES)
 	{
 		helpRight->setText(LIBRARY->generaltexth->allTexts[488]);
@@ -969,7 +970,7 @@ void CTransformerWindow::updateConversionPreview()
 
 	MetaString text = MetaString::createFromTextID("new-horizons.ui.skeletonTransformer.preview");
 	text.replaceNumber(preview.skeletonCount);
-	helpRight->setText(text.toString(&GAME->translator()));
+	helpRight->setText(text.toString(&GAME->translator()) + ossuaryRitesPreview::note(preview));
 	convert->block(!preview.isReady());
 
 	const char * statusText = nullptr;

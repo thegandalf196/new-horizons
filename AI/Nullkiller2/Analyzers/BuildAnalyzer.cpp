@@ -14,6 +14,7 @@
 #include "../../../lib/entities/building/CBuilding.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/mapObjects/GovernorProjectExpansion.h"
 #include "../AIUtility.h"
 
 namespace NK2AI
@@ -63,7 +64,7 @@ void BuildAnalyzer::update()
 
 	for(const CGTownInstance * town : towns)
 	{
-		if(town->built >= aiNk->cc->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP))
+		if(town->built >= newHorizonsGovernors::dailyBuildingOrderCap(*town))
 			continue; // Not much point in trying anything - can't built in this town anymore today
 
 #if NK2AI_TRACE_LEVEL >= 1

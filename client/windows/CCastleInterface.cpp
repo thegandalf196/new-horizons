@@ -88,6 +88,7 @@
 #include "../../lib/mapObjects/CGDwelling.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/GovernorProjectExpansion.h"
 #include "../../lib/mapObjects/NewHorizonsEstates.h"
 #include "../../lib/mapObjects/TownBuildingInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -2025,7 +2026,7 @@ public:
 void CCastleInterface::recreateIcons()
 {
 	OBJECT_CONSTRUCTION;
-	size_t iconIndex = town->getTown()->clientInfo.icons[town->hasFort()][town->built >= GAME->interface()->cb->getSettings().getInteger(EGameSettings::TOWNS_BUILDINGS_PER_TURN_CAP)];
+	size_t iconIndex = town->getTown()->clientInfo.icons[town->hasFort()][town->built >= newHorizonsGovernors::dailyBuildingOrderCap(*town)];
 
 	icon->setFrame(iconIndex);
 	TResources townIncome = town->dailyIncome();

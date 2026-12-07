@@ -421,6 +421,69 @@
 							"minItems": 5,
 							"maxItems": 5
 						},
+						"projectExpansionVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+						"taxReformGoldPerRank": { "type": "integer", "minimum": 0, "maximum": 100000 },
+						"publicWorksOrdersPerWeek": { "type": "integer", "minimum": 1, "maximum": 7 },
+						"commodityExchangeMarkets": { "type": "integer", "minimum": 1, "maximum": 8 },
+						"forestryTilesPerStep": { "type": "integer", "minimum": 1, "maximum": 1000 },
+						"forestryWoodPerStep": { "type": "integer", "minimum": 0, "maximum": 100 },
+						"fisheryTilesPerStep": { "type": "integer", "minimum": 1, "maximum": 1000 },
+						"fisheryGrowthPerStep": { "type": "integer", "minimum": 0, "maximum": 100 },
+						"armoryDrillsSkillPerRank": { "type": "integer", "minimum": 0, "maximum": 100 },
+						"armoryDrillsPerWeek": { "type": "integer", "minimum": 1, "maximum": 7 },
+						"scriptoriumGoldPerLevel": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+						"scriptoriumBaseWork": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+						"scriptoriumLevelWork": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+						"ossuaryRitesHitPointsPerRank": { "type": "integer", "minimum": 0, "maximum": 100000 },
+						"taxReformQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"publicWorksQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"commodityExchangeQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"forestryQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"armoryDrillsQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"ossuaryRitesQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"fisheryQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
 						"researchProgramBonusPercent": {
 							"type": "array",
 							"items": { "type": "integer", "minimum": 0, "maximum": 100 },

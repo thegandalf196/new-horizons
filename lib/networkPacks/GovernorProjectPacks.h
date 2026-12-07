@@ -28,6 +28,11 @@ struct DLL_LINKAGE GovernorProjectChanged : CPackForClient
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES)
 			&& (before.type == newHorizonsGovernors::ProjectType::FOUNDRY || after.type == newHorizonsGovernors::ProjectType::FOUNDRY))
 			throw std::runtime_error("Foundry project update requires the terrain project prototype save format");
+		if(h.saving)
+		{
+			newHorizonsGovernors::rejectUnsupportedProjectType(h, before.type);
+			newHorizonsGovernors::rejectUnsupportedProjectType(h, after.type);
+		}
 		h & town;
 		h & owner;
 		h & before;
@@ -61,9 +66,12 @@ struct DLL_LINKAGE CommissionGovernorProject : CPackForServer
 		const bool supportsFoundry = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES);
 		if(h.saving && !supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
 			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
+		if(h.saving)
+			newHorizonsGovernors::rejectUnsupportedProjectType(h, type);
 		h & static_cast<CPackForServer &>(*this);
 		h & town;
 		h & type;
+		newHorizonsGovernors::rejectUnsupportedProjectType(h, type);
 		if(!supportsFoundry && type == newHorizonsGovernors::ProjectType::FOUNDRY)
 			throw std::runtime_error("Foundry project commission requires the terrain project prototype save format");
 		h & target;
@@ -73,5 +81,27 @@ struct DLL_LINKAGE CommissionGovernorProject : CPackForServer
 			h & targetTiles;
 			h & focus;
 		}
+	}
+};
+
+/// Spends part of a town's weekly expansion allowance: a Public Works order, an Armory drill,
+/// a priority Caravan departure or Ossuary hit points. Sent only after the action is admitted.
+struct DLL_LINKAGE GovernorAllowanceSpent : CPackForClient
+{
+	ObjectInstanceID town = ObjectInstanceID::NONE;
+	newHorizonsGovernors::ProjectType type = newHorizonsGovernors::ProjectType::NONE;
+	int32_t week = -1;
+	int32_t amount = 0;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template<typename Handler> void serialize(Handler & h)
+	{
+		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION))
+			throw std::runtime_error("Governor weekly allowances require the project expansion save format");
+		h & town;
+		h & type;
+		h & week;
+		h & amount;
 	}
 };

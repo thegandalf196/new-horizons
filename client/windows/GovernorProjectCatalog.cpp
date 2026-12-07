@@ -17,6 +17,7 @@ constexpr std::array listings = {
 	ProjectListing{ProjectType::FISHERY, Category::TERRAIN, Target::TOWN, "fishery"},
 	ProjectListing{ProjectType::CISTERNS, Category::TERRAIN, Target::TOWN, "cisterns"},
 	ProjectListing{ProjectType::FOUNDRY, Category::TERRAIN, Target::TOWN, "foundry"},
+	ProjectListing{ProjectType::FORESTRY, Category::TERRAIN, Target::TOWN, "forestry"},
 	ProjectListing{ProjectType::DESERT_WAYSTATIONS, Category::TERRAIN, Target::TOWN, "desert-waystations"},
 	ProjectListing{ProjectType::STONE_QUARRY, Category::TERRAIN, Target::TOWN, "stone-quarry"},
 	ProjectListing{ProjectType::SNOW_ROADS, Category::TERRAIN, Target::TOWN, "snow-roads"},
@@ -25,12 +26,17 @@ constexpr std::array listings = {
 	ProjectListing{ProjectType::SALT_THE_EARTH, Category::TERRAIN, Target::TOWN, "salt-the-earth"},
 	ProjectListing{ProjectType::LAND_RECLAMATION, Category::TERRAIN, Target::TOWN, "land-reclamation"},
 	ProjectListing{ProjectType::MINE, Category::ECONOMIC, Target::HOLDING, "mine"},
+	ProjectListing{ProjectType::TAX_REFORM, Category::ECONOMIC, Target::TOWN, "tax-reform"},
+	ProjectListing{ProjectType::PUBLIC_WORKS, Category::ECONOMIC, Target::TOWN, "public-works"},
+	ProjectListing{ProjectType::COMMODITY_EXCHANGE, Category::ECONOMIC, Target::TOWN, "commodity-exchange"},
 	ProjectListing{ProjectType::DWELLING, Category::MILITARY, Target::HOLDING, "dwelling"},
 	ProjectListing{ProjectType::FORTIFICATIONS, Category::MILITARY, Target::TOWN, "fortifications"},
 	ProjectListing{ProjectType::MINE_GUARDS, Category::MILITARY, Target::HOLDING, "mine-guards"},
 	ProjectListing{ProjectType::GUARD_PROGRAM, Category::MILITARY, Target::HOLDING, "guard-program"},
+	ProjectListing{ProjectType::ARMORY_DRILLS, Category::MILITARY, Target::TOWN, "armory-drills"},
 	ProjectListing{ProjectType::RESEARCH_PROGRAM, Category::MAGIC, Target::TOWN, "research-program"},
 	ProjectListing{ProjectType::SPELL_RESEARCH, Category::MAGIC, Target::SPELL, "spell-research"},
+	ProjectListing{ProjectType::SCRIPTORIUM, Category::MAGIC, Target::SPELL, "scriptorium"},
 	ProjectListing{ProjectType::JURISDICTION, Category::LOGISTICS, Target::TOWN, "jurisdiction"},
 	ProjectListing{ProjectType::RELAY_STABLES, Category::FACTION, Target::TOWN, "relay-stables"},
 	ProjectListing{ProjectType::LIBRARY_OBSERVATORY, Category::FACTION, Target::TOWN, "library-observatory"},
@@ -44,10 +50,12 @@ constexpr std::array listings = {
 	ProjectListing{ProjectType::CAPTAINS_QUARTERS, Category::FACTION, Target::TOWN, "captains-quarters"},
 	ProjectListing{ProjectType::CHANGE_POND_FOCUS, Category::FACTION, Target::TOWN, "change-pond-focus"},
 	ProjectListing{ProjectType::CHANGE_LIBRARY_FOCUS, Category::FACTION, Target::TOWN, "change-library-focus"},
+	// No dedicated portrait yet: the picker falls back to the Faction category icon.
+	ProjectListing{ProjectType::OSSUARY_RITES, Category::FACTION, Target::TOWN, "ossuary-rites"},
 };
 
 static_assert([] {
-	std::array<bool, static_cast<size_t>(ProjectType::FOUNDRY) + 1> present{};
+	std::array<bool, static_cast<size_t>(ProjectType::LAST) + 1> present{};
 	present[static_cast<size_t>(ProjectType::NONE)] = true;
 	for(const auto & listing : listings)
 	{
