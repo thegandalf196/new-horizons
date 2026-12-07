@@ -172,6 +172,8 @@ class CStackWindow : public CWindowObject
 		std::shared_ptr<CIntObject> expArea;
 		std::shared_ptr<CLabel> expLabel;
 		bool showNewHorizonsStats = false;
+		/// False in No Leadership matches: the Leadership rows are omitted, not blanked.
+		bool showLeadershipRows = true;
 
 		void initializeStatMetadata();
 		void initializeStatIcons(bool showLeadership, bool showRank);
@@ -188,12 +190,14 @@ class CStackWindow : public CWindowObject
 		void drawLeadershipBadge(Canvas & canvas);
 		size_t statRow(EStat index) const;
 
-		static ImagePath getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank);
+		static ImagePath getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+			bool showLeadershipRows);
 
 		std::array<std::string, creatureStatLayout::STAT_COUNT> statNames;
 		std::array<std::string, creatureStatLayout::STAT_COUNT> statFormats;
 	public:
-		MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank);
+		MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+			bool showLeadershipRows);
 		void show(Canvas & canvas) override;
 		void showAll(Canvas & canvas) override;
 	};

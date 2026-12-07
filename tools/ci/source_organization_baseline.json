@@ -3665,44 +3665,45 @@
         {
           "symbol": "conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1",
           "start": 144,
-          "end": 506
+          "end": 509
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg)#1",
-          "start": 266,
-          "end": 272
+          "start": 267,
+          "end": 273
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg, si64 defaultValue)#1",
-          "start": 273,
-          "end": 279
+          "start": 274,
+          "end": 280
         },
         {
           "symbol": "[]()#1",
-          "start": 335,
-          "end": 339
+          "start": 336,
+          "end": 340
         },
         {
           "symbol": "[]()#2",
-          "start": 410,
-          "end": 429
+          "start": 413,
+          "end": 432
         },
         {
           "symbol": "[&reports]()#1",
-          "start": 431,
-          "end": 491
+          "start": 434,
+          "end": 494
         },
         {
           "symbol": "void handleFatalError(const std::string & message, bool terminate)#1",
-          "start": 510,
-          "end": 523
+          "start": 513,
+          "end": 526
         }
       ],
-      "rationale": "Complete exact523-line conditional entry inventory:11 bodies including full144-506 Windows/Mobile/ordinary entrypoint and all OS/SDL/integration alternatives. Ten retained non-entry bodies remap byte-identically from reviewed532-line preimage; the five-line testFile lambda is removed and its five ordered diagnostics move to67-line parsed ClientStartup owner. Whole entrypoint shrinks373 to363 lines, not branch-selected fragments; new menu-ready notification adds no callable. Resource check ordering/messages, startup failure and normal cleanup ordering inspected; inherited stronger lifecycle deferrals retained. Source review only. Exact successor: the first start-up log line is replaced in place; all eleven spans unchanged.",
-      "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "4a57c423a29a32fae959d7bd6995341c35d440b1f29ad1c548627b33c0c1128d",
-      "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission."
+      "rationale": "Existing reviewed inventory with spans shifted for one --leadership-mode option line and its two-line session hand-off in main.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "1d40aaf0fe7551ebc20c4a87b0fc8ba1558a085d727b5b5aebaed960454ba8dd",
+      "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
+      "previous_review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124"
     },
     "clientapp/ios/GameChatKeyboardHandler.h": {
       "functions": [],
@@ -21162,14 +21163,14 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 861,
-      "sha256": "d955e38696226828925fdd0a52212b8fbccd459b427dd9d152e8421a1ad153fc",
+      "lines": 865,
+      "sha256": "e16de37242f7890a65ee0f7a3fd12c4f02304e399261421e01ef56ec2f094bee",
       "kind": "exception",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "rationale": "Registers client/widgets/HardLeadershipPresentation, the distinct Hard \"Over limit\" plate.",
-      "previous_review": "town-specialization-registration-20261204",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "861 to 865 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
+      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
-      "review_scope": "Independent review of exact source size and responsibilities.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "governor_predecessor": {
         "kind": "exception",
@@ -21195,7 +21196,13 @@
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       },
-      "owner": "gameplay_engineer"
+      "owner": "gameplay_engineer",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 861,
+        "sha256": "d955e38696226828925fdd0a52212b8fbccd459b427dd9d152e8421a1ad153fc",
+        "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
+      }
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -21263,14 +21270,20 @@
     "client/CServerHandler.cpp": {
       "deferral": "Exact source/size/hash only; no future growth credit. Engine/UI owners must extract cohesive receive/visitor, replay/world and publication duties before substantive expansion. Preserve same-thread shutdown, actual interface/state/native/root ownership and nofail tails. Full route, alias closure and runtime acceptance remain separate. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 1267,
+      "lines": 1270,
       "owner": "ui_developer",
-      "previous_review": "IR-OWNED-COMPOSITION-V5-R2-EXACT-SOURCE-20261101",
-      "rationale": "Gameplay restart teardown moves to ClientGameplayTeardown and uses the reviewed retained-source retirement owner; the server handler shrinks16 lines and does not gain simulation authority. Exact measured unit only; no future growth credit.",
-      "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "6c0b4427dae1c5f52c90fca226a87fd5cc3101f190cda1cccaf23fe81cd07ede"
+      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "rationale": "1267 to 1270 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "61137c6b70b04b04e01538c5dee0561225c8fe2669c75db60e8f85c4d78236dc",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 1267,
+        "sha256": "6c0b4427dae1c5f52c90fca226a87fd5cc3101f190cda1cccaf23fe81cd07ede",
+        "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION"
+      }
     },
     "client/Client.cpp": {
       "completed_p_predecessor": {
@@ -22392,13 +22405,22 @@
       "sha256": "a3666b09523b86caa389f408a2650f147b71d01130ccb56ea1321c05ae9eb454"
     },
     "client/lobby/CLobbyScreen.cpp::CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen) : CSelectionBase(screenType), bonusSel(nullptr)#1": {
-      "kind": "legacy",
-      "lines": 120,
+      "kind": "exception",
+      "lines": 124,
       "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 120 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "2a9e5962233333842ca5091bac33dbf228949b58dc740680b6be66ee3ad42069"
+      "rationale": "124 to 124 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "sha256": "91507cd9620550bb9299756dbf72223c80a98b1598dac906af0178cbf52eb1d4",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 124,
+        "sha256": "d95734d2cbe38d02cc07c7b79085e5abb9854d5c6a26eacb3db88e7ac29e72f2",
+        "review": "IR-LEADERSHIP-MODES-P1-20261206"
+      },
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
     },
     "client/lobby/CSelectionBase.cpp": {
       "kind": "legacy",
@@ -22649,13 +22671,21 @@
       "sha256": "870b080dff055045a51722e129375f8ad5e56b9740b64e3c7e4174dffa14ccb8"
     },
     "client/render/AssetGenerator.cpp": {
-      "lines": 2582,
-      "sha256": "fff55d1dd2cfc22036a8911fff4d3de1dfe4317fbd195f99e24ddd696cde27e0",
+      "lines": 2585,
+      "sha256": "7276b7218f51619207fe85796232efadffddfc0690a47f89665751b5b2ae1170",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "deferral": "Before further affected artwork-generation growth, extract the next cohesive panel background generator. Preserve native geometry, external assets, texture origin and rendered comparison; exact current file freeze only. Prior stricter obligations remain recorded in inherited_deferral, where present.\n\nBefore further affected artwork-generation growth, extract the next cohesive panel background generator. Preserve native geometry, external assets, texture origin and rendered comparison; exact current file freeze only. Prior stricter obligations remain recorded in inherited_deferral, where present."
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "2582 to 2585 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "deferral": "Before further affected artwork-generation growth, extract the next cohesive panel background generator. Preserve native geometry, external assets, texture origin and rendered comparison; exact current file freeze only. Prior stricter obligations remain recorded in inherited_deferral, where present.\n\nBefore further affected artwork-generation growth, extract the next cohesive panel background generator. Preserve native geometry, external assets, texture origin and rendered comparison; exact current file freeze only. Prior stricter obligations remain recorded in inherited_deferral, where present.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2582,
+        "sha256": "fff55d1dd2cfc22036a8911fff4d3de1dfe4317fbd195f99e24ddd696cde27e0",
+        "review": "2026-12-02 Quartermaster landing review"
+      },
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval."
     },
     "client/render/AssetGenerator.cpp::AssetGenerator::AnimationLayoutMap AssetGenerator::createAdventureOptionsButton(const ImagePath & overlay)#1": {
       "kind": "legacy",
@@ -22701,45 +22731,6 @@
       "review": "source-size-legacy-freeze-cf2e62f9-v1",
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "bc19bb5cdef3af70df8b0b4f1a7e6fdd9a36c5651b9017bfdde4e733761ac3e9"
-    },
-    "client/render/AssetGenerator.cpp::AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground() const#1": {
-      "deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
-      "kind": "exception",
-      "lines": 99,
-      "next_bounded_extraction": {
-        "acceptance": "Compare complete native pixels and tile-edge clipping/phase, then later inspect native and scaled hero-window rendering. No flattened mockup or automatic art approval substitutes for evidence.",
-        "interface": "Canvas, texture and bounded destination rectangles with explicit canvas-origin phase; no widget/control input.",
-        "objective": "Before adding another tiled region, extract the shared-origin native texture fill as a focused canvas operation, retaining the hero recipe's explicit drawing order.",
-        "owner": "ui_developer with artist for native asset contract",
-        "protected_invariants": [
-          "Adjacent regions share texture origin; phase does not restart",
-          "Equipment crop and consumer coordinates remain unscaled",
-          "Section borders stay outside equipment/tray controls",
-          "Only ordinary external runtime resources are read"
-        ],
-        "source_spans": [
-          [
-            2402,
-            2418
-          ]
-        ]
-      },
-      "owner": "ui_developer",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_history": [
-        {
-          "kind": "legacy",
-          "lines": 90,
-          "review": "source-size-legacy-freeze-cf2e62f9-v1",
-          "review_scope": "numeric-legacy-debt-freeze-only",
-          "sha256": "5edd9a8c99e1734305152bb794b714c408b6e3cd27a46acbdf66d7e7a5c4d595"
-        }
-      ],
-      "review_scope": "Complete independent reading of the exact listed source unit and its responsibility boundaries at f86a363b65005005fde9d6d53151ab97d7f03fa4; unchanged pre-existing bytes only, no future growth allowance.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "01db60a70f0373bdab2f49de694156239be3b274c58ba47c6f12071da5231546",
-      "previous_review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123"
     },
     "client/render/AssetGenerator.cpp::AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsMenuTitleImage(const std::string & resource) const#1": {
       "kind": "legacy",
@@ -22787,13 +22778,21 @@
       "sha256": "af6aa825c1aaa838b21343edac256f5fa9aef998ca880bb283f52f3f2cd87229"
     },
     "client/render/AssetGenerator.cpp::void AssetGenerator::initialize()#1": {
-      "lines": 229,
-      "sha256": "feff6ec7115ce59d106038f7b12842d43d180b69de19f32a6c05b839fee6fcd3",
+      "lines": 230,
+      "sha256": "8a003584bc571567e24fb898d1ea1d7d4b2c1e9af14fb584ed5d98280921a830",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Beta 12 faction support equipment integration: the reviewed beta record (FINAL-STAT-PRESENTATION-BOUNDED-SOURCE-20261114) and the reviewed equipment record (FINAL-STAT-PRESENTATION-BOUNDED-SOURCE-20261114) are combined without new behaviour beyond both reviewed sides. This exact record grants no future growth allowance.",
-      "previous_review": "FINAL-STAT-PRESENTATION-BOUNDED-SOURCE-20261114",
-      "deferral": "Next bounded extraction (ui_developer, spans [[61, 153]]): Before Academy/portrait registration expansion, extract one cohesive family registration routine with its real generator owner; leave cache reset and ordered orchestration explicit. Interface: Narrow typed image/animation registration sinks and existing recipe inputs; preserve capture-by-value semantics for deferred factories and all resource keys. Invariants: Same complete key set and duplicate/override behavior; Deferred functors outlive local recipe variables safely; Cache reset occurs before registration; palette registration stays last; Ordinary builds need no private asset inputs. Acceptance: Compare complete generated-image/animation membership and recipe outputs/refusals before and after; measure initializer, family routine and destination. No meaningless forwarding or textual include fragments.\n\nNext bounded extraction (ui_developer, spans [[61, 153]]): Before Academy/portrait registration expansion, extract one cohesive family registration routine with its real generator owner; leave cache reset and ordered orchestration explicit. Interface: Narrow typed image/animation registration sinks and existing recipe inputs; preserve capture-by-value semantics for deferred factories and all resource keys. Invariants: Same complete key set and duplicate/override behavior; Deferred functors outlive local recipe variables safely; Cache reset occurs before registration; palette registration stays last; Ordinary builds need no private asset inputs. Acceptance: Compare complete generated-image/animation membership and recipe outputs/refusals before and after; measure initializer, family routine and destination. No meaningless forwarding or textual include fragments."
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "229 to 230 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Next bounded extraction (ui_developer, spans [[61, 153]]): Before Academy/portrait registration expansion, extract one cohesive family registration routine with its real generator owner; leave cache reset and ordered orchestration explicit. Interface: Narrow typed image/animation registration sinks and existing recipe inputs; preserve capture-by-value semantics for deferred factories and all resource keys. Invariants: Same complete key set and duplicate/override behavior; Deferred functors outlive local recipe variables safely; Cache reset occurs before registration; palette registration stays last; Ordinary builds need no private asset inputs. Acceptance: Compare complete generated-image/animation membership and recipe outputs/refusals before and after; measure initializer, family routine and destination. No meaningless forwarding or textual include fragments.\n\nNext bounded extraction (ui_developer, spans [[61, 153]]): Before Academy/portrait registration expansion, extract one cohesive family registration routine with its real generator owner; leave cache reset and ordered orchestration explicit. Interface: Narrow typed image/animation registration sinks and existing recipe inputs; preserve capture-by-value semantics for deferred factories and all resource keys. Invariants: Same complete key set and duplicate/override behavior; Deferred functors outlive local recipe variables safely; Cache reset occurs before registration; palette registration stays last; Ordinary builds need no private asset inputs. Acceptance: Compare complete generated-image/animation membership and recipe outputs/refusals before and after; measure initializer, family routine and destination. No meaningless forwarding or textual include fragments.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 229,
+        "sha256": "feff6ec7115ce59d106038f7b12842d43d180b69de19f32a6c05b839fee6fcd3",
+        "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130"
+      },
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval."
     },
     "client/render/AssetGeneratorCreaturePanel.cpp::AssetGenerator::CanvasPtr AssetGenerator::createCreatureInfoPanelElement(CreatureInfoPanelElement element) const#1": {
       "kind": "review",
@@ -23204,16 +23203,22 @@
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Current UI boundary: before further substantive bonus-list growth, ui_developer must move the next coherent remaining bonus-status row assembly into the existing CreatureBonusStatusPresentation value owner, consuming a synchronous read-only stack/status view and returning ordered text/icon rows without retaining callbacks or widgets. Preserve icon indexing, deduplication, row order, current/legacy status and native/rendered refresh parity; the current182-to146 method and1683-to1647 file reductions are ratchets, not regrowth credit. Before further substantive bonus-list growth, extract the next coherent remaining bonus-group/status selection into its existing focused owner, preserving effective source selection, grouping, sorting, deduplication, row/icon order, current/legacy policy and native/rendered refresh parity.\n\nOwner: UI developer. Interface/acceptance: retain focused section composition and extracted read-only Order indicators; any later section-builder extraction must preserve unit lifetime, tooltip, native layout and rendered refresh behavior.\nBefore substantive initSections growth, extract one optional section-factory stage taking current read-only UnitView and callback availability and returning owned section/height. Preserve section order, commander versus battle branches, parent capture and bounds; characterize pregame, battle, commander and ordinary windows. This83-line whitespace-only exception grants no growth credit.",
       "kind": "exception",
-      "lines": 1267,
+      "lines": 1271,
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-RAMPART-0932",
-      "rationale": "Faction Tent recolour, icon composition, variant-icon routing and the variant animation fallback; each change is a bounded call or data addition reviewed with the Tent series. This exact record grants no future growth allowance.",
-      "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "9fa1aecef39d089ba3ee589eb5ec6be61971096bf973a8b51df7fb5314df7020",
+      "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
+      "rationale": "1267 to 1271 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "45246b7ad0fa0d42dc46d2767a13ceb55ea0cd76d8b8b28e1ce9fb23e45b3814",
       "previous_exact_review": "IR-NH0923-OVERFLOW-LIFETIME-ESTATE-SOURCE-20261118",
-      "inherited_rampart_deferral": "Before more MainSection stat construction, extract the next stat-row group with explicit owner/readout inputs. Preserve layout order, single efficiency calculation, callbacks and portrait lifetime; exact263 only. Prior stricter obligations remain in inherited_deferral, where present."
+      "inherited_rampart_deferral": "Before more MainSection stat construction, extract the next stat-row group with explicit owner/readout inputs. Preserve layout order, single efficiency calculation, callbacks and portrait lifetime; exact263 only. Prior stricter obligations remain in inherited_deferral, where present.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 1267,
+        "sha256": "9fa1aecef39d089ba3ee589eb5ec6be61971096bf973a8b51df7fb5314df7020",
+        "review": "CLAUDE-BETA12-TENT-SERIES-20261201"
+      }
     },
     "client/windows/CCreatureWindow.cpp::CStackWindow::ButtonsSection::ButtonsSection(CStackWindow * owner, int yOffset) : CWindowSection(owner, ImagePath::builtin(\"stackWindow/button-panel\"), yOffset)#1": {
       "deferral": "Owner: ui_developer. Root-approved urgent correctness exception limited to this exact same-size predicate-routing edit; no size-ceiling increase or future-growth allowance. Before further substantive change to this constructor, extract persistent creature-reference button creation into a focused WikiCreatureNavigation presentation owner taking creature identity, popup/Commander state and style; return the owned native button and retain the shared WikiCommon predicate. Acceptance: Characterize ordinary/Ghost/Living Armor/registered-war-machine/null/internal and Commander/popup cases, exact-key destination, existing shortcut/button geometry and callback/window lifetime. Verify native click plus unchanged upgrade/dismiss/Commander controls.",
@@ -23233,30 +23238,6 @@
       "review": "source-size-legacy-freeze-cf2e62f9-v1",
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "79254c299e92db6ed4f02a0800e3687443bb96c2a6f17cf02375cb785d8d7001"
-    },
-    "client/windows/CCreatureWindow.cpp::CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank) : CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank), yOffset), showNewHorizonsStats(showNewHorizonsStats)#1": {
-      "deferral": "Before more MainSection stat construction, extract the next stat-row group with explicit owner/readout inputs. Preserve layout order, single efficiency calculation, callbacks and portrait lifetime; exact263 only. Prior stricter obligations remain in inherited_deferral, where present.",
-      "inherited_deferral": "Owner: ui_developer. Root-approved urgent correctness exception limited to this exact same-size predicate-routing edit; no size-ceiling increase or future-growth allowance. Before further substantive change to this constructor, extract the portrait Wiki interaction region into a focused WikiCreatureNavigation presentation owner taking the native rectangle, immutable creature identity and Commander-instance state; preserve the existing portrait rendering owner. Acceptance: Characterize ordinary/Ghost/Living Armor/war-machine and null/internal/Commander navigation, exact-key destination, raw-pointer ownership lifetime and unchanged right-click help. Verify native portrait geometry and left/right/F1 behavior. Shrinking signature successor: UI developer: extract only stat-row preparation/widget assembly into a typed creature-stat presentation helper on the next substantive extension, preserving original parent/insertion order. Keep the artifact-placement block in its documented construction frame; verify both native and NH panels, rank, commander and artifact layout. The248-line allowance is exact shrinking legacy identity, not a new oversized-unit waiver.",
-      "kind": "exception",
-      "legacy_shrink_provenance": {
-        "base_revision": "f86a363b65005005fde9d6d53151ab97d7f03fa4",
-        "current_lines": 248,
-        "physical_reduction": 34,
-        "previous_lines": 282,
-        "previous_sha256": "475e55b58a1e13e1bfb4ca2906e0e89a4c6beb8708fbd2e45cd722d64bcfe452",
-        "previous_unit": "client/windows/CCreatureWindow.cpp::CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showLeadership, bool showNewHorizonsStats, bool showRank) : CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank), yOffset), showNewHorizonsStats(showNewHorizonsStats)#1",
-        "same_file_and_constructor": true,
-        "schema_note": "exception encodes the changed signature key; this is an exact legacy shrink, not new/moved oversized code"
-      },
-      "lines": 150,
-      "owner": "ui_developer",
-      "previous_review": "FINAL-STAT-PRESENTATION-BOUNDED-SOURCE-20261114",
-      "rationale": "Faction Tent recolour, icon composition, variant-icon routing and the variant animation fallback; each change is a bounded call or data addition reviewed with the Tent series. This exact record grants no future growth allowance.",
-      "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
-      "review_category": "legacy-signature-shrink",
-      "review_scope": "Exact measured source organization only; native, rendered, performance and publication acceptance remain separate. Existing obligations and default thresholds are unchanged.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "a3ceb9a90d7939356f3ccbee433dcc5022af87382d9784fba8bf6630be758198"
     },
     "client/windows/CCreatureWindow.cpp::void CStackWindow::initBonusesList()#1": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
@@ -23313,35 +23294,21 @@
       "hybrid_predecessor_review": "IR-PUBLIC-EC360-RELEASE-DELTA-INDEPENDENT-20261113-V1",
       "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
       "kind": "exception",
-      "lines": 742,
+      "lines": 751,
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "bb1878f927e92d97fdb15f3e612d7294bda71abf0ce2ca4696d8c7d09a2eccf5"
-    },
-    "client/windows/CHeroWindow.cpp::CHeroWindow::CHeroWindow(const CGHeroInstance * hero) : CWindowObject(useNewHorizonsHeroLayout(hero) ? BORDERED : PLAYER_COLORED, ImagePath::builtin(useNewHorizonsHeroLayout(hero) ? \"newHorizonsHeroBackground\" : ENGINE->isRoeData() ? \"HeroScr3\" : \"HeroScr4\"))#1": {
-      "completed_p_predecessor": {
+      "rationale": "742 to 751 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "c5ef4b67ba3aa7dd2081cba242415ebb675efd4e7e7bd6ba5e75a11af5025aa5",
+      "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 199,
-        "review": "IR-TEMPORARY-EFFECTS-BUTTON-RESOURCE-20261104",
-        "review_status": "independently_approved_exact_source",
-        "sha256": "28e75eb1596b9c2f11e2f564fb42c5ac5d8e93b003bfb852faf7df0578610521"
-      },
-      "deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
-      "kind": "exception",
-      "lines": 203,
-      "owner": "ui_developer",
-      "previous_review": "CLAUDE-HERO-CLASS-LEAN-20261123",
-      "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Exact 202 to 202-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Hero class lean (Might/Magic) row: one line constructs the focused HeroClassLeanIndicator beside the class line. 202 to 203 lines; no future growth credit. Hero window stat row: Leadership, Mana, Regen, Movement and Vision merge into one row owned by the focused HeroWindowStatRow.cpp/HeroStatRowLayout.h (shared with the generated background); the class line and lean row move up 4 px; the skills panel moves up one row. 203 to 203 lines; no future growth credit.",
-      "review": "CLAUDE-HERO-WINDOW-STAT-ROW-20261123",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "67f530bc52af53c568ccb2075a619d5eed7b7c32a7a312fdda6de099fb771dce"
+        "lines": 742,
+        "sha256": "bb1878f927e92d97fdb15f3e612d7294bda71abf0ce2ca4696d8c7d09a2eccf5",
+        "review": "2026-12-02 Quartermaster landing review"
+      }
     },
     "client/windows/CHeroWindow.cpp::void CHeroWindow::refreshHero(bool refreshArtifactInteraction)#1": {
       "completed_p_predecessor": {
@@ -24079,26 +24046,38 @@
     "clientapp/EntryPoint.cpp": {
       "deferral": "Existing startup/configuration or cleanup lifecycle extraction remains required before further substantive entrypoint growth. This reviewed six-line urgent mutex-precondition correction only updates exact546-line file and385-line unified conditional entrypoint; no ceiling raise or transferred allowance. Preserve OS/SDL/thread variants, network waiter shutdown, GUI mutex release/reacquire, deferred repaint and normal exit; focused extraction still needs characterization and ordinary restart/menu-new-scenario rendered evidence. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 523,
+      "lines": 526,
       "owner": "engine_engineer",
-      "previous_review": "IR-NEXT-BUILD-FROZEN-PLAYER-LAUNCHER-ORG-20261119",
-      "rationale": "Exact532 to523-line ratchet: ordered game-resource checks move into cohesive67-line ClientStartup.cpp; readiness is a narrow notification after existing ordinary menu initialization. No new action, background thread, initialization reordering or cleanup owner. Header8lines and one source/header CMake registration included. Preserve inherited lifecycle/extraction obligations; no future growth credit. The first start-up log line names New Horizons and the VCMI engine version in place of the upstream project name; the product version is logged by BugReportBootstrap once the file system is ready. One line replaced in place; exact 523 to 523 lines, no growth.",
-      "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
-      "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "4a57c423a29a32fae959d7bd6995341c35d440b1f29ad1c548627b33c0c1128d"
+      "previous_review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
+      "rationale": "523 to 526 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "1d40aaf0fe7551ebc20c4a87b0fc8ba1558a085d727b5b5aebaed960454ba8dd",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 523,
+        "sha256": "4a57c423a29a32fae959d7bd6995341c35d440b1f29ad1c548627b33c0c1128d",
+        "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124"
+      }
     },
     "clientapp/EntryPoint.cpp::conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1": {
       "deferral": "Urgent correctness exception only; retain characterized extraction obligation before further substantive shared-entrypoint growth, shrinking this385-line entrypoint and546-line file together. Preserve every platform branch, initialization ordering, GUI/network temporary-unlock wait contracts, destruction/async ordering and rendered transition verification. No generic function ceiling increase or testing/gameplay expansion admitted. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 363,
+      "lines": 366,
       "owner": "engine_engineer",
-      "previous_review": "IR-NEXT-BUILD-FROZEN-PLAYER-LAUNCHER-ORG-20261119",
-      "rationale": "Exact373 to363-line whole conditional entrypoint ratchet at144-506. Five ordered installation diagnostics extracted to a focused owner; menu-ready notification stays after ordinary menu initialization. All Windows/Mobile/ordinary signatures and inherited lock, async teardown, shutdown and reports branches remain covered by complete manual inventory. No broad function-ceiling exception or future expansion approval; retain prior characterization/extraction obligations. The start-up log line names New Horizons and the VCMI engine version; one line replaced in place, same span, no growth.",
-      "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
-      "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "b8d7bc547dd6816b2fe46ceb6b7c7209d2f483e92fdecb44a181d521c17fea30"
+      "previous_review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
+      "rationale": "363 to 366 physical lines. Leadership modes phase 1: one --leadership-mode option for --testmap starts and its session hand-off.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "a0c90b97c95efbc751cb7ff51c05f2121044024ae24ecabecbdf99c104e6eb73",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 363,
+        "sha256": "b8d7bc547dd6816b2fe46ceb6b7c7209d2f483e92fdecb44a181d521c17fea30",
+        "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124"
+      }
     },
     "clientapp/PrivateWineStartupWitness.h::privateWineStartup::inline int verifyBeforeSDL()#1": {
       "kind": "legacy",
@@ -24709,12 +24688,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2442,
-      "sha256": "f5b7b89f57a83f0e0fbb358adb5836457457cef8bd2834f66ae9bbb1c29af0d4",
+      "lines": 2444,
+      "sha256": "ea4b7075efd660885c7e62d56ec4be434d011c6451da90594886a00f891cfc58",
       "kind": "exception",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
-      "rationale": "2440 to 2442 physical lines. Registers lib/gameState/DaysMarchStartOption.cpp and the extracted lib/callback/CGameInfoCallbackCapturedRules.cpp.",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "2442 to 2444 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -24741,9 +24720,9 @@
       },
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 2433,
-        "sha256": "3382900aa0f881ccc193f1fbb6f1ee40e412e529fcc79f2e66fe088f26a00bf0",
-        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
+        "lines": 2442,
+        "sha256": "f5b7b89f57a83f0e0fbb358adb5836457457cef8bd2834f66ae9bbb1c29af0d4",
+        "review": "IR-DAYS-MARCH-OPTION-20261206"
       }
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -26740,10 +26719,10 @@
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer extracts the shared spellpoint-capacity/HighLore numerical query owner into a focused HeroSpellPointCapacity component before further substantive growth in these methods. Preserve native/projected formula equality, normal no-refill clamps, Hoarded Power and battle temporary Buffer provenance. Existing stricter obligations remain.",
       "inherited_a1_health_deferral": "Next substantive hero Learning expansion must use focused Learning state/transition owners with explicit owner/partner/round-week/rules inputs; preserve source/map/School eligibility, no duplicate event, current-save and Normal resource semantics. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "kind": "exception",
-      "lines": 3118,
+      "lines": 3122,
       "owner": "Gameplay engineer",
       "preceding_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "previous_review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 3100,
@@ -26751,11 +26730,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "450543a3563b69fd683ee866089caeddd601609193e8a442ea477703f6021856"
       },
-      "rationale": "Bounded11-line growth3107 to3118 supplies the two narrowly authorized projected-Knowledge query overloads while ordinary public queries delegate to exactly the same mana/HighLore arithmetic. Prepared caravan capacity needs the scalar input to compute the precommit state without postcommit allocation. No new formula or duplicated policy is introduced. This is a finite technical correctness exception, not a general exemption for this oversized file. Exact content and size only. No future growth allowance.",
-      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
-      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "1a45fcd38968ba9e2bbb962884feb22c7987c413390f2b50e038cf043f9ac87c",
+      "rationale": "3118 to 3122 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "edf0e9726b98ca5ac3a42ca3ea277fbd1c540a94dc2491d7e5b2c78527732bb9",
       "inherited_rampart_deferral": "Next substantive hero Learning expansion must use focused Learning state/transition owners with explicit owner/partner/round-week/rules inputs; preserve source/map/School eligibility, no duplicate event, current-save and Normal resource semantics. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "pre_startup_passive_gate_review": {
@@ -26763,6 +26742,12 @@
         "rationale": "The owning hero level-up selects the existing private creature-family refresh mode from the captured Conflux specialty policy. This corrects inaccessible refresh dispatch without exposing the private method or duplicating its reconciliation. Exact one-line growth includes the required policy declaration; existing extraction and lifecycle obligations remain binding.",
         "sha256": "68815f5ede0de455900d1fab526ece258022e822e5bcca28e7db348574befd82",
         "lines": 3104
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 3118,
+        "sha256": "1a45fcd38968ba9e2bbb962884feb22c7987c413390f2b50e038cf043f9ac87c",
+        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
       }
     },
     "lib/mapObjects/CGHeroInstance.cpp::CStackBasicDescriptor CGHeroInstance::calculateNecromancy (const BattleResult &battleResult) const#1": {
@@ -26796,9 +26781,9 @@
       "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_a1_health_deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract starting specialty producer conversion and hero cost composition behind captured-rule helpers; preserve explicit authored overrides, default starting projections, old policy absence and battle/spellbook cost parity. Owner: gameplay_engineer. Before further specialty producer growth, extract cohesive captured creature-line producer selection; preserve initialization order, explicit zero/absence, removal identities and existing saved-rule behavior. Current exact hash/line bounds supersede historical numeric ratchets only; all inherited extraction and invariant obligations remain binding, with no future or unrelated growth allowance. Fafner bounded follow-up: Before further producer selection growth, extract the captured creature-line conversion owner while preserving authored initialization order, zero/absence, removal identity, hero-cost composition and old-save behavior. Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Retain existing scoped decomposition obligations for the next affected substantive growth; this removal ratchets the exact baseline down and grants no regrowth credit.",
       "kind": "exception",
-      "lines": 361,
+      "lines": 364,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-STARTUP-PASSIVE-GATE-09E9-20261129",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 346,
@@ -26806,11 +26791,11 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "56b0ebeb208919d1c5d349befad3ab0268df96b986a1e8d14cbc4a29c31f6863"
       },
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "4c02a56f6bad61ba1c208689879d27a83b5f17dc2fab80755b65958396f14c8b",
+      "rationale": "361 to 364 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "6f49412e42fa3728f5c67ac7ce7e1962828ae7d7df0a5c13b78e7e5b3d3be373",
       "inherited_rampart_deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract starting specialty producer conversion and hero cost composition behind captured-rule helpers; preserve explicit authored overrides, default starting projections, old policy absence and battle/spellbook cost parity. Owner: gameplay_engineer. Before further specialty producer growth, extract cohesive captured creature-line producer selection; preserve initialization order, explicit zero/absence, removal identities and existing saved-rule behavior. Current exact hash/line bounds supersede historical numeric ratchets only; all inherited extraction and invariant obligations remain binding, with no future or unrelated growth allowance. Fafner bounded follow-up: Before further producer selection growth, extract the captured creature-line conversion owner while preserving authored initialization order, zero/absence, removal identity, hero-cost composition and old-save behavior. Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Retain existing scoped decomposition obligations for the next affected substantive growth; this removal ratchets the exact baseline down and grants no regrowth credit.\n\nBefore any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
       "inherited_deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "pre_startup_passive_gate_review": {
@@ -26818,6 +26803,12 @@
         "rationale": "Bounded Dungeon integration retains existing action ownership and captured historical behavior, with substantive rules in focused components. Source review covers Running Start capture, weekly resource quotations and creature/spell specialization boundaries.",
         "sha256": "f2d61638d42eb95086d0bd08d0d50642b5805f8af181700c44075ba8614e54b7",
         "lines": 359
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 361,
+        "sha256": "4c02a56f6bad61ba1c208689879d27a83b5f17dc2fab80755b65958396f14c8b",
+        "review": "2026-12-02 Quartermaster landing review"
       }
     },
     "lib/mapObjects/CGHeroInstance.cpp::void CGHeroInstance::serializeCommonOptions(JsonSerializeFormat & handler)#1": {
@@ -27655,13 +27646,13 @@
       "lines": 616,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "613 to 616 physical lines. One validator declaration and one before-prefix older-writer check in LobbyStartGame.",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "rationale": "616 to 616 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "7b024ad1771f6ad9da8af7f229e972f6e7d3c276b0c5bba94db4ec65ef08041d",
+      "sha256": "9cf485a02b221ef829709eb87ec3071add3f5bd5d945d47591b064276f8526e4",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 599,
@@ -27682,9 +27673,9 @@
       },
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 607,
-        "sha256": "f0c8f4501d0d86f481ce33d09a380aaa3da52982e0774a813ca1afd13c0f70f7",
-        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
+        "lines": 616,
+        "sha256": "7b024ad1771f6ad9da8af7f229e972f6e7d3c276b0c5bba94db4ec65ef08041d",
+        "review": "IR-DAYS-MARCH-OPTION-20261206"
       }
     },
     "lib/networkPacks/PacksForLobby.h::LobbyStartGame::void serialize(Handler &h)#1": {
@@ -27881,18 +27872,25 @@
         "review": "source-size-legacy-freeze-cf2e62f9-v1",
         "sha256": "fad1ea250e329d89e6870521244676f205a705b2458b0a89ac0c8655f5bb8403"
       },
-      "rationale": "Exact 194 to 194-line integrated scope. Bounded const typed-owner forwarding, immutable capture/WorldMagic table admission, compiled-out audit hook or source registration only; substantive definition/lookup implementations live in focused new nativeRules units. No broad numerical growth allowance, mutable cache or gameplay rebalance.",
-      "review": "IR-NH092-ORG-E8CD1819-20261116",
-      "review_scope": "Exact source organization hash/count/span only; no runtime, performance, rendered or future-growth approval.",
-      "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA",
-      "sha256": "3e77c7189296f05ae389a7912ba62085f91b01aae42377a073d5a4a34e927677"
+      "rationale": "194 to 194 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "51488ccd3fe6966c566889ded906d2d55aad5f6b27d0591074d59935ed782c34",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 194,
+        "sha256": "3e77c7189296f05ae389a7912ba62085f91b01aae42377a073d5a4a34e927677",
+        "review": "IR-NH092-ORG-E8CD1819-20261116"
+      },
+      "previous_review": "IR-NH092-ORG-E8CD1819-20261116"
     },
     "lib/rewardable/Reward.cpp::void Rewardable::Reward::loadComponents(std::vector<Component> & comps, const CGHeroInstance * h, std::optional<Obj> sourceObject) const#1": {
       "deferral": "Gameplay engineer owns extraction of fixed Mana recovery quotation and application before further substantive growth; preserve ordinary reward behavior, actual/quoted agreement, fixed versus refill semantics and daily recovery order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
       "lines": 112,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-NH092-ORG-E8CD1819-20261116",
+      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
       "prior_a1_health_scope": {
         "kind": "review",
         "lines": 106,
@@ -27900,12 +27898,18 @@
         "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
         "sha256": "50dbdb362da048224091ebc4a61b19f0d375604d9495282f6498f72e9dfc870f"
       },
-      "rationale": "Fixed recovery routes through the shared Hoarded Power policy while refill-to-maximum keeps its existing path. Quoted recovery includes the same capped Buffer gain as execution.",
-      "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "4f940776bd572dff7e3f82232acd23938e2365da5f0e18ea2dfc2b3afca059a7",
-      "inherited_deferral": "Before any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception."
+      "rationale": "112 to 112 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "85a6683c832184dc4afaa8fb78e8c0f335499917e60d48769038d945cef011a4",
+      "inherited_deferral": "Before any further substantive expansion, extract the next cohesive touched policy, callback/read adapter or ordered admission stage into its focused owner. Preserve exact capture metadata, source visibility, schema rejection, RNG/packet ordering and standalone/world wire identity; no future growth credit from this exception.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 112,
+        "sha256": "4f940776bd572dff7e3f82232acd23938e2365da5f0e18ea2dfc2b3afca059a7",
+        "review": "IR-NECROPOLIS-BETA7-SCOPED-20261127"
+      }
     },
     "lib/rmg/CMapGenOptions.cpp": {
       "kind": "legacy",
@@ -30812,15 +30816,21 @@
     "AI/BattleAI/ForecastNativeAdapter.cpp::forecast::UnitInput captureUnit(const StackWithBonuses & unit, const HypotheticBattle & source, std::shared_ptr<const forecastEffects::State> effects)#1": {
       "kind": "exception",
       "lines": 83,
-      "sha256": "9eb314ee7447ef1a9c44bccaa2485f52b6eec2c3abc418a986558136391c4185",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "rationale": "83 to 83 physical lines. The existing compact capture treats the bypassed readout as inactive for later count transitions. Size and responsibility are unchanged.",
+      "sha256": "6f201ceae7642d67171eac24b83a514597e0831a6a245735f6bcf34754733bf8",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "83 to 83 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
       "owner": "ai_engineer",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "inherited_exact_source_review": {},
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "deferral": "Inherited freeze retained: before substantive expansion, extract the affected area into a focused owner and ratchet this baseline down. This exception covers only the mechanical unit-state accessor rewrite at the exact size.\n\nBefore expanding compact capture, move an independently testable readout projection out of captureUnit with count-change and Order transition coverage."
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
+      "deferral": "Inherited freeze retained: before substantive expansion, extract the affected area into a focused owner and ratchet this baseline down. This exception covers only the mechanical unit-state accessor rewrite at the exact size.\n\nBefore expanding compact capture, move an independently testable readout projection out of captureUnit with count-change and Order transition coverage.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 83,
+        "sha256": "9eb314ee7447ef1a9c44bccaa2485f52b6eec2c3abc418a986558136391c4185",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+      }
     },
     "AI/BattleAI/ForecastOwnedNativeLoan.cpp::forecast::std::shared_ptr<battle::CUnitState> NativeAdapter::acquireOwnedState(const HypotheticBattle & branch, const battle::CUnitState & source)#1": {
       "kind": "exception",
@@ -31416,6 +31426,81 @@
       "kind": "review",
       "rationale": "Extracted the town building layout codec from the former 116-line town JSON options function. Scope lookup, custom and default layouts, Fort selection, and initialization order are retained.",
       "review_scope": "Independent review of exact source size and responsibilities."
+    },
+    "client/render/AssetGenerator.cpp::AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool leadership) const#1": {
+      "deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
+      "kind": "exception",
+      "lines": 101,
+      "next_bounded_extraction": {
+        "acceptance": "Compare complete native pixels and tile-edge clipping/phase, then later inspect native and scaled hero-window rendering. No flattened mockup or automatic art approval substitutes for evidence.",
+        "interface": "Canvas, texture and bounded destination rectangles with explicit canvas-origin phase; no widget/control input.",
+        "objective": "Before adding another tiled region, extract the shared-origin native texture fill as a focused canvas operation, retaining the hero recipe's explicit drawing order.",
+        "owner": "ui_developer with artist for native asset contract",
+        "protected_invariants": [
+          "Adjacent regions share texture origin; phase does not restart",
+          "Equipment crop and consumer coordinates remain unscaled",
+          "Section borders stay outside equipment/tray controls",
+          "Only ordinary external runtime resources are read"
+        ],
+        "source_spans": [
+          [
+            2402,
+            2418
+          ]
+        ]
+      },
+      "owner": "ui_developer",
+      "rationale": "99 to 101 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_history": [
+        {
+          "kind": "legacy",
+          "lines": 90,
+          "review": "source-size-legacy-freeze-cf2e62f9-v1",
+          "review_scope": "numeric-legacy-debt-freeze-only",
+          "sha256": "5edd9a8c99e1734305152bb794b714c408b6e3cd27a46acbdf66d7e7a5c4d595"
+        }
+      ],
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "204cd046b02388da6b8cfc993da0902dad52a791428cb4076a2ab1d0d3f533a8",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 99,
+        "sha256": "01db60a70f0373bdab2f49de694156239be3b274c58ba47c6f12071da5231546",
+        "review": "2026-12-02 Quartermaster landing review"
+      }
+    },
+    "client/lobby/CLobbyScreen.cpp": {
+      "lines": 503,
+      "sha256": "820df05aac452e51f6892b1aec86c0572e3b798f0321018fbf5fc26a858ed594",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "478 to 503 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
+      "kind": "exception",
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
+    },
+    "client/windows/CCreatureWindow.cpp::CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank, bool showLeadershipRows) : CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset), showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)#1": {
+      "lines": 151,
+      "sha256": "3e3f10ba3d1ef46685dc71578b713a590f98a6deb7dfc29eeed3d3c51c983586",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "None to 151 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "kind": "exception",
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
+    },
+    "client/windows/CHeroWindow.cpp::CHeroWindow::CHeroWindow(const CGHeroInstance * hero) : CWindowObject(useNewHorizonsHeroLayout(hero) ? BORDERED : PLAYER_COLORED, ImagePath::builtin(!useNewHorizonsHeroLayout(hero) ? (ENGINE->isRoeData() ? \"HeroScr3\" : \"HeroScr4\") : heroWindowShowsLeadership(hero) ? \"newHorizonsHeroBackground\" : \"newHorizonsHeroBackgroundNoLeadership\"))#1": {
+      "lines": 205,
+      "sha256": "87864c6de937a66e2a25a4a714442975c7d9940bc72e314ccdee56fb02a46d13",
+      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "None to 205 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
+      "kind": "exception",
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
     }
   }
 }

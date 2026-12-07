@@ -23,7 +23,7 @@ def check_hero_windows() -> None:
         "void CHeroWindow::refreshCommandReadout()", 1
     )[0]
     require(compact, "usesLeadershipEfficiency(curHero->getCapabilityRules())", "compact current-profile eligibility")
-    require(compact, "efficiency || command.has_value()", "compact availability preserves both profiles")
+    require(compact, "statRowLeadership && (efficiency || command.has_value())", "compact availability preserves both profiles")
     for control in ("legacyCommandArea", "legacyLeadershipLabel", "legacyLeadershipImage"):
         require(compact, f"{control}->setEnabled(available)", "compact help, value and icon availability")
     require(compact, "leadershipHeroReadout(*curHero).baseLeadership", "compact authoritative numeric Leadership")
@@ -38,7 +38,7 @@ def check_hero_windows() -> None:
     require(numeric, "rules->rating(level + 1) - rules->rating(level)", "next-level scaled and capped gain")
     require(numeric, 'Next level grants +', "Leadership growth help")
     row = source("client/windows/HeroWindowStatRow.cpp")
-    require(row, "leadershipGrowthValue = statLabel(Cell::LEADERSHIP, heroStatRow::VALUE_Y, Colors::GREEN)",
+    require(row, "leadershipGrowthValue = statLabel(Cell::LEADERSHIP, statRowLeadership, heroStatRow::VALUE_Y, Colors::GREEN)",
             "Leadership uses Movement's green growth style")
     require(row, "fitGrowth(commandValue, leadershipGrowthValue, Cell::LEADERSHIP)",
             "Leadership value and growth share measured cell width")

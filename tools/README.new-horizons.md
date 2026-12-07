@@ -127,6 +127,10 @@ through the normal in-process server and avoids fragile main-menu coordinates.
 It is a diagnostic route, not a replacement for ordinary-input acceptance.
 The example above can open spectator battle UI. For non-graphical checks,
 also pass `--headless`; dummy SDL drivers alone do not disable that UI.
+Add `--leadership-mode no|soft|hard` to start the `--testmap` game in that
+Leadership mode (default Soft, as on the New Game screen). The host logs
+`Leadership mode: <mode>` when it captures the request, which smoke scripts
+can check, for example to run the All for One AI smokes in No mode.
 To validate an unpromoted Linux snapshot, follow the explicit candidate/profile
 recipe in [LINUX_PLAYABLE_SNAPSHOT.md](ci/LINUX_PLAYABLE_SNAPSHOT.md).
 Do not launch the original binary directly and assume this profile is applied.

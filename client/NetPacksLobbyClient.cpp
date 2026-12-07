@@ -20,6 +20,7 @@
 #include "lobby/RandomMapTab.h"
 #include "lobby/TurnOptionsTab.h"
 #include "lobby/ExtraOptionsTab.h"
+#include "lobby/NewHorizonsOptionsTab.h"
 #include "lobby/SelectionTab.h"
 #include "lobby/CBonusSelection.h"
 #include "lobby/BattleOnlyModeTab.h"
@@ -158,6 +159,9 @@ void ApplyOnLobbyScreenNetPackVisitor::visitLobbyGuiAction(LobbyGuiAction & pack
 		break;
 	case LobbyGuiAction::BATTLE_MODE:
 		lobby->toggleTab(lobby->tabBattleOnlyMode);
+		break;
+	case LobbyGuiAction::OPEN_NEW_HORIZONS_OPTIONS:
+		lobby->toggleTab(lobby->tabNewHorizonsOptions);
 		break;
 	}
 }

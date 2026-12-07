@@ -1,0 +1,119 @@
+/*
+ * NewHorizonsOptionsRows.cpp, part of VCMI / New Horizons
+ *
+ * License: GNU General Public License v2.0 or later
+ * Full text of license available in license.txt file, in main folder
+ *
+ */
+#include "StdInc.h"
+#include "NewHorizonsOptionsRows.h"
+#include "CSelectionBase.h"
+#include "../CServerHandler.h"
+#include "../GameInstance.h"
+#include "../render/Colors.h"
+#include "../widgets/Buttons.h"
+#include "../widgets/Slider.h"
+#include "../widgets/TextControls.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/StartInfo.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
+
+namespace
+{
+constexpr int NH_ROW_SLIDER_Y = 24;
+constexpr int NH_ROW_SLIDER_HELP_Y = 56;
+constexpr int NH_ROW_TOGGLE_TEXT_X = 40;
+constexpr int NH_ROW_TOGGLE_HELP_Y = 24;
+constexpr int NH_ROW_SPACING = 12;
+}
+
+NewHorizonsOptionsRow::NewHorizonsOptionsRow(Point origin)
+	: CIntObject(0, origin)
+{
+}
+
+bool NewHorizonsOptionsRow::canChangeStartOptions()
+{
+	return SEL && SEL->getStartInfo() && SEL->screenType == ESelectionScreen::newGame
+		&& SEL->getStartInfo()->mode == EStartMode::NEW_GAME
+		&& GAME->server().isHost() && !GAME->server().battleMode;
+}
+
+void NewHorizonsOptionsRow::submit(const std::function<void(ExtraOptionsInfo &)> & change)
+{
+	if(!canChangeStartOptions())
+		return;
+	auto info = SEL->getStartInfo()->extraOptionsInfo;
+	const auto before = info;
+	change(info);
+	if(info != before)
+		GAME->server().setExtraOptionsInfo(info);
+}
+
+NewHorizonsSliderRow::NewHorizonsSliderRow(Point origin, Definition rowDefinition)
+	: NewHorizonsOptionsRow(origin), definition(std::move(rowDefinition))
+{
+	OBJECT_CONSTRUCTION;
+	pos.w = WIDTH;
+	pos.h = height();
+	title = std::make_shared<CLabel>(0, 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW,
+		LIBRARY->generaltexth->translate(definition.titleTextId));
+	value = std::make_shared<CLabel>(WIDTH, 0, FONT_SMALL, ETextAlignment::TOPRIGHT, Colors::WHITE);
+	slider = std::make_shared<CSlider>(Point(0, NH_ROW_SLIDER_Y), WIDTH, [this](int position)
+	{
+		submit([this, position](ExtraOptionsInfo & info) { definition.apply(info, position); });
+	}, 1, definition.positions, 0, Orientation::HORIZONTAL, CSlider::BLUE);
+	slider->setScrollBounds(Rect(0, 0, WIDTH, 28));
+	help = std::make_shared<CMultiLineLabel>(Rect(0, NH_ROW_SLIDER_HELP_Y, WIDTH, definition.helpHeight),
+		FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE);
+}
+
+int NewHorizonsSliderRow::height() const
+{
+	return NH_ROW_SLIDER_HELP_Y + definition.helpHeight + NH_ROW_SPACING;
+}
+
+void NewHorizonsSliderRow::refresh(const StartInfo & start, bool editable)
+{
+	const int position = definition.position(start);
+	if(slider->getValue() != position)
+		slider->scrollTo(position, false);
+	slider->block(!editable);
+	slider->setInputEnabled(editable);
+	const auto text = definition.valueText(start, position);
+	if(value->getText() != text)
+		value->setText(text);
+	const auto helpText = definition.helpText(start, position, editable);
+	if(help->getText() != helpText)
+		help->setText(helpText);
+}
+
+NewHorizonsToggleRow::NewHorizonsToggleRow(Point origin, Definition rowDefinition)
+	: NewHorizonsOptionsRow(origin), definition(std::move(rowDefinition))
+{
+	OBJECT_CONSTRUCTION;
+	pos.w = WIDTH;
+	pos.h = height();
+	const auto name = LIBRARY->generaltexth->translate(definition.titleTextId);
+	const auto description = LIBRARY->generaltexth->translate(definition.helpTextId);
+	toggle = std::make_shared<CToggleButton>(Point(0, 0), AnimationPath::builtin("lobby/checkbox"),
+		CButton::tooltip(name, "{" + name + "}\n\n" + description));
+	toggle->addCallback([this](bool on)
+	{
+		submit([this, on](ExtraOptionsInfo & info) { definition.apply(info, on); });
+	});
+	title = std::make_shared<CLabel>(NH_ROW_TOGGLE_TEXT_X, 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, name);
+	help = std::make_shared<CMultiLineLabel>(Rect(NH_ROW_TOGGLE_TEXT_X, NH_ROW_TOGGLE_HELP_Y,
+		WIDTH - NH_ROW_TOGGLE_TEXT_X, definition.helpHeight), FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, description);
+}
+
+int NewHorizonsToggleRow::height() const
+{
+	return NH_ROW_TOGGLE_HELP_Y + definition.helpHeight + NH_ROW_SPACING;
+}
+
+void NewHorizonsToggleRow::refresh(const StartInfo & start, bool editable)
+{
+	toggle->setSelectedSilent(definition.enabled(start));
+	toggle->block(!editable);
+}

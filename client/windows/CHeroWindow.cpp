@@ -56,9 +56,16 @@
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/TurnInfo.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/callback/IGameInfoCallback.h"
 
 namespace
 {
+bool heroWindowShowsLeadership(const CGHeroInstance * hero)
+{
+	return !hero || !hero->cb || leadershipModes::hasLeadership(hero->cb->getLeadershipMode());
+}
+
 bool useNewHorizonsHeroLayout(const CGHeroInstance * hero)
 {
 	// Centered body plus native 14px frame and 8px shadow on each side.
@@ -114,12 +121,14 @@ CHeroSwitcher::CHeroSwitcher(CHeroWindow * owner_, Point pos_, const CGHeroInsta
 
 CHeroWindow::CHeroWindow(const CGHeroInstance * hero)
 	: CWindowObject(useNewHorizonsHeroLayout(hero) ? BORDERED : PLAYER_COLORED,
-		ImagePath::builtin(useNewHorizonsHeroLayout(hero) ? "newHorizonsHeroBackground" : ENGINE->isRoeData() ? "HeroScr3" : "HeroScr4"))
+		ImagePath::builtin(!useNewHorizonsHeroLayout(hero) ? (ENGINE->isRoeData() ? "HeroScr3" : "HeroScr4")
+			: heroWindowShowsLeadership(hero) ? "newHorizonsHeroBackground" : "newHorizonsHeroBackgroundNoLeadership"))
 {
 
 	OBJECT_CONSTRUCTION;
 	curHero = hero;
 	newHorizonsLayout = useNewHorizonsHeroLayout(hero);
+	statRowLeadership = heroWindowShowsLeadership(hero);
 
 	banner = std::make_shared<CAnimImage>(AnimationPath::builtin("CREST58"), GAME->interface()->playerID.getNum(), 0, 606, 8);
 	name = std::make_shared<CLabel>(190, 38, EFonts::FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW);

@@ -54,7 +54,7 @@ void CStackWindow::MainSection::addStatLabel(EStat index, const std::string & va
 
 size_t CStackWindow::MainSection::statRow(EStat index) const
 {
-	return creatureStatLayout::row(index, showNewHorizonsStats);
+	return creatureStatLayout::row(index, showNewHorizonsStats, showLeadershipRows);
 }
 
 void CStackWindow::MainSection::addDefenseReadout(const AFactionMember & creature,
@@ -171,7 +171,7 @@ void CStackWindow::MainSection::initializeStatIcons(bool showLeadership, bool sh
 	if(showRank)
 		statIcons[static_cast<size_t>(EStat::RANK)] = std::make_shared<CAnimImage>(
 			AnimationPath::builtin("NH_creature_rank_20"), 0,
-			Rect(116, creatureStatLayout::iconY(EStat::RANK, showNewHorizonsStats), 20, 20));
+			Rect(116, creatureStatLayout::iconY(EStat::RANK, showNewHorizonsStats, showLeadershipRows), 20, 20));
 }
 
 void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const CStackInstance & armyStack,

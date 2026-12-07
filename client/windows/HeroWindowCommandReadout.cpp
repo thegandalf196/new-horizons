@@ -39,7 +39,7 @@ void CHeroWindow::refreshLegacyCommandReadout()
 		leadershipGrowthValue->disable();
 	const bool efficiency = newHorizonsHeroes::usesLeadershipEfficiency(curHero->getCapabilityRules());
 	const auto command = curHero->getArmyCommand();
-	const bool available = efficiency || command.has_value();
+	const bool available = statRowLeadership && (efficiency || command.has_value());
 	legacyCommandArea->setEnabled(available);
 	legacyLeadershipLabel->setEnabled(available);
 	legacyLeadershipImage->setEnabled(available);
@@ -61,6 +61,11 @@ void CHeroWindow::refreshLegacyCommandReadout()
 
 void CHeroWindow::refreshCommandReadout()
 {
+	if(!statRowLeadership)
+	{
+		hideLeadershipCell();
+		return;
+	}
 	leadershipGrowthValue->setText("");
 	commandArea->text = commandPresentation::commandHelp(*curHero);
 	commandArea->hoverText = commandArea->text;
@@ -118,12 +123,12 @@ void CHeroWindow::alignAttributeReadouts()
 	for(size_t i = 0; i < primSkillValues.size(); ++i)
 		centerGroup(primSkillValues[i], growthValues[i], heroHeaderRow::primaryCenter(i), 80);
 	fitStatRow();
-	if(commandValue && leadershipGrowthValue)
+	if(commandValue && leadershipGrowthValue && statRowLeadership)
 		centerGroup(commandValue, leadershipGrowthValue,
 			heroStatRow::textCenter(heroStatRow::LEADERSHIP), heroStatRow::VALUE_Y);
 	if(movementValue && movementGrowthValue)
 		centerGroup(movementValue, movementGrowthValue,
-			heroStatRow::textCenter(heroStatRow::MOVEMENT), heroStatRow::VALUE_Y);
+			heroStatRow::textCenter(heroStatRow::MOVEMENT, statRowLeadership), heroStatRow::VALUE_Y);
 }
 
 void CHeroWindow::refreshMiddlePaneReadout()

@@ -99,6 +99,8 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 
 	std::vector<std::shared_ptr<CLabel>> labels;
 	bool newHorizonsLayout = false;
+	/// False in a No Leadership match: the stat row omits its Leadership cell.
+	bool statRowLeadership = true;
 	std::vector<std::shared_ptr<LRClickableAreaWText>> provisionalAbilityAreas;
 	std::array<std::vector<std::shared_ptr<CLabel>>, 8> provisionalAbilityLabels;
 	std::array<std::vector<std::shared_ptr<CAnimImage>>, 8> provisionalAbilityIcons;
@@ -140,6 +142,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	void refreshMiddlePaneReadout();
 	void refreshMovementReadout();
 	void configureStatRow();
+	void hideLeadershipCell();
 	void fitStatRow();
 	void hideMovementReadout();
 	void refreshLegacyCommandReadout();

@@ -36,6 +36,10 @@ constexpr int SKILLS_TOP = TOP + HEIGHT + 6;
 // The last cell keeps a few pixels between "Vision" and the equipment panel.
 constexpr std::array<Geometry, COUNT> CELLS = {{
 	{LEFT, 88, 20}, {100, 76, 23}, {176, 78, 23}, {254, 100, 20}, {354, 78, 27}}};
+/// No Leadership matches omit the Leadership cell; the other four span the row.
+constexpr std::array<Geometry, COUNT> CELLS_WITHOUT_LEADERSHIP = {{
+	{LEFT, 0, 0}, {LEFT, 100, 23}, {112, 100, 23}, {212, 120, 20}, {332, 100, 27}}};
+constexpr const std::array<Geometry, COUNT> & cells(bool leadership) { return leadership ? CELLS : CELLS_WITHOUT_LEADERSHIP; }
 
 }
 
@@ -59,11 +63,22 @@ static_assert(cellLeft(SUPPLY) + CELL_WIDTH == 728, "the header row ends at the 
 
 namespace heroStatRow
 {
-constexpr int iconLeft(Cell cell) { return CELLS[cell].x + 3; }
+constexpr int iconLeft(Cell cell, bool leadership = true) { return cells(leadership)[cell].x + 3; }
 constexpr int iconTop() { return TOP + (HEIGHT - ICON_HEIGHT) / 2; }
-constexpr int textLeft(Cell cell) { return iconLeft(cell) + CELLS[cell].iconWidth + 1; }
-constexpr int textWidth(Cell cell) { return CELLS[cell].x + CELLS[cell].width - 1 - textLeft(cell); }
-constexpr int textCenter(Cell cell) { return textLeft(cell) + textWidth(cell) / 2; }
+constexpr int textLeft(Cell cell, bool leadership = true)
+{
+	return iconLeft(cell, leadership) + cells(leadership)[cell].iconWidth + 1;
+}
+constexpr int textWidth(Cell cell, bool leadership = true)
+{
+	return cells(leadership)[cell].x + cells(leadership)[cell].width - 1 - textLeft(cell, leadership);
+}
+constexpr int textCenter(Cell cell, bool leadership = true)
+{
+	return textLeft(cell, leadership) + textWidth(cell, leadership) / 2;
+}
 
 static_assert(CELLS[VISION].x + CELLS[VISION].width == LEFT + WIDTH, "Cells span the row");
+static_assert(CELLS_WITHOUT_LEADERSHIP[VISION].x + CELLS_WITHOUT_LEADERSHIP[VISION].width == LEFT + WIDTH,
+	"Cells without Leadership span the row");
 }

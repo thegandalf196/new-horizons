@@ -114,6 +114,8 @@ set(vcmiclientcommon_SRCS
 	lobby/CSelectionBase.cpp
 	lobby/TurnOptionsTab.cpp
 	lobby/ExtraOptionsTab.cpp
+	lobby/NewHorizonsOptionsRows.cpp
+	lobby/NewHorizonsOptionsTab.cpp
 	lobby/OptionsTab.cpp
 	lobby/OptionsTabTooltip.cpp
 	lobby/OptionsTabBase.cpp
@@ -516,6 +518,8 @@ set(vcmiclientcommon_HEADERS
 	lobby/CSelectionBase.h
 	lobby/TurnOptionsTab.h
 	lobby/ExtraOptionsTab.h
+	lobby/NewHorizonsOptionsRows.h
+	lobby/NewHorizonsOptionsTab.h
 	lobby/OptionsTab.h
 	lobby/OptionsTabBase.h
 	lobby/RandomMapTab.h

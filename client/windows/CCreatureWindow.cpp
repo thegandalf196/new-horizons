@@ -549,9 +549,10 @@ CStackWindow::CommanderMainSection::CommanderMainSection(CStackWindow * owner, i
 	}
 }
 
-CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank)
-	: CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank), yOffset),
-	  showNewHorizonsStats(showNewHorizonsStats)
+CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+	bool showLeadershipRows)
+	: CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset),
+	  showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)
 {
 	OBJECT_CONSTRUCTION;
 	initializeStatMetadata();
@@ -607,8 +608,8 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 		dmgMultiply += battleStack->valOfBonuses(bonusSelector);
 	}
 
-	const bool showLeadership = showNewHorizonsStats
-		|| (parent->info->owner && parent->info->owner->getLeadershipSlotCapacity(parent->info->creature->getId()).has_value());
+	const bool showLeadership = this->showLeadershipRows && (showNewHorizonsStats
+		|| (parent->info->owner && parent->info->owner->getLeadershipSlotCapacity(parent->info->creature->getId()).has_value()));
 	initializeStatIcons(showLeadership, showRank);
 
 	morale = std::make_shared<MoraleLuckBox>(true, Rect(Point(321, 32), Point(42, 42) ));
@@ -630,7 +631,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 		const auto description = GAME->translator().translate(category.descriptionTextId);
 		addStatLabel(EStat::RANK, nameText);
 		rankArea = std::make_shared<LRClickableAreaWText>(
-			Rect(114, creatureStatLayout::iconY(EStat::RANK, showNewHorizonsStats), 194, 20),
+			Rect(114, creatureStatLayout::iconY(EStat::RANK, showNewHorizonsStats, this->showLeadershipRows), 194, 20),
 			"Rank: " + nameText,
 			"{" + nameText + "}\n\n" + description);
 	}
@@ -701,9 +702,11 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 }
 
 
-ImagePath CStackWindow::MainSection::getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank)
+ImagePath CStackWindow::MainSection::getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+	bool showLeadershipRows)
 {
-	const std::string prefix = showNewHorizonsStats ? "stackWindow/info-panel-nh-" : "stackWindow/info-panel-";
+	const std::string prefix = !showNewHorizonsStats ? "stackWindow/info-panel-"
+		: showLeadershipRows ? "stackWindow/info-panel-nh-" : "stackWindow/info-panel-nh-noleadership-";
 	const auto rankPrefix = prefix + (showRank ? "rank-" : "");
 	if(showExp && showArt)
 		return ImagePath::builtin(rankPrefix + "2");
@@ -1071,7 +1074,8 @@ void CStackWindow::initSections()
 		&& capabilityRules["rulesetVersion"].Integer() >= 2;
 	const bool showRank = info->category.has_value();
 
-	mainSection = std::make_shared<MainSection>(this, pos.h, showExp, showArt, showNewHorizonsStats, showRank);
+	const bool showLeadershipRows = !callback || leadershipModes::hasLeadership(callback->getLeadershipMode());
+	mainSection = std::make_shared<MainSection>(this, pos.h, showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows);
 
 	pos.w = mainSection->pos.w;
 	pos.h += mainSection->pos.h;

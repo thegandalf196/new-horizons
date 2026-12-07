@@ -80,6 +80,7 @@
 #include <boost/uuid/uuid_generators.hpp>
 
 #include <vcmi/events/EventBus.h>
+#include "lobby/NewHorizonsOptionsTab.h"
 
 
 CServerHandler::~CServerHandler()
@@ -992,6 +993,8 @@ void CServerHandler::debugStartTest(std::string filename, bool save)
 		setMapInfo(mapInfo);
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	}
+	if(!save)
+		NewHorizonsOptionsTab::applyCommandLineRequest();
 	// "Click" on color to remove us from it
 	setPlayer(myFirstColor());
 	while(myFirstColor() != PlayerColor::CANNOT_DETERMINE)

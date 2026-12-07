@@ -140,14 +140,15 @@ private:
 	CanvasPtr copyImage(const std::shared_ptr<IImage> & image) const;
 	CanvasPtr createSupportTentPortrait(const std::string & faction) const;
 	CanvasPtr createSupportTentIcon(const std::string & faction, bool small) const;
-	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false) const;
+	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false,
+		bool showLeadership = true) const;
 	CanvasPtr createCreatureInitiativeIcon() const;
 	enum class CreatureStatGlyph { RETALIATIONS, PHYSICAL_RESISTANCE, MAGICAL_RESISTANCE };
 	CanvasPtr createCreatureStatIcon(CreatureStatGlyph glyph) const;
 	CanvasPtr createBackpackDialogBackground(const Point & size) const;
 	CanvasPtr createDialogBackground(const Point & size, bool withStatusBar = false) const;
 	CanvasPtr createSplitDialogBackground(PlayerColor color) const;
-	CanvasPtr createNewHorizonsHeroBackground() const;
+	CanvasPtr createNewHorizonsHeroBackground(bool leadership = true) const;
 	CanvasPtr createNewHorizonsLevelUpBackground() const;
 	CanvasPtr createStackExperienceDialogBackground(const Point & size, int rowCount) const;
 	CanvasPtr createRecruitmentDialogBackground(const Point & size) const;

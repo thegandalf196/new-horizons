@@ -13,6 +13,7 @@
 #include "CBonusSelection.h"
 #include "TurnOptionsTab.h"
 #include "ExtraOptionsTab.h"
+#include "NewHorizonsOptionsTab.h"
 #include "OptionsTab.h"
 #include "RandomMapTab.h"
 #include "SelectionTab.h"
@@ -37,6 +38,15 @@
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "../../lib/rmg/CMapGenOptions.h"
 #include "../../lib/GameLibrary.h"
+
+namespace
+{
+/// NH Options takes the slot beside Show Advanced Options. Extra Options moves
+/// beside Random Map; network lobbies keep that slot for the chat toggle.
+const Point NEW_HORIZONS_OPTIONS_BUTTON(619, 510);
+const Point EXTRA_OPTIONS_BUTTON(619, 105);
+const Point EXTRA_OPTIONS_BUTTON_WITH_CHAT(619, 485);
+}
 
 CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 	: CSelectionBase(screenType), bonusSel(nullptr)
@@ -70,8 +80,10 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 					updateAfterStateChange(); // creates tabBattleOnlyMode -> cannot created by init of object because GAME->server().isGuest() isn't valid at that point
 					toggleTab(tabBattleOnlyMode);
 				}, EShortcut::LOBBY_BATTLE_MODE);
-			buttonExtraOptions = std::make_shared<CButton>(Point(619, 510), AnimationPath::builtin("GSPButton2Arrow"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabExtraOptions), EShortcut::LOBBY_EXTRA_OPTIONS);
+			buttonExtraOptions = std::make_shared<CButton>(buttonChat ? EXTRA_OPTIONS_BUTTON_WITH_CHAT : EXTRA_OPTIONS_BUTTON, AnimationPath::builtin("GSPButton2Arrow"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabExtraOptions), EShortcut::LOBBY_EXTRA_OPTIONS);
 		}
+		buttonNewHorizonsOptions = std::make_shared<CButton>(NEW_HORIZONS_OPTIONS_BUTTON, AnimationPath::builtin("GSPButton2Arrow"),
+			CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsOptions"), std::bind(&CLobbyScreen::toggleTab, this, tabNewHorizonsOptions));
 	};
 	if(screenType != ESelectionScreen::campaignList && isMultiplayerNetworkLobby() && !ENGINE->isRoeData())
 	{
@@ -87,6 +99,7 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 		if(!ENGINE->isRoeData())
 			tabTurnOptions = std::make_shared<TurnOptionsTab>();
 		tabExtraOptions = std::make_shared<ExtraOptionsTab>();
+		tabNewHorizonsOptions = std::make_shared<NewHorizonsOptionsTab>();
 		tabRand = std::make_shared<RandomMapTab>();
 		tabRand->mapInfoChanged += std::bind(&IServerAPI::setMapInfo, &GAME->server(), _1, _2);
 		if(!ENGINE->isRoeData())
@@ -112,6 +125,7 @@ CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen)
 		if(!ENGINE->isRoeData())
 			tabTurnOptions = std::make_shared<TurnOptionsTab>();
 		tabExtraOptions = std::make_shared<ExtraOptionsTab>();
+		tabNewHorizonsOptions = std::make_shared<NewHorizonsOptionsTab>();
 		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRLOD.DEF"), LIBRARY->generaltexth->zelp[103], std::bind(&CLobbyScreen::start, this, false), EShortcut::LOBBY_LOAD_GAME);
 		initLobby();
 		break;
@@ -271,6 +285,8 @@ void CLobbyScreen::toggleTab(std::shared_ptr<CIntObject> tab)
 		GAME->server().sendGuiAction(LobbyGuiAction::OPEN_EXTRA_OPTIONS);
 	else if(tab == tabBattleOnlyMode)
 		GAME->server().sendGuiAction(LobbyGuiAction::BATTLE_MODE);
+	else if(tab == tabNewHorizonsOptions)
+		GAME->server().sendGuiAction(LobbyGuiAction::OPEN_NEW_HORIZONS_OPTIONS);
 
 	if(tab == tabBattleOnlyMode)
 	{
@@ -355,6 +371,9 @@ void CLobbyScreen::toggleMode(bool host)
 	if (buttonExtraOptions)
 		buttonExtraOptions->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.extraOptions.hover"), FONT_SMALL, buttonColor);
 
+	if (buttonNewHorizonsOptions)
+		buttonNewHorizonsOptions->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.newHorizonsOptions.hover"), FONT_SMALL, buttonColor);
+
 	if(buttonRMG)
 	{
 		buttonRMG->setTextOverlay("  " + LIBRARY->generaltexth->allTexts[740], FONT_SMALL, buttonColor);
@@ -369,11 +388,15 @@ void CLobbyScreen::toggleMode(bool host)
 	if (buttonExtraOptions)
 		buttonExtraOptions->block(!host);
 
+	if (buttonNewHorizonsOptions)
+		buttonNewHorizonsOptions->block(!host);
+
 	if(GAME->server().mi)
 	{
 		tabOpt->recreate();
 		tabTurnOptions->recreate();
 		tabExtraOptions->recreate();
+		tabNewHorizonsOptions->recreate();
 	}
 
 	updateStartButtonState();
@@ -442,6 +465,8 @@ void CLobbyScreen::updateAfterStateChange()
 			tabTurnOptions->recreate();
 		if (tabExtraOptions)
 			tabExtraOptions->recreate();
+		if (tabNewHorizonsOptions)
+			tabNewHorizonsOptions->recreate();
 	}
 
 	if(curTab != tabBattleOnlyMode)

@@ -218,6 +218,7 @@ void AssetGenerator::initialize()
 
 	addBackpackBackground("heroBackpackDialog", Point(426, 465));
 	imageFiles[ImagePath::builtin("newHorizonsHeroBackground.png")] = [this](){ return createNewHorizonsHeroBackground(); };
+	imageFiles[ImagePath::builtin("newHorizonsHeroBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsHeroBackground(false); };
 	imageFiles[ImagePath::builtin("newHorizonsLevelUpBackground.png")] = [this](){ return createNewHorizonsLevelUpBackground(); };
 	addDialogBackground("newHorizonsOrdersBackground.png", Point(640, 500));
 	addDialogBackground("newHorizonsAdventureGuildBackground.png", Point(640, 440));
@@ -2190,7 +2191,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createSplitDialogBackground(PlayerColo
 	return image;
 }
 
-AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground() const
+AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool leadership) const
 {
 	// Resource composition only: never load the private, flattened design preview.
 	auto image = createDialogBackground(Point(800, 624));
@@ -2273,7 +2274,9 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground() cons
 	const int dividerBottom = heroStatRow::TOP + heroStatRow::HEIGHT - 3;
 	for(std::size_t cell = 1; cell < heroStatRow::COUNT; ++cell)
 	{
-		const int x = heroStatRow::CELLS[cell].x;
+		const int x = heroStatRow::cells(leadership)[cell].x;
+		if(x <= heroStatRow::LEFT)
+			continue; // The first visible cell starts at the row edge.
 		canvas.drawLine(Point(x, heroStatRow::TOP + 2), Point(x, dividerBottom), ColorRGBA(45, 31, 20), ColorRGBA(45, 31, 20));
 		canvas.drawLine(Point(x + 1, heroStatRow::TOP + 2), Point(x + 1, dividerBottom), ColorRGBA(128, 100, 75), ColorRGBA(128, 100, 75));
 	}
