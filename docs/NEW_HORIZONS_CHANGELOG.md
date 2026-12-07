@@ -31,6 +31,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   cost the classic Heroes III amounts; any hero can still steward a town for
   extra Gold; and skill and perk descriptions drop their Governor effects.
   Existing saves keep their rules.
+- The **March** checkbox on NH Options keeps **Day's March** on (the default)
+  or turns it off for the new match. Off removes the limit that tired troops
+  put on the hero who receives them, together with its warnings and markers,
+  so heroes pass armies along as in Heroes III. Saved games keep their setting.
 
 ## 0.94.0-beta.18
 

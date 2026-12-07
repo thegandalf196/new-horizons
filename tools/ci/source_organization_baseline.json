@@ -3665,45 +3665,45 @@
         {
           "symbol": "conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1",
           "start": 144,
-          "end": 512
+          "end": 515
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg)#1",
-          "start": 268,
-          "end": 274
+          "start": 269,
+          "end": 275
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg, si64 defaultValue)#1",
-          "start": 275,
-          "end": 281
+          "start": 276,
+          "end": 282
         },
         {
           "symbol": "[]()#1",
-          "start": 337,
-          "end": 341
+          "start": 338,
+          "end": 342
         },
         {
           "symbol": "[]()#2",
-          "start": 416,
-          "end": 435
+          "start": 419,
+          "end": 438
         },
         {
           "symbol": "[&reports]()#1",
-          "start": 437,
-          "end": 497
+          "start": 440,
+          "end": 500
         },
         {
           "symbol": "void handleFatalError(const std::string & message, bool terminate)#1",
-          "start": 516,
-          "end": 529
+          "start": 519,
+          "end": 532
         }
       ],
-      "rationale": "Existing reviewed inventory with spans shifted for one --governors option line and its two-line session hand-off in main, beside --leadership-mode.",
-      "review": "IR-GOVERNORS-ROW-20261207",
+      "rationale": "Existing reviewed inventory with spans shifted for one --days-march option line and its two-line session hand-off in main.",
+      "review": "IR-DAYS-MARCH-OPTION-UI-20261207",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "65fbec092e256d8e7f99eaac242052eb1a3808b2868b21c7b1185de15850e1bc",
+      "sha256": "d1b95030f407267f24abe8aade993b91e4d0ca5ecb919214b906a6619649418c",
       "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206"
+      "previous_review": "IR-GOVERNORS-ROW-20261207"
     },
     "clientapp/ios/GameChatKeyboardHandler.h": {
       "functions": [],
@@ -24046,14 +24046,14 @@
     "clientapp/EntryPoint.cpp": {
       "deferral": "Existing startup/configuration or cleanup lifecycle extraction remains required before further substantive entrypoint growth. This reviewed six-line urgent mutex-precondition correction only updates exact546-line file and385-line unified conditional entrypoint; no ceiling raise or transferred allowance. Preserve OS/SDL/thread variants, network waiter shutdown, GUI mutex release/reacquire, deferred repaint and normal exit; focused extraction still needs characterization and ordinary restart/menu-new-scenario rendered evidence. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 529,
+      "lines": 532,
       "owner": "engine_engineer",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "rationale": "526 to 529 physical lines. Adds the --governors on|off option and copies it into session.governors for --testmap games, beside --leadership-mode.",
-      "review": "IR-GOVERNORS-ROW-20261207",
+      "previous_review": "IR-GOVERNORS-ROW-20261207",
+      "rationale": "The --days-march test flag adds one option line and its two-line session hand-off beside --governors (parsing lives in NewHorizonsOptionsTab::applyCommandLineRequest); exact 529 to 532 lines, inside the 534-file/373-entrypoint ratchet; no ordering, lifecycle or platform change.",
+      "review": "IR-DAYS-MARCH-OPTION-UI-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "65fbec092e256d8e7f99eaac242052eb1a3808b2868b21c7b1185de15850e1bc",
+      "sha256": "d1b95030f407267f24abe8aade993b91e4d0ca5ecb919214b906a6619649418c",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 523,
@@ -24064,14 +24064,14 @@
     "clientapp/EntryPoint.cpp::conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1": {
       "deferral": "Urgent correctness exception only; retain characterized extraction obligation before further substantive shared-entrypoint growth, shrinking this385-line entrypoint and546-line file together. Preserve every platform branch, initialization ordering, GUI/network temporary-unlock wait contracts, destruction/async ordering and rendered transition verification. No generic function ceiling increase or testing/gameplay expansion admitted. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 369,
+      "lines": 372,
       "owner": "engine_engineer",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "rationale": "366 to 369 physical lines. One --governors option line for --testmap starts and its two-line session hand-off, beside --leadership-mode.",
-      "review": "IR-GOVERNORS-ROW-20261207",
+      "previous_review": "IR-GOVERNORS-ROW-20261207",
+      "rationale": "The --days-march test flag adds one option line and its two-line session hand-off beside --governors (parsing lives in NewHorizonsOptionsTab::applyCommandLineRequest); exact 369 to 372 lines, inside the 534-file/373-entrypoint ratchet; no ordering, lifecycle or platform change.",
+      "review": "IR-DAYS-MARCH-OPTION-UI-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "60b128d07dd11f311af0d1db01404da510c0233dcd48bd9e9c045f5d54ad843b",
+      "sha256": "9eab6236e7387fe0533d8ef414154fcca2ee39deaa8fa879acd8d592389a1038",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 363,

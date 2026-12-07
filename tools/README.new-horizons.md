@@ -133,6 +133,8 @@ Leadership mode (default Soft, as on the New Game screen). The host logs
 can check, for example to run the All for One AI smokes in No mode.
 Add `--governors on|off` the same way to choose whether the `--testmap` game
 has Governors (default on); the host logs `Governors: on` or `Governors: off`.
+Add `--days-march on|off` the same way to start it with Day's March on
+(the default) or off; the host logs `Day's March: on` or `off`.
 To validate an unpromoted Linux snapshot, follow the explicit candidate/profile
 recipe in [LINUX_PLAYABLE_SNAPSHOT.md](ci/LINUX_PLAYABLE_SNAPSHOT.md).
 Do not launch the original binary directly and assume this profile is applied.

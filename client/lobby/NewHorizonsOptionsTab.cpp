@@ -85,6 +85,16 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 			[enabled](const ExtraOptionsInfo & info) { return info.governors == enabled; });
 		logGlobal->info("Requested Governors from the command line: %s", governors.String());
 	}
+	const auto & daysMarch = settings["session"]["daysMarch"];
+	if(daysMarch.isString() && !daysMarch.String().empty())
+	{
+		if(daysMarch.String() != "on" && daysMarch.String() != "off")
+			throw std::runtime_error("Unknown --days-march " + daysMarch.String() + "; use on or off");
+		const std::optional<bool> enabled = daysMarch.String() == "on";
+		submitCommandLineRequest("Day's March", [enabled](ExtraOptionsInfo & info) { info.daysMarch = enabled; },
+			[enabled](const ExtraOptionsInfo & info) { return info.daysMarch == enabled; });
+		logGlobal->info("Requested Day's March from the command line: %s", daysMarch.String());
+	}
 }
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
@@ -101,6 +111,7 @@ void NewHorizonsOptionsTab::buildRows()
 	addLeadershipRow();
 	addNeutralArmyRow();
 	addGovernorsRow();
+	addMarchRow();
 }
 
 template<typename Row, typename Definition>
@@ -204,6 +215,17 @@ void NewHorizonsOptionsTab::addGovernorsRow()
 	{
 		info.governors = enabled;
 	};
+	addRow<NewHorizonsToggleRow>(std::move(row));
+}
+
+void NewHorizonsOptionsTab::addMarchRow()
+{
+	NewHorizonsToggleRow::Definition row;
+	row.titleTextId = "vcmi.optionsTab.daysMarch.title";
+	row.helpTextId = "vcmi.optionsTab.daysMarch.help";
+	row.helpHeight = 28;
+	row.enabled = [](const StartInfo & start) { return start.extraOptionsInfo.requestedDaysMarch(); };
+	row.apply = [](ExtraOptionsInfo & info, bool on) { info.daysMarch = on; };
 	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 
