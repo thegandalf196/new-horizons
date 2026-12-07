@@ -72,6 +72,7 @@
 #include "../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../lib/entities/hero/NewHorizonsLeadership.h"
 #include "CommandArmyAdmission.h"
+#include "HardLeadershipGate.h"
 
 #include "../lib/filesystem/Filesystem.h"
 #include "../lib/filesystem/SavegamePath.h"
@@ -2466,6 +2467,8 @@ void CGameHandler::configureReplayLog(bool gameIsNew)
 		gs->replayLog.reconfigureOnLoad(roundsKept);
 }
 
+
+
 bool CGameHandler::bulkSplitStack(SlotID slotSrc, ObjectInstanceID srcOwner, si32 howMany)
 {
 	if(!slotSrc.validSlot() && complain(complainInvalidSlot))
@@ -2516,6 +2519,8 @@ bool CGameHandler::bulkSplitStack(SlotID slotSrc, ObjectInstanceID srcOwner, si3
 		if(actualAmount <= howMany)
 			break;
 	}
+	if(!hardLeadershipGate::admit(*this, bulkRS))
+		return false;
 	sendAndApply(bulkRS);
 	return true;
 }
@@ -2562,6 +2567,8 @@ bool CGameHandler::bulkMergeStacks(SlotID slotSrc, ObjectInstanceID srcOwner)
 		complain("Cannot exceed the maximum stack size!");
 		return false;
 	}
+	if(!hardLeadershipGate::limitBulkMerge(*this, *army, slotSrc, creatureSlots.front(), remainingCapacity))
+		return false;
 
 	BulkRebalanceStacks bulkRS;
 
@@ -2580,7 +2587,7 @@ bool CGameHandler::bulkMergeStacks(SlotID slotSrc, ObjectInstanceID srcOwner)
 		bulkRS.moves.push_back(rs);
 		remainingCapacity -= transfer;
 	}
-	if(bulkRS.moves.empty())
+	if(bulkRS.moves.empty() || !hardLeadershipGate::admit(*this, bulkRS))
 		return false;
 
 	sendAndApply(bulkRS);
@@ -2624,6 +2631,10 @@ bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destA
 				throw std::runtime_error("Preflighted bulk Command transfer was rejected");
 		return true;
 	}
+
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(armyDest);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		return hardLeadershipGate::bulkMoveArmy(*this, *armySrc, *hero, srcSlot);
 
 	auto freeSlots = armyDest->getFreeSlots();
 	bool allTroopsMoved = true;
@@ -2686,6 +2697,8 @@ bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destA
 		if(!commandArmyAdmission::validateSlot(*this, armyDest, move.dstSlot, creature, plannedDestinationCounts[move.dstSlot], "move"))
 			return false;
 	}
+	if(!hardLeadershipGate::admit(*this, bulkRS))
+		return false;
 
 	sendAndApply(bulkRS);
 	return true;
@@ -2791,12 +2804,12 @@ bool CGameHandler::bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID s
 		unitsToMove -= rs.count;
 		slotsLeft -= 1;
 	}
+	if(!hardLeadershipGate::admit(*this, bulkSRS))
+		return false;
 
 	sendAndApply(bulkSRS);
 	return true;
 }
-
-
 
 bool CGameHandler::hasPlayerAt(PlayerColor player,  GameConnectionID connectionID) const
 {
@@ -3185,6 +3198,8 @@ bool CGameHandler::recruitToSlot(const StackLocation & location, const CCreature
 	RecruitTrainedStack pack;
 	pack.change = {hero->id, location.slot, creature->getId(), stack ? stack->getCount() : 0,
 		count, previous, next};
+	if(!hardLeadershipGate::admit(*this, pack))
+		return false;
 	sendAndApply(pack);
 	return true;
 }
@@ -3437,6 +3452,8 @@ bool CGameHandler::changeStackType(const StackLocation &sl, const CCreature *c)
 	sst.army = obj->id;
 	sst.slot = sl.slot;
 	sst.type = c->getId();
+	if(!hardLeadershipGate::admit(*this, sst))
+		return false;
 	sendAndApply(sst);
 	return true;
 }
@@ -3445,6 +3462,9 @@ bool CGameHandler::moveArmy(const CArmedInstance *src, const CArmedInstance *dst
 {
 	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(dst); hero && hero->getArmyCommand())
 		return commandArmyAdmission::transfer(*this, *src, *hero, allowMerging);
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(dst);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		return hardLeadershipGate::transferAll(*this, *src, *hero);
 	assert(src->canBeMergedWith(*dst, allowMerging));
 	struct ProjectedSlot
 	{
@@ -4185,10 +4205,12 @@ bool CGameHandler::transformInUndead(const IMarket * market, const CGHeroInstanc
 			|| outputSlots[output.slot.getNum()] || output.count <= 0
 			|| output.count > std::numeric_limits<TQuantity>::max())
 			COMPLAIN_RET("Invalid Skeleton Transformer output!");
-		if(!commandArmyAdmission::validateSlot(*this, army, output.slot, CreatureID::SKELETON, output.count, "skeletontransformer"))
+		if(!hero && !commandArmyAdmission::validateSlot(*this, army, output.slot, CreatureID::SKELETON, output.count, "skeletontransformer"))
 			return false;
 		outputSlots[output.slot.getNum()] = true;
 	}
+	if(hero && !hardLeadershipGate::admitConversion(*this, *hero, projection))
+		return false;
 	for(const auto & stack : projection.projectedArmy)
 	{
 		if(!stack.slot.validSlot() || stack.count <= 0 || stack.count > std::numeric_limits<TQuantity>::max())
@@ -4888,101 +4910,6 @@ bool CGameHandler::sacrificeArtifact(const IMarket * market, const CGHeroInstanc
 	return true;
 }
 
-bool CGameHandler::insertNewStack(const StackLocation &sl, const CCreature *c, TQuantity count)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-	if(!army || !c || count <= 0)
-		COMPLAIN_RET("Cannot insert an invalid creature stack.");
-	if (army->hasStackAtSlot(sl.slot))
-		COMPLAIN_RET("Slot is already taken!");
-
-	if (!sl.slot.validSlot())
-		COMPLAIN_RET("Cannot insert stack to that slot!");
-	if(!commandArmyAdmission::validateSlot(*this, army, sl.slot, c->getId(), count, "armyaddition"))
-		return false;
-
-	InsertNewStack ins;
-	ins.army = army->id;
-	ins.slot = sl.slot;
-	ins.type = c->getId();
-	ins.count = count;
-	sendAndApply(ins);
-	return true;
-}
-
-bool CGameHandler::eraseStack(const StackLocation &sl, bool forceRemoval)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-
-	if (!army->hasStackAtSlot(sl.slot))
-		COMPLAIN_RET("Cannot find a stack to erase");
-
-	if (army->stacksCount() == 1 //from the last stack
-		&& army->needsLastStack() //that must be left
-		&& !forceRemoval) //ignore above conditions if we are forcing removal
-	{
-		COMPLAIN_RET("Cannot erase the last stack!");
-	}
-
-	EraseStack es;
-	es.army = army->id;
-	es.slot = sl.slot;
-	sendAndApply(es);
-	if(const auto * mine = dynamic_cast<const CGMine *>(army))
-	{
-		mine->deliverPendingMercenaries(*this);
-	}
-	return true;
-}
-
-bool CGameHandler::changeStackCount(const StackLocation &sl, TQuantity count, ChangeValueMode mode)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-
-	TQuantity currentCount = army->getStackCount(sl.slot);
-	const int64_t resultingCount = mode == ChangeValueMode::ABSOLUTE ? count : int64_t(currentCount) + count;
-	if(resultingCount > currentCount && !commandArmyAdmission::validateSlot(*this,
-		army, sl.slot, army->getCreature(sl.slot)->getId(), resultingCount, "armyaddition"))
-		return false;
-	if ((mode == ChangeValueMode::ABSOLUTE && count < 0)
-		|| (mode == ChangeValueMode::RELATIVE && -count > currentCount))
-	{
-		COMPLAIN_RET("Cannot take more stacks than present!");
-	}
-
-	if ((currentCount == -count  &&  mode == ChangeValueMode::RELATIVE)
-	   || (count == 0 && mode == ChangeValueMode::ABSOLUTE))
-	{
-		eraseStack(sl);
-	}
-	else
-	{
-		ChangeStackCount csc;
-		csc.army = army->id;
-		csc.slot = sl.slot;
-		csc.count = count;
-		csc.mode = mode;
-		sendAndApply(csc);
-	}
-	return true;
-}
-
-bool CGameHandler::addToSlot(const StackLocation &sl, const CCreature *c, TQuantity count)
-{
-	const auto * army = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl.army));
-
-	const CCreature *slotC = army->getCreature(sl.slot);
-	if (!slotC) //slot is empty
-		return insertNewStack(sl, c, count);
-	else if (c == slotC)
-		return changeStackCount(sl, count, ChangeValueMode::RELATIVE);
-	else
-	{
-		COMPLAIN_RET("Cannot add " + c->getNamePluralTranslated() + " to slot " + std::to_string(sl.slot.getNum()) + "!");
-	}
-	return true;
-}
-
 bool CGameHandler::validateNeutralDiplomacyOffer(const CGCreature * source,
 	const CGHeroInstance * hero, int64_t quotedGold)
 {
@@ -5086,79 +5013,6 @@ void CGameHandler::tryJoiningArmy(const CArmedInstance *src, const CArmedInstanc
 	}
 }
 
-bool CGameHandler::moveStack(const StackLocation &src, const StackLocation &dst, TQuantity count)
-{
-	const auto * srcArmy = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(src.army));
-	const auto * dstArmy = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(dst.army));
-	if(!srcArmy || !dstArmy)
-		COMPLAIN_RET("Cannot move stacks between non-existing armies!");
-	const auto * sourceMine = dynamic_cast<const CGMine *>(srcArmy);
-	const auto * destinationMine = dynamic_cast<const CGMine *>(dstArmy);
-	if((sourceMine && sourceMine->isCompanySlot(src.slot)) || (destinationMine && destinationMine->isCompanySlot(dst.slot)))
-		COMPLAIN_RET("Mercenary Company defenders cannot be transferred");
-
-	if(src.army == dst.army && src.slot == dst.slot)
-		COMPLAIN_RET("Cannot move a stack to itself!");
-
-	if (!srcArmy->hasStackAtSlot(src.slot))
-		COMPLAIN_RET("No stack to move!");
-
-	if (dstArmy->hasStackAtSlot(dst.slot) && dstArmy->getCreature(dst.slot) != srcArmy->getCreature(src.slot))
-		COMPLAIN_RET("Cannot move: stack of different type at destination pos!");
-
-	if (!dst.slot.validSlot())
-		COMPLAIN_RET("Cannot move stack to that slot!");
-
-	if (count == -1)
-	{
-		count = srcArmy->getStackCount(src.slot);
-	}
-	if(count < 1 || count > srcArmy->getStackCount(src.slot))
-		COMPLAIN_RET("Invalid stack transfer amount!");
-
-	const int64_t destinationCurrentCount = dstArmy->hasStackAtSlot(dst.slot)
-		? dstArmy->getStackCount(dst.slot) : 0;
-	const int64_t destinationCount = destinationCurrentCount + count;
-	if(destinationCount > std::numeric_limits<TQuantity>::max())
-		COMPLAIN_RET("Cannot exceed the maximum stack size!");
-	if(srcArmy != dstArmy
-		&& count == srcArmy->getStackCount(src.slot)
-		&& srcArmy->stacksCount() == 1
-		&& srcArmy->needsLastStack())
-	{
-		notifyCannotMoveLastCreature(srcArmy->tempOwner);
-		return false;
-	}
-	if((srcArmy != dstArmy || src.slot != dst.slot)
-		&& !commandArmyAdmission::validateSlot(*this, dstArmy, dst.slot, srcArmy->getCreature(src.slot)->getId(), destinationCount, "move"))
-	{
-		logGlobal->debug("Leadership move rejected: sourceObjectId=%d sourceSlot=%d sourceCurrentCount=%d destinationObjectId=%d destinationSlot=%d destinationCurrentCount=%lld transfer=%d",
-			srcArmy->id.getNum(), src.slot.getNum(), srcArmy->getStackCount(src.slot), dstArmy->id.getNum(), dst.slot.getNum(),
-			static_cast<long long>(destinationCurrentCount), count);
-		return false;
-	}
-
-	RebalanceStacks rs;
-	rs.srcArmy = srcArmy->id;
-	rs.dstArmy = dstArmy->id;
-	rs.srcSlot = src.slot;
-	rs.dstSlot = dst.slot;
-	rs.count = count;
-	sendAndApply(rs);
-	if(const auto * mine = dynamic_cast<const CGMine *>(srcArmy))
-	{
-		mine->deliverPendingMercenaries(*this);
-	}
-	if(dstArmy != srcArmy)
-	{
-		if(const auto * mine = dynamic_cast<const CGMine *>(dstArmy))
-		{
-			mine->deliverPendingMercenaries(*this);
-		}
-	}
-	return true;
-}
-
 void CGameHandler::castSpell(const spells::Caster * caster, SpellID spellID, const int3 &pos)
 {
 	if (!spellID.hasValue())
@@ -5170,70 +5024,6 @@ void CGameHandler::castSpell(const spells::Caster * caster, SpellID spellID, con
 
 	const CSpell * s = spellID.toSpell();
 	s->adventureCast(spellEnv.get(), p);
-}
-
-bool CGameHandler::swapStacks(const StackLocation & sl1, const StackLocation & sl2)
-{
-	const auto * army1 = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl1.army));
-	const auto * army2 = dynamic_cast<const CArmedInstance*>(gameInfo().getObj(sl2.army));
-	if(!army1 || !army2)
-		COMPLAIN_RET("Cannot swap stacks between non-existing armies!");
-	auto moveIntoEmptySlot = [this](const CArmedInstance * source, const CArmedInstance * destination,
-		const StackLocation & sourceLocation, const StackLocation & destinationLocation)
-	{
-		if(!source->hasStackAtSlot(sourceLocation.slot))
-			return moveStack(sourceLocation, destinationLocation);
-		const int64_t sourceCount = source->getStackCount(sourceLocation.slot);
-		const bool mustKeepLastSourceCreature = source->id != destination->id
-			&& source->needsLastStack() && source->stacksCount() == 1;
-		// Whole-stack drags are move intents: reserve a required last creature,
-		// then clamp the transfer to the destination hero's current capacity.
-		int64_t transferCount = sourceCount - (mustKeepLastSourceCreature ? 1 : 0);
-		if(transferCount <= 0 && mustKeepLastSourceCreature && sourceCount == 1)
-		{
-			notifyCannotMoveLastCreature(source->tempOwner);
-			return false;
-		}
-		if(transferCount <= 0 && mustKeepLastSourceCreature && sourceCount > 0)
-		{
-			notifyCannotMoveLastCreature(source->tempOwner);
-			return false;
-		}
-		return moveStack(sourceLocation, destinationLocation, static_cast<TQuantity>(transferCount));
-	};
-
-	if(!army1->hasStackAtSlot(sl1.slot))
-	{
-		return moveIntoEmptySlot(army2, army1, sl2, sl1);
-	}
-	else if(!army2->hasStackAtSlot(sl2.slot))
-	{
-		return moveIntoEmptySlot(army1, army2, sl1, sl2);
-	}
-	else
-	{
-		if(!commandArmyAdmission::validateSlot(*this, army1, sl1.slot, army2->getCreature(sl2.slot)->getId(), army2->getStackCount(sl2.slot), "swap")
-			|| !commandArmyAdmission::validateSlot(*this, army2, sl2.slot, army1->getCreature(sl1.slot)->getId(), army1->getStackCount(sl1.slot), "swap"))
-			return false;
-		SwapStacks ss;
-		ss.srcArmy = army1->id;
-		ss.dstArmy = army2->id;
-		ss.srcSlot = sl1.slot;
-		ss.dstSlot = sl2.slot;
-		sendAndApply(ss);
-		if(const auto * mine = dynamic_cast<const CGMine *>(army1))
-		{
-			mine->deliverPendingMercenaries(*this);
-		}
-		if(army2 != army1)
-		{
-			if(const auto * mine = dynamic_cast<const CGMine *>(army2))
-			{
-				mine->deliverPendingMercenaries(*this);
-			}
-		}
-		return true;
-	}
 }
 
 bool CGameHandler::validateLeadershipStack(const CArmedInstance * destination, CreatureID creature,

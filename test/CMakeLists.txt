@@ -1199,6 +1199,7 @@ set(test_SRCS
 		server/battles/NewHorizonsEagleEyeTest.cpp
 		server/NewHorizonsAstrologyTest.cpp
 		server/NewHorizonsCastleGateTest.cpp
+		server/NewHorizonsHardLeadershipTest.cpp
 		server/NewHorizonsLeadershipAdmissionTest.cpp
 		server/NewHorizonsMarchLeftTest.cpp
 		server/CurrentArmyArrangementTest.cpp

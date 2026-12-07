@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CommandArmyAdmission.h"
 #include "CGameHandler.h"
+#include "HardLeadershipGate.h"
 #include "../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/networkPacks/StackLocation.h"
@@ -13,6 +14,14 @@ namespace commandArmyAdmission
 bool tryLegacyLimitedJoin(CGameHandler & handler, const CArmedInstance & source, const CGHeroInstance & hero)
 {
 	if(hero.getArmyCommand()) return false;
+	if(newHorizonsHeroes::hardLeadership::active(hero))
+	{
+		// Hard Leadership: take the legal part; the garrison dialog shows the
+		// exact remainder at the source so the player can reorganize or decline.
+		hardLeadershipGate::transferPartial(handler, source, hero);
+		if(source.stacksCount() > 0) handler.showGarrisonDialog(source.id, hero.id, true, MetaString());
+		return true;
+	}
 	struct Slot { CreatureID creature; int64_t count = 0; bool occupied = false; };
 	struct Move { SlotID source, destination; TQuantity count; };
 	std::array<Slot, GameConstants::ARMY_SIZE> projected;

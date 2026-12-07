@@ -773,6 +773,8 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
 	entities/hero/HeroStartingProjection.cpp
 	entities/hero/NewHorizonsLeadership.cpp
+	entities/hero/HardLeadershipAdmission.cpp
+	entities/hero/HardLeadershipText.cpp
 	entities/hero/LeadershipComposition.cpp
 	entities/hero/LeadershipEfficiency.cpp
 	entities/hero/LeadershipRules.cpp
@@ -1881,6 +1883,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/HeroStartingProjection.h
 	entities/hero/NewHorizonsStartingPerks.h
 	entities/hero/NewHorizonsLeadership.h
+	entities/hero/HardLeadershipAdmission.h
 	entities/hero/LeadershipComposition.h
 	entities/hero/NewHorizonsDefaultHeroRoster.h
 	entities/hero/NewHorizonsFactionEquipmentShop.h

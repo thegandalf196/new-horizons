@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 #include "CGHeroInstance.h"
 #include "../CCreatureHandler.h"
 #include "../callback/IGameInfoCallback.h"
@@ -99,6 +100,30 @@ void CGHeroInstance::serializeJsonArtifacts(JsonSerializeFormat & handler, const
 	CArtifactSet::serializeJsonArtifacts(handler, fieldName, map);
 }
 
+namespace
+{
+/// Hard Leadership never yields an empty generated hero: keep one creature of
+/// the first authored stack, shown as over limit if it cannot be commanded.
+void keepOneHardStartingCreature(CGHeroInstance & hero)
+{
+	if(hero.stacksCount() != 0 || !newHorizonsHeroes::hardLeadership::active(hero))
+		return;
+	for(const auto & stack : hero.getHeroType()->initialArmy)
+	{
+		const auto creature = newHorizonsHeroes::defaultStartingArmyCreature(*hero.getHeroType(),
+			hero.getCapabilityRules(), stack.creature,
+			newHorizonsCreatures::isCommandSpecialistCreature(*hero.getHeroType(), hero.getPrimaryGrowthRules(),
+				hero.getMagicRules(), hero.getCreatureLineSpecialtyTarget(), stack.creature));
+		if(!creature.hasValue() || !creature.toCreature() || creature.toCreature()->warMachine != ArtifactID::NONE)
+			continue;
+		logGlobal->warn("Hard Leadership: hero %s cannot command its generated start; keeping one %s",
+			hero.getNameTextID(), creature.toCreature()->getJsonKey());
+		hero.setCreature(SlotID(0), creature, 1);
+		return;
+	}
+}
+}
+
 void CGHeroInstance::initArmy(vstd::RNG & rand, IArmyDescriptor * dst)
 {
 	if(!dst)
@@ -183,6 +208,8 @@ void CGHeroInstance::initArmy(vstd::RNG & rand, IArmyDescriptor * dst)
 			if(count > 0) dst->setCreature(SlotID(stackNo-warMachinesGiven), stack.creature, count); // capacity 0 places nothing
 		}
 	}
+	if(dst == this)
+		keepOneHardStartingCreature(*this);
 	if(getArmyCommand())
 	{
 		const auto plan = newHorizonsHeroes::planCommandPlacement(getArmyCommand()->effective(), commandStacks);

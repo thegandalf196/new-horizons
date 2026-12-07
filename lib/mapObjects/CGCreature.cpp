@@ -9,6 +9,7 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 #include "../entities/hero/NewHorizonsLeadership.h"
 #include "CGCreature.h"
 #include "CGHeroInstance.h"
@@ -758,6 +759,15 @@ void CGCreature::joinDecision(IGameEventCallback & gameEvents, const CGHeroInsta
 				gameEvents.showInfoDialog(&window);
 				return;
 			}
+		}
+		if(const auto refusal = cost > 0 ? newHorizonsHeroes::hardLeadership::paidJoinRefusal(*h, *this,
+			forecast.usesNewHorizonsRules ? forecast.joiningAmount : getJoiningAmount()) : std::nullopt)
+		{
+			InfoWindow window;
+			window.player = h->getOwner();
+			window.text = *refusal;
+			gameEvents.showInfoDialog(&window);
+			return;
 		}
 		if(!gameEvents.validateNeutralDiplomacyOffer(this, h, cost))
 		{

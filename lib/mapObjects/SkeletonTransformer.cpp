@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsLeadership.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 #include "SkeletonTransformer.h"
 
 #include "CGHeroInstance.h"
@@ -25,6 +26,47 @@ namespace newHorizonsSkeletonTransformer
 {
 namespace
 {
+namespace hard = newHorizonsHeroes::hardLeadership;
+
+hard::ArmySlots transformerSlots(std::span<const ProjectedStack> stacks)
+{
+	hard::ArmySlots result;
+	for(const auto & stack : stacks)
+		result.push_back({stack.slot, stack.creature, stack.count});
+	return result;
+}
+
+/// Skeleton maximum of the army after the sacrifice: Hard on the remaining
+/// army, the historical slot capacity otherwise, unlimited without a hero.
+int64_t transformerSkeletonMaximum(const CArmedInstance & army, std::span<const ProjectedStack> armyStacks,
+	const std::array<bool, GameConstants::ARMY_SIZE> & selected)
+{
+	const auto * hero = dynamic_cast<const CGHeroInstance *>(&army);
+	if(hero && hard::active(*hero))
+	{
+		hard::ArmySlots remaining;
+		for(const auto & stack : armyStacks)
+			if(!selected[stack.slot.getNum()])
+				remaining.push_back({stack.slot, stack.creature, stack.count});
+		if(std::ranges::none_of(remaining, [](const auto & stack) { return stack.creature == CreatureID::SKELETON; }))
+			remaining.push_back({SlotID(), CreatureID::SKELETON, 1});
+		return std::min<int64_t>(std::numeric_limits<int>::max(), hard::maximum(*hero, CreatureID::SKELETON, remaining));
+	}
+	if(hero)
+		if(const auto capacity = hero->getLeadershipSlotCapacity(CreatureID::SKELETON))
+			return std::min<int64_t>(std::numeric_limits<int>::max(), capacity->maximum);
+	return std::numeric_limits<int>::max();
+}
+
+/// Hard Leadership: the conversion must not push another stack over its final maximum.
+bool transformerBreaksHardLimit(const CArmedInstance & army, std::span<const ProjectedStack> before,
+	std::span<const ProjectedStack> after)
+{
+	const auto * hero = dynamic_cast<const CGHeroInstance *>(&army);
+	return hero && hard::active(*hero)
+		&& !hard::evaluate(*hero, transformerSlots(before), transformerSlots(after)).accepted();
+}
+
 Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> selectedSlots,
 	std::optional<int> percent)
 {
@@ -101,12 +143,7 @@ Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> select
 		return result;
 	}
 
-	int64_t maximum = std::numeric_limits<int>::max();
-	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(&army))
-	{
-		if(const auto capacity = hero->getLeadershipSlotCapacity(CreatureID::SKELETON))
-			maximum = std::min<int64_t>(maximum, capacity->maximum);
-	}
+	const int64_t maximum = transformerSkeletonMaximum(army, result.projectedArmy, selected);
 	if(maximum <= 0)
 	{
 		result.status = PlanStatus::LEADERSHIP_LIMIT;
@@ -160,6 +197,11 @@ Plan planWithPercent(const CArmedInstance & army, std::span<const SlotID> select
 	{
 		return lhs.slot < rhs.slot;
 	});
+	if(transformerBreaksHardLimit(army, result.projectedArmy, projected))
+	{
+		result.status = PlanStatus::LEADERSHIP_LIMIT;
+		return result;
+	}
 	result.outputs = std::move(outputs);
 	result.projectedArmy = std::move(projected);
 	result.status = PlanStatus::READY;

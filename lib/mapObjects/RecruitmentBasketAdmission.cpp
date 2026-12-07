@@ -5,6 +5,8 @@
 #include "../CCreatureHandler.h"
 #include "../entities/hero/NewHorizonsCommandArmy.h"
 #include "../entities/hero/NewHorizonsLeadership.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
+#include <array>
 
 namespace recruitmentBasket
 {
@@ -19,6 +21,18 @@ bool fits(const CArmedInstance & destination, std::span<const Row> rows)
 		const auto * definition = row.creature.toCreature();
 		if(row.count < 0 || !definition || definition->warMachine != ArtifactID::NONE)
 			return false; // Quick recruitment is an army basket, not an artifact storefront.
+		if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		{
+			// Rows are submitted one by one; each must fit the army the earlier rows produced.
+			namespace hard = newHorizonsHeroes::hardLeadership;
+			const std::array<hard::IntakeRow, 1> incoming{hard::IntakeRow{row.creature, row.count}};
+			const auto plan = hard::planIntake(*hero, projected, incoming, hard::IntakeMode::ATOMIC,
+				hard::Distribution::SINGLE_SLOT);
+			if(!plan.complete())
+				return false;
+			projected = plan.finalArmy;
+			continue;
+		}
 		if(hero && hero->getArmyCommand())
 		{
 			const auto plan = newHorizonsHeroes::planCommandRecruitment(*hero, projected, row.creature, row.count);

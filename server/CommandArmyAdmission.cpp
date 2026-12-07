@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CommandArmyAdmission.h"
 #include "CGameHandler.h"
+#include "HardLeadershipGate.h"
 #include "../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/networkPacks/StackLocation.h"
@@ -11,16 +12,26 @@
 namespace commandArmyAdmission
 {
 bool validateSlot(CGameHandler & handler, const CArmedInstance * army, SlotID slot,
-	CreatureID creature, int64_t count, const char *)
+	CreatureID creature, int64_t count, const char * operation)
 {
 	if(!army || !slot.validSlot() || !creature.hasValue() || count < 0 || count > std::numeric_limits<TQuantity>::max())
 	{
 		handler.complain("Invalid army slot or creature count.");
 		return false;
 	}
-	// All 7 army slots are unrestricted; creature stacks of any positive count are legal.
-	// Offensive damage scales via Leadership Efficiency; stacks are not rejected.
-	return true;
+	// All 7 army slots are unrestricted. Soft and No admit any positive count;
+	// Hard checks the hero's final army before payment or stock changes.
+	// Stack moves, swaps, merges and splits are judged on their exact packs.
+	const auto * hero = dynamic_cast<const CGHeroInstance *>(army);
+	const std::string_view kind = operation ? operation : "";
+	if(!hero || kind == "move" || kind == "swap" || kind == "merge" || kind == "split"
+		|| !newHorizonsHeroes::hardLeadership::active(*hero))
+		return true;
+	auto after = newHorizonsHeroes::hardLeadership::slotsOf(*hero);
+	std::erase_if(after, [slot](const auto & entry) { return entry.slot == slot; });
+	if(count > 0)
+		after.push_back({slot, creature, count});
+	return hardLeadershipGate::admitFinal(handler, *hero, after);
 }
 
 void rearrange(CGameHandler & handler, const CArmedInstance & army,

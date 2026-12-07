@@ -65,6 +65,9 @@ DLL_LINKAGE LeadershipModifiers captureLeadershipModifiers(const CGHeroInstance 
 DLL_LINKAGE LeadershipHeroReadout leadershipHeroReadout(const CGHeroInstance & hero);
 DLL_LINKAGE LeadershipComposition captureLeadershipComposition(const CGHeroInstance & hero,
 	const CCreatureSet * armyContext = nullptr);
+/// The same composition for a projected army: one entry per occupied stack.
+DLL_LINKAGE LeadershipComposition captureLeadershipComposition(const CGHeroInstance & hero,
+	std::span<const CreatureID> stacks);
 DLL_LINKAGE LeadershipStackReadout leadershipStackReadout(const CGHeroInstance * hero,
 	CreatureID creature, int64_t count, const LeadershipComposition * composition = nullptr,
 	const CCreatureSet * armyContext = nullptr, const LeadershipModifiers * projection = nullptr);

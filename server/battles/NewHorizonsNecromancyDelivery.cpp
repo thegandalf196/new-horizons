@@ -6,6 +6,7 @@
 #include "NewHorizonsRaisedArmy.h"
 #include "../CGameHandler.h"
 #include "../CommandArmyAdmission.h"
+#include "../HardLeadershipGate.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/CStack.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -84,6 +85,11 @@ void applyRaisedArmy(CGameHandler & handler, const CArmedInstance & army, const 
 {
 	if(plan.commandArrangement)
 		commandArmyAdmission::rearrange(handler, army, *plan.commandArrangement);
+	// A Hard plan was judged on the final army; its additions are not judged one by one.
+	std::optional<hardLeadershipGate::PrevalidatedScope> prevalidated;
+	if(const auto * hero = dynamic_cast<const CGHeroInstance *>(&army);
+		hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		prevalidated.emplace();
 	for(const auto & addition : plan)
 	{
 		const StackLocation location(army.id, addition.slot);

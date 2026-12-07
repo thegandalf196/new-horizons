@@ -1,5 +1,8 @@
 set(vcmiservercommon_SRCS
 		CommandArmyAdmission.cpp
+		HardLeadershipGate.cpp
+		StackPrimitives.cpp
+		HardLeadershipTransfers.cpp
 		LegacyArmyJoin.cpp
 		queries/CommandEnhancementQuery.cpp
 		StdInc.cpp
@@ -168,6 +171,7 @@ set(vcmiservercommon_SRCS
 
 set(vcmiservercommon_HEADERS
 		CommandArmyAdmission.h
+		HardLeadershipGate.h
 		StdInc.h
 
 		battles/BattleTentRiders.h

@@ -9,6 +9,7 @@
 #include "StdInc.h"
 #include "CGameHandler.h"
 #include "CommandArmyAdmission.h"
+#include "HardLeadershipGate.h"
 
 #include "../lib/CStack.h"
 #include "../lib/mapObjects/CRewardableObject.h"
@@ -25,6 +26,12 @@ namespace
 // Snapshot source slots: a complete move erases its stack from the source map.
 void collectBankCreatures(CGameHandler & handler, const CArmedInstance & source, const CGHeroInstance & hero)
 {
+	if(newHorizonsHeroes::hardLeadership::active(hero))
+	{
+		// The bank keeps whatever the final army cannot admit as its pending reward.
+		hardLeadershipGate::transferPartial(handler, source, hero);
+		return;
+	}
 	std::vector<SlotID> sourceSlots;
 	for(const auto & [slot, stack] : source.Slots())
 		sourceSlots.push_back(slot);
@@ -106,6 +113,11 @@ void CGameHandler::giveCreatures(const CGHeroInstance * hero, const CCreatureSet
 	if(hero->getArmyCommand())
 	{
 		commandArmyAdmission::give(*this, *hero, creatures);
+		return;
+	}
+	if(newHorizonsHeroes::hardLeadership::active(*hero))
+	{
+		hardLeadershipGate::grant(*this, *hero, creatures);
 		return;
 	}
 	if(!hero->canBeMergedWith(creatures, true))

@@ -12,6 +12,7 @@
 #include "../../callback/IGameInfoCallback.h"
 #include "CHeroClass.h"
 #include "NewHorizonsLeadership.h"
+#include "HardLeadershipAdmission.h"
 #include "HeroStartingProjection.h"
 #include "NewHorizonsCapabilityRules.h"
 #include "NewHorizonsHeroRules.h"
@@ -124,6 +125,21 @@ double stackLeadershipEfficiency(const CGHeroInstance * hero, CreatureID creatur
 std::optional<LeadershipSlotCapacity> heroLeadershipSlotCapacity(
 	const CGHeroInstance & hero, CreatureID creature)
 {
+	if(hardLeadership::active(hero))
+	{
+		// Hard Leadership: the same rating and Requirement as the readout, as a
+		// per-stack admission maximum under the hero's current composition.
+		const auto maximum = hardLeadership::maximum(hero, creature, hardLeadership::slotsOf(hero));
+		if(maximum >= std::numeric_limits<TQuantity>::max()) return std::nullopt;
+		const bool required = hero.compiledLeadership()->requirement(creature) > 0;
+		const auto readout = required ? leadershipStackReadout(&hero, creature, 0) : LeadershipStackReadout{};
+		const auto narrow = [](int64_t value)
+		{
+			return static_cast<int>(std::clamp<int64_t>(value, 0, std::numeric_limits<int>::max()));
+		};
+		return LeadershipSlotCapacity{narrow(readout.effectiveLeadership),
+			narrow(readout.active ? readout.requirement : 0), narrow(maximum)};
+	}
 	const auto * rules = hero.compiledLeadership();
 	// This API is historical army ADMISSION. Current full-efficiency capacity
 	// is an offensive readout and must never become a recruitment/transfer cap.
@@ -262,6 +278,17 @@ SlotID recruitmentSlot(const CArmedInstance * army, CreatureID creature, int64_t
 	const auto * hero = dynamic_cast<const CGHeroInstance *>(army);
 	if(hero && hero->getArmyCommand())
 		return commandRecruitmentSlot(*hero, commandArmySlots(*army), creature, requestedAmount);
+	if(hero && requestedAmount > 0 && hardLeadership::active(*hero))
+	{
+		// The same single-destination plan the server validates, on the final army.
+		const auto slots = commandArmySlots(*army);
+		const std::array<hardLeadership::IntakeRow, 1> row{hardLeadership::IntakeRow{creature, requestedAmount}};
+		const auto plan = hardLeadership::planIntake(*hero, slots, row,
+			hardLeadership::IntakeMode::ATOMIC, hardLeadership::Distribution::SINGLE_SLOT);
+		if(plan.complete() && !plan.placements.empty()) return plan.placements.front().slot;
+		if(plan.verdict.stack.slot.validSlot()) return plan.verdict.stack.slot;
+		return recruitmentSlot(slots, creature, requestedAmount, std::nullopt);
+	}
 	const auto capacity = hero && requestedAmount > 0
 		? hero->getLeadershipSlotCapacity(creature) : std::nullopt;
 	const std::optional<int64_t> maximum = capacity
