@@ -44,6 +44,11 @@ bool CGameInfoCallback::isDaysMarchEnabled() const
 	return gameState().daysMarchEnabled;
 }
 
+bool CGameInfoCallback::areCaravansEnabled() const
+{
+	return gameState().getCaravanSettings().enabled;
+}
+
 const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const
 {
 	return gameState().getHeroCapabilityRules();

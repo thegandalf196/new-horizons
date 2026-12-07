@@ -339,6 +339,7 @@ public:
 	void captureLeadershipMode();
 	void validateGovernorsOptionSerialization(bool supported) const;
 	void validateDaysMarchSerialization(bool supported) const;
+	void validateCaravansOptionSerialization(bool supported) const;
 	/// Admits the new-game Day's March request into the world (host initialization only).
 	void captureDaysMarch();
 	void validateRecruitmentGrowthSerialization(bool supported) const;

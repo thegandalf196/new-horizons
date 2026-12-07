@@ -38,6 +38,8 @@ struct MapOptions
 	int dailyMovement = caravans::DEFAULT_DAILY_MOVEMENT;
 	bool enemyNearOrigin = false;
 	bool enemyVisible = true;
+	/// NH Options Caravans request for the new match; absent keeps the installed rule.
+	std::optional<bool> matchRequest;
 };
 
 class CaravanRecordingServer final : public GameHandlerTestServer
@@ -100,6 +102,11 @@ protected:
 	{
 		if(settings.color == player)
 			settings.connectedPlayerIDs.clear();
+	}
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.caravans = options.matchRequest;
 	}
 
 	void mapLoaded(CMap * loaded) override
@@ -461,6 +468,27 @@ TEST_F(CaravanReinforcementTest, DisabledRulesPreventPlanning)
 	EXPECT_FALSE(plan(threat()));
 	EXPECT_TRUE(client->orders.empty());
 	EXPECT_TRUE(gameState()->caravans.empty());
+}
+
+TEST_F(CaravanReinforcementTest, CaravansOffMatchOptionLeavesTheAIWithoutCaravanOrders)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({.matchRequest = false}));
+	ASSERT_FALSE(gameState()->getCaravanSettings().enabled);
+	ASSERT_FALSE(gateway->cc->areCaravansEnabled());
+	ASSERT_TRUE(origin->setCreature(SlotID(0), archer, 81));
+	moveHeroToTarget(*findHeroByOwner(player));
+	EXPECT_FALSE(plan(threat()));
+	EXPECT_TRUE(caravanOrdersFromBuyArmy().empty());
+	EXPECT_TRUE(client->orders.empty());
+	EXPECT_TRUE(gameState()->caravans.empty());
+	EXPECT_EQ(source->creatures.front().first, 80u);
+}
+
+TEST_F(CaravanReinforcementTest, CaravansOnMatchOptionKeepsTheAIPlanning)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare({.matchRequest = true}));
+	ASSERT_TRUE(gateway->cc->areCaravansEnabled());
+	EXPECT_TRUE(plan(threat()));
 }
 
 TEST_F(CaravanReinforcementTest, DwellingOrdersCannotSpendGoldReservedForOtherGoals)

@@ -188,6 +188,7 @@ int main(int argc, char * argv[])
 		("leadership-mode", po::value<std::string>(), "New Horizons Leadership mode (no, soft or hard) requested for a --testmap game")
 		("governors", po::value<std::string>(), "New Horizons Governors (on or off) requested for a --testmap game")
 		("days-march", po::value<std::string>(), "New Horizons Day's March (on or off) requested for a --testmap game")
+		("caravans", po::value<std::string>(), "New Horizons Caravans (on or off) requested for a --testmap game")
 		("spectate,s", "enable spectator interface for AI-only games")
 		("spectate-ignore-hero", "wont follow heroes on adventure map")
 		("spectate-hero-speed", po::value<int>(), "hero movement speed on adventure map")
@@ -381,12 +382,11 @@ int main(int argc, char * argv[])
 		session["oneGoodAI"].Bool() = vm.count("oneGoodAI");
 		session["aiSolo"].Bool() = false;
 	
-		if(vm.count("leadership-mode"))
-			session["leadershipMode"].String() = vm["leadership-mode"].as<std::string>();
-		if(vm.count("governors"))
-			session["governors"].String() = vm["governors"].as<std::string>();
-		if(vm.count("days-march"))
-			session["daysMarch"].String() = vm["days-march"].as<std::string>();
+		const std::pair<const char *, const char *> nhOptionFlags[] = {{"leadership-mode", "leadershipMode"},
+			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}};
+		for(const auto & option : nhOptionFlags)
+			if(vm.count(option.first))
+				session[option.second].String() = vm[option.first].as<std::string>();
 		if(vm.count("testmap"))
 		{
 			session["testmap"].String() = vm["testmap"].as<std::string>();

@@ -128,6 +128,9 @@ public:
 	bool areGovernorsEnabled() const;
 	/// Captured match-wide Day's March rule; contexts without a world keep it on.
 	virtual bool isDaysMarchEnabled() const { return true; }
+	/// Captured match-wide Caravans rule. Off: no dispatch, Caravan UI or caravan-support
+	/// projects for anyone. Contexts without a world keep it on.
+	virtual bool areCaravansEnabled() const { return true; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable

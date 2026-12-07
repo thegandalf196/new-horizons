@@ -43,6 +43,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   or turns it off for the new match. Off removes the limit that tired troops
   put on the hero who receives them, together with its warnings and markers,
   so heroes pass armies along as in Heroes III. Saved games keep their setting.
+- The **Caravans** checkbox on NH Options keeps Caravans on (the default) or
+  turns them off for the new match, for every player and the AI. Off removes
+  the town Caravans button (the classic Split button returns) and every
+  caravan order; heroes carry armies and dwellings recruit as in Heroes III.
+  Saved games keep their setting.
 
 ## 0.94.0-beta.18
 

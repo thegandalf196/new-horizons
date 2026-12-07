@@ -185,6 +185,7 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 	void validateLeadershipModeSerialization(bool supported) const;
 	void validateGovernorsOptionSerialization(bool supported) const;
 	void validateDaysMarchSerialization(bool supported) const;
+	void validateCaravansOptionSerialization(bool supported) const;
 	void validateRecruitmentGrowthSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateCrisisCommandSerialization(bool supported) const;
@@ -213,6 +214,8 @@ struct DLL_LINKAGE LobbyStartGame : public CLobbyPackToPropagate
 			validateGovernorsOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
 		if(h.saving)
 			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
+		if(h.saving)
+			validateCaravansOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION));
 		if(h.saving)
 			validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
 		if(h.saving)

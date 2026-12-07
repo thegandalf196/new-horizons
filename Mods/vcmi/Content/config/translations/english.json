@@ -1007,6 +1007,8 @@
 	"vcmi.optionsTab.governors.help": "Off: towns have no governors and no Town Levels. Halls earn and cost the classic amounts, buildings need only their classic prerequisites, and any hero can still steward a town.",
 	"vcmi.optionsTab.daysMarch.title": "March",
 	"vcmi.optionsTab.daysMarch.help": "On: troops that marched today limit the hero who receives them. Off: armies pass between heroes freely.",
+	"vcmi.optionsTab.caravans.title": "Caravans",
+	"vcmi.optionsTab.caravans.help": "Off: no one can send caravans, and the town Caravans button is gone. Heroes carry troops as in Heroes III.",
 	"vcmi.optionsTab.simturns.blocked1": "Simturns: 1 week, contacts blocked",
 	"vcmi.optionsTab.simturns.blocked2": "Simturns: 2 weeks, contacts blocked",
 	"vcmi.optionsTab.simturns.blocked4": "Simturns: 1 month, contacts blocked",

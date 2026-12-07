@@ -3669,18 +3669,18 @@
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg)#1",
-          "start": 269,
-          "end": 275
+          "start": 270,
+          "end": 276
         },
         {
           "symbol": "[&](const std::string & key, const std::string & arg, si64 defaultValue)#1",
-          "start": 276,
-          "end": 282
+          "start": 277,
+          "end": 283
         },
         {
           "symbol": "[]()#1",
-          "start": 338,
-          "end": 342
+          "start": 339,
+          "end": 343
         },
         {
           "symbol": "[]()#2",
@@ -3698,12 +3698,12 @@
           "end": 532
         }
       ],
-      "rationale": "Existing reviewed inventory with spans shifted for one --days-march option line and its two-line session hand-off in main.",
-      "review": "IR-DAYS-MARCH-OPTION-UI-20261207",
+      "rationale": "Existing reviewed inventory with spans shifted by the one --caravans option line; the four NH Options session hand-offs become one five-line table loop, so main and the file keep 372 and 532 lines.",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "d1b95030f407267f24abe8aade993b91e4d0ca5ecb919214b906a6619649418c",
+      "sha256": "b547abe5ace69f703068593ddb8627ef3a0af02a92b6cf4d94572a2cc7e3005f",
       "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
-      "previous_review": "IR-GOVERNORS-ROW-20261207"
+      "previous_review": "IR-DAYS-MARCH-OPTION-UI-20261207"
     },
     "clientapp/ios/GameChatKeyboardHandler.h": {
       "functions": [],
@@ -24048,12 +24048,12 @@
       "kind": "exception",
       "lines": 532,
       "owner": "engine_engineer",
-      "previous_review": "IR-GOVERNORS-ROW-20261207",
-      "rationale": "The --days-march test flag adds one option line and its two-line session hand-off beside --governors (parsing lives in NewHorizonsOptionsTab::applyCommandLineRequest); exact 529 to 532 lines, inside the 534-file/373-entrypoint ratchet; no ordering, lifecycle or platform change.",
-      "review": "IR-DAYS-MARCH-OPTION-UI-20261207",
+      "previous_review": "IR-DAYS-MARCH-OPTION-UI-20261207",
+      "rationale": "The --caravans test flag adds one option line; the four NH Options session hand-offs (six lines for three flags before) become one five-line table loop. Exact 532 to 532 lines, inside the 534-file/373-entrypoint ratchet; no ordering, lifecycle or platform change.",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "d1b95030f407267f24abe8aade993b91e4d0ca5ecb919214b906a6619649418c",
+      "sha256": "b547abe5ace69f703068593ddb8627ef3a0af02a92b6cf4d94572a2cc7e3005f",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 523,
@@ -24066,12 +24066,12 @@
       "kind": "exception",
       "lines": 372,
       "owner": "engine_engineer",
-      "previous_review": "IR-GOVERNORS-ROW-20261207",
-      "rationale": "The --days-march test flag adds one option line and its two-line session hand-off beside --governors (parsing lives in NewHorizonsOptionsTab::applyCommandLineRequest); exact 369 to 372 lines, inside the 534-file/373-entrypoint ratchet; no ordering, lifecycle or platform change.",
-      "review": "IR-DAYS-MARCH-OPTION-UI-20261207",
+      "previous_review": "IR-DAYS-MARCH-OPTION-UI-20261207",
+      "rationale": "The --caravans test flag adds one option line; the NH Options session hand-offs become one five-line table loop. Exact 372 to 372 lines, inside the 534-file/373-entrypoint ratchet; no ordering, lifecycle or platform change.",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "9eab6236e7387fe0533d8ef414154fcca2ee39deaa8fa879acd8d592389a1038",
+      "sha256": "dbe2c9f936d7b5c8223df56eedf79dbde825abefec024f7bcfc9e1c833072054",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 363,
@@ -24688,12 +24688,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2444,
-      "sha256": "ea4b7075efd660885c7e62d56ec4be434d011c6451da90594886a00f891cfc58",
+      "lines": 2445,
+      "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde",
       "kind": "exception",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "rationale": "2442 to 2444 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
-      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
+      "review": "IR-CARAVANS-OPTION-20261207",
+      "rationale": "2444 to 2445 physical lines. One source registration for gameState/CaravansStartOption.cpp (Caravans option older-writer checks).",
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -26238,10 +26238,10 @@
       "inherited_a1_health_deferral": "Before further world state families, extract the remaining captured-world document codec/preflight block into a cohesive typed adapter while preserving independent capture identities, before-prefix target checks, map-first reference admission and replay/save/connection roundtrip. Keep current wire order and exact recorded size/hash; no future growth credit.",
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: extract Command/captured-rule envelope preflight into CommandAuthorityAdmission with explicit immutable snapshot/feature inputs; preserve world/map/start preflight order and native prefix-refusal tests.\n\nPreserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 725,
+      "lines": 726,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -26250,11 +26250,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "715 to 725 physical lines. Adds the captured match-wide Day's March on/off option: one world boolean, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback query. Validation and capture live in lib/gameState/DaysMarchStartOption.cpp; the rule gate is newHorizonsMarchLeft::appliesTo.",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "rationale": "725 to 726 physical lines. One declaration of the before-prefix older-writer check for a Caravans-off request; no new world state (the captured rule stays caravans::Settings::enabled).",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "7467a37770cac7a8eb913b3132f00c49ae18d51b9c27c29985bccacda47af0f6",
+      "sha256": "2f4f529e671cac94e9f44171b0dbd1d09245fffcc2829001a121343ee0a3b725",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 663,
@@ -27643,16 +27643,16 @@
     "lib/networkPacks/PacksForLobby.h": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 616,
+      "lines": 619,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "616 to 616 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "616 to 619 physical lines. One validator declaration and one before-prefix older-writer check for a Caravans-off request.",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "9cf485a02b221ef829709eb87ec3071add3f5bd5d945d47591b064276f8526e4",
+      "sha256": "b820f58695a2600c615d8c63dd423d4b639ae548b62ba677a3dfd8db76ec2eeb",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 599,
@@ -27681,16 +27681,16 @@
     "lib/networkPacks/PacksForLobby.h::LobbyStartGame::void serialize(Handler &h)#1": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 120,
+      "lines": 122,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
-      "rationale": "118 to 120 physical lines. One before-prefix older-writer check for Day's March off.",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "rationale": "120 to 122 physical lines. One before-prefix older-writer check for a Caravans-off request.",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "ccc70c75d4e9d940fbe3e6ae0b1995c08a7abdfcc0fd6e975001ff6ec740e996",
+      "sha256": "5e701e6c0d54caff6dad18e88d9ee239363b9e17c862f4df073a71e67f3ac472",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 108,
@@ -28307,12 +28307,12 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 742,
-      "sha256": "85c6e9d43eff970eca34f84c2da48d0a48d1bfb7fde646d18c187182d387c133",
+      "lines": 745,
+      "sha256": "df5cc6f1383aa0a5c0d85e39bcd336ab07c2852052a6dca035d7ef241c50f882",
       "kind": "exception",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
-      "rationale": "739 to 742 physical lines. One append-only save format for the Day's March option and its ordering static_assert.",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
+      "review": "IR-CARAVANS-OPTION-20261207",
+      "rationale": "742 to 745 physical lines. One append-only save format for the Caravans option request and its ordering static_assert.",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -31323,14 +31323,14 @@
       "deferral": "Further growth must extract a cohesive owner first."
     },
     "lib/gameState/CGameStateWriteCompatibility.h::void CGameState::validateWorldWriteCompatibility(Handler & h) const#1": {
-      "lines": 132,
-      "sha256": "c5810c768f7f84f7266a13836348dda1ebb1af3bf2e90e9d443f95413ea7f040",
+      "lines": 134,
+      "sha256": "33a70653dffbb7c3f47ad4165aae1f55120e9c36a22b61a796a95e7199d84996",
       "kind": "exception",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "previous_review": "IR-DAYS-MARCH-OPTION-20261206",
+      "review": "IR-CARAVANS-OPTION-20261207",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "rationale": "130 to 132 physical lines. One before-prefix older-writer check for Day's March off.",
+      "rationale": "132 to 134 physical lines. One before-prefix older-writer check for a Caravans-off request.",
       "publication_predecessor": {
         "lines": 123,
         "sha256": "8a98bbc1f7fffe61ef4ba034c9ff283e03038d172f93ea269c6b2d5e12603b8f",

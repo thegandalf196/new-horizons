@@ -2,8 +2,18 @@
 
 ## Current save boundary
 
-The current writer uses format **1191**,
-`NEW_HORIZONS_DAYS_MARCH_OPTION`. It adds the match-wide Day's March switch
+The current writer uses format **1192**,
+`NEW_HORIZONS_CARAVANS_OPTION`. It appends an optional new-game Caravans
+request to `ExtraOptionsInfo` after the Day's March request. The world needs
+no new field: initialization writes an off request into the captured
+`caravans::Settings::enabled` flag, which every caravan format since 1181
+carries. Loading never re-reads the request, so older saves keep their captured
+rule (on unless the installed rules disabled caravans). An older writer refuses
+a Caravans-off request before writing the world, start, lobby or
+map-information prefix; on is the meaning of the absent field.
+
+Format **1191**,
+`NEW_HORIZONS_DAYS_MARCH_OPTION`, adds the match-wide Day's March switch
 (a validated boolean, on by default) to the world header after the Leadership
 mode, and an optional new-game request to `ExtraOptionsInfo` after the
 Governors request. The host captures the request into the world during

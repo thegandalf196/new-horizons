@@ -54,6 +54,7 @@ public:
 	void validateLeadershipModeSerialization(bool supported) const;
 	void validateGovernorsOptionSerialization(bool supported) const;
 	void validateDaysMarchSerialization(bool supported) const;
+	void validateCaravansOptionSerialization(bool supported) const;
 	
 	std::string getNameTranslated(const ITranslator * translator) const;
 	std::string getNameForList(const ITranslator * translator) const;
@@ -72,6 +73,8 @@ public:
 			validateGovernorsOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
 		if(h.saving)
 			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
+		if(h.saving)
+			validateCaravansOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION));
 		h & mapHeader;
 		h & campaign;
 		h & scenarioOptionsOfSave;

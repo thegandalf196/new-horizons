@@ -663,6 +663,7 @@ set(test_SRCS
 		game/CaravanTest.cpp
 		game/GovernorCaravanProjectsTest.cpp
 		game/CaravanArmyTest.cpp
+		game/CaravansMatchOptionTest.cpp
 		pathfinder/CaravanRoutingTest.cpp
 		serializer/CaravanStateTest.cpp
 		nativeRules/CapturedMagicRulesTest.cpp
@@ -1741,6 +1742,7 @@ add_executable(nhCaravanTest
 	game/CaravanTest.cpp
 	game/GovernorCaravanProjectsTest.cpp
 	game/CaravanArmyTest.cpp
+	game/CaravansMatchOptionTest.cpp
 	network/CaravanPublicationTest.cpp
 	pathfinder/CaravanRoutingTest.cpp
 	serializer/CaravanStateTest.cpp

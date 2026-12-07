@@ -9,6 +9,10 @@
 void CGameState::initCaravans()
 {
 	caravanSettings = caravans::captureSettings(getSettings());
+	// The NH Options request is admitted once per fresh world or chapter; loading never re-reads it.
+	if(!scenarioOps->extraOptionsInfo.requestedCaravans())
+		caravanSettings.enabled = false;
+	logGlobal->info("Caravans: %s", caravanSettings.enabled ? "on" : "off");
 	caravans.clear();
 	caravanGovernorDispatches.clear();
 	nextCaravanId = 1;

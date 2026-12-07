@@ -32,6 +32,7 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addNeutralArmyRow();
 	void addGovernorsRow();
 	void addMarchRow();
+	void addCaravansRow();
 
 public:
 	NewHorizonsOptionsTab();
@@ -40,7 +41,8 @@ public:
 	/// Modes offered on the New Game slider, left to right: Off, Soft, Hard.
 	static std::vector<LeadershipMode> selectableModes();
 	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),
-	/// `--governors=on|off` (session.governors) and `--days-march=on|off`
-	/// (session.daysMarch) fill the new-game request before the game starts.
+	/// `--governors=on|off` (session.governors), `--days-march=on|off`
+	/// (session.daysMarch) and `--caravans=on|off` (session.caravans) fill the
+	/// new-game request before the game starts.
 	static void applyCommandLineRequest();
 };

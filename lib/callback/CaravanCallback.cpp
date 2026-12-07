@@ -12,7 +12,7 @@
 
 bool CCallback::caravansEnabled() const
 {
-	return gameState().getCaravanSettings().enabled;
+	return areCaravansEnabled();
 }
 
 bool CCallback::isCaravanDestination(const CGTownInstance * town) const

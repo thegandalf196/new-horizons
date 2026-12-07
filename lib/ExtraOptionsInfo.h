@@ -32,6 +32,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// Fresh-world Day's March request; absence means the default (on, the rule of
 	/// every earlier save). The host captures it into the world before initialization.
 	std::optional<bool> daysMarch;
+	/// Fresh-world Caravans request; absence keeps the installed rule (on). The host
+	/// captures it into the world's caravan settings during initialization.
+	std::optional<bool> caravans;
 
 	void validateNeutralArmySize() const;
 	void validateNeutralArmySizeSerialization(bool supported) const;
@@ -44,6 +47,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// An older format cannot carry Day's March off; refuse before any prefix.
 	void validateDaysMarchSerialization(bool supported) const;
 	bool requestedDaysMarch() const { return daysMarch.value_or(true); }
+	/// An older format cannot carry a Caravans-off request; refuse before any prefix.
+	void validateCaravansSerialization(bool supported) const;
+	bool requestedCaravans() const { return caravans.value_or(true); }
 
 	bool operator == (const ExtraOptionsInfo & other) const = default;
 
@@ -58,6 +64,8 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			validateGovernorsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
 		if(h.saving)
 			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
+		if(h.saving)
+			validateCaravansSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION));
 		h & cheatsAllowed;
 		h & unlimitedReplay;
 		if(h.hasFeature(Handler::Version::GAME_REPLAY_RECORDING))
@@ -97,5 +105,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			h & daysMarch;
 		else if(!h.saving)
 			daysMarch.reset();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION))
+			h & caravans;
+		else if(!h.saving)
+			caravans.reset();
 	}
 };

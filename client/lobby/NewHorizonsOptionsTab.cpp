@@ -85,6 +85,16 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 			[enabled](const ExtraOptionsInfo & info) { return info.daysMarch == enabled; });
 		logGlobal->info("Requested Day's March from the command line: %s", daysMarch.String());
 	}
+	const auto & caravans = settings["session"]["caravans"];
+	if(caravans.isString() && !caravans.String().empty())
+	{
+		if(caravans.String() != "on" && caravans.String() != "off")
+			throw std::runtime_error("Unknown --caravans " + caravans.String() + "; use on or off");
+		const std::optional<bool> enabled = caravans.String() == "on";
+		submitCommandLineRequest("Caravans", [enabled](ExtraOptionsInfo & info) { info.caravans = enabled; },
+			[enabled](const ExtraOptionsInfo & info) { return info.caravans == enabled; });
+		logGlobal->info("Requested Caravans from the command line: %s", caravans.String());
+	}
 }
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
@@ -102,6 +112,7 @@ void NewHorizonsOptionsTab::buildRows()
 	addNeutralArmyRow();
 	addGovernorsRow();
 	addMarchRow();
+	addCaravansRow();
 }
 
 template<typename Row, typename Definition>
@@ -215,6 +226,23 @@ void NewHorizonsOptionsTab::addMarchRow()
 	row.helpHeight = 28;
 	row.enabled = [](const StartInfo & start) { return start.extraOptionsInfo.requestedDaysMarch(); };
 	row.apply = [](ExtraOptionsInfo & info, bool on) { info.daysMarch = on; };
+	addRow<NewHorizonsToggleRow>(std::move(row));
+}
+
+void NewHorizonsOptionsTab::addCaravansRow()
+{
+	NewHorizonsToggleRow::Definition row;
+	row.titleTextId = "vcmi.optionsTab.caravans.title";
+	row.helpTextId = "vcmi.optionsTab.caravans.help";
+	row.helpHeight = 28;
+	row.enabled = [](const StartInfo & start)
+	{
+		// A running game shows the captured rule: installed rules may also disable caravans.
+		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
+			return GAME->interface()->cb->areCaravansEnabled();
+		return start.extraOptionsInfo.requestedCaravans();
+	};
+	row.apply = [](ExtraOptionsInfo & info, bool on) { info.caravans = on; };
 	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 

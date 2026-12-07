@@ -64,7 +64,11 @@ or in a mod's settings. Map initialization code can override the rules with
 `CMap::overrideGameSetting`. The `enabled` flag controls access to dispatch and
 the town button. A disabled world uses the original Split Army button.
 `dailyMovement` defaults to 1,500 and accepts a positive 32-bit integer. The
-game captures both values when it creates the world. Changing installed settings
+game captures both values when it creates the world. The NH Options
+**Caravans** request (`ExtraOptionsInfo::caravans`, `--caravans on|off` for
+`--testmap` starts) can only turn the captured flag off; on keeps the installed
+rule. `IGameInfoCallback::areCaravansEnabled()` reports the captured flag.
+Without caravans, dispatch and redirection are refused and the AI plans none. Changing installed settings
 affects new games. A saved game keeps its own captured values.
 
 ## Travel and persistence
