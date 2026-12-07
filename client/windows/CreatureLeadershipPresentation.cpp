@@ -77,18 +77,22 @@ void CStackWindow::MainSection::addHardLeadershipReadout(int rowY, const CGHeroI
 		return text;
 	};
 	const auto translate = [](const char * id) { return LIBRARY->generaltexth->translate(id); };
-	addStatLabel(EStat::LEADERSHIP, readout.active ? replaceAll(translate("new-horizons.leadership.readout.costCapacity")) : "--");
+	// The narrow value column holds numbers only: the cost row shows the Requirement,
+	// and the second row is relabelled "Maximum Stack" (or "Over limit" with count/maximum).
+	addStatLabel(EStat::LEADERSHIP, readout.active ? std::to_string(readout.requirement) : "--");
 	const auto detail = replaceAll(translate("new-horizons.leadership.hard.maximum.detail"));
 	leadershipArea = std::make_shared<LRClickableAreaWText>(Rect(114, rowY, 194, 20),
 		replaceAll(translate("new-horizons.leadership.readout.label")), detail);
 	const bool over = count > maximum;
-	const auto value = over ? translate("new-horizons.leadership.hard.overLimit.label")
+	statNames.at(static_cast<size_t>(EStat::LEADERSHIP_EFFICIENCY)) = over
+		? translate("new-horizons.leadership.hard.overLimit.label") : translate("new-horizons.leadership.hard.maximum.row");
+	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, over ? std::to_string(count) + "/" + std::to_string(maximum) : std::to_string(maximum));
+	const auto hover = over ? translate("new-horizons.leadership.hard.overLimit.label")
 		: replaceAll(translate("new-horizons.leadership.hard.maximum.label"));
-	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, value);
 	const auto help = over ? hard::overLimitDetail({SlotID(), creature, count, maximum}).toString(LIBRARY->generaltexth.get())
 		: detail;
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
-		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20), value, help);
+		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20), hover, help);
 }
 
 void CStackWindow::MainSection::show(Canvas & canvas)

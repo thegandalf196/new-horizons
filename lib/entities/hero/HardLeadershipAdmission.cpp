@@ -285,7 +285,11 @@ Verdict evaluate(const CGHeroInstance & hero, std::span<const RecruitmentSlot> b
 			if(finalMaximum <= 0)
 				verdict.reason = Reason::CANNOT_COMMAND;
 			else if(index < preserved.size())
+			{
+				// Name the existing over-limit stack as it is now, not the refused projection.
 				verdict.reason = Reason::OVER_LIMIT;
+				verdict.stack = {preserved[index]->slot, creature, preserved[index]->count, finalMaximum};
+			}
 			else if(stack.count <= previousMaximum && std::ranges::any_of(before, [&stack](const auto & entry)
 				{
 					return entry.slot == stack.slot && entry.creature == stack.creature && entry.count >= stack.count;

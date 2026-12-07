@@ -198,6 +198,9 @@ TEST_F(NewHorizonsHardLeadershipTest, TransitionRulePreservesOverflowButRefusesI
 	const auto grown = hard::evaluate(hero, before, hard::ArmySlots{{SlotID(0), PIKEMAN, maximum + 11}});
 	EXPECT_EQ(grown.reason, hard::Reason::OVER_LIMIT);
 	EXPECT_EQ(grown.stack.maximum, maximum);
+	// The rejection names the existing stack as it is, not the refused projection.
+	EXPECT_EQ(grown.stack.slot, SlotID(0));
+	EXPECT_EQ(grown.stack.count, maximum + 10);
 	const auto fresh = hard::evaluate(hero, {}, hard::ArmySlots{{SlotID(2), PIKEMAN, maximum + 1}});
 	EXPECT_EQ(fresh.reason, hard::Reason::STACK_LIMIT);
 	EXPECT_EQ(fresh.stack.count, maximum + 1);

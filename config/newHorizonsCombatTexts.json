@@ -503,6 +503,7 @@
 	"new-horizons.leadership.hard.overLimit.label": "Over limit",
 	"new-horizons.leadership.hard.overLimit.detail": "{Over limit}\n\nThis stack has %COUNT% creatures; this hero's maximum stack size for them is %MAXIMUM%. It keeps every creature and fights at full strength, but it cannot take in more troops until it is back within its limit. Split it into another slot or move some to a town or another hero.",
 	"new-horizons.leadership.hard.maximum.label": "Maximum stack size: %MAXIMUM%",
+	"new-horizons.leadership.hard.maximum.row": "Maximum Stack",
 	"new-horizons.leadership.hard.maximum.detail": "{Maximum stack size: %MAXIMUM%}\n\nActual creatures: %COUNT%\nHero Leadership: %BASE_LEADERSHIP%\nEffective Leadership: %EFFECTIVE_LEADERSHIP%\nCreature Leadership Requirement: %REQUIREMENT%\n\nIn Hard Leadership, the hero's Leadership limits how many creatures of this kind one stack can hold. Every admitted creature fights at full strength.",
 	"new-horizons.progression.perkTitle": "%HERO% — choose a perk",
 	"new-horizons.progression.perkInstruction": "Choose one perk to complete this Skill rank.",
