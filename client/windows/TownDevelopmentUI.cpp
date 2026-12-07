@@ -7,7 +7,6 @@
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
-#include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
@@ -104,7 +103,6 @@ public:
 class TownTitle final : public CIntObject
 {
 	const CGTownInstance & town;
-	std::shared_ptr<TransparentFilledRectangle> levelFrame;
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> level;
 	std::shared_ptr<CHoverableArea> nameHover;
@@ -122,16 +120,19 @@ class TownTitle final : public CIntObject
 		currentName = translatedName;
 		currentLevel = townLevel;
 
+		// Town Levels belong to the Governors package and are hidden with Governors off.
+		const bool showLevel = town.cb->areGovernorsEnabled();
+		level->setEnabled(showLevel);
+		levelHelp->setEnabled(showLevel);
 		level->setText(numberText("new-horizons.town.level.short", currentLevel));
-		const int levelWidth = static_cast<int>(level->getWidth());
+		const int levelWidth = showLevel ? static_cast<int>(level->getWidth()) : 0;
 		name->setMaxWidth(std::max(1, pos.w - levelWidth - 10));
 		name->setText(currentName);
 		const int nameWidth = static_cast<int>(name->getWidth());
-		level->moveTo(pos.topLeft() + Point(nameWidth + 7, 2));
+		level->moveTo(pos.topLeft() + Point(nameWidth + 6, 2));
 		nameAction->pos = Rect(pos.topLeft(), Point(nameWidth, pos.h));
 		nameHover->pos = nameAction->pos;
-		levelFrame->pos = Rect(level->pos.x - 2, pos.y + 1, levelWidth + 4, level->pos.h + 2);
-		levelHelp->pos = levelFrame->pos;
+		levelHelp->pos = level->pos;
 
 		const auto message = town.getOwner() == GAME->interface()->playerID
 			? "new-horizons.town.specialization.hoverOwned" : "new-horizons.town.specialization.hover";
@@ -146,8 +147,6 @@ public:
 		pos = area + pos.topLeft();
 		setRedrawParent(true);
 
-		levelFrame = std::make_shared<TransparentFilledRectangle>(Rect(),
-			ColorRGBA(0, 0, 0, 85), Colors::METALLIC_GOLD);
 		name = std::make_shared<CLabel>(0, 0, FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::WHITE);
 		level = std::make_shared<CLabel>(0, 1, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW);
 		name->setAutoRedraw(false);

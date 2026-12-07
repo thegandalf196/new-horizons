@@ -62,6 +62,7 @@ protected:
 	std::string authoredSpecialization;
 	bool authoredTownHall = false;
 	bool legacyConstruction = false;
+	bool governorsEnabled = true;
 
 	Services * gameServices() override { return LIBRARY; }
 
@@ -81,7 +82,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(true));
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(governorsEnabled));
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(false));
 		const JsonNode config(JsonPath::builtin("config/gameConfig"));
 		const auto & towns = config["settings"]["towns"];
@@ -517,6 +518,22 @@ TEST_F(TownDevelopmentTest, ConstructionThresholdBlocksPaymentAndSupportsTheExac
 	ASSERT_TRUE(handler.buildStructure(castle->id, hall));
 	EXPECT_TRUE(castle->hasBuilt(hall));
 	EXPECT_EQ(player->resources, before - cost);
+}
+
+TEST_F(TownDevelopmentTest, GovernorsOffRemovesTownLevelConstructionThresholds)
+{
+	governorsEnabled = false;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	GameHandlerTestServer server(gameState(), developmentOwner);
+	CGameHandler handler(server, gameState());
+	const BuildingID hall = BuildingID::TOWN_HALL;
+	ASSERT_TRUE(handler.buildStructure(castle->id, BuildingID::TAVERN, true));
+	ASSERT_LT(newHorizonsTowns::developmentLevel(*castle), castle->getTown()->buildings.at(hall)->requiredTownLevel);
+	EXPECT_EQ(newHorizonsTowns::requiredConstructionLevel(*castle, *castle->getTown()->buildings.at(hall)), 1);
+
+	EXPECT_EQ(gameState()->canBuildStructure(castle, hall), EBuildingState::ALLOWED);
+	ASSERT_TRUE(handler.buildStructure(castle->id, hall));
+	EXPECT_TRUE(castle->hasBuilt(hall));
 }
 
 TEST_F(TownDevelopmentTest, AuthoredAndForcedBuildingsBypassConstructionThresholds)

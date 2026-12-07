@@ -1004,7 +1004,7 @@
 	"vcmi.optionsTab.leadershipMode.hard.help": "Leadership limits the number of creatures each hero can command in a stack. Every admitted creature fights at full strength.",
 	"vcmi.optionsTab.leadershipMode.fixed": "This match's mode was chosen at the start and cannot be changed.",
 	"vcmi.optionsTab.governors.title": "Governors",
-	"vcmi.optionsTab.governors.help": "Off: towns have no governors. Halls earn and cost the classic amounts, and any hero can still steward a town.",
+	"vcmi.optionsTab.governors.help": "Off: towns have no governors and no Town Levels. Halls earn and cost the classic amounts, buildings need only their classic prerequisites, and any hero can still steward a town.",
 	"vcmi.optionsTab.daysMarch.title": "March",
 	"vcmi.optionsTab.daysMarch.help": "On: troops that marched today limit the hero who receives them. Off: armies pass between heroes freely.",
 	"vcmi.optionsTab.simturns.blocked1": "Simturns: 1 week, contacts blocked",

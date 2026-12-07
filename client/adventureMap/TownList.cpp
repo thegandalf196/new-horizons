@@ -57,6 +57,8 @@ void CTownList::CTownItem::update()
 void CTownList::CTownItem::showAll(Canvas & to)
 {
 	CListItem::showAll(to);
+	if(!town->cb->areGovernorsEnabled())
+		return;
 	const auto numeral = std::to_string(newHorizonsTowns::developmentLevel(*town));
 	const Point corner = picture->pos.bottomRight() - Point(2, 2);
 	to.drawText(corner + Point(1, 1), FONT_TINY, Colors::BLACK, ETextAlignment::BOTTOMRIGHT, numeral);

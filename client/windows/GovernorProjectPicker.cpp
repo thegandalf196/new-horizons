@@ -275,10 +275,12 @@ public:
 				makeGrid();
 			else
 				makeList();
-
-			controls.push_back(std::make_shared<CControllerActionButton>(Point(15, 402),
-				AnimationPath::builtin("IOKAY.DEF"), CButton::tooltip(), [this] { acceptSelection(); }, EShortcut::GLOBAL_ACCEPT));
 		}
+		// TPGATE has a fixed slot for the accept button; an empty list shows it blocked rather than a bare slot.
+		auto accept = std::make_shared<CControllerActionButton>(Point(15, 402),
+			AnimationPath::builtin("IOKAY.DEF"), CButton::tooltip(), [this] { acceptSelection(); }, EShortcut::GLOBAL_ACCEPT);
+		accept->block(this->contents.empty());
+		controls.push_back(accept);
 		controls.push_back(std::make_shared<CControllerActionButton>(Point(228, 402),
 			AnimationPath::builtin("ICANCEL.DEF"), CButton::tooltip(), [this] { cancel(); }, EShortcut::GLOBAL_CANCEL));
 	}

@@ -34,7 +34,8 @@ int developmentLevel(const CGTownInstance & town)
 
 int requiredConstructionLevel(const CGTownInstance & town, const CBuilding & building)
 {
-	return town.cb->getSettings().getBoolean(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES)
+	// Town Levels belong to the Governors package: with Governors off, construction follows classic prerequisites.
+	return town.cb->areGovernorsEnabled() && town.cb->getSettings().getBoolean(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES)
 		? building.requiredTownLevel : 1;
 }
 
