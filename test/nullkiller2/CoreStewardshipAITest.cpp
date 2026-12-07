@@ -49,11 +49,23 @@ protected:
 	CGHeroInstance * ordinary = nullptr;
 	CGTownInstance * necropolis = nullptr;
 	CGTownInstance * castle = nullptr;
+	/// Released captures (Estates policy 2, Lord of the Crypts) keep remote core stewards.
+	bool releasedCapture = true;
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		if(releasedCapture)
+		{
+			heroes["revisedSpecialties"].Struct().erase("graveProfiteer");
+			heroes["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
+			heroes.setOverrideFlag(true);
+			perks["estatesPolicyVersion"].Integer() = 2;
+		}
+		map->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(false));
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
 	}
 	void prepare()
 	{
@@ -113,4 +125,17 @@ TEST_F(CoreStewardshipAITest, StewardshipPerkGetsRichestTownBeforeEarlierOrdinar
 	EXPECT_EQ(client.requests.front().town, castle->id);
 	EXPECT_EQ(newHorizonsEstates::townSteward(*castle), ordinary);
 	EXPECT_EQ(newHorizonsEstates::townSteward(*necropolis), clavius);
+}
+
+TEST_F(CoreStewardshipAITest, GovernorOnlyStewardsGiveTheAINoStewardPassWithoutGovernors)
+{
+	releasedCapture = false;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_FALSE(gameState()->areGovernorsEnabled());
+	StewardshipClient client(gameState());
+	auto callback = makeCallback(PLAYER, &client);
+	NK2AI::appointAvailableStewards(*callback, PLAYER);
+	EXPECT_TRUE(client.requests.empty());
+	EXPECT_EQ(newHorizonsEstates::townSteward(*necropolis), nullptr);
+	EXPECT_EQ(newHorizonsEstates::townSteward(*castle), nullptr);
 }

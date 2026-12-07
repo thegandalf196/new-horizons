@@ -1156,6 +1156,7 @@ set(test_SRCS
 		server/EstatesHoarderQuoteTest.cpp
 		server/EstatesTransactionsTest.cpp
 		server/CoreStewardshipTest.cpp
+		server/GovernorOnlyStewardsTest.cpp
 		server/GovernorResearchFixtureExportTest.cpp
 		server/GovernorJurisdictionTest.cpp
 		server/GovernorProjectFixtureExportTest.cpp
@@ -1242,6 +1243,7 @@ set(test_SRCS
 set(test_HEADERS
 		HistoricalFactionPerkRules.h
 		OverkillRandomPrayerRules.h
+		ReleasedEstatesCaptures.h
 		ActivatedOrdinarySpecialties.h
 		battleAI/HeroActionTimingCapture.h
 		battleAI/HeroQueueSelectorFixture.h
@@ -1769,6 +1771,7 @@ add_executable(nhGovernorResearchTest EXCLUDE_FROM_ALL
 	game/NewHorizonsRecruitmentGrowthTest.cpp
 	hero/NewHorizonsStartingEquipmentProjectionTest.cpp
 	server/CoreStewardshipTest.cpp
+	server/GovernorOnlyStewardsTest.cpp
 	server/EstatesTransactionsTest.cpp
 	server/NewHorizonsStartingEquipmentTest.cpp
 	server/GovernorJurisdictionTest.cpp

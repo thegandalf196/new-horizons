@@ -122,6 +122,8 @@ std::optional<std::string> pendingReminder(const PlayerState & player)
 	auto towns = player.getTowns();
 	std::ranges::sort(heroes, {}, &CGHeroInstance::id);
 	std::ranges::sort(towns, {}, &CGTownInstance::id);
+	if(!towns.empty() && !newHorizonsEstates::stewardsAvailable(*towns.front()->cb))
+		return std::nullopt;
 	if(!towns.empty() && newHorizonsGovernors::enabled(*towns.front()->cb))
 	{
 		const auto away = newHorizonsGovernors::projectsEnabled(*towns.front()->cb)

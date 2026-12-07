@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../ReleasedEstatesCaptures.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -35,6 +36,7 @@ class NewHorizonsRetainedTownMechanicsTest : public BattleTestFixture
 {
 protected:
 	bool alliedThirdPlayer = false;
+	bool releasedCaptures = false;
 	CGTownInstance * town = nullptr;
 
 	void SetUp() override
@@ -46,6 +48,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
+		if(releasedCaptures)
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 		if(alliedThirdPlayer)
 		{
 			loaded->howManyTeams = 2;
@@ -236,6 +240,7 @@ TEST_F(NewHorizonsRetainedTownMechanicsTest, SecretTunnelGrantsSortiesButNoSiege
 
 TEST_F(NewHorizonsRetainedTownMechanicsTest, OlderSavesRebuildEscapeTunnelRetreatIntoSecretTunnelSorties)
 {
+	releasedCaptures = true; // The older writer must accept this match.
 	ASSERT_NO_FATAL_FAILURE(prepare(FactionID::STRONGHOLD));
 	ASSERT_NO_FATAL_FAILURE(build(BuildingID::FORT));
 	ASSERT_NO_FATAL_FAILURE(build(BuildingID::SPECIAL_1));

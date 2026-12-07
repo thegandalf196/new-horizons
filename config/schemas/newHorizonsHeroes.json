@@ -133,6 +133,15 @@
 							"type": "object", "additionalProperties": false, "required": ["skeletonGrowthPerLevel"],
 							"properties": {"skeletonGrowthPerLevel": {"type": "integer", "minimum": 1, "maximum": 10}}
 						},
+						"graveProfiteer": {
+							"type": "object", "additionalProperties": false, "description": "Clavius: after each battle, Gold equal to goldPercent plus goldPercentPerLevel per hero level (capped) of the ordinary recruit Gold cost of the creatures his Necromancy added to his army.",
+							"required": ["goldPercent", "goldPercentPerLevel", "maximumGoldPercent"],
+							"properties": {
+								"goldPercent": {"type": "integer", "minimum": 1, "maximum": 100},
+								"goldPercentPerLevel": {"type": "integer", "minimum": 0, "maximum": 10},
+								"maximumGoldPercent": {"type": "integer", "minimum": 1, "maximum": 100}
+							}
+						},
 						"levelScaling": {
 							"type": "object", "additionalProperties": false, "required": ["percentOfBasePerLevel"],
 							"properties": {"percentOfBasePerLevel": {"type": "integer", "minimum": 1, "maximum": 10}}

@@ -460,7 +460,7 @@ bool BattleResultProcessor::applyNewHorizonsNecromancy(const BattleResult & resu
 		resultsApplied.necromancy = blocked;
 		return true;
 	}
-	newHorizonsNecromancy::applyRaisedArmy(*gameHandler, *selected->army, selected->additions);
+	newHorizonsNecromancy::applyRaisedDelivery(*gameHandler, *winnerHero, *selected);
 	const auto & summary = selected->summary;
 	if(summary.raisedCreature.hasValue())
 	{
@@ -612,7 +612,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 				const auto plan = newHorizonsNecromancy::planRaisedArmy(*winnerHero,
 					{{resultsApplied.raisedStack.getCreature()->getId(), resultsApplied.raisedStack.getCount()}});
 				if(plan)
-					newHorizonsNecromancy::applyRaisedArmy(*gameHandler, *winnerHero, *plan);
+					newHorizonsNecromancy::applyRaisedArmyToHero(*gameHandler, *winnerHero, *plan);
 				else
 					resultsApplied.raisedStack = CStackBasicDescriptor();
 			}

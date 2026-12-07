@@ -142,7 +142,7 @@ protected:
 		gateway->nullkiller->heroManager->update();
 		gateway->nullkiller->dangerHitMap->updateHitMap();
 		ASSERT_EQ(NK2AI::governorAdministrationEnabled(*gateway->cc), policyEnabled && !governorsOff);
-		ASSERT_TRUE(newHorizonsGovernors::canAppoint(*town, *scout));
+		ASSERT_EQ(newHorizonsGovernors::canAppoint(*town, *scout), !governorsOff) << "Governor-only stewards";
 		ASSERT_TRUE(gateway->nullkiller->dangerHitMap->isHitMapUpToDate());
 		if(!immediateThreat)
 		{
@@ -470,7 +470,7 @@ TEST_F(GovernorAdministrationAITest, GovernedRecruitmentStopsOnOwnershipLossAndP
 	EXPECT_EQ(client->requests, 0);
 }
 
-TEST_F(GovernorAdministrationAITest, GovernorsOffMatchKeepsCoreStewardsAndIssuesNoGovernorCommands)
+TEST_F(GovernorAdministrationAITest, GovernorsOffMatchHasNoStewardsAndIssuesNoGovernorCommands)
 {
 	governorsOff = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -484,9 +484,10 @@ TEST_F(GovernorAdministrationAITest, GovernorsOffMatchKeepsCoreStewardsAndIssues
 	EXPECT_EQ(stats.commissioned, 0);
 	EXPECT_TRUE(client->projects.empty());
 
-	// Core Stewardship replaces the office: any hero may steward remotely, with no lock.
+	// Governor-only stewards (Estates policy 3): no remote steward replaces the office.
 	NK2AI::appointAvailableStewards(*gateway->cc, governorOwner);
-	EXPECT_NE(newHorizonsEstates::townSteward(*town), nullptr);
+	EXPECT_EQ(newHorizonsEstates::townSteward(*town), nullptr);
+	EXPECT_EQ(client->requests, 0);
 	EXPECT_TRUE(client->projects.empty());
 	EXPECT_EQ(client->movements, 0);
 	NK2AI::reserveResidentGovernors(*gateway->nullkiller);

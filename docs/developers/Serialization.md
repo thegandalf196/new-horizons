@@ -2,7 +2,20 @@
 
 ## Current save boundary
 
-The current writer uses format **1196**,
+The current writer uses format **1197**,
+`NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS`. It adds no wire field: it protects
+captured rule changes of 2026-12-07. Estates policy 3 (`estatesPolicyVersion`
+in the perk rules) marks the Town Development package: stewards exist only as
+governors, so a match with Town Development off has none and no active town
+specialization, and the Stewardship perk raises Hall Gold by 20%. Clavius's
+`graveProfiteer` hero-rule row replaces `lordOfTheCrypts`. The captured-rule
+table refuses to write either to an older format and rejects an older format
+that claims them. Saves before 1197 keep Estates policy 2 and Lord of the
+Crypts: any hero may steward and specializations stay active, except in a beta
+match of formats 1190 to 1196 started with an explicit Governors-off request,
+which has no stewards and no specializations either.
+
+Format **1196**,
 `NEW_HORIZONS_SUPPORT_MACHINE_MARKERS`. It adds no saved field. Ammo Carts and
 First Aid Tents count hit markers (their creature Health is 2), and the
 battle-only Spare Parts flag travels in the unit-state JSON with a default. A

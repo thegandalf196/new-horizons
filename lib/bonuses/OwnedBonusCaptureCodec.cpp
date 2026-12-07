@@ -91,6 +91,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_SECRET_TUNNEL: // Town building bonuses rebuilt on load only.
 	case Version::NEW_HORIZONS_ELEMENTAL_NEXUS: // Town Elemental Nexus mode only.
 	case Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS: // Captured Quartermaster roster refresh only.
+	case Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS: // Captured rule documents only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

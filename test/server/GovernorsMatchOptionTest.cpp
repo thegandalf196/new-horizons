@@ -36,6 +36,10 @@ class GovernorsMatchFixture : public TinyMapGameTest
 protected:
 	std::optional<bool> request;
 	bool preExpansionRules = false; ///< Captures the installed Governor rules without the 1193 project expansion.
+	/// Released captures (Estates policy 2, Lord of the Crypts) predate format 1197.
+	bool releasedCaptures = false;
+	/// False models a map that disabled Governors before the Off request existed.
+	bool installedGovernors = true;
 	CGTownInstance * town = nullptr;
 	CGTownInstance * neutralTown = nullptr;
 	CGHeroInstance * hero = nullptr;
@@ -49,11 +53,18 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		// The installed rule: the shipped configuration enables Governors.
-		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(true));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(installedGovernors));
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		if(releasedCaptures)
+		{
+			heroes["revisedSpecialties"].Struct().erase("graveProfiteer");
+			heroes["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
+			heroes.setOverrideFlag(true);
+			perks["estatesPolicyVersion"].Integer() = 2;
+		}
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
 		if(preExpansionRules)
 		{
 			auto rules = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["governorRules"];
@@ -135,6 +146,7 @@ TEST_P(GovernorsStartOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderReader
 {
 	// The older writer predates the project expansion, so the world must not capture it.
 	preExpansionRules = true;
+	releasedCaptures = true; // Only the Governors request may stop the older writer here.
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	CMemorySerializer old;
 	old.oser.version = PREVIOUS;
@@ -162,7 +174,7 @@ TEST_P(GovernorsStartOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderReader
 INSTANTIATE_TEST_SUITE_P(AllRequests, GovernorsStartOptionTest,
 	::testing::Values(std::nullopt, std::optional(true), std::optional(false)), requestName);
 
-TEST_F(GovernorsMatchFixture, OffTownsUseVanillaHallsCoreStewardsAndNoGovernorService)
+TEST_F(GovernorsMatchFixture, OffTownsUseVanillaHallsNoStewardsAndNoGovernorService)
 {
 	request = false;
 	ASSERT_NO_FATAL_FAILURE(startGame());
@@ -180,9 +192,12 @@ TEST_F(GovernorsMatchFixture, OffTownsUseVanillaHallsCoreStewardsAndNoGovernorSe
 	CGameHandler handler(server, gameState());
 	ASSERT_NO_FATAL_FAILURE(startTurn(handler));
 	const auto before = town->dailyIncome()[EGameResID::GOLD];
-	ASSERT_TRUE(handler.assignTownSteward(town->id, hero->id, matchOwner)) << "Core Stewardship admits a remote steward";
-	EXPECT_EQ(newHorizonsEstates::townSteward(*town), hero);
-	EXPECT_EQ(town->dailyIncome()[EGameResID::GOLD], before + newHorizonsEstates::stewardGold(*hero));
+	EXPECT_FALSE(handler.assignTownSteward(town->id, hero->id, matchOwner)) << "Stewards are governor-only";
+	town->setVisitingHero(hero);
+	EXPECT_FALSE(handler.assignTownSteward(town->id, hero->id, matchOwner)) << "Not even a resident one";
+	town->setVisitingHero(nullptr);
+	EXPECT_EQ(newHorizonsEstates::townSteward(*town), nullptr);
+	EXPECT_EQ(town->dailyIncome()[EGameResID::GOLD], before);
 
 	const auto resources = gameState()->getPlayerState(matchOwner)->resources;
 	EXPECT_FALSE(handler.commissionGovernorProject(town->id, newHorizonsGovernors::ProjectType::FORTIFICATIONS,
@@ -196,9 +211,7 @@ TEST_F(GovernorsMatchFixture, OffTownsUseVanillaHallsCoreStewardsAndNoGovernorSe
 	const auto experience = hero->exp;
 	handler.advanceGovernorResearch();
 	EXPECT_EQ(hero->exp, experience) << "No administrative experience without Governors";
-
-	ASSERT_TRUE(handler.assignTownSteward(town->id, ObjectInstanceID::NONE, matchOwner));
-	EXPECT_TRUE(gameState()->governorInterregnum.empty()) << "Dismissing a steward has no interregnum";
+	EXPECT_TRUE(gameState()->governorInterregnum.empty());
 }
 
 TEST_F(GovernorsMatchFixture, OnTownsKeepReducedHallsAndGovernorService)
@@ -240,12 +253,62 @@ TEST_F(GovernorsMatchFixture, RandomSpecializationsAndCivicAcademyFollowTheMatch
 
 	newHorizonsGovernors::applyGovernorsRequest(*map(), false);
 	town->setSpecializationId("civicAcademy");
+	EXPECT_FALSE(newHorizonsTowns::specialization(*town)) << "Town Development off has no specializations";
+	newHorizonsGovernors::applyGovernorsRequest(*map(), true);
+	ASSERT_TRUE(newHorizonsTowns::specialization(*town));
+	EXPECT_FALSE(newHorizonsTowns::specialization(*town)->inactiveWithoutGovernors);
+}
+
+TEST_F(GovernorsMatchFixture, OffTownsHaveNoIntrinsicSpecializationIncomeOrGrowth)
+{
+	request = false;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	const auto gold = [this](const char * id)
+	{
+		town->setSpecializationId(id);
+		return town->dailyIncome()[EGameResID::GOLD];
+	};
+	for(const bool governors : {false, true})
+	{
+		SCOPED_TRACE(governors);
+		newHorizonsGovernors::applyGovernorsRequest(*map(), governors);
+		EXPECT_EQ(gold("tradeCharter"), gold("") + (governors ? 150 : 0)) << "Trade Charter Gold";
+		// Weekly growth reads the same specialization (TownRecruitmentGrowth.cpp).
+		town->setSpecializationId("gargoyleMasons");
+		const auto masons = newHorizonsTowns::specialization(*town);
+		EXPECT_EQ(masons ? masons->weeklyGrowth : 0, governors ? 2 : 0) << "Faction growth specialization";
+		town->setSpecializationId("civicAcademy");
+		EXPECT_EQ(newHorizonsTowns::specialization(*town).has_value(), governors);
+	}
+}
+
+TEST_F(GovernorsMatchFixture, OffRequestWithReleasedCapturesHasNoSpecializations)
+{
+	// Beta matches of formats 1190 to 1196 captured policy 2 with an Off request.
+	request = false;
+	releasedCaptures = true;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	for(const auto * id : {"civicAcademy", "tradeCharter"})
+	{
+		town->setSpecializationId(id);
+		EXPECT_FALSE(newHorizonsTowns::specialization(*town)) << id;
+	}
+}
+
+TEST_F(GovernorsMatchFixture, ReleasedCapturesKeepSpecializationsAndTheInactiveCivicAcademy)
+{
+	installedGovernors = false; // No Off request: the map itself disabled Governors.
+	releasedCaptures = true;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	town->setSpecializationId("civicAcademy");
 	const auto academy = newHorizonsTowns::specialization(*town);
 	ASSERT_TRUE(academy);
 	EXPECT_TRUE(academy->inactiveWithoutGovernors);
 	EXPECT_NE(academy->description().find("no effect"), std::string::npos) << academy->description();
-	newHorizonsGovernors::applyGovernorsRequest(*map(), true);
-	EXPECT_FALSE(newHorizonsTowns::specialization(*town)->inactiveWithoutGovernors);
+	const auto withoutSpecialty = town->dailyIncome()[EGameResID::GOLD];
+	town->setSpecializationId("tradeCharter");
+	ASSERT_TRUE(newHorizonsTowns::specialization(*town));
+	EXPECT_EQ(town->dailyIncome()[EGameResID::GOLD], withoutSpecialty + 150);
 }
 
 TEST(GovernorsOptionSerialization, RequestRoundTripsOlderPacketsDropItAndUnknownValuesAreRejected)

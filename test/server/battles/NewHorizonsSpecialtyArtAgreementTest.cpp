@@ -93,7 +93,7 @@ constexpr std::array<ExpectedSpecialtyArt, 164> expectedSpecialtyArt = {{
 	{"core:charna", "CharnaChillingPresence", ""},
 	{"core:tamika", "TamikaDreadCavalry", ""},
 	{"core:isra", "IsraGraveReaper", ""},
-	{"core:clavius", "GalthranSkeletonLine", "Lord of the Crypts borrows the Skeleton-line icon; ClaviusGoldIncome is his retired specialty"},
+	{"core:clavius", "ClaviusGoldIncome", "Grave Profiteer reuses his Gold icon; released Lord of the Crypts captures borrow GalthranSkeletonLine"},
 	{"core:galthran", "GalthranBoneFormation", ""},
 	{"core:septienna", "", "no icon was made for Residual Life; SeptiennaPlague belonged to the retired specialty"},
 	{"core:aislinn", "", "no icon was made for Earthbound Drain; AislinnMeteorShower belonged to the retired specialty"},

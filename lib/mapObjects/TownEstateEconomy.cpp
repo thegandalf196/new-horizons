@@ -54,12 +54,28 @@ void scaleHallGold(const CGTownInstance & town, BuildingID building, ResourceSet
 			static_cast<int64_t>(resources[EGameResID::GOLD]) * percent, 100);
 	}
 }
+
+/// Production at the match's Hall rule, before the Stewardship perk.
+ResourceSet hallScaledIncome(const CGTownInstance & town, BuildingID building)
+{
+	auto result = town.getTown()->buildings.at(building)->produce;
+	scaleHallGold(town, building, result, "hallIncomePercent");
+	return result;
+}
+
+int32_t stewardshipHallBonus(const CGTownInstance & town, BuildingID building, const ResourceSet & income)
+{
+	if(!isHall(building) || !town.getOwner().isValidPlayer())
+		return 0;
+	const auto * owner = town.cb->getPlayerState(town.getOwner(), false);
+	return owner ? newHorizonsEstates::stewardshipHallGold(income[EGameResID::GOLD], *owner) : 0;
+}
 }
 
 ResourceSet newHorizonsGovernors::buildingIncome(const CGTownInstance & town, BuildingID building)
 {
-	auto result = town.getTown()->buildings.at(building)->produce;
-	scaleHallGold(town, building, result, "hallIncomePercent");
+	auto result = hallScaledIncome(town, building);
+	result[EGameResID::GOLD] += stewardshipHallBonus(town, building, result);
 	return result;
 }
 
@@ -129,9 +145,12 @@ ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIn
 				buildingUpgrade = candidate;
 		if(!town.hasBuilt(buildingUpgrade) && town.hasBuilt(building))
 		{
-			const auto amount = buildingIncome(town, building);
+			const auto amount = hallScaledIncome(town, building);
 			ret += amount;
 			recordIncome(rows, TownIncomeSource::BUILDING, amount, building);
+			const auto stewardship = stewardshipHallBonus(town, building, amount);
+			ret[EGameResID::GOLD] += stewardship;
+			recordScalarIncome(rows, TownIncomeSource::STEWARDSHIP, GameResID::GOLD, stewardship);
 		}
 	}
 	if(!town.getOwner().isValidPlayer())

@@ -562,6 +562,7 @@
 	"new-horizons.dungeon.goldSniffer.bonus": "Gold Sniffer adds",
 	"new-horizons.stronghold.victorsMomentum.pending": "Victor’s Momentum for the next combat",
 	"new-horizons.stronghold.spoilsOfRage.victory": "%s earns %d Gems from Spoils of Rage.",
+	"new-horizons.necropolis.graveProfiteer.victory": "%s earns %d Gold from the raised dead through Grave Profiteer.",
 	"new-horizons.academy.hardened.effect": "Hardened: takes less damage from creature attacks until its next activation",
 	"new-horizons.academy.spoilsOfAlchemy.log": "Spoils of Alchemy: %s distils %d Mercury from the fallen.",
 	"new-horizons.academy.inexhaustibleKnowledge.log": "Inexhaustible Knowledge: %s regains %d Mana.",

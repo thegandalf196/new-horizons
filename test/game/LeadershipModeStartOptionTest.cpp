@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
@@ -23,6 +24,12 @@ class LeadershipModeStartOptionTest : public TinyMapGameTest,
 {
 protected:
 	Services * gameServices() override { return LIBRARY; }
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		// Older writers in these tests need captures from before format 1192.
+		testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
+	}
 	void configureWorldInitialization(StartInfo & info, GameRandomizer & rng) const override
 	{
 		info.extraOptionsInfo.leadershipMode = GetParam();

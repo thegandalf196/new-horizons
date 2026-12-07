@@ -3284,8 +3284,10 @@
 						"efficiencyPercentPerLevel": 1,
 						"maximumStacks": 3
 					},
-					"lordOfTheCrypts": {
-						"skeletonGrowthPerLevel": 1
+					"graveProfiteer": {
+						"goldPercent": 25,
+						"goldPercentPerLevel": 1,
+						"maximumGoldPercent": 50
 					},
 					"levelScaling": {
 						"percentOfBasePerLevel": 3
@@ -7575,7 +7577,7 @@
 				"offerWeightPolicyVersion": 2,
 				"perkProgressionPolicyVersion": 2,
 				"fourOfferProgressionVersion": 1,
-				"estatesPolicyVersion": 2,
+				"estatesPolicyVersion": 3,
 				"spellcraftPolicyVersion": 2,
 				"sylvanTacticsPolicy": 5,
 				"metamagicPolicy": {
@@ -10619,12 +10621,12 @@
 								"id": "new-horizons:estates.stewardship",
 								"name": "Stewardship",
 								"requires": "advanced",
-								"description": "As a steward, this hero adds 1,000 Gold daily to the town instead of 500.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}",
+								"description": "Your kingdom's Halls produce 20% more Gold.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}",
 								"effect": {
 									"status": "active",
-									"description": "As a steward, this hero adds 1,000 Gold daily to the town instead of 500.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}"
+									"description": "Your kingdom's Halls produce 20% more Gold.\n\n{yellowBold|Governor:} {white|During active governor service, contributes 1,000 Gold per day instead of 500, before income modifiers.}"
 								},
-								"details": "Any hero may be appointed remotely as steward of one owned town for 500 additional Gold through normal daily production; this hero adds 1,000 instead. One hero may administer one town, and each town may have one steward. The hero may continue adventuring. Reassignment grants no immediate income. Capture, hero loss or loss of control ends the assignment."
+								"details": "While any active owned hero has Stewardship, every Village Hall, Town Hall, City Hall and Capitol in your kingdom produces 20% more Gold, rounded down. Multiple holders do not stack. The bonus applies to the Hall income of the match before the income handicap and appears as its own line in the town income."
 							},
 							{
 								"id": "new-horizons:estates.conscription",
@@ -10646,7 +10648,7 @@
 									"status": "active",
 									"description": "Buildings in an owned town with this hero physically present cost 20% less Gold, Wood and Ore."
 								},
-								"details": "This hero must be physically visiting or garrisoned in the owned town when construction is purchased. Reduce its normal Gold, Wood and Ore costs by 20%, rounding each resulting component up. Precious resources and zero costs remain unchanged. Multiple holders do not stack. A remote Steward appointment alone grants no Architect discount. Ordinary prerequisites and daily construction limits still apply."
+								"details": "This hero must be physically visiting or garrisoned in the owned town when construction is purchased. Reduce its normal Gold, Wood and Ore costs by 20%, rounding each resulting component up. Precious resources and zero costs remain unchanged. Multiple holders do not stack. Ordinary prerequisites and daily construction limits still apply."
 							},
 							{
 								"id": "new-horizons:estates.hoarder",
@@ -15270,6 +15272,7 @@
 		"new-horizons.dungeon.goldSniffer.bonus": "Gold Sniffer adds",
 		"new-horizons.stronghold.victorsMomentum.pending": "Victor’s Momentum for the next combat",
 		"new-horizons.stronghold.spoilsOfRage.victory": "%s earns %d Gems from Spoils of Rage.",
+		"new-horizons.necropolis.graveProfiteer.victory": "%s earns %d Gold from the raised dead through Grave Profiteer.",
 		"new-horizons.academy.hardened.effect": "Hardened: takes less damage from creature attacks until its next activation",
 		"new-horizons.academy.spoilsOfAlchemy.log": "Spoils of Alchemy: %s distils %d Mercury from the fallen.",
 		"new-horizons.academy.inexhaustibleKnowledge.log": "Inexhaustible Knowledge: %s regains %d Mana.",

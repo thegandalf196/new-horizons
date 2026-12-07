@@ -3,8 +3,10 @@
 #include "EstatesStewardship.h"
 #include "CGTownInstance.h"
 #include "CGHeroInstance.h"
+#include "GovernorResearch.h"
 #include "NewHorizonsEstatesPolicy.h"
 #include "../CPlayerState.h"
+#include "../StartInfo.h"
 #include "../callback/IGameInfoCallback.h"
 
 namespace newHorizonsEstates
@@ -19,9 +21,32 @@ bool eligibleSteward(const CGHeroInstance * hero)
 {
 	if(!hero || !hero->getOwner().isValidPlayer())
 		return false;
-	if(usesCoreStewardship(hero->getPerkState().getRules()))
+	const auto & rules = hero->getPerkState().getRules();
+	if(hero->cb && townDevelopmentPackageOff(*hero->cb))
+		return false;
+	if(usesGovernorOnlyStewards(rules))
+		return hero->cb && newHorizonsGovernors::enabled(*hero->cb);
+	if(usesCoreStewardship(rules))
 		return true;
 	return hasRevisedPerk(hero, STEWARDSHIP_PERK);
+}
+
+bool townDevelopmentPackageOff(const IGameInfoCallback & callback)
+{
+	if(newHorizonsGovernors::enabled(callback))
+		return false;
+	if(usesGovernorOnlyStewards(callback.getHeroPerkRules()))
+		return true;
+	// A beta match started with an explicit Off request (formats 1190 to 1196)
+	// predates policy 3 but was never released; it also has no stewards. Older
+	// saves without Governors carry no request and keep their remote stewards.
+	const auto * start = callback.getStartInfo();
+	return start && start->extraOptionsInfo.governors == false;
+}
+
+bool stewardsAvailable(const IGameInfoCallback & callback)
+{
+	return !townDevelopmentPackageOff(callback);
 }
 
 int32_t stewardGold(const CGHeroInstance & hero)

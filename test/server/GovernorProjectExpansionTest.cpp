@@ -22,6 +22,7 @@
 #include "../../server/CGameHandler.h"
 #include "../../server/GovernorExpansionService.h"
 #include "../../server/processors/TurnOrderProcessor.h"
+#include "../ReleasedEstatesCaptures.h"
 
 namespace
 {
@@ -72,6 +73,8 @@ protected:
 			for(const auto & [key, value] : extraRules.Struct())
 				rules[key] = value;
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
+		if(!expansion)
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded); // Released saves predate both.
 	}
 
 	void startGame(FactionID faction = FactionID::TOWER)

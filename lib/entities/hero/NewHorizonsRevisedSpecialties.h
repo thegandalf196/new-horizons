@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -23,6 +24,18 @@ struct SpecialtyPresentation;
 struct DLL_LINKAGE LordOfTheCryptsRules
 {
 	int skeletonGrowthPerLevel = 0;
+};
+
+/// Clavius's Grave Profiteer (owner decision, 2026-12-07), which retires Lord of the
+/// Crypts for new matches: after each battle, Gold equal to a level-scaled percentage
+/// of the ordinary recruit Gold cost of the creatures his Necromancy added to his army.
+struct DLL_LINKAGE GraveProfiteerRules
+{
+	int goldPercent = 0;
+	int goldPercentPerLevel = 0;
+	int maximumGoldPercent = 0;
+	/// goldPercent + goldPercentPerLevel x level, capped; level 10 gives 35% at 25/1/50.
+	int percentAt(int level) const;
 };
 
 /// The all-faction level rule for flat specialty values: the authored value is the
@@ -56,7 +69,15 @@ DLL_LINKAGE int levelScaledDreadCavalryPercent(const CGHeroInstance & hero, int 
 DLL_LINKAGE int levelScaledManaLeeches(const CGHeroInstance & hero, int authored);
 /// Player text for the level rule of one coefficient, or empty when it does not scale.
 DLL_LINKAGE std::string levelScalingDescription(const SpecialtyLevelScaling & scaling, std::string_view coefficient);
+/// Captured content that requires NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS: Estates policy 3
+/// (governor-only stewards, Stewardship Hall bonus) or Clavius's Grave Profiteer row.
+DLL_LINKAGE bool requiresGovernorOnlyStewardFormat(const JsonNode & document);
 DLL_LINKAGE std::optional<LordOfTheCryptsRules> lordOfTheCryptsRules(const JsonNode & development);
+DLL_LINKAGE std::optional<GraveProfiteerRules> graveProfiteerRules(const JsonNode & development);
+/// Clavius's current Grave Profiteer percentage, or 0 for any other hero or capture.
+DLL_LINKAGE int graveProfiteerPercent(const CGHeroInstance & hero);
+/// Gold earned from raised creatures worth this much ordinary recruit Gold, rounded down.
+DLL_LINKAGE int32_t graveProfiteerGold(int percent, int64_t raisedRecruitGold);
 /// Weekly growth Clavius adds to the Skeleton dwelling of the Necropolis town he stewards.
 DLL_LINKAGE int lordOfTheCryptsGrowth(const CGHeroInstance & steward, const CGTownInstance & town, int level);
 /// True when the hero's captured revised specialty replaces this prototype specialty bonus.

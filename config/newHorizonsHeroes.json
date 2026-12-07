@@ -91,7 +91,7 @@
 		"livingInfernoGrowth": {"percentOfBasePerLevel": 3},
 		"risingTideGrowth": {"creaturesPerRound": 1, "levelsPerAdditionalCreature": 10},
 		"staffbreaker": {"efficiencyPercent": 10, "efficiencyPercentPerLevel": 1, "maximumStacks": 3},
-		"lordOfTheCrypts": {"skeletonGrowthPerLevel": 1},
+		"graveProfiteer": {"goldPercent": 25, "goldPercentPerLevel": 1, "maximumGoldPercent": 50},
 		"levelScaling": {"percentOfBasePerLevel": 3},
 		"confluxLevelScaling": {"enabled": true},
 		"volleyCommand": {"damagePercent": 30, "damagePercentPerLevel": 1, "maximumDamagePercent": 50},

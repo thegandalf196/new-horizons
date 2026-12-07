@@ -43,6 +43,9 @@ JsonNode beforeStronghold(JsonNode rules)
 		rules["revisedSpecialties"].Struct().erase(key);
 	for(const auto * key : {"embalmer", "defaultHeroRosterReplacements"})
 		rules["revisedSpecialties"].Struct().erase(key);
+	// Clavius kept Lord of the Crypts until Grave Profiteer (format 1197).
+	rules["revisedSpecialties"].Struct().erase("graveProfiteer");
+	rules["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
 	// So did the Quartermaster roster (format 1179): its marker, offer weights and the
 	// Quartermaster starts, which were War Machines with Surgeon.
 	rules.Struct().erase("quartermasterPolicy");

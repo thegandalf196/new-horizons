@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
@@ -98,6 +99,7 @@ protected:
 			// A Beta 15 world also predates the project expansion policy.
 			std::erase_if(governorRules.Struct(), [](const auto & rule) { return governors::projectExpansionRule(rule.first); });
 			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded); // Written at older formats.
 		}
 		else
 		{

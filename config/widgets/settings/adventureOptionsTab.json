@@ -408,7 +408,8 @@
 					"created" : "keyboardMouse"
 				},
 				{
-					"text": "new-horizons.economy.stewardship.reminderOption.hover"
+					"text": "new-horizons.economy.stewardship.reminderOption.hover",
+					"created" : "stewards"
 				},
 				{
 					"text": "new-horizons.governors.jurisdictionOption.hover"
@@ -479,7 +480,8 @@
 				{
 					"name": "stewardReminderCheckbox",
 					"help": "new-horizons.economy.stewardship.reminderOption",
-					"callback": "stewardReminderChanged"
+					"callback": "stewardReminderChanged",
+					"created" : "stewards"
 				},
 				{
 					"name": "showTownJurisdictionCheckbox",

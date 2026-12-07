@@ -13,6 +13,7 @@ namespace newHorizonsGovernors
 enum class TownIncomeSource
 {
 	BUILDING,
+	STEWARDSHIP, // Stewardship perk's Hall bonus (Estates policy 3)
 	GOVERNOR,
 	STEWARD,
 	PASTURES,

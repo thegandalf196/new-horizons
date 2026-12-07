@@ -71,7 +71,7 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 		if(governors.String() != "on" && governors.String() != "off")
 			throw std::runtime_error("Unknown --governors " + governors.String() + "; use on or off");
 		const std::optional<bool> enabled = governors.String() == "on";
-		submitCommandLineRequest("Governors", [enabled](ExtraOptionsInfo & info) { info.governors = enabled; },
+		submitCommandLineRequest("Town Development", [enabled](ExtraOptionsInfo & info) { info.governors = enabled; },
 			[enabled](const ExtraOptionsInfo & info) { return info.governors == enabled; });
 		logGlobal->info("Requested Governors from the command line: %s", governors.String());
 	}

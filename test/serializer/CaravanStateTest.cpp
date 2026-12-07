@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../OriginalDataRequirement.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/caravan/CaravanDelivery.h"
@@ -33,6 +34,7 @@ protected:
 			JsonNode governorRules;
 			governorRules.Struct();
 			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, governorRules);
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 		}
 		if(customRules || historicalRules)
 		{

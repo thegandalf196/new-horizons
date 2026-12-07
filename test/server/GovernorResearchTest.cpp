@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/CPlayerState.h"
@@ -53,6 +54,8 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(!optIn) // A historical save without Governors keeps remote stewards.
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 	}
 
 	void startGame()

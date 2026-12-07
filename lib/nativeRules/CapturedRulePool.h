@@ -84,6 +84,7 @@ public:
 			const bool sylvanAmbush = h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH);
 			const bool warcast = h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST);
 			const bool quartermaster = h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER);
+			const bool governorOnlyStewards = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS);
 			if(h.saving)
 			{
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NECROPOLIS_SPECIALTIES)
@@ -98,6 +99,8 @@ public:
 					throw std::runtime_error("Cannot write Warcasting rules to an older format");
 				if(!quartermaster && newHorizonsHeroes::requiresQuartermasterFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Quartermaster rules to an older format");
+				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write governor-only steward or Grave Profiteer rules to an older format");
 				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Double Cast or Chosen Prayers rules to an older format");
 				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(documents[index]->document()))
@@ -135,6 +138,8 @@ public:
 					throw std::runtime_error("Older format claims Warcasting rules");
 				if(!quartermaster && newHorizonsHeroes::requiresQuartermasterFormat(decoded))
 					throw std::runtime_error("Older format claims Quartermaster rules");
+				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(decoded))
+					throw std::runtime_error("Older format claims governor-only steward or Grave Profiteer rules");
 				if(candidate.intern(kind, decoded) != index + 1)
 					throw std::runtime_error("Duplicate captured rules document identity");
 			}

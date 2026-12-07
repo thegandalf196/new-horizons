@@ -25,6 +25,7 @@
 #include "../../../lib/CConfigHandler.h"
 #include "../../../lib/callback/CCallback.h"
 #include "../../../lib/filesystem/ResourcePath.h"
+#include "../../../lib/mapObjects/EstatesStewardship.h"
 
 static void setBoolSetting(std::string group, std::string field, bool value)
 {
@@ -136,6 +137,9 @@ AdventureOptionsTab::AdventureOptionsTab()
 	addConditional("desktop", true);
 #endif
 
+	// A match whose stewards are governor-only has no steward reminder without Governors.
+	addConditional("stewards", !GAME->interface() || !GAME->interface()->cb
+		|| newHorizonsEstates::stewardsAvailable(*GAME->interface()->cb));
 	const JsonNode config(JsonPath::builtin("config/widgets/settings/adventureOptionsTab.json"));
 	addCallback("playerHeroSpeedChanged", [this](int value)
 	{

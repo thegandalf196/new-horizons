@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
@@ -62,7 +63,10 @@ protected:
 		if(provisioning)
 			rules["terrainProvisioningVersion"].Integer() = 1;
 		else
+		{
 			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded); // Written at an older format.
+		}
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
 	}
 

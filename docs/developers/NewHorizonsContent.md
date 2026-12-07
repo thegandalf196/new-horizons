@@ -82,6 +82,16 @@ shared quotes or eligibility rules for previews and authoritative commits.
 `estatesPolicyVersion: 2` keeps that catalogue and makes stewardship a core
 rule: any owned map hero may steward one owned town for 500 Gold daily, or 1,000
 with the Stewardship perk. Policy 1 saves keep perk-only stewards at 1,000 Gold.
+`estatesPolicyVersion: 3` (format 1197) marks the Town Development package:
+with the match option (`TOWNS_GOVERNORS`, shown as Town Development) on, the
+governor appointment is the steward assignment; with it off there are no
+assignments, appointment UI, reminder or AI pass, and no intrinsic town
+specialization is active (`newHorizonsEstates::townDevelopmentPackageOff`). Its Stewardship perk adds one
+nonstacking 20% (rounded down) to each Hall's Gold for the match before the
+income handicap (`stewardshipHallGold`), shown as a separate Stewardship income
+line; the governor still earns 1,000 instead of 500. Policy 2 saves keep core
+stewards, except beta matches started with an explicit Governors-off request,
+which also count as Town Development off.
 The shared eligibility and income helpers live in `lib/mapObjects/EstatesStewardship`.
 
 `spellcraftPolicyVersion: 2` makes Precise Casting halve the target's resistance
@@ -94,7 +104,11 @@ protection.
 presentation. The Castle combat rows (`volleyCommand`, `aerialSupremacy`,
 `benedictionOfArms`, `pariah`, `frostMantle`, `quickStudy`, `sermon`) are parsed
 by `NewHorizonsCastleSpecialties`; each present row retires that hero's historical
-specialty. As in the level rule, the authored base is the hero level 1 value and
+specialty. Clavius's `graveProfiteer` row (format 1197) replaces `lordOfTheCrypts`
+in new captures: after each battle his owner gains `goldPercent` plus
+`goldPercentPerLevel` per hero level, up to `maximumGoldPercent`, of the ordinary
+recruit Gold cost of the creatures his Necromancy added to his own army, rounded
+down (`server/battles/NewHorizonsNecromancyDelivery.cpp`). As in the level rule, the authored base is the hero level 1 value and
 grows by `perLevel` per further level, within its cap. Frost Mantle's cloak runs the `new-horizons:frostMantle`
 combat event; Quick Study derives seen spells and spent copies from each side's
 saved completed hero-cast history, so neither adds battle-state fields.

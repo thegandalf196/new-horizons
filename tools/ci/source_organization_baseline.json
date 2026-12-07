@@ -23855,13 +23855,13 @@
     },
     "client/windows/settings/AdventureOptionsTab.cpp::AdventureOptionsTab::AdventureOptionsTab() : InterfaceObjectConfigurable()#1": {
       "kind": "exception",
-      "lines": 147,
+      "lines": 150,
       "owner": "ui_developer",
-      "rationale": "Checkbox initialization extracted into named same-file stages, shrinking the constructor; one persistent jurisdiction checkbox delegates storage to existing Settings. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
-      "sha256": "d17a689154dcc171c4769eca4898fd7b9b78925b1fe67f3d0a1683c9916a92a4",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "147 to 150 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
+      "review": "governor-package-20261207",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "sha256": "23a00490c57e1c30a19e307bb171599ff1a25210219c09430a1e36254be716e3",
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
       "deferral": "Before further substantive expansion, extract the next cohesive touched stage into its focused owner; preserve packet/RNG order, serialization field order and rejection atomicity. No future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "publication_predecessor": {
         "lines": 205,
@@ -23869,7 +23869,13 @@
         "kind": "exception",
         "review": "CLAUDE-SPECIALTIES-0931"
       },
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 147,
+        "sha256": "d17a689154dcc171c4769eca4898fd7b9b78925b1fe67f3d0a1683c9916a92a4",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
+      }
     },
     "client/windows/settings/BattleOptionsTab.cpp::BattleOptionsTab::BattleOptionsTab(BattleInterface * owner)#1": {
       "completed_p_predecessor": {
@@ -28493,12 +28499,12 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 757,
-      "sha256": "744d024d617310d31ca5329c30b20f6588d824dbe20f02240b1879cca3d1c37e",
+      "lines": 760,
+      "sha256": "e441ba0cd1e418ea36033ee7d853747d5760be9371a7716af62d4fbe66bbace0",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
-      "rationale": "754 to 757 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
-      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "review": "governor-package-20261207",
+      "rationale": "757 to 760 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
+      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -28529,9 +28535,9 @@
       },
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 754,
-        "sha256": "cb5338cb4c958bc56dc74314b69ca98cb211c1253b225fb38755e73c14d27cae",
-        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
+        "lines": 757,
+        "sha256": "744d024d617310d31ca5329c30b20f6588d824dbe20f02240b1879cca3d1c37e",
+        "review": "IR-SIEGE-MACHINES-A1-20261208"
       },
       "owner": "gameplay_engineer",
       "nine_projects_predecessor": {
@@ -30387,11 +30393,11 @@
     },
     "server/battles/BattleResultProcessor.cpp": {
       "lines": 961,
-      "sha256": "ab0a44a1ca877bf1cbb6d3e718f4595a3d41ca38e6c22c0ab0719b7053dd82e8",
+      "sha256": "408cfa18bebefcde2561088d7e18ee0e0bd2dfe6263c8adeac56311ed9799aef",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
-      "rationale": "961 to 961 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
-      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
+      "review": "governor-package-20261207",
+      "rationale": "961 to 961 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
+      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -30400,17 +30406,17 @@
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 961,
-        "sha256": "532ccd4fbc96ab563949236ca34288805e60b80ed8a14b28ae691201e3182bcf",
-        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
+        "sha256": "ab0a44a1ca877bf1cbb6d3e718f4595a3d41ca38e6c22c0ab0719b7053dd82e8",
+        "review": "IR-SIEGE-MACHINES-A1-20261208"
       }
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::battleFinalize(const BattleID & battleID, const BattleResult & result)#1": {
       "lines": 386,
-      "sha256": "59d2bb198b827fe0882a7e882db403c7d773fae17f0c3437498913e93930d7b1",
+      "sha256": "5bb2933ac91d82d4ab05117126b5cbb8e54a01b12d05383520e9e8c40b3fb37b",
       "kind": "exception",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
-      "rationale": "389 to 386 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review": "governor-package-20261207",
+      "rationale": "386 to 386 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -30418,9 +30424,9 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 389,
-        "sha256": "735604212facf62d5172c8a2484b48a905430e26e474ee421a3b08500620c01d",
-        "review": "2026-12-02 Quartermaster landing review"
+        "lines": 386,
+        "sha256": "59d2bb198b827fe0882a7e882db403c7d773fae17f0c3437498913e93930d7b1",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       }
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::endBattle(const CBattleInfoCallback & battle)#1": {
@@ -31508,17 +31514,23 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "lib/nativeRules/CapturedRulePool.h::nativeRules::CapturedRulePool::void serialize(Handler & h)#1": {
-      "lines": 92,
-      "sha256": "54a203329bed1535302f040c2cde099f7ba2033c5acf4f1c250af840e10731b5",
+      "lines": 97,
+      "sha256": "1c1a0def5a529ba5beda3042b59d1057299af21634b27afa38e0308196ebb35d",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "review": "governor-package-20261207",
+      "rationale": "92 to 97 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact cumulative Conflux rebase and inherited capture protections. Native and rendered acceptance remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "inherited_deferral": "Gameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "inherited_deferral": "Gameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 92,
+        "sha256": "54a203329bed1535302f040c2cde099f7ba2033c5acf4f1c250af840e10731b5",
+        "review": "2026-12-02 Quartermaster landing review"
+      }
     },
     "lib/entities/hero/NewHorizonsConfluxSpecialties.cpp::newHorizonsHeroes::ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)#1": {
       "lines": 86,
@@ -31850,21 +31862,21 @@
       }
     },
     "lib/bonuses/OwnedBonusCaptureCodec.cpp::OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVersion epoch, const newHorizonsHeroes::SpecialtySerializationContext & capabilities)#1": {
-      "lines": 84,
-      "sha256": "1dc91ebee8cd0376e1e5f5a273fdc60e6cda0d72b6b36d6ae0a21b3418c52e3c",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "lines": 85,
+      "sha256": "795a312b06594b5eb6d6e03a73a2ef904a7f28db575be75d5b1761e4df08d4d9",
+      "review": "governor-package-20261207",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "rationale": "83 to 84 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "rationale": "84 to 85 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
       "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 83,
-        "sha256": "40ec6d5ff894d3262ad6a809c9c713e67661f2296f1dc1d43ecaccc04fe22e75",
-        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
+        "lines": 84,
+        "sha256": "1dc91ebee8cd0376e1e5f5a273fdc60e6cda0d72b6b36d6ae0a21b3418c52e3c",
+        "review": "IR-SIEGE-MACHINES-A1-20261208"
       }
     },
     "server/battles/BattleCasualties.cpp::CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat, bool heroSurvived): army(battle.battleGetArmyObject(sideInBattle))#1": {

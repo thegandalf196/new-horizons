@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "ArmyAdmissionTestFixture.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
@@ -59,8 +60,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+		// Older writers in these tests need captures from before format 1192.
+		testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
 			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 	}

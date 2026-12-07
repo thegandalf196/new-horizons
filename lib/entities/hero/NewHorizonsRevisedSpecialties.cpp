@@ -31,6 +31,7 @@
 #include "../../bonuses/BonusSelector.h"
 
 #include <array>
+#include <limits>
 
 namespace newHorizonsHeroes
 {
@@ -117,7 +118,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 	if(!development.isStruct() || !development.Struct().contains(REVISED_ROW))
 		return;
 	const auto & row = development[REVISED_ROW];
-	detail::fields(row, {"version", "lordOfTheCrypts", "levelScaling", "volleyCommand", "aerialSupremacy",
+	detail::fields(row, {"version", "lordOfTheCrypts", "graveProfiteer", "levelScaling", "volleyCommand", "aerialSupremacy",
 		"benedictionOfArms", "pariah", "frostMantle", "quickStudy", "sermon", "forcedMarch", "wellConnected",
 		"almsOfTheFaithful", "useTheGround", "elusive", "patroness", "giantSlayer", "livingRemedy", "sorceressOfEnroth",
 		"brittle", "againstTheOdds", "perfectMount", "treantmoot", "forestAmbush", "hardened", "spoilsOfAlchemy",
@@ -139,6 +140,17 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		const auto & crypts = row["lordOfTheCrypts"];
 		detail::fields(crypts, {"skeletonGrowthPerLevel"});
 		detail::require(detail::integer(crypts["skeletonGrowthPerLevel"], 1, 10), "Lord of the Crypts growth per level");
+	}
+	detail::require(!row.Struct().contains("graveProfiteer") || !row.Struct().contains("lordOfTheCrypts"),
+		"Grave Profiteer replaces Lord of the Crypts");
+	if(row.Struct().contains("graveProfiteer"))
+	{
+		const auto & profiteer = row["graveProfiteer"];
+		detail::fields(profiteer, {"goldPercent", "goldPercentPerLevel", "maximumGoldPercent"});
+		detail::require(detail::integer(profiteer["goldPercent"], 1, 100)
+			&& detail::integer(profiteer["goldPercentPerLevel"], 0, 10)
+			&& detail::integer(profiteer["maximumGoldPercent"], 1, 100)
+			&& profiteer["maximumGoldPercent"].Integer() >= profiteer["goldPercent"].Integer(), "Grave Profiteer");
 	}
 	validateCastleSpecialtyRows(row);
 	validateCastleAdventureSpecialties(row);
@@ -179,6 +191,67 @@ bool requiresRevisedSpecialtyFormat(const JsonNode & document)
 	return heroes != document.Struct().end() && heroes->second.isStruct()
 		&& ((heroes->second.Struct().contains("newHorizons") && claims(heroes->second["newHorizons"]))
 			|| (heroes->second.Struct().contains("newHorizonsPerks") && claims(heroes->second["newHorizonsPerks"])));
+}
+
+bool requiresGovernorOnlyStewardFormat(const JsonNode & document)
+{
+	const auto claims = [](const JsonNode & rules)
+	{
+		if(!rules.isStruct())
+			return false;
+		const auto estates = rules.Struct().find("estatesPolicyVersion");
+		if(estates != rules.Struct().end() && estates->second.isNumber() && estates->second.Integer() == 3)
+			return true;
+		const auto revised = rules.Struct().find(REVISED_ROW);
+		return revised != rules.Struct().end() && revised->second.isStruct()
+			&& revised->second.Struct().contains("graveProfiteer");
+	};
+	if(!document.isStruct())
+		return false;
+	if(claims(document))
+		return true;
+	const auto heroes = document.Struct().find("heroes");
+	if(heroes == document.Struct().end() || !heroes->second.isStruct())
+		return false;
+	for(const auto * key : {"newHorizons", "newHorizonsPerks"})
+	{
+		const auto found = heroes->second.Struct().find(key);
+		if(found != heroes->second.Struct().end() && claims(found->second))
+			return true;
+	}
+	return false;
+}
+
+int GraveProfiteerRules::percentAt(int level) const
+{
+	const int64_t percent = goldPercent + static_cast<int64_t>(goldPercentPerLevel) * std::max(1, level);
+	return static_cast<int>(std::min<int64_t>(percent, std::max(goldPercent, maximumGoldPercent)));
+}
+
+std::optional<GraveProfiteerRules> graveProfiteerRules(const JsonNode & development)
+{
+	const auto * row = revisedRow(development, "graveProfiteer");
+	if(!row)
+		return std::nullopt;
+	validateRevisedSpecialtiesSerialization(development);
+	return GraveProfiteerRules{static_cast<int>((*row)["goldPercent"].Integer()),
+		static_cast<int>((*row)["goldPercentPerLevel"].Integer()), static_cast<int>((*row)["maximumGoldPercent"].Integer())};
+}
+
+int graveProfiteerPercent(const CGHeroInstance & hero)
+{
+	if(!isHero(hero, CLAVIUS))
+		return 0;
+	const auto rules = graveProfiteerRules(hero.getPrimaryGrowthRules());
+	return rules ? rules->percentAt(static_cast<int>(hero.level)) : 0;
+}
+
+int32_t graveProfiteerGold(int percent, int64_t raisedRecruitGold)
+{
+	if(percent <= 0 || raisedRecruitGold <= 0)
+		return 0;
+	const int64_t gold = raisedRecruitGold / 100 * percent + raisedRecruitGold % 100 * percent / 100;
+	return static_cast<int32_t>(std::min<int64_t>(gold, std::numeric_limits<int32_t>::max()));
 }
 
 std::optional<LordOfTheCryptsRules> lordOfTheCryptsRules(const JsonNode & development)
@@ -322,7 +395,8 @@ bool retiresSpecialtyBonus(const CGHeroInstance & hero, const Bonus & bonus)
 		return true;
 	// Lord of the Crypts replaces Clavius's flat daily Gold.
 	return bonus.type == BonusType::GENERATE_RESOURCE
-		&& ((isHero(hero, CLAVIUS) && lordOfTheCryptsRules(hero.getPrimaryGrowthRules()).has_value())
+		&& ((isHero(hero, CLAVIUS) && (lordOfTheCryptsRules(hero.getPrimaryGrowthRules()).has_value()
+			|| graveProfiteerRules(hero.getPrimaryGrowthRules()).has_value()))
 			|| hoardedPowerCap(hero).has_value());
 }
 
@@ -347,6 +421,21 @@ bool resolveRevisedSpecialtyPresentation(const CHero & hero, const JsonNode & de
 		return true;
 	if(hero.getJsonKey() != CLAVIUS)
 		return false;
+	if(const auto profiteer = graveProfiteerRules(development))
+	{
+		result.name = "Grave Profiteer";
+		result.artwork = detail::resolvedSpecialtyArtwork(CLAVIUS, detail::SpecialtyArtworkFamily::Resource, "gold");
+		result.summary = "After each battle, earns Gold for the creatures his Necromancy raised.";
+		result.description = "After each battle, this hero earns Gold equal to "
+			+ std::to_string(profiteer->goldPercent) + "% plus " + std::to_string(profiteer->goldPercentPerLevel)
+			+ " percentage point" + (profiteer->goldPercentPerLevel == 1 ? "" : "s") + " per hero level, up to "
+			+ std::to_string(profiteer->maximumGoldPercent) + "%";
+		if(capturedHero)
+			result.description += " (currently " + std::to_string(profiteer->percentAt(static_cast<int>(capturedHero->level))) + "%)";
+		result.description += ", of the normal recruit Gold cost of the creatures his Necromancy added to his army,"
+			" rounded down. The Gold goes to his kingdom when the raised creatures join him.";
+		return true;
+	}
 	const auto crypts = lordOfTheCryptsRules(development);
 	if(!crypts)
 		return false;

@@ -21,7 +21,7 @@ protected:
 	}
 };
 
-/// Clavius in a Necropolis town, with the shipped (revised) or a historical specialty capture.
+/// Clavius in a Necropolis town, with a released Lord of the Crypts or a historical specialty capture.
 class LordOfTheCryptsTest : public RevisedFixture
 {
 protected:
@@ -43,10 +43,14 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC, JsonNode(governorResearch));
 		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(historicalSpecialties)
-		{
 			heroes.Struct().erase("revisedSpecialties");
-			heroes.setOverrideFlag(true); // Replace, rather than merge over, the installed rules.
+		else
+		{
+			// The released capture: Grave Profiteer replaced Lord of the Crypts for new matches.
+			heroes["revisedSpecialties"].Struct().erase("graveProfiteer");
+			heroes["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
 		}
+		heroes.setOverrideFlag(true); // Replace, rather than merge over, the installed rules.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 	}
 
@@ -214,6 +218,8 @@ TEST_F(HistoricalClaviusTest, HistoricalCaptureKeepsGoldAndAddsNoGrowth)
 TEST(RevisedSpecialtyRules, LordOfTheCryptsRowIsStrict)
 {
 	JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+	heroes["revisedSpecialties"].Struct().erase("graveProfiteer"); // A released capture.
+	heroes["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
 	const auto rules = newHorizonsHeroes::lordOfTheCryptsRules(heroes);
 	ASSERT_TRUE(rules.has_value());
 	EXPECT_EQ(rules->skeletonGrowthPerLevel, 1);

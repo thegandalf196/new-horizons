@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "TownSpecialization.h"
 #include "CGTownInstance.h"
+#include "EstatesStewardship.h"
 #include "../CCreatureHandler.h"
 #include <vstd/RNG.h>
 #include "../GameLibrary.h"
@@ -168,6 +169,10 @@ std::optional<Specialization> specialization(const CGTownInstance & town)
 	if(town.getSpecializationId().empty())
 		return std::nullopt;
 	auto result = resolveTownSpecialization(town, town.cb->getSettings());
+	// Owner decision 2026-12-07: with Town Development off, no intrinsic
+	// specialization exists. The authored id stays validated and saved.
+	if(result && newHorizonsEstates::townDevelopmentPackageOff(*town.cb))
+		return std::nullopt;
 	if(result)
 		result->inactiveWithoutGovernors = result->governorExperience > 0 && !town.cb->areGovernorsEnabled()
 			&& !town.cb->getSettings().getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC);
@@ -217,8 +222,10 @@ void assignRandomSpecializations(CMap & map, vstd::RNG & random)
 		return lhs->anchorPos() < rhs->anchorPos();
 	});
 
-	const bool governorService = settings.getBoolean(EGameSettings::TOWNS_GOVERNORS)
-		|| settings.getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC);
+	// A match with Town Development off has no intrinsic specializations.
+	if(!settings.getBoolean(EGameSettings::TOWNS_GOVERNORS)
+		&& !settings.getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC))
+		return;
 	const int noneWeight = static_cast<int>(rules["randomNoneWeight"].Integer());
 	for(auto * town : candidates)
 	{
@@ -230,7 +237,7 @@ void assignRandomSpecializations(CMap & map, vstd::RNG & random)
 			if(chance <= 0 || !matchesFaction(*town, definition))
 				continue;
 			const auto specialty = resolve(definition);
-			if((governorService || specialty.governorExperience == 0) && matchesCreatureLine(*town, specialty))
+			if(matchesCreatureLine(*town, specialty))
 			{
 				weight += chance;
 				choices.emplace_back(id, weight);

@@ -1,6 +1,7 @@
 /* Part of VCMI engine; GNU General Public License v2.0 or later. */
 #include "StdInc.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/GameLibrary.h"
@@ -33,6 +34,8 @@ protected:
 		for(int index = 0; index < 4; ++index)
 			rules["initialRadii"].Vector().emplace_back(static_cast<int64_t>(5));
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
+		if(!enabled) // Written at an older format.
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 	}
 
 	void startGame()

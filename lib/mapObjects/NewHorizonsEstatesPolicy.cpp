@@ -12,16 +12,30 @@
 
 namespace newHorizonsEstates
 {
-bool usesRevisedPolicy(const JsonNode & rules)
+namespace
+{
+int64_t policyVersion(const JsonNode & rules)
 {
 	return rules["estatesPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& (rules["estatesPolicyVersion"].Integer() == 1 || rules["estatesPolicyVersion"].Integer() == 2);
+		? rules["estatesPolicyVersion"].Integer() : 0;
+}
+}
+
+bool usesRevisedPolicy(const JsonNode & rules)
+{
+	const auto version = policyVersion(rules);
+	return version >= 1 && version <= 3;
 }
 
 bool usesCoreStewardship(const JsonNode & rules)
 {
-	return rules["estatesPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& rules["estatesPolicyVersion"].Integer() == 2;
+	const auto version = policyVersion(rules);
+	return version == 2 || version == 3;
+}
+
+bool usesGovernorOnlyStewards(const JsonNode & rules)
+{
+	return policyVersion(rules) == 3;
 }
 
 void validateRevisedPolicy(const JsonNode & rules)
@@ -113,6 +127,17 @@ uint32_t mineBaseProduction(uint32_t base, GameResID resource, const PlayerState
 	if(base >= static_cast<uint32_t>(std::numeric_limits<TResource>::max()))
 		throw std::overflow_error("Supervisor production overflow");
 	return base + 1;
+}
+
+int32_t stewardshipHallGold(int32_t hallGold, const PlayerState & owner)
+{
+	if(hallGold <= 0)
+		return 0;
+	for(const auto * hero : owner.getHeroes())
+		if(hero->getOwner() == owner.color && usesGovernorOnlyStewards(hero->getPerkState().getRules())
+			&& hero->hasActivePerk("new-horizons:estates", "new-horizons:estates.stewardship"))
+			return hallGold / 5;
+	return 0;
 }
 
 int marketplaceBonus(const PlayerState & player)

@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "CaravanTestFixture.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameSettings.h"
@@ -28,6 +29,13 @@ protected:
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
 	{
 		info.extraOptionsInfo.caravans = GetParam();
+	}
+
+	void mapLoaded(CMap * loaded) override
+	{
+		caravanTest::CaravanTest::mapLoaded(loaded);
+		// Only the Caravans request may stop the older writer here.
+		testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 	}
 
 	CaravanCommand recruit() const

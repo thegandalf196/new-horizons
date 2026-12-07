@@ -143,13 +143,14 @@ bool coreStewardship()
 	});
 }
 
-std::string stewardAssignmentSummary(const CGTownInstance & town, bool governorRules)
+// The list window's description is one centred line about 256 pixels wide, so
+// it stays a short summary. Governor experience is in the administration window
+// and the town portrait popup.
+std::string stewardAssignmentSummary(bool governorRules)
 {
 	if(!governorRules)
-		return coreStewardship() ? "A steward adds 500 Gold daily, or 1,000 with Stewardship." : "Adds 1,000 Gold daily.";
-	const auto * governor = newHorizonsEstates::townSteward(town);
-	const std::string summary = "Dawn service grants XP, Gold and research.";
-	return governor ? summary + "\n" + townDevelopmentUI::governorExperienceText(town, *governor) : summary;
+		return coreStewardship() ? "+500 Gold daily, +1,000 with Stewardship." : "Adds 1,000 Gold daily.";
+	return "Dawn service grants XP, Gold and research.";
 }
 
 void showStewards(ObjectInstanceID townID)
@@ -201,7 +202,7 @@ void showStewards(ObjectInstanceID townID)
 	// Income and assignment readbacks change only with the accepted state pack.
 	auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_perk_steward"), 0);
 	auto window = std::make_shared<CObjectListWindow>(labels, icon, governorRules ? "Town Governor" : "Town Steward",
-		stewardAssignmentSummary(*town, governorRules), std::move(select));
+		stewardAssignmentSummary(governorRules), std::move(select));
 	const bool districtService = newHorizonsGovernors::projectTracksEnabled(*callback);
 	window->onPopup = [candidates, governorRules, districtService](int index) {
 		if(index < 0 || static_cast<size_t>(index) >= candidates.size())
@@ -233,7 +234,8 @@ namespace townEstateUI
 {
 void showAdministration(const CGTownInstance & town)
 {
-	if(town.getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn)
+	if(town.getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn
+		|| !newHorizonsEstates::stewardsAvailable(*town.cb))
 		return;
 	if(newHorizonsGovernors::projectsEnabled(*town.cb))
 		ENGINE->windows().createAndPushWindow<CGovernorProjectWindow>(town.id, [id = town.id] { showStewards(id); });
@@ -243,6 +245,9 @@ void showAdministration(const CGTownInstance & town)
 
 std::shared_ptr<CIntObject> createGovernorAccess(const CGTownInstance & town, const Rect & area)
 {
+	// A match whose stewards are governor-only has no office without Governors.
+	if(!newHorizonsEstates::stewardsAvailable(*town.cb))
+		return nullptr;
 	return std::make_shared<TownGovernorAccess>(town, area);
 }
 
@@ -271,6 +276,7 @@ std::string incomeHelp(const CGTownInstance & town)
 		switch(row.source)
 		{
 		case TownIncomeSource::BUILDING: return town.getTown()->buildings.at(row.building)->getNameTranslated();
+		case TownIncomeSource::STEWARDSHIP: return "Stewardship";
 		case TownIncomeSource::GOVERNOR: return "Governor";
 		case TownIncomeSource::STEWARD: return "Steward";
 		case TownIncomeSource::PASTURES: return "Pastures";

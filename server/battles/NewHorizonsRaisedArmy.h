@@ -51,6 +51,12 @@ std::optional<RaisedArmyPlan> planRaisedArmy(const CArmedInstance & army,
 std::optional<RaisedArmyDelivery> selectRaisedArmyDelivery(const CGHeroInstance & hero,
 	const PlayerState * ownerState, const PreparedBattleNecromancy & prepared);
 void applyRaisedArmy(CGameHandler & handler, const CArmedInstance & army, const RaisedArmyPlan & plan);
+/// Credits Clavius's Grave Profiteer Gold for raised creatures added to his own army.
+void grantGraveProfiteer(CGameHandler & handler, const CGHeroInstance & hero, const RaisedArmyPlan & plan);
+/// Applies a selected battle delivery, then pays Grave Profiteer when it joined the hero.
+void applyRaisedDelivery(CGameHandler & handler, const CGHeroInstance & hero, const RaisedArmyDelivery & delivery);
+/// Applies freshly raised creatures to the hero's army, then pays Grave Profiteer.
+void applyRaisedArmyToHero(CGameHandler & handler, const CGHeroInstance & hero, const RaisedArmyPlan & plan);
 
 /// Capture only original owned strategic losses; call in the new Grave Knowledge lane.
 void captureOwnSkeletonCasualties(const CStack & stack, const battle::CUnitState & state,

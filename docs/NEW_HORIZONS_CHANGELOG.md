@@ -33,12 +33,20 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   A stack above its limit, for example from a map or a lost bonus, keeps every
   creature and is marked **Over limit**. It takes no more troops until it is
   back within the limit, but it can still be split or moved.
-- The **Governors** checkbox on NH Options turns the governor system on (the
-  default and the current rules) or off for each new match. Without Governors,
-  towns have no governors, jurisdictions or governor projects; Halls earn and
-  cost the classic Heroes III amounts; any hero can still steward a town for
-  extra Gold; and skill and perk descriptions drop their Governor effects.
-  Existing saves keep their rules.
+- The **Town Development** checkbox on NH Options turns the governor system on
+  (the default and the current rules) or off for each new match. Without Town
+  Development, towns have no governors, stewards, Town Levels, town
+  specializations, jurisdictions or governor projects; Halls earn and cost the
+  classic Heroes III amounts; and skill and perk descriptions drop their
+  Governor effects. Existing saves keep their rules.
+- **Stewardship** now raises the Gold of every Hall in your kingdom by 20%
+  while any of your heroes has it (holders do not stack). A governor with
+  Stewardship still contributes 1,000 Gold a day instead of 500. Existing saves
+  keep the old remote-steward perk.
+- Clavius's specialty is now **Grave Profiteer**: after each battle he earns
+  Gold equal to 25% (+1 point per level, up to 50%) of the normal recruit cost
+  of the creatures his Necromancy raised into his army. Existing saves keep
+  Lord of the Crypts.
 - The **March** checkbox on NH Options keeps **Day's March** on (the default)
   or turns it off for the new match. Off removes the limit that tired troops
   put on the hero who receives them, together with its warnings and markers,

@@ -63,7 +63,8 @@ int researchLearners(const Nullkiller & ai, SpellID spellID)
 void appointAvailableStewards(CCallback & callback, PlayerColor owner)
 {
 	const auto * state = callback.getPlayerState(owner);
-	if(!state)
+	// Governor-only stewards (Estates policy 3) do not exist in a match without Governors.
+	if(!state || !newHorizonsEstates::stewardsAvailable(callback))
 		return;
 	auto heroes = state->getHeroes();
 	auto towns = state->getTowns();

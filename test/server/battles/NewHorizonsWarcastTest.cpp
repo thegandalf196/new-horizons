@@ -412,6 +412,7 @@ JsonNode betaOneCapture()
 	// Beta 1 also predates Quartermaster (format 1179), which requires Warcasting.
 	rules.Struct().erase("quartermasterPolicy");
 	rules["skills"].Struct().erase("new-horizons:quartermaster");
+	rules["estatesPolicyVersion"].Integer() = 2; // Governor-only stewards came with format 1197.
 	rules["skills"]["new-horizons:warcasting"]["name"].String() = "Warcasting";
 	for(auto & perk : rules["skills"]["new-horizons:warcasting"]["perks"].Vector())
 		if(perk["id"].String() == "new-horizons:warcasting.battleFocus")
