@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "AIGateway.h"
 #include "GovernorRecruitmentAI.h"
 #include "AIUtility.h"
@@ -50,6 +51,14 @@ void AIGateway::recruitCreatures(const CGDwelling * dwelling, const CArmedInstan
 		{
 			if(newHorizonsHeroes::planCommandRecruitment(*hero, newHorizonsHeroes::commandArmySlots(*recruiter), creature, count))
 				cc->recruitCreatures(dwelling, recruiter, creature, count, static_cast<int>(i), portalTownId);
+			continue;
+		}
+		if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+		{
+			// Recruit exactly what the server's Hard planner admits; never a refused request.
+			count = static_cast<int>(newHorizonsHeroes::hardLeadership::admissibleRecruitment(*hero,
+				newHorizonsHeroes::hardLeadership::slotsOf(*hero), creature, count));
+			if(count > 0) cc->recruitCreatures(dwelling, recruiter, creature, count, static_cast<int>(i), portalTownId);
 			continue;
 		}
 		auto destination = newHorizonsHeroes::recruitmentSlot(recruiter, creature, count);

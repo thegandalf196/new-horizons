@@ -12,6 +12,7 @@
 #include "../Helpers/LeadershipEvaluation.h"
 #include "../GovernorRecruitmentAI.h"
 #include "../../../lib/entities/hero/NewHorizonsLeadership.h"
+#include "../../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
@@ -144,6 +145,13 @@ void BuyArmy::accept(AIGateway * aiGw)
 			town->getUpperArmy(), ci.creID, ci.count);
 		auto capToRecruitmentDestination = [&]()
 		{
+			if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+			{
+				// The exact single-destination amount the server's planner admits.
+				ci.count = static_cast<int>(newHorizonsHeroes::hardLeadership::admissibleRecruitment(*hero,
+					newHorizonsHeroes::hardLeadership::slotsOf(*hero), ci.creID, ci.count));
+				return;
+			}
 			if(!capacity)
 				return;
 			if(!recruitmentDestination.validSlot())
