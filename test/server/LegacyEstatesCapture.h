@@ -436,6 +436,9 @@ inline JsonNode legacyEstatesHeroes()
 	for(const auto * hero : prosperity)
 		restore(hero, "new-horizons:estates.prosperity");
 	restore("core:jenova", "new-horizons:estates.landSurveyor");
+	// Replace, not merge: a merge over the installed rules would restore the
+	// erased Vulnavia rows with their current single-perk profile.
+	heroes.setOverrideFlag(true);
 	return heroes;
 }
 
