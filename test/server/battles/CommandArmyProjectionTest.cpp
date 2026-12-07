@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/battle/CommandArmyBonuses.h"
 #include "../../../lib/battle/NewHorizonsWarfare.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -17,6 +19,12 @@ class CommandArmyProjectionTest : public HeroCommandFixture
 {
 protected:
 	CommandArmyProjectionTest() { useRevisedOrders = true; }
+	std::optional<LeadershipMode> leadershipMode;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(leadershipMode)
+			info.extraOptionsInfo.leadershipMode = *leadershipMode;
+	}
 	void select(const char * skill, std::initializer_list<const char *> perks)
 	{
 		int rank = 0;
@@ -98,13 +106,16 @@ TEST_F(CommandArmyProjectionTest, RealOriginReceivesOnePackageWhileNumericSlotAn
 
 TEST_F(CommandArmyProjectionTest, LordOfTheDeadChangesOnlySkeletonFamilyMaximumHealth)
 {
+	// Current Necromancy policy 4 gives the +25% Health only in No Leadership,
+	// where the Requirement discount has no meaning (canon, Leadership modes).
+	leadershipMode = LeadershipMode::NO;
 	startGame();
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:vidomina")));
 	ASSERT_NO_FATAL_FAILURE(select("new-horizons:necromancy", {"graveKnowledge", "boneCollector", "lordOfTheDead"}));
 	const auto captured = newHorizonsNecromancy::policy(attackerSideHero->getPerkState().getRules());
 	ASSERT_TRUE(captured);
-	ASSERT_EQ(captured->version, 3);
-	ASSERT_EQ(captured->lordOfTheDeadMaximumHealthPercent, 25);
+	ASSERT_EQ(captured->version, 4);
+	EXPECT_EQ(newHorizonsNecromancy::lordOfTheDeadMaximumHealthPercent(attackerSideHero, CreatureID(CreatureID::SKELETON)), 25);
 	EXPECT_EQ(newHorizonsNecromancy::skeletonLeadershipReductionPercent(attackerSideHero, CreatureID(CreatureID::SKELETON)), 0);
 	startBattle();
 	const CreatureID pikeman(CreatureID::decode("core:pikeman"));
