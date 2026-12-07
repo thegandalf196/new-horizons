@@ -29,6 +29,7 @@
 #include "../networkPacks/PacksForClient.h"
 
 #include <vstd/RNG.h>
+#include "../entities/hero/LeadershipModeContent.h"
 
 namespace
 {
@@ -49,7 +50,7 @@ bool Rewardable::Interface::rewardTeachesSecondarySkill(const Rewardable::VisitI
 		if(levels <= 0)
 			continue;
 
-		const auto replaced = newHorizonsMagic::replacementSkill(contextHero->getMagicRules(), authoredSkill);
+		const auto replaced = leadershipModeContent::grantedSkill(contextHero->cb, newHorizonsMagic::replacementSkill(contextHero->getMagicRules(), authoredSkill));
 		if(contextHero->compiledDevelopment()->normalizeRewardSkill(replaced))
 			return true;
 	}
@@ -145,7 +146,7 @@ bool canReceiveAnyRewardedSkill(const Rewardable::VisitInfo & info, const CGHero
 		if(levels <= 0)
 			continue;
 
-		const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), authoredSkill);
+		const auto replaced = leadershipModeContent::grantedSkill(hero->cb, newHorizonsMagic::replacementSkill(hero->getMagicRules(), authoredSkill));
 		const auto skill = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 		if(!skill)
 			continue;
@@ -184,7 +185,7 @@ void Rewardable::Interface::grantRewardBeforeLevelup(IGameEventCallback & gameEv
 
 	for(const auto & entry : info.reward.secondary)
 	{
-		const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), entry.first);
+		const auto replaced = leadershipModeContent::grantedSkill(hero->cb, newHorizonsMagic::replacementSkill(hero->getMagicRules(), entry.first));
 		const auto skill = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 		if(!skill)
 		{

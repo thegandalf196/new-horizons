@@ -6,6 +6,7 @@
 #include "../mapObjects/TownSpecialization.h"
 #include "../entities/hero/NewHorizonsQuartermasterMigration.h"
 #include "../IGameSettings.h"
+#include "../entities/hero/LeadershipModeContent.h"
 
 nativeRules::CapturedRulePool * IGameInfoCallback::getCapturedRulePoolForAdmission() const
 {
@@ -37,6 +38,7 @@ void CGameState::captureFreshWorldRules()
 	heroMasteryRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES);
 	newHorizonsHeroes::validateMasteryRules(heroMasteryRules);
 	auto capturedHeroPerkRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+	leadershipModeContent::adaptPerkCatalogue(leadershipMode, capturedHeroPerkRules);
 	heroPerkRules = std::move(capturedHeroPerkRules);
 	newHorizonsHeroes::validateWeightedPerkCapture(heroDevelopmentRules, heroPerkRules);
 	admitWorldRuleDocuments();

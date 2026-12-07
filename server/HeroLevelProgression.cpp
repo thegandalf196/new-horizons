@@ -20,6 +20,7 @@
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/mapping/CMap.h"
 #include "../lib/networkPacks/PacksForClient.h"
+#include "../lib/entities/hero/LeadershipModeContent.h"
 
 namespace
 {
@@ -59,7 +60,9 @@ void CGameHandler::changeSecSkill(const CGHeroInstance * hero, SecondarySkill wh
 		logGlobal->error("changeSecSkill provided no hero");
 		return;
 	}
-	const auto replaced = newHorizonsMagic::replacementSkill(hero->getMagicRules(), which);
+	// No Leadership resolves authored Authority grants to their legal replacement.
+	const auto replaced = leadershipModeContent::grantedSkill(hero->cb,
+		newHorizonsMagic::replacementSkill(hero->getMagicRules(), which));
 	const auto skill = hero->compiledDevelopment()->normalizeRewardSkill(replaced);
 	if(!skill)
 	{

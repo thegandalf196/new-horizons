@@ -96,6 +96,7 @@
 #include "../networkPacks/PacksForClientBattle.h"
 #include "../constants/StringConstants.h"
 #include "../battle/Unit.h"
+#include "../entities/hero/LeadershipModeContent.h"
 #include "CConfigHandler.h"
 
 namespace
@@ -814,6 +815,9 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 		}
 		secSkills = std::move(convertedSkills);
 	}
+
+	if(cb)
+		leadershipModeContent::resolveStartingSkills(cb->getLeadershipMode(), secSkills);
 
 	// Authored New Horizons hero prototypes may select active perks at
 	// creation. The selection is stored in the hero state, so it is not

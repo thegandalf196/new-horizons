@@ -25,6 +25,7 @@
 #include "../serializer/JsonSerializeFormat.h"
 #include "../constants/StringConstants.h"
 #include "../CSkillHandler.h"
+#include "../entities/hero/LeadershipModeContent.h"
 
 void Rewardable::RewardRevealTiles::serializeJson(JsonSerializeFormat & handler)
 {
@@ -166,7 +167,7 @@ void Rewardable::Reward::loadComponents(std::vector<Component> & comps, const CG
 
 	for(const auto & entry : secondary)
 	{
-		const auto replaced = h ? newHorizonsMagic::replacementSkill(h->getMagicRules(), entry.first) : entry.first;
+		const auto replaced = h ? leadershipModeContent::grantedSkill(h->cb, newHorizonsMagic::replacementSkill(h->getMagicRules(), entry.first)) : entry.first;
 		const auto skillID = h
 			? h->compiledDevelopment()->normalizeRewardSkill(replaced)
 			: std::optional<SecondarySkill>(replaced);

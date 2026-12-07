@@ -10,6 +10,7 @@
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <functional>
+#include "../entities/hero/LeadershipModeContent.h"
 
 namespace
 {
@@ -30,6 +31,8 @@ SkillOfferPools eligibleSkillOffers(const CGHeroInstance * hero, bool canonical,
 	}) : hero->secSkills.end();
 	const auto eligible = [&](SecondarySkill skill)
 	{
+		// Mode-aware eligibility precedes weighting, so normalisation sees the filtered pool.
+		if(leadershipModeContent::hidesSkill(gameInfo.getLeadershipMode(), skill)) return false;
 		if(canonical && (rules->isExcludedSkill(skill)
 			|| rules->skillOfferWeight(skill).value_or(0) <= 0)) return false;
 		if(rules->isFactionSkill(skill)

@@ -11,6 +11,7 @@
 #include "../../mapObjects/CGHeroInstance.h"
 #include <stdexcept>
 #include <set>
+#include "LeadershipModeContent.h"
 
 namespace newHorizonsHeroes
 {
@@ -101,7 +102,9 @@ std::vector<FourOfferSkillCandidate> fourOfferCandidates(const IGameInfoCallback
 		const auto skill = definition->getId();
 		const auto & skillId = definition->getJsonKey();
 		const auto * development = hero.compiledDevelopment();
-		if(development->isExcludedSkill(skill)
+		// Mode-hidden Skills (Authority in No) leave the pool before any weighting.
+		if(leadershipModeContent::hidesSkill(info.getLeadershipMode(), skill)
+			|| development->isExcludedSkill(skill)
 			|| (development->isFactionSkill(skill) && !development->isFactionSkillForFaction(hero.getFactionID(), skill)))
 			continue;
 		const int rank = hero.getSecSkillLevel(skill);

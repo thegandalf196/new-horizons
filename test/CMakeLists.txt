@@ -1174,6 +1174,7 @@ set(test_SRCS
 		server/WellConnectedSpecialtyTest.cpp
 		server/AlmsOfTheFaithfulTest.cpp
 		server/FourOfferHeroProgressionTest.cpp
+		server/LeadershipModeContentTest.cpp
 		server/LegacyEstatesCapture.h
 		server/RevisedEstatesFixture.h
 		server/CastleAdventureSpecialtyFixture.h

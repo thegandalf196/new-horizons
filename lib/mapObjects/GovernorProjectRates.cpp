@@ -16,6 +16,7 @@
 #include "../bonuses/PrimarySkillPolicy.h"
 #include "../json/JsonNode.h"
 #include "../spells/NewHorizonsMagic.h"
+#include "../entities/hero/LeadershipModeContent.h"
 
 #include <limits>
 
@@ -98,7 +99,11 @@ WorkRate workRate(const CGHeroInstance & hero, ProjectType type, SpellID spell)
 		case ProjectType::DWELLING:
 		{
 			rank = hero.getPerkSkillRank("new-horizons:recruitment");
-			if(const auto capacity = hero.getLeadershipCapacity())
+			// No Leadership: a fixed rate stands in for the administrator's rating.
+			if(!leadershipModes::developsWithAdministrativeLeadership(callback.getLeadershipMode()))
+				attributeNumerator = detail::balance(callback, "noLeadershipDwellingRating",
+					leadershipModeContent::NO_MODE_DWELLING_ATTRIBUTE_RATING);
+			else if(const auto capacity = hero.getLeadershipCapacity())
 				attributeNumerator = administrativeRating(hero, BonusType::LEADERSHIP, capacity->capacity);
 			attributeDenominator = 10000;
 			if(hero.hasActivePerk("new-horizons:recruitment", "new-horizons:recruitment.externalRecruiter"))
