@@ -5,7 +5,7 @@
 
 #include <vector>
 
-class Bonus;
+struct Bonus;
 class IGameInfoCallback;
 class JsonNode;
 
