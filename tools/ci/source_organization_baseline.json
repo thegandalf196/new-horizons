@@ -20898,15 +20898,15 @@
       "deferral": "Before further purchase-loop branching, extract a candidate purchase/result-value step. Preserve portal selection, resource conservation and technical count bounds. Prior stricter obligations remain in inherited_deferral, where present. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "inherited_deferral": "Keep deterministic eligibility, affordability and discounts in their shared owners; AI owns candidate policy and utility. Before further substantive growth, extract the next touched object-specific quote/command stage preserving actual buyer, current resources, iteration/command order, visibility, exactly-once reservation and source/RNG purity. Existing above-ceiling command/dispatcher debt must continue shrinking.",
       "kind": "exception",
-      "lines": 140,
+      "lines": 147,
       "owner": "ai_engineer",
-      "previous_review": "IR-BUYARMY-NO-REQUEST-CREDIT-20261021",
-      "rationale": "Only shared governed-dwelling source selection and authoritative recruitment context are routed here; payment, eligibility and stock mutation remain in existing server/shared owners. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
+      "rationale": "Hard Leadership recruits exactly the amount the server planner admits through hardLeadership::admissibleRecruitment; the rule itself lives in lib/entities/hero/HardLeadershipAdmission.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_category": "independently-reviewed-shrinking-extraction",
       "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "9f5ab531769e7468e83e49c36acbeffd350af3691637cb8b8a1a772d13829b89",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "e2826de07411bb836ca546375fb92355182ac0fdb578352e4db9bfa97e59da0f",
       "publication_predecessor": {
         "lines": 140,
         "sha256": "bf1dff16ee0fc3c90f717df87a7abc3a0c45c21c8c662ffe6d6b3c4b6161d315",
@@ -21217,15 +21217,15 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 859,
-      "sha256": "bb55db5c4b6b863e04a6a44560277d89f8e9305339dfb946df7410d91b69e9c0",
+      "lines": 861,
+      "sha256": "d955e38696226828925fdd0a52212b8fbccd459b427dd9d152e8421a1ad153fc",
       "kind": "exception",
-      "review": "town-specialization-registration-20261204",
-      "rationale": "Registers the focused TownSpecializationUI implementation in the existing client source list. The exact single-line addition introduces no build policy or control flow.",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "rationale": "Registers client/widgets/HardLeadershipPresentation, the distinct Hard \"Over limit\" plate.",
+      "previous_review": "town-specialization-registration-20261204",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 833,
@@ -21249,7 +21249,8 @@
         "sha256": "401bed42cc9a6f40d356b4046c7e8237fb589349374c69e4f0a943c1e7e134ee",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
-      }
+      },
+      "owner": "gameplay_engineer"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -24763,12 +24764,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2435,
-      "sha256": "f0f7a00abc8ce9721eee673a953110b17e2960a8121952c55247c93cb37f326b",
+      "lines": 2438,
+      "sha256": "23c8a00955221aab8de1d040509af3558bac9c7b37ba7ec0fad8770d8e4f72b5",
       "kind": "exception",
-      "review": "IR-LEADERSHIP-MODES-POLICY-20261206",
-      "rationale": "2433 to 2435 physical lines. Adds the captured No/Soft/Hard Leadership match policy: one world field, one new-game request field, their version-gated codecs and before-prefix older-writer checks, and one callback accessor. The policy and its validation live in lib/LeadershipMode.h and lib/gameState/LeadershipModeStartOption.cpp.",
-      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "rationale": "Registers the shared Hard Leadership admission rule (HardLeadershipAdmission) and its localized text (HardLeadershipText).",
+      "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -26736,14 +26737,14 @@
       },
       "deferral": "Before further Diplomacy/recruitment expansion, extract forecast and recruitment-pact receipt handling into a focused component; preserve visible inputs, ownership and authoritative packets. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
-      "lines": 1121,
+      "lines": 1131,
       "owner": "engine_engineer",
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "rationale": "Exact 1121 to 1121 physical lines: Two read-only getRules accessors replace public mutable perk fields at unchanged file size. This proposed exception covers only the recorded hash/span, not future growth.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "Paid Hard joins are refused before any payment; the planning and text live in lib/entities/hero/HardLeadershipText.cpp (paidJoinRefusal).",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "32a18f2cb57607f9a0fa7b87c0095babe72c811b923b3249841bd62776c89ba7"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "69f90e816c1f885b20f8457ea9ef5dc53a526f56abf0678502fa0779f807f3ec"
     },
     "lib/mapObjects/CGCreature.cpp::int CGCreature::takenAction(const CGHeroInstance *h, bool allowJoin) const#1": {
       "kind": "legacy",
@@ -26755,11 +26756,15 @@
       "sha256": "b27937b4e2fad4bcb1a51b1936afb807505e2c44f66537c295d2f3044718d6bb"
     },
     "lib/mapObjects/CGCreature.cpp::void CGCreature::joinDecision(IGameEventCallback & gameEvents, const CGHeroInstance *h, int cost, ui32 accept) const#1": {
-      "kind": "review",
-      "lines": 93,
-      "rationale": "Exact newly triggered bounded unit reviewed for its named responsibility and explicit stage boundary; remains below default ceiling. No future growth, native or gameplay acceptance is conferred.",
-      "review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "sha256": "2ffa201585f7a938a3df57de9398bac496f1be15778891887909239fe04955ad"
+      "kind": "exception",
+      "lines": 102,
+      "rationale": "One refusal call before payment for paid Hard joins; planning and text live in hardLeadership::paidJoinRefusal.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "sha256": "eaeaae24f91d65eec3a14319b2ba13f78a4f471b9efe64cd4343e025ad77dfda",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "owner": "gameplay_engineer",
+      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
+      "deferral": "Gameplay engineer: before further growth, extract the accepted-offer stage (Command/Hard admission, Diplomacy validation, payment and Pact consumption) into a focused neutral-join owner; preserve the before-payment refusal order and exactly-once payment. No future growth allowance."
     },
     "lib/mapObjects/CGCreature.cpp::void CGCreature::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstance * h) const#1": {
       "kind": "legacy",
@@ -26996,20 +27001,21 @@
     "lib/mapObjects/HeroStartingEquipment.cpp::void CGHeroInstance::initArmy(vstd::RNG & rand, IArmyDescriptor * dst)#1": {
       "deferral": "Before further initArmy branching, extract the next deterministic package projection step. Preserve authored armies, specialty exceptions, original draws and projection/runtime parity. Prior stricter obligations remain in inherited_deferral, where present. UI/gameplay owner: before further substantive growth, extract the next coherent touched starting-equipment or presentation-table stage with explicit captured inputs. Preserve authored default intent, immutable definition lifetimes, exact artifact identity, original row order and navigation/popup behavior; retain inherited deferrals.",
       "kind": "exception",
-      "lines": 92,
+      "lines": 94,
       "owner": "gameplay_engineer",
-      "rationale": "Existing army default suppression now shares the exact-tent eligibility helper, with a comment update only inside the92-line initArmy method. Faction artifact creation remains in the separate default-equipment initializer and preserves authored inventory intent. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V2",
+      "rationale": "Two-line call to the file-local keepOneHardStartingCreature helper so a generated Hard hero is never empty.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_scope": "Exact cohesive extraction and source organization only; native, rendered and publication acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "d7ba01828e69fbad3818fe5c15dce25cfad46f3f126f48f37151916969779834",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "d638d4c538373d26ebc9e78f26c292bdc16b1d348911f1defec1a4b57bda9391",
       "prior_review": "IR-LEADERSHIP-1159-INDEPENDENT-20261113-V1-UNITS",
       "publication_predecessor": {
         "lines": 92,
         "sha256": "c8c66d7646ba248a2ecb2e356865940b500c8eb5b3892d49d578bf778319936a",
         "kind": "exception",
         "review": "PROPOSED-CLAUDE-ASSERT-SWEEP-20261123"
-      }
+      },
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V2"
     },
     "lib/mapObjects/IMarket.cpp::bool IMarket::getOffer(int id1, int id2, int &val1, int &val2, EMarketMode mode) const#1": {
       "kind": "legacy",
@@ -27122,13 +27128,13 @@
       "kind": "exception",
       "lines": 140,
       "owner": "engine_engineer",
-      "previous_review": "IR-COMMAND-AUTHORITY-EXPANDED-BOUNDARY-20261109",
-      "rationale": "Exact 141 to 140-line scope. Existing state/content/serialization responsibility integrates current captured rules and explicit native routing. Preserve independent captures, validation boundaries, deterministic order, existing ownership and saved absence.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "Skeleton maximum and the final-army Hard check delegate to the file-local transformerSkeletonMaximum and transformerBreaksHardLimit helpers.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_category": "ordinary-function-review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "874ccf7eab6660416b744988c9aebbe7bed826ffd6aae9e5619ce22582cca718"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "7ae269d7dfed7cca40014bb27456c1161345d2f2b2c9c477a5cb2f30132c063a"
     },
     "lib/mapObjects/army/CArmedInstance.cpp::void CArmedInstance::updateMoraleBonusFromArmy()#1": {
       "kind": "legacy",
@@ -29295,14 +29301,14 @@
       "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before further substantive query/progression growth keep admission, single-card draw and ordinary progression in focused owners; preserve owner/top/stale/index/once/RNG rejection atomicity, normal queue/mastery choices, raw XP offset, native caps and specialty growth. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 5704,
+      "lines": 5494,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-20261127",
-      "rationale": "Routes the authored Grail level check to the shared town construction helper and narrows the Grail validation branch. Normal construction continues through shared build admission.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "Garrison stack primitives (insert, erase, count change, add, move, swap) are extracted to server/StackPrimitives.cpp; the remaining Hard hooks are one admission call per published bulk/type/recruitment pack and delegations to server/HardLeadershipGate.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "b180d0083eed9cf743e92c4722c292366d04bd771a33bb2f9108b39cb5f76e26",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "3a9c85d873fdfa1c420ef5d730fe50f6cd5117d011ee95c345b4f00ca8c4b08c",
       "inherited_rampart_deferral": "Extend the focused progression owner before further routing. Before substantive handler growth, extract the next lifecycle command group with removed/covered/transferred query, callback suppression and conservation coverage; exact6058 only. Prior stricter obligations remain in inherited_deferral, where present.",
       "prior_review": "CLAUDE-RAMPART-0932",
       "assert_sweep_note": "One line: a Quick Study copy has no own source to charge, so the charge lookup returns before its canCastThisSpell assert. Same line count; release behaviour unchanged.",
@@ -29339,13 +29345,14 @@
     "server/CGameHandler.cpp::bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destArmy, SlotID srcSlot)#1": {
       "deferral": "Before further substantive expansion, extract the next touched coherent responsibility into a focused owner while preserving authority, packet/RNG order, lifetime and historical wire behavior. This exact mechanical or bounded routing proposal grants no future growth allowance.",
       "kind": "exception",
-      "lines": 103,
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "rationale": "Only a four-line Company-provenance guard is added before existing bulk transfer validation. Live mutations and ordinary admission order remain unchanged; the103-line method stays below150 and does not receive general growth credit. Exact measured unit only; no future growth credit.",
-      "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "lines": 109,
+      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "rationale": "Hard destinations delegate to hardLeadershipGate::bulkMoveArmy; ordinary armies keep the existing path plus one pack admission call.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "a9cd61d12aadf022322d215bdb6172a5f8579c98f3c62a1242952dda8c7a8015"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "18ec8591c046d72dac367e356131338c9541afc24de780192f8d9ae2be5a6dfa",
+      "owner": "gameplay_engineer"
     },
     "server/CGameHandler.cpp::bool CGameHandler::bulkMoveArtifacts(const PlayerColor & player, ObjectInstanceID srcId, ObjectInstanceID dstId, bool swap, bool equipped, bool backpack)#1": {
       "kind": "legacy",
@@ -29365,15 +29372,15 @@
       },
       "deferral": "Engine engineer: a future additional rebalance mode should use a pure typed rebalance plan over a slot snapshot, leaving one validated sendAndApply boundary. Preserve total counts, slot eligibility, artifact count-one intermediate state and overflow refusal. Current99-line transaction is cohesive.",
       "kind": "exception",
-      "lines": 104,
+      "lines": 106,
       "owner": "engine_engineer",
-      "previous_review": "IR-COMMAND-AUTHORITY-EXPANDED-BOUNDARY-20261109",
-      "rationale": "Only Company-only source/destination admission guards are added around the existing rebalance. The104-line method stays below150; the former oversized general arrangement method is separately decomposed into explicit operations. Exact measured unit only; no future growth credit.",
-      "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
+      "rationale": "One Hard admission call on the complete BulkRebalanceStacks pack.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_category": "ordinary-function-review",
       "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "62a46a469417ba38b0bda7b25d5156e5a9a6e89b5dc2ce3a1cd6963fd8e4df13"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "fe5361dec969de70117ddb34198c8deb2bf044ce4ab03c7fee18d2a028d46f50"
     },
     "server/CGameHandler.cpp::bool CGameHandler::manageBackpackArtifacts(const PlayerColor & player, const ObjectInstanceID & heroID, const ManageBackpackArtifacts::ManageCmd & sortType)#1": {
       "kind": "legacy",
@@ -29393,13 +29400,15 @@
       },
       "deferral": "Engine engineer: further legacy transfer changes should extract the historical immutable PlannedMove preparation stage while keeping authoritative packet execution ordered. Preserve last-stack rules, complete admission and source/destination slot semantics; no immediate extraction for this two-line router.",
       "kind": "exception",
-      "lines": 88,
+      "lines": 91,
       "owner": "engine_engineer",
-      "rationale": "86->88, below150: two-line current-Command dispatch delegates to the81-line CommandArmyAdmission owner. Legacy deterministic projected-slot planning remains byte-identical. Central handler6261->6093 already shrinks168 through bounded command/reward/legacy-join extractions. Protected invariant: Shared planner admits the whole current army before rearrangement/transfer packets; callback mutations remain server-authoritative. Historical merge ordering and validation are retained and no Command solver is duplicated here.",
-      "review": "IR-COMMAND-AUTHORITY-EXPANDED-BOUNDARY-20261109",
+      "rationale": "Hard heroes delegate the whole-army transfer to hardLeadershipGate::transferAll (one atomic bulk pack).",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_category": "ordinary-function-review",
       "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "a35f791096bb6ff2442df2e4c457c6daab8ba1de396fc1584ea33c482ac837df"
+      "sha256": "3cf4e56bf81f70699e74c9f77bf6062df99fe1314ced02b575eadc6c847944e1",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "previous_review": "IR-COMMAND-AUTHORITY-EXPANDED-BOUNDARY-20261109"
     },
     "server/CGameHandler.cpp::bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode movementMode, bool transit, PlayerColor asker, const EPathfindingLayer & layer)#1": {
       "kind": "exception",
@@ -29431,15 +29440,15 @@
       },
       "deferral": "Engine/gameplay engineer: retain pure conversion planning in SkeletonTransformer; if this executor expands, factor typed output-packet preparation from final publication without changing positive-output-before-erase order. Preserve invalid-slot/no-partial-state and last-stack controls.82 lines is an ordinary trigger, not a ceiling violation.",
       "kind": "exception",
-      "lines": 87,
+      "lines": 89,
       "owner": "engine_engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact successor for march fatigue (0.94.0-beta.5, rebased onto Warcasting and the Academy specialties): call-site hooks only (record the march after movement packets, the receiver limit after garrison operations, the exchange warning around existing transfer requests, the creature-card line, the AI exchange movement and actor budgets); the rule itself lives in the focused NewHorizonsMarchLeft, MarchLeftLimits, MarchLeftWarning, MarchLeftIndicator and MarchLeftTransfer units. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-DAYS-MARCH-B5-20261127",
+      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
+      "rationale": "One final-army Hard check through hardLeadershipGate::admitConversion before the first change.",
+      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
       "review_category": "ordinary-function-review",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "6d932d88c5d8e36b7a749f26dcbdd33171f31fd7787cb9da8822a03ceeda6673"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "4a05f367768f78809f95283aaccd645142697929e30daf0647d9413b7e5a40fc"
     },
     "server/CGameHandler.cpp::std::function<void()> CGameHandler::prepareChargeBasedSpellCompletion(const ObjectInstanceID & heroObjectID, const SpellID & spellID)#1": {
       "deferral": "Next substantive source-completion expansion should extract the selected charged-source completion receipt with explicit hero/artifact/spell/cost IDs, re-resolve after effects and preserve permanent/reusable priority, charge amount and exactly-once debit; retain source-consumption native regression.",
