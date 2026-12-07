@@ -2,6 +2,7 @@ set(vcmiclientcommon_SRCS
 	CPlayerInterfaceProgressionDialogs.cpp
 	HeroProgressionNetPacks.cpp
 	widgets/CommandArmySlotPresentation.cpp
+	widgets/HardLeadershipPresentation.cpp
 	widgets/LeadershipEfficiencyPresentation.cpp
 	battle/BattleLeadershipPresentation.cpp
 	windows/CommandPresentation.cpp
@@ -608,6 +609,7 @@ set(vcmiclientcommon_HEADERS
 	widgets/MarchLeftWarning.h
 	widgets/NewHorizonsLeadershipReadback.h
 	widgets/LeadershipEfficiencyBadge.h
+	widgets/HardLeadershipPresentation.h
 	widgets/LeadershipEfficiencyPresentation.h
 	widgets/CreatureCostBox.h
 	widgets/ComboBox.h

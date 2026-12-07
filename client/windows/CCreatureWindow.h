@@ -184,6 +184,7 @@ class CStackWindow : public CWindowObject
 		void addDefenseReadout(const AFactionMember & creature, const AFactionMember & subject, bool ranged);
 		void addLeadershipReadout(int rowY, const CGHeroInstance * hero,
 			const CStack * stack, CreatureID creature, int64_t count);
+		void addHardLeadershipReadout(int rowY, const CGHeroInstance & hero, CreatureID creature, int64_t count);
 		void drawLeadershipBadge(Canvas & canvas);
 		size_t statRow(EStat index) const;
 

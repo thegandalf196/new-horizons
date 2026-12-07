@@ -13,12 +13,19 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
+#include "../../lib/texts/MetaString.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include <boost/algorithm/string/replace.hpp>
 
 void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInstance * hero,
 	const CStack * stack, CreatureID creature, int64_t count)
 {
+	if(!stack && hero && newHorizonsHeroes::hardLeadership::active(*hero))
+	{
+		addHardLeadershipReadout(rowY, *hero, creature, count);
+		return;
+	}
 	if(stack)
 		count = stack->getCount();
 	const auto battle = stack && stack->getBattle() && GAME->interface() && GAME->interface()->cb
@@ -49,6 +56,39 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
 		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20),
 		"Leadership Efficiency: " + row.value, row.help);
+}
+
+void CStackWindow::MainSection::addHardLeadershipReadout(int rowY, const CGHeroInstance & hero,
+	CreatureID creature, int64_t count)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	// Hard Leadership: the Requirement is a placement cost; the row below shows
+	// the maximum stack size, or the distinct "Over limit" state.
+	const auto readout = newHorizonsHeroes::leadershipStackReadout(&hero, creature, count, nullptr, &hero);
+	const auto maximum = hard::maximum(hero, creature, hard::slotsOf(hero));
+	const auto replaceAll = [&](std::string text)
+	{
+		boost::replace_all(text, "%REQUIREMENT%", std::to_string(readout.requirement));
+		boost::replace_all(text, "%COUNT%", std::to_string(count));
+		boost::replace_all(text, "%CAPACITY%", std::to_string(maximum));
+		boost::replace_all(text, "%MAXIMUM%", std::to_string(maximum));
+		boost::replace_all(text, "%BASE_LEADERSHIP%", std::to_string(readout.baseLeadership));
+		boost::replace_all(text, "%EFFECTIVE_LEADERSHIP%", std::to_string(readout.effectiveLeadership));
+		return text;
+	};
+	const auto translate = [](const char * id) { return LIBRARY->generaltexth->translate(id); };
+	addStatLabel(EStat::LEADERSHIP, readout.active ? replaceAll(translate("new-horizons.leadership.readout.costCapacity")) : "--");
+	const auto detail = replaceAll(translate("new-horizons.leadership.hard.maximum.detail"));
+	leadershipArea = std::make_shared<LRClickableAreaWText>(Rect(114, rowY, 194, 20),
+		replaceAll(translate("new-horizons.leadership.readout.label")), detail);
+	const bool over = count > maximum;
+	const auto value = over ? translate("new-horizons.leadership.hard.overLimit.label")
+		: replaceAll(translate("new-horizons.leadership.hard.maximum.label"));
+	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, value);
+	const auto help = over ? hard::overLimitDetail({SlotID(), creature, count, maximum}).toString(LIBRARY->generaltexth.get())
+		: detail;
+	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
+		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20), value, help);
 }
 
 void CStackWindow::MainSection::show(Canvas & canvas)
