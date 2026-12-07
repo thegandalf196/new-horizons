@@ -54,10 +54,10 @@ class NewHorizonsOptionsRowsTest(unittest.TestCase):
         self.assertIn("slider->setInputEnabled(editable);", refresh)
         self.assertNotIn("setExtraOptionsInfo", refresh)
 
-    def test_hard_stays_off_the_slider_without_the_developer_flag(self):
+    def test_slider_offers_off_soft_and_hard_without_a_developer_flag(self):
         modes = body(self.tab, "std::vector<LeadershipMode> NewHorizonsOptionsTab::selectableModes()")
-        self.assertIn("{LeadershipMode::NO, LeadershipMode::SOFT}", modes)
-        self.assertIn("nhHardModeSelectable()", modes)
+        self.assertIn("{LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD}", modes)
+        self.assertNotIn("NH_DEV_LEADERSHIP_HARD", self.tab)
 
     def test_texts_exist(self):
         for key in ["vcmi.optionsTab.neutralArmySize.title", "vcmi.optionsTab.neutralArmySize.default",

@@ -22,7 +22,6 @@
 #include "../../lib/texts/MetaString.h"
 
 #include <chrono>
-#include <cstdlib>
 #include <thread>
 
 namespace
@@ -44,20 +43,11 @@ void submitCommandLineRequest(const std::string & name, const std::function<void
 	if(!admitted(GAME->server().si->extraOptionsInfo))
 		throw std::runtime_error(name + " request was not admitted by the host");
 }
-
-bool nhHardModeSelectable()
-{
-	const char * flag = std::getenv("NH_DEV_LEADERSHIP_HARD");
-	return flag && std::string(flag) == "1";
-}
 }
 
 std::vector<LeadershipMode> NewHorizonsOptionsTab::selectableModes()
 {
-	std::vector<LeadershipMode> result = {LeadershipMode::NO, LeadershipMode::SOFT};
-	if(nhHardModeSelectable())
-		result.push_back(LeadershipMode::HARD);
-	return result;
+	return {LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD};
 }
 
 void NewHorizonsOptionsTab::applyCommandLineRequest()
@@ -133,7 +123,6 @@ void NewHorizonsOptionsTab::addLeadershipRow()
 	{
 		const auto modes = selectableModes();
 		const auto found = std::find(modes.begin(), modes.end(), start.extraOptionsInfo.requestedLeadershipMode());
-		// A saved Hard match without the developer flag rests at the last stop; its text stays exact.
 		return static_cast<int>(found == modes.end() ? modes.size() - 1 : found - modes.begin());
 	};
 	row.apply = [](ExtraOptionsInfo & info, int position)

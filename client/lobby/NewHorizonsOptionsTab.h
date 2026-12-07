@@ -37,12 +37,10 @@ public:
 	NewHorizonsOptionsTab();
 	void recreate(bool campaign = false) override;
 
-	/// Modes offered on the New Game slider (Off and Soft). Hard stays behind
-	/// the NH_DEV_LEADERSHIP_HARD=1 developer flag until its admission rules land.
+	/// Modes offered on the New Game slider, left to right: Off, Soft, Hard.
 	static std::vector<LeadershipMode> selectableModes();
 	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),
 	/// `--governors=on|off` (session.governors) and `--days-march=on|off`
 	/// (session.daysMarch) fill the new-game request before the game starts.
-	/// Hard needs no flag here.
 	static void applyCommandLineRequest();
 };

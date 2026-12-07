@@ -13,10 +13,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Horizons match rules. The neutral army size setting moved there from Extra
   Options. Saved games and the in-game scenario information show the rules
   read-only.
-- The **Leadership** slider on NH Options chooses **Soft** (the default and the
-  current rules) or **Off** for each new match. The choice applies to every
-  player and the AI and stays fixed for the whole match. Existing saves load as
-  Soft; saves with `nhnoleadership` on keep that override.
+- The **Leadership** slider on NH Options chooses **Off**, **Soft** (the default
+  and the current rules) or **Hard** for each new match. The choice applies to
+  every player and the AI and stays fixed for the whole match. Existing saves
+  load as Soft; saves with `nhnoleadership` on keep that override.
 - With Leadership **Off**, every stack attacks at full strength regardless of
   its size, and Leadership never limits troop counts. Authority is no longer
   offered at level-up, taught or given as a random reward; a map or event that
@@ -25,6 +25,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Necromancy description drops its Leadership discount, and Develop Dwelling
   works at a fixed rate. The hero window omits its Leadership cell and the
   creature window omits its Leadership rows.
+- With Leadership **Hard**, each hero can command at most Leadership ÷
+  Leadership Requirement creatures in a stack, and every creature fights at
+  full strength. Recruitment, upgrades, transfers, joining neutrals, banks,
+  rewards and Necromancy accept only what fits. The recruitment window shows
+  how many creatures the stack can still take, and rejections name the limit.
+  A stack above its limit, for example from a map or a lost bonus, keeps every
+  creature and is marked **Over limit**. It takes no more troops until it is
+  back within the limit, but it can still be split or moved.
 - The **Governors** checkbox on NH Options turns the governor system on (the
   default and the current rules) or off for each new match. Without Governors,
   towns have no governors, jurisdictions or governor projects; Halls earn and
