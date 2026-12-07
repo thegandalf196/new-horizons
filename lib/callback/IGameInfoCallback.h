@@ -126,6 +126,8 @@ public:
 	/// Captured match-wide Governors rule (the map's towns.governors setting). When off,
 	/// towns use Core Stewardship and vanilla Hall values; no governor system exists.
 	bool areGovernorsEnabled() const;
+	/// Captured match-wide Day's March rule; contexts without a world keep it on.
+	virtual bool isDaysMarchEnabled() const { return true; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable

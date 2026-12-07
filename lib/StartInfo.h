@@ -177,6 +177,8 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 		if(h.saving)
 			extraOptionsInfo.validateGovernorsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
 		if(h.saving)
+			extraOptionsInfo.validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
+		if(h.saving)
 			validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));
 		if(h.saving)
@@ -242,6 +244,7 @@ struct DLL_LINKAGE LobbyState
 	void validateNeutralArmyStartOptionSerialization(bool supported) const;
 	void validateLeadershipModeSerialization(bool supported) const;
 	void validateGovernorsOptionSerialization(bool supported) const;
+	void validateDaysMarchSerialization(bool supported) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
@@ -251,6 +254,8 @@ struct DLL_LINKAGE LobbyState
 			validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
 		if(h.saving)
 			validateGovernorsOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
+		if(h.saving)
+			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
 		if(h.saving && si)
 			si->validateNecromancyPolicySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SKELETON_NECROMANCY),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_NECROMANCY_POLICY_V2));

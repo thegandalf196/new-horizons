@@ -57,6 +57,8 @@ std::vector<std::byte> directExtraWire(const ExtraOptionsInfo & flags, std::opti
 		wire.oser & absentLeadershipMode;
 		std::optional<bool> absentGovernors; // Current-format trailing request (1190).
 		wire.oser & absentGovernors;
+		std::optional<bool> absentDaysMarch; // Current-format trailing request (1191).
+		wire.oser & absentDaysMarch;
 	}
 	return wire.extractBuffer();
 }

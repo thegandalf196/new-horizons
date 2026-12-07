@@ -679,6 +679,7 @@ set(lib_MAIN_SRCS
 	callback/CBattleCallback.cpp
 	callback/CCallback.cpp
 	callback/CGameInfoCallback.cpp
+	callback/CGameInfoCallbackCapturedRules.cpp
 	callback/TownBuildingAvailability.cpp
 	callback/CNonConstInfoCallback.cpp
 	callback/CPlayerSpecificInfoCallback.cpp
@@ -884,6 +885,7 @@ set(lib_MAIN_SRCS
 	gameState/NeutralArmyStartOption.cpp
 	gameState/LeadershipModeStartOption.cpp
 	gameState/GovernorsStartOption.cpp
+	gameState/DaysMarchStartOption.cpp
 	mapObjects/NewHorizonsRecruitmentGrowth.cpp
 	mapObjects/CGHeroInstance.cpp
 	mapObjects/CGHeroCreatureSpecialties.cpp

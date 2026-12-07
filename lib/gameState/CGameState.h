@@ -116,6 +116,9 @@ public:
 	/// Admitted match-wide Leadership rule, captured from the new-game request before
 	/// map and hero initialization. Saves before format 1189 load as Soft.
 	LeadershipMode leadershipMode = leadershipModes::DEFAULT;
+	/// Captured match-wide Day's March rule (on by default). Off removes march left,
+	/// its movement limit, warnings and AI planning. Saves before format 1191 load as on.
+	bool daysMarchEnabled = true;
 
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
@@ -335,6 +338,9 @@ public:
 	/// Admits the new-game Leadership request into the world (host initialization only).
 	void captureLeadershipMode();
 	void validateGovernorsOptionSerialization(bool supported) const;
+	void validateDaysMarchSerialization(bool supported) const;
+	/// Admits the new-game Day's March request into the world (host initialization only).
+	void captureDaysMarch();
 	void validateRecruitmentGrowthSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
@@ -386,6 +392,10 @@ public:
 		}
 		else if(!h.saving)
 			leadershipMode = leadershipModes::DEFAULT;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION))
+			h & daysMarchEnabled;
+		else if(!h.saving)
+			daysMarchEnabled = true;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 			h & nextAstrologyWeek;
 		else if(h.saving && nextAstrologyWeek.known())

@@ -360,7 +360,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_LEADERSHIP_BYPASS = 1188, // saved match-wide Leadership efficiency cheat
 	NEW_HORIZONS_LEADERSHIP_MODES = 1189, // No/Soft/Hard Leadership match policy and its new-game request
 	NEW_HORIZONS_GOVERNORS_OPTION = 1190, // new-game Governors on/off request
-	CURRENT = NEW_HORIZONS_GOVERNORS_OPTION,
+	NEW_HORIZONS_DAYS_MARCH_OPTION = 1191, // match-wide Day's March on/off and its new-game request
+	CURRENT = NEW_HORIZONS_DAYS_MARCH_OPTION,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -371,6 +372,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_MODES > ESerializat
 	"Leadership modes must preserve the published Leadership bypass format");
 static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNORS_OPTION > ESerializationVersion::NEW_HORIZONS_LEADERSHIP_MODES,
 	"The Governors option must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_DAYS_MARCH_OPTION > ESerializationVersion::NEW_HORIZONS_GOVERNORS_OPTION,
+	"The Day's March option must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

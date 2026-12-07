@@ -85,6 +85,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_LEADERSHIP_BYPASS: // Saved match-wide cheat flag only.
 	case Version::NEW_HORIZONS_LEADERSHIP_MODES: // Match Leadership mode and its request only.
 	case Version::NEW_HORIZONS_GOVERNORS_OPTION: // New-game Governors request only.
+	case Version::NEW_HORIZONS_DAYS_MARCH_OPTION: // Match Day's March switch and its request only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

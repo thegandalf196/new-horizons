@@ -37,7 +37,10 @@ DLL_LINKAGE int marchLeft(int remainingMovement, int fullDailyMovement);
 /// min(remaining, march left x full), rounded up. Never raises movement.
 DLL_LINKAGE int movementAfterReceiving(int remainingMovement, int fullDailyMovement, int marchLeft);
 
-/// Day's March applies to heroes that use the New Horizons movement rules.
+/// Day's March applies to heroes that use the New Horizons movement rules, in a
+/// match whose captured Day's March option is on (IGameInfoCallback::isDaysMarchEnabled).
+/// This is the single owner gate: with the option off nothing records, limits,
+/// warns or plans around march left.
 DLL_LINKAGE bool appliesTo(const CGHeroInstance & hero);
 
 /// The hero's daily movement on his current layer (land or the boat's layer).

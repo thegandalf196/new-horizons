@@ -98,13 +98,16 @@ void CGameState::updateOnLoad(const StartInfo & si)
 	const auto capturedNeutralRequest = scenarioOps->extraOptionsInfo.neutralArmySizePercent;
 	const auto capturedLeadershipRequest = scenarioOps->extraOptionsInfo.leadershipMode;
 	const auto capturedGovernorsRequest = scenarioOps->extraOptionsInfo.governors;
+	const auto capturedDaysMarchRequest = scenarioOps->extraOptionsInfo.daysMarch;
 	scenarioOps->extraOptionsInfo = si.extraOptionsInfo;
 	scenarioOps->extraOptionsInfo.neutralArmySizePercent = capturedNeutralRequest;
 	scenarioOps->extraOptionsInfo.leadershipMode = capturedLeadershipRequest;
 	scenarioOps->extraOptionsInfo.governors = capturedGovernorsRequest;
+	scenarioOps->extraOptionsInfo.daysMarch = capturedDaysMarchRequest;
 	logGlobal->info("Loaded Leadership mode: %s%s", leadershipModes::key(leadershipMode),
 		leadershipBypass ? " with the nhnoleadership bypass on" : "");
 	logGlobal->info("Loaded Governors: %s", areGovernorsEnabled() ? "on" : "off");
+	logGlobal->info("Loaded Day's March: %s", daysMarchEnabled ? "on" : "off");
 	scenarioOps->turnTimerInfo = si.turnTimerInfo;
 	scenarioOps->simturnsInfo = si.simturnsInfo;
 }

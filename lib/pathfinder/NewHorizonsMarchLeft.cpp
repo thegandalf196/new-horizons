@@ -14,6 +14,7 @@
 #include "../mapObjects/army/CArmedInstance.h"
 #include "../mapObjects/army/CStackInstance.h"
 #include "../GameLibrary.h"
+#include "../callback/IGameInfoCallback.h"
 #include "../texts/CGeneralTextHandler.h"
 
 #include <boost/algorithm/string/replace.hpp>
@@ -44,7 +45,7 @@ int movementAfterReceiving(int remainingMovement, int fullDailyMovement, int mar
 
 bool appliesTo(const CGHeroInstance & hero)
 {
-	return hero.usesNewHorizonsMovement();
+	return hero.usesNewHorizonsMovement() && (!hero.cb || hero.cb->isDaysMarchEnabled());
 }
 
 int fullDailyMovement(const CGHeroInstance & hero)
@@ -83,6 +84,8 @@ void recordReserveWithdrawal(CGHeroInstance & hero, const std::map<CreatureID, T
 
 bool hasMarchedToday(const CGHeroInstance & hero, int day)
 {
+	if(!appliesTo(hero))
+		return false;
 	return std::ranges::any_of(hero.Slots(), [day](const auto & slot)
 	{
 		return slot.second->getMarchLeft(day) < FULL;

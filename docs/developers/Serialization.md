@@ -2,8 +2,18 @@
 
 ## Current save boundary
 
-The current writer uses format **1190**,
-`NEW_HORIZONS_GOVERNORS_OPTION`. It appends an optional new-game Governors
+The current writer uses format **1191**,
+`NEW_HORIZONS_DAYS_MARCH_OPTION`. It adds the match-wide Day's March switch
+(a validated boolean, on by default) to the world header after the Leadership
+mode, and an optional new-game request to `ExtraOptionsInfo` after the
+Governors request. The host captures the request into the world during
+initialization; loading never re-reads it. Saves before 1191 load with Day's
+March on. An older writer refuses Day's March off in the world or a request
+before writing the world, start, lobby or map-information prefix; on is the
+meaning of the absent field. Stack march-left state keeps its 1168 encoding.
+
+Format **1190**,
+`NEW_HORIZONS_GOVERNORS_OPTION`, appends an optional new-game Governors
 request (wire values 0 for off and 1 for on) to `ExtraOptionsInfo` after the
 Leadership mode request. The world needs no new field: the host writes the
 request into the map's existing `towns.governors` setting before map objects

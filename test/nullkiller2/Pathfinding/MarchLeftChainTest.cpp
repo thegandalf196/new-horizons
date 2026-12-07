@@ -180,3 +180,59 @@ TEST_F(Nullkiller2_MarchLeftChain, TheMainHeroIsNotStrandedByAnIncidentalExchang
 	carrier->setMovementPoints(0);
 	EXPECT_FALSE(NK2AI::marchLeftTransfer::strandsReceiver(*carrier, *donor, day)); // already done today
 }
+
+/// The same scenario in a match whose Day's March option is off.
+class Nullkiller2_MarchLeftOff : public Nullkiller2_MarchLeftChain
+{
+protected:
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.daysMarch = false;
+	}
+};
+
+TEST_F(Nullkiller2_MarchLeftOff, PlannerAndExchangeGuardIgnoreMarchWhenTheOptionIsOff)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	builder.size(36, false).name("NK2MarchLeftOff").playerActive(PLAYER)
+		.hero(DONOR_START, HeroTypeID(HeroTypeID::decode("core:valeska")), PLAYER)
+		.hero(CARRIER_START, HeroTypeID(HeroTypeID::decode("core:orrin")), PLAYER);
+	startWithMap(std::move(builder));
+	donor = findHeroAt(DONOR_START);
+	carrier = findHeroAt(CARRIER_START);
+	ASSERT_NE(donor, nullptr);
+	ASSERT_NE(carrier, nullptr);
+	ASSERT_FALSE(gameState()->daysMarchEnabled);
+	ASSERT_TRUE(donor->usesNewHorizonsMovement());
+	ASSERT_FALSE(newHorizonsMarchLeft::appliesTo(*donor));
+	donor->clearSlots();
+	carrier->clearSlots();
+	ASSERT_TRUE(donor->setCreature(SlotID(0), CreatureID(CreatureID::decode("core:archangel")), 20));
+	ASSERT_TRUE(carrier->setCreature(SlotID(0), CreatureID(CreatureID::decode("core:pikeman")), 1));
+	carrier->setMovementPoints(newHorizonsMarchLeft::fullDailyMovement(*carrier));
+
+	// The actor carries no march budget, so the exchange never limits the carrier.
+	struct ProbeActor : NK2AI::ChainActor
+	{
+		explicit ProbeActor(const CGHeroInstance * hero) : ChainActor(hero, NK2AI::HeroRole::MAIN, 1) {}
+	};
+	const ProbeActor actor(carrier);
+	EXPECT_EQ(actor.marchDailyMovement(EPathfindingLayer::LAND), 0);
+	EXPECT_EQ(actor.marchDailyMovement(EPathfindingLayer::SAIL), 0);
+
+	const int donorFull = newHorizonsMarchLeft::fullDailyMovement(*donor);
+	donor->setMovementPoints(donorFull);
+	const auto fresh = makeGateway(PLAYER);
+	updatePaths(fresh->nullkiller.get());
+	const int3 target = targetTile(fresh->nullkiller.get());
+	ASSERT_TRUE(target.isValid());
+
+	// A donor who marched almost all day still hands over troops the carrier can take on today.
+	SetMovePoints spend(donor->id, donorFull / 20);
+	gameState()->apply(spend);
+	EXPECT_EQ(donor->getStack(SlotID(0)).getMarchLeft(gameState()->getCalendar().getCurrentDay()), newHorizonsMarchLeft::FULL);
+	const auto tired = makeGateway(PLAYER);
+	updatePaths(tired->nullkiller.get());
+	EXPECT_TRUE(chainReachesToday(tired->nullkiller.get(), target));
+	EXPECT_FALSE(NK2AI::marchLeftTransfer::strandsReceiver(*carrier, *donor, gameState()->getCalendar().getCurrentDay()));
+}

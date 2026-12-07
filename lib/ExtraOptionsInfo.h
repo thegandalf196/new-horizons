@@ -29,6 +29,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// Fresh-world Governors request; absence keeps the authored map/installed rule (On).
 	/// The host captures it into the map's Governors setting before map objects initialize.
 	std::optional<bool> governors;
+	/// Fresh-world Day's March request; absence means the default (on, the rule of
+	/// every earlier save). The host captures it into the world before initialization.
+	std::optional<bool> daysMarch;
 
 	void validateNeutralArmySize() const;
 	void validateNeutralArmySizeSerialization(bool supported) const;
@@ -38,6 +41,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// An older format cannot carry a Governors-off request; refuse before any prefix.
 	void validateGovernorsSerialization(bool supported) const;
 	static bool governorsFromWire(int32_t value);
+	/// An older format cannot carry Day's March off; refuse before any prefix.
+	void validateDaysMarchSerialization(bool supported) const;
+	bool requestedDaysMarch() const { return daysMarch.value_or(true); }
 
 	bool operator == (const ExtraOptionsInfo & other) const = default;
 
@@ -50,6 +56,8 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
 		if(h.saving)
 			validateGovernorsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
+		if(h.saving)
+			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
 		h & cheatsAllowed;
 		h & unlimitedReplay;
 		if(h.hasFeature(Handler::Version::GAME_REPLAY_RECORDING))
@@ -85,5 +93,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 		}
 		else if(!h.saving)
 			governors.reset();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION))
+			h & daysMarch;
+		else if(!h.saving)
+			daysMarch.reset();
 	}
 };

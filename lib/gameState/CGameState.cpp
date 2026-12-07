@@ -269,6 +269,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	newHorizonsNeutralArmies::applyStartOption(*map, *scenarioOps);
 	newHorizonsGovernors::applyGovernorsStartOption(*map, *scenarioOps);
 	captureLeadershipMode();
+	captureDaysMarch();
 
 	day = 0;
 

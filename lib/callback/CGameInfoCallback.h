@@ -32,6 +32,7 @@ public:
 	const JsonNode & getHeroCapabilityRules() const override;
 	bool isLeadershipBypassed() const override;
 	LeadershipMode getLeadershipMode() const override;
+	bool isDaysMarchEnabled() const override;
 	const JsonNode & getHeroMasteryRules() const override;
 	const JsonNode & getHeroPerkRules() const override;
 	const nativeRules::CompiledCapabilityRules * getCompiledHeroCapabilityRules() const override;

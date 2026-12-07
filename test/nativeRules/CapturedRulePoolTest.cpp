@@ -147,8 +147,9 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_GOVERNORS_OPTION);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1190);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_DAYS_MARCH_OPTION);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1191);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_GOVERNORS_OPTION), 1190);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_MODES), 1189);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_LEADERSHIP_BYPASS), 1188);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES), 1187);

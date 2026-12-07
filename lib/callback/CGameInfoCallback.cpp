@@ -37,41 +37,6 @@
 #define ERROR_RET_IF(cond, txt) do {if(cond){logGlobal->error("%s: %s", BOOST_CURRENT_FUNCTION, txt); return;}} while(0)
 #define ERROR_RET_VAL_IF(cond, txt, retVal) do {if(cond){logGlobal->error("%s: %s", BOOST_CURRENT_FUNCTION, txt); return retVal;}} while(0)
 
-const JsonNode & CGameInfoCallback::getMagicRules() const
-{
-	return gameState().getMagicRules();
-}
-
-std::shared_ptr<const nativeRules::CapturedRuleDocument> CGameInfoCallback::getCapturedMagicRules() const
-{
-	return gameState().getCapturedMagicRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroDevelopmentRules() const
-{
-	return gameState().getHeroDevelopmentRules();
-}
-
-bool CGameInfoCallback::isLeadershipBypassed() const
-{
-	return gameState().leadershipBypass;
-}
-
-LeadershipMode CGameInfoCallback::getLeadershipMode() const
-{
-	return gameState().leadershipMode;
-}
-
-const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const
-{
-	return gameState().getHeroCapabilityRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroMasteryRules() const
-{
-	return gameState().getHeroMasteryRules();
-}
-
 const JsonNode & IGameInfoCallback::getHeroPerkRules() const
 {
 	static const JsonNode legacy;
@@ -97,26 +62,6 @@ std::vector<const CGObjectInstance *> IGameInfoCallback::getGuardingCreatures(in
 		return newHorizonsElusive::ignoresGuard(*this, *hero, *guardian, pos);
 	});
 	return guardians;
-}
-
-const nativeRules::CompiledCapabilityRules * CGameInfoCallback::getCompiledHeroCapabilityRules() const
-{
-	return gameState().getCompiledHeroCapabilityRules();
-}
-
-const JsonNode & CGameInfoCallback::getHeroPerkRules() const
-{
-	return gameState().getHeroPerkRules();
-}
-
-const newHorizonsCreatures::CreatureCategoryRules & CGameInfoCallback::getCreatureCategoryRules() const
-{
-	return gameState().getCreatureCategoryRules();
-}
-
-const std::set<ArtifactID> & CGameInfoCallback::getRandomArtifactPoolExclusions() const
-{
-	return gameState().getRandomArtifactPoolExclusions();
 }
 
 const IMarket * CGameInfoCallback::getMarket(ObjectInstanceID objid) const

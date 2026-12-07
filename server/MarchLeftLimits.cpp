@@ -18,6 +18,8 @@
 // applied, so each destination slot already holds the moved (and possibly merged) stack.
 void CGameHandler::applyMarchLeftLimits(const CGarrisonOperationPack & pack)
 {
+	if(!gameInfo().isDaysMarchEnabled())
+		return;
 	const int day = gameInfo().getCalendar().getCurrentDay();
 	std::map<ObjectInstanceID, int> received;
 	const auto receive = [&](ObjectInstanceID from, ObjectInstanceID to, SlotID slot)
@@ -75,7 +77,7 @@ int CGameHandler::lowestMarchLeft(const CArmedInstance & army, const std::vector
 void CGameHandler::carryMarchLeft(const CArmedInstance & army, SlotID slot, int marchLeft)
 {
 	const int day = gameInfo().getCalendar().getCurrentDay();
-	if(marchLeft >= newHorizonsMarchLeft::FULL || !army.hasStackAtSlot(slot) || army.getStack(slot).getMarchLeft(day) <= marchLeft)
+	if(!gameInfo().isDaysMarchEnabled() || marchLeft >= newHorizonsMarchLeft::FULL || !army.hasStackAtSlot(slot) || army.getStack(slot).getMarchLeft(day) <= marchLeft)
 		return;
 	LowerStackMarchLeft carried;
 	carried.army = army.id;
