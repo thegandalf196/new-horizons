@@ -57,6 +57,7 @@ jobs:
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_instruction_home_paths.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_bonus_list_lifetimes.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_unit_state_writes.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_class_key_mismatches.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_faction_skill_first.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_source_organization.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_test_inventory.py
@@ -118,6 +119,7 @@ jobs:
           "$PYTHON" -B CI/normalize_relative_includes.py --repo .
           "$PYTHON" -B CI/check_bonus_list_lifetimes.py
           "$PYTHON" -B CI/check_unit_state_writes.py
+          "$PYTHON" -B CI/check_class_key_mismatches.py
           "$PYTHON" -B CI/check_faction_skill_first.py
           "$PYTHON" -B tools/ci/source_export_policy.py
       - name: Validate changed Markdown

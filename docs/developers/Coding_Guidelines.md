@@ -970,6 +970,14 @@ run-clang-tidy -p "$BUILD_DIR" -j 10 -config-file CI/clang-tidy-lifetimes.yaml \
   '/(lib|server|AI|client)/'
 ```
 
+A forward declaration, friend declaration or template specialization must use
+the same class-key (`class` or `struct`) as the type's definition. MSVC encodes
+the key in exported symbols, so `class Bonus;` against `struct Bonus` links on
+Linux but fails on Windows with an unresolved external. GCC's
+`-Wmismatched-tags` only sees declarations within one translation unit, so the
+source checks also run `CI/check_class_key_mismatches.py`, which compares each
+declaration with the definition in the same namespace or class.
+
 For a sanitizer build, add `-fsanitize=address,undefined -fno-omit-frame-pointer`
 to the C, C++ and linker flags of a `RelWithDebInfo` build, then run the tests
 with `ASAN_OPTIONS=detect_stack_use_after_return=1`.
