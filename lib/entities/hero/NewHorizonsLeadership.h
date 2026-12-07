@@ -13,6 +13,7 @@
 #include "NewHorizonsCommandArmy.h"
 #include "LeadershipComposition.h"
 #include "../../constants/EntityIdentifiers.h"
+#include "../../LeadershipMode.h"
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -48,8 +49,12 @@ struct DLL_LINKAGE LeadershipHeroReadout
 
 struct DLL_LINKAGE LeadershipStackReadout
 {
+	/// Leadership has meaning for this stack; never true in No mode.
 	bool active = false;
+	/// The separate nhnoleadership test override is on.
 	bool bypassed = false;
+	/// Captured match rule that produced this readout.
+	LeadershipMode mode = leadershipModes::DEFAULT;
 	int64_t count = 0;
 	int64_t baseLeadership = 0;
 	int64_t effectiveLeadership = 0;
@@ -57,10 +62,19 @@ struct DLL_LINKAGE LeadershipStackReadout
 	int64_t capacity = 1;
 	double efficiency = 1.0;
 	double effectiveCount() const { return static_cast<double>(count) * efficiency; }
+	/// The square-root attack penalty applies above `capacity` (Soft, no bypass).
+	/// Every consumer that re-derives efficiency from capacity must use this,
+	/// so No, Hard and the bypass never apply the factor.
+	bool penaltyApplies() const
+	{
+		return active && !bypassed && leadershipModes::appliesEfficiencyPenalty(mode);
+	}
 };
 
 DLL_LINKAGE bool usesLeadershipEfficiency(const JsonNode & rules);
 DLL_LINKAGE bool leadershipBypassed(const CGHeroInstance * hero);
+/// Captured match Leadership mode seen by this hero; Soft without a world.
+DLL_LINKAGE LeadershipMode matchLeadershipMode(const CGHeroInstance * hero);
 DLL_LINKAGE LeadershipModifiers captureLeadershipModifiers(const CGHeroInstance & hero);
 DLL_LINKAGE LeadershipHeroReadout leadershipHeroReadout(const CGHeroInstance & hero);
 DLL_LINKAGE LeadershipComposition captureLeadershipComposition(const CGHeroInstance & hero,

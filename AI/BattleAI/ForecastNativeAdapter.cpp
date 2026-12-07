@@ -214,7 +214,7 @@ UnitInput captureUnit(const StackWithBonuses & unit, const HypotheticBattle & so
 	definition->doubleWide = unit.doubleWide();
 	definition->supported = ordinary;
 	const auto leadership = source.battleLeadershipReadout(&unit);
-	definition->leadership = {true, leadership.active && !leadership.bypassed, leadership.effectiveLeadership,
+	definition->leadership = {true, leadership.penaltyApplies(), leadership.effectiveLeadership,
 		leadership.requirement, leadership.capacity};
 	const auto controllingSide = source.playerToSide(source.battleGetOwner(&unit));
 	if(controllingSide == BattleSide::ATTACKER || controllingSide == BattleSide::DEFENDER)

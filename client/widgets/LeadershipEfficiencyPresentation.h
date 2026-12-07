@@ -38,6 +38,7 @@ class ReadoutCache
 	newHorizonsHeroes::LeadershipStackReadout value;
 	bool valid = false;
 	bool bypassed = false;
+	LeadershipMode mode = leadershipModes::DEFAULT;
 
 	bool matches(const CGHeroInstance * owner, CreatureID type, int64_t amount,
 		const CCreatureSet * army, const void * capture) const;

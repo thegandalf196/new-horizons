@@ -142,6 +142,7 @@ bool ReadoutCache::matches(const CGHeroInstance * owner, CreatureID type, int64_
 	return valid && hero == owner && context == capture && creature == type && count == amount
 		&& policyVersion == capturedPolicy(owner)
 		&& bypassed == newHorizonsHeroes::leadershipBypassed(owner)
+		&& mode == newHorizonsHeroes::matchLeadershipMode(owner)
 		&& (!owner || (bonusVersion == owner->getTreeVersion() && level == owner->level
 			&& skills == owner->secSkills && perks == owner->getPerkState().getSelected()))
 		&& composition == armyComposition(army);
@@ -158,6 +159,7 @@ void ReadoutCache::capture(const CGHeroInstance * owner, CreatureID type, int64_
 	level = owner ? owner->level : 0;
 	policyVersion = capturedPolicy(owner);
 	bypassed = newHorizonsHeroes::leadershipBypassed(owner);
+	mode = newHorizonsHeroes::matchLeadershipMode(owner);
 	if(owner)
 	{
 		skills = owner->secSkills;

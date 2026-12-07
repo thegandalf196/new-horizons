@@ -218,3 +218,45 @@ TEST_F(LeadershipEfficiencyBattleTest, MatchBypassPreservesRatingsAndGrantsFullE
 	EXPECT_DOUBLE_EQ(battle()->battleLeadershipReadout(actor).efficiency, 1.0);
 	EXPECT_DOUBLE_EQ(battle()->battleLeadershipReadout(target).efficiency, 1.0);
 }
+
+TEST_F(LeadershipEfficiencyBattleTest, NoAndHardModesGrantFullEfficiencyAndNoHidesLeadership)
+{
+	using namespace newHorizonsHeroes;
+	startGame();
+	const auto pikeman = id("core:pikeman");
+	const auto soft = leadershipStackReadout(attackerSideHero, pikeman, 10000);
+	ASSERT_TRUE(soft.penaltyApplies());
+	ASSERT_LT(soft.efficiency, 1.0);
+
+	gameState()->leadershipMode = LeadershipMode::HARD;
+	const auto hard = leadershipStackReadout(attackerSideHero, pikeman, 10000);
+	EXPECT_TRUE(hard.active);
+	EXPECT_FALSE(hard.bypassed);
+	EXPECT_FALSE(hard.penaltyApplies());
+	EXPECT_DOUBLE_EQ(hard.efficiency, 1.0);
+	EXPECT_EQ(hard.capacity, soft.capacity) << "Hard keeps the same Leadership arithmetic for its cap";
+	EXPECT_EQ(hard.requirement, soft.requirement);
+
+	gameState()->leadershipMode = LeadershipMode::NO;
+	for(const auto * hero : {attackerSideHero, defenderSideHero})
+	{
+		const auto none = leadershipStackReadout(hero, pikeman, 10000);
+		EXPECT_FALSE(none.active);
+		EXPECT_FALSE(none.penaltyApplies());
+		EXPECT_EQ(none.mode, LeadershipMode::NO);
+		EXPECT_DOUBLE_EQ(none.efficiency, 1.0);
+		EXPECT_DOUBLE_EQ(stackLeadershipEfficiency(hero, pikeman, 10000), 1.0);
+	}
+	startBattle();
+	auto * actor = addStack(BattleSide::ATTACKER, pikeman, BattleHex(leftHex), 1000);
+	auto * target = addStack(BattleSide::DEFENDER, pikeman, BattleHex(rightHex), 10000);
+	for(const auto * unit : {actor, target})
+	{
+		const auto readout = battle()->battleLeadershipReadout(unit);
+		EXPECT_FALSE(readout.active);
+		EXPECT_DOUBLE_EQ(readout.efficiency, 1.0);
+	}
+	// The bypass cheat in No mode changes nothing: full damage is already active.
+	gameState()->leadershipBypass = true;
+	EXPECT_DOUBLE_EQ(battle()->battleLeadershipReadout(target).efficiency, 1.0);
+}

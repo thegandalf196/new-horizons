@@ -78,6 +78,11 @@ bool leadershipBypassed(const CGHeroInstance * hero)
 	return hero && hero->cb && hero->cb->isLeadershipBypassed();
 }
 
+LeadershipMode matchLeadershipMode(const CGHeroInstance * hero)
+{
+	return hero && hero->cb ? hero->cb->getLeadershipMode() : leadershipModes::DEFAULT;
+}
+
 LeadershipModifiers captureLeadershipModifiers(const CGHeroInstance & hero)
 {
 	LeadershipModifiers result;
@@ -132,6 +137,9 @@ LeadershipStackReadout leadershipStackReadout(const CGHeroInstance * hero, Creat
 		|| (!hero->compiledLeadership() || !hero->compiledLeadership()->usesEfficiency())) return result;
 	if(creature == CreatureID(CreatureID::ARROW_TOWERS)
 		|| creature.toCreature()->hasBonusOfType(BonusType::SIEGE_WEAPON)) return result;
+	result.mode = matchLeadershipMode(hero);
+	// No mode: Leadership has no Requirement, capacity or efficiency to report.
+	if(!leadershipModes::hasLeadership(result.mode)) return result;
 	result.active = true;
 	const auto modifiers = projection ? *projection : captureLeadershipModifiers(*hero);
 	// A supplied battle snapshot, including explicit absence, never falls back to
@@ -145,7 +153,7 @@ LeadershipStackReadout leadershipStackReadout(const CGHeroInstance * hero, Creat
 	result.requirement = requirement(*hero, creature, modifiers);
 	result.capacity = computeFullEfficiencyCapacity(result.effectiveLeadership, result.requirement);
 	result.bypassed = leadershipBypassed(hero);
-	result.efficiency = result.bypassed ? 1.0 : squareRootLeadershipEfficiency(result.count, result.capacity);
+	result.efficiency = result.penaltyApplies() ? squareRootLeadershipEfficiency(result.count, result.capacity) : 1.0;
 	return result;
 }
 }

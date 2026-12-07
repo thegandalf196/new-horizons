@@ -38,6 +38,7 @@ class LeadershipDamageCacheTest : public BattleTestFixture
 protected:
 	bool leadershipEnabled = true;
 	bool leadershipBypass = false;
+	LeadershipMode leadershipMode = LeadershipMode::SOFT;
 	std::unique_ptr<CacheEnvironment> environment;
 	std::shared_ptr<CBattleInfoCallback> live;
 	std::shared_ptr<HypotheticBattle> parent;
@@ -94,6 +95,7 @@ protected:
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), pikeman, count));
 		ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), pikeman, 10000));
 		gameState()->leadershipBypass = leadershipBypass;
+		gameState()->leadershipMode = leadershipMode;
 		if(heroLess)
 			ASSERT_NO_FATAL_FAILURE(startHeroLessBattle());
 		else
@@ -109,7 +111,7 @@ protected:
 		parent = std::make_shared<HypotheticBattle>(environment.get(),
 			InitialExportBattleSubject::capture(live, *battle()));
 		ASSERT_TRUE(parent->getBattle()->getHeroCommandRules().isNull());
-		if(leadershipEnabled && !machine && !heroLess)
+		if(leadershipEnabled && !machine && !heroLess && leadershipModes::hasLeadership(leadershipMode))
 			ASSERT_EQ(parent->battleLeadershipReadout(parent->battleGetUnitByID(actorId)).capacity, 100);
 	}
 
@@ -332,3 +334,41 @@ TEST_F(LeadershipDamageCacheTest, BypassedCapacityUsesLinearDamageForCasualtyFor
 	EXPECT_EQ(timing.rootCacheHits, 1u);
 	EXPECT_EQ(timing.dynamicBypasses, 0u);
 }
+
+class LeadershipModeDamageCacheTest : public LeadershipDamageCacheTest,
+	public ::testing::WithParamInterface<LeadershipMode>
+{
+protected:
+	void SetUp() override
+	{
+		leadershipMode = GetParam();
+		LeadershipDamageCacheTest::SetUp();
+	}
+};
+
+TEST_P(LeadershipModeDamageCacheTest, UsesLinearDamageForCasualtyForecasts)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * actor = parent->battleGetUnitByID(actorId);
+	const auto readout = parent->battleLeadershipReadout(actor);
+	EXPECT_EQ(readout.mode, GetParam());
+	EXPECT_FALSE(readout.penaltyApplies());
+	ASSERT_DOUBLE_EQ(readout.efficiency, 1.0);
+	DamageCache cache;
+	cache.cacheDamage(actor, parent->battleGetUnitByID(targetId), parent);
+	const auto baseline = damage(parent);
+	const auto branch = child();
+	const auto changed = branch->getForUpdate(actorId);
+	int64_t lost = static_cast<int64_t>(500) * changed->getMaxHealth();
+	changed->damage(lost);
+	ASSERT_EQ(changed->getCount(), 500);
+	DamageCacheProbeTiming timing;
+	const auto projected = cached(cache, branch, &timing);
+	EXPECT_NEAR(projected, damage(branch), 2);
+	EXPECT_NEAR(projected, baseline * 0.5, 2) << "No square-root factor in No or Hard";
+	EXPECT_EQ(timing.rootCacheHits, 1u);
+}
+
+INSTANTIATE_TEST_SUITE_P(FullStrengthModes, LeadershipModeDamageCacheTest,
+	::testing::Values(LeadershipMode::NO, LeadershipMode::HARD),
+	[](const auto & info) { return std::string(leadershipModes::key(info.param)); });
