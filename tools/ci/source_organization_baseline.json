@@ -1207,521 +1207,521 @@
     "AI/Nullkiller2/Pathfinding/AINodeStorage.cpp": {
       "functions": [
         {
-          "end": 50,
+          "symbol": "NK2AI::bool containsCastleGateAction(const std::shared_ptr<const SpecialAction> & action)#1",
           "start": 42,
-          "symbol": "NK2AI::bool containsCastleGateAction(const std::shared_ptr<const SpecialAction> & action)#1"
+          "end": 50
         },
         {
-          "end": 65,
+          "symbol": "NK2AI::AIPathNodePool::AIPathNodePool(const int3 sizes, const size_t capacity) : sizes(sizes) , capacity(capacity) , tiles(static_cast<size_t>(sizes.x) * sizes.y * sizes.z)#1",
           "start": 60,
-          "symbol": "NK2AI::AIPathNodePool::AIPathNodePool(const int3 sizes, const size_t capacity) : sizes(sizes) , capacity(capacity) , tiles(static_cast<size_t>(sizes.x) * sizes.y * sizes.z)#1"
+          "end": 65
         },
         {
-          "end": 70,
+          "symbol": "NK2AI::size_t AIPathNodePool::tileIndex(const int3 & tile) const#1",
           "start": 67,
-          "symbol": "NK2AI::size_t AIPathNodePool::tileIndex(const int3 & tile) const#1"
+          "end": 70
         },
         {
-          "end": 81,
+          "symbol": "NK2AI::AIPathNodePool::TileNodes & AIPathNodePool::getCurrentTile(const int3 & tile)#1",
           "start": 72,
-          "symbol": "NK2AI::AIPathNodePool::TileNodes & AIPathNodePool::getCurrentTile(const int3 & tile)#1"
+          "end": 81
         },
         {
-          "end": 95,
+          "symbol": "NK2AI::bool AIPathNodePool::beginGeneration()#1",
           "start": 83,
-          "symbol": "NK2AI::bool AIPathNodePool::beginGeneration()#1"
+          "end": 95
         },
         {
-          "end": 110,
+          "symbol": "NK2AI::AIPathNode * AIPathNodePool::allocate(const int3 & tile)#1",
           "start": 97,
-          "symbol": "NK2AI::AIPathNode * AIPathNodePool::allocate(const int3 & tile)#1"
+          "end": 110
         },
         {
-          "end": 117,
+          "symbol": "NK2AI::const AIPathNodePool::NodeList & AIPathNodePool::get(const int3 & tile) const#1",
           "start": 112,
-          "symbol": "NK2AI::const AIPathNodePool::NodeList & AIPathNodePool::get(const int3 & tile) const#1"
+          "end": 117
         },
         {
-          "end": 122,
+          "symbol": "NK2AI::uint64_t AIPathNodePool::nextStorageOrder(const int3 & tile, const size_t offset) const#1",
           "start": 119,
-          "symbol": "NK2AI::uint64_t AIPathNodePool::nextStorageOrder(const int3 & tile, const size_t offset) const#1"
+          "end": 122
         },
         {
-          "end": 143,
+          "symbol": "NK2AI::void AIPathNode::addSpecialAction(std::shared_ptr<const SpecialAction> action)#1",
           "start": 124,
-          "symbol": "NK2AI::void AIPathNode::addSpecialAction(std::shared_ptr<const SpecialAction> action)#1"
+          "end": 143
         },
         {
-          "end": 148,
+          "symbol": "NK2AI::int AINodeStorage::getBucketCount() const#1",
           "start": 145,
-          "symbol": "NK2AI::int AINodeStorage::getBucketCount() const#1"
+          "end": 148
         },
         {
-          "end": 153,
+          "symbol": "NK2AI::int AINodeStorage::getBucketSize() const#1",
           "start": 150,
-          "symbol": "NK2AI::int AINodeStorage::getBucketSize() const#1"
+          "end": 153
         },
         {
-          "end": 162,
+          "symbol": "NK2AI::AINodeStorage::AINodeStorage(Nullkiller * aiNk, const int3 & sizes) : sizes(sizes) , aiNk(aiNk) , nodes(sizes, aiNk->settings->getPathfinderBucketSize() * aiNk->settings->getPathfinderBucketsCount())#1",
           "start": 155,
-          "symbol": "NK2AI::AINodeStorage::AINodeStorage(Nullkiller * aiNk, const int3 & sizes) : sizes(sizes) , aiNk(aiNk) , nodes(sizes, aiNk->settings->getPathfinderBucketSize() * aiNk->settings->getPathfinderBucketsCount())#1"
+          "end": 162
         },
         {
-          "end": 182,
+          "symbol": "NK2AI::void AINodeStorage::initialize(const PathfinderOptions & options, const IGameInfoCallback & gameInfo)#1",
           "start": 166,
-          "symbol": "NK2AI::void AINodeStorage::initialize(const PathfinderOptions & options, const IGameInfoCallback & gameInfo)#1"
+          "end": 182
         },
         {
-          "end": 230,
+          "symbol": "NK2AI::EPathAccessibility AINodeStorage::getAccessibility( const int3 & pos, const EPathfindingLayer layer) const#1",
           "start": 184,
-          "symbol": "NK2AI::EPathAccessibility AINodeStorage::getAccessibility( const int3 & pos, const EPathfindingLayer layer) const#1"
+          "end": 230
         },
         {
-          "end": 242,
+          "symbol": "NK2AI::void AINodeStorage::clear()#1",
           "start": 232,
-          "symbol": "NK2AI::void AINodeStorage::clear()#1"
+          "end": 242
         },
         {
-          "end": 287,
+          "symbol": "NK2AI::std::optional<AIPathNode *> AINodeStorage::getOrCreateNode( const int3 & pos, const EPathfindingLayer layer, const ChainActor * actor, const DayFlags dayFlags)#1",
           "start": 244,
-          "symbol": "NK2AI::std::optional<AIPathNode *> AINodeStorage::getOrCreateNode( const int3 & pos, const EPathfindingLayer layer, const ChainActor * actor, const DayFlags dayFlags)#1"
+          "end": 287
         },
         {
-          "end": 343,
+          "symbol": "NK2AI::std::vector<CGPathNode *> AINodeStorage::getInitialNodes()#1",
           "start": 289,
-          "symbol": "NK2AI::std::vector<CGPathNode *> AINodeStorage::getInitialNodes()#1"
+          "end": 343
         },
         {
-          "end": 372,
+          "symbol": "NK2AI::void AINodeStorage::prepareDestination(CDestinationNodeInfo & destination, const PathNodeInfo & source)#1",
           "start": 345,
-          "symbol": "NK2AI::void AINodeStorage::prepareDestination(CDestinationNodeInfo & destination, const PathNodeInfo & source)#1"
+          "end": 372
         },
         {
-          "end": 471,
+          "symbol": "NK2AI::void AINodeStorage::commit(CDestinationNodeInfo & destination, const PathNodeInfo & source)#1",
           "start": 374,
-          "symbol": "NK2AI::void AINodeStorage::commit(CDestinationNodeInfo & destination, const PathNodeInfo & source)#1"
+          "end": 471
         },
         {
-          "end": 470,
+          "symbol": "NK2AI::AINodeStorage::commit(CDestinationNodeInfo & destination, const PathNodeInfo & source)::[&](AIPathNode * dstNode)#1",
           "start": 419,
-          "symbol": "NK2AI::AINodeStorage::commit(CDestinationNodeInfo & destination, const PathNodeInfo & source)::[&](AIPathNode * dstNode)#1"
+          "end": 470
         },
         {
-          "end": 447,
+          "symbol": "NK2AI::AINodeStorage::commit(CDestinationNodeInfo & destination, const PathNodeInfo & source)::(AIPathNode * dstNode)::[](const auto & pair) -> int#1",
           "start": 444,
-          "symbol": "NK2AI::AINodeStorage::commit(CDestinationNodeInfo & destination, const PathNodeInfo & source)::(AIPathNode * dstNode)::[](const auto & pair) -> int#1"
+          "end": 447
         },
         {
-          "end": 514,
+          "symbol": "NK2AI::void AINodeStorage::commit( AIPathNode * destination, const AIPathNode * source, EPathNodeAction action, int turn, int movementLeft, float cost, bool saveToCommitted)#1",
           "start": 473,
-          "symbol": "NK2AI::void AINodeStorage::commit( AIPathNode * destination, const AIPathNode * source, EPathNodeAction action, int turn, int movementLeft, float cost, bool saveToCommitted)#1"
+          "end": 514
         },
         {
-          "end": 581,
+          "symbol": "NK2AI::void AINodeStorage::calculateNeighbours( std::vector<CGPathNode *> & result, const PathNodeInfo & source, EPathfindingLayer layer, const PathfinderConfig * pathfinderConfig, const CPathfinderHelper * pathfinderHelper)#1",
           "start": 516,
-          "symbol": "NK2AI::void AINodeStorage::calculateNeighbours( std::vector<CGPathNode *> & result, const PathNodeInfo & source, EPathfindingLayer layer, const PathfinderConfig * pathfinderConfig, const CPathfinderHelper * pathfinderHelper)#1"
+          "end": 581
         },
         {
-          "end": 611,
+          "symbol": "NK2AI::bool AINodeStorage::increaseHeroChainTurnLimit()#1",
           "start": 585,
-          "symbol": "NK2AI::bool AINodeStorage::increaseHeroChainTurnLimit()#1"
+          "end": 611
         },
         {
-          "end": 607,
+          "symbol": "NK2AI::AINodeStorage::increaseHeroChainTurnLimit()::[&](const int3 & pos)#1",
           "start": 595,
-          "symbol": "NK2AI::AINodeStorage::increaseHeroChainTurnLimit()::[&](const int3 & pos)#1"
+          "end": 607
         },
         {
-          "end": 606,
+          "symbol": "NK2AI::AINodeStorage::increaseHeroChainTurnLimit()::(const int3 & pos)::[&](AIPathNode & node)#1",
           "start": 597,
-          "symbol": "NK2AI::AINodeStorage::increaseHeroChainTurnLimit()::(const int3 & pos)::[&](AIPathNode & node)#1"
+          "end": 606
         },
         {
-          "end": 637,
+          "symbol": "NK2AI::bool AINodeStorage::calculateHeroChainFinal()#1",
           "start": 613,
-          "symbol": "NK2AI::bool AINodeStorage::calculateHeroChainFinal()#1"
+          "end": 637
         },
         {
-          "end": 633,
+          "symbol": "NK2AI::AINodeStorage::calculateHeroChainFinal()::[&](const int3 & pos)#1",
           "start": 620,
-          "symbol": "NK2AI::AINodeStorage::calculateHeroChainFinal()::[&](const int3 & pos)#1"
+          "end": 633
         },
         {
-          "end": 632,
+          "symbol": "NK2AI::AINodeStorage::calculateHeroChainFinal()::(const int3 & pos)::[&](AIPathNode & node)#1",
           "start": 622,
-          "symbol": "NK2AI::AINodeStorage::calculateHeroChainFinal()::(const int3 & pos)::[&](AIPathNode & node)#1"
+          "end": 632
         },
         {
-          "end": 656,
+          "symbol": "NK2AI::HeroChainCalculationTask::HeroChainCalculationTask(AINodeStorage & storage, const std::vector<int3> & tiles, const uint64_t chainMask, const int heroChainTurn) : storage(storage), chainMask(chainMask), heroChainTurn(heroChainTurn), tiles(tiles)#1",
           "start": 651,
-          "symbol": "NK2AI::HeroChainCalculationTask::HeroChainCalculationTask(AINodeStorage & storage, const std::vector<int3> & tiles, const uint64_t chainMask, const int heroChainTurn) : storage(storage), chainMask(chainMask), heroChainTurn(heroChainTurn), tiles(tiles)#1"
+          "end": 656
         },
         {
-          "end": 696,
+          "symbol": "NK2AI::HeroChainCalculationTask::void execute(const tbb::blocked_range<size_t> & r)#1",
           "start": 658,
-          "symbol": "NK2AI::HeroChainCalculationTask::void execute(const tbb::blocked_range<size_t> & r)#1"
+          "end": 696
         },
         {
-          "end": 676,
+          "symbol": "NK2AI::HeroChainCalculationTask::execute(const tbb::blocked_range<size_t> & r)::[this](AIPathNode & node)#1",
           "start": 672,
-          "symbol": "NK2AI::HeroChainCalculationTask::execute(const tbb::blocked_range<size_t> & r)::[this](AIPathNode & node)#1"
+          "end": 676
         },
         {
-          "end": 719,
+          "symbol": "NK2AI::HeroChainCalculationTask::void flushResult(std::vector<CGPathNode *> & result)#1",
           "start": 716,
-          "symbol": "NK2AI::HeroChainCalculationTask::void flushResult(std::vector<CGPathNode *> & result)#1"
+          "end": 719
         },
         {
-          "end": 753,
+          "symbol": "NK2AI::bool AINodeStorage::calculateHeroChain()#1",
           "start": 722,
-          "symbol": "NK2AI::bool AINodeStorage::calculateHeroChain()#1"
+          "end": 753
         },
         {
-          "end": 745,
+          "symbol": "NK2AI::AINodeStorage::calculateHeroChain()::[&](const tbb::blocked_range<size_t> & chunkRange)#1",
           "start": 735,
-          "symbol": "NK2AI::AINodeStorage::calculateHeroChain()::[&](const tbb::blocked_range<size_t> & chunkRange)#1"
+          "end": 745
         },
         {
-          "end": 769,
+          "symbol": "NK2AI::bool AINodeStorage::selectFirstActor()#1",
           "start": 755,
-          "symbol": "NK2AI::bool AINodeStorage::selectFirstActor()#1"
+          "end": 769
         },
         {
-          "end": 763,
+          "symbol": "NK2AI::AINodeStorage::selectFirstActor()::[](std::shared_ptr<ChainActor> actor) -> uint64_t#1",
           "start": 760,
-          "symbol": "NK2AI::AINodeStorage::selectFirstActor()::[](std::shared_ptr<ChainActor> actor) -> uint64_t#1"
+          "end": 763
         },
         {
-          "end": 807,
+          "symbol": "NK2AI::bool AINodeStorage::selectNextActor()#1",
           "start": 771,
-          "symbol": "NK2AI::bool AINodeStorage::selectNextActor()#1"
+          "end": 807
         },
         {
-          "end": 776,
+          "symbol": "NK2AI::AINodeStorage::selectNextActor()::[&](std::shared_ptr<ChainActor> actor)-> bool#1",
           "start": 773,
-          "symbol": "NK2AI::AINodeStorage::selectNextActor()::[&](std::shared_ptr<ChainActor> actor)-> bool#1"
+          "end": 776
         },
         {
-          "end": 825,
+          "symbol": "NK2AI::uint64_t evaluateArmyLossValue(uint64_t armyValue, uint64_t danger, double fightingStrength)#1",
           "start": 809,
-          "symbol": "NK2AI::uint64_t evaluateArmyLossValue(uint64_t armyValue, uint64_t danger, double fightingStrength)#1"
+          "end": 825
         },
         {
-          "end": 830,
+          "symbol": "NK2AI::uint64_t AINodeStorage::evaluateArmyLoss(const CGHeroInstance * hero, uint64_t armyValue, uint64_t danger) const#1",
           "start": 827,
-          "symbol": "NK2AI::uint64_t AINodeStorage::evaluateArmyLoss(const CGHeroInstance * hero, uint64_t armyValue, uint64_t danger) const#1"
+          "end": 830
         },
         {
-          "end": 854,
+          "symbol": "NK2AI::void HeroChainCalculationTask::cleanupInefectiveChains(std::vector<ExchangeCandidate> & result) const#1",
           "start": 832,
-          "symbol": "NK2AI::void HeroChainCalculationTask::cleanupInefectiveChains(std::vector<ExchangeCandidate> & result) const#1"
+          "end": 854
         },
         {
-          "end": 853,
+          "symbol": "NK2AI::HeroChainCalculationTask::cleanupInefectiveChains(std::vector<ExchangeCandidate> & result) const::[&](const ExchangeCandidate & chainInfo) -> bool#1",
           "start": 834,
-          "symbol": "NK2AI::HeroChainCalculationTask::cleanupInefectiveChains(std::vector<ExchangeCandidate> & result) const::[&](const ExchangeCandidate & chainInfo) -> bool#1"
+          "end": 853
         },
         {
-          "end": 914,
+          "symbol": "NK2AI::void HeroChainCalculationTask::calculateHeroChain( AIPathNode * srcNode, const std::vector<AIPathNode *> & variants, std::vector<ExchangeCandidate> & result)#1",
           "start": 856,
-          "symbol": "NK2AI::void HeroChainCalculationTask::calculateHeroChain( AIPathNode * srcNode, const std::vector<AIPathNode *> & variants, std::vector<ExchangeCandidate> & result)#1"
+          "end": 914
         },
         {
-          "end": 973,
+          "symbol": "NK2AI::void HeroChainCalculationTask::calculateHeroChain( AIPathNode * carrier, AIPathNode * other, std::vector<ExchangeCandidate> & result)#1",
           "start": 916,
-          "symbol": "NK2AI::void HeroChainCalculationTask::calculateHeroChain( AIPathNode * carrier, AIPathNode * other, std::vector<ExchangeCandidate> & result)#1"
+          "end": 973
         },
         {
-          "end": 1070,
+          "symbol": "NK2AI::void HeroChainCalculationTask::addHeroChain(const std::vector<ExchangeCandidate> & result)#1",
           "start": 975,
-          "symbol": "NK2AI::void HeroChainCalculationTask::addHeroChain(const std::vector<ExchangeCandidate> & result)#1"
+          "end": 1070
         },
         {
-          "end": 1111,
+          "symbol": "NK2AI::ExchangeCandidate HeroChainCalculationTask::calculateExchange( ChainActor * exchangeActor, AIPathNode * carrierParentNode, AIPathNode * otherParentNode) const#1",
           "start": 1072,
-          "symbol": "NK2AI::ExchangeCandidate HeroChainCalculationTask::calculateExchange( ChainActor * exchangeActor, AIPathNode * carrierParentNode, AIPathNode * otherParentNode) const#1"
+          "end": 1111
         },
         {
-          "end": 1124,
+          "symbol": "NK2AI::const std::set<const CGHeroInstance *> AINodeStorage::getAllHeroes() const#1",
           "start": 1113,
-          "symbol": "NK2AI::const std::set<const CGHeroInstance *> AINodeStorage::getAllHeroes() const#1"
+          "end": 1124
         },
         {
-          "end": 1142,
+          "symbol": "NK2AI::bool AINodeStorage::isDistanceLimitReached(const PathNodeInfo & source, CDestinationNodeInfo & destination) const#1",
           "start": 1126,
-          "symbol": "NK2AI::bool AINodeStorage::isDistanceLimitReached(const PathNodeInfo & source, CDestinationNodeInfo & destination) const#1"
+          "end": 1142
         },
         {
-          "end": 1170,
+          "symbol": "NK2AI::void AINodeStorage::setHeroes(HeroMap<HeroRole> heroes)#1",
           "start": 1144,
-          "symbol": "NK2AI::void AINodeStorage::setHeroes(HeroMap<HeroRole> heroes)#1"
+          "end": 1170
         },
         {
-          "end": 1223,
+          "symbol": "NK2AI::void AINodeStorage::setTownsAndDwellings( const std::vector<const CGTownInstance *> & towns, const std::set<const CGObjectInstance *> & visitableObjs)#1",
           "start": 1172,
-          "symbol": "NK2AI::void AINodeStorage::setTownsAndDwellings( const std::vector<const CGTownInstance *> & towns, const std::set<const CGObjectInstance *> & visitableObjs)#1"
+          "end": 1223
         },
         {
-          "end": 1239,
+          "symbol": "NK2AI::std::vector<CGPathNode *> AINodeStorage::calculateTeleportations( const PathNodeInfo & source, const PathfinderConfig * pathfinderConfig, const CPathfinderHelper * pathfinderHelper)#1",
           "start": 1225,
-          "symbol": "NK2AI::std::vector<CGPathNode *> AINodeStorage::calculateTeleportations( const PathNodeInfo & source, const PathfinderConfig * pathfinderConfig, const CPathfinderHelper * pathfinderHelper)#1"
+          "end": 1239
         },
         {
-          "end": 1245,
+          "symbol": "NK2AI::bool AINodeStorage::isObjectTeleportation(const CGPathNode * destination) const#1",
           "start": 1241,
-          "symbol": "NK2AI::bool AINodeStorage::isObjectTeleportation(const CGPathNode * destination) const#1"
+          "end": 1245
         },
         {
-          "end": 1322,
+          "symbol": "NK2AI::void AINodeStorage::calculateObjectTeleportations( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode)#1",
           "start": 1247,
-          "symbol": "NK2AI::void AINodeStorage::calculateObjectTeleportations( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode)#1"
+          "end": 1321
         },
         {
-          "end": 1278,
-          "start": 1275,
-          "symbol": "NK2AI::AINodeStorage::calculateObjectTeleportations( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode)::[&](const CGTownInstance * town)#1"
+          "symbol": "NK2AI::AINodeStorage::calculateObjectTeleportations( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode)::[&](const CGTownInstance * town)#1",
+          "start": 1274,
+          "end": 1277
         },
         {
-          "end": 1335,
-          "start": 1324,
-          "symbol": "NK2AI::bool AINodeStorage::canCalculateDimensionDoorTeleportations( const PathNodeInfo & source, const PathfinderConfig * pathfinderConfig, const AIPathNode * srcNode) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::canCalculateDimensionDoorTeleportations( const PathNodeInfo & source, const PathfinderConfig * pathfinderConfig, const AIPathNode * srcNode) const#1",
+          "start": 1323,
+          "end": 1334
         },
         {
-          "end": 1354,
-          "start": 1337,
-          "symbol": "NK2AI::void AINodeStorage::calculateDimensionDoorTeleportations( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode)#1"
+          "symbol": "NK2AI::void AINodeStorage::calculateDimensionDoorTeleportations( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode)#1",
+          "start": 1336,
+          "end": 1353
         },
         {
-          "end": 1381,
-          "start": 1356,
-          "symbol": "NK2AI::const std::vector<AINodeStorage::DimensionDoorCapability> & AINodeStorage::getDimensionDoorCapabilities( const CGHeroInstance * hero)#1"
+          "symbol": "NK2AI::const std::vector<AINodeStorage::DimensionDoorCapability> & AINodeStorage::getDimensionDoorCapabilities( const CGHeroInstance * hero)#1",
+          "start": 1355,
+          "end": 1380
         },
         {
-          "end": 1378,
-          "start": 1365,
-          "symbol": "NK2AI::& AINodeStorage::getDimensionDoorCapabilities( const CGHeroInstance * hero)::[&](const CSpell * spell, const auto & mechanics, const DimensionDoorEffect * effect)#1"
+          "symbol": "NK2AI::& AINodeStorage::getDimensionDoorCapabilities( const CGHeroInstance * hero)::[&](const CSpell * spell, const auto & mechanics, const DimensionDoorEffect * effect)#1",
+          "start": 1364,
+          "end": 1377
         },
         {
-          "end": 1432,
-          "start": 1383,
-          "symbol": "NK2AI::std::optional<AINodeStorage::DimensionDoorSpellPlan> AINodeStorage::getDimensionDoorSpellPlan( const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode, const CGHeroInstance * hero, const DimensionDoorCapability & capability) const#1"
+          "symbol": "NK2AI::std::optional<AINodeStorage::DimensionDoorSpellPlan> AINodeStorage::getDimensionDoorSpellPlan( const PathNodeInfo & source, const CPathfinderHelper * pathfinderHelper, const AIPathNode * srcNode, const CGHeroInstance * hero, const DimensionDoorCapability & capability) const#1",
+          "start": 1382,
+          "end": 1431
         },
         {
-          "end": 1464,
-          "start": 1434,
-          "symbol": "NK2AI::void AINodeStorage::calculateDimensionDoorTeleportationsForSpell( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const AIPathNode * srcNode, const DimensionDoorSpellPlan & plan)#1"
+          "symbol": "NK2AI::void AINodeStorage::calculateDimensionDoorTeleportationsForSpell( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const AIPathNode * srcNode, const DimensionDoorSpellPlan & plan)#1",
+          "start": 1433,
+          "end": 1463
         },
         {
-          "end": 1474,
-          "start": 1466,
-          "symbol": "NK2AI::bool AINodeStorage::isDimensionDoorDestinationValid( const PathNodeInfo & source, const CGHeroInstance * hero, const int3 & destination, const DimensionDoorSpellPlan & plan) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::isDimensionDoorDestinationValid( const PathNodeInfo & source, const CGHeroInstance * hero, const int3 & destination, const DimensionDoorSpellPlan & plan) const#1",
+          "start": 1465,
+          "end": 1473
         },
         {
-          "end": 1506,
-          "start": 1476,
-          "symbol": "NK2AI::AINodeStorage::DimensionDoorLandingInfo AINodeStorage::getDimensionDoorLandingInfo( const AIPathNode * srcNode, const CGHeroInstance * hero, const int3 & destination) const#1"
+          "symbol": "NK2AI::AINodeStorage::DimensionDoorLandingInfo AINodeStorage::getDimensionDoorLandingInfo( const AIPathNode * srcNode, const CGHeroInstance * hero, const int3 & destination) const#1",
+          "start": 1475,
+          "end": 1505
         },
         {
-          "end": 1555,
-          "start": 1508,
-          "symbol": "NK2AI::void AINodeStorage::addDimensionDoorTeleportation( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const AIPathNode * srcNode, const int3 & destination, const DimensionDoorSpellPlan & plan, const DimensionDoorLandingInfo & landing)#1"
+          "symbol": "NK2AI::void AINodeStorage::addDimensionDoorTeleportation( std::vector<CGPathNode *> & neighbours, const PathNodeInfo & source, const AIPathNode * srcNode, const int3 & destination, const DimensionDoorSpellPlan & plan, const DimensionDoorLandingInfo & landing)#1",
+          "start": 1507,
+          "end": 1554
         },
         {
-          "end": 1584,
-          "start": 1571,
-          "symbol": "NK2AI::TownPortalFinder::TownPortalFinder(const ChainActor * actor, const std::vector<CGPathNode *> & initialNodes, const std::vector<const CGTownInstance *> & targetTowns, AINodeStorage * nodeStorage, SpellID spellID) : initialNodes(initialNodes) , actor(actor) , hero(actor->hero) , targetTowns(targetTowns) , nodeStorage(nodeStorage) , townPortal(spellID.toSpell()) , spellID(spellID) , usesSharedDailyOpportunity(newHorizonsMagic::isAdventureSpell(hero->getMagicRules(), spellID))#1"
+          "symbol": "NK2AI::TownPortalFinder::TownPortalFinder(const ChainActor * actor, const std::vector<CGPathNode *> & initialNodes, const std::vector<const CGTownInstance *> & targetTowns, AINodeStorage * nodeStorage, SpellID spellID) : initialNodes(initialNodes) , actor(actor) , hero(actor->hero) , targetTowns(targetTowns) , nodeStorage(nodeStorage) , townPortal(spellID.toSpell()) , spellID(spellID) , usesSharedDailyOpportunity(newHorizonsMagic::isAdventureSpell(hero->getMagicRules(), spellID))#1",
+          "start": 1570,
+          "end": 1583
         },
         {
-          "end": 1589,
-          "start": 1586,
-          "symbol": "NK2AI::TownPortalFinder::bool actorCanCastTownPortal()#1"
+          "symbol": "NK2AI::TownPortalFinder::bool actorCanCastTownPortal()#1",
+          "start": 1585,
+          "end": 1588
         },
         {
-          "end": 1620,
-          "start": 1591,
-          "symbol": "NK2AI::TownPortalFinder::CGPathNode * getBestInitialNodeForTownPortal(const CGTownInstance * targetTown)#1"
+          "symbol": "NK2AI::TownPortalFinder::CGPathNode * getBestInitialNodeForTownPortal(const CGTownInstance * targetTown)#1",
+          "start": 1590,
+          "end": 1619
         },
         {
-          "end": 1672,
-          "start": 1622,
-          "symbol": "NK2AI::TownPortalFinder::std::optional<AIPathNode *> createTownPortalNode(const CGTownInstance * targetTown)#1"
+          "symbol": "NK2AI::TownPortalFinder::std::optional<AIPathNode *> createTownPortalNode(const CGTownInstance * targetTown)#1",
+          "start": 1621,
+          "end": 1671
         },
         {
-          "end": 1748,
-          "start": 1675,
-          "symbol": "NK2AI::void AINodeStorage::calculateTownPortal( const ChainActor * actor, const HeroMap<int> & maskMap, const std::vector<CGPathNode *> & initialNodes, TVector & output)#1"
+          "symbol": "NK2AI::void AINodeStorage::calculateTownPortal( const ChainActor * actor, const HeroMap<int> & maskMap, const std::vector<CGPathNode *> & initialNodes, TVector & output)#1",
+          "start": 1674,
+          "end": 1747
         },
         {
-          "end": 1687,
-          "start": 1684,
-          "symbol": "NK2AI::AINodeStorage::calculateTownPortal( const ChainActor * actor, const HeroMap<int> & maskMap, const std::vector<CGPathNode *> & initialNodes, TVector & output)::[&](const CGTownInstance * t) -> bool#1"
+          "symbol": "NK2AI::AINodeStorage::calculateTownPortal( const ChainActor * actor, const HeroMap<int> & maskMap, const std::vector<CGPathNode *> & initialNodes, TVector & output)::[&](const CGTownInstance * t) -> bool#1",
+          "start": 1683,
+          "end": 1686
         },
         {
-          "end": 1798,
-          "start": 1750,
-          "symbol": "NK2AI::void AINodeStorage::calculateTownPortalTeleportations(std::vector<CGPathNode *> & initialNodes)#1"
+          "symbol": "NK2AI::void AINodeStorage::calculateTownPortalTeleportations(std::vector<CGPathNode *> & initialNodes)#1",
+          "start": 1749,
+          "end": 1797
         },
         {
-          "end": 1786,
-          "start": 1780,
-          "symbol": "NK2AI::AINodeStorage::calculateTownPortalTeleportations(std::vector<CGPathNode *> & initialNodes)::[&](const tbb::blocked_range<size_t> & r)#1"
+          "symbol": "NK2AI::AINodeStorage::calculateTownPortalTeleportations(std::vector<CGPathNode *> & initialNodes)::[&](const tbb::blocked_range<size_t> & r)#1",
+          "start": 1779,
+          "end": 1785
         },
         {
-          "end": 1805,
-          "start": 1800,
-          "symbol": "NK2AI::bool AINodeStorage::hasBetterChain(const PathNodeInfo & source, CDestinationNodeInfo & destination) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::hasBetterChain(const PathNodeInfo & source, CDestinationNodeInfo & destination) const#1",
+          "start": 1799,
+          "end": 1804
         },
         {
-          "end": 1818,
-          "start": 1807,
-          "symbol": "NK2AI::bool AINodeStorage::hasBetterChain( const CGPathNode * source, const AIPathNode & candidateNode) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::hasBetterChain( const CGPathNode * source, const AIPathNode & candidateNode) const#1",
+          "start": 1806,
+          "end": 1817
         },
         {
-          "end": 1817,
-          "start": 1814,
-          "symbol": "NK2AI::AINodeStorage::hasBetterChain( const CGPathNode * source, const AIPathNode & candidateNode) const::[this, &source, candidateNode](const AIPathNode & node) -> bool#1"
+          "symbol": "NK2AI::AINodeStorage::hasBetterChain( const CGPathNode * source, const AIPathNode & candidateNode) const::[this, &source, candidateNode](const AIPathNode & node) -> bool#1",
+          "start": 1813,
+          "end": 1816
         },
         {
-          "end": 1833,
-          "start": 1820,
-          "symbol": "NK2AI::bool AINodeStorage::hasBetterChain( const CGPathNode * source, const AIPathNode & candidateNode, const NodeRange & nodes) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::hasBetterChain( const CGPathNode * source, const AIPathNode & candidateNode, const NodeRange & nodes) const#1",
+          "start": 1819,
+          "end": 1832
         },
         {
-          "end": 1923,
-          "start": 1835,
-          "symbol": "NK2AI::bool AINodeStorage::isOtherChainBetter( const CGPathNode * source, const AIPathNode & candidateNode, const AIPathNode & other) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::isOtherChainBetter( const CGPathNode * source, const AIPathNode & candidateNode, const AIPathNode & other) const#1",
+          "start": 1834,
+          "end": 1922
         },
         {
-          "end": 1941,
-          "start": 1925,
-          "symbol": "NK2AI::bool AINodeStorage::isTileAccessible(const HeroPtr & heroPtr, const int3 & pos, const EPathfindingLayer layer) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::isTileAccessible(const HeroPtr & heroPtr, const int3 & pos, const EPathfindingLayer layer) const#1",
+          "start": 1924,
+          "end": 1940
         },
         {
-          "end": 1949,
-          "start": 1943,
-          "symbol": "NK2AI::bool AINodeStorage::hasCurrentNodes(const int3 & pos) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::hasCurrentNodes(const int3 & pos) const#1",
+          "start": 1942,
+          "end": 1948
         },
         {
-          "end": 1963,
-          "start": 1951,
-          "symbol": "NK2AI::void AINodeStorage::calculateChainInfo(std::vector<AIPath> & paths, const int3 & pos, const bool isOnLand) const#1"
+          "symbol": "NK2AI::void AINodeStorage::calculateChainInfo(std::vector<AIPath> & paths, const int3 & pos, const bool isOnLand) const#1",
+          "start": 1950,
+          "end": 1962
         },
         {
-          "end": 2008,
-          "start": 1965,
-          "symbol": "NK2AI::void AINodeStorage::calculatePathSummaries( std::vector<AIPathSummary> & summaries, const int3 & pos, const bool isOnLand) const#1"
+          "symbol": "NK2AI::void AINodeStorage::calculatePathSummaries( std::vector<AIPathSummary> & summaries, const int3 & pos, const bool isOnLand) const#1",
+          "start": 1964,
+          "end": 2007
         },
         {
-          "end": 2021,
-          "start": 2010,
-          "symbol": "NK2AI::bool AINodeStorage::calculatePathInfo(AIPath & path, const AIPathSummary & summary) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::calculatePathInfo(AIPath & path, const AIPathSummary & summary) const#1",
+          "start": 2009,
+          "end": 2020
         },
         {
-          "end": 2095,
-          "start": 2023,
-          "symbol": "NK2AI::bool AINodeStorage::calculatePathInfo(AIPath & path, const AIPathNode * node) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::calculatePathInfo(AIPath & path, const AIPathNode * node) const#1",
+          "start": 2022,
+          "end": 2094
         },
         {
-          "end": 2232,
-          "start": 2097,
-          "symbol": "NK2AI::bool AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const#1"
+          "symbol": "NK2AI::bool AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const#1",
+          "start": 2096,
+          "end": 2231
         },
         {
-          "end": 2123,
-          "start": 2106,
-          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::[](const AIPathNode * exchangeNode, const AIPathNode * predecessor) -> std::optional<ExchangeMaskTransition>#1"
+          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::[](const AIPathNode * exchangeNode, const AIPathNode * predecessor) -> std::optional<ExchangeMaskTransition>#1",
+          "start": 2105,
+          "end": 2122
         },
         {
-          "end": 2229,
-          "start": 2125,
-          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::[this, &getVerifiedExchangeTransition](auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool#1"
+          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::[this, &getVerifiedExchangeTransition](auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool#1",
+          "start": 2124,
+          "end": 2228
         },
         {
-          "end": 2190,
-          "start": 2135,
-          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::(auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool::[this, spineRoot, &currentMasks, &expectedTransition]( const AIPathNode * node, AIPath & pathToAppend, int parent, RealMoveMasksByHero & masks) -> std::optional<int>#1"
+          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::(auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool::[this, spineRoot, &currentMasks, &expectedTransition]( const AIPathNode * node, AIPath & pathToAppend, int parent, RealMoveMasksByHero & masks) -> std::optional<int>#1",
+          "start": 2134,
+          "end": 2189
         },
         {
-          "end": 2180,
-          "start": 2177,
-          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::(auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool::( const AIPathNode * node, AIPath & pathToAppend, int parent, RealMoveMasksByHero & masks) -> std::optional<int>::[spineRoot, nodeMask](const RealMoveMaskCommitment & commitment)#1"
+          "symbol": "NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::(auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool::( const AIPathNode * node, AIPath & pathToAppend, int parent, RealMoveMasksByHero & masks) -> std::optional<int>::[spineRoot, nodeMask](const RealMoveMaskCommitment & commitment)#1",
+          "start": 2176,
+          "end": 2179
         },
         {
-          "end": 2237,
-          "start": 2234,
-          "symbol": "NK2AI::AIPath::AIPath() : nodes({})#1"
+          "symbol": "NK2AI::AIPath::AIPath() : nodes({})#1",
+          "start": 2233,
+          "end": 2236
         },
         {
-          "end": 2248,
-          "start": 2239,
-          "symbol": "NK2AI::std::shared_ptr<const SpecialAction> AIPath::getFirstBlockedAction() const#1"
+          "symbol": "NK2AI::std::shared_ptr<const SpecialAction> AIPath::getFirstBlockedAction() const#1",
+          "start": 2238,
+          "end": 2247
         },
         {
-          "end": 2258,
-          "start": 2250,
-          "symbol": "NK2AI::int3 AIPath::firstTileToGet() const#1"
+          "symbol": "NK2AI::int3 AIPath::firstTileToGet() const#1",
+          "start": 2249,
+          "end": 2257
         },
         {
-          "end": 2268,
-          "start": 2260,
-          "symbol": "NK2AI::int3 AIPath::targetTile() const#1"
+          "symbol": "NK2AI::int3 AIPath::targetTile() const#1",
+          "start": 2259,
+          "end": 2267
         },
         {
-          "end": 2273,
-          "start": 2270,
-          "symbol": "NK2AI::const AIPathNodeInfo & AIPath::firstNode() const#1"
+          "symbol": "NK2AI::const AIPathNodeInfo & AIPath::firstNode() const#1",
+          "start": 2269,
+          "end": 2272
         },
         {
-          "end": 2292,
-          "start": 2275,
-          "symbol": "NK2AI::const AIPathNodeInfo & AIPath::targetNode() const#1"
+          "symbol": "NK2AI::const AIPathNodeInfo & AIPath::targetNode() const#1",
+          "start": 2274,
+          "end": 2291
         },
         {
-          "end": 2300,
-          "start": 2294,
-          "symbol": "NK2AI::uint64_t AIPath::getPathDanger() const#1"
+          "symbol": "NK2AI::uint64_t AIPath::getPathDanger() const#1",
+          "start": 2293,
+          "end": 2299
         },
         {
-          "end": 2308,
-          "start": 2302,
-          "symbol": "NK2AI::float AIPath::movementCost() const#1"
+          "symbol": "NK2AI::float AIPath::movementCost() const#1",
+          "start": 2301,
+          "end": 2307
         },
         {
-          "end": 2316,
-          "start": 2310,
-          "symbol": "NK2AI::uint8_t AIPath::turn() const#1"
+          "symbol": "NK2AI::uint8_t AIPath::turn() const#1",
+          "start": 2309,
+          "end": 2315
         },
         {
-          "end": 2322,
-          "start": 2318,
-          "symbol": "NK2AI::uint64_t AIPath::getHeroStrength() const#1"
+          "symbol": "NK2AI::uint64_t AIPath::getHeroStrength() const#1",
+          "start": 2317,
+          "end": 2321
         },
         {
-          "end": 2330,
-          "start": 2324,
-          "symbol": "NK2AI::uint64_t AIPath::getTotalDanger() const#1"
+          "symbol": "NK2AI::uint64_t AIPath::getTotalDanger() const#1",
+          "start": 2323,
+          "end": 2329
         },
         {
-          "end": 2344,
-          "start": 2332,
-          "symbol": "NK2AI::bool AIPath::containsHero(const CGHeroInstance * hero) const#1"
+          "symbol": "NK2AI::bool AIPath::containsHero(const CGHeroInstance * hero) const#1",
+          "start": 2331,
+          "end": 2343
         },
         {
-          "end": 2349,
-          "start": 2346,
-          "symbol": "NK2AI::uint64_t AIPath::getTotalArmyLoss() const#1"
+          "symbol": "NK2AI::uint64_t AIPath::getTotalArmyLoss() const#1",
+          "start": 2345,
+          "end": 2348
         },
         {
-          "end": 2360,
-          "start": 2351,
-          "symbol": "NK2AI::std::string AIPath::toString() const#1"
+          "symbol": "NK2AI::std::string AIPath::toString() const#1",
+          "start": 2350,
+          "end": 2359
         }
       ],
-      "rationale": "Complete exact 2354-line source inventory: same 102 body-bearing callables, symbols and order as the prior complete inventory. Only calculateObjectTeleportations changes (two-line null-checked Castle Gate roster read replaces a three-line dereference); spans after line 1257 shift up by one. Source coverage only.",
-      "review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "review_status": "REVIEWED_EXACT_SOURCE_ONLY",
-      "sha256": "f13d8ddab8e3a37216e29950a8c5a136636fee8708a52221ccb238e8b37a01d2",
-      "previous_review": "CLAUDE-AI0931-CRASH6"
+      "rationale": "Complete 102-callable parser inventory after the change. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "7a496618f94a8e957c68a152b6c40914eaf9f5155030e6af153c0d8bb07ee359",
+      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127"
     },
     "CI/NSIS.template.in": {
       "functions": [
@@ -20296,11 +20296,11 @@
       },
       "deferral": "Before substantive gateway growth, extract the touched object-specific purchase/interaction stage, passing callback, hero, destination and authoritative quote. Preserve visible-state checks, native command order, actual buyer and once-only reservations.\n\nBefore any further gateway or turn-error growth, extract the turn-completion/error boundary into the existing turn-execution owner with explicit callback, player and interruption/termination outcome. Retain the shared read lease during state reads and turn completion/recovery. Release and reacquire it only through the synchronous request wait guard. Preserve no endTurn on planner cancellation/termination, original authoritative command order and at-most-once fallback; characterize normal, thrown-error and shutdown routes before extraction. Retain all prior purchase/interaction extraction obligations. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 2203,
+      "lines": 2200,
       "owner": "ai_engineer",
-      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "rationale": "2204 to 2203 physical lines. The pre-planning steward call moved behind administerTownsBeforePlanning in EstatesAdministration, which also runs the Elemental Nexus focus; makeTurn and the file shrink by one line.",
-      "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "rationale": "2203 to 2200 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "review_history": [
         {
           "deferral": "AI engineer owns extraction of current-node special-action dispatch/current-day execution boundary into a focused executor before any further affected-area growth. Preserve parent dependencies, composite and DimensionDoor stale recovery, current-day approaches, exact request/wait/ack ordering, exceptions and captured historical behavior; characterize them with focused native tests. Gateway file remains capped at2861 until shrinking extraction.",
@@ -20349,9 +20349,9 @@
           "unit": "AI/Nullkiller2/AIGateway.cpp"
         }
       ],
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "3652730034e4d67a84c909cbb533788fc1dd42d913c0ed99a3e49c59be4a15dc",
+      "sha256": "a5a5841f2f75c02ac01e90f4a6150e7721e961131ad38432b33f305b5237c7a6",
       "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard.",
       "governor_predecessor": {
         "kind": "exception",
@@ -20370,6 +20370,12 @@
         "sha256": "66ed026f4f453d2c68bc4723da4d3c89a23757d279401b2040aaaf0f8bb438d8",
         "kind": "exception",
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V2"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2203,
+        "sha256": "3652730034e4d67a84c909cbb533788fc1dd42d913c0ed99a3e49c59be4a15dc",
+        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
       }
     },
     "AI/Nullkiller2/AIGateway.cpp::NK2AI::AIGateway::pickBestArtifacts(const std::shared_ptr<CCallback> & cc, const CGHeroInstance * h, const CGHeroInstance * other)::[cc](const CGHeroInstance * h, const CGHeroInstance * otherh, bool giveStuffToFirstHero) -> void#1": {
@@ -20405,14 +20411,20 @@
     "AI/Nullkiller2/AIGateway.cpp::NK2AI::void AIGateway::performObjectInteraction(const CGObjectInstance * obj, HeroPtr heroPtr)#1": {
       "deferral": "Before next substantive Adventure purchase expansion, extract town-unlock routing with explicit current town, visitor, resources, request callback and reservation output; retain visiting-owner-only price, sequential affordability, turn/ownership and command validation.",
       "kind": "exception",
-      "lines": 123,
+      "lines": 120,
       "owner": "ai_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "Exact 123 to 123-line scope. Adventure decision and progression routing uses validated captures and the current authored acquisition policy. Preserve visible callbacks, exact legal inputs, RNG and existing search/valuation ordering.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "5e358e46d0610058d247be697185210eca6e2cca52db02953487ef8abe548db8"
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "123 to 120 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "50a038bae5210dc8004c8754a67d43cab6f16c4ca2dbb3fe2243038a0d4c34b0",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 123,
+        "sha256": "5e358e46d0610058d247be697185210eca6e2cca52db02953487ef8abe548db8",
+        "review": "IR-NH092-ORG-3E82D142-20261116"
+      }
     },
     "AI/Nullkiller2/AIGateway.cpp::NK2AI::void AIGateway::pickBestArtifacts(const std::shared_ptr<CCallback> & cc, const CGHeroInstance * h, const CGHeroInstance * other)#1": {
       "kind": "legacy",
@@ -20849,20 +20861,26 @@
       "deferral": "Before further purchase-loop branching, extract a candidate purchase/result-value step. Preserve portal selection, resource conservation and technical count bounds. Prior stricter obligations remain in inherited_deferral, where present. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "inherited_deferral": "Keep deterministic eligibility, affordability and discounts in their shared owners; AI owns candidate policy and utility. Before further substantive growth, extract the next touched object-specific quote/command stage preserving actual buyer, current resources, iteration/command order, visibility, exactly-once reservation and source/RNG purity. Existing above-ceiling command/dispatcher debt must continue shrinking.",
       "kind": "exception",
-      "lines": 147,
+      "lines": 136,
       "owner": "ai_engineer",
-      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
-      "rationale": "Hard Leadership recruits exactly the amount the server planner admits through hardLeadership::admissibleRecruitment; the rule itself lives in lib/entities/hero/HardLeadershipAdmission.",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
+      "rationale": "147 to 136 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "review_category": "independently-reviewed-shrinking-extraction",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "e2826de07411bb836ca546375fb92355182ac0fdb578352e4db9bfa97e59da0f",
+      "sha256": "e9e41cb48494432027531de933ea5ac6fc3ea250497a431b346724f42755cf8b",
       "publication_predecessor": {
         "lines": 140,
         "sha256": "bf1dff16ee0fc3c90f717df87a7abc3a0c45c21c8c662ffe6d6b3c4b6161d315",
         "kind": "exception",
         "review": "IR-LEADERSHIP-1159-INDEPENDENT-20261113-V1-UNITS"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 147,
+        "sha256": "e2826de07411bb836ca546375fb92355182ac0fdb578352e4db9bfa97e59da0f",
+        "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
       }
     },
     "AI/Nullkiller2/Goals/ExecuteHeroChain.cpp::NK2AI::void ExecuteHeroChain::accept(AIGateway * aiGw)#1": {
@@ -20923,14 +20941,20 @@
     "AI/Nullkiller2/Pathfinding/AINodeStorage.cpp": {
       "deferral": "AI engineer: extract TownPortalFinder and calculateTownPortal/calculateTownPortalTeleportations into one cohesive Town Portal path-generation component before further expansion in this area. Preserve actor/node ordering, initial-node input/output, callback full-roster capability, nearest/tie/occupied-town and movement/mana semantics; verify denied/own/allied forecasts and exact world/RNG preservation. The next structural change must reduce AINodeStorage; this six-line exception gives no unrelated regrowth credit.",
       "kind": "exception",
-      "lines": 2362,
+      "lines": 2361,
       "owner": "ai_engineer",
-      "rationale": "Exact successor for march fatigue (0.94.0-beta.5, rebased onto Warcasting and the Academy specialties): call-site hooks only (record the march after movement packets, the receiver limit after garrison operations, the exchange warning around existing transfer requests, the creature-card line, the AI exchange movement and actor budgets); the rule itself lives in the focused NewHorizonsMarchLeft, MarchLeftLimits, MarchLeftWarning, MarchLeftIndicator and MarchLeftTransfer units. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-DAYS-MARCH-B5-20261127",
-      "review_scope": "exact-source-only-cohesive-native-export-extraction-shrinking-ratchet",
-      "review_status": "REVIEWED_EXACT_SOURCE_ONLY",
-      "sha256": "f13d8ddab8e3a37216e29950a8c5a136636fee8708a52221ccb238e8b37a01d2",
-      "previous_review": "CLAUDE-AI0931-CRASH6"
+      "rationale": "2362 to 2361 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "7a496618f94a8e957c68a152b6c40914eaf9f5155030e6af153c0d8bb07ee359",
+      "previous_review": "CLAUDE-DAYS-MARCH-B5-20261127",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2362,
+        "sha256": "f13d8ddab8e3a37216e29950a8c5a136636fee8708a52221ccb238e8b37a01d2",
+        "review": "CLAUDE-DAYS-MARCH-B5-20261127"
+      }
     },
     "AI/Nullkiller2/Pathfinding/AINodeStorage.cpp::NK2AI::AINodeStorage::tryReconstructChainInfo(const AIPathNode * node, AIPath & path, int & parentIndex, RealMoveMasksByHero & realMoveMasks) const::[this, &getVerifiedExchangeTransition](auto && self, const AIPathNode * spineRoot, AIPath & candidatePath, int & candidateParentIndex, RealMoveMasksByHero & candidateMasks) -> bool#1": {
       "kind": "legacy",
@@ -21168,12 +21192,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 872,
-      "sha256": "6b6ef9a372ad13179982f17da834b5afebc943c80b1e68e225bf6f66f9ce6dfb",
+      "lines": 871,
+      "sha256": "edf59a2d997515cb40cdfb7a3101f01609d804b0d6a35e273b5662656c85569c",
       "kind": "exception",
-      "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
-      "rationale": "870 to 872 physical lines. Registers the Elemental Nexus chooser window source and header.",
-      "previous_review": "IR-SECRET-TUNNEL-20261207",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "rationale": "872 to 871 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -21204,9 +21228,9 @@
       "owner": "gameplay_engineer",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 861,
-        "sha256": "d955e38696226828925fdd0a52212b8fbccd459b427dd9d152e8421a1ad153fc",
-        "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
+        "lines": 872,
+        "sha256": "6b6ef9a372ad13179982f17da834b5afebc943c80b1e68e225bf6f66f9ce6dfb",
+        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
       },
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -21226,15 +21250,15 @@
       "deferral": "UI developer owns extraction of ranged creature pose and chained projectile presentation before further substantive growth; preserve ordinary animation stages, projectile lifetime and native rendered chain transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Owner: engine_engineer with ui_developer. Extract a focused read-only BattleAttack-to-StackAttackInfo receipt-forwarding adapter, preserving absent optional defaults, exact actor/target/flag values and client-before-apply lifecycle. Require ordinary/null and typed receipt characterization plus actual attack/restart cleanup transitions before further substantive expansion. Additionally owner: engine_engineer with ui_developer. Before substantive activation growth, characterize and extract focused activation dispatch with explicit registered battle callback, allied AI handoff and human-window ownership. Preserve synchronous/detached initiation and teardown ordering; require exactly one fallback submission with no subsequent UI access for missing-window integration, ordinary/AI/finished branches, and guarded restart/menu/new-scenario cleanup transitions. All inherited deferrals remain in force; this +1 is not a reduction. Preserve all inherited receipt/activation dispatch deferrals. Before substantive dialog-flow expansion, extract cohesive info-dialog construction/queue routing with exact pending-dialog and nested-window closure characterization; this two-line substitution grants no further growth. Exact bounded declaration/include/UI removal only; no new rule responsibilities. Preserve prior UI extraction duties before future substantive affected growth. Engine engineer with UI developer: before further substantive attack-presentation growth, extract cohesive physical packet-to-receipt/completion delivery with explicit admitted receiver and BattleID inputs. Preserve primary/additional/spectator routing, both pre-state callbacks, retained battle owner, existing wait unlock/relock, spell per-recipient batching and restart/shutdown. Characterize lucky/unlucky/death-blow melee/ranged then retaliation and multi-recipient projectile/chain before growth.\nBefore the next substantive attack presentation change, extract native attack receipt-to-display descriptor construction into a focused presentation helper; preserve order and all current animation flags. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\nUI developer owns extraction of ranged creature pose and chained projectile presentation before further substantive growth; preserve ordinary animation stages, projectile lifetime and native rendered chain transitions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 2171,
+      "lines": 2168,
       "owner": "UI developer",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
       "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Focused chain and converted-Air presentation owners preserve the shooter identity while hopping from the preceding victim. Projectile resource selection is extracted from the controller.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
-      "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
-      "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8b1bd7c55a840caed25e6c8717653e3d96b7bcb22f9ed3e5f51f6b5cc9574967",
+      "rationale": "2171 to 2168 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "02c97987cfb0c74862d4ebb414ad42d470d0fd7d159edc17dec083195bbeb734",
       "previous_review_record": {
         "completed_p_predecessor": {
           "kind": "legacy",
@@ -21255,6 +21279,12 @@
         "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
         "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
         "sha256": "1a862ca2bdaff0538dd82389a3bf466d174281063abd44005e0c261e6d13432b"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2171,
+        "sha256": "8b1bd7c55a840caed25e6c8717653e3d96b7bcb22f9ed3e5f51f6b5cc9574967",
+        "review": "IR-LUNA-SAND-COMPOSED-46B-20261129"
       }
     },
     "client/CPlayerInterfaceLevelUp.cpp::void CPlayerInterface::heroGotLevelWithReroll(const CGHeroInstance *hero, PrimarySkill pskill, std::vector<SecondarySkill>& skills, const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID queryID, bool optionalRerollAvailable, QueryID replacesQueryID, int reachedLevel)#1": {
@@ -23108,14 +23138,14 @@
       },
       "deferral": "UI owner: before further substantive expansion of this affected purchase panel, extract CMageGuildAdventureSpellWindow and its exclusive price/help presentation into a focused town-purchase component, preserving public callback interface, authoritative refresh/ownership/turn/affordability ordering and native geometry. Verify owner-visiting/no-visitor/garrison-only price agreement with shared authority and guarded rendered transitions; no general file/function growth credit. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Exact bounded declaration/include/UI removal only; no new rule responsibilities. Preserve prior UI extraction duties before future substantive affected growth. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 2889,
+      "lines": 2865,
       "owner": "ui_developer",
-      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
-      "rationale": "2906 to 2889 physical lines. The Elemental Nexus chooser opens through a one-line hook; the building visit-status helper moved to TownBuildingPresentation, so the file shrinks by 17 lines.",
-      "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "rationale": "2889 to 2865 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "8b7553f0dedf8383e2da23a8daada0e1fef53003009fd001b41705b66ae86864",
+      "sha256": "43d7c34a77aa2e8326d56c8c30093f46061d5880abc52080f6bec82584ac390e",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 3522,
@@ -23145,6 +23175,12 @@
         "lines": 2905,
         "sha256": "6ec9aae6bd7875881d768360d2cda61836f7ce9b46e243754ebfb899db0fd437",
         "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2889,
+        "sha256": "8b7553f0dedf8383e2da23a8daada0e1fef53003009fd001b41705b66ae86864",
+        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
       }
     },
     "client/windows/CCastleInterface.cpp::CFortScreen::CFortScreen(const CGTownInstance * town): CWindowObject(PLAYER_COLORED | BORDERED, {})#1": {
@@ -23158,12 +23194,20 @@
     },
     "client/windows/CCastleInterface.cpp::bool CCastleBuildings::buildingTryActivateCustomUI(BuildingID buildingToTest, BuildingID buildingTarget)#1": {
       "kind": "legacy",
-      "lines": 158,
+      "lines": 146,
       "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 158 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "c7d2645e872cbf368abcb04f65b663a97a4f127736cc20662f2189649b0d3405"
+      "rationale": "158 to 146 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "sha256": "d650f89424cd26eecf5ecd91b7248d1de841e1bfc3d6d2b3a5c02ec857b7fc0d",
+      "leadership_modes_predecessor": {
+        "kind": "legacy",
+        "lines": 158,
+        "sha256": "c7d2645e872cbf368abcb04f65b663a97a4f127736cc20662f2189649b0d3405",
+        "review": "source-size-legacy-freeze-cf2e62f9-v1"
+      },
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "client/windows/CCastleInterface.cpp::void CCastleInterface::keyPressed(EShortcut key)#1": {
       "kind": "exception",
@@ -23187,30 +23231,6 @@
       "review_scope": "Exact one shared-price call and one include only; no new UI math/state or future growth allowance. Requires matching reviewed gameplay API/content before coherent compile.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
       "sha256": "5e016344dcbe18a52a6e5fd5afec66ecc8e3f462dd2abe5df701da28e83fccdf"
-    },
-    "client/windows/CCastleInterface.h": {
-      "deferral": "Before further town-purchase interface expansion, extract the affected nested declaration family into the focused Fort presentation owner while preserving existing public callbacks and all inherited purchase/visibility obligations. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
-      "kind": "exception",
-      "lines": 509,
-      "owner": "ui_developer",
-      "previous_review": "IR-NH0923-FOLLOWUP-TOOLTIPS-ABILITY-20261118",
-      "rationale": "Only Portal pending request count and the native Governor/workbench widget handles are added; no inline gameplay or additional state authority. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "1cc55b2d9f6f60148fbe80dcb44bb9fb2948369da79c432eac88f8ff1e000e50",
-      "governor_predecessor": {
-        "kind": "exception",
-        "lines": 508,
-        "sha256": "e0e1f9b800f941e6fd15bc37c10fe32895a31c0fc1207784c7810bb8945c9f6b",
-        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
-      },
-      "publication_predecessor": {
-        "lines": 509,
-        "sha256": "bc856d40e905f73dab4a17500574f8e1c3631663fa9aa7c6ba25dbb148b241e3",
-        "kind": "exception",
-        "review": "IR-GOVERNOR-BETA13-POC-STRUCTURE-20261203-V2"
-      }
     },
     "client/windows/CCreatureWindow.cpp": {
       "completed_p_predecessor": {
@@ -26940,14 +26960,14 @@
     "lib/mapObjects/CGTownInstance.cpp": {
       "deferral": "Owner: engine_engineer. After focused town JSON/default initialization characterization, extract the cohesive building LIC/default-marker serialization stage into a focused town JSON owner with explicit CGTownInstance and JsonSerializeFormat inputs. Preserve empty/default/fort/custom/forbidden layout bytes, decoder ordering and initial RNG/building policy; shrink the central file and106-line method baseline after extraction. This exact1594-file/116-method urgent correctness exception grants no future growth. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 1089,
+      "lines": 1065,
       "owner": "engine_engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Extracts authored town JSON options and building layout handling into MapObjectOptionsJson. The remaining town lifecycle only dispatches intrinsic selection validation after faction randomization.",
-      "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
-      "review_scope": "Independent review of exact source size and responsibilities.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "20debc6e86f37dd552694f9240b40fe8754581a6db428241cba6df0e688e7f11",
+      "previous_review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
+      "rationale": "1089 to 1065 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "606db781943e23ce79de3524811d180944934f0d7f582337e636a5b23ec0dbbb",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 1381,
@@ -26959,6 +26979,12 @@
         "sha256": "4eaf86bf94cc99fa2f88fb12bad9961481212093d2422e6f89336c4a76ef185c",
         "kind": "exception",
         "review": "IR-GOVERNOR-BETA13-POC-STRUCTURE-20261203-V2"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 1089,
+        "sha256": "20debc6e86f37dd552694f9240b40fe8754581a6db428241cba6df0e688e7f11",
+        "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15"
       }
     },
     "lib/mapObjects/CGTownInstance.h::CGTownInstance::void serialize(Handler &h)#1": {
@@ -27793,15 +27819,21 @@
     },
     "lib/pathfinder/CPathfinder.cpp": {
       "kind": "exception",
-      "lines": 727,
+      "lines": 726,
       "owner": "engine_engineer",
-      "rationale": "Shrinks887 to727 by extracting frontier/queue traversal into PathfinderFrontier.cpp and the neighbouring-node stage into expandNeighbours. Existing hero routing retains traversal order. The remaining main unit has only narrow null-hero guards for the new land-only profile. Exact content and size only. No future growth allowance.",
-      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
-      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b846360bfed2938f04b2cb9848e8e02d105c014742764895ef927749a6d569e5",
-      "previous_review": "CLAUDE-ADVFIX-20261125",
-      "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance."
+      "rationale": "727 to 726 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "161a243d1fb54036f222558b04ed9aaec609a5053d28038f2647fbb688d4025b",
+      "previous_review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 727,
+        "sha256": "b846360bfed2938f04b2cb9848e8e02d105c014742764895ef927749a6d569e5",
+        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
+      }
     },
     "lib/pathfinder/CPathfinder.cpp::int CPathfinderHelper::getMovementCost( const int3 & src, const int3 & dst, const EPathfindingLayer & dstLayer, const int remainingMovePoints, const bool checkLast, const TerrainTile * srcTile, const TerrainTile * dstTile, const EPathfindingLayer & srcLayer) const#1": {
       "deferral": "Keep this exact ordered registry/serialization/authoritative-routing seam for Fly integration. Owning gameplay/engine specialist should separately extract cohesive validation or movement stages with prefix/rejection/wire/state parity before future expansion; no blanket ceiling allowance.",
@@ -28744,16 +28776,6 @@
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
       "sha256": "72887fb87b822b2bdfaa95f560df6bbc4ccbf43fbe1d763be23c287fb3052294"
     },
-    "lib/spells/SpellCastDuration.cpp::spells::void BaseMechanics::initializeEffectDuration(const IBattleCast * event)#1": {
-      "kind": "review",
-      "lines": 89,
-      "previous_review": "",
-      "rationale": "Exact None to 89-line scope. Shared spell dispatch/presentation and current duration/scaling/effect policy remain in their existing owners. Preserve captured absence, exact native ordering, raw-input validation and current action/resource semantics.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "0e8f4169e1149694e1ba7f9dbdbad4d2998a9db1444687609c42243b89106e0c"
-    },
     "lib/spells/TargetCondition.cpp": {
       "deferral": "Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.",
       "kind": "review",
@@ -29309,14 +29331,14 @@
       "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Before further substantive query/progression growth keep admission, single-card draw and ordinary progression in focused owners; preserve owner/top/stale/index/once/RNG rejection atomicity, normal queue/mastery choices, raw XP offset, native caps and specialty growth. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.\nRetain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 5496,
+      "lines": 5471,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "rationale": "5494 to 5496 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
-      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "rationale": "5496 to 5471 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "641866ed426cdd32f16f76dfe636dc7b0adda236496ec93b0bb1d459798fd324",
+      "sha256": "b62de2ca95ae86ae23c3ca7cde94bd6043083cec15318e76b54f54fb9c7fbed3",
       "inherited_rampart_deferral": "Extend the focused progression owner before further routing. Before substantive handler growth, extract the next lifecycle command group with removed/covered/transferred query, callback suppression and conservation coverage; exact6058 only. Prior stricter obligations remain in inherited_deferral, where present.",
       "prior_review": "CLAUDE-RAMPART-0932",
       "assert_sweep_note": "One line: a Quick Study copy has no own source to charge, so the charge lookup returns before its canCastThisSpell assert. Same line count; release behaviour unchanged.",
@@ -29343,6 +29365,12 @@
         "lines": 5494,
         "sha256": "3a9c85d873fdfa1c420ef5d730fe50f6cd5117d011ee95c345b4f00ca8c4b08c",
         "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 5496,
+        "sha256": "641866ed426cdd32f16f76dfe636dc7b0adda236496ec93b0bb1d459798fd324",
+        "review": "IR-GOVERNOR-NINE-PROJECTS-20261207"
       }
     },
     "server/CGameHandler.cpp::bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, bool force)#1": {
@@ -29601,20 +29629,26 @@
       },
       "deferral": "Before further recruitment policy, extract native slot/capacity admission into a focused transaction preflight; preserve exact counts, ownership, payment and all-or-nothing publication. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",
       "kind": "exception",
-      "lines": 110,
+      "lines": 108,
       "owner": "gameplay_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "Existing authoritative recruitment transaction reuses explicit town context for governed shared stock. Shared source helper validates eligibility; actual payment/stock/destination checks remain in one admission path. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1",
+      "rationale": "110 to 108 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "review_category": "independently-reviewed-shrinking-extraction",
-      "review_scope": "Exact source size, cohesive responsibilities and ordered integration only. Native, rendered, AI campaign and publication acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "afbd9f27f3a746133b06e70304f843406fc78add5499131a6dd7a0ea05de1691",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "200f062cc964ce8f029c70dc6233c6274a6059300a6929aea310c0601f1bae73",
       "publication_predecessor": {
         "lines": 107,
         "sha256": "8f3c6144939fc17f98c124d6e28817bf4123ca819cd3dc082011791ecb1775b2",
         "kind": "exception",
         "review": "IR-NH092-ORG-3E82D142-20261116"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 110,
+        "sha256": "afbd9f27f3a746133b06e70304f843406fc78add5499131a6dd7a0ea05de1691",
+        "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
       }
     },
     "server/NetPacksLobbyServer.cpp": {
@@ -30342,20 +30376,26 @@
     "server/processors/NewTurnProcessor.cpp": {
       "deferral": "Gameplay engineer owns extraction of fixed Mana recovery quotation and application before further substantive growth; preserve ordinary reward behavior, actual/quoted agreement, fixed versus refill semantics and daily recovery order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 745,
+      "lines": 689,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "A two-line guarded dispatch runs focused Governor research settlement after accepted NewTurn production and skips initialization. Keeping this ordered boundary adjacent to NewTurn preserves the pre-XP income/growth snapshot. All research and XP policy is in server/GovernorResearch.cpp.",
-      "review": "IR-GOVERNOR-BETA13-POC-STRUCTURE-20261203-V2",
-      "review_scope": "Exact source size, ownership boundaries and mechanical routing only. Native, rendered and delivery acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "33e048f509b0ee30776d6fbcc4c10f23dbf92fe94adcc2413c9463ca708d787f",
+      "previous_review": "IR-GOVERNOR-BETA13-POC-STRUCTURE-20261203-V2",
+      "rationale": "745 to 689 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "5d9a7e8943e2f50d54e0010b2bf33a49eb654ada0f6ff1e419e8bf910a134cdb",
       "inherited_deferral": "Keep this reduced legacy-file ceiling; extract the next touched turn-processing responsibility before expansion and retain deterministic calendar, ownership and RNG comparisons.",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 743,
         "sha256": "9a31cce4eac534a8f6e5c4e3dfe80eb1212cae3435d421ba5a1140e109a8dd98",
         "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 745,
+        "sha256": "33e048f509b0ee30776d6fbcc4c10f23dbf92fe94adcc2413c9463ca708d787f",
+        "review": "IR-GOVERNOR-BETA13-POC-STRUCTURE-20261203-V2"
       }
     },
     "server/processors/NewTurnProcessor.cpp::NewTurn NewTurnProcessor::generateNewTurnPack()#1": {
@@ -31424,14 +31464,21 @@
       "owner": "gameplay_engineer"
     },
     "lib/pathfinder/PathfinderFrontier.cpp::void CPathfinder::calculatePaths(std::optional<int3> stopAt)#1": {
-      "lines": 106,
-      "sha256": "7522a848f09222a2f37890b55aab0c5e732ab218bc4d3e399c64cce2b9909163",
+      "lines": 105,
+      "sha256": "14435fa224b1287a484b6742f80304b9fff525a187b98fd874b2bf057763fd14",
       "kind": "exception",
-      "previous_review": "",
-      "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "review_scope": "Exact organization and extraction source review. Independent of compilation/native/rendered/AI campaign/performance acceptance.",
-      "rationale": "New106-line frontier coordinator is below150. Extracted from the139-line original calculatePaths with neighbour relaxation separated into the46-line expandNeighbours stage. Both stages belong to the same191-line focused frontier owner. Existing hero traversal ordering remains; new stopAt and null-hero guards serve the land-only profile. This record is independently measured and does not inherit the old owner allowance. No future growth allowance."
+      "previous_review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202",
+      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "106 to 105 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 106,
+        "sha256": "7522a848f09222a2f37890b55aab0c5e732ab218bc4d3e399c64cce2b9909163",
+        "review": "IR-CARAVAN-STRUCTURAL-RATCHETS-20261202"
+      },
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
     },
     "lib/mapping/MapHeaderJson.cpp::void CMapLoaderJson::readHeader(const bool complete)#1": {
       "lines": 97,

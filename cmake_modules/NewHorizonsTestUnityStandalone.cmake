@@ -87,7 +87,6 @@ set(NH_TEST_UNITY_STANDALONE_vcmitest
 	nullkiller2/NewHorizonsElementalDwellingPriorityTest.cpp
 	nullkiller2/NewHorizonsEstatesIncomeAITest.cpp
 	nullkiller2/NewHorizonsExternalMusterAITest.cpp
-	nullkiller2/NewHorizonsPortalRecruitmentTest.cpp
 	nullkiller2/NewHorizonsScholarValueAITest.cpp
 	nullkiller2/NewHorizonsTeachingMeetingAITest.cpp
 	nullkiller2/Pathfinding/AdventureSpellDailyPathfindingTest.cpp

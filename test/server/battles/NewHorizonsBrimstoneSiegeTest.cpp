@@ -183,11 +183,11 @@ TEST_F(NewHorizonsBrimstoneSiegeTest, BuiltBrimstoneRaisesOnlyDefendingSiegeHero
 
 	ASSERT_NO_FATAL_FAILURE(startBattleAtTown(true));
 	ASSERT_EQ(battle()->getSideHero(BattleSide::DEFENDER), defenderSideHero);
-	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), defenderSpellPower + 20);
+	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), defenderSpellPower + 66);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), attackerSpellPower);
 	const auto granted = brimstoneSpellPowerBonuses(*defenderSideHero, source);
 	ASSERT_EQ(granted.size(), 1u);
-	EXPECT_EQ(granted.front()->val, 20);
+	EXPECT_EQ(granted.front()->val, 66);
 	EXPECT_TRUE(Bonus::OneBattle(granted.front()));
 	EXPECT_TRUE(brimstoneSpellPowerBonuses(*attackerSideHero, source).empty());
 
@@ -235,4 +235,66 @@ TEST_F(NewHorizonsBrimstoneSiegeTest, BuiltBrimstoneDoesNotRaiseHeroSpellPowerIn
 	BattleCancelled cancelled;
 	cancelled.battleID = battle()->battleID;
 	gameHandler->sendAndApply(cancelled);
+}
+
+// Owner decision 2026-12-07: once per week, one visiting hero is given Devilish
+// Presence at the Gates of Hell; until the week ends, enemy creatures fighting
+// that hero have -3 Luck. The hero's own creatures are unaffected.
+TEST_F(NewHorizonsBrimstoneSiegeTest, GatesOfHellDevilishPresenceIsWeeklyAndLowersOnlyEnemyLuck)
+{
+	ASSERT_NO_FATAL_FAILURE(startScenario());
+	gameHandler->onNewTurn();
+	gameHandler->onNewTurn();
+	ASSERT_EQ(gameState()->getCalendar().getDayOfWeek(), 2);
+	const auto sideLuck = [this](BattleSide side)
+	{
+		const auto units = battle()->battleGetUnitsIf([side](const battle::Unit * unit)
+		{
+			return unit->unitSide() == side && unit->alive() && !unit->isTurret();
+		});
+		EXPECT_FALSE(units.empty());
+		return units.empty() ? 0 : units.front()->valOfBonuses(BonusType::LUCK);
+	};
+	const auto cancelBattle = [this]()
+	{
+		BattleCancelled cancelled;
+		cancelled.battleID = battle()->battleID;
+		gameHandler->sendAndApply(cancelled);
+	};
+	const auto presence = [this]()
+	{
+		return std::count_if(defenderSideHero->getExportedBonusList().begin(),
+			defenderSideHero->getExportedBonusList().end(),
+			[](const auto & bonus) { return bonus->type == BonusType::LUCK && bonus->val == -3; });
+	};
+
+	ASSERT_NO_FATAL_FAILURE(startBattleAtTown(false));
+	const int enemyLuckBefore = sideLuck(BattleSide::ATTACKER);
+	const int ownLuckBefore = sideLuck(BattleSide::DEFENDER);
+	cancelBattle();
+
+	ASSERT_TRUE(gameHandler->buildStructure(infernoTown->id, BuildingID::SPECIAL_3, true));
+	EXPECT_FALSE(infernoTown->hasBuilt(BuildingSubID::CASTLE_GATE));
+	infernoTown->setVisitingHero(defenderSideHero);
+	gameHandler->visitCastleObjects(infernoTown, defenderSideHero);
+	EXPECT_EQ(presence(), 0) << "entering the town must not apply the manual Gates";
+	ASSERT_TRUE(gameHandler->visitTownBuilding(infernoTown->id, BuildingID::SPECIAL_3));
+	EXPECT_EQ(presence(), 1);
+	gameHandler->visitTownBuilding(infernoTown->id, BuildingID::SPECIAL_3);
+	EXPECT_EQ(presence(), 1) << "the Gates serve one hero once per week";
+	infernoTown->setVisitingHero(nullptr);
+
+	ASSERT_NO_FATAL_FAILURE(startBattleAtTown(false));
+	EXPECT_EQ(sideLuck(BattleSide::ATTACKER), enemyLuckBefore - 3);
+	EXPECT_EQ(sideLuck(BattleSide::DEFENDER), ownLuckBefore);
+	cancelBattle();
+
+	// The effect ends with the week, and the Gates are available again.
+	do
+		gameHandler->onNewTurn();
+	while(gameState()->getCalendar().getDayOfWeek() != 1);
+	EXPECT_EQ(presence(), 0);
+	infernoTown->setVisitingHero(defenderSideHero);
+	ASSERT_TRUE(gameHandler->visitTownBuilding(infernoTown->id, BuildingID::SPECIAL_3));
+	EXPECT_EQ(presence(), 1);
 }

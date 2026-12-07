@@ -1075,28 +1075,25 @@ void AIGateway::performObjectInteraction(const CGObjectInstance * obj, HeroPtr h
 			if(townMusterArmyReward(nullkiller.get(), heroPtr.get(), visitedTown) > 0)
 				tryMusterCreatures(heroPtr.get(), visitedTown);
 
-			static constexpr BuildingID arcaneReservoir = BuildingID::SPECIAL_4;
+			// Manual weekly town rewards (Arcane Reservoir, Gates of Hell) are not
+			// claimed by town-entry processing; the AI claims each available one.
+			std::vector<BuildingID> manualRewards;
 			if(newHorizonsMagic::rulesActive(cc->getMagicRules())
-				&& heroPtr->tempOwner == playerID
-				&& visitedTown->tempOwner == playerID
-				&& visitedTown->getFactionID() == FactionID::TOWER
-				&& visitedTown->hasBuilt(arcaneReservoir))
+				&& heroPtr->tempOwner == playerID && visitedTown->tempOwner == playerID)
 			{
-				const auto building = visitedTown->getTown()->buildings.find(arcaneReservoir);
-				const auto reward = visitedTown->rewardableBuildings.find(arcaneReservoir);
-				if(building != visitedTown->getTown()->buildings.end()
-					&& building->second->manualHeroVisit
-					&& reward != visitedTown->rewardableBuildings.end()
-					&& reward->second->configuration.visitMode == Rewardable::VISIT_ONCE
-					&& !reward->second->wasVisited(heroPtr.get())
-					&& !reward->second->getAvailableRewards(
-						heroPtr.get(), Rewardable::EEventType::EVENT_FIRST_VISIT).empty())
+				for(const auto & [buildingID, reward] : visitedTown->rewardableBuildings)
 				{
-					// The Reservoir is an explicitly manual town reward; town-entry
-					// processing does not claim it for the AI as it does auto-visits.
-					cc->visitTownBuilding(visitedTown, arcaneReservoir);
+					const auto building = visitedTown->getTown()->buildings.find(buildingID);
+					if(visitedTown->hasBuilt(buildingID) && building != visitedTown->getTown()->buildings.end()
+						&& building->second->manualHeroVisit
+						&& reward->configuration.visitMode == Rewardable::VISIT_ONCE
+						&& !reward->wasVisited(heroPtr.get())
+						&& !reward->getAvailableRewards(heroPtr.get(), Rewardable::EEventType::EVENT_FIRST_VISIT).empty())
+						manualRewards.push_back(buildingID);
 				}
 			}
+			for(const auto buildingID : manualRewards)
+				cc->visitTownBuilding(visitedTown, buildingID);
 
 			makePossibleUpgrades(heroPtr.get());
 

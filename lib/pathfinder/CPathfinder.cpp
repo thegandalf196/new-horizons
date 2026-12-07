@@ -117,12 +117,11 @@ TeleporterTilesVector CPathfinderHelper::getCastleGates(const PathNodeInfo & sou
 	const bool newHorizonsCastleGate = newHorizonsMagic::rulesActive(gameInfo.getMagicRules());
 	const auto * sourceTown = dynamic_cast<const CGTownInstance *>(source.nodeObject);
 	if(newHorizonsCastleGate && (!sourceTown || sourceTown->getOwner() != hero->getOwner()
-		|| sourceTown->getFactionID() != FactionID::INFERNO))
+		|| !newHorizonsTownGate::connects(*sourceTown)))
 		return allowedExits;
 
-	// Do not offer an already-spent New Horizons Inferno gate to AI or
-	// adventure-map path planning.  The server remains authoritative, but
-	// filtering here avoids planning a route that is guaranteed to be rejected.
+	// Do not offer an already-spent Dungeon Portal to AI or adventure-map path
+	// planning; the server is authoritative, this avoids doomed routes.
 	if(newHorizonsCastleGate && turn == 0
 		&& hero->hasUsedNewHorizonsCastleGateToday(gameInfo.getCalendar().getCurrentDay()))
 		return allowedExits;
@@ -131,7 +130,7 @@ TeleporterTilesVector CPathfinderHelper::getCastleGates(const PathNodeInfo & sou
 	{
 		if(town->id != source.nodeObject->id && town->getVisitingHero() == nullptr
 			&& town->hasBuilt(BuildingSubID::CASTLE_GATE)
-			&& (!newHorizonsCastleGate || town->getFactionID() == FactionID::INFERNO))
+			&& (!newHorizonsCastleGate || newHorizonsTownGate::connects(*town)))
 		{
 			allowedExits.push_back(town->visitablePos());
 		}
@@ -156,8 +155,8 @@ TeleporterTilesVector CPathfinderHelper::getTeleportExits(const PathNodeInfo & s
 	{
 		auto * town = dynamic_cast<const CGTownInstance *>(source.nodeObject);
 		assert(town);
-		if (town && town->getFactionID() == FactionID::INFERNO
-			&& town->hasBuilt(BuildingSubID::CASTLE_GATE))
+		// getCastleGates applies the New Horizons Dungeon-Portal faction rule.
+		if (town && town->hasBuilt(BuildingSubID::CASTLE_GATE))
 		{
 			/// TODO: Find way to reuse CPlayerSpecificInfoCallback::getTownsInfo
 			/// This may be handy if we allow to use teleportation to friendly towns

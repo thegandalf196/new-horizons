@@ -513,7 +513,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, WeeklySpecialRumorFallsBackWhenNoP
 	EXPECT_EQ(gameState()->currentRumor.type, RumorState::TYPE_RAND);
 }
 
-TEST_F(NewHorizonsUniqueBuildingTrainingTest, TowerLibraryOnlyAddsMageGrowthAndBrimstoneProducesSulfur)
+TEST_F(NewHorizonsUniqueBuildingTrainingTest, TowerLibraryOnlyAddsMageGrowthAndBrimstoneProducesNoSulfur)
 {
 	const auto tower = faction("core:tower");
 	const auto inferno = faction("core:inferno");
@@ -586,7 +586,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, TowerLibraryOnlyAddsMageGrowthAndB
 
 	const auto sulfurBefore = infernoTown->dailyIncome()[EGameResID::SULFUR];
 	infernoTown->addBuilding(BuildingID::SPECIAL_2);
-	EXPECT_EQ(infernoTown->dailyIncome()[EGameResID::SULFUR], sulfurBefore + 1);
+	EXPECT_EQ(infernoTown->dailyIncome()[EGameResID::SULFUR], sulfurBefore);
 }
 
 TEST_F(NewHorizonsUniqueBuildingTrainingTest, MissingMageGuildLevelsBuildSequentiallyWithLoadedArtBindings)

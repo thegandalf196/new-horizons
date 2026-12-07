@@ -420,7 +420,7 @@ TEST_F(SpellEffectPreviewTest, BlessAndItsMassVariantDisplayCurrentCasterDuratio
 			const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(callback.rules, &hero, blessed.getId());
 			const auto ordinary = newHorizonsMagic::blessOrdinaryDuration(hero.getEffectPower(&blessed),
 				coefficient, 0, hero.getNonDamageSpellSpecialtyBonusPercent(SpellID::BLESS));
-			EXPECT_EQ(row.primary->value, newHorizonsMagic::blessCasterDuration(hero, ordinary, false));
+			EXPECT_EQ(row.primary->value, newHorizonsMagic::blessCasterDuration(hero, ordinary));
 			EXPECT_EQ(row.labelKey, "new-horizons.spellbook.effect.bless");
 		}
 	}

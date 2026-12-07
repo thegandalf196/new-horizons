@@ -51,7 +51,6 @@
 
 namespace
 {
-constexpr int32_t NEW_HORIZONS_CASTLE_STABLES_MOVEMENT_PERCENT = 20;
 constexpr int32_t NEW_HORIZONS_MASTER_LOGISTICIAN_CARRY_PERCENT = 15;
 
 
@@ -657,8 +656,6 @@ void NewTurnProcessor::onNewTurn()
 		gameHandler->advanceGovernorResearch();
 	if(newWeek)
 		grantWeeklyMineDefenders(newHorizonsMuster::absoluteWeek(n.day, calendar.getDaysInWeek()));
-	// The NewTurn pack expires prior-day ONE_DAY bonuses and refills regular Movement first.
-	grantNewHorizonsCastleStablesBonus();
 	if(newWeek)
 		newHorizonsForcedMarch::grantWeeklyMoralePenalties(*gameHandler);
 
@@ -689,57 +686,4 @@ void NewTurnProcessor::onNewTurn()
 	}
 
 	logGlobal->trace("Info about turn %d has been sent!", n.day);
-}
-
-void NewTurnProcessor::grantNewHorizonsCastleStablesBonus()
-{
-	std::set<ObjectInstanceID> processedHeroes;
-
-	for(const auto & townID : gameHandler->gameState().getMap().getAllTowns())
-	{
-		const auto * town = gameHandler->gameState().getTown(townID);
-		if(!town || town->getFactionID() != FactionID::CASTLE
-			|| !town->hasBuilt(BuildingID::SPECIAL_2)
-			|| !town->getOwner().isValidPlayer())
-			continue;
-
-		const auto building = town->getTown()->buildings.find(BuildingID::SPECIAL_2);
-		if(building == town->getTown()->buildings.end() || !building->second)
-			continue;
-
-		const BonusSourceID source(building->second->getUniqueTypeID());
-		const auto grantToResident = [&](const CGHeroInstance * hero)
-		{
-			if(!hero || !hero->getOwner().isValidPlayer()
-				|| gameHandler->gameInfo().getPlayerRelations(hero->getOwner(), town->getOwner()) == PlayerRelations::ENEMIES
-				|| hero->inBoat()
-				|| !hero->usesNewHorizonsMovement() || !processedHeroes.insert(hero->id).second)
-				return;
-
-			const int32_t oldMovementLimit = hero->movementPointsLimit();
-			const int32_t oldMovementRemaining = hero->movementPointsRemaining();
-
-			Bonus bonus(BonusDuration::ONE_DAY, BonusType::MOVEMENT,
-				BonusSource::TOWN_STRUCTURE, NEW_HORIZONS_CASTLE_STABLES_MOVEMENT_PERCENT, source);
-			bonus.subtype = BonusCustomSubtype::heroMovementLand;
-			bonus.valType = BonusValueType::PERCENT_TO_BASE;
-			bonus.description.appendTextID(building->second->getDescriptionTextID());
-
-			GiveBonus grant;
-			grant.id = hero->id;
-			grant.bonus = bonus;
-			gameHandler->giveHeroBonus(&grant);
-
-			const int64_t carriedMovement = std::max<int64_t>(0,
-				static_cast<int64_t>(oldMovementRemaining) - oldMovementLimit);
-			const int64_t movementLimit = static_cast<int64_t>(hero->movementPointsLimit()) + carriedMovement;
-			const int32_t clampedMovementLimit = static_cast<int32_t>(std::min<int64_t>(
-				movementLimit, std::numeric_limits<int32_t>::max()));
-			if(hero->movementPointsRemaining() != clampedMovementLimit)
-				gameHandler->setMovePoints(hero->id, clampedMovementLimit);
-		};
-
-		grantToResident(town->getVisitingHero());
-		grantToResident(town->getGarrisonHero());
-	}
 }

@@ -36,8 +36,7 @@ SpellEffectPreview timedSpellEffectPreview(const CGHeroInstance & hero, const CS
 	{
 		const auto ordinary = blessOrdinaryDuration(power, coefficient, empower,
 			hero.getNonDamageSpellSpecialtyBonusPercent(SpellID::BLESS));
-		const auto duration = durationWithCastExtensions(blessCasterDuration(hero, ordinary,
-			callback && brimstoneSpellPowerBonus(hero, *callback) != 0),
+		const auto duration = durationWithCastExtensions(blessCasterDuration(hero, ordinary),
 			callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3)),
 			false);
 		return {"new-horizons.spellbook.effect.bless", "new-horizons.spellbook.effect.bless.short",

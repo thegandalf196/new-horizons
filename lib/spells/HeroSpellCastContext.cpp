@@ -89,6 +89,6 @@ int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoC
 	return rulesActive(hero.getMagicRules()) && defendedTown && defendedTown->getFactionID() == FactionID::INFERNO
 		&& defendedTown->hasBuilt(BuildingID::SPECIAL_2)
 		&& callback.battleGetFightingHero(BattleSide::DEFENDER) == &hero
-		? 20 + newHorizonsGovernors::factionBrimstoneSpellPowerBonus(*defendedTown) : 0;
+		? newHorizonsGovernors::factionBrimstoneSpellPowerBonus(*defendedTown) : 0;
 }
 }

@@ -26,7 +26,6 @@
 #include "../lib/gameState/GameStatistics.h"
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/networkPacks/StackLocation.h"
-#include "../lib/spells/NewHorizonsMagic.h"
 #include "../lib/IGameSettings.h"
 #include "../lib/StartInfo.h"
 
@@ -106,14 +105,12 @@ bool CGameHandler::recruitCreatures(ObjectInstanceID objid, ObjectInstanceID dst
 		const bool destinationBelongsToPortal = portalTown
 			&& (army == portalTown
 				|| (hero && (hero == portalTown->getVisitingHero() || hero == portalTown->getGarrisonHero())));
-		const bool selectedPortal = portalTown && portalTown->getOwner() == player
-			&& newHorizonsMagic::rulesActive(gameInfo().getMagicRules())
-			&& portalTown->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING)
-			&& portalTown->portalSourceDwellingId == objid && dwelling->getOwner() == player;
+		// Only an administered Development III dwelling recruits remotely; the
+		// Portal of Summoning no longer links an external dwelling.
 		const bool developedDwelling = portalTown && portalTown->getOwner() == player
 			&& townRecruitmentOffers::canRecruitAtGoverningTown(*dwelling, *portalTown);
-		COMPLAIN_RET_FALSE_IF(!selectedPortal && !developedDwelling,
-			"Town recruitment requires a selected Portal or an administered Development III dwelling!");
+		COMPLAIN_RET_FALSE_IF(!developedDwelling,
+			"Town recruitment requires an administered Development III dwelling!");
 		COMPLAIN_RET_FALSE_IF(!externalDwelling,
 			"Remote town recruitment requires an external creature dwelling!");
 		COMPLAIN_RET_FALSE_IF(warMachine,

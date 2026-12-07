@@ -1295,19 +1295,7 @@ bool CCastleBuildings::buildingTryActivateCustomUI(BuildingID buildingToTest, Bu
 						return false;
 
 				case BuildingSubID::PORTAL_OF_SUMMONING:
-						if (newHorizonsMagic::rulesActive(GAME->interface()->cb->getMagicRules()))
-						{
-							if(!GAME->interface()->makingTurn || town->getOwner() != GAME->interface()->playerID)
-							{
-								GAME->interface()->showInfoDialog("Only the town's active owner can use the Portal of Summoning.");
-								return true;
-							}
-
-							enterPortalOfSummoning(buildingToTest);
-							return true;
-						}
-
-						// Preserve the legacy Portal recruitment row outside New Horizons games.
+						// Legacy recruitment row; New Horizons' Dungeon Portal is a castleGate building.
 						if (town->creatures[town->getTown()->creatures.size()].second.empty())//No creatures
 							GAME->interface()->showInfoDialog(LIBRARY->generaltexth->translate("core.tcommand.30"));
 						else
@@ -1394,6 +1382,13 @@ void CCastleBuildings::enterCastleGate(BuildingID building)
 	{
 		GAME->interface()->showInfoDialog(LIBRARY->generaltexth->allTexts[126]);
 		return;//only visiting hero can use castle gates
+	}
+	const auto & callback = GAME->interface()->cb;
+	if(newHorizonsMagic::rulesActive(callback->getMagicRules())
+		&& town->getVisitingHero()->hasUsedNewHorizonsCastleGateToday(callback->getCalendar().getCurrentDay()))
+	{
+		GAME->interface()->showInfoDialog("This hero has already used a Portal of Summoning today.");
+		return;
 	}
 	std::vector <int> availableTowns;
 	std::vector<std::shared_ptr<IImage>> images;
@@ -1901,25 +1896,6 @@ void CCastleInterface::castleTeleport(int where)
 	GAME->interface()->localState->setSelection(town->getVisitingHero());//according to assert(ho == adventureInt->selection) in the eraseCurrentPathOf
 	GAME->interface()->cb->teleportHero(town->getVisitingHero(), dest);
 	GAME->interface()->localState->erasePath(town->getVisitingHero());
-}
-
-void CCastleInterface::openPortalDwelling(ObjectInstanceID sourceDwelling)
-{
-	if(builds && town)
-		builds->openPortalDwelling(sourceDwelling);
-}
-
-void CCastleInterface::portalDwellingSelectionRequested(ObjectInstanceID townID, ObjectInstanceID sourceID,
-	int32_t week, uint32_t requestID)
-{
-	if(builds && town && town->id == townID)
-		builds->portalDwellingSelectionRequested(townID, sourceID, week, requestID);
-}
-
-void CCastleInterface::portalDwellingSelectionRealized(uint32_t requestID, bool result)
-{
-	if(builds)
-		builds->portalDwellingSelectionRealized(requestID, result);
 }
 
 void CCastleInterface::townChange()

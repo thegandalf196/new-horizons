@@ -113,10 +113,9 @@ public:
 	/// Guild tiers whose canonical New Horizons Adventure Spell has been
 	/// permanently unlocked for this town.
 	std::set<si32> newHorizonsAdventureSpellGuildLevelsUnlocked;
-	/// Selected owned external dwelling for this town's New Horizons Portal of Summoning.
-	/// Recruitment stock remains on the source dwelling; this is only a persistent link.
+	/// Retired Portal of Summoning source link and its weekly selection counters.
+	/// Still serialized so older saves load; the Portal now teleports and these have no effect.
 	ObjectInstanceID portalSourceDwellingId = ObjectInstanceID::NONE;
-	/// Absolute week in which this town last replaced its Portal source.
 	int32_t portalLastSelectionWeek = -1;
 	int32_t portalSelectionsThisWeek = 0;
 	/// Conflux Elemental Nexus growth mode and the week it last changed.
@@ -412,8 +411,6 @@ public:
 	std::vector<WarMachineShopOffer> getWarMachineShopOffers() const;
 	/// Returns the New Horizons v3 base output for a town's defensive towers, or empty for legacy rules.
 	std::optional<int> getNewHorizonsDefensiveTowerBaseDamage() const;
-	/// Applies the saved Stronghold Ballista Yard visit effect to the visiting hero, refreshing rather than stacking.
-	void grantBallistaYardSiegeBonus(IGameEventCallback & gameEvents, const CGHeroInstance * hero) const;
 
 	CGTownInstance(IGameInfoCallback *cb);
 	virtual ~CGTownInstance();
@@ -451,3 +448,10 @@ private:
 	void initializeConfigurableBuildings(IGameRandomizer & gameRandomizer);
 	void initializeNeutralTownGarrison(vstd::RNG & rand);
 };
+
+namespace newHorizonsTownGate
+{
+/// New Horizons: the Castle Gate teleport is Dungeon's Portal of Summoning and connects only Dungeon towns.
+inline bool connects(const CGTownInstance & town)
+{ return town.getFactionID() == FactionID::DUNGEON && town.hasBuilt(BuildingSubID::CASTLE_GATE); }
+}

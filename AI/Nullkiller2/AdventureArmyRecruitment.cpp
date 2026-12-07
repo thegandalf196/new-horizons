@@ -95,7 +95,6 @@ void AIGateway::recruitCreatures(const CGDwelling * dwelling, const CArmedInstan
 		{
 			for(const auto * source : governedRecruitmentDwellings(*this, *town))
 				recruitCreatures(source, recruiter, town->id);
-			recruitPortalCreatures(town, recruiter);
 		}
 }
 

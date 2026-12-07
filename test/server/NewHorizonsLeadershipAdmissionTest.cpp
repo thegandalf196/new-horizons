@@ -112,8 +112,7 @@ TEST_P(NewHorizonsCampaignUpgradeLeadershipTest, SpecialUpgradeAllowsOversizedSt
 
 INSTANTIATE_TEST_SUITE_P(DraconAndGelu, NewHorizonsCampaignUpgradeLeadershipTest, ::testing::Values(0, 1));
 
-
-TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAndBallistaYardRefreshesSiege)
+TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAndBallistaYardTrainsSiegeOncePerHero)
 {
 	const PlayerColor player(0);
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -165,13 +164,14 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 			[](const auto & bonus) { return bonus->type == BonusType::SIEGE_RATING; });
 	};
 	// Christian's authored starting War Machines is Basic (+20 Siege).
-	// Purchasing a machine did not grant a Yard visit bonus; visiting adds 20
-	// to that independent skill rating, rather than replacing the total.
+	// Purchasing a machine did not train the hero; the Yard's visit permanently
+	// adds 20 to that independent skill rating, once per hero per Yard.
 	ASSERT_TRUE(hero->getSiegeCapabilities());
 	ASSERT_EQ(hero->getSiegeCapabilities()->warMachinesRank, 1);
 	const auto siegeBeforeVisit = hero->getSiegeCapabilities()->siegeRating;
 	ASSERT_EQ(siegeBeforeVisit, 20);
 	ASSERT_EQ(countSiegeBonuses(), 0);
+	ASSERT_TRUE(town->rewardableBuildings.contains(BuildingID::SPECIAL_3));
 	hero->pos = town->visitablePos() - hero->getVisitableOffset();
 	town->onHeroVisit(gameHandler, hero);
 	ASSERT_EQ(countSiegeBonuses(), 1);
@@ -179,15 +179,14 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	EXPECT_EQ(hero->getSiegeCapabilities()->siegeRating, siegeBeforeVisit + 20);
 	auto bonus = *std::find_if(hero->getExportedBonusList().begin(), hero->getExportedBonusList().end(),
 		[](const auto & candidate) { return candidate->type == BonusType::SIEGE_RATING; });
-	const auto calendar = gameState()->getCalendar();
-	const int remainingDays = calendar.getDaysInWeek() + 1 - calendar.getDayOfWeek();
-	bonus->turnsRemain = remainingDays - 1;
+	EXPECT_EQ(bonus->val, 20);
+	EXPECT_EQ(bonus->duration, BonusDuration::PERMANENT);
+
+	// A repeat visit, even in a later week, does not train the same hero again.
+	for(int day = 0; day < 8; ++day)
+		gameHandler.onNewTurn();
 	town->onHeroVisit(gameHandler, hero);
 	EXPECT_EQ(countSiegeBonuses(), 1);
-	auto refreshedBonus = *std::find_if(hero->getExportedBonusList().begin(), hero->getExportedBonusList().end(),
-		[](const auto & candidate) { return candidate->type == BonusType::SIEGE_RATING; });
-	EXPECT_EQ(refreshedBonus->val, 20);
-	EXPECT_EQ(refreshedBonus->turnsRemain, remainingDays);
 	EXPECT_EQ(hero->getSiegeCapabilities()->siegeRating, siegeBeforeVisit + 20);
 }
 

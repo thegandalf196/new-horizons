@@ -206,7 +206,7 @@ TEST_F(NewHorizonsMagicDescriptionTest, SlowAndMassSlowRankReadoutsKeepCapsRound
 				+ "%). Speed and Initiative reduction = min(50%, 20% + floor(Spell Power x combined coefficient / 5)); "
 				"current reduction before target-specific specialties at Spell Power 50: " + (isMass ? mass.at(level) : ordinary.at(level))
 				+ "%. This estimate excludes the Inferno defender's Brimstone Stormclouds "
-				"+20 Spell Power bonus, which can further affect the battle cast.";
+				"+66 Spell Power bonus, which can further affect the battle cast.";
 			if(isMass)
 				expected += " Mass Slow applies 60% of the final ordinary Slow reduction after its cap and target-specific "
 					"specialties, rounded toward zero; duration is unchanged. Temporal Field grants this distinct spell, "

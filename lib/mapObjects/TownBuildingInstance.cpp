@@ -143,7 +143,18 @@ void TownRewardableBuildingInstance::setProperty(ObjProperty what, ObjPropertyID
 
 void TownRewardableBuildingInstance::heroLevelUpDone(IGameEventCallback & gameEvents, const CGHeroInstance *hero) const
 {
-	grantRewardAfterLevelup(gameEvents, configuration.info.at(selectedReward), town, hero);
+	grantBonusesKeepingVisitDayMovement(gameEvents, configuration.info.at(selectedReward), hero);
+}
+
+void TownRewardableBuildingInstance::grantBonusesKeepingVisitDayMovement(IGameEventCallback & gameEvents,
+	const Rewardable::VisitInfo & info, const CGHeroInstance * hero) const
+{
+	// A building that raises maximum Movement (the Stables) also raises the
+	// visit day's remaining Movement by the same amount.
+	const int movementLimitBefore = hero->movementPointsLimit();
+	grantRewardAfterLevelup(gameEvents, info, town, hero);
+	if(const int raised = hero->movementPointsLimit() - movementLimitBefore; raised > 0)
+		gameEvents.setMovePoints(hero->id, hero->movementPointsRemaining() + raised);
 }
 
 void TownRewardableBuildingInstance::blockingDialogAnswered(IGameEventCallback & gameEvents, const CGHeroInstance *hero, int32_t answer) const
@@ -159,9 +170,7 @@ void TownRewardableBuildingInstance::grantReward(IGameEventCallback & gameEvents
 	
 	// hero is not blocked by levelup dialog - grant remainder immediately
 	if(!gameEvents.isVisitCoveredByAnotherQuery(town, hero))
-	{
-		grantRewardAfterLevelup(gameEvents, configuration.info.at(rewardID), town, hero);
-	}
+		grantBonusesKeepingVisitDayMovement(gameEvents, configuration.info.at(rewardID), hero);
 }
 
 bool TownRewardableBuildingInstance::wasVisited(const CGHeroInstance * contextHero) const

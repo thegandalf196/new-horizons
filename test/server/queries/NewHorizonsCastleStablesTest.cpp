@@ -26,6 +26,7 @@
 #include "../../../lib/entities/faction/CTown.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
+#include "../../../lib/mapObjects/TownBuildingInstance.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -87,135 +88,82 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsCastleStablesTest, ResidentsReceiveDayStartMovementAndSharedRefillExpiresAndReacquires)
+// Owner decision 2026-12-07: a visit grants +20% maximum land Movement on
+// every day until the end of the week, including the visit day.
+TEST_F(NewHorizonsCastleStablesTest, VisitGrantsTwentyPercentLandMovementUntilTheEndOfTheWeek)
 {
-	const CreatureID zombie(CreatureID::decode("core:zombie"));
-	const CreatureID archangel(CreatureID::decode("core:archangel"));
 	const CreatureID pikeman(CreatureID::decode("core:pikeman"));
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).name("NewHorizonsCastleStables")
 		.playerActive(PlayerColor(0))
 		.playerActive(PlayerColor(1))
-		.hero({5, 5, 0}, HeroTypeID(0), PlayerColor(0)).heroGarrison({{zombie, 1}})
-		.hero({7, 5, 0}, HeroTypeID(1), PlayerColor(0)).heroGarrison({{archangel, 1}})
+		.hero({5, 5, 0}, HeroTypeID(0), PlayerColor(0)).heroGarrison({{pikeman, 1}})
 		.hero({9, 5, 0}, HeroTypeID(2), PlayerColor(0)).heroGarrison({{pikeman, 1}})
 		.town({18, 18, 0}, FactionID::CASTLE, PlayerColor(0)).townGarrison({});
 	startWithMap(std::move(builder));
 
 	auto * town = expectAt<CGTownInstance>({18, 18, 0});
 	auto * visitor = findHeroAt({5, 5, 0});
-	auto * garrisonHero = findHeroAt({7, 5, 0});
 	auto * outsider = findHeroAt({9, 5, 0});
-	ASSERT_NE(town, nullptr);
-	ASSERT_NE(visitor, nullptr);
-	ASSERT_NE(garrisonHero, nullptr);
-	ASSERT_NE(outsider, nullptr);
-	ASSERT_EQ(town->getOwner(), PlayerColor(0));
-	ASSERT_TRUE(town->getTown()->buildings.contains(BuildingID::SPECIAL_2));
-	ASSERT_FALSE(town->hasBuilt(BuildingID::SPECIAL_2));
-	EXPECT_FALSE(gameState()->getPlayerState(PlayerColor(0))->isHuman());
-	EXPECT_TRUE(visitor->usesNewHorizonsMovement());
-	EXPECT_TRUE(garrisonHero->usesNewHorizonsMovement());
-	EXPECT_TRUE(outsider->usesNewHorizonsMovement());
-	ASSERT_LT(visitor->getLowestCreatureSpeed(), garrisonHero->getLowestCreatureSpeed());
+	ASSERT_TRUE(town && visitor && outsider);
+	ASSERT_TRUE(visitor->usesNewHorizonsMovement());
 	EXPECT_EQ(visitor->movementPointsLimit(), 200);
-	EXPECT_EQ(garrisonHero->movementPointsLimit(), 200);
-	EXPECT_EQ(outsider->movementPointsLimit(), 200);
 
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
 	CGameHandler gameHandler(server, gameState());
 	gameHandler.randomizer->setSeed(201);
 	ASSERT_TRUE(gameHandler.buildStructure(town->id, BuildingID::SPECIAL_2, true));
-	ASSERT_TRUE(town->hasBuilt(BuildingID::SPECIAL_2));
+	ASSERT_TRUE(town->rewardableBuildings.contains(BuildingID::SPECIAL_2));
 	const auto source = stablesSource(*town);
-	EXPECT_TRUE(stablesBonuses(*visitor, source).empty());
-	EXPECT_TRUE(stablesBonuses(*garrisonHero, source).empty());
-
-	// Only heroes resident when the day starts receive the one-day modifier.
-	town->setVisitingHero(visitor);
-	town->setGarrisonedHero(garrisonHero);
 	gameHandler.onNewTurn();
 	ASSERT_EQ(gameState()->day, 1);
-	for(const auto * hero : {visitor, garrisonHero})
-	{
-		const auto bonuses = stablesBonuses(*hero, source);
-		ASSERT_EQ(bonuses.size(), 1u);
-		EXPECT_EQ(bonuses.front()->val, 20);
-		EXPECT_EQ(bonuses.front()->valType, BonusValueType::PERCENT_TO_BASE);
-		EXPECT_EQ(bonuses.front()->duration, BonusDuration::ONE_DAY);
-		EXPECT_TRUE(Bonus::OneDay(bonuses.front()));
-		EXPECT_EQ(hero->movementPointsLimit(), 240);
-		EXPECT_EQ(hero->movementPointsRemaining(), 240);
-		const auto currentTurn = hero->getTurnInfo(0);
-		ASSERT_NE(currentTurn, nullptr);
-		EXPECT_EQ(currentTurn->getMovePointsLimitLand(), 240);
-	}
-	EXPECT_TRUE(stablesBonuses(*outsider, source).empty());
-	EXPECT_EQ(outsider->movementPointsLimit(), 200);
-	EXPECT_EQ(outsider->movementPointsRemaining(), 200);
+	ASSERT_EQ(gameState()->getCalendar().getDayOfWeek(), 1);
 
-	// Leaving after the day-start grant keeps today's benefit. The shared
-	// pathfinder forecast excludes this ONE_DAY bonus from tomorrow's pool.
-	town->setVisitingHero(nullptr);
-	EXPECT_EQ(stablesBonuses(*visitor, source).size(), 1u);
-	EXPECT_EQ(visitor->movementPointsRemaining(), 240);
-	const auto futureTurn = visitor->getTurnInfo(1);
-	ASSERT_NE(futureTurn, nullptr);
-	EXPECT_EQ(futureTurn->getMovePointsLimitLand(), 200);
-
-	// Entering mid-day grants neither the Stables bonus nor the legacy flat 400.
-	town->setVisitingHero(outsider);
-	gameHandler.heroVisitCastle(town, outsider);
-	EXPECT_TRUE(stablesBonuses(*outsider, source).empty());
-	EXPECT_EQ(outsider->movementPointsLimit(), 200);
-	EXPECT_EQ(outsider->movementPointsRemaining(), 200);
-
-	// Save retains the active day bonus, including for the hero who has left.
-	const auto visitorID = visitor->id;
-	const auto garrisonHeroID = garrisonHero->id;
-	const auto outsiderID = outsider->id;
-	const auto townID = town->id;
-	const auto saved = gameState()->saveToMemory();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadFromMemory(saved);
-	auto * restoredTown = restored.getTown(townID);
-	auto * restoredVisitor = restored.getHero(visitorID);
-	auto * restoredGarrisonHero = restored.getHero(garrisonHeroID);
-	auto * restoredOutsider = restored.getHero(outsiderID);
-	ASSERT_NE(restoredTown, nullptr);
-	ASSERT_NE(restoredVisitor, nullptr);
-	ASSERT_NE(restoredGarrisonHero, nullptr);
-	ASSERT_NE(restoredOutsider, nullptr);
-	EXPECT_EQ(restoredTown->getVisitingHero(), restoredOutsider);
-	EXPECT_EQ(restoredTown->getGarrisonHero(), restoredGarrisonHero);
-	EXPECT_EQ(stablesBonuses(*restoredVisitor, source).size(), 1u);
-	EXPECT_EQ(stablesBonuses(*restoredGarrisonHero, source).size(), 1u);
-	EXPECT_TRUE(stablesBonuses(*restoredOutsider, source).empty());
-	EXPECT_EQ(restoredVisitor->movementPointsLimit(), 240);
-	EXPECT_EQ(restoredVisitor->movementPointsRemaining(), 240);
-
-	// At the next day boundary the departed visitor expires to the base pool;
-	// current residents get one fresh bonus and the authoritative refill.
+	// Merely starting the day in town no longer grants anything.
+	town->setVisitingHero(visitor);
 	gameHandler.onNewTurn();
 	ASSERT_EQ(gameState()->day, 2);
 	EXPECT_TRUE(stablesBonuses(*visitor, source).empty());
 	EXPECT_EQ(visitor->movementPointsLimit(), 200);
-	EXPECT_EQ(visitor->movementPointsRemaining(), 200);
-	for(const auto * hero : {garrisonHero, outsider})
+
+	// A visit raises the limit and today's remaining Movement by 20%.
+	gameHandler.setMovePoints(visitor->id, 150);
+	gameHandler.heroVisitCastle(town, visitor);
+	auto bonuses = stablesBonuses(*visitor, source);
+	ASSERT_EQ(bonuses.size(), 1u);
+	EXPECT_EQ(bonuses.front()->val, 20);
+	EXPECT_EQ(bonuses.front()->valType, BonusValueType::PERCENT_TO_BASE);
+	EXPECT_EQ(bonuses.front()->duration, BonusDuration::ONE_WEEK);
+	EXPECT_EQ(visitor->movementPointsLimit(), 240);
+	EXPECT_EQ(visitor->movementPointsRemaining(), 190);
+	EXPECT_TRUE(town->rewardableBuildings.at(BuildingID::SPECIAL_2)->wasVisited(visitor));
+	EXPECT_TRUE(stablesBonuses(*outsider, source).empty());
+
+	// A repeat visit in the same week neither stacks nor refills.
+	gameHandler.heroVisitCastle(town, visitor);
+	EXPECT_EQ(stablesBonuses(*visitor, source).size(), 1u);
+	EXPECT_EQ(visitor->movementPointsLimit(), 240);
+	EXPECT_EQ(visitor->movementPointsRemaining(), 190);
+	town->setVisitingHero(nullptr);
+
+	// The bonus survives a save and every remaining day of the week, away from town.
+	const auto saved = gameState()->saveToMemory();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(saved);
+	ASSERT_NE(restored.getHero(visitor->id), nullptr);
+	EXPECT_EQ(restored.getHero(visitor->id)->movementPointsLimit(), 240);
+	while(gameState()->getCalendar().getDayOfWeek() != 7)
 	{
-		const auto bonuses = stablesBonuses(*hero, source);
-		ASSERT_EQ(bonuses.size(), 1u);
-		EXPECT_EQ(hero->movementPointsLimit(), 240);
-		EXPECT_EQ(hero->movementPointsRemaining(), 240);
+		gameHandler.onNewTurn();
+		EXPECT_EQ(visitor->movementPointsLimit(), 240) << "day " << gameState()->day;
+		EXPECT_EQ(visitor->movementPointsRemaining(), 240) << "day " << gameState()->day;
 	}
 
+	// The new week starts with the ordinary pool.
 	gameHandler.onNewTurn();
-	ASSERT_EQ(gameState()->day, 3);
-	EXPECT_EQ(stablesBonuses(*garrisonHero, source).size(), 1u);
-	EXPECT_EQ(stablesBonuses(*outsider, source).size(), 1u);
-	EXPECT_EQ(garrisonHero->movementPointsLimit(), 240);
-	EXPECT_EQ(garrisonHero->movementPointsRemaining(), 240);
-	EXPECT_EQ(outsider->movementPointsLimit(), 240);
-	EXPECT_EQ(outsider->movementPointsRemaining(), 240);
+	ASSERT_EQ(gameState()->getCalendar().getDayOfWeek(), 1);
+	EXPECT_TRUE(stablesBonuses(*visitor, source).empty());
+	EXPECT_EQ(visitor->movementPointsLimit(), 200);
+	EXPECT_EQ(visitor->movementPointsRemaining(), 200);
 }

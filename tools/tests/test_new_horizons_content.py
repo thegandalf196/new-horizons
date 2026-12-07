@@ -1212,13 +1212,43 @@ class NewHorizonsContentTest(unittest.TestCase):
             {'weeks': 1, 'visitors': True})
         self.assertEqual(patch['special4']['configuration']['visitMode'], 'once')
 
-    def test_inferno_brimstone_stormclouds_produce_sulfur_and_remove_legacy_bonus(self):
+    def test_inferno_brimstone_stormclouds_give_siege_spell_power_without_sulfur(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:inferno']['town']['buildings']['special2']
         self.assertEqual(patch['name'], 'Brimstone Stormclouds')
-        self.assertEqual(patch['produce'], {'sulfur': 1})
+        self.assertNotIn('produce', patch)
         self.assertEqual(patch['bonuses'], [])
         self.assertEqual(patch['defendingHeroBonuses'],
-                         [{'type': 'PRIMARY_SKILL', 'subtype': 'spellpower', 'val': 20}])
+                         [{'type': 'PRIMARY_SKILL', 'subtype': 'spellpower', 'val': 66}])
+
+    def test_inferno_gates_of_hell_replace_the_castle_gate_with_weekly_devilish_presence(self):
+        patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:inferno']['town']['buildings']['special3']
+        self.assertEqual(patch['name'], 'Gates of Hell')
+        self.assertTrue(patch['manualHeroVisit'])
+        configuration = patch['configuration']
+        self.assertEqual(configuration['visitMode'], 'once')
+        self.assertEqual(configuration['resetParameters'], {'weeks': 1, 'visitors': True})
+        reward, = configuration['rewards']
+        bonus, = reward['bonuses']
+        self.assertEqual(bonus['type'], 'LUCK')
+        self.assertEqual(bonus['val'], -3)
+        self.assertEqual(bonus['duration'], 'ONE_WEEK')
+        self.assertEqual(bonus['propagator'], 'BATTLE_WIDE')
+        self.assertEqual(bonus['limiters'], ['OPPOSITE_SIDE'])
+        base = load('config/factions/inferno.json')['inferno']['town']['buildings']['special3']
+        self.assertNotIn('type', base)
+
+    def test_dungeon_portal_of_summoning_uses_the_castle_gate_teleport(self):
+        patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:dungeon']['town']['buildings']['special3']
+        self.assertEqual(patch['name'], 'Portal of Summoning')
+        base = load('config/factions/dungeon.json')['dungeon']['town']['buildings']['special3']
+        self.assertEqual(base['type'], 'castleGate')
+
+    def test_ballista_yard_trains_siege_once_per_hero(self):
+        patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:stronghold']['town']['buildings']['special3']
+        self.assertEqual(patch['name'], 'Ballista Yard')
+        self.assertEqual(patch['configuration']['visitMode'], 'hero')
+        reward, = patch['configuration']['rewards']
+        self.assertEqual(reward['bonuses'], [{'type': 'SIEGE_RATING', 'val': 20}])
 
     def test_glyphs_of_fear_replace_legacy_defense_with_siege_hero_bonus(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:fortress']['town']['buildings']['special3']
@@ -1283,13 +1313,18 @@ class NewHorizonsContentTest(unittest.TestCase):
                 })
         self.assertIn('config/creatures/castle.json', load('Mods/new-horizons/mod.json')['creatures'])
 
-    def test_castle_stables_disable_legacy_flat_weekly_visiting_reward(self):
+    def test_castle_stables_grant_weekly_percentage_movement_on_visit(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:castle']['town']['buildings']['special2']
         self.assertEqual(patch['name'], 'Stables')
-        self.assertIsNone(patch['configuration'])
         self.assertIsNone(patch['mapObjectLikeBonuses'])
         self.assertNotIn('bonuses', patch)
-        self.assertIn('begin the day', patch['description'])
+        self.assertEqual(patch['configuration']['visitMode'], 'bonus')
+        reward, = patch['configuration']['rewards']
+        self.assertNotIn('movePoints', reward)
+        self.assertEqual(reward['bonuses'], [{
+            'type': 'MOVEMENT', 'subtype': 'heroMovementLand', 'val': 20,
+            'valueType': 'PERCENT_TO_BASE', 'duration': 'ONE_WEEK',
+        }])
 
     def test_fountain_of_fortune_has_defensive_luck_and_weekly_hero_blessings(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:rampart']['town']['buildings']['special2']
@@ -1317,21 +1352,13 @@ class NewHorizonsContentTest(unittest.TestCase):
         ])
         self.assertNotIn('playerBonuses', reward)
 
-    def test_necromancy_amplifier_is_a_seven_day_hero_reward_not_a_kingdom_aura(self):
+    def test_necromancy_amplifier_is_a_permanent_non_stacking_kingdom_aura(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:necropolis']['town']['buildings']['special2']
-        self.assertEqual(patch['bonuses'], [])
-        self.assertEqual(patch['configuration']['visitMode'], 'unlimited')
-        reward, = patch['configuration']['rewards']
-        self.assertEqual(reward['limiter']['heroClasses'],
-                         ['core:deathknight', 'core:necromancer'])
-        bonus, = reward['bonuses']
-        self.assertEqual(bonus, {
-            'type': 'UNDEAD_RAISE_PERCENTAGE', 'val': 10,
-            'duration': 'N_DAYS', 'turns': 7,
+        self.assertIsNone(patch['configuration'])
+        self.assertEqual(patch['bonuses'], [{
+            'type': 'UNDEAD_RAISE_PERCENTAGE', 'val': 10, 'propagator': 'PLAYER',
             'stacking': 'newHorizonsNecromancyAmplifier',
-        })
-        self.assertNotIn('playerBonuses', reward)
-        self.assertNotIn('propagator', bonus)
+        }])
 
     def test_universal_mage_guild_overlay_reaches_level_five(self):
         overlay = load('Mods/new-horizons/Content/config/factions/universalMageGuilds.json')

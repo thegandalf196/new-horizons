@@ -944,7 +944,6 @@ void CGTownInstance::battleFinished(IGameEventCallback & gameEvents, const CGHer
 	{
 		clearArmy(gameEvents);
 		onTownCaptured(gameEvents, hero->getOwner());
-		grantBallistaYardSiegeBonus(gameEvents, hero);
 	}
 }
 
@@ -1022,34 +1021,6 @@ bool CGTownInstance::isWarMachineAvailable(ArtifactID warMachine) const
 	return false;
 }
 
-void CGTownInstance::grantBallistaYardSiegeBonus(IGameEventCallback & gameEvents, const CGHeroInstance * hero) const
-{
-	if(!hero || hero->getOwner() != getOwner() || getFactionID() != FactionID::STRONGHOLD
-		|| !hasBuilt(BuildingID::SPECIAL_3))
-		return;
-
-	const auto & capabilityRules = cb->getHeroCapabilityRules();
-	if(!newHorizonsHeroes::usesRules(capabilityRules) || capabilityRules["rulesetVersion"].Integer() < 4)
-		return;
-
-	const auto * building = getTown()->buildings.at(BuildingID::SPECIAL_3).get();
-	if(!building)
-		return;
-	const BonusSourceID source(building->getUniqueTypeID());
-
-	RemoveBonus remove;
-	remove.whoID = hero->id;
-	remove.source = BonusSource::TOWN_STRUCTURE;
-	remove.id = source;
-	gameEvents.sendAndApply(remove);
-
-	GiveBonus grant;
-	grant.id = hero->id;
-	grant.bonus = Bonus(BonusDuration::ONE_WEEK, BonusType::SIEGE_RATING,
-		BonusSource::TOWN_STRUCTURE, 20, source);
-	gameEvents.giveHeroBonus(&grant);
-}
-
 void CGTownInstance::postDeserialize()
 {
 	// The independent Sprite dwelling changes Conflux's recruitment layout.
@@ -1062,6 +1033,11 @@ void CGTownInstance::postDeserialize()
 		&& creatures.size() == legacyConfluxRecruitmentRows)
 		throw std::runtime_error("This Conflux save uses the old Pixie/Sprite upgrade layout. "
 			"Start a new game to use the separate New Horizons Core recruitment lines.");
+	// New Horizons' Portal of Summoning teleports instead of recruiting. Drop an
+	// older save's extra Portal row so no caller indexes past the town's lines.
+	if(getFactionID().hasValue() && !townEnvisagesBuilding(BuildingSubID::PORTAL_OF_SUMMONING)
+		&& creatures.size() > getTown()->creatures.size())
+		creatures.resize(getTown()->creatures.size());
 
 	for(auto & building : rewardableBuildings)
 		building.second->town = this;

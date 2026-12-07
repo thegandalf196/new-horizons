@@ -984,18 +984,17 @@ BattleInfo, BattleStart and deployment-change packet reject before their payload
 Grand Tactics resolves this field during battle setup; it adds no separate action
 or duplicated client-side deployment allowance.
 
-## New Horizons Portal of Summoning source
+## New Horizons Portal of Summoning source (retired)
 
 `NEW_HORIZONS_PORTAL_SOURCE` appends the town's external source-dwelling ID and
-last successful selection absolute week. Troop stock remains on the dwelling;
-the town serializes only the link and quota marker. Old town records default to
-no source and week -1; populated state cannot be written to an older format.
-The new SelectPortalDwelling and SetPortalDwellingSource packets have appended
-polymorphic type IDs. RecruitCreatures appends optional Portal-town context;
-ordinary older records default to none, while a populated context fails closed
-on an older writer before its payload. Authoritative recruitment validates the
-owned built Portal, matching selected still-owned source, and town-associated
-destination before charging resources or deducting the source's real stock.
+last successful selection absolute week. The Dungeon Portal of Summoning now
+teleports between owned Dungeon towns through the Castle Gate machinery and no
+longer recruits from external dwellings. The fields, the SelectPortalDwelling and
+SetPortalDwellingSource packet type IDs, and RecruitCreatures' optional
+Portal-town context remain serialized so older saves and records load; they have
+no gameplay effect. The server rejects SelectPortalDwelling, and recruitment
+ignores the stored source. Older Dungeon towns' extra legacy Portal creature row
+is dropped in `postDeserialize`.
 
 ## Reserved Double Command continuation fields
 

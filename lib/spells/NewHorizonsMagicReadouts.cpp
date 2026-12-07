@@ -123,7 +123,7 @@ void describeBlessDuration(std::string & result, const CGHeroInstance * hero, co
 			+ hero->valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID(SpellID(SpellID::BLESS)))
 			+ spellDurationBonus(hero, SpellID::BLESS);
 		const bool benediction = hasBenedictionPerk(hero);
-		const int totalDuration = blessCasterDuration(*hero, ordinaryDuration, false);
+		const int totalDuration = blessCasterDuration(*hero, ordinaryDuration);
 		result += "\n\nCurrent ordinary duration: " + std::to_string(ordinaryDuration)
 			+ (ordinaryDuration == 1 ? " round" : " rounds") + " (combined Spell Power coefficient: "
 			+ percentFromBasisPoints(coefficientBasisPoints) + "). Current total before battle-only adjustments: "

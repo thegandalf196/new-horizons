@@ -1189,9 +1189,8 @@ bool CGameHandler::teleportHero(ObjectInstanceID hid, ObjectInstanceID dstid, ui
 		&& complain("New Horizons Castle Gate departure requires a controlled town"))
 
 	|| (newHorizonsCastleGate
-		&& (from == nullptr || from->getFactionID() != FactionID::INFERNO
-			|| t->getFactionID() != FactionID::INFERNO)
-		&& complain("New Horizons Castle Gates connect Inferno towns only"))
+		&& (from == nullptr || !newHorizonsTownGate::connects(*from) || !newHorizonsTownGate::connects(*t))
+		&& complain("New Horizons Portals of Summoning connect Dungeon towns only"))
 
 	|| (from && from->getFactionID() != t->getFactionID()
 		&& complain("Source town and destination town should belong to the same faction"))
@@ -1457,9 +1456,6 @@ void CGameHandler::visitCastleObjects(const CGTownInstance * t, const CGHeroInst
 void CGameHandler::visitCastleObjects(const CGTownInstance * t, const std::vector<const CGHeroInstance * > & visitors)
 {
 	std::vector<BuildingID> buildingsToVisit;
-	// The Yard is an automatic town visit, so a hero already in town also receives
-	// its effect when the building completes and this common visit path runs.
-	t->grantBallistaYardSiegeBonus(*this, t->getVisitingHero());
 	for (auto const & hero : visitors)
 		giveSpells(t, hero, hero == t->getVisitingHero());
 
@@ -3149,32 +3145,11 @@ bool CGameHandler::unlockNewHorizonsAdventureSpell(ObjectInstanceID townId, int3
 	return true;
 }
 
-bool CGameHandler::selectPortalDwelling(ObjectInstanceID townId, ObjectInstanceID sourceDwellingId, PlayerColor player)
+bool CGameHandler::selectPortalDwelling(ObjectInstanceID, ObjectInstanceID, PlayerColor)
 {
-	const auto * town = gameState().getTown(townId);
-	const auto * source = dynamic_cast<const CGDwelling *>(gameInfo().getObj(sourceDwellingId));
-
-	COMPLAIN_RET_FALSE_IF(!newHorizonsMagic::rulesActive(gameInfo().getMagicRules()),
-		"New Horizons Portal recruitment is not enabled in this game!");
-	COMPLAIN_RET_FALSE_IF(!town || town->getOwner() != player
-		|| !town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING),
-		"Cannot select a source without an owned Portal of Summoning!");
-	COMPLAIN_RET_FALSE_IF(!source || (source->ID != Obj::CREATURE_GENERATOR1 && source->ID != Obj::CREATURE_GENERATOR4)
-		|| source->getOwner() != player,
-		"Portal source must be an owned external creature dwelling!");
-
-	const int week = newHorizonsMuster::absoluteWeek(gameInfo().getCalendar().getCurrentDay(),
-		gameInfo().getCalendar().getDaysInWeek());
-	COMPLAIN_RET_FALSE_IF(!newHorizonsGovernors::canSelectFactionPortalSource(*town, week),
-		"This Portal has already changed its source this week!");
-
-	SetPortalDwellingSource update;
-	update.townId = townId;
-	update.sourceDwellingId = sourceDwellingId;
-	update.lastSelectionWeek = week;
-	update.selectionsThisWeek = town->portalLastSelectionWeek == week ? town->portalSelectionsThisWeek + 1 : 1;
-	sendAndApply(update);
-	return true;
+	// The Portal of Summoning now teleports heroes between Dungeon towns. The
+	// command stays registered so older clients and saves remain readable.
+	COMPLAIN_RET("The Portal of Summoning no longer recruits from external dwellings!");
 }
 
 bool CGameHandler::recruitToSlot(const StackLocation & location, const CCreature * creature, TQuantity count)

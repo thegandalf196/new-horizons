@@ -72,10 +72,9 @@ void BaseMechanics::initializeCastPower(const IBattleCast * event)
 		effectPower = value.value_or(caster->getEffectPower(owner));
 		vstd::amax(effectPower, 0);
 
-		// Inferno's New Horizons Brimstone Stormclouds are a siege-only
-		// Spell Power bonus for the defending hero.  Keep it in the battle
-		// mechanics boundary so it affects every ordinary spell effect while
-		// never leaking onto an adventure-map hero or an attacking hero.
+		// The Brimstone Stormclouds' base siege Spell Power is the defending
+		// hero's battle-only PRIMARY_SKILL bonus, already in getEffectPower.
+		// Only a governor project's extra power is added here.
 		if(const auto * heroCaster = caster->getHeroCaster())
 			effectPower += newHorizonsMagic::brimstoneSpellPowerBonus(*heroCaster, *cb)
 				+ metamagicDoubleCast::crescendoSpellPower(*heroCaster, *cb);

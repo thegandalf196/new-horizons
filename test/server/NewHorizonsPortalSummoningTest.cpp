@@ -91,11 +91,13 @@ protected:
 		ASSERT_EQ(source->ID, Obj::CREATURE_GENERATOR1);
 		ASSERT_EQ(source2->ID, Obj::CREATURE_GENERATOR1);
 
-		// Dungeon special3 is the faction's Portal of Summoning.
+		// Dungeon special3 is the faction's Portal of Summoning. It now uses the
+		// Castle Gate teleport and no longer has the recruitment subtype.
 		town->addBuilding(BuildingID::SPECIAL_3);
 		town2->addBuilding(BuildingID::SPECIAL_3);
-		ASSERT_TRUE(town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING));
-		ASSERT_TRUE(town2->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING));
+		ASSERT_TRUE(town->hasBuilt(BuildingSubID::CASTLE_GATE));
+		ASSERT_TRUE(town2->hasBuilt(BuildingSubID::CASTLE_GATE));
+		ASSERT_FALSE(town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING));
 
 		griffin = creature("core:griffin");
 		pikeman = creature("core:pikeman");
@@ -128,7 +130,7 @@ protected:
 	{
 		NewHorizonsPortalSummoningTest::startGame();
 		town->removeBuilding(BuildingID::SPECIAL_3);
-		ASSERT_FALSE(town->hasBuilt(BuildingSubID::PORTAL_OF_SUMMONING));
+		ASSERT_FALSE(town->hasBuilt(BuildingSubID::CASTLE_GATE));
 		ASSERT_EQ(map()->governorJurisdictionTown(source->visitablePos()), town->id);
 		ASSERT_NE(map()->governorJurisdictionTown(source->visitablePos()), town2->id);
 		map()->storeGovernorDevelopment(source->id, 2);
@@ -137,177 +139,63 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsPortalSummoningTest, SourceSelectionIsPerTownWeeklyAndNeverCopiesPortalGrowth)
+// Owner decision 2026-12-07: the Portal of Summoning teleports heroes and no
+// longer recruits from a selected external dwelling.
+TEST_F(NewHorizonsPortalSummoningTest, PortalNoLongerSelectsOrRecruitsFromExternalDwellings)
 {
 	startGame();
 	ASSERT_TRUE(newHorizonsMagic::rulesActive(gameState()->getMagicRules()));
 	const auto sourceStock = source->creatures;
-	const auto secondSourceStock = source2->creatures;
-	const auto firstTownRows = town->creatures;
-	const auto secondTownRows = town2->creatures;
-	GameHandlerTestServer server(gameState(), PLAYER);
-	CGameHandler handler(server, gameState());
-
-	// The same legacy weekly entry point must not create an independent bonus pool.
-	handler.setPortalDwelling(town, true, false);
-	EXPECT_EQ(town->creatures, firstTownRows);
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, source->id, PLAYER));
-	EXPECT_EQ(town->portalSourceDwellingId, source->id);
-	EXPECT_EQ(town->portalLastSelectionWeek, 0);
-	EXPECT_EQ(source->creatures, sourceStock);
-	EXPECT_EQ(town->creatures, firstTownRows);
-
-	// Each built Portal town gets its own weekly selection marker, even when both
-	// towns select the same shared external dwelling.
-	ASSERT_TRUE(handler.selectPortalDwelling(town2->id, source->id, PLAYER));
-	EXPECT_EQ(town2->portalSourceDwellingId, source->id);
-	EXPECT_EQ(town2->portalLastSelectionWeek, 0);
-	EXPECT_EQ(source->creatures, sourceStock);
-	EXPECT_EQ(source2->creatures, secondSourceStock);
-	EXPECT_EQ(town2->creatures, secondTownRows);
-
-	EXPECT_FALSE(handler.selectPortalDwelling(town->id, source2->id, PLAYER));
-	EXPECT_EQ(town->portalSourceDwellingId, source->id);
-	EXPECT_EQ(town->portalLastSelectionWeek, 0);
-
-	// Rollover leaves the current source linked until a legal replacement request.
-	gameState()->day = 8;
-	EXPECT_EQ(town->portalSourceDwellingId, source->id);
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, source2->id, PLAYER));
-	EXPECT_EQ(town->portalSourceDwellingId, source2->id);
-	EXPECT_EQ(town->portalLastSelectionWeek, 1);
-	EXPECT_EQ(source2->creatures, secondSourceStock);
-	EXPECT_EQ(town->creatures, firstTownRows);
-}
-
-TEST_F(NewHorizonsPortalSummoningTest, PortalAndVisitedDwellingDeductTheSameRealStockAndCost)
-{
-	startGame();
-	GameHandlerTestServer server(gameState(), PLAYER);
-	CGameHandler handler(server, gameState());
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, source->id, PLAYER));
 	const auto townRows = town->creatures;
-	const auto unitCost = source->getRecruitmentCost(griffin);
-	ASSERT_GT(unitCost[EGameResID::GOLD], 0);
+	const auto resources = gameState()->getPlayerState(PLAYER)->resources;
+	EXPECT_EQ(town->creatures.size(), town->getTown()->creatures.size()); // no legacy Portal row
+	GameHandlerTestServer server(gameState(), PLAYER);
+	CGameHandler handler(server, gameState());
 
-	const auto resourcesBefore = gameState()->getPlayerState(PLAYER)->resources;
-	ASSERT_TRUE(handler.recruitCreatures(source->id, town->id, griffin, 3, 0, PLAYER, town->id));
-	EXPECT_EQ(source->creatures.front().first, 17u);
-	EXPECT_EQ(gameState()->getPlayerState(PLAYER)->resources, resourcesBefore - unitCost * 3);
-	const auto townSlot = town->getSlotFor(griffin);
-	ASSERT_TRUE(townSlot.validSlot());
-	EXPECT_EQ(town->getStackCount(townSlot), 3);
+	EXPECT_FALSE(handler.selectPortalDwelling(town->id, source->id, PLAYER));
+	EXPECT_EQ(town->portalSourceDwellingId, ObjectInstanceID::NONE);
+	EXPECT_EQ(town->portalLastSelectionWeek, -1);
 
-	// A normal map-object visit still purchases from that exact dwelling's
-	// remaining row, not from a town-side copy.
-	hero->clearSlots();
-	handler.queries->addQuery(std::make_shared<MapObjectVisitQuery>(&handler, source, hero));
-	ASSERT_EQ(handler.getVisitingObject(hero), source);
-	const auto afterPortalResources = gameState()->getPlayerState(PLAYER)->resources;
-	ASSERT_TRUE(handler.recruitCreatures(source->id, hero->id, griffin, 1, 0, PLAYER));
-	EXPECT_EQ(source->creatures.front().first, 16u);
-	EXPECT_EQ(gameState()->getPlayerState(PLAYER)->resources, afterPortalResources - unitCost);
-	const auto heroSlot = hero->getSlotFor(griffin);
-	ASSERT_TRUE(heroSlot.validSlot());
-	EXPECT_EQ(hero->getStackCount(heroSlot), 1);
+	// Even a link restored from an older save grants no remote recruitment.
+	town->portalSourceDwellingId = source->id;
+	town->portalLastSelectionWeek = 0;
+	town->portalSelectionsThisWeek = 1;
+	EXPECT_FALSE(handler.recruitCreatures(source->id, town->id, griffin, 1, 0, PLAYER, town->id));
+	EXPECT_EQ(source->creatures, sourceStock);
+	EXPECT_EQ(gameState()->getPlayerState(PLAYER)->resources, resources);
+	for(const auto & slot : town->Slots())
+		EXPECT_NE(slot.second->getCreatureID(), griffin);
+
+	// The legacy weekly Portal stocking leaves Dungeon towns untouched.
+	handler.setPortalDwelling(town, true, false);
 	EXPECT_EQ(town->creatures, townRows);
 }
 
-TEST_F(NewHorizonsPortalSummoningTest, ForgedContextAndLostOwnershipRejectWithoutMutation)
+TEST_F(NewHorizonsPortalSummoningTest, OlderSaveExtraPortalRowIsDroppedOnLoad)
 {
 	startGame();
-	GameHandlerTestServer server(gameState(), PLAYER);
-	CGameHandler handler(server, gameState());
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, source->id, PLAYER));
-	const auto stock = source->creatures;
-	const auto resources = gameState()->getPlayerState(PLAYER)->resources;
-	const auto townSlot = town->getSlotFor(griffin);
-	ASSERT_TRUE(townSlot.validSlot());
-	const auto unchanged = [&]
-	{
-		EXPECT_EQ(source->creatures, stock);
-		EXPECT_EQ(gameState()->getPlayerState(PLAYER)->resources, resources);
-		EXPECT_EQ(town->getStackCount(townSlot), 0);
-		EXPECT_EQ(town->portalSourceDwellingId, source->id);
-		EXPECT_EQ(town->portalLastSelectionWeek, 0);
-	};
-
-	// A different dwelling, a different Portal town, or omitted context must
-	// never turn source ownership into general remote-recruit authority.
-	EXPECT_FALSE(handler.recruitCreatures(source2->id, town->id, pikeman, 1, 0, PLAYER, town->id));
-	unchanged();
-	EXPECT_FALSE(handler.recruitCreatures(source->id, town2->id, griffin, 1, 0, PLAYER));
-	unchanged();
-	EXPECT_FALSE(handler.recruitCreatures(source->id, town->id, griffin, 1, 0, PLAYER, town2->id));
-	unchanged();
-	EXPECT_FALSE(handler.recruitCreatures(source->id, remoteHero->id, griffin, 1, 0, PLAYER, town->id));
-	unchanged();
-
-	// The linked source is checked again at the point of use, including after
-	// ownership changes since selection.
-	source->tempOwner = OTHER_PLAYER;
-	EXPECT_FALSE(handler.recruitCreatures(source->id, town->id, griffin, 1, 0, PLAYER, town->id));
-	source->tempOwner = PLAYER;
-	unchanged();
+	town->creatures.resize(town->getTown()->creatures.size() + 1);
+	town->creatures.back() = {7, {griffin}};
+	const auto townId = town->id;
+	const auto saved = gameState()->saveToMemory();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(saved);
+	const auto * restoredTown = restored.getTown(townId);
+	ASSERT_NE(restoredTown, nullptr);
+	EXPECT_EQ(restoredTown->creatures.size(), restoredTown->getTown()->creatures.size());
 }
 
-TEST_F(NewHorizonsPortalSummoningTest, InsufficientFundsAndFullArmyRemainAtomic)
+TEST_F(NewHorizonsPortalSummoningTest, RetiredPortalLinkAndWireContextStillRoundTripWithLegacyDefaultsAndLossGuards)
 {
 	startGame();
-	town->setVisitingHero(hero);
-	GameHandlerTestServer server(gameState(), PLAYER);
-	CGameHandler handler(server, gameState());
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, source->id, PLAYER));
-	const auto unitCost = source->getRecruitmentCost(griffin);
-	ASSERT_GT(unitCost[EGameResID::GOLD], 0);
-
-	auto * playerState = gameState()->getPlayerState(PLAYER);
-	playerState->resources = unitCost;
-	playerState->resources[EGameResID::GOLD] = unitCost[EGameResID::GOLD] - 1;
-	const auto poorResources = playerState->resources;
-	const auto initialStock = source->creatures;
-	EXPECT_FALSE(handler.recruitCreatures(source->id, town->id, griffin, 1, 0, PLAYER, town->id));
-	EXPECT_EQ(source->creatures, initialStock);
-	EXPECT_EQ(playerState->resources, poorResources);
-
-	ResourceSet sufficientResources = unitCost * 2;
-	playerState->resources = sufficientResources;
-	hero->clearSlots();
-	const std::array<CreatureID, GameConstants::ARMY_SIZE> fullArmyCreatures = {
-		pikeman,
-		creature("core:archer"),
-		creature("core:swordsman"),
-		creature("core:monk"),
-		creature("core:cavalier"),
-		creature("core:angel"),
-		creature("core:gremlin")};
-	std::array<int32_t, GameConstants::ARMY_SIZE> fullArmyCounts{};
-	for(size_t slot = 0; slot < fullArmyCreatures.size(); ++slot)
-	{
-		ASSERT_NE(fullArmyCreatures[slot], griffin);
-		ASSERT_TRUE(hero->setCreature(SlotID(slot), fullArmyCreatures[slot], 1));
-		fullArmyCounts[slot] = 1;
-	}
-	ASSERT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);
-	const auto fullArmyResources = playerState->resources;
-	EXPECT_FALSE(handler.recruitCreatures(source->id, hero->id, griffin, 1, 0, PLAYER, town->id));
-	EXPECT_EQ(source->creatures, initialStock);
-	EXPECT_EQ(playerState->resources, fullArmyResources);
-	for(size_t slot = 0; slot < fullArmyCounts.size(); ++slot)
-	{
-		EXPECT_EQ(hero->getCreature(SlotID(slot)), fullArmyCreatures[slot].toCreature());
-		EXPECT_EQ(hero->getStackCount(SlotID(slot)), fullArmyCounts[slot]);
-	}
-}
-
-TEST_F(NewHorizonsPortalSummoningTest, SelectedLinkAndWireContextRoundTripWithLegacyDefaultsAndLossGuards)
-{
-	startGame();
-	GameHandlerTestServer server(gameState(), PLAYER);
-	CGameHandler handler(server, gameState());
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, source->id, PLAYER));
-	gameState()->day = 8;
-	ASSERT_TRUE(handler.selectPortalDwelling(town2->id, source2->id, PLAYER));
+	// The retired link fields stay serialized so older saves load unchanged.
+	town->portalSourceDwellingId = source->id;
+	town->portalLastSelectionWeek = 0;
+	town->portalSelectionsThisWeek = 1;
+	town2->portalSourceDwellingId = source2->id;
+	town2->portalLastSelectionWeek = 1;
+	town2->portalSelectionsThisWeek = 1;
 
 	const auto saved = gameState()->saveToMemory();
 	CGameState restored;
@@ -485,7 +373,7 @@ TEST_F(NewHorizonsGovernedDwellingRecruitmentTest, DestinationIsTheGoverningTown
 	EXPECT_EQ(remoteHero->getStackCount(garrisonSlot), 1);
 }
 
-TEST_F(NewHorizonsGovernedDwellingRecruitmentTest, SelectedPortalStillAdmitsAnUndevelopedDwellingFromAnotherJurisdiction)
+TEST_F(NewHorizonsGovernedDwellingRecruitmentTest, PortalNoLongerAdmitsAnUndevelopedDwellingFromAnotherJurisdiction)
 {
 	ASSERT_NO_FATAL_FAILURE(startDevelopedGame());
 	GameHandlerTestServer server(gameState(), PLAYER);
@@ -493,9 +381,9 @@ TEST_F(NewHorizonsGovernedDwellingRecruitmentTest, SelectedPortalStillAdmitsAnUn
 	map()->storeGovernorDevelopment(source->id, 0);
 	ASSERT_NE(map()->governorJurisdictionTown(source->visitablePos()), town2->id);
 	ASSERT_FALSE(townRecruitmentOffers::canRecruitAtGoverningTown(*source, *town2));
-	ASSERT_TRUE(handler.selectPortalDwelling(town2->id, source->id, PLAYER));
-	ASSERT_TRUE(handler.recruitCreatures(source->id, town2->id, griffin, 1, 0, PLAYER, town2->id));
-	EXPECT_EQ(source->creatures.front().first, 19u);
+	EXPECT_FALSE(handler.selectPortalDwelling(town2->id, source->id, PLAYER));
+	EXPECT_FALSE(handler.recruitCreatures(source->id, town2->id, griffin, 1, 0, PLAYER, town2->id));
+	EXPECT_EQ(source->creatures.front().first, 20u);
 }
 
 TEST_F(NewHorizonsGovernedDwellingRecruitmentTest, OrdinaryPriceAndEmptyStockChecksRemainAtomic)

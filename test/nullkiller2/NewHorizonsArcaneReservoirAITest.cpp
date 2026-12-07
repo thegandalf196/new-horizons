@@ -35,14 +35,17 @@ class ReservoirVisitLoopbackClient final : public IClient
 {
 	CGameHandler & handler;
 	ObjectInstanceID expectedTown;
+	BuildingID expectedBuilding;
 	int lastRequestId = 0;
 
 public:
 	std::vector<BuildingID> requestedBuildings;
 
-	ReservoirVisitLoopbackClient(CGameHandler & handler, ObjectInstanceID expectedTown)
+	ReservoirVisitLoopbackClient(CGameHandler & handler, ObjectInstanceID expectedTown,
+		BuildingID expectedBuilding = BuildingID::SPECIAL_4)
 		: handler(handler)
 		, expectedTown(expectedTown)
+		, expectedBuilding(expectedBuilding)
 	{}
 
 	std::optional<BattleAction> makeSurrenderRetreatDecision(
@@ -56,8 +59,8 @@ public:
 	int sendRequest(const CPackForServer & request, PlayerColor player, bool) override
 	{
 		const auto * visit = dynamic_cast<const VisitTownBuilding *>(&request);
-		if(!visit || visit->tid != expectedTown || visit->bid != BuildingID::SPECIAL_4)
-			throw std::runtime_error("Arcane Reservoir AI fixture expected a visit to the built Reservoir");
+		if(!visit || visit->tid != expectedTown || visit->bid != expectedBuilding)
+			throw std::runtime_error("Manual town reward AI fixture expected a visit to the built building");
 
 		auto serverRequest = CMemorySerializer::deepCopy(request);
 		serverRequest->player = player;
@@ -91,12 +94,12 @@ protected:
 			settings.connectedPlayerIDs.clear();
 	}
 
-	void startGame()
+	void startGame(FactionID faction = FactionID::TOWER)
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("NewHorizonsArcaneReservoirAI")
 			.playerActive(PLAYER)
-			.town({5, 5, 0}, FactionID::TOWER, PLAYER)
+			.town({5, 5, 0}, faction, PLAYER)
 			.hero({10, 10, 0}, HeroTypeID(0), PLAYER)
 			.heroEquipped({{ArtifactPosition::SPELLBOOK, ArtifactID::SPELLBOOK}})
 			.heroPrimary(10, 10, 10, 20)
@@ -203,4 +206,34 @@ TEST_F(NewHorizonsArcaneReservoirAITest, UnbuiltReservoirIsIgnoredAndInactiveVis
 	EXPECT_EQ(client.requestedBuildings.size(), 1u);
 	EXPECT_EQ(hero->getNormalSpellPoints(), normalBefore);
 	EXPECT_EQ(hero->getBufferSpellPoints(), 0);
+}
+
+// The Inferno Gates of Hell are a manual weekly reward like the Reservoir; the
+// AI claims Devilish Presence through the same validated building visit.
+TEST_F(NewHorizonsArcaneReservoirAITest, GatesOfHellGrantDevilishPresenceThroughTheManualVisitOncePerWeek)
+{
+	startGame(FactionID::INFERNO);
+	town->addBuilding(BuildingID::SPECIAL_3);
+	ASSERT_TRUE(town->hasBuilt(BuildingID::SPECIAL_3));
+	ASSERT_TRUE(town->getTown()->buildings.at(BuildingID::SPECIAL_3)->manualHeroVisit);
+
+	gameState()->actingPlayers.insert(PLAYER);
+	auto server = std::make_unique<GameHandlerTestServer>(gameState(), PLAYER);
+	CGameHandler handler(*server, gameState());
+	placeHeroInTown(handler);
+	const auto presence = [this]()
+	{
+		return std::count_if(hero->getExportedBonusList().begin(), hero->getExportedBonusList().end(),
+			[](const auto & bonus) { return bonus->type == BonusType::LUCK && bonus->val == -3; });
+	};
+	ASSERT_EQ(presence(), 0); // entering the town alone does not apply it
+
+	ReservoirVisitLoopbackClient client(handler, town->id, BuildingID::SPECIAL_3);
+	interact(client);
+	ASSERT_EQ(client.requestedBuildings, std::vector<BuildingID>{BuildingID::SPECIAL_3});
+	EXPECT_EQ(presence(), 1);
+
+	interact(client);
+	EXPECT_EQ(client.requestedBuildings.size(), 1u);
+	EXPECT_EQ(presence(), 1);
 }

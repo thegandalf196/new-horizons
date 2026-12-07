@@ -106,8 +106,7 @@ void CPathfinder::calculatePaths(std::optional<int3> stopAt)
 		auto teleportationNodes = config->nodeStorage->calculateTeleportations(source, config.get(), hlp);
 		const auto * sourceTown = dynamic_cast<const CGTownInstance *>(source.nodeObject);
 		const bool newHorizonsCastleGate = newHorizonsMagic::rulesActive(gameInfo.getMagicRules())
-			&& sourceTown && sourceTown->getFactionID() == FactionID::INFERNO
-			&& sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE);
+			&& sourceTown && newHorizonsTownGate::connects(*sourceTown);
 		for(CGPathNode * teleportNode : teleportationNodes)
 		{
 			if(teleportNode->locked)

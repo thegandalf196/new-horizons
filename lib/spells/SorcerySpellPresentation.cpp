@@ -74,7 +74,7 @@ bool describeSlow(std::string & result, const CGHeroInstance * hero, const spell
 			"current reduction before target-specific specialties at Spell Power "
 			+ std::to_string(spellPower) + ": " + std::to_string(displayedReduction)
 			+ "%. This estimate excludes the Inferno defender's Brimstone Stormclouds "
-			"+20 Spell Power bonus, which can further affect the battle cast.";
+			"+66 Spell Power bonus, which can further affect the battle cast.";
 		if(chronomancer) result += " Chronomancer strengthens the reduction by 20%, capped at 60%, before mass normalization.";
 		if(newHorizonsSorceryRevision::spellbinderBonus(hero, spell->getId()) > 0)
 			result += " Spellbinder adds 2 ordinary rounds.";

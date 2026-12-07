@@ -16,14 +16,12 @@ int32_t blessOrdinaryDuration(int32_t power, int32_t coefficient,
 	return blessDurationFromPowerTerm(spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
 		power, BLESS_SPELL_POWER_DURATION_DIVISOR, coefficient, empower, specialty));
 }
-int32_t blessCasterDuration(const CGHeroInstance & hero, int32_t ordinary, bool brimstone)
+int32_t blessCasterDuration(const CGHeroInstance & hero, int32_t ordinary)
 {
 	int64_t duration = ordinary;
 	duration += hero.valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID());
 	duration += hero.valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID(SpellID(SpellID::BLESS)));
 	duration += spellDurationBonus(&hero, SpellID::BLESS);
-	if(brimstone)
-		duration += 20;
 	if(hasBenedictionPerk(&hero))
 		++duration;
 	return static_cast<int32_t>(std::clamp<int64_t>(duration, 0, std::numeric_limits<int32_t>::max()));

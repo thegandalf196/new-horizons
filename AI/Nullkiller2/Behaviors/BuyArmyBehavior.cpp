@@ -57,9 +57,6 @@ Goals::TGoalVec BuyArmyBehavior::decompose(const Nullkiller * aiNk) const
 
 		const auto * buyer = newHorizonsEstates::recruitmentBuyer(town->getUpperArmy());
 		auto sources = governedRecruitmentDwellings(*aiNk->aiGw, *town);
-		if(const auto * portal = aiNk->aiGw->getBestPortalRecruitmentDwelling(town, town->getUpperArmy()))
-			if(!vstd::contains(sources, portal))
-				sources.push_back(portal);
 		sources.insert(sources.begin(), town);
 		std::vector<std::shared_ptr<CCreatureSet>> supply;
 		for(const auto * source : sources)

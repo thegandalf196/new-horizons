@@ -41,11 +41,9 @@ namespace NK2AI::AIPathfinding
 		if(!newHorizonsMagic::rulesActive(aiNk->cc->getMagicRules())
 			|| source->coord != sourceTown->visitablePos()
 			|| sourceTown->getOwner() != hero->getOwner()
-			|| sourceTown->getFactionID() != FactionID::INFERNO
-			|| !sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*sourceTown)
 			|| destinationTown->getOwner() != hero->getOwner()
-			|| destinationTown->getFactionID() != FactionID::INFERNO
-			|| !destinationTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*destinationTown)
 			|| destinationTown->getVisitingHero()
 			|| destinationTown == sourceTown)
 			return false;
@@ -62,11 +60,9 @@ namespace NK2AI::AIPathfinding
 		if(!aiGw || !aiGw->cc || !hero || !sourceTown || !destinationTown
 			|| hero->getVisitedTown() != sourceTown
 			|| sourceTown->getOwner() != hero->getOwner()
-			|| sourceTown->getFactionID() != FactionID::INFERNO
-			|| !sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*sourceTown)
 			|| destinationTown->getOwner() != hero->getOwner()
-			|| destinationTown->getFactionID() != FactionID::INFERNO
-			|| !destinationTown->hasBuilt(BuildingSubID::CASTLE_GATE)
+			|| !newHorizonsTownGate::connects(*destinationTown)
 			|| destinationTown->getVisitingHero()
 			|| destinationTown == sourceTown)
 			throw cannotFulfillGoalException("Castle Gate route is no longer valid.");

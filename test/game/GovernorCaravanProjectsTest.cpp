@@ -227,66 +227,20 @@ TEST_F(GovernorCaravanProjectsTest, CaptureDoesNotResetTheTownWeeklyCapacityAndM
 	EXPECT_THROW(gameState()->validateCaravanState(), std::runtime_error);
 }
 
-TEST_F(GovernorGateRelayTest, PaidRelayUsesOneChargeAndDeliversAcrossBlockedTerrainAtTheNextDawn)
+// The Inferno Gates of Hell no longer teleport (owner decision 2026-12-07), so
+// the Gate Relay project stays inert until its Dungeon replacement lands.
+TEST_F(GovernorGateRelayTest, GatesOfHellNoLongerRelayCaravansAcrossBlockedTerrain)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareSupported());
-	ASSERT_TRUE(origin->hasBuilt(BuildingSubID::CASTLE_GATE));
-	ASSERT_TRUE(target->hasBuilt(BuildingSubID::CASTLE_GATE));
-	setRank(ProjectType::GATE_RELAY, 1);
-	narrowPassage(false);
-	map()->getTile(caravanTest::passage).terrainType = ETerrainId::WATER;
-	CCallback callback(gameState(), caravanTest::owner, nullptr);
-	const auto estimate = callback.estimateCaravanTravel(origin->visitablePos(), target);
-	ASSERT_TRUE(estimate);
-	EXPECT_EQ(estimate->days, 1);
-	ASSERT_TRUE(handler->handleCaravanCommand(transfer()));
-	EXPECT_TRUE(pending().governorGateRelay);
-	EXPECT_EQ(troopCount(*target, caravanTest::archer), 0);
-	EXPECT_EQ(gameState()->caravanGovernorDispatches.at(origin->id).gates, 1);
-	CaravanCommand redundant;
-	redundant.action = caravans::Action::Redirect;
-	redundant.player = caravanTest::owner;
-	redundant.id = pending().id;
-	redundant.destination = target->id;
-	redundant.expectedJourney = pending();
-	EXPECT_FALSE(handler->handleCaravanCommand(redundant));
-	EXPECT_TRUE(pending().governorGateRelay);
-	const auto before = gameState()->caravanGovernorDispatches;
-	EXPECT_FALSE(handler->handleCaravanCommand(transfer(1)));
-	EXPECT_EQ(gameState()->caravanGovernorDispatches, before);
-	handler->advanceCaravans(caravanTest::owner);
-	EXPECT_TRUE(gameState()->caravans.empty());
-	EXPECT_EQ(troopCount(*target, caravanTest::archer), 4);
-	EXPECT_EQ(gameState()->caravanGovernorDispatches.at(origin->id).gates, 1);
-}
-
-TEST_F(GovernorGateRelayTest, CapturedGateDestinationSuspendsTheJourneyAndPreservesItsCargo)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareSupported());
-	setRank(ProjectType::GATE_RELAY, 1);
-	ASSERT_TRUE(handler->handleCaravanCommand(transfer()));
-	ASSERT_TRUE(pending().governorGateRelay);
-	changeOwner(*target, caravanTest::enemy);
-	handler->advanceCaravans(caravanTest::owner);
-	ASSERT_EQ(gameState()->caravans.size(), 1u);
-	EXPECT_EQ(pending().status, caravans::Status::AwaitingRedirection);
-	EXPECT_EQ(pending().cargo.front()->getCount(), 4);
-	EXPECT_EQ(gameState()->caravanGovernorDispatches.at(origin->id).gates, 1);
-}
-
-TEST_F(GovernorGateRelayTest, BothWorkingOwnedGatesAreRequiredForTheTeleport)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareSupported());
+	ASSERT_TRUE(origin->hasBuilt(BuildingID::SPECIAL_3));
+	EXPECT_FALSE(origin->hasBuilt(BuildingSubID::CASTLE_GATE));
+	EXPECT_FALSE(target->hasBuilt(BuildingSubID::CASTLE_GATE));
 	setRank(ProjectType::GATE_RELAY, 2);
 	narrowPassage(false);
 	map()->getTile(caravanTest::passage).terrainType = ETerrainId::WATER;
-	target->removeBuilding(BuildingID::SPECIAL_3);
 	EXPECT_FALSE(handler->handleCaravanCommand(transfer()));
 	EXPECT_TRUE(gameState()->caravanGovernorDispatches.empty());
-	target->addBuilding(BuildingID::SPECIAL_3);
-	changeOwner(*target, caravanTest::enemy);
-	EXPECT_FALSE(handler->handleCaravanCommand(transfer()));
-	EXPECT_TRUE(gameState()->caravanGovernorDispatches.empty());
+	EXPECT_TRUE(gameState()->caravans.empty());
 }
 
 TEST(GovernorCaravanSerialization, OlderPacketAndContainerWritersRefuseBeforeTheirPrefixes)

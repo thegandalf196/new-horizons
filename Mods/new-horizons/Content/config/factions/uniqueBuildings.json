@@ -4,9 +4,20 @@
 			"buildings": {
 				"special2": {
 					"name": "Stables",
-					"description": "Heroes who begin the day in this town gain 20% maximum land Movement for that day. Creature Speed does not affect this benefit.",
+					"description": "A visiting hero gains 20% maximum land Movement on every day until the end of the week, starting with the day of the visit. Creature Speed does not affect this benefit. Another visit in the same week has no further effect.",
 					"mapObjectLikeBonuses": null,
-					"configuration": null
+					"configuration": {
+						"visitMode": "bonus",
+						"notVisitedTooltip": "This hero can receive the Stables' Movement bonus for the rest of the week.",
+						"visitedTooltip": "This hero already has the Stables' Movement bonus this week.",
+						"onVisitedMessage": "This hero already has the Stables' Movement bonus this week.",
+						"rewards": [
+							{
+								"message": "The Stables grant this hero 20% maximum land Movement on every day until the end of the week.",
+								"bonuses": [ { "type": "MOVEMENT", "subtype": "heroMovementLand", "val": 20, "valueType": "PERCENT_TO_BASE", "duration": "ONE_WEEK" } ]
+							}
+						]
+					}
 				},
 				"special3": {
 					"name": "Brotherhood of the Sword",
@@ -90,12 +101,41 @@
 			"buildings": {
 				"special2": {
 					"name": "Brimstone Stormclouds",
-					"description": "The Brimstone Stormclouds grant the defending hero +20 Spell Power during a siege and produce 1 Sulfur per day.",
-					"produce": { "sulfur": 1 },
+					"description": "The Brimstone Stormclouds grant the defending hero +66 Spell Power during a siege.",
 					"defendingHeroBonuses": [
-						{ "type": "PRIMARY_SKILL", "subtype": "spellpower", "val": 20 }
+						{ "type": "PRIMARY_SKILL", "subtype": "spellpower", "val": 66 }
 					],
 					"bonuses": []
+				},
+				"special3": {
+					"name": "Gates of Hell",
+					"description": "Once per week, one visiting hero can be given Devilish Presence from the town screen. Until the end of the week, enemy creatures fighting this hero have -3 Luck.",
+					"manualHeroVisit": true,
+					"configuration": {
+						"notVisitedTooltip": "Available this week: Devilish Presence for one visiting hero.",
+						"visitedTooltip": "Used this week. Available again next week.",
+						"resetParameters": {
+							"weeks": 1,
+							"visitors": true
+						},
+						"visitMode": "once",
+						"rewards": [
+							{
+								"message": "The Gates of Hell grant this hero Devilish Presence: until the end of the week, enemy creatures fighting this hero have -3 Luck.",
+								"bonuses": [
+									{
+										"type": "LUCK",
+										"val": -3,
+										"duration": "ONE_WEEK",
+										"propagator": "BATTLE_WIDE",
+										"propagationUpdater": "BONUS_OWNER_UPDATER",
+										"limiters": [ "OPPOSITE_SIDE" ],
+										"stacking": "newHorizonsDevilishPresence"
+									}
+								]
+							}
+						]
+					}
 				},
 				"special4": {
 					"name": "Order of Fire",
@@ -121,18 +161,9 @@
 			"buildings": {
 				"special2": {
 					"name": "Necromancy Amplifier",
-					"description": "Visiting Necropolis heroes gain 10 percentage points of Necromancy raising for 7 days. Amplifiers do not stack; another visit renews the benefit.",
-					"bonuses": [],
-					"configuration": {
-						"visitMode": "unlimited",
-						"rewards": [
-							{
-								"limiter": { "heroClasses": [ "core:deathknight", "core:necromancer" ] },
-								"message": "The Necromancy Amplifier increases this hero's Necromancy raising by 10 percentage points for 7 days. This benefit does not stack with other Amplifiers.",
-								"bonuses": [ { "type": "UNDEAD_RAISE_PERCENTAGE", "val": 10, "duration": "N_DAYS", "turns": 7, "stacking": "newHorizonsNecromancyAmplifier" } ]
-							}
-						]
-					}
+					"description": "While you own a Necromancy Amplifier, all of your heroes gain 10 percentage points of Necromancy raising. Several Amplifiers do not stack.",
+					"bonuses": [ { "type": "UNDEAD_RAISE_PERCENTAGE", "val": 10, "propagator": "PLAYER", "stacking": "newHorizonsNecromancyAmplifier" } ],
+					"configuration": null
 				}
 			}
 		}
@@ -164,6 +195,10 @@
 						]
 					}
 				},
+				"special3": {
+					"name": "Portal of Summoning",
+					"description": "Teleports a visiting hero to another of your Dungeon towns that has a Portal of Summoning and no visiting hero. Each hero can use it once per day, and using it ends that hero's Movement for the day."
+				},
 				"special4": {
 					"name": "Battle Scholar Academy",
 					"description": "Each Battle Scholar Academy trains each hero once, granting Experience equal to 25% of the amount still needed for the next level.",
@@ -191,6 +226,22 @@
 					"name": "Secret Tunnel",
 					"description": "During a siege of this town, defending melee creatures that do not fly can make sorties through the Secret Tunnel. They pass beneath the walls, gate and moat to attack an enemy outside the walls within their movement range, then return to their starting hex. The tunnel does not allow a retreat.",
 					"bonuses": [ { "type": "SIEGE_SORTIE" } ]
+				},
+				"special3": {
+					"name": "Ballista Yard",
+					"description": "The Ballista Yard sells Ballistae. Each Ballista Yard permanently trains each visiting hero's Siege once.",
+					"configuration": {
+						"visitMode": "hero",
+						"notVisitedTooltip": "Training available for this hero.",
+						"visitedTooltip": "This hero has already trained here.",
+						"onVisitedMessage": "This hero has already received training from this Ballista Yard.",
+						"rewards": [
+							{
+								"message": "The Ballista Yard permanently increases this hero's Siege by 20.",
+								"bonuses": [ { "type": "SIEGE_RATING", "val": 20 } ]
+							}
+						]
+					}
 				},
 				"special4": {
 					"name": "Hall of Valhalla",

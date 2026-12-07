@@ -28,5 +28,6 @@ DLL_LINKAGE HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & her
 	bool automaticHeroCast = false);
 DLL_LINKAGE bool heroCastExtendAvailable(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback & callback, int32_t effectLevel);
+/// Governor-project Spell Power beyond the Brimstone Stormclouds' own defending-hero bonus.
 DLL_LINKAGE int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoCallback & callback);
 }

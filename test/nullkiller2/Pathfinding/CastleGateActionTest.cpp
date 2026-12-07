@@ -133,8 +133,8 @@ protected:
 		builder.size(36, false).name("NewHorizonsCastleGateAI")
 			.playerActive(PLAYER)
 			.playerActive(OTHER_PLAYER)
-			.town({4, 4, 0}, FactionID::INFERNO, PLAYER)
-			.town({14, 4, 0}, FactionID::INFERNO, PLAYER)
+			.town({4, 4, 0}, FactionID::DUNGEON, PLAYER)
+			.town({14, 4, 0}, FactionID::DUNGEON, PLAYER)
 			.town({28, 28, 0}, FactionID::CASTLE, OTHER_PLAYER)
 			.hero({8, 8, 0}, HeroTypeID(0), PLAYER)
 			.heroGarrison({{CreatureID(27), 1}})
@@ -192,7 +192,7 @@ protected:
 };
 }
 
-TEST_F(CastleGateActionTest, AIPathUsesOwnedInfernoGateAndExecutesAuthoritativeTeleport)
+TEST_F(CastleGateActionTest, AIPathUsesOwnedDungeonPortalAndExecutesAuthoritativeTeleport)
 {
 	startGateMap();
 	ASSERT_TRUE(newHorizonsMagic::rulesActive(gameState()->getMagicRules()));
@@ -292,7 +292,7 @@ TEST_F(CastleGateActionTest, EnemyThreatForecastDoesNotReadPrivateGateTownRoster
 {
 	startGateMap();
 	revealMap(OTHER_PLAYER);
-	// An enemy observer forecasts this hero's threat from its gated Inferno town.
+	// An enemy observer forecasts this hero's threat from its Dungeon town with a Portal of Summoning.
 	auto gateway = makeGateway(OTHER_PLAYER);
 	ASSERT_EQ(gateway->nullkiller->cc->getPlayerState(PLAYER, false), nullptr);
 	ASSERT_EQ(gateway->nullkiller->cc->getObj(hero->id, false), hero);

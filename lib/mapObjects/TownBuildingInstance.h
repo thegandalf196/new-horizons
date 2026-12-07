@@ -57,6 +57,8 @@ class DLL_LINKAGE TownRewardableBuildingInstance : public TownBuildingInstance, 
 
 	bool wasVisitedBefore(const CGHeroInstance * contextHero) const override;
 	void grantReward(IGameEventCallback & gameEvents, ui32 rewardID, const CGHeroInstance * hero) const override;
+	void grantBonusesKeepingVisitDayMovement(IGameEventCallback & gameEvents,
+		const Rewardable::VisitInfo & info, const CGHeroInstance * hero) const;
 	Rewardable::Configuration generateConfiguration(IGameRandomizer & gameRandomizer) const;
 	void assignBonuses(std::vector<std::shared_ptr<Bonus>> & bonuses) const;
 

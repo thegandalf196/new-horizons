@@ -378,7 +378,6 @@ set(vcmiclientcommon_SRCS
 	windows/GovernorProjectFocusUI.cpp
 	windows/TownBuildingPresentation.cpp
 	windows/TownBuildingPresentation.h
-	windows/CastlePortal.cpp
 	windows/GovernorDwellingRecruitmentUI.cpp
 	windows/GovernorMineGuardsUI.cpp
 	windows/GovernorProjectUI.h

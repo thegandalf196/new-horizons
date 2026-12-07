@@ -175,7 +175,9 @@ TEST_F(GovernorFactionProjectsTest, ReservoirRetainsOrdinaryWeeklyGrantWithoutAn
 	EXPECT_EQ(governor->getBufferSpellPoints(), before + 50);
 }
 
-TEST_F(GovernorFactionProjectsTest, DeepPortalQuotasPersistWithoutDuplicatingExternalStock)
+// The Portal of Summoning teleports instead of recruiting (owner decision
+// 2026-12-07), so Deep Portal's extra source selections are inert.
+TEST_F(GovernorFactionProjectsTest, DeepPortalIsInertBecausePortalSourcesCannotBeSelected)
 {
 	ASSERT_NO_FATAL_FAILURE(startGame(FactionID::DUNGEON, BuildingID::SPECIAL_3));
 	GameHandlerTestServer server(gameState(), owner);
@@ -183,24 +185,13 @@ TEST_F(GovernorFactionProjectsTest, DeepPortalQuotasPersistWithoutDuplicatingExt
 	ASSERT_NO_FATAL_FAILURE(appoint(handler));
 	map()->storeGovernorProjectRank(ProjectType::DEEP_PORTAL, town->id, 2);
 	const auto * first = expectAt<CGDwelling>({11, 10, 0});
-	const auto * second = expectAt<CGDwelling>({11, 14, 0});
-	ASSERT_TRUE(first && second);
+	ASSERT_TRUE(first);
 	const auto firstStock = first->creatures;
-	const auto secondStock = second->creatures;
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, first->id, owner));
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, second->id, owner));
-	ASSERT_TRUE(handler.selectPortalDwelling(town->id, first->id, owner));
-	EXPECT_EQ(town->portalSelectionsThisWeek, 3);
-	EXPECT_FALSE(handler.selectPortalDwelling(town->id, second->id, owner));
+	EXPECT_EQ(factionPortalWeeklyChoices(*town), 3);
+	EXPECT_FALSE(handler.selectPortalDwelling(town->id, first->id, owner));
+	EXPECT_EQ(town->portalSourceDwellingId, ObjectInstanceID::NONE);
+	EXPECT_EQ(town->portalSelectionsThisWeek, 0);
 	EXPECT_EQ(first->creatures, firstStock);
-	EXPECT_EQ(second->creatures, secondStock);
-	const auto saved = gameState()->saveToMemory();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadFromMemory(saved);
-	EXPECT_EQ(restored.getTown(town->id)->portalSelectionsThisWeek, 3);
-	EXPECT_FALSE(canSelectFactionPortalSource(*restored.getTown(town->id), 0));
-	EXPECT_TRUE(canSelectFactionPortalSource(*restored.getTown(town->id), 1));
 	ASSERT_NO_FATAL_FAILURE(depart(handler));
 	EXPECT_EQ(factionPortalWeeklyChoices(*town), 1);
 }

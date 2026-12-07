@@ -1259,8 +1259,7 @@ void AINodeStorage::calculateObjectTeleportations(
 		&& newHorizonsMagic::rulesActive(gameInfo->getMagicRules())
 		&& sourceTown
 		&& sourceTown->getOwner() == srcNode->actor->hero->getOwner()
-		&& sourceTown->getFactionID() == FactionID::INFERNO
-		&& sourceTown->hasBuilt(BuildingSubID::CASTLE_GATE);
+		&& newHorizonsTownGate::connects(*sourceTown);
 	const auto * gateOwner = newHorizonsCastleGateSource ? aiNk->cc->getPlayerState(sourceTown->getOwner(), false) : nullptr;
 	const auto ownedTowns = gateOwner ? gateOwner->getTowns() : std::vector<const CGTownInstance *>{}; // Enemy rosters are private.
 
