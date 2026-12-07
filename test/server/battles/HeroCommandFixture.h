@@ -24,8 +24,9 @@ class HeroCommandFixture : public BattleTestFixture
 {
 protected:
 	bool useCommands = true;
-	// Historical Order characterizations remain pinned when current defaults change.
-	bool useRevisedOrders = false;
+	// Battles use the current Order rules. The pre-0.89 ruleset 3 (config/newHorizonsCombatV3)
+	// has no issuance policy, so validateRules() refuses it as an active ruleset.
+	bool useRevisedOrders = true;
 
 	void mapLoaded(CMap * loaded) override
 	{
