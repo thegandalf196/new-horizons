@@ -80,9 +80,10 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 		hostileWishes = policy.getType() == JsonNode::JsonType::DATA_INTEGER && policy.Integer() == 1;
 	}
 	// Cards that differ only by target merge into one card per type when repeated.
+	// An ability with its own authored description keeps its own named card.
 	const auto groupable = [](const Bonus & bonus)
 	{
-		return !bonus.hidden && (bonus.type == BonusType::MORE_DAMAGE_FROM_SPELL
+		return !bonus.hidden && bonus.description.empty() && (bonus.type == BonusType::MORE_DAMAGE_FROM_SPELL
 			|| bonus.type == BonusType::HATE || bonus.type == BonusType::SPELL_IMMUNITY
 			|| bonus.type == BonusType::SPELL_AFTER_ATTACK);
 	};

@@ -27,13 +27,13 @@ class CreatureAbilityArtTest(unittest.TestCase):
     def test_only_typed_subtypes_select_spell_or_creature_art(self):
         fallback = self.graphics[self.graphics.index("switch(bonus->type)"):]
         cases = re.findall(r"case BonusType::([A-Z_]+):", fallback)
-        self.assertEqual(set(cases), {"SPELLCASTER", "SPELL_AFTER_ATTACK", "SPELL_LIKE_ATTACK",
+        self.assertEqual(set(cases), {"SPELLCASTER", "SPELL_AFTER_ATTACK", "SPELL_BEFORE_ATTACK", "SPELL_LIKE_ATTACK",
                                      "ENCHANTER", "HATE", "SKELETON_TRANSFORMER_TARGET"})
         self.assertIn("definition->getIconBook()", fallback)
         self.assertIn("definition->getIconEffect()", fallback)
-        self.assertIn('if(spell < SpellID::FIRST_NON_SPELL)', fallback)
+        # Stock spells use the 48x36 status sheet: 78x65 book frames overflow the 50x50 card slot.
         self.assertIn('if(spell <= SpellID::THUNDERBOLT)', fallback)
-        self.assertIn('"SPELLS.DEF:0:" + std::to_string(spell.getNum())', fallback)
+        self.assertNotIn('"SPELLS.DEF:0:"', fallback)
         self.assertIn('"SPELLINT.DEF:0:" + std::to_string(spell.getNum() + 1)', fallback)
         self.assertIn('"CPRSMALL.DEF:0:"', fallback)
         self.assertIn("creature.toCreature()->getIconIndex()", fallback)
@@ -42,9 +42,9 @@ class CreatureAbilityArtTest(unittest.TestCase):
         triggered = self.bonuses["SPELL_AFTER_ATTACK"]["graphics"]["subtypeIcons"]
         self.assertEqual(triggered["spell.acidBreath"], "NH_ability_acid_breath.png")
         self.assertEqual(triggered["spell.acidBreathDamage"], triggered["spell.acidBreath"])
-        self.assertEqual(triggered["spell.dispelHelpful"], "SPELLS.def:0:35")
+        self.assertEqual(triggered["spell.dispelHelpful"], "SPELLINT.def:0:36")
         self.assertEqual(self.bonuses["SPELL_LIKE_ATTACK"]["graphics"]["subtypeIcons"]["spell.fireballAbility"],
-                         "SPELLS.def:0:21")
+                         "SPELLINT.def:0:22")
         self.assertEqual(self.bonuses["SPELLCASTER"]["graphics"]["subtypeIcons"]["spell.summonDemons"],
                          "NH_ability_raise_demons.png")
 

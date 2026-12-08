@@ -538,7 +538,7 @@
 		"graphics": {"subtypeIcons": {
 			"spell.acidBreath": "NH_ability_acid_breath.png",
 			"spell.acidBreathDamage": "NH_ability_acid_breath.png",
-			"spell.dispelHelpful": "SPELLS.def:0:35"
+			"spell.dispelHelpful": "SPELLINT.def:0:36"
 		}}
 	},
 
@@ -564,7 +564,7 @@
 	"SPELL_LIKE_ATTACK":
 	{
 		"graphics": {"subtypeIcons": {
-			"spell.fireballAbility": "SPELLS.def:0:21"
+			"spell.fireballAbility": "SPELLINT.def:0:22"
 		}}
 	},
 

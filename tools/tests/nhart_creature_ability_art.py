@@ -9,8 +9,8 @@ from .nhart_flat_interface_repaint import superseding_replacement
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = 'assets/new-horizons/creature-ability-art-selections.json'
-RECORD_SHA256 = 'c714cead8e74d55ade77e679f1fff239fd8ea8a25dcd86e36142276ad3061517'
-WAVE_SHA256 = '147198c95cca6d8bebc0c979c502219ac8fbba7d6475b4bd212b687a7fd14dc4'
+RECORD_SHA256 = '67011d19fe6c1be3fc0ebf7aac6f3979f96c663eb55edbded867dcb443e9621a'
+WAVE_SHA256 = '79b5624955bd792b3f62ac34332b002a64240af5d85f4afa20cccf9e1c1b702f'
 
 
 def ability_wave(waves):
@@ -101,8 +101,8 @@ def validate_named_spell_subtypes(bonuses, recorded):
         '/SPELLCASTER/graphics/subtypeIcons/spell.summonDemons': 'NH_ability_raise_demons.png',
         '/SPELL_AFTER_ATTACK/graphics/subtypeIcons/spell.acidBreath': 'NH_ability_acid_breath.png',
         '/SPELL_AFTER_ATTACK/graphics/subtypeIcons/spell.acidBreathDamage': 'NH_ability_acid_breath.png',
-        '/SPELL_AFTER_ATTACK/graphics/subtypeIcons/spell.dispelHelpful': 'SPELLS.def:0:35',
-        '/SPELL_LIKE_ATTACK/graphics/subtypeIcons/spell.fireballAbility': 'SPELLS.def:0:21',
+        '/SPELL_AFTER_ATTACK/graphics/subtypeIcons/spell.dispelHelpful': 'SPELLINT.def:0:36',
+        '/SPELL_LIKE_ATTACK/graphics/subtypeIcons/spell.fireballAbility': 'SPELLINT.def:0:22',
     }
     if {row['pointer']: row['icon'] for row in named} != expected:
         raise ValueError('Original typed spell icons or new explicit ability identities changed')

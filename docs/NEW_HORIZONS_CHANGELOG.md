@@ -65,6 +65,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   it lets you focus **Air**, **Water**, **Fire** or **Earth** instead for +4 to
   that line. The mode can change once per week and applies from the next
   week's growth. Saved games keep any Garden of Life already built.
+- The Faerie's ability card is now titled **Faerie Dust**. Creature ability
+  cards for spells cast on attack, such as the Unicorn's Blind, the Black
+  Knight's Curse and the Dragon Fly's Dispel, show the spell's original small
+  icon inside the card instead of the larger spellbook picture that spilled
+  over the card text.
 
 ## 0.94.0-beta.18
 

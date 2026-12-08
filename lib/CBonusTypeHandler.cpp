@@ -210,6 +210,7 @@ ImagePath CBonusTypeHandler::bonusToGraphics(const std::shared_ptr<Bonus> & bonu
 	{
 	case BonusType::SPELLCASTER:
 	case BonusType::SPELL_AFTER_ATTACK:
+	case BonusType::SPELL_BEFORE_ATTACK:
 	case BonusType::SPELL_LIKE_ATTACK:
 	case BonusType::ENCHANTER:
 		if(const auto spell = bonus->subtype.as<SpellID>(); spell.hasValue())
@@ -219,10 +220,9 @@ ImagePath CBonusTypeHandler::bonusToGraphics(const std::shared_ptr<Bonus> & bonu
 				return ImagePath::builtin(definition->getIconBook());
 			if(!definition->getIconEffect().empty())
 				return ImagePath::builtin(definition->getIconEffect());
-			// The original book ends before creature abilities. The status
-			// sheet includes the native effects from Stone Gaze to Thunderbolt.
-			if(spell < SpellID::FIRST_NON_SPELL)
-				return ImagePath::builtin("SPELLS.DEF:0:" + std::to_string(spell.getNum()));
+			// Ability cards have a 50x50 icon slot. The original 48x36 status
+			// sheet fits it and covers every book spell plus the native creature
+			// effects from Stone Gaze to Thunderbolt; 78x65 book frames overflow.
 			if(spell <= SpellID::THUNDERBOLT)
 				return ImagePath::builtin("SPELLINT.DEF:0:" + std::to_string(spell.getNum() + 1));
 		}
