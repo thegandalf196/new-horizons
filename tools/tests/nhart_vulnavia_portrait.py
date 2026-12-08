@@ -1,7 +1,8 @@
 """Finite owner-supplied Vulnavia portrait crops and their exact provenance.
 
 The hero portrait repaint of 2026-12-02 replaced both crops; their rows remain
-exact history proven through that wave.
+exact history proven through that wave. The detail pass of 2026-12-08 replaced
+the repaint in turn, proven through both waves.
 """
 import hashlib
 from io import BytesIO
@@ -44,7 +45,8 @@ def validate_vulnavia_portrait(wave, entries, reader):
                 historical_payload(shipping_wave(), replacement, data)
             except ValueError as error:
                 raise ValueError('Vulnavia portrait bytes or provenance changed') from error
-            if meta != replacement['current']:
+            from .nhart_hero_portrait_detail import shipped_row
+            if meta != shipped_row(replacement['current']):
                 raise ValueError('Vulnavia portrait bytes or provenance changed')
             meta = replacement['previous']
             if (meta.get('sha256') != rows[name]['sha256'] or meta.get('family') != 'original-hero-portraits'

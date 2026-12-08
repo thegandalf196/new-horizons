@@ -41,6 +41,7 @@ from .nhart_quartermaster_art import validate_quartermaster_art
 from .nhart_vulnavia_portrait import validate_vulnavia_portrait
 from .nhart_support_equipment import validate_support_equipment
 from .nhart_support_cart_rework import validate_support_cart_rework
+from .nhart_hero_portrait_detail import validate_portrait_detail
 from .nhart_retired_interface_icons import validate_retirement
 from .nhart_sylvan_ambush_art import validate_sylvan_ambush_art
 from .nhart_retired_custom_buttons import validate_custom_button_retirement
@@ -550,6 +551,9 @@ class ArtAdditionsTest(unittest.TestCase):
                 continue
             if 'heroPortraitRepaint' in wave:
                 validate_portrait_repaint(wave, self.manifest['entries'], read_resource)
+                continue
+            if 'heroPortraitDetailPass' in wave:
+                validate_portrait_detail(wave, self.manifest['entries'], read_resource)
                 continue
             if 'statusIconRepaint' in wave:
                 validate_repaint(wave, self.manifest['entries'], read_resource)

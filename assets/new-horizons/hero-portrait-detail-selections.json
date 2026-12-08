@@ -1,0 +1,242 @@
+{
+  "format": 1,
+  "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
+  "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+  "renderedCheck": "Rendered 2026-12-08 from the rebuilt pack with the Beta head client (c593607a8d), 800x600 at 100% scale: all twelve portraits match the selected PNGs pixel for pixel in pregame hero selection (starting-hero row 48x32, Starting Hero overview 58x64; the faction grid matches apart from the cell frame and name label), the hero window (58x64 and its 48x32 hero list), the adventure hero list (48x32) and the hero info panel (58x64), plus Veyra in the battle hero panel; no outgoing portrait was drawn.",
+  "previousSelection": {
+    "record": "assets/new-horizons/hero-portrait-repaint-selections.json",
+    "selection": "Owner-approved repainted hero portraits for the hotfix after Beta 12, 2026-12-02",
+    "approval": "Owner-approved for shipping 2026-12-02; rendered in game from the built pack 2026-12-02"
+  },
+  "reason": "Owner feedback that some repainted portraits stood out from the original roster: the pass softens fine highlights, strands and hard texture transitions while keeping the face, pose, crop and broad colour design. The mean adjacent-pixel luminance step falls on every slot.",
+  "processing": {
+    "pillowVersion": "12.1.1",
+    "workingScalePerAxis": 0.75,
+    "downFilter": "BOX",
+    "upFilter": "BICUBIC",
+    "quantizeMethod": "MEDIANCUT",
+    "maximumColors": 245,
+    "dither": "NONE",
+    "output": "RGB PNG"
+  },
+  "tools": "Pillow processing of the shipped portraits; review sheets and the handoff stay in private art storage",
+  "keyColours": "No pixel uses a Heroes III/VCMI transparency or shadow key colour (tools/check_nhart_key_colours.py)",
+  "entries": [
+    {
+      "resource": "DATA/hpl000pl.png",
+      "hero": "core:pasis",
+      "heroName": "Veyra",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Veyra portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "1405476df82fa6f71d60e364eaa2869f0dd4a89f1d23c7d3906a3da5afb5975c",
+      "sha256": "1283623c3ebec1637b307d18f0d27430d6190dd0ad011b844ef4a983ef9d13eb",
+      "meanAdjacentLumaStep": {
+        "previous": 32.84,
+        "selected": 24.31
+      }
+    },
+    {
+      "resource": "DATA/hpl003pl.png",
+      "hero": "core:lacus",
+      "heroName": "Lacus",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Lacus portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "62a7919ee60ed310d6dacd5f3e4ee0587053a4bb88e375f2055df47d6b3bfae5",
+      "sha256": "e07d4fed32b950c27888b6c9c8efc74a488acd67f7bd6b188065496a791a6482",
+      "meanAdjacentLumaStep": {
+        "previous": 33.28,
+        "selected": 26.66
+      }
+    },
+    {
+      "resource": "DATA/hpl004pl.png",
+      "hero": "core:monere",
+      "heroName": "Orun",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Orun portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "78a9ac2d3982c62ccd1b98ff5e7ef9e5c9222968a73a86866d9b0aa1d9726a20",
+      "sha256": "cd437cd8a910b043ba53585273aaf160de65e7e7ced96d8b9dba2b2e3ac3dffa",
+      "meanAdjacentLumaStep": {
+        "previous": 32.33,
+        "selected": 24.06
+      }
+    },
+    {
+      "resource": "DATA/hpl007pl.png",
+      "hero": "core:kalt",
+      "heroName": "Kalt",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Kalt portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "ed95ec16599982f85610b7627223c5298f3142c223ff9f9f41776de4591c103b",
+      "sha256": "7689441db2f29c3977ae26201976a19e0912db44552650768d356b431fb48275",
+      "meanAdjacentLumaStep": {
+        "previous": 35.88,
+        "selected": 27.02
+      }
+    },
+    {
+      "resource": "DATA/hps000pl.png",
+      "hero": "core:pasis",
+      "heroName": "Veyra",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Veyra portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "882018f9c5dcf2aaed849f60e4a81e33cc23c563dd4941be3f730d94bb11f157",
+      "sha256": "6e11709c06ad005ac27a8fc05e140c6b10f5dc8f41d7ca7e2d655779fe60b910",
+      "meanAdjacentLumaStep": {
+        "previous": 35.32,
+        "selected": 25.39
+      }
+    },
+    {
+      "resource": "DATA/hps003pl.png",
+      "hero": "core:lacus",
+      "heroName": "Lacus",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Lacus portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "96f821d663033071e685c9b2255edd3ac49920502a7640a12e94c3cba5a9c391",
+      "sha256": "b0616cee52b159ab2f8cd328748f77f866c6b8a9fb498c8504b6b14cb8481f2a",
+      "meanAdjacentLumaStep": {
+        "previous": 39.69,
+        "selected": 29.48
+      }
+    },
+    {
+      "resource": "DATA/hps004pl.png",
+      "hero": "core:monere",
+      "heroName": "Orun",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Orun portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "4248d3cdcf9a960c506045f32c45ccc034d4df8a6bcd2d8b7a44fc0ac0419e9b",
+      "sha256": "d2f5d86907bef876d021913cb1349c9e21614903f256635729d357e1e69916b1",
+      "meanAdjacentLumaStep": {
+        "previous": 40.66,
+        "selected": 27.11
+      }
+    },
+    {
+      "resource": "DATA/hps007pl.png",
+      "hero": "core:kalt",
+      "heroName": "Kalt",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Kalt portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "187fd1f9a6451a44313be19f80719e53967df4de0f3ad8ae88452ac655e4e2b4",
+      "sha256": "d1781ef10d7431c26dbc9650d2271e99f6e5153ebe8ac8e2aa740ee3befabbf0",
+      "meanAdjacentLumaStep": {
+        "previous": 40.1,
+        "selected": 29.16
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/SethLarge.png",
+      "hero": "core:nimbus",
+      "heroName": "Seth",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Seth portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "29dbafec89be08ff9339f09b31a18a162822303ad30ab9720e860adf72b5fa05",
+      "sha256": "34c1ef85ccf5bd482df8de29f1deea03a5661472a2cedcb215ed15c7cc0d9551",
+      "meanAdjacentLumaStep": {
+        "previous": 39.24,
+        "selected": 28.84
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/SethSmall.png",
+      "hero": "core:nimbus",
+      "heroName": "Seth",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Seth portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "b91db915bb600d8cd4bc65dd6e40ccaaa3d2942d94ecfca388b4e2027ed45c96",
+      "sha256": "2816798e60ade58dba1dc31c3af3f51a0786f91c69eb8dcb3d9ba5f0956c4d0c",
+      "meanAdjacentLumaStep": {
+        "previous": 40.4,
+        "selected": 29.88
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaLarge.png",
+      "hero": "new-horizons:vulnavia",
+      "heroName": "Vulnavia",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Vulnavia portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "dce7312d38fb7cd94b26655dd8d1b1ebcce2dbee33465dba6fa9188869c9b30e",
+      "sha256": "9a2e2b2bb96194571b955391a5f3c390446957604d302a8b88106bbc93b7ba24",
+      "meanAdjacentLumaStep": {
+        "previous": 29.15,
+        "selected": 20.74
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaSmall.png",
+      "hero": "new-horizons:vulnavia",
+      "heroName": "Vulnavia",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "origin": "Detail pass of the 2026-12-02 selected Vulnavia portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousSha256": "d391d5b451c76d0a310ba0240e56ed0d6eadecb077ac5ae053b47d79cc9b045a",
+      "sha256": "e4ca8312f9c263fa09fab79c8afaf7482c53f67cc26db51742302da1c5bb8f5c",
+      "meanAdjacentLumaStep": {
+        "previous": 32.98,
+        "selected": 23.21
+      }
+    }
+  ]
+}

@@ -5,6 +5,9 @@ Orun, Fiur and Kalt (the Conflux HPL/HPS slots) and of Seth and Vulnavia under
 unchanged resource names. Replaced portraits stay exact manifest rows in the
 wave history with a typed proof, never pixels. The selected portraits are
 opaque RGB and must not use a Heroes III/VCMI key colour.
+
+The detail pass of 2026-12-08 replaced twelve of these portraits (all but
+Fiur's); their rows remain exact history proven through that wave.
 """
 import hashlib
 from io import BytesIO
@@ -54,9 +57,13 @@ def historical_payload(wave, replacement, payload):
     """Check the shipped replacement; the replaced portrait stays a typed proof, never pixels."""
     validate_wave(wave)
     current = replacement['current']
-    if (replacement not in wave['replacedEntries']
-            or (len(payload), hashlib.sha256(payload).hexdigest()) != (current['size'], current['sha256'])):
+    if replacement not in wave['replacedEntries']:
         raise ValueError('Hero portrait repaint payload changed')
+    if (len(payload), hashlib.sha256(payload).hexdigest()) != (current['size'], current['sha256']):
+        # A later detail pass may ship the successor of this row: prove that chain instead.
+        from .nhart_hero_portrait_detail import detail_replacement_proof
+        if not detail_replacement_proof(current, payload):
+            raise ValueError('Hero portrait repaint payload changed')
     return payload
 
 
@@ -93,6 +100,7 @@ def _check_portrait(data, size):
 
 
 def validate_portrait_repaint(wave, entries, reader):
+    from .nhart_hero_portrait_detail import shipped_row
     validate_wave(wave)
     payload = (ROOT / SELECTION).read_bytes()
     if hashlib.sha256(payload).hexdigest() != SELECTION_SHA256:
@@ -111,7 +119,7 @@ def validate_portrait_repaint(wave, entries, reader):
         name = current['resource']
         row = selected[name]
         hero, size = PORTRAITS[name]
-        if (lookup.get(name) != current or previous['source'] != current['source']
+        if (lookup.get(name) != shipped_row(current) or previous['source'] != current['source']
                 or previous['family'] != current['family']
                 or previous['sha256'] != row['previousSha256'] or current['sha256'] != row['sha256']
                 or current['origin'] != row['origin'] or current['selection'] != record['selection']

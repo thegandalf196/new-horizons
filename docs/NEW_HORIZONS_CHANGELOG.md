@@ -73,6 +73,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - The nine faction Ammo Carts beside the hero in battle use their repainted
   artwork. Their hit and destruction animations are also packed, ready for
   the carts to become battlefield machines.
+- The portraits of Vulnavia, Seth, Veyra, Lacus, Orun and Kalt have softer
+  fine detail so they sit better beside the original heroes.
 
 ## 0.94.0-beta.18
 

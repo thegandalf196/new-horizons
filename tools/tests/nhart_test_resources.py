@@ -71,13 +71,16 @@ def resource_before_wave(name, waves, index, reader=None):
     if any(row['resource'] == name for wave in waves[index:] for row in wave.get('retiredEntries', [])):
         return None
     payload = (reader or read_resource)(name)
+    proven = None  # A typed-proof replacement stands for this row; its pixels are not reconstructed.
     for wave in reversed(waves[index:]):
         for replacement in reversed(wave.get('replacedEntries', [])):
             current, old = replacement['current'], replacement['previous']
             if current['resource'] != name:
                 continue
-            if old['resource'] != name or len(payload) != current['size'] or hashlib.sha256(payload).hexdigest() != current['sha256']:
+            if old['resource'] != name or (proven != current and (
+                    len(payload) != current['size'] or hashlib.sha256(payload).hexdigest() != current['sha256'])):
                 raise ValueError('Current replacement payload mismatch')
+            proven = None
             if 'waterIceRestoration' in wave:
                 from .nhart_water_ice_restoration import historical_payload
                 payload = historical_payload(wave, replacement, payload)
@@ -109,6 +112,10 @@ def resource_before_wave(name, waves, index, reader=None):
             if 'supportEquipmentCartRework' in wave:
                 from .nhart_support_cart_rework import historical_payload as cart_payload
                 payload = cart_payload(wave, replacement, payload)
+                continue
+            if 'heroPortraitDetailPass' in wave:
+                from .nhart_hero_portrait_detail import historical_payload as detail_payload
+                payload, proven = detail_payload(wave, replacement, payload), old
                 continue
             if not name.endswith('.json') or set(replacement) != {'previous', 'current', 'removeAppendedSequence'}:
                 raise ValueError('Unsupported reversible resource change')
