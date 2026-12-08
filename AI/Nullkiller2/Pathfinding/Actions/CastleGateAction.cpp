@@ -16,6 +16,7 @@
 #include "../AINodeStorage.h"
 #include "../../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../../lib/mapObjects/CGTownInstance.h"
+#include "../../../../lib/mapObjects/GovernorFactionPrograms.h"
 #include "../../../../lib/spells/NewHorizonsMagic.h"
 
 namespace NK2AI::AIPathfinding
@@ -71,12 +72,13 @@ namespace NK2AI::AIPathfinding
 		if(hero->hasUsedNewHorizonsCastleGateToday(currentDay))
 			throw cannotFulfillGoalException("Hero has already used a Castle Gate today.");
 
+		const int keptMovement = newHorizonsGovernors::portalKeptMovement(*hero);
 		if(!aiGw->cc->teleportHero(hero, destinationTown))
 			throw cannotFulfillGoalException("Castle Gate teleport request was rejected.");
 
 		aiGw->waitTillFree();
 		if(hero->getVisitedTown() != destinationTown
-			|| hero->movementPointsRemaining() != 0
+			|| hero->movementPointsRemaining() != keptMovement
 			|| !hero->hasUsedNewHorizonsCastleGateToday(aiGw->cc->getCalendar().getCurrentDay()))
 			throw cannotFulfillGoalException("Castle Gate teleport did not complete.");
 	}

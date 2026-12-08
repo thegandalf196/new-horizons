@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
+#include "GovernorFactionPrograms.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../battle/NewHorizonsSylvanTactics.h"
@@ -2633,7 +2634,7 @@ int32_t CGHeroInstance::getNewHorizonsNecromancyAmplifierBonusPercent() const
 
 		result = std::max(result, bonus->val);
 	}
-	return result;
+	return result > 0 && cb ? result + newHorizonsGovernors::amplifierAttunementPoints(*cb, getOwner()) : result;
 }
 
 void CGHeroInstance::applyPerkSelection(const newHorizonsHeroes::PerkSelection & selection)

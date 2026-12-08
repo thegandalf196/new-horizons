@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "GovernorExpansionService.h"
 #include "CGameHandler.h"
+#include "GovernorFactionService.h"
 #include "processors/PatronessVisit.h"
 #include "../lib/entities/building/CBuilding.h"
 #include "../lib/bonuses/Bonus.h"
@@ -40,6 +41,7 @@ void serveTownArrival(CGameHandler & handler, const CGTownInstance & town, const
 {
 	newHorizonsPatroness::collectOnArrival(handler, town, hero);
 	drillHero(handler, town, hero);
+	holdWarSeminar(handler, town, hero, false);
 }
 
 void spendPublicWorksOrder(CGameHandler & handler, const CGTownInstance & town, const CBuilding & building, bool force)
@@ -71,11 +73,15 @@ void drillHero(CGameHandler & handler, const CGTownInstance & town, const CGHero
 	handler.sendAndApply(info);
 }
 
-void drillResidentsAtDawn(CGameHandler & handler, const CGTownInstance & town)
+void serveTownAtDawn(CGameHandler & handler, const CGTownInstance & town)
 {
 	for(const auto * hero : {town.getVisitingHero(), town.getGarrisonHero()})
 		if(hero)
 			drillHero(handler, town, *hero);
+	for(const auto * hero : {town.getVisitingHero(), town.getGarrisonHero()})
+		if(hero)
+			holdWarSeminar(handler, town, *hero, true);
+	grantPostHorsesAtDawn(handler, town);
 }
 
 int64_t ossuaryAllowance(const CGameHandler & handler, const IMarket & market, const CArmedInstance & army)

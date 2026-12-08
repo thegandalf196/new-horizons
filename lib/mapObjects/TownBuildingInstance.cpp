@@ -13,6 +13,7 @@
 
 #include "CGTownInstance.h"
 #include "GovernorFactionProjects.h"
+#include "GovernorFactionVisits.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../callback/IGameEventCallback.h"
 #include "CGHeroInstance.h"
@@ -212,22 +213,9 @@ void TownRewardableBuildingInstance::onHeroVisit(IGameEventCallback & gameEvents
 
 	if(town->hasBuilt(getBuildingType()))
 	{
-		auto updated = configuration;
-		bool changed = false;
-		for(auto & info : updated.info)
-		{
-			const int grant = newHorizonsGovernors::factionBufferReward(this, info.reward.manaBuffer);
-			if(grant == info.reward.manaBuffer)
-				continue;
-			info.reward.manaBuffer = grant;
-			info.message = MetaString::createFromRawString("The Arcane Reservoir grants " + std::to_string(grant)
-				+ " Buffer Spell Points.");
-			updated.notVisitedTooltip = MetaString::createFromRawString("Available this week: +" + std::to_string(grant)
-				+ " Buffer Spell Points for one visiting hero.");
-			changed = true;
-		}
-		if(changed)
-			gameEvents.setRewardableObjectConfiguration(town->id, getBuildingType(), updated);
+		// Governor programs scale the authored reward before the visit; see GovernorFactionVisits.
+		if(const auto updated = newHorizonsGovernors::factionVisitConfiguration(*this, configuration))
+			gameEvents.setRewardableObjectConfiguration(town->id, getBuildingType(), *updated);
 		doHeroVisit(gameEvents, h);
 	}
 }

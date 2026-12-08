@@ -37,7 +37,7 @@ void validateGovernorMapHeader(const JsonNode & header, int version)
 		governors::validateRules(header["newHorizonsGovernorRules"], true, version >= governorTracksMapVersion,
 			version >= CMapFormatJson::VERSION_MAJOR_WITH_TOWN_SPECIALIZATIONS,
 			version >= CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES,
-			version >= CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES);
+			version >= CMapFormatJson::VERSION_MAJOR_WITH_GOVERNOR_TERRAIN_PROTOTYPES ? 2 : 0); // expansion and faction programs
 	}
 	if(hasGovernors && header["newHorizonsGovernors"].Bool()
 		&& header["newHorizonsGovernorResearchPoc"].isBool() && header["newHorizonsGovernorResearchPoc"].Bool())

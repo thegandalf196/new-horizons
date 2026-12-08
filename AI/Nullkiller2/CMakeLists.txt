@@ -116,6 +116,7 @@ set(Nullkiller2_SRCS
 		GovernorRecruitmentAI.h
 		GovernorProjectAI.h
 		GovernorExpansionAI.h
+		GovernorFactionProgramAI.h
 		EstatesArmyEvaluation.cpp
 		AIGatewayLevelUpChoice.cpp
 		AIGatewayFourOfferLevelUp.cpp

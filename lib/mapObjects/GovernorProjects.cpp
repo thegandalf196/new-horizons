@@ -6,6 +6,7 @@
 #include "GovernorProjectRanks.h"
 #include "GovernorTerrainEconomy.h"
 #include "GovernorFactionProjects.h"
+#include "GovernorFactionPrograms.h"
 #include "GovernorProjectExpansion.h"
 #include "GovernorLandUse.h"
 #include "GovernorFactionFocus.h"
@@ -41,7 +42,7 @@ bool canWorkOnProject(const CGTownInstance & town)
 std::optional<ProjectQuote> projectQuote(const CGTownInstance & town, ProjectType type, ObjectInstanceID targetId, SpellID spell, const std::vector<int3> & targetTiles, ProjectFocus focus)
 {
 	if(!projectsEnabled(*town.cb) || !town.getOwner().isValidPlayer()
-		|| (!spellProjectType(type) && spell != SpellID::NONE))
+		|| (!spellProjectType(type) && spell != SpellID::NONE) || retiredProjectType(*town.cb, type))
 		return std::nullopt;
 
 	if(!targetTiles.empty() && type != ProjectType::SALT_THE_EARTH && type != ProjectType::LAND_RECLAMATION)

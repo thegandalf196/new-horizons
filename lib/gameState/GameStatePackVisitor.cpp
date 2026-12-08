@@ -46,6 +46,7 @@
 #include "../entities/hero/NewHorizonsLegendaryReputation.h"
 #include "GameStatePackVisitor.h"
 #include "../mapObjects/GovernorFactionProjects.h"
+#include "../mapObjects/GovernorFactionVisits.h"
 #include "NewHorizonsDailySpellPoints.h"
 #include "CombatDestructionAftermath.h"
 #include "AcceptedHeroSpellAllowance.h"
@@ -2112,9 +2113,9 @@ void GameStatePackVisitor::visitBattleResultAccepted(BattleResultAccepted & pack
 	spellPointBonusGraphChanged = true;
 	// Remove any "until next battle" bonuses
 	if(const auto attackerHero = gs.getHero(pack.heroResult[BattleSide::ATTACKER].heroID))
-		attackerHero->removeBonusesRecursive(Bonus::OneBattle);
+		newHorizonsGovernors::carryPilgrimageBlessing(*attackerHero);
 	if(const auto defenderHero = gs.getHero(pack.heroResult[BattleSide::DEFENDER].heroID))
-		defenderHero->removeBonusesRecursive(Bonus::OneBattle);
+		newHorizonsGovernors::carryPilgrimageBlessing(*defenderHero);
 }
 
 void GameStatePackVisitor::visitBattleStackMoved(BattleStackMoved & pack)

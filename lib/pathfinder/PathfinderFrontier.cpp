@@ -15,6 +15,7 @@
 #include "PathfindingRules.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/GovernorFactionPrograms.h"
 #include "../spells/NewHorizonsMagic.h"
 
 void CPathfinder::push(CGPathNode * node)
@@ -123,10 +124,10 @@ void CPathfinder::calculatePaths(std::optional<int3> stopAt)
 			const bool spendsCastleGateMovement = newHorizonsCastleGate
 				&& config->nodeStorage->isObjectTeleportation(teleportNode);
 			destination.turn = turn;
-			destination.movementLeft = spendsCastleGateMovement ? 0 : movement;
+			destination.movementLeft = spendsCastleGateMovement ? newHorizonsGovernors::portalKeptMovement(*sourceTown, movement) : movement;
 			destination.cost = cost;
 			if(spendsCastleGateMovement)
-				destination.cost += static_cast<float>(movement) / hlp->getMaxMovePoints(source.node->layer);
+				destination.cost += static_cast<float>(movement - destination.movementLeft) / hlp->getMaxMovePoints(source.node->layer);
 
 			if(destination.isBetterWay())
 			{

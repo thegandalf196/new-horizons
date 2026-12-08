@@ -5,6 +5,7 @@
 #include "TownBuildingInstance.h"
 #include "HouseOfWisdomStock.h"
 #include "GovernorFactionFocus.h"
+#include "GovernorFactionPrograms.h"
 #include "../callback/IGameInfoCallback.h"
 
 #include <array>
@@ -173,6 +174,8 @@ int factionBrimstoneDailySulfurBonus(const CGTownInstance & town)
 
 int factionCreatureGrowthBonus(const CGTownInstance & town, CreatureID creature)
 {
+	if(town.getFactionID() == FactionID::CONFLUX)
+		return phoenixRookeryGrowth(town, creature);
 	if(town.getFactionID() == FactionID::STRONGHOLD
 		&& (creature == CreatureID(CreatureID::decode("core:goblin"))
 			|| creature == CreatureID(CreatureID::decode("core:hobgoblin"))))

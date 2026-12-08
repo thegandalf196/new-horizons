@@ -55,13 +55,31 @@ enum class ProjectType : int8_t
 	ARMORY_DRILLS,
 	SCRIPTORIUM,
 	OSSUARY_RITES,
-	LAST = OSSUARY_RITES
+	// Faction programs: captured by projectExpansionVersion 2 and their save format.
+	POST_HORSES,
+	ROYAL_STABLES,
+	FOUNTAIN_PILGRIMAGE,
+	FIRE_ADEPTS,
+	INFERNAL_PACT,
+	AMPLIFIER_ATTUNEMENT,
+	PORTAL_ATTUNEMENT,
+	WAR_SEMINARS,
+	BALLISTA_CREWS,
+	BLOOD_RITES,
+	PHOENIX_ROOKERY,
+	LAST = PHOENIX_ROOKERY
 };
 
 /// Types after Foundry need the project expansion save format.
 inline bool requiresProjectExpansionFormat(ProjectType type)
 {
 	return type > ProjectType::FOUNDRY;
+}
+
+/// Types after Ossuary Rites need the faction program save format.
+inline bool requiresFactionProgramFormat(ProjectType type)
+{
+	return type > ProjectType::OSSUARY_RITES;
 }
 
 /// Orders that name a spell rather than a rank.
@@ -74,6 +92,8 @@ template<typename Handler> void rejectUnsupportedProjectType(const Handler & h, 
 {
 	if(requiresProjectExpansionFormat(type) && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION))
 		throw std::runtime_error("This Governor project requires the project expansion save format");
+	if(requiresFactionProgramFormat(type) && !h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS))
+		throw std::runtime_error("This Governor project requires the faction program save format");
 }
 
 struct ProjectTrackKey

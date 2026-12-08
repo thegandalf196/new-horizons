@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GovernorProjectAI.h"
+#include "GovernorFactionProgramAI.h"
 #include "Engine/Nullkiller.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/caravan/Caravan.h"
@@ -247,7 +248,7 @@ int64_t serviceValue(const Nullkiller & ai, const CGTownInstance & town, const G
 		case ProjectType::SNOW_ROADS:
 			return logisticsValue(ai, town, remaining);
 		default:
-			return 0;
+			return factionProgramValue(*ai.cc, town, candidate.type, learners, remaining);
 	}
 }
 }

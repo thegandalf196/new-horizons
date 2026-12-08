@@ -153,7 +153,9 @@ set(vcmiservercommon_SRCS
 		GovernorProjectService.cpp
 		GovernorProjectService.h
 		GovernorExpansionService.cpp
+		GovernorFactionService.cpp
 		GovernorExpansionService.h
+		GovernorFactionService.h
 		TownSpellTeaching.cpp
 		HeroPerkProgression.cpp
 		NewHorizonsLearningMentor.cpp

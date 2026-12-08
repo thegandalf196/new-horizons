@@ -643,7 +643,8 @@
 				"researchProgramBonusPercent": [5, 10, 15, 20, 25],
 				// Provisional project expansion (New Horizons, awaiting playtest). Quote rows are
 				// gold, wood and ore per rank, base work, work per rank and the maximum rank.
-				"projectExpansionVersion": 1,
+				// Version 2 adds the faction programs and retires the caravan-era projects.
+				"projectExpansionVersion": 2,
 				"taxReformGoldPerRank": 100,
 				"publicWorksOrdersPerWeek": 1,
 				"commodityExchangeMarkets": 1,
@@ -663,7 +664,19 @@
 				"forestryQuote": [1000, 3, 3, 400, 200, 5],
 				"armoryDrillsQuote": [1500, 3, 5, 400, 200, 3],
 				"ossuaryRitesQuote": [1500, 3, 3, 400, 200, 5],
-				"fisheryQuote": [1000, 3, 3, 400, 200, 5]
+				"fisheryQuote": [1000, 3, 3, 400, 200, 5],
+				// Faction programs (version 2): 1,500 Gold, 3 Wood and 3 Ore per rank.
+				"postHorsesQuote": [1500, 3, 3, 400, 200, 5],
+				"royalStablesQuote": [1500, 3, 3, 400, 200, 2],
+				"fountainPilgrimageQuote": [1500, 3, 3, 400, 200, 3],
+				"fireAdeptsQuote": [1500, 3, 3, 400, 200, 3],
+				"infernalPactQuote": [1500, 3, 3, 400, 200, 2],
+				"amplifierAttunementQuote": [1500, 3, 3, 400, 200, 5],
+				"portalAttunementQuote": [1500, 3, 3, 400, 200, 5],
+				"warSeminarsQuote": [1500, 3, 3, 400, 200, 5],
+				"ballistaCrewsQuote": [1500, 3, 3, 400, 200, 5],
+				"bloodRitesQuote": [1500, 3, 3, 400, 200, 5],
+				"phoenixRookeryQuote": [1500, 3, 3, 400, 200, 2]
 			},
 			// Cost for an spell research (array index is spell tier)
 			"spellResearchCost": [

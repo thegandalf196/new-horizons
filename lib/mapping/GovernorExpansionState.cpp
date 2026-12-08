@@ -12,12 +12,12 @@ namespace
 {
 using newHorizonsGovernors::ProjectType;
 
-bool expansionStatePresent(const newHorizonsGovernors::GovernorAdministrationState & state)
+template<typename Predicate>
+bool projectStatePresent(const newHorizonsGovernors::GovernorAdministrationState & state, Predicate && predicate)
 {
-	using newHorizonsGovernors::requiresProjectExpansionFormat;
-	return !state.weeklyAllowances.empty()
-		|| std::ranges::any_of(state.projects, [](const auto & entry) { return requiresProjectExpansionFormat(entry.second.type); })
-		|| std::ranges::any_of(state.trackRanks, [](const auto & entry) { return requiresProjectExpansionFormat(entry.first.type); });
+	return std::ranges::any_of(state.weeklyAllowances, [&predicate](const auto & entry) { return predicate(entry.first.type); })
+		|| std::ranges::any_of(state.projects, [&predicate](const auto & entry) { return predicate(entry.second.type); })
+		|| std::ranges::any_of(state.trackRanks, [&predicate](const auto & entry) { return predicate(entry.first.type); });
 }
 }
 
@@ -42,15 +42,18 @@ void CMap::spendGovernorWeeklyAllowance(ProjectType type, ObjectInstanceID town,
 	governorAdministration.weeklyAllowances.insert_or_assign(key, newHorizonsGovernors::WeeklyAllowanceUse{week, static_cast<int>(total)});
 }
 
-void CMap::validateGovernorExpansionSerialization(bool supported) const
+void CMap::validateGovernorExpansionSerialization(int formatLevel) const
 {
 	const auto & rules = getSettings().getValue(EGameSettings::TOWNS_GOVERNOR_RULES);
-	governors::validateProjectExpansionSerialization(rules, supported);
-	const bool enabled = supported && getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS)
-		&& rules["projectExpansionVersion"].Integer() == 1 && rules["projectTrackVersion"].Integer() == 2
-		&& rules["terrainProvisioningVersion"].Integer() == 1;
-	if(!enabled && expansionStatePresent(governorAdministration))
+	governors::validateProjectExpansionSerialization(rules, formatLevel);
+	const int version = rules["projectExpansionVersion"].isNull() ? 0 : static_cast<int>(rules["projectExpansionVersion"].Integer());
+	const bool enabled = formatLevel >= 1 && getSettings().getBoolean(EGameSettings::TOWNS_GOVERNORS)
+		&& version >= 1 && rules["projectTrackVersion"].Integer() == 2 && rules["terrainProvisioningVersion"].Integer() == 1;
+	if(!enabled && projectStatePresent(governorAdministration, newHorizonsGovernors::requiresProjectExpansionFormat))
 		throw std::runtime_error("Governor project expansion state requires its captured rules and save format");
+	if((!enabled || version < 2 || formatLevel < 2)
+		&& projectStatePresent(governorAdministration, newHorizonsGovernors::requiresFactionProgramFormat))
+		throw std::runtime_error("Governor faction program state requires its captured rules and save format");
 	for(const auto & [key, rank] : governorAdministration.trackRanks)
 		if(newHorizonsGovernors::requiresProjectExpansionFormat(key.type)
 			&& (rank > newHorizonsGovernors::expansionMaximumRank(rules, key.type) || !newHorizonsGovernors::expansionTrackType(key.type)))
@@ -63,8 +66,8 @@ void CMap::validateGovernorExpansionSerialization(bool supported) const
 			throw std::runtime_error("Invalid Governor weekly allowance receipt");
 }
 
-void CGameState::validateGovernorExpansionSerialization(bool supported) const
+void CGameState::validateGovernorExpansionSerialization(int formatLevel) const
 {
 	if(map)
-		map->validateGovernorExpansionSerialization(supported);
+		map->validateGovernorExpansionSerialization(formatLevel);
 }

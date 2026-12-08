@@ -19,6 +19,7 @@
 #include "CGameHandler.h"
 #include "GovernorProjectService.h"
 #include "../lib/mapObjects/GovernorFactionProjects.h"
+#include "../lib/mapObjects/GovernorFactionPrograms.h"
 #include "NewHorizonsScholar.h"
 #include "../lib/entities/hero/NewHorizonsLegendaryReputation.h"
 #include "../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -1111,12 +1112,12 @@ bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode moveme
 
 	if (movementMode != EMovementMode::STANDARD)
 	{
-		// New Horizons Castle Gate travel consumes the hero's remaining
-		// Movement for the day.  Set this before the blocking-visit path as
+		// New Horizons Castle Gate travel consumes the hero's remaining Movement for the day, less what the
+		// departure town's Portal Attunement keeps.  Set this before the blocking-visit path as
 		// well, because a destination town can still go through that branch.
 		if(movementMode == EMovementMode::CASTLE_GATE
 			&& newHorizonsMagic::rulesActive(gameState().getMagicRules()))
-			tmh.movePoints = 0;
+			tmh.movePoints = newHorizonsGovernors::portalKeptMovement(*h);
 
 		if (blockingVisit()) // e.g. hero on the other side of teleporter
 			return true;

@@ -54,7 +54,9 @@ std::string completedProgramsText(const CGTownInstance & town)
 		ProjectType::VISITING_FELLOWS, ProjectType::ARCANE_RESERVOIR, ProjectType::STORMCLOUDS,
 		ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS, ProjectType::TAX_REFORM, ProjectType::PUBLIC_WORKS,
 		ProjectType::COMMODITY_EXCHANGE, ProjectType::FORESTRY, ProjectType::ARMORY_DRILLS,
-		ProjectType::OSSUARY_RITES})
+		ProjectType::OSSUARY_RITES, ProjectType::POST_HORSES, ProjectType::ROYAL_STABLES, ProjectType::FOUNTAIN_PILGRIMAGE,
+		ProjectType::FIRE_ADEPTS, ProjectType::INFERNAL_PACT, ProjectType::AMPLIFIER_ATTUNEMENT, ProjectType::PORTAL_ATTUNEMENT,
+		ProjectType::WAR_SEMINARS, ProjectType::BALLISTA_CREWS, ProjectType::BLOOD_RITES, ProjectType::PHOENIX_ROOKERY})
 	{
 		const auto rank = currentLevel(town, type);
 		if(rank <= 0)

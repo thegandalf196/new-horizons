@@ -361,6 +361,17 @@ std::string projectName(const newHorizonsGovernors::ProjectState & project)
 		case ProjectType::SCRIPTORIUM:
 			return project.spell.hasValue() ? "Copy " + project.spell.toSpell()->getNameTranslated() : "Scriptorium";
 		case ProjectType::OSSUARY_RITES: return "Ossuary Rites";
+		case ProjectType::POST_HORSES: return "Post Horses";
+		case ProjectType::ROYAL_STABLES: return "Royal Stables";
+		case ProjectType::FOUNTAIN_PILGRIMAGE: return "Fountain Pilgrimage";
+		case ProjectType::FIRE_ADEPTS: return "Order of Fire Adepts";
+		case ProjectType::INFERNAL_PACT: return "Infernal Pact";
+		case ProjectType::AMPLIFIER_ATTUNEMENT: return "Amplifier Attunement";
+		case ProjectType::PORTAL_ATTUNEMENT: return "Portal Attunement";
+		case ProjectType::WAR_SEMINARS: return "War Seminars";
+		case ProjectType::BALLISTA_CREWS: return "Ballista Crews";
+		case ProjectType::BLOOD_RITES: return "Blood Rites";
+		case ProjectType::PHOENIX_ROOKERY: return "Phoenix Rookery";
 		default: return "No project";
 	}
 }

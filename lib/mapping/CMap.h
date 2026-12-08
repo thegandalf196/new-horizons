@@ -238,7 +238,7 @@ public:
 	void validateGovernorFoundrySerialization(bool supported) const;
 	int governorWeeklyAllowanceUsed(newHorizonsGovernors::ProjectType type, ObjectInstanceID town, int week) const;
 	void spendGovernorWeeklyAllowance(newHorizonsGovernors::ProjectType type, ObjectInstanceID town, int week, int amount);
-	void validateGovernorExpansionSerialization(bool supported) const;
+	void validateGovernorExpansionSerialization(int formatLevel) const;
 	void validateTownDevelopmentSerialization(bool supported) const;
 	void cancelGovernorProjectsForLostObject(ObjectInstanceID target);
 	void validateGovernorAdministrationSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
@@ -415,7 +415,7 @@ public:
 		{
 			validateTownDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
-			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION));
+			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 			validateGovernorAdministrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
@@ -582,7 +582,7 @@ public:
 		if(!h.saving)
 		{
 			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
-			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION));
+			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 			validateGovernorJurisdictionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));
 			validateGovernorAdministrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS));

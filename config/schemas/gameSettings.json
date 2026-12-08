@@ -421,7 +421,7 @@
 							"minItems": 5,
 							"maxItems": 5
 						},
-						"projectExpansionVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
+						"projectExpansionVersion": { "type": "integer", "minimum": 1, "maximum": 2 },
 						"taxReformGoldPerRank": { "type": "integer", "minimum": 0, "maximum": 100000 },
 						"publicWorksOrdersPerWeek": { "type": "integer", "minimum": 1, "maximum": 7 },
 						"commodityExchangeMarkets": { "type": "integer", "minimum": 1, "maximum": 8 },
@@ -478,6 +478,83 @@
 							"maxItems": 6
 						},
 						"fisheryQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"postHorsesQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"royalStablesQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"fountainPilgrimageQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"fireAdeptsQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"infernalPactQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"amplifierAttunementQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"portalAttunementQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"warSeminarsQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"ballistaCrewsQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"bloodRitesQuote": {
+							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
+							"type": "array",
+							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+							"minItems": 6,
+							"maxItems": 6
+						},
+						"phoenixRookeryQuote": {
 							"description": "Per rank: gold, wood, ore; base work, work per rank; maximum rank",
 							"type": "array",
 							"items": { "type": "integer", "minimum": 0, "maximum": 1000000 },

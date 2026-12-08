@@ -1166,6 +1166,7 @@ set(test_SRCS
 		server/GovernorTerrainEconomyTest.cpp
 		server/GovernorTerrainProvisioningTest.cpp
 		server/GovernorProjectExpansionTest.cpp
+		server/GovernorFactionProgramTest.cpp
 		server/GovernorLandUseTest.cpp
 		server/GovernorFactionProjectsTest.cpp
 		server/GovernorMineGuardsTest.cpp
@@ -1783,6 +1784,7 @@ add_executable(nhGovernorResearchTest EXCLUDE_FROM_ALL
 	server/GovernorTerrainEconomyTest.cpp
 	server/GovernorTerrainProvisioningTest.cpp
 	server/GovernorProjectExpansionTest.cpp
+	server/GovernorFactionProgramTest.cpp
 	server/GovernorLandUseTest.cpp
 	server/GovernorFactionProjectsTest.cpp
 	server/GovernorMineGuardsTest.cpp

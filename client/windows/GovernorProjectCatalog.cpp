@@ -49,8 +49,19 @@ constexpr std::array listings = {
 	ProjectListing{ProjectType::CAPTAINS_QUARTERS, Category::FACTION, Target::TOWN, "captains-quarters"},
 	ProjectListing{ProjectType::CHANGE_POND_FOCUS, Category::FACTION, Target::TOWN, "change-pond-focus"},
 	ProjectListing{ProjectType::CHANGE_LIBRARY_FOCUS, Category::FACTION, Target::TOWN, "change-library-focus"},
-	// No dedicated portrait yet: the picker falls back to the Faction category icon.
+	// No dedicated portraits yet: the picker falls back to the Faction category icon.
 	ProjectListing{ProjectType::OSSUARY_RITES, Category::FACTION, Target::TOWN, "ossuary-rites"},
+	ProjectListing{ProjectType::POST_HORSES, Category::FACTION, Target::TOWN, "post-horses"},
+	ProjectListing{ProjectType::ROYAL_STABLES, Category::FACTION, Target::TOWN, "royal-stables"},
+	ProjectListing{ProjectType::FOUNTAIN_PILGRIMAGE, Category::FACTION, Target::TOWN, "fountain-pilgrimage"},
+	ProjectListing{ProjectType::FIRE_ADEPTS, Category::FACTION, Target::TOWN, "fire-adepts"},
+	ProjectListing{ProjectType::INFERNAL_PACT, Category::FACTION, Target::TOWN, "infernal-pact"},
+	ProjectListing{ProjectType::AMPLIFIER_ATTUNEMENT, Category::FACTION, Target::TOWN, "amplifier-attunement"},
+	ProjectListing{ProjectType::PORTAL_ATTUNEMENT, Category::FACTION, Target::TOWN, "portal-attunement"},
+	ProjectListing{ProjectType::WAR_SEMINARS, Category::FACTION, Target::TOWN, "war-seminars"},
+	ProjectListing{ProjectType::BALLISTA_CREWS, Category::FACTION, Target::TOWN, "ballista-crews"},
+	ProjectListing{ProjectType::BLOOD_RITES, Category::FACTION, Target::TOWN, "blood-rites"},
+	ProjectListing{ProjectType::PHOENIX_ROOKERY, Category::FACTION, Target::TOWN, "phoenix-rookery"},
 };
 
 static_assert([] {

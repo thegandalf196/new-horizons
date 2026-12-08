@@ -2,7 +2,21 @@
 
 ## Current save boundary
 
-The current writer uses format **1199**,
+The current writer uses format **1200**,
+`NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS`. It adds eleven faction-program
+project types (Post Horses, Royal Stables, Fountain Pilgrimage, Order of Fire
+Adepts, Infernal Pact, Amplifier Attunement, Portal Attunement, War Seminars,
+Ballista Crews, Blood Rites and Phoenix Rookery) to project and track keys, and
+War Seminars receipts to the weekly allowances. The captured
+`towns.governorRules.projectExpansionVersion` value 2 enables them and retires
+Relay Stables, Gate Relay, Desert Waystations, Snow Roads, Brimstone
+Stormclouds and Deep Portal from new matches; saves with value 1 or no marker
+keep every project they offered. An older writer refuses value 2, its quote
+rows, the new types or their receipts before writing the world, start, lobby
+or map-information prefix. Fountain Pilgrimage stores its remaining combats in
+the existing bonus `turnsRemain` field, so bonuses need no new field.
+
+Format **1199**,
 `NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH`. It appends each town's House of Wisdom refresh
 month (the calendar month whose first day produced the current stock, 1 for the initial
 stock) after the Elemental Nexus state, and a `refreshMonth` field to
@@ -33,7 +47,7 @@ match of formats 1190 to 1196 started with an explicit Governors-off request,
 which has no stewards and no specializations either.
 
 Format **1196**,
-`NEW_HORIZONS_SUPPORT_MACHINE_MARKERS`. It adds no saved field. Ammo Carts and
+`NEW_HORIZONS_SUPPORT_MACHINE_MARKERS`, adds no saved field. Ammo Carts and
 First Aid Tents count hit markers (their creature Health is 2), and the
 battle-only Spare Parts flag travels in the unit-state JSON with a default. A
 `BattleStart` read from an older format drops the retired Reinforced Pavilion
@@ -43,7 +57,7 @@ perk named Surgeon) takes the shipped names and texts; the revised table keeps
 every perk identifier at its tier, so selections stay valid.
 
 Format **1195**,
-`NEW_HORIZONS_ELEMENTAL_NEXUS`. It adds each town's Elemental Nexus state (the
+`NEW_HORIZONS_ELEMENTAL_NEXUS`, adds each town's Elemental Nexus state (the
 growth mode, a validated wire value 0-4 for Rainbow, Air, Water, Fire and Earth,
 and the absolute week of its last change, -1 for never) after the town's
 specialization, plus the `ChangeElementalNexusMode` request (type 330) and the

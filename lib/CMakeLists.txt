@@ -919,6 +919,8 @@ set(lib_MAIN_SRCS
 	mapObjects/GovernorEconomicProjects.cpp
 	mapObjects/GovernorWoodlandFishery.cpp
 	mapObjects/GovernorServiceProjects.cpp
+	mapObjects/GovernorFactionPrograms.cpp
+	mapObjects/GovernorFactionVisits.cpp
 	mapObjects/GovernorLandUse.cpp
 	mapObjects/GovernorFactionProjects.cpp
 	mapObjects/GovernorFactionFocus.cpp
@@ -2017,6 +2019,8 @@ set(lib_MAIN_HEADERS
 	mapObjects/GovernorHallEconomy.h
 	mapObjects/GovernorTerrainEconomy.h
 	mapObjects/GovernorProjectExpansion.h
+	mapObjects/GovernorFactionPrograms.h
+	mapObjects/GovernorFactionVisits.h
 	mapObjects/GovernorLandUse.h
 	mapObjects/GovernorFactionProjects.h
 	mapObjects/GovernorFactionFocus.h

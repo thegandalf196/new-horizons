@@ -68,7 +68,7 @@ const RuleShape governorRuleShapes[] = {
 	{"researchProgramGold", 5, 0, 1000000},
 	{"researchProgramBonusPercent", 5, 0, 100},
 	// Project expansion. Quote rows: gold, wood, ore per rank, base work, work per rank, maximum rank.
-	{"projectExpansionVersion", 0, 1, 1},
+	{"projectExpansionVersion", 0, 1, 2},
 	{"taxReformGoldPerRank", 0, 0, 100000},
 	{"publicWorksOrdersPerWeek", 0, 1, 7},
 	{"commodityExchangeMarkets", 0, 1, 8},
@@ -89,14 +89,36 @@ const RuleShape governorRuleShapes[] = {
 	{"armoryDrillsQuote", 6, 0, 1000000},
 	{"ossuaryRitesQuote", 6, 0, 1000000},
 	{"fisheryQuote", 6, 0, 1000000},
+	// Faction programs (projectExpansionVersion 2).
+	{"postHorsesQuote", 6, 0, 1000000},
+	{"royalStablesQuote", 6, 0, 1000000},
+	{"fountainPilgrimageQuote", 6, 0, 1000000},
+	{"fireAdeptsQuote", 6, 0, 1000000},
+	{"infernalPactQuote", 6, 0, 1000000},
+	{"amplifierAttunementQuote", 6, 0, 1000000},
+	{"portalAttunementQuote", 6, 0, 1000000},
+	{"warSeminarsQuote", 6, 0, 1000000},
+	{"ballistaCrewsQuote", 6, 0, 1000000},
+	{"bloodRitesQuote", 6, 0, 1000000},
+	{"phoenixRookeryQuote", 6, 0, 1000000},
 };
 
+bool ruleFrom(std::string_view first, std::string_view key)
+{
+	const auto start = std::find_if(std::begin(governorRuleShapes), std::end(governorRuleShapes),
+		[first](const RuleShape & shape) { return std::string_view(shape.key) == first; });
+	return std::any_of(start, std::end(governorRuleShapes), [key](const RuleShape & shape) { return key == shape.key; });
+}
+
+// Every rule from the expansion marker onwards belongs to the expansion policy; faction programs come last.
 bool expansionRule(std::string_view key)
 {
-	// Every rule from the expansion marker onwards belongs to the expansion policy.
-	const auto first = std::find_if(std::begin(governorRuleShapes), std::end(governorRuleShapes),
-		[](const RuleShape & shape) { return std::string_view(shape.key) == "projectExpansionVersion"; });
-	return std::any_of(first, std::end(governorRuleShapes), [key](const RuleShape & shape) { return key == shape.key; });
+	return ruleFrom("projectExpansionVersion", key);
+}
+
+bool factionProgramRule(std::string_view key)
+{
+	return ruleFrom("postHorsesQuote", key);
 }
 
 void validateExpansionQuote(const JsonNode & row, const std::string & key)
@@ -127,24 +149,30 @@ void validateTerrainProvisioningSerialization(const JsonNode & rules, bool suppo
 		throw std::runtime_error("Terrain provisioning requires the Governor terrain prototype format");
 }
 
-void validateProjectExpansionSerialization(const JsonNode & rules, bool supported)
+void validateProjectExpansionSerialization(const JsonNode & rules, int formatLevel)
 {
 	if(!rules.isStruct())
 		return;
-	const bool marker = !rules["projectExpansionVersion"].isNull();
+	const auto & version = rules["projectExpansionVersion"];
+	const bool marker = !version.isNull();
+	const bool factionPrograms = version.getType() == JsonNode::JsonType::DATA_INTEGER && version.Integer() >= 2;
 	for(const auto & [key, value] : rules.Struct())
 	{
 		if(!expansionRule(key))
 			continue;
-		if(!supported)
+		if(formatLevel < 1)
 			throw std::runtime_error("Governor project expansion rules require the project expansion save format");
 		if(!marker)
 			throw std::runtime_error("Governor project expansion rules require the captured expansion policy");
+		if(factionProgramRule(key) && !factionPrograms)
+			throw std::runtime_error("Governor faction program rules require the captured faction program policy");
 	}
+	if(factionPrograms && formatLevel < 2)
+		throw std::runtime_error("Governor faction programs require the faction program save format");
 }
 
 void validateRules(const JsonNode & rules, bool supported, bool tracksSupported, bool developmentExperienceSupported,
-	bool terrainProvisioningSupported, bool expansionSupported)
+	bool terrainProvisioningSupported, int expansionLevel)
 {
 	if(!rules.isStruct())
 		throw std::runtime_error("Governor rules must be an object");
@@ -173,7 +201,7 @@ void validateRules(const JsonNode & rules, bool supported, bool tracksSupported,
 	}
 	if(!tracksSupported && newKeys)
 		throw std::runtime_error("Five-rank Governor rules require save format 1184");
-	validateProjectExpansionSerialization(rules, expansionSupported);
+	validateProjectExpansionSerialization(rules, expansionLevel);
 	if(!rules["projectExpansionVersion"].isNull() && (!tracks || !provisioning))
 		throw std::runtime_error("Governor project expansion requires the captured track and terrain policies");
 	if(!tracks && rules["maximumExpansions"].getType() == JsonNode::JsonType::DATA_INTEGER

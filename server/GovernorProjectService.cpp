@@ -67,7 +67,7 @@ void settleGovernorDawn(CGameHandler & handler, const std::vector<ServiceSnapsho
 			|| (snapshot.project.empty() ? !isServing(*town) : !canWorkOnProject(*town))
 			|| newHorizonsEstates::townSteward(*town) != hero)
 			continue;
-		drillResidentsAtDawn(handler, *town);
+		serveTownAtDawn(handler, *town);
 		GovernorProjectChanged update;
 		update.town = snapshot.town;
 		update.owner = snapshot.owner;

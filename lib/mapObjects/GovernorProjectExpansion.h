@@ -14,6 +14,8 @@ class JsonNode;
 namespace newHorizonsGovernors
 {
 DLL_LINKAGE bool projectExpansionEnabled(const IGameInfoCallback & callback);
+/// projectExpansionVersion 2 adds the faction programs and retires the caravan-era projects.
+DLL_LINKAGE bool factionProgramsEnabled(const IGameInfoCallback & callback);
 /// Ranked expansion tracks; Scriptorium is a per-spell order instead.
 DLL_LINKAGE bool expansionTrackType(ProjectType type);
 DLL_LINKAGE int expansionMaximumRank(const IGameInfoCallback & callback, ProjectType type);
@@ -23,7 +25,7 @@ DLL_LINKAGE std::optional<ProjectQuote> expansionProjectQuote(const CGTownInstan
 /// Completed rank while the governor can work in this district, otherwise zero.
 DLL_LINKAGE int activeExpansionRank(const CGTownInstance & town, ProjectType type);
 
-/// Public Works orders, Armory drills and Ossuary hit points per calendar week.
+/// Public Works orders, Armory drills, Ossuary hit points and War Seminars per calendar week.
 DLL_LINKAGE bool weeklyAllowanceType(ProjectType type);
 DLL_LINKAGE int weeklyAllowanceCapacity(const IGameInfoCallback & callback, ProjectType type, int completedRank);
 DLL_LINKAGE int weeklyAllowanceCapacity(const JsonNode & rules, ProjectType type, int completedRank);
@@ -74,4 +76,5 @@ std::optional<ProjectQuote> economicProjectQuote(const CGTownInstance & town, Pr
 std::optional<ProjectQuote> forestryProjectQuote(const CGTownInstance & town);
 std::optional<ProjectQuote> serviceProjectQuote(const CGTownInstance & town, ProjectType type);
 std::optional<ProjectQuote> scriptoriumQuote(const CGTownInstance & town, SpellID spell);
+std::optional<ProjectQuote> factionProgramQuote(const CGTownInstance & town, ProjectType type);
 }
