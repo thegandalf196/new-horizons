@@ -10,6 +10,7 @@
     "conflux-hero-portraits",
     "conflux-water-ice-runtime",
     "force-lance-provisional-effects",
+    "gelare-portrait-runtime",
     "ghost-creature-animation",
     "ghost-creature-portraits",
     "governor-project-icons",
@@ -39,6 +40,7 @@
     "conflux-hero-portraits": 10,
     "conflux-water-ice-runtime": 247,
     "force-lance-provisional-effects": 7,
+    "gelare-portrait-runtime": 2,
     "ghost-creature-animation": 1,
     "ghost-creature-portraits": 2,
     "governor-project-icons": 49,
@@ -860,6 +862,16 @@
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl004pl.png"
     },
     {
+      "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately",
+      "family": "gelare-portrait-runtime",
+      "origin": "Codex from-scratch repaint of Gelare as a noble elf lord in the style of the stock Elementalist portraits (one render and one correction call), then local processing: tempering grade with a skin-masked fill light, independent 58:64 and 48:32 crops, LANCZOS reduction, light Gaussian luma dither, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hpl006el.png",
+      "selection": "Owner-selected Gelare (Conflux Elementalist) portrait, round 4 R3, 2026-12-08",
+      "sha256": "7d718c72e89a881023d43596e33e3798bcbc157daae970f02702a75d408f0049",
+      "size": 8321,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl006el.png"
+    },
+    {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
       "origin": "Colour and lighting grade (strong) of the 2026-12-02 selected Fiur portrait (it had no detail pass), no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
@@ -918,6 +930,16 @@
       "sha256": "ff7ea230bb10f6ba47b0452ccb02db20df704897f0aff336a42debce4f9349c7",
       "size": 3958,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps004pl.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately",
+      "family": "gelare-portrait-runtime",
+      "origin": "Codex from-scratch repaint of Gelare as a noble elf lord in the style of the stock Elementalist portraits (one render and one correction call), then local processing: tempering grade with a skin-masked fill light, independent 58:64 and 48:32 crops, LANCZOS reduction, light Gaussian luma dither, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hps006el.png",
+      "selection": "Owner-selected Gelare (Conflux Elementalist) portrait, round 4 R3, 2026-12-08",
+      "sha256": "ac870591720b72174d9d9bb7426b2117ee41ed1e6f6ebee2b1d646bb06b7ea39",
+      "size": 3308,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps006el.png"
     },
     {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",

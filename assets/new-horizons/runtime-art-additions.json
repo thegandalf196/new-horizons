@@ -27111,6 +27111,35 @@
         "note": "Manifest approval text only; payload bytes, selection and origin unchanged"
       },
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately"
+    },
+    {
+      "baselineArchiveSha256": "3461ed5e825c3d1c99f94754c499f83db2e070830eedb796721fcbe10678daeb",
+      "baselineManifestSha256": "54bd848774c12c070996878716e1572498f70e1f9da3bc92712caf9113acc06b",
+      "baselineEntriesSha256": "c35c8e844c709347ed7c8453954b1a86ab7172e93b8ef3d83b909ada306af2c8",
+      "baselineHeaderSha256": "610876046dfb44f8c42ebcefd36392cd3dbc8afb1cc4372ba5b5af9d3281eaab",
+      "baselineCount": 7250,
+      "entryCount": 7252,
+      "newArchiveSha256": "fd4597b8d301157032b89d82d871873a576aeffd353c3fdb82a7aebe54477373",
+      "resources": [
+        "DATA/hpl006el.png",
+        "DATA/hps006el.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "gelarePortraitArtwork": [
+        {
+          "id": "core:gelare",
+          "resources": [
+            "DATA/hpl006el.png",
+            "DATA/hps006el.png"
+          ],
+          "family": "gelare-portrait-runtime",
+          "selectionRecordSha256": "151a9105abaa4e652ac8ea4293db73aec7a330c88ac5417f728fc9da35e58c18"
+        }
+      ],
+      "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately"
     }
   ]
 }

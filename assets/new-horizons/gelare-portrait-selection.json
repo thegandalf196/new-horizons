@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "hero": "core:gelare",
+  "heroName": "Gelare",
+  "heroClass": "core:elementalist",
+  "selection": "Owner-selected Gelare (Conflux Elementalist) portrait, round 4 R3, 2026-12-08",
+  "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately",
+  "renderedCheck": "Rendered 2026-12-08 from the rebuilt pack with the Beta client 11e1ac5dae and that revision's mod and config data (later Beta commits change no portrait code), 800x600 at 100% scale, on a private display with dummy audio: both portraits match the selected PNGs pixel for pixel in pregame hero selection (starting-hero row 48x32, Starting Hero overview 58x64; the Conflux faction grid matches apart from the cell frame and name label), the adventure hero list (48x32) and hero info panel (58x64), the hero window (58x64 and its 48x32 hero list) and the Kingdom Overview (58x64); the stock HPL006EL/HPS006EL portraits were not drawn (9 exact matches over 6 captures).",
+  "origin": "Codex from-scratch repaint of Gelare as a noble elf lord in the style of the stock Elementalist portraits (one render and one correction call), then local processing: tempering grade with a skin-masked fill light, independent 58:64 and 48:32 crops, LANCZOS reduction, light Gaussian luma dither, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+  "binding": "Gelare keeps imageIndex 142 (PortraitsLarge/PortraitsSmall frame 142: HPL006EL / HPS006EL); the NHART PNGs take precedence over the external original resources, which stay unchanged. The display-name change to Elandris is a separate gameplay change; the id core:gelare and the portrait index are unchanged",
+  "alternatives": "Rounds 1 and 2 (hair edits of the stock portrait), round 3 A, B and C and round 4 R1, R2 and R4 were reviewed and not selected; they stay in private art storage",
+  "provenance": {
+    "codexRenderSha256": "06f2b5527355eb6f8799c75fb9a6bde7d1042cae15c2ab423293edc558a37b6e",
+    "codexRenderPromptSha256": "7fab19d3f7af0359b32a76153c3cf3be6ced4d93c6bb7b29ba1c64cd8cbf271f",
+    "codexCorrectionSha256": "576c37d0c2ff0bfd2910fc9862d74ca4937c52081aa2864ac28387ab6c020954",
+    "codexCorrectionPromptSha256": "5c66f74ea3ee86330bba22799a14ba52996c4dea1d3683f6f166807f3ece8a3c",
+    "codexRenderCount": 1,
+    "codexCorrectionCount": 1,
+    "styleReferenceSha256": {
+      "gelare-stock-backdrop.png": "a68fa41bc24ec607a81cd01da5ce5600d0a798640799ed2f17e8082aa9fe1673",
+      "style-elementalists.png": "9b7a198c41345a46033bf7e79344987df52f4a9ed69417952ec4c6a588e34a04",
+      "style-planeswalkers.png": "b246ed379f6829709bcff603ab39e9873cac97df948b383159eb27d65160e79e"
+    },
+    "correctionReferenceSha256": {
+      "ear-reference.png (stock Ciele + Aenain, 6x LANCZOS)": "4e5abb2dd9020bb4cbebb92e3c662c30e698aa354f0c4c6727134cffec4e2f59",
+      "edit-target-c.png (round-3 C raw)": "ca27748da3f3a6096438a25b92339119f4c80b05a6a2cff9b7b61aeb8f79f3a6"
+    },
+    "gradedMasterSha256": "78ad769cfd17e4d794006fd968149025e88dadabc5498d28011e8f4f5c110bc0"
+  },
+  "gradeParameters": {
+    "temper": {
+      "skin_chroma": 0.58,
+      "chroma": 1.06,
+      "lift": 0.06,
+      "knee": 0.5,
+      "exposure": 1.06,
+      "violet_sat": 0.25,
+      "violet_val": 0.15,
+      "side_lift": 0.0,
+      "side": -1,
+      "nose_x": 620,
+      "soft": 60,
+      "face": [
+        615.0,
+        680.0,
+        472.5,
+        368.0
+      ]
+    },
+    "fillLight": {
+      "side": -1,
+      "nose_x": 690,
+      "soft": 80,
+      "lift": 0.4,
+      "level": 0.55
+    }
+  },
+  "crop": {
+    "marks": {
+      "brow": 410,
+      "eye": 465,
+      "mouth": 735,
+      "chin": 845,
+      "fx0": 330,
+      "fx1": 880,
+      "cx": 545,
+      "facecx": 610
+    },
+    "browChinFrac": 0.469,
+    "eyeY": 0.406,
+    "smallEyeRow": 8
+  },
+  "processing": "Corrected master, tempering grade and skin-masked fill light; independent large and small crops (small with the eye on row 8 and a 1-px black border), LANCZOS reduction, light Gaussian random luma dither (sd 4.5 large, 5 small, fixed seeds), MEDIANCUT <=245 colours without further dithering, violet eye pixels quantised separately, opaque RGB.",
+  "license": "Original artwork generated for New Horizons at the owner's direction; no blanket license claim",
+  "keyColours": "No pixel uses a Heroes III/VCMI transparency or shadow key colour (tools/check_nhart_key_colours.py)",
+  "entries": [
+    {
+      "resource": "DATA/hpl006el.png",
+      "role": "hero portrait 58x64 large",
+      "stockResource": "HPL006EL",
+      "stockPayloadSha256": "56559d8addaf0552d47519290d8f12916c537d01bb8c420d38c072f8b4552fab",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "sha256": "7d718c72e89a881023d43596e33e3798bcbc157daae970f02702a75d408f0049",
+      "distinctColours": 241
+    },
+    {
+      "resource": "DATA/hps006el.png",
+      "role": "hero portrait 48x32 small",
+      "stockResource": "HPS006EL",
+      "stockPayloadSha256": "756edaae714898a530cec8eeb91ad98be6857acf31aed982c96a3f5478747af0",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "ac870591720b72174d9d9bb7426b2117ee41ed1e6f6ebee2b1d646bb06b7ea39",
+      "distinctColours": 229
+    }
+  ]
+}
