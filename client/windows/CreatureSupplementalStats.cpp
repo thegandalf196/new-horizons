@@ -81,6 +81,9 @@ Readout query(const CStackInstance & armyStack, const CStack * battleStack,
 	result.magicalReductionBasisPoints = battleStack && battleStack->getBattle()
 		? spells::commonMagicalProtectionBasisPoints(*battleStack->getBattle(), *battleStack)
 		: spells::commonMagicalProtectionBasisPoints(armyStack, hero, magicRules);
+	result.spellMagicalReductionBasisPoints = battleStack && battleStack->getBattle()
+		? spells::spellMagicalProtectionBasisPoints(*battleStack->getBattle(), *battleStack)
+		: spells::spellMagicalProtectionBasisPoints(armyStack, hero, magicRules);
 	result.magicResistancePercent = battleStack ? battleStack->magicResistance()
 		: battle::combinedMagicResistance(armyStack.valOfBonuses(BonusType::MAGIC_RESISTANCE),
 			newHorizonsNecromancy::bonewardMagicResistancePercent(hero, armyStack.getCreatureID()), 0,
@@ -117,5 +120,20 @@ std::string percentageText(int basisPoints)
 			result.pop_back();
 	}
 	return result + "%";
+}
+
+bool hasSpellOnlyMagicalProtection(const Readout & readout)
+{
+	return readout.magicalReductionBasisPoints && readout.spellMagicalReductionBasisPoints
+		&& *readout.spellMagicalReductionBasisPoints > *readout.magicalReductionBasisPoints;
+}
+
+std::string magicalProtectionText(const Readout & readout)
+{
+	if(!readout.magicalReductionBasisPoints)
+		return "--";
+	if(hasSpellOnlyMagicalProtection(readout))
+		return percentageText(*readout.spellMagicalReductionBasisPoints) + "*";
+	return percentageText(*readout.magicalReductionBasisPoints);
 }
 }

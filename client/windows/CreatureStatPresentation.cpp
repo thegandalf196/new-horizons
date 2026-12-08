@@ -251,8 +251,7 @@ void CStackWindow::MainSection::addSupplementalStats(const CStackInstance & army
 		: creatureSupplementalStats::retaliationText(readout.retaliations));
 	addStatLabel(EStat::PHYSICAL_PROTECTION, readout.physicalReductionBasisPoints
 		? creatureSupplementalStats::percentageText(*readout.physicalReductionBasisPoints) : "--");
-	addStatLabel(EStat::MAGICAL_PROTECTION, readout.magicalReductionBasisPoints
-		? creatureSupplementalStats::percentageText(*readout.magicalReductionBasisPoints) : "--");
+	addStatLabel(EStat::MAGICAL_PROTECTION, creatureSupplementalStats::magicalProtectionText(readout));
 	addStatLabel(EStat::MAGICAL_RESISTANCE,
 		creatureSupplementalStats::percentageText(readout.magicResistancePercent * 100));
 
@@ -263,7 +262,18 @@ void CStackWindow::MainSection::addSupplementalStats(const CStackInstance & army
 		{EStat::MAGICAL_RESISTANCE, "new-horizons.creature.stat.magicalResistance.help"}
 	}};
 	for(size_t i = 0; i < help.size(); ++i)
+	{
+		auto text = LIBRARY->generaltexth->translate(help[i].second);
+		if(help[i].first == EStat::MAGICAL_PROTECTION && creatureSupplementalStats::hasSpellOnlyMagicalProtection(readout))
+		{
+			// "*" marks protection that spells and abilities meet but ordinary magical attacks do not.
+			MetaString split = MetaString::createFromTextID("new-horizons.creature.stat.magicalProtection.spellOnly");
+			split.replaceRawString(creatureSupplementalStats::percentageText(*readout.spellMagicalReductionBasisPoints));
+			split.replaceRawString(creatureSupplementalStats::percentageText(*readout.magicalReductionBasisPoints));
+			text = split.toString(&GAME->translator()) + "\n\n" + text;
+		}
 		supplementalAreas[i] = std::make_shared<LRClickableAreaWText>(
 			Rect(114, 30 + static_cast<int>(statRow(help[i].first)) * creatureStatLayout::ROW_HEIGHT, 194, 20),
-			statNames[static_cast<size_t>(help[i].first)], LIBRARY->generaltexth->translate(help[i].second));
+			statNames[static_cast<size_t>(help[i].first)], text);
+	}
 }

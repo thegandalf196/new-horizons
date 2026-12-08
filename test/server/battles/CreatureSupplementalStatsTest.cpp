@@ -11,6 +11,7 @@
 #include "../../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../../lib/combatScripts/NativePhysicalProtection.h"
 #include "../../../lib/battle/MagicalCreatureAttackDamage.h"
+#include "../../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CurrentFireBasis.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
@@ -27,7 +28,7 @@ class CreatureSupplementalStatsTest : public HeroCommandFixture
 protected:
 	CStack * subject = nullptr;
 	CreatureSupplementalStatsTest() { useRevisedOrders = true; }
-	void prepare(bool boneward = false, bool unbroken = false)
+	void prepare(bool boneward = false, bool unbroken = false, const char * creature = "core:skeleton")
 	{
 		startGame();
 		if(boneward)
@@ -45,7 +46,7 @@ protected:
 			attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 			attackerSideHero->applyPerkSelection({"new-horizons:command", "new-horizons:command.crisisCommand"});
 		}
-		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:skeleton"), 60));
+		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), 60));
 		startBattle();
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 			if(unit->unitSide() == BattleSide::ATTACKER && unit->unitSlot() == SlotID(0))
@@ -280,6 +281,11 @@ TEST_F(CreatureSupplementalStatsTest, CommonMagicalProtectionExcludesSpellOnlySo
 		BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS, BonusSource::OTHER, 5000,
 		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	EXPECT_EQ(readout().magicalReductionBasisPoints, 0);
+	// The spell value folds both ANY-school sources (50% and 50%), never Fire.
+	EXPECT_EQ(readout().spellMagicalReductionBasisPoints, 7500);
+	EXPECT_EQ(creatureSupplementalStats::magicalProtectionText(readout()), "75%*");
+	EXPECT_EQ(readout(false).spellMagicalReductionBasisPoints, 0);
+	EXPECT_EQ(creatureSupplementalStats::magicalProtectionText(readout(false)), "0%");
 	const auto * spell = SpellID(SpellID::FIREBALL).toSpell();
 	ASSERT_NE(spell, nullptr);
 	EXPECT_FALSE(spells::collectMagicalDamageReductionSources(*spell, subject, 0, 0, true).empty());
@@ -288,6 +294,64 @@ TEST_F(CreatureSupplementalStatsTest, CommonMagicalProtectionExcludesSpellOnlySo
 	EXPECT_EQ(subject->save(), afterAddingSources);
 	EXPECT_FALSE(spells::commonMagicalProtectionBasisPoints(
 		*attackerSideHero->getStackPtr(SlotID(0)), attackerSideHero, JsonNode()));
+}
+
+TEST_F(CreatureSupplementalStatsTest, WispProtectionReducesSpellsAndAbilitiesButNotMagicalCreatureAttacks)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:wisp"));
+	// Row and card agree: the common baseline stays 0%, the spell value is 95%.
+	for(const bool inBattle : {true, false})
+	{
+		EXPECT_EQ(readout(inBattle).magicalReductionBasisPoints, 0);
+		EXPECT_EQ(readout(inBattle).spellMagicalReductionBasisPoints, 9500);
+		EXPECT_EQ(creatureSupplementalStats::magicalProtectionText(readout(inBattle)), "95%*");
+	}
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	ASSERT_NE(arrow, nullptr);
+	EXPECT_EQ(arrow->adjustRawDamage(nullptr, subject, 10000, 0, 0, 100, true, true, false), 500);
+	EXPECT_EQ(newHorizonsMagicalAbilityDamage::adjustDamage(*battle(), *subject, 10000), 500);
+	auto * lich = addStack(BattleSide::DEFENDER, creatureByName("core:lich"), BattleHex(10, 5), 10);
+	ASSERT_NE(lich, nullptr);
+	BattleAttackInfo shot(lich, subject, 0, true);
+	ASSERT_FALSE(shot.physicalDamage) << "A Lich cloud is an ordinary magical creature attack";
+	DamageEstimation damage;
+	damage.damage.min = damage.damage.max = 10000;
+	battle::applyMagicalAttackReduction(*battle(), shot, damage);
+	EXPECT_EQ(damage.damage.min, 10000);
+	const auto unreduced = battle()->calculateDmgRange(shot).damage;
+	ASSERT_GT(unreduced.min, 0);
+	// A second ANY-school source changes nothing: the attack never reads that channel.
+	subject->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS, BonusSource::OTHER, 5000,
+		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
+	const auto again = battle()->calculateDmgRange(shot).damage;
+	EXPECT_EQ(again.min, unreduced.min);
+	EXPECT_EQ(again.max, unreduced.max);
+	EXPECT_EQ(readout().spellMagicalReductionBasisPoints, 9500) << "The shared 95% cap still applies";
+}
+
+TEST_F(CreatureSupplementalStatsTest, GolemProtectionShowsAsSpellOnlyInArmyAndBattle)
+{
+	// The inverted compatibility key core:stoneGolem is the 75% Iron Golem.
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "core:stoneGolem"));
+	for(const bool inBattle : {true, false})
+	{
+		EXPECT_EQ(readout(inBattle).magicalReductionBasisPoints, 0);
+		EXPECT_EQ(readout(inBattle).spellMagicalReductionBasisPoints, 7500);
+		EXPECT_EQ(creatureSupplementalStats::magicalProtectionText(readout(inBattle)), "75%*");
+	}
+	const SecondarySkill warcasting(SecondarySkill::decode("new-horizons:warcasting"));
+	attackerSideHero->setSecSkillLevel(warcasting, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->applyPerkSelection({"new-horizons:warcasting", "new-horizons:warcasting.spellward"});
+	const int spellward = newHorizonsMagicalAbilityDamage::spellwardReductionBasisPoints(attackerSideHero);
+	ASSERT_GT(spellward, 0);
+	// Common sources stay in both values; the spell value folds them independently.
+	const int expected = 10000 - (10000 - spellward) * 2500 / 10000;
+	for(const bool inBattle : {true, false})
+	{
+		EXPECT_EQ(readout(inBattle).magicalReductionBasisPoints, spellward);
+		EXPECT_EQ(readout(inBattle).spellMagicalReductionBasisPoints, expected);
+	}
 }
 
 TEST_F(CreatureSupplementalStatsTest, CommonMagicalProtectionMatchesNativeAttackCapAndTargetPenetration)

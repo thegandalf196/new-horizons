@@ -138,15 +138,20 @@ std::vector<int> directAttackMultipliers(const battle::Unit & unit)
 	return result;
 }
 
+bool isMagicalReductionProjection(const Bonus & bonus)
+{
+	return ours(&bonus) && bonus.type == BonusType::SPELL_DAMAGE_REDUCTION
+		&& bonus.subtype == BonusSubtypeID(SpellSchool::ANY)
+		&& (bonus.stacking == "new-horizons:commandArmy.warding"
+			|| bonus.stacking == "new-horizons:commandArmy.protectiveTraining");
+}
+
 std::vector<int> magicalReductionBasisPoints(const battle::Unit & unit)
 {
 	std::vector<int> result;
 	const auto bonuses = unit.getBonuses(CSelector([](const Bonus * bonus)
 	{
-		return ours(bonus) && bonus->type == BonusType::SPELL_DAMAGE_REDUCTION
-			&& bonus->subtype == BonusSubtypeID(SpellSchool::ANY)
-			&& (bonus->stacking == "new-horizons:commandArmy.warding"
-				|| bonus->stacking == "new-horizons:commandArmy.protectiveTraining");
+		return isMagicalReductionProjection(*bonus);
 	}));
 	for(const auto & bonus : *bonuses) result.push_back(std::clamp(bonus->val, 0, 100) * 100);
 	return result;

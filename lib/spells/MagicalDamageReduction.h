@@ -84,6 +84,14 @@ DLL_LINKAGE std::optional<int> commonMagicalProtectionBasisPoints(const CStackIn
 	const CGHeroInstance * controllerHero, const JsonNode & magicRules);
 DLL_LINKAGE std::optional<int> commonMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
 	const battle::Unit & target);
+/// The common baseline plus ANY-school spell/ability-only protection, such as Golem
+/// and Wisp Magical Damage Reduction. Spells and triggered magical abilities read
+/// these bonuses; ordinary magical creature attacks do not. School/element/
+/// spell-specific effects, Water Veil, immunity and resistance chance stay excluded.
+DLL_LINKAGE std::optional<int> spellMagicalProtectionBasisPoints(const CStackInstance & armyStack,
+	const CGHeroInstance * controllerHero, const JsonNode & magicRules);
+DLL_LINKAGE std::optional<int> spellMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
+	const battle::Unit & target);
 /// Pure extraction of the prior spell-school source collection; query order is preserved.
 DLL_LINKAGE std::vector<int> collectMagicalDamageReductionSources(const CSpell & spell, const battle::Unit * target,
 	int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints, bool fractional);

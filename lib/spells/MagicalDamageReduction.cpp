@@ -302,10 +302,31 @@ void appendCommonProtection(std::vector<int> & sources, int intrinsicPercent, in
 	if(spellwardBasisPoints > 0)
 		sources.push_back(std::clamp(spellwardBasisPoints, 0, 10000));
 }
+
+// ANY-school bonuses that spells and triggered magical abilities read, but ordinary
+// magical creature attacks do not (Golems, Wisps, Shield of Chaos, Crusade). The
+// admitted Army Command projections are already common sources.
+void appendSpellOnlyProtection(std::vector<int> & sources, const IBonusBearer & bearer)
+{
+	const BonusSubtypeID anySchool(SpellSchool::ANY);
+	const CSelector notCommon([](const Bonus * bonus)
+	{
+		return !commandArmyBonuses::isMagicalReductionProjection(*bonus);
+	});
+	const auto percent = bearer.getBonuses(
+		Selector::typeSubtype(BonusType::SPELL_DAMAGE_REDUCTION, anySchool).And(notCommon));
+	for(const auto & bonus : *percent)
+		if(bonus->val > 0)
+			sources.push_back(std::clamp(bonus->val, 0, 100) * 100);
+	const auto basisPoints = bearer.getBonuses(
+		Selector::typeSubtype(BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS, anySchool).And(notCommon));
+	for(const auto & bonus : *basisPoints)
+		if(bonus->val > 0)
+			sources.push_back(std::clamp(bonus->val, 0, 10000));
 }
 
-std::optional<int> commonMagicalProtectionBasisPoints(const CStackInstance & armyStack,
-	const CGHeroInstance * controllerHero, const JsonNode & magicRules)
+std::optional<int> armyProtection(const CStackInstance & armyStack, const CGHeroInstance * controllerHero,
+	const JsonNode & magicRules, bool includeSpellOnly)
 {
 	if(!newHorizonsMagicalAbilityDamage::usesMultiplicativeMDR(magicRules))
 		return std::nullopt;
@@ -313,6 +334,8 @@ std::optional<int> commonMagicalProtectionBasisPoints(const CStackInstance & arm
 	appendCommonProtection(sources, newHorizonsNecromancy::bonewardMagicalReductionPercent(
 		controllerHero, armyStack.getCreatureID()),
 		newHorizonsMagicalAbilityDamage::spellwardReductionBasisPoints(controllerHero));
+	if(includeSpellOnly)
+		appendSpellOnlyProtection(sources, armyStack);
 	std::vector<int> penetrations;
 	for(const auto bonusList = armyStack.getBonusesOfType(BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION); const auto & bonus : *bonusList)
 		if(bonus->val > 0)
@@ -321,8 +344,8 @@ std::optional<int> commonMagicalProtectionBasisPoints(const CStackInstance & arm
 		PROTECTION_DISPLAY_PRECISION, sources, penetrations).damageWithPenetration);
 }
 
-std::optional<int> commonMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
-	const battle::Unit & target)
+std::optional<int> battleProtection(const CBattleInfoCallback & battle, const battle::Unit & target,
+	bool includeSpellOnly)
 {
 	if(!battle.battleUsesNewHorizonsMultiplicativeMDR())
 		return std::nullopt;
@@ -334,9 +357,36 @@ std::optional<int> commonMagicalProtectionBasisPoints(const CBattleInfoCallback 
 	appendCommonProtection(sources, target.intrinsicMagicalDamageReductionPercent(),
 		newHorizonsMagicalAbilityDamage::spellwardReductionBasisPoints(battle.battleGetOwnerHero(&target))
 			+ newHorizonsWarcast::wardedRanksBasisPoints(battle, &target));
+	if(includeSpellOnly)
+		appendSpellOnlyProtection(sources, *target.getBonusBearer());
 	const auto remaining = calculateMagicalDamageReductionBasisPoints(PROTECTION_DISPLAY_PRECISION,
 		sources, targetMdrPenetrations(target)).damageWithPenetration;
 	return protectionBasisPoints(newHorizonsCommand::mitigateIncomingDamage(battle, &target, remaining));
+}
+}
+
+std::optional<int> commonMagicalProtectionBasisPoints(const CStackInstance & armyStack,
+	const CGHeroInstance * controllerHero, const JsonNode & magicRules)
+{
+	return armyProtection(armyStack, controllerHero, magicRules, false);
+}
+
+std::optional<int> commonMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
+	const battle::Unit & target)
+{
+	return battleProtection(battle, target, false);
+}
+
+std::optional<int> spellMagicalProtectionBasisPoints(const CStackInstance & armyStack,
+	const CGHeroInstance * controllerHero, const JsonNode & magicRules)
+{
+	return armyProtection(armyStack, controllerHero, magicRules, true);
+}
+
+std::optional<int> spellMagicalProtectionBasisPoints(const CBattleInfoCallback & battle,
+	const battle::Unit & target)
+{
+	return battleProtection(battle, target, true);
 }
 
 int64_t applyTargetMdrPenetration(const battle::Unit & target, int64_t raw, int64_t mitigated)

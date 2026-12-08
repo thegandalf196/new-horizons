@@ -21,6 +21,8 @@ DLL_LINKAGE int directAttackPercent(const battle::Unit & unit);
 DLL_LINKAGE std::vector<int> directAttackMultipliers(const battle::Unit & unit);
 /// Warding and Protective Training remain independent sources in the shared MDR fold.
 DLL_LINKAGE std::vector<int> magicalReductionBasisPoints(const battle::Unit & unit);
+/// One admitted Warding/Protective Training projection, as counted above.
+DLL_LINKAGE bool isMagicalReductionProjection(const Bonus & bonus);
 /// Shared recognition for direct Bonus-only codec admission by the serialization owner.
 DLL_LINKAGE bool isProjectedBonus(const Bonus & bonus);
 DLL_LINKAGE void validateSerialization(const CStack & stack, bool supported);
