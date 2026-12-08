@@ -1256,6 +1256,7 @@ set(test_HEADERS
 		OriginalDataRequirement.h
 		JsonComparer.h
 		SpellPointTestUtils.h
+		HeroLevelUpTestReplies.h
 		battleAI/InitialExportWorldFixture.h
 		battleAI/OriginalMeleeSequenceFixture.h
 		battleAI/BattlecraftPreemptiveAIFixture.h

@@ -7,6 +7,7 @@
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
 #include "../../mock/GameHandlerTestServer.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../../AI/Nullkiller2/Engine/PriorityEvaluator.h"
 #include "../../../lib/entities/hero/NewHorizonsSwampSeer.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -148,7 +149,7 @@ protected:
 			const auto query = handler->queries->topQuery(PLAYER);
 			if(!query)
 				return true;
-			if(query->getType() != QueryType::HeroLevelUpDialog || !handler->queryReply(query->queryID, 0, PLAYER))
+			if(!answerOrdinaryLevelUp(*handler, query, *gameState(), PLAYER))
 				return false;
 		}
 		return false;

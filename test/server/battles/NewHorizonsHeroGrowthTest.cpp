@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../PerkStateFixture.h"
 #include "../../PerkTestSetup.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "HeroCommandFixture.h"
 #include "../../../AI/BattleAI/BattleEvaluator.h"
 #include "../../../lib/callback/CBattleCallback.h"
@@ -781,26 +782,12 @@ protected:
 			ASSERT_LT(answered++, 2000);
 			if(const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(top))
 			{
-				const auto * hero = gameState()->getHero(query->hlu.heroId);
-				ASSERT_NE(hero, nullptr);
-				const auto legal = newHorizonsHeroes::legalFourOfferReplies(query->hlu.fourOffers,
-					hero->getPerkState(), newHorizonsHeroes::fourOfferCandidates(*gameState(), *hero));
-				int32_t reply = 0;
-				if(!legal.empty())
-				{
-					// This fixture measures a fixed authored XP level. Prodigy is
-					// separately tested and intentionally grants three extra levels.
-					const auto ordinary = std::find_if(legal.begin(), legal.end(), [&](int32_t candidate)
-					{
-						const auto choice = newHorizonsHeroes::fourOfferSelection(query->hlu.fourOffers,
-							hero->getPerkState(), candidate);
-						return choice && (!choice->perk
-							|| choice->perk->selection.perkId != "new-horizons:learning.prodigy");
-					});
-					ASSERT_NE(ordinary, legal.end());
-					reply = *ordinary;
-				}
-				ASSERT_TRUE(gameHandler->queryReply(query->queryID, reply, owner));
+				ASSERT_NE(gameState()->getHero(query->hlu.heroId), nullptr);
+				// This fixture measures a fixed authored XP level. Prodigy is
+				// separately tested and intentionally grants three extra levels.
+				const auto reply = ordinaryLevelUpReply(*query, *gameState());
+				ASSERT_TRUE(reply.has_value());
+				ASSERT_TRUE(gameHandler->queryReply(query->queryID, *reply, owner));
 			}
 			else
 			{

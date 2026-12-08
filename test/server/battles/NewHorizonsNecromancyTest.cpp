@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
+#include "../../HeroLevelUpTestReplies.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "BattleTestFixture.h"
@@ -994,8 +995,7 @@ protected:
 			auto followup = gameHandler->queries->topQuery(PlayerColor(0));
 			if(!followup)
 				break;
-			ASSERT_EQ(followup->getType(), QueryType::HeroLevelUpDialog);
-			ASSERT_TRUE(gameHandler->queryReply(followup->queryID, 0, PlayerColor(0)));
+			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, followup, *gameState(), PlayerColor(0)));
 		}
 		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
 	}
@@ -1910,8 +1910,7 @@ TEST_F(NewHorizonsNecromancyAITest, ComputerWinnerAutomaticallyConvertsCompleteC
 		auto levelUp = gameHandler->queries->topQuery(PlayerColor(0));
 		if(!levelUp)
 			break;
-		ASSERT_EQ(levelUp->getType(), QueryType::HeroLevelUpDialog);
-		ASSERT_TRUE(gameHandler->queryReply(levelUp->queryID, 0, PlayerColor(0)));
+		ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, levelUp, *gameState(), PlayerColor(0)));
 	}
 	EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
 

@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "../PerkStateFixture.h"
 #include "../PerkTestSetup.h"
+#include "../HeroLevelUpTestReplies.h"
 
 #include "../../lib/GameConstants.h"
 #include "../../lib/GameLibrary.h"
@@ -163,9 +164,10 @@ protected:
 		{
 			const auto query = handler.queries->topQuery(PlayerColor(0));
 			if(!query) return;
-			ASSERT_TRUE(std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(query)
-				|| std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
-			ASSERT_TRUE(handler.queryReply(query->queryID, 0, PlayerColor(0)));
+			const auto levelUp = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(query);
+			ASSERT_TRUE(levelUp || std::dynamic_pointer_cast<CGarrisonDialogQuery>(query));
+			const auto reply = levelUp ? ordinaryLevelUpReply(*levelUp, *gameState()) : std::optional<int32_t>(0);
+			ASSERT_TRUE(reply && handler.queryReply(query->queryID, *reply, PlayerColor(0)));
 		}
 		FAIL() << "Bounded current Mentor query settlement exceeded";
 	}

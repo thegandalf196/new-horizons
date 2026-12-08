@@ -10,6 +10,7 @@
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
+#include "../../HeroLevelUpTestReplies.h"
 
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameConstants.h"
@@ -333,8 +334,7 @@ TEST_F(NewHorizonsHistorianRewardTest, TreePreviewAcceptedRewardAndAIUseTheSameP
 		const auto query = gameHandler.queries->topQuery(PLAYER);
 		if(!query)
 			break;
-		ASSERT_EQ(query->getType(), QueryType::HeroLevelUpDialog);
-		ASSERT_TRUE(gameHandler.queryReply(query->queryID, 0, PLAYER));
+		ASSERT_TRUE(answerOrdinaryLevelUp(gameHandler, query, *gameState(), PLAYER));
 	}
 	EXPECT_EQ(gameHandler.queries->topQuery(PLAYER), nullptr);
 	EXPECT_EQ(gameHandler.getVisitingHero(tree), nullptr);
@@ -417,8 +417,7 @@ TEST_F(NewHorizonsHistorianRewardTest, FreshClassifiedTreeKeepsLegacyLevelGrantP
 		const auto query = gameHandler.queries->topQuery(PLAYER);
 		if(!query)
 			break;
-		ASSERT_EQ(query->getType(), QueryType::HeroLevelUpDialog);
-		ASSERT_TRUE(gameHandler.queryReply(query->queryID, 0, PLAYER));
+		ASSERT_TRUE(answerOrdinaryLevelUp(gameHandler, query, *gameState(), PLAYER));
 	}
 	EXPECT_EQ(gameHandler.queries->topQuery(PLAYER), nullptr);
 }

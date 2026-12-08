@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
+#include "../../HeroLevelUpTestReplies.h"
 
 #include "../battles/BattleTestFixture.h"
 #include "../../mock/GameHandlerTestServer.h"
@@ -158,10 +159,48 @@ protected:
 			auto followup = gameHandler->queries->topQuery(PlayerColor(0));
 			if(!followup)
 				break;
-			ASSERT_EQ(followup->getType(), QueryType::HeroLevelUpDialog);
-			ASSERT_TRUE(gameHandler->queryReply(followup->queryID, 0, PlayerColor(0)));
+			ASSERT_TRUE(answerOrdinaryLevelUp(*gameHandler, followup, *gameState(), PlayerColor(0)));
 		}
 		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
+	}
+
+	/// One Necromancer Skeleton defeats 50 Pikemen; returns the Skeletons the
+	/// computer winner holds once the battle and its level-ups are resolved.
+	int32_t skeletonsAfterComputerVictory(bool ownAmplifier)
+	{
+		const int necromancyIndex = SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID);
+		EXPECT_GE(necromancyIndex, 0);
+		gameHandler->levelUpHero(attackerSideHero, SecondarySkill(necromancyIndex), false);
+		EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(necromancyIndex)), MasteryLevel::BASIC);
+		EXPECT_TRUE(attackerSideHero->usesNewHorizonsNecromancy());
+
+		const auto towns = findAll<CGTownInstance>();
+		EXPECT_EQ(towns.size(), 1u);
+		if(towns.size() != 1u)
+			return -1;
+		auto * amplifier = towns.front();
+		EXPECT_EQ(amplifier->getOwner(), attackerSideHero->getOwner());
+		if(ownAmplifier)
+		{
+			EXPECT_TRUE(gameHandler->buildStructure(amplifier->id, BuildingID::SPECIAL_2, true));
+		}
+		EXPECT_EQ(attackerSideHero->getNewHorizonsNecromancyAmplifierBonusPercent(), ownAmplifier ? 10 : 0);
+		EXPECT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
+			newHorizonsNecromancy::DARK_CONVERSION_ID));
+
+		const auto skeleton = creature("core:skeleton");
+		attackerSideHero->clearSlots();
+		defenderSideHero->clearSlots();
+		EXPECT_TRUE(attackerSideHero->setCreature(SlotID(0), skeleton, 1));
+		EXPECT_TRUE(defenderSideHero->setCreature(SlotID(0), creature("core:pikeman"), 50));
+
+		gameHandler->battles->startBattle(attackerSideHero, defenderSideHero);
+		EXPECT_NE(gameState()->getBattle(PlayerColor(0)), nullptr);
+		gameHandler->battles->cheatBattleVictory(PlayerColor(0));
+		resolveBattleDialogsAndProgression();
+		EXPECT_EQ(gameState()->getBattle(PlayerColor(0)), nullptr);
+		EXPECT_EQ(attackerSideHero->getNewHorizonsNecromancyAmplifierBonusPercent(), ownAmplifier ? 10 : 0);
+		return armyCreatureCount(*attackerSideHero, skeleton);
 	}
 };
 }
@@ -259,39 +298,14 @@ TEST_F(NewHorizonsNecromancyAmplifierVisitTest, OwnedAmplifierIsPermanentKingdom
 	EXPECT_EQ(first->valOfBonuses(BonusType::UNDEAD_RAISE_PERCENTAGE), raiseBaseline);
 }
 
+// Basic Necromancy raises 10% of the 50 Pikemen (5); the owned Amplifier adds
+// 10 points (20%, 10 Skeletons). The control battle pins the 5 extra Skeletons.
 TEST_F(NewHorizonsNecromancyAmplifierBattleTest, ComputerWinnerUsesOwnedAmplifierInPostBattleRaising)
 {
-	const int necromancyIndex = SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID);
-	ASSERT_GE(necromancyIndex, 0);
-	gameHandler->levelUpHero(attackerSideHero, SecondarySkill(necromancyIndex), false);
-	ASSERT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(necromancyIndex)), MasteryLevel::BASIC);
-	ASSERT_TRUE(attackerSideHero->usesNewHorizonsNecromancy());
+	EXPECT_EQ(skeletonsAfterComputerVictory(true), 1 + 10);
+}
 
-	const auto towns = findAll<CGTownInstance>();
-	ASSERT_EQ(towns.size(), 1u);
-	auto * amplifier = towns.front();
-	ASSERT_NE(amplifier, nullptr);
-	ASSERT_EQ(amplifier->getOwner(), attackerSideHero->getOwner());
-	ASSERT_TRUE(gameHandler->buildStructure(amplifier->id, BuildingID::SPECIAL_2, true));
-	EXPECT_EQ(attackerSideHero->getNewHorizonsNecromancyAmplifierBonusPercent(), 10);
-
-	ASSERT_TRUE(attackerSideHero->usesNewHorizonsNecromancy());
-	EXPECT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
-		newHorizonsNecromancy::DARK_CONVERSION_ID));
-
-	const auto skeleton = creature("core:skeleton");
-	const auto pikeman = creature("core:pikeman");
-	attackerSideHero->clearSlots();
-	defenderSideHero->clearSlots();
-	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), skeleton, 1));
-	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), pikeman, 50));
-
-	gameHandler->battles->startBattle(attackerSideHero, defenderSideHero);
-	ASSERT_NE(gameState()->getBattle(PlayerColor(0)), nullptr);
-	gameHandler->battles->cheatBattleVictory(PlayerColor(0));
-	resolveBattleDialogsAndProgression();
-
-	EXPECT_EQ(gameState()->getBattle(PlayerColor(0)), nullptr);
-	EXPECT_EQ(armyCreatureCount(*attackerSideHero, skeleton), 11);
-	EXPECT_EQ(attackerSideHero->getNewHorizonsNecromancyAmplifierBonusPercent(), 10);
+TEST_F(NewHorizonsNecromancyAmplifierBattleTest, ComputerWinnerWithoutAmplifierRaisesTheBaseShare)
+{
+	EXPECT_EQ(skeletonsAfterComputerVictory(false), 1 + 5);
 }

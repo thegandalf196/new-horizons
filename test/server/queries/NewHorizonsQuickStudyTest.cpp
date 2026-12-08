@@ -10,6 +10,7 @@
 #include "../../PerkStateFixture.h"
 #include "../../hero/HistoricalLevelOfferFixture.h"
 #include "../../PerkTestSetup.h"
+#include "../../HeroLevelUpTestReplies.h"
 
 #include <gtest/gtest.h>
 
@@ -265,7 +266,8 @@ protected:
 		int count = 0;
 		while(const auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(gameHandler->queries->topQuery(hero->getOwner())))
 		{
-			if(++count > 12 || !gameHandler->queryReply(query->queryID, 0, hero->getOwner()))
+			const auto reply = ordinaryLevelUpReply(*query, *gameState());
+			if(++count > 12 || !reply || !gameHandler->queryReply(query->queryID, *reply, hero->getOwner()))
 				return -1;
 		}
 		return count;
