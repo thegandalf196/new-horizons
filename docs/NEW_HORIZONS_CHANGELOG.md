@@ -75,6 +75,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the carts to become battlefield machines.
 - The portraits of Vulnavia, Seth, Veyra, Lacus, Orun and Kalt have softer
   fine detail so they sit better beside the original heroes.
+- The Cavalier's and Champion's **Jousting Bonus** card, and the same ability
+  granted by The Chosen, is now called **Charge**; the Pikeman's card reads
+  **Charge Immunity**. The Wisp's card now reads **95% Magical Damage
+  Reduction**.
 
 ## 0.94.0-beta.18
 

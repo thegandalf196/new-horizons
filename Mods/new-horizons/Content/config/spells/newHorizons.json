@@ -1419,7 +1419,7 @@
 		"levels": {
 			"none": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1433,7 +1433,7 @@
 			},
 			"basic": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1447,7 +1447,7 @@
 			},
 			"advanced": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {
@@ -1461,7 +1461,7 @@
 			},
 			"expert": {
 				"range": "0",
-				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and native Jousting (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
+				"description": "Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.",
 				"cost": 25,
 				"power": 0,
 				"battleEffects": {

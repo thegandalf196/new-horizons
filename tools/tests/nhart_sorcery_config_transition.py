@@ -12,6 +12,8 @@ RECORD_SHA256 = '9e15a51db424790572465e58dbe63f84a23642ae27f1b31605888ee8a3f49df
 
 DIRECT_HEALING_DESCRIPTION = 'Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Choose a surviving ally of any creature type. Heal wounds first, then permanently restore eligible original casualties. Blood Drinker raises the transfer to 75%.'
 HISTORICAL_DRAIN_DESCRIPTION = 'Deal 25 + 1.8 x Spell Power Shadow damage to one enemy stack, then heal one friendly stack for 60% of actual damage dealt. Healing affects surviving creatures only; all creature types are valid. Blood Drinker raises the healing to 75%.'
+CHOSEN_CHARGE_DESCRIPTION = 'Choose one friendly living, non-mechanical stack. It gains at least double offensive attacks, unlimited retaliations, Flying and intrinsic creature Charge (+5% damage per charged hex). Existing stronger abilities are retained. Only one stack per original army may be Chosen; a successful recast replaces the previous effect. Nominal duration is min(4, 2 + floor(School coefficient x raw Spell Power / 150)); Expert Light coefficient is 1.45. Spellcraft does not strengthen this duration.'
+HISTORICAL_CHOSEN_DESCRIPTION = CHOSEN_CHARGE_DESCRIPTION.replace('intrinsic creature Charge', 'native Jousting')
 
 
 def transition_record():
@@ -44,6 +46,11 @@ def before_sorcery(config, path=CONFIG):
                       for rank in ('none', 'basic', 'advanced', 'expert')):
         for rank in ('none', 'basic', 'advanced', 'expert'):
             levels[rank]['description'] = HISTORICAL_DRAIN_DESCRIPTION
+    chosen = config.get('theChosen', {}).get('levels', {})
+    if chosen and all(chosen.get(rank, {}).get('description') == CHOSEN_CHARGE_DESCRIPTION
+                      for rank in ('none', 'basic', 'advanced', 'expert')):
+        for rank in ('none', 'basic', 'advanced', 'expert'):
+            chosen[rank]['description'] = HISTORICAL_CHOSEN_DESCRIPTION
     record = transition_record()
     excluded = record['excludedGraphics']
     retired = [row['key'] for row in record['changes'] if 'after' not in row]

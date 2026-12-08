@@ -798,7 +798,7 @@
 	"MINIMUM_MORALE" : {},
 	"SPELL_DAMAGE_REDUCTION_BASIS_POINTS" : {
 		"graphics": {"icon": "NH_ability_magical_protection.png"},
-		"description" : "Magical Protection: ${val.basisPoints} less magical damage."
+		"description" : "{Magical Damage Reduction}\n${val.basisPoints} Magical Damage Reduction. Non-damaging magical effects still apply."
 	},
 	"PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS" : {
 		"description" : "Physical resistance: ${val.basisPoints} less physical damage."

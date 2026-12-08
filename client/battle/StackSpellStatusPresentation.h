@@ -61,7 +61,7 @@ inline std::string chosenTooltip(std::string_view description, const ChosenStatu
 	result += status.doubleStrike ? "\nDouble Strike: active (offensive attacks)." : "\nDouble Strike: inactive.";
 	result += status.unlimitedRetaliations ? "\nUnlimited Retaliations: active." : "\nUnlimited Retaliations: inactive.";
 	result += status.flying ? "\nFlying: active." : "\nFlying: inactive.";
-	result += "\nJousting: +" + std::to_string(status.joustingPercent) + "% damage per hex moved.";
+	result += "\nCharge: +" + std::to_string(status.joustingPercent) + "% damage per hex moved.";
 	result += "\n" + newHorizonsBattleStatus::roundsRemaining(status.remainingRounds);
 	result += "\nOnly one stack per army may be The Chosen. A successful recast replaces that army's previous recipient.";
 	return result;

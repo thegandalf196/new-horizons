@@ -371,7 +371,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"new-horizons:hydrasVitality", "Temporarily increase one friendly living stack's maximum health and regenerate surviving creatures each activation, without restoring casualties."},
 	{"new-horizons:verdantPrison", "Surround one enemy stack with temporary Dendroid Guards on available adjacent hexes."},
 	{"new-horizons:vengefulVines", "Damage enemies across three connected hexes and reduce their movement Speed for two rounds; allies are unharmed."},
-	{"new-horizons:theChosen", "Empower one friendly living stack with extra attacks, unlimited retaliations, Flying and Jousting; only one stack per army can be Chosen."},
+	{"new-horizons:theChosen", "Empower one friendly living stack with extra attacks, unlimited retaliations, Flying and creature Charge; only one stack per army can be Chosen."},
 	{"new-horizons:purify", "Remove selected temporary magical debuffs from friendly stacks in an area; this spell does not heal."},
 	{"new-horizons:sanctuary", "Protect one friendly stack from deliberate attacks and hostile single-target spells until it moves or acts offensively; area effects still apply."},
 	{"new-horizons:guardianSpirit", "Give one friendly stack temporary protective health that absorbs physical creature damage; spells bypass it."},
