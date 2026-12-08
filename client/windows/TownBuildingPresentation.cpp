@@ -22,3 +22,24 @@ std::string townBuildingPresentation::description(const CGTownInstance & town, c
 		building.getUniqueTypeID(), callback->getHeroDevelopmentRules(), callback->getHeroCapabilityRules());
 	return description.empty() ? building.getDescriptionTranslated() : description.toString(&GAME->translator());
 }
+
+MetaString townBuildingPresentation::visitStatus(const CGTownInstance * town, BuildingID building)
+{
+	if(!town || !town->getTown() || !town->hasBuilt(building)
+		|| !GAME || !GAME->interface() || !GAME->interface()->cb)
+		return {};
+
+	const auto & callback = static_cast<const IGameInfoCallback &>(*GAME->interface()->cb);
+	if(!newHorizonsMagic::rulesActive(callback.getMagicRules()))
+		return {};
+
+	const auto found = town->rewardableBuildings.find(building);
+	if(found == town->rewardableBuildings.end() || !found->second)
+		return {};
+
+	const CGHeroInstance * hero = town->getVisitingHero();
+	if(!hero)
+		hero = town->getGarrisonHero();
+
+	return newHorizonsBuildingVisitHelp::heroVisitStatus(*found->second, hero);
+}

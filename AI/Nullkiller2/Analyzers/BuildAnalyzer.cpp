@@ -326,7 +326,7 @@ BuildingInfo BuildAnalyzer::getBuildingOrPrerequisite(
 			? creatures.at(creatureUpgradeNo)
 			: creatures.front();
 
-		baseCreatureID = creatures.front();
+		baseCreatureID = creatures.size() > creatureUpgradeNo ? creatures.at(std::max(creatureUpgradeNo, 1) - 1) : creatures.front();
 		creature = creatureID.toCreature();
 	}
 

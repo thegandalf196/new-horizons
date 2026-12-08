@@ -3,6 +3,7 @@
 #include "CCallback.h"
 #include "../networkPacks/EstatesPacks.h"
 #include "../networkPacks/GovernorResearchPacks.h"
+#include "../networkPacks/ElementalNexusPacks.h"
 
 int CCallback::assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero)
 {
@@ -25,5 +26,17 @@ int CCallback::commissionGovernorResearch(ObjectInstanceID town, SpellID spell)
 	pack.player = *player;
 	pack.town = town;
 	pack.spell = spell;
+	return sendRequest(pack);
+}
+
+int CCallback::changeElementalNexusMode(ObjectInstanceID town, newHorizonsElementalNexus::Mode mode)
+{
+	const auto player = getPlayerID();
+	if(!player || town.getNum() < 0 || !newHorizonsElementalNexus::validModeValue(static_cast<int>(mode)))
+		return -1;
+	ChangeElementalNexusMode pack;
+	pack.player = *player;
+	pack.town = town;
+	pack.mode = mode;
 	return sendRequest(pack);
 }

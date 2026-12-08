@@ -15,6 +15,7 @@
 #include "CGDwelling.h"
 #include "NewHorizonsMagnateIncome.h"
 #include "GovernorResearchState.h"
+#include "ElementalNexus.h"
 #include "../GameConstants.h"
 #include <array>
 #include "../entities/faction/CFaction.h" // TODO: remove
@@ -118,6 +119,8 @@ public:
 	/// Absolute week in which this town last replaced its Portal source.
 	int32_t portalLastSelectionWeek = -1;
 	int32_t portalSelectionsThisWeek = 0;
+	/// Conflux Elemental Nexus growth mode and the week it last changed.
+	newHorizonsElementalNexus::State elementalNexus;
 	void validateTownBonusSerialization(BonusSerializationContext context) const;
 
 	/// Map author supplied the initial army, including an explicitly empty army.
@@ -269,6 +272,13 @@ public:
 			throw std::runtime_error("Town specializations require save format 1186");
 		else if(!h.saving)
 			specializationId.clear();
+
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_NEXUS))
+			h & elementalNexus;
+		else if(h.saving && !elementalNexus.isDefault())
+			throw std::runtime_error("The Elemental Nexus mode requires the Elemental Nexus save format");
+		else if(!h.saving)
+			elementalNexus = {};
 
 		if(!h.saving)
 			for(const auto guildLevel : newHorizonsAdventureSpellGuildLevelsUnlocked)

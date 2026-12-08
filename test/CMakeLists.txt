@@ -1221,6 +1221,7 @@ set(test_SRCS
 		server/NewHorizonsLegendaryReputationTest.cpp
 		server/NewHorizonsMercenaryAdmissionTest.cpp
 		server/NewHorizonsPortalSummoningTest.cpp
+		server/ConfluxFaerieNexusTest.cpp
 		server/NewHorizonsDemonicReserveTest.cpp
 		server/RandomArtifactPoolExclusionsTest.cpp
 		server/RandomArtifactPoolConsumersTest.cpp

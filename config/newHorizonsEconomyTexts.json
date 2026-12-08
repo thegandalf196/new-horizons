@@ -51,5 +51,17 @@
 	"new-horizons.governors.jurisdictionOption.help": "{Town jurisdiction}\n\nShow the selected town's jurisdiction in your player color, including water, blocked terrain and fog. Shift+J toggles the same setting.",
 	"new-horizons.bank.pendingCreatures": "Troops remaining. Visit to collect:",
 	"new-horizons.economy.mercenaryCompany.pending": "Mercenary Company: %d Rogues await room in this mine’s garrison.",
-	"new-horizons.rampart.patroness.collect": "Patroness: the people of %s present their patroness with part of the town's income."
+	"new-horizons.rampart.patroness.collect": "Patroness: the people of %s present their patroness with part of the town's income.",
+	"new-horizons.conflux.nexus.mode.rainbow": "Rainbow",
+	"new-horizons.conflux.nexus.mode.air": "Air",
+	"new-horizons.conflux.nexus.mode.water": "Water",
+	"new-horizons.conflux.nexus.mode.fire": "Fire",
+	"new-horizons.conflux.nexus.mode.earth": "Earth",
+	"new-horizons.conflux.nexus.current": "(current)",
+	"new-horizons.conflux.nexus.choose": "Choose the Nexus growth mode. Right-click an orb for its effect.",
+	"new-horizons.conflux.nexus.effect.rainbow": "Adds 1 to the weekly growth of each Air, Water, Fire and Earth Elemental line.",
+	"new-horizons.conflux.nexus.effect.focused": "Adds 4 to the weekly growth of the %s Elemental line.",
+	"new-horizons.conflux.nexus.status.current": "Current mode: %s.",
+	"new-horizons.conflux.nexus.status.nextWeek": "You can change it once per week; the new mode applies from next week's growth.",
+	"new-horizons.conflux.nexus.status.changed": "The mode has already been changed this week."
 }

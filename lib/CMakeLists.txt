@@ -922,6 +922,7 @@ set(lib_MAIN_SRCS
 	mapObjects/GovernorFactionProjects.cpp
 	mapObjects/GovernorFactionFocus.cpp
 	mapObjects/HouseOfWisdomStock.cpp
+	mapObjects/ElementalNexus.cpp
 	mapObjects/TownRecruitmentGrowth.cpp
 	callback/GovernorJurisdictionCallback.cpp
 	callback/TownAdministration.cpp
@@ -934,6 +935,7 @@ set(lib_MAIN_SRCS
 	networkPacks/EstatesPacks.cpp
 	networkPacks/GovernorResearchPacks.cpp
 	networkPacks/GovernorProjectPacks.cpp
+	networkPacks/ElementalNexusPacks.cpp
 	gameState/EstatesPacks.cpp
 	networkPacks/NecropolisSpecialtyPacks.cpp
 	networkPacks/CartStoresPacks.cpp
@@ -951,6 +953,7 @@ set(lib_MAIN_SRCS
 	networkPacks/CaravanPacks.cpp
 	gameState/GovernorResearchPacks.cpp
 	gameState/GovernorProjectPacks.cpp
+	gameState/ElementalNexusPacks.cpp
 	callback/GovernorAdministrationCallback.cpp
 	gameState/ObjectPropertyPacks.cpp
 	mapObjects/TownCapitol.cpp
@@ -2020,6 +2023,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/GovernorFactionFocus.h
 	mapObjects/GovernorProjectFocus.h
 	mapObjects/HouseOfWisdomStock.h
+	mapObjects/ElementalNexus.h
 	mapping/GovernorAdministrationState.h
 	gameState/GovernorInterregnum.h
 	mapObjects/EstatesArtifactQuote.h
@@ -2034,6 +2038,7 @@ set(lib_MAIN_HEADERS
 	caravan/PreparedCaravanArmy.h
 	networkPacks/GovernorResearchPacks.h
 	networkPacks/GovernorProjectPacks.h
+	networkPacks/ElementalNexusPacks.h
 	gameState/EstatesState.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h

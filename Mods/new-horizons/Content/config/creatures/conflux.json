@@ -155,6 +155,50 @@
 	"core:pixie": {
 		"upgrades": ["core:sprite"]
 	},
+	"core:sprite": {
+		"upgrades": ["new-horizons:faerie"]
+	},
+	"faerie": {
+		"name": {"singular": "Faerie", "plural": "Faeries"},
+		"description": "Faerie Dust: each attack has a 20% chance to Blind the target for 1 round.",
+		"faction": "core:conflux",
+		"level": 1,
+		"upgrades": [],
+		"cost": {"gold": 60},
+		"speed": 10,
+		"hitPoints": 4,
+		"attack": 3,
+		"defense": 3,
+		"damage": {"min": 2, "max": 3},
+		"fightValue": 80,
+		"aiValue": 140,
+		"growth": 14,
+		"horde": 4,
+		"advMapAmount": {"min": 20, "max": 50},
+		"abilities": {
+			"canFly": {"type": "FLYING"},
+			"noRetaliation": {"type": "BLOCKS_RETALIATION"},
+			"faerieDust": {"type": "SPELL_AFTER_ATTACK", "subtype": "core:blind", "val": 20, "addInfo": [3, 0]},
+			"faerieDustDuration": {"type": "CREATURE_ENCHANT_POWER", "val": 1}
+		},
+		"graphics": {
+			"animation": "FARYBAT.DEF",
+			"map": "FARYMAP.DEF",
+			"mapAttackFromLeft": "newHorizons/creatures/FaerieMapAttackLeft.png",
+			"mapAttackFromRight": "newHorizons/creatures/FaerieMapAttackRight.png",
+			"iconLarge": "newHorizons/creatures/FaerieLarge.png",
+			"iconSmall": "newHorizons/creatures/FaerieSmall.png",
+			"animationTime": {"attack": 1.0, "walk": 1.0, "idle": 10.0},
+			"timeBetweenFidgets": 1.0
+		},
+		"sound": {
+			"attack": "SPRTATTK.wav",
+			"defend": "SPRTDFND.wav",
+			"killed": "SPRTKILL.wav",
+			"move": "SPRTMOVE.wav",
+			"wince": "SPRTWNCE.wav"
+		}
+	},
 	"wisp": {
 		"name": {"singular": "Wisp", "plural": "Wisps"},
 		"faction": "core:conflux",

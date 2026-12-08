@@ -19,6 +19,7 @@
 #include "TownGrowthPresentation.h"
 #include "FortRecruitmentPresentation.h"
 #include "TownStructureStateFrames.h"
+#include "ElementalNexusWindow.h"
 
 #include "CHeroWindow.h"
 #include "CMarketWindow.h"
@@ -26,7 +27,6 @@
 #include "GUIClasses.h"
 #include "QuickRecruitmentWindow.h"
 #include "CCreatureWindow.h"
-#include "NewHorizonsBuildingVisitHelp.h"
 #include "NewHorizonsGuildSpellHelp.h"
 #include "NewHorizonsCreatureCategoryUI.h"
 
@@ -82,6 +82,7 @@
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/entities/ResourceTypeHandler.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
+#include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/json/JsonNode.h"
@@ -317,27 +318,6 @@ static std::string getAstrologyWeekPreview(const CGTownInstance * town)
 	return result;
 }
 
-static MetaString getNewHorizonsBuildingVisitStatus(const CGTownInstance * town, BuildingID building)
-{
-	if(!town || !town->getTown() || !town->hasBuilt(building)
-		|| !GAME || !GAME->interface() || !GAME->interface()->cb)
-		return {};
-
-	const auto & callback = static_cast<const IGameInfoCallback &>(*GAME->interface()->cb);
-	if(!newHorizonsMagic::rulesActive(callback.getMagicRules()))
-		return {};
-
-	const auto found = town->rewardableBuildings.find(building);
-	if(found == town->rewardableBuildings.end() || !found->second)
-		return {};
-
-	const CGHeroInstance * hero = town->getVisitingHero();
-	if(!hero)
-		hero = town->getGarrisonHero();
-
-	return newHorizonsBuildingVisitHelp::heroVisitStatus(*found->second, hero);
-}
-
 struct UpgradableSlotsResult
 {
 	bool isCreatureUpgradePossible;
@@ -540,7 +520,7 @@ void CBuildingRect::showPopupWindow(const Point & cursorPosition)
 	if (!bid.isDwelling())
 	{
 		std::string description = townBuildingPresentation::description(*town, *bld);
-		const auto visitStatus = getNewHorizonsBuildingVisitStatus(town, bid);
+		const auto visitStatus = townBuildingPresentation::visitStatus(town, bid);
 		if(!visitStatus.empty())
 			description += "\n\n" + visitStatus.toString(&GAME->translator());
 
@@ -631,7 +611,7 @@ std::string CBuildingRect::getSubtitle()//hover text for building
 	if (!bid.isDwelling())//non-dwellings - only building name
 	{
 		std::string result = town->getTown()->buildings.at(getBuilding()->bid)->getNameTranslated();
-		const auto visitStatus = getNewHorizonsBuildingVisitStatus(town, bid);
+		const auto visitStatus = townBuildingPresentation::visitStatus(town, bid);
 		if(!visitStatus.empty())
 			result += " - " + visitStatus.toString(&GAME->translator());
 
@@ -1168,6 +1148,9 @@ const CGHeroInstance * CCastleBuildings::getHero()
 
 void CCastleBuildings::buildingClicked(BuildingID building)
 {
+	if (elementalNexusUI::tryOpen(*town, building))
+		return;
+
 	std::vector<BuildingID> buildingsToTest;
 
 	for(BuildingID buildingToEnter = building;;)

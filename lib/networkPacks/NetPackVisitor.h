@@ -24,6 +24,7 @@
 #include "CaravanPacks.h"
 #include "GovernorResearchPacks.h"
 #include "GovernorProjectPacks.h"
+#include "ElementalNexusPacks.h"
 
 class ICPackVisitor
 {
@@ -58,6 +59,8 @@ public:
 	virtual void visitGovernorProjectChanged(GovernorProjectChanged & pack) {}
 	virtual void visitGovernorAllowanceSpent(GovernorAllowanceSpent & pack) {}
 	virtual void visitCommissionGovernorProject(CommissionGovernorProject & pack) {}
+	virtual void visitSetElementalNexusMode(SetElementalNexusMode & pack) {}
+	virtual void visitChangeElementalNexusMode(ChangeElementalNexusMode & pack) {}
 	virtual void visitSetPrimarySkill(SetPrimarySkill & pack) {}
 	virtual void visitSetHeroExperience(SetHeroExperience & pack) {}
 	virtual void visitGiveStackExperience(GiveStackExperience & pack) {}

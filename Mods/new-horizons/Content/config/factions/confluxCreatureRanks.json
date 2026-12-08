@@ -1,20 +1,30 @@
 {
 	"core:conflux": {
 		"town": {
-			"buildingsIcons": "NH_conflux_buildings",
+			"buildingsIcons": "NH_conflux_buildings_nexus",
 			"creatures": {
-				"modify@1": [ "pixie", "sprite" ],
+				"modify@1": [ "pixie", "sprite", "new-horizons:faerie" ],
 				"modify@6": [ "new-horizons:wisp", "new-horizons:wispUpgrade" ]
 			},
 			"hallSlots": {
 				"modify@3": {
-					"modify@3": [ "horde1" ]
+					"modify@3": [ "special3" ]
 				},
-				"modify@4": [ [ "dwellingLvl1", "dwellingUpLvl1" ], [ "dwellingLvl6", "dwellingUpLvl6" ], [ "dwellingLvl2", "dwellingUpLvl2" ], [ "dwellingLvl3", "dwellingUpLvl3" ] ],
+				"modify@4": [ [ "dwellingLvl1", "dwellingUpLvl1", "dwellingUp2Lvl1" ], [ "dwellingLvl6", "dwellingUpLvl6" ], [ "dwellingLvl2", "dwellingUpLvl2" ], [ "dwellingLvl3", "dwellingUpLvl3" ] ],
 				"modify@5": [ [ "dwellingLvl4", "dwellingUpLvl4" ], [ "dwellingLvl5", "dwellingUpLvl5" ], [ "dwellingLvl7", "dwellingUpLvl7" ] ]
 			},
 			"structures": {
-				"horde1Upgr": null
+				"horde1Upgr": null,
+				"dwellingUp2Lvl1": { "animation": "TBELHRD2.def", "x": 689, "y": 250, "z": 9, "border": "TOELHRD2.bmp", "area": "TZELHRD2.bmp" },
+				"special3": {
+					"animation": "NH_CONFLUX_ELEMENTAL_NEXUS",
+					"x": 405,
+					"y": 71,
+					"z": 0,
+					"currentFrameOnly": true,
+					"border": "NH_conflux/nexus/masks/hover-outline.png",
+					"area": "NH_conflux/nexus/masks/click-area.png"
+				}
 			},
 			"buildings": {
 				"dwellingLvl2": {
@@ -173,9 +183,23 @@
 				"dwellingLvl7": {
 					"requires#override": [ "allOf", [ "dwellingLvl4" ], [ "dwellingLvl5" ] ]
 				},
+				"dwellingUp2Lvl1": {
+					"name": "Faerie Garden",
+					"description": "The Faerie Garden allows you to recruit Faeries, the second upgrade of the Pixie line.",
+					"upgrades": "dwellingUpLvl1",
+					"requires": [ "mageGuild2" ],
+					"cost": { "gold": 2000, "mercury": 5 }
+				},
 				"horde1Upgr": null,
 				"horde1": {
-					"description": "The Garden of Life increases weekly Pixie and Sprite growth by 4."
+					"description": "The Garden of Life increases weekly Pixie line growth by 4. It can no longer be constructed; towns that already have one keep its growth.",
+					"mode": "special"
+				},
+				"special3": {
+					"name": "Elemental Nexus",
+					"description": "The Elemental Nexus channels one growth mode at a time. Rainbow adds 1 weekly growth to each Air, Water, Fire and Earth Elemental line; a focused mode adds 4 to its own line. The mode can be changed once per week and applies from the next week's growth.",
+					"requires": [ "mageGuild2" ],
+					"cost": { "gold": 3000, "mercury": 5, "crystal": 5 }
 				},
 				"horde2": null
 			}

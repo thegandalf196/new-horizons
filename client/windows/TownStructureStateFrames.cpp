@@ -7,6 +7,7 @@
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/ElementalNexus.h"
 
 namespace townStructureStateFrames
 {
@@ -31,6 +32,13 @@ TownStructureStateFrames forStructure(const CGTownInstance & town, const CStruct
 		if(town.hasBuilt(BuildingID::MAGES_GUILD_5))
 			return {10, std::nullopt};
 		return {std::nullopt, 9};
+	}
+
+	// The Elemental Nexus animation holds one block of frames per growth mode, in mode order
+	if(town.getFactionID() == FactionID::CONFLUX && building == BuildingID::SPECIAL_3)
+	{
+		const auto first = static_cast<size_t>(town.elementalNexus.mode) * newHorizonsElementalNexus::FRAMES_PER_MODE;
+		return {first, first + newHorizonsElementalNexus::FRAMES_PER_MODE};
 	}
 
 	return {};

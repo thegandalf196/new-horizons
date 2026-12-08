@@ -165,7 +165,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_DAYS_MARCH_OPTION
 		|| Version::CURRENT == Version::NEW_HORIZONS_CARAVANS_OPTION
 		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION
-		|| Version::CURRENT == Version::NEW_HORIZONS_SECRET_TUNNEL)
+		|| Version::CURRENT == Version::NEW_HORIZONS_SECRET_TUNNEL
+		|| Version::CURRENT == Version::NEW_HORIZONS_ELEMENTAL_NEXUS)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
@@ -189,7 +190,8 @@ TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnkn
 		Version::NEW_HORIZONS_LEADERSHIP_MODES, Version::NEW_HORIZONS_GOVERNORS_OPTION,
 		Version::NEW_HORIZONS_DAYS_MARCH_OPTION, Version::NEW_HORIZONS_CARAVANS_OPTION,
 		Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION,
-		Version::NEW_HORIZONS_SECRET_TUNNEL})
+		Version::NEW_HORIZONS_SECRET_TUNNEL,
+		Version::NEW_HORIZONS_ELEMENTAL_NEXUS})
 	{
 		SCOPED_TRACE(static_cast<int>(epoch));
 		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);

@@ -311,6 +311,7 @@
 					"core:chaosHydra": "champion",
 					"core:pixie": "core",
 					"core:sprite": "core",
+					"new-horizons:faerie": "core",
 					"core:airElemental": "elite",
 					"core:stormElemental": "elite",
 					"core:waterElemental": "elite",
@@ -409,7 +410,8 @@
 						"hordeGrowthOverride": 4,
 						"members": [
 							"core:pixie",
-							"core:sprite"
+							"core:sprite",
+							"new-horizons:faerie"
 						]
 					},
 					"new-horizons:wisp": {
@@ -7361,6 +7363,7 @@
 						"core:hydra": 650,
 						"core:pixie": 45,
 						"core:sprite": 45,
+						"new-horizons:faerie": 45,
 						"core:airElemental": 250,
 						"core:waterElemental": 250,
 						"core:fireElemental": 250,
@@ -15339,6 +15342,18 @@
 		"new-horizons.bank.pendingCreatures": "Troops remaining. Visit to collect:",
 		"new-horizons.economy.mercenaryCompany.pending": "Mercenary Company: %d Rogues await room in this mine’s garrison.",
 		"new-horizons.rampart.patroness.collect": "Patroness: the people of %s present their patroness with part of the town's income.",
+		"new-horizons.conflux.nexus.mode.rainbow": "Rainbow",
+		"new-horizons.conflux.nexus.mode.air": "Air",
+		"new-horizons.conflux.nexus.mode.water": "Water",
+		"new-horizons.conflux.nexus.mode.fire": "Fire",
+		"new-horizons.conflux.nexus.mode.earth": "Earth",
+		"new-horizons.conflux.nexus.current": "(current)",
+		"new-horizons.conflux.nexus.choose": "Choose the Nexus growth mode. Right-click an orb for its effect.",
+		"new-horizons.conflux.nexus.effect.rainbow": "Adds 1 to the weekly growth of each Air, Water, Fire and Earth Elemental line.",
+		"new-horizons.conflux.nexus.effect.focused": "Adds 4 to the weekly growth of the %s Elemental line.",
+		"new-horizons.conflux.nexus.status.current": "Current mode: %s.",
+		"new-horizons.conflux.nexus.status.nextWeek": "You can change it once per week; the new mode applies from next week's growth.",
+		"new-horizons.conflux.nexus.status.changed": "The mode has already been changed this week.",
 		"core.heroClass.alchemist.name": "Battle Mage",
 		"core.heroClass.demoniac.name": "Tyrant",
 		"core.heroClass.heretic.name": "Cultist",

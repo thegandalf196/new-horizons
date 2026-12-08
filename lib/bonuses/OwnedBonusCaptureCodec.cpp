@@ -89,6 +89,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_CARAVANS_OPTION: // New-game Caravans request only.
 	case Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION: // Governor project rules and receipts only.
 	case Version::NEW_HORIZONS_SECRET_TUNNEL: // Town building bonuses rebuilt on load only.
+	case Version::NEW_HORIZONS_ELEMENTAL_NEXUS: // Town Elemental Nexus mode only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

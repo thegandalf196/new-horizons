@@ -34,6 +34,10 @@ EBuildingState CGameInfoCallback::canBuildStructure( const CGTownInstance *t, Bu
 	if(vstd::contains(t->forbiddenBuildings, ID))
 		return EBuildingState::FORBIDDEN; //forbidden
 
+	// The server never constructs special buildings on request, e.g. the retired Garden of Life
+	if(t->getTown()->buildings.at(ID)->mode == CBuilding::BUILD_SPECIAL)
+		return EBuildingState::FORBIDDEN;
+
 	auto possiblyNotBuiltTest = [&](const BuildingID & id) -> bool
 	{
 		return ((id == BuildingID::CAPITOL) ? true : !t->hasBuilt(id));

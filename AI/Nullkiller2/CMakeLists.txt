@@ -106,6 +106,8 @@ set(Nullkiller2_SRCS
 		Engine/VisitResourceValue.cpp
 		EstatesAdministration.cpp
 		EstatesAdministration.h
+		ElementalNexusAI.cpp
+		ElementalNexusAI.h
 		GovernorAdministrationAI.cpp
 		GovernorAdministrationAI.h
 		GovernorProjectAI.cpp

@@ -364,7 +364,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_CARAVANS_OPTION = 1192, // new-game Caravans on/off request
 	NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION = 1193, // seven new Governor projects, weekly allowance receipts, growth Fishery
 	NEW_HORIZONS_SECRET_TUNNEL = 1194, // town building bonuses rebuilt once: Secret Tunnel sorties replace its retreat
-	CURRENT = NEW_HORIZONS_SECRET_TUNNEL,
+	NEW_HORIZONS_ELEMENTAL_NEXUS = 1195, // Conflux Elemental Nexus mode per town and its change packets
+	CURRENT = NEW_HORIZONS_ELEMENTAL_NEXUS,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -383,6 +384,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION > E
 	"The Governor project expansion must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_SECRET_TUNNEL > ESerializationVersion::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION,
 	"The Secret Tunnel bonus rebuild must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_NEXUS > ESerializationVersion::NEW_HORIZONS_SECRET_TUNNEL,
+	"The Elemental Nexus must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

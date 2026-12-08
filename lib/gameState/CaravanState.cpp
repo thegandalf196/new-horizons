@@ -3,6 +3,7 @@
 #include "CGameState.h"
 
 #include "../CPlayerState.h"
+#include "../StartInfo.h"
 #include "../caravan/GovernorCaravanProjects.h"
 #include "../mapObjects/CGTownInstance.h"
 

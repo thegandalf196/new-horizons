@@ -2,7 +2,21 @@
 
 ## Current save boundary
 
-The current writer uses format **1193**,
+The current writer uses format **1195**,
+`NEW_HORIZONS_ELEMENTAL_NEXUS`. It adds each town's Elemental Nexus state (the
+growth mode, a validated wire value 0-4 for Rainbow, Air, Water, Fire and Earth,
+and the absolute week of its last change, -1 for never) after the town's
+specialization, plus the `ChangeElementalNexusMode` request (type 330) and the
+`SetElementalNexusMode` update (type 329). Saves before 1195 load every town with Rainbow
+and no change this week. An older writer refuses a town whose Nexus state is not
+the default, and both packs refuse older formats.
+
+Format **1194**,
+`NEW_HORIZONS_SECRET_TUNNEL`, adds no field. Towns loaded from an older format
+rebuild their building bonuses once, so a Stronghold Secret Tunnel grants its
+sorties instead of the Escape Tunnel's retreat.
+
+Format **1193**,
 `NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION`. It adds the seven new Governor
 project types (Tax Reform, Public Works, Commodity Exchange, Forestry, Armory
 Drills, Scriptorium and Ossuary Rites) to project and track keys, and appends

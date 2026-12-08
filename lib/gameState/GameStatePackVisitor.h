@@ -61,6 +61,7 @@ public:
 	void visitGovernorResearchChanged(GovernorResearchChanged & pack) override;
 	void visitGovernorProjectChanged(GovernorProjectChanged & pack) override;
 	void visitGovernorAllowanceSpent(GovernorAllowanceSpent & pack) override;
+	void visitSetElementalNexusMode(SetElementalNexusMode & pack) override;
 	void visitSetPrimarySkill(SetPrimarySkill & pack) override;
 	void visitSetHeroExperience(SetHeroExperience & pack) override;
 	void visitGiveStackExperience(GiveStackExperience & pack) override;

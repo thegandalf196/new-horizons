@@ -1,6 +1,7 @@
 /* Part of VCMI engine; GNU General Public License v2.0 or later. */
 #include "StdInc.h"
 #include "EstatesAdministration.h"
+#include "ElementalNexusAI.h"
 #include "Engine/Nullkiller.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/callback/CCallback.h"
@@ -8,6 +9,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/NewHorizonsEstatesPolicy.h"
 #include "../../lib/spells/CSpell.h"
@@ -144,5 +146,12 @@ void commissionAffordableGovernorResearch(CCallback & callback, const Nullkiller
 		if(best.hasValue() && callback.commissionGovernorResearch(town->id, best) >= 0)
 			budget -= newHorizonsGovernors::quote(bestLevel).cost;
 	}
+}
+
+void administerTownsBeforePlanning(CCallback & callback, PlayerColor owner)
+{
+	if(!newHorizonsGovernors::enabled(callback) && !newHorizonsGovernors::projectsEnabled(callback))
+		appointAvailableStewards(callback, owner);
+	focusElementalNexuses(callback, owner);
 }
 }

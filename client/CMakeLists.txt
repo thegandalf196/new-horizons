@@ -357,6 +357,7 @@ set(vcmiclientcommon_SRCS
 	windows/CBlacksmithDialog.cpp
 	windows/TownConstructionUI.cpp
 	windows/TownSpecializationUI.cpp
+	windows/ElementalNexusWindow.cpp
 	windows/TownDevelopmentUI.cpp
 	windows/TownDevelopmentUI.h
 	windows/TownEstateUI.cpp
@@ -660,6 +661,7 @@ set(vcmiclientcommon_HEADERS
 	windows/FortCompactCreatureLayout.h
 	windows/TownGrowthPresentation.h
 	windows/TownStructureStateFrames.h
+	windows/ElementalNexusWindow.h
 	windows/CCreatureWindow.h
 	windows/CreatureUpgradeConfirmation.h
 	windows/CStackExperienceDetailsWindow.h

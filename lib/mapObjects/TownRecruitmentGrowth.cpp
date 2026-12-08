@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CGTownInstance.h"
 #include "CGHeroInstance.h"
+#include "ElementalNexus.h"
 #include "EstatesStewardship.h"
 #include "GovernorResearch.h"
 #include "GovernorFactionProjects.h"
@@ -40,6 +41,9 @@ int CGTownInstance::creatureHordeGrowth(CreatureID creature) const
 
 int CGTownInstance::creatureBuildingGrowth(BuildingID building, CreatureID creature) const
 {
+	if(building == BuildingID::SPECIAL_3 && getFactionID() == FactionID::CONFLUX)
+		return newHorizonsElementalNexus::prospectiveGrowth(*this, creature);
+
 	if(building != BuildingID::SPECIAL_3
 		|| !newHorizonsMagic::rulesActive(cb->getMagicRules())
 		|| getFactionID() != FactionID::TOWER)
@@ -127,6 +131,7 @@ GrowthInfo CGTownInstance::getGrowthInfo(int level) const
 
 	// New Horizons' Tower Library contribution is intentionally narrower than
 	// the legacy library bonus and is shared with prospective AI valuation.
+	// Conflux's Elemental Nexus uses the same slot with its current growth mode.
 	if(hasBuilt(BuildingID::SPECIAL_3))
 	{
 		const auto libraryGrowth = creatureBuildingGrowth(BuildingID::SPECIAL_3, creature->getId());

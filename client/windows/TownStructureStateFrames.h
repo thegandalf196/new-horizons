@@ -23,5 +23,6 @@ namespace townStructureStateFrames
 {
 /// Castle's shipyard and ship use frame 1 once the citadel's moat is built, frame 0 before.
 /// Dungeon's Mana Vortex cycles frames 0-8 before Mage Guild 5 and shows frames from 10 after.
+/// Conflux's Elemental Nexus cycles the twenty frames of its current growth mode.
 TownStructureStateFrames forStructure(const CGTownInstance & town, const CStructure & structure);
 }

@@ -27,6 +27,7 @@ class CGObjectInstance;
 enum class EMarketMode : int8_t;
 enum class EArmyFormation : int8_t;
 namespace newHorizonsGovernors { enum class ProjectType : int8_t; }
+namespace newHorizonsElementalNexus { enum class Mode : int8_t; }
 
 class IGameActionCallback
 {
@@ -50,6 +51,8 @@ public:
 	virtual int assignTownSteward(ObjectInstanceID town, ObjectInstanceID hero) { return -1; }
 	/// Commission an additive research project in an owned Governor's Mage Guild.
 	virtual int commissionGovernorResearch(ObjectInstanceID town, SpellID spell) { return -1; }
+	/// Request a Conflux Elemental Nexus mode change; the server validates ownership and the weekly limit.
+	virtual int changeElementalNexusMode(ObjectInstanceID town, newHorizonsElementalNexus::Mode mode) { return -1; }
 	virtual int commissionGovernorProject(ObjectInstanceID town, newHorizonsGovernors::ProjectType type,
 		ObjectInstanceID target, SpellID spell = SpellID::NONE, const std::vector<int3> & targetTiles = {},
 		newHorizonsGovernors::ProjectFocus focus = newHorizonsGovernors::ProjectFocus::NONE) { return -1; }

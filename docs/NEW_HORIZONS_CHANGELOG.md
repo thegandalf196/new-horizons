@@ -54,6 +54,17 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   walls within their movement range, take its retaliation and return to their
   starting hex. The tunnel no longer allows a retreat from the siege. Towns in
   older saves get the new effect when loaded.
+- **Conflux** gains the **Faerie**, a second upgrade of the Sprite. Its
+  Faerie Dust gives each attack a 20% chance to Blind the target for one
+  round. The **Faerie Garden** (2000 Gold and 5 Mercury, after the Sprite
+  dwelling and Mage Guild level 2) recruits Pixies, Sprites and Faeries, and
+  Sprites upgrade to Faeries in town or at the Hill Fort.
+- The **Elemental Nexus** replaces the Garden of Life in new matches (3000
+  Gold, 5 Mercury and 5 Crystal, after Mage Guild level 2). Its orb starts as
+  **Rainbow**, adding 1 to the weekly growth of every Elemental line; clicking
+  it lets you focus **Air**, **Water**, **Fire** or **Earth** instead for +4 to
+  that line. The mode can change once per week and applies from the next
+  week's growth. Saved games keep any Garden of Life already built.
 
 ## 0.94.0-beta.18
 

@@ -999,8 +999,7 @@ void AIGateway::makeTurn()
 
 		const auto start = std::chrono::high_resolution_clock::now();
 		upgradeGhosts();
-		if(!newHorizonsGovernors::enabled(*cc) && !newHorizonsGovernors::projectsEnabled(*cc))
-			appointAvailableStewards(*cc, playerID);
+		administerTownsBeforePlanning(*cc, playerID);
 		nullkiller->makeTurn();
 		const auto timeElapsedMs = timeElapsed(start);
 		if(timeElapsedMs > 5000)
