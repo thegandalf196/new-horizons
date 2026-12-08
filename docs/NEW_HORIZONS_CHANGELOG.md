@@ -70,6 +70,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Knight's Curse and the Dragon Fly's Dispel, show the spell's original small
   icon inside the card instead of the larger spellbook picture that spilled
   over the card text.
+- The nine faction Ammo Carts beside the hero in battle use their repainted
+  artwork. Their hit and destruction animations are also packed, ready for
+  the carts to become battlefield machines.
 
 ## 0.94.0-beta.18
 

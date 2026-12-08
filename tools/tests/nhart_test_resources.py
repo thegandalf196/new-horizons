@@ -106,6 +106,10 @@ def resource_before_wave(name, waves, index, reader=None):
                 from .nhart_hero_portrait_repaint import historical_payload as portrait_payload
                 payload = portrait_payload(wave, replacement, payload)
                 continue
+            if 'supportEquipmentCartRework' in wave:
+                from .nhart_support_cart_rework import historical_payload as cart_payload
+                payload = cart_payload(wave, replacement, payload)
+                continue
             if not name.endswith('.json') or set(replacement) != {'previous', 'current', 'removeAppendedSequence'}:
                 raise ValueError('Unsupported reversible resource change')
             descriptor = json.loads(payload)

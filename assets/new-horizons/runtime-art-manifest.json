@@ -52,7 +52,7 @@
     "original-hero-portraits": 2,
     "royal-mummy-runtime": 39,
     "seth-portrait-runtime": 2,
-    "support-equipment-carts": 27,
+    "support-equipment-carts": 207,
     "sylvan-alliance-perk-icons": 42,
     "wisps-and-projectiles": 208
   },
@@ -70058,14 +70058,214 @@
       "source": "Mods/new-horizons/Images/SethMummies/SPRITES/newHorizons/mummy/map-17.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/castle.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "0acf777f1768796741737575b4c95ddfb49a7ae82447da4d9a387e723e40d420",
-      "size": 157,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "54ea00e9cc632e13b4672430f1247c130b70d08ade4d098a08d19e097dcaf02c",
+      "size": 1166,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e7484f22cbd16b9ad46141f59202291631b1e012b4526988e278d269ac4b784b",
+      "size": 1762,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4bbdbd65425b710d73e2238777cfea442fded92a79fe55362deb83ed89dce199",
+      "size": 1709,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f73a8b88bfbdebab22f09014edf88ea7382a4feded8793555927a97237c6c3c9",
+      "size": 1616,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f61af8fe494bc1208143d2019976fcace76f86270339c07529f42a9053da455d",
+      "size": 1716,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "98f93eda334ed32190d5641430ab048872b5b465a813e40c38386f3bfd19cb05",
+      "size": 1460,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "50532a065241ff554a618ac01371201695b8385598bafb82147522999af3dc22",
+      "size": 1389,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3891b5ae4e4ca64bca714b49eb7a692b6bcee037ecf8abd06ba98c1b57c4c1ad",
+      "size": 1359,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4f556a604561600e5646d2eac24314f1740aadc5bd48ffa3a0df4080737b1698",
+      "size": 1272,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "2f9241db32aac840260f85eb01e1437c80153c604eaa12f6cca3927baacfcc3a",
+      "size": 1351,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "2f9241db32aac840260f85eb01e1437c80153c604eaa12f6cca3927baacfcc3a",
+      "size": 1351,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "778796b3411655ba6bd6c0d07aa8707c40b501b238d0cd8caed9b00d9b63ddf4",
+      "size": 1794,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c8d4e619dd34b4c282e29e31e6447b521deea87894def7881f0f8d72298b9bad",
+      "size": 1735,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "83eda27727b578dca3c7317af2272f6261d27e9867803285ac4edf7a250b098f",
+      "size": 1813,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f50a062084cbf54f22d05d814b05677164f034282a45dbae263abffb3f00414e",
+      "size": 1798,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "8861d6701d650d0999b8f8c83a16ce2832027d47e139a5a96569ea58121bf3a3",
+      "size": 1825,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5081c01c08b44dc7a2f59d8c220a95fc521939a3a9b77809ae1dbfca8f78d839",
+      "size": 1799,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "75b8ada1b7eb004c169f3590e77c5458c2d2324502e2a4e933e19673d0d3775e",
+      "size": 1790,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c06e8b78dc54875579c6992f0d8cac61ff8ff1c56cfd2e240bbcf5fc0ab01f7d",
+      "size": 1764,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0ab817ab7f0a07185b7a452a7896fb049d8ca2b1f314c3b5ab19aa6f3a4a1f3e",
+      "size": 1748,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/castle/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "ad8a2aa9ed74b106eac3bb3adedae8a40935c177d6ec3183930318638ff7af56",
+      "size": 1806,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70078,24 +70278,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/castle/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "e583c8eef35d8c747b80eb2e7250dbfc8bd5b0d7ad054583f7183165ddc2582f",
-      "size": 6468,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "ad8a2aa9ed74b106eac3bb3adedae8a40935c177d6ec3183930318638ff7af56",
+      "size": 1806,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/castle/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/conflux.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "f2b34af487aa9144bc1e102a1dd222ef0e587301c550890b030aa3d90d2ab071",
-      "size": 158,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "9694ca4e63a06b417cd26cead16828b366cb7721f0992ea59b1f7ab0b61ac0d7",
+      "size": 1167,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "bbe54fda4ca4da185a973633a39933fb9f431eab047c9a48dc1d16dab78423bc",
+      "size": 1161,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "2f0c25c271bd97661b7271118586f89042fc98c81963f473253c2c86ea1c6cd9",
+      "size": 1177,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "72d32350bd8e0180e56c22706a62be85458d3414d1083477617502d08489b509",
+      "size": 1095,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3bb86ae79bf0fbc8a4d3ce9253b6fd71379c560179d9897f1d4181102998468c",
+      "size": 1117,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "8a825006af4ce24a3fd72be208573dfe80a99bca03c3421384b2cd108fa16d3d",
+      "size": 1217,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "704b4f99eb3029eee78d8a10c003a9914f8cf98a271dd6e0c5946e06d370d78e",
+      "size": 1231,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7b3d84a93d9839f15aa0898e3feb077ddc3c6ba4d409caf3a18794ae788051e0",
+      "size": 1343,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4a4329cfe3655dddbb7b27ae8ed1a289a7e28760c9a87ac2ec7832911324ab34",
+      "size": 1337,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e226fb8ec170d23dd8248b01869ee2e810d84c33ba6829e941abf5635352366d",
+      "size": 1344,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e226fb8ec170d23dd8248b01869ee2e810d84c33ba6829e941abf5635352366d",
+      "size": 1344,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "61f95bc7785194d20cac3336d9ed5480ea5a23515dd84bc18b4acb703df74d9f",
+      "size": 1196,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c847243e401da5cc935eb2f9a98ef55732b431b85f48f86fc8f98b191053acbe",
+      "size": 1200,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "249ada64aab19b613f606b1d822ff7cd5e4dd28749480634e6328ed9dd494b8a",
+      "size": 1176,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f00d3a55fbb0b95a2bda80337b8ef1c5f16bb90521b36234ff6686a96e050b97",
+      "size": 1206,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "fd54abca1b80eb15f6d30cbf768796368f1966ae6f60da41b8da0c236b95ba97",
+      "size": 1198,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "000b30251e3b6fe6b37c4797c61fd5860a065e18a10fbe19128ba09459466583",
+      "size": 1168,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f2c0ff81f9d734f1ccb9e656c00a9a9f6644f66c65dc50f634fa2340b61acf45",
+      "size": 1190,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "fc8830d8a79a3f07c5186bc819fb5d38c0156a2f922decca5048cad90032a404",
+      "size": 1161,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0b258d5116cba9b34701557e625f89b8cad80beeee39918f7c66ef4556d56996",
+      "size": 1159,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/conflux/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7b8e8b145e5836ffe9edbbfca9cc3a2254bbb53e767316f8b876f3b0af45beac",
+      "size": 1195,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70108,24 +70508,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/conflux/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "7012d2de956fde265cfca7de909120a713cc6c1ccf9841c42c335a8acf15ba2f",
-      "size": 4809,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7b8e8b145e5836ffe9edbbfca9cc3a2254bbb53e767316f8b876f3b0af45beac",
+      "size": 1195,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/conflux/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/dungeon.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "0d851a9a083f2e60b6ab695a8f9ef6a05abf587cee0f89c05075cf9cf200c799",
-      "size": 158,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a61a525fff2bbf1aae63676d5af2bdc6dc57d9ad08a16801c0aaab2b7fda1865",
+      "size": 1167,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "6b17168b02c5e24bd5ee4eaf488eca253ac3cf9b00575e3f03d7b886f297d4c2",
+      "size": 1363,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "107b3e5211678f2b9d8ebdab16244dc8948cce8011755c87d87167c1cef306b5",
+      "size": 1368,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a64de5248f989b2adff6f7c789cdff143d24c5f84f150fa09c30bf9c8fe11569",
+      "size": 1248,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "68c0a037072a2e392a8a579f07df687754ee1bcb22b9657af4fab6bb48df6fac",
+      "size": 1260,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "11b207ddca506a622a9fb0ee6c8f61f90ca3d372978166f41d34546379cabe09",
+      "size": 1292,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a73b4dd7a866e0b40673b537e30125c1a86e36ebc3c3d44a25a722b22cfd78ff",
+      "size": 1327,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a937cb47dd29ff5de9aa15a6c2f63ddcbcba34f1e056753a92e87a435e90fee8",
+      "size": 1497,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5dd0bb0de6d5fd58c3302173e268dd40cc53c2f53785671155a4ed4b9fba9474",
+      "size": 1431,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "04b78c14c4dce1b1ac48ba0af6e9be82ddd3f1d363d686c76667828de5891f2f",
+      "size": 1455,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "04b78c14c4dce1b1ac48ba0af6e9be82ddd3f1d363d686c76667828de5891f2f",
+      "size": 1455,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "2ff782770e0e0d5f42b4d61ec773da9b4e6fd018ba0d89ca9913f0f9891c4d04",
+      "size": 1405,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "524e4a9206e584e5169614f4b043324a003addd75055a52db5201c37907f4357",
+      "size": 1365,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "03afabc616ebf5993c3a12b760e9788fb406a46c2d8d9c5734dcbf8abd5de925",
+      "size": 1350,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "2cfd9117d31af1d0e2243bd1a204656476e9a277e2961eab2dd4b05223d8c224",
+      "size": 1372,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "797779d6ce4f49425e52d0a95a4d58b2d7f0a0be666c5cc71f4cbc6c85a268ab",
+      "size": 1338,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "04fe7535ca767553e82bf64f8b57cc70c98346a84f901e1d85206cf7cd6027da",
+      "size": 1402,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3b626cf77cb3b74732d4f3b501c612417b6d7e805c93b4ecd7595f51a0a303b0",
+      "size": 1400,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "79d665acecb9782d1f13330b80192e513638a28d76c0bed3d36ad4b7fd17e6d0",
+      "size": 1433,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "1cb3c536def0eaf9a28214def92c0c378600946285b29ad97562a527b26324ba",
+      "size": 1459,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/dungeon/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "72c5b692b9cf28ec0e93f7b49703e20ac7f2f482384517f38f82e27fb7618224",
+      "size": 1478,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70138,24 +70738,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/dungeon/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "9c8b18712466e54d3398f90da2f1d9fe1fcdffeedc89b4fa77951c12460a7f18",
-      "size": 5069,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "72c5b692b9cf28ec0e93f7b49703e20ac7f2f482384517f38f82e27fb7618224",
+      "size": 1478,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/dungeon/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/fortress.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "fda352505cf551ceac0bdc6610910d2f6d7b6910dabbd574f2932d93139315dc",
-      "size": 159,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "bcf1808bd17a6bc1091d1df11d41f03747dfc720a0fe1ff761d674a8f21aecde",
+      "size": 1168,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "73e5317fc52557d73c828eed6427c62db17c42cc7b267adeac14ea62ea80b867",
+      "size": 1698,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "9a03fe19adc2cdb6762f73a5c0743c4af7d35b13dec84752e40e834a559068a5",
+      "size": 1708,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "92a46fbc81e98be4d584538e6fb41535174280fb6c89e61259bac42b1e2f8d32",
+      "size": 1707,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "b86cb3415cf7dabfa04d755905c4cbba04cf6d366b77687b477bdb8a25e84f5e",
+      "size": 1712,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f78ce59741fe294c103268ad48ec08b12a5daf7cb4d17cee96ac6f530d6989c5",
+      "size": 1793,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "9f7e25cdac470cff52d3ad91b143ab5f2bfa5e8eba4fa76660c01baf10332307",
+      "size": 1785,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "d8c5b76de8ea1dc17b9290c3de5611b10bdb3e76bad348522a5faa1ea5b3d73c",
+      "size": 1738,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "44b904f7cfe1e0d5cd41b23e889ad90b12ba054f414b5120ad1a35cf1c6755db",
+      "size": 1687,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c5cb5651865eb4db7826e23b4ac5040a6499c927fc5471cf57ac712a858f6b12",
+      "size": 1651,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c5cb5651865eb4db7826e23b4ac5040a6499c927fc5471cf57ac712a858f6b12",
+      "size": 1651,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "1578ae88b0f282a3a64eff7ab6f60d9397a43a0bacf8136ca5084eff2ebde98f",
+      "size": 1666,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "97a7e55ff0670c41594742019a31908a0a68a8e129f63fbe4cdc212a56feadd0",
+      "size": 1655,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f775d95f772362e47eb0f2763668389d9329872841e67549b9a82760a1b54969",
+      "size": 1627,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c380d8dd511ee3e7cd8cc65310784882a483955007931c3f4d2455ff15e436a0",
+      "size": 1673,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3437303c953f527d204185a7ae656f910836e7da1cc767aaf352a747afa783bd",
+      "size": 1665,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "93584974cc075bb5019d2ba4d59d4494ec6c873677d884a7fa65ff659ece47e1",
+      "size": 1689,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5a05ee23257527797d9ce58e35b1cd905a271ec1267ce24a679e05372bcc0c2e",
+      "size": 1689,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "6f8e31a521d93c10ebdaec92a1720553bcbb426516e556a42e02f26068ac5cb5",
+      "size": 1660,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5c844ac26ff36e16ed59579f051ba541d9b6b97423bd10f07f3ccdd360c2a699",
+      "size": 1669,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/fortress/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "73e5317fc52557d73c828eed6427c62db17c42cc7b267adeac14ea62ea80b867",
+      "size": 1698,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70168,24 +70968,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/fortress/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "001f445510807b437bc6662d1efe3d2b6afb664bb2553acaba24573df3744102",
-      "size": 5677,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "73e5317fc52557d73c828eed6427c62db17c42cc7b267adeac14ea62ea80b867",
+      "size": 1698,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/fortress/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/inferno.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "513194e98562bb5a70e12e2b1f5eeabb57b0d0952e7b5fd0a4300fb7656d7853",
-      "size": 158,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "45e8d04ffa4e0a01e8a83fd0bf5adb83a3166b6049d1c254bc23901cb850fe2f",
+      "size": 1167,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f7f60757303fbd13d341d505f5f6ec6359a740518309a024240dfa701bdfaf27",
+      "size": 1339,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5ca453e502bb4bbedc787a8c3670ec0d5f06d437b3bf82f065710cf9195c0882",
+      "size": 1344,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "849b2a8a86144afb5488f5beb589ce893b9a83eafaee3a3759e26b3225e5e25b",
+      "size": 1266,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5c185f7adc7dfb52b03bed60e0d0308713d15ec99268c6abe2adbea97d38b880",
+      "size": 1257,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "1aa833880468a3f57332eb23dc94803e3286113d2abdc5e18031a08a39dbaccc",
+      "size": 1231,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "745e29f408dd0bb9c5b0705e7336e01c1fda859f0763f800919d1441e12220cc",
+      "size": 1262,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "6f22d82531477e1481291fb982d752284e136d893f89e270b59b6c0b9012312e",
+      "size": 1379,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "d3f73bb60a2d221c58c18ece90db9f51b5f064529b8f630eab1a74c76168bb8e",
+      "size": 1312,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "388f9c882175bc33d6b0e36234d6bf144459ed291c06adf5b8ffe3750c7a6e01",
+      "size": 1298,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "388f9c882175bc33d6b0e36234d6bf144459ed291c06adf5b8ffe3750c7a6e01",
+      "size": 1298,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4068ea090f1681c71482ccab0ef1c7cc913d49f04ccf0ceea051802d5584507c",
+      "size": 1417,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "24e4aae190e9c548e1b5d9e871eb1690fe603bb01e5f0ae3d1dfd407e24a4a60",
+      "size": 1340,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "cb623a71463fc58d49fdd8c01b8d4de82d6a0573cce92c6cedb24d79e2263b05",
+      "size": 1376,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "85194d20de2c06046617585ad0f4bf1d7fef8e408958c687abd81249887986ea",
+      "size": 1384,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "6424b02e862d2e88577fb8315a5622993cdc8c928216d8e626faeab3bfd10201",
+      "size": 1368,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "b8f1d82f93255b65e768f961e2cb1f09ad6d5a46a25c2c2e5da4256368d34bab",
+      "size": 1381,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "2dc51ee3f61ad109d6151292f8d83bc13fd97708a0b0c7f32c8f2047b74eb1c2",
+      "size": 1363,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3e11bea12f35c5867b12319f6d98925e23eec81583c0622b9a7201e8a7db5860",
+      "size": 1350,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a6adc75077c6b9995892320eb0e57ab9a5a3c51dd36687b710afdfb56d29464f",
+      "size": 1369,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/inferno/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3174afb778973da77653454cb5a71267f9e1bc5bc3d4e51e970152fae7f4f3f2",
+      "size": 1411,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70198,24 +71198,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/inferno/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "5c606a4eeb2f80d8f880f46f8da976c1ff58ed34eb4e9e1e3b8b90d26ebadd39",
-      "size": 5491,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3174afb778973da77653454cb5a71267f9e1bc5bc3d4e51e970152fae7f4f3f2",
+      "size": 1411,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/inferno/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/necropolis.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "b88a1475c8ecaf184b7cc925ae0bc63088aed77f1f1905a12971d3f17c36e17b",
-      "size": 161,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "14bd67d2d9b3d6bff0f7a02769a96ab76e1fe4faeebb36293c8eb1d1bbf56614",
+      "size": 1170,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "568c23cd59df5a2156e12a1f69cfad2ebdce4dc9b5f7d6f7390ad9ecdbccfa0c",
+      "size": 1702,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "6d604638db40addffa9509419db61fcf33042336a51ff38546447e68cbddac3d",
+      "size": 1666,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "390b9058790a9eca1432032b85836abc6c6368b20f61fcc2684ea123544a42ee",
+      "size": 1565,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e8457e368b8396f67f1f3d82da93dad0072936de6ac7f78066431eb8098fb7c4",
+      "size": 1509,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "26fb959d04dcfe4dd6961895ee5a042ba46848e14aba9f9bef1c7b4ddb1440d1",
+      "size": 1445,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "cc52ca511fe6e3a13df8f3268be807a31ff5c3eca8d6a27162e98e8275112c89",
+      "size": 1472,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "096177a715d801b49dec787fd7be40238db4c4a2ad7f085fb501413bd81f0af9",
+      "size": 1623,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "00033490573d0802cb93e66d0d78d2417cfa36e0a4a5e83351dd04b064791f1d",
+      "size": 1583,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5ddc449c8b5f5119ce9e7346e36e4cfb06bad713c3a19d925cf394543dfea729",
+      "size": 1608,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5ddc449c8b5f5119ce9e7346e36e4cfb06bad713c3a19d925cf394543dfea729",
+      "size": 1608,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7c0330d918627331ca865daa6f10570cdedde56945e5c47c74ecb6fe573f0d8a",
+      "size": 1720,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "89871aa1be7be1f5199a0e161ccd7e7373737de3ad67039040158713ba50f807",
+      "size": 1664,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "edb96ccb57c4b3f2660ce360214e763cb9bba0d048c902c115412e084145d89b",
+      "size": 1730,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0f19fbe63f5549db2543b98686a65f10b8cc7d0543eb27372d40340c3fb7e9f8",
+      "size": 1702,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "c1048c22e9a79a50fa614540990b6cb3748ec55d7775bcbf427d8c785a3379a4",
+      "size": 1807,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "fca5b25be4706184d35d64e3e0591cfed183170cfd8afaf2f8dce9ca12bc005c",
+      "size": 1752,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3cd47972e40f753c00976a7d3f6878056d04667faa11f7ba5edbf64ec2e4e1e7",
+      "size": 1787,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "efe04bba7955078f615526cf3924fe3a098bfd49551f08955b0c60518d2d76c6",
+      "size": 1715,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7fffb0cfd3785d03a1577a25d3367208e2dd595e5a57b0d8163b1ed8634a7d48",
+      "size": 1745,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/necropolis/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3dbec75a5c4f238c7309a7d70840f867cc6c8ac9e88f6978a0c64620c6484953",
+      "size": 1816,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70228,24 +71428,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/necropolis/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "44d954dfd5c7fdd856c055ccbb1eb964a9c320afb62e4e0d6eb5ce9b61fb90cd",
-      "size": 6326,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3dbec75a5c4f238c7309a7d70840f867cc6c8ac9e88f6978a0c64620c6484953",
+      "size": 1816,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/necropolis/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/rampart.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "5a856f3bca601f208a57d5f4849a6455109f439cf29353eb4c80943b0c807889",
-      "size": 158,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "fc6871ff1175accf5fdb946008712a18e7174fc98658b08289e743e7b5ccbc05",
+      "size": 1167,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5ed52d49e3118f6a4e28383aa62e4cd15156e0d4089036d655d69788a6094987",
+      "size": 1521,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e3e2e5e490067f84beefa3d0f72be6e193a5ea3445b69f6d86f5199c97a04a21",
+      "size": 1403,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "997ac59330647e8471730cf1ffe21356c69c02912bdf5893c8fe03e1ecee5b02",
+      "size": 1342,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0003b02e18c4ab744139e0d4ad1dc92367fb04e09bb7fe86011080157a4b206e",
+      "size": 1439,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4c6f5bd12066309be63aa05bb7c61119625c14f73c5d0370b825924363308056",
+      "size": 1280,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5efb27da8ab103fc48cb24c7b8c354c2fffeab612e64267931702e702f657005",
+      "size": 1215,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "125400431fed6467acddf7c4b8b598a0b81b2e1de70c1f76940986851bc1da30",
+      "size": 1194,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "d065e4741f90c7037c7cea17d8bda05e60081bbfbba2085a225ee37c3991b935",
+      "size": 1130,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0c93faa14054a57877ad5f6a3eee33710976028cd2bfe49a1d0a4178b97c4f8f",
+      "size": 1185,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0c93faa14054a57877ad5f6a3eee33710976028cd2bfe49a1d0a4178b97c4f8f",
+      "size": 1185,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "48684f71a0d8179c47583bc193b079d91cdae0a09fda85dcb191c8918da75318",
+      "size": 1539,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "fd08db61db07602638cf6403c26696a8142b63598697167d6f98057c9c43028b",
+      "size": 1526,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "29a6cca5f9be1f50b733818d7b112963b43d38f41fc02458d2dbc97f62121e80",
+      "size": 1521,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "469308a117ad655a2a9abf93a53c930ec41510269be22fc56e92243753006844",
+      "size": 1562,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "9cb71662b78c93695649bf976a5c2f73a8e56873b297a414a857562d61dab371",
+      "size": 1521,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "62cf89e05a08b114d7137b19ba161a963854e9ea7c5f3d179779c4ffd4c09dc8",
+      "size": 1548,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "63bb3adcb5e1c0857d9081a06560108834c8b09a311aa5d08b30862db6dc29d9",
+      "size": 1541,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f06de7ee9ee5a470d93d8f09b430b0f3ce4710adc9307fcde5e9a77299dc3e34",
+      "size": 1533,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f7217e83f4a176c182439e3ef3bf8df92e3edfd64cbfd7381390080be62e215f",
+      "size": 1523,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/rampart/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "100aba23d105a6176573f27e1915b584299911f88ecdd782a4947b937d9d1406",
+      "size": 1592,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70258,24 +71658,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/rampart/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "69a26a15cebf2a374c79096c48ebd43af8e13ee9441fff5b99ff39bc0ec3eab8",
-      "size": 5572,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "100aba23d105a6176573f27e1915b584299911f88ecdd782a4947b937d9d1406",
+      "size": 1592,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/rampart/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/stronghold.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "d56858050941ca93e2496d32469c3a50cc0b73fe2ce2a80e0187513708649642",
-      "size": 161,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "00be9b36928c431f994157fcfb06c0635782983af595866af6067345f5878df9",
+      "size": 1170,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "65d6e4da087bf9f85684137f3da50bbc24fd0b5ee3219385827442cd64385c77",
+      "size": 1799,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "9b183c96a5f2a29f1b9f10c360445b7be9df4cad5613154bfeba37e55e931ac2",
+      "size": 1728,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "aaad413e0fb18a6eba4f4d6be2036b4c1ce26483127cdc4cd2583f675891ad36",
+      "size": 1605,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "0dc0e899708de13095c638ea89485563357ecb94b4a124dab7e1b8ab418fd1c0",
+      "size": 1546,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "d8a00f3bc9d36866436558b14aba057ad6a9939a724ca86bc1eadabfc2f53fb3",
+      "size": 1558,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "ea8ee98acd87f59ddef3c8959147e863c9729e702b1a228da045dfa27eac6e93",
+      "size": 1530,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a9c13a7c506ef7314447f69fea56392dbfa570491e28c6de44e7459dd5629ced",
+      "size": 1622,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "ae158045e64f3b3f891f0f2e3dd4822835bfdc814b7e0d07d91cd11bd50b50b8",
+      "size": 1594,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7d845b0eeae11671700231174978e62ef5b6609b9b9b89268c394701a9321c40",
+      "size": 1574,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7d845b0eeae11671700231174978e62ef5b6609b9b9b89268c394701a9321c40",
+      "size": 1574,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "29fc55fda3221f4499a9651f1aaa33daf4dd2bfa03eb21fe95780e5965eecdb7",
+      "size": 1839,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "ce62fb2b912349c550c247395b5b2b1d4370992c9e15855c5bca550957ca3dd0",
+      "size": 1777,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "37612f19b19a0f7b807b196edf4305437d015cbc87f9108017c2f22e28ac8919",
+      "size": 1812,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "07f6db490ccb1648fcdd4f8350e39a1a94e8a69cc1e8881defebd658c2b140f7",
+      "size": 1803,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e8b571cd76ad9fd7c6c6d7911be0c4f467a140ab4a59d43564df6e9294e1c16d",
+      "size": 1886,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "14463be5d5878592bdcc8dabbca91f11d356bc6cfdb1ef4ffcba9f7e7f4ff989",
+      "size": 1802,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "da58209a21f0b493774811171e2c51a210b158c551c5ce5391c18e17ff4d37f4",
+      "size": 1792,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "3aa36f353116a4d7ea780f9a9da6851528a77e9b1f883f794d4dec4148e5893c",
+      "size": 1760,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "a15120839300958f0dce8651190622aae9840f52787ab33ebe73164763731214",
+      "size": 1755,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/stronghold/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "37cd1f3879fda6252c4d76664692a0e39bf8dc9269020013600f6b54960a5d29",
+      "size": 1818,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70288,24 +71888,224 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/stronghold/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "7d00094c09cfbde90f0f38311771b159852580583e793248b4ba37d02bdefecd",
-      "size": 6802,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "37cd1f3879fda6252c4d76664692a0e39bf8dc9269020013600f6b54960a5d29",
+      "size": 1818,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/stronghold/prop.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Handoff animation descriptor (groups 0 and 2 idle, 3 and 4 hit, 5 destruction); integration added margins, width and height measured against stock SMCART",
       "resource": "SPRITES/nh/support-review/faction-carts/tower.json",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "a62ffaad9b380a0d5819e35b36eb978ca5bcd17ea044379a4f4e45277e7bdafd",
-      "size": 156,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "7a79b0615c52ce877e177c5ff2467ca6cc63fc63298bdf4b0b06e70b565921b1",
+      "size": 1165,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower.json"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "1f027bbac48c08ec5668bbc850c558e1fd5acf0496e6b441ff833c9846c5bbfb",
+      "size": 1623,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "21260c4afa4d06e98a678cc58e1539f05dcc9d3113f500a74bd8378657168548",
+      "size": 1599,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "990bed6951565d70306b37429ef9420a77539577ad249903c328e63b3262144c",
+      "size": 1469,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e53a773baabfe6f82cda3861593ffac561cf774ce6fd60b6f8e352ef636e2151",
+      "size": 1379,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "e7c004bfbbba23d26f63a304ed9fcc9f5b475522800b6f6a7c4e0728dc6b301b",
+      "size": 1347,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "260a4ff9ba80ef55125eb44acc43ec9a212e5269ad55f9238b6ea8e525705131",
+      "size": 1264,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4a5789a50122bd02ca6162f7f9f9d2a52a6448fef909d4136aa6e44f69ffafa8",
+      "size": 1321,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "436db90a9e9eb87ddf440a5e3024998055f890340a035f958702867f35afc697",
+      "size": 1250,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f426c06dec10ae2f5e0fba1f5b55781a0b28965a84f0cde3e9ef245551a1b6dc",
+      "size": 1334,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/death-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "f426c06dec10ae2f5e0fba1f5b55781a0b28965a84f0cde3e9ef245551a1b6dc",
+      "size": 1334,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/death-10.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-01.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "5f6909058330b7be753fd4714f67995548aac2818734ebe0dfa6d63d853eaab6",
+      "size": 1633,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-01.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-02.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "31a7f4d489c90e855d58fb3ef33576cbf3b8219e6bdf54f2f3b086e2e0527787",
+      "size": 1650,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-02.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-03.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "70faf988d5eb756a0a13c1feacbea7d7c7ad1def0f975f062093dd238f04a398",
+      "size": 1600,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-03.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-04.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "6e49a91527773c711899de2c77c9fdc7137f5a676481ed4fbaba7a9fdcc9c89f",
+      "size": 1627,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-04.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-05.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "197bc4c64c1c5d16d707a709dfd89c557e9e83799ba1520067422aa1e052f02a",
+      "size": 1639,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-05.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-06.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "43ce8e5637cadca5129dbb89207e49157fb4c50de4cc452c19d35d8d26806a18",
+      "size": 1654,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-06.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-07.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "d0f5da7276334d683e1e551f4a5b970149ad78ad065d4698c0cf4a39d079dbfb",
+      "size": 1644,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-07.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-08.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "894ff160bc5ddbf60604ce3ff9eedeb6b065bcf1bf47d015bb30b8859101ebdb",
+      "size": 1610,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-08.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-09.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "16bce287ba3eb9a7a768799e53b53ecd5ac79103dce9809ae38bd253424af11e",
+      "size": 1634,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-09.png"
+    },
+    {
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
+      "family": "support-equipment-carts",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
+      "resource": "SPRITES/nh/support-review/faction-carts/tower/hit-10.png",
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4b867ff54cb4ba758ecf5a16c338bb1b1c2547b6830d4ac8e87f9b06a60d63e8",
+      "size": 1641,
+      "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/hit-10.png"
     },
     {
       "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
@@ -70318,13 +72118,13 @@
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/inventory-44.png"
     },
     {
-      "approval": "Owner-approved 2026-11-30; rendered acceptance pending",
+      "approval": "Owner-approved handoff art 2026-12-08; frames packed unchanged; rendered hit and destruction playback pending the battle wiring",
       "family": "support-equipment-carts",
-      "origin": "Original built-in imagegen fantasy equipment props, exported with premultiplied alpha",
+      "origin": "Original built-in ImageGen style-transfer edits of the earlier New Horizons faction props and settled-wreck references; intermediate hit and destruction frames assembled offline from registered key poses; no original-game pixels",
       "resource": "SPRITES/nh/support-review/faction-carts/tower/prop.png",
-      "selection": "Owner-approved faction Ammo Cart props, 2026-11-30",
-      "sha256": "e5f1e91ac9e4ee77df89c820a96a4c4e07973ccf35d7ff490a045a27170cc69d",
-      "size": 6252,
+      "selection": "Owner-approved faction Ammo Cart battlefield animation: idle, hit, destruction and settled wreck, siege machine rework handoff 2026-12-08",
+      "sha256": "4b867ff54cb4ba758ecf5a16c338bb1b1c2547b6830d4ac8e87f9b06a60d63e8",
+      "size": 1641,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/prop.png"
     },
     {

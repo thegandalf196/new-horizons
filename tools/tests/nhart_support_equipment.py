@@ -1,4 +1,8 @@
-"""Owner-approved decorative faction Ammo Cart props in the shipped NHART."""
+"""Owner-approved decorative faction Ammo Cart props in the shipped NHART.
+
+The siege machine rework of 2026-12-08 replaced each prop and descriptor; their
+2026-11-30 rows remain exact history proven through that wave.
+"""
 import hashlib
 from io import BytesIO
 import json
@@ -22,16 +26,30 @@ def validate_support_equipment(wave, entries, reader):
     record = json.loads(payload)
     selected = {row['resource']: row for row in record['entries']}
     current = {row['resource']: row for row in entries}
-    actual = {row['resource'] for row in entries if row['family'] == FAMILY}
+    from .nhart_support_cart_rework import historical_payload, shipping_wave, superseding_cart_row
+    later = set(shipping_wave()['resources'])
+    actual = {row['resource'] for row in entries if row['family'] == FAMILY} - later
     if (len(selected) != 3 * len(FACTIONS) or len(current) != len(entries)
             or set(selected) != actual or set(wave['resources']) != actual
             or wave['entryCount'] != wave['baselineCount'] + len(selected)
             or wave['supportEquipmentArtwork'] != [
                 {'resources': wave['resources'], 'selectionRecordSha256': digest}]):
         raise ValueError('Incomplete selected Cart family')
+    previous_rows = {row['current']['resource']: row['previous'] for row in shipping_wave()['replacedEntries']}
     for name, row in selected.items():
         data = reader(name)
         meta = current[name]
+        if name in previous_rows:
+            # Superseded by the rework: prove the replacement, then check the old row.
+            replacement = superseding_cart_row(previous_rows[name])
+            if replacement is None or replacement['current'] != meta:
+                raise ValueError('Selected Cart bytes or provenance changed')
+            historical_payload(shipping_wave(), replacement, data)
+            meta = replacement['previous']
+            if (meta['sha256'] != row['sha256'] or meta['family'] != FAMILY
+                    or meta['selection'] != record['selection'] or meta['approval'] != record['approval']):
+                raise ValueError('Selected Cart bytes or provenance changed')
+            continue
         if (hashlib.sha256(data).hexdigest() != row['sha256'] or meta['sha256'] != row['sha256']
                 or meta['family'] != FAMILY or meta['selection'] != record['selection']
                 or meta['approval'] != record['approval']):
