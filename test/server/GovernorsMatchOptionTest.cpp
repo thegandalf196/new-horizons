@@ -16,6 +16,7 @@
 #include "../../lib/mapObjects/TownSpecialization.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/mapping/CMapInfo.h"
+#include "../../lib/mapping/GovernorRules.h"
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -34,6 +35,7 @@ class GovernorsMatchFixture : public TinyMapGameTest
 {
 protected:
 	std::optional<bool> request;
+	bool preExpansionRules = false; ///< Captures the installed Governor rules without the 1193 project expansion.
 	CGTownInstance * town = nullptr;
 	CGTownInstance * neutralTown = nullptr;
 	CGHeroInstance * hero = nullptr;
@@ -52,6 +54,12 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(preExpansionRules)
+		{
+			auto rules = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["governorRules"];
+			std::erase_if(rules.Struct(), [](const auto & rule) { return governors::projectExpansionRule(rule.first); });
+			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
+		}
 	}
 	void startGame()
 	{
@@ -125,6 +133,8 @@ TEST_P(GovernorsStartOptionTest, FreshCaptureMatchesRequestAndSurvivesSaveAndRel
 
 TEST_P(GovernorsStartOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderReaderKeepsTheCapturedRule)
 {
+	// The older writer predates the project expansion, so the world must not capture it.
+	preExpansionRules = true;
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	CMemorySerializer old;
 	old.oser.version = PREVIOUS;
