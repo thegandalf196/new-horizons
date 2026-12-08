@@ -4,7 +4,6 @@
 #include "GovernorFactionProjectService.h"
 #include "GovernorExpansionService.h"
 #include "CGameHandler.h"
-#include "CartStoresTransactions.h"
 #include "../lib/CPlayerState.h"
 #include "../lib/GameLibrary.h"
 #include "../lib/entities/hero/CHeroHandler.h"
@@ -68,7 +67,6 @@ void settleGovernorDawn(CGameHandler & handler, const std::vector<ServiceSnapsho
 			|| (snapshot.project.empty() ? !isServing(*town) : !canWorkOnProject(*town))
 			|| newHorizonsEstates::townSteward(*town) != hero)
 			continue;
-		cartStoresTransactions::refillFromFoundry(handler, *town);
 		drillResidentsAtDawn(handler, *town);
 		GovernorProjectChanged update;
 		update.town = snapshot.town;

@@ -6,7 +6,6 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
-#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -24,7 +23,6 @@
 namespace
 {
 using namespace newHorizonsGovernors;
-namespace stores = newHorizonsCartStores;
 
 constexpr PlayerColor supplyOwner(0);
 constexpr PlayerColor supplyOpponent(1);
@@ -119,25 +117,6 @@ protected:
 	{
 		for(size_t index = first; index < end; ++index)
 			map()->getTile(positions.at(index)).terrainType = terrain;
-	}
-
-	void setCartStores(CGameHandler & handler, const CGHeroInstance & hero, int amount)
-	{
-		const auto * cart = stores::equippedCart(&hero);
-		ASSERT_NE(cart, nullptr);
-		SetCartStores pack;
-		pack.hero = hero.id;
-		pack.artifact = cart->getId();
-		pack.stores = static_cast<int8_t>(amount);
-		handler.sendAndApply(pack);
-	}
-
-	void equipCart(CGameHandler & handler, const CGHeroInstance & hero, int amount)
-	{
-		if(hero.getArt(ArtifactPosition::MACH2))
-			handler.removeArtifact(ArtifactLocation(hero.id, ArtifactPosition::MACH2));
-		ASSERT_TRUE(handler.giveHeroNewArtifact(&hero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2));
-		ASSERT_NO_FATAL_FAILURE(setCartStores(handler, hero, amount));
 	}
 };
 }
@@ -263,40 +242,10 @@ TEST_F(GovernorTerrainProvisioningTest, CapturedLegacyCisternsContinueRestoringO
 	EXPECT_EQ(restoredGovernor->getBufferSpellPoints(), 0);
 }
 
-TEST_F(GovernorTerrainProvisioningTest, FoundryRequiresSixOpenClaimedLavaTilesAndCompletesWithOrdinaryWork)
+TEST_F(GovernorTerrainProvisioningTest, RetiredFoundryIsNotOfferedAndSavedRanksStayInert)
 {
-	ASSERT_NO_FATAL_FAILURE(startGame());
-	GameHandlerTestServer server(gameState(), supplyOwner);
-	CGameHandler handler(server, gameState());
-	ASSERT_NO_FATAL_FAILURE(appoint(handler));
-	const auto tiles = openClaimTiles();
-	ASSERT_GE(tiles.size(), 7u);
-	paint(tiles, 0, 6, ETerrainId::LAVA);
-	map()->getTile(tiles[5]).roadType = RoadId::DIRT_ROAD;
-	EXPECT_EQ(terrainEligibleTiles(*town, ProjectType::FOUNDRY), 5);
-	EXPECT_FALSE(projectQuote(*town, ProjectType::FOUNDRY, town->id));
-
-	paint(tiles, 6, 7, ETerrainId::LAVA);
-	EXPECT_EQ(terrainEligibleTiles(*town, ProjectType::FOUNDRY), 6);
-	const auto quote = projectQuote(*town, ProjectType::FOUNDRY, town->id);
-	ASSERT_TRUE(quote);
-	EXPECT_EQ(quote->targetLevel, 1);
-	EXPECT_EQ(quote->cartStoresPerWeekIncrease, 1);
-	ASSERT_EQ(effectiveTerrainProjectStep(*town, ProjectType::FOUNDRY, quote->targetLevel), 1);
-	handler.giveResources(supplyOwner, quote->cost);
-	ASSERT_NO_FATAL_FAILURE(equipCart(handler, *governor, 0));
-	ASSERT_TRUE(handler.commissionGovernorProject(town->id, ProjectType::FOUNDRY, town->id, SpellID::NONE, supplyOwner));
-	handler.onNewTurn();
-	EXPECT_EQ(currentLevel(*town, ProjectType::FOUNDRY), 1);
-	EXPECT_EQ(stores::cartStores(governor), 0);
-	EXPECT_EQ(foundryStoresRemaining(*town), 1);
-	handler.onNewTurn();
-	EXPECT_EQ(stores::cartStores(governor), 1);
-	EXPECT_EQ(foundryStoresRemaining(*town), 0);
-}
-
-TEST_F(GovernorTerrainProvisioningTest, FoundrySharesWeeklySupplyAndPreservesSpentStoresThroughSaveAndCapture)
-{
+	// Ammo Cart Stores were removed, and the Foundry with them: no quote on six claimed
+	// Lava tiles, and an older save's rank and weekly receipt load, survive dawn and save again.
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	GameHandlerTestServer server(gameState(), supplyOwner);
 	CGameHandler handler(server, gameState());
@@ -304,90 +253,46 @@ TEST_F(GovernorTerrainProvisioningTest, FoundrySharesWeeklySupplyAndPreservesSpe
 	const auto tiles = openClaimTiles();
 	ASSERT_GE(tiles.size(), 12u);
 	paint(tiles, 0, 12, ETerrainId::LAVA);
+	EXPECT_FALSE(projectQuote(*town, ProjectType::FOUNDRY, town->id));
+	ASSERT_TRUE(handler.giveHeroNewArtifact(governor, ArtifactID::AMMO_CART, ArtifactPosition::MACH2));
+	ResourceSet funds;
+	funds[GameResID::GOLD] = 20000;
+	funds[GameResID::WOOD] = 20;
+	funds[GameResID::ORE] = 20;
+	handler.giveResources(supplyOwner, funds);
+	EXPECT_FALSE(handler.commissionGovernorProject(town->id, ProjectType::FOUNDRY, town->id, SpellID::NONE, supplyOwner));
+
 	map()->storeGovernorProjectRank(ProjectType::FOUNDRY, town->id, 3);
-	ASSERT_EQ(effectiveTerrainProjectStep(*town, ProjectType::FOUNDRY, 3), 2);
-
-	const int governorCap = stores::maxCartStores(governor);
-	ASSERT_NO_FATAL_FAILURE(equipCart(handler, *governor, governorCap - 1));
-	ASSERT_NO_FATAL_FAILURE(equipCart(handler, *recipient, 0));
-	ASSERT_NO_FATAL_FAILURE(equipCart(handler, *conqueror, 0));
-	handler.onNewTurn();
-	EXPECT_EQ(stores::cartStores(governor), governorCap);
-	EXPECT_EQ(stores::cartStores(recipient), 0);
-	EXPECT_EQ(stores::cartStores(conqueror), 0);
-
 	const auto firstWeek = foundryWeek(gameState()->getCalendar());
-	EXPECT_EQ(map()->governorFoundryStoresUsed(town->id, firstWeek), 1);
-	ASSERT_NO_FATAL_FAILURE(setCartStores(handler, *governor, governorCap - 1));
-	SetCartStores duplicate;
-	duplicate.hero = governor->id;
-	duplicate.artifact = stores::equippedCart(governor)->getId();
-	duplicate.stores = static_cast<int8_t>(governorCap);
-	duplicate.foundryTown = town->id;
-	duplicate.foundryWeek = firstWeek;
-	duplicate.foundrySpentBefore = 0;
-	EXPECT_THROW(gameState()->apply(duplicate), std::runtime_error);
-	EXPECT_EQ(stores::cartStores(governor), governorCap - 1);
-	EXPECT_EQ(map()->governorFoundryStoresUsed(town->id, firstWeek), 1);
-	ASSERT_NO_FATAL_FAILURE(setCartStores(handler, *governor, governorCap));
-
-	handler.changeObjPos(recipient->id, town->visitablePos(), supplyOwner);
-	town->setGarrisonedHero(recipient);
+	map()->spendGovernorFoundryStores(town->id, firstWeek, 1);
 	handler.onNewTurn();
-	EXPECT_EQ(stores::cartStores(governor), governorCap);
-	EXPECT_EQ(stores::cartStores(recipient), 1);
-	EXPECT_EQ(map()->governorFoundryStoresUsed(town->id, firstWeek), 2);
-	ASSERT_NO_FATAL_FAILURE(setCartStores(handler, *governor, 0));
+	EXPECT_EQ(currentLevel(*town, ProjectType::FOUNDRY), 3);
+	EXPECT_EQ(map()->governorFoundryStoresUsed(town->id, firstWeek), 1);
+	EXPECT_FALSE(projectQuote(*town, ProjectType::FOUNDRY, town->id));
+
+	// The retired Stores packet still deserializes and changes nothing.
+	SetCartStores legacy;
+	legacy.hero = governor->id;
+	legacy.artifact = governor->getArt(ArtifactPosition::MACH2)->getId();
+	legacy.stores = 0;
+	EXPECT_NO_THROW(gameState()->apply(legacy));
+	EXPECT_EQ(map()->governorFoundryStoresUsed(town->id, firstWeek), 1);
+
+	auto restored = std::make_shared<CGameState>();
+	restored->preInit(LIBRARY);
+	restored->loadFromMemory(gameState()->saveToMemory());
+	const auto * restoredTown = restored->getTown(town->id);
+	ASSERT_NE(restoredTown, nullptr);
+	EXPECT_EQ(currentLevel(*restoredTown, ProjectType::FOUNDRY), 3);
+	EXPECT_EQ(restored->getMap().governorFoundryStoresUsed(town->id, firstWeek), 1);
+	EXPECT_FALSE(projectQuote(*restoredTown, ProjectType::FOUNDRY, town->id));
+	EXPECT_NE(restored->getHero(governor->id)->getArt(ArtifactPosition::MACH2), nullptr);
 
 	constexpr auto oldVersion = ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS;
 	CMemorySerializer downsaveWorld;
 	downsaveWorld.oser.version = oldVersion;
 	EXPECT_THROW(downsaveWorld.oser & *gameState(), std::runtime_error);
 	EXPECT_TRUE(downsaveWorld.extractBuffer().empty());
-
-	LobbyStartGame lobby;
-	lobby.initializedGameState = gameState();
-	CMemorySerializer downsaveLobby;
-	downsaveLobby.oser.version = oldVersion;
-	EXPECT_THROW(downsaveLobby.oser & lobby, std::runtime_error);
-	EXPECT_TRUE(downsaveLobby.extractBuffer().empty());
-
-	auto restored = std::make_shared<CGameState>();
-	restored->preInit(LIBRARY);
-	restored->loadFromMemory(gameState()->saveToMemory());
-	const auto * restoredGovernor = restored->getHero(governor->id);
-	const auto * restoredRecipient = restored->getHero(recipient->id);
-	ASSERT_TRUE(restoredGovernor && restoredRecipient);
-	EXPECT_EQ(restored->getMap().governorFoundryStoresUsed(town->id, firstWeek), 2);
-	GameHandlerTestServer restoredServer(restored, supplyOwner);
-	CGameHandler restoredHandler(restoredServer, restored);
-	restoredHandler.onNewTurn();
-	EXPECT_EQ(stores::cartStores(restoredGovernor), 0);
-	EXPECT_EQ(stores::cartStores(restoredRecipient), 1);
-
-	town->setVisitingHero(nullptr);
-	town->setGarrisonedHero(nullptr);
-	handler.changeObjPos(governor->id, supplyGovernorPosition, supplyOwner);
-	handler.changeObjPos(recipient->id, supplyRecipientPosition, supplyOwner);
-	handler.setOwner(town, supplyOpponent);
-	ASSERT_EQ(currentLevel(*town, ProjectType::FOUNDRY), 3);
-	EXPECT_EQ(map()->governorFoundryStoresUsed(town->id, firstWeek), 2);
-	EXPECT_EQ(newHorizonsEstates::townSteward(*town), nullptr);
-	if(!handler.turnOrder->isPlayerMakingTurn(supplyOpponent))
-		ASSERT_TRUE(handler.turnOrder->onPlayerEndsTurn(supplyOwner));
-	ASSERT_TRUE(handler.turnOrder->isPlayerMakingTurn(supplyOpponent));
-	putVisitor(handler, *conqueror);
-	ASSERT_TRUE(handler.assignTownSteward(town->id, conqueror->id, supplyOpponent));
-
-	handler.onNewTurn();
-	EXPECT_EQ(stores::cartStores(conqueror), 0);
-	const auto week = gameState()->getCalendar().getDaysInWeek();
-	while(gameState()->day < week)
-		handler.onNewTurn();
-	EXPECT_EQ(stores::cartStores(conqueror), 0);
-	handler.onNewTurn();
-	EXPECT_GT(stores::cartStores(conqueror), 0);
-	EXPECT_LE(stores::cartStores(conqueror), 2);
 }
 
 TEST_F(GovernorTerrainProvisioningTest, FoundryRejectsFutureWeekReceiptsBeforeWorldWrite)

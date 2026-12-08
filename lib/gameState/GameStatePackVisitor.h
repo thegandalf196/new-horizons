@@ -55,7 +55,6 @@ public:
 	void visitSetResources(SetResources & pack) override;
 	void visitEstatesKingdomChanged(EstatesKingdomChanged & pack) override;
 	void visitRecordResidualLife(RecordResidualLife & pack) override;
-	void visitSetCartStores(SetCartStores & pack) override;
 	void visitSetNewHorizonsSpellPractice(SetNewHorizonsSpellPractice & pack) override;
 	void visitCaravanUpdate(CaravanUpdate & pack) override;
 	void visitGovernorResearchChanged(GovernorResearchChanged & pack) override;

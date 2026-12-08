@@ -6,7 +6,6 @@
 #include "GovernorProjectRanks.h"
 #include "GovernorTerrainEconomy.h"
 #include "GovernorFactionProjects.h"
-#include "GovernorFoundry.h"
 #include "GovernorProjectExpansion.h"
 #include "GovernorLandUse.h"
 #include "GovernorFactionFocus.h"
@@ -55,7 +54,7 @@ std::optional<ProjectQuote> projectQuote(const CGTownInstance & town, ProjectTyp
 	if(landProjectType(type))
 		return targetId == town.id ? landProjectQuote(town, type, targetTiles) : std::nullopt;
 	if(type == ProjectType::FOUNDRY)
-		return targetId == town.id ? foundryProjectQuote(town) : std::nullopt;
+		return std::nullopt; // Retired with Ammo Cart Stores: never offered; existing ranks are inert.
 	if(requiresProjectExpansionFormat(type))
 		return targetId == town.id ? expansionProjectQuote(town, type, spell) : std::nullopt;
 	if(type == ProjectType::FISHERY && projectExpansionEnabled(*town.cb))

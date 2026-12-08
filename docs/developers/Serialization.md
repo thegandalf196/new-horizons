@@ -91,6 +91,8 @@ existing project and Cart Stores packet IDs. The Cart Stores packet carries
 the Foundry receipt and applies it with the refill. Earlier saves retain their
 captured Cistern recovery and have no Foundry receipt. Earlier writers reject
 enabled provisioning rules and Foundry state before the relevant prefix.
+The Foundry has since been retired with Stores: saved ranks and receipts load,
+save and keep their format guards, but no longer have an effect.
 JSON map format 10 can capture these rules in `newHorizonsGovernorRules`.
 
 Format **1186**, `NEW_HORIZONS_TOWN_SPECIALIZATIONS`, saves each town's
@@ -156,10 +158,11 @@ keep their recorded War Machines perks.
 
 Format 1178, `NEW_HORIZONS_CART_STORES`, appends each artifact instance's
 Ammo Cart Stores after every older field, with -1 meaning a
-full Cart for whichever hero holds it. Supported older saves load every Cart full.
-An older writer refuses spent Stores instead of discarding them, and the
-`SetCartStores` packet requires format 1178. Owned Bonus copies keep the 1177
-semantic codec.
+full Cart for whichever hero holds it. Owned Bonus copies keep the 1177
+semantic codec. Stores have since been removed: the byte is still written as -1
+and a saved value is validated and discarded. The retired `SetCartStores` packet
+(type 320, format 1178) stays registered so older streams deserialize, and
+applying it changes nothing.
 
 Format 1177, `NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT`, preserves local equipment
 shops, passive Cart and Tent rider state, and spell-effect application chronology. Owned Bonus copies use the 1177 semantic

@@ -8,7 +8,6 @@
  *
  */
 #include "StdInc.h"
-#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/battle/FirstAidTargeting.h"
 #include "../../lib/battle/FirstAidTreatment.h"
@@ -261,8 +260,9 @@ namespace
 		if(!state.enabled || state.used || state.hasActiveUnit())
 			return false;
 
-		// Ready Reserves needs an equipped Cart with at least one Store.
-		if(!newHorizonsCartStores::hasCartStores(hero))
+		// Ready Reserves needs an equipped Cart.
+		const auto * cart = hero->getArt(ArtifactPosition::MACH2);
+		if(!cart || cart->getType()->getWarMachine() != CreatureID::AMMO_CART)
 			return false;
 
 		state.used = true;

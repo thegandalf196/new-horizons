@@ -13,7 +13,6 @@
 
 #include "CArtifact.h"
 #include "CArtifactSet.h"
-#include "CartStores.h"
 
 #include "../../callback/IGameInfoCallback.h"
 #include "../../gameState/CGameState.h"
@@ -154,21 +153,10 @@ uint16_t CChargedArtifactInstance::getCharges() const
 	return artInst->valOfBonuses(BonusType::ARTIFACT_CHARGE);
 }
 
-void CArtifactInstance::validateCartStores(int8_t value)
+void CArtifactInstance::validateLegacyCartStores(int8_t value)
 {
-	if(value < FULL_CART_STORES || value > newHorizonsCartStores::MAX_SAVED_STORES)
+	if(value < LEGACY_FULL_CART_STORES || value > LEGACY_MAX_CART_STORES)
 		throw std::runtime_error("Invalid Ammo Cart Stores");
-}
-
-int8_t CArtifactInstance::getSavedCartStores() const
-{
-	return cartStores;
-}
-
-void CArtifactInstance::setSavedCartStores(int8_t value)
-{
-	validateCartStores(value);
-	cartStores = value;
 }
 
 void CArtifactInstance::init()

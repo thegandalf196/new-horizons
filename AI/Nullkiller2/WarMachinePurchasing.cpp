@@ -3,7 +3,6 @@
 #include "AIGateway.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
-#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesArtifactQuote.h"
@@ -19,8 +18,6 @@ namespace
 		si32 basePrice = 0;
 		si32 price = 0;
 		si64 valuePerGold = 0;
-		/// Buying the equipped Cart again refills its Stores through the same validated request.
-		bool refill = false;
 	};
 
 	bool isOrdinaryWarMachine(ArtifactID artifact)
@@ -77,40 +74,6 @@ namespace
 		return std::nullopt;
 	}
 
-	/// Stores gate only a faction benefit; the original Cart keeps unlimited ammunition without them.
-	bool cartStoresMatter(const CGHeroInstance & hero, const CArtifactInstance & cart)
-	{
-		return !hero.Slots().empty() && cart.getType()->manufacturingFaction().hasValue();
-	}
-
-	/// A full refill of the visiting hero's equipped Cart, valued as the missing share of the Cart.
-	std::optional<WarMachineShopCandidate> cartRefillCandidate(const CGHeroInstance & hero, const CGTownInstance & town)
-	{
-		const auto * cart = newHorizonsCartStores::equippedCart(&hero);
-		if(!cart || !town.hasBuilt(BuildingID::BLACKSMITH) || !cartStoresMatter(hero, *cart))
-			return std::nullopt;
-		const int capacity = newHorizonsCartStores::maxCartStores(&hero);
-		const int missing = capacity - newHorizonsCartStores::storesOf(*cart, &hero);
-		const auto quote = newHorizonsCartStores::refillQuote(&hero, std::numeric_limits<int64_t>::max());
-		if(missing <= 0 || quote.stores != missing || quote.gold <= 0)
-			return std::nullopt;
-		const si64 value = getPotentialArtifactScore(cart->getType()) * missing / std::max(1, capacity);
-		const si64 valuePerGold = value * 1000 / quote.gold;
-		if(valuePerGold <= 0)
-			return std::nullopt;
-		return WarMachineShopCandidate{&hero, cart->getTypeId(), quote.gold, quote.gold, valuePerGold, true};
-	}
-
-	/// A Stores refill is the ordinary validated purchase request for the equipped Cart,
-	/// without a Hoarder price or a free slot. The reservation covers the in-flight request.
-	void requestCartRefill(CCallback & cb, const WarMachineShopCandidate & refill, si64 & budget, std::set<ArtifactID> & requested)
-	{
-		if(refill.price > budget || !requested.insert(refill.artifact).second)
-			return;
-		cb.buyArtifact(refill.hero, refill.artifact);
-		budget -= refill.price;
-	}
-
 	newHorizonsEstates::ArtifactPurchaseQuote machineQuote(const CGHeroInstance & hero, int basePrice, bool reserved)
 	{
 		ResourceSet base;
@@ -137,9 +100,6 @@ void AIGateway::purchaseUsefulWarMachines(
 		// This inventory and these prices are resolved from the town's saved
 		// capability rules. Deduplicate again here so a Ballista Yard never
 		// becomes a second purchase path for a Blacksmith's Ballista.
-		if(const auto refill = cartRefillCandidate(*hero, *town))
-			candidates.push_back(*refill);
-
 		std::set<ArtifactID> seenOffers;
 		for(const auto & offer : town->getWarMachineShopOffers())
 		{
@@ -191,11 +151,6 @@ void AIGateway::purchaseUsefulWarMachines(
 
 	for(const auto & purchase : candidates)
 	{
-		if(purchase.refill)
-		{
-			requestCartRefill(*cc, purchase, warMachinePurchaseBudgetRemaining, requestedWarMachineArtifacts[purchase.hero->id]);
-			continue;
-		}
 		const auto quote = machineQuote(*purchase.hero, purchase.basePrice,
 			reservedHoarderPurchaseHeroes.contains(purchase.hero->id));
 		const auto price = quote.cost[EGameResID::GOLD];

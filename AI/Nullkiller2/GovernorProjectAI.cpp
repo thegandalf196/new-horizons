@@ -132,8 +132,6 @@ std::vector<GovernorProjectDecision> planGovernorProjects(const Nullkiller & ai,
 				ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS,
 				ProjectType::SALTING_PROGRAM, ProjectType::RECLAMATION_PROGRAM})
 				consider(type, town->id);
-			if(newHorizonsGovernors::terrainProvisioningEnabled(*ai.cc))
-				consider(ProjectType::FOUNDRY, town->id);
 			for(const auto type : {ProjectType::SALT_THE_EARTH, ProjectType::LAND_RECLAMATION})
 			{
 				auto tiles = newHorizonsGovernors::eligibleGovernorLandTiles(*town, type);

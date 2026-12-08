@@ -5,9 +5,10 @@
 
 class Calendar;
 
+/// The Foundry project was retired with Ammo Cart Stores. Saved ranks and weekly
+/// receipts still load and stay inert. Its week number remains the shared weekly
+/// allowance calendar of the other Governor projects.
 namespace newHorizonsGovernors
 {
-std::optional<ProjectQuote> foundryProjectQuote(const CGTownInstance & town);
 DLL_LINKAGE int foundryWeek(const Calendar & calendar);
-DLL_LINKAGE int foundryStoresRemaining(const CGTownInstance & town);
 }

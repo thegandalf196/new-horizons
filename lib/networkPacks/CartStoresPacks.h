@@ -2,11 +2,15 @@
 #pragma once
 #include "NetPacksBase.h"
 #include "../constants/EntityIdentifiers.h"
-#include "../entities/artifact/CartStores.h"
 
-/// Authoritative Stores of a hero's equipped Ammo Cart, after a battle or a refill.
+/// Retired Ammo Cart Stores update. Stores and the Foundry's weekly Stores were removed;
+/// nothing sends this packet any more. The type stays registered (id 320) so streams
+/// written by older builds still deserialize; applying it changes nothing.
 struct DLL_LINKAGE SetCartStores : CPackForClient
 {
+	/// Largest Stores count an older build could write.
+	static constexpr int8_t MAX_LEGACY_STORES = 15;
+
 	ObjectInstanceID hero;
 	ArtifactInstanceID artifact;
 	int8_t stores = 0;
@@ -50,7 +54,7 @@ struct DLL_LINKAGE SetCartStores : CPackForClient
 			foundrySpentBefore = 0;
 		}
 		validateFoundrySource();
-		if(stores < 0 || stores > newHorizonsCartStores::MAX_SAVED_STORES)
+		if(stores < 0 || stores > MAX_LEGACY_STORES)
 			throw std::runtime_error("Invalid Ammo Cart Stores packet");
 	}
 };

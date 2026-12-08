@@ -29,8 +29,8 @@ DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const batt
 DLL_LINKAGE int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting);
 /// The commanding hero's Supply (Siege for captures without Quartermaster).
 DLL_LINKAGE int cartScaling(const CGHeroInstance * hero);
-/// The equipped Cart's faction while it has Stores; NONE without a Cart, for an empty Cart
-/// or for the original Cart. Every faction benefit, forecast and preview reads this gate.
+/// The equipped Cart's faction; NONE without a Cart or for the original Cart.
+/// Every faction benefit, forecast and preview reads this gate.
 DLL_LINKAGE FactionID activeFaction(const CGHeroInstance * hero);
 /// Quartermaster Supply Line: "first each round" benefits apply to the first two,
 /// and standing benefits gain 25% of their value (before their own caps).

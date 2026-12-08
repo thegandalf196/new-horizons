@@ -1,7 +1,6 @@
 /* Part of VCMI engine; GNU General Public License v2.0 or later. */
 #include "StdInc.h"
 #include "CGameHandler.h"
-#include "CartStoresTransactions.h"
 #include "../lib/CPlayerState.h"
 #include "../lib/gameState/CGameState.h"
 #include "../lib/mapping/CMap.h"
@@ -13,7 +12,6 @@
 #include "../lib/entities/artifact/CArtifact.h"
 #include "../lib/entities/artifact/CArtifactInstance.h"
 #include "../lib/entities/artifact/ArtifactUtils.h"
-#include "../lib/entities/artifact/CartStores.h"
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/networkPacks/ArtifactLocation.h"
 #include "../lib/spells/CSpell.h"
@@ -69,9 +67,6 @@ bool CGameHandler::buyArtifact(ObjectInstanceID hid, ArtifactID aid)
 		COMPLAIN_RET_FALSE_IF(nullptr == art, "Invalid artifact index to buy");
 		COMPLAIN_RET_FALSE_IF(art->getWarMachine() == CreatureID::NONE, "War machine artifact required");
 		COMPLAIN_RET_FALSE_IF(aid == ArtifactID::CATAPULT, "Catapult cannot be purchased as an ordinary war machine!");
-		// Buying the equipped Cart again buys its missing Stores, in any friendly Blacksmith town.
-		if(const auto * cart = newHorizonsCartStores::equippedCart(hero); cart && cart->getTypeId() == aid)
-			return cartStoresTransactions::refill(*this, hero, town);
 		COMPLAIN_RET_FALSE_IF(hero->hasArt(aid),"Hero already has this machine!");
 		const auto offers = town->getWarMachineShopOffers();
 		const auto offer = std::find_if(offers.begin(), offers.end(), [aid](const auto & entry)

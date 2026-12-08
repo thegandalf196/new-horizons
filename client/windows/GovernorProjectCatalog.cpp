@@ -16,7 +16,6 @@ constexpr std::array listings = {
 	ProjectListing{ProjectType::PASTURES, Category::TERRAIN, Target::TOWN, "pastures"},
 	ProjectListing{ProjectType::FISHERY, Category::TERRAIN, Target::TOWN, "fishery"},
 	ProjectListing{ProjectType::CISTERNS, Category::TERRAIN, Target::TOWN, "cisterns"},
-	ProjectListing{ProjectType::FOUNDRY, Category::TERRAIN, Target::TOWN, "foundry"},
 	ProjectListing{ProjectType::FORESTRY, Category::TERRAIN, Target::TOWN, "forestry"},
 	ProjectListing{ProjectType::DESERT_WAYSTATIONS, Category::TERRAIN, Target::TOWN, "desert-waystations"},
 	ProjectListing{ProjectType::STONE_QUARRY, Category::TERRAIN, Target::TOWN, "stone-quarry"},
@@ -57,6 +56,7 @@ constexpr std::array listings = {
 static_assert([] {
 	std::array<bool, static_cast<size_t>(ProjectType::LAST) + 1> present{};
 	present[static_cast<size_t>(ProjectType::NONE)] = true;
+	present[static_cast<size_t>(ProjectType::FOUNDRY)] = true; // retired: saved ranks only, never offered
 	for(const auto & listing : listings)
 	{
 		const auto index = static_cast<size_t>(listing.type);

@@ -706,7 +706,6 @@ set(lib_MAIN_SRCS
 	entities/artifact/CArtifact.cpp
 	entities/artifact/CArtifactFittingSet.cpp
 	entities/artifact/CArtifactInstance.cpp
-	entities/artifact/CartStores.cpp
 	entities/artifact/CArtifactSet.cpp
 	entities/building/CBuilding.cpp
 	entities/faction/CFaction.cpp
@@ -939,7 +938,6 @@ set(lib_MAIN_SRCS
 	gameState/EstatesPacks.cpp
 	networkPacks/NecropolisSpecialtyPacks.cpp
 	networkPacks/CartStoresPacks.cpp
-	gameState/CartStoresPacks.cpp
 	networkPacks/AcademySpecialtyPacks.cpp
 	gameState/NecropolisSpecialtyPacks.cpp
 	gameState/AcademySpecialtyPacks.cpp
@@ -1842,7 +1840,6 @@ set(lib_MAIN_HEADERS
 	entities/artifact/CArtHandler.h
 	entities/artifact/CArtifact.h
 	entities/artifact/CArtifactInstance.h
-	entities/artifact/CartStores.h
 	entities/artifact/CArtifactFittingSet.h
 	entities/artifact/CArtifactSet.h
 	entities/artifact/EArtifactClass.h

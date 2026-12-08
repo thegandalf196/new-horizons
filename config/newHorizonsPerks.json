@@ -4918,10 +4918,10 @@
 					"id": "new-horizons:quartermaster.wellStocked",
 					"name": "Well-Stocked",
 					"requires": "basic",
-					"description": "Your Ammo Cart holds 4 Stores instead of 3, and a newly bought Cart comes full.",
+					"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked.",
 					"effect": {
 						"status": "active",
-						"description": "Your Ammo Cart holds 4 Stores instead of 3, and a newly bought Cart comes full."
+						"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked."
 					}
 				},
 				{
@@ -4950,21 +4950,21 @@
 					"id": "new-horizons:quartermaster.readyReserves",
 					"name": "Ready Reserves",
 					"requires": "advanced",
-					"description": "Once per combat, while your Cart has a Store, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%.",
+					"description": "Once per combat, while your Ammo Cart is equipped, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%.",
 					"effect": {
 						"status": "active",
-						"description": "Once per combat, while your Cart has a Store, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%."
+						"description": "Once per combat, while your Ammo Cart is equipped, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%."
 					},
-					"details": "Once per combat, while the hero has an Ammo Cart with at least 1 Store equipped, the first allied Ballista, Catapult or First Aid Tent to complete a normal activation immediately receives one additional activation at 50% effectiveness."
+					"details": "Once per combat, while the hero has an Ammo Cart equipped, the first allied Ballista, Catapult or First Aid Tent to complete a normal activation immediately receives one additional activation at 50% effectiveness."
 				},
 				{
 					"id": "new-horizons:quartermaster.forager",
 					"name": "Forager",
 					"requires": "advanced",
-					"description": "Refilling Cart Stores costs half. After a won battle, an empty Cart regains 1 Store for free.",
+					"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked.",
 					"effect": {
 						"status": "active",
-						"description": "Refilling Cart Stores costs half. After a won battle, an empty Cart regains 1 Store for free."
+						"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked."
 					}
 				},
 				{

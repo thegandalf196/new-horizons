@@ -14,7 +14,7 @@ class FixtureSource(unittest.TestCase):
             source = source.replace(fragment, '')
         # Pin ordinary activation flow including equipped-cart, Tent lifecycle, Ready Reserves and stalemate hooks.
         self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),
-            '61e1b30e9786d4cba01e298294667aca758b4d94ce46d1a8e2b324460d89b993')
+            'c80c236d80362ac3a199dbcae55d0d62c936a96559d34b33e7c9af4f3790dd9b')
 
     def test_one_authoritative_publication_reacquires_before_activation(self):
         source = (ROOT/'server/tests/CureFixture.cpp').read_text()

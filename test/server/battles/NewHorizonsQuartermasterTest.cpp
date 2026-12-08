@@ -29,7 +29,6 @@
 #include "../../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../../lib/constants/EntityIdentifiers.h"
 #include "../../../lib/constants/Enumerations.h"
-#include "../../../lib/entities/artifact/CartStores.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkState.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -38,7 +37,6 @@
 #include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
-#include "../../../lib/networkPacks/CartStoresPacks.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
@@ -178,7 +176,7 @@ protected:
 	}
 
 	void prepareFieldBattle(const bool quartermaster,
-		const bool includeBallista = true, const bool includeAmmoCart = true, const bool emptyStores = false)
+		const bool includeBallista = true, const bool includeAmmoCart = true)
 	{
 		startGame();
 		prepareWarMachines(attackerSideHero, quartermaster);
@@ -186,14 +184,6 @@ protected:
 			giveArtifact(attackerSideHero, ArtifactID::BALLISTA, ArtifactPosition::MACH1);
 		if(includeAmmoCart)
 			giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
-		if(emptyStores)
-		{
-			SetCartStores empty;
-			empty.hero = attackerSideHero->id;
-			empty.artifact = newHorizonsCartStores::equippedCart(attackerSideHero)->getId();
-			empty.stores = 0;
-			gameHandler->sendAndApply(empty);
-		}
 		startBattle();
 	}
 
@@ -425,25 +415,6 @@ TEST_F(NewHorizonsQuartermasterTest, MissingPerkDoesNotGrantReducedExtraActivati
 		return activation.stack == ballista->unitId()
 			&& activation.reason == BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION;
 	}));
-}
-
-TEST_F(NewHorizonsQuartermasterTest, EmptyCartStoresDoNotGrantReducedExtraActivation)
-{
-	// Ready Reserves needs a Cart with at least one Store; the empty Cart stays equipped.
-	prepareFieldBattle(true, true, true, true);
-	const auto * ballista = machine(BattleSide::ATTACKER, ArtifactID::BALLISTA);
-	ASSERT_NE(ballista, nullptr);
-	ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
-	ASSERT_FALSE(newHorizonsCartStores::hasCartStores(attackerSideHero));
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10000);
-	ASSERT_NE(target, nullptr);
-	advanceUntil(ballista);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
-		battle()->sideToPlayer(ballista->unitSide()), BattleAction::makeShotAttack(ballista, target)));
-	const auto state = battle()->battleGetReducedExtraActivationState(BattleSide::ATTACKER);
-	EXPECT_TRUE(state.enabled);
-	EXPECT_FALSE(state.used);
-	EXPECT_FALSE(state.hasActiveUnit());
 }
 
 TEST_F(NewHorizonsQuartermasterTest, UnequippedAmmoCartDoesNotGrantReducedExtraActivation)

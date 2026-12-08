@@ -28,7 +28,6 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/mapObjects/GovernorAppointments.h"
-#include "../../lib/mapObjects/GovernorFoundry.h"
 #include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/GovernorProjectRanks.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
@@ -48,7 +47,7 @@ std::string completedProgramsText(const CGTownInstance & town)
 {
 	std::string text;
 	for(const auto type : {ProjectType::RESEARCH_PROGRAM,
-		ProjectType::PASTURES, ProjectType::FISHERY, ProjectType::CISTERNS, ProjectType::FOUNDRY, ProjectType::DESERT_WAYSTATIONS,
+		ProjectType::PASTURES, ProjectType::FISHERY, ProjectType::CISTERNS, ProjectType::DESERT_WAYSTATIONS,
 		ProjectType::STONE_QUARRY, ProjectType::SNOW_ROADS, ProjectType::SALTING_PROGRAM,
 		ProjectType::RECLAMATION_PROGRAM, ProjectType::RELAY_STABLES, ProjectType::LIBRARY_OBSERVATORY,
 		ProjectType::MYSTIC_POND, ProjectType::DEEP_PORTAL, ProjectType::GATE_RELAY,
@@ -133,15 +132,6 @@ std::string completedProvisioningDetails(const CGTownInstance & town)
 		const auto capacity = cisternBufferCapacity(town, cisternRank);
 		details += "\nCisterns refill up to " + std::to_string(capacity)
 			+ " Buffer Spell Points for friendly heroes at dawn on claimed Sand. A smaller hero cap takes precedence.";
-	}
-
-	const auto foundryRank = currentLevel(town, ProjectType::FOUNDRY);
-	if(foundryRank > 0)
-	{
-		const auto weeklyCapacity = effectiveTerrainProjectStep(town, ProjectType::FOUNDRY, foundryRank);
-		details += "\nFoundry supplies up to " + std::to_string(weeklyCapacity)
-			+ " Ammo Cart Stores per week across your heroes visiting or garrisoned here at dawn. Each Cart's capacity applies."
-			"\nStores remaining this week: " + std::to_string(foundryStoresRemaining(town)) + ".";
 	}
 
 	if(details.empty())

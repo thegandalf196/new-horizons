@@ -83,6 +83,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Obelisk**, and the Fortress tent, the Witch Doctors' Hut, is renamed the
   **Witch's Hut**. Their effects are unchanged, and heroes in saved games keep
   them.
+- Ammo Cart **Stores** are gone. A Cart no longer uses up Stores in battle, the
+  Blacksmith no longer sells refills, and the equipment icon no longer shows a
+  Stores count. The Governor **Foundry** project is no longer offered; Foundry
+  ranks in saved games stay but have no effect, and nothing is refunded.
+  Ready Reserves now only needs an equipped Ammo Cart.
 
 ## 0.94.0-beta.18
 

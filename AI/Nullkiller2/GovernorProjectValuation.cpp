@@ -7,7 +7,6 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
-#include "../../lib/entities/artifact/CartStores.h"
 #include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -88,34 +87,6 @@ int64_t cisternBufferValue(const Nullkiller & ai, const CGTownInstance & town,
 	}
 	const auto refillCycles = std::max<int64_t>(1, remaining / ai.cc->getCalendar().getDaysInWeek());
 	return 100LL * extraBuffer * refillCycles;
-}
-
-int64_t foundryValue(const Nullkiller & ai, const CGTownInstance & town,
-	const newHorizonsGovernors::ProjectQuote & quote, int64_t remaining)
-{
-	if(quote.cartStoresPerWeekIncrease <= 0 || remaining <= 0)
-		return 0;
-
-	int after = quote.nextCapacity;
-	int before = after - quote.cartStoresPerWeekIncrease;
-	int64_t savings = 0;
-	for(const auto * hero : {town.getVisitingHero(), town.getGarrisonHero()})
-	{
-		if(!hero || hero->getOwner() != town.getOwner() || hero->Slots().empty())
-			continue;
-
-		const auto * cart = newHorizonsCartStores::equippedCart(hero);
-		if(!cart || !cart->getType()->manufacturingFaction().hasValue())
-			continue;
-
-		const auto refill = newHorizonsCartStores::refillQuote(hero, std::numeric_limits<int64_t>::max());
-		const auto previousRefill = std::min(before, refill.stores);
-		const auto projectedRefill = std::min(after, refill.stores);
-		before -= previousRefill;
-		after -= projectedRefill;
-		savings += (projectedRefill - previousRefill) * newHorizonsCartStores::refillGoldPerStore(hero);
-	}
-	return savings * std::max<int64_t>(1, remaining / ai.cc->getCalendar().getDaysInWeek());
 }
 
 int64_t researchServiceValue(const Nullkiller & ai, const CGTownInstance & town, ProjectType type,
@@ -250,8 +221,6 @@ int64_t serviceValue(const Nullkiller & ai, const CGTownInstance & town, const G
 			[[fallthrough]];
 		case ProjectType::ARCANE_RESERVOIR:
 			return manaServiceValue(ai, town, candidate.type, remaining);
-		case ProjectType::FOUNDRY:
-			return foundryValue(ai, town, candidate.quote, remaining);
 		case ProjectType::STONE_QUARRY:
 			return constructionSavings(ai, town, candidate.quote.constructionOreDiscountIncrease);
 		case ProjectType::RESEARCH_PROGRAM:

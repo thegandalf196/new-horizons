@@ -61,8 +61,6 @@ std::string shortProjectEffect(newHorizonsGovernors::ProjectType type,
 				if(newHorizonsGovernors::terrainProvisioningEnabled(*town->cb))
 					return "Buffer refill up to " + std::to_string(quote.nextCapacity);
 			return "+" + std::to_string(quote.manaRecoveryIncrease) + " normal mana/dawn";
-		case ProjectType::FOUNDRY:
-			return "+" + std::to_string(quote.cartStoresPerWeekIncrease) + " shared Cart Stores/week";
 		case ProjectType::DESERT_WAYSTATIONS:
 			return "Faster Caravans on Sand";
 		case ProjectType::STONE_QUARRY:

@@ -8,7 +8,6 @@
 #include "Unit.h"
 #include "IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
-#include "../entities/artifact/CartStores.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include <algorithm>
 #include <limits>
@@ -93,8 +92,7 @@ int cartScaling(const CGHeroInstance * hero)
 }
 FactionID activeFaction(const CGHeroInstance * hero)
 {
-	return newHorizonsCartStores::hasCartStores(hero)
-		? newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2) : FactionID::NONE;
+	return newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH2);
 }
 bool equipped(const CGHeroInstance * hero, FactionID faction)
 {
