@@ -183,18 +183,6 @@ CGTownInstance::CGTownInstance(IGameInfoCallback *cb):
 
 CGTownInstance::~CGTownInstance() = default;
 
-const std::vector<SpellID> & CGTownInstance::getHouseOfWisdomScrolls() const
-{
-	return newHorizonsHouseOfWisdomScrolls;
-}
-
-
-void CGTownInstance::setHouseOfWisdomScrolls(std::vector<SpellID> scrolls)
-{
-	newHorizonsHouseOfWisdomScrolls = std::move(scrolls);
-	newHorizonsHouseOfWisdomInitialized = true;
-}
-
 void CGTownInstance::validateNewHorizonsSageSerialization(bool supported) const
 {
 	std::set<SpellID> seen;
@@ -513,7 +501,7 @@ void CGTownInstance::newTurn(IGameEventCallback & gameEvents, IGameRandomizer & 
 {
 	for(const auto & building : rewardableBuildings)
 		building.second->newTurn(gameEvents, gameRandomizer);
-		
+	refreshHouseOfWisdomScrolls(gameEvents, gameRandomizer);
 	if(hasBuilt(BuildingSubID::BANK) && bonusValue.second > 0)
 	{
 		TResources res;

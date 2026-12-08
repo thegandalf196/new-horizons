@@ -169,7 +169,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_ELEMENTAL_NEXUS
 		|| Version::CURRENT == Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS
 		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS
-		|| Version::CURRENT == Version::NEW_HORIZONS_STANDING_CART_EFFECTS)
+		|| Version::CURRENT == Version::NEW_HORIZONS_STANDING_CART_EFFECTS
+		|| Version::CURRENT == Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
@@ -197,7 +198,8 @@ TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnkn
 		Version::NEW_HORIZONS_ELEMENTAL_NEXUS,
 		Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS,
 		Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS,
-		Version::NEW_HORIZONS_STANDING_CART_EFFECTS})
+		Version::NEW_HORIZONS_STANDING_CART_EFFECTS,
+		Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH})
 	{
 		SCOPED_TRACE(static_cast<int>(epoch));
 		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);

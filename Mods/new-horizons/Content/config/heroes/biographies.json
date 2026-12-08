@@ -249,6 +249,11 @@
 			"biography": "Ciele grew up beside the ocean bordering Avlee and always felt a bond with its ancient waters. She wandered the lands seeking her calling; at last, her search brought her into the service of the Conflux."
 		}
 	},
+	"core:gelare": {
+		"texts": {
+			"biography": "For centuries, Elandris wandered Enroth in search of forgotten manuscripts, amassing a collection said to rival the libraries of Bracada. When the Elemental Lords summoned the Conflux, he pledged his knowledge to their cause. His discerning eye and longstanding dealings with scholars and merchants allow him to acquire rare magical writings for a fraction of their customary price."
+		}
+	},
 	"core:inteus": {
 		"texts": {
 			"biography": "Inteus mastered fire at an early age and earned a place in a troupe of entertainers. Some believed he was the son of a Fire Elemental. One night, he felt a calling and left his profession; he now serves the Conflux."

@@ -88,11 +88,23 @@ struct BattleTestedRules
 	int maximumSpellPowerPerLevel = 0;
 	bool operator==(const BattleTestedRules &) const = default;
 };
+/// Gelare's Wise Benefactor. RETIRED (2026-12-08) for Elandris's Connoisseur of Ancient
+/// Tomes: never shipped in a new capture; kept so a capture that holds the row still plays.
 struct WiseBenefactorRules
 {
 	int goldPerSpellLevel = 0;
 	int goldBonusPercentPerLevel = 0;
 	bool operator==(const WiseBenefactorRules &) const = default;
+};
+/// Elandris (core:gelare): House of Wisdom scroll discount in percent,
+/// min(maximumPercent, basePercent + percentPerLevel x hero level).
+struct DLL_LINKAGE AncientTomesRules
+{
+	int basePercent = 0;
+	int percentPerLevel = 0;
+	int maximumPercent = 0;
+	int at(int level) const;
+	bool operator==(const AncientTomesRules &) const = default;
 };
 struct DLL_LINKAGE ConfluxSpecialtyRules
 {
@@ -108,7 +120,8 @@ struct DLL_LINKAGE ConfluxSpecialtyRules
 	std::optional<WallOfFlameRules> wallOfFlame;
 	std::optional<EarthsingerRules> earthsinger;
 	std::optional<BattleTestedRules> battleTested;
-	std::optional<WiseBenefactorRules> wiseBenefactor;
+	std::optional<WiseBenefactorRules> wiseBenefactor; // retired, never shipped in new captures
+	std::optional<AncientTomesRules> ancientTomes;
 	std::optional<LevelScaledValue> goldNose;
 	bool operator==(const ConfluxSpecialtyRules &) const = default;
 };

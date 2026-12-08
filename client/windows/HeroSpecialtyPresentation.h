@@ -7,6 +7,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/filesystem/Filesystem.h"
 
 struct HeroSpecialtyPresentation
 {
@@ -62,7 +63,11 @@ inline HeroSpecialtyPresentation heroSpecialtyPresentation(const CHero & hero,
 	result.spell = metadata.spell;
 	result.skill = metadata.skill;
 	result.primarySkill = metadata.primarySkill;
-	result.artwork = metadata.artwork;
+	// A stem whose icon is not packed yet (art still in production) shows the stock frame
+	// instead of a missing image.
+	if(metadata.artwork && CResourceHandler::get()->existsResource(AnimationPath::builtin(*metadata.artwork + "/44")
+		.addPrefix("SPRITES/").toType<EResType::JSON>()))
+		result.artwork = metadata.artwork;
 	// The unchanged creature alias already has its native specialty art.
 	// New creature targets and changed aliases use the replacement portrait.
 	if(metadata.creature && (!hero.creatureLineSpecialtyAlias

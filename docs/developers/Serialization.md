@@ -2,7 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1198**,
+The current writer uses format **1199**,
+`NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH`. It appends each town's House of Wisdom refresh
+month (the calendar month whose first day produced the current stock, 1 for the initial
+stock) after the Elemental Nexus state, and a `refreshMonth` field to
+`SetHouseOfWisdomScrolls` (-1 for a purchase or another stock change). Saves before 1199
+load with month 0, so their first monthly refresh happens at the next month start. An older
+writer drops the month without loss, because refreshes only happen on a month's first day,
+and refuses a refresh packet.
+
+Format **1198**,
 `NEW_HORIZONS_STANDING_CART_EFFECTS`. It adds no saved field. The battle side's
 Cart state (in `BattleStart`) carries the Soul Reliquary's souls and battle-start
 Spell Power instead of the retired Quiver and Capacitor round receipts and the

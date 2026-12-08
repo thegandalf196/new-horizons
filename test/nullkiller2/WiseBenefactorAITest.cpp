@@ -17,8 +17,13 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		NullkillerTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+		// Wise Benefactor is retired (2026-12-08); a capture made before then still plays it.
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		heroes["revisedSpecialties"].Struct().erase("ancientTomes");
+		heroes["revisedSpecialties"]["wiseBenefactor"]["goldPerSpellLevel"].Integer() = 250;
+		heroes["revisedSpecialties"]["wiseBenefactor"]["goldBonusPercentPerLevel"].Integer() = 5;
+		heroes.setOverrideFlag(true); // Replace, rather than merge over, the installed rules.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}

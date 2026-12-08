@@ -126,7 +126,7 @@ void validateRevisedSpecialtiesSerialization(const JsonNode & development)
 		"inexhaustibleKnowledge", "halonNullifyingShot", "spellweaver", "focusMagicSpecialty", "sageOfTheAges", "cutpurse", "sulfurSense", "kindling", "markedForTheKill", "bloodfire", "burnAway", "hellfireBattery", "defaultHeroRosterReplacements", "embalmer", "hoardedPower", "residualLife", "earthboundDrain", "eternalServitude", "unyieldingBones", "bloodScent", "soulHarvest", "ancientOathsDiscount", "goldSniffer", "runningStart", "siegeSapper", "plaguebearer", "soulBinder", "mindtap", "stonefall", "crystallizedMana", "ironAndShadow", "featheredFeint", "mutatedBrood", "toxicSting", "strongholdLevelScaling", "staffbreaker", "battleHungry", "vendetta", "strongman", "spiritTeacher", "victorsMomentum", "spoilsOfRage", "fireballPower", "marshSharpshooter", "holdout", "stoneGaze", "witheringHex", "hydraKeeper", "windWitch", "mending", "diligentStudent", "fortressLevelScaling", "confluxLevelScaling", "stormHerald", "avleesGift", "childOfFlame",
 		"stonecallerGrowth", "undertowGrowth", "earthshaper", "livingInfernoGrowth",
 		"risingTideGrowth", "wallOfFlame", "earthsinger", "battleTested",
-		"wiseBenefactor", "goldNose"});
+		"wiseBenefactor", "ancientTomes", "goldNose"});
 	detail::require(detail::integer(row["version"], 1, 1), "revised specialty version");
 	validateDefaultHeroRosterReplacements(row);
 	if(row.Struct().contains("levelScaling"))
@@ -169,9 +169,10 @@ bool isRetiredRevisedSpecialtyRow(std::string_view row)
 {
 	// Retired content: kept loadable for captures that hold it, never shipped in a new
 	// capture. Each entry is described on the wiki's "Graveyard" page.
-	static constexpr std::array<std::string_view, 2> retired{
+	static constexpr std::array<std::string_view, 3> retired{
 		"spellweaver", // Halon, +1 Double Cast use (+2 from level 15); retired 2026-11-25 for Nullifying Shot.
-		"practiceMakesPerfect" // Astral, +1% per cast up to 2% x level per spell; retired 2026-11-30 for Spell Sculptor.
+		"practiceMakesPerfect", // Astral, +1% per cast up to 2% x level per spell; retired 2026-11-30 for Spell Sculptor.
+		"wiseBenefactor" // Gelare, Gold for each newly learned spell; retired 2026-12-08 for Connoisseur of Ancient Tomes.
 	};
 	return std::ranges::find(retired, row) != retired.end();
 }

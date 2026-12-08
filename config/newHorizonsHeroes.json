@@ -78,7 +78,7 @@
 			"core:gretchin": true, "core:krellion": true, "core:tyraxor": true, "core:vey": true
 		},
 		"battleTested": {"spellPowerPerVictory": 1, "maximumSpellPowerPerLevel": 2},
-		"wiseBenefactor": {"goldPerSpellLevel": 250, "goldBonusPercentPerLevel": 5},
+		"ancientTomes": {"basePercent": 30, "percentPerLevel": 2, "maximumPercent": 90},
 		"goldNose": {"baseGoldBonusPermille": 500, "goldBonusPermillePerLevel": 25, "maximumGoldBonusPermille": 1000},
 		"wallOfFlame": {"damagePercentPerLevel": 3, "maximumDamagePercent": 60, "extraRounds": 1},
 		"earthsinger": {"potencyPercentPerLevel": 3, "maximumPotencyPercent": 60, "quicksandHoldRounds": 1, "levelsPerAdditionalHoldRound": 10, "maximumQuicksandHoldRounds": 3},

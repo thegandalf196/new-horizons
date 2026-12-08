@@ -1143,6 +1143,7 @@ set(test_SRCS
 		server/queries/NewHorizonsSpeedArtifactTest.cpp
 		server/queries/NewHorizonsConfluxGrowthTest.cpp
 		server/queries/NewHorizonsMagicUniversityTest.cpp
+		server/HouseOfWisdomConnoisseurTest.cpp
 		server/queries/NewHorizonsAdventureSpellUnlockTest.cpp
 		server/queries/NewHorizonsTownPortalMovementTest.cpp
 		server/queries/NewHorizonsManaRegenerationArtifactTest.cpp
@@ -1587,6 +1588,7 @@ if(ENABLE_NULLKILLER2_AI)
 		nullkiller2/AcademyAdventureSpecialtyAITest.cpp
 		nullkiller2/AdventureResourceSpecialtyAITest.cpp
 		nullkiller2/WiseBenefactorAITest.cpp
+		nullkiller2/ElandrisScrollPurchaseAITest.cpp
 		nullkiller2/NewHorizonsSethRecruitmentAITest.cpp
 		nullkiller2/NewHorizonsAcademicStudyAITest.cpp
 		nullkiller2/NewHorizonsSageAITest.cpp

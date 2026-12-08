@@ -173,7 +173,7 @@
 			"buildings": {
 				"special2": {
 					"name": "House of Wisdom",
-					"description": "The House of Wisdom sells a randomly generated selection of spell scrolls to visiting heroes."
+					"description": "The House of Wisdom sells six randomly chosen spell scrolls to visiting heroes. On the first day of each month, a new selection replaces the old one."
 				}
 			}
 		}

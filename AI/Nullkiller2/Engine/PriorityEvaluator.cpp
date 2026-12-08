@@ -23,7 +23,7 @@
 #include "../../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../../lib/mapObjects/CGMarket.h"
-#include "../../../lib/mapObjects/EstatesArtifactQuote.h"
+#include "../../../lib/mapObjects/HouseOfWisdomStock.h"
 #include "../../../lib/mapObjects/CGCreature.h"
 #include "../../../lib/mapObjects/CGResource.h"
 #include "../../../lib/mapping/TerrainTile.h"
@@ -405,8 +405,7 @@ int RewardEvaluator::getGoldCost(const CGObjectInstance * target, const CGHeroIn
 		{
 			for(const auto & offer : m->availableItemsIds(EMarketMode::RESOURCE_SKILL))
 				if(const auto spell = offer.as<SpellID>(); spell.hasValue())
-					return newHorizonsEstates::artifactPurchaseQuote(
-						newHorizonsHouseOfWisdom::price(spell), hero).cost[EGameResID::GOLD];
+					return newHorizonsHouseOfWisdom::scrollQuote(spell, hero).cost[EGameResID::GOLD];
 			return 0;
 		}
 		if(m->allowsTrade(EMarketMode::RESOURCE_SKILL))

@@ -368,7 +368,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_SUPPORT_MACHINE_MARKERS = 1196, // Cart and Tent hit markers, revised Quartermaster perks, Stores retired
 	NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS = 1197, // captured Estates policy 3 (governor-only stewards), Grave Profiteer and Town Development specializations
 	NEW_HORIZONS_STANDING_CART_EFFECTS = 1198, // standing Cart effects: Reliquary souls, Capacitor shred; old Cart receipts dropped
-	CURRENT = NEW_HORIZONS_STANDING_CART_EFFECTS,
+	NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH = 1199, // month of each town's last House of Wisdom refresh
+	CURRENT = NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -395,6 +396,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS > ESeri
 	"Governor-only stewards must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_STANDING_CART_EFFECTS > ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS,
 	"Standing Cart effects follow the governor-only steward format");
+static_assert(ESerializationVersion::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH > ESerializationVersion::NEW_HORIZONS_STANDING_CART_EFFECTS,
+	"The House of Wisdom refresh month must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

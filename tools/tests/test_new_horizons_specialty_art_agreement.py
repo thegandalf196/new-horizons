@@ -21,6 +21,10 @@ STEM = re.compile(r"SPRITES/newHorizons/heroSpecialties/([A-Za-z0-9]+)/44\.json$
 ROW = re.compile(r'^\s*\{"((?:core|new-horizons):[A-Za-z0-9]+)", "([A-Za-z0-9]*)", "([^"]*)"\},?\s*$')
 
 
+# A renamed hero keeps its identifier; stems made after the rename use the new name.
+RENAMED = {"core:gelare": "Elandris"}
+
+
 def hero_prefix(hero):
     name = hero.split(":", 1)[1]
     return name[0].upper() + name[1:]
@@ -28,9 +32,11 @@ def hero_prefix(hero):
 
 def owner_of(stem, prefixes):
     """The hero whose name begins the stem; the next letter must start a new word."""
-    matches = [hero for hero, prefix in prefixes.items()
+    names = [(hero, prefix) for hero, prefix in prefixes.items()]
+    names += [(hero, name) for hero, name in RENAMED.items() if hero in prefixes]
+    matches = [(hero, prefix) for hero, prefix in names
                if stem.startswith(prefix) and len(stem) > len(prefix) and stem[len(prefix)].isupper()]
-    return max(matches, key=lambda hero: len(prefixes[hero])) if matches else None
+    return max(matches, key=lambda match: len(match[1]))[0] if matches else None
 
 
 class SpecialtyArtAgreementTest(unittest.TestCase):

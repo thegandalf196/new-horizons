@@ -1169,6 +1169,8 @@ struct DLL_LINKAGE SetHouseOfWisdomScrolls : public CPackForClient
 {
 	ObjectInstanceID townId;
 	std::vector<SpellID> scrolls;
+	/// The calendar month of a monthly refresh; -1 for a purchase or another stock change.
+	int32_t refreshMonth = -1;
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
@@ -1176,6 +1178,12 @@ struct DLL_LINKAGE SetHouseOfWisdomScrolls : public CPackForClient
 	{
 		h & townId;
 		h & scrolls;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH))
+			h & refreshMonth;
+		else if(h.saving && refreshMonth != -1)
+			throw std::runtime_error("House of Wisdom monthly refreshes require their save format");
+		else if(!h.saving)
+			refreshMonth = -1;
 	}
 };
 

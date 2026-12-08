@@ -39,7 +39,7 @@ JsonNode beforeStronghold(JsonNode rules)
 	// Conflux rows and books likewise did not exist in the Dungeon capture.
 	for(const auto * key : {"stormHerald", "avleesGift", "childOfFlame", "stonecallerGrowth",
 		"undertowGrowth", "earthshaper", "livingInfernoGrowth", "risingTideGrowth", "wallOfFlame",
-		"earthsinger", "battleTested", "wiseBenefactor", "goldNose", "confluxLevelScaling"})
+		"earthsinger", "battleTested", "wiseBenefactor", "ancientTomes", "goldNose", "confluxLevelScaling"})
 		rules["revisedSpecialties"].Struct().erase(key);
 	for(const auto * key : {"embalmer", "defaultHeroRosterReplacements"})
 		rules["revisedSpecialties"].Struct().erase(key);

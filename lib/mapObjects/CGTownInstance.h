@@ -110,6 +110,9 @@ public:
 	/// authoritative and deterministic.
 	std::vector<SpellID> newHorizonsHouseOfWisdomScrolls;
 	bool newHorizonsHouseOfWisdomInitialized = false;
+	/// Calendar month whose start produced the current stock (1 for the initial stock);
+	/// 0 in an older save, whose first refresh is at the next month start.
+	int32_t newHorizonsHouseOfWisdomRefreshMonth = 0;
 	/// Guild tiers whose canonical New Horizons Adventure Spell has been
 	/// permanently unlocked for this town.
 	std::set<si32> newHorizonsAdventureSpellGuildLevelsUnlocked;
@@ -279,6 +282,13 @@ public:
 		else if(!h.saving)
 			elementalNexus = {};
 
+		// Dropping the month for an older format loses nothing: refreshes only happen on a
+		// month's first day, so an unknown month still refreshes at the next month start.
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH))
+			h & newHorizonsHouseOfWisdomRefreshMonth;
+		else if(!h.saving)
+			newHorizonsHouseOfWisdomRefreshMonth = 0;
+
 		if(!h.saving)
 			for(const auto guildLevel : newHorizonsAdventureSpellGuildLevelsUnlocked)
 				if(guildLevel < 1 || guildLevel > 5)
@@ -333,7 +343,11 @@ public:
 	std::vector<TradeItemBuy> availableItemsIds(EMarketMode mode) const override;
 	const std::vector<SpellID> & getHouseOfWisdomScrolls() const;
 	void initializeHouseOfWisdomScrolls(IGameRandomizer & gameRandomizer);
-	void setHouseOfWisdomScrolls(std::vector<SpellID> scrolls);
+	/// A refresh passes its calendar month; other stock changes keep the recorded month.
+	void setHouseOfWisdomScrolls(std::vector<SpellID> scrolls, std::optional<int32_t> refreshMonth = std::nullopt);
+	int32_t getHouseOfWisdomRefreshMonth() const { return newHorizonsHouseOfWisdomRefreshMonth; }
+	/// Server only: on a month's first day, six new distinct eligible scrolls replace the stock.
+	void refreshHouseOfWisdomScrolls(IGameEventCallback & gameEvents, IGameRandomizer & gameRandomizer) const;
 	ObjectInstanceID getObjInstanceID() const override;
 	void updateAppearance();
 

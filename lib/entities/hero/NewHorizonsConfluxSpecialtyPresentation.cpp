@@ -196,7 +196,19 @@ bool confluxAdventurePresentation(const std::string & key, const ConfluxSpecialt
 		if(captured)
 			result.description += " Spell Power earned through Battle-Tested so far is " + std::to_string(captured->getBattleTestedSpellPower()) + ".";
 	}
-	else if(key == "core:gelare" && rules.wiseBenefactor)
+	else if(key == "core:gelare" && rules.ancientTomes)
+	{
+		const auto & row = *rules.ancientTomes;
+		const auto points = row.percentPerLevel == 1 ? " percentage point" : " percentage points";
+		result.name = "Connoisseur of Ancient Tomes";
+		result.artwork = detail::identitySpecialtyArtwork(key, "ancientTomes");
+		result.summary = "Purchases spell scrolls at the House of Wisdom at a " + std::to_string(row.basePercent)
+			+ "% discount, increased by " + std::to_string(row.percentPerLevel) + points + " per hero level, up to "
+			+ std::to_string(row.maximumPercent) + "%.";
+		result.description = result.summary + " At level " + std::to_string(level) + " the discount is "
+			+ std::to_string(row.at(level)) + "%.";
+	}
+	else if(key == "core:gelare" && rules.wiseBenefactor) // Retired; a capture that holds it keeps playing it.
 	{
 		const auto & row = *rules.wiseBenefactor;
 		result.name = "Wise Benefactor";
@@ -231,7 +243,9 @@ bool resolveConfluxSpecialtyPresentation(const CHero & hero, const JsonNode & de
 		&& !confluxSpellPresentation(key, rules, level, result)
 		&& !confluxAdventurePresentation(key, rules, level, captured, result))
 		return false;
-	result.summary = result.description;
+	// Connoisseur of Ancient Tomes keeps its authored sentence as the summary and its current value as details.
+	if(key != "core:gelare" || !rules.ancientTomes)
+		result.summary = result.description;
 	return true;
 }
 }

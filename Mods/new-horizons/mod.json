@@ -3215,9 +3215,10 @@
 						"spellPowerPerVictory": 1,
 						"maximumSpellPowerPerLevel": 2
 					},
-					"wiseBenefactor": {
-						"goldPerSpellLevel": 250,
-						"goldBonusPercentPerLevel": 5
+					"ancientTomes": {
+						"basePercent": 30,
+						"percentPerLevel": 2,
+						"maximumPercent": 90
 					},
 					"goldNose": {
 						"baseGoldBonusPermille": 500,
@@ -12590,6 +12591,7 @@
 		"config/heroes/seth.json",
 		"config/heroes/vulnavia.json",
 		"config/heroes/solmyr.json",
+		"config/heroes/elandris.json",
 		"config/heroes/classSwaps.json"
 	],
 	"artifacts": [

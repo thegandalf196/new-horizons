@@ -160,6 +160,19 @@ from his level, so nothing is saved. His Magic Arrow start is starting-book revi
 Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
 (Castle) and 22-row tables of earlier captures stay valid.
 
+Elandris keeps the `core:gelare` identifier; his name comes from
+`Mods/new-horizons/Content/config/heroes/elandris.json`. His Connoisseur of Ancient Tomes
+(`ancientTomes`: `min(maximumPercent, basePercent + percentPerLevel x level)`, at most 90)
+applies only through `newHorizonsHouseOfWisdom::scrollQuote`, which the storefront, the
+server purchase and Nullkiller2 share. The buyer pays the cheaper of his price and the
+Estates quote, so it never stacks with Hoarder, and no scroll is discounted by more than 90%.
+Gelare's `wiseBenefactor` row is retired content. The icon stem `ElandrisAncientTomes`
+(NHART, `assets/new-horizons/elandris-ancient-tomes-specialty-selection.json`) is registered in
+`NewHorizonsSpecialtyArtwork.h`; the hero window shows the stock frame for any registered stem
+the pack lacks. Every House of Wisdom draws a new six-scroll stock on the first day of each
+calendar month (`CGTownInstance::refreshHouseOfWisdomScrolls`, server only) and records that
+month, so no month refreshes twice.
+
 ### Historical perk-offer policy2
 
 For historical advancement, `offerWeightPolicyVersion: 2` selects the compressed

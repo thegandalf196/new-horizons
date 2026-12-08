@@ -1762,7 +1762,8 @@ void GameStatePackVisitor::visitSetAvailableArtifacts(SetAvailableArtifacts & pa
 void GameStatePackVisitor::visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack)
 {
 	if(auto * town = gs.getTown(pack.townId))
-		town->setHouseOfWisdomScrolls(pack.scrolls);
+		town->setHouseOfWisdomScrolls(pack.scrolls,
+			pack.refreshMonth >= 0 ? std::optional<int32_t>(pack.refreshMonth) : std::nullopt);
 	else
 		logNetwork->error("Wrong House of Wisdom town id!");
 }

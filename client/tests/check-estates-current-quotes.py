@@ -47,8 +47,8 @@ university = (ROOT / "client/windows/GUIClasses.cpp").read_text()
 scroll = university.split("CUniversityWindow::CItem::CItem(CUniversityWindow * _parent, SpellID", 1)[1].split("void CUniversityWindow::CItem::update()", 1)[0]
 scroll_update = university.split("void CUniversityWindow::CItem::update()", 1)[1].split("void CUniversityWindow::", 1)[0]
 for source in (scroll, scroll_update):
-    assert "newHorizonsEstates::artifactPurchaseQuote(" in source
-    assert "newHorizonsHouseOfWisdom::price(scrollID), parent->hero).cost" in source
+    # The shared scroll quote composes the Estates quote with Elandris's discount.
+    assert "newHorizonsHouseOfWisdom::scrollQuote(scrollID, parent->hero).cost" in source
     assert "canAfford(cost)" in source
 assert 'std::to_string(cost[EGameResID::GOLD])' in scroll_update
 skill = university.split("CUniversityWindow::CItem::CItem(CUniversityWindow * _parent, SecondarySkill", 1)[1].split("CUniversityWindow::CItem::CItem(CUniversityWindow * _parent, SpellID", 1)[0]

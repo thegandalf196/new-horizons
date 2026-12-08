@@ -9,6 +9,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- The Conflux hero Gelare is now **Elandris**, with a new biography and a new
+  specialty, **Connoisseur of Ancient Tomes**: he buys spell scrolls at the House
+  of Wisdom at a 30% discount, plus 2 percentage points per hero level, up to 90%.
+  It does not stack with Hoarder: the cheaper price applies. Saved games keep
+  Wise Benefactor for heroes that already had it.
+- Every **House of Wisdom** replaces its six scrolls with six new ones on the first
+  day of each month. Each town has its own selection; a bought scroll stays gone
+  until the next month. Saved games refresh at their next month start.
 - New Game has a new **NH Options** tab beside Advanced Options for the New
   Horizons match rules. The neutral army size setting moved there from Extra
   Options. Saved games and the in-game scenario information show the rules

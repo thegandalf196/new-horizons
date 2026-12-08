@@ -116,7 +116,7 @@ std::optional<ProjectQuote> factionProjectQuote(const CGTownInstance & town, Pro
 			+ " -> " + std::to_string(50 + 10 * rank) + " Buffer Spell Points for one visiting hero.";
 	if(type == ProjectType::VISITING_FELLOWS)
 		quote.effectDescription = "Commission one additional eligible scroll offer for this House of Wisdom. "
-			"The scroll remains available until purchased at the ordinary price.";
+			"The scroll stays on offer until it is bought or the next monthly restock replaces the stock.";
 	if(type == ProjectType::MESS_HALL)
 		quote.weeklyGrowthIncrease.emplace_back(CreatureID(CreatureID::decode("core:goblin")), 1);
 	if(type == ProjectType::CAPTAINS_QUARTERS)

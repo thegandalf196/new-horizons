@@ -60,7 +60,7 @@ TEST(ConfluxSpecialtyUiPresentation, ArtworkCreaturePrimarySpellSkillAndPrototyp
 	metadata.spell = SpellID(SpellID::HASTE);
 	metadata.skill = SecondarySkill(SecondarySkill::SORCERY);
 	metadata.primarySkill = PrimarySkill::SPELL_POWER;
-	metadata.artwork = "newHorizons/heroSpecialties/CielePixies";
+	metadata.artwork = "newHorizons/heroSpecialties/CieleMagicArrow";
 	auto ui = heroSpecialtyPresentation(hero, metadata);
 	EXPECT_EQ(ui.animation().getOriginalName(), *metadata.artwork + "/44");
 	EXPECT_EQ(ui.animation(true).getOriginalName(), *metadata.artwork + "/32");

@@ -31,6 +31,12 @@ int64_t wiseBenefactorGold(const CGHeroInstance * hero, const CSpell & spell)
 	return int64_t{row.goldPerSpellLevel} * std::max(0, hero->getSpellLevel(&spell)) * percent / 100;
 }
 
+int ancientTomesDiscountPercent(const CGHeroInstance * hero)
+{
+	const auto * rules = confluxRules(hero, "core:gelare");
+	return rules && rules->ancientTomes ? rules->ancientTomes->at(static_cast<int>(hero->level)) : 0;
+}
+
 TResource wiseBenefactorReward(const CGHeroInstance * hero, const std::set<SpellID> & spells, TResource currentGold)
 {
 	if(!hero || !hero->getOwner().isValidPlayer())

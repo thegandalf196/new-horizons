@@ -166,7 +166,7 @@ struct SpecialtyIdentityArtwork
 	std::string_view identity;
 	std::string_view stem;
 };
-inline constexpr std::array<SpecialtyIdentityArtwork, 12> specialtyIdentityArtwork = {{
+inline constexpr std::array<SpecialtyIdentityArtwork, 13> specialtyIdentityArtwork = {{
 	{"core:gem", "restorativeSorceress", "GemRestorativeSorceress"},
 	{"core:ivor", "forestAmbush", "IvorForestAmbush"},
 	{"core:edric", "aerialSupremacy", "EdricAerialSupremacy"},
@@ -179,6 +179,8 @@ inline constexpr std::array<SpecialtyIdentityArtwork, 12> specialtyIdentityArtwo
 	{"core:arlach", "siegeSapper", "ArlachSiegeSapper"},
 	{"core:bron", "petrifyingBlood", "BronPetrifyingBlood"},
 	{"core:oris", "spiritTeacher", "OrisSpiritTeacher"},
+	// Elandris keeps the core:gelare identifier; GelareGoldIncome above stays for the historical gold income.
+	{"core:gelare", "ancientTomes", "ElandrisAncientTomes"},
 }};
 
 inline std::optional<std::string> identitySpecialtyArtwork(std::string_view hero, std::string_view identity)

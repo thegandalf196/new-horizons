@@ -19,6 +19,14 @@ void confluxFields(const JsonNode & row, const char * key, std::initializer_list
 	for(const auto field : fields)
 		detail::require(detail::integer(child[std::string(field)], 1, 10000), "Conflux specialty coefficient");
 }
+std::optional<AncientTomesRules> ancientTomesRow(const JsonNode & row)
+{
+	if(!row.Struct().contains("ancientTomes"))
+		return std::nullopt;
+	const auto & child = row["ancientTomes"];
+	return AncientTomesRules{static_cast<int>(child["basePercent"].Integer()),
+		static_cast<int>(child["percentPerLevel"].Integer()), static_cast<int>(child["maximumPercent"].Integer())};
+}
 }
 void validateConfluxSpecialtyRows(const JsonNode & row)
 {
@@ -47,6 +55,15 @@ void validateConfluxSpecialtyRows(const JsonNode & row)
 	});
 	confluxFields(row, "battleTested", {"spellPowerPerVictory", "maximumSpellPowerPerLevel"});
 	confluxFields(row, "wiseBenefactor", {"goldPerSpellLevel", "goldBonusPercentPerLevel"});
+	if(row.Struct().contains("ancientTomes"))
+	{
+		// The House of Wisdom never discounts a scroll by more than 90%.
+		const auto & child = row["ancientTomes"];
+		detail::fields(child, {"basePercent", "percentPerLevel", "maximumPercent"});
+		detail::require(detail::integer(child["basePercent"], 0, 90) && detail::integer(child["percentPerLevel"], 0, 90)
+			&& detail::integer(child["maximumPercent"], 1, 90)
+			&& child["maximumPercent"].Integer() >= child["basePercent"].Integer(), "Connoisseur of Ancient Tomes");
+	}
 	if(row.Struct().contains("goldNose"))
 	{
 		const auto & child = row["goldNose"];
@@ -138,14 +155,17 @@ ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)
 			static_cast<int>(row["battleTested"]["spellPowerPerVictory"].Integer()),
 			static_cast<int>(row["battleTested"]["maximumSpellPowerPerLevel"].Integer()),
 		};
-	if(row.Struct().contains("wiseBenefactor"))
-		result.wiseBenefactor = WiseBenefactorRules{
-			static_cast<int>(row["wiseBenefactor"]["goldPerSpellLevel"].Integer()),
-			static_cast<int>(row["wiseBenefactor"]["goldBonusPercentPerLevel"].Integer()),
-		};
+	if(row.Struct().contains("wiseBenefactor")) // Retired; a capture that holds it keeps playing it.
+		result.wiseBenefactor = WiseBenefactorRules{static_cast<int>(row["wiseBenefactor"]["goldPerSpellLevel"].Integer()),
+			static_cast<int>(row["wiseBenefactor"]["goldBonusPercentPerLevel"].Integer())};
+	result.ancientTomes = ancientTomesRow(row);
 	if(row.Struct().contains("goldNose"))
 		result.goldNose = detail::scaledRow(row["goldNose"], "baseGoldBonusPermille", "goldBonusPermillePerLevel", "maximumGoldBonusPermille");
 	return result;
+}
+int AncientTomesRules::at(int level) const
+{
+	return static_cast<int>(std::min<int64_t>(maximumPercent, basePercent + int64_t{percentPerLevel} * std::max(1, level)));
 }
 const ConfluxSpecialtyRules * confluxRules(const CGHeroInstance * hero, const char * key)
 {
@@ -160,7 +180,7 @@ bool confluxSpecialtyRetiresHistorical(const CGHeroInstance & hero)
 	if(const auto * row = confluxRules(&hero, "core:luna"); row && row->wallOfFlame) return true;
 	if(const auto * row = confluxRules(&hero, "core:labetha"); row && row->earthsinger) return true;
 	if(const auto * row = confluxRules(&hero, "core:brissa"); row && row->battleTested) return true;
-	if(const auto * row = confluxRules(&hero, "core:gelare"); row && row->wiseBenefactor) return true;
+	if(const auto * row = confluxRules(&hero, "core:gelare"); row && (row->wiseBenefactor || row->ancientTomes)) return true;
 	if(const auto * row = confluxRules(&hero, "core:grindan"); row && row->goldNose) return true;
 	return false;
 }
@@ -189,7 +209,7 @@ bool requiresConfluxSpecialtyFormat(const JsonNode & document)
 			"stormHerald", "avleesGift", "childOfFlame", "stonecallerGrowth",
 			"undertowGrowth", "earthshaper", "livingInfernoGrowth", "risingTideGrowth",
 			"wallOfFlame", "earthsinger", "battleTested", "wiseBenefactor",
-			"goldNose", "confluxLevelScaling"
+			"ancientTomes", "goldNose", "confluxLevelScaling"
 		})
 			if(found->second.Struct().contains(key)) return true;
 		return false;

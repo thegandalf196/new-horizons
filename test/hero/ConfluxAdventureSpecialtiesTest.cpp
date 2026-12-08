@@ -20,13 +20,21 @@ class ConfluxAdventureSpecialties : public TinyMapGameTest
 {
 protected:
 	bool historical = false;
+	/// Gelare's retired Wise Benefactor, as a capture made before 2026-12-08 holds it.
+	bool retiredWiseBenefactor = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(historical)
-			for(const auto key : {"battleTested", "wiseBenefactor", "goldNose"})
+			for(const auto key : {"battleTested", "wiseBenefactor", "ancientTomes", "goldNose"})
 				rules["revisedSpecialties"].Struct().erase(key);
+		if(retiredWiseBenefactor)
+		{
+			rules["revisedSpecialties"].Struct().erase("ancientTomes");
+			rules["revisedSpecialties"]["wiseBenefactor"]["goldPerSpellLevel"].Integer() = 250;
+			rules["revisedSpecialties"]["wiseBenefactor"]["goldBonusPercentPerLevel"].Integer() = 5;
+		}
 		rules.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
@@ -107,6 +115,7 @@ TEST_F(ConfluxAdventureSpecialties, BattleTestedCapsEarnedPowerByCurrentLevelAnd
 
 TEST_F(ConfluxAdventureSpecialties, WiseBenefactorPaysNewDurableKnowledgeOnDayOneAndNeverDuplicates)
 {
+	retiredWiseBenefactor = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * gelare = findHeroAt({10, 5, 0});
 	ASSERT_NE(gelare, nullptr);
