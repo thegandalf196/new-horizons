@@ -17,6 +17,7 @@
 #include "../../lib/mapObjects/GovernorExperience.h"
 #include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/TownDevelopment.h"
+#include "../../lib/mapping/GovernorRules.h"
 #include "../../lib/mapping/MapFormatJson.h"
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -94,6 +95,8 @@ protected:
 			governorRules.Struct().erase("terrainProvisioningVersion");
 			governorRules.Struct().erase("terrainProvisioningTilesPerStep");
 			governorRules.Struct().erase("cisternBufferPerStep");
+			// A Beta 15 world also predates the project expansion policy.
+			std::erase_if(governorRules.Struct(), [](const auto & rule) { return governors::projectExpansionRule(rule.first); });
 			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
 		}
 		else

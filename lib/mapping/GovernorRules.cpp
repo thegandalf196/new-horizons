@@ -115,6 +115,11 @@ void validateGovernorInteger(const JsonNode & value, const RuleShape & shape)
 }
 }
 
+bool projectExpansionRule(std::string_view key)
+{
+	return expansionRule(key);
+}
+
 void validateTerrainProvisioningSerialization(const JsonNode & rules, bool supported)
 {
 	if(!supported && (!rules["terrainProvisioningVersion"].isNull()
