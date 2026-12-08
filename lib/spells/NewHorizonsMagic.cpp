@@ -1497,11 +1497,11 @@ int empowerSpellBonusPercent(const JsonNode & rules, const CGHeroInstance * hero
 }
 
 
-int64_t regenerationHealAmount(const int64_t pendingMicroHealth, const int64_t survivingWounds)
+int64_t regenerationHealAmount(const int64_t pendingMicroHealth, const int64_t restorableHealth)
 {
-	if(pendingMicroHealth < 0 || survivingWounds < 0)
+	if(pendingMicroHealth < 0 || restorableHealth < 0)
 		throw std::invalid_argument("Invalid Regeneration healing inputs");
-	return std::min<int64_t>(pendingMicroHealth / REGENERATION_MARK_SCALE, survivingWounds);
+	return std::min<int64_t>(pendingMicroHealth / REGENERATION_MARK_SCALE, restorableHealth);
 }
 
 

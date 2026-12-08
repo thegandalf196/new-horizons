@@ -216,11 +216,10 @@ TEST_F(IncomingHealingTest, RegenerationMarksAreSpentBeforeReceiptAndNotReturned
 	state.damage(loss);
 	state.regenerationPendingMicroHealth = 10'000'000;
 	reduction(10'000);
-	int64_t marked = state.consumeRegenerationMarks();
-	ASSERT_EQ(marked, 10);
-	EXPECT_EQ(state.heal(marked, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints, 0);
+	ASSERT_EQ(state.regenerationProjectedHeal(), 10);
+	EXPECT_EQ(state.spendRegenerationMarks().healedHealthPoints, 0);
 	EXPECT_EQ(state.regenerationPendingMicroHealth, 0);
-	EXPECT_EQ(state.consumeRegenerationMarks(), 0);
+	EXPECT_EQ(state.spendRegenerationMarks().healedHealthPoints, 0);
 }
 }
 

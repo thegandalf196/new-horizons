@@ -1954,9 +1954,8 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		if(!newHorizonsBloodrage::isValidPersonalIncrement(eligiblePainIncrement))
 			throw std::logic_error("Invalid Rage Through Pain increment from unit environment");
 	}
-	const int32_t firstHPleftBefore = health.getFirstHPleft();
 	const int32_t countBefore = health.getCount();
-	const int32_t maximumCreatureHealth = getMaxHealth();
+	int64_t creatureHealthLost = 0;
 	absorbShields(amount, provenance, bypassTemporaryHitPoints, context);
 	if(postShieldBeforeCasualties)
 		*postShieldBeforeCasualties = amount;
@@ -2000,6 +1999,7 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		if(context && context->vow && context->damageClass != DamageClass::HEALTH_COST)
 			context->vow->consume(countBefore, health.getCount());
 		const int64_t creatureHealthAfter = health.getCreatureHealthAvailable();
+		creatureHealthLost = std::max<int64_t>(0, creatureHealthBefore - creatureHealthAfter);
 		if(activeBattleForm)
 		{
 			if(creatureHealthAfter < creatureHealthBefore)
@@ -2044,65 +2044,7 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 		clearDeadUnitTransientState();
 		return;
 	}
-	const bool previousTopCreatureDied = health.getCount() < countBefore;
-	if(previousTopCreatureDied)
-	{
-		// Previously marked wounds belonged to the old top creature. If it dies,
-		// those marks cannot transfer to the next survivor, even after the spell
-		// duration has expired.
-		regenerationPendingMicroHealth = 0;
-	}
-
-	if(regenerationRateMillionths <= 0 || maximumCreatureHealth <= 0)
-		return;
-	static const SpellID regenerationSpell(SpellID::decode(std::string(newHorizonsMagic::NATURE_REGENERATION_SPELL)));
-	const auto regenerationMarker = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(regenerationSpell))
-		.And(Selector::type()(BonusType::HP_REGENERATION));
-	if(!hasBonus(regenerationMarker))
-		return;
-
-	const int64_t woundsBefore = std::max<int64_t>(0,
-		static_cast<int64_t>(maximumCreatureHealth) - firstHPleftBefore);
-	const int64_t woundsAfter = std::max<int64_t>(0,
-		static_cast<int64_t>(maximumCreatureHealth) - health.getFirstHPleft());
-	// If the previous top creature died, its old wound count is irrelevant to
-	// the new top survivor: all of this survivor's current missing HP came from
-	// this hit. Otherwise only the increase in its existing wound is eligible.
-	const int64_t newlyWoundedHealth = previousTopCreatureDied
-		? woundsAfter
-		: std::max<int64_t>(0, woundsAfter - woundsBefore);
-	if(newlyWoundedHealth > 0)
-		recordRegenerationWounds(newlyWoundedHealth);
-}
-
-int64_t CUnitState::regenerationProjectedHeal() const
-{
-	const int64_t survivingWounds = alive()
-		? std::max<int64_t>(0, static_cast<int64_t>(getMaxHealth()) - health.getFirstHPleft())
-		: 0;
-	return newHorizonsMagic::regenerationHealAmount(regenerationPendingMicroHealth, survivingWounds);
-}
-
-void CUnitState::recordRegenerationWounds(const int64_t newWoundHealth)
-{
-	if(newWoundHealth <= 0 || regenerationRateMillionths <= 0)
-		return;
-	const int64_t maximum = std::numeric_limits<int64_t>::max();
-	const int64_t rate = std::min<int64_t>(regenerationRateMillionths,
-		newHorizonsMagic::REGENERATION_MAX_RATE_MILLIONTHS);
-	const int64_t marked = newWoundHealth > maximum / rate
-		? maximum
-		: newWoundHealth * rate;
-	regenerationPendingMicroHealth = regenerationPendingMicroHealth > maximum - marked
-		? maximum
-		: regenerationPendingMicroHealth + marked;
-}
-
-int64_t CUnitState::consumeRegenerationMarks()
-{
-	const int64_t result = regenerationProjectedHeal();
-	regenerationPendingMicroHealth = 0;
-	return result;
+	markRegenerationDamage(creatureHealthLost);
 }
 
 void CUnitState::preserveCreatureHealthOnCapacityIncrease()

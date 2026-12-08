@@ -180,17 +180,27 @@ protected:
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(natureMagicSkill, verdantCommunionPerk));
 	}
 
-	void prepareBattle(bool includeEligibilityExclusions = true)
+	void prepareBattle(bool includeEligibilityExclusions = true, bool armyFirstFriendly = false)
 	{
+		// An original army stack (slot 0) can regain casualties; stacks added in
+		// combat occupy the summoned slot and only heal wounds.
+		if(armyFirstFriendly)
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 20));
 		startBattle();
+		const CStack * army = nullptr;
+		for(const auto & stack : battle()->stacks)
+			if(armyFirstFriendly && stack->unitSide() == BattleSide::ATTACKER && stack->unitSlot() == SlotID(0))
+				army = stack.get();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
-			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+			if(!army || unit->unitId() != army->unitId())
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		if(!remove.changedStacks.empty())
 			gameHandler->sendAndApply(remove);
 
-		firstFriendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 20);
+		firstFriendly = army ? battle()->getStack(army->unitId())
+			: addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 20);
 		secondFriendly = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(6, 5), 20);
 		if(includeEligibilityExclusions)
 		{
@@ -555,7 +565,39 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 	ASSERT_TRUE(advanceUntilNextActivation(firstFriendly));
 	EXPECT_EQ(firstFriendly->getAvailableHealth(), healthBeforeActivation + expectedHeal);
 	EXPECT_EQ(firstFriendly->getCount(), survivorsBeforeActivation)
-		<< "The activation restores marked wounds on survivors without resurrecting the casualty";
+		<< "This fixture stack was added in combat (summoned slot), so Cure's rules heal its wounds only";
+	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, 0);
+}
+
+TEST_F(NewHorizonsMassRegenerationTest, MassCastMarksCasualtiesAndRestoresThemAfterWounds)
+{
+	prepareHero(true, MasteryLevel::ADVANCED, 40);
+	prepareBattle(false, true);
+	ASSERT_FALSE(firstFriendly->isSummoned());
+	ASSERT_TRUE(castSpell(massRegenerationSpell()));
+	ASSERT_EQ(firstFriendly->regenerationRateMillionths, 328'000);
+	ASSERT_EQ(secondFriendly->regenerationRateMillionths, 328'000);
+
+	const int32_t initialCount = firstFriendly->getCount();
+	const int64_t maxCreatureHealth = firstFriendly->getMaxHealth();
+	// One hit kills three creatures and wounds the new top survivor by 2 HP.
+	const int64_t lost = 3 * maxCreatureHealth + 2;
+	injure(firstFriendly, lost);
+	ASSERT_EQ(firstFriendly->getCount(), initialCount - 3);
+	ASSERT_EQ(firstFriendly->getFirstHPleft(), maxCreatureHealth - 2);
+	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, lost * 328'000)
+		<< "Mass Regeneration marks HP lost with casualties as well as wounds";
+	const int64_t expectedHeal = lost * 328'000 / newHorizonsMagic::REGENERATION_MARK_SCALE;
+	ASSERT_GT(expectedHeal, 2) << "the pool exceeds the survivor's 2-HP wound";
+	EXPECT_EQ(firstFriendly->regenerationProjectedHeal(), expectedHeal);
+
+	const int64_t healthBeforeActivation = firstFriendly->getAvailableHealth();
+	ASSERT_TRUE(advanceUntilNextActivation(firstFriendly));
+	EXPECT_EQ(firstFriendly->getAvailableHealth(), healthBeforeActivation + expectedHeal);
+	EXPECT_EQ(firstFriendly->getCount(), static_cast<int32_t>(
+		(healthBeforeActivation + expectedHeal + maxCreatureHealth - 1) / maxCreatureHealth));
+	EXPECT_GT(firstFriendly->getCount(), initialCount - 3)
+		<< "the activation heals the wound, then restores a casualty with the remainder";
 	EXPECT_EQ(firstFriendly->regenerationPendingMicroHealth, 0);
 }
 

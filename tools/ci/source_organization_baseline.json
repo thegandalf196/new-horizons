@@ -19588,35 +19588,6 @@
         "responsibility": "Set absolute stack-action continuation utility from the existing forfeited/full/cached evaluation path."
       }
     },
-    "AI/BattleAI/HypotheticActivation.cpp::void HypotheticBattle::applyProjectedActivationStartEffects(uint32_t unitId, const std::shared_ptr<StackWithBonuses> & unit, BattleUnitTurnReason reason, HypotheticLifecycleTiming * timing)#1": {
-      "deferral": "Before future affected start-effects growth. Owner: ai_engineer. Component: Focused ordered activation-healing stage using existing shared lifecycle/maintenance rules. Interface: Branch-local unit, accepted reason and captured rules/current branch -> apply survivor Regeneration/capacity/maintenance healing in the current order, returning explicit healing observations if needed. No new activation, live callback or general event bus. Invariants: Morale origin retained before expiry; Prismatic start, next-activation expiry and Gambler-only removal order.; Veteran and survivor Regeneration/capacity marks resolve before poison injury; Time Stop checks and existing maintenance policy remain shared.; Poison source/death/rebirth and Serpent release chronology, Mire Grip/Swamp Renewal, Fortune redeploy/wait flags, branch-only mutation and both-RNG isolation. Characterization: Pending marks, capacity tracking, stopped/dead survivor, healing then lethal poison, current/absent policies, owned lifecycle routing restrictions, native ordered parity and parent/sibling/both-RNG isolation. Preserve related lifecycle obligations.",
-      "kind": "exception",
-      "lines": 82,
-      "owner": "ai_engineer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "Calls the focused Tent lifecycle adapter at existing round, Wait, start and completion boundaries. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "669c899d02be04cde110acef7a3cd2772debce0138e012ab45c5136d5f35f518",
-      "source_organization_review": {
-        "debt_boundary": "Regeneration/capacity/maintenance healing 248-267 is a coherent ordered substage before poison; expiry and per-effect cleanup should not keep accumulating here.",
-        "next_bounded_extraction": {
-          "characterization_required": "Pending marks, capacity tracking, stopped/dead survivor, healing then lethal poison, current/absent policies, owned lifecycle routing restrictions, native ordered parity and parent/sibling/both-RNG isolation. Preserve related lifecycle obligations.",
-          "component": "Focused ordered activation-healing stage using existing shared lifecycle/maintenance rules.",
-          "interface": "Branch-local unit, accepted reason and captured rules/current branch -> apply survivor Regeneration/capacity/maintenance healing in the current order, returning explicit healing observations if needed. No new activation, live callback or general event bus.",
-          "owner": "ai_engineer",
-          "trigger": "Before future affected start-effects growth."
-        },
-        "preserved_invariants": [
-          "Morale origin retained before expiry; Prismatic start, next-activation expiry and Gambler-only removal order.",
-          "Veteran and survivor Regeneration/capacity marks resolve before poison injury; Time Stop checks and existing maintenance policy remain shared.",
-          "Poison source/death/rebirth and Serpent release chronology, Mire Grip/Swamp Renewal, Fortune redeploy/wait flags, branch-only mutation and both-RNG isolation."
-        ],
-        "responsibility": "Apply accepted activation-start receipts, expire targeted effects, grant healing, process poison and reset Fortune activation context."
-      },
-      "pre_unit_state_revision_kind": "legacy"
-    },
     "AI/BattleAI/HypotheticActivation.cpp::void HypotheticBattle::nextRound(HypotheticLifecycleTiming * timing)#1": {
       "deferral": "AI engineer owns extraction of the affected healing or spell utility projection before further substantive growth; preserve ordinary action legality, branch isolation, maximum starting count and native-versus-projected effects. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
@@ -19894,10 +19865,10 @@
     },
     "AI/BattleAI/RegenerationForecast.cpp::float projectedRegenerationValue( const Environment * environment, const std::shared_ptr<CBattleInfoCallback> & beforeCast, const std::shared_ptr<HypotheticBattle> & afterCast, const std::vector<battle::Units> & turnOrder, SpellID spell, DamageCache & damageCache, BattleSide ourSide, PlayerColor ourPlayer, float positiveEffectMultiplier, RegenerationBaselineReuse * reuse)#1": {
       "kind": "exception",
-      "lines": 120,
+      "lines": 119,
       "owner": "ai_engineer",
-      "rationale": "Only optional baseline constructor gains exact afterCast budget owner before materialization, preserving existing observation reuse and healing utility.",
-      "review": "IR-NH0921-COMPOSED4-CODEORG-20261117",
+      "rationale": "Siege rework slice D: the heal valuation call moves into the focused regenerationHealValue helper, which values the increment against the recovered stack so restored casualties count as creatures. Inherited deferrals remain binding. Exact 120 to 119 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
       "review_history": [
         {
           "kind": "review",
@@ -19909,9 +19880,9 @@
           "sha256": "bf387121b64df9b85d00c05e0b28241bec8c082e0b5c848456c538079b1ab732"
         }
       ],
-      "review_scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "2a8c4be2764e4989b70d21cf39a3d137151e5e6aa625db9f4ee6eea0021970a9",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "0ecdcf253196cbc81ba108c3c73b57c27025cc33bb82eb268b784af868e59212",
       "source_organization_review": {
         "debt_boundary": "Repeated actor transition/action/cleanup121-159 is separate from pre-activation heal observation, occurrence recording and marginal score computation.",
         "next_bounded_extraction": {
@@ -19934,7 +19905,8 @@
         "sha256": "6c313f69f2d946e29640c7deaaa3cdb888f9a90a7636a88f527e4ddf0bc77e00",
         "lines": 119,
         "review_status": "INDEPENDENTLY_REVIEWED_UNCHANGED_LEGACY_FREEZE_FUNCTIONAL_UNRUN"
-      }
+      },
+      "previous_review": "IR-NH0921-COMPOSED4-CODEORG-20261117"
     },
     "AI/BattleAI/SpellTargetsEvaluator.cpp": {
       "deferral": "AI engineer owns extraction of the affected spell or reach-hit projection stage before further substantive growth; preserve accepted spell/attack identity, branch isolation, legal target enumeration, source lease and live-versus-projected effect order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -22205,19 +22177,19 @@
       "kind": "exception",
       "lines": 1080,
       "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact 1289 to 1078-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced. Exact successor for Sylvan Tactics 5 (Ambush): one-line hooks, includes, the split ranged/melee targeting predicate, one plain unit-state field and its persistence/copy plumbing, or registrations only; the rules live in the focused NewHorizonsSylvanAmbush and SylvanAmbushState units, the client presentation in SylvanAmbushStatusPresentation and SylvanAmbushWaitButton. Existing extraction deferrals retained; 1078 to 1080 lines; no future growth credit.",
-      "review": "CLAUDE-SYLVAN-AMBUSH-20261123",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
+      "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
+      "rationale": "Siege rework slice D: the Regeneration tooltip text states the new rule and the revived-creature count at an unchanged line count. Exact 1080 to 1080 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "522096b77f731abee0c3f046bc8edc97e810b23c297524b513ae2c0aded5c730",
+      "sha256": "51131475c5f819f68520f1590c6112b83a387f29c0add4ae48c8bfa668cd3bcc",
       "legacy_freeze_predecessor_kind": "legacy",
       "deferral": "Before further status-snapshot growth, ui_developer moves the stack-info snapshot struct and its tooltip helpers into a focused header, lowering this file."
     },
     "client/battle/StackInfoBasicPanel.cpp": {
       "deferral": "Before further stack-card growth, ui_developer extracts the status-snapshot capture (currentStackInfoStatus) into a focused unit, lowering this file.",
       "kind": "exception",
-      "lines": 978,
+      "lines": 977,
       "next_bounded_extraction": {
         "acceptance": "Compare inspect/activation/dispel/expiry/control-change signatures and text; preserve three-slot temporary-status priority/overflow and later rendered refresh evidence. Existing full spell-row builder obligation remains.",
         "interface": "Synchronous admitted visible unit/link/rule/duration values return ordered owned link descriptions and equality signature; no callback/widget retained by the result.",
@@ -22238,9 +22210,9 @@
         ]
       },
       "owner": "ui_developer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "Faction Tent recolour, icon composition, variant-icon routing and the variant animation fallback; each change is a bounded call or data addition reviewed with the Tent series. This exact record grants no future growth allowance.",
-      "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
+      "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
+      "rationale": "Siege rework slice D: the Regeneration status projection reads one detached spendRegenerationMarks receipt (HP and revived creatures) instead of the wound-only projection. Exact 978 to 977 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
       "review_history": [
         {
           "kind": "review",
@@ -22253,7 +22225,7 @@
       ],
       "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "a1de2c05eade2d86e995dc249a1e71262f0d644ec4214309cbfbc2febd266d08",
+      "sha256": "70f6c39faba83669278b6d6bb200b964d86372da6745606f649d96d978da9c49",
       "urgent_next_statrow_extraction": {
         "acceptance": "Characterize general-only4(4), Galthran60Skeletons4(10), casualty-dependent physical Defense, Frenzy4(0), magical/general distinction and controlling-owner effects. Compare exact row/help outputs and later rendered sidebar inspect/activation/expiry/control-change updates; refresh clears old tooltips and redraws once from current snapshot. Lower both file/function bounds, measure destination, retain existing spell-status/SoulChain extraction obligations.",
         "interface": "Extract a small pure basic-stat value/help row formatter beside existing shared CreatureDefensePresentation. Inputs: already observed base/current Defense Values and existing visible attack/damage/health scalars; outputs: owned immutable text plus optional help. Window retains coordinates, widgets, statusTooltips and refresh cache/event ownership. No retained unit/hero/callback pointers or hidden-provider lookup.",
@@ -22269,14 +22241,14 @@
     "client/battle/StackInfoBasicPanel.cpp::newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus( const CStack * stack, const CPlayerBattleCallback * battleCallback, const newHorizonsBattleStatus::BattleLuckReadback & luckReadback)#1": {
       "deferral": "Before further stack-card growth, ui_developer extracts the status-snapshot capture (currentStackInfoStatus) into a focused unit, lowering this file.",
       "kind": "exception",
-      "lines": 83,
+      "lines": 82,
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
-      "rationale": "Captured faction readback moves to SylvanFactionStatusPresentation; current shared observed status and exact Wheel marker/icon/tooltip routes remain small. File shrinks1201to1178 while initializeData512 is separately bounded. Exact 81 to 81 physical lines/hash renewal only; all inherited extraction and characterization obligations remain binding. Exact successor for Sylvan Tactics 5 (Ambush): one-line hooks, includes, the split ranged/melee targeting predicate, one plain unit-state field and its persistence/copy plumbing, or registrations only; the rules live in the focused NewHorizonsSylvanAmbush and SylvanAmbushState units, the client presentation in SylvanAmbushStatusPresentation and SylvanAmbushWaitButton. Existing extraction deferrals retained; 81 to 83 lines; no future growth credit. Unit-state revision: CUnitState position, ghost, ghostPending and health are private; reads use the inline accessors getPosition, isGhost, isGhostPending and getHealth, writes the revision-bumping mutators setPosition, setGhost, setGhostPending, setHealth and editHealth()->. One-to-one mechanical rewrites, no behaviour change. Exact 83 to 83 lines; no future growth credit.",
-      "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
+      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
+      "rationale": "Siege rework slice D: the Regeneration status projection reads one detached spendRegenerationMarks receipt (HP and revived creatures) instead of the wound-only projection. Exact 83 to 82 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
       "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "6872847d60601f28a99403f8a510f4ba02de2649de40de47386419f558357706",
+      "sha256": "0f0c60d8ad921bb265acf94d117fcdfb8300ada7ae4cf064ce88f4655947fef6",
       "legacy_freeze_predecessor_kind": "exception"
     },
     "client/battle/StackInfoBasicPanel.cpp::void StackInfoBasicPanel::initializeData(const CStack * stack)#1": {
@@ -24775,17 +24747,17 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2455,
-      "sha256": "6a918d16b580c8ea454c0c5536a76a736d6094e3f90c8f75683bda54ab4ebe56",
+      "lines": 2456,
+      "sha256": "ca6f1bcddc54346286a88ab4a8d1a74ea703a3bfe64c1c004a26250e50a66659",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
-      "rationale": "2457 to 2455 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
-      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
+      "rationale": "Siege rework slice D: registers the new focused lib/battle/UnitRegeneration.cpp source. Exact 2455 to 2456 lines; no future growth credit.",
+      "previous_review": "IR-SIEGE-MACHINES-B1-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
         "kind": "exception",
@@ -25334,9 +25306,9 @@
       "deferral": "Engine engineer owns extraction of the affected casualty-ledger or side-state serialization stage before further substantive growth; preserve pre-write rejection, old-format zero defaults, exact health/cohort accounting, battle-form state and save/load roundtrips. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_a1_health_deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first.",
       "kind": "exception",
-      "lines": 2174,
+      "lines": 2116,
       "owner": "Engine engineer",
-      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
+      "previous_review": "IR-SIEGE-MACHINES-B1-20261208",
       "prior_a1_health_scope": {
         "kind": "legacy",
         "lines": 2432,
@@ -25345,11 +25317,11 @@
         "sha256": "b7d821eabfc5959a785751fcabe149c48a5a59888f652bbf4596c3d1ddda1c17"
       },
       "prior_group_d_review": "IR-ORDINARY-RANGED-1148-COMBINED-20261030",
-      "rationale": "2174 to 2174 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "eec4a5e278f618803672ea50346ec2444e810f64cb2ed1ae3bc05111ccb73540",
+      "rationale": "Siege rework slice D: bounded extraction. The Regeneration marking tail of damageInternal and the projected-heal, wound-recording and mark-consumption members move to the focused lib/battle/UnitRegeneration.cpp; damageInternal now passes the actual creature HP lost (casualties included) to one markRegenerationDamage call. Inherited deferrals remain binding. Exact 2174 to 2116 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "dc409d62e3bebb05189d08b9a4e8281ba15440a6b22a468e6547e27fdd4e93af",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-E8CD1819-20261116",
         "sha256": "7a3d7109d6fec1551ebcdeb941c88189cadac032fde24688156ec0610ac6c46c",
@@ -25378,7 +25350,7 @@
       "lines": 577,
       "owner": "Engine engineer",
       "prefix_predecessor_review": "IR-OWNED-COMPOSITION-V5-R2-EXACT-SOURCE-20261101",
-      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
+      "previous_review": "IR-SIEGE-MACHINES-B1-20261208",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 669,
@@ -25388,12 +25360,12 @@
       },
       "prior_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion.",
       "proposed_review": "IR-DAMAGE-PREFIX-PAIR-REUSE-R6-SOURCE-20261101",
-      "rationale": "577 to 577 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
+      "rationale": "Siege rework slice D: two Regeneration member declarations are replaced one-for-one (markRegenerationDamage, spendRegenerationMarks) and one comment is corrected; no new fields or serialized state. Exact 577 to 577 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
       "review_category": "component-interface-review",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "84568e5a77215d379d863c18119dbcee382cdfe2f33f56d2f9fc2821af194488",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "fd912056b312b0ac6a2f086401709efd9283373f5633790fbbd1d65b19d3df80",
       "inherited_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion. Before further detached-query interface or cache-field growth, extract its opaque derived cache/key storage behind the existing detached bonus-query owner; preserve count/source/form invalidation, independent acquire/assignment lifetime, native unchanged-count fast path and strict branch-isolation tests. Exact676-line bound only; no future growth allowance.",
       "leadership_modes_predecessor": {
         "kind": "exception",
@@ -28841,12 +28813,14 @@
     },
     "lib/spells/NewHorizonsMagic.cpp": {
       "lines": 1948,
-      "sha256": "fda5b1c3cb20b565196870448158ab0a97879183e3837facf218f11413674f5c",
+      "sha256": "b6701e3cf55c2e847c21d39cf4a203e42e7efdcb48cc0f6e07b2f0c509f2b367",
       "kind": "exception",
-      "review": "IR-INFERNO-BETA6-20261127",
-      "rationale": "Extracts area-center protection into the focused NewHorizonsAreaProtection component so Bloodfire can retain friendly recipients for zero damage and its buff while conventional center protection remains captured-rule aware.",
-      "previous_review": "CLAUDE-SPECIALTIES-20261120",
-      "deferral": "Gameplay engineer owns the next cohesive touched magic-policy stage extraction before expansion; preserve legacy area-center protection and current Havoc/Precise Casting semantics."
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
+      "rationale": "Siege rework slice D: regenerationHealAmount's parameter is renamed to the restorable-health limit; unchanged arithmetic and span. Exact 1948 to 1948 lines; no future growth credit.",
+      "previous_review": "IR-INFERNO-BETA6-20261127",
+      "deferral": "Gameplay engineer owns the next cohesive touched magic-policy stage extraction before expansion; preserve legacy area-center protection and current Havoc/Precise Casting semantics.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance."
     },
     "lib/spells/NewHorizonsMagic.cpp::newHorizonsMagic::void validateRules(const JsonNode & rules)#1": {
       "deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract captured spell-clause dispatch into a dedicated validator preserving accepted rows, validation errors and historical profile behavior. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Before further substantive expansion, engine/gameplay owner must extract the next touched coherent formula-family, typed validation or presentation/registry group with a narrow interface and exact unchanged state/packet/RNG ordering. This approval permits only the exact deletion/signature/text migration; no future growth credit.",
@@ -30087,19 +30061,6 @@
       "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
       "deferral": "Before another activation dispatch policy, extract the touched after-activation transition into a typed helper; preserve activation identity, once-only completion and packet order. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\n\nEngine engineer: before further affected activation growth extract the next coherent ordered stage in its existing focused activation owner; preserve lifecycle/serial/resource invariants and exact state, packet/RNG, pending readiness, continuation and human/AI control tests. Existing narrower obligations remain binding.\n\nBefore another activation dispatch policy, extract the touched after-activation transition into a typed helper; preserve activation identity, once-only completion and packet order. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required."
     },
-    "server/battles/BattleActivationEffects.cpp::battleActivationEffects::void applyExistingRecovery(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack, const CGHeroInstance * hero, std::shared_ptr<battle::CUnitState> & state)#1": {
-      "deferral": "Before further recovery variants, extract one existing recovery family into a focused deterministic transition helper; retain actual HP provenance, expiry and accepted lifecycle order. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
-      "inherited_deferral": "Owner gameplay_engineer with engine_engineer: if recovery grows, extract focused capacity/regeneration subowners preserving exact effect/state/health and Poison order; native ordinary/deferred/extra/forced activation and save characterization required. No future growth allowance.",
-      "kind": "exception",
-      "lines": 88,
-      "owner": "gameplay_engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact 88 to 88 physical lines: Retired spell-clock gates are removed/current recovery routing changes at unchanged span. This proposed exception covers only the recorded hash/span, not future growth. Unit-state revision: CUnitState position, ghost, ghostPending and health are private; reads use the inline accessors getPosition, isGhost, isGhostPending and getHealth, writes the revision-bumping mutators setPosition, setGhost, setGhostPending, setHealth and editHealth()->. One-to-one mechanical rewrites, no behaviour change. Exact 88 to 88 lines; no future growth credit.",
-      "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "ce07313bf08593284334fe9180321eb7cd8bf280debcb7fbbcc90202a27c07b7"
-    },
     "server/battles/BattleAttackCasting.cpp::void BattleActionProcessor::attackCasting(const CBattleInfoCallback & battle, bool ranged, BonusType attackMode, const battle::Unit * attacker, const CStack * defender, SpellID onlySpell, bool specialtyStrike)#1": {
       "deferral": "Extract proc-chance admission before expanding attackCasting, using explicit attack mode/spell/hostility inputs. Preserve spell-set ordering, one native RNG path per attempt, target-death early return, original battle identity and post-cast source/target reacquisition.",
       "kind": "exception",
@@ -31298,14 +31259,14 @@
     "lib/battle/CUnitState.cpp::battle::void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypassTemporaryHitPoints, DamageProvenance provenance, int64_t * postShieldBeforeCasualties, const DamageContext * context)#1": {
       "deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first. Engine engineer: before further affected serializer growth, extract CHealth JSON/cohort preflight into CHealthSerialization with its existing public entry points and field order. Separately extract the contiguous original/effective battle-form health envelope into serializeBattleFormHealth at the same position and with unchanged onBattleFormChanged timing, reducing serializeJson178 below150. Compare exact bytes/JSON, owner contexts, cohort/form/temporary/remains/regeneration transitions, before-reset rejection and no-throw snapshot restoration.",
       "kind": "exception",
-      "lines": 146,
+      "lines": 118,
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "144 to 146 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "13684b796f5fa5c41ba934060ced87466b75b4634476ec82814bb35d89f41340",
+      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Siege rework slice D: the Regeneration wound-marking tail moves to CUnitState::markRegenerationDamage in lib/battle/UnitRegeneration.cpp; the body records the actual creature HP lost in the existing health branch and routes it with one call. Native health/form order, shields, clone/phantom and dead-unit clearing are unchanged. Inherited deferrals remain binding. Exact 146 to 118 lines; no future growth credit.",
+      "review": "PROPOSED-CLAUDE-SIEGE-D-REGENERATION-20261208",
+      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
+      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
+      "sha256": "79954f101dd2452b378b497a3164ae8781be9ac69574958ed40f66e9f7100b6a",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 144,

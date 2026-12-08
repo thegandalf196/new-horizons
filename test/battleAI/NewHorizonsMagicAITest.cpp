@@ -3582,6 +3582,67 @@ TEST_F(NewHorizonsMagicAITest, RegenerationForecastConsumesMarksOnceAndSkipsDeni
 		<< "projected activation processing must not mutate authoritative battle state";
 }
 
+TEST_F(NewHorizonsMagicAITest, RegenerationForecastRestoresCasualtiesLikeTheServer)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	// Only an original army stack regains casualties; stacks added in combat
+	// occupy the summoned slot and heal wounds only.
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 10));
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+
+	CStack * stack = nullptr;
+	for(const auto & deployed : battle()->stacks)
+		if(deployed->unitSide() == BattleSide::ATTACKER && deployed->unitSlot() == SlotID(0))
+			stack = deployed.get();
+	ASSERT_NE(stack, nullptr);
+	BattleUnitsChanged remove;
+	remove.battleID = BattleID(0);
+	for(const auto * unit : battle()->battleGetAllUnits(false))
+		if(unit->unitId() != stack->unitId())
+			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+	gameHandler->sendAndApply(remove);
+	ASSERT_EQ(stack->getCount(), 10);
+	const int64_t maximumHealth = stack->getMaxHealth();
+	ASSERT_GE(maximumHealth, 5);
+
+	const SpellID regeneration(SpellID::decode(std::string(newHorizonsMagic::NATURE_REGENERATION_SPELL)));
+	Bonus marker(BonusDuration::N_TURNS, BonusType::HP_REGENERATION,
+		BonusSource::SPELL_EFFECT, 0, BonusSourceID(regeneration));
+	marker.turnsRemain = 3;
+	stack->addNewBonus(std::make_shared<Bonus>(marker));
+	auto state = stack->acquireState();
+	state->regenerationRateMillionths = 500'000;
+	int64_t damage = 3 * maximumHealth + 4;
+	state->damage(damage);
+	ASSERT_EQ(state->regenerationPendingMicroHealth, damage * 500'000)
+		<< "the shared marking rule counts HP lost with the three casualties";
+	BattleUnitsChanged injury;
+	injury.battleID = BattleID(0);
+	injury.changedStacks.emplace_back(stack->unitId(), UnitChanges::EOperation::UPDATE);
+	injury.changedStacks.back().data = state->save();
+	injury.changedStacks.back().healthDelta = -damage;
+	gameHandler->sendAndApply(injury);
+	ASSERT_EQ(stack->getCount(), 7);
+
+	auto environment = std::make_shared<MagicEnvironment>(gameState());
+	auto callback = std::make_shared<MagicCallback>();
+	callback->onBattleStarted(battle());
+	auto forecast = std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
+	auto forecastStack = forecast->getForUpdate(stack->unitId());
+	const int64_t pool = damage / 2;
+	ASSERT_EQ(forecastStack->regenerationProjectedHeal(), pool);
+	const auto initialForecastHealth = forecastStack->getAvailableHealth();
+
+	forecast->nextTurn(stack->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_EQ(forecastStack->getAvailableHealth(), initialForecastHealth + pool);
+	EXPECT_EQ(forecastStack->getCount(), static_cast<int32_t>(
+		(initialForecastHealth + pool + maximumHealth - 1) / maximumHealth));
+	EXPECT_GT(forecastStack->getCount(), 7) << "the forecast restores casualties after the wound";
+	EXPECT_EQ(forecastStack->regenerationPendingMicroHealth, 0);
+	EXPECT_EQ(stack->getCount(), 7) << "projected activation must not mutate the authoritative stack";
+}
+
 TEST_F(NewHorizonsMagicAITest, TemporalFieldAIRespectsConsumedBudget)
 {
 	useCommands = false;

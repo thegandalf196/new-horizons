@@ -148,6 +148,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   battle ends. The Enchanted Quiver's Luck, the old Wagon output bonus, the
   Capacitor's Mana refund, the Reliquary's restoration, the Drum's round-one
   Initiative and the Prism's damage reduction are removed.
+- **Regeneration** and **Mass Regeneration** now bring back fallen creatures.
+  While the spell lasts, the stack marks its share of all the health it loses,
+  including the health of creatures that die. At its next activation the
+  marked health heals wounds first and then permanently restores fallen
+  creatures, up to the stack's size at the start of combat. Summoned stacks
+  still only heal wounds, and a stack that is wiped out keeps nothing. The
+  spell's status tooltip shows how many creatures the next activation revives,
+  and the combat log reports them.
 
 ## 0.94.0-beta.18
 

@@ -360,8 +360,8 @@ DLL_LINKAGE int32_t regenerationRateMillionthsBasisPoints(int32_t spellPower, in
 /// Adds an original-cast specialty only to the SP-derived rate numerator, before its final floor.
 DLL_LINKAGE int32_t regenerationRateMillionthsBasisPointsWithSpecialty(int32_t spellPower, int coefficientBasisPoints,
 	bool herbalist, int empowerSpellBonusPercent, int specialtyPercent);
-/// Resolve fixed-point Regeneration marks into healable surviving creature wounds.
-DLL_LINKAGE int64_t regenerationHealAmount(int64_t pendingMicroHealth, int64_t survivingWounds);
+/// Resolve fixed-point Regeneration marks into restorable health: wounds plus eligible casualties.
+DLL_LINKAGE int64_t regenerationHealAmount(int64_t pendingMicroHealth, int64_t restorableHealth);
 /// True only when the saved New Horizons row explicitly opts Cure into its
 /// single-target, selected-physical-affliction behavior. Missing settings keep
 /// older snapshots on the original Cure mechanics.

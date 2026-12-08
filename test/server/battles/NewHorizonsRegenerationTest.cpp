@@ -84,7 +84,7 @@ protected:
 	}
 
 	void prepare(const int spellPower = 40, const int natureRank = MasteryLevel::BASIC,
-		const bool herbalist = false)
+		const bool herbalist = false, const bool armyTarget = false)
 	{
 		startGame();
 		if(verdish)
@@ -106,21 +106,32 @@ protected:
 		attackerSideHero->addSpellToSpellbook(regenerationSpell());
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
+		// Stacks added during combat occupy the summoned slot, and Cure's rules
+		// let a temporary stack heal only wounds. Casualty restoration needs an
+		// original army stack, so that target is deployed from slot 0.
+		if(armyTarget)
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:pikeman"), 100));
 		startBattle();
-		removeDeployedUnits();
-		target = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
+		const CStack * kept = nullptr;
+		for(const auto & stack : battle()->stacks)
+			if(armyTarget && stack->unitSide() == BattleSide::ATTACKER && stack->unitSlot() == SlotID(0))
+				kept = stack.get();
+		removeDeployedUnits(kept);
+		target = kept ? battle()->getStack(kept->unitId())
+			: addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
 		enemy = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(rightHex), 1);
 		ASSERT_NE(target, nullptr);
 		ASSERT_NE(enemy, nullptr);
 		beginCombat();
 	}
 
-	void removeDeployedUnits()
+	void removeDeployedUnits(const CStack * kept = nullptr)
 	{
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
-			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+			if(!kept || unit->unitId() != kept->unitId())
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
 	}
 
@@ -251,30 +262,42 @@ TEST_F(NewHorizonsRegenerationBattleTest, RecastRetainsMarksAndNextActivationHea
 	}));
 }
 
-TEST_F(NewHorizonsRegenerationBattleTest, CasualtiesAreNotMarkedOrResurrected)
+TEST_F(NewHorizonsRegenerationBattleTest, KillAndWoundInOneHitMarksBothAndRestoresWoundsThenCasualties)
 {
-	prepare();
+	prepare(200, MasteryLevel::BASIC, false, true);
 	ASSERT_TRUE(castRegeneration(target));
+	ASSERT_EQ(target->regenerationRateMillionths, newHorizonsMagic::REGENERATION_MAX_RATE_MILLIONTHS);
 	const int32_t initialCount = target->getCount();
 	const int64_t maximumHealth = target->getMaxHealth();
-	injure(target, maximumHealth + 2);
-	ASSERT_EQ(target->getCount(), initialCount - 1);
-	ASSERT_EQ(target->getFirstHPleft(), maximumHealth - 2);
-	EXPECT_EQ(target->regenerationPendingMicroHealth, INT64_C(638000));
-	EXPECT_EQ(target->regenerationProjectedHeal(), 0);
+	ASSERT_GE(maximumHealth, 5);
 
-	injure(target, 1);
-	injure(target, 1);
-	EXPECT_EQ(target->regenerationPendingMicroHealth, INT64_C(1276000));
-	EXPECT_EQ(target->regenerationProjectedHeal(), 1);
+	// One hit kills three creatures and wounds the new top survivor by 4 HP.
+	const int64_t lost = 3 * maximumHealth + 4;
+	injure(target, lost);
+	ASSERT_EQ(target->getCount(), initialCount - 3);
+	ASSERT_EQ(target->getFirstHPleft(), maximumHealth - 4);
+	EXPECT_EQ(target->regenerationPendingMicroHealth, lost * newHorizonsMagic::REGENERATION_MAX_RATE_MILLIONTHS)
+		<< "HP lost with casualties is marked as well as the survivor's wound";
+	const int64_t pool = lost / 2;
+	EXPECT_EQ(target->regenerationProjectedHeal(), pool);
+
+	const int64_t availableBefore = target->getAvailableHealth();
 	ASSERT_TRUE(advanceUntilNextActivation(target));
-	EXPECT_EQ(target->getCount(), initialCount - 1);
+	EXPECT_EQ(target->getAvailableHealth(), availableBefore + pool);
+	EXPECT_EQ(target->getCount(), static_cast<int32_t>((availableBefore + pool + maximumHealth - 1) / maximumHealth));
+	EXPECT_GT(target->getCount(), initialCount - 3) << "the pool left after the wound restores casualties";
+	EXPECT_EQ(target->getHealth().getResurrected(), 0) << "restored casualties are permanent";
 	EXPECT_EQ(target->regenerationPendingMicroHealth, 0);
+	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
+	{
+		return line.find("Regeneration restores") != std::string::npos
+			&& line.find("Creatures restored: ") != std::string::npos;
+	}));
 }
 
-TEST_F(NewHorizonsRegenerationBattleTest, DiscardsMarksWhenMarkedTopCreatureDiesAfterEffectExpires)
+TEST_F(NewHorizonsRegenerationBattleTest, MarksSurviveTheMarkedCreaturesDeathAfterTheEffectExpires)
 {
-	prepare();
+	prepare(40, MasteryLevel::BASIC, false, true);
 	ASSERT_TRUE(castRegeneration(target));
 	const int32_t initialCount = target->getCount();
 	const int64_t maximumHealth = target->getMaxHealth();
@@ -283,7 +306,8 @@ TEST_F(NewHorizonsRegenerationBattleTest, DiscardsMarksWhenMarkedTopCreatureDies
 	// Mark the old top creature's wounds, then let the effect expire before a
 	// later hit kills it and spills one point of damage onto the next creature.
 	injure(target, maximumHealth - 2);
-	ASSERT_GT(target->regenerationPendingMicroHealth, 0);
+	const int64_t pending = target->regenerationPendingMicroHealth;
+	ASSERT_EQ(pending, (maximumHealth - 2) * 319'000);
 	const auto markerSelector = Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(regenerationSpell())).And(Selector::type()(BonusType::HP_REGENERATION));
 	target->removeBonusesRecursive(markerSelector);
@@ -292,15 +316,113 @@ TEST_F(NewHorizonsRegenerationBattleTest, DiscardsMarksWhenMarkedTopCreatureDies
 	injure(target, 3);
 	ASSERT_EQ(target->getCount(), initialCount - 1);
 	EXPECT_EQ(target->getFirstHPleft(), maximumHealth - 1);
-	EXPECT_EQ(target->regenerationPendingMicroHealth, 0)
-		<< "marks on the dead top creature must not transfer to the next survivor";
-	EXPECT_EQ(target->regenerationProjectedHeal(), 0);
+	EXPECT_EQ(target->regenerationPendingMicroHealth, pending)
+		<< "the unmarked hit adds nothing, and the death keeps the marks it already earned";
+	const int64_t pool = pending / newHorizonsMagic::REGENERATION_MARK_SCALE;
+	EXPECT_EQ(target->regenerationProjectedHeal(), pool);
 
 	const int64_t survivingHealth = target->getAvailableHealth();
 	ASSERT_TRUE(advanceUntilNextActivation(target));
-	EXPECT_EQ(target->getAvailableHealth(), survivingHealth);
-	EXPECT_EQ(target->getCount(), initialCount - 1)
-		<< "Regeneration must not resurrect the casualty or heal unmarked survivor damage";
+	EXPECT_EQ(target->getAvailableHealth(), survivingHealth + pool);
+	EXPECT_EQ(target->getCount(), static_cast<int32_t>((survivingHealth + pool + maximumHealth - 1) / maximumHealth));
+	EXPECT_EQ(target->regenerationPendingMicroHealth, 0);
+}
+
+TEST_F(NewHorizonsRegenerationBattleTest, BattleStartCountCapsCasualtyRestoration)
+{
+	prepare(200, MasteryLevel::BASIC, false, true);
+	ASSERT_TRUE(castRegeneration(target));
+	const int32_t initialCount = target->getCount();
+	ASSERT_EQ(initialCount, target->unitBaseAmount());
+	const int64_t maximumHealth = target->getMaxHealth();
+	injure(target, 3 * maximumHealth);
+	ASSERT_EQ(target->getCount(), initialCount - 3);
+	ASSERT_EQ(target->regenerationPendingMicroHealth,
+		3 * maximumHealth * newHorizonsMagic::REGENERATION_MAX_RATE_MILLIONTHS);
+
+	// Another source restores two of the three casualties first.
+	auto state = target->acquireState();
+	int64_t restored = 2 * maximumHealth;
+	ASSERT_EQ(state->heal(restored, EHealLevel::RESURRECT, EHealPower::PERMANENT).resurrectedCount, 2);
+	applyState(target, state, restored);
+	ASSERT_EQ(target->getCount(), initialCount - 1);
+	EXPECT_EQ(target->regenerationProjectedHeal(), maximumHealth)
+		<< "the pool of 1.5 creatures restores only the one remaining casualty";
+
+	ASSERT_TRUE(advanceUntilNextActivation(target));
+	EXPECT_EQ(target->getCount(), initialCount);
+	EXPECT_EQ(target->getAvailableHealth(), initialCount * maximumHealth);
+	EXPECT_EQ(target->regenerationPendingMicroHealth, 0)
+		<< "health beyond the battle-start count is lost, not carried over";
+}
+
+TEST_F(NewHorizonsRegenerationBattleTest, SummonedStacksOnlyHealWounds)
+{
+	prepare(200);
+	ASSERT_TRUE(castRegeneration(target));
+	ASSERT_TRUE(target->isSummoned()) << "a stack added during combat is a temporary (summoned-slot) ally";
+	const int32_t initialCount = target->getCount();
+	const int64_t maximumHealth = target->getMaxHealth();
+	ASSERT_GE(maximumHealth, 4);
+
+	injure(target, 2 * maximumHealth + 3);
+	ASSERT_EQ(target->getCount(), initialCount - 2);
+	ASSERT_GT(target->regenerationPendingMicroHealth / newHorizonsMagic::REGENERATION_MARK_SCALE, 3);
+	EXPECT_EQ(target->regenerationProjectedHeal(), 3)
+		<< "Cure's rule: a temporary stack recovers wounds but never gains survivors";
+
+	const int64_t availableBefore = target->getAvailableHealth();
+	ASSERT_TRUE(advanceUntilNextActivation(target));
+	EXPECT_EQ(target->getAvailableHealth(), availableBefore + 3);
+	EXPECT_EQ(target->getCount(), initialCount - 2);
+	EXPECT_EQ(target->regenerationPendingMicroHealth, 0);
+}
+
+TEST_F(NewHorizonsRegenerationBattleTest, OneBattleCreaturesStayTemporary)
+{
+	prepare(200, MasteryLevel::BASIC, false, true);
+	const int32_t initialCount = target->getCount();
+	const int64_t maximumHealth = target->getMaxHealth();
+	ASSERT_GE(maximumHealth, 3);
+	injure(target, 5 * maximumHealth);
+	auto state = target->acquireState();
+	int64_t raised = 3 * maximumHealth;
+	ASSERT_EQ(state->heal(raised, EHealLevel::RESURRECT, EHealPower::ONE_BATTLE).resurrectedCount, 3);
+	applyState(target, state, raised);
+	ASSERT_EQ(target->getCount(), initialCount - 2);
+	ASSERT_EQ(target->getHealth().getResurrected(), 3);
+
+	ASSERT_TRUE(castRegeneration(target));
+	// One-battle creatures fall first: one of the three dies, the next is wounded.
+	injure(target, maximumHealth + 2);
+	ASSERT_EQ(target->getCount(), initialCount - 3);
+	ASSERT_EQ(target->getHealth().getResurrected(), 2);
+	const int64_t pool = target->regenerationProjectedHeal();
+	ASSERT_GT(pool, 2);
+
+	const int64_t availableBefore = target->getAvailableHealth();
+	ASSERT_TRUE(advanceUntilNextActivation(target));
+	EXPECT_EQ(target->getAvailableHealth(), availableBefore + pool);
+	EXPECT_EQ(target->getHealth().getResurrected(), 2)
+		<< "permanent restoration neither converts nor adds one-battle creatures";
+	EXPECT_EQ(target->regenerationPendingMicroHealth, 0);
+}
+
+TEST_F(NewHorizonsRegenerationBattleTest, DestroyedStackKeepsNothingAndOverkillMarksNothing)
+{
+	prepare(200, MasteryLevel::BASIC, false, true);
+	auto * survivor = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 8), 1);
+	ASSERT_NE(survivor, nullptr);
+	ASSERT_TRUE(castRegeneration(target));
+	injure(target, target->getMaxHealth() + 1);
+	ASSERT_GT(target->regenerationPendingMicroHealth, 0);
+
+	injure(target, target->getAvailableHealth() + 1000);
+	EXPECT_FALSE(target->alive());
+	EXPECT_EQ(target->regenerationPendingMicroHealth, 0)
+		<< "a fully destroyed stack keeps no marks, and damage beyond its HP adds none";
+	EXPECT_EQ(target->regenerationRateMillionths, 0);
+	EXPECT_EQ(target->regenerationProjectedHeal(), 0);
 }
 
 TEST_F(NewHorizonsRegenerationBattleTest, RejectsEnemyAndUndeadStacks)

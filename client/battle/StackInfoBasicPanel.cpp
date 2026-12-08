@@ -411,10 +411,9 @@ newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus(
 
 			const auto remainingRounds = spellBonuses->empty()
 				? 0 : std::max<int>(0, spellBonuses->front()->turnsRemain);
-			result.regeneration = {
-				stack->regenerationRateMillionths,
-				stack->regenerationProjectedHeal(),
-				remainingRounds};
+			const auto projected = stack->acquireState()->spendRegenerationMarks();
+			result.regeneration = {stack->regenerationRateMillionths, projected.healedHealthPoints,
+				remainingRounds, projected.resurrectedCount};
 			break;
 		}
 	}

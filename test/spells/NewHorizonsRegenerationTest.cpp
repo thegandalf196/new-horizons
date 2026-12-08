@@ -78,7 +78,7 @@ TEST(NewHorizonsRegenerationTest, HerbalistAddsTenPointsBeforeTheFiftyPercentCap
 	EXPECT_EQ(regenerationRateMillionths(100, 145, true), REGENERATION_MAX_RATE_MILLIONTHS);
 }
 
-TEST(NewHorizonsRegenerationTest, FixedPointMarksAccumulateAndHealingIsClampedToSurvivingWounds)
+TEST(NewHorizonsRegenerationTest, FixedPointMarksAccumulateAndHealingIsClampedToRestorableHealth)
 {
 	const int64_t oneFractionalHit = regenerationRateMillionths(100, 100, false);
 	EXPECT_EQ(oneFractionalHit, 400'000);

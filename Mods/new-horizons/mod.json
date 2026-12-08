@@ -15001,7 +15001,7 @@
 		"new-horizons.spellbook.effect.plague": "Captured tick damage %s",
 		"new-horizons.spellbook.effect.plague.short": "%s dmg/tick",
 		"new-horizons.spellbook.plagueSnapshot": "Initial raw Plague tick snapshot before recipient effects or a random proc. Later ticks and child infections reuse this captured value; Empower is not added to this authored snapshot.",
-		"new-horizons.spellbook.regenerationRecovery": "This share of damage suffered by surviving creatures can be recovered at the start of their next activation, limited to wounds; casualties are not restored.",
+		"new-horizons.spellbook.regenerationRecovery": "This share of the creature health the stack loses, casualties included, is restored at the start of its next activation: wounds first, then fallen creatures.",
 		"new-horizons.spellbook.effect.patches": "Places %s patches",
 		"new-horizons.spellbook.effect.patches.short": "%s patches",
 		"new-horizons.spellbook.minePlacement": "Shown damage is per mine before recipient defenses or a random proc. Placement can be limited by legal empty ground hexes.",

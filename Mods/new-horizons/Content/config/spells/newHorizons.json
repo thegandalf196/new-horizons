@@ -2178,7 +2178,7 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2198,7 +2198,7 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2218,7 +2218,7 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
@@ -2238,7 +2238,7 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the stack's next activation; casualties cannot be restored.",
+				"description" : "For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health the stack loses, including health lost with casualties, as Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {

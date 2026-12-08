@@ -252,14 +252,10 @@ void HypotheticBattle::applyProjectedActivationStartEffects(uint32_t unitId,
 	newHorizonsCombatSkills::applyVeteran(unit.get(), veteranHero);
 
 	// Match the authoritative BattleFlowProcessor activation-start order:
-	// Regeneration consumes only marks already recorded for this survivor,
-	// before poison or any other start-of-activation damage can occur.
+	// Regeneration spends the marks already recorded for this stack (wounds,
+	// then eligible casualties) before poison or other activation damage.
 	if(unit->alive() && unit->regenerationPendingMicroHealth > 0)
-	{
-		auto healing = unit->consumeRegenerationMarks();
-		if(healing > 0)
-			unit->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT);
-	}
+		unit->spendRegenerationMarks();
 	const auto hydrasVitalityMarker = newHorizonsMagic::hydrasVitalitySource(getMagicRules())
 		.And(Selector::type()(BonusType::HP_REGENERATION));
 	if(unit->alive() && unit->getCapacityHealthReferenceMax() > 0

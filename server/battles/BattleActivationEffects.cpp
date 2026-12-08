@@ -25,6 +25,42 @@ namespace battleActivationEffects
 {
 namespace
 {
+/// Spend Regeneration marks at activation start: wounds, then eligible casualties.
+void applyRegeneration(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack,
+	std::shared_ptr<battle::CUnitState> & state)
+{
+	if(!creatureStack->alive() || !state || state->regenerationPendingMicroHealth <= 0)
+		return;
+	const auto restored = state->spendRegenerationMarks();
+	const int64_t healing = restored.healedHealthPoints;
+
+	UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
+	update.data = state->save();
+	update.healthDelta = healing;
+	BattleUnitsChanged changed;
+	changed.battleID = battle.getBattle()->getBattleID();
+	changed.changedStacks.push_back(std::move(update));
+	gameHandler->sendAndApply(changed);
+
+	if(healing > 0)
+	{
+		BattleLogMessage message;
+		message.battleID = battle.getBattle()->getBattleID();
+		MetaString line;
+		line.appendRawString("Regeneration restores %s ");
+		creatureStack->addNameReplacement(line, creatureStack->getCount());
+		line.appendNumber(healing);
+		line.appendRawString(" Health.");
+		if(restored.resurrectedCount > 0)
+		{
+			line.appendRawString(" Creatures restored: ");
+			line.appendNumber(restored.resurrectedCount);
+			line.appendRawString(".");
+		}
+		message.lines.push_back(std::move(line));
+		gameHandler->sendAndApply(message);
+	}
+}
 void applyExistingRecovery(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const CStack * creatureStack,
 	const CGHeroInstance * hero, std::shared_ptr<battle::CUnitState> & state)
 {
@@ -56,34 +92,7 @@ void applyExistingRecovery(CGameHandler * gameHandler, const CBattleInfoCallback
 			}
 		}
 	}
-	if(creatureStack->alive() && state
-		&& state->regenerationPendingMicroHealth > 0)
-	{
-		int64_t healing = state->consumeRegenerationMarks();
-		if(healing > 0)
-			healing = state->heal(healing, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints;
-
-		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
-		update.data = state->save();
-		update.healthDelta = healing;
-		BattleUnitsChanged changed;
-		changed.battleID = battle.getBattle()->getBattleID();
-		changed.changedStacks.push_back(std::move(update));
-		gameHandler->sendAndApply(changed);
-
-		if(healing > 0)
-		{
-			BattleLogMessage message;
-			message.battleID = battle.getBattle()->getBattleID();
-			MetaString line;
-			line.appendRawString("Regeneration restores %s ");
-			creatureStack->addNameReplacement(line, creatureStack->getCount());
-			line.appendNumber(healing);
-			line.appendRawString(" Health.");
-			message.lines.push_back(std::move(line));
-			gameHandler->sendAndApply(message);
-		}
-	}
+	applyRegeneration(gameHandler, battle, creatureStack, state);
 	const auto hydrasVitalityMarker = newHorizonsMagic::hydrasVitalitySource(battle.getBattle()->getMagicRules())
 		.And(Selector::type()(BonusType::HP_REGENERATION));
 	if(creatureStack->alive() && state

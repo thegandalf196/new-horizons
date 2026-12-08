@@ -728,10 +728,10 @@ inline std::string regenerationTooltip(std::string_view spellDescription, const 
 	result += "\n\nCurrent regeneration rate: ";
 	result += formatBasisPoints((static_cast<int64_t>(status.rateMillionths) + 50) / 100);
 	result += " of eligible damage suffered while the effect is active.";
-	result += "\nCurrently healable marked wounds at the next activation: ";
-	result += std::to_string(status.healablePendingHealth);
-	result += " HP.";
-	result += "\nRegeneration restores wounds among surviving creatures; it does not revive casualties.";
+	result += "\nMarked health restored at the next activation: " + std::to_string(status.healablePendingHealth) + " HP";
+	if(status.restoredCreatures > 0)
+		result += ", reviving " + std::to_string(status.restoredCreatures) + (status.restoredCreatures == 1 ? " creature" : " creatures");
+	result += ".\nRegeneration heals wounds first, then permanently revives fallen creatures with the rest, up to the stack's size at the start of combat.";
 	if(status.remainingRounds > 0)
 		result += "\nRemaining: " + roundsRemaining(status.remainingRounds) + ".";
 	return result;

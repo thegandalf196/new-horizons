@@ -22,6 +22,20 @@ int regenerationEffectRounds(const battle::Unit * unit, SpellID spell)
 	return std::max(0, result);
 }
 
+namespace
+{
+/// Value additional Regeneration healing as damage undone from the recovered
+/// stack, so restored casualties count as creatures instead of capped wound HP.
+float regenerationHealValue(const battle::CUnitState & unit, int64_t additionalHeal,
+	DamageCache & damageCache, const std::shared_ptr<HypotheticBattle> & forecast)
+{
+	const auto recovered = unit.acquireState();
+	recovered->spendRegenerationMarks();
+	return AttackPossibility::calculateDamageReduce(
+		nullptr, recovered.get(), static_cast<uint64_t>(additionalHeal), damageCache, forecast);
+}
+}
+
 std::set<uint32_t> improvedRegenerationTargets(
 	const HypotheticBattle & projectedBattle,
 	const CBattleInfoCallback & originalBattle,
@@ -113,8 +127,7 @@ float projectedRegenerationValue(
 				const auto additionalHeal = std::max<int64_t>(0, projectedHeal - baselineHeal);
 				if(additionalHeal > 0)
 				{
-					const auto healedValue = AttackPossibility::calculateDamageReduce(
-						nullptr, unit, static_cast<uint64_t>(additionalHeal), forecastDamage, forecast);
+					const auto healedValue = regenerationHealValue(*unitState, additionalHeal, forecastDamage, forecast);
 					score += healedValue * positiveEffectMultiplier;
 				}
 			}

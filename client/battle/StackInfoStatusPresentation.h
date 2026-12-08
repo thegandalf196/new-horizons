@@ -73,6 +73,7 @@ struct RegenerationStatus
 	int32_t rateMillionths = 0;
 	int64_t healablePendingHealth = 0;
 	int32_t remainingRounds = 0;
+	int32_t restoredCreatures = 0;
 
 	bool active() const
 	{
