@@ -166,7 +166,8 @@ TEST(NewHorizonsCapabilityRules, EveryLoadedUpgradePreservesRequirementUsageAndP
 			++edges;
 		}
 	}
-	EXPECT_EQ(edges, 64u);
+	// 65 since the Faerie extends the existing Pixie line (Sprite -> Faerie) and inherits its requirement.
+	EXPECT_EQ(edges, 65u);
 }
 
 TEST(NewHorizonsCapabilityRules, MummyUpgradeUsesCurrentRequirementsWithoutReinterpretingHistoricalRules)

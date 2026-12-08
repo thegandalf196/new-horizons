@@ -256,6 +256,7 @@ TEST_F(NewHorizonsConfluxGrowthTest, GardenKeepsPixieAndSpriteInOneStockRowAcros
 {
 	const auto pixie = creature("core:pixie");
 	const auto sprite = creature("core:sprite");
+	const auto faerie = creature("new-horizons:faerie");
 	const auto firebird = creature("core:firebird");
 	const auto spriteDwelling = BuildingID::getDwellingFromLevel(0, 1);
 	startConfluxMap();
@@ -263,10 +264,13 @@ TEST_F(NewHorizonsConfluxGrowthTest, GardenKeepsPixieAndSpriteInOneStockRowAcros
 	ASSERT_NE(town, nullptr);
 	ASSERT_EQ(town->getTown()->creatures.size(), 7u);
 	ASSERT_EQ(town->creatures.size(), 7u);
-	EXPECT_EQ(town->getTown()->creatures.at(0), (std::vector<CreatureID>{pixie, sprite}));
+	// Pixie, Sprite and the Faerie Garden's Faerie share the one tier-one row.
+	EXPECT_EQ(town->getTown()->creatures.at(0), (std::vector<CreatureID>{pixie, sprite, faerie}));
 	EXPECT_EQ(town->getTown()->creatures.at(6).front(), firebird);
 	ASSERT_NE(pixie.toCreature(), nullptr);
 	EXPECT_TRUE(vstd::contains(pixie.toCreature()->upgrades, sprite));
+	ASSERT_NE(sprite.toCreature(), nullptr);
+	EXPECT_TRUE(vstd::contains(sprite.toCreature()->upgrades, faerie));
 	EXPECT_EQ(gameState()->getCreatureBaseGrowth(pixie), 14);
 	EXPECT_EQ(gameState()->getCreatureBaseGrowth(sprite), 14);
 
@@ -292,13 +296,12 @@ TEST_F(NewHorizonsConfluxGrowthTest, GardenKeepsPixieAndSpriteInOneStockRowAcros
 	EXPECT_EQ(gameState()->canBuildStructure(town, spriteDwelling), EBuildingState::PREREQUIRES);
 	EXPECT_TRUE(town->creatures.at(0).second.empty());
 
-	// Build the ordinary Pixie dwelling and Garden through the authoritative
-	// handler, then recruit a Pixie before upgrading the same stock row.
-	const std::array<BuildingID, 4> prerequisiteAndDwellings = {
+	// Build the ordinary Pixie dwelling through the authoritative handler, then
+	// recruit a Pixie before upgrading the same stock row.
+	const std::array<BuildingID, 3> prerequisiteAndDwellings = {
 		BuildingID::FORT,
 		BuildingID::MAGES_GUILD_1,
-		pixieDwelling,
-		BuildingID::HORDE_1
+		pixieDwelling
 	};
 	for(const auto building : prerequisiteAndDwellings)
 	{
@@ -307,6 +310,12 @@ TEST_F(NewHorizonsConfluxGrowthTest, GardenKeepsPixieAndSpriteInOneStockRowAcros
 		ASSERT_TRUE(gameHandler.buildStructure(town->id, building)) << "failed building " << building;
 		EXPECT_TRUE(town->hasBuilt(building));
 	}
+	// New matches cannot build the retired Garden of Life. A town from an older
+	// save that already has it keeps its +4 growth, so place it as built.
+	EXPECT_EQ(gameState()->canBuildStructure(town, BuildingID::HORDE_1), EBuildingState::FORBIDDEN);
+	EXPECT_FALSE(gameHandler.buildStructure(town->id, BuildingID::HORDE_1));
+	ASSERT_TRUE(gameHandler.buildStructure(town->id, BuildingID::HORDE_1, true));
+	ASSERT_TRUE(town->hasBuilt(BuildingID::HORDE_1));
 
 	ASSERT_EQ(town->creatures.at(0).second, (std::vector<CreatureID>{pixie}));
 	ASSERT_EQ(town->creatures.at(0).first, 14u);
@@ -371,6 +380,7 @@ TEST_F(NewHorizonsConfluxGrowthTest, NewConfluxTownStartsWithSevenRowsAndPreserv
 {
 	const auto pixie = creature("core:pixie");
 	const auto sprite = creature("core:sprite");
+	const auto faerie = creature("new-horizons:faerie");
 	const auto wisp = creature("new-horizons:wisp");
 	const auto greaterWisp = creature("new-horizons:wispUpgrade");
 	const auto psychic = creature("core:psychicElemental");
@@ -381,7 +391,8 @@ TEST_F(NewHorizonsConfluxGrowthTest, NewConfluxTownStartsWithSevenRowsAndPreserv
 	ASSERT_NE(town, nullptr);
 	EXPECT_EQ(town->getTown()->creatures.size(), 7u);
 	EXPECT_EQ(town->creatures.size(), 7u);
-	EXPECT_EQ(town->getTown()->creatures.at(0), (std::vector<CreatureID>{pixie, sprite}));
+	// Pixie, Sprite and the Faerie Garden's Faerie share the one tier-one row.
+	EXPECT_EQ(town->getTown()->creatures.at(0), (std::vector<CreatureID>{pixie, sprite, faerie}));
 	EXPECT_EQ(town->getTown()->creatures.at(5), (std::vector<CreatureID>{wisp, greaterWisp}));
 	EXPECT_EQ(town->getTown()->creatures.at(6).front(), firebird);
 	EXPECT_EQ(town->creatures.at(0).second.size(), 0u);
