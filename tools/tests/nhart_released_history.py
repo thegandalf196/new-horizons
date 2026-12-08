@@ -173,6 +173,9 @@ def baseline_payload_proof(row, payload):
         from .nhart_hero_portrait_detail import detail_replacement_proof
         if detail_replacement_proof(row, payload):
             return 'verified-selected-replacement'
+        from .nhart_hero_portrait_grade import grade_replacement_proof
+        if grade_replacement_proof(row, payload):
+            return 'verified-selected-replacement'
         raise ValueError('Historical baseline payload changed')
     return 'verified-matching-payload'
 

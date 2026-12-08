@@ -7,7 +7,8 @@ wave history with a typed proof, never pixels. The selected portraits are
 opaque RGB and must not use a Heroes III/VCMI key colour.
 
 The detail pass of 2026-12-08 replaced twelve of these portraits (all but
-Fiur's); their rows remain exact history proven through that wave.
+Fiur's); their rows remain exact history proven through that wave. The colour
+grade of 2026-12-08 then replaced Fiur's pair directly and eleven detail rows.
 """
 import hashlib
 from io import BytesIO
@@ -60,9 +61,10 @@ def historical_payload(wave, replacement, payload):
     if replacement not in wave['replacedEntries']:
         raise ValueError('Hero portrait repaint payload changed')
     if (len(payload), hashlib.sha256(payload).hexdigest()) != (current['size'], current['sha256']):
-        # A later detail pass may ship the successor of this row: prove that chain instead.
+        # A later detail pass or colour grade may ship the successor of this row: prove that chain instead.
         from .nhart_hero_portrait_detail import detail_replacement_proof
-        if not detail_replacement_proof(current, payload):
+        from .nhart_hero_portrait_grade import grade_replacement_proof
+        if not (detail_replacement_proof(current, payload) or grade_replacement_proof(current, payload)):
             raise ValueError('Hero portrait repaint payload changed')
     return payload
 

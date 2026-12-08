@@ -5,6 +5,9 @@ Veyra, Lacus, Orun and Kalt under unchanged resource names. Their 2026-12-02
 repaint rows stay exact history with a typed proof, never pixels; Fiur keeps
 its 2026-12-02 portrait. The selected portraits are opaque RGB and must not use
 a Heroes III/VCMI key colour.
+
+The colour and lighting grade of 2026-12-08 replaced eleven of these rows (all
+but Vulnavia's large portrait); they remain exact history proven through that wave.
 """
 import hashlib
 import json
@@ -49,9 +52,13 @@ def historical_payload(wave, replacement, payload):
     """Check the shipped replacement; the replaced portrait stays a typed proof, never pixels."""
     validate_wave(wave)
     current = replacement['current']
-    if (replacement not in wave['replacedEntries']
-            or (len(payload), hashlib.sha256(payload).hexdigest()) != (current['size'], current['sha256'])):
+    if replacement not in wave['replacedEntries']:
         raise ValueError('Hero portrait detail payload changed')
+    if (len(payload), hashlib.sha256(payload).hexdigest()) != (current['size'], current['sha256']):
+        # The later colour grade may ship the successor of this row: prove that chain instead.
+        from .nhart_hero_portrait_grade import grade_replacement_proof
+        if not grade_replacement_proof(current, payload):
+            raise ValueError('Hero portrait detail payload changed')
     return payload
 
 
@@ -66,15 +73,17 @@ def detail_replacement_proof(row, payload):
 
 
 def shipped_row(row):
-    """The manifest row now shipped for a 2026-12-02 portrait row."""
+    """The manifest row now shipped for a 2026-12-02 portrait row, through the later colour grade."""
+    from .nhart_hero_portrait_grade import shipped_row as graded_row
     for replacement in shipping_wave()['replacedEntries']:
         if replacement['previous'] == row:
-            return replacement['current']
-    return row
+            return graded_row(replacement['current'])
+    return graded_row(row)
 
 
 def validate_portrait_detail(wave, entries, reader):
     from .nhart_hero_portrait_repaint import _check_portrait
+    from .nhart_hero_portrait_grade import shipped_row as graded_row
     validate_wave(wave)
     payload = (ROOT / SELECTION).read_bytes()
     if hashlib.sha256(payload).hexdigest() != SELECTION_SHA256:
@@ -100,7 +109,7 @@ def validate_portrait_detail(wave, entries, reader):
         name = current['resource']
         row = selected[name]
         hero, size = expected[name]
-        if (lookup.get(name) != current or set(replacement) != {'previous', 'current'}
+        if (lookup.get(name) != graded_row(current) or set(replacement) != {'previous', 'current'}
                 or previous['resource'] != name or previous['source'] != current['source']
                 or previous['family'] != current['family']
                 or previous['sha256'] != row['previousSha256'] or previous['sha256'] == current['sha256']

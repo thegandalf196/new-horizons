@@ -117,6 +117,12 @@ def resource_before_wave(name, waves, index, reader=None):
                 from .nhart_hero_portrait_detail import historical_payload as detail_payload
                 payload, proven = detail_payload(wave, replacement, payload), old
                 continue
+            if 'heroPortraitColourGrade' in wave:
+                from .nhart_hero_portrait_grade import historical_payload as grade_payload, is_artwork_replacement
+                # Conflux approval rows keep their bytes: only new artwork stands on a typed proof.
+                payload = grade_payload(wave, replacement, payload)
+                proven = old if is_artwork_replacement(replacement) else None
+                continue
             if not name.endswith('.json') or set(replacement) != {'previous', 'current', 'removeAppendedSequence'}:
                 raise ValueError('Unsupported reversible resource change')
             descriptor = json.loads(payload)

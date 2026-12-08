@@ -1,0 +1,462 @@
+{
+  "format": 1,
+  "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+  "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
+  "renderedCheck": "Rendered 2026-12-08 from the rebuilt pack with the Beta head client (11e1ac5dae, code-identical to dc573aae66), 800x600 at 100% scale, on a private display with dummy audio: the fourteen portraits of the seven graded heroes (Vulnavia's unchanged large portrait included) and the new Gem pair match the selected PNGs pixel for pixel in pregame hero selection (starting-hero row 48x32, Starting Hero overview 58x64; the Conflux, Necropolis and Rampart faction grids match apart from the cell frame and name label), the hero window (58x64 and its 48x32 hero list), the adventure hero list (48x32) and the hero info panel (58x64); Solmyr's specialty icon matches every opaque pixel in the hero window (44 px) and the Kingdom Overview (32 px); no outgoing portrait or icon was drawn (158 exact matches over 39 captures).",
+  "previousSelections": [
+    {
+      "record": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
+      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately"
+    },
+    {
+      "record": "assets/new-horizons/hero-portrait-repaint-selections.json",
+      "selection": "Owner-approved repainted hero portraits for the hotfix after Beta 12, 2026-12-02",
+      "approval": "Owner-approved for shipping 2026-12-02; rendered in game from the built pack 2026-12-02"
+    }
+  ],
+  "reason": "Owner review of 2026-12-08: the repainted portraits still sat brighter, glossier and more saturated than the original roster. A deterministic per-pixel grade (no repaint) brings each toward the stock Conflux or Necropolis ranges; the owner chose mild or strong per hero. Vulnavia's 48x32 slot becomes a 1:1 crop of her shipped large portrait with the stock black frame, like the original small portraits; her large portrait is unchanged. The mean adjacent-pixel luminance step falls on every graded slot.",
+  "processing": {
+    "pillowVersion": "12.1.1",
+    "colourSpace": "OKLab",
+    "steps": [
+      "local contrast: L = blur(L) + (L - blur(L)) * detail, Gaussian sigma px",
+      "global tone: L = (pivot + (L - pivot) * contrast + exposure) ^ gamma",
+      "highlight shoulder above knee: L = knee + (ceil - knee) * (1 - exp(-(L - knee) / (ceil - knee)))",
+      "chroma scaled by chroma with hue kept; hiTint pulls a/b above the knee toward the image's own glow colour; tint/tintWeight is a small fixed a/b pull"
+    ],
+    "defaults": {
+      "sigma": 1.2,
+      "pivot": 0.35,
+      "detail": 1.0,
+      "contrast": 1.0,
+      "exposure": 0.0,
+      "gamma": 1.0,
+      "knee": 1.0,
+      "ceil": 1.0,
+      "chroma": 1.0,
+      "hiTint": 0.0
+    },
+    "quantizeMethod": "MEDIANCUT",
+    "maximumColors": 245,
+    "dither": "NONE",
+    "output": "RGB PNG",
+    "keyColourPolicy": "a palette entry equal to a renderer key colour is nudged by one blue step"
+  },
+  "tools": "Pillow and NumPy processing of the shipped portraits; review sheets and the handoff stay in private art storage",
+  "keyColours": "No pixel uses a Heroes III/VCMI transparency or shadow key colour (tools/check_nhart_key_colours.py)",
+  "entries": [
+    {
+      "resource": "DATA/hpl000pl.png",
+      "hero": "core:pasis",
+      "heroName": "Veyra",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "variant": "strong",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Veyra portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "1283623c3ebec1637b307d18f0d27430d6190dd0ad011b844ef4a983ef9d13eb",
+      "sha256": "0fb0f8a017a2e0b9aa115d7b33dd845c1a5c00ba71cfda9d9e16c578c6e43f32",
+      "gradeParameters": {
+        "ceil": 0.91,
+        "chroma": 0.9,
+        "contrast": 0.9,
+        "detail": 0.68,
+        "exposure": 0.0,
+        "gamma": 1.4,
+        "hiTint": 0.7,
+        "knee": 0.66,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 24.29,
+        "selected": 15.83
+      }
+    },
+    {
+      "resource": "DATA/hpl003pl.png",
+      "hero": "core:lacus",
+      "heroName": "Lacus",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "variant": "mild",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Lacus portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "e07d4fed32b950c27888b6c9c8efc74a488acd67f7bd6b188065496a791a6482",
+      "sha256": "7b8adbd3f245b70b57005f6d73f91d77d8766cd506f938d9ff8317a67fc3219e",
+      "gradeParameters": {
+        "ceil": 0.95,
+        "chroma": 0.95,
+        "contrast": 0.95,
+        "detail": 0.8,
+        "exposure": 0.0,
+        "gamma": 1.15,
+        "hiTint": 0.45,
+        "knee": 0.72,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 26.64,
+        "selected": 20.79
+      }
+    },
+    {
+      "resource": "DATA/hpl004pl.png",
+      "hero": "core:monere",
+      "heroName": "Orun",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "variant": "mild",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Orun portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "cd437cd8a910b043ba53585273aaf160de65e7e7ced96d8b9dba2b2e3ac3dffa",
+      "sha256": "96824f86fb62c43f0caae92cbe145430f341ef587d548f55981cbb0f3d2d2cb0",
+      "gradeParameters": {
+        "ceil": 0.95,
+        "chroma": 0.78,
+        "contrast": 0.92,
+        "detail": 0.8,
+        "exposure": 0.0,
+        "knee": 0.75,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 24.06,
+        "selected": 19.17
+      }
+    },
+    {
+      "resource": "DATA/hpl006pl.png",
+      "hero": "core:fiur",
+      "heroName": "Fiur",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "variant": "strong",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-02 selected Fiur portrait (it had no detail pass), no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-repaint-selections.json",
+      "previousSha256": "953058877068346f6f1ddf07417146eb3d786f2329593f5c0a557b63c89017e5",
+      "sha256": "c2f37f3eb33edaff46eeb6d6683f3355fdf8a40a845785264111b595c0fc4927",
+      "gradeParameters": {
+        "ceil": 0.85,
+        "chroma": 0.78,
+        "contrast": 0.84,
+        "detail": 0.65,
+        "exposure": -0.04,
+        "hiTint": 0.5,
+        "knee": 0.58,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 30.88,
+        "selected": 17.85
+      }
+    },
+    {
+      "resource": "DATA/hpl007pl.png",
+      "hero": "core:kalt",
+      "heroName": "Kalt",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "variant": "strong",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Kalt portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "7689441db2f29c3977ae26201976a19e0912db44552650768d356b431fb48275",
+      "sha256": "50bd91e37905550987023e3ca9376fa5c6fb214415373928b21a6024cd7e3b3c",
+      "gradeParameters": {
+        "ceil": 0.85,
+        "chroma": 0.8,
+        "contrast": 0.84,
+        "detail": 0.65,
+        "exposure": -0.04,
+        "hiTint": 0.5,
+        "knee": 0.58,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 27.0,
+        "selected": 15.87
+      }
+    },
+    {
+      "resource": "DATA/hps000pl.png",
+      "hero": "core:pasis",
+      "heroName": "Veyra",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "strong",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Veyra portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "6e11709c06ad005ac27a8fc05e140c6b10f5dc8f41d7ca7e2d655779fe60b910",
+      "sha256": "6531566bfb0293e719208401fe2e834bfb1e018626d47829f988c2f480696d18",
+      "gradeParameters": {
+        "ceil": 0.91,
+        "chroma": 0.9,
+        "contrast": 0.9,
+        "detail": 0.68,
+        "exposure": 0.0,
+        "gamma": 1.4,
+        "hiTint": 0.7,
+        "knee": 0.66,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 25.39,
+        "selected": 16.48
+      }
+    },
+    {
+      "resource": "DATA/hps003pl.png",
+      "hero": "core:lacus",
+      "heroName": "Lacus",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "mild",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Lacus portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "b0616cee52b159ab2f8cd328748f77f866c6b8a9fb498c8504b6b14cb8481f2a",
+      "sha256": "ad2d0bc04b72e37246a95cbd85ee7247ae691ff9d858bfef089062f9ff08b338",
+      "gradeParameters": {
+        "ceil": 0.95,
+        "chroma": 0.95,
+        "contrast": 0.95,
+        "detail": 0.8,
+        "exposure": 0.0,
+        "gamma": 1.15,
+        "hiTint": 0.45,
+        "knee": 0.72,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 29.48,
+        "selected": 23.05
+      }
+    },
+    {
+      "resource": "DATA/hps004pl.png",
+      "hero": "core:monere",
+      "heroName": "Orun",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "mild",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Orun portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "d2f5d86907bef876d021913cb1349c9e21614903f256635729d357e1e69916b1",
+      "sha256": "ff7ea230bb10f6ba47b0452ccb02db20df704897f0aff336a42debce4f9349c7",
+      "gradeParameters": {
+        "ceil": 0.95,
+        "chroma": 0.78,
+        "contrast": 0.92,
+        "detail": 0.8,
+        "exposure": 0.0,
+        "knee": 0.75,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 27.11,
+        "selected": 21.36
+      }
+    },
+    {
+      "resource": "DATA/hps006pl.png",
+      "hero": "core:fiur",
+      "heroName": "Fiur",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "strong",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-02 selected Fiur portrait (it had no detail pass), no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-repaint-selections.json",
+      "previousSha256": "095d5ddc42f70cbaa40328fde29a93516d001c50d8a2abcf0b4c2b20f22739df",
+      "sha256": "f1e1190fc31e6811f0a808e9a1271c6584efc7269f4362c13ae66330e66eab1e",
+      "gradeParameters": {
+        "ceil": 0.85,
+        "chroma": 0.78,
+        "contrast": 0.84,
+        "detail": 0.65,
+        "exposure": -0.04,
+        "hiTint": 0.5,
+        "knee": 0.58,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 33.85,
+        "selected": 19.38
+      }
+    },
+    {
+      "resource": "DATA/hps007pl.png",
+      "hero": "core:kalt",
+      "heroName": "Kalt",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "strong",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Kalt portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "d1781ef10d7431c26dbc9650d2271e99f6e5153ebe8ac8e2aa740ee3befabbf0",
+      "sha256": "4d66dbab6b7246cb6e0c95811db012b1670313afd293b35daefc567c5be160b0",
+      "gradeParameters": {
+        "ceil": 0.85,
+        "chroma": 0.8,
+        "contrast": 0.84,
+        "detail": 0.65,
+        "exposure": -0.04,
+        "hiTint": 0.5,
+        "knee": 0.58,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 29.17,
+        "selected": 16.65
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/SethLarge.png",
+      "hero": "core:nimbus",
+      "heroName": "Seth",
+      "role": "hero portrait 58x64 large",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "variant": "mild",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Seth portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "34c1ef85ccf5bd482df8de29f1deea03a5661472a2cedcb215ed15c7cc0d9551",
+      "sha256": "259a7f50ada08b35549eb842848ed6cf0a8c38cd7e211d88d1da30d81d235424",
+      "gradeParameters": {
+        "ceil": 0.93,
+        "chroma": 0.7,
+        "contrast": 0.9,
+        "detail": 0.8,
+        "exposure": -0.02,
+        "knee": 0.72,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 28.84,
+        "selected": 22.02
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/SethSmall.png",
+      "hero": "core:nimbus",
+      "heroName": "Seth",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "mild",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Seth portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "2816798e60ade58dba1dc31c3af3f51a0786f91c69eb8dcb3d9ba5f0956c4d0c",
+      "sha256": "39eee168c67b27bdf71a2c914d7fe57ae604175a7d4f1e6b9ed8beac26401282",
+      "gradeParameters": {
+        "ceil": 0.93,
+        "chroma": 0.7,
+        "contrast": 0.9,
+        "detail": 0.8,
+        "exposure": -0.02,
+        "knee": 0.72,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "meanAdjacentLumaStep": {
+        "previous": 29.88,
+        "selected": 22.64
+      }
+    },
+    {
+      "resource": "DATA/newHorizons/heroes/VulnaviaSmall.png",
+      "hero": "new-horizons:vulnavia",
+      "heroName": "Vulnavia",
+      "role": "hero portrait 48x32 small",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "variant": "g+frame",
+      "origin": "Framed 1:1 face crop (x 5-53, y 10-42) of the 2026-12-08 detail-pass Vulnavia 58x64 portrait, no repaint: gentle highlight grade in OKLab (parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, then the stock 1-px black border on every edge; opaque RGB, no key colours",
+      "previousRecord": "assets/new-horizons/hero-portrait-detail-selections.json",
+      "previousSha256": "e4ca8312f9c263fa09fab79c8afaf7482c53f67cc26db51742302da1c5bb8f5c",
+      "sha256": "dbffbdcb889a4f2ef304bee7cafa2edfa25eb64dba00ab0e42e65a28bdf93e01",
+      "gradeParameters": {
+        "ceil": 0.9,
+        "chroma": 1.0,
+        "contrast": 0.9,
+        "detail": 0.9,
+        "exposure": -0.02,
+        "knee": 0.7,
+        "pivot": 0.35,
+        "sigma": 1.2
+      },
+      "crop": {
+        "from": "DATA/newHorizons/heroes/VulnaviaLarge.png",
+        "box": [
+          5,
+          10,
+          53,
+          42
+        ]
+      },
+      "frame": "1-px pure black border on every edge, as on 162 of the 173 stock 48x32 portraits",
+      "meanAdjacentLumaStep": {
+        "previous": 23.22,
+        "selected": 21.2
+      }
+    }
+  ]
+}

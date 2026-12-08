@@ -2,7 +2,8 @@
 
 The hero portrait repaint of 2026-12-02 replaced both crops; their rows remain
 exact history proven through that wave. The detail pass of 2026-12-08 replaced
-the repaint in turn, proven through both waves.
+the repaint in turn, and the colour grade of 2026-12-08 replaced the small crop
+once more; each step is proven through its wave.
 """
 import hashlib
 from io import BytesIO

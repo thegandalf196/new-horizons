@@ -22,6 +22,7 @@
     "native-specialty-effect-aliases",
     "orders-command-entry-button",
     "original-hero-portraits",
+    "rampart-hero-portraits",
     "royal-mummy-runtime",
     "seth-portrait-runtime",
     "support-equipment-carts",
@@ -50,6 +51,7 @@
     "native-specialty-effect-aliases": 1,
     "orders-command-entry-button": 5,
     "original-hero-portraits": 2,
+    "rampart-hero-portraits": 2,
     "royal-mummy-runtime": 39,
     "seth-portrait-runtime": 2,
     "support-equipment-carts": 207,
@@ -828,104 +830,124 @@
       "source": "Mods/new-horizons/Content/data/TZSMAGSW5.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Veyra portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Veyra portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hpl000pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "1283623c3ebec1637b307d18f0d27430d6190dd0ad011b844ef4a983ef9d13eb",
-      "size": 8916,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "0fb0f8a017a2e0b9aa115d7b33dd845c1a5c00ba71cfda9d9e16c578c6e43f32",
+      "size": 8213,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl000pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Lacus portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Lacus portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hpl003pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "e07d4fed32b950c27888b6c9c8efc74a488acd67f7bd6b188065496a791a6482",
-      "size": 8939,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "7b8adbd3f245b70b57005f6d73f91d77d8766cd506f938d9ff8317a67fc3219e",
+      "size": 8549,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl003pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Orun portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Orun portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hpl004pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "cd437cd8a910b043ba53585273aaf160de65e7e7ced96d8b9dba2b2e3ac3dffa",
-      "size": 9357,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "96824f86fb62c43f0caae92cbe145430f341ef587d548f55981cbb0f3d2d2cb0",
+      "size": 9055,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl004pl.png"
     },
     {
-      "approval": "Owner-approved for shipping 2026-12-02; rendered in game from the built pack 2026-12-02",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Finishing pass on the previously selected Fiur portrait, no repaint: same crops, levels, saturation and 245-colour dithered palette as the hero-portrait exporter",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-02 selected Fiur portrait (it had no detail pass), no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hpl006pl.png",
-      "selection": "Owner-approved repainted hero portraits for the hotfix after Beta 12, 2026-12-02",
-      "sha256": "953058877068346f6f1ddf07417146eb3d786f2329593f5c0a557b63c89017e5",
-      "size": 8895,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "c2f37f3eb33edaff46eeb6d6683f3355fdf8a40a845785264111b595c0fc4927",
+      "size": 8443,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl006pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Kalt portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Kalt portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hpl007pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "7689441db2f29c3977ae26201976a19e0912db44552650768d356b431fb48275",
-      "size": 9513,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "50bd91e37905550987023e3ca9376fa5c6fb214415373928b21a6024cd7e3b3c",
+      "size": 8551,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl007pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: option C over A, accepting that the Codex repaint changed her face; exact candidate hashes; rendered check recorded separately",
+      "family": "rampart-hero-portraits",
+      "origin": "Owner-supplied Gem reference portrait, edited with built-in image generation (portrait study, then a woodland background), then a Codex three-quarter repaint matched to the stock Druid portraits, then a local tempering grade (option C); independent 58:64 and 48:32 crops, LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "resource": "DATA/hpl027dr.png",
+      "selection": "Owner-selected Gem (Rampart Druid) portrait, option C, 2026-12-08",
+      "sha256": "c3ea873d50c4c160a2de923cb9c16aab5813322694597e01e39826114ff08f82",
+      "size": 8935,
+      "source": "Mods/new-horizons/Images/RampartHeroes/DATA/hpl027dr.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Veyra portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Veyra portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hps000pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "6e11709c06ad005ac27a8fc05e140c6b10f5dc8f41d7ca7e2d655779fe60b910",
-      "size": 3837,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "6531566bfb0293e719208401fe2e834bfb1e018626d47829f988c2f480696d18",
+      "size": 3489,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps000pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Lacus portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Lacus portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hps003pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "b0616cee52b159ab2f8cd328748f77f866c6b8a9fb498c8504b6b14cb8481f2a",
-      "size": 3986,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "ad2d0bc04b72e37246a95cbd85ee7247ae691ff9d858bfef089062f9ff08b338",
+      "size": 3782,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps003pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Orun portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Orun portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hps004pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "d2f5d86907bef876d021913cb1349c9e21614903f256635729d357e1e69916b1",
-      "size": 4135,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "ff7ea230bb10f6ba47b0452ccb02db20df704897f0aff336a42debce4f9349c7",
+      "size": 3958,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps004pl.png"
     },
     {
-      "approval": "Owner-approved for shipping 2026-12-02; rendered in game from the built pack 2026-12-02",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Finishing pass on the previously selected Fiur portrait, no repaint: same crops, levels, saturation and 245-colour dithered palette as the hero-portrait exporter",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-02 selected Fiur portrait (it had no detail pass), no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hps006pl.png",
-      "selection": "Owner-approved repainted hero portraits for the hotfix after Beta 12, 2026-12-02",
-      "sha256": "095d5ddc42f70cbaa40328fde29a93516d001c50d8a2abcf0b4c2b20f22739df",
-      "size": 4020,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "f1e1190fc31e6811f0a808e9a1271c6584efc7269f4362c13ae66330e66eab1e",
+      "size": 3782,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps006pl.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Kalt portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Kalt portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/hps007pl.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "d1781ef10d7431c26dbc9650d2271e99f6e5153ebe8ac8e2aa740ee3befabbf0",
-      "size": 4136,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "4d66dbab6b7246cb6e0c95811db012b1670313afd293b35daefc567c5be160b0",
+      "size": 3698,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps007pl.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08: option C over A, accepting that the Codex repaint changed her face; exact candidate hashes; rendered check recorded separately",
+      "family": "rampart-hero-portraits",
+      "origin": "Owner-supplied Gem reference portrait, edited with built-in image generation (portrait study, then a woodland background), then a Codex three-quarter repaint matched to the stock Druid portraits, then a local tempering grade (option C); independent 58:64 and 48:32 crops, LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "resource": "DATA/hps027dr.png",
+      "selection": "Owner-selected Gem (Rampart Druid) portrait, option C, 2026-12-08",
+      "sha256": "be0199ffcb1886e11a578ad587b61e3c179a5f861b7f98ac045b6b4c322a751e",
+      "size": 3985,
+      "source": "Mods/new-horizons/Images/RampartHeroes/DATA/hps027dr.png"
     },
     {
       "approval": "Selected for upcoming release after native-scale source review; generated from owner-approved identity. Rendered verification pending.",
@@ -968,23 +990,23 @@
       "source": "Mods/new-horizons/Images/SethMummies/DATA/newHorizons/creatures/MummySmall.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "seth-portrait-runtime",
-      "origin": "Detail pass of the 2026-12-02 selected Seth portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Seth portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/newHorizons/heroes/SethLarge.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "34c1ef85ccf5bd482df8de29f1deea03a5661472a2cedcb215ed15c7cc0d9551",
-      "size": 9452,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "259a7f50ada08b35549eb842848ed6cf0a8c38cd7e211d88d1da30d81d235424",
+      "size": 9014,
       "source": "Mods/new-horizons/Images/SethMummies/DATA/newHorizons/heroes/SethLarge.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "seth-portrait-runtime",
-      "origin": "Detail pass of the 2026-12-02 selected Seth portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Seth portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
       "resource": "DATA/newHorizons/heroes/SethSmall.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "2816798e60ade58dba1dc31c3af3f51a0786f91c69eb8dcb3d9ba5f0956c4d0c",
-      "size": 4037,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "39eee168c67b27bdf71a2c914d7fe57ae604175a7d4f1e6b9ed8beac26401282",
+      "size": 3863,
       "source": "Mods/new-horizons/Images/SethMummies/DATA/newHorizons/heroes/SethSmall.png"
     },
     {
@@ -998,13 +1020,13 @@
       "source": "Mods/new-horizons/Images/newHorizons/heroes/VulnaviaLarge.png"
     },
     {
-      "approval": "Owner-selected for shipping 2026-12-08: the 75% detail pass for both slots of each hero, exact candidate hashes; rendered check recorded separately",
+      "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "original-hero-portraits",
-      "origin": "Detail pass of the 2026-12-02 selected Vulnavia portrait, no repaint: same identity, crop and pose; each slot from its own crop, BOX reduction to 75% per axis, BICUBIC restore to the native canvas, adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
+      "origin": "Framed 1:1 face crop (x 5-53, y 10-42) of the 2026-12-08 detail-pass Vulnavia 58x64 portrait, no repaint: gentle highlight grade in OKLab (parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, then the stock 1-px black border on every edge; opaque RGB, no key colours",
       "resource": "DATA/newHorizons/heroes/VulnaviaSmall.png",
-      "selection": "Owner-selected 75% detail pass of six hero portraits, 2026-12-08",
-      "sha256": "e4ca8312f9c263fa09fab79c8afaf7482c53f67cc26db51742302da1c5bb8f5c",
-      "size": 3924,
+      "selection": "Owner-selected colour and lighting grade of seven hero portraits, 2026-12-08",
+      "sha256": "dbffbdcb889a4f2ef304bee7cafa2edfa25eb64dba00ab0e42e65a28bdf93e01",
+      "size": 3614,
       "source": "Mods/new-horizons/Images/newHorizons/heroes/VulnaviaSmall.png"
     },
     {
@@ -1018,7 +1040,7 @@
       "source": "Mods/new-horizons/Content/sprites/ADVMAP/NHBUGREPORTBEETLE.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
       "resource": "SPRITES/FARYBAT.DEF",
@@ -1028,7 +1050,7 @@
       "source": "Mods/new-horizons/Content/sprites/FARYBAT.DEF"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
       "resource": "SPRITES/FARYMAP.DEF",
@@ -1548,7 +1570,7 @@
       "source": "Mods/new-horizons/Images/NH_ACADEMY_VILLAGE_BODY.json"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_CONFLUX_ELEMENTAL_NEXUS.json",
@@ -7788,7 +7810,7 @@
       "source": "Mods/new-horizons/Images/NH_charge_pressed.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/icons/air.png",
@@ -7798,7 +7820,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/icons/air.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/icons/earth.png",
@@ -7808,7 +7830,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/icons/earth.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/icons/fire.png",
@@ -7818,7 +7840,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/icons/fire.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/icons/rainbow.png",
@@ -7828,7 +7850,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/icons/rainbow.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/icons/water.png",
@@ -7838,7 +7860,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/icons/water.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/masks/click-area.png",
@@ -7848,7 +7870,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/masks/click-area.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/masks/hover-outline.png",
@@ -7858,7 +7880,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/masks/hover-outline.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/01.png",
@@ -7868,7 +7890,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/01.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/02.png",
@@ -7878,7 +7900,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/02.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/03.png",
@@ -7888,7 +7910,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/03.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/04.png",
@@ -7898,7 +7920,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/04.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/05.png",
@@ -7908,7 +7930,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/05.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/06.png",
@@ -7918,7 +7940,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/06.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/07.png",
@@ -7928,7 +7950,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/07.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/08.png",
@@ -7938,7 +7960,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/08.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/09.png",
@@ -7948,7 +7970,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/09.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/10.png",
@@ -7958,7 +7980,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/10.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/11.png",
@@ -7968,7 +7990,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/11.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/12.png",
@@ -7978,7 +8000,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/12.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/13.png",
@@ -7988,7 +8010,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/13.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/14.png",
@@ -7998,7 +8020,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/14.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/15.png",
@@ -8008,7 +8030,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/15.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/16.png",
@@ -8018,7 +8040,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/16.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/17.png",
@@ -8028,7 +8050,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/17.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/18.png",
@@ -8038,7 +8060,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/18.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/19.png",
@@ -8048,7 +8070,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/19.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/air/20.png",
@@ -8058,7 +8080,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/air/20.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/01.png",
@@ -8068,7 +8090,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/01.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/02.png",
@@ -8078,7 +8100,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/02.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/03.png",
@@ -8088,7 +8110,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/03.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/04.png",
@@ -8098,7 +8120,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/04.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/05.png",
@@ -8108,7 +8130,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/05.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/06.png",
@@ -8118,7 +8140,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/06.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/07.png",
@@ -8128,7 +8150,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/07.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/08.png",
@@ -8138,7 +8160,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/08.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/09.png",
@@ -8148,7 +8170,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/09.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/10.png",
@@ -8158,7 +8180,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/10.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/11.png",
@@ -8168,7 +8190,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/11.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/12.png",
@@ -8178,7 +8200,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/12.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/13.png",
@@ -8188,7 +8210,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/13.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/14.png",
@@ -8198,7 +8220,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/14.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/15.png",
@@ -8208,7 +8230,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/15.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/16.png",
@@ -8218,7 +8240,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/16.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/17.png",
@@ -8228,7 +8250,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/17.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/18.png",
@@ -8238,7 +8260,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/18.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/19.png",
@@ -8248,7 +8270,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/19.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/earth/20.png",
@@ -8258,7 +8280,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/earth/20.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/01.png",
@@ -8268,7 +8290,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/01.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/02.png",
@@ -8278,7 +8300,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/02.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/03.png",
@@ -8288,7 +8310,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/03.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/04.png",
@@ -8298,7 +8320,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/04.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/05.png",
@@ -8308,7 +8330,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/05.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/06.png",
@@ -8318,7 +8340,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/06.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/07.png",
@@ -8328,7 +8350,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/07.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/08.png",
@@ -8338,7 +8360,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/08.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/09.png",
@@ -8348,7 +8370,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/09.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/10.png",
@@ -8358,7 +8380,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/10.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/11.png",
@@ -8368,7 +8390,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/11.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/12.png",
@@ -8378,7 +8400,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/12.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/13.png",
@@ -8388,7 +8410,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/13.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/14.png",
@@ -8398,7 +8420,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/14.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/15.png",
@@ -8408,7 +8430,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/15.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/16.png",
@@ -8418,7 +8440,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/16.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/17.png",
@@ -8428,7 +8450,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/17.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/18.png",
@@ -8438,7 +8460,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/18.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/19.png",
@@ -8448,7 +8470,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/19.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/fire/20.png",
@@ -8458,7 +8480,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/fire/20.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/01.png",
@@ -8468,7 +8490,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/01.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/02.png",
@@ -8478,7 +8500,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/02.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/03.png",
@@ -8488,7 +8510,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/03.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/04.png",
@@ -8498,7 +8520,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/04.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/05.png",
@@ -8508,7 +8530,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/05.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/06.png",
@@ -8518,7 +8540,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/06.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/07.png",
@@ -8528,7 +8550,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/07.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/08.png",
@@ -8538,7 +8560,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/08.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/09.png",
@@ -8548,7 +8570,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/09.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/10.png",
@@ -8558,7 +8580,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/10.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/11.png",
@@ -8568,7 +8590,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/11.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/12.png",
@@ -8578,7 +8600,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/12.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/13.png",
@@ -8588,7 +8610,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/13.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/14.png",
@@ -8598,7 +8620,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/14.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/15.png",
@@ -8608,7 +8630,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/15.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/16.png",
@@ -8618,7 +8640,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/16.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/17.png",
@@ -8628,7 +8650,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/17.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/18.png",
@@ -8638,7 +8660,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/18.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/19.png",
@@ -8648,7 +8670,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/19.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/rainbow/20.png",
@@ -8658,7 +8680,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/rainbow/20.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/01.png",
@@ -8668,7 +8690,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/01.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/02.png",
@@ -8678,7 +8700,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/02.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/03.png",
@@ -8688,7 +8710,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/03.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/04.png",
@@ -8698,7 +8720,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/04.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/05.png",
@@ -8708,7 +8730,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/05.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/06.png",
@@ -8718,7 +8740,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/06.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/07.png",
@@ -8728,7 +8750,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/07.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/08.png",
@@ -8738,7 +8760,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/08.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/09.png",
@@ -8748,7 +8770,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/09.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/10.png",
@@ -8758,7 +8780,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/10.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/11.png",
@@ -8768,7 +8790,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/11.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/12.png",
@@ -8778,7 +8800,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/12.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/13.png",
@@ -8788,7 +8810,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/13.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/14.png",
@@ -8798,7 +8820,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/14.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/15.png",
@@ -8808,7 +8830,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/15.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/16.png",
@@ -8818,7 +8840,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/16.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/17.png",
@@ -8828,7 +8850,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/17.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/18.png",
@@ -8838,7 +8860,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/18.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/19.png",
@@ -8848,7 +8870,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux/nexus/town/water/19.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: original Elemental Nexus spire for the stock Conflux town backdrop, five orb modes; supplied art retains author rights",
       "resource": "SPRITES/NH_conflux/nexus/town/water/20.png",
@@ -8868,7 +8890,7 @@
       "source": "Mods/new-horizons/Images/NH_conflux_buildings.json"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Building icon index over the external original HALLELEM.DEF; frame 22 is the owner-handoff Elemental Nexus Rainbow icon and frame 44 reuses the original upgraded Garden of Life icon (HALLELEM.DEF frame 19) for the Faerie Garden",
       "resource": "SPRITES/NH_conflux_buildings_nexus.json",
@@ -60568,7 +60590,7 @@
       "source": "Mods/new-horizons/Images/magi-vcmi-complete/projectile/red-magi-angle-8.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
       "resource": "SPRITES/newHorizons/creatures/FaerieLarge.png",
@@ -60578,7 +60600,7 @@
       "source": "Mods/new-horizons/Content/sprites/newHorizons/creatures/FaerieLarge.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
       "resource": "SPRITES/newHorizons/creatures/FaerieMapAttackLeft.png",
@@ -60588,7 +60610,7 @@
       "source": "Mods/new-horizons/Content/sprites/newHorizons/creatures/FaerieMapAttackLeft.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
       "resource": "SPRITES/newHorizons/creatures/FaerieMapAttackRight.png",
@@ -60598,7 +60620,7 @@
       "source": "Mods/new-horizons/Content/sprites/newHorizons/creatures/FaerieMapAttackRight.png"
     },
     {
-      "approval": "Owner-selected handoff art for the Conflux Faerie and Elemental Nexus beta integration, 2026-12-07; provisional, not Final; rendered acceptance pending",
+      "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
       "resource": "SPRITES/newHorizons/creatures/FaerieSmall.png",
@@ -66998,23 +67020,23 @@
       "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/SolmyrChainLightning/44.json"
     },
     {
-      "approval": "Provisional; no Final approval; rendered acceptance pending; no blanket license claim",
+      "approval": "Owner-selected for shipping 2026-12-08 from native previews on the stock slot; rendered check recorded separately; no blanket license claim",
       "family": "builtin-skills-perks-orders-and-ui",
-      "origin": "selected-own-specialty-draft-native-export",
+      "origin": "Original Codex image generation with one targeted correction (thicker two-fork bolt, lighter slate cloud shadow); transparent foreground, alpha cleaned and cropped, premultiplied-alpha LANCZOS into the size-4 canvas, centred, 44 and 32 reduced independently from the same master, alpha below 4 zeroed; no key colours",
       "resource": "SPRITES/newHorizons/heroSpecialties/SolmyrChainLightning/icon-32.png",
-      "selection": "root-selected-provisional-final14-specialties-and-conditional-arcane-ballistics-2026-10-24",
-      "sha256": "f11a586cf948176ca86a95afe2811d8bb62ab6761fb0202570750a96b1a89e35",
-      "size": 1799,
+      "selection": "Owner-selected Solmyr specialty icon B2 (storm cloud with a thick two-fork bolt), 2026-12-08",
+      "sha256": "8f79aa017d02275e088d25b83089c8859f973ed2fe6d410023e03f901be6edfa",
+      "size": 1975,
       "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/SolmyrChainLightning/icon-32.png"
     },
     {
-      "approval": "Provisional; no Final approval; rendered acceptance pending; no blanket license claim",
+      "approval": "Owner-selected for shipping 2026-12-08 from native previews on the stock slot; rendered check recorded separately; no blanket license claim",
       "family": "builtin-skills-perks-orders-and-ui",
-      "origin": "selected-own-specialty-draft-native-export",
+      "origin": "Original Codex image generation with one targeted correction (thicker two-fork bolt, lighter slate cloud shadow); transparent foreground, alpha cleaned and cropped, premultiplied-alpha LANCZOS into the size-4 canvas, centred, 44 and 32 reduced independently from the same master, alpha below 4 zeroed; no key colours",
       "resource": "SPRITES/newHorizons/heroSpecialties/SolmyrChainLightning/icon-44.png",
-      "selection": "root-selected-provisional-final14-specialties-and-conditional-arcane-ballistics-2026-10-24",
-      "sha256": "552146280938b5d553aeaffbf264f2a6f5c476ca1dbd3339760cdaf73a6f48c5",
-      "size": 3095,
+      "selection": "Owner-selected Solmyr specialty icon B2 (storm cloud with a thick two-fork bolt), 2026-12-08",
+      "sha256": "b138cfb40e37e037dfc531c719d7967f4d497b063e734935d68c80a8f388e3d3",
+      "size": 3513,
       "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/SolmyrChainLightning/icon-44.png"
     },
     {

@@ -88,6 +88,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Stores count. The Governor **Foundry** project is no longer offered; Foundry
   ranks in saved games stay but have no effect, and nothing is refunded.
   Ready Reserves now only needs an equipped Ammo Cart.
+- Veyra, Lacus, Orun, Fiur, Kalt and Seth have calmer colour and lighting in
+  their portraits, Vulnavia's small portrait is a framed close-up like the
+  original heroes, Gem has a new portrait, and Solmyr's specialty icon is a
+  storm cloud with a forked bolt.
 
 ## 0.94.0-beta.18
 
