@@ -165,7 +165,7 @@ constexpr std::array<ExpectedSpecialtyArt, 164> expectedSpecialtyArt = {{
 	{"core:labetha", "", "no icon was made for Earthsinger; LabethaGuardianSpirit belonged to the retired specialty"},
 	{"core:inteus", "", "no icon was made for Child of Flame; InteusCrusade belonged to the retired specialty"},
 	{"core:aenain", "", "no icon was made for Storm Herald; AenainFrailty belonged to the retired specialty"},
-	{"core:gelare", "", "ElandrisAncientTomes is not packed yet; GelareGoldIncome belonged to the retired specialty"},
+	{"core:gelare", "ElandrisAncientTomes", ""},
 	{"core:grindan", "", "no icon was made for Gold Nose; GrindanGoldIncome belonged to the retired specialty"},
 	{"core:sirMullich", "", ""},
 	{"core:adrienne", "", ""},

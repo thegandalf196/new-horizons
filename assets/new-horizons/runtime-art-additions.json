@@ -27136,7 +27136,7 @@
             "DATA/hps006el.png"
           ],
           "family": "gelare-portrait-runtime",
-          "selectionRecordSha256": "151a9105abaa4e652ac8ea4293db73aec7a330c88ac5417f728fc9da35e58c18"
+          "selectionRecordSha256": "900804487351abe4bb6821e3460bbe7b54549ad63d8d9051ac3c17387d69d0ac"
         }
       ],
       "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately"
@@ -27233,6 +27233,37 @@
         }
       ],
       "approval": "Selected for shipping 2026-12-08 under the owner's delegation: round 2 candidate B; exact candidate hash; rendered check recorded separately"
+    },
+    {
+      "baselineArchiveSha256": "27e03c6c423f7b31e19699a9c893efb98b170052d2ca2d1f68313bc82ba29bbd",
+      "baselineManifestSha256": "4036f286b45b20d33afac84fa799f1f9a24f0cd2a07e76501fddfdc1af40291b",
+      "baselineEntriesSha256": "544cf4367587c593aff05156c93f73b88d41d6ad3bca3b4e336cc8746783e95d",
+      "baselineHeaderSha256": "610876046dfb44f8c42ebcefd36392cd3dbc8afb1cc4372ba5b5af9d3281eaab",
+      "baselineCount": 7261,
+      "entryCount": 7265,
+      "newArchiveSha256": "3a6f00dd8ca490ec3e1dbc79cf830774b0b3ed1714665bbfc760c9348b5e6ec8",
+      "resources": [
+        "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/32.json",
+        "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/44.json",
+        "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-32.png",
+        "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-44.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "elandrisAncientTomesSpecialty": [
+        {
+          "resources": [
+            "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/32.json",
+            "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/44.json",
+            "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-32.png",
+            "SPRITES/newHorizons/heroSpecialties/ElandrisAncientTomes/icon-44.png"
+          ],
+          "selectionRecordSha256": "1a32a3d465255cdac6ed4c6a383f5bb6d1c60fbadcbdb0440e77995135490349"
+        }
+      ],
+      "approval": "Owner-selected for shipping 2026-12-08 from native previews on the stock slot; rendered check recorded separately; no blanket license claim"
     }
   ]
 }

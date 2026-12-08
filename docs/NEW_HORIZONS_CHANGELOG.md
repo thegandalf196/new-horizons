@@ -10,8 +10,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 ## Unreleased
 
 - The Conflux hero Gelare is now **Elandris**, with a new biography and a new
-  specialty, **Connoisseur of Ancient Tomes**: he buys spell scrolls at the House
-  of Wisdom at a 30% discount, plus 2 percentage points per hero level, up to 90%.
+  specialty, **Connoisseur of Ancient Tomes**, shown as a sealed scroll bundle:
+  he buys spell scrolls at the House of Wisdom at a 30% discount, plus 2
+  percentage points per hero level, up to 90%.
   It does not stack with Hoarder: the cheaper price applies. Saved games keep
   Wise Benefactor for heroes that already had it.
 - Every **House of Wisdom** replaces its six scrolls with six new ones on the first
@@ -105,7 +106,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   ranks in saved games stay but have no effect, and nothing is refunded.
 - Veyra, Lacus, Orun, Fiur, Kalt and Seth have calmer colour and lighting in
   their portraits, Vulnavia's small portrait is a framed close-up like the
-  original heroes, Gem and Gelare have new portraits, and Solmyr's specialty
+  original heroes, Gem and Elandris have new portraits, and Solmyr's specialty
   icon is a storm cloud with a forked bolt.
 - Luna's portrait gets her Heroes II look, and Inteus, Aenain and Grindan are
   repainted.

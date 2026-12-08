@@ -1,6 +1,6 @@
-"""Owner-selected Gelare portrait (2026-12-08): a from-scratch repaint, added as new NHART resources.
+"""Owner-selected Elandris (core:gelare, formerly Gelare) portrait (2026-12-08): a from-scratch repaint, added as new NHART resources.
 
-Gelare keeps imageIndex 142, which the stock PortraitsLarge/PortraitsSmall
+Elandris keeps imageIndex 142, which the stock PortraitsLarge/PortraitsSmall
 descriptors bind to HPL006EL and HPS006EL. The wave adds DATA/hpl006el.png and
 DATA/hps006el.png over the unchanged external originals; it replaces no
 earlier NHART row. The portraits are opaque RGB without a Heroes III/VCMI key
@@ -12,8 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SELECTION = 'assets/new-horizons/gelare-portrait-selection.json'
-SELECTION_SHA256 = '151a9105abaa4e652ac8ea4293db73aec7a330c88ac5417f728fc9da35e58c18'
-WAVE_SHA256 = 'dba2239e6e35fce4562ca3d4b74e504d9eff483f29907129865444d0cc40cb1b'
+SELECTION_SHA256 = '900804487351abe4bb6821e3460bbe7b54549ad63d8d9051ac3c17387d69d0ac'
+WAVE_SHA256 = '5d322e82453ceafad3e953218160fcfd11aa67875ee21e6ebba9759a60aecc41'
 PORTRAITS = {'DATA/hpl006el.png': (58, 64), 'DATA/hps006el.png': (48, 32)}
 FAMILY = 'gelare-portrait-runtime'
 SOURCE_STEM = 'Mods/new-horizons/Images/ConfluxHeroes/'

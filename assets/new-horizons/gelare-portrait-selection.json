@@ -1,13 +1,13 @@
 {
   "format": 1,
   "hero": "core:gelare",
-  "heroName": "Gelare",
+  "heroName": "Elandris",
   "heroClass": "core:elementalist",
   "selection": "Owner-selected Gelare (Conflux Elementalist) portrait, round 4 R3, 2026-12-08",
   "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately",
   "renderedCheck": "Rendered 2026-12-08 from the rebuilt pack with the Beta client 11e1ac5dae and that revision's mod and config data (later Beta commits change no portrait code), 800x600 at 100% scale, on a private display with dummy audio: both portraits match the selected PNGs pixel for pixel in pregame hero selection (starting-hero row 48x32, Starting Hero overview 58x64; the Conflux faction grid matches apart from the cell frame and name label), the adventure hero list (48x32) and hero info panel (58x64), the hero window (58x64 and its 48x32 hero list) and the Kingdom Overview (58x64); the stock HPL006EL/HPS006EL portraits were not drawn (9 exact matches over 6 captures).",
   "origin": "Codex from-scratch repaint of Gelare as a noble elf lord in the style of the stock Elementalist portraits (one render and one correction call), then local processing: tempering grade with a skin-masked fill light, independent 58:64 and 48:32 crops, LANCZOS reduction, light Gaussian luma dither, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
-  "binding": "Gelare keeps imageIndex 142 (PortraitsLarge/PortraitsSmall frame 142: HPL006EL / HPS006EL); the NHART PNGs take precedence over the external original resources, which stay unchanged. The display-name change to Elandris is a separate gameplay change; the id core:gelare and the portrait index are unchanged",
+  "binding": "Elandris keeps imageIndex 142 (PortraitsLarge/PortraitsSmall frame 142: HPL006EL / HPS006EL); the NHART PNGs take precedence over the external original resources, which stay unchanged. The portrait is Elandris's, the hero formerly named Gelare; the id core:gelare and the portrait index are unchanged",
   "alternatives": "Rounds 1 and 2 (hair edits of the stock portrait), round 3 A, B and C and round 4 R1, R2 and R4 were reviewed and not selected; they stay in private art storage",
   "provenance": {
     "codexRenderSha256": "06f2b5527355eb6f8799c75fb9a6bde7d1042cae15c2ab423293edc558a37b6e",
