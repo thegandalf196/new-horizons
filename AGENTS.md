@@ -239,6 +239,23 @@ build jobs within that invocation unless the user changes that limit. For Python
 use the environment's verified absolute interpreter path; never bare `python`,
 `python3`, or `pytest`.
 
+On a CPU that is already saturated, a higher job count or parallel compilations
+add no throughput; they only slow concurrent tests. Speed comes from reusing work.
+
+**Compiler cache.** Configure every new build directory with `-DENABLE_CCACHE=ON`.
+Set ccache's `base_dir` to a common parent of all checkouts and worktrees, and set
+`hash_dir = false`, so separate worktrees of the same code share cache hits. Size
+`max_size` to hold several full builds; tens of gigabytes, not the default.
+
+**Cache upkeep.**
+- At session start and task close, check `ccache -s`.
+- Many cleanups and a cache at its limit mean it is too small and thrashing. Raise
+  `max_size` if disk allows.
+- ccache trims itself to `max_size`, so it needs no routine deletion; clearing it
+  only costs future rebuilds.
+- Shrink `max_size`, or clear the cache, only as part of the disk-space procedure
+  below.
+
 Run focused checks for the changed behavior, then relevant integration and
 regression suites for Phase 2 changes and checkpoints. Fix material failures;
 record unrelated failures honestly. A build or source-level check does not
