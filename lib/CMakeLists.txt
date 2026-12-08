@@ -409,6 +409,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsHydraKeeper.cpp
 	battle/NewHorizonsWindWitch.cpp
 	battle/NewHorizonsQuartermasterTent.cpp
+	battle/SupportMachineMarkers.cpp
 	battle/NewHorizonsBallistaPerks.cpp
 	battle/NewHorizonsEarthsinger.cpp
 	battle/NewHorizonsSoulChain.cpp
@@ -1633,6 +1634,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsHydraKeeper.h
 	battle/NewHorizonsWindWitch.h
 	battle/NewHorizonsQuartermasterTent.h
+	battle/SupportMachineMarkers.h
 	battle/NewHorizonsBallistaPerks.h
 	battle/NewHorizonsEarthsinger.h
 	battle/NewHorizonsSoulChain.h

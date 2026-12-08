@@ -290,12 +290,12 @@ void BattleResultProcessor::endBattleConfirm(const CBattleInfoCallback & battle)
 
 	const auto * battleResult = battleResults.at(battle.getBattle()->getBattleID()).get();
 	const auto * finishingBattle = finishingBattles.at(battle.getBattle()->getBattleID()).get();
-
 	//calculate casualties before deleting battle
-	CasualtiesAfterBattle cab1(battle, BattleSide::ATTACKER, !finishingBattle->isDraw()
-		&& finishingBattle->winnerSide == BattleSide::ATTACKER);
-	CasualtiesAfterBattle cab2(battle, BattleSide::DEFENDER, !finishingBattle->isDraw()
-		&& finishingBattle->winnerSide == BattleSide::DEFENDER);
+	const bool attackerWon = !finishingBattle->isDraw() && finishingBattle->winnerSide == BattleSide::ATTACKER;
+	const bool defenderWon = !finishingBattle->isDraw() && finishingBattle->winnerSide == BattleSide::DEFENDER;
+	const bool fled = battleResult->result != EBattleResult::NORMAL; // a retreating or surrendering hero survives
+	CasualtiesAfterBattle cab1(battle, BattleSide::ATTACKER, attackerWon, attackerWon || fled);
+	CasualtiesAfterBattle cab2(battle, BattleSide::DEFENDER, defenderWon, defenderWon || fled);
 
 	cab1.updateArmy(gameHandler);
 	cab2.updateArmy(gameHandler); //take casualties after battle is deleted

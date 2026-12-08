@@ -241,51 +241,6 @@ namespace
 				clearQuartermasterActivation(gameHandler, battle, state.activeUnitId);
 		}
 	}
-
-	bool spendQuartermasterAllowance(CGameHandler * gameHandler,
-		const CBattleInfoCallback & battle, const battle::Unit * unit)
-	{
-		if(!unit || !unit->alive() || unit->isGhost()
-			|| !(unit->isBallista() || unit->isCatapult() || unit->isFirstAidTent()))
-			return false;
-
-		const auto controllerSide = battle.playerToSide(battle.battleGetOwner(unit));
-		if(controllerSide != BattleSide::ATTACKER && controllerSide != BattleSide::DEFENDER)
-			return false;
-		const auto * hero = battle.battleGetOwnerHero(unit);
-		if(!hero || !newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::ReadyReserves))
-			return false;
-
-		auto state = battle.battleGetReducedExtraActivationState(controllerSide);
-		if(!state.enabled || state.used || state.hasActiveUnit())
-			return false;
-
-		// Ready Reserves needs an equipped Cart.
-		const auto * cart = hero->getArt(ArtifactPosition::MACH2);
-		if(!cart || cart->getType()->getWarMachine() != CreatureID::AMMO_CART)
-			return false;
-
-		state.used = true;
-		state.activeUnitId = unit->unitId();
-		state.outputPercent = 50;
-		BattleReducedExtraActivationStateChanged update;
-		update.battleID = battle.getBattle()->getBattleID();
-		update.side = controllerSide;
-		update.state = state;
-		gameHandler->sendAndApply(update);
-
-		BattleLogMessage feedback;
-		feedback.battleID = update.battleID;
-		MetaString line;
-		line.appendTextID(hero->getNameTextID());
-		line.appendRawString(newHorizonsQuartermaster::usesSupply(hero)
-			? " uses Ready Reserves: %s receives an additional activation at 50% effectiveness."
-			: " uses Quartermaster: %s receives an additional activation at 50% effectiveness.");
-		unit->addNameReplacement(line, unit->getCount());
-		feedback.lines.push_back(std::move(line));
-		gameHandler->sendAndApply(feedback);
-		return true;
-	}
 }
 
 BattleFlowProcessor::BattleFlowProcessor(BattleProcessor * owner, CGameHandler * newGameHandler)
@@ -1720,21 +1675,6 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 			gameHandler->sendAndApply(update);
 		}
 	};
-	const auto startReducedExtraActivation = [this, &battle](const battle::Unit * unit)
-	{
-		if(!spendQuartermasterAllowance(gameHandler, battle, unit))
-			return false;
-
-		if(setActiveStack(battle, unit, BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION)) return true;
-		const bool terminalActivation = !unit->alive();
-		if(terminalActivation)
-			clearQuartermasterActivation(gameHandler, battle, unit->unitId());
-		if(owner->checkBattleStateChanges(battle))
-			return true;
-		if(terminalActivation)
-			activateNextStack(battle);
-		return true;
-	};
 	const auto captureRapidResponse = [this, &battle, &ba](const battle::Unit * unit)
 	{
 		if(!unit || ba.actionType == EActionType::WAIT)
@@ -1745,7 +1685,7 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 				? BattleSide::DEFENDER : BattleSide::ATTACKER,
 				BattleRapidResponseStateChanged::Transition::CAPTURE);
 	};
-	const auto completeAcceptedActivation = [this, &battle, &ba, &startReducedExtraActivation, &completeDiscipline, &captureRapidResponse, &completeSeize](const battle::Unit * unit)
+	const auto completeAcceptedActivation = [this, &battle, &ba, &completeDiscipline, &captureRapidResponse, &completeSeize](const battle::Unit * unit)
 	{
 		if(!unit || ba.actionType == EActionType::WAIT)
 			return false;
@@ -1758,7 +1698,7 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 			clearQuartermasterActivation(gameHandler, battle, unit->unitId());
 			return false;
 		}
-		return startReducedExtraActivation(unit);
+		return false; // Ready Reserves, the only grant of a reduced extra activation, is retired.
 	};
 	if (ba.actionType == EActionType::END_TACTIC_PHASE)
 	{

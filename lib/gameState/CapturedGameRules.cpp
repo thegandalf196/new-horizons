@@ -123,6 +123,59 @@ void CGameState::migrateQuartermasterRoster()
 	if(map && newHorizonsQuartermaster::needsRosterMigration(heroPerkRules.document()))
 		migrateQuartermasterRoster(getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS),
 			getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS));
+	refreshQuartermasterPerkTable(getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS));
+}
+
+void CGameState::refreshQuartermasterPerkTable(const JsonNode & shippedPerks)
+{
+	using nativeRules::CapturedRuleDocument;
+	using nativeRules::CapturedRuleKind;
+	using newHorizonsQuartermaster::needsPerkTableRefresh;
+	if(!map)
+		return;
+	std::vector<std::pair<CGHeroInstance *, std::shared_ptr<const CapturedRuleDocument>>> plans;
+	std::shared_ptr<const CapturedRuleDocument> worldPerks;
+	try
+	{
+		if(needsPerkTableRefresh(heroPerkRules.document(), shippedPerks))
+			worldPerks = CapturedRuleDocument::compile(CapturedRuleKind::Perks,
+				newHorizonsQuartermaster::refreshedPerkTable(heroPerkRules.document(), shippedPerks));
+		std::map<const JsonNode *, std::shared_ptr<const CapturedRuleDocument>> documents;
+		const auto plan = [&](CGHeroInstance * hero)
+		{
+			const auto & perks = hero->getPerkState().getRules();
+			if(!needsPerkTableRefresh(perks, shippedPerks))
+				return;
+			auto & document = documents[&perks];
+			if(!document)
+				document = CapturedRuleDocument::compile(CapturedRuleKind::Perks,
+					newHorizonsQuartermaster::refreshedPerkTable(perks, shippedPerks));
+			newHorizonsHeroes::PerkState candidate; // validate before any hero changes
+			candidate.bindCapturedRules(document->perks());
+			candidate.replaceSelected(hero->getPerkState().getSelected());
+			plans.emplace_back(hero, document);
+		};
+		for(const auto & object : map->objects)
+			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()))
+				plan(hero);
+		for(const auto identity : map->getHeroesInPool())
+			if(auto * hero = map->tryGetFromHeroPool(identity))
+				plan(hero);
+	}
+	catch(const std::exception & error)
+	{
+		logGlobal->error("Quartermaster perk table refresh skipped; the game keeps its recorded texts: %s", error.what());
+		return;
+	}
+	if(!worldPerks && plans.empty())
+		return;
+	for(auto & [hero, document] : plans)
+		hero->adoptQuartermasterMigration(document, nullptr, hero->getPerkState().getSelected(), 0);
+	if(worldPerks)
+		heroPerkRules.bind(worldPerks);
+	capturedRulePool = nativeRules::CapturedRulePool();
+	prepareCapturedRulePool();
+	logGlobal->info("Quartermaster perk table refreshed for %d heroes", plans.size());
 }
 
 void CGameState::migrateQuartermasterRoster(const JsonNode & shippedPerks, const JsonNode & shippedHeroes)

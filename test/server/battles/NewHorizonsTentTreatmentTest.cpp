@@ -225,69 +225,16 @@ TEST_F(FirstAidTriageTest, AutomaticPolicyAcceptsUsefulWardOnHealthyPatient)
 	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
 	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patients[0]).totalHealedHP(), 0);
 }
-TEST_F(FirstAidTriageTest, StandardTentTreatsPrimaryAndOnlyMostInjuredOtherPatient)
+// Triage is retired (owner decision 2026-12-08); its identifier holds Recovery Teams.
+TEST_F(FirstAidTriageTest, RetiredTriageSlotTreatsOnlyThePrimaryPatient)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	injure(patients[0], 120);
-	injure(patients[1], 180);
-	injure(patients[2], 100);
-	EXPECT_EQ(battle()->battleGetFirstAidTriageTarget(tent, patients[0]), patients[1]);
-	const auto before = patients[1]->getAvailableHealth();
-	const auto untouched = patients[2]->getAvailableHealth();
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, patients[1], 50);
-	ASSERT_TRUE(treat(patients[0]));
-	EXPECT_EQ(patients[1]->getAvailableHealth() - before, preview.totalHealedHP());
-	EXPECT_EQ(patients[2]->getAvailableHealth(), untouched);
-}
-TEST_F(FirstAidTriageTest, EqualInjuryUsesStableUnitIdAndNeverPrimary)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	for(auto * patient : patients)
-		injure(patient, 100);
-	EXPECT_EQ(battle()->battleGetFirstAidTriageTarget(tent, patients[0]), patients[1]);
-	EXPECT_EQ(battle()->battleGetFirstAidTriageTarget(tent, patients[2]), patients[0]);
-}
-TEST_F(FirstAidTriageTest, HealthyAlternativeGivesNoSecondTreatment)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	injure(patients[0], 100);
-	EXPECT_EQ(battle()->battleGetFirstAidTriageTarget(tent, patients[0]), nullptr);
-}
-TEST_F(FirstAidTriageTest, MissingTriagePreservesStandardTentSinglePatient)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	injure(patients[0], 100);
 	injure(patients[1], 180);
 	EXPECT_EQ(battle()->battleGetFirstAidTriageTarget(tent, patients[0]), nullptr);
 	const auto before = patients[1]->getAvailableHealth();
 	ASSERT_TRUE(treat(patients[0]));
 	EXPECT_EQ(patients[1]->getAvailableHealth(), before);
-}
-TEST_F(FirstAidTriageTest, BattlefieldMedicAppliesToBothPoolsWithoutAnotherTriage)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
-	for(auto * patient : patients)
-		injure(patient, patient->getMaxHealth() + 20);
-	const auto primaryBefore = patients[0]->getAvailableHealth();
-	const auto secondaryBefore = patients[1]->getAvailableHealth();
-	const auto thirdBefore = patients[2]->getAvailableHealth();
-	const auto first = battle()->battleGetFirstAidHealingPreview(tent, patients[0]);
-	const auto second = battle()->battleGetFirstAidHealingPreview(tent, patients[1], 50);
-	ASSERT_TRUE(treat(patients[0]));
-	EXPECT_EQ(patients[0]->getAvailableHealth() - primaryBefore, first.totalHealedHP());
-	EXPECT_EQ(patients[1]->getAvailableHealth() - secondaryBefore, second.totalHealedHP());
-	EXPECT_EQ(patients[2]->getAvailableHealth(), thirdBefore);
-	EXPECT_GT(first.restoredCount, 0);
-	EXPECT_GT(second.restoredCount, 0);
-}
-TEST_F(FirstAidTriageTest, FieldWorkshopRepairDoesNotTriggerTriage)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	injure(tent, 10);
-	injure(patients[0], 180);
-	const auto before = patients[0]->getAvailableHealth();
-	ASSERT_TRUE(treat(tent));
-	EXPECT_EQ(patients[0]->getAvailableHealth(), before);
 }
 
 TEST_F(FirstAidTriageTest, VulnaviaSpecialtyIsCapturedAndBoundToNecropolisPavilion)
@@ -334,25 +281,6 @@ TEST_F(FirstAidTriageTest, VulnaviaLeavesOrdinaryRepairOutputAndLivingPenaltyInt
 	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 150);
 	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 82);
 	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 41);
-}
-TEST_F(FirstAidTriageTest, VulnaviaMedicAndTriageShareCapturedSpecialtyWithoutRecursiveTreatment)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, true, "new-horizons:vulnavia",
-		"new-horizons:embalmersPavilion", "core:boneDragon"));
-	attackerSideHero->level = 1;
-	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 165);
-	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 82);
-	for(auto * patient : patients)
-		injure(patient, patient->getMaxHealth() + 20);
-	const auto primary = battle()->battleGetFirstAidHealingPreview(tent, patients[0]);
-	const auto secondary = battle()->battleGetFirstAidHealingPreview(tent, patients[1], 50);
-	const auto firstBefore = patients[0]->getAvailableHealth();
-	const auto secondBefore = patients[1]->getAvailableHealth();
-	const auto thirdBefore = patients[2]->getAvailableHealth();
-	ASSERT_TRUE(treat(patients[0]));
-	EXPECT_EQ(patients[0]->getAvailableHealth() - firstBefore, primary.totalHealedHP());
-	EXPECT_EQ(patients[1]->getAvailableHealth() - secondBefore, secondary.totalHealedHP());
-	EXPECT_EQ(patients[2]->getAvailableHealth(), thirdBefore);
 }
 
 }
@@ -422,20 +350,24 @@ TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStable
 	ASSERT_EQ(plan.removed.size(), 1u);
 	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), std::min(SpellID(SpellID::SLOW), SpellID(SpellID::CURSE)));
 }
-TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidoteBeforeLivingSurgeon)
+TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)
 {
+	// Surgeon is retired (2026-12-08): the Hut's Antidote clears Poison, and Disease stays.
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut"));
 	injure(patients[0], 100);
-	injure(patients[1], 180);
 	physical(patients[0], SpellID::POISON, "poison", false);
 	physical(patients[0], SpellID::DISEASE, "disease", true);
-	ASSERT_FALSE(patients[0]->canMove());
 	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
 	ASSERT_TRUE(choice);
 	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
 	ASSERT_TRUE(treat(patients[0]));
-	EXPECT_TRUE(patients[0]->canMove());
-	EXPECT_TRUE(physicalAfflictions::enumerate(*patients[0]).empty());
+	const auto afflictions = physicalAfflictions::enumerate(*patients[0]);
+	const auto present = [&afflictions](const std::string & kind)
+	{
+		return std::ranges::any_of(afflictions, [&kind](const auto & entry) { return entry.kind == kind; });
+	};
+	EXPECT_FALSE(present("poison"));
+	EXPECT_TRUE(present("disease"));
 }
 TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)
 {
@@ -508,7 +440,7 @@ TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReduce
 	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
 }
 
-TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAndInjuredTriagePatientBothReceiveSanctuary)
+TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAloneReceivesSanctuary)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true, false, nullptr, "new-horizons:elementalSanctuary", "core:pixie"));
 	BattleUnitsChanged holdRecipients;
@@ -525,11 +457,10 @@ TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAndInjuredTriagePatientBothReceive
 	injure(patients[1], 15);
 	const auto primaryHealth = patients[0]->getAvailableHealth();
 	const auto secondaryHealth = patients[1]->getAvailableHealth();
-	const auto secondary = battle()->battleGetFirstAidHealingPreview(tent, patients[1], 50);
 	ASSERT_TRUE(treat(patients[0]));
 	EXPECT_EQ(patients[0]->getAvailableHealth(), primaryHealth);
 	EXPECT_EQ(patients[0]->tentRiders.sanctuaryBasisPoints, 2200);
-	EXPECT_EQ(patients[1]->getAvailableHealth() - secondaryHealth, secondary.totalHealedHP());
-	EXPECT_EQ(patients[1]->tentRiders.sanctuaryBasisPoints, 2200);
+	EXPECT_EQ(patients[1]->getAvailableHealth(), secondaryHealth);
+	EXPECT_TRUE(patients[1]->tentRiders.empty());
 	EXPECT_TRUE(patients[2]->tentRiders.empty());
 }

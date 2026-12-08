@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "SupportMachineMarkers.h"
 #include "NewHorizonsBallistaPerks.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "NewHorizonsWarcast.h"
@@ -41,10 +42,8 @@
 #include "../gameState/CGameState.h"
 #include "UnitAdjacency.h"
 #include "NewHorizonsFrozen.h"
-
 #include <vcmi/scripting/Service.h>
 #include <vstd/RNG.h>
-
 #include "../CStack.h"
 #include "BattleInfo.h"
 #include "CObstacleInstance.h"
@@ -85,11 +84,9 @@
 #include "../Rect.h"
 #include "../spells/effects/Effect.h"
 #include "NewHorizonsRampartSpecialties.h"
-
 namespace
 {
 constexpr int RANDOM_CREATURE_HOSTILE_ENCHANTMENTS_POLICY = 1;
-
 bool admitsBerserkTarget(const CBattleInfoCallback & callback, const battle::Unit * berserker,
 	const battle::Unit * u, bool canonicalBerserk)
 {
@@ -244,33 +241,17 @@ bool CBattleInfoCallback::battleHasQuartermasterPerk(
 bool CBattleInfoCallback::battleCanRepairWarMachine(
 	const battle::Unit * healer, const battle::Unit * target) const
 {
-	return healer && healer->isFirstAidTent() && target && target->alive()
-		&& target->isValidTarget() && !target->isTurret()
-		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent())
-		&& battleMatchActionController(healer, target, true)
-		&& target->getFirstHPleft() < target->getMaxHealth()
-		&& battleGetFirstAidHealingOutput(healer) > 0
-		&& battleHasQuartermasterPerk(healer, newHorizonsQuartermaster::Perk::FieldWorkshop);
+	(void)healer;
+	(void)target;
+	return false; // Field Workshop, the only repair, is retired (owner decision 2026-12-08).
 }
 
 FirstAidStructureRepairPreview CBattleInfoCallback::battleGetFirstAidStructureRepairPreview(
 	const battle::Unit * healer, EWallPart part) const
 {
-	FirstAidStructureRepairPreview result;
-	if(!healer || !healer->isFirstAidTent() || !battleGetDefendedTown()
-		|| playerToSide(battleGetActionController(healer)) != BattleSide::DEFENDER
-		|| !battleHasQuartermasterPerk(healer, newHorizonsQuartermaster::Perk::FieldWorkshop)
-		|| !isWallPartAttackable(part))
-		return result;
-	const auto hp = getWallStructuralHP(part);
-	const auto maximum = getWallStructuralMaximumHP(part);
-	const auto output = battleGetFirstAidHealingOutput(healer);
-	if(hp <= 0 || hp >= maximum || output <= 0)
-		return result;
-	result.part = part;
-	result.expectedHP = hp;
-	result.replacementHP = hp + static_cast<int32_t>(std::min<int64_t>(maximum - hp, output));
-	return result;
+	(void)healer;
+	(void)part;
+	return {}; // Field Workshop, the only repair, is retired (owner decision 2026-12-08).
 }
 
 BreachmakerPreview CBattleInfoCallback::battleGetBreachmakerPreview(
@@ -613,7 +594,7 @@ bool CBattleInfoCallback::battleIsCounterBatteryMachineTarget(const battle::Unit
 	const battle::Unit * target) const
 {
 	return battleCanUseCounterBattery(attacker) && target && target->alive() && !target->isGhost()
-		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent())
+		&& (target->isBallista() || target->isCatapult() || target->isFirstAidTent() || target->isAmmoCart())
 		&& battleMatchActionController(attacker, target, false);
 }
 
@@ -2428,7 +2409,9 @@ DamageEstimation CBattleInfoCallback::calculateDmgRange(const BattleAttackInfo &
 		auto magical = info;
 		magical.runicBoltsPart = newHorizonsBallistaPerks::RUNIC_MAGICAL_HALF;
 		magical.physicalDamage = false;
-		return newHorizonsBallistaPerks::combineRunicHalves(info, calculateDmgRange(physical), calculateDmgRange(magical));
+		auto combined = newHorizonsBallistaPerks::combineRunicHalves(info, calculateDmgRange(physical), calculateDmgRange(magical));
+		supportMachineMarkers::normalizeAttack(*this, info, combined);
+		return combined;
 	}
 	damageCalculationTiming::Scope payloadTiming(damageCalculationTiming::Phase::NATIVE_PAYLOAD);
 	const auto * script = LIBRARY->scriptTypes()->getDamageCalculator();
@@ -2456,6 +2439,7 @@ DamageEstimation CBattleInfoCallback::calculateDmgRange(const BattleAttackInfo &
 	result.archeryCrossfireDamagePercent = payload.archeryCrossfireDamagePercent;
 	result.archeryDeadeye = payload.archeryMaximumCreatureDamage;
 	result.archeryHighArc = payload.archeryHighArc;
+	supportMachineMarkers::normalizeAttack(*this, info, result);
 	return result;
 }
 

@@ -112,7 +112,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:adela': 'lightMagic.benediction',
     'core:cuthbert': 'spellcraft.spellPenetration',
     'core:loynis': 'lightMagic.benediction',
-    'core:rion': 'quartermaster.surgeon',  # owner choice 2026-12-01
+    'core:rion': 'quartermaster.reinforcedPavilion',  # owner choice 2026-12-08
     'core:mephala': 'armorer.pavise',
     'core:ufretin': 'warcasting.spellward',
     'core:jenova': 'estates.supervisor',
@@ -120,7 +120,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:ivor': 'archery.targetCaller',
     'core:kyrre': 'logistics.scouting',
     'core:uland': 'lightMagic.healer',
-    'core:gem': 'quartermaster.surgeon',  # owner choice 2026-12-01
+    'core:gem': 'quartermaster.swiftOrderlies',  # owner choice 2026-12-08
     'core:melodia': 'luck.fortuneSFavor',
     'core:alagar': 'havocMagic.cryomancer',
     'core:josephine': 'armorer.pavise',
@@ -180,7 +180,7 @@ WORKBOOK_REMAINING_STARTS = {
     'core:korbac': 'logistics.pathfinding',
     'core:gerwulf': 'warMachines.masterGunner',
     'core:broghild': 'logistics.scouting',
-    'core:verdish': 'quartermaster.surgeon',  # owner choice 2026-12-01
+    'core:verdish': 'quartermaster.reinforcedPavilion',  # owner choice 2026-12-08
     'core:merist': 'natureMagic.herbalist',
     'core:styg': 'spellcraft.spellPenetration',
     'core:pasis': 'offense.executioner',

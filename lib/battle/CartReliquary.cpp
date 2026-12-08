@@ -48,7 +48,7 @@ void resolveDestroyed(IBattleState & state, const CBattleInfoCallback & battle,
 			continue;
 		const auto beneficiary = victim->unitSide() == BattleSide::ATTACKER ? BattleSide::DEFENDER : BattleSide::ATTACKER;
 		const auto * hero = state.getSideHero(beneficiary);
-		if(!equipped(hero, FactionID::NECROPOLIS)
+		if(!equipped(battle, hero, FactionID::NECROPOLIS)
 			|| battle.battleGetOwner(victim) == state.getSidePlayer(beneficiary))
 			continue;
 		auto receipt = state.getCartEffectState(beneficiary);
@@ -57,7 +57,7 @@ void resolveDestroyed(IBattleState & state, const CBattleInfoCallback & battle,
 		const auto * target = recipient(battle, beneficiary);
 		if(!target) continue;
 		int64_t budget = fraction(victim->getBattleStartMaximumAggregateHP(),
-			std::min(10000, standing(supplyLine(hero), reliquaryBasisPoints(cartScaling(hero)))));
+			std::min(10000, reliquaryBasisPoints(cartScaling(hero))));
 		auto healed = target->acquireState();
 		const auto result = healed->restoreCasualties(budget, EHealPower::ONE_BATTLE);
 		if(result.healedHealthPoints > 0)

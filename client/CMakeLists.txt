@@ -79,6 +79,8 @@ set(vcmiclientcommon_SRCS
 	battle/BattleSiegeController.cpp
 	battle/AerialSupremacyPresentation.cpp
 	battle/BattleStacksController.cpp
+	battle/SupportMachineArt.cpp
+	battle/CreatureAnimationRegistration.cpp
 	battle/BattleStackAmountPresentation.cpp
 	battle/StackInfoVitalStatus.cpp
 	battle/BattleTargetSelectionPanel.cpp
@@ -480,6 +482,7 @@ set(vcmiclientcommon_HEADERS
 	battle/BattleSidePanel.h
 	battle/BattleSiegeController.h
 	battle/BattleStacksController.h
+	battle/SupportMachineArt.h
 	battle/ShieldPresentation.h
 	battle/AerialSupremacyReturnPresentation.h
 	battle/BattleStackColorPresentation.h

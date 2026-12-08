@@ -15,17 +15,14 @@ void refundPaidSpell(ServerCallback & server, const CBattleInfoCallback & battle
 	const CGHeroInstance & hero, BattleSide side, int paid, int normalBefore,
 	int bufferBefore, int temporaryBefore, int64_t preCastBalance)
 {
-	if(paid <= 0 || !equipped(&hero, FactionID::TOWER)
+	if(paid <= 0 || !equipped(battle, &hero, FactionID::TOWER)
 		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || battle.getBattle()->getSideHero(side) != &hero)
 		return;
 	auto receipt = battle.getBattle()->getCartEffectState(side);
 	const int round = battle.battleGetRound();
-	if(receipt.capacitorRound != round)
-		receipt.capacitorRound = round;
-	else if(supplyLine(&hero) && receipt.supplyLineCapacitorRound != round)
-		receipt.supplyLineCapacitorRound = round;
-	else
+	if(receipt.capacitorRound == round)
 		return;
+	receipt.capacitorRound = round;
 	BattleCartEffectStateChanged consumed;
 	consumed.battleID = battle.getBattle()->getBattleID();
 	consumed.side = side;

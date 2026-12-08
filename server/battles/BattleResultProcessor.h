@@ -44,7 +44,8 @@ struct CasualtiesAfterBattle
 	TSummoned summoned;
 	ObjectInstanceID heroWithDeadCommander; //TODO: unify stack locations
 
-	CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat = false);
+	/// heroSurvived: the side's hero won, retreated or surrendered (Quartermaster Recovery Teams).
+	CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat = false, bool heroSurvived = false);
 	void updateArmy(CGameHandler * gh);
 };
 

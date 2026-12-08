@@ -8,11 +8,12 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/mapObjects/army/CCommanderInstance.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
-CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat):
+CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat, bool heroSurvived):
 	army(battle.battleGetArmyObject(sideInBattle))
 {
 	heroWithDeadCommander = ObjectInstanceID();
@@ -53,7 +54,8 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 		logGlobal->debug("Calculating casualties for %s", stConst->nodeName());
 
 		const auto * hero = battle.battleGetFightingHero(battle.playerToSide(color));
-		st->editHealth()->retainEternalServitude(newHorizonsHeroes::eternalServitudePercent(hero));
+		if(st->unitSlot() != SlotID::WAR_MACHINES_SLOT) // a destroyed machine is never retained
+			st->editHealth()->retainEternalServitude(newHorizonsHeroes::eternalServitudePercent(hero));
 		st->editHealth()->takeResurrected();
 
 		if(st->unitSlot() == SlotID::WAR_MACHINES_SLOT)
@@ -69,10 +71,14 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 			{
 				logGlobal->debug("War machine has been destroyed");
 				auto hero = dynamic_cast<const CGHeroInstance*> (army);
-				if (hero)
+				// Quartermaster Recovery Teams restores a destroyed Cart and Tent after a battle the hero survives.
+				const bool recovered = hero && heroSurvived && (st->isFirstAidTent() || st->isAmmoCart())
+					&& newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::RecoveryTeams);
+				if (hero && !recovered) // Faction Carts and Tents are variants: their slot, not the stock artifact, is lost.
 					removedWarMachines.push_back (ArtifactLocation(hero->id, st->isFirstAidTent()
-						? ArtifactPosition(ArtifactPosition::MACH3) : hero->getArtPos(warMachine, true)));
-				else
+						? ArtifactPosition(ArtifactPosition::MACH3) : st->isAmmoCart()
+						? ArtifactPosition(ArtifactPosition::MACH2) : hero->getArtPos(warMachine, true)));
+				else if(!hero)
 					logGlobal->error("War machine in army without hero");
 			}
 		}

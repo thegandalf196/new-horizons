@@ -128,7 +128,7 @@ bool PhysicalStrikeProjection::needsProjection(const CBattleInfoCallback & battl
 	const battle::Unit * actor, const battle::Unit * target)
 {
 	using namespace newHorizonsReactiveDefense;
-	return (actor && newHorizonsCartEffects::capture(battle.battleGetOwnerHero(actor), battle.battleGetRound()).faction != FactionID::NONE)
+	return (actor && newHorizonsCartEffects::capture(battle.battleGetOwnerHero(actor), battle.battleGetRound(), true).faction != FactionID::NONE)
 		|| newHorizonsCartEffects::equipped(battle.getBattle()->getSideHero(BattleSide::ATTACKER), FactionID::NECROPOLIS)
 		|| newHorizonsCartEffects::equipped(battle.getBattle()->getSideHero(BattleSide::DEFENDER), FactionID::NECROPOLIS)
 		|| newHorizonsSpecialtyEvents::needsStrikeEvents(battle, actor, target)

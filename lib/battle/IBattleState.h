@@ -276,6 +276,8 @@ public:
 		static const RapidResponseState empty;
 		return empty;
 	}
+	/// Whether this Cart or Tent already lost a hit marker in the current action.
+	virtual bool machineMarkedThisAction(uint32_t) const { return false; }
 	virtual const newHorizonsCartEffects::State & getCartEffectState(BattleSide) const
 	{
 		static const newHorizonsCartEffects::State empty;

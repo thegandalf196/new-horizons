@@ -76,7 +76,6 @@
 namespace
 {
 
-
 std::optional<SpellID> entangleSpellId()
 {
 	if(!LIBRARY || !LIBRARY->identifiers())
@@ -629,6 +628,7 @@ void BattleInfo::localInit()
 	exportBonuses();
 	for(auto & stack : stacks)
 		stack->captureBattleStartMaximumAggregateHP();
+	supportMachineMarkers::armSpareParts(*this);
 	// Decoding admitted descriptor references only; live anchor health is now initialized.
 	crisisCommand.validate(*this);
 }
@@ -767,8 +767,6 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 				"new-horizons:discipline", "new-horizons:discipline.unbreakable");
 			currentBattle->sides[i].rapidResponse.enabled = heroes[i]->hasActivePerk(
 				"new-horizons:battlecraft", std::string(newHorizonsRapidResponse::PERK_KEY));
-			currentBattle->sides[i].reducedExtraActivation.enabled = newHorizonsQuartermaster::hasPerk(
-				heroes[i], newHorizonsQuartermaster::Perk::ReadyReserves);
 			auto & fortune = currentBattle->sides[i].sylvanLuck;
 			fortune.secondChance = heroes[i]->hasActivePerk("new-horizons:luck", "new-horizons:luck.secondChance");
 			fortune.gambler = false;
@@ -943,6 +941,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 		auto warMachineHexes = layout.warMachines.at(BattleSide::ATTACKER);
 
 		handleWarMachine(BattleSide::ATTACKER, ArtifactPosition::MACH1, warMachineHexes.at(0));
+		handleWarMachine(BattleSide::ATTACKER, ArtifactPosition::MACH2, warMachineHexes.at(1));
 		handleWarMachine(BattleSide::ATTACKER, ArtifactPosition::MACH3, warMachineHexes.at(2));
 		if(town && town->fortificationsLevel().wallsHealth > 0)
 			handleWarMachine(BattleSide::ATTACKER, ArtifactPosition::MACH4, warMachineHexes.at(3));
@@ -954,6 +953,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 
 		if(!town) //defending hero shouldn't receive ballista (bug #551)
 			handleWarMachine(BattleSide::DEFENDER, ArtifactPosition::MACH1, warMachineHexes.at(0));
+		handleWarMachine(BattleSide::DEFENDER, ArtifactPosition::MACH2, warMachineHexes.at(1));
 		handleWarMachine(BattleSide::DEFENDER, ArtifactPosition::MACH3, warMachineHexes.at(2));
 	}
 	//war machines added

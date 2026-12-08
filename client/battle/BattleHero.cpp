@@ -27,6 +27,7 @@
 #include "../widgets/CComponent.h"
 #include "../widgets/SupportEquipmentPresentation.h"
 
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/entities/artifact/CArtifact.h"
@@ -241,7 +242,9 @@ void BattleHero::renderSupplyCart(Canvas & canvas)
 {
 	const auto * equipped = hero->getArt(ArtifactPosition::MACH2);
 	const auto * cart = equipped ? equipped->getType() : nullptr;
-	if(cart && cart->getWarMachine() != CreatureID::AMMO_CART)
+	// A Cart deployed as a battlefield unit is drawn by the stacks controller, not beside the hero.
+	if(cart && (cart->getWarMachine() != CreatureID::AMMO_CART
+		|| supportMachineMarkers::cartUnit(*owner.getBattle(), defender ? BattleSide::DEFENDER : BattleSide::ATTACKER)))
 		cart = nullptr;
 	if(cart != displayedCart)
 	{

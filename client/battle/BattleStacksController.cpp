@@ -21,6 +21,8 @@
 #include "BattleWindow.h"
 #include "CreatureAnimation.h"
 #include "FrozenStatusPresentation.h"
+#include "SupportMachineArt.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/NewHorizonsForestAmbush.h"
 #include "../../lib/battle/NewHorizonsSylvanAmbush.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
@@ -366,12 +368,10 @@ void BattleStacksController::stackAdded(const CStack * stack, bool instant)
 	else
 	{
 		const CCreature *creature = stack->unitType();
-		AnimationPath variant;
-		if(stack->isFirstAidTent())
-			if(const auto * hero = owner.getBattle()->battleGetFightingHero(stack->unitSide()))
-				if(const auto * tent = hero->getArt(ArtifactPosition::MACH3))
-					variant = tent->getType()->getBattleAnimation();
+		const auto variant = supportMachineArt::variant(*owner.getBattle(), *stack);
 		stackAnimation[stack->unitId()] = AnimationControls::getAnimation(creature, variant);
+		if(const auto frames = supportMachineArt::registration(variant))
+			stackAnimation[stack->unitId()]->setFrameRegistration(frames->margins, frames->canvas);
 		stackAnimationCreature[stack->unitId()] = creature->getId();
 		stackAnimation[stack->unitId()]->onAnimationReset += std::bind(&onAnimationFinished, stack, stackAnimation[stack->unitId()]);
 		stackAnimation[stack->unitId()]->pos.h = stackAnimation[stack->unitId()]->getHeight();
@@ -402,8 +402,8 @@ void BattleStacksController::setActiveStack(const CStack *stack)
 
 bool BattleStacksController::stackNeedsAmountBox(const CStack * stack) const
 {
-	//do not show box for singular war machines, stacked war machines with box shown are supported as extension feature
-	if(stack->hasBonusOfType(BonusType::SIEGE_WEAPON) && stack->getCount() == 1)
+	//do not show box for singular war machines (a Cart or Tent shows its hit markers instead)
+	if(stack->hasBonusOfType(BonusType::SIEGE_WEAPON) && stack->getCount() == 1 && !supportMachineMarkers::isMarkerMachine(*stack))
 		return false;
 
 	if(!stack->alive())

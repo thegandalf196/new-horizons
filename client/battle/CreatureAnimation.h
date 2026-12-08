@@ -90,6 +90,10 @@ private:
 
 	int fullWidth;
 	int fullHeight;
+	/// Where small registered frames sit inside the creature canvas (facing right); zero for full frames.
+	Point frameMargins;
+	/// Top-left of the current frame inside the canvas, mirrored when facing left.
+	Point frameOffset(const IImage & image, bool facingRight) const;
 
 	/// speed of animation, measure in frames per second
 	float speed;
@@ -123,6 +127,8 @@ public:
 
 	int getWidth() const;
 	int getHeight() const;
+	/// Registers small frames (a descriptor's margins inside its width and height canvas).
+	void setFrameRegistration(const Point & margins, const Point & canvas);
 
 	/// Constructor
 	/// name - path to .def file, relative to SPRITES/ directory

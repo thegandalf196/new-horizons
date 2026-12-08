@@ -23,23 +23,35 @@ constexpr int supplyForRank(int rank)
 	return SUPPLY_BY_RANK[static_cast<size_t>(rank < 0 ? 0 : rank > 3 ? 3 : rank)];
 }
 
-/// Tent and Cart perks. Surgeon, Battlefield Medic, Field Workshop, Triage and
-/// Ready Reserves were War Machines perks before the Quartermaster roster; a
+/// Tent and Cart perks (revised owner table, 2026-12-08). Each keeps the captured
+/// identifier of the retired perk at its tier position, so old saves hold the
+/// replacement: surgeon → Quartermaster's Contacts, battlefieldMedic → Medical
+/// Supplies, fieldWorkshop → Salvage Crew, readyReserves → Spare Parts,
+/// forager → Ordnance Supplies, triage → Recovery Teams, supplyLine → Master
+/// Quartermaster. Five slots (surgeon, battlefieldMedic, fieldWorkshop, readyReserves
+/// as quartermaster, triage) were War Machines perks before the Quartermaster roster; a
 /// historical capture keeps them there, so both identities are accepted.
 enum class Perk : uint8_t
 {
-	Surgeon,
+	QuartermastersContacts,
 	SwiftOrderlies,
 	ReinforcedPavilion,
 	WellStocked,
-	BattlefieldMedic,
-	FieldWorkshop,
-	ReadyReserves,
-	Forager,
-	Triage,
-	SupplyLine,
+	MedicalSupplies,
+	SalvageCrew,
+	SpareParts,
+	OrdnanceSupplies,
+	RecoveryTeams,
+	MasterQuartermaster,
 	Count
 };
+
+/// Supply Medical Supplies (Tent action) and Ordnance Supplies (Cart effect) add.
+constexpr int SUPPLIES_EFFECTIVE_SUPPLY = 20;
+/// Actual Supply Master Quartermaster adds.
+constexpr int MASTER_QUARTERMASTER_SUPPLY = 20;
+/// Blacksmith price of a Cart or Tent with Quartermaster's Contacts: 75%.
+constexpr int CONTACTS_PRICE_PERCENT = 75;
 
 /// Captured perk identifier ("new-horizons:quartermaster.<key>") of a perk.
 DLL_LINKAGE const char * perkId(Perk perk);
@@ -49,13 +61,18 @@ DLL_LINKAGE const char * legacyWarMachinesPerkId(Perk perk);
 /// Whether the hero's captured roster has the Quartermaster Skill.
 DLL_LINKAGE bool usesSupply(const CGHeroInstance * hero);
 DLL_LINKAGE int quartermasterRank(const CGHeroInstance * hero);
-/// The commanding hero's Supply (Sp); Siege for captures without Quartermaster.
+/// The commanding hero's actual Supply (Sp), Master Quartermaster included; Siege for
+/// captures without Quartermaster. Hit markers read this value.
 DLL_LINKAGE int supplyRating(const CGHeroInstance * hero);
+/// Supply the Tent's treatment and faction action use: actual Supply, +20 with Medical Supplies.
+DLL_LINKAGE int tentSupply(const CGHeroInstance * hero);
+/// Supply the Cart's faction effect uses: actual Supply, +20 with Ordnance Supplies.
+DLL_LINKAGE int cartSupply(const CGHeroInstance * hero);
 DLL_LINKAGE bool hasPerk(const CGHeroInstance * hero, Perk perk);
 /// Tent Initiative with Swift Orderlies (+3: the prototype 5 becomes 8).
 DLL_LINKAGE int tentInitiative(const CGHeroInstance * hero, int baseInitiative);
-/// Tent maximum HP with Reinforced Pavilion (+50%) applied to the Tent's base.
-DLL_LINKAGE int tentMaxHealth(const CGHeroInstance * hero, int baseHealth);
+/// Blacksmith price of a Cart or Tent (any faction variant) for this hero: 75% with Quartermaster's Contacts.
+DLL_LINKAGE int64_t machinePrice(const CGHeroInstance * hero, ArtifactID machine, int64_t price);
 
 /// Hero prototypes (such as Vulnavia's) name Quartermaster. A hero created under a
 /// capture without the Quartermaster roster gets War Machines and the perks'

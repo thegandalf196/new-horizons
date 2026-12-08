@@ -44,6 +44,7 @@ private:
 			unit.pursuitMovementRemaining,
 			unit.cleaveUsedThisActivation,
 			unit.rangedFollowUpDamagePercent,
+			unit.sparePartReady,
 			unit.luckyOwnAttackSequence,
 			unit.archeryCounterfireRound,
 			unit.aerialRetaliationRound,

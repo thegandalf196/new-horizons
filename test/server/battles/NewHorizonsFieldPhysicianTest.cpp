@@ -197,66 +197,6 @@ TEST_F(NewHorizonsFieldPhysicianTest, HistoricalAbsentRionKeepsOrdinaryCureAndPo
 	EXPECT_EQ(newHorizonsMagic::cureHealingBudget(restored.getHero(heroID), 10, 10000), 40);
 	ASSERT_NO_FATAL_FAILURE(castAndExpect(40));
 }
-TEST_F(NewHorizonsFieldPhysicianTest, TentMedicUsesEnhancedCreatureBudgetAndSurgeonRemovesOnlyOneAffliction)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, false, "new-horizons:quartermaster.battlefieldMedic"));
-	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
-	ASSERT_NO_FATAL_FAILURE(reachTent());
-	for(const auto kind : {"poison", "disease"})
-	{
-		const BonusSourceID source{BonusCustomSource(kind[0] == 'p' ? 1901 : 1902)};
-		Bonus marker(BonusDuration::PERMANENT, BonusType::PHYSICAL_AFFLICTION, BonusSource::OTHER, 0, source);
-		JsonNode parameters;
-		parameters["kind"].String() = kind;
-		parameters["applicationOrder"].Integer() = kind[0] == 'p' ? 1 : 2;
-		marker.parameters = std::make_shared<BonusParameters>(parameters);
-		SetStackEffect effect;
-		effect.battleID = BattleID(0);
-		effect.toAdd.emplace_back(patient->unitId(), std::vector<Bonus>{marker});
-		gameHandler->sendAndApply(effect);
-	}
-	ASSERT_EQ(physicalAfflictions::enumerate(*patient).size(), 2u);
-	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 40);
-	EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patient), 80);
-	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, patient), 40);
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, patient);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, 40);
-	const auto health = patient->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, patient)));
-	EXPECT_EQ(patient->getAvailableHealth() - health, 43);
-	const auto remaining = physicalAfflictions::enumerate(*patient);
-	ASSERT_EQ(remaining.size(), 1u);
-	EXPECT_EQ(remaining.front().kind, "disease");
-}
-TEST_F(NewHorizonsFieldPhysicianTest, TentWorkshopRepairRetainsOrdinaryOutput)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, false, "new-horizons:quartermaster.fieldWorkshop"));
-	auto * machine = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(4, 8), 1);
-	ASSERT_NE(machine, nullptr);
-	ASSERT_NO_FATAL_FAILURE(injure(machine, 100));
-	ASSERT_NO_FATAL_FAILURE(reachTent());
-	ASSERT_TRUE(battle()->battleCanRepairWarMachine(tent, machine));
-	EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, machine), 40);
-	const auto health = machine->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, machine)));
-	EXPECT_EQ(machine->getAvailableHealth() - health, 40);
-}
-
-TEST_F(NewHorizonsFieldPhysicianTest, GemMedicKeepsItsHistoricalUnenhancedCasualtyBudget)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:gem", 10, false, "new-horizons:quartermaster.battlefieldMedic"));
-	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
-	ASSERT_NO_FATAL_FAILURE(reachTent());
-	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 40);
-	EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patient), 80);
-	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, patient), 20);
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, patient);
-	EXPECT_EQ(preview.totalHealedHP(), 23);
-	const auto health = patient->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, patient)));
-	EXPECT_EQ(patient->getAvailableHealth() - health, 23);
-}
 
 TEST_F(NewHorizonsFieldPhysicianTest, FirstLevelCureFloorsFixedAndPowerBonusesIndependently)
 {
@@ -295,35 +235,23 @@ TEST_F(NewHorizonsFieldPhysicianTest, CapturedRionWithLegacyMagicKeepsOrdinaryCu
 	ASSERT_NO_FATAL_FAILURE(castAndExpect(ordinary));
 }
 
-TEST_F(NewHorizonsFieldPhysicianTest, VerdishCreatureTentBudgetFeedsMedicButDoesNotImproveCure)
+TEST_F(NewHorizonsFieldPhysicianTest, VerdishCreatureTentBudgetDoesNotImproveCure)
 {
 	herbalPolicy = true;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:quartermaster.battlefieldMedic"));
+	// Ordnance Supplies (the old Forager slot) leaves the Tent's Supply unchanged.
+	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:quartermaster.forager"));
 	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
 	ASSERT_NO_FATAL_FAILURE(reachTent());
 	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 40);
 	EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patient), 80);
-	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, patient), 40);
+	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, patient), 0);
 	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, patient);
 	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, 40);
+	EXPECT_EQ(preview.restoredHP, 77); // the Tent's ordinary casualty treatment, no Medic bonus
 	const auto health = patient->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, patient)));
-	EXPECT_EQ(patient->getAvailableHealth() - health, 43);
+	EXPECT_EQ(patient->getAvailableHealth() - health, 80);
 	EXPECT_EQ(newHorizonsMagic::cureHealingBudget(attackerSideHero, 10, 10000), 40);
-}
-TEST_F(NewHorizonsFieldPhysicianTest, VerdishWorkshopRepairKeepsOrdinaryOutput)
-{
-	herbalPolicy = true;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:quartermaster.fieldWorkshop"));
-	auto * machine = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(4, 8), 1);
-	ASSERT_NE(machine, nullptr);
-	ASSERT_NO_FATAL_FAILURE(injure(machine, 100));
-	ASSERT_NO_FATAL_FAILURE(reachTent());
-	EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, machine), 40);
-	const auto health = machine->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, machine)));
-	EXPECT_EQ(machine->getAvailableHealth() - health, 40);
 }
 TEST_F(NewHorizonsFieldPhysicianTest, VerdishHistoricalAbsenceKeepsOrdinaryTent)
 {

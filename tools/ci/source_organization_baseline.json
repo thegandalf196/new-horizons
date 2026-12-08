@@ -5068,121 +5068,123 @@
       "sha256": "b510e3c2aec7a67625dbc8a06b7b94eca8c790f2bdb63511e118500f47b94f90"
     },
     "lib/CStack.h": {
-      "sha256": "7ad1fb5d017c0e233fd6e0a4d77db09f748e0664e452c8e90e183e6b6e12168c",
+      "sha256": "752419219754a184ecbaae83c03f318f69df633d95fc41347c6e998cc46de1cc",
       "functions": [
         {
           "symbol": "CStack::void validateRapidResponseSerialization(Handler & h) const#1",
-          "start": 77,
-          "end": 85
+          "start": 76,
+          "end": 84
         },
         {
           "symbol": "CStack::int64_t getBattleStartMaximumAggregateHP() const override#1",
+          "start": 118,
+          "end": 118
+        },
+        {
+          "symbol": "CStack::int64_t getRebirthOriginalAggregateHP() const override#1",
           "start": 119,
           "end": 119
         },
         {
-          "symbol": "CStack::int64_t getRebirthOriginalAggregateHP() const override#1",
-          "start": 120,
-          "end": 120
-        },
-        {
           "symbol": "CStack::bool doubleWide() const override#1",
-          "start": 129,
-          "end": 129
+          "start": 128,
+          "end": 128
         },
         {
           "symbol": "CStack::const BattleInfo * getBattle() const#1",
-          "start": 132,
-          "end": 132
+          "start": 131,
+          "end": 131
         },
         {
           "symbol": "CStack::PlayerColor getOwner() const override#1",
-          "start": 155,
-          "end": 158
+          "start": 154,
+          "end": 157
         },
         {
           "symbol": "CStack::void validateParalyzingGazeSerialization(Handler & h) const#1",
-          "start": 162,
-          "end": 166
+          "start": 160,
+          "end": 164
         },
         {
           "symbol": "CStack::void validateSerpentsEmbraceSerialization(Handler & h) const#1",
-          "start": 168,
-          "end": 172
+          "start": 166,
+          "end": 170
         },
         {
           "symbol": "CStack::void validatePetrifyingBloodSerialization(Handler & h) const#1",
-          "start": 174,
-          "end": 179
+          "start": 172,
+          "end": 177
         },
         {
           "symbol": "CStack::void validateFrozenSerialization(Handler & h) const#1",
-          "start": 180,
-          "end": 189
+          "start": 178,
+          "end": 187
         },
         {
           "symbol": "CStack::void validateMoraleActivationSerialization(Handler & h) const#1",
-          "start": 191,
-          "end": 197
+          "start": 189,
+          "end": 195
         },
         {
           "symbol": "CStack::void validateHeroicSpiritSerialization(Handler & h) const#1",
-          "start": 199,
-          "end": 205
+          "start": 197,
+          "end": 203
         },
         {
           "symbol": "CStack::void validateSwiftRebirthSerialization(Handler & h) const#1",
-          "start": 207,
-          "end": 212
+          "start": 205,
+          "end": 210
         },
         {
           "symbol": "CStack::void validateVeteranCohesionSerialization(Handler & h) const#1",
-          "start": 216,
-          "end": 220
+          "start": 214,
+          "end": 218
         },
         {
           "symbol": "CStack::void validatePlagueSerialization(Handler & h) const#1",
-          "start": 222,
-          "end": 226
+          "start": 220,
+          "end": 224
         },
         {
           "symbol": "CStack::void validateTrainingSerialization(Handler & h) const#1",
-          "start": 227,
-          "end": 237
+          "start": 225,
+          "end": 235
         },
         {
           "symbol": "CStack::void validateOpportunistSerialization(Handler & h) const#1",
-          "start": 239,
-          "end": 246
+          "start": 237,
+          "end": 244
         },
         {
           "symbol": "CStack::void validateWaitActionSerialization(const Handler & h) const#1",
-          "start": 248,
-          "end": 261
+          "start": 246,
+          "end": 259
         },
         {
           "symbol": "CStack::void serializeOverwatchState(Handler & h)#1",
-          "start": 263,
-          "end": 278
+          "start": 261,
+          "end": 276
         },
         {
           "symbol": "CStack::void validateAerialSupremacySerialization(Handler & h) const#1",
-          "start": 280,
-          "end": 287
+          "start": 278,
+          "end": 285
         },
         {
           "symbol": "CStack::void validateSerializationPrefix(Handler & h)#1",
-          "start": 289,
-          "end": 366
+          "start": 287,
+          "end": 364
         },
         {
           "symbol": "CStack::void serialize(Handler & h)#1",
-          "start": 368,
-          "end": 527
+          "start": 366,
+          "end": 525
         }
       ],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Adds versioned equipment Poison and Tent state within the existing ordered descriptor. Prefix rejection and state validation precede writes, and old readers receive neutral defaults."
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Complete 22-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "lib/Color.h": {
       "functions": [
@@ -6406,7 +6408,7 @@
       "sha256": "1ce32da6652ba987cdf6e2b25a88567ba629931b82f1e8a29f070358b0a4ee83"
     },
     "lib/battle/Unit.h": {
-      "sha256": "54e530a32d2d7be910d073ac2365c193858362f15fbbdf9a331af6aae3be7b9e",
+      "sha256": "52e01028316b11fb5403f3e2581c86506eb9d1ad358cbd224b4b0b31d07b5073",
       "functions": [
         {
           "symbol": "battle::HealInfo::HealInfo(int64_t healedHP, int32_t resurrected) : healedHealthPoints(healedHP), resurrectedCount(resurrected)#1",
@@ -6444,148 +6446,155 @@
           "end": 146
         },
         {
+          "symbol": "battle::Unit::virtual bool hasSparePart() const#1",
+          "start": 151,
+          "end": 151
+        },
+        {
           "symbol": "battle::Unit::virtual std::optional<int64_t> maximumBodyDamageForCasualties(int32_t) const#1",
-          "start": 150,
-          "end": 150
+          "start": 152,
+          "end": 152
         },
         {
           "symbol": "battle::Unit::virtual int32_t getUnusableRemains() const#1",
-          "start": 156,
-          "end": 156
-        },
-        {
-          "symbol": "battle::Unit::virtual newHorizonsCartEffects::UnitPassives cartPassives() const#1",
           "start": 158,
           "end": 158
         },
         {
-          "symbol": "battle::Unit::virtual int32_t intrinsicMagicalDamageReductionPercent() const#1",
-          "start": 159,
-          "end": 159
-        },
-        {
-          "symbol": "battle::Unit::virtual int32_t intrinsicPhysicalDamageReductionPercent() const#1",
+          "symbol": "battle::Unit::virtual newHorizonsCartEffects::UnitPassives cartPassives() const#1",
           "start": 160,
           "end": 160
         },
         {
-          "symbol": "battle::Unit::virtual newHorizonsNecromancy::CombatPassives necromancyCombatPassives() const#1",
+          "symbol": "battle::Unit::virtual int32_t intrinsicMagicalDamageReductionPercent() const#1",
           "start": 161,
           "end": 161
         },
         {
-          "symbol": "battle::Unit::virtual newHorizonsElementalAttunement::UnitPassives elementalAttunementPassives() const#1",
+          "symbol": "battle::Unit::virtual int32_t intrinsicPhysicalDamageReductionPercent() const#1",
           "start": 162,
           "end": 162
         },
         {
+          "symbol": "battle::Unit::virtual newHorizonsNecromancy::CombatPassives necromancyCombatPassives() const#1",
+          "start": 163,
+          "end": 163
+        },
+        {
+          "symbol": "battle::Unit::virtual newHorizonsElementalAttunement::UnitPassives elementalAttunementPassives() const#1",
+          "start": 164,
+          "end": 164
+        },
+        {
           "symbol": "battle::Unit::virtual int64_t getSurvivingMissingHealth() const#1",
-          "start": 167,
-          "end": 170
+          "start": 169,
+          "end": 172
         },
         {
           "symbol": "battle::Unit::virtual int64_t getShadowGiftCurrentHealth() const#1",
-          "start": 176,
-          "end": 176
+          "start": 178,
+          "end": 178
         },
         {
           "symbol": "battle::Unit::virtual int64_t getShadowGiftMaximumHealth() const#1",
-          "start": 179,
-          "end": 179
-        },
-        {
-          "symbol": "battle::Unit::virtual int64_t getShadowGiftMaximumHealthLost() const#1",
           "start": 181,
           "end": 181
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getPhantomIntegrity() const#1",
+          "symbol": "battle::Unit::virtual int64_t getShadowGiftMaximumHealthLost() const#1",
           "start": 183,
           "end": 183
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getPhantomInitialIntegrity() const#1",
+          "symbol": "battle::Unit::virtual int64_t getPhantomIntegrity() const#1",
           "start": 185,
           "end": 185
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getGuardianSpiritHitPoints() const#1",
+          "symbol": "battle::Unit::virtual int64_t getPhantomInitialIntegrity() const#1",
           "start": 187,
           "end": 187
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getRedemptionShieldHitPoints() const#1",
-          "start": 188,
-          "end": 188
-        },
-        {
-          "symbol": "battle::Unit::virtual int64_t getRedemptionShieldCapacity() const#1",
+          "symbol": "battle::Unit::virtual int64_t getGuardianSpiritHitPoints() const#1",
           "start": 189,
           "end": 189
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getArcaneWardHitPoints() const#1",
+          "symbol": "battle::Unit::virtual int64_t getRedemptionShieldHitPoints() const#1",
+          "start": 190,
+          "end": 190
+        },
+        {
+          "symbol": "battle::Unit::virtual int64_t getRedemptionShieldCapacity() const#1",
           "start": 191,
           "end": 191
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getArcaneWardCapacity() const#1",
-          "start": 192,
-          "end": 192
-        },
-        {
-          "symbol": "battle::Unit::virtual bool hasCompletedActionThisRound() const#1",
+          "symbol": "battle::Unit::virtual int64_t getArcaneWardHitPoints() const#1",
           "start": 193,
           "end": 193
         },
         {
-          "symbol": "battle::Unit::virtual int32_t getGuardianSpiritRoundsRemaining() const#1",
+          "symbol": "battle::Unit::virtual int64_t getArcaneWardCapacity() const#1",
+          "start": 194,
+          "end": 194
+        },
+        {
+          "symbol": "battle::Unit::virtual bool hasCompletedActionThisRound() const#1",
           "start": 195,
           "end": 195
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getBattleStartMaximumAggregateHP() const#1",
+          "symbol": "battle::Unit::virtual int32_t getGuardianSpiritRoundsRemaining() const#1",
           "start": 197,
           "end": 197
         },
         {
-          "symbol": "battle::Unit::virtual int64_t getRebirthOriginalAggregateHP() const#1",
+          "symbol": "battle::Unit::virtual int64_t getBattleStartMaximumAggregateHP() const#1",
           "start": 199,
           "end": 199
         },
         {
-          "symbol": "battle::Unit::virtual int32_t getPersonalBloodrageIncrement() const#1",
+          "symbol": "battle::Unit::virtual int64_t getRebirthOriginalAggregateHP() const#1",
           "start": 201,
           "end": 201
         },
         {
+          "symbol": "battle::Unit::virtual int32_t getPersonalBloodrageIncrement() const#1",
+          "start": 203,
+          "end": 203
+        },
+        {
           "symbol": "battle::Unit::virtual int getDefenseIgnoringDefensiveStance(bool ranged) const#1",
-          "start": 207,
-          "end": 207
+          "start": 209,
+          "end": 209
         },
         {
           "symbol": "battle::Unit::virtual bool battlecraftWaitBonusAvailable() const#1",
-          "start": 220,
-          "end": 220
+          "start": 222,
+          "end": 222
         },
         {
           "symbol": "battle::Unit::virtual TConstBonusListPtr ownedNativeFormBonuses(const CUnitState &, const CSelector &, bool) const#1",
-          "start": 225,
-          "end": 225
+          "start": 227,
+          "end": 227
         },
         {
           "symbol": "battle::inline int64_t getMaximumHealth(const Unit & unit)#1",
-          "start": 275,
-          "end": 279
+          "start": 277,
+          "end": 281
         },
         {
           "symbol": "battle::UnitInfo::void serializeScript(Serializer & s)#1",
-          "start": 309,
-          "end": 321
+          "start": 311,
+          "end": 323
         }
       ],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Adds a neutral default Cart passive query to the existing visible unit interface."
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Complete 36-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "lib/bonuses/Bonus.h": {
       "sha256": "bc4c66f173b4b1d0a015be740f95eee88f8b555b0db8f1e14f31c79dc9bc9ca1",
@@ -8289,10 +8298,10 @@
       "sha256": "264a8336fb9abf4b904e0bb331610da5cd1cc5ace7277317cd3b407cc6f8c83f"
     },
     "lib/mapObjects/CGHeroInstance.h": {
-      "sha256": "4c835b575c992211bff9480d26accbce70f2ce1ad3fbf98db84e76309e040a25",
-      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
-      "previous_review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Complete exact inventory of 82 callable bodies including nested lambdas. Every recorded body is byte-identical to the b7feef9985 baseline after line remapping. The delta adds only caravan friendship or bodyless entry-point/projection declarations. Aggregate defaults and conditional inheritance are not callable implementations. No callable was added or removed.",
+      "sha256": "a1f02d04ddc06ee280b56778063159a498513e8fd048b58c1f25f6952ff5fa0c",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "previous_review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
+      "rationale": "Complete 82-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "functions": [
         {
           "symbol": "CGHeroPlaceholder::void serialize(Handler &h)#1",
@@ -8705,7 +8714,7 @@
           "end": 1291
         }
       ],
-      "review_status": "INDEPENDENT_EXACT_CALLABLE_COVERAGE_REVIEWED_RUNTIME_SEPARATE",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact manual header coverage and mechanical registry organization only. Native/rendered acceptance and unrelated source organization are separate."
     },
     "lib/mapping/MapReaderH3M.h": {
@@ -16855,7 +16864,7 @@
       "sha256": "6c41b22c70d65455927195128e95c2b006d02079c3d899632f712fd335780f23"
     },
     "AI/BattleAI/BattleAI.cpp": {
-      "sha256": "15552a8b3041d00d2cb1225ccf391708f4df05ee1cf507cce11b4d3212a8673c",
+      "sha256": "249eb092133f70dad1201864f12db19f4ed3eeb30ea2f30df5472f8f68d83a6d",
       "functions": [
         {
           "symbol": "#define LOGL#1",
@@ -16993,10 +17002,11 @@
           "end": 679
         }
       ],
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
-      "previous_review": "CLAUDE-TURNSWEEP-20261130",
-      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Complete 27-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "AI/BattleAI/BattleAI.h": {
       "sha256": "f8cdf543d32c45a786725e80480423a3ea796aad5eb1330c341dc78f646e8c2f",
@@ -18200,10 +18210,12 @@
       "previous_review": "IR-EQUIPMENT-TENT-PRESENTATION-230D-20261128"
     },
     "client/battle/CreatureAnimation.h": {
-      "sha256": "06ef5d0b0da402a7f1f711f88f4a9c4ff2b54d4c309125be55ba4f0a8822d000",
+      "sha256": "40c3e3711093c0dad78c6db8297d0511b7e842cb47207563e34cf749c7c9addd",
       "functions": [],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Declares the optional artifact animation path with a neutral default."
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Complete 0-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "lib/battle/HealingPreview.cpp": {
       "sha256": "380de425bcd09b9178ee4a1ca1ab37744a97a4a440ad942e95eebb83bfb44408",
@@ -18293,7 +18305,7 @@
       "rationale": "Uses a short-lived filtered bonus view and detached copied health to quote the same recovery after cleansing, with fourteen complete callable spans."
     },
     "test/server/battles/NewHorizonsTentTreatmentTest.cpp": {
-      "sha256": "4826921e8a579502ec505425fc7ef925d4fbbca40fff0fca85efbe25f63cb240",
+      "sha256": "e8a7e012fb38d2fcb9b447e3bfa7d3adc0c9104d5dd105c817821b610061dadb",
       "functions": [
         {
           "symbol": "TEST(TentTreatmentBudget, EveryFactionMatchesLinearPrototypeAndExpertOutput)#1",
@@ -18381,138 +18393,119 @@
           "end": 227
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, StandardTentTreatsPrimaryAndOnlyMostInjuredOtherPatient)#1",
-          "start": 228,
-          "end": 241
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, EqualInjuryUsesStableUnitIdAndNeverPrimary)#1",
-          "start": 242,
-          "end": 249
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, HealthyAlternativeGivesNoSecondTreatment)#1",
-          "start": 250,
-          "end": 255
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, MissingTriagePreservesStandardTentSinglePatient)#1",
-          "start": 256,
-          "end": 265
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, BattlefieldMedicAppliesToBothPoolsWithoutAnotherTriage)#1",
-          "start": 266,
-          "end": 282
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, FieldWorkshopRepairDoesNotTriggerTriage)#1",
-          "start": 283,
-          "end": 291
+          "symbol": "TEST_F(FirstAidTriageTest, RetiredTriageSlotTreatsOnlyThePrimaryPatient)#1",
+          "start": 229,
+          "end": 238
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaSpecialtyIsCapturedAndBoundToNecropolisPavilion)#1",
-          "start": 293,
-          "end": 309
+          "start": 240,
+          "end": 256
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaWithAbsentCaptureHasNoInstalledDefaultSpecialty)#1",
-          "start": 310,
-          "end": 315
+          "start": 257,
+          "end": 262
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveOtherFactionOrUniversalTents)#1",
-          "start": 316,
-          "end": 324
+          "start": 263,
+          "end": 271
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveTheUniversalTent)#1",
-          "start": 325,
-          "end": 329
+          "start": 272,
+          "end": 276
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaLeavesOrdinaryRepairOutputAndLivingPenaltyIntact)#1",
-          "start": 330,
-          "end": 337
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, VulnaviaMedicAndTriageShareCapturedSpecialtyWithoutRecursiveTreatment)#1",
-          "start": 338,
-          "end": 356
+          "start": 277,
+          "end": 284
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, RionDoesNotMultiplyRoyalWagonContribution)#1",
-          "start": 360,
-          "end": 363
+          "start": 288,
+          "end": 291
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, HistoricalGemDoesNotMultiplyRoyalWagonContribution)#1",
-          "start": 364,
-          "end": 368
+          "start": 292,
+          "end": 296
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, CapturedVerdishDoesNotMultiplyRoyalWagonContribution)#1",
-          "start": 369,
-          "end": 373
+          "start": 297,
+          "end": 301
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaAndRoyalWagonUseIndependentContributions)#1",
-          "start": 374,
-          "end": 384
+          "start": 302,
+          "end": 312
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)#1",
-          "start": 386,
-          "end": 404
+          "start": 314,
+          "end": 332
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)#1",
-          "start": 405,
-          "end": 424
+          "start": 333,
+          "end": 352
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidoteBeforeLivingSurgeon)#1",
-          "start": 425,
-          "end": 439
+          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)#1",
+          "start": 353,
+          "end": 371
+        },
+        {
+          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)::[&afflictions](const std::string & kind)#1",
+          "start": 365,
+          "end": 368
+        },
+        {
+          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)::(const std::string & kind)::[&kind](const auto & entry)#1",
+          "start": 367,
+          "end": 367
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)#1",
-          "start": 440,
-          "end": 451
+          "start": 372,
+          "end": 383
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTwoStableTiedGroups)#1",
-          "start": 453,
-          "end": 473
+          "start": 385,
+          "end": 405
         },
         {
           "symbol": "TEST(TentTreatmentBudget, HospitallerCleansesOneGroupFromSupplyTwentyFiveAndTwoFromSixty)#1",
-          "start": 474,
-          "end": 482
+          "start": 406,
+          "end": 414
         },
         {
           "symbol": "TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)#1",
-          "start": 483,
-          "end": 491
+          "start": 415,
+          "end": 423
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReducedActivation)#1",
-          "start": 493,
-          "end": 509
+          "start": 425,
+          "end": 441
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAndInjuredTriagePatientBothReceiveSanctuary)#1",
-          "start": 511,
-          "end": 535
+          "symbol": "TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAloneReceivesSanctuary)#1",
+          "start": 443,
+          "end": 466
         }
       ],
-      "review": "2026-12-02 Hospitaller threshold hotfix review",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Hospitaller Pavilion cleanse-threshold tests added; inventory reviewed.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Complete 38-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "previous_reviews": [
         "IR-EQUIPMENT-TENT-LIFETIME-REGRESSION-20261128",
         "IR-EQUIPMENT-CURRENT-ORDER-FIXTURES-20261128"
       ],
-      "previous_review": "2026-12-02 Hospitaller threshold hotfix review"
+      "previous_review": "2026-12-02 Hospitaller threshold hotfix review",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "lib/CPlayerState.h": {
       "functions": [
@@ -18851,9 +18844,9 @@
       "kind": "exception",
       "lines": 679,
       "owner": "ai_engineer",
-      "previous_review": "CLAUDE-TURNSWEEP-20261130",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "rationale": "679 to 679 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_history": [
         {
           "deferral": "AI engineer: before further substantive growth, extract continuation admission through existing continuation callbacks and BattleAITiming; preserve stale pending decline, candidate order and validated submissions. AI engineer owns further decomposition of activeStack and timing/lifecycle routing before substantive expansion. Keep command submission, callback identity, timing closure, teardown lifetime and strict branch order; require normal/exception/return scope and exact action/state/both-RNG parity. Freeze file1455 and activeStack221 with no regrowth credit; constructor observer/control are nonowning and must not outlive owners. Runtime acceptance remains separate. Current reviewed exact-size/hash record supersedes earlier numeric caps only; every substantive-growth extraction and acceptance requirement above remains binding, with no regrowth credit.",
@@ -18878,9 +18871,9 @@
           "sha256": "128214a2c080d56ccdbfd4874c898c1976818593a917f137b017c5191176e5d3"
         }
       ],
-      "review_scope": "Exact recorded composed4 physical size and content hash only; no future growth credit or relaxed ceiling. All inherited technical requirements, extraction triggers and runtime holds remain. Source organization review does not establish compilation, functional/native/rendered acceptance, timing, balance or publication authority.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "15552a8b3041d00d2cb1225ccf391708f4df05ee1cf507cce11b4d3212a8673c",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "249eb092133f70dad1201864f12db19f4ed3eeb30ea2f30df5472f8f68d83a6d",
       "source_organization_review": {
         "debt_boundary": "Healing 62-190 and legacy gating 202-295 are independent policy owners mixed with activeStack 327-506 and siege/retreat policy. Callback orchestration must not accumulate additional mechanics.",
         "next_bounded_extraction": {
@@ -18903,7 +18896,13 @@
         "lines": 713,
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW"
       },
-      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 679,
+        "sha256": "15552a8b3041d00d2cb1225ccf391708f4df05ee1cf507cce11b4d3212a8673c",
+        "review": "2026-12-02 Quartermaster landing review"
+      }
     },
     "AI/BattleAI/BattleAI.cpp::bool CBattleAI::shouldUseCreatureCatapult(CBattleInfoCallback & battle, const CStack * stack, const BattleAction & ordinaryAction, PlayerColor actionController)#1": {
       "kind": "legacy",
@@ -21086,18 +21085,18 @@
     "AI/Nullkiller2/WarMachinePurchasing.cpp::NK2AI::void AIGateway::purchaseUsefulWarMachines( const CGTownInstance * onlyTown, const CGHeroInstance * onlyHero, std::optional<si64> availableGold)#1": {
       "kind": "exception",
       "lines": 97,
-      "rationale": "105 to 97 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
+      "rationale": "97 to 97 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "b6d32e64a3fd3bfa7d9801a915ba37c26ed40c7f378bd628c3eea1270419ccf5",
-      "previous_review": "CLAUDE-CART-STORES-20261201",
+      "sha256": "0f61bb5381f9a13abf4e25e776524ea2cb0a8d675e9bf83986d2e67b9b24df8d",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Before further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 105,
-        "sha256": "f0304a738eea2a8bda1d2e94e31e8306cf7b970f6bc6ec4ce3ac8390ca54587d",
-        "review": "CLAUDE-CART-STORES-20261201"
+        "lines": 97,
+        "sha256": "b6d32e64a3fd3bfa7d9801a915ba37c26ed40c7f378bd628c3eea1270419ccf5",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       }
     },
     "AI/StupidAI/StupidAI.cpp::void CStupidAI::activeStack(const BattleID & battleID, const CStack * stack)#1": {
@@ -21198,12 +21197,12 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 869,
-      "sha256": "5afa28ae60cdce8e4966361a1f64c5369ede7df3a5d7c591461b2b232b4c1615",
+      "lines": 872,
+      "sha256": "d706803a336a6829ab1b5c87bb619a63077e552785c38dd439ee62013622bca6",
       "kind": "exception",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
-      "rationale": "871 to 869 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "previous_review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "869 to 872 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -21234,9 +21233,9 @@
       "owner": "gameplay_engineer",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 871,
-        "sha256": "edf59a2d997515cb40cdfb7a3101f01609d804b0d6a35e273b5662656c85569c",
-        "review": "IR-UNIQUE-BUILDINGS-20261207-V1"
+        "lines": 869,
+        "sha256": "5afa28ae60cdce8e4966361a1f64c5369ede7df3a5d7c591461b2b232b4c1615",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       },
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -22117,14 +22116,20 @@
     },
     "client/battle/BattleStacksController.cpp": {
       "lines": 951,
-      "sha256": "d0033dde466105fca4a59a33b0482cf53f7964d5f16c5248e8a4c07ecd913053",
+      "sha256": "e6c59b14eac1113f5b3d60e472f6639982767d6ee841f607365512fdb3526b6f",
       "kind": "exception",
-      "review": "IR-SECRET-TUNNEL-20261207",
-      "rationale": "Exact 951 to 951 lines: the hovered multi-hex attack highlight reads the field controller melee sources (Secret Tunnel aware); no new responsibility.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "951 to 951 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-SECRET-TUNNEL-20261207",
       "deferral": "Future Leadership rendering belongs in those owners. Before controller growth, extract another count/readout presentation group, preserving hit-animation timing, repaint ownership and restart transitions. Prior stricter obligations remain in inherited_deferral, where present.\n\nFuture Leadership rendering belongs in those owners. Before controller growth, extract another count/readout presentation group, preserving hit-animation timing, repaint ownership and restart transitions. Prior stricter obligations remain in inherited_deferral, where present.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 951,
+        "sha256": "d0033dde466105fca4a59a33b0482cf53f7964d5f16c5248e8a4c07ecd913053",
+        "review": "IR-SECRET-TUNNEL-20261207"
+      }
     },
     "client/battle/BattleWindow.cpp": {
       "completed_p_predecessor": {
@@ -22168,13 +22173,19 @@
       "kind": "exception",
       "lines": 535,
       "owner": "ui_developer",
-      "rationale": "Faction Tent recolour, icon composition, variant-icon routing and the variant animation fallback; each change is a bounded call or data addition reviewed with the Tent series. This exact record grants no future growth allowance.",
-      "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "5ca3b91cc6d6b3638e01b143906384812545925feaf904ea188f50af843054c6",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
+      "rationale": "535 to 535 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "sha256": "76ed490288222e4596192be449519f5de9d11c8e8f7aa2f6d8df4bab10e6a939",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
+      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 535,
+        "sha256": "5ca3b91cc6d6b3638e01b143906384812545925feaf904ea188f50af843054c6",
+        "review": "CLAUDE-BETA12-TENT-SERIES-20261201"
+      }
     },
     "client/battle/HeroInfoWindow.cpp::void HeroBattleStatusArea::refreshContents()#1": {
       "kind": "legacy",
@@ -23126,18 +23137,18 @@
     "client/windows/CBlacksmithDialog.cpp::CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID hid, ArtifactID preferredArtifact): CWindowObject(BORDERED, ImagePath::builtin(\"newHorizonsOrdersBackground.png\"))#1": {
       "kind": "exception",
       "lines": 134,
-      "rationale": "142 to 134 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
+      "rationale": "134 to 134 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "5f69d085f99df3f25615838cb2ffcd6a9b8b798414675b3f6c51877fc3ae0f62",
-      "previous_review": "CLAUDE-BLACKSMITH-ICONS-20261202",
+      "sha256": "1ae6143f99b7d784af9bd88ee125aa277273691e17dbc74afe931e18bd6d077b",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 142,
-        "sha256": "44402b4b7233af6285fef3860187970ad509a72f7e3090a3c729a9eab94041fc",
-        "review": "CLAUDE-BLACKSMITH-ICONS-20261202"
+        "lines": 134,
+        "sha256": "5f69d085f99df3f25615838cb2ffcd6a9b8b798414675b3f6c51877fc3ae0f62",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       }
     },
     "client/windows/CCastleInterface.cpp": {
@@ -24753,12 +24764,12 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2455,
-      "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4",
+      "lines": 2457,
+      "sha256": "75a61bb6e701c4c096226b649020b03fa30c9825d17519c0213d5d6a913734c3",
       "kind": "exception",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
-      "rationale": "2458 to 2455 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "2455 to 2457 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns a future split of the library source registry into cohesive module manifests before substantive registry restructuring; verify identical targets and GCC/MSVC builds.\nEngine engineer owns extraction of the affected mechanical registration or serializer registry before further substantive growth; preserve registry ordering, append-only type IDs, old-format rejection and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source registry before further substantive growth; preserve identical built targets and GCC/MSVC linkage after a future manifest split. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source or compatibility registry before further substantive growth; preserve append-only identifiers, ordinary target linkage and both shipped compiler builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected mechanical source and compatibility registry before further substantive growth; preserve source/type ordering and GCC/MSVC builds. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -24785,9 +24796,9 @@
       },
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 2458,
-        "sha256": "6d43aeae08b41c5047cdee1ee496f5a5029a251265cbaf954ea59341dffa13d5",
-        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
+        "lines": 2455,
+        "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       },
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -24838,13 +24849,19 @@
       "kind": "exception",
       "lines": 547,
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "Adds versioned equipment Poison and Tent state within the existing ordered descriptor. Prefix rejection and state validation precede writes, and old readers receive neutral defaults. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "547 to 547 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_category": "component-interface-and-prefix-review",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "7ad1fb5d017c0e233fd6e0a4d77db09f748e0664e452c8e90e183e6b6e12168c"
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "752419219754a184ecbaae83c03f318f69df633d95fc41347c6e998cc46de1cc",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 547,
+        "sha256": "7ad1fb5d017c0e233fd6e0a4d77db09f748e0664e452c8e90e183e6b6e12168c",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "lib/CStack.h::CStack::void serialize(Handler & h)#1": {
       "completed_p_predecessor": {
@@ -24858,12 +24875,18 @@
       "kind": "exception",
       "lines": 160,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
-      "rationale": "Adds versioned equipment Poison and Tent state within the existing ordered descriptor. Prefix rejection and state validation precede writes, and old readers receive neutral defaults. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact recorded C14 source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "a15fd2cf137faf535a160c2fb035377227976e3052b14ab1bc8a941f5c7e7985"
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "160 to 160 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "1dd7c9560b79ab7f3b0b65ae703105306d7ee6612313fc1bd8a4c8423910cece",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 160,
+        "sha256": "a15fd2cf137faf535a160c2fb035377227976e3052b14ab1bc8a941f5c7e7985",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "lib/LogicalExpression.h": {
       "kind": "legacy",
@@ -24951,7 +24974,7 @@
       "pre_legacy_freeze_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
       "pre_legacy_freeze_sha256": "2aace4a137c3df9033dafd30126f7bf86f9dc41cbb82a6047a21051c67608b79",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 2100,
@@ -24959,16 +24982,22 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "5a8d7dab07dc481069be4744123ff166820216ec204aaff6a70d15037027a04a"
       },
-      "rationale": "Exact 2105 to 2068 physical lines. Complete fortification query/mutation responsibility extracted to BattleFortifications; setup delegates saved maximum initialization to SiegeInfo, shrinking both file and setup. No future growth allowance; inherited deferrals remain binding.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "79611992148847db348df87c8572962f6f979f45182ec9df304ebf0a5d6b4919",
+      "rationale": "2068 to 2068 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "38d9d60194eec41be6d551fbb7bbd6708d60090b95990dfaeab4974c7513cdf9",
       "governor_beta14_predecessor": {
         "kind": "exception",
         "lines": 2105,
         "sha256": "728169f4c877697825839b42370c2d74b67151c341fe47328f7f6cb44fd652ad",
         "review": "2026-12-02 Quartermaster landing review"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2068,
+        "sha256": "79611992148847db348df87c8572962f6f979f45182ec9df304ebf0a5d6b4919",
+        "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
       }
     },
     "lib/battle/BattleInfo.cpp::std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const int3 & tile, TerrainId terrain, const BattleField & battlefieldType, BattleSideArray<const CArmedInstance *> armies, BattleSideArray<const CGHeroInstance *> heroes, const BattleLayout & layout, const CGTownInstance * town)#1": {
@@ -24992,27 +25021,33 @@
       "pre_legacy_freeze_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "pre_legacy_freeze_sha256": "03b4de5238dca4d85fe74cb7456456e1923456409c7fa4c458d85a1238bf8ea5",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Exact 398 to 396 physical lines. Complete fortification query/mutation responsibility extracted to BattleFortifications; setup delegates saved maximum initialization to SiegeInfo, shrinking both file and setup. No future growth allowance; inherited deferrals remain binding.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "66faf9c905f7ab67dd1eb41d06e030fc696a40ab969d1891b64114f626772251",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "rationale": "396 to 396 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "ab86a2ba676433a7a311f30085df88266f2b1b879efe5182b6fb9dc1453eba51",
       "inherited_deferral": "Extract the next touched captured creature-line/specialty initialization stage behind an explicit hero plus captured-policy initialization helper, preserving authored override\u2192producer refresh\u2192secondary bonus order, removals and level-one meaning; return declared assignments/refresh outcome rather than expose all hero internals. Required characterization: Current versus absent capture, explicit override/zero, old hero specialties/starting perks, level-one/no retroactive growth, real gained-level primary state and no extra RNG. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. Current setupBattle-specific obligation (the inherited specialty-init wording above is retained, not used as the rationale for this battle boundary): gameplay_engineer must extract the next touched captured faction battle-start configuration stage behind explicit hero, side and captured-policy inputs before further substantive setup expansion. Keep native startup ordering, absent-policy fallback, side independence, obstacle/placement RNG and exact initialized faction-state characterization; the helper must not own stack placement or world mutation. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.",
       "governor_beta14_predecessor": {
         "kind": "exception",
         "lines": 398,
         "sha256": "09f8b9414f2db76e64d6bf7080d8076c5e2e9364ca4bc06b72e23994f86b07e2",
         "review": "2026-12-02 Quartermaster landing review"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 396,
+        "sha256": "66faf9c905f7ab67dd1eb41d06e030fc696a40ab969d1891b64114f626772251",
+        "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
       }
     },
     "lib/battle/BattleInfo.h": {
       "lines": 1486,
-      "sha256": "fb4afbba6641ea01f26580ed91d03819cfc4f8ce1816fba5ec973f8b1b8ee5f6",
+      "sha256": "0b416215975de99d791812c813630374129b35411e774e46cee2badac3e1a960",
       "kind": "exception",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "rationale": "Exact 1483 to 1486 physical lines. One virtual declaration and pre-prefix SiegeInfo compatibility validation; ordered existing battle codec remains intact. No future growth allowance; inherited deferrals remain binding.",
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "1486 to 1486 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
       "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected persistence growth extract the contiguous activation serial, pending readiness and active actor codec with explicit Handler/state references; preserve exact 1174/1176 order, unsupported prefixes, pending snapshot, replay and old-default tests. Existing narrower obligations remain binding.\n\nEngine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_beta14_predecessor": {
@@ -25021,8 +25056,14 @@
         "sha256": "f2a3d5c4ebb95acbb54a90fd0eac8169aea0cfe4e5d88d279c9a928436ada8eb",
         "review": "CLAUDE-STALEMATE-20261201"
       },
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN"
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 1486,
+        "sha256": "fb4afbba6641ea01f26580ed91d03819cfc4f8ce1816fba5ec973f8b1b8ee5f6",
+        "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
+      }
     },
     "lib/battle/BattleInfo.h::BattleInfo::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -25136,9 +25177,9 @@
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "inherited_a1_health_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Next substantive damage-routing growth should extract explicit ordinary attack mitigation stages receiving callback, BattleAttackInfo const& and damage bounds, with current owner policy, physical/magical classification, caps and casualty recomputation tests. Coordinate final engine scalar API removal.",
       "kind": "exception",
-      "lines": 3625,
+      "lines": 3609,
       "owner": "gameplay_engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 3648,
@@ -25146,17 +25187,23 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "1e22aa20975e225f08359210d36c892fea8d36c495f574083b59359a9d0e795a"
       },
-      "rationale": "Exact 3625 to 3625 physical lines. Existing repair preview replaces static maximum lookup with saved battle maximum; no additional preview policy. No future growth allowance; inherited deferrals remain binding.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "c37abc0cd19e48f92fafa3686f1f06b1de3e23a027315800f1280ccdd6329c95",
+      "rationale": "3625 to 3609 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "a64c916e767aa2d792cefa62119d41cc19ea860f3ee4453e540db2b2416cbae7",
       "inherited_rampart_deferral": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Next substantive damage-routing growth should extract explicit ordinary attack mitigation stages receiving callback, BattleAttackInfo const& and damage bounds, with current owner policy, physical/magical classification, caps and casualty recomputation tests. Coordinate final engine scalar API removal.",
       "governor_beta14_predecessor": {
         "kind": "exception",
         "lines": 3625,
         "sha256": "19fbac7ab0ff88bd9cda799ab82238b84702aec7bf32b9d74621220d5933790d",
         "review": "2026-12-02 Quartermaster landing review"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 3625,
+        "sha256": "c37abc0cd19e48f92fafa3686f1f06b1de3e23a027315800f1280ccdd6329c95",
+        "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1"
       }
     },
     "lib/battle/CBattleInfoCallback.cpp::int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, const CGHeroInstance * caster, int32_t listedCostMultiplier, SpellCostBreakdown * breakdown) const#1": {
@@ -25278,7 +25325,7 @@
       "kind": "exception",
       "lines": 2174,
       "owner": "Engine engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "prior_a1_health_scope": {
         "kind": "legacy",
         "lines": 2432,
@@ -25287,18 +25334,24 @@
         "sha256": "b7d821eabfc5959a785751fcabe149c48a5a59888f652bbf4596c3d1ddda1c17"
       },
       "prior_group_d_review": "IR-ORDINARY-RANGED-1148-COMBINED-20261030",
-      "rationale": "Moves the complete unit JSON codec into four ordered domain stages and the CHealth heal routine into its focused owner. Adds the casualty-only mode and one copied Tent receipt at existing load boundaries. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8a899e3e3fa65437fc4fd79c679962e63612f1ae4c6650a53b3dbe10b8658174",
+      "rationale": "2174 to 2174 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "145c356d818eea1e3c9e94b7950020efd08ca5c4f9f90699318f86f59f00a15a",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-E8CD1819-20261116",
         "sha256": "7a3d7109d6fec1551ebcdeb941c88189cadac032fde24688156ec0610ac6c46c",
         "lines": 2393,
         "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA"
       },
-      "inherited_deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first. Current exact-scope addendum: Engine owner extracts existing acquire/acquireState native cloning owner seam after lifetime parity; current default bodies remain unchanged except early optional owning-provider delegation, with no state/wire fields. Engine engineer: before further affected serializer growth, extract CHealth JSON/cohort preflight into CHealthSerialization with its existing public entry points and field order. Separately extract the contiguous original/effective battle-form health envelope into serializeBattleFormHealth at the same position and with unchanged onBattleFormChanged timing, reducing serializeJson178 below150. Compare exact bytes/JSON, owner contexts, cohort/form/temporary/remains/regeneration transitions, before-reset rejection and no-throw snapshot restoration."
+      "inherited_deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first. Current exact-scope addendum: Engine owner extracts existing acquire/acquireState native cloning owner seam after lifetime parity; current default bodies remain unchanged except early optional owning-provider delegation, with no state/wire fields. Engine engineer: before further affected serializer growth, extract CHealth JSON/cohort preflight into CHealthSerialization with its existing public entry points and field order. Separately extract the contiguous original/effective battle-form health envelope into serializeBattleFormHealth at the same position and with unchanged onBattleFormChanged timing, reducing serializeJson178 below150. Compare exact bytes/JSON, owner contexts, cohort/form/temporary/remains/regeneration transitions, before-reset rejection and no-throw snapshot restoration.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 2174,
+        "sha256": "8a899e3e3fa65437fc4fd79c679962e63612f1ae4c6650a53b3dbe10b8658174",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "lib/battle/CUnitState.h": {
       "completed_p_predecessor": {
@@ -25314,7 +25367,7 @@
       "lines": 577,
       "owner": "Engine engineer",
       "prefix_predecessor_review": "IR-OWNED-COMPOSITION-V5-R2-EXACT-SOURCE-20261101",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 669,
@@ -25324,13 +25377,19 @@
       },
       "prior_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion.",
       "proposed_review": "IR-DAMAGE-PREFIX-PAIR-REUSE-R6-SOURCE-20261101",
-      "rationale": "Declares the focused JSON codec stages and casualty-only recovery API, with explicit equipment Poison and Tent values. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "577 to 577 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_category": "component-interface-review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "efae34e5e4e612811475587cb2ef12acecf983409006d76633ed84df995b4acf",
-      "inherited_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion. Before further detached-query interface or cache-field growth, extract its opaque derived cache/key storage behind the existing detached bonus-query owner; preserve count/source/form invalidation, independent acquire/assignment lifetime, native unchanged-count fast path and strict branch-isolation tests. Exact676-line bound only; no future growth allowance."
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "4517c5f422098c822a895b6d7550a198403951ce3b066223f4df0c371b845a6e",
+      "inherited_deferral": "Keep ephemeral reporting within existing native damage authority; future damage interface expansion requires cohesive result context plus shield/casualty/rebirth/current save regression. Expanded exact review: Engine engineer: keep additional combat-stat dispatch/binding bodies in UnitCombatStats, not CUnitState.h; retain explicit bindStateEnvironment and value-only copy/exchange inventory. Require detached/owned state rebind and branch-isolation checks before future dispatch expansion. Before further detached-query interface or cache-field growth, extract its opaque derived cache/key storage behind the existing detached bonus-query owner; preserve count/source/form invalidation, independent acquire/assignment lifetime, native unchanged-count fast path and strict branch-isolation tests. Exact676-line bound only; no future growth allowance.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 577,
+        "sha256": "efae34e5e4e612811475587cb2ef12acecf983409006d76633ed84df995b4acf",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "lib/battle/CUnitStateLifecycle.cpp::battle::void CUnitState::reset()#1": {
       "deferral": "Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.",
@@ -25362,12 +25421,20 @@
     },
     "lib/battle/DamageFinalization.cpp::void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info, DamageAttackInfo & payload, const IBattleInfo * currentBattle) const#1": {
       "lines": 127,
-      "sha256": "75d921a5114650625362fc2407f4348dd3d10480ed119d4ff8184b2a77adc92d",
+      "sha256": "23aec8d42cc7c09ce5c200eb9f14503210513454e1b498bfba1e3f44a309562b",
       "kind": "exception",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Tent and Cart effects read their scaling value through one helper each, so a later attribute change is a single edit. This exact record grants no future growth allowance.",
-      "previous_review": "IR-EQUIPMENT-FINAL-SANCTUARY-NUMERIC-20261128",
-      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "127 to 127 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
+      "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 127,
+        "sha256": "75d921a5114650625362fc2407f4348dd3d10480ed119d4ff8184b2a77adc92d",
+        "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130"
+      },
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval."
     },
     "lib/battle/DamageOrderPayload.cpp::void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & info, DamagePayloadPreparation & p, const JsonNode & rules, const CGHeroInstance * attack, BattleSide attackerSide, const std::vector<HeroOrderState> & attackerStates) const#1": {
       "completed_p_predecessor": {
@@ -25546,15 +25613,22 @@
       "sha256": "32cbb42b55770cb9a4782cac7818005ce91efb978f59ae995c01617814ded987"
     },
     "lib/battle/NewHorizonsPlague.cpp::newHorizonsPlague::void completeActivation(const CBattleInfoCallback & battle, ServerCallback & server, uint32_t unitId)#1": {
-      "kind": "legacy",
-      "lines": 177,
+      "kind": "exception",
+      "lines": 178,
       "owner": "gameplay_engineer",
-      "previous_review": "IR-OPTIONAL-PLAGUE-QUERY-IDENTITY-20261022",
-      "rationale": "Exact 178 to 177-line scope. Shared battle/bonus admission and deterministic value transitions integrate typed captures, current effect receipts and finite presence projection. Preserve external validation, source identity, branch isolation and ordered lifecycle behavior.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "9f0752cc37a5b81f2a21726944316106a1248afad0eb2f4b04e252d4b1198765"
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "177 to 178 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "fcb30e1575ac997c1ad440dd3a784712b18c5e1f639cdb3a77f802451ada8735",
+      "leadership_modes_predecessor": {
+        "kind": "legacy",
+        "lines": 177,
+        "sha256": "9f0752cc37a5b81f2a21726944316106a1248afad0eb2f4b04e252d4b1198765",
+        "review": "IR-NH092-ORG-3E82D142-20261116"
+      },
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
     },
     "lib/battle/PhysicalAffliction.cpp": {
       "deferral": " ExactF1only: Exact592\u2192599 adds narrow canonical record/parsed-marker/positive-unit-group validation hooks only; removing those hooks and temporary parsed-result binding restores whole old source. Reserved OTHER typed source pair and metadata-kind validation are bidirectional; GroupKey, removal and stamping algorithms unchanged. New focused owner138/max24/header21 counts all new logic. Preserve existing grouping/stamping extraction obligations. Further substantive mutation logic must go into focused operation-aware preflight owner with reject-before-broadcast/commit and precise ADD/UPDATE/removal parity; no ceiling growth or blanket source exception.",
@@ -25649,7 +25723,7 @@
     "lib/battle/UnitStateValueFields.h::battle::UnitStateValueFields::static auto references(State & unit) noexcept#1": {
       "deferral": "Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
       "kind": "exception",
-      "lines": 99,
+      "lines": 100,
       "organization_acceptance": "Compare complete copied/exchanged values, destination owner/environment/cache identities and parent/sibling isolation; require compile-time nothrow constraints and rejection before prepared commit. Earlier capability/codec obligations are retained, not newly certified.",
       "organization_interface": "Ordered references to CUnitState value members; copy uses left-to-right assignment and exchange uses constrained noexcept value swaps. No owner pointer, environment, cache or provider is transferred.",
       "organization_invariants": [
@@ -25667,12 +25741,18 @@
       "pre_legacy_freeze_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "pre_legacy_freeze_sha256": "086910aa8937cd9bfdf9f2eb0f19b15c9d3ffc258285179c9c1224a2738d46db",
-      "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
-      "rationale": "Adds owned Poison and Tent scalars to the explicit native snapshot inventory, with validated copying and restoration and compile-time value-ownership assertions. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact recorded C14 source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "5c27408de17008dd81e8c0c1289a7c6aeab2fa3d94bedc8cc43f474f5e3e54ff"
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "99 to 100 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "018044a99e768a1b1b4761ee5b931a236bbffcc79b6716b225883a9c134a3985",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 99,
+        "sha256": "5c27408de17008dd81e8c0c1289a7c6aeab2fa3d94bedc8cc43f474f5e3e54ff",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "lib/bonuses/Bonus.h::Bonus::void serialize(Handler &h)#1": {
       "deferral": "Engine engineer owns extraction of the affected Bonus compatibility guard before further substantive growth; preserve enum append order, clone-versus-transport feature masks and raw Bonus current/old serialization regressions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -26312,7 +26392,7 @@
       "lines": 728,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-CARAVANS-OPTION-20261207",
+      "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 755,
@@ -26321,11 +26401,11 @@
         "sha256": "d3d881bf6ae399f08fff10192beda7b9d26b9331de7c19f922c03866473977e5"
       },
       "prior_deferral": "Before another policy-family addition, extract the next typed nonwriting preflight group from this exact serializer. Preserve field/exception order, absence defaults, direct/enclosing zero-prefix downgrade refusal and rejected-read prior state. No future serializer growth allowance. Prior stricter obligations remain in inherited_deferral, where present.",
-      "rationale": "726 to 728 physical lines. Governor project expansion: registrations or a single dispatch line into the focused expansion owners named in the deferral.",
-      "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
+      "rationale": "728 to 728 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "877509a83916a6f633f12ee570ff733f26125b2a8f797afaf82dc25a291d4159",
+      "sha256": "080c4048db161a6342d4cb2d93263d806db209da401c2a7a26939210a9d552f5",
       "governor_predecessor": {
         "kind": "exception",
         "lines": 663,
@@ -26352,9 +26432,9 @@
       },
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 698,
-        "sha256": "1034a89487309b798566993546c73d99f9fb8393d4c80ac2527a584bf8a196db",
-        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+        "lines": 728,
+        "sha256": "877509a83916a6f633f12ee570ff733f26125b2a8f797afaf82dc25a291d4159",
+        "review": "IR-GOVERNOR-NINE-PROJECTS-20261207"
       },
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -26459,16 +26539,16 @@
     },
     "lib/gameState/GameStatePackVisitor.cpp": {
       "lines": 3548,
-      "sha256": "05f9dc2a94847b365aa3f74790951bdd1bcf3464ba7dc91892ba13beb7b4bbb8",
+      "sha256": "a706671607c74e9b438b8941431181c78b0c8f9543f839d461283bd259046ccb",
       "kind": "exception",
-      "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
-      "rationale": "3546 to 3548 physical lines. Two lines in the existing PlayerCheated visitor apply an explicit ON or OFF value. No new packet visitor family was introduced.",
-      "previous_review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "3548 to 3548 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
       "deferral": "Gameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nThis exact one-line receipt lifecycle assignment grants no future growth. Retain all inherited visitor extractions. Before substantive hero-recruitment visitor growth, engine engineer extracts the existing accepted hero insertion/town association transition into a focused pack application owner, preserving object identity, source lifetime, replay order and exactly-once ownership publication.\n\nBefore expanding cheat or player-state packet application, extract the next coherent player-visitor group and verify typed dispatch and replay order.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.\nEngine engineer owns extraction of the affected spell-point reconciliation or reward stage before further substantive growth; preserve rejection atomicity, refund provenance, temporary Buffer expiry, capacity changes and old captures through state/save tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nEngine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of durable spell learning preparation and application before further substantive growth; preserve all teaching routes, initial-book exclusion, new-spell atomicity, resource headroom and effect cleanup. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "review_scope": "Independent review of the exact source and wire-path changes. No allowance for future growth.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "governor_predecessor": {
         "kind": "exception",
@@ -26493,6 +26573,12 @@
         "lines": 3545,
         "sha256": "07863777b3eadccdbfffbe877893311c81621c6750bf5c3ebfc22f0ca9374a28",
         "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V1"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 3548,
+        "sha256": "05f9dc2a94847b365aa3f74790951bdd1bcf3464ba7dc91892ba13beb7b4bbb8",
+        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
       }
     },
     "lib/gameState/GameStatePackVisitor.cpp::void BattleStatePackVisitor::visitBattleHeroOrderStateChanged(BattleHeroOrderStateChanged & pack)#1": {
@@ -26571,17 +26657,23 @@
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitStartAction(StartAction & pack)#1": {
-      "lines": 347,
-      "sha256": "a497cb2d758cd7f39a63dafb39c5d7011eb5c67117833d2109524e20c447e19a",
+      "lines": 348,
+      "sha256": "a8eb6fc6568e77fcffec892e9fb7922075c57cb3a98d9078764619513d9f93df",
       "kind": "exception",
-      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "rationale": "Existing accepted spell and Order bookkeeping is extracted into cohesive owners, reducing central handlers. Shared casualty receipt hooks capture control before injury and apply Vendetta/Spoils after validated injury.",
-      "previous_review": "IR-INFERNO-BETA6-20261127",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "347 to 348 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
       "deferral": "Engine engineer owns extraction of accepted action and casualty bookkeeping before further substantive growth; preserve action validation, packet/RNG order, death/rebirth handling, historical history timing and exactly-once Order consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "owner": "Engine engineer",
       "inherited_deferral": "Engine engineer owns extraction of hero spell declaration history from visitStartAction before further growth; preserve legacy history timing and validated Kindling completed-cast timing, action ledger and rejected-request atomicity.",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 347,
+        "sha256": "a497cb2d758cd7f39a63dafb39c5d7011eb5c67117833d2109524e20c447e19a",
+        "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127"
+      }
     },
     "lib/gameState/GameStatePackVisitor.cpp::void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)#1": {
       "deferral": "Keep this exact ordered registry/serialization/authoritative-routing seam for Fly integration. Owning gameplay/engine specialist should separately extract cohesive validation or movement stages with prefix/rejection/wire/state parity before future expansion; no blanket ceiling allowance.",
@@ -26918,7 +27010,7 @@
       "kind": "exception",
       "lines": 1295,
       "owner": "Engine engineer",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "previous_review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 1254,
@@ -26926,16 +27018,22 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "e5c83b5167e05040e936ca44f69e8c691d877fa0b98a300ede19ea0e11fabb0f"
       },
-      "rationale": "Three-line declaration-only growth: narrow PreparedCaravanArmy friendship plus two bodyless projected-capacity query overloads. All inline bodies, including the471-line serialize owner, remain byte-identical. Existing executable responsibility boundaries and serialized field order are unchanged. Exact1295-line declaration successor only. No future growth allowance. Retain every inherited extraction obligation.",
-      "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "4c835b575c992211bff9480d26accbce70f2ce1ad3fbf98db84e76309e040a25",
+      "rationale": "1295 to 1295 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "a1f02d04ddc06ee280b56778063159a498513e8fd048b58c1f25f6952ff5fa0c",
       "inherited_exact_source_review": {
         "review": "IR-NH092-ORG-E8CD1819-20261116",
         "sha256": "cc9462eec4c1e70ac314f8d454f41f742641c75a5944507c8878f9a010241236",
         "lines": 1265,
         "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA"
+      },
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 1295,
+        "sha256": "4c835b575c992211bff9480d26accbce70f2ce1ad3fbf98db84e76309e040a25",
+        "review": "IR-CARAVAN-COVERAGE-REGISTRY-20261202"
       }
     },
     "lib/mapObjects/CGHeroInstance.h::CGHeroInstance::void serialize(Handler &h)#1": {
@@ -28395,12 +28493,12 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 754,
-      "sha256": "cb5338cb4c958bc56dc74314b69ca98cb211c1253b225fb38755e73c14d27cae",
+      "lines": 757,
+      "sha256": "744d024d617310d31ca5329c30b20f6588d824dbe20f02240b1879cca3d1c37e",
       "kind": "exception",
-      "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
-      "rationale": "751 to 754 physical lines. Appends format 1195 NEW_HORIZONS_ELEMENTAL_NEXUS and its append-only assertion.",
-      "previous_review": "IR-SECRET-TUNNEL-20261207",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "754 to 757 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
@@ -28431,9 +28529,9 @@
       },
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 733,
-        "sha256": "08012ed9dd067f5315389ab307b48bb2d2fca068bc83c51367200eed862abce9",
-        "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205"
+        "lines": 754,
+        "sha256": "cb5338cb4c958bc56dc74314b69ca98cb211c1253b225fb38755e73c14d27cae",
+        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
       },
       "owner": "gameplay_engineer",
       "nine_projects_predecessor": {
@@ -29702,15 +29800,21 @@
     },
     "server/battles/BattleActionProcessor.cpp": {
       "lines": 4795,
-      "sha256": "a32a05c4b03b4c3077216df108657bd4cf42dcd76c45dcdb1f69f9e4508c1dcc",
+      "sha256": "b346aa357e0338ef0f8459dcfc4f1cdf5bbb157c172270a0bd382bb19ad16fa1",
       "kind": "exception",
-      "review": "IR-SECRET-TUNNEL-20261207",
-      "rationale": "Exact 4795 to 4795 lines: the attack approach calls moveToAttackSource, which lives in server/battles/BattleSecretTunnel.cpp with the sortie teleport and return; no new rule in this file.",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "4795 to 4795 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-SECRET-TUNNEL-20261207",
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 4795,
+        "sha256": "a32a05c4b03b4c3077216df108657bd4cf42dcd76c45dcdb1f69f9e4508c1dcc",
+        "review": "IR-SECRET-TUNNEL-20261207"
+      }
     },
     "server/battles/BattleActionProcessor.cpp::BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary)#1": {
       "deferral": "Owner: engine_engineer. Before further movement-preflight growth, route the stored continuation cap through its existing movement admission owner; preserve legal zero-move attacks, exact movement/obstacle/Overwatch costs and callback order, ground/flying paths and malformed-action refusal. Exact528 exception only. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase.",
@@ -29796,13 +29900,19 @@
       "kind": "exception",
       "lines": 170,
       "owner": "engine_engineer",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "170a9e56ad2f5da715d3f11ff878d9351fc3c7bb8a0bc1b3ee327156a310a82f",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
+      "rationale": "170 to 170 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "sha256": "8b314e356051a6a277d45033b0b4060ffbbde5de7c5a91aaeb7a0c0d3f09d148",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 170,
+        "sha256": "170a9e56ad2f5da715d3f11ff878d9351fc3c7bb8a0bc1b3ee327156a310a82f",
+        "review": "2026-12-02 Quartermaster landing review"
+      }
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle, const BattleAction & ba, spells::AutomaticHeroCastReceipt automatic)#1": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
@@ -29828,10 +29938,10 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "bb047359248fe60019a534b31ffb071ba92cd52541e375c4a3bc834ab1b72352",
-      "lines": 483,
+      "lines": 484,
       "next_bounded_extraction": "Engine with Gameplay: extract2292-2397 prepared Order construction into a nonpublishing transition helper taking battle and immutable action, returning explicit FocusFire/Order/DoubleCommand/precombat optionals or a typed rejection. Reuse OrderActionTransition and shared preparation rather than new rules. Leave Hero RNG/finalization and wrappers in the coordinator. Characterize refusal state/packets/RNG and accepted snapshot equality, concealed presentation and exact dispatch/completion order; preserve inherited packet-installation extraction.",
       "owner": "gameplay_engineer",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "previous_review": "CLAUDE-TURNSWEEP-20261130",
       "protected_invariants": [
         "RAII restoration of voluntaryMovementAction, output continuation initialized false",
         "Invalid action/forged target/Wait/charge/Metamagic rejection before StartAction where currently guarded",
@@ -29839,7 +29949,7 @@
         "Hero Luck/Morale only after preparation; concealed mines/Quicksand stripped only from presentation",
         "StartAction then dispatch then EndAction; no new genuine activation on continuation; final obstacle placement retained"
       ],
-      "rationale": "Exact successor for Metamagic 6 Double Cast / Consecrated Arms 4 phases 2-3: one-line calls, includes, version-gated fields or registrations only; the new behavior lives in focused MetamagicDoubleCast and ConsecratedArmsChoice units. Existing extraction deferrals retained; no future growth credit.\n\nUrgent bounded activation-input readiness and Quicksand entry correction. Lifecycle executes once, input follows authoritative start effects, and stationary actions do not refresh entry-only holds. Runtime filtering and readiness operations remain in focused owners; client hubs shrink through cohesive extraction. This exact record grants no future growth allowance.",
+      "rationale": "483 to 484 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "responsibility_spans": [
         "2057-2188 scoped movement provenance, deployment and pending Order guards",
         "2189-2291 attack/Metamagic/shared budget admission",
@@ -29848,10 +29958,10 @@
         "2451-2486 Order receipt projection, Hero RNG and snapshot finalization",
         "2488-2567 accepted wrappers, execution and completion"
       ],
-      "review": "CLAUDE-TURNSWEEP-20261130",
-      "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "1a86883ec489ad242e964759df1dd271b6b92ed1cdfd704b4fc87676a02428d2",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "cd0a27cf9db0971d31f83322be8f43daeae59aeabde412330114192b55ca5132",
       "previous_review_record": {
         "deferral": "Owner: Engine engineer. Interface/acceptance: Extract prepared Order effect packet installation and Order StartAction preparation into focused transition helpers; preserve remove/add/log/action/RNG order, rejected-command atomicity and immutable snapshot equality. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\n\nEngine with Gameplay: extract2292-2397 prepared Order construction into a nonpublishing transition helper taking battle and immutable action, returning explicit FocusFire/Order/DoubleCommand/precombat optionals or a typed rejection. Reuse OrderActionTransition and shared preparation rather than new rules. Leave Hero RNG/finalization and wrappers in the coordinator. Characterize refusal state/packets/RNG and accepted snapshot equality, concealed presentation and exact dispatch/completion order; preserve inherited packet-installation extraction. Protected invariants: RAII restoration of voluntaryMovementAction, output continuation initialized false; Invalid action/forged target/Wait/charge/Metamagic rejection before StartAction where currently guarded; Named/random creature spell preparation exactly once; effectiveAction used by dispatcher; Hero Luck/Morale only after preparation; concealed mines/Quicksand stripped only from presentation; StartAction then dispatch then EndAction; no new genuine activation on continuation; final obstacle placement retained. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.",
         "kind": "exception",
@@ -29887,7 +29997,13 @@
         "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
         "sha256": "1626ca868fbc52f3116b70a8a71621816d7c4efba77584c03e772fd6d2d9cff7"
       },
-      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
+      "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 483,
+        "sha256": "1a86883ec489ad242e964759df1dd271b6b92ed1cdfd704b4fc87676a02428d2",
+        "review": "CLAUDE-TURNSWEEP-20261130"
+      }
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::makePlayerBattleAction(const CBattleInfoCallback & battle, PlayerColor player, const BattleAction &ba, BattleAction * effectiveActionOut, bool * masterGateActivationContinuationOut)#1": {
       "kind": "legacy",
@@ -29996,19 +30112,19 @@
       "sha256": "687b128f28caddc4e4c373d03cd19bea3a97fb49f5999f752677c6b6d04a35a6"
     },
     "server/battles/BattleFlowProcessor.cpp": {
-      "lines": 2366,
-      "sha256": "a2ae8a2be93aaa5a0b444bb32877108dd95f456cbeb2d1c37ecdcb22f216165b",
+      "lines": 2306,
+      "sha256": "2052bf3ebce09998c7619ed1fbe95091bd0b234dba57211fa8fa724efacd608c",
       "kind": "exception",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
-      "rationale": "2366 to 2366 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "previous_review": "CLAUDE-STALEMATE-20261201",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "2366 to 2306 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected queue growth move queue activation selection and post-effect actor reacquisition into a focused BattleQueueActivation translation unit using the existing method; preserve normal/Wait/morale/reduced, stun/frozen and lethal start-effect order. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp.",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 2366,
-        "sha256": "c4e07c5196769dce65fb69535d2b3b67c2d833defb59f25862d22cf75f2216a9",
-        "review": "CLAUDE-STALEMATE-20261201"
+        "sha256": "a2ae8a2be93aaa5a0b444bb32877108dd95f456cbeb2d1c37ecdcb22f216165b",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       },
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval."
@@ -30101,10 +30217,10 @@
       "legacy_freeze_predecessor_review_scope": "Exact final Tamika c4a1 native/UI/codec composition after Edric and Living Armor; current df99 baseline. No final AI, native execution, rendered or delivery acceptance.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_AI_RENDER_PENDING",
       "legacy_freeze_predecessor_sha256": "c251257fea15f6c586689b9dcc8e7487c25476c65b5698c183db8379609573f6",
-      "lines": 460,
+      "lines": 445,
       "next_bounded_extraction": "Engine: extract2133-2180 ranged-followup continuation handling into the existing focused continuation owner with explicit acted/active identity, accepted action and continuation flag, returning handled/continue plus a typed completion requirement. Preserve the position before MasterGate/Pursuit and completion callbacks; do not transfer the whole router. Require queue/reason/packet/RNG equivalence for Hero invalidation, lethal start, Wait, SecondWind/Crisis, TimeStop/Frozen and all retained extra-activation controls.",
       "owner": "engine_engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "protected_invariants": [
         "Check terminal battle before further flow and stop immediately after finalizing calls",
         "Crisis suspension/return and SecondWind precede unrelated continuations; retain actor/reason and exactly-once completion",
@@ -30112,7 +30228,7 @@
         "TimeStop no-op versus Frozen tick-before-thaw; Seize/Discipline/RapidResponse and Quartermaster use/clear order",
         "No duplicate Morale roll, pending extra or stale active dead stack after start effects"
       ],
-      "rationale": "Uses equipped Cart possession for Quartermaster, delegates automatic Tent ranking, and calls recipient/round equipment lifecycles at existing boundaries. This record covers the measured current source only.",
+      "rationale": "460 to 445 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "responsibility_spans": [
         "1883-1953 completion/extra/response lambdas",
         "1954-2057 deployment, battle end, Crisis and openings",
@@ -30121,10 +30237,16 @@
         "2238-2341 genuine unit completion, Frozen, affliction and Morale",
         "2342-2383 Hero action resumption and queue advance"
       ],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "23c9a9f00605f253dfb8a83dec05944b861d1ee9f7b99d636495ff875d93e62b"
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "6f3bb7eebecd6e0b629e59c1e3478d6be6c20c1d171f049d66305fbc1837550c",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 460,
+        "sha256": "23c9a9f00605f253dfb8a83dec05944b861d1ee9f7b99d636495ff875d93e62b",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "server/battles/BattleFlowProcessor.cpp::void BattleFlowProcessor::resolveDivineRetribution(const CBattleInfoCallback & battle)#1": {
       "deferral": "Owner engine_engineer with gameplay_engineer: before any further non-identity change or growth, extract this round-end judgment resolver into a focused authoritative server/battles Divine Retribution lifecycle owner with explicit existing battle callback and handler; outputs remain the existing StacksInjured damage, BattleLogMessage and SetStackEffect cleanup publications through the handler; retain identity and scalar formulas in the existing lib/spells Divine owner. Preserve exact round admission, malformed-marker expiry, payout/defense arithmetic, damage-before-log/cleanup ordering and state reacquisition; do not introduce a broad context object. Acceptance: characterize actual melee-to-round transitions, captured judgments including malformed/dead-recipient cases, live/RNG isolation where applicable, historical/save semantics, all existing Divine numeric/lifecycle regressions and core-only ordinary melee/round regression. No baseline or function-limit increase is authorized. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\n\nEngine with Gameplay: move this complete bounded resolver into the paired authoritative Divine Retribution lifecycle owner with the recorder, explicit battle/handler input and existing injury/log/cleanup outputs. Keep formulas in lib/spells and preserve admission, order and reacquisition. Require melee-to-round, dead/malformed markers, exact RNG/state/packets, historical captures and core-only round regressions before subsequent non-identity changes. Protected invariants: Runs before BattleNextRound; malformed/old/dead markers expire without damage; Original caster/MDR/payout identity and wide arithmetic; actual damage uses existing prepareAttacked/RNG path; Damage before log before batch cleanup, no recursive attack events; preserve copied iteration and source lifetime.",
@@ -30196,12 +30318,18 @@
       "kind": "exception",
       "lines": 631,
       "owner": "engine_engineer",
-      "previous_review": "IR-NH092-ORG-35804FB8-20261116",
-      "rationale": "Exact 646 to 631 physical-line reduction: the rejected-action re-prompt moves to the focused BattleRejectedActionRecovery.cpp, which also stops re-prompting when the rejected unit action answered an earlier prompt. No responsibility added here and no future growth credit. Previous rationale: Exact645 to646 line shared-clock integration scope. Narrow reviewed native clock/expiry/Bind predicate extraction delegates to shared TimedEffectValueTransitions; preserves original ordering/current gates and removes duplicated predicates. Global BattleInfo activation uses explicit battle:: namespace. No new gameplay behavior or future growth allowance.",
-      "review": "CLAUDE-REJECTED-PROMPT-20261125",
-      "review_scope": "Exact bounded source organization only; runtime acceptance and future growth unapproved.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "651c082ef464e966ae9dd50494cfaf67242cfc82758107c7c1b8f73d7c67b29c"
+      "previous_review": "CLAUDE-REJECTED-PROMPT-20261125",
+      "rationale": "631 to 631 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "39936ac27eb59e8e00a8363b291bfe3c9161c693d2a99b725ab9751582fd4b93",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 631,
+        "sha256": "651c082ef464e966ae9dd50494cfaf67242cfc82758107c7c1b8f73d7c67b29c",
+        "review": "CLAUDE-REJECTED-PROMPT-20261125"
+      }
     },
     "server/battles/BattleProcessor.cpp::BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedInstance *> armies, BattleSideArray<const CGHeroInstance *> heroes, const BattleLayout & layout, const CGTownInstance *town, std::optional<BattleSideArray<int32_t>> preservedFirstRoundMoraleModifiers, std::optional<newHorizonsTraining::Batch> preservedTraining)#1": {
       "kind": "legacy",
@@ -30259,11 +30387,11 @@
     },
     "server/battles/BattleResultProcessor.cpp": {
       "lines": 961,
-      "sha256": "532ccd4fbc96ab563949236ca34288805e60b80ed8a14b28ae691201e3182bcf",
+      "sha256": "ab0a44a1ca877bf1cbb6d3e718f4595a3d41ca38e6c22c0ab0719b7053dd82e8",
       "kind": "exception",
-      "review": "IR-SIEGE-STORES-REMOVAL-20261208",
-      "rationale": "965 to 961 physical lines. Slice S of the siege machine rework: Ammo Cart Stores, Blacksmith refills and the Governor Foundry are removed; saved fields stay serialized and inert.",
-      "previous_review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "961 to 961 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "owner": "Gameplay engineer",
       "inherited_deferral": "Gameplay engineer owns extraction of the post-result victory reward stage before further expansion; preserve surrender payment, draw and retreat eligibility, resource conservation and last-hero completion through finalizer tests.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the post-payment refund or completed-battle reward stage before further substantive growth; preserve double-cast accounting, actual Normal/Buffer refunds, win/loss/retreat eligibility, loser removal and packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of post-result victory reward dispatch before further substantive growth; preserve win/draw/retreat/loss policy, next-result consumption, resource headroom and no reward replay. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -30271,9 +30399,9 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "leadership_modes_predecessor": {
         "kind": "exception",
-        "lines": 965,
-        "sha256": "4523d68e6fa23fe4d7d7f1388c81593dc2592d3ab401cfb830b96c20ec4fdbd5",
-        "review": "2026-12-02 Quartermaster landing review"
+        "lines": 961,
+        "sha256": "532ccd4fbc96ab563949236ca34288805e60b80ed8a14b28ae691201e3182bcf",
+        "review": "IR-SIEGE-STORES-REMOVAL-20261208"
       }
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::battleFinalize(const BattleID & battleID, const BattleResult & result)#1": {
@@ -30312,13 +30440,19 @@
       "kind": "exception",
       "lines": 168,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-NECROPOLIS-BETA7-SCOPED-20261127",
-      "rationale": "Mending restores the rounded-down eligible living losses after victory without replacing an occupied original slot; level-up Knowledge and current specialty state retain authoritative packet ownership.",
-      "review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "ad978946c405cde0ed69736daf7183769e671a967e6065a6724b55af8b103772",
-      "inherited_deferral": "Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
+      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
+      "rationale": "168 to 168 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "ec782342e7ccbfad350a639153aa7f5469b472b72a740637a5c08d235a410446",
+      "inherited_deferral": "Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\nGameplay engineer owns extraction of post-combat casualty and recovery preparation before further substantive growth; preserve battle-form cohorts, retained restoration fractions, loser removal, retreat/draw policy and result packet order. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 168,
+        "sha256": "ad978946c405cde0ed69736daf7183769e671a967e6065a6724b55af8b103772",
+        "review": "IR-FORTRESS-BETA10-SCOPED-20261127"
+      }
     },
     "server/battles/BattleResultProcessor.cpp::void BattleResultProcessor::setBattleResult(const CBattleInfoCallback & battle, EBattleResult resultType, BattleSide victoriusSide)#1": {
       "deferral": "Gameplay engineer owns extraction of post-combat living casualty restoration and level rewards before further substantive growth; preserve army identity, temporary/summoned/machine exclusions, per-stack rounding, result order and saved-state consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -31153,14 +31287,20 @@
     "lib/battle/CUnitState.cpp::battle::void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypassTemporaryHitPoints, DamageProvenance provenance, int64_t * postShieldBeforeCasualties, const DamageContext * context)#1": {
       "deferral": "Before further substantive damage growth, extract an ordered prepared-damage result stage using CUnitState&, amount&, destroyRemains/bypass/provenance and optional receipt. Preserve TimeStop/invincible/zero gates, native shield ordering, clone/rebirth/GuardianSpirit, lethal pre-casualty receipt and actual HP/cap output; characterize existing native pipeline first. Engine engineer: before further affected serializer growth, extract CHealth JSON/cohort preflight into CHealthSerialization with its existing public entry points and field order. Separately extract the contiguous original/effective battle-form health envelope into serializeBattleFormHealth at the same position and with unchanged onBattleFormChanged timing, reducing serializeJson178 below150. Compare exact bytes/JSON, owner contexts, cohort/form/temporary/remains/regeneration transitions, before-reset rejection and no-throw snapshot restoration.",
       "kind": "exception",
-      "lines": 144,
+      "lines": 146,
       "owner": "engine_engineer",
-      "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
-      "rationale": "Exact 143 to 138-line scope. Shared battle/bonus admission and deterministic value transitions integrate typed captures, current effect receipts and finite presence projection. Preserve external validation, source identity, branch isolation and ordered lifecycle behavior.\n\nIndependently reviewed C14 scope (138 to 142 physical lines): New typed shield/provenance/receipt work routes through focused helpers. The three additional JSON calls preserve field order, load preflight remains before reset, and the142-line damage body preserves native health/form order with Vow clipping extracted. This bounds only the recorded hash and measured span; all inherited deferrals, ratchets and runtime holds remain binding, with no future growth allowance. Exact successor for Sylvan Tactics 5 (Ambush): one-line hooks, includes, the split ranged/melee targeting predicate, one plain unit-state field and its persistence/copy plumbing, or registrations only; the rules live in the focused NewHorizonsSylvanAmbush and SylvanAmbushState units, the client presentation in SylvanAmbushStatusPresentation and SylvanAmbushWaitButton. Existing extraction deferrals retained; 142 to 144 lines; no future growth credit. Unit-state revision: CUnitState position, ghost, ghostPending and health are private; reads use the inline accessors getPosition, isGhost, isGhostPending and getHealth, writes the revision-bumping mutators setPosition, setGhost, setGhostPending, setHealth and editHealth()->. One-to-one mechanical rewrites, no behaviour change. Exact 144 to 144 lines; no future growth credit.",
-      "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "9ac24e87730621e471e6decebc3c8272be833a740697f0f1349f89827949903d"
+      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
+      "rationale": "144 to 146 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "13684b796f5fa5c41ba934060ced87466b75b4634476ec82814bb35d89f41340",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 144,
+        "sha256": "9ac24e87730621e471e6decebc3c8272be833a740697f0f1349f89827949903d",
+        "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125"
+      }
     },
     "server/battles/BattleActionProcessor.cpp::DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCallback & battle, BattleAttack & bat, std::shared_ptr<battle::CUnitState> attackerState, CombatEventPayload & payload, const battle::Unit * def, const AttackDescriptor & attack, bool secondary, bool bracePreemptive, int preemptiveDamagePercent, int cleaveDamagePercent, bool protectIntercepted, int relentlessAssaultDamagePercent, int archeryRangedDamageMultiplierPercent, bool retaliation, std::array<bool, 2> & lastStandUsedThisAttack, int dreadCavalryDamagePercent, battleConsecratedArms::AttackContext & consecrated) const#1": {
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -31172,42 +31312,54 @@
       "legacy_freeze_predecessor_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
       "legacy_freeze_predecessor_sha256": "690b5a69bdae37d2c7b0d5d4b0bc565325e0cd31baad8792de39838c71ebbc65",
-      "lines": 145,
+      "lines": 146,
       "next_bounded_extraction": "Gameplay: extract4490-4524 defender post-hit receipt staging into a focused function taking battle, immutable attack facts, hit/health-before and mutable prepared defender state, returning changed status. Keep RNG, casualty preparation, Reprisal and hit append at existing stages. Require exact primary/secondary packet/state/RNG, absorbed/lethal/LastStand and before-defense comparisons. The inherited ordered-primary-aftermath extraction remains independently required.",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-20261127",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "protected_invariants": [
         "One damage roll per target after shared forecast; no reroll for before-defense damage",
         "Post-shield/pre-casualty Reprisal capture and still-live source identity",
         "Shared per-attack LastStand expenditure array, target health provenance and final saved state include all staged markers",
         "SECONDARY exclusions and magical ordinary-primary Divine eligibility; packet target order"
       ],
-      "rationale": "Delegates shared Tent execution and equipment attack stages to focused owners, removes manual-Cure cleanup and captures temporary HP in the existing pre-hit receipt. This record covers the measured current source only.",
+      "rationale": "145 to 146 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "responsibility_spans": [
         "4415-4448 target and shared damage request",
         "4450-4489 authoritative roll, shield/casualty and retaliation receipts",
         "4490-4526 defender consumption/history",
         "4529-4542 packet hit and event payload"
       ],
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "54ebd456c3ade0203e51f9f339e72ec836a25346fa98efcf3def77b9a08a785d",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "dd066bd0044c0d5b7dcde71866a2e0ac1984ca7bce7a903aa08221e907d5383c",
       "inherited_deferral": "Before any further substantive makeAttack growth, extract the ordered primary aftermath publication stage receiving game authority, battle, immutable prepared primary context and typed Reprisal receipts. Keep primary packet first, existing PetrifyingBlood/dread/primary aftermath order, exactly-once Reprisal, subsequent Fury/Mana/Frozen order, lethal source and nonrecursive SECONDARY semantics. Native focused LastStand/automatic/multihit/retaliation/current-save coverage remains required.\n\nGameplay: extract4490-4524 defender post-hit receipt staging into a focused function taking battle, immutable attack facts, hit/health-before and mutable prepared defender state, returning changed status. Keep RNG, casualty preparation, Reprisal and hit append at existing stages. Require exact primary/secondary packet/state/RNG, absorbed/lethal/LastStand and before-defense comparisons. The inherited ordered-primary-aftermath extraction remains independently required. Protected invariants: One damage roll per target after shared forecast; no reroll for before-defense damage; Post-shield/pre-casualty Reprisal capture and still-live source identity; Shared per-attack LastStand expenditure array, target health provenance and final saved state include all staged markers; SECONDARY exclusions and magical ordinary-primary Divine eligibility; packet target order. Gameplay engineer with engine integration: before further accepted-strike growth, extract physical-hit preparation and ordered aftermath publication behind one focused transaction taking immutable source facts, typed per-recipient quota/event owner and prepared packets. Preserve preapply casualty capture, primary then Judgment then final Redemption payout, LastStand spending, SECONDARY exclusions, source/controller identity, native packet/RNG order and hypothetical sibling parity. Existing stronger phase-extraction obligations remain binding.\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
-      "completed_extraction": "Ordered primary aftermath publication extracted and source reviewed at0348362a39. Broader inherited attack preparation and reaction obligations remain binding."
+      "completed_extraction": "Ordered primary aftermath publication extracted and source reviewed at0348362a39. Broader inherited attack preparation and reaction obligations remain binding.",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 145,
+        "sha256": "54ebd456c3ade0203e51f9f339e72ec836a25346fa98efcf3def77b9a08a785d",
+        "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128"
+      }
     },
     "AI/BattleAI/AttackDamageValue.cpp::float AttackPossibility::calculateDamageReduce( const battle::Unit * attacker, const battle::Unit * defender, uint64_t damageDealt, DamageCache & damageCache, std::shared_ptr<CBattleInfoCallback> state, DamageCacheProbeTiming * timing, OrdinaryDamageObservation * observation)#1": {
       "deferral": "Owner ai_engineer: retain inherited bound and extract the next affected scoring/preparation responsibility before further substantive estimator growth. Characterize ordinary/Phantom/capacity health, callback identity, canonical provider admission and exception fallback; no future growth allowance.\nExtract the capacity-health valuation branch into a typed detached-state scoring helper before extending this estimator. Characterize Phantom threshold, survivor cohorts, capped damage, fallback reference attacker and original-damage cache observations.",
       "kind": "exception",
-      "lines": 100,
+      "lines": 103,
       "owner": "ai_engineer",
-      "rationale": "Exact Step2 signature/forwarding and lazy immutable observation scope only. Existing numeric damage, Phantom/cohort handling, reference/projected distinction, cache admission order and custom-provider fallback remain. A renamed signature does not erase inherited estimator/orchestration debt. No algorithm/gameplay expansion or runtime acceptance. Unit-state revision: CUnitState position, ghost, ghostPending and health are private; reads use the inline accessors getPosition, isGhost, isGhostPending and getHealth, writes the revision-bumping mutators setPosition, setGhost, setGhostPending, setHealth and editHealth()->. One-to-one mechanical rewrites, no behaviour change. Exact 100 to 100 lines; no future growth credit.",
-      "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "79e8ebb85ee02a071e604d0938c0d1e528ff24b9427fb60d875b946dedb5b2dc",
+      "rationale": "100 to 103 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "0cafecf63ba194d2674dbfe4703225c88a7ca7bc92d4a0edaba3ab261b0c6acd",
       "inherited_deferral_step2": "Extract the capacity-health valuation branch into a typed detached-state scoring helper before extending this estimator. Characterize Phantom threshold, survivor cohorts, capped damage, fallback reference attacker and original-damage cache observations.",
-      "previous_review": "IR-PERFORMANCE-STEP2-BUILD-ORG-V1"
+      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 100,
+        "sha256": "79e8ebb85ee02a071e604d0938c0d1e528ff24b9427fb60d875b946dedb5b2dc",
+        "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125"
+      }
     },
     "AI/BattleAI/DamageCache.cpp::int64_t DamageCache::getDamage(const battle::Unit * attacker, const battle::Unit * defender, std::shared_ptr<CBattleInfoCallback> hb, DamageCacheProbeTiming * receiver, DamageCacheAdmission * mainProbeAdmission, OrdinaryDamageObservation * observation)#1": {
       "deferral": "Exact135-line bound. Before substantive query growth, ai_engineer must extract the dynamic-admission predicate with ordered/exception and current-versus-parent-original characterization; preserve inherited Step2 reference/Phantom/cohort and callback ownership obligations.\nOwner ai_engineer: retain inherited bound and extract the next affected scoring/preparation responsibility before further substantive estimator growth. Characterize ordinary/Phantom/capacity health, callback identity, canonical provider admission and exception fallback; no future growth allowance.\nBefore further getDamage admission branching, extract the next cohesive state-sensitive pair-admission group into DamageCacheAdmission, retaining existing bypass order, timing counters and exception/reentry ownership. Keep nonlinear captured count/capacity arithmetic in its focused owner. Require actual cached-hit, frozen-parent, branch isolation and snapshot controls. Exact134-line exception only; prior stricter obligations remain in inherited_deferral, where present. Current exact-scope addendum: AI owner extracts the named optional source/valuation stage after characterization; preserve current callback ownership, explicit work quota and shared native formula. No future allowance or mechanics change.",
@@ -31367,18 +31519,6 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Gameplay engineer owns extraction of the next coherent touched Fortress specialty stage before further substantive growth; preserve capped physical protection, native Death Stare, actual movement, start-count healing and current-versus-historical captures. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
-    },
-    "server/battles/BattleCasualties.cpp::CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat): army(battle.battleGetArmyObject(sideInBattle))#1": {
-      "lines": 124,
-      "sha256": "aee309419472b6287340848944e538ffe6383bf0a5b880a377b157eac3347f85",
-      "kind": "exception",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Removes a destroyed Tent through its equipped Tent slot, preserving identity for manufactured variants. This record covers the measured current source only.",
-      "owner": "Gameplay engineer",
-      "previous_review": "IR-FORTRESS-BETA10-SCOPED-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults."
     },
     "lib/entities/hero/NewHorizonsConfluxSpecialties.cpp::newHorizonsHeroes::ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)#1": {
       "lines": 86,
@@ -31710,16 +31850,32 @@
       }
     },
     "lib/bonuses/OwnedBonusCaptureCodec.cpp::OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVersion epoch, const newHorizonsHeroes::SpecialtySerializationContext & capabilities)#1": {
-      "lines": 83,
-      "sha256": "40ec6d5ff894d3262ad6a809c9c713e67661f2296f1dc1d43ecaccc04fe22e75",
-      "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "lines": 84,
+      "sha256": "1dc91ebee8cd0376e1e5f5a273fdc60e6cda0d72b6b36d6ae0a21b3418c52e3c",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "rationale": "82 to 83 physical lines. Format 1195 (Elemental Nexus) keeps the equipment owned-bonus profile: one appended epoch case.",
+      "rationale": "83 to 84 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "kind": "exception",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-SECRET-TUNNEL-20261207"
+      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "leadership_modes_predecessor": {
+        "kind": "exception",
+        "lines": 83,
+        "sha256": "40ec6d5ff894d3262ad6a809c9c713e67661f2296f1dc1d43ecaccc04fe22e75",
+        "review": "IR-CONFLUX-FAERIE-NEXUS-20261207"
+      }
+    },
+    "server/battles/BattleCasualties.cpp::CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle, BattleSide sideInBattle, bool wonCombat, bool heroSurvived): army(battle.battleGetArmyObject(sideInBattle))#1": {
+      "lines": 129,
+      "sha256": "b49235b48f6e772b3bbb2442fe173da1491e2675e5df51e9feb13276445a21fe",
+      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "rationale": "None to 129 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "kind": "exception",
+      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance."
     }
   }
 }

@@ -32,6 +32,7 @@
 #include <cmath>
 #include <limits>
 #include "../spells/MagicalDamageReduction.h"
+#include "SupportMachineMarkers.h"
 
 namespace
 {
@@ -286,8 +287,9 @@ void completeActivation(const CBattleInfoCallback & battle, ServerCallback & ser
 		hit.damageAmount = adjustedDamage;
 		hit.flags = BattleStackAttacked::SPELL_EFFECT;
 		hit.spellID = plagueSpellId();
-		CStack::prepareAttacked(hit, *server.getRNG(), state,
-			false, false, battle::DamageProvenance::SPELL);
+		const battle::DamageContext tick{battle::DamageClass::MAGICAL, battle::DamageOrigin::PERIODIC};
+		CStack::prepareAttacked(hit, *server.getRNG(), state, false, false, battle::DamageProvenance::SPELL,
+			nullptr, supportMachineMarkers::isMarkerMachine(*stack) ? &tick : nullptr); // never a hit marker
 		actualDamage = hit.damageAmount;
 		StacksInjured injury;
 		injury.battleID = battle.getBattle()->getBattleID();

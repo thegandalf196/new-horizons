@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "ForecastNativeAdapterFixture.h"
 #include "../../AI/BattleAI/ForecastNativeReadView.h"
 #include "../../AI/BattleAI/PotentialTargets.h"
@@ -307,8 +308,7 @@ TEST_F(ForecastNativeAdapterTest, CartUnitSuppliesNoForecastAmmunitionBeforeOrAf
 	ASSERT_NE(reader, nullptr);
 	EXPECT_TRUE(reader->unit().shots.isLimited());
 	auto cart = parent->getForUpdate(cartId);
-	int64_t lethal = cart->getAvailableHealth();
-	cart->damage(lethal, false, battle::DamageProvenance::PHYSICAL_CREATURE);
+	supportMachineMarkers::destroy(*cart); // a Cart loses one hit marker per hit
 	ASSERT_FALSE(cart->alive());
 	EXPECT_TRUE(reader->unit().shots.isLimited());
 	auto current = captureOwned(*parent);

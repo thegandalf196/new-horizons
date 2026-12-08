@@ -161,7 +161,7 @@ ACTIVE_PERKS = {
     "new-horizons:warMachines.manaBolts",
     "new-horizons:warMachines.runicBolts",
     "new-horizons:warMachines.arcaneVolley",
-    # Quartermaster pool (quartermaster-skill-20261130.md, section 2).
+    # Quartermaster pool: identifiers kept at their tiers by the revised table (2026-12-08).
     "new-horizons:quartermaster.surgeon",
     "new-horizons:quartermaster.swiftOrderlies",
     "new-horizons:quartermaster.reinforcedPavilion",

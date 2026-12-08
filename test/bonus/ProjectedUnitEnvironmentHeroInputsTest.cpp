@@ -67,9 +67,9 @@ TEST_F(ProjectedUnitEnvironmentHeroInputsTest, RealSelectedVeteranCapabilityFoll
 	EXPECT_TRUE(newHorizonsDiscipline::hasVeteranCohesion(attackerSideHero));
 }
 
-TEST_F(ProjectedUnitEnvironmentHeroInputsTest, EquippedCartSuppliesAmmunitionWhateverCartUnitsDo)
+TEST_F(ProjectedUnitEnvironmentHeroInputsTest, EquippedCartSuppliesAmmunitionUntilItsCartUnitFalls)
 {
-	// The Cart is a decorative prop that cannot be destroyed; its benefits follow the equipped item.
+	// The equipped Cart supplies ammunition until its battlefield unit is destroyed (2026-12-08).
 	startGame();
 	giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
 	Projection projected;
@@ -79,7 +79,7 @@ TEST_F(ProjectedUnitEnvironmentHeroInputsTest, EquippedCartSuppliesAmmunitionWha
 	EXPECT_TRUE(projected.environment->unitHasAmmoCart(projected.units[0].get()));
 	projected.units[1]->editHealth()->reset();
 	ASSERT_TRUE(projected.units[2]->alive());
-	EXPECT_TRUE(projected.environment->unitHasAmmoCart(projected.units[0].get()));
+	EXPECT_FALSE(projected.environment->unitHasAmmoCart(projected.units[0].get()));
 	EXPECT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 }
 

@@ -33,7 +33,7 @@
 		"startingPerks": [
 			{
 				"skill": "new-horizons:quartermaster",
-				"perk": "new-horizons:quartermaster.surgeon"
+				"perk": "new-horizons:quartermaster.swiftOrderlies"
 			}
 		],
 		"spellbook": [

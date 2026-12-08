@@ -75,6 +75,8 @@ void CGHeroInstance::adoptQuartermasterMigration(std::shared_ptr<const nativeRul
 	std::shared_ptr<const nativeRules::CapturedRuleDocument> growth,
 	std::vector<newHorizonsHeroes::PerkSelection> selections, int quartermasterRank)
 {
+	if(!growth) // a perk-table refresh keeps the hero's development document
+		growth = primaryGrowthRules.owner();
 	newHorizonsHeroes::PerkState candidate;
 	candidate.bindCapturedRules(perks->perks());
 	candidate.replaceSelected(std::move(selections));

@@ -365,7 +365,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION = 1193, // seven new Governor projects, weekly allowance receipts, growth Fishery
 	NEW_HORIZONS_SECRET_TUNNEL = 1194, // town building bonuses rebuilt once: Secret Tunnel sorties replace its retreat
 	NEW_HORIZONS_ELEMENTAL_NEXUS = 1195, // Conflux Elemental Nexus mode per town and its change packets
-	CURRENT = NEW_HORIZONS_ELEMENTAL_NEXUS,
+	NEW_HORIZONS_SUPPORT_MACHINE_MARKERS = 1196, // Cart and Tent hit markers, revised Quartermaster perks, Stores retired
+	CURRENT = NEW_HORIZONS_SUPPORT_MACHINE_MARKERS,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -386,6 +387,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_SECRET_TUNNEL > ESerialization
 	"The Secret Tunnel bonus rebuild must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_NEXUS > ESerializationVersion::NEW_HORIZONS_SECRET_TUNNEL,
 	"The Elemental Nexus must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS > ESerializationVersion::NEW_HORIZONS_ELEMENTAL_NEXUS,
+	"Support machine hit markers must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

@@ -4,6 +4,7 @@
 #include "CGameState.h"
 #include "../CStack.h"
 #include "../battle/BattleInfo.h"
+#include "../battle/SupportMachineMarkers.h"
 #include "../networkPacks/PacksForClientBattle.h"
 void GameStatePackVisitor::visitBattleSetActiveStack(BattleSetActiveStack & pack)
 {
@@ -22,6 +23,8 @@ void GameStatePackVisitor::visitBattleSetActiveStack(BattleSetActiveStack & pack
 
 void GameStatePackVisitor::visitEndAction(EndAction & pack)
 {
+	if(auto * battle = gs.getBattle(pack.battleID))
+		supportMachineMarkers::endAction(*battle);
 	if(pack.completedUnitAction >= 0)
 	{
 		auto * battle = gs.getBattle(pack.battleID);

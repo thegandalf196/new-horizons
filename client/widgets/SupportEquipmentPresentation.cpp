@@ -3,6 +3,7 @@
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "SupportEquipmentPresentation.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../lib/battle/FirstAidTreatment.h"
@@ -89,21 +90,6 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 		result += " (Restorative Sorceress).";
 	}
 	result += "\n" + rider(faction, siege);
-	if(newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::BattlefieldMedic))
-		result += " Battlefield Medic adds 50% to the pool remaining after surviving wounds (additive with Pavilion's Undead bonus).";
-	if(newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Triage))
-	{
-		result += "\nTriage: " + std::to_string(pool(50, false)) + " HP direct pool for a second eligible injured ally";
-		if(faction == FactionID::NECROPOLIS)
-			result += " (Undead), or " + std::to_string(pool(50, true)) + " HP for living creatures";
-		if(gem)
-		{
-			result += "; with surviving wounds " + std::to_string(pool(50, false, true)) + " HP";
-			if(faction == FactionID::NECROPOLIS)
-				result += " for Undead or " + std::to_string(pool(50, true, true)) + " HP for living creatures";
-		}
-		result += "; normal cleansing and rider apply.";
-	}
 	result += "\nHeals surviving wounds before restoring original casualties. Final recovery depends on the recipient. Reduced extra turns halve raw treatment and grant no cleansing or rider.";
 	return result;
 }
@@ -118,23 +104,27 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	const auto machine = artifact.getWarMachine();
 	if(machine != CreatureID::AMMO_CART && machine != CreatureID::FIRST_AID_TENT)
 		return result;
-	const int siege = newHorizonsCartEffects::cartScaling(hero);
+	const bool isCart = machine == CreatureID::AMMO_CART;
+	const int siege = isCart ? newHorizonsCartEffects::cartScaling(hero) : newHorizonsEquipment::tentScaling(hero);
+	const auto markers = std::to_string(supportMachineMarkers::startingMarkers(hero, isCart));
 	result = artifact.getNameTranslated() + ". ";
-	result += machine == CreatureID::AMMO_CART
-		? "Supplies unlimited ordinary ammunition. Passive equipment with no battlefield unit."
-		: "Treats one eligible ally. Destructible Tent: " + std::to_string(newHorizonsQuartermaster::tentMaxHealth(hero, 250))
-			+ " HP, Initiative " + std::to_string(newHorizonsQuartermaster::tentInitiative(hero, 5)) + ", one normal turn per round.";
-	result += "\n\nCurrent Supply: " + std::to_string(siege) + ".\n";
-	result += machine == CreatureID::AMMO_CART ? cart(faction, siege) : tent(hero, faction, newHorizonsEquipment::tentScaling(hero));
+	result += isCart
+		? "Supplies unlimited ordinary ammunition while it stands. Battlefield unit with " + markers
+			+ " hit markers; its faction effect ends when it is destroyed."
+		: "Treats one eligible ally. Battlefield unit with " + markers + " hit markers, Initiative "
+			+ std::to_string(newHorizonsQuartermaster::tentInitiative(hero, 5)) + ", one normal turn per round.";
+	result += "\n\nEffective Supply: " + std::to_string(siege) + ".\n";
+	result += isCart ? cart(faction, siege) : tent(hero, faction, siege);
 	return result;
 }
 
 const CArtifact * deployedTentVariant(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
-	if(!unit.isFirstAidTent())
+	if(!unit.isFirstAidTent() && !unit.isAmmoCart())
 		return nullptr;
 	const auto * hero = battle.battleGetFightingHero(unit.unitSide());
-	const auto * equipped = hero ? hero->getArt(ArtifactPosition::MACH3) : nullptr;
+	const auto slot = unit.isFirstAidTent() ? ArtifactPosition::MACH3 : ArtifactPosition::MACH2;
+	const auto * equipped = hero ? hero->getArt(slot) : nullptr;
 	const auto * variant = equipped ? equipped->getType() : nullptr;
 	return variant && variant->hasCreatureIcons() ? variant : nullptr;
 }

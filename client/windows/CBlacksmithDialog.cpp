@@ -18,6 +18,7 @@
 #include "../widgets/TextControls.h"
 #include "../widgets/SupportEquipmentPresentation.h"
 #include "WarMachineShopRowLayout.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
@@ -85,7 +86,7 @@ CBlacksmithDialog::CBlacksmithDialog(bool possible, ArtifactID aid, ArtifactID e
 
 	const auto * hero = GAME->interface()->cb->getHero(hid);
 	ResourceSet baseCost;
-	baseCost[EGameResID::GOLD] = aid.toEntity(LIBRARY)->getPrice();
+	baseCost[EGameResID::GOLD] = static_cast<int>(newHorizonsQuartermaster::machinePrice(hero, aid, aid.toEntity(LIBRARY)->getPrice()));
 	const auto quote = newHorizonsEstates::artifactPurchaseQuote(baseCost, hero);
 	std::string costString = std::to_string(quote.cost[EGameResID::GOLD]);
 
@@ -168,7 +169,7 @@ CBlacksmithDialog::CBlacksmithDialog(ObjectInstanceID townId, ObjectInstanceID h
 		{
 			const auto & offer = offers[static_cast<size_t>(index)];
 			ResourceSet baseCost;
-			baseCost[EGameResID::GOLD] = offer.price;
+			baseCost[EGameResID::GOLD] = static_cast<int>(newHorizonsQuartermaster::machinePrice(hero, offer.artifact, offer.price));
 			const auto quote = newHorizonsEstates::artifactPurchaseQuote(baseCost, hero);
 			const auto price = quote.cost[EGameResID::GOLD];
 			const int rowTop = firstRowTop + index * rowHeight;

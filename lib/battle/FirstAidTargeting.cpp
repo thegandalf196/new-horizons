@@ -25,9 +25,8 @@ bool savesActivation(const CBattleInfoCallback & battle, const battle::Unit * he
 	const auto cleanse = tentIntrinsicCleanse(battle, healer, patient);
 	auto removed = cleanse.removed;
 	const auto * hero = battle.battleGetOwnerHero(healer);
-	const bool surgeon = battle.battleGetActivationOutputPercent(healer) == 100
-		&& patient->isLiving() && preview.survivorHealedHP > 0 && hero
-		&& newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Surgeon);
+	(void)hero;
+	const bool surgeon = false; // Surgeon is retired (owner decision 2026-12-08).
 	battle::withBonusesRemoved(*patient, removed, [&](battle::CUnitState & afterIntrinsic)
 	{
 		if(cleanse.storedPoison)

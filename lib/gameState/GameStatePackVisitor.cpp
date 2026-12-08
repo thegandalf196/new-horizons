@@ -53,13 +53,13 @@
 #include "AcceptedHeroSpellRecord.h"
 #include "AcceptedOrderStates.h"
 #include "../battle/MetamagicDoubleCast.h"
+#include "../battle/SupportMachineMarkers.h"
 #include "../battle/GraveDustBodyCleanup.h"
 #include "../mapObjects/NewHorizonsRecruitersContacts.h"
 #include "../spells/NewHorizonsCrossSchoolFormula.h"
 #include "../spells/NewHorizonsSpellcraft.h"
 #include "../mapObjects/NewHorizonsSage.h"
 #include "../battle/NewHorizonsCombatSkills.h"
-
 #include "CGameState.h"
 #include "NewHorizonsBattleSpellPoints.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -72,7 +72,6 @@
 #include "../spells/NewHorizonsPurify.h"
 #include "../pathfinder/NewHorizonsMovement.h"
 #include "TavernHeroesPool.h"
-
 #include "../CPlayerState.h"
 #include "../CStack.h"
 #include "../IGameSettings.h"
@@ -2480,6 +2479,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 			throw std::runtime_error("Invalid targeted StartAction snapshot");
 	}
 	metamagicDoubleCast::forfeitOnStartAction(*gs.getBattle(pack.battleID), pack.ba); // Validated above.
+	supportMachineMarkers::startAction(*gs.getBattle(pack.battleID), pack.ba.stackNumber);
 	if(pack.ba.actionType == EActionType::HERO_COMMAND)
 	{
 		if(heroCommands::isDoctrine(pack.ba.command)

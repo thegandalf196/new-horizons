@@ -4885,14 +4885,13 @@
 			"perks": [
 				{
 					"id": "new-horizons:quartermaster.surgeon",
-					"name": "Surgeon",
+					"name": "Quartermaster's Contacts",
 					"requires": "basic",
-					"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding.",
+					"description": "The Blacksmith sells your Ammo Carts and First Aid Tents for 25% less.",
 					"effect": {
 						"status": "active",
-						"description": "First Aid Tent healing also removes one physical affliction, prioritizing Poison, Disease and Bleeding."
-					},
-					"details": "First Aid Tent healing also removes one physical affliction. Removal priority is Poison, then Disease, then Bleeding, then other eligible physical afflictions in order of application."
+						"description": "The Blacksmith sells your Ammo Carts and First Aid Tents for 25% less."
+					}
 				},
 				{
 					"id": "new-horizons:quartermaster.swiftOrderlies",
@@ -4908,86 +4907,87 @@
 					"id": "new-horizons:quartermaster.reinforcedPavilion",
 					"name": "Reinforced Pavilion",
 					"requires": "basic",
-					"description": "Your First Aid Tent has 50% more maximum HP.",
+					"description": "Your First Aid Tent has one more hit marker.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent has 50% more maximum HP."
-					}
+						"description": "Your First Aid Tent has one more hit marker."
+					},
+					"details": "A First Aid Tent starts each battle with 2 hit markers plus 1 per 20 Supply; Reinforced Pavilion adds one more."
 				},
 				{
 					"id": "new-horizons:quartermaster.wellStocked",
 					"name": "Well-Stocked",
 					"requires": "basic",
-					"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked.",
+					"description": "Your Ammo Cart has one more hit marker.",
 					"effect": {
 						"status": "active",
-						"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked."
-					}
+						"description": "Your Ammo Cart has one more hit marker."
+					},
+					"details": "An Ammo Cart starts each battle with 2 hit markers plus 1 per 20 Supply; Well-Stocked adds one more."
 				},
 				{
 					"id": "new-horizons:quartermaster.battlefieldMedic",
-					"name": "Battlefield Medic",
+					"name": "Medical Supplies",
 					"requires": "advanced",
-					"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds.",
+					"description": "Your First Aid Tent acts as if your Supply were 20 higher.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent gains 50% more casualty restoration from the treatment left after healing wounds."
+						"description": "Your First Aid Tent acts as if your Supply were 20 higher."
 					},
-					"details": "First reserve enough of the treatment pool to heal surviving wounds. Increase the remainder by 50% to restore eligible original casualties. The Embalmer's Pavilion adds another 25% of that same remainder when treating Undead."
+					"details": "The First Aid Tent's treatment and its faction effect use your Supply plus 20. Hit markers and other Supply uses are unchanged."
 				},
 				{
 					"id": "new-horizons:quartermaster.fieldWorkshop",
-					"name": "Field Workshop",
+					"name": "Salvage Crew",
 					"requires": "advanced",
-					"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed.",
+					"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 2 hit markers and 2 maximum.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent can repair surviving friendly War Machines and town fortifications with its normal healing; destroyed machines and structures remain destroyed."
-					},
-					"details": "The First Aid Tent may repair surviving damaged allied war machines or friendly defended-town fortifications using its full normal Supply-scaled healing value, capped by missing HP. It does not restore fallen machines or rebuild destroyed structures. Normal troop healing remains unchanged."
-				},
-				{
-					"id": "new-horizons:quartermaster.readyReserves",
-					"name": "Ready Reserves",
-					"requires": "advanced",
-					"description": "Once per combat, while your Ammo Cart is equipped, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%.",
-					"effect": {
-						"status": "active",
-						"description": "Once per combat, while your Ammo Cart is equipped, the first allied Ballista, Catapult or Tent to finish an activation acts again at 50%."
-					},
-					"details": "Once per combat, while the hero has an Ammo Cart equipped, the first allied Ballista, Catapult or First Aid Tent to complete a normal activation immediately receives one additional activation at 50% effectiveness."
-				},
-				{
-					"id": "new-horizons:quartermaster.forager",
-					"name": "Forager",
-					"requires": "advanced",
-					"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked.",
-					"effect": {
-						"status": "active",
-						"description": "No effect for now: Ammo Cart Stores were removed and this perk is being reworked."
+						"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 2 hit markers and 2 maximum."
 					}
 				},
 				{
-					"id": "new-horizons:quartermaster.triage",
-					"name": "Triage",
-					"requires": "expert",
-					"description": "After treating its patient, your Tent treats the most injured other eligible friendly stack at 50% effectiveness.",
+					"id": "new-horizons:quartermaster.readyReserves",
+					"name": "Spare Parts",
+					"requires": "advanced",
+					"description": "The first hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit marker.",
 					"effect": {
 						"status": "active",
-						"description": "After treating its patient, your Tent treats the most injured other eligible friendly stack at 50% effectiveness."
+						"description": "The first hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit marker."
+					}
+				},
+				{
+					"id": "new-horizons:quartermaster.forager",
+					"name": "Ordnance Supplies",
+					"requires": "advanced",
+					"description": "Your Ammo Cart's faction effect acts as if your Supply were 20 higher.",
+					"effect": {
+						"status": "active",
+						"description": "Your Ammo Cart's faction effect acts as if your Supply were 20 higher."
 					},
-					"details": "After treating its primary patient, the First Aid Tent automatically treats the most injured other eligible friendly creature stack at 50% effectiveness. First Aid perks apply to both patients. The second treatment cannot trigger Triage again."
+					"details": "The Ammo Cart's faction effect uses your Supply plus 20. Hit markers and other Supply uses are unchanged."
+				},
+				{
+					"id": "new-horizons:quartermaster.triage",
+					"name": "Recovery Teams",
+					"requires": "expert",
+					"description": "After any combat your hero survives, a destroyed Ammo Cart or First Aid Tent is restored.",
+					"effect": {
+						"status": "active",
+						"description": "After any combat your hero survives, a destroyed Ammo Cart or First Aid Tent is restored."
+					},
+					"details": "A destroyed Ammo Cart or First Aid Tent stays with the hero after a combat the hero wins, retreats from or surrenders. Without Recovery Teams a destroyed Cart or Tent is lost whatever the outcome."
 				},
 				{
 					"id": "new-horizons:quartermaster.supplyLine",
-					"name": "Supply Line",
+					"name": "Master Quartermaster",
 					"requires": "expert",
-					"description": "Cart benefits limited to the first use each round apply to the first two; standing Cart benefits gain 25%.",
+					"description": "+20 Supply.",
 					"effect": {
 						"status": "active",
-						"description": "Cart benefits limited to the first use each round apply to the first two; standing Cart benefits gain 25%."
+						"description": "+20 Supply."
 					},
-					"details": "A Cart benefit limited to the first use each round (the Quiver's shot, the Capacitor's paid spell, the Hellforge's hit and the like) applies to the first two instead. Standing Cart benefits (Prism, Obelisk, Muster Drum, Reliquary and Wagon) are increased by 25% of their Supply-scaled value."
+					"details": "Adds 20 to your Supply, which raises your Cart's and Tent's hit markers and every Supply-scaled effect."
 				}
 			]
 		}

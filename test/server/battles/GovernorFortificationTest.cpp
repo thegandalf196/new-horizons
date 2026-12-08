@@ -40,6 +40,7 @@ protected:
 		defenderSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		ASSERT_NO_FATAL_FAILURE(chooseWorkshopPerk("new-horizons:quartermaster.surgeon"));
 		defenderSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+		// The retired Field Workshop identifier now holds Salvage Crew: no fortification repair.
 		ASSERT_NO_FATAL_FAILURE(chooseWorkshopPerk("new-horizons:quartermaster.fieldWorkshop"));
 		giveArtifact(defenderSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 		const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns();
@@ -78,7 +79,7 @@ TEST_F(GovernorFortificationTest, CompletedDevelopmentReinforcesExistingWallsAnd
 	EXPECT_EQ(battle()->getWallState(EWallPart::BOTTOM_WALL), EWallState::INTACT);
 }
 
-TEST_F(GovernorFortificationTest, RestoredBattleDescriptorRepairsWallAndGateToTheirSavedDevelopedMaximum)
+TEST_F(GovernorFortificationTest, RestoredBattleDescriptorKeepsDevelopedMaximumAndRefusesRetiredRepair)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(2));
 	const auto tentId = tent->unitId();
@@ -98,19 +99,17 @@ TEST_F(GovernorFortificationTest, RestoredBattleDescriptorRepairsWallAndGateToTh
 		SCOPED_TRACE(static_cast<int>(part));
 		const int maximum = part == EWallPart::GATE ? 550 : 400;
 		EXPECT_EQ(savedBattle->getWallStructuralMaximumHP(part), maximum);
+		EXPECT_EQ(savedBattle->getWallStructuralHP(part), maximum - 25);
 		const auto * healer = savedBattle->battleGetUnitByID(tentId);
-		const auto preview = savedBattle->battleGetFirstAidStructureRepairPreview(healer, part);
-		ASSERT_EQ(preview.expectedHP, maximum - 25);
-		ASSERT_EQ(preview.replacementHP, maximum);
+		EXPECT_EQ(savedBattle->battleGetFirstAidStructureRepairPreview(healer, part).repairedHP(), 0);
 		BattleStructureRepaired repair;
 		repair.battleID = savedBattle->getBattleID();
 		repair.part = part;
 		repair.healerID = tentId;
-		repair.expectedHP = preview.expectedHP;
-		repair.replacementHP = preview.replacementHP;
-		EXPECT_NO_THROW(repair.visitTyped(visitor));
-		EXPECT_EQ(savedBattle->getWallStructuralHP(part), maximum);
-		EXPECT_EQ(savedBattle->battleGetFirstAidStructureRepairPreview(healer, part).repairedHP(), 0);
+		repair.expectedHP = maximum - 25;
+		repair.replacementHP = maximum;
+		EXPECT_THROW(repair.visitTyped(visitor), std::runtime_error);
+		EXPECT_EQ(savedBattle->getWallStructuralHP(part), maximum - 25);
 	}
 	EXPECT_EQ(savedBattle->getWallStructuralMaximumHP(EWallPart::UPPER_TOWER), 350);
 }

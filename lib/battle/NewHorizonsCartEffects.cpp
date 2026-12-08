@@ -7,6 +7,7 @@
 #include "BattleAttackInfo.h"
 #include "Unit.h"
 #include "IBattleState.h"
+#include "SupportMachineMarkers.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include <algorithm>
@@ -35,23 +36,23 @@ const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battl
 	return hero && battle.playerToSide(hero->getOwner()) == unit->unitSide()
 		&& battle.battleGetActionController(unit) == hero->getOwner() ? hero : nullptr;
 }
-Profile capture(const CGHeroInstance * hero, int round)
+Profile capture(const CGHeroInstance * hero, int round, bool standing)
 {
-	return {activeFaction(hero), cartScaling(hero), round,
-		newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::SupplyLine)};
+	return {standing ? activeFaction(hero) : FactionID::NONE, cartScaling(hero), round};
 }
 UnitPassives passives(const Profile & profile)
 {
-	return {profile.faction == FactionID::CONFLUX ? std::min(9500, standing(profile.supplyLine, prismBasisPoints(profile.siege))) : 0,
-		profile.faction == FactionID::STRONGHOLD && profile.round == 1
-			? standing(profile.supplyLine, drumInitiative(profile.siege)) : 0};
+	return {profile.faction == FactionID::CONFLUX ? std::min(9500, prismBasisPoints(profile.siege)) : 0,
+		profile.faction == FactionID::STRONGHOLD && profile.round == 1 ? drumInitiative(profile.siege) : 0};
 }
 UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return {};
 	const auto * hero = commander(battle, target);
 	if(!hero) return {};
-	return passives(capture(hero, battle.battleGetRound()));
+	// The unit scan runs only for a hero with a faction Cart (a hot environment query).
+	const bool standing = activeFaction(hero) != FactionID::NONE && !supportMachineMarkers::cartDestroyed(battle, target->unitSide());
+	return passives(capture(hero, battle.battleGetRound(), standing));
 }
 int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting)
 {
@@ -63,32 +64,21 @@ int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bo
 	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != source->unitSide())
 		return 0;
 	const auto * hero = commander(battle, source);
-	if(!quiverAvailable(battle.getBattle()->getCartEffectState(side), battle.battleGetRound(), supplyLine(hero)))
+	if(!quiverAvailable(battle.getBattle()->getCartEffectState(side), battle.battleGetRound()))
 		return 0;
-	return equipped(hero, FactionID::RAMPART) ? quiverLuck(cartScaling(hero)) : 0;
+	return equipped(battle, hero, FactionID::RAMPART) ? quiverLuck(cartScaling(hero)) : 0;
 }
-bool supplyLine(const CGHeroInstance * hero)
+bool quiverAvailable(const State & state, int round)
 {
-	return newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::SupplyLine);
-}
-int standing(bool enabled, int value)
-{
-	return enabled ? value + value / 4 : value;
-}
-bool quiverAvailable(const State & state, int round, bool secondShot)
-{
-	return state.quiverRound != round || (secondShot && state.supplyLineQuiverRound != round);
+	return state.quiverRound != round;
 }
 void consumeQuiver(State & state, int round)
 {
-	if(state.quiverRound == round)
-		state.supplyLineQuiverRound = round;
-	else
-		state.quiverRound = round;
+	state.quiverRound = round;
 }
 int cartScaling(const CGHeroInstance * hero)
 {
-	return newHorizonsQuartermaster::supplyRating(hero);
+	return newHorizonsQuartermaster::cartSupply(hero);
 }
 FactionID activeFaction(const CGHeroInstance * hero)
 {
@@ -97,6 +87,15 @@ FactionID activeFaction(const CGHeroInstance * hero)
 bool equipped(const CGHeroInstance * hero, FactionID faction)
 {
 	return faction != FactionID::NONE && activeFaction(hero) == faction;
+}
+bool equipped(const CBattleInfoCallback & battle, const CGHeroInstance * hero, FactionID faction)
+{
+	if(!equipped(hero, faction))
+		return false;
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+		if(battle.getBattle() && battle.getBattle()->getSideHero(side) == hero)
+			return !supportMachineMarkers::cartDestroyed(battle, side);
+	return false;
 }
 int wagonBasisPoints(int value) { return linear(1500, 25, value, std::numeric_limits<int>::max()); }
 int quiverLuck(int value) { return 1 + std::max(0, value) / 60; }
@@ -116,22 +115,18 @@ int64_t fraction(int64_t amount, int basisPoints)
 		return std::numeric_limits<int64_t>::max();
 	return whole * basisPoints + tail;
 }
-int64_t wagonAddition(const CGHeroInstance * hero, int64_t base)
-{
-	return equipped(hero, FactionID::CASTLE) ? fraction(base, standing(supplyLine(hero), wagonBasisPoints(cartScaling(hero)))) : 0;
-}
 int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
 	if(!attack.shooting || !attack.physicalDamage || attack.secondaryAttack
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
 		return 0;
 	const auto * hero = commander(battle, attack.attacker);
-	return equipped(hero, FactionID::DUNGEON) ? std::min(10000, standing(supplyLine(hero), obeliskBasisPoints(cartScaling(hero)))) : 0;
+	return equipped(battle, hero, FactionID::DUNGEON) ? std::min(10000, obeliskBasisPoints(cartScaling(hero))) : 0;
 }
 int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return 0;
 	const auto * hero = commander(battle, target);
-	return equipped(hero, FactionID::CONFLUX) ? std::min(9500, standing(supplyLine(hero), prismBasisPoints(cartScaling(hero)))) : 0;
+	return equipped(battle, hero, FactionID::CONFLUX) ? std::min(9500, prismBasisPoints(cartScaling(hero))) : 0;
 }
 }

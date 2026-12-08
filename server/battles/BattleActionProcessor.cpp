@@ -73,9 +73,9 @@
 #include "../../lib/battle/NewHorizonsShroud.h"
 #include "../../lib/battle/NewHorizonsShadowGift.h"
 #include "../../lib/battle/PhysicalAffliction.h"
-
+#include "../../lib/battle/SupportMachineMarkers.h"
+#include "SupportMachineSalvage.h"
 #include "BattleProcessor.h"
-
 #include "../CGameHandler.h"
 
 #include "../../lib/CStack.h"
@@ -117,8 +117,6 @@
 
 namespace
 {
-
-
 bool isLongReachAttack(const CBattleInfoCallback & battle, const battle::Unit * attacker,
 	const battle::Unit * defender)
 {
@@ -583,8 +581,8 @@ static bool validateShadowGiftAction(const CBattleInfoCallback & battle, const B
 		return false;
 
 	const auto * recipient = dynamic_cast<const CStack *>(target.front().unitValue);
-	if(!recipient || recipient->unitSide() != action.side || !recipient->alive()
-		|| !recipient->isValidTarget() || recipient->isClone())
+	if(!recipient || recipient->unitSide() != action.side || !recipient->alive() || !recipient->isValidTarget()
+		|| recipient->isClone() || supportMachineMarkers::isMarkerMachine(*recipient)) // hit markers are not HP
 		return false;
 
 	const bool darkGift = newHorizonsMagic::hasDarkGiftPerk(hero);
@@ -1710,7 +1708,7 @@ bool BattleActionProcessor::doHealAction(const CBattleInfoCallback & battle, con
 	else
 	{
 		const auto * tentOwner = stack->isFirstAidTent() ? battle.battleGetOwnerHero(stack) : nullptr;
-		const bool surgeon = newHorizonsQuartermaster::hasPerk(tentOwner, newHorizonsQuartermaster::Perk::Surgeon);
+		const bool surgeon = false; // Surgeon is retired (owner decision 2026-12-08).
 		const bool friendlyLivingTentTarget = stack->isFirstAidTent() && destCreatureStack
 			&& destCreatureStack->alive() && destCreatureStack->canBeHealed()
 			&& battle.battleMatchOwner(stack, destStack, true);
@@ -2430,6 +2428,7 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 				|| effectiveAction.actionType == EActionType::SHOOT || effectiveAction.actionType == EActionType::NO_ACTION)
 			&& updatedStack && !activationEndedByLastStand
 			&& (updatedStack->pursuitMovementRemaining > 0 || updatedStack->dreadCavalryState.pending);
+		supportMachineSalvage::resolve(*gameHandler, battle);
 		EndAction endAction;
 		endAction.battleID = battle.getBattle()->getBattleID();
 		if(result && effectiveAction.isUnitAction() && !battle.battleTacticDist()
@@ -4414,7 +4413,8 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		const auto standSide = battle.playerToSide(battle.battleGetOwner(def));
 		const bool validStandSide = standSide == BattleSide::ATTACKER || standSide == BattleSide::DEFENDER;
 		const auto * targetHero = validStandSide ? battle.battleGetFightingHero(standSide) : nullptr;
-		const auto damageContext = battleConsecratedArms::damageContext(consecrated, *def, bai.physicalDamage);
+		auto damageContext = battleConsecratedArms::damageContext(consecrated, *def, bai.physicalDamage);
+		damageContext.machineMarkers = static_cast<int8_t>(std::max(1, supportMachineMarkers::attackMarkers(battle, bai.attacker, *def)));
 		defenderStateChanged = battleLastStandDamage::prepare(battle, bai, bat, bsa,
 			*defenderState, lastStandUsedThisAttack, retaliation, damageContext);
 		const bool bastionProtectionConsumed = newHorizonsCombatSkills::isPhysicalCreatureAttack(

@@ -75,7 +75,7 @@ TEST(VulnaviaRoster, FreshProjectionHasSurgeonAndSeptiennaArmyAndSpell)
 		{SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::BASIC}};
 	EXPECT_EQ(view.skills, skills);
 	ASSERT_EQ(view.perks.size(), 1);
-	EXPECT_EQ(view.perks.front().perkId, "new-horizons:quartermaster.surgeon"); // quartermaster-skill-20261130.md: Vulnavia
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:quartermaster.swiftOrderlies"); // owner decision 2026-12-08
 	EXPECT_EQ(view.spells, oldView.spells);
 	ASSERT_EQ(view.army.size(), oldView.army.size());
 	for(size_t i = 0; i < view.army.size(); ++i)

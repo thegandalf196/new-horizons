@@ -7,8 +7,9 @@ class IBattleInfo;
 
 namespace newHorizonsQuartermasterTent
 {
-/// Battle-start Tent bonuses of the owning hero's Quartermaster perks:
-/// Swift Orderlies (+3 Initiative) and Reinforced Pavilion (+50% maximum HP).
-/// Applied once to the newly generated war-machine stack, before its health starts.
+/// Battle-start Cart and Tent bonuses of the owning hero: the hit markers that Supply,
+/// Well-Stocked (Cart) and Reinforced Pavilion (Tent) add to the base two, and
+/// Swift Orderlies (+3 Tent Initiative). Applied once to the newly generated
+/// war-machine stack, before its health starts.
 DLL_LINKAGE void apply(const IBattleInfo & battle, CStack & stack);
 }

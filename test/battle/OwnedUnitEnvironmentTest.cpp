@@ -74,9 +74,10 @@ std::shared_ptr<Bonus> bonus(BonusType type, int value)
 	return std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, BonusSourceID());
 }
 }
-TEST(OwnedUnitEnvironmentTest, EquippedCartGovernsAmmunitionWhateverCartUnitOrder)
+TEST(OwnedUnitEnvironmentTest, EquippedCartSuppliesAmmunitionUntilTheFirstMatchingCartUnitFalls)
 {
-	// The Cart is a decorative prop: Cart units, dead or alive, never decide ammunition.
+	// The equipped Cart supplies ammunition; the first matching Cart unit, dead or alive, decides
+	// whether it still stands (siege machine rework, 2026-12-08).
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	Resolver types({creature(false), creature(true)});
 	auto subject = std::make_shared<OwnedFixtureUnit>(1, BattleSide::ATTACKER, types.creature(CreatureID(1)));
@@ -85,8 +86,11 @@ TEST(OwnedUnitEnvironmentTest, EquippedCartGovernsAmmunitionWhateverCartUnitOrde
 	auto values = facts(); values.inputs.at(BattleSide::ATTACKER)->ammoArtifact = true;
 	Environment deadFirst({subject, dead, live}, values), liveFirst({subject, live, dead}, values);
 	WithoutLibrary absent;
-	EXPECT_TRUE(deadFirst.unitHasAmmoCart(subject.get()));
+	EXPECT_FALSE(deadFirst.unitHasAmmoCart(subject.get()));
 	EXPECT_TRUE(liveFirst.unitHasAmmoCart(subject.get()));
+	auto unequipped = facts();
+	Environment withoutArtifact({subject, live}, unequipped);
+	EXPECT_FALSE(withoutArtifact.unitHasAmmoCart(subject.get()));
 }
 TEST(OwnedUnitEnvironmentTest, EffectiveOwnerTransfersCohesionAndEquippedCartAmmunition)
 {

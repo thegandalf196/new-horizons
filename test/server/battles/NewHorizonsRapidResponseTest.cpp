@@ -241,38 +241,6 @@ TEST_F(NewHorizonsRapidResponseTest, EmptyWaitingPoolRetainsOpportunity)
 	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
 }
 
-TEST_F(NewHorizonsRapidResponseTest, EarnedQuartermasterActivationFinishesBeforeDelayedSlot)
-{
-	prepare(true, true);
-	waitBoth();
-	auto * ballista = addStack(BattleSide::DEFENDER, CreatureID::BALLISTA, BattleHex(97), 1);
-	// Quartermaster follows the defender's equipped Ammo Cart variant, not a Cart unit.
-	giveArtifact(defenderSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
-	ASSERT_NE(ballista, nullptr);
-	const auto * latest = newHorizonsRapidResponse::latestWaiter(*battle(), BattleSide::ATTACKER);
-	ASSERT_NE(latest, nullptr);
-	const auto latestId = latest->unitId();
-	activate(ballista);
-	ASSERT_TRUE(battle()->battleCanShoot(ballista, first->getPosition()));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-		BattleAction::makeShotAttack(ballista, first)));
-	EXPECT_EQ(battle()->battleActiveUnit(), ballista);
-	ASSERT_EQ(battle()->getReducedExtraActivationState(BattleSide::DEFENDER).activeUnitId, ballista->unitId());
-	const auto pending = battle()->getRapidResponseState(BattleSide::ATTACKER);
-	EXPECT_EQ(pending.pendingUnitId, latestId);
-	EXPECT_EQ(pending.lastUsedRound, -1);
-	std::vector<battle::Units> queue;
-	battle()->battleGetTurnOrder(queue, 2, 1);
-	ASSERT_FALSE(queue.empty());
-	ASSERT_EQ(queue.front().size(), 2u);
-	EXPECT_EQ(queue.front()[0], ballista);
-	EXPECT_EQ(queue.front()[1]->unitId(), latestId);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-		BattleAction::makeShotAttack(ballista, first)));
-	EXPECT_EQ(battle()->battleActiveUnit()->unitId(), latestId);
-	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, battle()->getRound());
-}
-
 TEST_F(NewHorizonsRapidResponseTest, InvalidDeferredRecipientDoesNotSpendOrManufactureAnotherWaiter)
 {
 	prepare();

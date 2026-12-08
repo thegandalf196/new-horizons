@@ -296,7 +296,7 @@ public:
 	/// projections together. Existing acquired ranks/perks are preserved.
 	void replaceCapturedPrimaryGrowthRules(JsonNode rules);
 	/// Load-time Quartermaster roster upgrade of a Beta 12 capture: binds the
-	/// already validated documents, the migrated selections and the needed rank.
+	/// already validated documents, the migrated selections and the needed rank (null growth keeps it).
 	void adoptQuartermasterMigration(std::shared_ptr<const nativeRules::CapturedRuleDocument> perks,
 		std::shared_ptr<const nativeRules::CapturedRuleDocument> growth,
 		std::vector<newHorizonsHeroes::PerkSelection> selections, int quartermasterRank);

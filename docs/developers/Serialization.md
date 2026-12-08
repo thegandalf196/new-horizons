@@ -2,7 +2,17 @@
 
 ## Current save boundary
 
-The current writer uses format **1195**,
+The current writer uses format **1196**,
+`NEW_HORIZONS_SUPPORT_MACHINE_MARKERS`. It adds no saved field. Ammo Carts and
+First Aid Tents count hit markers (their creature Health is 2), and the
+battle-only Spare Parts flag travels in the unit-state JSON with a default. A
+`BattleStart` read from an older format drops the retired Reinforced Pavilion
+Tent Health bonus, so an older replay's Tent has the base 2 markers. On load, a
+world or hero whose captured Quartermaster table is the original one (its first
+perk named Surgeon) takes the shipped names and texts; the revised table keeps
+every perk identifier at its tier, so selections stay valid.
+
+Format **1195**,
 `NEW_HORIZONS_ELEMENTAL_NEXUS`. It adds each town's Elemental Nexus state (the
 growth mode, a validated wire value 0-4 for Rainbow, Air, Water, Fire and Earth,
 and the absolute week of its last change, -1 for never) after the town's

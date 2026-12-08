@@ -31,9 +31,15 @@ bool battle::UnitEnvironmentQueries::unitHasAmmoCart(const Unit * unit) const
 		return false;
 	context.requireSubject(*unit);
 	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
-	if(side == BattleSide::NONE)
+	if(side == BattleSide::NONE || !context.sideHasAmmoArtifact(side))
 		return false;
-	return context.sideHasAmmoArtifact(side);
+	// The equipped Cart supplies ammunition until its battlefield unit is destroyed. The first
+	// matching Cart unit, dead or alive, decides; a battle without one reads the artifact alone.
+	const auto carts = context.unitsIf([this, unit](const Unit * candidate)
+	{
+		return candidate->isAmmoCart() && context.ownership().matches(*candidate, *unit, true);
+	});
+	return carts.empty() || carts.front()->alive();
 }
 
 PlayerColor battle::UnitEnvironmentQueries::unitEffectiveOwner(const Unit * unit) const

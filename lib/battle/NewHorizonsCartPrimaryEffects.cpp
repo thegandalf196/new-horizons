@@ -22,9 +22,9 @@ PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo
 	result.source = attack.attacker->unitId();
 	result.target = attack.defender->unitId();
 	const auto * hero = commander(battle, attack.attacker);
-	if(attack.equipmentAttackIndex < (supplyLine(hero) ? 2 : 1) && equipped(hero, FactionID::INFERNO))
+	if(attack.equipmentAttackIndex < 1 && equipped(battle, hero, FactionID::INFERNO))
 		result.hellforge = fraction(lost, hellforgeBasisPoints(cartScaling(hero)));
-	if(attack.equipmentPoisonAvailable && attack.shooting && attack.physicalDamage && equipped(hero, FactionID::FORTRESS))
+	if(attack.equipmentPoisonAvailable && attack.shooting && attack.physicalDamage && equipped(battle, hero, FactionID::FORTRESS))
 		result.poison = fraction(lost, venomBasisPoints(cartScaling(hero)));
 	return result;
 }

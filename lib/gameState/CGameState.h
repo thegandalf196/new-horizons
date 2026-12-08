@@ -133,10 +133,8 @@ public:
 
 	CGameState();
 	virtual ~CGameState();
-
 	CGameState & gameState() final { return *this; }
 	const CGameState & gameState() const final { return *this; }
-
 	void preInit(Services * services);
 
 	void init(const IMapService * mapService, StartInfo * si, IGameRandomizer & gameRandomizer, Load::ProgressAccumulator &, bool allowSavingRandomMap = true);
@@ -226,6 +224,8 @@ public:
 	void migrateQuartermasterRoster();
 	/// Same upgrade from explicit shipped perk and hero rules (tests supply them directly).
 	void migrateQuartermasterRoster(const JsonNode & shippedPerks, const JsonNode & shippedHeroes);
+	/// Load: original-table captures take the revised Quartermaster names and texts (needsPerkTableRefresh).
+	void refreshQuartermasterPerkTable(const JsonNode & shippedPerks);
 	const newHorizonsCreatures::CreatureCategoryRules & getCreatureCategoryRules() const override { return creatureCategoryRules; }
 	const std::set<ArtifactID> & getRandomArtifactPoolExclusions() const override { return randomArtifactPoolExclusions; }
 

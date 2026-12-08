@@ -36,7 +36,7 @@ bool usesSharedTentTreatment(const CGHeroInstance * hero)
 
 int tentScaling(const CGHeroInstance * hero)
 {
-	return newHorizonsQuartermaster::supplyRating(hero);
+	return newHorizonsQuartermaster::tentSupply(hero);
 }
 
 int tentMagicalCleanseLimit(int supply)
@@ -118,13 +118,14 @@ int tentDirectTreatmentPercent(const CGHeroInstance * hero, FactionID faction, b
 	return percent;
 }
 std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
-	int outputPercent, bool creatureTreatment, const battle::Unit * target)
+	int outputPercent, bool creatureTreatment, const battle::Unit * target, const CBattleInfoCallback * battle)
 {
 	const auto faction = manufacture(hero, ArtifactPosition::MACH3);
 	if(faction == FactionID::NONE)
 		return std::nullopt;
 	const int siege = tentScaling(hero);
-	const bool supply = creatureTreatment && newHorizonsCartEffects::equipped(hero, FactionID::CASTLE);
+	const bool supply = creatureTreatment && (battle ? newHorizonsCartEffects::equipped(*battle, hero, FactionID::CASTLE)
+		: newHorizonsCartEffects::equipped(hero, FactionID::CASTLE));
 	const bool half = creatureTreatment && target && faction == FactionID::NECROPOLIS
 		&& !target->hasBonusOfType(BonusType::UNDEAD);
 	const int specialty = creatureTreatment

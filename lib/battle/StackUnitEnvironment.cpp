@@ -9,6 +9,10 @@ bool CStack::unitHasAmmoCart(const battle::Unit * unit) const
 {
 	return battle->battleUnitHasAmmoCart(unit);
 }
+bool CStack::unitMarkedThisAction(const battle::Unit * unit) const
+{
+	return battle && unit && battle->machineMarkedThisAction(unit->unitId());
+}
 PlayerColor CStack::unitEffectiveOwner(const battle::Unit * unit) const
 {
 	return battle->battleGetOwner(unit);

@@ -10,6 +10,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleActionProcessor.cpp
 		battles/BattleTentRiders.cpp
 		battles/FirstAidTentTreatment.cpp
+		battles/SupportMachineSalvage.cpp
 		battles/BattleOrderIssuance.cpp
 		battles/BattlePassiveDivineMandate.cpp
 		battles/BattleConsecratedArms.cpp
@@ -18,6 +19,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleDemonicGatingArrival.cpp
 	battles/BattleCreatureBurn.cpp
 	battles/BattleCreatureBurn.h
+	battles/SupportMachineSalvage.h
 		battles/BattleCartEffects.cpp
 	battles/BattleToxicSting.cpp
 		battles/BattleCartEffects.h

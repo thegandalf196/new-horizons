@@ -133,9 +133,9 @@ TEST_F(NewHorizonsPhysicianDefaultStartTest, ObserveActualDefaultTentAndKeepGuar
 	RecordProperty("observedDefaultTentCount", tent ? 1 : 0); // Observation, not a guarantee across seeds.
 	EXPECT_TRUE(hero->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:guardianSpirit"))));
 	EXPECT_FALSE(hero->spellbookContainsSpell(SpellID::CURE));
-	// Owner choice 2026-12-01: Rion starts with Basic Quartermaster and Surgeon.
+	// Owner decision 2026-12-08: Rion starts with Basic Quartermaster and Reinforced Pavilion.
 	EXPECT_EQ(hero->getPerkSkillRank("new-horizons:quartermaster"), MasteryLevel::BASIC);
-	EXPECT_TRUE(hero->hasActivePerk("new-horizons:quartermaster", "new-horizons:quartermaster.surgeon"));
+	EXPECT_TRUE(hero->hasActivePerk("new-horizons:quartermaster", "new-horizons:quartermaster.reinforcedPavilion"));
 	const auto rules = hero->getPrimaryGrowthRules();
 	GameRandomizer randomizer(*gameState());
 	randomizer.setSeed(19);

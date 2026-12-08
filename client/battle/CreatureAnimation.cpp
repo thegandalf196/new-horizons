@@ -10,10 +10,8 @@
 #include "StdInc.h"
 #include "CreatureAnimation.h"
 #include "CreatureAnimationGroups.h"
-
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/CCreatureHandler.h"
-
 #include "../GameEngine.h"
 #include "render/CAnimation.h"
 #include "render/Canvas.h"
@@ -421,8 +419,9 @@ Rect CreatureAnimation::currentFrameContentRect(bool facingRight) const
 	if(!image)
 		return Rect(pos.x, pos.y, 0, 0);
 	auto bounds = image->contentRect();
-	bounds.x += pos.x;
-	bounds.y += pos.y;
+	const auto offset = frameOffset(*image, facingRight);
+	bounds.x += pos.x + offset.x;
+	bounds.y += pos.y + offset.y;
 	return bounds;
 }
 
@@ -469,7 +468,8 @@ void CreatureAnimation::nextFrame(Canvas & canvas, const ColorRGBA & effectColor
 		image->setEffectColor(effectColor);
 		image->setAlpha(transparency);
 
-		canvas.draw(image, pos.topLeft(), Rect(0, 0, pos.w, pos.h));
+		const auto offset = frameOffset(*image, facingRight);
+		canvas.draw(image, pos.topLeft() + offset, Rect(0, 0, pos.w - offset.x, pos.h - offset.y));
 	}
 	if(trace)
 	{

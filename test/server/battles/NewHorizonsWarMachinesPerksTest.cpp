@@ -168,131 +168,25 @@ protected:
 
 	BattleStructureRepaired packet(EWallPart part)
 	{
-		const auto preview = battle()->battleGetFirstAidStructureRepairPreview(tent, part);
 		BattleStructureRepaired result;
 		result.battleID = BattleID(0);
 		result.part = part;
 		result.healerID = tent->unitId();
-		result.expectedHP = preview.expectedHP;
-		result.replacementHP = preview.replacementHP;
+		result.expectedHP = battle()->getWallStructuralHP(part);
+		result.replacementHP = result.expectedHP + 50;
 		return result;
 	}
 };
 
-TEST_F(NewHorizonsWarMachinesPerksTest, PaidStructureRepairMatchesPreviewAndCapsMissingHP)
+// Field Workshop is retired (owner decision 2026-12-08): its identifier holds Salvage Crew,
+// and the Tent repairs neither machines nor fortifications. The packet stays for old replays.
+TEST_F(NewHorizonsWarMachinesPerksTest, RetiredWorkshopSlotRepairsNothing)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	battle()->setWallStructuralHP(EWallPart::BOTTOM_WALL, 290);
-	const auto preview = battle()->battleGetFirstAidStructureRepairPreview(tent, EWallPart::BOTTOM_WALL);
-	ASSERT_EQ(preview.repairedHP(), 10);
-	ASSERT_TRUE(repair(EWallPart::BOTTOM_WALL));
-	EXPECT_EQ(battle()->getWallStructuralHP(EWallPart::BOTTOM_WALL), 300);
-}
-
-TEST_F(NewHorizonsWarMachinesPerksTest, TowerStructureRepairPrecedesShooterAtSameHex)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto part = EWallPart::BOTTOM_TOWER;
-	battle()->setWallStructuralHP(part, 10);
-	const auto * shooter = battle()->battleGetUnitByPos(battle()->getTowerShooterHex(part), false);
-	ASSERT_NE(shooter, nullptr);
-	const auto health = shooter->getAvailableHealth();
-	const auto preview = battle()->battleGetFirstAidStructureRepairPreview(tent, part);
-	ASSERT_GT(preview.repairedHP(), 0);
-	ASSERT_TRUE(repair(part));
-	EXPECT_EQ(battle()->getWallStructuralHP(part), preview.replacementHP);
-	EXPECT_EQ(shooter->getAvailableHealth(), health);
-}
-
-TEST_F(NewHorizonsWarMachinesPerksTest, FullDestroyedEnemyAndInactiveStructuresAreIneligible)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	EXPECT_EQ(battle()->battleGetFirstAidStructureRepairPreview(tent, EWallPart::BOTTOM_WALL).repairedHP(), 0);
-	EXPECT_EQ(battle()->battleGetFirstAidStructureRepairPreview(catapult, EWallPart::BOTTOM_WALL).repairedHP(), 0);
-	ASSERT_NO_FATAL_FAILURE(acquire(defenderSideHero, true));
-	battle()->setWallStructuralHP(EWallPart::BOTTOM_WALL, 0);
-	EXPECT_EQ(battle()->battleGetFirstAidStructureRepairPreview(tent, EWallPart::BOTTOM_WALL).repairedHP(), 0);
-	battle()->setWallStructuralHP(EWallPart::GATE, 450);
-	EXPECT_EQ(battle()->battleGetFirstAidStructureRepairPreview(tent, EWallPart::GATE).repairedHP(), 0);
-}
-
-TEST_F(NewHorizonsWarMachinesPerksTest, StaleAndWrongControllerPacketsCannotMutate)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(tent);
-	auto changed = packet(EWallPart::BOTTOM_WALL);
-	BattleStatePackVisitor visitor(*battle());
-	changed.expectedHP += 1;
-	EXPECT_THROW(changed.visitTyped(visitor), std::runtime_error);
+	EXPECT_FALSE(battle()->battleCanRepairWarMachine(tent, catapult));
+	repair(EWallPart::BOTTOM_WALL);
 	EXPECT_EQ(battle()->getWallStructuralHP(EWallPart::BOTTOM_WALL), 100);
-	changed = packet(EWallPart::BOTTOM_WALL);
-	changed.healerID = catapult->unitId();
-	EXPECT_THROW(changed.visitTyped(visitor), std::runtime_error);
-	EXPECT_EQ(battle()->getWallStructuralHP(EWallPart::BOTTOM_WALL), 100);
-}
-
-TEST_F(NewHorizonsWarMachinesPerksTest, PaidMachineRepairCapsSurvivorHPWithoutCleaningAffliction)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * machine = addStack(BattleSide::DEFENDER, CreatureID::BALLISTA, BattleHex(8, 5), 1);
-	ASSERT_NE(machine, nullptr);
-	auto state = machine->acquireState();
-	int64_t wound = 200;
-	state->damage(wound);
-	BattleUnitsChanged wounded;
-	wounded.battleID = BattleID(0);
-	UnitChanges update(machine->unitId(), UnitChanges::EOperation::UPDATE);
-	update.data = state->save();
-	wounded.changedStacks.push_back(std::move(update));
-	gameHandler->sendAndApply(wounded);
-	auto marker = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::PHYSICAL_AFFLICTION,
-		BonusSource::OTHER, 0, BonusSourceID());
-	JsonNode parameters;
-	parameters["kind"].String() = "disease";
-	marker->parameters = std::make_shared<BonusParameters>(parameters);
-	machine->addNewBonus(marker);
-	ASSERT_TRUE(battle()->battleCanRepairWarMachine(tent, machine));
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, machine);
-	EXPECT_EQ(preview.restoredHP, 0);
-	EXPECT_EQ(preview.survivorHealedHP, 200);
-	activate(tent);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-		BattleAction::makeHeal(tent, machine)));
-	EXPECT_EQ(machine->getAvailableHealth(), machine->getMaxHealth());
-	EXPECT_EQ(machine->getCount(), 1);
-	EXPECT_TRUE(machine->hasBonusOfType(BonusType::PHYSICAL_AFFLICTION));
-}
-
-TEST_F(NewHorizonsWarMachinesPerksTest, ReducedOutputRepairUsesSameOutputAndCannotRebuild)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(tent);
-	ReducedExtraActivationState reduced;
-	reduced.enabled = true;
-	reduced.used = true;
-	reduced.activeUnitId = tent->unitId();
-	reduced.outputPercent = 50;
-	battle()->setReducedExtraActivationState(BattleSide::DEFENDER, reduced);
-	const auto output = battle()->battleGetFirstAidHealingOutput(tent);
-	const auto preview = battle()->battleGetFirstAidStructureRepairPreview(tent, EWallPart::BOTTOM_WALL);
-	ASSERT_EQ(preview.repairedHP(), std::min<int64_t>(200, output));
-	BattleStatePackVisitor visitor(*battle());
-	auto changed = packet(EWallPart::BOTTOM_WALL);
-	changed.visitTyped(visitor);
-	EXPECT_EQ(battle()->getWallStructuralHP(changed.part), 100 + output);
-	auto * dead = addStack(BattleSide::DEFENDER, CreatureID::AMMO_CART, BattleHex(9, 5), 1);
-	ASSERT_NE(dead, nullptr);
-	auto state = dead->acquireState();
-	int64_t lethal = state->getAvailableHealth();
-	state->damage(lethal);
-	BattleUnitsChanged killed;
-	killed.battleID = BattleID(0);
-	UnitChanges update(dead->unitId(), UnitChanges::EOperation::UPDATE);
-	update.data = state->save();
-	killed.changedStacks.push_back(std::move(update));
-	gameHandler->sendAndApply(killed);
-	EXPECT_FALSE(battle()->battleCanRepairWarMachine(tent, dead));
-	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, dead).totalHealedHP(), 0);
 }
 
 TEST_F(NewHorizonsWarMachinesPerksTest, PacketRoundTripAndOldWriterRejectBeforePrefix)
@@ -456,36 +350,4 @@ public:
 };
 }
 
-TEST_F(NewHorizonsWarMachinesPerksTest, DetachedRepairMatchesLiveWithoutMutatingLive)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(tent);
-	WorkshopEnvironment environment(gameState());
-	auto callback = std::make_shared<CBattleCallback>(std::nullopt, nullptr);
-	callback->onBattleStarted(battle());
-	HypotheticBattle projected(&environment, callback->getBattle(BattleID(0)));
-	auto changed = packet(EWallPart::BOTTOM_WALL);
-	BattleStatePackVisitor visitor(projected);
-	changed.visitTyped(visitor);
-	EXPECT_EQ(projected.getWallStructuralHP(changed.part), changed.replacementHP);
-	EXPECT_EQ(battle()->getWallStructuralHP(changed.part), changed.expectedHP);
-	ASSERT_TRUE(repair(changed.part));
-	EXPECT_EQ(battle()->getWallStructuralHP(changed.part), projected.getWallStructuralHP(changed.part));
-}
-
-TEST_F(NewHorizonsWarMachinesPerksTest, ActualAIChoosesAndPaysStructureOnlyRepair)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	activate(tent);
-	auto environment = std::make_shared<WorkshopEnvironment>(gameState());
-	auto callback = std::make_shared<CBattleCallback>(PlayerColor(1), nullptr);
-	callback->onBattleStarted(battle());
-	CBattleAI ai;
-	ai.initBattleInterface(environment, callback);
-	const auto action = ai.useHealingTent(BattleID(0), tent);
-	ASSERT_EQ(action.actionType, EActionType::STACK_HEAL);
-	const auto before = battle()->getWallStructuralHP(EWallPart::BOTTOM_WALL);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), action));
-	EXPECT_GT(battle()->getWallStructuralHP(EWallPart::BOTTOM_WALL), before);
-}
 #endif

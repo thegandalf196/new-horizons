@@ -34,6 +34,7 @@
 #include "../spells/NewHorizonsMagic.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
 #include "../spells/NewHorizonsSorcery.h"
+#include "SupportMachineMarkers.h"
 
 class CStack;
 class CStackInstance;
@@ -215,7 +216,6 @@ public:
 					throw std::runtime_error("Morale activation provenance requires captured damage rules");
 			}
 	}
-
 	template <typename Handler> void validateRapidResponseSerialization(Handler & h) const
 	{
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
@@ -233,6 +233,7 @@ public:
 				unit->validateRapidResponseSerialization(h);
 	}
 	const newHorizonsCartEffects::State & getCartEffectState(BattleSide side) const override { return getSide(side).cartEffects; }
+	bool machineMarkedThisAction(uint32_t unit) const override { return machineMarkers.contains(unit); }
 	void setCartEffectState(BattleSide side, const newHorizonsCartEffects::State & state) override
 	{
 		state.validate();
@@ -514,7 +515,7 @@ public:
 	// Append new transient snapshot fields to preserve preceding BattleInfo offsets.
 	BattleDeploymentState deploymentState;
 	newHorizonsTraining::Batch trainingEntrySnapshot;
-
+	supportMachineMarkers::MarkerLedger machineMarkers; // transient: one action, never serialized
 	template <typename Handler> void validatePlagueSerialization(Handler & h) const
 	{
 		newHorizonsPlague::validateRuleSerialization(magicRules,
@@ -536,7 +537,6 @@ public:
 				hero->validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
 		}
 	}
-
 	void validateOpportunistSerialization(bool supported) const;
 	template <typename Handler> void validateOpportunistSerialization(Handler & h) const
 	{

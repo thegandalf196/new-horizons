@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "AttackPossibility.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 
@@ -85,6 +86,9 @@ float AttackPossibility::calculateDamageReduce(
 		return static_cast<float>(copiedStackDamage);
 	}
 
+	// A Cart or Tent deals no damage to measure: value its hit markers by its worth instead.
+	if(supportMachineMarkers::isMarkerMachine(*defender))
+		return supportMachineMarkers::aiTargetValue(*defender, damageDealt);
 	const auto * capacityTrackedDefender = dynamic_cast<const battle::CUnitState *>(defender);
 	const auto capacityReferenceMax = capacityTrackedDefender
 		? capacityTrackedDefender->getCapacityHealthReferenceMax() : 0;

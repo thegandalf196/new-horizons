@@ -58,7 +58,9 @@ std::optional<newHorizonsHeroes::SiegeCapabilities> CGHeroInstance::getSiegeCapa
 		{
 			const int supplyRank = std::clamp<int>(getSecSkillLevel(*quartermaster), 0, 3);
 			result.quartermasterRank = supplyRank;
-			result.supplyRating = newHorizonsQuartermaster::supplyForRank(supplyRank);
+			result.supplyRating = newHorizonsQuartermaster::supplyForRank(supplyRank)
+				+ (newHorizonsQuartermaster::hasPerk(this, newHorizonsQuartermaster::Perk::MasterQuartermaster)
+					? newHorizonsQuartermaster::MASTER_QUARTERMASTER_SUPPLY : 0);
 			result.firstAidHealing = getCapturedSiegeOutput(result.supplyRating, "firstAidHealing");
 			result.firstAidControlChance = compiled ? compiled->directControlChance(supplyRank)
 				: newHorizonsHeroes::capabilityDirectControlChance(capabilityRules, supplyRank);

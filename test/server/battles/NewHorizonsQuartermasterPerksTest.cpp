@@ -95,7 +95,7 @@ TEST_F(QuartermasterPerksTest, SupplyAndTentControlFollowQuartermasterRank)
 	EXPECT_EQ(newHorizonsBallistaPerks::manaBoltsRecovery(attackerSideHero), 5);
 }
 
-// Section 2: Swift Orderlies (Initiative 5 -> 8) and Reinforced Pavilion (250 -> 375 HP).
+// Section 2: Swift Orderlies (Initiative 5 -> 8) and Reinforced Pavilion (one more hit marker).
 TEST_F(QuartermasterPerksTest, TentPerksRaiseInitiativeAndHealth)
 {
 	startGame();
@@ -112,7 +112,8 @@ TEST_F(QuartermasterPerksTest, TentPerksRaiseInitiativeAndHealth)
 	ASSERT_NE(swift, nullptr);
 	ASSERT_NE(reinforced, nullptr);
 	EXPECT_EQ(swift->getInitiative(), reinforced->getInitiative() + 3);
-	EXPECT_EQ(reinforced->getMaxHealth(), swift->getMaxHealth() * 3 / 2);
+	EXPECT_EQ(swift->getMaxHealth(), 3); // 2 + Supply 20 / 20
+	EXPECT_EQ(reinforced->getMaxHealth(), swift->getMaxHealth() + 1);
 	EXPECT_EQ(reinforced->getAvailableHealth(), reinforced->getMaxHealth());
 }
 
@@ -133,8 +134,8 @@ TEST_F(QuartermasterPerksTest, Beta12CaptureMigratesPerksAndKeepsWarMachinesRank
 	attackerSideHero->applyPerkSelection({QM_PERKS_WAR_MACHINES, "new-horizons:warMachines.battlefieldMedic"});
 	defenderSideHero->applyPerkSelection({QM_PERKS_WAR_MACHINES, "new-horizons:warMachines.quartermaster"});
 	defenderSideHero->applyPerkSelection({QM_PERKS_WAR_MACHINES, "new-horizons:warMachines.battlefieldMedic"});
-	ASSERT_TRUE(newHorizonsQuartermaster::hasPerk(defenderSideHero, newHorizonsQuartermaster::Perk::ReadyReserves));
-	ASSERT_TRUE(newHorizonsQuartermaster::hasPerk(attackerSideHero, newHorizonsQuartermaster::Perk::Surgeon));
+	ASSERT_TRUE(newHorizonsQuartermaster::hasPerk(defenderSideHero, newHorizonsQuartermaster::Perk::SpareParts));
+	ASSERT_TRUE(newHorizonsQuartermaster::hasPerk(attackerSideHero, newHorizonsQuartermaster::Perk::QuartermastersContacts));
 	// Older captures project Supply from Siege.
 	EXPECT_EQ(attackerSideHero->getSiegeCapabilities()->supplyRating, 40);
 

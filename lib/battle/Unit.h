@@ -147,6 +147,8 @@ public:
 
 	/// returns remaining health of first unit
 	virtual int32_t getFirstHPleft() const = 0;
+	/// Quartermaster Spare Parts: the next hit on this Cart or Tent removes no hit marker.
+	virtual bool hasSparePart() const { return false; }
 	virtual std::optional<int64_t> maximumBodyDamageForCasualties(int32_t) const { return std::nullopt; }
 
 	/// returns total amount of killed in this unit

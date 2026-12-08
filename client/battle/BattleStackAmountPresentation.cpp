@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleStacksController.h"
+#include "SupportMachineArt.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "BattleFieldController.h"
 #include "BattleInterface.h"
 #include "ShieldPresentation.h"
@@ -15,6 +17,8 @@
 
 void BattleStacksController::showStackAmountBox(Canvas & canvas, const CStack * stack)
 {
+	if(supportMachineMarkers::isMarkerMachine(*stack))
+		return supportMachineArt::drawMarkers(canvas, owner.fieldController->hexPositionLocal(stack->getPosition()), *stack);
 	auto amountBG = getDisplayedStackAmountBox(stack);
 
 	bool doubleWide = stack->doubleWide();

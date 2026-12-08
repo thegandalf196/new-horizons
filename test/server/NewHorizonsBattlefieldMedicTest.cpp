@@ -203,24 +203,6 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsBattlefieldMedicTest, NormalHealThenHalfCalculatedOutputRestoresPermanentCasualties)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto hp = target->getMaxHealth();
-	ASSERT_NO_FATAL_FAILURE(injure(40 * hp + 3));
-	const auto output = battle()->battleGetFirstAidHealingOutput(tent);
-	const auto budget = battle()->battleGetBattlefieldMedicRestorationBudget(tent, target);
-	EXPECT_EQ(budget, output / 2);
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, std::min<int64_t>(budget, 40 * hp));
-	EXPECT_GT(preview.restoredCount, 0);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getHealth().getResurrected(), 0);
-	const auto permanentCount = target->getCount();
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(permanentCount));
-}
-
 TEST_F(NewHorizonsBattlefieldMedicTest, NoPerkHealsSurvivorsButCannotRestoreOrTargetCasualtyOnlyStack)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
@@ -236,110 +218,12 @@ TEST_F(NewHorizonsBattlefieldMedicTest, NoPerkHealsSurvivorsButCannotRestoreOrTa
 	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(count));
 }
 
-TEST_F(NewHorizonsBattlefieldMedicTest, AiChoosesCasualtyOnlyStackAndAuthoritativeTentAcceptsItsAction)
+// Battlefield Medic is retired (owner decision 2026-12-08); its identifier now holds
+// Medical Supplies, which raises the Tent's Supply but adds no casualty restoration budget.
+TEST_F(NewHorizonsBattlefieldMedicTest, RetiredMedicSlotAddsNoRestorationBudget)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(injure(40 * target->getMaxHealth()));
-	ASSERT_FALSE(target->canBeHealed());
-	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, target));
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 0);
-	EXPECT_GT(preview.restoredHP, 0);
-	ASSERT_NO_FATAL_FAILURE(advanceUntilTent());
-	auto environment = std::make_shared<MedicEnvironment>(gameState());
-	auto callback = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	callback->onBattleStarted(battle());
-	CBattleAI ai;
-	ai.initBattleInterface(environment, callback);
-	const auto action = ai.useHealingTent(BattleID(0), tent);
-	ASSERT_EQ(action.actionType, EActionType::STACK_HEAL);
-	const auto aim = action.getTarget(battle());
-	ASSERT_EQ(aim.size(), 1u);
-	EXPECT_EQ(aim.front().unitValue, target);
-	const auto health = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(target->getAvailableHealth() - health, preview.restoredHP);
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, RestorationCapsAtBattleStartAndCannotRecoverDestroyedRemains)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	const auto hp = target->getMaxHealth();
-	ASSERT_NO_FATAL_FAILURE(injure(3 * hp, true));
-	ASSERT_EQ(target->getHealth().getUnusableRemains(), 3);
-	ASSERT_NO_FATAL_FAILURE(injure(hp + 3));
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, hp);
-	EXPECT_EQ(preview.restoredCount, 1);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getCount(), initialCount - 3);
-	EXPECT_EQ(target->getHealth().getUnusableRemains(), 3);
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(initialCount - 3));
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, NoCasualtiesDoesNotConvertRestorationBudgetIntoExtraSurvivorHealing)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(injure(3));
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, 3);
-	EXPECT_EQ(preview.restoredHP, 0);
-	EXPECT_EQ(preview.restoredCount, 0);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getCount(), initialCount);
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, RestorationPoolFirstFinishesAnOrdinaryHealingUnfilledSurvivorWound)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, "core:azureDragon"));
-	const auto hp = target->getMaxHealth();
-	const auto output = battle()->battleGetFirstAidHealingOutput(tent);
-	ASSERT_GT(output, 3);
-	ASSERT_LT(output + 3, hp);
-	ASSERT_NO_FATAL_FAILURE(injure(2 * hp + output + 3));
-	const auto count = target->getCount();
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	EXPECT_EQ(preview.survivorHealedHP, output);
-	EXPECT_EQ(preview.restoredHP, output / 2);
-	EXPECT_EQ(preview.restoredCount, 1)
-		<< "RESURRECT's pool first heals the remaining3HP survivor wound, then restores a partial casualty";
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getCount(), count + 1);
-	EXPECT_EQ(target->getFirstHPleft(), output / 2 - 3);
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(count + 1));
-}
-
-TEST_F(NewHorizonsBattlefieldMedicTest, MedicPermanentRestorationDoesNotMakeEarlierReanimateBodiesPermanent)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto spell = SpellID(SpellID::decode(std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)));
-	ASSERT_NE(spell, SpellID::NONE);
-	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->addSpellToSpellbook(spell);
-	const auto shadow = SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL));
-	ASSERT_GE(shadow, 0);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(shadow), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
-	setTestSpellPointTotal(attackerSideHero, 1000);
-	ASSERT_NO_FATAL_FAILURE(injure(55 * target->getMaxHealth()));
-	const auto permanentBefore = target->getCount();
-	ASSERT_NO_FATAL_FAILURE(advanceUntilTent());
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	const auto temporary = target->getHealth().getResurrected();
-	ASSERT_GT(temporary, 0);
-	EXPECT_EQ(target->getCount(), permanentBefore + temporary);
-	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
-	ASSERT_GT(preview.restoredCount, 0);
-	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
-	EXPECT_EQ(target->getHealth().getResurrected(), temporary)
-		<< "The Tent's permanent pool must not promote an earlier temporary Re-animate cohort";
-	const auto expectedPermanent = permanentBefore + preview.restoredCount;
-	EXPECT_EQ(target->getCount(), expectedPermanent + temporary);
-	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(expectedPermanent));
+	ASSERT_NO_FATAL_FAILURE(injure(40 * hp + 3));
+	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
 }

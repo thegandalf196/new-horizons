@@ -36,6 +36,8 @@ struct DamageContext
 	bool bypassMagicalAbsorption = false;
 	/// Recipient-aware spell origin; equipment Ward never absorbs allied or triggered damage.
 	bool hostileSpell = false;
+	/// Hit markers this damage removes from an Ammo Cart or First Aid Tent (Counter-Battery: 2).
+	int8_t machineMarkers = 1;
 };
 struct ShieldPoolView
 {

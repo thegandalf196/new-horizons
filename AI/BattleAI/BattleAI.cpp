@@ -98,7 +98,7 @@ BattleAction CBattleAI::useHealingTent(const BattleID & battleID, const CStack *
 	}
 
 	const auto * tentOwner = battle->battleGetOwnerHero(stack);
-	const bool surgeon = newHorizonsQuartermaster::hasPerk(tentOwner, newHorizonsQuartermaster::Perk::Surgeon);
+	const bool surgeon = false; // Surgeon is retired (owner decision 2026-12-08).
 	const bool canonicalSiegeRules = tentOwner
 		&& tentOwner->getCapabilityRules()["rulesetVersion"].Integer() >= 3;
 	if(!canonicalSiegeRules)

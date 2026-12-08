@@ -111,6 +111,35 @@ JsonNode migratedPerkRules(const JsonNode & captured, const JsonNode & shipped)
 	return result;
 }
 
+bool needsPerkTableRefresh(const JsonNode & captured, const JsonNode & shipped)
+{
+	const std::string quartermaster(MIGRATION_QUARTERMASTER_ID);
+	if(!captured.isStruct() || !captured.Struct().contains("quartermasterPolicy") || !shipped.isStruct()
+		|| !captured["skills"].isStruct() || !captured["skills"].Struct().contains(quartermaster)
+		|| !shipped["skills"].isStruct() || !shipped["skills"].Struct().contains(quartermaster))
+		return false;
+	const auto & old = captured["skills"][quartermaster]["perks"];
+	const auto & current = shipped["skills"][quartermaster]["perks"];
+	if(!old.isVector() || !current.isVector() || old.Vector().size() != current.Vector().size()
+		|| old.Vector().empty() || old.Vector().front()["name"].String() != "Surgeon")
+		return false;
+	for(size_t index = 0; index < old.Vector().size(); ++index)
+		if(old.Vector()[index]["id"] != current.Vector()[index]["id"]
+			|| old.Vector()[index]["requires"] != current.Vector()[index]["requires"])
+			return false;
+	return true;
+}
+
+JsonNode refreshedPerkTable(const JsonNode & captured, const JsonNode & shipped)
+{
+	if(!needsPerkTableRefresh(captured, shipped))
+		throw std::runtime_error("Quartermaster perk table refresh requires an original-table capture");
+	const std::string quartermaster(MIGRATION_QUARTERMASTER_ID);
+	JsonNode result = captured;
+	result["skills"][quartermaster] = shipped["skills"][quartermaster];
+	return result;
+}
+
 JsonNode migratedWorldDevelopment(const JsonNode & captured, const JsonNode & shipped)
 {
 	if(!newHorizonsHeroes::usesQuartermasterPolicy(shipped) || !captured.isStruct())

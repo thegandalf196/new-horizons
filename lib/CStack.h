@@ -10,7 +10,6 @@
 
 #pragma once
 #include "battle/PhysicalPoisonSpellOrigin.h"
-
 #include "bonuses/BonusSerializationContext.h"
 #include "battle/NewHorizonsAerialSupremacy.h"
 #include "bonuses/Bonus.h"
@@ -132,6 +131,7 @@ public:
 	const BattleInfo * getBattle() const { return battle;}
 
 	bool unitHasAmmoCart(const battle::Unit * unit) const override;
+	bool unitMarkedThisAction(const battle::Unit * unit) const override;
 	PlayerColor unitEffectiveOwner(const battle::Unit * unit) const override;
 	int unitSylvanTacticsSpeed(const battle::Unit * unit, int turn = 0) const override;
 	int unitSylvanTacticsInitiativePercent(const battle::Unit * unit) const override;
@@ -149,7 +149,6 @@ public:
 	std::optional<std::pair<int32_t, int32_t>> unitMoraleLimits(const battle::Unit * unit) const override;
 
 	void spendMana(ServerCallback * server, const int spellCost) const override;
-
 	const IBonusBearer* getBonusBearer() const override;
 	
 	PlayerColor getOwner() const override
@@ -158,7 +157,6 @@ public:
 	}
 
 	void validateTimedSummonSerialization() const;
-
 	template <typename Handler> void validateParalyzingGazeSerialization(Handler & h) const
 	{
 		for(const auto & bonus : getExportedBonusList())
@@ -380,7 +378,6 @@ public:
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CONSECRATED_ARMS))
 			h & completedActionThisRound;
 		else if(!h.saving) completedActionThisRound = false;
-
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_RAPID_RESPONSE))
 		{
 			h & waiting;
@@ -524,10 +521,13 @@ public:
 		else if(!h.saving)
 			tentRiders.clear();
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this, true);
+		if(!h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS)) stripLegacyTentHealth();
 	}
 
 private:
 	void onBattleFormChanged() override;
+	/// Before hit markers, Reinforced Pavilion added Tent HP; a Tent now counts hit markers.
+	void stripLegacyTentHealth();
 
 	const BattleInfo * battle = nullptr; //do not serialize
 	UnitQueryTerrain queryTerrain; // immutable query-only input, NOT serialized

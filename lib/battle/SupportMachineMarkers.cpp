@@ -1,0 +1,193 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "SupportMachineMarkers.h"
+#include "BattleAttackInfo.h"
+#include "BattleInfo.h"
+#include "CBattleInfoCallback.h"
+#include "../CStack.h"
+#include "../CCreatureHandler.h"
+#include "IBattleState.h"
+#include "Unit.h"
+#include "UnitShieldState.h"
+#include "../entities/hero/NewHorizonsQuartermaster.h"
+#include "../mapObjects/CGHeroInstance.h"
+#include <algorithm>
+
+namespace supportMachineMarkers
+{
+bool isMarkerMachine(const battle::Unit & unit)
+{
+	return unit.unitType() && (unit.isAmmoCart() || unit.isFirstAidTent());
+}
+
+int startingMarkers(const CGHeroInstance * hero, bool cart)
+{
+	using newHorizonsQuartermaster::Perk;
+	const int supply = std::max(0, newHorizonsQuartermaster::supplyRating(hero));
+	const auto perk = cart ? Perk::WellStocked : Perk::ReinforcedPavilion;
+	return BASE_MARKERS + supply / SUPPLY_PER_MARKER + (newHorizonsQuartermaster::hasPerk(hero, perk) ? 1 : 0);
+}
+
+int64_t markerLoss(int64_t amount, const battle::DamageContext * context, bool alreadyMarkedThisAction)
+{
+	if(amount <= 0 || alreadyMarkedThisAction || (context && context->origin == battle::DamageOrigin::PERIODIC))
+		return 0;
+	const int markers = context ? std::max<int>(1, context->machineMarkers) : 1;
+	return std::min<int64_t>(amount, markers);
+}
+
+float aiTargetValue(const battle::Unit & machine, uint64_t markersRemoved)
+{
+	const auto left = machine.getFirstHPleft();
+	const auto maximum = std::max<int64_t>(1, machine.getMaxHealth());
+	if(left <= 0 || markersRemoved == 0 || machine.hasSparePart())
+		return 0.0f;
+	const auto removed = std::min<int64_t>(left, static_cast<int64_t>(markersRemoved));
+	const float worth = machine.unitType() ? machine.unitType()->getAIValue() / 10.0f : 0.0f;
+	return worth * (0.5f * static_cast<float>(removed) / static_cast<float>(maximum) + (removed >= left ? 0.5f : 0.0f));
+}
+
+int64_t destroy(battle::CUnitState & state)
+{
+	int64_t removed = 0;
+	for(int hit = 0; hit < 64 && state.alive(); ++hit)
+	{
+		int64_t amount = state.getAvailableHealth();
+		state.damage(amount);
+		removed += amount;
+	}
+	return removed;
+}
+
+void armSpareParts(BattleInfo & battle)
+{
+	for(auto & stack : battle.stacks)
+	{
+		const auto * hero = isMarkerMachine(*stack) ? battle.getSideHero(stack->unitSide()) : nullptr;
+		stack->sparePartReady = hero && hero->getCapabilityRules()["rulesetVersion"].Integer() >= 3
+			&& newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::SpareParts);
+	}
+}
+
+void absorbHit(int64_t & amount, bool & sparePartReady, const battle::DamageContext * context, bool alreadyMarkedThisAction)
+{
+	amount = markerLoss(amount, context, alreadyMarkedThisAction);
+	if(amount > 0 && sparePartReady)
+	{
+		amount = 0;
+		sparePartReady = false;
+	}
+}
+
+int attackMarkers(const CBattleInfoCallback & battle, const battle::Unit * attacker, const battle::Unit & defender)
+{
+	if(battle.getBattle() && battle.getBattle()->machineMarkedThisAction(defender.unitId()))
+		return 0;
+	return attacker && battle.battleIsCounterBatteryMachineTarget(attacker, &defender) ? COUNTER_BATTERY_MARKERS : 1;
+}
+
+void normalizeAttack(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, DamageEstimation & estimate)
+{
+	if(!attack.defender || !isMarkerMachine(*attack.defender))
+		return;
+	const int64_t markers = attack.defender->hasSparePart() ? 0 : attackMarkers(battle, attack.attacker, *attack.defender);
+	estimate.damage.min = estimate.damage.max = markers;
+	const int64_t killed = markers > 0 && markers >= attack.defender->getFirstHPleft() ? 1 : 0;
+	estimate.kills.min = estimate.kills.max = killed;
+}
+
+const battle::Unit * cartUnit(const CBattleInfoCallback & battle, BattleSide side)
+{
+	if(!battle.getBattle())
+		return nullptr;
+	const auto carts = battle.battleGetUnitsIf([side](const battle::Unit * unit)
+	{
+		return unit->unitSide() == side && unit->isAmmoCart();
+	});
+	return carts.empty() ? nullptr : carts.front();
+}
+
+bool cartStanding(const CBattleInfoCallback & battle, BattleSide side)
+{
+	return battle.getBattle() && cartStanding(*battle.getBattle(), side);
+}
+
+namespace
+{
+/// -1: the side has no Cart unit; 0: destroyed; 1: standing.
+int cartState(const IBattleInfo & battle, BattleSide side)
+{
+	const auto carts = battle.getUnitsIf([side](const battle::Unit * unit)
+	{
+		return unit->unitSide() == side && unit->isAmmoCart();
+	});
+	if(carts.empty())
+		return -1;
+	return carts.front()->alive() && !carts.front()->isGhost() ? 1 : 0;
+}
+}
+
+bool cartStanding(const IBattleInfo & battle, BattleSide side)
+{
+	return cartState(battle, side) == 1;
+}
+
+bool cartDestroyed(const CBattleInfoCallback & battle, BattleSide side)
+{
+	return battle.getBattle() && cartDestroyed(*battle.getBattle(), side);
+}
+
+bool cartDestroyed(const IBattleInfo & battle, BattleSide side)
+{
+	return cartState(battle, side) == 0;
+}
+
+void MarkerLedger::record(uint32_t machine, uint32_t actor)
+{
+	marked.emplace(machine, actor);
+}
+
+void MarkerLedger::startAction(uint32_t actor, bool followUpShot)
+{
+	std::erase_if(marked, [actor, followUpShot](const auto & entry)
+	{
+		return !followUpShot || entry.second != actor;
+	});
+}
+
+void MarkerLedger::endAction(const std::function<bool(uint32_t)> & markerFollowUpPending)
+{
+	std::erase_if(marked, [&markerFollowUpPending](const auto & entry)
+	{
+		return !markerFollowUpPending(entry.second);
+	});
+}
+
+namespace
+{
+bool markerFollowUpPending(BattleInfo & battle, uint32_t actor)
+{
+	const auto * unit = battle.getStack(actor, false);
+	return unit && unit->alive() && unit->rangedFollowUpDamagePercent > 0;
+}
+}
+
+void startAction(BattleInfo & battle, int32_t actor)
+{
+	const bool followUp = actor >= 0 && markerFollowUpPending(battle, static_cast<uint32_t>(actor));
+	battle.machineMarkers.startAction(actor >= 0 ? static_cast<uint32_t>(actor) : 0, followUp);
+}
+
+void endAction(BattleInfo & battle)
+{
+	battle.machineMarkers.endAction([&battle](uint32_t actor) { return markerFollowUpPending(battle, actor); });
+}
+}
+
+void CStack::stripLegacyTentHealth()
+{
+	getExportedBonusList().remove_if([](const Bonus * bonus)
+	{
+		return bonus->stacking == "new-horizons:quartermaster:reinforced-pavilion";
+	});
+}

@@ -36,8 +36,9 @@ DLL_LINKAGE int64_t tentRawTreatment(FactionID faction, int siege, int outputPer
 DLL_LINKAGE int64_t tentPoolWithCasualtyBonus(int64_t pool, int64_t survivingWounds, int bonusPercent);
 /// Direct-only specialty coefficient; offered manufacture supports inventory previews.
 DLL_LINKAGE int tentDirectTreatmentPercent(const CGHeroInstance * hero, FactionID faction, bool wounded);
+/// In battle, the Castle Cart's addition requires the Cart to stand; previews without a battle read the equipment.
 DLL_LINKAGE std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
-	int outputPercent, bool creatureTreatment, const battle::Unit * target = nullptr);
+	int outputPercent, bool creatureTreatment, const battle::Unit * target = nullptr, const CBattleInfoCallback * battle = nullptr);
 DLL_LINKAGE bool eligibleTentPatient(const CBattleInfoCallback & battle,
 	const battle::Unit * healer, const battle::Unit * patient);
 }

@@ -26,7 +26,9 @@ int64_t firstAidHealingBase(const CGHeroInstance * owner)
 		return 0;
 	if(const auto siege = owner->getSiegeCapabilities();
 		siege && owner->getCapabilityRules()["rulesetVersion"].Integer() >= 3)
-		return siege->firstAidHealing;
+		return newHorizonsQuartermaster::hasPerk(owner, newHorizonsQuartermaster::Perk::MedicalSupplies)
+			? owner->getCapturedSiegeOutput(newHorizonsQuartermaster::tentSupply(owner), "firstAidHealing")
+			: siege->firstAidHealing;
 	return owner->valOfBonuses(BonusType::MANUAL_CONTROL,
 		BonusSubtypeID(CreatureID(CreatureID::FIRST_AID_TENT)));
 }
@@ -62,7 +64,7 @@ int64_t CBattleInfoCallback::battleGetFirstAidCreatureHealingOutput(
 	const auto * hero = battleGetOwnerHero(healer);
 	const int activationPercent = battleGetActivationOutputPercent(healer);
 	const auto typed = newHorizonsEquipment::typedTentOutput(hero,
-		activationPercent * treatmentPercent / 100, true, target);
+		activationPercent * treatmentPercent / 100, true, target, this);
 	int64_t specialtyBudget;
 	if(typed)
 		specialtyBudget = *typed;
@@ -78,34 +80,19 @@ int64_t CBattleInfoCallback::battleGetFirstAidCreatureHealingOutput(
 	}
 	if(newHorizonsEquipment::usesSharedTentTreatment(hero))
 	{
-		const int medic = newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::BattlefieldMedic) ? 50 : 0;
 		const int embalmer = newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3) == FactionID::NECROPOLIS
 			&& target->hasBonusOfType(BonusType::UNDEAD) ? 25 : 0;
 		return newHorizonsEquipment::tentPoolWithCasualtyBonus(specialtyBudget,
-			target->getSurvivingMissingHealth(), medic + embalmer);
+			target->getSurvivingMissingHealth(), embalmer);
 	}
 	return specialtyBudget;
 }
 int64_t CBattleInfoCallback::battleGetBattlefieldMedicRestorationBudget(
 	const battle::Unit * healer, const battle::Unit * target) const
 {
-	if(healer && newHorizonsEquipment::usesSharedTentTreatment(battleGetOwnerHero(healer)))
-		return 0;
-	if(!getBattle() || !healer || !healer->isFirstAidTent() || !healer->alive()
-		|| !target || !target->alive() || !target->isValidTarget()
-		|| target->hasBonusOfType(BonusType::SIEGE_WEAPON) || target->isTurret()
-		|| target->isSummoned() || target->isClone() || target->getPhantomInitialIntegrity() > 0
-		|| static_cast<int64_t>(target->unitBaseAmount()) - target->getCount() <= target->getUnusableRemains()
-		|| !battleMatchActionController(healer, target, true))
-		return 0;
-
-	const auto * hero = battleGetOwnerHero(healer);
-	if(!hero || hero->getCapabilityRules()["rulesetVersion"].Integer() < 3
-		|| !newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::BattlefieldMedic))
-		return 0;
-
-	// Calculated output, not the HP actually healed or the unused healing remainder.
-	return newHorizonsHeroes::tentCreatureHealingBudget(battleGetFirstAidHealingOutput(healer), hero) / 2;
+	(void)healer;
+	(void)target;
+	return 0; // Battlefield Medic, the only casualty restoration of the legacy Tent, is retired.
 }
 
 FirstAidHealingPreview CBattleInfoCallback::battleGetFirstAidHealingPreview(
@@ -181,26 +168,9 @@ bool CBattleInfoCallback::battleCanHealWithFirstAidTent(
 const battle::Unit * CBattleInfoCallback::battleGetFirstAidTriageTarget(
 	const battle::Unit * healer, const battle::Unit * primary) const
 {
-	const auto * hero = healer ? battleGetOwnerHero(healer) : nullptr;
-	if(!hero || !newHorizonsQuartermaster::hasPerk(hero, newHorizonsQuartermaster::Perk::Triage))
-		return nullptr;
-	const battle::Unit * selected = nullptr;
-	int64_t mostInjured = 0;
-	for(const auto * candidate : battleGetAllUnits(false))
-	{
-		if(candidate == primary || !newHorizonsEquipment::eligibleTentPatient(*this, healer, candidate))
-			continue;
-		const auto injured = candidate->healingCapacity(std::numeric_limits<int64_t>::max(),
-			battle::livingPermanentHealingLevel(*candidate), EHealPower::PERMANENT);
-		if(injured <= 0 || battleGetFirstAidHealingPreview(healer, candidate, 50).totalHealedHP() <= 0)
-			continue;
-		if(injured > mostInjured || (injured == mostInjured && (!selected || candidate->unitId() < selected->unitId())))
-		{
-			selected = candidate;
-			mostInjured = injured;
-		}
-	}
-	return selected;
+	(void)healer;
+	(void)primary;
+	return nullptr; // Triage is retired (owner decision 2026-12-08).
 }
 int64_t CBattleInfoCallback::getFirstAidHealValue(const CGHeroInstance * owner, const battle::Unit * target) const
 {

@@ -6,6 +6,7 @@
 #include "BattleCreatureKillRewards.h"
 #include "../CGameHandler.h"
 #include <set>
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/battle/NewHorizonsSoulHarvest.h"
@@ -61,7 +62,9 @@ void recordPredictedEnemyDestruction(const CBattleInfoCallback & battle, const b
 	for(const auto & hit : hits)
 	{
 		const auto * victim = battle.battleGetUnitByID(hit.stackAttacked);
-		if(victim && hit.killed() && !hit.willRebirth() && battle.battleMatchOwner(actor, victim))
+		// A destroyed Cart or Tent (a few hit markers) is no Pursuit-worthy kill.
+		if(victim && hit.killed() && !hit.willRebirth() && battle.battleMatchOwner(actor, victim)
+			&& !supportMachineMarkers::isMarkerMachine(*victim))
 		{
 			*destroyedEnemyOut = true;
 			return;

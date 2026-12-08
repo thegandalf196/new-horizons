@@ -87,7 +87,6 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Blacksmith no longer sells refills, and the equipment icon no longer shows a
   Stores count. The Governor **Foundry** project is no longer offered; Foundry
   ranks in saved games stay but have no effect, and nothing is refunded.
-  Ready Reserves now only needs an equipped Ammo Cart.
 - Veyra, Lacus, Orun, Fiur, Kalt and Seth have calmer colour and lighting in
   their portraits, Vulnavia's small portrait is a framed close-up like the
   original heroes, Gem and Gelare have new portraits, and Solmyr's specialty
@@ -101,6 +100,31 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   value against normal magical creature attacks, such as a Lich's cloud.
   Combat damage is unchanged.
 - The Conflux Planeswalker class is renamed Avatar.
+- The **Ammo Cart** now stands on the battlefield beside the First Aid Tent, in
+  its faction's artwork. Both have **hit markers** instead of Health: 2, plus 1
+  for every 20 Supply. Each attack, spell or area effect that hits one removes
+  one marker, however much damage it deals; poison, burning and other effects
+  that tick remove none, and a Ballista's second shot at the same machine
+  removes none. Counter-Battery removes 2. The markers show below the machine.
+- A destroyed Cart stops supplying ammunition and its faction effect ends at
+  once. A destroyed Cart or Tent is lost after the battle, whether the hero
+  wins or not, unless the hero has Recovery Teams. The Catapult is unchanged.
+- **Quartermaster** perks are revised. Basic: Quartermaster's Contacts (the
+  Blacksmith sells Carts and Tents for 25% less), Swift Orderlies, Reinforced
+  Pavilion (Tent +1 hit marker) and Well-Stocked (Cart +1 hit marker).
+  Advanced: Medical Supplies (the Tent acts with 20 more Supply), Ordnance
+  Supplies (the Cart's effect uses 20 more Supply), Salvage Crew (when the Cart
+  or Tent is destroyed, the other gains 2 hit markers) and Spare Parts (the
+  first hit on each machine removes no marker). Expert: Master Quartermaster
+  (+20 Supply) and Recovery Teams (a destroyed Cart and Tent return after any
+  battle the hero survives). Surgeon, Battlefield Medic, Field Workshop, Ready
+  Reserves, Forager, Triage and Supply Line are retired.
+- Saved heroes keep their picks in the same places: Surgeon becomes
+  Quartermaster's Contacts, Battlefield Medic Medical Supplies, Field Workshop
+  Salvage Crew, Ready Reserves Spare Parts, Forager Ordnance Supplies, Triage
+  Recovery Teams and Supply Line Master Quartermaster.
+- Vulnavia and Gem now start with Swift Orderlies, and Rion and Verdish with
+  Reinforced Pavilion, each with Basic Quartermaster.
 
 ## 0.94.0-beta.18
 

@@ -53,7 +53,7 @@ TEST(NewHorizonsQuartermasterRoster, SupplyFollowsRank)
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(7), 60);
 }
 
-// Sections 2 and 3: the exact pools; Ready Reserves keeps the old Quartermaster rules at Advanced.
+// Sections 2 and 3: the exact pools; the revised table (2026-12-08) keeps every identifier at its tier.
 TEST(NewHorizonsQuartermasterRoster, ShippedPoolsMatchTheAcceptedTables)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
@@ -147,18 +147,36 @@ TEST(NewHorizonsQuartermasterRoster, OnlyBeta12RegistriesMigrate)
 	EXPECT_FALSE(newHorizonsQuartermaster::needsRosterMigration(migrated));
 }
 
-// Supply Line: the first two "first each round" uses; standing benefits +25% of their value.
-TEST(NewHorizonsQuartermasterRoster, SupplyLineSecondQuiverShotAndStandingBonus)
+// Supply Line is retired: the Quiver's shot is the first each round only.
+TEST(NewHorizonsQuartermasterRoster, QuiverServesTheFirstShotEachRound)
 {
 	newHorizonsCartEffects::State state;
-	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 2, false));
+	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 2));
 	newHorizonsCartEffects::consumeQuiver(state, 2);
-	EXPECT_FALSE(newHorizonsCartEffects::quiverAvailable(state, 2, false));
-	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 2, true));
-	newHorizonsCartEffects::consumeQuiver(state, 2);
-	EXPECT_FALSE(newHorizonsCartEffects::quiverAvailable(state, 2, true));
-	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 3, false));
-	EXPECT_EQ(newHorizonsCartEffects::standing(false, 3000), 3000);
-	EXPECT_EQ(newHorizonsCartEffects::standing(true, 3000), 3750);
-	EXPECT_EQ(newHorizonsCartEffects::standing(true, 2), 2);
+	EXPECT_FALSE(newHorizonsCartEffects::quiverAvailable(state, 2));
+	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 3));
+	EXPECT_EQ(state.supplyLineQuiverRound, -1);
+}
+
+// The revised table (2026-12-08) keeps each identifier at its tier, so a capture of the
+// original table (Surgeon first) takes the shipped names and texts and nothing else.
+TEST(NewHorizonsQuartermasterRoster, OriginalTableCaptureTakesTheRevisedTexts)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const JsonNode shipped(JsonPath::builtin("config/newHorizonsPerks"));
+	auto original = shipped;
+	auto & perks = original["skills"][QM_ROSTER_QUARTERMASTER]["perks"].Vector();
+	EXPECT_EQ(perks.front()["name"].String(), "Quartermaster's Contacts");
+	perks.front()["name"].String() = "Surgeon";
+	perks.back()["description"].String() = "Supply Line";
+	EXPECT_FALSE(newHorizonsQuartermaster::needsPerkTableRefresh(shipped, shipped));
+	ASSERT_TRUE(newHorizonsQuartermaster::needsPerkTableRefresh(original, shipped));
+	EXPECT_EQ(newHorizonsQuartermaster::refreshedPerkTable(original, shipped), shipped);
+	auto moved = original;
+	auto & list = moved["skills"][QM_ROSTER_QUARTERMASTER]["perks"].Vector();
+	const JsonNode advanced = list[4]["requires"];
+	list[4]["requires"] = list[8]["requires"];
+	list[8]["requires"] = advanced;
+	EXPECT_FALSE(newHorizonsQuartermaster::needsPerkTableRefresh(moved, shipped));
+	EXPECT_THROW(newHorizonsQuartermaster::refreshedPerkTable(moved, shipped), std::runtime_error);
 }

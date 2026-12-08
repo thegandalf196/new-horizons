@@ -9,7 +9,6 @@
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/HealingReceipt.h"
 #include "../../lib/battle/CUnitState.h"
-#include "../../lib/battle/PhysicalAffliction.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -39,29 +38,6 @@ void removeEffects(CGameHandler & handler, BattleID battleID, uint32_t unit,
 	pack.toRemove.emplace_back(unit, removed);
 	handler.sendAndApply(pack);
 }
-void applySurgeon(CGameHandler & handler, const CBattleInfoCallback & battle, const battle::Unit & patient)
-{
-	const auto affliction = physicalAfflictions::first(patient);
-	if(!affliction)
-		return;
-	const auto battleID = battle.getBattle()->getBattleID();
-	if(affliction->storedPoison)
-	{
-		auto changed = patient.acquireState();
-		if(newHorizonsPurify::clearPhysicalPoison(changed.get()))
-			publishState(handler, battleID, *changed);
-	}
-	else
-		removeEffects(handler, battleID, patient.unitId(), physicalAfflictions::removalPlan(patient, *affliction));
-	BattleLogMessage log;
-	log.battleID = battleID;
-	MetaString line;
-	line.appendTextID("new-horizons.combat.tent.surgeon");
-	line.replaceRawString(affliction->kind);
-	patient.addNameReplacement(line, patient.getCount());
-	log.lines.push_back(std::move(line));
-	handler.sendAndApply(log);
-}
 }
 bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback & battle,
 	const CStack * tent, const battle::Unit * patient, newHorizonsEquipment::TentTreatmentOrigin origin)
@@ -82,18 +58,13 @@ bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback &
 			publishState(*gameHandler, battleID, *changed);
 		patient = battle.battleGetUnitByID(id);
 	}
-	const auto wounded = patient->getSurvivingMissingHealth();
 	auto changed = patient->acquireState();
 	const int treatmentPercent = origin == newHorizonsEquipment::TentTreatmentOrigin::TRIAGE ? 50 : 100;
 	auto budget = battle.battleGetFirstAidCreatureHealingOutput(tent, patient, treatmentPercent);
 	const auto receipt = changed->heal(budget, battle::livingPermanentHealingLevel(*patient), EHealPower::PERMANENT);
 	if(receipt.healedHealthPoints > 0)
 		publishState(*gameHandler, battleID, *changed, receipt.healedHealthPoints);
-	const auto * owner = battle.battleGetOwnerHero(tent);
 	patient = battle.battleGetUnitByID(id);
-	if(normal && owner && patient->isLiving() && wounded > 0 && receipt.healedHealthPoints > 0
-		&& newHorizonsQuartermaster::hasPerk(owner, newHorizonsQuartermaster::Perk::Surgeon))
-		applySurgeon(*gameHandler, battle, *patient);
 	if(normal)
 	{
 		patient = battle.battleGetUnitByID(id);

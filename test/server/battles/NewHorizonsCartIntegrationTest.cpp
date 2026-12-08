@@ -58,14 +58,12 @@ protected:
 		gameState()->apply(next);
 	}
 };
-TEST_F(CartIntegration, EquippedPrismHasNoStackAndAppliesFractionalSharedProtection)
+TEST_F(CartIntegration, EquippedPrismAppliesFractionalSharedProtection)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalPrism"));
 	EXPECT_EQ(newHorizonsEquipment::manufacture(attackerSideHero, ArtifactPosition::MACH2), FactionID::CONFLUX);
 	EXPECT_EQ(archer->cartPassives().magicalReductionBasisPoints, 1600);
 	EXPECT_EQ(archer->cartPassives().initiative, 0);
-	for(const auto & unit : battle()->stacks)
-		EXPECT_FALSE(unit->isAmmoCart());
 	const auto snapshot = battle::ProjectedUnitEnvironmentState::capture(*battle());
 	EXPECT_EQ(snapshot.inputs(BattleSide::ATTACKER).cart.faction, FactionID::CONFLUX);
 	EXPECT_EQ(snapshot.inputs(BattleSide::ATTACKER).cart.siege, 60);

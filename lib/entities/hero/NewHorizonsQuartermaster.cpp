@@ -5,6 +5,7 @@
 #include "NewHorizonsCapabilityRules.h"
 #include "NewHorizonsPerkRules.h"
 #include "NewHorizonsPerkState.h"
+#include "../artifact/CArtifact.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include <algorithm>
 
@@ -20,6 +21,7 @@ struct QuartermasterPerkNames
 	const char * legacy;
 };
 constexpr std::array<QuartermasterPerkNames, static_cast<size_t>(Perk::Count)> QUARTERMASTER_PERK_NAMES{{
+	// Kept identifiers: each now names the perk at its tier position (see Perk).
 	{"new-horizons:quartermaster.surgeon", "new-horizons:warMachines.surgeon"},
 	{"new-horizons:quartermaster.swiftOrderlies", nullptr},
 	{"new-horizons:quartermaster.reinforcedPavilion", nullptr},
@@ -78,9 +80,24 @@ int tentInitiative(const CGHeroInstance * hero, int baseInitiative)
 	return hasPerk(hero, Perk::SwiftOrderlies) ? baseInitiative + 3 : baseInitiative;
 }
 
-int tentMaxHealth(const CGHeroInstance * hero, int baseHealth)
+int tentSupply(const CGHeroInstance * hero)
 {
-	return hasPerk(hero, Perk::ReinforcedPavilion) ? baseHealth + baseHealth / 2 : baseHealth;
+	return supplyRating(hero) + (hasPerk(hero, Perk::MedicalSupplies) ? SUPPLIES_EFFECTIVE_SUPPLY : 0);
+}
+
+int cartSupply(const CGHeroInstance * hero)
+{
+	return supplyRating(hero) + (hasPerk(hero, Perk::OrdnanceSupplies) ? SUPPLIES_EFFECTIVE_SUPPLY : 0);
+}
+
+int64_t machinePrice(const CGHeroInstance * hero, ArtifactID machine, int64_t price)
+{
+	const auto * type = machine.toArtifact();
+	const auto creature = type ? type->getWarMachine() : CreatureID::NONE;
+	if((creature != CreatureID::AMMO_CART && creature != CreatureID::FIRST_AID_TENT)
+		|| !hasPerk(hero, Perk::QuartermastersContacts))
+		return price;
+	return price * CONTACTS_PRICE_PERCENT / 100;
 }
 
 std::vector<std::pair<SecondarySkill, ui8>> prototypeSkillsForRoster(const CGHeroInstance & hero,

@@ -33,6 +33,12 @@ struct DLL_LINKAGE SelectionMigration
 /// Moves Surgeon (Basic), Battlefield Medic, Field Workshop, Quartermaster as
 /// Ready Reserves (Advanced) and Triage (Expert) in acquisition order; the first
 /// perk of each Quartermaster tier is kept. Without a free Skill slot none move.
+/// A capture of the original Quartermaster table (its first perk still named Surgeon).
+/// The revised table (2026-12-08) keeps every perk identifier at its tier, so only the
+/// recorded names and descriptions need the shipped ones; selections stay valid.
+DLL_LINKAGE bool needsPerkTableRefresh(const JsonNode & capturedPerks, const JsonNode & shippedPerks);
+/// The captured registry with the shipped Quartermaster Skill entry.
+DLL_LINKAGE JsonNode refreshedPerkTable(const JsonNode & capturedPerks, const JsonNode & shippedPerks);
 DLL_LINKAGE SelectionMigration migratedSelections(const std::vector<newHorizonsHeroes::PerkSelection> & selected,
 	bool freeSkillSlot);
 }

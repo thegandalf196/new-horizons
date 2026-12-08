@@ -32,21 +32,21 @@ class VulnaviaDataTest(unittest.TestCase):
         self.assertNotIn('compatibilityIdentifiers', hero)
         Draft4Validator(load('config/schemas/hero.json')).validate(hero)
 
-    def test_exact_fresh_profile_and_surgeon_parent(self):
+    def test_exact_fresh_profile_and_swift_orderlies_parent(self):
         rules = load('config/newHorizonsHeroes.json')
         self.assertEqual(load('Mods/new-horizons/mod.json')['settings']['heroes']['newHorizons'], rules)
         starts = rules['startingSkills']
         self.assertEqual(starts['startingDevelopmentProfiles']['new-horizons:vulnavia'], {
             'skills': [{'skill': 'new-horizons:necromancy', 'rank': 1},
                        {'skill': 'new-horizons:quartermaster', 'rank': 1}]})
-        # quartermaster-skill-20261130.md, section 4: Basic Necromancy, Basic Quartermaster and Surgeon.
+        # Owner choice 2026-12-08: Basic Necromancy, Basic Quartermaster and Swift Orderlies.
         self.assertEqual(starts['startingPerkProfiles']['new-horizons:vulnavia'], [
-            {'skill': 'new-horizons:quartermaster', 'perk': 'new-horizons:quartermaster.surgeon'}])
+            {'skill': 'new-horizons:quartermaster', 'perk': 'new-horizons:quartermaster.swiftOrderlies'}])
         perks = load('config/newHorizonsPerks.json')['skills']['new-horizons:quartermaster']['perks']
-        surgeon = next(p for p in perks if p['id'] == 'new-horizons:quartermaster.surgeon')
-        self.assertEqual(surgeon['name'], 'Surgeon')
-        self.assertEqual(surgeon['requires'], 'basic')
-        self.assertEqual(surgeon['effect']['status'], 'active')
+        orderlies = next(p for p in perks if p['id'] == 'new-horizons:quartermaster.swiftOrderlies')
+        self.assertEqual(orderlies['name'], 'Swift Orderlies')
+        self.assertEqual(orderlies['requires'], 'basic')
+        self.assertEqual(orderlies['effect']['status'], 'active')
 
     def test_septienna_prototype_and_historical_profile_are_retained(self):
         septienna = load('config/heroes/necropolis.json')['septienna']

@@ -274,72 +274,6 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsSurgeonTest, WoundedFriendlyTentCleansesExactlyOneAfflictionInDocumentedPriorityOrder)
-{
-	prepareBattle(true);
-	auto * target = addFriendlyAzureDragon();
-	ASSERT_NE(target, nullptr);
-
-	// Synthetic generic marked statuses exercise the marker contract; they do not claim
-	// that any particular production spell or creature currently produces Bleeding/other.
-	addMarkedAffliction(target, "other", 1, 1801);
-	addMarkedAffliction(target, "bleeding", 2, 1802);
-	addMarkedAffliction(target, "other", 3, 1803);
-	addMarkedAffliction(target, "disease", 4, 1804);
-	addMarkedAffliction(target, "poison", 5, 1805);
-
-	// The healing forecast is state-dependent and returns zero for an unwounded target.
-	const int64_t expectedHealingPerActivation = 40;
-	const auto damage = std::min<int64_t>(target->getMaxHealth() - 1, expectedHealingPerActivation * 4 + 1);
-	wound(target, damage);
-	const auto healing = battle()->getFirstAidHealValue(attackerSideHero, target);
-	ASSERT_EQ(healing, 40);
-	ASSERT_EQ(physicalAfflictions::enumerate(*target).size(), 5u);
-	ASSERT_EQ(physicalAfflictions::first(*target)->kind, "poison");
-	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, surgeonPerkId));
-
-	beginCombat();
-	const auto owner = battle()->battleGetOwnerHero(tent);
-	ASSERT_EQ(owner, attackerSideHero);
-	ASSERT_TRUE(owner->hasActivePerk(warMachinesSkillId, surgeonPerkId));
-
-	// Exercise the production AI selection hook against the same live status catalogue.
-	auto environment = std::make_shared<SurgeonTestEnvironment>(gameState());
-	auto callback = std::make_shared<CBattleCallback>(battle()->sideToPlayer(tent->unitSide()), nullptr);
-	callback->onBattleStarted(battle());
-	CBattleAI ai;
-	ai.initBattleInterface(environment, callback);
-	const auto aiAction = ai.useHealingTent(BattleID(0), tent);
-	EXPECT_EQ(aiAction.actionType, EActionType::STACK_HEAL);
-	const auto aiTarget = aiAction.getTarget(battle());
-	ASSERT_EQ(aiTarget.size(), 1u);
-	EXPECT_EQ(aiTarget.front().unitValue, target);
-
-	const std::vector<std::string> expectedOrder{"poison", "disease", "bleeding", "other"};
-	for(size_t index = 0; index < expectedOrder.size(); ++index)
-	{
-		SCOPED_TRACE(expectedOrder[index]);
-		const auto selected = physicalAfflictions::first(*target);
-		ASSERT_TRUE(selected);
-		EXPECT_EQ(selected->kind, expectedOrder[index]);
-		const auto countBefore = physicalAfflictions::enumerate(*target).size();
-		healWithTent(target);
-		const auto remaining = physicalAfflictions::enumerate(*target);
-		ASSERT_EQ(remaining.size(), countBefore - 1);
-		EXPECT_FALSE(std::any_of(remaining.begin(), remaining.end(), [&](const auto & affliction)
-		{
-			return affliction.source == selected->source && affliction.sourceID == selected->sourceID;
-		}));
-		if(index + 1 < expectedOrder.size())
-			ASSERT_EQ(physicalAfflictions::first(*target)->kind, expectedOrder[index + 1]);
-	}
-
-	const auto remaining = physicalAfflictions::enumerate(*target);
-	ASSERT_EQ(remaining.size(), 1u);
-	EXPECT_EQ(remaining.front().kind, "other");
-	EXPECT_EQ(remaining.front().applicationOrder, 3);
-}
-
 TEST_F(NewHorizonsSurgeonTest, BasicWarMachinesWithoutSurgeonHealsButLeavesMarkedStatus)
 {
 	prepareBattle(false);
@@ -397,42 +331,6 @@ TEST_F(NewHorizonsSurgeonTest, FailedNoHealAndEnemyTargetActionsNeverCleanse)
 	EXPECT_TRUE(hasAffliction(*woundedEnemy, "bleeding"));
 }
 
-TEST_F(NewHorizonsSurgeonTest, SuccessfulHealingClearsStoredPhysicalPoisonFromAuthoritativeUnitState)
-{
-	prepareBattle(true);
-	auto * target = addFriendlyAzureDragon();
-	ASSERT_NE(target, nullptr);
-	addStoredPoison(target);
-	wound(target, 1);
-	const auto stored = physicalAfflictions::first(*target);
-	ASSERT_TRUE(stored);
-	ASSERT_TRUE(stored->storedPoison);
-
-	beginCombat();
-	healWithTent(target);
-	EXPECT_TRUE(physicalAfflictions::enumerate(*target).empty());
-	const auto cleared = target->acquireState();
-	EXPECT_EQ(cleared->physicalPoisonBaseDamage, 0);
-	EXPECT_EQ(cleared->physicalPoisonActivationsRemaining, 0);
-	EXPECT_EQ(cleared->physicalPoisonSourceStackId, -1);
-}
-
-TEST_F(NewHorizonsSurgeonTest, GraveDustCleansesOnlyAfterPositiveSurvivorHealing)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareBattle(true));
-	auto * target = addFriendlyAzureDragon();
-	ASSERT_NE(target, nullptr);
-	ASSERT_NO_FATAL_FAILURE(wound(target, 100));
-	beginCombat();
-	ASSERT_TRUE(advanceUntilTent());
-	ASSERT_NO_FATAL_FAILURE(installGraveDust(target));
-	ASSERT_TRUE(advanceUntilTent());
-	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeHeal(tent, target)));
-	EXPECT_GT(target->getAvailableHealth(), before);
-	EXPECT_TRUE(spells::curePhysical::graveDustRemoval(*target).empty());
-}
-
 TEST_F(NewHorizonsSurgeonTest, FullyBlockedGraveDustHealingDoesNotTriggerSurgeonCleanse)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareBattle(true));
@@ -463,17 +361,18 @@ TEST_F(NewHorizonsSurgeonTest, OrdinaryTentHealingWithoutSurgeonKeepsGraveDust)
 	EXPECT_EQ(spells::curePhysical::graveDustRemoval(*target).size(), 2u);
 }
 
-TEST_F(NewHorizonsSurgeonTest, EarlierDiseaseKeepsPriorityOverGraveDust)
+// Surgeon is retired (owner decision 2026-12-08); its identifier holds Quartermaster's Contacts.
+TEST_F(NewHorizonsSurgeonTest, RetiredSurgeonSlotHealsButNeverCleanses)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareBattle(true));
 	auto * target = addFriendlyAzureDragon();
 	ASSERT_NE(target, nullptr);
-	ASSERT_NO_FATAL_FAILURE(wound(target, 100));
-	addMarkedAffliction(target, "disease", 1, 49001);
+	addMarkedAffliction(target, "bleeding", 1, 1820);
+	addStoredPoison(target);
+	wound(target, 1);
+	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, surgeonPerkId));
 	beginCombat();
-	ASSERT_TRUE(advanceUntilTent());
-	ASSERT_NO_FATAL_FAILURE(installGraveDust(target));
-	ASSERT_NO_FATAL_FAILURE(healWithTent(target));
-	EXPECT_FALSE(hasAffliction(*target, "disease"));
-	EXPECT_EQ(spells::curePhysical::graveDustRemoval(*target).size(), 2u);
+	healWithTent(target);
+	EXPECT_TRUE(hasAffliction(*target, "bleeding"));
+	EXPECT_GT(target->acquireState()->physicalPoisonActivationsRemaining, 0);
 }

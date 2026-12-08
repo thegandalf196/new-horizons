@@ -5,6 +5,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "SupportMachineMarkers.h"
 #include "NewHorizonsCartEffects.h"
 #include "PassiveDivineMandate.h"
 #include <stdexcept>
@@ -43,7 +44,8 @@ battle::ProjectedUnitEnvironmentState::SideInputs battle::ProjectedUnitEnvironme
 		newHorizonsPassiveDivineMandate::Perk::RIGHTEOUS_DISCIPLINE))
 		throw std::invalid_argument("Projected environment does not capture dynamic Righteous Discipline Orders");
 	inputs.ammoArtifact = heroHasAmmoCartArtifact(hero);
-	inputs.cart = newHorizonsCartEffects::capture(hero, source.getRound());
+	inputs.cart = newHorizonsCartEffects::capture(hero, source.getRound(),
+		newHorizonsCartEffects::activeFaction(hero) != FactionID::NONE && !supportMachineMarkers::cartDestroyed(source, side));
 	inputs.veteranCohesion = newHorizonsDiscipline::hasVeteranCohesion(hero);
 	inputs.necromancy = newHorizonsNecromancy::captureCombatPassives(hero);
 	inputs.elementalAttunementProfile = source.getElementalAttunementProfile(side);

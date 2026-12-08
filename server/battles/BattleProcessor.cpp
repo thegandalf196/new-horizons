@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "BattleProcessor.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -499,8 +500,7 @@ void BattleProcessor::cheatBattleVictory(PlayerColor player)
 			continue;
 
 		auto state = stack->acquireState();
-		int64_t damage = state->getAvailableHealth();
-		state->damage(damage);
+		const int64_t damage = supportMachineMarkers::destroy(*state);
 
 		UnitChanges info(stack->unitId(), UnitChanges::EOperation::UPDATE);
 		info.data = state->save();

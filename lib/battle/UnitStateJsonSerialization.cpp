@@ -54,6 +54,7 @@ void CUnitState::serializeJsonActivationState(JsonSerializeFormat & handler)
 	handler.serializeBool("luckyOwnAttackSequence", luckyOwnAttackSequence);
 	handler.serializeBool("cleaveUsedThisActivation", cleaveUsedThisActivation);
 	handler.serializeInt("rangedFollowUpDamagePercent", rangedFollowUpDamagePercent, 0);
+	handler.serializeBool("sparePartReady", sparePartReady);
 	if(rangedFollowUpDamagePercent < 0 || rangedFollowUpDamagePercent > 100)
 		throw std::runtime_error("Invalid saved ranged follow-up state");
 	handler.serializeInt("archeryCounterfireRound", archeryCounterfireRound, -1);

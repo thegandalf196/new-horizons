@@ -79,6 +79,8 @@ public:
 	/// A ranged follow-up damage multiplier, persisted until used or declined.
 	/// Zero means no pending shot; values from 1 to 100 are valid percentages.
 	int32_t rangedFollowUpDamagePercent = 0;
+	/// Quartermaster Spare Parts: this Cart's or Tent's first hit of the battle removes no hit marker.
+	bool sparePartReady = false;
 	/// Positive Luck earned by this actor's own still-open attack sequence.
 	/// Master Gunner holds it across the separately selected second shot.
 	bool luckyOwnAttackSequence = false;
@@ -192,7 +194,6 @@ public:
 	CCasts casts;
 	CRetaliations counterAttacks;
 	CShots shots;
-
 	///id of alive clone of this stack clone if any
 	si32 cloneID;
 
@@ -205,10 +206,8 @@ public:
 	bool isGhostPending() const noexcept { return ghostPending; }
 	void setGhost(bool value) noexcept { ghost = value; stateRevision.bump(); }
 	void setGhostPending(bool value) noexcept { ghostPending = value; stateRevision.bump(); }
-
 	CUnitState(const CUnitState & other) = delete;
 	CUnitState(CUnitState && other) = delete;
-
 	CUnitState & operator= (const CUnitState & other);
 	CUnitState & operator= (CUnitState && other) = delete;
 
@@ -273,6 +272,7 @@ public:
 	int32_t getCount() const override;
 	int32_t getCurrentOriginalCreatureCount() const override;
 	int32_t getFirstHPleft() const override;
+	bool hasSparePart() const override { return sparePartReady; }
 	std::optional<int64_t> maximumBodyDamageForCasualties(int32_t casualties) const override;
 	int32_t getUnusableRemains() const override;
 	int32_t getPersonalBloodrageIncrement() const override { return personalBloodrageIncrement; }

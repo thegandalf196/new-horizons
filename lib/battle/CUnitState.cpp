@@ -12,7 +12,6 @@
 #include "NewHorizonsFocusMagic.h"
 #include "NewHorizonsSpecialtyRoundEffects.h"
 #include "NewHorizonsAerialSupremacy.h"
-
 #include "CUnitState.h"
 #include "OwnedUnitStateLoanSource.h"
 #include "UnitStateEffectReceipts.h"
@@ -22,14 +21,13 @@
 #include "NewHorizonsDiscipline.h"
 #include "NewHorizonsCreatureAbilitySuppression.h"
 #include "NewHorizonsFrozen.h"
-
+#include "SupportMachineMarkers.h"
 #include <vcmi/spells/Spell.h>
 
 #include "../CStack.h"
 #include "../CCreatureHandler.h"
 #include "../mapObjects/army/CArmedInstance.h"
 #include "../spells/CSpell.h"
-
 #include "../bonuses/BonusParameters.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSorcery.h"
@@ -1935,6 +1933,8 @@ void CUnitState::damageInternal(int64_t & amount, bool destroyRemains, bool bypa
 {
 	if(postShieldBeforeCasualties)
 		*postShieldBeforeCasualties = 0;
+	if(amount > 0 && supportMachineMarkers::isMarkerMachine(*this)) // hit markers: the single damage seam
+		supportMachineMarkers::absorbHit(amount, sparePartReady, context, env && env->unitMarkedThisAction(this));
 	if(amount > 0)
 		sylvanAmbush.harm(); // Any incoming damage reveals Sylvan Concealment.
 	const int64_t maximumHealthBefore = battle::getMaximumHealth(*this);

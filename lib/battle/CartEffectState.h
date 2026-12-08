@@ -15,8 +15,6 @@ struct Profile
 	FactionID faction = FactionID::NONE;
 	int siege = 0;
 	int round = 0;
-	/// Quartermaster Supply Line: standing benefits gain 25% of their value.
-	bool supplyLine = false;
 };
 struct UnitPassives
 {
@@ -28,8 +26,8 @@ struct State
 	int quiverRound = -1;
 	int capacitorRound = -1;
 	std::set<uint32_t> harvestedUnits;
-	// Quartermaster format: Supply Line's second Quiver shot and Capacitor
-	// refund, the first Ballista hit (Mana Bolts, Spell Conduit), the round of a
+	// Quartermaster format: the retired Supply Line's second Quiver shot and
+	// Capacitor refund (inert, kept for the format), the first Ballista hit (Mana Bolts, Spell Conduit), the round of a
 	// pending Spell Conduit reduction (-1 once spent) and Arcane Volley.
 	int supplyLineQuiverRound = -1;
 	int supplyLineCapacitorRound = -1;

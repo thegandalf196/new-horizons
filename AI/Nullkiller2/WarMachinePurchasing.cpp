@@ -6,6 +6,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/EstatesArtifactQuote.h"
+#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 
 namespace NK2AI
 {
@@ -22,16 +23,10 @@ namespace
 
 	bool isOrdinaryWarMachine(ArtifactID artifact)
 	{
-		switch(artifact)
-		{
-		case ArtifactID::BALLISTA:
-		case ArtifactID::AMMO_CART:
-		case ArtifactID::FIRST_AID_TENT:
-			return true;
-		case ArtifactID::CATAPULT:
-		default:
-			return false;
-		}
+		// Faction Carts and Tents are variants of the stock machines; the Catapult is never sold.
+		const auto * type = artifact.toArtifact();
+		const auto machine = type ? type->getWarMachine() : CreatureID(CreatureID::NONE);
+		return machine == CreatureID::BALLISTA || machine == CreatureID::AMMO_CART || machine == CreatureID::FIRST_AID_TENT;
 	}
 
 	bool isUsefulWarMachineForHero(const CGHeroInstance & hero, ArtifactID artifact)
@@ -39,15 +34,17 @@ namespace
 		if(hero.Slots().empty())
 			return false;
 
-		if(artifact == ArtifactID::BALLISTA)
+		const auto * type = artifact.toArtifact();
+		const auto machine = type ? type->getWarMachine() : CreatureID(CreatureID::NONE);
+		if(machine == CreatureID::BALLISTA)
 			return true;
 
 		for(const auto & slot : hero.Slots())
 		{
 			const auto * stack = slot.second.get();
-			if(artifact == ArtifactID::AMMO_CART && stack->hasBonusOfType(BonusType::SHOOTER))
+			if(machine == CreatureID::AMMO_CART && stack->hasBonusOfType(BonusType::SHOOTER))
 				return true;
-			if(artifact == ArtifactID::FIRST_AID_TENT && !stack->hasBonusOfType(BonusType::UNDEAD))
+			if(machine == CreatureID::FIRST_AID_TENT && !stack->hasBonusOfType(BonusType::UNDEAD))
 				return true;
 		}
 
@@ -74,10 +71,10 @@ namespace
 		return std::nullopt;
 	}
 
-	newHorizonsEstates::ArtifactPurchaseQuote machineQuote(const CGHeroInstance & hero, int basePrice, bool reserved)
+	newHorizonsEstates::ArtifactPurchaseQuote machineQuote(const CGHeroInstance & hero, ArtifactID artifact, int basePrice, bool reserved)
 	{
 		ResourceSet base;
-		base[EGameResID::GOLD] = basePrice;
+		base[EGameResID::GOLD] = static_cast<int>(newHorizonsQuartermaster::machinePrice(&hero, artifact, basePrice));
 		return newHorizonsEstates::artifactPurchaseQuote(base, &hero, reserved);
 	}
 }
@@ -121,7 +118,7 @@ void AIGateway::purchaseUsefulWarMachines(
 
 			// Compare the normal artifact value against the price actually offered
 			// by this town, so a saved-rules faction discount improves its priority.
-			const auto quote = machineQuote(*hero, offer.price, reservedHoarderPurchaseHeroes.contains(hero->id));
+			const auto quote = machineQuote(*hero, offer.artifact, offer.price, reservedHoarderPurchaseHeroes.contains(hero->id));
 			const auto price = quote.cost[EGameResID::GOLD];
 			const si64 offeredPrice = std::max<si64>(1, price);
 			const si64 valuePerGold = artifactValue * 1000 / offeredPrice;
@@ -151,7 +148,7 @@ void AIGateway::purchaseUsefulWarMachines(
 
 	for(const auto & purchase : candidates)
 	{
-		const auto quote = machineQuote(*purchase.hero, purchase.basePrice,
+		const auto quote = machineQuote(*purchase.hero, purchase.artifact, purchase.basePrice,
 			reservedHoarderPurchaseHeroes.contains(purchase.hero->id));
 		const auto price = quote.cost[EGameResID::GOLD];
 		if(price > warMachinePurchaseBudgetRemaining
