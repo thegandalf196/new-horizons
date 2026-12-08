@@ -245,7 +245,8 @@ add no throughput; they only slow concurrent tests. Speed comes from reusing wor
 **Compiler cache.** Configure every new build directory with `-DENABLE_CCACHE=ON`.
 Set ccache's `base_dir` to a common parent of all checkouts and worktrees, and set
 `hash_dir = false`, so separate worktrees of the same code share cache hits. Size
-`max_size` to hold several full builds; tens of gigabytes, not the default.
+`max_size` to hold several full builds, but keep it within the disk limits below
+(currently 30 GB).
 
 **Cache upkeep.**
 - At session start and task close, check `ccache -s`.
@@ -295,11 +296,17 @@ worktree references. Never discard unrelated changes or safely running work.
 Check the filesystems holding the build, staging area and private project storage
 at session start, before creating a build copy or extracting a package, and after
 each release checkpoint. Use `df -P "$path"` for each location. Include the
-expected size of the next copy or extraction. If usage reaches or is projected
-to reach **80%**, pause space-consuming project jobs at a recoverable checkpoint
-and clean up automatically until usage is **about 65%**. Verify with `df` and
-resume the interrupted work. Keep the before/after readings and recovery
-instructions in private project storage.
+expected size of the next copy or extraction. Most of the disk may hold the
+owner's other data, so judge the project's own share with `du` as well.
+
+- **At 60% or more**, clean up project-owned disposable data at each task close:
+  finished build directories, extracted caches from completed runs, and redundant
+  staging copies.
+- **At 70% or more**, or when usage is projected to reach it, pause
+  space-consuming project jobs at a recoverable checkpoint. Clean up automatically
+  until usage is **about 60%**, verify with `df`, and resume the interrupted work.
+
+Keep the before/after readings and recovery instructions in private project storage.
 
 1. Inventory project-owned directories with `du -x -h -d 1 "$path"`.
    Check the active build lock, processes and open files, launcher selections,
