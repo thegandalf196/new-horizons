@@ -251,7 +251,7 @@
 		"warMachine": "core:ammoCart",
 		"manufacturedBy": "core:dungeon",
 		"text": {
-			"name": "Obelisk of Malassa",
+			"name": "Umbral Obelisk",
 			"description": "Supplies unlimited ordinary ammunition. Direct physical shots ignore 15% + 0.25 percentage points per Supply of the primary target's remaining positive Creature Defense. Uses the stronger of this and Shadow Apothecary penetration, capped at the available Defense. Passive equipment: no battlefield unit, target or activation. Supply comes from its current hero.",
 			"event": ""
 		},
@@ -370,7 +370,7 @@
 		"warMachine": "core:firstAidTent",
 		"manufacturedBy": "core:fortress",
 		"text": {
-			"name": "Witch Doctors' Hut",
+			"name": "Witch's Hut",
 			"description": "Treats one eligible ally for 38 + 2 HP per Supply, clears eligible Poison, and grants 8% + 0.12 percentage points per Supply Physical Damage Reduction until the start of its next normal activation, within the global cap. Reapplication keeps the stronger equipment reduction. This destructible Tent has 250 HP and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},

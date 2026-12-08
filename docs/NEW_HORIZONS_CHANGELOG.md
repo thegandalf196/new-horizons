@@ -79,6 +79,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   granted by The Chosen, is now called **Charge**; the Pikeman's card reads
   **Charge Immunity**. The Wisp's card now reads **95% Magical Damage
   Reduction**.
+- The Dungeon's support cart, the Obelisk of Malassa, is renamed the **Umbral
+  Obelisk**, and the Fortress tent, the Witch Doctors' Hut, is renamed the
+  **Witch's Hut**. Their effects are unchanged, and heroes in saved games keep
+  them.
 
 ## 0.94.0-beta.18
 
