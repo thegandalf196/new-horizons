@@ -134,9 +134,18 @@ class TownTitle final : public CIntObject
 		nameHover->pos = nameAction->pos;
 		levelHelp->pos = level->pos;
 
-		const auto message = town.getOwner() == GAME->interface()->playerID
-			? "new-horizons.town.specialization.hoverOwned" : "new-horizons.town.specialization.hover";
-		nameHover->hoverText = text(message);
+		const bool owned = town.getOwner() == GAME->interface()->playerID;
+		const bool hasSpecializations = !newHorizonsEstates::townDevelopmentPackageOff(*town.cb);
+		if(hasSpecializations)
+		{
+			const auto message = owned
+				? "new-horizons.town.specialization.hoverOwned" : "new-horizons.town.specialization.hover";
+			nameHover->hoverText = text(message);
+		}
+		else
+		{
+			nameHover->hoverText = owned ? text("new-horizons.town.rename.hover") : "";
+		}
 		return true;
 	}
 
@@ -153,8 +162,18 @@ public:
 		level->setAutoRedraw(false);
 		nameHover = std::make_shared<CHoverableArea>();
 		nameAction = std::make_shared<LRClickableArea>(Rect(),
-			[this] { townDevelopmentUI::inspectSpecialization(this->town); },
-			[this] { townDevelopmentUI::showSpecializationPopup(this->town, nameAction->pos); });
+			[this]
+			{
+				if(!newHorizonsEstates::townDevelopmentPackageOff(*this->town.cb))
+					townDevelopmentUI::inspectSpecialization(this->town);
+				else
+					townDevelopmentUI::openRenameDialog(this->town);
+			},
+			[this]
+			{
+				if(!newHorizonsEstates::townDevelopmentPackageOff(*this->town.cb))
+					townDevelopmentUI::showSpecializationPopup(this->town, nameAction->pos);
+			});
 		levelHelp = std::make_shared<TownLevelHelp>(town);
 		refresh();
 	}

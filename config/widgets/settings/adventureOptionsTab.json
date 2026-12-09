@@ -400,7 +400,7 @@
 		{
 			"type": "verticalLayout",
 			"customType": "labelDescription",
-			"position": {"x": 225, "y": 415},
+			"position": {"x": 236, "y": 415},
 			"items":
 			[
 				{
@@ -468,7 +468,7 @@
 		{
 			"type": "verticalLayout",
 			"customType": "checkbox",
-			"position": {"x": 190, "y": 413},
+			"position": {"x": 202, "y": 413},
 			"items":
 			[
 				{

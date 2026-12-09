@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GovernorProjectUI.h"
+#include "GovernorProjectPanels.h"
 #include "GovernorResearchUI.h"
 #include "TownDevelopmentUI.h"
 #include "CCastleInterface.h"
@@ -38,128 +39,9 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/texts/MetaString.h"
 
-namespace
-{
-using namespace newHorizonsGovernors;
-using namespace governorProjectUI;
-
-std::string completedProgramsText(const CGTownInstance & town)
-{
-	std::string text;
-	for(const auto type : {ProjectType::RESEARCH_PROGRAM,
-		ProjectType::PASTURES, ProjectType::FISHERY, ProjectType::CISTERNS, ProjectType::DESERT_WAYSTATIONS,
-		ProjectType::STONE_QUARRY, ProjectType::SNOW_ROADS, ProjectType::SALTING_PROGRAM,
-		ProjectType::RECLAMATION_PROGRAM, ProjectType::RELAY_STABLES, ProjectType::LIBRARY_OBSERVATORY,
-		ProjectType::MYSTIC_POND, ProjectType::DEEP_PORTAL, ProjectType::GATE_RELAY,
-		ProjectType::VISITING_FELLOWS, ProjectType::ARCANE_RESERVOIR, ProjectType::STORMCLOUDS,
-		ProjectType::MESS_HALL, ProjectType::CAPTAINS_QUARTERS, ProjectType::TAX_REFORM, ProjectType::PUBLIC_WORKS,
-		ProjectType::COMMODITY_EXCHANGE, ProjectType::FORESTRY, ProjectType::ARMORY_DRILLS,
-		ProjectType::OSSUARY_RITES, ProjectType::POST_HORSES, ProjectType::ROYAL_STABLES, ProjectType::FOUNTAIN_PILGRIMAGE,
-		ProjectType::FIRE_ADEPTS, ProjectType::INFERNAL_PACT, ProjectType::AMPLIFIER_ATTUNEMENT, ProjectType::PORTAL_ATTUNEMENT,
-		ProjectType::WAR_SEMINARS, ProjectType::BALLISTA_CREWS, ProjectType::BLOOD_RITES, ProjectType::PHOENIX_ROOKERY})
-	{
-		const auto rank = currentLevel(town, type);
-		if(rank <= 0)
-			continue;
-		ProjectState track;
-		track.type = type;
-		text += "\n" + projectName(track) + " " + romanStep(rank - 1);
-	}
-	return text.empty() ? text : "\n\nCompleted programs" + text;
-}
-
-std::string administrationText(const CGTownInstance & town)
-{
-	if(town.getOwner() != GAME->interface()->playerID)
-		return "Town administration is unavailable.";
-	const auto callback = GAME->interface()->cb;
-	const auto * hero = newHorizonsEstates::townSteward(town);
-	std::string text = "Governor: " + (hero ? GAME->translator().translate(hero->getNameTextID()) : "Office vacant");
-	if(hero)
-		text += "\n" + townDevelopmentUI::governorExperienceText(town, *hero);
-	const auto day = callback->getCalendar().getCurrentDay();
-	const auto ready = townAppointmentReadyDay(town);
-	if(ready > static_cast<uint32_t>(day))
-		text += "\nInterregnum: appointments reopen on day " + std::to_string(ready) + ".";
-	if(hero && projectTracksEnabled(*town.cb))
-		text += isServing(town) ? "\nWithin the jurisdiction. Project work, administrative XP and governor benefits are active."
-			: "\nOutside the jurisdiction. Project work, administrative XP and governor benefits pause.";
-	else if(hero)
-		text += isServing(town) ? "\nResident in this town. Administrative XP, benefits and eligible project work are active."
-			: canWorkOnProject(town) ? "\nWithin the district. Project work can advance. Administrative XP and appointment benefits require town residence."
-			: "\nOutside the jurisdiction. Project work, administrative XP and governor benefits pause.";
-	for(const auto * resident : {town.getVisitingHero(), town.getGarrisonHero()})
-		if(resident && resident->getOwner() == town.getOwner())
-		{
-			const auto heroReady = heroAppointmentReadyDay(*resident);
-			if(heroReady > static_cast<uint32_t>(day))
-				text += "\n" + GAME->translator().translate(resident->getNameTextID())
-					+ " may be appointed from day " + std::to_string(heroReady) + ".";
-		}
-	const auto lastService = callback->getGovernorLastServiceDay(town.id);
-	text += lastService > 0 ? "\nLast eligible governor dawn: day " + std::to_string(lastService) + "."
-		: "\nNo eligible governor dawn recorded.";
-	text += hero ? "\nNext eligible project dawn: while inside this town's own jurisdiction."
-		: "\nFirst eligible project dawn: after appointment, while inside this town's own jurisdiction.";
-	text += "\nOrdinary production continues during absence or interregnum.";
-	text += "\nShift+J toggles this town's jurisdiction on the adventure map.";
-	text += "\n\nFortification development: " + romanStep(callback->getGovernorDevelopmentLevel(town.id));
-	text += completedProgramsText(town);
-	const auto project = callback->getGovernorProject(town.id);
-	if(project.empty())
-		return text + "\n\nProject slot: idle. Spell research is commissioned at the Mage Guild workbench.";
-	const auto quote = projectQuote(town, project.type, project.target, project.spell, project.targetTiles, project.focus);
-	const int guardQuota = project.type == ProjectType::MINE_GUARDS
-		? (quote ? quote->nextCapacity : guardProgramCapacity(town, project.target)) : 0;
-	text += "\n\n" + projectTitle(project)
-		+ " — " + targetDescription(project.type, project.targetLevel, guardQuota) + "\n" + governorProjectUI::progressText(town, project);
-	text += "\nWork: " + workText(project.completedWork) + " / " + workText(project.requiredWork);
-	text += "\nPaid: " + governorProjectUI::costText(project.paidCost) + "\n" + rateText(town, project.type, project.spell);
-	if(quote && quote->targetLevel == project.targetLevel)
-		text += "\n\nResult: " + projectEffect(town, project, *quote);
-	else if(project.type == ProjectType::MINE_GUARDS)
-		text += "\n\nResult: " + governorProjectUI::mineGuardEffect(project.target, guardQuota);
-	return text;
-}
-
-std::string completedProvisioningDetails(const CGTownInstance & town)
-{
-	if(!terrainProvisioningEnabled(*town.cb))
-		return {};
-
-	std::string details;
-	const auto cisternRank = currentLevel(town, ProjectType::CISTERNS);
-	if(cisternRank > 0)
-	{
-		const auto capacity = cisternBufferCapacity(town, cisternRank);
-		details += "\nCisterns refill up to " + std::to_string(capacity)
-			+ " Buffer Spell Points for friendly heroes at dawn on claimed Sand. A smaller hero cap takes precedence.";
-	}
-
-	if(details.empty())
-		return {};
-	return "\n\nRegional supplies" + details + "\nThese services require the governor within the district.";
-}
-
-class GovernorDetailsArea final : public CIntObject
-{
-	ObjectInstanceID townId;
-public:
-	explicit GovernorDetailsArea(ObjectInstanceID town) : CIntObject(SHOW_POPUP), townId(town)
-	{
-		pos = Rect(24, 58, 592, 268) + pos.topLeft();
-	}
-	void showPopupWindow(const Point &) override
-	{
-		const auto * town = GAME->interface()->cb->getTown(townId);
-		if(town && town->getOwner() == GAME->interface()->playerID)
-			CRClickPopup::createAndPush(administrationText(*town) + completedProvisioningDetails(*town));
-	}
-};
-}
-
 namespace governorProjectUI
 {
+using namespace newHorizonsGovernors;
 std::string costText(const ResourceSet & cost)
 {
 	std::string text;
@@ -255,31 +137,43 @@ CGovernorProjectWindow::CGovernorProjectWindow(ObjectInstanceID town, std::funct
 {
 	OBJECT_CONSTRUCTION;
 	title = std::make_shared<CLabel>(320, 24, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, "Town Governor", 592);
-	summary = std::make_shared<CTextBox>("", Rect(24, 58, 592, 268), 1);
-	help = std::make_shared<GovernorDetailsArea>(town);
 	recruit = governorProjectUI::createDwellingRecruitmentButton(town);
 	assignment = std::make_shared<CButton>(Point(24, 391), AnimationPath::builtin("settingsWindow/button190"),
-		CButton::tooltip("Appointment", "Appoint or relieve this town's governor."), this->appoint);
+		CButton::tooltip("Appointment",
+			"Appoint or relieve this town's governor. Press Shift+J on the adventure map to toggle this town's jurisdiction."),
+		this->appoint);
 	assignment->setTextOverlay("Appointment", FONT_SMALL, Colors::YELLOW);
 	commission = std::make_shared<CButton>(Point(224, 391), AnimationPath::builtin("settingsWindow/button190"),
-		CButton::tooltip("Commission Project", "Review eligible town and owned holding projects."), [town] { showDevelopmentCommissions(town); });
+		CButton::tooltip("Commission Project",
+			"Review eligible town and owned holding projects. Spell research is commissioned at the Mage Guild workbench."),
+		[town] { governorProjectUI::showDevelopmentCommissions(town); });
 	commission->setTextOverlay("Commission Project", FONT_SMALL, Colors::YELLOW);
 	exit = std::make_shared<CButton>(Point(568, 402), AnimationPath::builtin("IOKAY.DEF"),
 		CButton::tooltip("Return", "Return to the town."), [this] { close(); }, EShortcut::GLOBAL_RETURN);
-	refresh();
+	refresh(false);
 }
 
-void CGovernorProjectWindow::refresh()
+void CGovernorProjectWindow::refresh(bool triggerRedraw)
 {
 	const auto * town = GAME->interface()->cb->getTown(townId);
 	if(!town)
 		return;
 	const bool owned = town->getOwner() == GAME->interface()->playerID;
-	const auto text = owned ? administrationText(*town) : "Town administration is unavailable.";
-	if(text != lastSummary)
+	const auto key = owned ? governorProjectUI::windowStateKey(*town) : std::string("unowned");
+	if(key != lastStateKey)
 	{
-		lastSummary = text;
-		summary->setText(text);
+		lastStateKey = key;
+		panelWidgets.clear();
+		{
+			OBJECT_CONSTRUCTION;
+			if(owned)
+				governorProjectUI::buildGovernorPanels(*town, panelWidgets);
+			else
+				panelWidgets.push_back(std::make_shared<CLabel>(320, 170, FONT_MEDIUM, ETextAlignment::CENTER,
+					Colors::WHITE, "Town administration is unavailable."));
+		}
+		if(triggerRedraw)
+			redraw();
 	}
 	recruit->block(!owned || !governorProjectUI::hasRecruitableDwellings(*town));
 	assignment->block(!owned || !GAME->interface()->makingTurn);
@@ -290,18 +184,18 @@ void CGovernorProjectWindow::refresh()
 void CGovernorProjectWindow::updateProject(ObjectInstanceID town)
 {
 	if(town == townId)
-		refresh();
+		refresh(true);
 }
 
 void CGovernorProjectWindow::show(Canvas & to)
 {
-	refresh();
+	refresh(false);
 	CWindowObject::show(to);
 }
 
 void CGovernorProjectWindow::showAll(Canvas & to)
 {
-	refresh();
+	refresh(false);
 	CWindowObject::showAll(to);
 }
 

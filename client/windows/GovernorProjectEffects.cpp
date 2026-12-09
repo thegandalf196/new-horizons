@@ -16,7 +16,7 @@ std::string growthEffect(const newHorizonsGovernors::ProjectQuote & quote, const
 	int growth = 0;
 	for(const auto & entry : quote.weeklyGrowthIncrease)
 		growth += entry.second;
-	return "+" + std::to_string(growth) + " base " + creatures + "/week";
+	return "+" + std::to_string(growth) + " " + creatures + " per week";
 }
 }
 

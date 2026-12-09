@@ -198,6 +198,12 @@ void inspectSpecialization(const CGTownInstance & town)
 	ENGINE->windows().createAndPushWindow<TownSpecializationWindow>(town, Rect(), false);
 }
 
+void openRenameDialog(const CGTownInstance & town)
+{
+	if(town.getOwner() == GAME->interface()->playerID)
+		ENGINE->windows().createAndPushWindow<TownRenameWindow>(town);
+}
+
 void showSpecializationPopup(const CGTownInstance & town, const Rect & anchor)
 {
 	ENGINE->windows().createAndPushWindow<TownSpecializationWindow>(town, anchor, true);

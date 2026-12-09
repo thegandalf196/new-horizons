@@ -65,45 +65,18 @@ struct PickerCardContent
 	std::string detail;
 	std::string rank;
 	std::string effect;
+	std::optional<InlineResourceRate> resourceRate;
+	ResourceSet cost;
+	int days = 0;
+	bool projectRow = false;
 	std::shared_ptr<IImage> icon;
 };
-
-std::shared_ptr<IImage> loadPickerIcon(const char * prefix, std::string_view slug)
-{
-	const auto path = ImagePath::builtin("GovernorProjectIcons/" + std::string(prefix) + std::string(slug) + ".png");
-	if(!CResourceHandler::get()->existsResource(path.addPrefix("DATA/")))
-		return {};
-
-	auto image = ENGINE->renderHandler().loadImage(path, EImageBlitMode::COLORKEY);
-	if(image && image->dimensions() != ICON_SIZE)
-		image->scaleTo(ICON_SIZE, EScalingAlgorithm::NEAREST);
-	return image;
-}
-
-std::shared_ptr<IImage> categoryIcon(const CategoryPresentation & category)
-{
-	if(auto icon = loadPickerIcon("category-", category.icon))
-		return icon;
-	return ENGINE->renderHandler().loadImage(AnimationPath::builtin("SECSKILL"),
-		3 + category.fallbackSkill * 3, 0, EImageBlitMode::COLORKEY);
-}
 
 class GovernorPickerCard final : public CIntObject
 {
 	std::vector<std::shared_ptr<CIntObject>> elements;
 	std::shared_ptr<GraphicalPrimitiveCanvas> selection;
 	std::function<void()> select, accept, showHelp;
-
-	void addRank(const Point & corner, const std::string & rank)
-	{
-		const auto font = ENGINE->renderHandler().loadFont(FONT_TINY);
-		const int width = static_cast<int>(font->getStringWidth(rank)) + 4;
-		const int height = static_cast<int>(font->getLineHeight()) + 2;
-		elements.push_back(std::make_shared<TransparentFilledRectangle>(
-			Rect(corner.x - width, corner.y - height, width, height), ColorRGBA(27, 15, 7, 235)));
-		elements.push_back(std::make_shared<CLabel>(corner.x - 2, corner.y - 1,
-			FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::YELLOW, rank));
-	}
 
 public:
 	GovernorPickerCard(Point size, const PickerCardContent & content, bool selected,
@@ -122,20 +95,36 @@ public:
 		if(content.icon)
 			elements.push_back(std::make_shared<CPicture>(content.icon, art));
 		if(!content.rank.empty())
-			addRank(art + ICON_SIZE - Point(1, 1), content.rank);
+			appendRankBadge(elements, art + ICON_SIZE - Point(1, 1), content.rank);
 
 		const int textX = art.x + ICON_SIZE.x + 7;
-		const int labelWidth = size.x - textX - 5;
-		const bool hasEffect = !content.effect.empty();
-		const int textY = hasEffect ? (content.detail.empty() ? 17 : 11) : size.y / 2;
-		elements.push_back(std::make_shared<CLabel>(textX, textY, FONT_SMALL,
-			ETextAlignment::CENTERLEFT, Colors::YELLOW, content.title, labelWidth));
-		if(!content.detail.empty())
-			elements.push_back(std::make_shared<CLabel>(textX, textY + 15, FONT_TINY,
-				ETextAlignment::CENTERLEFT, Colors::WHITE, content.detail, labelWidth));
-		if(hasEffect)
-			elements.push_back(std::make_shared<CLabel>(textX, content.detail.empty() ? 35 : 42, FONT_SMALL,
-				ETextAlignment::CENTERLEFT, Colors::WHITE, content.effect, labelWidth));
+		const int rightX = size.x - 7;
+		const int labelWidth = rightX - textX;
+		if(!content.projectRow)
+		{
+			elements.push_back(std::make_shared<CLabel>(textX, size.y / 2, FONT_SMALL,
+				ETextAlignment::CENTERLEFT, Colors::YELLOW, content.title, labelWidth));
+		}
+		else
+		{
+			int titleMaxWidth = labelWidth;
+			if(!content.detail.empty())
+			{
+				const auto tinyFont = ENGINE->renderHandler().loadFont(FONT_TINY);
+				const int detailW = std::min(labelWidth / 2, static_cast<int>(tinyFont->getStringWidth(content.detail)));
+				elements.push_back(std::make_shared<CLabel>(rightX, 11, FONT_TINY,
+					ETextAlignment::CENTERRIGHT, Colors::WHITE, content.detail, detailW));
+				titleMaxWidth = std::max(1, labelWidth - detailW - 5);
+			}
+			elements.push_back(std::make_shared<CLabel>(textX, 11, FONT_SMALL,
+				ETextAlignment::CENTERLEFT, Colors::YELLOW, content.title, titleMaxWidth));
+			if(content.resourceRate)
+				appendInlineResourceRate(elements, Point(textX, 28), FONT_SMALL, rightX, *content.resourceRate);
+			else if(!content.effect.empty())
+				elements.push_back(std::make_shared<CLabel>(textX, 28, FONT_SMALL,
+					ETextAlignment::CENTERLEFT, Colors::WHITE, content.effect, labelWidth));
+			appendCostStrip(elements, textX, rightX, 44, content.cost, content.days);
+		}
 
 		selection = std::make_shared<GraphicalPrimitiveCanvas>(Rect(Point(), size));
 		selection->addRectangle(Point(), size, Colors::YELLOW);
@@ -314,7 +303,7 @@ void showProjectCategories(std::function<void(ProjectCategory)> select)
 {
 	std::vector<PickerCardContent> entries;
 	for(const auto & category : categories)
-		entries.push_back({category.name, {}, {}, {}, categoryIcon(category)});
+		entries.push_back({category.name, {}, {}, {}, std::nullopt, {}, 0, false, loadCategoryIcon(category.category)});
 	auto callback = [select = std::move(select)](size_t index) { select(categories[index].category); };
 	ENGINE->windows().createAndPushWindow<GovernorProjectPicker>("Governor Projects", true, "",
 		std::move(entries), std::move(callback), nullptr, nullptr);
@@ -324,22 +313,15 @@ void showProjectPicker(ProjectCategory category, std::vector<ProjectPickerEntry>
 	std::function<void(size_t)> select, std::function<void(size_t)> help, std::function<void()> back)
 {
 	const auto & group = categories[static_cast<size_t>(category)];
-	const auto listings = projectListings();
 	std::map<newHorizonsGovernors::ProjectType, std::shared_ptr<IImage>> icons;
 	std::vector<PickerCardContent> contents;
 	for(auto & entry : entries)
 	{
 		auto [icon, inserted] = icons.try_emplace(entry.type);
 		if(inserted)
-		{
-			const auto listing = std::ranges::find(listings, entry.type, &ProjectListing::type);
-			if(listing != listings.end())
-				icon->second = loadPickerIcon("project-", listing->icon);
-			if(!icon->second)
-				icon->second = categoryIcon(group);
-		}
+			icon->second = loadProjectIcon(entry.type);
 		contents.push_back({std::move(entry.title), std::move(entry.detail), std::move(entry.rank),
-			std::move(entry.effect), icon->second});
+			std::move(entry.effect), std::move(entry.resourceRate), entry.cost, entry.days, true, icon->second});
 	}
 	ENGINE->windows().createAndPushWindow<GovernorProjectPicker>(std::string(group.name) + " Projects",
 		false, group.empty, std::move(contents), std::move(select), std::move(help), std::move(back));

@@ -12,6 +12,7 @@ class Rect;
 namespace townDevelopmentUI
 {
 void inspectSpecialization(const CGTownInstance & town);
+void openRenameDialog(const CGTownInstance & town);
 void showSpecializationPopup(const CGTownInstance & town, const Rect & anchor);
 std::shared_ptr<CIntObject> createTitle(const CGTownInstance & town, const Rect & area);
 std::string governorExperienceText(const CGTownInstance & town, const CGHeroInstance & hero);

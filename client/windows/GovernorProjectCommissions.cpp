@@ -7,8 +7,13 @@
 #include "../../lib/mapObjects/GovernorProjectExpansion.h"
 #include "InfoWindows.h"
 #include "../CPlayerInterface.h"
+#include "../GameEngine.h"
 #include "../GameInstance.h"
+#include "../gui/WindowHandler.h"
+#include "../widgets/Buttons.h"
+#include "../widgets/CComponent.h"
 #include "../../lib/CCreatureHandler.h"
+#include "../../lib/ConditionalWait.h"
 #include "../../lib/battle/SiegeInfo.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/ResourceTypeHandler.h"
@@ -120,26 +125,31 @@ std::string projectRankBadge(ProjectType type, int level)
 	}
 }
 
-ProjectPickerEntry choicePickerEntry(const Choice & choice, const ProjectQuote & quote)
+ProjectPickerEntry choicePickerEntry(const CGTownInstance & town, const Choice & choice, const ProjectQuote & quote)
 {
 	ProjectState project;
 	project.type = choice.type;
 	project.spell = choice.spell;
+	const auto * targetObj = GAME->interface()->cb->getObj(choice.target, false);
+	const auto rate = workPerDawn(town, choice.type, choice.spell);
+	const int days = rate > 0 ? static_cast<int>((quote.requiredWork + rate - 1) / rate) : 0;
 	ProjectPickerEntry entry{choice.type, projectName(project), {}, projectRankBadge(choice.type, quote.targetLevel),
-		shortProjectEffect(choice.type, quote, GAME->interface()->cb->getObj(choice.target, false))};
+		shortProjectEffect(choice.type, quote, targetObj),
+		shortResourceRate(choice.type, quote, targetObj), quote.cost, days};
 	switch(choice.type)
 	{
 		case ProjectType::MINE:
 		case ProjectType::DWELLING:
 		case ProjectType::MINE_GUARDS:
 		case ProjectType::GUARD_PROGRAM:
-			if(const auto * object = GAME->interface()->cb->getObj(choice.target, false))
-				entry.detail = object->getObjectName().toString(&GAME->translator());
+			if(targetObj)
+				entry.detail = targetObj->getObjectName().toString(&GAME->translator());
 			break;
 		case ProjectType::SPELL_RESEARCH:
 		case ProjectType::SCRIPTORIUM:
 			entry.title = choice.spell.toSpell()->getNameTranslated();
-			entry.detail = targetDescription(choice.type, quote.targetLevel);
+			entry.effect = targetDescription(choice.type, quote.targetLevel);
+			entry.resourceRate.reset();
 			break;
 		case ProjectType::SALT_THE_EARTH:
 		case ProjectType::LAND_RECLAMATION:
@@ -276,7 +286,7 @@ void showChoices(const CGTownInstance & town, ProjectCategory category, std::fun
 		if(const auto quote = projectQuote(town, choice.type, choice.target, choice.spell, choice.targetTiles, choice.focus))
 		{
 			legal->push_back(choice);
-			entries.push_back(choicePickerEntry(choice, *quote));
+			entries.push_back(choicePickerEntry(town, choice, *quote));
 		}
 
 	auto select = [townId, legal](size_t index)
@@ -386,6 +396,42 @@ std::string projectEffect(const CGTownInstance & town, const ProjectState & proj
 	return effectText(town, {project.type, project.target, project.spell, project.targetTiles, project.focus}, quote);
 }
 
+namespace
+{
+class CommissionConfirmWindow final : public CInfoWindow
+{
+	std::string fullDetails;
+public:
+	CommissionConfirmWindow(const std::string & summary, PlayerColor player,
+		const TCompsInfo & comps, const TButtonsInfo & btns, std::string fullDetails)
+		: CInfoWindow(summary, player, comps, btns), fullDetails(std::move(fullDetails))
+	{
+		addUsedEvents(SHOW_POPUP);
+	}
+	void showPopupWindow(const Point &) override
+	{
+		CRClickPopup::createAndPush(fullDetails);
+	}
+};
+
+std::string confirmSummaryText(const CGTownInstance & town, const Choice & choice, const ProjectQuote & quote)
+{
+	const auto rate = workPerDawn(town, choice.type, choice.spell);
+	const auto dawns = rate > 0 ? (quote.requiredWork + rate - 1) / rate : 0;
+	std::string text = choiceName(choice) + "\n" + targetDescription(choice.type, quote.targetLevel, quote.nextCapacity);
+	if(quote.focusChoices.size() > 1)
+		text += "\nFocus: " + projectFocusText(choice.focus);
+	const auto effect = effectText(town, choice, quote);
+	if(!effect.empty())
+		text += "\n\n" + effect;
+	text += "\n\n" + (rate > 0
+		? "Estimated time: " + std::to_string(dawns) + (dawns == 1 ? " day" : " days")
+		: std::string("No governor work rate available."));
+	text += "\nRight-click for full work-rate details.";
+	return text;
+}
+}
+
 void confirmQuotedProject(ObjectInstanceID townId, const ProjectState & project)
 {
 	const auto callback = GAME->interface()->cb;
@@ -404,13 +450,24 @@ void confirmQuotedProject(ObjectInstanceID townId, const ProjectState & project)
 		GAME->interface()->showInfoDialog("The kingdom cannot afford this commission.\n\n" + costText(quote->cost));
 		return;
 	}
-	GAME->interface()->showYesNoDialog(quoteText(*town, choice, *quote) + "\n\nCommission this project?",
-		[callback, townId, choice]
-		{
-			const auto * currentTown = callback->getTown(townId);
-			if(currentTown && currentTown->getOwner() == GAME->interface()->playerID && GAME->interface()->makingTurn)
-				callback->commissionGovernorProject(townId, choice.type, choice.target, choice.spell, choice.targetTiles, choice.focus);
-		}, nullptr);
+	CInfoWindow::TCompsInfo comps;
+	for(ResourceSet::nziterator res(quote->cost); res.valid(); res++)
+		comps.push_back(std::make_shared<CComponent>(ComponentType::RESOURCE, res->resType, res->resVal, CComponent::small));
+
+	CInfoWindow::TButtonsInfo buttons;
+	buttons.emplace_back(AnimationPath::builtin("IOKAY.DEF"), [callback, townId, choice]
+	{
+		const auto * currentTown = callback->getTown(townId);
+		if(currentTown && currentTown->getOwner() == GAME->interface()->playerID && GAME->interface()->makingTurn)
+			callback->commissionGovernorProject(townId, choice.type, choice.target, choice.spell, choice.targetTiles, choice.focus);
+	});
+	buttons.emplace_back(AnimationPath::builtin("ICANCEL.DEF"), nullptr);
+
+	GAME->interface()->waitWhileDialog();
+	GAME->interface()->showingDialog->setBusy();
+	ENGINE->windows().pushWindow(std::make_shared<CommissionConfirmWindow>(
+		confirmSummaryText(*town, choice, *quote), GAME->interface()->playerID,
+		comps, buttons, quoteText(*town, choice, *quote)));
 }
 
 void confirmProject(ObjectInstanceID townId, const ProjectState & project)

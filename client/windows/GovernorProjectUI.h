@@ -21,6 +21,7 @@ std::string romanStep(int level);
 std::string workText(int64_t work);
 std::string rateText(const CGTownInstance & town, newHorizonsGovernors::ProjectType type, SpellID spell);
 std::string targetDescription(newHorizonsGovernors::ProjectType type, int level, int guardQuota = 0);
+std::string projectRankBadge(newHorizonsGovernors::ProjectType type, int level);
 std::string projectTitle(const newHorizonsGovernors::ProjectState & project);
 std::string projectEffect(const CGTownInstance & town, const newHorizonsGovernors::ProjectState & project,
 	const newHorizonsGovernors::ProjectQuote & quote);
@@ -47,15 +48,14 @@ class CGovernorProjectWindow final : public CWindowObject
 {
 	ObjectInstanceID townId;
 	std::shared_ptr<CLabel> title;
-	std::shared_ptr<CTextBox> summary;
-	std::shared_ptr<CIntObject> help;
+	std::vector<std::shared_ptr<CIntObject>> panelWidgets;
 	std::shared_ptr<CButton> assignment;
 	std::shared_ptr<CButton> exit;
 	std::shared_ptr<CButton> commission;
 	std::shared_ptr<CButton> recruit;
-	std::string lastSummary;
+	std::string lastStateKey;
 	std::function<void()> appoint;
-	void refresh();
+	void refresh(bool triggerRedraw);
 public:
 	CGovernorProjectWindow(ObjectInstanceID town, std::function<void()> appoint);
 	void updateProject(ObjectInstanceID town);

@@ -19,8 +19,7 @@ constexpr uint32_t TIDE_ORB_PULSE_MS = 1400;
 constexpr int TIDE_ORB_FIELD_CENTRE_X = 400;
 constexpr int TIDE_ORB_TOP = 8;
 constexpr int TIDE_ORB_COMPACT_SIZE = 32;
-constexpr int TIDE_ORB_RING_POINTS = 36;
-constexpr int TIDE_ORB_SPARKLES = 6;
+constexpr std::array<std::pair<int, int>, 3> TIDE_ORB_GLOW_LAYERS{{{5, 14}, {3, 22}, {1, 32}}};
 }
 
 BattleTideOrb::BattleTideOrb(BattleInterface & owner)
@@ -113,26 +112,18 @@ void BattleTideOrb::drawHoverGlow(Canvas & canvas, Tide tide) const
 	const auto area = localRect();
 	const auto centre = area.center();
 	const double pulse = 0.5 + 0.5 * std::sin(2.0 * std::numbers::pi * hoverMs / TIDE_ORB_PULSE_MS);
-	const double radius = area.w / 2.0 + 2.0;
+	const int baseRadius = area.w / 2;
 	auto glow = elementalTidePresentation::style(tide).color;
-	glow.a = static_cast<uint8_t>(60 + 120 * pulse);
-	for(int index = 0; index < TIDE_ORB_RING_POINTS; ++index)
+	for(const auto & [expand, baseAlpha] : TIDE_ORB_GLOW_LAYERS)
 	{
-		const double angle = 2.0 * std::numbers::pi * index / TIDE_ORB_RING_POINTS;
-		const Point at(centre.x + static_cast<int>(std::lround(radius * std::cos(angle))),
-			centre.y + static_cast<int>(std::lround(radius * std::sin(angle))));
-		canvas.drawColorBlended(Rect(at - Point(1, 1), Point(2, 2)), glow);
-	}
-	// A slow swirl: sparkles circle the orb.
-	const double swirl = 0.9 * hoverMs / 1000.0;
-	const ColorRGBA sparkle(255, 255, 240, static_cast<uint8_t>(140 + 100 * pulse));
-	for(int index = 0; index < TIDE_ORB_SPARKLES; ++index)
-	{
-		const double angle = swirl + 2.0 * std::numbers::pi * index / TIDE_ORB_SPARKLES;
-		const double orbit = radius - 3.0 + 2.0 * std::sin(swirl * 2.0 + index);
-		const Point at(centre.x + static_cast<int>(std::lround(orbit * std::cos(angle))),
-			centre.y + static_cast<int>(std::lround(orbit * std::sin(angle))));
-		canvas.drawColorBlended(Rect(at - Point(1, 1), Point(3, 3)), sparkle);
+		const int r = baseRadius + expand;
+		glow.a = static_cast<uint8_t>(baseAlpha * (0.65 + 0.55 * pulse));
+		for(int dy = -r; dy <= r; ++dy)
+		{
+			const int half = static_cast<int>(std::sqrt(std::max(0, r * r - dy * dy)));
+			if(half > 0)
+				canvas.drawColorBlended(Rect(centre.x - half, centre.y + dy, half * 2 + 1, 1), glow);
+		}
 	}
 }
 
@@ -147,7 +138,7 @@ void BattleTideOrb::render(Canvas & canvas)
 	if(hovered)
 	{
 		const double pulse = 0.5 + 0.5 * std::sin(2.0 * std::numbers::pi * hoverMs / TIDE_ORB_PULSE_MS);
-		alpha = static_cast<uint8_t>(alpha * (0.8 + 0.2 * pulse));
+		alpha = static_cast<uint8_t>(alpha * (0.92 + 0.08 * pulse));
 		drawHoverGlow(canvas, *shown);
 	}
 	drawOrb(canvas, *shown, alpha);

@@ -369,9 +369,13 @@ set(vcmiclientcommon_SRCS
 	windows/GovernorResearchUI.cpp
 	windows/GovernorResearchUI.h
 	windows/GovernorProjectUI.cpp
+	windows/GovernorProjectPanels.cpp
+	windows/GovernorProjectPanels.h
 	windows/GovernorProjectCommissions.cpp
 	windows/GovernorProjectPicker.cpp
 	windows/GovernorProjectPicker.h
+	windows/GovernorProjectWidgets.cpp
+	windows/GovernorProjectWidgets.h
 	windows/GovernorProjectCatalog.cpp
 	windows/GovernorProjectEffects.cpp
 	windows/GovernorProjectEffects.h
