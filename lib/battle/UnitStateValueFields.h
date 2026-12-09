@@ -98,6 +98,7 @@ private:
 			unit.redemptionShield,
 			unit.arcaneWard,
 			unit.tentRiders,
+			unit.cartIgnition,
 			unit.completedActionThisRound,
 			unit.guardianSpiritHitPoints,
 			unit.guardianSpiritRoundsRemaining,
@@ -138,11 +139,13 @@ private:
 		|| std::is_same_v<Value, ConfusionState> || std::is_same_v<Value, DreadCavalryState>
 		|| std::is_same_v<Value, ForestAmbushState> || std::is_same_v<Value, SylvanAmbushState>
 		|| std::is_same_v<Value, RedemptionShieldState> || std::is_same_v<Value, ArcaneWardShieldState>
-		|| std::is_same_v<Value, TentRiderState>;
+		|| std::is_same_v<Value, TentRiderState> || std::is_same_v<Value, CartIgnitionState>;
 	// All rider fields are scalar values. Future owning/reference members require
 	// a fresh codec review instead of silently extending native snapshot capture.
 	static_assert(std::is_trivially_copyable_v<TentRiderState>
 		&& std::is_nothrow_swappable_v<TentRiderState>);
+	static_assert(std::is_trivially_copyable_v<CartIgnitionState>
+		&& std::is_nothrow_swappable_v<CartIgnitionState>);
 
 	template<typename Value> static Value ownedValue(const Value & value)
 	{
@@ -155,6 +158,11 @@ private:
 		return value;
 	}
 	static TentRiderState ownedValue(const TentRiderState & value)
+	{
+		value.validate();
+		return value;
+	}
+	static CartIgnitionState ownedValue(const CartIgnitionState & value)
 	{
 		value.validate();
 		return value;
@@ -187,6 +195,10 @@ private:
 		value.validate();
 	}
 	static void validateRestore(const TentRiderState &, const TentRiderState & value)
+	{
+		value.validate();
+	}
+	static void validateRestore(const CartIgnitionState &, const CartIgnitionState & value)
 	{
 		value.validate();
 	}

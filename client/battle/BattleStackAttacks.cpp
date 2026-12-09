@@ -8,6 +8,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsDungeonCreatureSpecialties.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/spells/CSpell.h"
 
 bool BattleStacksController::shouldAttackFacingRight(const CStack * attacker, const CStack * defender)
@@ -90,12 +91,14 @@ void BattleStacksController::stackAttacking( const StackAttackInfo & info )
 
 	const bool mutatedBroodReach = longWeaponMelee
 		&& newHorizonsDungeonCreatures::mutatedBrood(*owner.getBattle(), *attacker);
-	owner.addToAnimationStage(EAnimationEvents::ATTACK, [this, attacker, tile, defender, info, mutatedBroodReach]()
+	const bool obeliskGaze = info.indirectAttack
+		&& newHorizonsCartEffects::obeliskRangedGaze(*owner.getBattle(), attacker);
+	owner.addToAnimationStage(EAnimationEvents::ATTACK, [this, attacker, tile, defender, info, mutatedBroodReach, obeliskGaze]()
 	{
 		if (info.indirectAttack || mutatedBroodReach)
 		{
 			addNewAnim(new ShootingAnimation(owner, attacker, tile, defender, info.focusMagicRanged,
-				info.focusMagicConverted, mutatedBroodReach));
+				info.focusMagicConverted, mutatedBroodReach, obeliskGaze));
 		}
 		else
 		{

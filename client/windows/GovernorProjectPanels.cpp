@@ -251,6 +251,39 @@ void buildGovernorPanel(const CGTownInstance & town, std::vector<std::shared_ptr
 	}));
 }
 
+void buildProjectWorkProgress(const CGTownInstance & town, const ProjectState & project,
+	std::vector<std::shared_ptr<CIntObject>> & widgets)
+{
+	const auto * hero = newHorizonsEstates::townSteward(town);
+	const bool paused = !hero || !canWorkOnProject(town)
+		|| mineGuardProjectPaused(town, project) || !canAdvanceProject(town, project);
+	const auto rate = workPerDawn(town, project.type, project.spell);
+	const int64_t doneWhole = project.completedWork / WORK_SCALE;
+	const int64_t reqWhole = project.requiredWork / WORK_SCALE;
+
+	widgets.push_back(std::make_shared<CLabel>(330, 152, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, "Project Work"));
+	widgets.push_back(std::make_shared<CLabel>(608, 152, FONT_SMALL, ETextAlignment::TOPRIGHT, Colors::WHITE,
+		std::to_string(doneWhole) + " / " + std::to_string(reqWhole)));
+	auto bar = std::make_shared<HeroExperienceBar>(Point(330, 172), Point(278, 12),
+		paused ? HeroExperienceBar::BarTone::GREY : HeroExperienceBar::BarTone::AMBER);
+	bar->setProgress(static_cast<double>(project.completedWork) / static_cast<double>(std::max<int64_t>(1, project.requiredWork)));
+	widgets.push_back(std::move(bar));
+
+	const std::string leftNote = !paused
+		? "+" + std::to_string(rate / WORK_SCALE) + " per day"
+		: (!hero ? "Paused: no governor"
+			: !canWorkOnProject(town) ? "Paused: governor away"
+			: mineGuardProjectPaused(town, project) ? "Paused: mine full"
+			: "Paused: target ineligible");
+	widgets.push_back(std::make_shared<CLabel>(330, 191, FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, leftNote));
+	if(!paused && rate > 0)
+	{
+		const int64_t daysLeft = (std::max<int64_t>(0, project.requiredWork - project.completedWork) + rate - 1) / rate;
+		widgets.push_back(std::make_shared<CLabel>(608, 191, FONT_TINY, ETextAlignment::TOPRIGHT, Colors::WHITE,
+			daysText(daysLeft) + " left"));
+	}
+}
+
 void buildProjectPanel(const CGTownInstance & town, std::vector<std::shared_ptr<CIntObject>> & widgets)
 {
 	const Rect panel(24, 140, 592, 80);
@@ -275,7 +308,6 @@ void buildProjectPanel(const CGTownInstance & town, std::vector<std::shared_ptr<
 	if(auto icon = loadProjectIcon(project.type))
 		widgets.push_back(std::make_shared<CPicture>(icon, art));
 	appendRankBadge(widgets, art + GOVERNOR_ICON_SIZE - Point(1, 1), projectRankBadge(project.type, project.targetLevel));
-
 	widgets.push_back(std::make_shared<CLabel>(90, 166, FONT_SMALL, ETextAlignment::CENTERLEFT,
 		Colors::YELLOW, projectTitle(project), 232));
 
@@ -295,41 +327,7 @@ void buildProjectPanel(const CGTownInstance & town, std::vector<std::shared_ptr<
 			Colors::WHITE, mineGuardEffect(project.target, guardProgramCapacity(town, project.target)), 232));
 	}
 
-	const auto * hero = newHorizonsEstates::townSteward(town);
-	const bool paused = !hero || !canWorkOnProject(town)
-		|| mineGuardProjectPaused(town, project) || !canAdvanceProject(town, project);
-	const auto rate = workPerDawn(town, project.type, project.spell);
-	const int64_t doneWhole = project.completedWork / WORK_SCALE;
-	const int64_t reqWhole = project.requiredWork / WORK_SCALE;
-
-	widgets.push_back(std::make_shared<CLabel>(330, 152, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, "Project Work"));
-	widgets.push_back(std::make_shared<CLabel>(608, 152, FONT_SMALL, ETextAlignment::TOPRIGHT, Colors::WHITE,
-		std::to_string(doneWhole) + " / " + std::to_string(reqWhole)));
-	auto bar = std::make_shared<HeroExperienceBar>(Point(330, 172), Point(278, 12),
-		paused ? HeroExperienceBar::BarTone::GREY : HeroExperienceBar::BarTone::AMBER);
-	bar->setProgress(static_cast<double>(project.completedWork) / static_cast<double>(std::max<int64_t>(1, project.requiredWork)));
-	widgets.push_back(std::move(bar));
-
-	std::string leftNote;
-	if(paused)
-	{
-		leftNote = !hero ? "Paused: no governor"
-			: !canWorkOnProject(town) ? "Paused: governor away"
-			: mineGuardProjectPaused(town, project) ? "Paused: mine full"
-			: "Paused: target ineligible";
-	}
-	else
-	{
-		leftNote = "+" + std::to_string(rate / WORK_SCALE) + " per day";
-	}
-	widgets.push_back(std::make_shared<CLabel>(330, 191, FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, leftNote));
-	if(!paused && rate > 0)
-	{
-		const int64_t daysLeft = (std::max<int64_t>(0, project.requiredWork - project.completedWork) + rate - 1) / rate;
-		widgets.push_back(std::make_shared<CLabel>(608, 191, FONT_TINY, ETextAlignment::TOPRIGHT, Colors::WHITE,
-			daysText(daysLeft) + " left"));
-	}
-
+	buildProjectWorkProgress(town, project, widgets);
 	widgets.push_back(std::make_shared<PopupRegion>(panel, [townId]
 	{
 		if(const auto * t = GAME->interface()->cb->getTown(townId))

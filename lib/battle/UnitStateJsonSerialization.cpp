@@ -141,6 +141,7 @@ void CUnitState::serializeJsonRecoveryState(JsonSerializeFormat & handler)
 	redemptionShield.serializeJson(handler);
 	arcaneWard.serializeJson(handler);
 	tentRiders.serializeJson(handler);
+	cartIgnition.serializeJson(handler);
 	handler.serializeBool("completedActionThisRound", completedActionThisRound);
 	handler.serializeInt("guardianSpiritHitPoints", guardianSpiritHitPoints, 0);
 	handler.serializeInt("guardianSpiritRoundsRemaining", guardianSpiritRoundsRemaining, 0);

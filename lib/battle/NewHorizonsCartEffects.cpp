@@ -43,7 +43,8 @@ std::string creatureKey(const battle::Unit & unit)
 }
 bool standingEffect(FactionID faction)
 {
-	return faction == FactionID::CASTLE || faction == FactionID::STRONGHOLD || faction == FactionID::CONFLUX;
+	return faction == FactionID::CASTLE || faction == FactionID::STRONGHOLD
+		|| faction == FactionID::CONFLUX || faction == FactionID::DUNGEON;
 }
 }
 const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battle::Unit * unit)
@@ -66,6 +67,8 @@ UnitPassives passives(const Profile & profile, const battle::Unit & unit)
 		result.attack = drumAttack(profile.siege, profile.round);
 	else if(profile.faction == FactionID::CONFLUX && prismElemental(unit))
 		result.vulnerabilitySuppressionBasisPoints = prismBasisPoints(profile.siege);
+	else if(profile.faction == FactionID::DUNGEON && obeliskShooter(unit))
+		result.obeliskRangedGaze = true;
 	return result;
 }
 UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target)
@@ -133,10 +136,37 @@ State battleStart(const CGHeroInstance * hero)
 		result.reliquaryBaseSpellPower = std::max(0, hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
 	return result;
 }
+bool quiverShooter(const battle::Unit & unit)
+{
+	const auto key = creatureKey(unit);
+	return key == "core:woodElf" || key == "core:grandElf";
+}
 bool capacitorShooter(const battle::Unit & unit)
 {
 	const auto key = creatureKey(unit);
 	return key == "core:mage" || key == "core:archMage";
+}
+bool hellforgeShooter(const battle::Unit & unit)
+{
+	const auto key = creatureKey(unit);
+	return key == "core:gog" || key == "core:magog";
+}
+bool obeliskShooter(const battle::Unit & unit)
+{
+	const auto key = creatureKey(unit);
+	return key == "core:medusa" || key == "core:medusaQueen";
+}
+bool venomShooter(const battle::Unit & unit)
+{
+	const auto key = creatureKey(unit);
+	return key == "core:lizardman" || key == "core:lizardWarrior";
+}
+bool obeliskRangedGaze(const CBattleInfoCallback & battle, const battle::Unit * unit)
+{
+	if(!unit || !obeliskShooter(*unit))
+		return false;
+	const auto * hero = commander(battle, unit);
+	return equipped(battle, hero, FactionID::DUNGEON);
 }
 bool prismElemental(const battle::Unit & unit)
 {
@@ -153,8 +183,9 @@ int64_t suppressVulnerability(int64_t base, int64_t amplified, int suppressionBa
 		return amplified;
 	return amplified - fraction(amplified - base, std::min(10000, suppressionBasisPoints));
 }
-int hellforgeBasisPoints(int value) { return linear(1000, 10, value, std::numeric_limits<int>::max()); }
-int obeliskBasisPoints(int value) { return linear(1500, 25, value, 10000); }
+int forceArrowChanceBasisPoints(int supply) { return linear(1000, 25, supply, 10000); }
+int hellforgeBasisPoints(int value) { return linear(1500, 15, value, std::numeric_limits<int>::max()); }
+int obeliskGazeChanceBasisPoints(int value) { return linear(2000, 20, value, 10000); }
 int venomBasisPoints(int value) { return linear(500, 5, value, std::numeric_limits<int>::max()); }
 int64_t fraction(int64_t amount, int basisPoints)
 {
@@ -168,9 +199,10 @@ int64_t fraction(int64_t amount, int basisPoints)
 int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
 	if(!attack.shooting || !attack.physicalDamage || attack.secondaryAttack
+		|| !attack.attacker || !quiverShooter(*attack.attacker)
 		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker))
 		return 0;
 	const auto * hero = commander(battle, attack.attacker);
-	return equipped(battle, hero, FactionID::DUNGEON) ? std::min(10000, obeliskBasisPoints(cartScaling(hero))) : 0;
+	return equipped(battle, hero, FactionID::RAMPART) ? FORCE_ARROW_DEFENSE_IGNORE_BASIS_POINTS : 0;
 }
 }

@@ -13,9 +13,12 @@ std::optional<uint32_t> cartEffectsAI::applyPrimary(HypotheticBattle & battle,
 		return std::nullopt;
 	if(hit.hellforge > 0)
 	{
-		auto damage = newHorizonsCartEffects::hellforgeDamage(battle, *target, hit.hellforge);
-		target->damageWithContext(damage, false, battle::DamageProvenance::MAGICAL_CREATURE,
-			{battle::DamageClass::MAGICAL, battle::DamageOrigin::CREATURE_ABILITY});
+		newHorizonsCartEffects::applyIgnition(*target, hit);
+		// Expected-value ignition burn (target may stay or move off the burning hex); PERIODIC never removes machine markers.
+		auto expected = newHorizonsCartEffects::hellforgeDamage(battle, *target, hit.hellforge) / 2;
+		if(expected > 0)
+			target->damageWithContext(expected, false, battle::DamageProvenance::MAGICAL_CREATURE,
+				{battle::DamageClass::MAGICAL, battle::DamageOrigin::PERIODIC});
 		if(!target->alive())
 			return hit.target;
 	}

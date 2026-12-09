@@ -17,6 +17,7 @@
 #include "../render/Colors.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/ElementalNexus.h"
 #include "../../lib/networkPacks/ElementalNexusPacks.h"

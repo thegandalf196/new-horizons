@@ -1539,8 +1539,7 @@ void CUnitState::beginBattleForm(const CreatureID creature, const int32_t rounds
 	battleFormRestorationPending = false;
 	battleFormInitiativeSnapshot = currentInitiative;
 	battleFormInitiativeSnapshotActive = true;
-	capacityHealthReferenceMax = 0;
-	capacityRegenerationRemainderTenths = 0;
+	capacityHealthReferenceMax = 0; capacityRegenerationRemainderTenths = 0; cartIgnition.clear();
 	if(!wasActive || previousForm != creature)
 	{
 		onBattleFormChanged();
@@ -1594,8 +1593,8 @@ void CUnitState::endBattleForm()
 	battleFormOriginalCount = 0;
 	battleFormOriginalCapacityHealthReferenceMax = 0;
 	battleFormOriginalCapacityRegenerationRemainderTenths = 0;
+	cartIgnition.clear();
 }
-
 void CUnitState::deferBattleFormRestoration()
 {
 	if(!hasBattleForm())

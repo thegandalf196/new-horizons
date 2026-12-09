@@ -16,6 +16,7 @@
 #include "BattleConstants.h"
 #include "HeroPositiveProcPresentation.h"
 #include "ForceLancePresentation.h"
+#include "BattleCartEffectsPresentation.h"
 #include <optional>
 
 class BattleAction;
@@ -59,6 +60,7 @@ class BattleEffectsController
 {
 	BattleInterface & owner;
 	ForceLancePresentation forceLance;
+	battleCartEffectsPresentation::BurningHexPresentation burningHexes;
 
 	/// list of current effects that are being displayed on screen (spells & creature abilities)
 	std::vector<BattleEffect> battleEffects;

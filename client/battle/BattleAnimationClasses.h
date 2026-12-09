@@ -235,6 +235,7 @@ protected:
 	bool projectileEmitted;
 	bool presentationAborted = false;
 	bool projectileImpactEmitted = false;
+	bool skipProjectile = false;
 	void setAnimationGroup();
 	virtual void initializeProjectile();
 	virtual void playProjectileImpact() {}
@@ -260,6 +261,7 @@ class ShootingAnimation : public RangedAttackAnimation
 	const bool focusMagicRanged;
 	const bool focusMagicConverted;
 	const bool mutatedBroodReach;
+	const bool obeliskGaze;
 	ECreatureAnimType getUpwardsGroup() const override;
 	ECreatureAnimType getForwardGroup() const override;
 	ECreatureAnimType getDownwardsGroup() const override;
@@ -271,7 +273,7 @@ class ShootingAnimation : public RangedAttackAnimation
 
 public:
 	ShootingAnimation(BattleInterface & owner, const CStack * attacker, BattleHex dest, const CStack * defender,
-		bool focusMagicRanged = false, bool focusMagicConverted = false, bool mutatedBroodReach = false);
+		bool focusMagicRanged = false, bool focusMagicConverted = false, bool mutatedBroodReach = false, bool obeliskGaze = false);
 	bool init() override;
 
 };

@@ -444,6 +444,8 @@ set(lib_MAIN_SRCS
 	battle/CartReliquary.cpp
 	battle/NewHorizonsCartPrimaryEffects.cpp
 	battle/NewHorizonsCartEffects.cpp
+	battle/CartIgnition.cpp
+	battle/ForceArrowPush.cpp
 	battle/TentRiderState.cpp
 	battle/NewHorizonsTentRiders.cpp
 	battle/NewHorizonsSupportEquipment.cpp
@@ -1679,6 +1681,8 @@ set(lib_MAIN_HEADERS
 	battle/CartReliquary.h
 	battle/CartEffectState.h
 	battle/NewHorizonsCartEffects.h
+	battle/CartIgnition.h
+	battle/ForceArrowPush.h
 	battle/TentRiderState.h
 	battle/NewHorizonsTentRiders.h
 	battle/NewHorizonsSupportEquipment.h

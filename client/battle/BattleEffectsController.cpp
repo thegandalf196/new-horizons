@@ -268,11 +268,13 @@ void BattleEffectsController::startAction(const BattleAction & action)
 void BattleEffectsController::tick(uint32_t elapsed)
 {
 	forceLance.tick(elapsed);
+	burningHexes.tick(elapsed);
 }
 
 void BattleEffectsController::collectRenderableObjects(BattleRenderer & renderer)
 {
 	forceLance.collect(owner, renderer);
+	burningHexes.collect(owner, renderer);
 	for (auto & elem : battleEffects)
 	{
 		renderer.insert( EBattleFieldLayer::EFFECTS, elem.tile, [&elem](BattleRenderer::RendererRef canvas)

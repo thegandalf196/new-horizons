@@ -2,13 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1202**,
-`NEW_HORIZONS_ELEMENTAL_TIDES`, and adds no field. Heroes captured from the
-installed perk rules carry `elementalAttunementPolicy` version 2 (Elemental
-Tides) and its perk roster; saves before 1202 keep version 1, the spell-cast
-Attunement and its perks. Tide bonuses, the Water slow and Swell use existing
-bonus types and temporary hit points. An older writer refuses a version 2
-capture before writing the world, and an older reader rejects one.
+The current writer uses format **1203**,
+`NEW_HORIZONS_ON_HIT_CART_EFFECTS`, adding per-unit `CartIgnitionState` for
+Inferno's Hellforge burning-hex effect (hex, damage, source, armed). Older
+stack descriptors and unit updates reject active ignition state and clear it
+on load. Format **1202**, `NEW_HORIZONS_ELEMENTAL_TIDES`, adds no field:
+heroes captured from the installed perk rules carry `elementalAttunementPolicy`
+version 2 (Elemental Tides) and its perk roster; saves before 1202 keep version
+1, the spell-cast Attunement and its perks. Tide bonuses, the Water slow and
+Swell use existing bonus types and temporary hit points. An older writer refuses
+a version 2 capture before writing the world, and an older reader rejects one.
 
 Format **1201**,
 `NEW_HORIZONS_TENT_ACTIONS`. A stack's Tent state (`TentRiderState`) is now the

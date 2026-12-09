@@ -31,30 +31,13 @@ void applyPrimary(CGameHandler & game, const CBattleInfoCallback & battle, const
 {
 	const auto * target = battle.battleGetUnitByID(prepared.target);
 	if(!target || !target->alive() || target->isGhost()) return;
-	if(prepared.hellforge > 0)
-	{
-		auto state = target->acquireState();
-		BattleStackAttacked hit;
-		hit.attackerID = prepared.source;
-		hit.stackAttacked = prepared.target;
-		hit.flags = BattleStackAttacked::SPELL_EFFECT;
-		hit.damageAmount = hellforgeDamage(battle, *target, prepared.hellforge);
-		const battle::DamageContext context{battle::DamageClass::MAGICAL, battle::DamageOrigin::CREATURE_ABILITY};
-		CStack::prepareAttacked(hit, game.getRandomGenerator(), state, false, false,
-			battle::DamageProvenance::MAGICAL_CREATURE, nullptr, &context);
-		StacksInjured injury;
-		injury.battleID = battle.getBattle()->getBattleID();
-		injury.stacks.push_back(std::move(hit));
-		game.sendAndApply(injury);
-	}
-	target = battle.battleGetUnitByID(prepared.target);
-	if(!target) return;
 	auto state = target->acquireState();
 	const auto * source = battle.battleGetUnitByID(prepared.source);
-	// One update carries both lasting results: Venom's Poison and the Capacitor's shred.
+	// One update carries all lasting primary-hit Cart results: Ignition, Venom Poison and Capacitor shred.
+	const bool ignited = applyIgnition(*state, prepared);
 	const bool poisoned = applyPoison(*state, prepared, source ? battle.battleGetOwner(source) : PlayerColor::CANNOT_DETERMINE);
 	const bool shredded = applyCapacitor(*state, prepared);
-	if(!poisoned && !shredded)
+	if(!ignited && !poisoned && !shredded)
 		return;
 	BattleUnitsChanged changed;
 	changed.battleID = battle.getBattle()->getBattleID();

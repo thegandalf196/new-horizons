@@ -23,6 +23,7 @@
 #include "BattleActivationEffects.h"
 #include "BattleElementalTides.h"
 #include "BattleTentRiders.h"
+#include "BattleCartIgnition.h"
 #include "BattleRoundHealing.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
 #include "../../lib/spells/IncomingMagicalDamage.h"
@@ -415,8 +416,7 @@ bool BattleFlowProcessor::tryStartPreCombatOrder(const CBattleInfoCallback & bat
 
 void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, bool isFirstRound)
 {
-	if(!isFirstRound)
-		newHorizonsEquipment::expireTentOutgoingAtRoundEnd(*gameHandler, battle);
+	if(!isFirstRound) { newHorizonsEquipment::expireTentOutgoingAtRoundEnd(*gameHandler, battle); newHorizonsCartEffects::expireIgnitionAtRoundEnd(*gameHandler, battle); }
 	// Swift Gate resolves while the current round still exists. Ordinary Gates
 	// resolve only after BattleNextRound advances the authoritative round.
 	resolveDemonicGates(battle, true);
@@ -1535,6 +1535,7 @@ void BattleFlowProcessor::onAutomaticUnitActionCompleted(const BattleID & battle
 	if(!stack)
 		return;
 	newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, *battle, *stack, false);
+	newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, *battle, *stack, false);
 	// Frozen's normal-slot no-op already has an explicit tick-before-thaw
 	// consumer. A real attack that freezes its actor is still a completion.
 	if(action.actionType == EActionType::NO_ACTION
@@ -1694,14 +1695,11 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 		if(!unit || ba.actionType == EActionType::WAIT)
 			return false;
 		newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, battle, *unit, false);
+		newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, battle, *unit, false);
 		captureRapidResponse(unit);
 		completeSeize(unit);
 		completeDiscipline(unit);
-		if(quartermasterActiveSide(battle, unit->unitId()))
-		{
-			clearQuartermasterActivation(gameHandler, battle, unit->unitId());
-			return false;
-		}
+		if(quartermasterActiveSide(battle, unit->unitId())) { clearQuartermasterActivation(gameHandler, battle, unit->unitId()); return false; }
 		return false; // Ready Reserves, the only grant of a reduced extra activation, is retired.
 	};
 	if (ba.actionType == EActionType::END_TACTIC_PHASE)

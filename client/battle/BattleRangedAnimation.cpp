@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleAnimationClasses.h"
+#include "BattleCartEffectsPresentation.h"
 #include "BattleInterface.h"
 #include "BattleProjectileController.h"
 #include "BattleStacksController.h"
@@ -13,8 +14,14 @@
 
 namespace
 {
-ECreatureAnimType shootingGroup(const CBattleInfoCallback & callback, const CStack & stack, const CreatureAnimation & animation, ECreatureAnimType requested, bool focusConverted)
+ECreatureAnimType shootingGroup(const CBattleInfoCallback & callback, const CStack & stack, const CreatureAnimation & animation, ECreatureAnimType requested, bool focusConverted, bool obeliskGaze)
 {
+	if(obeliskGaze)
+	{
+		const auto attack = requested == ECreatureAnimType::SHOOT_UP ? ECreatureAnimType::ATTACK_UP
+			: requested == ECreatureAnimType::SHOOT_DOWN ? ECreatureAnimType::ATTACK_DOWN : ECreatureAnimType::ATTACK_FRONT;
+		return animation.framesInGroup(attack) != 0 ? attack : ECreatureAnimType::ATTACK_FRONT;
+	}
 	const auto stormGroup = stormHeraldRangedPresentation::shootingGroup(callback, stack, animation, requested);
 	if(stormGroup != requested)
 		return stormGroup;
@@ -38,7 +45,8 @@ RangedAttackAnimation::RangedAttackAnimation(BattleInterface & owner_, const CSt
 bool RangedAttackAnimation::init()
 {
 	setAnimationGroup();
-	initializeProjectile();
+	if(!skipProjectile)
+		initializeProjectile();
 
 	return AttackAnimation::init();
 }
@@ -95,6 +103,14 @@ void RangedAttackAnimation::initializeProjectile()
 void RangedAttackAnimation::emitProjectile()
 {
 	logAnim->debug("Ranged attack projectile emitted");
+	if(skipProjectile)
+	{
+		battleCartEffectsPresentation::gazeStrike(owner, dest);
+		projectileEmitted = true;
+		projectileImpactEmitted = true;
+		owner.executeAnimationStage(EAnimationEvents::HIT);
+		return;
+	}
 	owner.projectilesController->emitStackProjectile(attackingStack);
 	projectileEmitted = true;
 }
@@ -152,12 +168,17 @@ RangedAttackAnimation::~RangedAttackAnimation()
 }
 
 ShootingAnimation::ShootingAnimation(BattleInterface & owner, const CStack * attacker, BattleHex _dest, const CStack * _attacked,
-	bool focusRanged, bool focusConverted, bool broodReach)
+	bool focusRanged, bool focusConverted, bool broodReach, bool gaze)
 	: RangedAttackAnimation(owner, attacker, _dest, _attacked),
-	  focusMagicRanged(focusRanged), focusMagicConverted(focusConverted), mutatedBroodReach(broodReach)
+	  focusMagicRanged(focusRanged), focusMagicConverted(focusConverted), mutatedBroodReach(broodReach), obeliskGaze(gaze)
 {
 	logAnim->debug("Created ShootingAnimation for %s", stack->getName());
-	if(stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attacker))
+	if(obeliskGaze)
+	{
+		skipProjectile = true;
+		setSound(getCreature()->sounds.attack);
+	}
+	else if(stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attacker))
 		setSound(CreatureID(CreatureID::decode("core:stormElemental")).toCreature()->sounds.shoot);
 	else if(focusMagicRanged && !stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attacker))
 		setSound(AudioPath::builtin("ZELTSHOT.wav"));
@@ -245,17 +266,17 @@ uint32_t ShootingAnimation::getAttackClimaxFrame() const
 ECreatureAnimType ShootingAnimation::getUpwardsGroup() const
 {
 	return shootingGroup(*owner.getBattle(), *attackingStack,
-		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_UP, focusMagicConverted);
+		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_UP, focusMagicConverted, obeliskGaze);
 }
 
 ECreatureAnimType ShootingAnimation::getForwardGroup() const
 {
 	return shootingGroup(*owner.getBattle(), *attackingStack,
-		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_FRONT, focusMagicConverted);
+		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_FRONT, focusMagicConverted, obeliskGaze);
 }
 
 ECreatureAnimType ShootingAnimation::getDownwardsGroup() const
 {
 	return shootingGroup(*owner.getBattle(), *attackingStack,
-		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_DOWN, focusMagicConverted);
+		*stackAnimation(attackingStack), ECreatureAnimType::SHOOT_DOWN, focusMagicConverted, obeliskGaze);
 }

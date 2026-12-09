@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "CBattleInfoCallback.h"
 #include "NewHorizonsRangefinder.h"
+#include "NewHorizonsCartEffects.h"
 #include "Unit.h"
 #include "BattleHexArray.h"
 #include "../bonuses/IBonusBearer.h"
@@ -12,6 +13,9 @@ bool CBattleInfoCallback::battleHasDistancePenalty(const IBonusBearer * shooter,
 	RETURN_IF_NOT_BATTLE(false);
 	if(const auto penalty = newHorizonsRangefinder::distancePenalty(*shooter, shooterPosition, destHex, *this))
 		return *penalty;
+	if(const auto * unit = dynamic_cast<const battle::Unit *>(shooter);
+		unit && newHorizonsCartEffects::obeliskRangedGaze(*this, unit))
+		return false;
 
 	const std::string cachingStrNoDistancePenalty = "type_NO_DISTANCE_PENALTY";
 	static const auto selectorNoDistancePenalty = Selector::type()(BonusType::NO_DISTANCE_PENALTY);

@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "BattleHeroActionWindow.h"
+#include "BattleCartEffectsPresentation.h"
 #include "BattleInterface.h"
 #include "../Client.h"
 #include "../CServerHandler.h"
@@ -785,10 +786,9 @@ void BattleInterface::stackRemoved(uint32_t stackID)
 
 void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport)
 {
-	if (teleport)
-		stacksController->stackTeleported(stack, destHex, distance);
-	else
-		stacksController->stackMoved(stack, destHex, distance);
+	if(teleport && !hasQueuedStage(EAnimationEvents::BEFORE_HIT)) battleCartEffectsPresentation::stackPushed(*this, stack, destHex);
+	else if(teleport) stacksController->stackTeleported(stack, destHex, distance);
+	else stacksController->stackMoved(stack, destHex, distance);
 }
 
 void BattleInterface::stacksAreAttacked(std::vector<StackAttackedInfo> attackedInfos)

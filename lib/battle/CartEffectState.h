@@ -25,6 +25,8 @@ struct UnitPassives
 	int attack = 0;
 	/// Elemental Prism: share of a friendly Elemental's vulnerability bonus damage suppressed.
 	int vulnerabilitySuppressionBasisPoints = 0;
+	/// Umbral Obelisk: Medusa / Medusa Queen replaces its shot with a ranged gaze (no ammo).
+	bool obeliskRangedGaze = false;
 };
 struct State
 {

@@ -26,25 +26,30 @@ std::string cart(FactionID faction, int siege)
 	if(faction == FactionID::CASTLE)
 		return "While the Wagon stands, allied creatures gain +" + std::to_string(wagonSpeed(siege)) + " Speed and the same Initiative, counted once.";
 	if(faction == FactionID::RAMPART)
-		return "While the Quiver stands, allied shooters have unlimited ammunition.";
+		return "While the Quiver stands, Wood Elves and Grand Elves gain Force Arrow: ranged attacks ignore 50% of Creature Defense, and after the full volley have a "
+			+ formatBasisPoints(forceArrowChanceBasisPoints(siege))
+			+ " chance to push the surviving target up to 3 hexes away and stun it through its next normal turn.";
 	if(faction == FactionID::TOWER)
 		return "While the Capacitor stands, each landed Mage or Arch Mage shot removes " + formatBasisPoints(capacitorShredBasisPoints(siege))
 			+ " Magical Damage Reduction from its target until combat ends, down to zero.";
 	if(faction == FactionID::INFERNO)
-		return "Each chosen creature attack's first direct primary hit adds " + formatBasisPoints(hellforgeBasisPoints(siege)) + " of actual HP lost as Fire damage.";
+		return "While the Hellforge stands, Gog and Magog shots ignite the primary target's hex. If that stack ends its next turn on the burning hex, it takes "
+			+ formatBasisPoints(hellforgeBasisPoints(siege)) + " of the HP removed by the shot as Fire damage.";
 	if(faction == FactionID::NECROPOLIS)
 		return "While the Reliquary stands, each enemy creature killed adds a soul. The hero gains Spell Power equal to "
 			+ formatBasisPoints(10000 + int64_t{std::max(0, siege)} * 10000 / 60) + " of the souls, up to "
 			+ formatBasisPoints(5000 + int64_t{std::max(0, siege)} * 10000 / 120)
 			+ " of battle-start Spell Power. The bonus is lost when the Reliquary is destroyed.";
 	if(faction == FactionID::DUNGEON)
-		return "Eligible ranged attacks pierce " + formatBasisPoints(obeliskBasisPoints(siege)) + " of positive remaining Creature Defense.";
+		return "While the Obelisk stands, Medusae and Medusa Queens replace their shot with a ranged gaze that uses no ammunition, ignores distance penalty, still takes obstacle penalty, and has a "
+			+ formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " chance to petrify.";
 	if(faction == FactionID::STRONGHOLD)
 		return "While the Drum stands, allied creatures gain Attack equal to "
 			+ formatBasisPoints(10000 + int64_t{std::max(0, siege)} * 100) + " of the round number, rounded down (round 5: +"
 			+ std::to_string(drumAttack(siege, 5)) + ").";
 	if(faction == FactionID::FORTRESS)
-		return "Each ordinary physical shot's first qualifying primary hit applies Poison worth " + formatBasisPoints(venomBasisPoints(siege)) + " of actual HP lost per tick, for two normal-turn ticks.";
+		return "While the Cauldron stands, Lizardman and Lizard Warrior ranged attacks Poison a susceptible target for two normal turns. Each tick deals "
+			+ formatBasisPoints(venomBasisPoints(siege)) + " of the HP removed by the shot.";
 	return "While the Prism stands, allied Elementals take " + formatBasisPoints(prismBasisPoints(siege))
 		+ " less of their spell vulnerability bonus and of the opposing Elemental family's bonus damage.";
 }

@@ -3,6 +3,7 @@
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleActionProcessor.h"
+#include "BattleCartIgnition.h"
 #include "BattleRangedFollowup.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
@@ -206,6 +207,11 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	if(destinationStack && sequenceKills > 0)
 		performRelentlessBarrage(battle, stack, destinationStack, destination, totalRangedAttacks, relentlessAssault, rainOfArrows);
 	if(!reacquire()) return true;
+	if(destinationStack && destinationStack->alive() && !destinationStack->isGhost())
+	{
+		newHorizonsCartEffects::resolveForceArrow(*gameHandler, *owner, battle, stack, destinationStack);
+		if(!reacquire()) return true;
+	}
 
 	removeBonuses(battle, stack, attackerBonusesToRemove);
 	removeBonuses(battle, destinationStack, defenderBonusesToRemove);

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/CartEffectState.h"
+#include "../../lib/battle/CartIgnition.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <limits>
 
@@ -22,8 +23,13 @@ TEST(NewHorizonsCartEffects, StandingEffectsMatchTheRevisedFormulas)
 	EXPECT_EQ(prismBasisPoints(std::numeric_limits<int>::max()), 8000);
 	EXPECT_EQ(capacitorShredBasisPoints(0), 500);
 	EXPECT_EQ(capacitorShredBasisPoints(60), 1100);
-	EXPECT_EQ(hellforgeBasisPoints(60), 1600);
-	EXPECT_EQ(obeliskBasisPoints(60), 3000);
+	EXPECT_EQ(forceArrowChanceBasisPoints(0), 1000);
+	EXPECT_EQ(forceArrowChanceBasisPoints(60), 2500);
+	EXPECT_EQ(hellforgeBasisPoints(0), 1500);
+	EXPECT_EQ(hellforgeBasisPoints(60), 2400);
+	EXPECT_EQ(obeliskGazeChanceBasisPoints(0), 2000);
+	EXPECT_EQ(obeliskGazeChanceBasisPoints(60), 3200);
+	EXPECT_EQ(venomBasisPoints(0), 500);
 	EXPECT_EQ(venomBasisPoints(60), 800);
 }
 
@@ -91,4 +97,32 @@ TEST(NewHorizonsCartEffects, StandingCartStateRoundTripsAndDropsRetiredReceipts)
 	const auto legacy = decodeCartState(encodeCartState(state, previous), previous);
 	EXPECT_EQ(legacy, state); // retired Quiver, Capacitor and Reliquary receipts are read and discarded
 	EXPECT_EQ(legacy.reliquarySouls, 0);
+}
+
+TEST(NewHorizonsCartEffects, CartIgnitionStateRoundTripsAndRefusesOlderFormats)
+{
+	battle::CartIgnitionState ignition;
+	EXPECT_TRUE(ignition.empty());
+	EXPECT_TRUE(ignition.apply(BattleHex(90), 45, 7));
+	EXPECT_FALSE(ignition.apply(BattleHex(91), 30, 8)); // weaker hit keeps stronger ignition
+	EXPECT_EQ(ignition.hex, BattleHex(90));
+	EXPECT_EQ(ignition.damage, 45);
+	EXPECT_TRUE(ignition.apply(BattleHex(91), 60, 8)); // stronger hit replaces
+	ignition.beginActivation(false);
+	EXPECT_TRUE(ignition.armed);
+
+	CMemorySerializer memory;
+	memory.oser.version = ESerializationVersion::CURRENT;
+	memory.oser & ignition;
+	auto bytes = memory.extractBuffer();
+
+	battle::CartIgnitionState decoded;
+	CMemorySerializer reader(bytes);
+	reader.iser.version = ESerializationVersion::CURRENT;
+	reader.iser & decoded;
+	EXPECT_EQ(decoded, ignition);
+
+	CMemorySerializer older;
+	older.oser.version = ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES;
+	EXPECT_THROW(older.oser & ignition, std::runtime_error);
 }

@@ -308,9 +308,9 @@ public:
 			throw std::runtime_error("Cannot discard equipment Poison provenance");
 		if(h.saving)
 		{
-			tentRiders.validate();
-			if(!tentRiders.empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS))
-				throw std::runtime_error("Cannot discard a Tent tonic in an older stack descriptor");
+			tentRiders.validate(); cartIgnition.validate();
+			if(!tentRiders.empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS)) throw std::runtime_error("Cannot discard a Tent tonic in an older stack descriptor");
+			if(!cartIgnition.empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS)) throw std::runtime_error("Cannot discard a Hellforge ignition in an older stack descriptor");
 		}
 		if(h.saving && (!redemptionShield.empty() || !arcaneWard.empty()))
 			throw std::runtime_error("Binary stack descriptors cannot preserve an active Redemption or Arcane Ward shield");
@@ -516,10 +516,10 @@ public:
 		else if(!h.saving) ordinarySpecialtyLastRound = -1;
 		if(ordinarySpecialtyLastRound < -1)
 			throw std::runtime_error("Invalid ordinary specialty round state");
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
-			h & tentRiders;
-		else if(!h.saving)
-			tentRiders.clear();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT)) h & tentRiders;
+		else if(!h.saving) tentRiders.clear();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS)) h & cartIgnition;
+		else if(!h.saving) cartIgnition.clear();
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this, true);
 		if(!h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS)) stripLegacyTentHealth();
 	}

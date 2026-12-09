@@ -372,7 +372,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS = 1200, // eleven faction programs, War Seminars receipts, retired caravan-era projects
 	NEW_HORIZONS_TENT_ACTIONS = 1201, // faction Tent actions: the Yurt tonic replaces the seven retired Tent riders
 	NEW_HORIZONS_ELEMENTAL_TIDES = 1202, // Elemental Attunement policy 2 (Elemental Tides) captures
-	CURRENT = NEW_HORIZONS_ELEMENTAL_TIDES,
+	NEW_HORIZONS_ON_HIT_CART_EFFECTS = 1203, // Hellforge burning-hex ignition state per unit
+	CURRENT = NEW_HORIZONS_ON_HIT_CART_EFFECTS,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -407,6 +408,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_TENT_ACTIONS > ESerializationV
 	"Faction Tent actions must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES > ESerializationVersion::NEW_HORIZONS_TENT_ACTIONS,
 	"Elemental Tides captures must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_ON_HIT_CART_EFFECTS > ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES,
+	"On-hit Cart effects must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

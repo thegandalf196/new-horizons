@@ -41,6 +41,8 @@ set(vcmiclientcommon_SRCS
 	battle/BattleEffectsController.cpp
 	battle/ForceLancePresentation.cpp
 	battle/ForceLancePresentation.h
+	battle/BattleCartEffectsPresentation.cpp
+	battle/BattleCartEffectsPresentation.h
 	battle/BattleFieldController.cpp
 	battle/BattleFieldAttackSources.cpp
 	battle/BattleHero.cpp

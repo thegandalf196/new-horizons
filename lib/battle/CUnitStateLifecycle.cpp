@@ -86,6 +86,7 @@ void CUnitState::reset()
 	redemptionShield.clear();
 	arcaneWard.clear();
 	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	phantomInitialIntegrity = 0;
@@ -258,6 +259,7 @@ void CUnitState::makeGhost()
 	redemptionShield.clear();
 	arcaneWard.clear();
 	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	setPhantomIntegrity(0);
@@ -292,6 +294,7 @@ void CUnitState::onRemoved()
 	redemptionShield.clear();
 	arcaneWard.clear();
 	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	setPhantomIntegrity(0);
@@ -311,6 +314,7 @@ void CUnitState::clearDeadUnitTransientState()
 	redemptionShield.clear();
 	arcaneWard.clear();
 	tentRiders.clear();
+	cartIgnition.clear();
 	guardianSpiritHitPoints = 0;
 	guardianSpiritRoundsRemaining = 0;
 	// Marks belong to surviving wounds only and must never carry through death.

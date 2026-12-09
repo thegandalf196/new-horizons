@@ -23,14 +23,27 @@ PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo
 	result.source = attack.attacker->unitId();
 	result.target = attack.defender->unitId();
 	const auto * hero = commander(battle, attack.attacker);
-	if(attack.equipmentAttackIndex < 1 && equipped(battle, hero, FactionID::INFERNO))
+	if(attack.shooting && attack.physicalDamage && hellforgeShooter(*attack.attacker)
+		&& !attack.defender->isClone() && attack.defender->getPosition().isAvailable()
+		&& equipped(battle, hero, FactionID::INFERNO))
+	{
 		result.hellforge = fraction(lost, hellforgeBasisPoints(cartScaling(hero)));
-	if(attack.equipmentPoisonAvailable && attack.shooting && attack.physicalDamage && equipped(battle, hero, FactionID::FORTRESS))
+		result.ignitionHex = attack.defender->getPosition();
+	}
+	if(attack.equipmentPoisonAvailable && attack.shooting && attack.physicalDamage
+		&& venomShooter(*attack.attacker) && equipped(battle, hero, FactionID::FORTRESS))
 		result.poison = fraction(lost, venomBasisPoints(cartScaling(hero)));
 	if(attack.shooting && capacitorShooter(*attack.attacker) && !attack.defender->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		&& !attack.defender->isTurret() && equipped(battle, hero, FactionID::TOWER))
 		result.capacitorShred = capacitorShredBasisPoints(cartScaling(hero));
 	return result;
+}
+bool applyIgnition(battle::CUnitState & target, const PrimaryHit & prepared)
+{
+	if(prepared.hellforge <= 0 || target.unitId() != prepared.target || !target.alive()
+		|| target.isGhost() || target.isClone())
+		return false;
+	return target.cartIgnition.apply(prepared.ignitionHex, prepared.hellforge, prepared.source);
 }
 bool applyCapacitor(battle::CUnitState & target, const PrimaryHit & prepared)
 {

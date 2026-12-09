@@ -60,7 +60,7 @@
 		"manufacturedBy": "core:rampart",
 		"text": {
 			"name": "Enchanted Quiver",
-			"description": "Supplies unlimited ordinary ammunition while it stands. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition while it stands. Wood Elves and Grand Elves gain Force Arrow: ranged attacks ignore 50% of Creature Defense, and after the full volley roll once (10% + 0.25 percentage points per Supply) to push the surviving target up to 3 hexes away and stun it through its next normal turn. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -156,7 +156,7 @@
 		"manufacturedBy": "core:inferno",
 		"text": {
 			"name": "Hellforge",
-			"description": "Supplies unlimited ordinary ammunition while it stands. The first direct primary hit of each chosen creature attack adds Fire damage equal to 10% + 0.10 percentage points per Supply of actual creature HP lost. Retaliation, collateral and triggered damage do not trigger it; the original target must survive. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition while it stands. Gog and Magog shots ignite the primary target's hex; if that stack ends its next activation on the burning hex, it takes Fire damage equal to 15% + 0.15 percentage points per Supply of the HP removed by the shot. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -252,7 +252,7 @@
 		"manufacturedBy": "core:dungeon",
 		"text": {
 			"name": "Umbral Obelisk",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Direct physical shots ignore 15% + 0.25 percentage points per Supply of the primary target's remaining positive Creature Defense. Uses the stronger of this and Shadow Apothecary penetration, capped at the available Defense. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition while it stands. Medusae and Medusa Queens replace their shot with a ranged gaze that uses no ammunition, ignores the distance penalty, still takes the obstacle penalty, and can petrify at range (20% + 0.20 percentage points per Supply). A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -348,7 +348,7 @@
 		"manufacturedBy": "core:fortress",
 		"text": {
 			"name": "Venom Cauldron",
-			"description": "Supplies unlimited ordinary ammunition while it stands. The first damaging direct primary hit of an ordinary physical shot Poisons a susceptible target for two normal activations. Each physical tick equals 5% + 0.05 percentage points per Supply of actual HP lost to the original hit. Equal or stronger Poison replaces the existing schedule; weaker Poison does not. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Supplies unlimited ordinary ammunition while it stands. Lizardman and Lizard Warrior ranged attacks Poison a susceptible target for two target activations, dealing 5% + 0.05 percentage points per Supply of the HP removed by the shot per tick. Equal or stronger Poison replaces the existing schedule; weaker Poison does not. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {

@@ -43,33 +43,59 @@ protected:
 		projection.finish(actor->unitId());
 	}
 };
-TEST_F(EquipmentCartProjection, HellforgeUsesActualBodyLossAndLeavesLiveWorldUntouched)
+TEST_F(EquipmentCartProjection, HellforgeUsesGogShotIgnitionAndLeavesLiveWorldUntouched)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareCart("new-horizons:hellforge"));
+	auto * gog = addStack(BattleSide::ATTACKER, creatureByName("core:gog"), BattleHex(95), 10);
+	ASSERT_NE(gog, nullptr);
+	resetChild();
 	const auto before = child->battleGetUnitByID(incoming->unitId())->getAvailableHealth();
 	const auto liveBefore = incoming->getAvailableHealth();
-	const auto bonus = newHorizonsCartEffects::hellforgeDamage(*child,
-		*child->battleGetUnitByID(incoming->unitId()), 16);
-	strike(100);
-	EXPECT_EQ(child->battleGetUnitByID(incoming->unitId())->getAvailableHealth(), before - 100 - bonus);
+	const auto rawIgnition = newHorizonsCartEffects::fraction(100, newHorizonsCartEffects::hellforgeBasisPoints(60));
+	const auto expectedEv = newHorizonsCartEffects::hellforgeDamage(*child,
+		*child->battleGetUnitByID(incoming->unitId()), rawIgnition) / 2;
+	auto actor = child->getForUpdate(gog->unitId());
+	auto target = child->getForUpdate(incoming->unitId());
+	BattleAttackInfo attack(actor.get(), target.get(), 0, true);
+	PhysicalStrikeProjection projection(child.get());
+	int64_t damage = 100;
+	projection.damage(*child, attack, *target, damage, battle::DamageProvenance::PHYSICAL_CREATURE);
+	projection.finish(actor->unitId());
+	const auto * projectedTarget = child->battleGetUnitByID(incoming->unitId());
+	EXPECT_EQ(projectedTarget->getAvailableHealth(), before - 100 - expectedEv);
+	EXPECT_EQ(projectedTarget->burningIgnitionHex(), incoming->getPosition());
 	EXPECT_EQ(incoming->getAvailableHealth(), liveBefore);
+	EXPECT_FALSE(incoming->burningIgnitionHex().isValid());
 }
-TEST_F(EquipmentCartProjection, HellforgeExcludesLaterStrikeAndRetaliation)
+TEST_F(EquipmentCartProjection, HellforgeExcludesNonGogAndMeleeAttacks)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareCart("new-horizons:hellforge"));
 	const auto before = child->battleGetUnitByID(incoming->unitId())->getAvailableHealth();
-	strike(100, false, 1);
-	strike(100, false, 0, true);
+	strike(100, false, 0);
+	strike(100, true, 0);
 	EXPECT_EQ(child->battleGetUnitByID(incoming->unitId())->getAvailableHealth(), before - 200);
+	EXPECT_FALSE(child->battleGetUnitByID(incoming->unitId())->burningIgnitionHex().isValid());
 }
-TEST_F(EquipmentCartProjection, VenomCapturesTwoFlatTicksAndDoesNotAffectLiveState)
+TEST_F(EquipmentCartProjection, VenomCapturesTwoFlatTicksForLizardmenOnlyAndDoesNotAffectLiveState)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareCart("new-horizons:venomCauldron"));
 	strike(100, true);
-	const auto target = child->getForUpdate(incoming->unitId());
-	EXPECT_TRUE(target->equipmentPoison);
-	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 2);
-	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(target.get()), 8);
+	EXPECT_FALSE(child->getForUpdate(incoming->unitId())->equipmentPoison);
+
+	auto * lizard = addStack(BattleSide::ATTACKER, creatureByName("core:lizardman"), BattleHex(95), 10);
+	ASSERT_NE(lizard, nullptr);
+	resetChild();
+	auto actor = child->getForUpdate(lizard->unitId());
+	auto target = child->getForUpdate(incoming->unitId());
+	BattleAttackInfo attack(actor.get(), target.get(), 0, true);
+	PhysicalStrikeProjection projection(child.get());
+	int64_t damage = 100;
+	projection.damage(*child, attack, *target, damage, battle::DamageProvenance::PHYSICAL_CREATURE);
+	projection.finish(actor->unitId());
+	const auto afterTarget = child->getForUpdate(incoming->unitId());
+	EXPECT_TRUE(afterTarget->equipmentPoison);
+	EXPECT_EQ(afterTarget->physicalPoisonActivationsRemaining, 2);
+	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(afterTarget.get()), 8);
 	EXPECT_FALSE(incoming->equipmentPoison);
 }
 TEST_F(EquipmentCartProjection, CapacitorShredIsProjectedOnTheBranchOnly)

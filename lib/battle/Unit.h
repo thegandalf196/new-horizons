@@ -151,6 +151,8 @@ public:
 	virtual bool hasSparePart() const { return false; }
 	/// Arcane Capacitor: Magical Damage Reduction removed from this unit, in basis points (0-10000).
 	virtual int32_t magicalProtectionShredBasisPoints() const { return 0; }
+	/// Hellforge: burning hex awaiting this stack's next activation end, or BattleHex::INVALID.
+	virtual BattleHex burningIgnitionHex() const { return BattleHex::INVALID; }
 	virtual std::optional<int64_t> maximumBodyDamageForCasualties(int32_t) const { return std::nullopt; }
 
 	/// returns total amount of killed in this unit

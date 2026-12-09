@@ -28,6 +28,8 @@ CShots & CShots::operator=(const CShots & other)
 
 bool CShots::isLimited() const
 {
+	if(env && env->unitCartPassives(owner).obeliskRangedGaze)
+		return false;
 	if(newHorizonsFocusMagic::converted(*owner) || disruptedSupply.hasBonus())
 		return true;
 	return !shooter.hasBonus() || !env->unitHasAmmoCart(owner);

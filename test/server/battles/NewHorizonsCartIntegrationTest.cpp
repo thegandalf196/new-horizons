@@ -4,6 +4,9 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/NewHorizonsCartEffects.h"
+#include "../../../lib/battle/ForceArrowPush.h"
+#include "../../../lib/battle/NewHorizonsStun.h"
+#include "../../../server/battles/BattleCartIgnition.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../../lib/battle/SupportMachineMarkers.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
@@ -208,32 +211,112 @@ TEST_P(CartIntegrationSupply, CapacitorShredStacksAndOutlastsTheCapacitor)
 }
 INSTANTIATE_TEST_SUITE_P(Supply, CartIntegrationSupply, ::testing::Values(false, true),
 	[](const auto & info) { return info.param ? std::string("Supply60") : std::string("Supply0"); });
-TEST_F(CartIntegration, ObeliskUsesOnlyPrimaryPhysicalShots)
+TEST_F(CartIntegration, ForceArrowIgnoresHalfDefenseForElvesAndPushesUpToThreeHexes)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:obeliskOfMalassa"));
-	const auto * enemy = battle()->battleGetFightingHero(BattleSide::DEFENDER);
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:enchantedQuiver", "core:grandElf", true));
+	const auto * enemy = enemyStack();
 	ASSERT_NE(enemy, nullptr);
-	BattleAttackInfo shot(archer, archer, 0, true);
-	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), shot), 3000);
+	BattleAttackInfo shot(archer, enemy, 0, true);
+	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), shot), 5000);
 	shot.secondaryAttack = true;
 	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), shot), 0);
 	shot.secondaryAttack = false;
 	shot.physicalDamage = false;
 	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), shot), 0);
+
+	const auto * humanArcher = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(52), 10);
+	ASSERT_NE(humanArcher, nullptr);
+	BattleAttackInfo humanShot(humanArcher, enemy, 0, true);
+	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), humanShot), 0);
+
+	const auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(40), 20);
+	ASSERT_NE(target, nullptr);
+	const auto openDest = newHorizonsCartEffects::forceArrowPushDestination(*battle(), *archer, *target);
+	ASSERT_TRUE(openDest.has_value());
+	EXPECT_EQ(BattleHex::getDistance(target->getPosition(), *openDest), 3);
+	EXPECT_GT(BattleHex::getDistance(archer->getPosition(), *openDest),
+		BattleHex::getDistance(archer->getPosition(), target->getPosition()));
+
+	ASSERT_NE(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(42), 10), nullptr);
+	const auto shortDest = newHorizonsCartEffects::forceArrowPushDestination(*battle(), *archer, *target);
+	ASSERT_TRUE(shortDest.has_value());
+	EXPECT_EQ(*shortDest, BattleHex(41));
 }
-TEST_F(CartIntegration, CauldronPoisonIsTwoFlatTicksAndWeakerApplicationPreservesSchedule)
+TEST_F(CartIntegration, HellforgeIgnitionFiresOnlyIfStackEndsNextActivationOnBurningHex)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:venomCauldron"));
-	const battle::Unit * enemy = nullptr;
-	for(const auto * unit : battle()->battleAliveUnits())
-		if(unit->unitSide() == BattleSide::DEFENDER && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
-		{
-			enemy = unit;
-			break;
-		}
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:hellforge", "core:gog", true));
+	const auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(75), 30);
+	ASSERT_NE(target, nullptr);
+	const auto targetId = target->unitId();
+
+	const auto * nonGog = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(52), 10);
+	ASSERT_NE(nonGog, nullptr);
+	BattleAttackInfo nonGogShot(nonGog, target, 0, true);
+	EXPECT_EQ(newHorizonsCartEffects::primaryHit(*battle(), nonGogShot, 100).hellforge, 0);
+
+	BattleAttackInfo gogShot(archer, target, 0, true);
+	const auto hit = newHorizonsCartEffects::primaryHit(*battle(), gogShot, 100);
+	EXPECT_EQ(hit.hellforge, 24);
+	EXPECT_EQ(hit.ignitionHex, BattleHex(75));
+	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), hit);
+	EXPECT_EQ(battle()->battleGetUnitByID(targetId)->burningIgnitionHex(), BattleHex(75));
+
+	const auto hpBefore = battle()->battleGetUnitByID(targetId)->getAvailableHealth();
+	newHorizonsCartEffects::beginIgnitionActivation(*gameHandler, *battle(), *battle()->battleGetUnitByID(targetId), BattleUnitTurnReason::TURN_QUEUE);
+	newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, *battle(), *battle()->battleGetUnitByID(targetId), true);
+	EXPECT_EQ(battle()->battleGetUnitByID(targetId)->getAvailableHealth(), hpBefore);
+	EXPECT_EQ(battle()->battleGetUnitByID(targetId)->burningIgnitionHex(), BattleHex(75));
+
+	newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, *battle(), *battle()->battleGetUnitByID(targetId), false);
+	EXPECT_LT(battle()->battleGetUnitByID(targetId)->getAvailableHealth(), hpBefore);
+	EXPECT_FALSE(battle()->battleGetUnitByID(targetId)->burningIgnitionHex().isValid());
+
+	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), hit);
+	newHorizonsCartEffects::beginIgnitionActivation(*gameHandler, *battle(), *battle()->battleGetUnitByID(targetId), BattleUnitTurnReason::TURN_QUEUE);
+	const auto hpMovedBefore = battle()->battleGetUnitByID(targetId)->getAvailableHealth();
+	auto movedState = battle()->battleGetUnitByID(targetId)->acquireState();
+	movedState->setPosition(BattleHex(76));
+	BattleUnitsChanged movePack;
+	movePack.battleID = battle()->getBattle()->getBattleID();
+	UnitChanges upd(targetId, UnitChanges::EOperation::UPDATE);
+	upd.data = movedState->save();
+	movePack.changedStacks.push_back(std::move(upd));
+	gameHandler->sendAndApply(movePack);
+	newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, *battle(), *battle()->battleGetUnitByID(targetId), false);
+	EXPECT_EQ(battle()->battleGetUnitByID(targetId)->getAvailableHealth(), hpMovedBefore);
+	EXPECT_FALSE(battle()->battleGetUnitByID(targetId)->burningIgnitionHex().isValid());
+}
+TEST_F(CartIntegration, ObeliskMedusaRangedGazeIgnoresDistanceAndUsesNoAmmo)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:obeliskOfMalassa", "core:medusa", true));
+	const auto * farTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(49), 20);
+	ASSERT_NE(farTarget, nullptr);
+	EXPECT_TRUE(newHorizonsCartEffects::obeliskRangedGaze(*battle(), archer));
+	EXPECT_FALSE(battle()->battleHasDistancePenalty(archer, archer->getPosition(), farTarget->getPosition()));
+	EXPECT_FALSE(archer->shots.isLimited());
+
+	const auto * nonMedusa = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(52), 10);
+	ASSERT_NE(nonMedusa, nullptr);
+	EXPECT_FALSE(newHorizonsCartEffects::obeliskRangedGaze(*battle(), nonMedusa));
+	BattleAttackInfo nonMedusaShot(nonMedusa, farTarget, 0, true);
+	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), nonMedusaShot), 0);
+}
+TEST_F(CartIntegration, CauldronPoisonAppliesOnlyToLizardmenAndWeakerApplicationPreservesSchedule)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:venomCauldron", "core:lizardman", true));
+	const auto * enemy = enemyStack();
 	ASSERT_NE(enemy, nullptr);
 	const auto id = enemy->unitId();
-	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), {archer->unitId(), id, 0, 8});
+
+	const auto * nonLizard = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(52), 10);
+	ASSERT_NE(nonLizard, nullptr);
+	BattleAttackInfo nonLizardShot(nonLizard, enemy, 0, true);
+	EXPECT_EQ(newHorizonsCartEffects::primaryHit(*battle(), nonLizardShot, 100).poison, 0);
+
+	BattleAttackInfo lizardShot(archer, enemy, 0, true);
+	const auto hit = newHorizonsCartEffects::primaryHit(*battle(), lizardShot, 100);
+	EXPECT_EQ(hit.poison, 8);
+	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), hit);
 	auto poisoned = battle()->battleGetUnitByID(id)->acquireState();
 	ASSERT_TRUE(poisoned->equipmentPoison);
 	EXPECT_EQ(poisoned->physicalPoisonActivationsRemaining, 2);
@@ -243,7 +326,11 @@ TEST_F(CartIntegration, CauldronPoisonIsTwoFlatTicksAndWeakerApplicationPreserve
 	newHorizonsBulwark::advancePhysicalPoison(poisoned.get());
 	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(poisoned.get()), 0);
 	EXPECT_FALSE(poisoned->equipmentPoison);
-	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), {archer->unitId(), id, 0, 7});
+	newHorizonsCartEffects::PrimaryHit weaker;
+	weaker.source = archer->unitId();
+	weaker.target = id;
+	weaker.poison = 7;
+	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), weaker);
 	EXPECT_EQ(battle()->battleGetUnitByID(id)->acquireState()->physicalPoisonBaseDamage, 8);
 }
 

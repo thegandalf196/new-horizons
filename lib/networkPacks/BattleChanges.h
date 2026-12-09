@@ -109,6 +109,8 @@ public:
 			throw std::runtime_error("Cannot discard equipment Poison state in an older unit update");
 		if(battle::hasTentRiderUnitState(data) && !h.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS))
 			throw std::runtime_error("Cannot discard a Tent tonic in an older unit update");
+		if(battle::hasCartIgnitionUnitState(data) && !h.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS))
+			throw std::runtime_error("Cannot discard a Hellforge ignition in an older unit update");
 	}
 
 	template <typename Handler> void validateEternalServitudeSerialization(Handler & h) const

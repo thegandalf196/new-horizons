@@ -97,6 +97,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS: // Governor faction programs and receipts only.
 	case Version::NEW_HORIZONS_TENT_ACTIONS: // Unit Tent tonic state only.
 	case Version::NEW_HORIZONS_ELEMENTAL_TIDES: // Captured rules only; tide bonuses use existing types.
+	case Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS: // Unit Hellforge ignition state only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

@@ -23,8 +23,10 @@ set(vcmiservercommon_SRCS
 	battles/BattleElementalTides.cpp
 	battles/BattleElementalTides.h
 		battles/BattleCartEffects.cpp
+		battles/BattleCartIgnition.cpp
 	battles/BattleToxicSting.cpp
 		battles/BattleCartEffects.h
+		battles/BattleCartIgnition.h
 	battles/BattleToxicSting.h
 	battles/BattleVoluntaryMovementHistory.cpp
 	battles/BattleVoluntaryMovementHistory.h

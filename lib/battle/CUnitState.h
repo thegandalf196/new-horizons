@@ -22,10 +22,10 @@
 #include "DreadCavalryState.h"
 #include "UnitShieldState.h"
 #include "TentRiderState.h"
+#include "CartIgnition.h"
 #include "CreatureAbility.h"
 #include "Unit.h"
 #include "../bonuses/BonusCache.h"
-
 #include <vector>
 
 class CStack;
@@ -33,11 +33,7 @@ class JsonSerializeFormat;
 class JsonNode;
 class UnitChanges;
 class CBattleInfoCallback;
-
-namespace vstd
-{
-	class RNG;
-}
+namespace vstd { class RNG; }
 
 class ProjectedBonusView;
 
@@ -182,10 +178,10 @@ public:
 	BattleSide physicalPoisonSpellSide = BattleSide::NONE;
 	creatureAbility::Descriptor physicalPoisonDescriptor;
 	BattleSide physicalPoisonSpellOrigin() const override { return physicalPoisonSpellSide; }
-	/// Separate Guardian Spirit buffer; only physical creature damage can consume it.
 	RedemptionShieldState redemptionShield;
 	ArcaneWardShieldState arcaneWard;
 	TentRiderState tentRiders;
+	CartIgnitionState cartIgnition;
 	bool completedActionThisRound = false;
 	int64_t guardianSpiritHitPoints = 0;
 	int32_t guardianSpiritRoundsRemaining = 0;
@@ -273,6 +269,7 @@ public:
 	int32_t getFirstHPleft() const override;
 	bool hasSparePart() const override { return sparePartReady; }
 	int32_t magicalProtectionShredBasisPoints() const override { return capacitorShredBasisPoints; }
+	BattleHex burningIgnitionHex() const override { return cartIgnition.hex; }
 	std::optional<int64_t> maximumBodyDamageForCasualties(int32_t casualties) const override;
 	int32_t getUnusableRemains() const override;
 	int32_t getPersonalBloodrageIncrement() const override { return personalBloodrageIncrement; }
