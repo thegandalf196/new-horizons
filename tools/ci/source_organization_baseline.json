@@ -18618,7 +18618,7 @@
       "sha256": "13ee25aa0122b138c6a3d015e67d3e804fa6160deb93b5b400efa5d5fdd413a2"
     },
     "lib/battle/NewHorizonsElementalTides.cpp": {
-      "sha256": "e506ec349905c402dc69b9d8870db2d38030f5defa210b5719700f9c3f361dfb",
+      "sha256": "5ee9570c801d3c5fcdace74c0f09c0097a5f221e84061bb976ddc9bccfb0d391",
       "functions": [
         {
           "symbol": "newHorizonsElementalTides::const BonusSourceID & tidesSkillSource()#1",

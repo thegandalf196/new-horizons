@@ -59,12 +59,12 @@ int tidesScaled(int value, int strength)
 	return static_cast<int>(static_cast<int64_t>(value) * strength / 100);
 }
 
-Bonus tidesBonus(BonusType type, int value, std::string_view stacking, const char * name,
+Bonus tidesBonus(BonusType type, int value, std::string_view stackingKey, const char * name,
 	BonusSubtypeID subtype = {}, BonusValueType valueType = BonusValueType::ADDITIVE_VALUE)
 {
 	Bonus bonus(BonusDuration::N_TURNS, type, BonusSource::SECONDARY_SKILL, value, tidesSkillSource(), subtype, valueType);
 	bonus.turnsRemain = 1;
-	bonus.stacking = tidesStacking(stacking);
+	bonus.stacking = tidesStacking(stackingKey);
 	bonus.description.appendRawString(name);
 	return bonus;
 }
