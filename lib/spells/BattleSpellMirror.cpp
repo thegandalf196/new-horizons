@@ -22,7 +22,6 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
-#include "../battle/NewHorizonsTentRiders.h"
 #include "../networkPacks/PacksForClientBattle.h"
 
 #include <algorithm>
@@ -60,7 +59,7 @@ bool BattleSpellMechanics::wouldResistOverflow(const battle::Unit * unit) const
 	{
 		if(probability <= 0) return false;
 		if(probability >= 10000) return true;
-		const bool precise = probability % 100 != 0 || newHorizonsEquipment::tentRiders(*unit).sanctuaryBasisPoints > 0;
+		const bool precise = probability % 100 != 0;
 		ResistanceSample sample{activeResistanceRng->nextInt(0, precise ? 9999 : 99),
 			precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
 		resistanceRolls.push_back({unit->unitId(), probability, sample.resists(probability), false, sample});
@@ -171,9 +170,9 @@ void BattleSpellMechanics::prepareResistanceRolls(vstd::RNG & rng, const Target 
 				|| !unit->isValidTarget(false) || !isReceptive(unit))) continue;
 			const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, unit);
 			if(!ordinaryRolls && bp <= 0) continue; // An absent prayer cannot add draws to native nonmagical abilities.
-			// An aura can hide a fractional Sanctuary contribution. Capture its
-			// fine die now so later aura loss can reuse this one exact sample.
-			const bool precise = bp % 100 != 0 || newHorizonsEquipment::tentRiders(*unit).sanctuaryBasisPoints > 0;
+			// A fractional basis-point probability needs the fine die; capture it now
+			// so later aura loss can reuse this one exact sample.
+			const bool precise = bp % 100 != 0;
 			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
 				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
 			const bool didResist = sample.resists(bp);
@@ -257,8 +256,7 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 			resistanceRolls.clear();
 			resistantUnitIds.clear();
 			const int bp = newHorizonsMetamagic::normalResistanceBasisPoints(*this, redirected);
-			const bool precise = bp % 100 != 0
-				|| newHorizonsEquipment::tentRiders(*redirected).sanctuaryBasisPoints > 0;
+			const bool precise = bp % 100 != 0;
 			const ResistanceSample sample{rng.nextInt(0, precise ? 9999 : 99),
 				precise ? ResistanceSample::Scale::BasisPoints : ResistanceSample::Scale::Percent};
 			resistanceRolls.push_back({redirected->unitId(), bp, sample.resists(bp), false, sample});

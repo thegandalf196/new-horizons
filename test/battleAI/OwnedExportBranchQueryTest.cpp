@@ -15,7 +15,7 @@
 TEST_F(OwnedExportMeleeTest, CastleChronologyReadsOwnedLocalProvidersAcrossLazyAndMaterializedUnits)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareSequence(false, false));
-	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:hospitallerPavilion")), ArtifactPosition::MACH3);
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:arcaneWardTent")), ArtifactPosition::MACH3);
 	Bonus local(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT,
 		2, BonusSourceID(SpellID(SpellID::HASTE)));
 	local.turnsRemain = 3;

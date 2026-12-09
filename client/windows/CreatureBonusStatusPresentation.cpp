@@ -5,6 +5,7 @@
 #include "SylvanStatusArt.h"
 #include "SylvanAmbushStatusPresentation.h"
 #include "WarcastStatusPresentation.h"
+#include "TentStatusPresentation.h"
 #include "CreatureAbilityGrouping.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/spells/CSpellHandler.h"
@@ -63,6 +64,29 @@ std::optional<Row> groupedRow(const IBonusBearer & bonusSource, const CStackInst
 	if(card.description.empty())
 		return std::nullopt;
 	return Row{card.description, stackNode.bonusToGraphics(members.front()), first.source, card.tooltip};
+}
+
+void appendPrayerRows(const CStack & battleStack, std::vector<Row> & rows)
+{
+	constexpr std::array<const char *, 6> prayerImages = {
+		"NH_prayer_divine_purpose.png", "NH_prayer_dauntless_assault.png",
+		"NH_prayer_steadfast_soul.png", "NH_prayer_vicarious_redemption.png",
+		"NH_prayer_unbroken_vow.png", "NH_prayer_heavens_judgment.png"};
+	const auto prayers = consecratedArms::activePrayers(battleStack);
+	const auto prayerTexts = passiveFactionSkillPresentation::prayerTexts(prayers);
+	size_t textIndex = 0;
+	for(const auto & prayer : prayers)
+	{
+		if(!prayer)
+			continue;
+		const auto & text = prayerTexts.at(textIndex++);
+		Row status;
+		status.description = text.value;
+		status.tooltip = text.details;
+		status.imagePath = ImagePath::builtin(prayerImages.at(static_cast<size_t>(prayer->prayer)));
+		status.bonusSource = BonusSource::SECONDARY_SKILL;
+		rows.push_back(std::move(status));
+	}
 }
 }
 
@@ -176,25 +200,7 @@ std::vector<Row> supplementalRows(const CStack * battleStack, const CStackInstan
 			rows.push_back(std::move(status));
 		}
 	}
-	constexpr std::array<const char *, 6> prayerImages = {
-		"NH_prayer_divine_purpose.png", "NH_prayer_dauntless_assault.png",
-		"NH_prayer_steadfast_soul.png", "NH_prayer_vicarious_redemption.png",
-		"NH_prayer_unbroken_vow.png", "NH_prayer_heavens_judgment.png"};
-	const auto prayers = consecratedArms::activePrayers(*battleStack);
-	const auto prayerTexts = passiveFactionSkillPresentation::prayerTexts(prayers);
-	size_t textIndex = 0;
-	for(const auto & prayer : prayers)
-	{
-		if(!prayer)
-			continue;
-		const auto & text = prayerTexts.at(textIndex++);
-		Row status;
-		status.description = text.value;
-		status.tooltip = text.details;
-		status.imagePath = ImagePath::builtin(prayerImages.at(static_cast<size_t>(prayer->prayer)));
-		status.bonusSource = BonusSource::SECONDARY_SKILL;
-		rows.push_back(std::move(status));
-	}
+	appendPrayerRows(*battleStack, rows);
 
 	if(battleStack->getBattle() && callback)
 	{
@@ -218,6 +224,10 @@ std::vector<Row> supplementalRows(const CStack * battleStack, const CStackInstan
 				status.tooltip = art.help;
 				rows.push_back(std::move(status));
 			}
+		if(battle)
+			for(auto & row : tentStatusPresentation::rows(*battle, *battleStack))
+				rows.push_back({std::move(row.text), row.image.empty() ? ImagePath() : ImagePath::builtin(row.image),
+					BonusSource::ARTIFACT, std::move(row.help)});
 		if(battle)
 			for(auto & row : warcastStatusPresentation::rows(*battle, battleStack))
 				rows.push_back({std::move(row.text), ImagePath::builtin(row.image), BonusSource::SECONDARY_SKILL,

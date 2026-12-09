@@ -309,8 +309,8 @@ public:
 		if(h.saving)
 		{
 			tentRiders.validate();
-			if(!tentRiders.empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
-				throw std::runtime_error("Cannot discard active Tent equipment state in an older stack descriptor");
+			if(!tentRiders.empty() && !h.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS))
+				throw std::runtime_error("Cannot discard a Tent tonic in an older stack descriptor");
 		}
 		if(h.saving && (!redemptionShield.empty() || !arcaneWard.empty()))
 			throw std::runtime_error("Binary stack descriptors cannot preserve an active Redemption or Arcane Ward shield");

@@ -35,6 +35,7 @@
 #include "../battle/PassiveDivineMandateInspiration.h"
 #include "CurePhysicalAffliction.h"
 #include "../battle/HealingReceipt.h"
+#include "../battle/tentActions/WitchHutSpells.h"
 #include "NewHorizonsRegeneration.h"
 #include "../battle/NewHorizonsSerpentsEmbrace.h"
 #include "NewHorizonsSpellcraft.h"
@@ -1244,7 +1245,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsRegeneration)
 	{
-		if(mode != Mode::HERO || !castingHero)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1270,7 +1271,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsHydrasVitality)
 	{
-		if(mode != Mode::HERO || !castingHero)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1560,7 +1561,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsHydrasVitality)
 	{
-		if(mode != Mode::HERO || target.size() != 1)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()) || target.size() != 1)
 			return false;
 
 		// Human creature targeting can arrive as a hex-only destination. Generic
@@ -1601,7 +1602,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsRegeneration)
 	{
-		if(mode != Mode::HERO)
+		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()))
 			return false;
 		if(newHorizonsMassRegeneration)
 			return isMassive() && !target.empty();

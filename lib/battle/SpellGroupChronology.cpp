@@ -5,6 +5,7 @@
 #include "Unit.h"
 #include "NewHorizonsSupportEquipment.h"
 #include "StackEffectRemoval.h"
+#include "tentActions/TentActionRules.h"
 #include "../networkPacks/SetStackEffect.h"
 #include <algorithm>
 #include <limits>
@@ -46,9 +47,9 @@ std::vector<SpellID> spellGroupsOldestFirst(const std::vector<Bonus> & effects)
 void stampSpellGroupChronology(const IBattleState & state, SetStackEffect & packet)
 {
 	if(packet.toAdd.empty() && packet.toUpdate.empty()) return;
-	// No chronology is introduced into historical battles without this equipment.
-	if(newHorizonsEquipment::manufacture(state.getSideHero(BattleSide::ATTACKER), ArtifactPosition::MACH3) != FactionID::CASTLE
-		&& newHorizonsEquipment::manufacture(state.getSideHero(BattleSide::DEFENDER), ArtifactPosition::MACH3) != FactionID::CASTLE)
+	// Only the Arcane Ward Tent reads chronology; other battles introduce none.
+	if(tentActions::kindOf(newHorizonsEquipment::manufacture(state.getSideHero(BattleSide::ATTACKER), ArtifactPosition::MACH3)) != tentActions::Kind::ARCANE_WARD
+		&& tentActions::kindOf(newHorizonsEquipment::manufacture(state.getSideHero(BattleSide::DEFENDER), ArtifactPosition::MACH3)) != tentActions::Kind::ARCANE_WARD)
 		return;
 	for(const auto * changes : {&packet.toUpdate, &packet.toAdd})
 		for(const auto & [id, incoming] : *changes)

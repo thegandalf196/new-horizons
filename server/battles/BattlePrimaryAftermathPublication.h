@@ -25,6 +25,7 @@ struct Prepared
 	const FrozenAttackContext & frozenContext;
 	FrozenAttackResolution & frozenResolution;
 	bool * equipmentPoisonSpent = nullptr;
-	bool completeTentPrimary = false;
+	/// The attacker's own melee strike, which may spend its armed Yurt tonic.
+	bool tentTonicStrike = false;
 };
 }

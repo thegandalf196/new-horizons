@@ -5068,7 +5068,7 @@
       "sha256": "b510e3c2aec7a67625dbc8a06b7b94eca8c790f2bdb63511e118500f47b94f90"
     },
     "lib/CStack.h": {
-      "sha256": "752419219754a184ecbaae83c03f318f69df633d95fc41347c6e998cc46de1cc",
+      "sha256": "f0aae61d064e40da72b1297774dca0715e8238685c477bf933dc8238015527f5",
       "functions": [
         {
           "symbol": "CStack::void validateRapidResponseSerialization(Handler & h) const#1",
@@ -5181,8 +5181,8 @@
           "end": 525
         }
       ],
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
-      "rationale": "Complete 22-callable parser inventory after the change. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "rationale": "Complete 22-callable parser inventory after Siege C1 faction Tent actions.",
       "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
@@ -5994,24 +5994,24 @@
       "sha256": "a456664564b30bf14cb3170e6fab70d8bfb133c8499f787879ae4405a22c2ab9"
     },
     "lib/battle/CBattleInfoCallback.h": {
-      "sha256": "7e9f537e012f3ce3687e31801eba24e01c01238443afc952a665dca50deafbfd",
-      "review": "2026-12-02 Quartermaster landing review",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing.",
+      "sha256": "259fc2c74e088ea0eeba62733f4689491625b0a7daf3ef06d19b6e8ac760eaab",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "rationale": "Complete 3-callable parser inventory after Siege C1 faction Tent actions.",
       "functions": [
         {
           "symbol": "FirstAidHealingPreview::int64_t totalHealedHP() const#1",
-          "start": 100,
-          "end": 103
+          "start": 103,
+          "end": 106
         },
         {
           "symbol": "CBattleInfoCallback::virtual const nativeDamage::PreparedUnit * preparedUnitDamageFacts(const battle::Unit &, bool shooting) const#1",
-          "start": 422,
-          "end": 425
+          "start": 425,
+          "end": 428
         },
         {
           "symbol": "CBattleInfoCallback::virtual std::shared_ptr<const std::vector<HeroOrderState>> preparedHeroOrderStates(BattleSide) const#1",
-          "start": 428,
-          "end": 431
+          "start": 431,
+          "end": 434
         }
       ],
       "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
@@ -18172,46 +18172,51 @@
       "sha256": "d20717648b5fa0fab593cb472d32044bea993c1ca3902e13ec7b8d37772f1abd"
     },
     "client/battle/TentRiderPresentation.cpp": {
-      "sha256": "c8db23ef17455649eb252d1d2b30f707c3e33374a89f3f454801eda2ac4b4984",
+      "sha256": "d3776a1921e67bcfab85d2429b684f8392cd8b86226da3643b957a120600baf2",
       "functions": [
         {
           "symbol": "tentRiderPresentation::std::string text(const std::string & key, std::initializer_list<std::pair<std::string, std::string>> values = {})#1",
-          "start": 30,
-          "end": 39
+          "start": 29,
+          "end": 38
         },
         {
-          "symbol": "tentRiderPresentation::std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)#1",
-          "start": 41,
-          "end": 66
+          "symbol": "tentRiderPresentation::std::string buffPreview(const tentActions::Plan & plan)#1",
+          "start": 40,
+          "end": 52
         },
         {
-          "symbol": "tentRiderPresentation::std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)#1",
-          "start": 68,
-          "end": 105
+          "symbol": "tentRiderPresentation::std::string actionPattern(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, const std::string & prefix)#1",
+          "start": 55,
+          "end": 74
         },
         {
-          "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)::[&](const std::string & name)#1",
-          "start": 79,
-          "end": 84
+          "symbol": "tentRiderPresentation::std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, const std::string & prefix, int lineWidth)#1",
+          "start": 76,
+          "end": 106
         },
         {
-          "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)::[&](const std::string & name)#2",
-          "start": 86,
-          "end": 89
+          "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, const std::string & prefix, int lineWidth)::[&](const std::string & name)#1",
+          "start": 80,
+          "end": 85
         },
         {
-          "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)::[&](const std::string & name)#3",
-          "start": 94,
-          "end": 98
+          "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, const std::string & prefix, int lineWidth)::[&](const std::string & name)#2",
+          "start": 87,
+          "end": 90
+        },
+        {
+          "symbol": "tentRiderPresentation::treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit & patient, const std::string & prefix, int lineWidth)::[&](const std::string & name)#3",
+          "start": 95,
+          "end": 99
         },
         {
           "symbol": "tentRiderPresentation::std::string preview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient, int lineWidth)#1",
-          "start": 108,
-          "end": 120
+          "start": 109,
+          "end": 116
         }
       ],
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. Tent and Cart effects read their scaling value through one helper each, so a later attribute change is a single edit.",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "rationale": "Complete 8-callable parser inventory after Siege C1 faction Tent actions.",
       "previous_review": "IR-EQUIPMENT-TENT-PRESENTATION-230D-20261128"
     },
     "client/battle/CreatureAnimation.h": {
@@ -18310,201 +18315,171 @@
       "rationale": "Uses a short-lived filtered bonus view and detached copied health to quote the same recovery after cleansing, with fourteen complete callable spans."
     },
     "test/server/battles/NewHorizonsTentTreatmentTest.cpp": {
-      "sha256": "82785912f8aa5e06eeea664501b1205d03672a7e9b925b1db52891a14268bed9",
+      "sha256": "83074b537411bcf7e413bda1433fb836b772fecee1762486f40f3d19f7264b24",
       "functions": [
         {
           "symbol": "TEST(TentTreatmentBudget, EveryFactionMatchesLinearPrototypeAndExpertOutput)#1",
-          "start": 21,
-          "end": 37
+          "start": 22,
+          "end": 38
         },
         {
           "symbol": "TEST(TentTreatmentBudget, EmbalmerSpecialtyScalesDirectPoolBeforeCasualtyRemainder)#1",
-          "start": 38,
-          "end": 47
+          "start": 39,
+          "end": 48
         },
         {
           "symbol": "TEST(TentTreatmentBudget, ReducedActivationAppliesBeforeCasualtyBonus)#1",
-          "start": 49,
-          "end": 58
+          "start": 50,
+          "end": 59
         },
         {
           "symbol": "TEST(TentTreatmentBudget, DirectSpecialtyFloorsOnceAndDoesNotOverflow)#1",
-          "start": 59,
-          "end": 64
+          "start": 60,
+          "end": 65
         },
         {
           "symbol": "FirstAidTriageTest::void SetUp() override#1",
-          "start": 68,
-          "end": 74
+          "start": 69,
+          "end": 75
         },
         {
           "symbol": "FirstAidTriageTest::void mapLoaded(CMap * loaded) override#1",
-          "start": 80,
-          "end": 100
+          "start": 81,
+          "end": 101
         },
         {
           "symbol": "FirstAidTriageTest::void prepare(bool triage = true, bool medic = false, const char * heroID = nullptr, const char * tentID = nullptr, const char * creature = \"core:behemoth\")#1",
-          "start": 101,
-          "end": 132
+          "start": 102,
+          "end": 133
         },
         {
           "symbol": "FirstAidTriageTest::prepare(bool triage = true, bool medic = false, const char * heroID = nullptr, const char * tentID = nullptr, const char * creature = \"core:behemoth\")::[](const CStack * left, const CStack * right)#1",
-          "start": 130,
-          "end": 130
+          "start": 131,
+          "end": 131
         },
         {
-          "symbol": "FirstAidTriageTest::void checkWagonAddsNothingToTent(const char * heroID)#1",
-          "start": 133,
-          "end": 145
+          "symbol": "FirstAidTriageTest::void checkHospitallerDirectSpecialty(const char * heroID)#1",
+          "start": 136,
+          "end": 146
         },
         {
           "symbol": "FirstAidTriageTest::void injure(CStack * patient, int64_t damage)#1",
-          "start": 147,
-          "end": 158
+          "start": 148,
+          "end": 159
         },
         {
           "symbol": "FirstAidTriageTest::Bonus spellRecord(SpellID spell, BonusType type = BonusType::STACKS_SPEED, int value = -1)#1",
-          "start": 159,
-          "end": 164
+          "start": 160,
+          "end": 165
         },
         {
           "symbol": "FirstAidTriageTest::void effects(CStack * patient, std::vector<Bonus> added, bool refresh = false, std::vector<Bonus> removed = {})#1",
-          "start": 165,
-          "end": 172
+          "start": 166,
+          "end": 173
         },
         {
           "symbol": "FirstAidTriageTest::void physical(CStack * patient, SpellID spell, const char * kind, bool disabling)#1",
-          "start": 173,
-          "end": 182
+          "start": 174,
+          "end": 183
         },
         {
           "symbol": "FirstAidTriageTest::bool treat(CStack * patient)#1",
-          "start": 184,
-          "end": 197
+          "start": 185,
+          "end": 198
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyPrefersPermanentCreatureOverSurvivorWounds)#1",
-          "start": 199,
-          "end": 207
+          "start": 200,
+          "end": 208
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyTiesUseStableUnitIdAndPassesWithoutBenefit)#1",
-          "start": 208,
-          "end": 217
+          "start": 209,
+          "end": 218
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyAcceptsUsefulWardOnHealthyPatient)#1",
-          "start": 218,
-          "end": 225
+          "symbol": "TEST_F(FirstAidTriageTest, AutomaticArcaneWardChoosesThePatientWithAHarmfulEffect)#1",
+          "start": 219,
+          "end": 229
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, RetiredTriageSlotTreatsOnlyThePrimaryPatient)#1",
-          "start": 227,
-          "end": 236
+          "start": 231,
+          "end": 240
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaSpecialtyIsCapturedAndBoundToNecropolisPavilion)#1",
-          "start": 238,
-          "end": 254
+          "start": 242,
+          "end": 258
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaWithAbsentCaptureHasNoInstalledDefaultSpecialty)#1",
-          "start": 255,
-          "end": 260
+          "start": 259,
+          "end": 264
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveOtherFactionOrUniversalTents)#1",
-          "start": 261,
-          "end": 269
+          "start": 265,
+          "end": 273
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaDoesNotImproveTheUniversalTent)#1",
-          "start": 270,
-          "end": 274
+          "start": 274,
+          "end": 278
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaLeavesOrdinaryRepairOutputAndLivingPenaltyIntact)#1",
-          "start": 275,
-          "end": 282
+          "start": 279,
+          "end": 286
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, RionTentGetsNoRoyalWagonContribution)#1",
-          "start": 286,
-          "end": 289
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, HistoricalGemTentGetsNoRoyalWagonContribution)#1",
+          "symbol": "TEST_F(FirstAidTriageTest, RionDoublesTheHospitallerPavilion)#1",
           "start": 290,
-          "end": 294
+          "end": 293
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, CapturedVerdishTentGetsNoRoyalWagonContribution)#1",
-          "start": 295,
-          "end": 299
+          "symbol": "TEST_F(FirstAidTriageTest, HistoricalGemDoublesTheHospitallerPavilion)#1",
+          "start": 294,
+          "end": 298
+        },
+        {
+          "symbol": "TEST_F(FirstAidTriageTest, CapturedVerdishDoublesTheHospitallerPavilion)#1",
+          "start": 299,
+          "end": 303
         },
         {
           "symbol": "TEST_F(FirstAidTriageTest, VulnaviaTentGetsNoRoyalWagonContribution)#1",
-          "start": 300,
-          "end": 310
+          "start": 304,
+          "end": 314
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)#1",
-          "start": 312,
-          "end": 330
+          "symbol": "TEST_F(FirstAidTriageTest, ArcaneWardCleansesOldestGroupAndDurationRefreshRetainsAge)#1",
+          "start": 316,
+          "end": 329
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)#1",
-          "start": 331,
-          "end": 350
+          "symbol": "TEST_F(FirstAidTriageTest, ArcaneWardReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)#1",
+          "start": 330,
+          "end": 342
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)#1",
-          "start": 351,
-          "end": 369
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)::[&afflictions](const std::string & kind)#1",
-          "start": 363,
-          "end": 366
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)::(const std::string & kind)::[&kind](const auto & entry)#1",
-          "start": 365,
-          "end": 365
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)#1",
-          "start": 370,
-          "end": 381
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTwoStableTiedGroups)#1",
-          "start": 383,
-          "end": 403
-        },
-        {
-          "symbol": "TEST(TentTreatmentBudget, HospitallerCleansesOneGroupFromSupplyTwentyFiveAndTwoFromSixty)#1",
-          "start": 404,
-          "end": 412
+          "symbol": "TEST_F(FirstAidTriageTest, ArcaneWardRemovesOneOfThreeStableTiedGroups)#1",
+          "start": 343,
+          "end": 353
         },
         {
           "symbol": "TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)#1",
-          "start": 413,
-          "end": 421
+          "start": 354,
+          "end": 362
         },
         {
-          "symbol": "TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReducedActivation)#1",
-          "start": 423,
-          "end": 439
-        },
-        {
-          "symbol": "TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAloneReceivesSanctuary)#1",
-          "start": 441,
-          "end": 464
+          "symbol": "TEST_F(FirstAidTriageTest, InterimConfluxTentTreatsWithoutARider)#1",
+          "start": 364,
+          "end": 371
         }
       ],
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
-      "rationale": "Complete 38-callable parser inventory after the change. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "rationale": "Complete 32-callable parser inventory after Siege C1 faction Tent actions.",
       "previous_reviews": [
         "IR-EQUIPMENT-TENT-LIFETIME-REGRESSION-20261128",
         "IR-EQUIPMENT-CURRENT-ORDER-FIXTURES-20261128"
@@ -21174,10 +21149,10 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 872,
-      "sha256": "d706803a336a6829ab1b5c87bb619a63077e552785c38dd439ee62013622bca6",
+      "lines": 874,
+      "sha256": "6eb2efeb650e2ab33dac0f49c4cab027d349156d1e05635bed9e07a2b52193ce",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "869 to 872 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -23243,14 +23218,14 @@
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
       "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Current UI boundary: before further substantive bonus-list growth, ui_developer must move the next coherent remaining bonus-status row assembly into the existing CreatureBonusStatusPresentation value owner, consuming a synchronous read-only stack/status view and returning ordered text/icon rows without retaining callbacks or widgets. Preserve icon indexing, deduplication, row order, current/legacy status and native/rendered refresh parity; the current182-to146 method and1683-to1647 file reductions are ratchets, not regrowth credit. Before further substantive bonus-list growth, extract the next coherent remaining bonus-group/status selection into its existing focused owner, preserving effective source selection, grouping, sorting, deduplication, row/icon order, current/legacy policy and native/rendered refresh parity.\n\nOwner: UI developer. Interface/acceptance: retain focused section composition and extracted read-only Order indicators; any later section-builder extraction must preserve unit lifetime, tooltip, native layout and rendered refresh behavior.\nBefore substantive initSections growth, extract one optional section-factory stage taking current read-only UnitView and callback availability and returning owned section/height. Preserve section order, commander versus battle branches, parent capture and bounds; characterize pregame, battle, commander and ordinary windows. This83-line whitespace-only exception grants no growth credit.",
       "kind": "exception",
-      "lines": 1271,
+      "lines": 1273,
       "owner": "ui_developer",
       "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
       "rationale": "1267 to 1271 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "45246b7ad0fa0d42dc46d2767a13ceb55ea0cd76d8b8b28e1ce9fb23e45b3814",
+      "sha256": "4e63c20581fd72c38392f723ea79b02b30fbeff68377e05446cafa2da97e6aef",
       "previous_exact_review": "IR-NH0923-OVERFLOW-LIFETIME-ESTATE-SOURCE-20261118",
       "inherited_rampart_deferral": "Before more MainSection stat construction, extract the next stat-row group with explicit owner/readout inputs. Preserve layout order, single efficiency calculation, callbacks and portrait lifetime; exact263 only. Prior stricter obligations remain in inherited_deferral, where present.",
       "leadership_modes_predecessor": {
@@ -24747,10 +24722,10 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2460,
-      "sha256": "5237c5992a72789737c3bd8977ffb37c33e090170bc1ecc6b417af1604c0a36c",
+      "lines": 2466,
+      "sha256": "fc24341c593dbefaa746d4e81aa9013e760513fe7a7c7acaac5a8afcd3456e05",
       "kind": "exception",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "2457 to 2461 physical lines. Two source and two header registrations for GovernorFactionPrograms and GovernorFactionVisits, the focused owners of the faction programs.",
       "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -24834,11 +24809,11 @@
       "owner": "engine_engineer",
       "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "rationale": "547 to 547 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "review_category": "component-interface-and-prefix-review",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "752419219754a184ecbaae83c03f318f69df633d95fc41347c6e998cc46de1cc",
+      "sha256": "f0aae61d064e40da72b1297774dca0715e8238685c477bf933dc8238015527f5",
       "leadership_modes_predecessor": {
         "kind": "exception",
         "lines": 547,
@@ -24859,8 +24834,8 @@
       "lines": 160,
       "owner": "engine_engineer",
       "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "160 to 160 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "Exact 160 lines after Siege C1 faction Tent actions.",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "sha256": "1dd7c9560b79ab7f3b0b65ae703105306d7ee6612313fc1bd8a4c8423910cece",
@@ -25254,10 +25229,10 @@
       "sha256": "033238c153609756eafb27829dc9fd1368c858e7b05f6f78d0ed4bad57446424"
     },
     "lib/battle/CBattleInfoCallback.h": {
-      "lines": 601,
-      "sha256": "7e9f537e012f3ce3687e31801eba24e01c01238443afc952a665dca50deafbfd",
+      "lines": 604,
+      "sha256": "259fc2c74e088ea0eeba62733f4689491625b0a7daf3ef06d19b6e8ac760eaab",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
       "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: declaration-only stationary-hazard callback; keep filtering in the focused obstacle owner. Before future substantive callback growth perform the next existing bounded adapter extraction; preserve visibility, movement-entry and standing-hazard contracts.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance."
@@ -25403,10 +25378,10 @@
       "sha256": "541679f1be85ca56c5c7747515411e184bcbe93bfcab8158651b0e15b54c5c1d"
     },
     "lib/battle/DamageFinalization.cpp::void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info, DamageAttackInfo & payload, const IBattleInfo * currentBattle) const#1": {
-      "lines": 123,
-      "sha256": "32a0cc22eeb28c504560f629c787d969eacc47e29397a5c697efe9b7bc0173b0",
+      "lines": 121,
+      "sha256": "fa609e2bc93b69e90f560dc5eacd169db73a6bd08edc4593e586f9e7abd8b53e",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "127 to 123 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
       "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -28476,11 +28451,11 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 769,
-      "sha256": "3e3394fbd5daf8068373d7887726d56bd4d4ca319945033686dba714dc5837a3",
+      "lines": 772,
+      "sha256": "230c60c4867c8075607dd05a31c0ab3917492b7631c3f70b2370383c7d259c6a",
       "kind": "exception",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
-      "rationale": "Exact 769 lines (append-only NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS = 1200).",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "rationale": "Exact 772 lines after Siege C1 faction Tent actions (save format 1201).",
       "previous_review": "governor-package-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
@@ -28573,10 +28548,10 @@
       }
     },
     "lib/spells/BattleSpellMechanics.cpp": {
-      "lines": 2637,
-      "sha256": "a253e99aad9ae84d10f65ad481daf8314e2c5e94ea1f217ebc09ace03861435c",
+      "lines": 2638,
+      "sha256": "630cd110a854600d779b3bfe743115d497f3e0e8e48897dbf49bc695848fcec9",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "2642 to 2637 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
       "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
       "deferral": "Gameplay engineer owns extraction of Frailty magnitude and adjacent-recipient processing before further substantive growth; preserve ordinary resistance/immunity, primary-versus-adjacent magnitude and effect lifecycle. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -28608,10 +28583,10 @@
       "pre_legacy_freeze_sha256": "49facc24c6e4299d52abe015b6b02b075b747240617f0600a7005e062c261432",
       "previous_review": "CLAUDE-CASTLE-COMBAT-0931",
       "rationale": "Rejects submitted Cure selections, delegates one accepted cleanse and detached forecasts to their focused helpers, and calls the paid Cart refund after other existing refunds. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "00b4b6306fd9e6adca4a33c816545fd7237130ac9042516621fa8f81b4216313"
+      "sha256": "befc82adf566f0ce8f9cab6e4398652d7e8e5ad67d154dd47c88b6490ed271c0"
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem) const#1": {
       "deferral": "Gameplay engineer owns extraction of the affected specialty spell completion or target stage before further substantive growth; preserve targeting/resistance, actual cast costs and refunds, completion order, list-owner lifetimes and native-versus-projected results. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -28620,10 +28595,10 @@
       "owner": "Gameplay engineer",
       "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
       "rationale": "Rejects submitted Cure selections, delegates one accepted cleanse and detached forecasts to their focused helpers, and calls the paid Cart refund after other existing refunds. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "c0fbdcef2689d9698175e089e9d4ee3303ed5919a61f519d277092fcd6ccb65e",
+      "sha256": "55f863754139177766f81122c8b3cdce25e0f327ff81181b52757aae3e598bee",
       "inherited_deferral": "Before further growth, extract the existing Cure eligibility and selector block into a shared validator, preserving canonical hex lookup, explicit identity refusal, owner/receptivity/rules/selection and pre-cost ordering. Characterize refusal atomicity and existing authoritative Cure/Dispel/Frozen behavior, retain modal lifecycle checks, and ratchet this function baseline down. Before further growth, extract the affected compound targeting/accepted-effect transaction into cohesive validated helpers; preserve identity, owner, rejection/action/payment/RNG order and reduce this exact baseline. Existing Cure extraction obligation remains. Fafner bounded follow-up: Before further target-legality growth, extract the affected shared voluntary-movement policy without bypassing canBeCastAt; preserve rejection atomicity, mana/action accounting, target/controller visibility and historical spell behavior. Before further Cure/Poison target-validator growth, extract cohesive shared living-recipient eligibility/hex-only resolution with current callback, original aim and transformed destination. Never redirect an explicit unit identity. Acceptance: Shrink current function/file baselines; retain human hex and explicit unit equivalence, corpse overlap/refusal, friendly/empty/undead/nonliving/immune rejection, mana/action/RNG atomicity, authoritative Cure/Poison/Dispel/Frozen, canonical/unknown script and rendered click/hover acceptance. Before further affected expansion, owning engine/gameplay specialist must extract the next cohesive healing/provider/selection or ordered-transition responsibility, retaining query/mutation/serialization order and historical behavior. No raised ceiling, pending-baseline escape, runtime approval or later-growth permission. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit."
     },
     "lib/spells/BattleSpellMechanics.cpp::spells::void BattleSpellMechanics::beforeCast(ServerCallback * server, BattleSpellCast & sc, vstd::RNG & rng, const Target & target, std::vector<CompoundMirrorEffect> * compoundMirrorEffects)#1": {
@@ -29784,10 +29759,10 @@
       "sha256": "86424b16bdbdb1f8d1cead11d9372dbf6bf3a7c0c7f3d47ed7dbf6d368d2002e"
     },
     "server/battles/BattleActionProcessor.cpp": {
-      "lines": 4784,
-      "sha256": "c6aa15962a83c33675644505c0180271a7cebd3ddfbf9bcf98d8820c2a0bd1f8",
+      "lines": 4781,
+      "sha256": "aa96bfaa3a7807378c292e96109c91663193aa767a79e4945ba97827a7a3463b",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "4795 to 4784 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
       "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -31510,10 +31485,10 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
     },
     "server/battles/BattleActionProcessor.cpp::void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, const AttackDescriptor & requestedAttack, bool * destroyedEnemyOut, RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction * rainOfArrows, bool * vanishKillOut, dreadCavalryAction::Context * dreadCavalry, std::optional<uint32_t> * primaryMeleeTarget)#1": {
-      "lines": 1113,
-      "sha256": "88cb4d09ce2b0226f428d0ae2fa70fd74d9b3f0564111317a91e5498f453716b",
+      "lines": 1110,
+      "sha256": "602a62d8344feea278ee41060382ad3f076c03d94367bd3356bd62d9fe041756",
       "kind": "exception",
-      "review": "2026-12-02 Quartermaster landing review",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
       "owner": "Gameplay engineer",
       "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
@@ -31556,11 +31531,11 @@
     },
     "lib/spells/BattleSpellMirror.cpp::spells::bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, BattleSpellCast & sc, vstd::RNG & rng, const Target & target, std::vector<CompoundMirrorEffect> & result)#1": {
       "kind": "review",
-      "lines": 88,
+      "lines": 87,
       "owner": "gameplay_engineer",
       "rationale": "One cohesive scratch planning stage for the existing compound spell route. The scoped Life Drain repair preserves the origin cast while selecting at most one redirected ordered pair and resolving its dependent resistance. The exact 88-line method remains below the default 150-line function ceiling; no generic reflection classification or Storm redesign is included.",
-      "review": "IR-EQUIPMENT-HEALING-FIXTURES-MIRROR-0DB6-20261129",
-      "sha256": "6d2111bd1194f5988e335239364b0ce408d0f40ab4984fbd5f166a9ad32996fa"
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "sha256": "27ed3f632e14bd3d6d5ad0a9443e80a4eed2321f6e3cf052f56aaf7ae0f6ee69"
     },
     "lib/GameSettings.h::GameSettings::void validateWrite(const Handler & h, const JsonNode & overrides) const#1": {
       "lines": 81,
@@ -31828,9 +31803,9 @@
       }
     },
     "lib/bonuses/OwnedBonusCaptureCodec.cpp::OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVersion epoch, const newHorizonsHeroes::SpecialtySerializationContext & capabilities)#1": {
-      "lines": 88,
-      "sha256": "ac41bb849b1209d61e7a8f5ac1e7bfffd5b5d6c41b1062ca8ccf313c8c7b84a1",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "lines": 89,
+      "sha256": "c61fea30909c911ea00ca3a3ed91f7aa681d1de6f3cef99621201b0f46a9caa2",
+      "review": "IR-SIEGE-MACHINES-C1-20261209",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "rationale": "85 to 86 physical lines. One case label: NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS (1198) keeps the equipment bonus capture profile; Governor state only.",

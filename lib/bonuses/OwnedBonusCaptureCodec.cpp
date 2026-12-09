@@ -95,6 +95,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_STANDING_CART_EFFECTS: // Battle side and unit-state Cart fields only.
 	case Version::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH: // Town House of Wisdom refresh month only.
 	case Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS: // Governor faction programs and receipts only.
+	case Version::NEW_HORIZONS_TENT_ACTIONS: // Unit Tent tonic state only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

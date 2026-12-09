@@ -165,6 +165,19 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   still only heal wounds, and a stack that is wiped out keeps nothing. The
   spell's status tooltip shows how many creatures the next activation revives,
   and the combat log reports them.
+- Four faction **First Aid Tents** have new actions. Castle's **Hospitaller
+  Pavilion** treats a living stack for 60 HP plus 2 per Supply and no longer
+  cleanses. Academy's **Arcane Ward Tent** removes an ally's oldest harmful
+  spell and returns 1 Mana plus 1 per 20 Supply to its hero. Fortress's
+  **Witch's Hut** treats for 30 HP plus 1 per Supply and casts a random
+  Regeneration, Hydra's Vitality or Vampirism the ally lacks, with Spell Power
+  equal to Supply. Stronghold's **Shaman's Yurt** gives a tonic: the ally's
+  first melee attack on its next turn restores 35% plus 0.25 points per Supply
+  of the damage it deals, up to 65 HP plus 2.25 per Supply. Restored HP heals
+  wounds first, then fallen creatures. The other Tents treat without their old
+  extra effects until their own update. A faction Cart's or Tent's creature
+  window in battle shows the machine's own name, and a Tent's window also shows
+  its action's current value. Extra effects held from older saves are dropped.
 
 ## 0.94.0-beta.18
 

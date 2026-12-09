@@ -304,6 +304,7 @@ set(vcmiclientcommon_SRCS
 	windows/CreaturePurchaseCard.cpp
 	windows/NewHorizonsCreatureAbilityHelp.cpp
 	windows/CreatureBonusStatusPresentation.cpp
+	windows/TentStatusPresentation.cpp
 	windows/CreatureOrderStatusPresentation.cpp
 	windows/GUIClasses.cpp
 	windows/CRecruitmentWindow.cpp
@@ -693,6 +694,7 @@ set(vcmiclientcommon_HEADERS
 	windows/NewHorizonsCurrentSkillPresentation.h
 	windows/SylvanFactionStatusPresentation.h
 	windows/CreatureBonusStatusPresentation.h
+	windows/TentStatusPresentation.h
 	windows/CreatureDefensePresentation.h
 	windows/CreatureStatLayout.h
 	windows/CreatureSupplementalStats.h

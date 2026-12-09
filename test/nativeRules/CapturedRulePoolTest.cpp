@@ -147,8 +147,9 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1200);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_TENT_ACTIONS);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1201);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS), 1200);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH), 1199);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_STANDING_CART_EFFECTS), 1198);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS), 1197);

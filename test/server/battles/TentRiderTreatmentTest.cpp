@@ -1,29 +1,32 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+// Faction Tent actions of slice C1: the Hospitaller Pavilion, the Arcane Ward Tent,
+// the Witch's Hut and the Shaman's Yurt tonic, through the server's validated action.
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../../lib/battle/FirstAidTreatment.h"
-#include "../../../lib/battle/UnitShieldState.h"
 #include "../../../lib/battle/CUnitState.h"
-#include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/tentActions/TentActionPlan.h"
+#include "../../../lib/battle/tentActions/WitchHutSpells.h"
 #include "../../../lib/bonuses/BonusList.h"
-#include "../../../lib/entities/hero/NewHorizonsCapabilityRules.h"
+#include "../../../lib/entities/artifact/CArtifact.h"
+#include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/networkPacks/PacksForClient.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
+#include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/modding/CModHandler.h"
-#include "../../../lib/spells/ISpellMechanics.h"
-#include "../../../lib/spells/CSpell.h"
-#include "../../../lib/spells/NewHorizonsMetamagicCore.h"
 #include "../../../server/battles/BattleTentRiders.h"
 #include <array>
 
 namespace
 {
-class TentRiderTreatmentTest : public HeroCommandFixture
+class TentActionTest : public HeroCommandFixture
 {
 protected:
 	CStack * tent = nullptr;
 	CStack * patient = nullptr;
+	int supply = 0;
 
 	void SetUp() override
 	{
@@ -33,14 +36,17 @@ protected:
 			GTEST_SKIP() << "Requires curated New Horizons content";
 	}
 
-	void prepare(const char * item, const char * creature = "core:behemoth", int count = 10)
+	CStack * enemy = nullptr;
+
+	/// With duel, 200 enemy Pikemen stand on the hex in front of the patient, an army
+	/// stack whose casualties can be restored, and its strikes draw no retaliation.
+	void prepare(const char * item, const char * creature = "core:behemoth", int count = 10, bool duel = false)
 	{
 		startGame();
-		const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
-		attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		// Tent riders scale with Supply: Expert Quartermaster gives 60.
-		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
+			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(item)), ArtifactPosition::MACH3);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE); // Mana room for the ward
 		attackerSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), count));
 		startBattle();
@@ -50,11 +56,21 @@ protected:
 				if(stack->isFirstAidTent()) tent = stack.get();
 				if(stack->creatureId() == creatureByName(creature)) patient = stack.get();
 			}
+		if(duel)
+		{
+			ASSERT_NE(patient, nullptr);
+			enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"),
+				patient->getPosition().cloneInDirection(BattleHex::RIGHT, false), 200);
+			ASSERT_NE(enemy, nullptr);
+			blockRetaliation(patient);
+			forceMaximumDamage(patient);
+		}
 		ASSERT_NE(tent, nullptr);
 		ASSERT_NE(patient, nullptr);
 		beginCombat();
-		// Preserve an opponent's pending input after the Tent action so assertions
-		// observe the freshly treated recipient before its next normal slot.
+		supply = newHorizonsEquipment::tentScaling(attackerSideHero);
+		ASSERT_GT(supply, 0);
+		// The recipient has acted this round, so a granted tonic waits for its next normal turn.
 		auto state = patient->acquireState();
 		state->movedThisRound = true;
 		publish(*state);
@@ -71,7 +87,29 @@ protected:
 		gameHandler->sendAndApply(pack);
 	}
 
-	bool treat()
+	void injure(CStack * unit, int64_t damage)
+	{
+		auto changed = unit->acquireState();
+		changed->damage(damage);
+		publish(*changed, -damage);
+	}
+
+	void addEffect(CStack * unit, SpellID spell, BonusType type = BonusType::STACKS_SPEED, int value = -1)
+	{
+		Bonus effect(BonusDuration::N_TURNS, type, BonusSource::SPELL_EFFECT, value, BonusSourceID(spell));
+		effect.turnsRemain = 3;
+		SetStackEffect packet;
+		packet.battleID = BattleID(0);
+		packet.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{effect});
+		gameHandler->sendAndApply(packet);
+	}
+
+	bool hasSpell(const CStack * unit, SpellID spell) const
+	{
+		return unit->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell)));
+	}
+
+	bool treat(const CStack * target = nullptr)
 	{
 		BattleSetActiveStack active;
 		active.battleID = BattleID(0);
@@ -82,223 +120,182 @@ protected:
 		action.side = BattleSide::ATTACKER;
 		action.actionType = EActionType::STACK_HEAL;
 		action.stackNumber = tent->unitId();
-		action.aimToUnit(patient);
+		action.aimToUnit(target ? target : patient);
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
 };
 
-TEST_F(TentRiderTreatmentTest, HealthyWardPatientIsLegalAndAbsorbsOnlyHostileSpellDamage)
+TEST_F(TentActionTest, HospitallerFollowsCureOrderWoundsThenCasualties)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:hospitallerPavilion"));
+	const auto maximum = patient->getMaxHealth();
+	injure(patient, 2 * maximum + 30); // two casualties and a 30 HP wound
+	ASSERT_EQ(patient->getCount(), 8);
+	const auto budget = tentActions::hospitallerTreatment(supply);
+	ASSERT_GT(budget, 30);
+	ASSERT_LT(budget, 30 + 2 * maximum);
+	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, patient);
+	EXPECT_EQ(preview.survivorHealedHP, 30);
+	EXPECT_EQ(preview.restoredHP, budget - 30);
+	const auto before = patient->getAvailableHealth();
+	ASSERT_TRUE(treat());
+	EXPECT_EQ(patient->getAvailableHealth(), before + budget);
+	EXPECT_EQ(patient->getCount(), 8 + preview.restoredCount);
+	EXPECT_GE(preview.restoredCount, 1);
+}
+
+TEST_F(TentActionTest, HospitallerTreatsOnlyLivingStacksAndNoLongerCleanses)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:hospitallerPavilion"));
+	addEffect(patient, SpellID::SLOW);
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patient)) << "A healthy stack has nothing to treat";
+	EXPECT_FALSE(treat());
+	EXPECT_TRUE(hasSpell(patient, SpellID::SLOW));
+	injure(patient, 40);
+	ASSERT_TRUE(treat());
+	EXPECT_TRUE(hasSpell(patient, SpellID::SLOW)) << "The Hospitaller Pavilion no longer cleanses";
+}
+
+TEST_F(TentActionTest, HospitallerRefusesUndead)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:hospitallerPavilion", "core:boneDragon"));
+	injure(patient, 40);
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patient));
+	EXPECT_FALSE(treat());
+}
+
+TEST_F(TentActionTest, ArcaneWardRemovesTheOldestHarmfulEffectAndReturnsMana)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:arcaneWardTent"));
-	ASSERT_TRUE(battle()->battleGetFirstAidHealingPreview(tent, patient).usefulRider);
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patient)) << "The ward needs an effect to remove";
+	injure(patient, 40);
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patient)) << "The ward does not treat wounds";
+	addEffect(patient, SpellID::SLOW);
+	addEffect(patient, SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
+	SetMana drain(attackerSideHero->id, SetMana::Operation::SET_NORMAL, 0);
+	gameHandler->sendAndApply(drain);
+	ASSERT_EQ(attackerSideHero->getNormalSpellPoints(), 0);
+	ASSERT_TRUE(hasSpell(patient, SpellID::SLOW));
+	ASSERT_TRUE(hasSpell(patient, SpellID::CURSE));
+	ASSERT_GT(tentActions::arcaneWardMana(supply), 0);
+	ASSERT_GE(attackerSideHero->manaLimit(), tentActions::arcaneWardMana(supply));
+	const auto health = patient->getAvailableHealth();
 	ASSERT_TRUE(treat());
-	ASSERT_EQ(patient->tentRiders.wardRemainingHP, 68);
-	const auto before = patient->getAvailableHealth();
-	auto hostile = patient->acquireState();
-	int64_t damage = 100;
-	battle::DamageContext context{battle::DamageClass::MAGICAL, battle::DamageOrigin::HERO_SPELL};
-	context.hostileSpell = true;
-	hostile->damageWithContext(damage, false, battle::DamageProvenance::SPELL, context);
-	EXPECT_EQ(before - hostile->getAvailableHealth(), 32);
-	EXPECT_EQ(hostile->tentRiders.wardRemainingHP, 0);
-	auto allied = patient->acquireState();
-	damage = 100;
-	context.hostileSpell = false;
-	allied->damageWithContext(damage, false, battle::DamageProvenance::SPELL, context);
-	EXPECT_EQ(before - allied->getAvailableHealth(), 100);
-	EXPECT_EQ(allied->tentRiders.wardRemainingHP, 68);
+	EXPECT_FALSE(hasSpell(patient, SpellID::SLOW));
+	EXPECT_TRUE(hasSpell(patient, SpellID::CURSE)) << "Only one effect is removed";
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), tentActions::arcaneWardMana(supply));
+	EXPECT_EQ(patient->getAvailableHealth(), health);
 }
 
-TEST_F(TentRiderTreatmentTest, HealthyYurtPatientReceivesOnePreparedOutgoingBenefit)
+TEST_F(TentActionTest, ArcaneWardManaStopsAtMaximumMana)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shamansYurt"));
-	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, patient));
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:arcaneWardTent"));
+	addEffect(patient, SpellID::SLOW);
+	const auto maximum = attackerSideHero->manaLimit();
+	ASSERT_GT(maximum, 0);
+	SetMana nearlyFull(attackerSideHero->id, SetMana::Operation::SET_NORMAL, maximum - 1);
+	gameHandler->sendAndApply(nearlyFull);
+	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patient).mana, 1);
 	ASSERT_TRUE(treat());
-	EXPECT_EQ(patient->tentRiders.yurtBasisPoints, 1700);
-	EXPECT_FALSE(patient->tentRiders.outgoingArmed);
-	newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, *battle(), *patient, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_TRUE(patient->tentRiders.outgoingArmed);
-	EXPECT_TRUE(patient->tentRiders.normalActivation);
-	newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, *battle(), *patient, true);
-	EXPECT_EQ(patient->tentRiders.yurtBasisPoints, 1700);
-	newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, *battle(), *patient, false);
-	EXPECT_EQ(patient->tentRiders.yurtBasisPoints, 0);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), maximum);
 }
 
-TEST_F(TentRiderTreatmentTest, HealthyHutPatientGetsEquipmentProtectionOutsideSpellDispel)
+TEST_F(TentActionTest, WitchHutTreatsAndCastsOneMissingNatureOrShadowBuff)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:witchDoctorsHut"));
+	const auto pool = tentActions::witchHutSpellPool();
+	ASSERT_EQ(pool.size(), 3u);
+	injure(patient, 100);
+	const auto context = tentActions::context(*battle(), tent);
+	ASSERT_TRUE(context);
+	EXPECT_EQ(tentActions::plan(*context, *patient).buffs, pool) << "Every pool spell is castable by the Tent";
+	const auto before = patient->getAvailableHealth();
 	ASSERT_TRUE(treat());
-	EXPECT_EQ(patient->tentRiders.hutReductionBasisPoints, 1520);
-	const auto reduction = patient->getBonuses(CSelector([](const Bonus * bonus)
-	{
-		return newHorizonsEquipment::isTentRiderBonus(bonus)
-			&& bonus->type == BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS;
-	}));
-	ASSERT_EQ(reduction->size(), 1u);
-	EXPECT_EQ(reduction->front()->val, 1520);
-	EXPECT_EQ(reduction->front()->source, BonusSource::OTHER);
+	EXPECT_EQ(patient->getAvailableHealth() - before, std::min<int64_t>(100, tentActions::witchHutTreatment(supply)));
+	const auto granted = std::count_if(pool.begin(), pool.end(), [&](SpellID spell) { return hasSpell(patient, spell); });
+	EXPECT_EQ(granted, 1);
+}
+
+TEST_F(TentActionTest, WitchHutOnAHealthyStackStillGrantsABuffItLacks)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:witchDoctorsHut"));
+	const auto pool = tentActions::witchHutSpellPool();
+	ASSERT_FALSE(pool.empty());
+	for(size_t index = 1; index < pool.size(); ++index)
+		addEffect(patient, pool[index], BonusType::PRIMARY_SKILL, 0);
+	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, patient));
+	ASSERT_TRUE(treat());
+	EXPECT_TRUE(hasSpell(patient, pool.front())) << "The only buff the stack lacks";
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patient)) << "Healthy and holding every buff";
+}
+
+TEST_F(TentActionTest, YurtTonicRestoresItsShareOfMeleeDamageAndLeftoverRestoresCasualties)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shamansYurt", "core:behemoth", 10, true));
+	injure(patient, patient->getMaxHealth() + 10); // a 10 HP wound and one casualty
+	const auto countBefore = patient->getCount();
+	ASSERT_TRUE(treat());
+	const auto expected = newHorizonsEquipment::tentTonicGrant(supply, 100);
+	EXPECT_EQ(patient->tentRiders, expected);
+	EXPECT_FALSE(patient->tentRiders.tonicArmed);
 	newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, *battle(), *patient, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(patient->tentRiders.hutReductionBasisPoints, 0);
-	EXPECT_FALSE(patient->hasBonus(CSelector([](const Bonus * bonus)
-	{
-		return newHorizonsEquipment::isTentRiderBonus(bonus)
-			&& bonus->type == BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS;
-	})));
+	ASSERT_TRUE(patient->tentRiders.tonicArmed);
+	const auto enemyBefore = enemy->getAvailableHealth();
+	const auto healthBefore = patient->getAvailableHealth();
+	ASSERT_TRUE(attack(patient, enemy->getPosition()));
+	const auto removed = enemyBefore - enemy->getAvailableHealth();
+	ASSERT_GT(removed, 0);
+	const auto restored = std::min(expected.tonicCapHP, removed * expected.tonicBasisPoints / 10000);
+	ASSERT_GT(restored, 10) << "The scenario needs leftover healing past the wound";
+	EXPECT_EQ(patient->getAvailableHealth() - healthBefore, std::min<int64_t>(restored, patient->getMaxHealth() + 10));
+	EXPECT_EQ(patient->getCount(), countBefore + 1) << "Leftover healing restores the casualty";
+	EXPECT_TRUE(patient->tentRiders.empty()) << "The tonic is spent";
 }
 
-TEST_F(TentRiderTreatmentTest, HealthySanctuaryPatientGetsResistanceUntilNormalSlot)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalSanctuary"));
-	const auto before = battle()->battleGetMagicResistance(patient);
-	ASSERT_TRUE(treat());
-	EXPECT_EQ(patient->tentRiders.sanctuaryBasisPoints, 2200);
-	EXPECT_GE(battle()->battleGetMagicResistance(patient), before);
-	EXPECT_LE(battle()->battleGetMagicResistance(patient), 75);
-	newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, *battle(), *patient, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(battle()->battleGetMagicResistance(patient), before);
-}
-
-TEST_F(TentRiderTreatmentTest, ReapplyingSameHealthyPreparationDoesNotStack)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shadowApothecary"));
-	ASSERT_TRUE(treat());
-	EXPECT_EQ(patient->tentRiders.apothecaryBasisPoints, 2200);
-	const auto before = patient->tentRiders;
-	newHorizonsEquipment::applyTentRider(*gameHandler, *battle(), tent, patient);
-	EXPECT_EQ(patient->tentRiders, before);
-	EXPECT_FALSE(battle()->battleGetFirstAidHealingPreview(tent, patient).usefulRider);
-}
-
-TEST_F(TentRiderTreatmentTest, ReducedTentActivationCannotManufactureFreshTimedRiders)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shadowApothecary"));
-	ASSERT_TRUE(battle()->battleGetFirstAidHealingPreview(tent, patient).usefulRider);
-	ReducedExtraActivationState reduced;
-	reduced.enabled = true;
-	reduced.used = true;
-	reduced.activeUnitId = tent->unitId();
-	reduced.outputPercent = 50;
-	battle()->setReducedExtraActivationState(BattleSide::ATTACKER, reduced);
-	EXPECT_FALSE(battle()->battleGetFirstAidHealingPreview(tent, patient).usefulRider);
-	newHorizonsEquipment::applyTentRider(*gameHandler, *battle(), tent, patient);
-	EXPECT_TRUE(patient->tentRiders.empty());
-}
-TEST_F(TentRiderTreatmentTest, FractionalSanctuaryUsesExactSharedSpellResistanceBasisPoints)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalSanctuary"));
-	const auto before = battle()->battleGetMagicResistanceBasisPoints(patient);
-	ASSERT_LT(before, 6500);
-	auto changed = patient->acquireState();
-	changed->tentRiders = newHorizonsEquipment::tentRiderGrant(FactionID::CONFLUX, 1);
-	publish(*changed);
-	EXPECT_EQ(battle()->battleGetMagicResistanceBasisPoints(patient), before + 1020);
-	spells::BattleCast cast(battle(), defenderSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
-	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&cast);
-	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, patient), before + 1020);
-}
-
-TEST_F(TentRiderTreatmentTest, YurtIncludesMagicalChosenAttacksWhileApothecaryRequiresPhysical)
+TEST_F(TentActionTest, YurtTonicIsHeldUntilTheNextNormalTurnAndDiscardedUnused)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shamansYurt"));
-	auto changed = patient->acquireState();
-	changed->tentRiders.yurtBasisPoints = 1700;
-	changed->tentRiders.apothecaryBasisPoints = 2200;
-	changed->tentRiders.beginNormal(false);
-	publish(*changed);
-	const auto enemies = battle()->battleGetUnitsIf([](const battle::Unit * unit)
-		{ return unit->alive() && unit->unitSide() == BattleSide::DEFENDER; });
-	ASSERT_FALSE(enemies.empty());
-	BattleAttackInfo attack(patient, enemies.front(), 0, true);
-	attack.physicalDamage = false;
-	EXPECT_EQ(newHorizonsEquipment::tentAttackDamageBasisPoints(*battle(), attack), 1700);
-	EXPECT_EQ(newHorizonsEquipment::tentAttackPenetrationBasisPoints(*battle(), attack), 0);
-	attack.ordinaryAttackIndex = 1;
-	EXPECT_EQ(newHorizonsEquipment::tentAttackDamageBasisPoints(*battle(), attack), 1700);
-	attack.retaliation = true;
-	EXPECT_EQ(newHorizonsEquipment::tentAttackDamageBasisPoints(*battle(), attack), 0);
-}
-
-class PainAltarBarrierTest : public HeroCommandFixture, public ::testing::WithParamInterface<int>
-{
-protected:
-	void SetUp() override
-	{
-		useRevisedOrders = true;
-		HeroCommandFixture::SetUp();
-	}
-};
-TEST_P(PainAltarBarrierTest, AcceptedMeleeReturnsOnlyBodyHealthLossAndSpendsOnlyOnPositiveLoss)
-{
-	startGame();
-	const SecondarySkill machines(SecondarySkill::decode("new-horizons:warMachines"));
-	attackerSideHero->setSecSkillLevel(machines, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:painAltar")), ArtifactPosition::MACH3);
-	startBattle();
-	auto * shielded = addStack(BattleSide::ATTACKER, creatureByName("core:behemoth"), BattleHex(leftHex), 10);
-	auto * striking = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10);
-	ASSERT_NE(shielded, nullptr);
-	ASSERT_NE(striking, nullptr);
-	const battle::Unit * healer = nullptr;
-	for(const auto & stack : battle()->stacks)
-		if(stack->unitSide() == BattleSide::ATTACKER && stack->isFirstAidTent()) healer = stack.get();
-	ASSERT_NE(healer, nullptr);
-	blockRetaliation(striking);
-	forceMaximumDamage(striking);
-	beginCombat();
-	newHorizonsEquipment::applyTentRider(*gameHandler, *battle(), healer, shielded);
-	ASSERT_EQ(shielded->tentRiders.painReturnBasisPoints, 1900);
-	auto prepared = shielded->acquireState();
-	prepared->editHealth()->addTemporaryHitPoints(GetParam());
-	prepared->movedThisRound = true;
-	BattleUnitsChanged pack;
-	pack.battleID = BattleID(0);
-	UnitChanges update(shielded->unitId(), UnitChanges::EOperation::UPDATE);
-	update.data = prepared->save();
-	pack.changedStacks.push_back(std::move(update));
-	gameHandler->sendAndApply(pack);
-	const auto bodyBefore = shielded->getHealth().getCreatureHealthAvailable();
-	const auto attackerBefore = striking->getAvailableHealth();
-	ASSERT_TRUE(attack(striking, BattleHex(leftHex)));
-	const auto bodyLost = bodyBefore - shielded->getHealth().getCreatureHealthAvailable();
-	EXPECT_EQ(GetParam() == 100, bodyLost == 0);
-	const auto base = newHorizonsEquipment::tentPainReturnDamage(bodyLost, 1900);
-	const auto expected = SpellID(SpellID::FIRE_SHIELD).toSpell()->adjustRawDamage(shielded, striking, base);
-	EXPECT_EQ(attackerBefore - striking->getAvailableHealth(), expected);
-	EXPECT_EQ(shielded->tentRiders.painReturnBasisPoints, bodyLost > 0 ? 0 : 1900);
-}
-INSTANTIATE_TEST_SUITE_P(FullTemporaryBarrierAndPartialBodyLoss, PainAltarBarrierTest, ::testing::Values(100, 6));
-
-}
-
-TEST_F(TentRiderTreatmentTest, NormalSanctuaryTreatmentOnHealthyFortyPixiesKeepsBonusQueryAlive)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalSanctuary", "core:pixie", 40));
-	const auto health = patient->getAvailableHealth();
-	const auto count = patient->getCount();
-	ASSERT_EQ(count, 40);
-	ASSERT_EQ(patient->getSurvivingMissingHealth(), 0);
-	ASSERT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patient).totalHealedHP(), 0);
-	ASSERT_TRUE(treat());
-	EXPECT_EQ(patient->tentRiders.sanctuaryBasisPoints, 2200);
-	EXPECT_EQ(patient->getAvailableHealth(), health);
-	EXPECT_EQ(patient->getCount(), count);
+	ASSERT_TRUE(treat()) << "A healthy melee stack may receive the tonic";
+	EXPECT_FALSE(treat()) << "An identical tonic is not an improvement";
+	newHorizonsEquipment::expireTentOutgoingAtRoundEnd(*gameHandler, *battle());
+	EXPECT_FALSE(patient->tentRiders.empty()) << "An unarmed tonic is held across rounds";
 	newHorizonsEquipment::beginTentRecipientActivation(*gameHandler, *battle(), *patient, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(patient->tentRiders.sanctuaryBasisPoints, 0);
-	EXPECT_EQ(patient->getAvailableHealth(), health);
+	ASSERT_TRUE(patient->tentRiders.tonicArmed);
+	newHorizonsEquipment::completeTentRecipientActivation(*gameHandler, *battle(), *patient, false);
+	EXPECT_TRUE(patient->tentRiders.empty());
 }
-TEST_F(TentRiderTreatmentTest, OrdinaryFireShieldAndPainAltarRemainReadableAfterFreshBonusQuery)
+
+TEST_F(TentActionTest, YurtTonicRequiresAnOrdinaryCreatureAttacker)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:painAltar"));
-	Bonus ordinary(BonusDuration::ONE_BATTLE, BonusType::COMBAT_EVENT_TRIGGER, BonusSource::OTHER,
-		25, BonusSourceID(), BonusSubtypeID(ScriptID(ScriptID::decode("core:fireShield"))));
-	patient->addNewBonus(std::make_shared<Bonus>(ordinary));
-	ASSERT_TRUE(treat());
-	for(int query = 0; query < 4; ++query)
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:shamansYurt"));
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, tent));
+	const auto context = tentActions::context(*battle(), tent);
+	ASSERT_TRUE(context);
+	EXPECT_EQ(context->kind, tentActions::Kind::SHAMAN_TONIC);
+	EXPECT_TRUE(tentActions::plan(*context, *patient).legal());
+}
+
+TEST_F(TentActionTest, CombatTitleNamesTheDeployedVariantForEveryFactionTent)
+{
+	constexpr std::array<const char *, 9> tents{
+		"new-horizons:hospitallerPavilion", "new-horizons:groveSanctuary", "new-horizons:arcaneWardTent",
+		"new-horizons:painAltar", "new-horizons:embalmersPavilion", "new-horizons:shadowApothecary",
+		"new-horizons:shamansYurt", "new-horizons:witchDoctorsHut", "new-horizons:elementalSanctuary"};
+	ASSERT_NO_FATAL_FAILURE(prepare(tents.front()));
+	for(const auto * item : tents)
 	{
-		const auto profile = newHorizonsEquipment::captureTentFireShield(*patient);
-		EXPECT_EQ(profile.ordinaryBasisPoints, 2500);
-		EXPECT_EQ(profile.equipmentBasisPoints, 1900);
+		SCOPED_TRACE(item);
+		const ArtifactID id(ArtifactID::decode(item));
+		ASSERT_NE(id, ArtifactID::NONE);
+		giveArtifact(attackerSideHero, id, ArtifactPosition::MACH3);
+		EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), id.toArtifact()->getNameTranslated());
 	}
+	// A cross-faction Tent keeps its own name: the variant follows the item, not the hero.
+	ASSERT_NE(attackerSideHero->getFactionID(), FactionID::STRONGHOLD);
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:shamansYurt")), ArtifactPosition::MACH3);
+	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), "Shaman's Yurt");
+	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *patient), "");
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::FIRST_AID_TENT), ArtifactPosition::MACH3);
+	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), "") << "A plain Tent keeps the creature name";
+}
 }

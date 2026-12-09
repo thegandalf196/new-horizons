@@ -6,6 +6,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/CHero.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "Unit.h"
 
 FactionID newHorizonsEquipment::manufacture(const CGHeroInstance * hero, ArtifactPosition slot)
 {
@@ -26,4 +27,20 @@ int newHorizonsEquipment::embalmerTreatmentPercent(const CGHeroInstance * hero, 
 int newHorizonsEquipment::embalmerTreatmentPercent(const CGHeroInstance * hero)
 {
 	return embalmerTreatmentPercent(hero, manufacture(hero, ArtifactPosition::MACH3));
+}
+
+const CArtifact * newHorizonsEquipment::deployedMachineVariant(const CGHeroInstance * hero, const battle::Unit & unit)
+{
+	if(!hero || (!unit.isFirstAidTent() && !unit.isAmmoCart()))
+		return nullptr;
+	const auto * item = hero->getArt(unit.isFirstAidTent() ? ArtifactPosition::MACH3 : ArtifactPosition::MACH2);
+	const auto * type = item ? item->getType() : nullptr;
+	const auto faction = type ? type->manufacturingFaction() : FactionID::NONE;
+	return faction.getNum() >= 0 && faction.getNum() < 9 ? type : nullptr;
+}
+
+std::string newHorizonsEquipment::deployedMachineName(const CGHeroInstance * hero, const battle::Unit & unit)
+{
+	const auto * variant = deployedMachineVariant(hero, unit);
+	return variant ? variant->getNameTranslated() : std::string();
 }

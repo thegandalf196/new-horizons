@@ -40,7 +40,8 @@ private:
 	std::vector<newHorizonsStrongholdCombat::ArmyCasualtyReceipt> vendettaCasualties;
 	std::vector<newHorizonsCartEffects::PrimaryHit> cartHits;
 	std::set<uint32_t> poisonSpent;
-	std::vector<tentRidersAI::Reflection> painReflections;
+	/// Yurt tonic strikes: attacker and HP removed, resolved after the strike's aftermath.
+	std::vector<std::pair<uint32_t, int64_t>> tonicStrikes;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> exposures;
 	std::vector<std::pair<uint32_t, newHorizonsOrdinaryStrike::EffectPlan>> specialtyEvents;
 public:

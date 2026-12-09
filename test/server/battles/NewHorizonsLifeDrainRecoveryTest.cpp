@@ -19,10 +19,6 @@ TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthIsExcludedBeforeBloodDri
 	checkTemporaryTransfer(100, 99, true);
 }
 
-TEST_F(NewHorizonsLifeDrainRecoveryTest, WardAndTemporaryHealthAreEachExcludedOnce)
-{
-	checkTemporaryTransfer(100, 33, false, 50);
-}
 TEST_F(NewHorizonsLifeDrainRecoveryTest, RebirthDoesNotEraseTheAppliedBodyLossReceipt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:angel", 1));

@@ -5,7 +5,7 @@
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
-#include "../../lib/battle/NewHorizonsTentRiders.h"
+#include "../../lib/battle/tentActions/TentActionRules.h"
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/Unit.h"
@@ -49,52 +49,56 @@ std::string cart(FactionID faction, int siege)
 		+ " less of their spell vulnerability bonus and of the opposing Elemental family's bonus damage.";
 }
 
-std::string rider(FactionID faction, int siege)
+/// Slice C2 replaces these Tents' actions; until then they keep single-target treatment.
+std::string interimTent(const CGHeroInstance * hero, FactionID faction, int siege)
 {
-	const auto grant = newHorizonsEquipment::tentRiderGrant(faction, siege);
-	if(faction == FactionID::CASTLE)
-		return "Removes up to " + std::to_string(newHorizonsEquipment::tentMagicalCleanseLimit(siege)) + " oldest eligible harmful magical effects before treatment.";
-	if(faction == FactionID::RAMPART)
-		return "Prepares up to " + std::to_string(grant.grovePendingHP) + " HP of surviving-wound healing at the recipient's next normal turn.";
-	if(faction == FactionID::TOWER)
-		return "Grants a " + std::to_string(grant.wardRemainingHP) + " HP hostile-spell ward until the recipient's next normal turn.";
-	if(faction == FactionID::INFERNO)
-		return "The next primary melee hit returns " + formatBasisPoints(grant.painReturnBasisPoints) + " of actual HP lost as Fire damage; only the stronger applicable Fire Shield returns damage.";
+	const int embalmer = newHorizonsEquipment::embalmerTreatmentPercent(hero, faction);
+	const auto pool = [&](bool living, bool wounded = false)
+	{
+		const int specialty = newHorizonsEquipment::tentDirectTreatmentPercent(hero, faction, wounded);
+		return newHorizonsEquipment::tentRawTreatment(faction, siege, 100, living, specialty);
+	};
+	std::string result = "Treats one ally for " + std::to_string(pool(false)) + " HP";
 	if(faction == FactionID::NECROPOLIS)
-		return "The pool remaining after surviving wounds gains +25% for restoring original Undead casualties.";
-	if(faction == FactionID::DUNGEON)
-		return "The next normal turn's first chosen physical strike pierces " + formatBasisPoints(grant.apothecaryBasisPoints) + " of positive remaining Creature Defense.";
-	if(faction == FactionID::STRONGHOLD)
-		return "The next normal turn's first chosen attack gains " + formatBasisPoints(grant.yurtBasisPoints) + " direct damage, including its innate follow-up strikes.";
-	if(faction == FactionID::FORTRESS)
-		return "Clears Poison before treatment and grants " + formatBasisPoints(grant.hutReductionBasisPoints) + " Physical Damage Reduction until the next normal turn.";
-	return "Grants " + formatBasisPoints(grant.sanctuaryBasisPoints) + " Magic Resistance until the next normal turn, subject to its normal cap.";
+		result += " (Undead); " + std::to_string(pool(true)) + " HP for living creatures";
+	result += ".";
+	if(embalmer)
+		result += " Includes Embalmer +" + std::to_string(embalmer) + "%.";
+	if(hero && hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS))
+		result += " With surviving wounds: " + std::to_string(pool(false, true)) + " HP (Restorative Sorceress).";
+	return result;
 }
 
 std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 {
-	const int embalmer = newHorizonsEquipment::embalmerTreatmentPercent(hero, faction);
-	const auto pool = [&](int percent, bool living, bool wounded = false)
+	using namespace tentActions;
+	const int percent = 100 + newHorizonsEquipment::tentDirectTreatmentPercent(hero, faction, false);
+	const auto hp = [&](int64_t base) { return std::to_string(scalePercent(base, percent)); };
+	std::string result;
+	switch(kindOf(faction))
 	{
-		const int specialty = newHorizonsEquipment::tentDirectTreatmentPercent(hero, faction, wounded);
-		return newHorizonsEquipment::tentRawTreatment(faction, siege, percent, living, specialty);
-	};
-	std::string result = "Normal direct treatment pool: " + std::to_string(pool(100, false)) + " HP";
-	if(faction == FactionID::NECROPOLIS)
-		result += " for Undead; " + std::to_string(pool(100, true)) + " HP for living creatures";
-	result += ".";
-	if(embalmer)
-		result += " Includes Embalmer +" + std::to_string(embalmer) + "%.";
-	const auto gem = hero ? hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS) : std::nullopt;
-	if(gem)
-	{
-		result += " With surviving wounds: " + std::to_string(pool(100, false, true)) + " HP";
-		if(faction == FactionID::NECROPOLIS)
-			result += " for Undead; " + std::to_string(pool(100, true, true)) + " HP for living creatures";
-		result += " (Restorative Sorceress).";
+	case Kind::HOSPITALLER:
+		result = "Treats one surviving friendly living stack for " + hp(hospitallerTreatment(siege)) + " HP.";
+		break;
+	case Kind::ARCANE_WARD:
+		result = "Removes the oldest harmful spell effect from one ally and returns "
+			+ std::to_string(arcaneWardMana(siege)) + " Mana to its hero, up to maximum Mana. Requires an effect to remove.";
+		break;
+	case Kind::WITCH_HUT:
+		result = "Treats one ally for " + hp(witchHutTreatment(siege)) + " HP and casts a random Regeneration, Hydra's Vitality or Vampirism it lacks, at Basic with "
+			+ std::to_string(witchHutSpellPower(siege)) + " Spell Power.";
+		break;
+	case Kind::SHAMAN_TONIC:
+		result = "Gives one ally a tonic: its first melee attack on its next turn restores "
+			+ formatBasisPoints(scalePercent(yurtTonicBasisPoints(siege), percent)) + " of the HP it removes, up to "
+			+ hp(yurtTonicCap(siege)) + " HP.";
+		break;
+	default:
+		result = interimTent(hero, faction, siege);
 	}
-	result += "\n" + rider(faction, siege);
-	result += "\nHeals surviving wounds before restoring original casualties. Final recovery depends on the recipient. Reduced extra turns halve raw treatment and grant no cleansing or rider.";
+	if(kindOf(faction) != Kind::ARCANE_WARD)
+		result += "\nRestored HP heals surviving wounds first, then restores fallen creatures.";
+	result += "\nReduced extra turns halve these values.";
 	return result;
 }
 }

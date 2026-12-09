@@ -9,7 +9,6 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsCartEffects.h"
-#include "NewHorizonsTentRiders.h"
 #include "NewHorizonsIronAndShadow.h"
 #include "../combatScripts/NativeDamageFacts.h"
 #include <cmath>
@@ -51,8 +50,7 @@ constexpr int FORTIFICATION_ENGINEER_SIEGE_PERCENT = 125;
 void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	DamageAttackInfo & payload, const IBattleInfo * currentBattle) const
 {
-	payload.equipmentDefenseIgnoreBasisPoints = std::max(newHorizonsCartEffects::rangedPenetration(*this, info),
-		newHorizonsEquipment::tentAttackPenetrationBasisPoints(*this, info));
+	payload.equipmentDefenseIgnoreBasisPoints = newHorizonsCartEffects::rangedPenetration(*this, info);
 	const auto attunement = info.attacker->elementalAttunementPassives();
 	payload.elementalAttunementDamagePercent = info.shooting
 		? attunement.rangedDamagePercent : attunement.meleeDamagePercent;
@@ -87,8 +85,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info)
 		* newHorizonsStrongholdCombat::strongmanMultiplier(*this, info)
 		* newHorizonsStrongholdCombat::vendettaMultiplier(*this, info)
-		* newHorizonsConfluxCombat::damageMultiplier(*this, info)
-		* (10000.0 + newHorizonsEquipment::tentAttackDamageBasisPoints(*this, info)) / 10000.0;
+		* newHorizonsConfluxCombat::damageMultiplier(*this, info);
 	payload.legacyPhysicalDamageReductionIgnorePercent = existingProtectionIgnore;
 	const bool finalLuckPolicy = getBattle()->getRawFinalDirectPhysicalLuckPolicy();
 	const bool luckEligible = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(info.attacker, info.physicalDamage);

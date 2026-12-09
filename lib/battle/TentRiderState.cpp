@@ -3,93 +3,52 @@
 #include "TentRiderState.h"
 #include "../json/JsonNode.h"
 #include "../serializer/JsonSerializeFormat.h"
-#include <algorithm>
 #include <limits>
 #include <stdexcept>
 
 namespace battle
 {
+namespace
+{
+/// A tonic restores at most ten times the HP its strike removes.
+constexpr int64_t MAXIMUM_TONIC_BASIS_POINTS = 100000;
+}
+
 bool TentRiderState::empty() const noexcept
 {
-	return grovePendingHP == 0 && wardRemainingHP == 0 && painReturnBasisPoints == 0
-		&& apothecaryBasisPoints == 0 && yurtBasisPoints == 0 && hutReductionBasisPoints == 0
-		&& sanctuaryBasisPoints == 0 && !outgoingArmed && !normalActivation
-		&& !selectedAttack && primaryTarget == 0;
+	return tonicBasisPoints == 0 && tonicCapHP == 0 && !tonicArmed;
 }
 
-int64_t TentRiderState::beginNormal(bool resumedWait)
+void TentRiderState::beginNormal(bool resumedWait) noexcept
 {
-	if(resumedWait)
-	{
-		normalActivation = outgoingArmed;
-		return 0;
-	}
-	const auto heal = grovePendingHP;
-	grovePendingHP = 0;
-	wardRemainingHP = 0;
-	painReturnBasisPoints = 0;
-	hutReductionBasisPoints = 0;
-	sanctuaryBasisPoints = 0;
-	outgoingArmed = apothecaryBasisPoints > 0 || yurtBasisPoints > 0;
-	normalActivation = outgoingArmed;
-	selectedAttack = false;
-	primaryTarget = 0;
-	return heal;
+	if(!resumedWait)
+		tonicArmed = tonicBasisPoints > 0;
 }
 
-void TentRiderState::completeNormal(bool waiting)
+void TentRiderState::completeNormal(bool waiting) noexcept
 {
-	if(!normalActivation || waiting)
-		return;
-	apothecaryBasisPoints = 0;
-	yurtBasisPoints = 0;
-	outgoingArmed = false;
-	selectedAttack = false;
-	primaryTarget = 0;
-	normalActivation = false;
+	if(tonicArmed && !waiting)
+		clear();
 }
 
-void TentRiderState::endRound()
+void TentRiderState::endRound() noexcept
 {
-	apothecaryBasisPoints = 0;
-	yurtBasisPoints = 0;
-	outgoingArmed = false;
-	selectedAttack = false;
-	primaryTarget = 0;
-	normalActivation = false;
-}
-
-int64_t TentRiderState::absorbHostileSpell(int64_t & damage)
-{
-	const auto absorbed = std::min(std::max<int64_t>(0, damage), wardRemainingHP);
-	damage -= absorbed;
-	wardRemainingHP -= absorbed;
-	return absorbed;
+	if(tonicArmed)
+		clear();
 }
 
 void TentRiderState::validate() const
 {
-	if(grovePendingHP < 0 || wardRemainingHP < 0 || painReturnBasisPoints < 0
-		|| apothecaryBasisPoints < 0 || apothecaryBasisPoints > 10000 || yurtBasisPoints < 0
-		|| hutReductionBasisPoints < 0 || hutReductionBasisPoints > 10000
-		|| sanctuaryBasisPoints < 0 || sanctuaryBasisPoints > 7500
-		|| (selectedAttack && !outgoingArmed))
-		throw std::runtime_error("Invalid Tent equipment rider state");
+	if(tonicBasisPoints < 0 || tonicBasisPoints > MAXIMUM_TONIC_BASIS_POINTS || tonicCapHP < 0
+		|| (tonicBasisPoints == 0) != (tonicCapHP == 0) || (tonicArmed && tonicBasisPoints == 0))
+		throw std::runtime_error("Invalid Tent tonic state");
 }
 
 void TentRiderState::serializeJson(JsonSerializeFormat & handler)
 {
-	handler.serializeInt("tentGrovePendingHP", grovePendingHP, int64_t{0});
-	handler.serializeInt("tentWardRemainingHP", wardRemainingHP, int64_t{0});
-	handler.serializeInt("tentPainReturnBP", painReturnBasisPoints, 0);
-	handler.serializeInt("tentApothecaryBP", apothecaryBasisPoints, 0);
-	handler.serializeInt("tentYurtBP", yurtBasisPoints, 0);
-	handler.serializeInt("tentHutReductionBP", hutReductionBasisPoints, 0);
-	handler.serializeInt("tentSanctuaryBP", sanctuaryBasisPoints, 0);
-	handler.serializeBool("tentOutgoingArmed", outgoingArmed, false);
-	handler.serializeBool("tentNormalActivation", normalActivation, false);
-	handler.serializeBool("tentSelectedAttack", selectedAttack, false);
-	handler.serializeInt("tentPrimaryTarget", primaryTarget, uint32_t{0});
+	handler.serializeInt("tentTonicBP", tonicBasisPoints, 0);
+	handler.serializeInt("tentTonicCapHP", tonicCapHP, int64_t{0});
+	handler.serializeBool("tentTonicArmed", tonicArmed, false);
 	validate();
 }
 
@@ -106,28 +65,15 @@ TentRiderState parseTentRiderUnitState(const JsonNode & unit)
 		const auto & node = state[key];
 		if(node.isNull()) return 0;
 		if(node.getType() != JsonNode::JsonType::DATA_INTEGER || node.Integer() < 0 || node.Integer() > maximum)
-			throw std::runtime_error("Invalid Tent equipment integer state");
+			throw std::runtime_error("Invalid Tent tonic integer state");
 		return node.Integer();
 	};
-	const auto boolean = [&](const char * key)
-	{
-		const auto & node = state[key];
-		if(node.isNull()) return false;
-		if(!node.isBool())
-			throw std::runtime_error("Invalid Tent equipment activation state");
-		return node.Bool();
-	};
-	parsed.grovePendingHP = integer("tentGrovePendingHP", std::numeric_limits<int64_t>::max());
-	parsed.wardRemainingHP = integer("tentWardRemainingHP", std::numeric_limits<int64_t>::max());
-	parsed.painReturnBasisPoints = static_cast<int32_t>(integer("tentPainReturnBP", std::numeric_limits<int32_t>::max()));
-	parsed.apothecaryBasisPoints = static_cast<int32_t>(integer("tentApothecaryBP", 10000));
-	parsed.yurtBasisPoints = static_cast<int32_t>(integer("tentYurtBP", std::numeric_limits<int32_t>::max()));
-	parsed.hutReductionBasisPoints = static_cast<int32_t>(integer("tentHutReductionBP", 10000));
-	parsed.sanctuaryBasisPoints = static_cast<int32_t>(integer("tentSanctuaryBP", 7500));
-	parsed.primaryTarget = static_cast<uint32_t>(integer("tentPrimaryTarget", std::numeric_limits<uint32_t>::max()));
-	parsed.outgoingArmed = boolean("tentOutgoingArmed");
-	parsed.normalActivation = boolean("tentNormalActivation");
-	parsed.selectedAttack = boolean("tentSelectedAttack");
+	const auto & armed = state["tentTonicArmed"];
+	if(!armed.isNull() && !armed.isBool())
+		throw std::runtime_error("Invalid Tent tonic activation state");
+	parsed.tonicBasisPoints = static_cast<int32_t>(integer("tentTonicBP", MAXIMUM_TONIC_BASIS_POINTS));
+	parsed.tonicCapHP = integer("tentTonicCapHP", std::numeric_limits<int64_t>::max());
+	parsed.tonicArmed = !armed.isNull() && armed.Bool();
 	parsed.validate();
 	return parsed;
 }

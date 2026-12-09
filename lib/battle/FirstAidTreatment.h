@@ -10,26 +10,12 @@ class CBattleInfoCallback;
 namespace battle { class Unit; }
 namespace newHorizonsEquipment
 {
-enum class TentTreatmentOrigin : uint8_t
-{
-	PRIMARY,
-	TRIAGE
-};
-
 DLL_LINKAGE bool usesSharedTentTreatment(const CGHeroInstance * hero);
 /// The value faction Tent treatment and riders scale with: the commanding hero's Supply.
 DLL_LINKAGE int tentScaling(const CGHeroInstance * hero);
-DLL_LINKAGE int tentMagicalCleanseLimit(int supply);
-struct DLL_LINKAGE TentCleansePlan
-{
-	std::vector<Bonus> removed;
-	bool storedPoison = false;
-	bool empty() const { return removed.empty() && !storedPoison; }
-};
-DLL_LINKAGE TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
-	const battle::Unit * healer, const battle::Unit * patient);
-/// Final raw output after the reduced-activation stage. Castle supply adds
-/// a fraction of the Supply-zero base, before that stage.
+/// Single-target treatment of the Rampart, Inferno, Necropolis, Dungeon and Conflux
+/// Tents until their slice C2 actions: final raw output after the reduced-activation
+/// stage. Castle supply adds a fraction of the Supply-zero base, before that stage.
 DLL_LINKAGE int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent,
 	bool halfLiving = false, int specialtyPercent = 0);
 /// One pool: reserve surviving wounds, then strengthen only its remainder.

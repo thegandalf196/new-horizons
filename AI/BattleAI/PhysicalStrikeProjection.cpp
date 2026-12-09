@@ -152,17 +152,7 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	auto hit = attack;
 	hit.secondaryAttack |= !attack.defender || attack.defender->unitId() != target.unitId();
 	hit.defender = &target;
-	if(branch && hit.attacker && hit.defender && !hit.retaliation && !hit.secondaryAttack
-		&& !hit.bracePreemptive && hit.preemptiveDamagePercent == 0 && hit.cleaveDamagePercent == 0)
-	{
-		auto actor = branch->getForUpdate(hit.attacker->unitId());
-		auto & rider = actor->tentRiders;
-		if(rider.normalActivation && rider.outgoingArmed && !rider.selectedAttack)
-		{
-			rider.selectedAttack = true;
-			rider.primaryTarget = hit.defender->unitId();
-		}
-	}
+	const bool tonic = branch && tentRidersAI::tonicStrike(*branch, hit);
 	const auto spending = branch ? ironHideSpending(*branch, hit) : std::nullopt;
 	const auto casualty = branch ? captureForecastDamage(*branch, target) : std::nullopt;
 	if(branch && attack.attacker && !hit.secondaryAttack)
@@ -173,7 +163,6 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	if(branch && attack.attacker && !hit.secondaryAttack)
 		for(auto & plan : newHorizonsSpecialtyEvents::acceptedStrike(*branch, hit))
 			specialtyEvents.emplace_back(attack.attacker->unitId(), std::move(plan));
-	const auto pain = tentRidersAI::preparePain(world, hit, target);
 	const auto reprisal = inspiration.prepare(hit, amount);
 	auto prayerHit = consecrated.prepare(world, attack, target, amount, provenance);
 	auto prayerContext = prayerHit.context();
@@ -191,9 +180,8 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	}
 	consecrated.record(hit, target, std::move(prayerHit));
 	inspiration.record(reprisal, postShieldDamage);
-	if(branch && pain)
-		if(const auto reflected = tentRidersAI::completePain(*pain, target, amount))
-			painReflections.push_back(*reflected);
+	if(tonic && amount > 0)
+		tonicStrikes.emplace_back(hit.attacker->unitId(), amount);
 	if(!branch)
 		return;
 	if(spending)
@@ -204,9 +192,6 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 	}
 	if(hit.attacker && !hit.secondaryAttack)
 	{
-		if(!hit.retaliation && !hit.bracePreemptive && hit.preemptiveDamagePercent == 0
-			&& hit.cleaveDamagePercent == 0 && hit.physicalDamage)
-			branch->getForUpdate(hit.attacker->unitId())->tentRiders.apothecaryBasisPoints = 0;
 		if(hit.equipmentAttackIndex == 0) poisonSpent.erase(hit.attacker->unitId());
 		hit.equipmentPoisonAvailable &= !poisonSpent.contains(hit.attacker->unitId());
 		const auto prepared = newHorizonsCartEffects::primaryHit(*branch, hit,
@@ -252,12 +237,11 @@ void PhysicalStrikeProjection::finish(uint32_t attackerId)
 			if(const auto destroyed = cartEffectsAI::applyPrimary(*branch, hit))
 				packet.push_back({*destroyed, std::nullopt});
 	std::erase_if(cartHits, [attackerId](const auto & hit) { return hit.source == attackerId; });
-	for(const auto & reflection : painReflections)
-		if(reflection.attacker == attackerId)
-			if(const auto dead = tentRidersAI::reflect(*branch, reflection))
-				packet.push_back({*dead, std::nullopt});
-	std::erase_if(painReflections, [attackerId](const auto & pending) { return pending.attacker == attackerId; });
 	completeDamagePacket(*branch, packet);
+	for(const auto & [actor, removed] : tonicStrikes)
+		if(actor == attackerId)
+			tentRidersAI::resolveTonic(*branch, actor, removed);
+	std::erase_if(tonicStrikes, [attackerId](const auto & pending) { return pending.first == attackerId; });
 	std::erase_if(deaths, [attackerId](const Death & death) { return death.actor == attackerId; });
 	// Lethal indirect aftermath precedes the surviving primary's exposure.
 	for(const auto & [actor, plan] : exposures)

@@ -3,6 +3,7 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/FirstAidTargeting.h"
 #include "../../../lib/battle/FirstAidTreatment.h"
+#include "../../../lib/battle/tentActions/TentActionPlan.h"
 #include "../../../lib/battle/SpellGroupChronology.h"
 #include "../../../lib/battle/PhysicalAffliction.h"
 #include "../../../lib/bonuses/BonusList.h"
@@ -130,17 +131,17 @@ protected:
 		std::ranges::sort(patients, [](const CStack * left, const CStack * right) { return left->unitId() < right->unitId(); });
 		beginCombat();
 	}
-	void checkWagonAddsNothingToTent(const char * heroID)
+	/// The direct-treatment specialties double the Hospitaller Pavilion at level 20; the
+	/// Royal Supply Wagon no longer adds to Tent treatment.
+	void checkHospitallerDirectSpecialty(const char * heroID)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(false, false, heroID, "new-horizons:hospitallerPavilion"));
 		attackerSideHero->level = 20;
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
 		injure(patients[0], 100);
 		EXPECT_EQ(newHorizonsEquipment::tentDirectTreatmentPercent(attackerSideHero, FactionID::CASTLE, true), 100);
-		// Since B1 the Royal Supply Wagon adds nothing to Tent treatment: only the direct specialty remains.
-		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 320);
-		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 160);
-		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 320);
+		const auto base = tentActions::hospitallerTreatment(newHorizonsEquipment::tentScaling(attackerSideHero));
+		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 2 * base);
 		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(patients[1], patients[0]), 0);
 	}
 
@@ -215,13 +216,16 @@ TEST_F(FirstAidTriageTest, AutomaticPolicyTiesUseStableUnitIdAndPassesWithoutBen
 	ASSERT_TRUE(choice);
 	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
 }
-TEST_F(FirstAidTriageTest, AutomaticPolicyAcceptsUsefulWardOnHealthyPatient)
+TEST_F(FirstAidTriageTest, AutomaticArcaneWardChoosesThePatientWithAHarmfulEffect)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:arcaneWardTent"));
+	injure(patients[0], 120);
+	EXPECT_FALSE(newHorizonsEquipment::chooseTentTreatment(*battle(), tent)) << "The ward does not treat wounds";
+	effects(patients[1], {spellRecord(SpellID::SLOW)});
 	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
 	ASSERT_TRUE(choice);
-	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
-	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patients[0]).totalHealedHP(), 0);
+	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
+	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, patients[1]).totalHealedHP(), 0);
 }
 // Triage is retired (owner decision 2026-12-08); its identifier holds Recovery Teams.
 TEST_F(FirstAidTriageTest, RetiredTriageSlotTreatsOnlyThePrimaryPatient)
@@ -283,19 +287,19 @@ TEST_F(FirstAidTriageTest, VulnaviaLeavesOrdinaryRepairOutputAndLivingPenaltyInt
 
 }
 
-TEST_F(FirstAidTriageTest, RionTentGetsNoRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, RionDoublesTheHospitallerPavilion)
 {
-	checkWagonAddsNothingToTent("core:rion");
+	checkHospitallerDirectSpecialty("core:rion");
 }
-TEST_F(FirstAidTriageTest, HistoricalGemTentGetsNoRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, HistoricalGemDoublesTheHospitallerPavilion)
 {
 	historicalGemPolicy = true;
-	checkWagonAddsNothingToTent("core:gem");
+	checkHospitallerDirectSpecialty("core:gem");
 }
-TEST_F(FirstAidTriageTest, CapturedVerdishTentGetsNoRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, CapturedVerdishDoublesTheHospitallerPavilion)
 {
 	herbalPolicy = true;
-	checkWagonAddsNothingToTent("core:verdish");
+	checkHospitallerDirectSpecialty("core:verdish");
 }
 TEST_F(FirstAidTriageTest, VulnaviaTentGetsNoRoyalWagonContribution)
 {
@@ -309,106 +313,43 @@ TEST_F(FirstAidTriageTest, VulnaviaTentGetsNoRoyalWagonContribution)
 	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 112);
 }
 
-TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)
+TEST_F(FirstAidTriageTest, ArcaneWardCleansesOldestGroupAndDurationRefreshRetainsAge)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
-	// Advanced Quartermaster (Supply 40) clears one group; ordering is checked one group at a time.
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
-		MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 40);
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:arcaneWardTent"));
 	const auto slow = spellRecord(SpellID::SLOW);
 	const auto curse = spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
 	effects(patients[0], {slow});
 	effects(patients[0], {curse});
 	effects(patients[0], {slow}, true);
-	const auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
-	ASSERT_EQ(plan.removed.size(), 1u);
-	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), SpellID(SpellID::SLOW));
+	const auto plan = tentActions::arcaneWardCleanse(*battle(), *patients[0]);
+	EXPECT_EQ(plan.first, SpellID(SpellID::SLOW));
 	ASSERT_TRUE(treat(patients[0]));
 	EXPECT_FALSE(patients[0]->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))));
 	EXPECT_TRUE(patients[0]->hasBonusOfType(BonusType::ALWAYS_MINIMUM_DAMAGE));
 }
-TEST_F(FirstAidTriageTest, CastleReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)
+TEST_F(FirstAidTriageTest, ArcaneWardReplacementRestartsAgeAndSameBatchTiesUseStableSpellId)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
-	// Advanced Quartermaster (Supply 40) clears one group; ordering is checked one group at a time.
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
-		MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 40);
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:arcaneWardTent"));
 	const auto slow = spellRecord(SpellID::SLOW);
 	const auto curse = spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1);
 	effects(patients[0], {slow});
 	effects(patients[0], {curse});
 	effects(patients[0], {slow}, false, {slow});
-	auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
-	ASSERT_EQ(plan.removed.size(), 1u);
-	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), SpellID(SpellID::CURSE));
+	EXPECT_EQ(tentActions::arcaneWardCleanse(*battle(), *patients[0]).first, SpellID(SpellID::CURSE));
 	effects(patients[1], {slow, curse});
-	plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[1]);
-	ASSERT_EQ(plan.removed.size(), 1u);
-	EXPECT_EQ(plan.removed.front().sid.as<SpellID>(), std::min(SpellID(SpellID::SLOW), SpellID(SpellID::CURSE)));
+	EXPECT_EQ(tentActions::arcaneWardCleanse(*battle(), *patients[1]).first,
+		std::min(SpellID(SpellID::SLOW), SpellID(SpellID::CURSE)));
 }
-TEST_F(FirstAidTriageTest, FortressAutomaticPolicyProjectsAntidote)
+TEST_F(FirstAidTriageTest, ArcaneWardRemovesOneOfThreeStableTiedGroups)
 {
-	// Surgeon is retired (2026-12-08): the Hut's Antidote clears Poison, and Disease stays.
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut"));
-	injure(patients[0], 100);
-	physical(patients[0], SpellID::POISON, "poison", false);
-	physical(patients[0], SpellID::DISEASE, "disease", true);
-	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
-	ASSERT_TRUE(choice);
-	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[0]);
-	ASSERT_TRUE(treat(patients[0]));
-	const auto afflictions = physicalAfflictions::enumerate(*patients[0]);
-	const auto present = [&afflictions](const std::string & kind)
-	{
-		return std::ranges::any_of(afflictions, [&kind](const auto & entry) { return entry.kind == kind; });
-	};
-	EXPECT_FALSE(present("poison"));
-	EXPECT_TRUE(present("disease"));
-}
-TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditSurgeonOnUndeadPatient)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut", "core:boneDragon"));
-	injure(patients[0], 50);
-	injure(patients[1], 100);
-	physical(patients[0], SpellID::DISEASE, "disease", true);
-	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
-	ASSERT_TRUE(choice);
-	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
-	ASSERT_TRUE(treat(patients[0]));
-	EXPECT_FALSE(patients[0]->canMove());
-}
-
-TEST_F(FirstAidTriageTest, CastleAtSixtyCleansesTwoStableTiedGroups)
-{
-	// Expert Quartermaster gives Supply 60, which clears two groups (owner decision, 2 December 2026).
-	// A Siege bonus does not raise Supply.
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:hospitallerPavilion"));
-	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SIEGE_RATING, BonusSource::OTHER, 15, BonusSourceID()));
-	ASSERT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 60);
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:arcaneWardTent"));
 	effects(patients[0], {spellRecord(SpellID::SLOW), spellRecord(SpellID::WEAKNESS, BonusType::MORALE),
 		spellRecord(SpellID::CURSE, BonusType::ALWAYS_MINIMUM_DAMAGE, 1)});
-	const auto plan = newHorizonsEquipment::tentIntrinsicCleanse(*battle(), tent, patients[0]);
-	ASSERT_EQ(plan.removed.size(), 2u);
 	std::vector<SpellID> expected{SpellID::SLOW, SpellID::WEAKNESS, SpellID::CURSE};
 	std::ranges::sort(expected);
-	EXPECT_EQ(plan.removed[0].sid.as<SpellID>(), expected[0]);
-	EXPECT_EQ(plan.removed[1].sid.as<SpellID>(), expected[1]);
+	EXPECT_EQ(tentActions::arcaneWardCleanse(*battle(), *patients[0]).first, expected[0]);
 	ASSERT_TRUE(treat(patients[0]));
-	const auto remaining = battle()->getLocalSpellEffects(patients[0]->unitId());
-	ASSERT_EQ(remaining.size(), 1u);
-	EXPECT_EQ(remaining.front().sid.as<SpellID>(), expected[2]);
-}
-TEST(TentTreatmentBudget, HospitallerCleansesOneGroupFromSupplyTwentyFiveAndTwoFromSixty)
-{
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(0), 0);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(24), 0);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(25), 1);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(59), 1);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(60), 2);
-	EXPECT_EQ(newHorizonsEquipment::tentMagicalCleanseLimit(120), 2);
+	EXPECT_EQ(battle()->getLocalSpellEffects(patients[0]->unitId()).size(), 2u);
 }
 TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)
 {
@@ -420,45 +361,11 @@ TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)
 	EXPECT_LT(groups[0], groups[1]);
 }
 
-TEST_F(FirstAidTriageTest, AutomaticPolicyDoesNotCreditAntidoteOrSurgeonOnReducedActivation)
+TEST_F(FirstAidTriageTest, InterimConfluxTentTreatsWithoutARider)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:witchDoctorsHut"));
-	injure(patients[0], 50);
-	injure(patients[1], 100);
-	physical(patients[0], SpellID::POISON, "poison", false);
-	physical(patients[0], SpellID::DISEASE, "disease", true);
-	ReducedExtraActivationState reduced;
-	reduced.enabled = true;
-	reduced.used = true;
-	reduced.activeUnitId = tent->unitId();
-	reduced.outputPercent = 50;
-	battle()->setReducedExtraActivationState(BattleSide::ATTACKER, reduced);
-	const auto choice = newHorizonsEquipment::chooseTentTreatment(*battle(), tent);
-	ASSERT_TRUE(choice);
-	EXPECT_EQ(choice->getTarget(battle()).front().unitValue, patients[1]);
-}
-
-TEST_F(FirstAidTriageTest, HealthyPixiePrimaryAloneReceivesSanctuary)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(true, false, nullptr, "new-horizons:elementalSanctuary", "core:pixie"));
-	BattleUnitsChanged holdRecipients;
-	holdRecipients.battleID = BattleID(0);
-	for(const auto * patient : patients)
-	{
-		auto state = patient->acquireState();
-		state->movedThisRound = true;
-		UnitChanges changed(patient->unitId(), UnitChanges::EOperation::UPDATE);
-		changed.data = state->save();
-		holdRecipients.changedStacks.push_back(std::move(changed));
-	}
-	gameHandler->sendAndApply(holdRecipients);
+	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:elementalSanctuary", "core:pixie"));
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patients[0])) << "No rider makes a healthy stack eligible";
 	injure(patients[1], 15);
-	const auto primaryHealth = patients[0]->getAvailableHealth();
-	const auto secondaryHealth = patients[1]->getAvailableHealth();
-	ASSERT_TRUE(treat(patients[0]));
-	EXPECT_EQ(patients[0]->getAvailableHealth(), primaryHealth);
-	EXPECT_EQ(patients[0]->tentRiders.sanctuaryBasisPoints, 2200);
-	EXPECT_EQ(patients[1]->getAvailableHealth(), secondaryHealth);
+	ASSERT_TRUE(treat(patients[1]));
 	EXPECT_TRUE(patients[1]->tentRiders.empty());
-	EXPECT_TRUE(patients[2]->tentRiders.empty());
 }

@@ -2,128 +2,89 @@
 #include "StdInc.h"
 #include "../../lib/battle/TentRiderState.h"
 #include "../../lib/battle/NewHorizonsTentRiders.h"
+#include "../../lib/battle/tentActions/TentActionRules.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <limits>
 
-TEST(TentRiderState, PainReturnUsesOneStrongerSharedOutcomeAndSaturatesSafely)
+namespace
 {
-	using namespace newHorizonsEquipment;
-	EXPECT_EQ(tentPainReturnDamage(0, 1900), 0);
-	EXPECT_EQ(tentPainReturnDamage(25, 1900), 4);
-	EXPECT_EQ(tentPainReturnDamage(std::numeric_limits<int64_t>::max(), std::numeric_limits<int64_t>::max()),
-		std::numeric_limits<int64_t>::max());
-	const TentFireShieldProfile profile{2000, 1900};
-	EXPECT_EQ(tentFireShieldReturnDamage(profile, 20, 100, 200, true), 20);
-	EXPECT_EQ(tentFireShieldReturnDamage(profile, 20, 0, 200, true), 3);
-	EXPECT_EQ(tentFireShieldReturnDamage(profile, 20, 0, 200, false), 0);
+battle::TentRiderState tentTonicStateFixture(int32_t basisPoints, int64_t cap, bool armed = false)
+{
+	battle::TentRiderState result;
+	result.tonicBasisPoints = basisPoints;
+	result.tonicCapHP = cap;
+	result.tonicArmed = armed;
+	return result;
+}
 }
 
-TEST(TentRiderState, PrototypeValuesKeepFractionalPercentagesUntilDamageResolution)
+TEST(TentRiderState, ActionFormulasFollowTheHandoff)
 {
-	const auto grove = newHorizonsEquipment::tentRiderGrant(FactionID::RAMPART, 60);
-	const auto ward = newHorizonsEquipment::tentRiderGrant(FactionID::TOWER, 60);
-	const auto altar = newHorizonsEquipment::tentRiderGrant(FactionID::INFERNO, 25);
-	const auto apothecary = newHorizonsEquipment::tentRiderGrant(FactionID::DUNGEON, 60);
-	const auto yurt = newHorizonsEquipment::tentRiderGrant(FactionID::STRONGHOLD, 60);
-	const auto hut = newHorizonsEquipment::tentRiderGrant(FactionID::FORTRESS, 60);
-	const auto sanctuary = newHorizonsEquipment::tentRiderGrant(FactionID::CONFLUX, 60);
-	EXPECT_EQ(grove.grovePendingHP, 28);
-	EXPECT_EQ(ward.wardRemainingHP, 68);
-	EXPECT_EQ(altar.painReturnBasisPoints, 1375);
-	EXPECT_EQ(apothecary.apothecaryBasisPoints, 2200);
-	EXPECT_EQ(yurt.yurtBasisPoints, 1700);
-	EXPECT_EQ(hut.hutReductionBasisPoints, 1520);
-	EXPECT_EQ(sanctuary.sanctuaryBasisPoints, 2200);
-	EXPECT_EQ(newHorizonsEquipment::tentRiderGrant(FactionID::DUNGEON, 450).apothecaryBasisPoints, 10000);
-	EXPECT_EQ(newHorizonsEquipment::tentRiderGrant(FactionID::CONFLUX, 325).sanctuaryBasisPoints, 7500);
+	using namespace tentActions;
+	EXPECT_EQ(hospitallerTreatment(0), 60);
+	EXPECT_EQ(hospitallerTreatment(60), 180);
+	EXPECT_EQ(arcaneWardMana(0), 1);
+	EXPECT_EQ(arcaneWardMana(19), 1);
+	EXPECT_EQ(arcaneWardMana(20), 2);
+	EXPECT_EQ(arcaneWardMana(60), 4);
+	EXPECT_EQ(witchHutTreatment(60), 90);
+	EXPECT_EQ(witchHutSpellPower(60), 60);
+	EXPECT_EQ(yurtTonicBasisPoints(0), 3500);
+	EXPECT_EQ(yurtTonicBasisPoints(60), 5000);
+	EXPECT_EQ(yurtTonicCap(0), 65);
+	EXPECT_EQ(yurtTonicCap(60), 200);
+	EXPECT_THROW(hospitallerTreatment(-1), std::invalid_argument);
+	EXPECT_EQ(kindOf(FactionID::CASTLE), Kind::HOSPITALLER);
+	EXPECT_EQ(kindOf(FactionID::TOWER), Kind::ARCANE_WARD);
+	EXPECT_EQ(kindOf(FactionID::FORTRESS), Kind::WITCH_HUT);
+	EXPECT_EQ(kindOf(FactionID::STRONGHOLD), Kind::SHAMAN_TONIC);
+	EXPECT_EQ(kindOf(FactionID::RAMPART), Kind::SINGLE_TARGET_TREATMENT);
+	EXPECT_EQ(kindOf(FactionID::NONE), Kind::PLAIN_TREATMENT);
 }
 
-TEST(TentRiderState, ReapplicationKeepsOneLargestPendingBenefit)
+TEST(TentRiderState, TonicGrantScalesWithOutputAndSpecialtiesAndKeepsTheStrongerParts)
 {
-	battle::TentRiderState state;
-	EXPECT_TRUE(newHorizonsEquipment::grantTentRider(state,
-		newHorizonsEquipment::tentRiderGrant(FactionID::RAMPART, 60)));
-	EXPECT_FALSE(newHorizonsEquipment::grantTentRider(state,
-		newHorizonsEquipment::tentRiderGrant(FactionID::RAMPART, 25)));
-	EXPECT_EQ(state.grovePendingHP, 28);
-	EXPECT_TRUE(newHorizonsEquipment::grantTentRider(state,
-		newHorizonsEquipment::tentRiderGrant(FactionID::RAMPART, 100)));
-	EXPECT_EQ(state.beginNormal(false), 40);
-	EXPECT_EQ(state.beginNormal(true), 0);
-	EXPECT_EQ(state.beginNormal(false), 0);
+	using newHorizonsEquipment::tentTonicGrant;
+	EXPECT_EQ(tentTonicGrant(60, 100), tentTonicStateFixture(5000, 200));
+	EXPECT_EQ(tentTonicGrant(60, 50), tentTonicStateFixture(2500, 100));
+	EXPECT_EQ(tentTonicGrant(60, 100, 120), tentTonicStateFixture(6000, 240));
+	EXPECT_TRUE(tentTonicGrant(60, 0).empty());
+	auto current = tentTonicStateFixture(4000, 300);
+	EXPECT_TRUE(newHorizonsEquipment::grantTentTonic(current, tentTonicStateFixture(5000, 200)));
+	EXPECT_EQ(current, tentTonicStateFixture(5000, 300));
+	EXPECT_FALSE(newHorizonsEquipment::grantTentTonic(current, tentTonicStateFixture(5000, 200)));
 }
 
-TEST(TentRiderState, NormalSlotExpiresProtectionAndArmsOutgoingEffectsOnce)
+TEST(TentRiderState, TonicRestorationIsTheArmedShareUpToTheCap)
 {
-	battle::TentRiderState state;
-	state.grovePendingHP = 28;
-	state.wardRemainingHP = 68;
-	state.painReturnBasisPoints = 1900;
-	state.apothecaryBasisPoints = 2200;
-	state.yurtBasisPoints = 1700;
-	state.hutReductionBasisPoints = 1520;
-	state.sanctuaryBasisPoints = 2200;
+	EXPECT_EQ(newHorizonsEquipment::tentTonicRestoration(tentTonicStateFixture(5000, 200, true), 100), 50);
+	EXPECT_EQ(newHorizonsEquipment::tentTonicRestoration(tentTonicStateFixture(5000, 200, true), 1000), 200);
+	EXPECT_EQ(newHorizonsEquipment::tentTonicRestoration(tentTonicStateFixture(5000, 200, false), 100), 0);
+	EXPECT_EQ(newHorizonsEquipment::tentTonicRestoration(tentTonicStateFixture(100000, std::numeric_limits<int64_t>::max(), true),
+		std::numeric_limits<int64_t>::max()), std::numeric_limits<int64_t>::max());
+}
+
+TEST(TentRiderState, TonicArmsAtTheNextNormalActivationAndEndsWithIt)
+{
+	auto state = tentTonicStateFixture(5000, 200);
 	state.beginExtra();
-	EXPECT_EQ(state.wardRemainingHP, 68);
-	EXPECT_FALSE(state.outgoingArmed);
-	EXPECT_EQ(state.beginNormal(false), 28);
-	EXPECT_EQ(state.wardRemainingHP, 0);
-	EXPECT_EQ(state.painReturnBasisPoints, 0);
-	EXPECT_EQ(state.hutReductionBasisPoints, 0);
-	EXPECT_EQ(state.sanctuaryBasisPoints, 0);
-	EXPECT_TRUE(state.outgoingArmed);
-	EXPECT_TRUE(state.normalActivation);
-	state.completeNormal(true);
-	EXPECT_EQ(state.apothecaryBasisPoints, 2200);
-	state.beginExtra();
+	EXPECT_FALSE(state.tonicArmed);
 	state.completeNormal(false);
-	EXPECT_EQ(state.yurtBasisPoints, 1700);
-	EXPECT_EQ(state.beginNormal(true), 0);
-	state.completeNormal(false);
-	EXPECT_EQ(state.apothecaryBasisPoints, 0);
-	EXPECT_EQ(state.yurtBasisPoints, 0);
-	EXPECT_TRUE(state.empty());
-}
-
-TEST(TentRiderState, WaitDoesNotTickNewPendingGroveHealingOrExpireProtection)
-{
-	battle::TentRiderState state;
-	state.grovePendingHP = 28;
-	state.wardRemainingHP = 68;
-	EXPECT_EQ(state.beginNormal(true), 0);
-	EXPECT_EQ(state.grovePendingHP, 28);
-	EXPECT_EQ(state.wardRemainingHP, 68);
-	EXPECT_EQ(state.beginNormal(false), 28);
-	EXPECT_EQ(state.wardRemainingHP, 0);
-}
-
-TEST(TentRiderState, RoundEndExpiresOnlyUnusedOutgoingPreparation)
-{
-	battle::TentRiderState state;
-	state.apothecaryBasisPoints = 2200;
-	state.yurtBasisPoints = 1700;
-	state.grovePendingHP = 28;
-	state.wardRemainingHP = 68;
+	EXPECT_EQ(state, tentTonicStateFixture(5000, 200)) << "An unarmed tonic waits for its normal activation";
 	state.endRound();
-	EXPECT_EQ(state.apothecaryBasisPoints, 0);
-	EXPECT_EQ(state.yurtBasisPoints, 0);
-	EXPECT_EQ(state.grovePendingHP, 28);
-	EXPECT_EQ(state.wardRemainingHP, 68);
-}
-
-TEST(TentRiderState, WardSpendsAtMostOneIncomingDamagePool)
-{
-	battle::TentRiderState state;
-	state.wardRemainingHP = 68;
-	int64_t first = 20;
-	EXPECT_EQ(state.absorbHostileSpell(first), 20);
-	EXPECT_EQ(first, 0);
-	EXPECT_EQ(state.wardRemainingHP, 48);
-	int64_t second = 80;
-	EXPECT_EQ(state.absorbHostileSpell(second), 48);
-	EXPECT_EQ(second, 32);
-	EXPECT_EQ(state.wardRemainingHP, 0);
+	EXPECT_EQ(state, tentTonicStateFixture(5000, 200)) << "An unarmed tonic is held across rounds";
+	state.beginNormal(false);
+	EXPECT_TRUE(state.tonicArmed);
+	state.completeNormal(true);
+	EXPECT_TRUE(state.tonicArmed) << "Wait keeps the armed tonic for the resumed activation";
+	state.beginNormal(true);
+	EXPECT_TRUE(state.tonicArmed);
+	state.completeNormal(false);
+	EXPECT_TRUE(state.empty()) << "An unused tonic is discarded after its activation";
+	state = tentTonicStateFixture(5000, 200, true);
+	state.endRound();
+	EXPECT_TRUE(state.empty());
 }
 
 TEST(TentRiderState, TypedPacketPreflightRejectsMalformedAndOutOfRangeValues)
@@ -131,40 +92,61 @@ TEST(TentRiderState, TypedPacketPreflightRejectsMalformedAndOutOfRangeValues)
 	JsonNode absent;
 	EXPECT_TRUE(battle::parseTentRiderUnitState(absent).empty());
 	JsonNode packet;
-	packet["state"]["tentWardRemainingHP"].Integer() = 68;
-	EXPECT_EQ(battle::parseTentRiderUnitState(packet).wardRemainingHP, 68);
-	packet["state"]["tentApothecaryBP"].Integer() = 10001;
+	packet["state"]["tentTonicBP"].Integer() = 5000;
+	packet["state"]["tentTonicCapHP"].Integer() = 200;
+	EXPECT_EQ(battle::parseTentRiderUnitState(packet), tentTonicStateFixture(5000, 200));
+	EXPECT_TRUE(battle::hasTentRiderUnitState(packet));
+	packet["state"]["tentTonicArmed"].Bool() = true;
+	EXPECT_EQ(battle::parseTentRiderUnitState(packet), tentTonicStateFixture(5000, 200, true));
+	packet["state"]["tentTonicBP"].Integer() = 100001;
 	EXPECT_THROW(battle::parseTentRiderUnitState(packet), std::runtime_error);
-	packet["state"].Struct().erase("tentApothecaryBP");
-	packet["state"]["tentSelectedAttack"].Bool() = true;
+	packet["state"]["tentTonicBP"].Integer() = 0;
 	EXPECT_THROW(battle::parseTentRiderUnitState(packet), std::runtime_error);
-	packet["state"]["tentOutgoingArmed"].Bool() = true;
-	EXPECT_NO_THROW(battle::parseTentRiderUnitState(packet));
-	packet["state"]["tentWardRemainingHP"].String() = "68";
+	packet["state"]["tentTonicBP"].String() = "5000";
 	EXPECT_THROW(battle::parseTentRiderUnitState(packet), std::runtime_error);
+	JsonNode retired;
+	retired["state"]["tentWardRemainingHP"].Integer() = 68;
+	EXPECT_TRUE(battle::parseTentRiderUnitState(retired).empty()) << "Retired rider keys are ignored";
 }
 
-TEST(TentRiderState, CurrentBinaryRoundTripPreservesEveryFieldAndOlderWriterRefusesBeforePrefix)
+TEST(TentRiderState, CurrentBinaryRoundTripPreservesTheTonicAndOlderWritersRefuseIt)
 {
-	battle::TentRiderState source;
-	source.grovePendingHP = 28;
-	source.wardRemainingHP = 68;
-	source.painReturnBasisPoints = 1900;
-	source.apothecaryBasisPoints = 2200;
-	source.yurtBasisPoints = 1700;
-	source.hutReductionBasisPoints = 1520;
-	source.sanctuaryBasisPoints = 2200;
-	source.outgoingArmed = true;
-	source.normalActivation = true;
-	source.selectedAttack = true;
-	source.primaryTarget = 17;
+	const auto source = tentTonicStateFixture(5000, 200, true);
 	CMemorySerializer current;
 	current.oser & source;
 	battle::TentRiderState decoded;
 	current.iser & decoded;
 	EXPECT_EQ(decoded, source);
 	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
-	EXPECT_THROW(old.oser & source, std::runtime_error);
+	old.oser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
+	auto copy = source;
+	EXPECT_THROW(old.oser & copy, std::runtime_error);
 	EXPECT_TRUE(old.extractBuffer().empty());
+}
+
+TEST(TentRiderState, OldRiderDataIsReadAndDiscardedWithoutShiftingTheStream)
+{
+	CMemorySerializer old;
+	old.oser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
+	old.iser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
+	int64_t grove = 28, ward = 68;
+	int32_t pain = 1900, apothecary = 2200, yurt = 1700, hut = 1520, sanctuary = 2200;
+	bool armed = true, normal = true, selected = true;
+	uint32_t target = 17, sentinel = 0xC1C1C1C1;
+	old.oser & grove & ward & pain & apothecary & yurt & hut & sanctuary & armed & normal & selected & target & sentinel;
+	battle::TentRiderState decoded = tentTonicStateFixture(5000, 200);
+	uint32_t trailing = 0;
+	old.iser & decoded & trailing;
+	EXPECT_TRUE(decoded.empty());
+	EXPECT_EQ(trailing, sentinel);
+
+	CMemorySerializer empty;
+	empty.oser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
+	empty.iser.version = ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS;
+	battle::TentRiderState none;
+	empty.oser & none & sentinel;
+	int64_t first = -1, second = -1;
+	empty.iser & first & second;
+	EXPECT_EQ(first, 0);
+	EXPECT_EQ(second, 0) << "An older writer emits the empty retired layout";
 }

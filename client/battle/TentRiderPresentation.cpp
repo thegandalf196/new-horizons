@@ -5,12 +5,11 @@
 #include "../render/EFont.h"
 #include "../render/IFont.h"
 #include "../render/IRenderHandler.h"
-#include "../../lib/battle/NewHorizonsTentRiders.h"
+#include "../../lib/battle/tentActions/TentActionPlan.h"
+#include "../../lib/spells/CSpell.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
-#include "../../lib/mapObjects/CGHeroInstance.h"
-#include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/texts/PercentageFormatting.h"
 #include "../../lib/texts/TextOperations.h"
 #include "../../lib/battle/Unit.h"
@@ -38,44 +37,46 @@ std::string text(const std::string & key,
 	return result;
 }
 
-std::string riderPreview(const CBattleInfoCallback & battle, const battle::Unit * healer, const battle::Unit * patient)
+std::string buffPreview(const tentActions::Plan & plan)
 {
-	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient)
-		|| battle.battleGetActivationOutputPercent(healer) != 100)
+	if(plan.buffs.empty())
 		return {};
-	const auto * hero = battle.battleGetOwnerHero(healer);
-	auto benefit = newHorizonsEquipment::tentRiders(*patient);
-	newHorizonsEquipment::grantTentRider(benefit, newHorizonsEquipment::tentRiderGrant(
-		newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3), newHorizonsEquipment::tentScaling(hero)));
-	const auto faction = newHorizonsEquipment::manufacture(hero, ArtifactPosition::MACH3);
-	if(faction == FactionID::RAMPART)
-		return text("grove", {{"%value%", std::to_string(benefit.grovePendingHP)}});
-	if(faction == FactionID::TOWER)
-		return text("ward", {{"%value%", std::to_string(benefit.wardRemainingHP)}});
-	if(faction == FactionID::INFERNO)
-		return text("pain", {{"%value%", formatBasisPoints(benefit.painReturnBasisPoints)}});
-	if(faction == FactionID::DUNGEON)
-		return text("apothecary", {{"%value%", formatBasisPoints(benefit.apothecaryBasisPoints)}});
-	if(faction == FactionID::STRONGHOLD)
-		return text("yurt", {{"%value%", formatBasisPoints(benefit.yurtBasisPoints)}});
-	if(faction == FactionID::FORTRESS)
-		return text("hut", {{"%value%", formatBasisPoints(benefit.hutReductionBasisPoints)}});
-	if(faction == FactionID::CONFLUX)
-		return text("sanctuary", {{"%value%", formatBasisPoints(benefit.sanctuaryBasisPoints)}});
-	return {};
+	std::string names;
+	for(const auto spell : plan.buffs)
+	{
+		if(!names.empty())
+			names += text("buffSeparator");
+		names += spell.toSpell()->getNameTranslated();
+	}
+	return text("rider", {{"%value%", text("buff", {{"%spells%", names}})}});
 }
 
-std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer,
-	const battle::Unit & patient, int percent, const std::string & prefix, int lineWidth)
+/// The row pattern of one Tent action, with %patient% still to fill.
+std::string actionPattern(const CBattleInfoCallback & battle, const battle::Unit * healer,
+	const battle::Unit & patient, const std::string & prefix)
 {
-	const auto treatment = battle.battleGetFirstAidHealingPreview(healer, &patient, percent);
-	auto rider = riderPreview(battle, healer, &patient);
-	if(rider.empty() && treatment.intrinsicCleanse) rider = text("cleanse");
-	const auto pattern = text("row", {{"%role%", prefix},
+	const auto context = tentActions::context(battle, healer);
+	const auto plan = context ? std::optional(tentActions::plan(*context, patient)) : std::nullopt;
+	if(plan && plan->kind == tentActions::Kind::ARCANE_WARD)
+		return text("cleanseRow", {{"%role%", prefix},
+			{"%spell%", plan->cleansedSpell.hasValue() ? plan->cleansedSpell.toSpell()->getNameTranslated() : "-"},
+			{"%mana%", std::to_string(plan->mana)}});
+	if(plan && plan->kind == tentActions::Kind::SHAMAN_TONIC)
+		return text("tonicRow", {{"%role%", prefix},
+			{"%share%", formatBasisPoints(plan->tonic.tonicBasisPoints)},
+			{"%cap%", std::to_string(plan->tonic.tonicCapHP)}});
+	const auto treatment = battle.battleGetFirstAidHealingPreview(healer, &patient, 100);
+	return text("row", {{"%role%", prefix},
 		{"%wounds%", std::to_string(treatment.survivorHealedHP)},
 		{"%count%", std::to_string(treatment.restoredCount)},
 		{"%restoredHP%", std::to_string(treatment.restoredHP)},
-		{"%rider%", rider.empty() ? "" : text("rider", {{"%value%", rider}})}});
+		{"%rider%", plan ? buffPreview(*plan) : std::string()}});
+}
+
+std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit * healer,
+	const battle::Unit & patient, const std::string & prefix, int lineWidth)
+{
+	const auto pattern = actionPattern(battle, healer, patient, prefix);
 	const auto line = [&](const std::string & name)
 	{
 		auto result = pattern;
@@ -89,7 +90,7 @@ std::string treatmentLine(const CBattleInfoCallback & battle, const battle::Unit
 	};
 	std::string name = patient.unitType()->getNamePluralTranslated();
 	if(fits(name)) return line(name);
-	// Keep both recovery ledgers and the rider. Elided localized names retain
+	// Keep the action's values. Elided localized names retain
 	// their exact stack ID, matching the existing targeted-Order help notation.
 	const auto shortened = [&](const std::string & name)
 	{
@@ -111,11 +112,6 @@ std::string preview(const CBattleInfoCallback & battle, const battle::Unit * hea
 	if(!newHorizonsEquipment::eligibleTentPatient(battle, healer, patient))
 		return {};
 	const bool normal = battle.battleGetActivationOutputPercent(healer) == 100;
-	auto result = treatmentLine(battle, healer, *patient, 100, normal ? "" : text("quartermaster"), lineWidth);
-	if(const auto * secondary = battle.battleGetFirstAidTriageTarget(healer, patient))
-	{
-		result += "\n" + treatmentLine(battle, healer, *secondary, 50, text("triage"), lineWidth);
-	}
-	return result;
+	return treatmentLine(battle, healer, *patient, normal ? "" : text("quartermaster"), lineWidth);
 }
 }

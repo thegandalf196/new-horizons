@@ -1,23 +1,30 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "BattleActionProcessor.h"
-#include "BattleTentRiders.h"
 #include "../CGameHandler.h"
+#include "../../lib/CRandomGenerator.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
-#include "../../lib/battle/FirstAidTreatment.h"
-#include "../../lib/battle/HealingReceipt.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/HealingReceipt.h"
+#include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/tentActions/TentActionPlan.h"
+#include "../../lib/battle/tentActions/WitchHutSpells.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
-#include "../../lib/battle/IBattleState.h"
-#include "../../lib/spells/NewHorizonsPurify.h"
+#include "../../lib/spells/AbilityCaster.h"
+#include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/texts/MetaString.h"
+#include "../../lib/texts/PercentageFormatting.h"
 
 namespace
 {
+using tentActions::Kind;
+
 void publishState(CGameHandler & handler, BattleID battleID, battle::CUnitState & state, int64_t hp = 0)
 {
 	BattleUnitsChanged pack;
@@ -28,72 +35,121 @@ void publishState(CGameHandler & handler, BattleID battleID, battle::CUnitState 
 	pack.changedStacks.push_back(std::move(changed));
 	handler.sendAndApply(pack);
 }
-void removeEffects(CGameHandler & handler, BattleID battleID, uint32_t unit,
-	const std::vector<Bonus> & removed)
+
+void log(CGameHandler & handler, BattleID battleID, MetaString line)
 {
-	if(removed.empty())
+	BattleLogMessage message;
+	message.battleID = battleID;
+	message.lines.push_back(std::move(line));
+	handler.sendAndApply(message);
+}
+
+/// The log names the deployed Tent; a plain Tent keeps the creature name.
+MetaString tentLine(const char * key, const tentActions::Context & context)
+{
+	auto line = MetaString::createFromTextID(key);
+	if(const auto * variant = newHorizonsEquipment::deployedMachineVariant(context.hero, *context.healer))
+		line.replaceName(variant->getId());
+	else
+		line.replaceNamePlural(CreatureID(CreatureID::FIRST_AID_TENT));
+	return line;
+}
+
+void treat(CGameHandler & handler, const tentActions::Context & context, const tentActions::Plan & plan,
+	const battle::Unit & patient)
+{
+	const auto battleID = context.battle->getBattle()->getBattleID();
+	auto changed = patient.acquireState();
+	auto budget = plan.healBudget;
+	const auto receipt = changed->heal(budget, battle::livingPermanentHealingLevel(patient), EHealPower::PERMANENT);
+	if(receipt.healedHealthPoints <= 0)
 		return;
-	SetStackEffect pack;
-	pack.battleID = battleID;
-	pack.toRemove.emplace_back(unit, removed);
-	handler.sendAndApply(pack);
+	publishState(handler, battleID, *changed, receipt.healedHealthPoints);
+	auto line = tentLine("new-horizons.combat.tent.treated", context);
+	line.replaceNumber(receipt.healedHealthPoints);
+	patient.addNameReplacement(line, changed->getCount());
+	line.replaceNumber(receipt.resurrectedCount);
+	log(handler, battleID, std::move(line));
 }
-}
-bool BattleActionProcessor::applyFirstAidTentPatient(const CBattleInfoCallback & battle,
-	const CStack * tent, const battle::Unit * patient, newHorizonsEquipment::TentTreatmentOrigin origin)
+
+void cleanse(CGameHandler & handler, const tentActions::Context & context, const tentActions::Plan & plan,
+	const battle::Unit & patient)
 {
-	if(!newHorizonsEquipment::eligibleTentPatient(battle, tent, patient)
-		|| !battle.battleCanHealWithFirstAidTent(tent, patient))
-		return false;
-	const auto battleID = battle.getBattle()->getBattleID();
-	const auto id = patient->unitId();
-	const bool normal = battle.battleGetActivationOutputPercent(tent) == 100;
-	const auto cleanse = newHorizonsEquipment::tentIntrinsicCleanse(battle, tent, patient);
-	removeEffects(*gameHandler, battleID, id, cleanse.removed);
-	patient = battle.battleGetUnitByID(id);
-	if(cleanse.storedPoison)
+	const auto battleID = context.battle->getBattle()->getBattleID();
+	SetStackEffect removal;
+	removal.battleID = battleID;
+	removal.toRemove.emplace_back(patient.unitId(), plan.cleansedBonuses);
+	handler.sendAndApply(removal);
+	int32_t returned = 0;
+	if(plan.mana > 0 && context.hero)
 	{
-		auto changed = patient->acquireState();
-		if(newHorizonsPurify::clearPhysicalPoison(changed.get()))
-			publishState(*gameHandler, battleID, *changed);
-		patient = battle.battleGetUnitByID(id);
+		const auto before = context.hero->getNormalSpellPoints();
+		handler.restoreSpellPoints(context.hero->id, plan.mana);
+		returned = std::max(0, context.hero->getNormalSpellPoints() - before);
 	}
-	auto changed = patient->acquireState();
-	const int treatmentPercent = origin == newHorizonsEquipment::TentTreatmentOrigin::TRIAGE ? 50 : 100;
-	auto budget = battle.battleGetFirstAidCreatureHealingOutput(tent, patient, treatmentPercent);
-	const auto receipt = changed->heal(budget, battle::livingPermanentHealingLevel(*patient), EHealPower::PERMANENT);
-	if(receipt.healedHealthPoints > 0)
-		publishState(*gameHandler, battleID, *changed, receipt.healedHealthPoints);
-	patient = battle.battleGetUnitByID(id);
-	if(normal)
-	{
-		patient = battle.battleGetUnitByID(id);
-		newHorizonsEquipment::applyTentRider(*gameHandler, battle, tent, patient);
-	}
-	if(receipt.healedHealthPoints > 0)
-	{
-		BattleLogMessage log;
-		log.battleID = battleID;
-		MetaString line;
-		line.appendTextID("new-horizons.combat.tent.restored");
-		line.replaceNumber(receipt.healedHealthPoints);
-		patient->addNameReplacement(line, patient->getCount());
-		line.replaceNumber(receipt.resurrectedCount);
-		log.lines.push_back(std::move(line));
-		gameHandler->sendAndApply(log);
-	}
-	return true;
+	auto line = tentLine("new-horizons.combat.tent.cleansed", context);
+	line.replaceName(plan.cleansedSpell);
+	patient.addNameReplacement(line, patient.getCount());
+	line.replaceNumber(returned);
+	log(handler, battleID, std::move(line));
+}
+
+void castBuff(CGameHandler & handler, const tentActions::Context & context, const battle::Unit & patient)
+{
+	const auto spellPower = static_cast<int>(tentActions::scalePercent(
+		tentActions::witchHutSpellPower(context.supply), context.outputPercent));
+	const auto buffs = tentActions::witchHutBuffs(*context.battle, *context.healer, patient, spellPower);
+	if(buffs.empty())
+		return;
+	const auto choice = buffs.size() == 1 ? 0
+		: handler.getRandomGenerator().nextInt(static_cast<int>(buffs.size()) - 1);
+	const auto spell = buffs.at(choice);
+	spells::AbilityCaster caster(context.healer, 1);
+	spells::BattleCast cast(context.battle, &caster, spells::Mode::PASSIVE, spell.toSpell());
+	tentActions::configureWitchHutCast(cast, spellPower);
+	cast.castIfPossible(handler.spellcastEnvironment(), spells::Target{spells::Destination(&patient)});
+	auto line = tentLine("new-horizons.combat.tent.buff", context);
+	line.replaceName(spell);
+	patient.addNameReplacement(line, patient.getCount());
+	log(handler, context.battle->getBattle()->getBattleID(), std::move(line));
+}
+
+void giveTonic(CGameHandler & handler, const tentActions::Context & context, const tentActions::Plan & plan,
+	const battle::Unit & patient)
+{
+	const auto battleID = context.battle->getBattle()->getBattleID();
+	auto changed = patient.acquireState();
+	changed->tentRiders = plan.tonic;
+	publishState(handler, battleID, *changed);
+	auto line = tentLine("new-horizons.combat.tent.tonic", context);
+	patient.addNameReplacement(line, patient.getCount());
+	line.replaceRawString(TextOperations::formatBasisPoints(plan.tonic.tonicBasisPoints));
+	line.replaceNumber(plan.tonic.tonicCapHP);
+	log(handler, battleID, std::move(line));
+}
 }
 
 bool BattleActionProcessor::doFirstAidTentAction(const CBattleInfoCallback & battle,
 	const CStack * tent, const battle::Unit * patient)
 {
-	const auto primaryID = patient ? patient->unitId() : 0;
-	if(!applyFirstAidTentPatient(battle, tent, patient, newHorizonsEquipment::TentTreatmentOrigin::PRIMARY))
+	const auto context = tentActions::context(battle, tent);
+	if(!context || !patient)
 		return false;
-	const auto * primary = battle.battleGetUnitByID(primaryID);
-	const auto * secondary = battle.battleGetFirstAidTriageTarget(tent, primary);
-	if(secondary)
-		applyFirstAidTentPatient(battle, tent, secondary, newHorizonsEquipment::TentTreatmentOrigin::TRIAGE);
+	const auto plan = tentActions::plan(*context, *patient);
+	if(!plan.legal())
+	{
+		gameHandler->complain("The First Aid Tent cannot act on this stack.");
+		return false;
+	}
+	const auto id = patient->unitId();
+	if(plan.kind == Kind::ARCANE_WARD)
+		cleanse(*gameHandler, *context, plan, *patient);
+	else if(plan.kind == Kind::SHAMAN_TONIC)
+		giveTonic(*gameHandler, *context, plan, *patient);
+	else
+		treat(*gameHandler, *context, plan, *patient);
+	if(plan.kind == Kind::WITCH_HUT)
+		if(const auto * treated = battle.battleGetUnitByID(id); treated && treated->alive())
+			castBuff(*gameHandler, *context, *treated);
 	return true;
 }

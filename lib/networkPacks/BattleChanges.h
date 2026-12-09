@@ -104,9 +104,11 @@ public:
 
 	template <typename Handler> void validateTentRiderSerialization(Handler & h) const
 	{
-		if((battle::hasTentRiderUnitState(data) || (data["state"].isStruct() && data["state"].Struct().contains("equipmentPoison")))
+		if(data["state"].isStruct() && data["state"].Struct().contains("equipmentPoison")
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT))
-			throw std::runtime_error("Cannot discard faction Tent rider state in an older unit update");
+			throw std::runtime_error("Cannot discard equipment Poison state in an older unit update");
+		if(battle::hasTentRiderUnitState(data) && !h.hasFeature(Handler::Version::NEW_HORIZONS_TENT_ACTIONS))
+			throw std::runtime_error("Cannot discard a Tent tonic in an older unit update");
 	}
 
 	template <typename Handler> void validateEternalServitudeSerialization(Handler & h) const

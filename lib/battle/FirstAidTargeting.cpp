@@ -1,15 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "FirstAidTargeting.h"
-#include "FirstAidTreatment.h"
 #include "CBattleInfoCallback.h"
-#include "PhysicalAffliction.h"
 #include "HealingPreview.h"
 #include "CUnitState.h"
-#include "../spells/NewHorizonsPurify.h"
-#include "../mapObjects/CGHeroInstance.h"
-#include "../bonuses/BonusList.h"
+#include "tentActions/TentActionPlan.h"
 #include <limits>
 #include <tuple>
 
@@ -17,73 +12,80 @@ namespace newHorizonsEquipment
 {
 namespace
 {
-bool savesActivation(const CBattleInfoCallback & battle, const battle::Unit * healer,
-	const battle::Unit * patient, const FirstAidHealingPreview & preview)
+/// A cleanse that lets a disabled patient act again outranks everything else.
+bool savesActivation(const battle::Unit & patient, const tentActions::Plan & plan)
 {
-	if(patient->canMove())
+	if(patient.canMove() || plan.cleansedBonuses.empty())
 		return false;
-	const auto cleanse = tentIntrinsicCleanse(battle, healer, patient);
-	auto removed = cleanse.removed;
-	const auto * hero = battle.battleGetOwnerHero(healer);
-	(void)hero;
-	const bool surgeon = false; // Surgeon is retired (owner decision 2026-12-08).
-	battle::withBonusesRemoved(*patient, removed, [&](battle::CUnitState & afterIntrinsic)
-	{
-		if(cleanse.storedPoison)
-			newHorizonsPurify::clearPhysicalPoison(&afterIntrinsic);
-		if(surgeon)
-			if(const auto affliction = physicalAfflictions::first(afterIntrinsic))
-			{
-				const auto physical = physicalAfflictions::removalPlan(afterIntrinsic, *affliction);
-				removed.insert(removed.end(), physical.begin(), physical.end());
-			}
-	});
 	bool saved = false;
-	battle::withBonusesRemoved(*patient, removed, [&](battle::CUnitState & afterTreatment)
+	battle::withBonusesRemoved(patient, plan.cleansedBonuses, [&](battle::CUnitState & afterTreatment)
 	{
-		if(cleanse.storedPoison)
-			newHorizonsPurify::clearPhysicalPoison(&afterTreatment);
 		saved = afterTreatment.canMove();
 	});
 	return saved;
+}
+
+/// HP-equivalent value of the parts that restore no HP: a removed harmful effect,
+/// returned Mana, the expected Witch's Hut buff and the tonic's reachable restoration.
+int64_t supportValue(const tentActions::Plan & plan)
+{
+	int64_t value = plan.tonicValue + plan.mana * 10;
+	if(!plan.cleansedBonuses.empty())
+		value += 50;
+	if(!plan.buffs.empty())
+		value += 30;
+	return value;
+}
+
+/// A Tent outside the shared Quartermaster rules keeps its plain treatment.
+std::optional<BattleAction> choosePlainTreatment(const CBattleInfoCallback & battle, const battle::Unit * healer)
+{
+	std::optional<std::pair<int64_t, uint32_t>> best;
+	std::optional<BattleAction> action;
+	for(const auto * patient : battle.battleGetAllUnits(false))
+	{
+		if(!battle.battleCanHealWithFirstAidTent(healer, patient))
+			continue;
+		const auto healed = battle.battleGetFirstAidHealingPreview(healer, patient).totalHealedHP();
+		if(healed <= 0)
+			continue;
+		const std::pair<int64_t, uint32_t> rank{healed, std::numeric_limits<uint32_t>::max() - patient->unitId()};
+		if(!best || rank > *best)
+		{
+			best = rank;
+			action = BattleAction::makeHeal(healer, patient);
+		}
+	}
+	return action;
 }
 }
 
 std::optional<BattleAction> chooseTentTreatment(const CBattleInfoCallback & battle,
 	const battle::Unit * healer)
 {
-	if(!healer || !healer->isFirstAidTent())
+	if(!healer || !healer->isFirstAidTent() || !healer->alive())
 		return std::nullopt;
-	using Rank = std::tuple<bool, int32_t, int64_t, bool>;
+	const auto context = tentActions::context(battle, healer);
+	if(!context)
+		return choosePlainTreatment(battle, healer);
+	using Rank = std::tuple<bool, int32_t, int64_t>;
 	std::optional<Rank> best;
 	std::optional<BattleAction> action;
 	uint32_t bestId = std::numeric_limits<uint32_t>::max();
 	for(const auto * patient : battle.battleGetAllUnits(false))
 	{
-		if(!battle.battleCanHealWithFirstAidTent(healer, patient))
+		const auto plan = tentActions::plan(*context, *patient);
+		if(!plan.legal())
 			continue;
-		const auto preview = battle.battleGetFirstAidHealingPreview(healer, patient);
-		if(preview.totalHealedHP() <= 0 && !preview.intrinsicCleanse && !preview.usefulRider)
+		const Rank rank{savesActivation(*patient, plan), plan.restoredCount, plan.totalHealedHP() + supportValue(plan)};
+		if(std::get<2>(rank) <= 0 && !std::get<0>(rank))
 			continue;
-		const Rank rank{savesActivation(battle, healer, patient, preview),
-			preview.restoredCount, preview.totalHealedHP(), preview.usefulRider};
 		if(!best || rank > *best || (rank == *best && patient->unitId() < bestId))
 		{
 			best = rank;
 			bestId = patient->unitId();
 			action = BattleAction::makeHeal(healer, patient);
 		}
-	}
-	for(int i = 0; i < static_cast<int>(EWallPart::PARTS_COUNT); ++i)
-	{
-		const auto repair = battle.battleGetFirstAidStructureRepairPreview(healer, static_cast<EWallPart>(i));
-		const Rank rank{false, 0, repair.repairedHP(), false};
-		if(repair.repairedHP() <= 0 || (best && rank <= *best))
-			continue;
-		best = rank;
-		action = BattleAction::makeDefend(healer);
-		action->actionType = EActionType::STACK_HEAL;
-		action->aimToHex(battle.wallPartToBattleHex(repair.part));
 	}
 	return action;
 }

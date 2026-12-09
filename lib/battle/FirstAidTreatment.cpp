@@ -5,11 +5,7 @@
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "Unit.h"
-#include "PhysicalAffliction.h"
-#include "SpellGroupChronology.h"
-#include "../spells/NewHorizonsPurify.h"
 #include "../bonuses/BonusList.h"
-#include <set>
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
 #include "../entities/hero/CompiledPerkCatalogue.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
@@ -36,50 +32,6 @@ bool usesSharedTentTreatment(const CGHeroInstance * hero)
 int tentScaling(const CGHeroInstance * hero)
 {
 	return newHorizonsQuartermaster::tentSupply(hero);
-}
-
-int tentMagicalCleanseLimit(int supply)
-{
-	// Hospitaller Pavilion: one group at Supply 25, two at Supply 60 (Expert Quartermaster).
-	return supply >= 60 ? 2 : supply >= 25 ? 1 : 0;
-}
-
-TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
-	const battle::Unit * healer, const battle::Unit * patient)
-{
-	TentCleansePlan result;
-	if(!eligibleTentPatient(battle, healer, patient) || battle.battleGetActivationOutputPercent(healer) != 100)
-		return result;
-	const auto * hero = battle.battleGetOwnerHero(healer);
-	const auto faction = manufacture(hero, ArtifactPosition::MACH3);
-	if(faction == FactionID::FORTRESS)
-	{
-		for(const auto & affliction : physicalAfflictions::enumerate(*patient))
-			if(affliction.kind == "poison")
-			{
-				result.storedPoison |= affliction.storedPoison;
-				const auto removed = physicalAfflictions::removalPlan(*patient, affliction);
-				result.removed.insert(result.removed.end(), removed.begin(), removed.end());
-			}
-	}
-	if(faction == FactionID::CASTLE)
-	{
-		const int count = tentMagicalCleanseLimit(tentScaling(hero));
-		const auto eligible = newHorizonsPurify::eligibleSpellEffectGroups(battle.getBattle()->getMagicRules(), patient);
-		std::set<SpellID> selected;
-		const auto effects = battle.getBattle()->getLocalSpellEffects(patient->unitId());
-		for(const auto spell : battle::spellGroupsOldestFirst(effects))
-		{
-			if(selected.size() >= count || selected.contains(spell)
-				|| !vstd::contains(eligible, spell)
-				|| !newHorizonsPurify::isMagicalSpellEffectGroup(patient, spell))
-				continue;
-			selected.insert(spell);
-			const auto removed = newHorizonsPurify::spellEffectGroupBonuses(patient, spell);
-			result.removed.insert(result.removed.end(), removed.begin(), removed.end());
-		}
-	}
-	return result;
 }
 
 int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent, bool halfLiving, int specialtyPercent)

@@ -632,11 +632,10 @@ protected:
 		gameHandler->sendAndApply(changed);
 	}
 
-	void grantTemporaryHealth(int64_t amount, int64_t ward = 0)
+	void grantTemporaryHealth(int64_t amount)
 	{
 		auto state = enemy->acquireState();
 		state->editHealth()->addTemporaryHitPoints(amount);
-		state->tentRiders.wardRemainingHP = ward;
 		UnitChanges update(enemy->unitId(), UnitChanges::EOperation::UPDATE);
 		update.data = state->save();
 		BattleUnitsChanged changed;
@@ -645,12 +644,12 @@ protected:
 		gameHandler->sendAndApply(changed);
 	}
 
-	void checkTemporaryTransfer(int temporary, int expectedHealing, bool bloodDrinker = false, int ward = 0)
+	void checkTemporaryTransfer(int temporary, int expectedHealing, bool bloodDrinker = false)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(100, "core:angel", 1000,
 			bloodDrinker ? MasteryLevel::BASIC : MasteryLevel::NONE, bloodDrinker));
 		injure(friendly, 180);
-		grantTemporaryHealth(temporary, ward);
+		grantTemporaryHealth(temporary);
 		const auto enemyBefore = enemy->getAvailableHealth();
 		const auto allyBefore = friendly->getAvailableHealth();
 		const auto randomBefore = mirrorRandomizerBytes(*gameHandler->randomizer);
@@ -669,7 +668,7 @@ protected:
 				const auto preview = drain->getRecoveryChange(mechanics.get(), aim);
 				EXPECT_EQ(preview.hpDelta, expectedHealing);
 				EXPECT_EQ(preview.unitsDelta, 0);
-				EXPECT_EQ(drain->getHealthChange(mechanics.get(), aim).hpDelta, -(bloodDrinker ? 232 : 205) + ward);
+				EXPECT_EQ(drain->getHealthChange(mechanics.get(), aim).hpDelta, -(bloodDrinker ? 232 : 205));
 			}
 			return false;
 		});
@@ -679,7 +678,7 @@ protected:
 		EXPECT_EQ(enemy->getAvailableHealth(), enemyBefore);
 		EXPECT_EQ(friendly->getAvailableHealth(), allyBefore);
 		ASSERT_TRUE(cast(enemy, friendly));
-		EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), (bloodDrinker ? 232 : 205) - ward);
+		EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), (bloodDrinker ? 232 : 205));
 		EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, expectedHealing);
 	}
 

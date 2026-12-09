@@ -402,13 +402,20 @@ TEST_F(UnitStateValueExchangeTest, AcquireCopiesCompleteStateBeforeTheEnvironmen
 	EXPECT_EQ(first.save(), source);
 }
 
+namespace
+{
+void giveExchangeTestTentTonic(battle::TentRiderState & state, bool armed = false)
+{
+	state.tonicBasisPoints = 5000;
+	state.tonicCapHP = 200;
+	state.tonicArmed = armed;
+}
+constexpr auto TENT_TONIC_EXCHANGE_PRE_FORMAT = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
+}
+
 TEST_F(UnitStateValueExchangeTest, TentRidersCopyExchangeAndResetWithAllOtherValues)
 {
-	first.tentRiders.grovePendingHP = 28;
-	first.tentRiders.wardRemainingHP = 68;
-	first.tentRiders.apothecaryBasisPoints = 2200;
-	first.tentRiders.outgoingArmed = true;
-	first.tentRiders.normalActivation = true;
+	giveExchangeTestTentTonic(first.tentRiders, true);
 	const auto before = first.save();
 	second = first;
 	EXPECT_EQ(second.tentRiders, first.tentRiders);
@@ -427,9 +434,9 @@ TEST_F(UnitStateValueExchangeTest, TentRidersCopyExchangeAndResetWithAllOtherVal
 
 TEST_F(UnitStateValueExchangeTest, MalformedTentRiderLoadRejectsBeforeChangingRecipient)
 {
-	first.tentRiders.wardRemainingHP = 68;
+	giveExchangeTestTentTonic(first.tentRiders);
 	const auto before = first.save();
-	for(const auto * key : {"tentWardRemainingHP", "tentApothecaryBP", "tentSanctuaryBP"})
+	for(const auto * key : {"tentTonicBP", "tentTonicCapHP"})
 	{
 		auto bad = before;
 		bad["state"][key].Integer() = -1;
@@ -437,19 +444,18 @@ TEST_F(UnitStateValueExchangeTest, MalformedTentRiderLoadRejectsBeforeChangingRe
 		EXPECT_EQ(first.save(), before);
 	}
 	auto bad = before;
-	bad["state"]["tentSanctuaryBP"].Integer() = 7501;
+	bad["state"]["tentTonicBP"].Integer() = 100001;
 	EXPECT_THROW(first.load(bad), std::runtime_error);
 	EXPECT_EQ(first.save(), before);
 	bad = before;
-	bad["state"]["tentSelectedAttack"].Bool() = true;
-	bad["state"]["tentOutgoingArmed"].Bool() = false;
+	bad["state"]["tentTonicCapHP"].Integer() = 0;
 	EXPECT_THROW(first.load(bad), std::runtime_error);
 	EXPECT_EQ(first.save(), before);
 }
 
 TEST_F(UnitStateValueExchangeTest, TentRiderUnitUpdatesPreserveCurrentStateAndRefuseOlderFormats)
 {
-	first.tentRiders.wardRemainingHP = 68;
+	giveExchangeTestTentTonic(first.tentRiders);
 	UnitChanges source(1, UnitChanges::EOperation::UPDATE);
 	source.data = first.save();
 	CMemorySerializer current;
@@ -458,44 +464,63 @@ TEST_F(UnitStateValueExchangeTest, TentRiderUnitUpdatesPreserveCurrentStateAndRe
 	current.iser & decoded;
 	EXPECT_EQ(decoded.data, source.data);
 	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+	older.oser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
 	EXPECT_THROW(older.oser & source, std::runtime_error);
 	EXPECT_TRUE(older.extractBuffer().empty());
 	CMemorySerializer oldReader;
 	oldReader.oser & source;
-	oldReader.iser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+	oldReader.iser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
 	EXPECT_THROW(oldReader.iser & decoded, std::runtime_error);
+}
+
+TEST_F(UnitStateValueExchangeTest, OlderUnitUpdatesWithRetiredRiderKeysLoadWithoutATonic)
+{
+	UnitChanges source(1, UnitChanges::EOperation::UPDATE);
+	source.data = first.save();
+	source.data["state"]["tentWardRemainingHP"].Integer() = 68;
+	source.data["state"]["tentYurtBP"].Integer() = 1700;
+	source.data["state"]["tentOutgoingArmed"].Bool() = true;
+	CMemorySerializer older;
+	older.oser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
+	older.iser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
+	ASSERT_NO_THROW(older.oser & source);
+	UnitChanges decoded;
+	ASSERT_NO_THROW(older.iser & decoded);
+	ASSERT_NO_THROW(first.load(decoded.data));
+	EXPECT_TRUE(first.tentRiders.empty());
 }
 
 TEST_F(UnitStateValueExchangeTest, BinaryStackDescriptorPreservesTentStateAndRejectsOlderWritersBeforePrefix)
 {
 	CStackBasicDescriptor base(CreatureID(0), 10);
 	CStack descriptor(&base, PlayerColor(0), 1, BattleSide::ATTACKER);
-	for(const bool activationOnly : {false, true})
+	for(const bool armed : {false, true})
 	{
 		descriptor.tentRiders.clear();
-		if(activationOnly)
-			descriptor.tentRiders.normalActivation = true;
-		else
-			descriptor.tentRiders.grovePendingHP = 28;
+		giveExchangeTestTentTonic(descriptor.tentRiders, armed);
 		CMemorySerializer bytes;
 		ASSERT_NO_THROW(bytes.oser & descriptor);
 		CStack decoded;
 		ASSERT_NO_THROW(bytes.iser & decoded);
 		EXPECT_EQ(decoded.tentRiders, descriptor.tentRiders);
 		CMemorySerializer older;
-		older.oser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
+		older.oser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
 		EXPECT_THROW(older.oser & descriptor, std::runtime_error);
 		EXPECT_TRUE(older.extractBuffer().empty());
 	}
+	descriptor.tentRiders.clear();
+	CMemorySerializer older;
+	older.oser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
+	older.iser.version = TENT_TONIC_EXCHANGE_PRE_FORMAT;
+	ASSERT_NO_THROW(older.oser & descriptor);
+	CStack decoded;
+	ASSERT_NO_THROW(older.iser & decoded);
+	EXPECT_TRUE(decoded.tentRiders.empty());
 }
 
 TEST_F(UnitStateValueExchangeTest, BattleGraphInitializationRetainsDecodedTentReceipts)
 {
-	first.tentRiders.wardRemainingHP = 68;
-	first.tentRiders.yurtBasisPoints = 1700;
-	first.tentRiders.outgoingArmed = true;
-	first.tentRiders.normalActivation = true;
+	giveExchangeTestTentTonic(first.tentRiders, true);
 	const auto saved = first.tentRiders;
 	const battle::StackInitializationReceipts receipts(first);
 	receipts.initialize(first, &firstEnvironment, BattleHex(5, 5));
@@ -504,40 +529,29 @@ TEST_F(UnitStateValueExchangeTest, BattleGraphInitializationRetainsDecodedTentRe
 
 TEST_F(UnitStateValueExchangeTest, NativeSnapshotOwnsEveryTentRiderValueAfterSourceChanges)
 {
-	first.tentRiders.grovePendingHP = 28;
-	first.tentRiders.wardRemainingHP = 68;
-	first.tentRiders.painReturnBasisPoints = 1900;
-	first.tentRiders.apothecaryBasisPoints = 2200;
-	first.tentRiders.yurtBasisPoints = 1700;
-	first.tentRiders.hutReductionBasisPoints = 1520;
-	first.tentRiders.sanctuaryBasisPoints = 2200;
-	first.tentRiders.outgoingArmed = true;
-	first.tentRiders.normalActivation = true;
-	first.tentRiders.selectedAttack = true;
-	first.tentRiders.primaryTarget = 42;
+	giveExchangeTestTentTonic(first.tentRiders, true);
 	const auto saved = first.save();
 	const auto snapshot = battle::UnitStateValueSnapshot::capture(first);
 	first.tentRiders.clear();
 	ASSERT_TRUE(first.tentRiders.empty());
 	snapshot.restore(first);
 	EXPECT_EQ(first.save(), saved);
-	first.tentRiders.wardRemainingHP = 1;
-	first.tentRiders.primaryTarget = 9;
+	first.tentRiders.tonicCapHP = 1;
 	snapshot.restore(first);
 	EXPECT_EQ(first.save(), saved);
 }
 
 TEST_F(UnitStateValueExchangeTest, InvalidTentRiderCaptureCannotReplaceAnEarlierOwnedSnapshot)
 {
-	first.tentRiders.wardRemainingHP = 68;
+	giveExchangeTestTentTonic(first.tentRiders);
 	const auto saved = first.save();
 	const auto snapshot = battle::UnitStateValueSnapshot::capture(first);
-	first.tentRiders.sanctuaryBasisPoints = 7501;
+	first.tentRiders.tonicBasisPoints = 100001;
 	EXPECT_THROW(battle::UnitStateValueSnapshot::capture(first), std::runtime_error);
 	snapshot.restore(first);
 	EXPECT_EQ(first.save(), saved);
-	first.tentRiders.selectedAttack = true;
-	first.tentRiders.outgoingArmed = false;
+	first.tentRiders.clear();
+	first.tentRiders.tonicArmed = true;
 	EXPECT_THROW(battle::UnitStateValueSnapshot::capture(first), std::runtime_error);
 	snapshot.restore(first);
 	EXPECT_EQ(first.save(), saved);

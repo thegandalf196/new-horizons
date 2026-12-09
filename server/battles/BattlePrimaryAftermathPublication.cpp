@@ -23,8 +23,8 @@ void BattleActionProcessor::publishPrimaryStrikeAftermath(const CBattleInfoCallb
 	if(prepared.equipmentPoisonSpent && prepared.primary.equipment.poison > 0)
 		*prepared.equipmentPoisonSpent = true;
 	battlePrimaryStrikeAftermath::apply(*gameHandler, battle, prepared.primary);
-	if(prepared.completeTentPrimary)
-		newHorizonsEquipment::completeTentPrimaryStrike(*gameHandler, battle, *attacker);
+	if(prepared.tentTonicStrike && defender)
+		newHorizonsEquipment::resolveTentTonic(*gameHandler, battle, *attacker, defender->unitId(), bat);
 	arcaneInspiration::publishReprisals(*gameHandler->spellEnv, battle, prepared.reprisals);
 	// One event per native primary attack; collateral BSA entries never enter this hook.
 	castDivineFury(battle, attacker, defender, prepared.divineFurySide, true, prepared.divineFuryUnderOrder);

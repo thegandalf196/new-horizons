@@ -3494,9 +3494,6 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		}
 	}
 
-	if(attack.first && !attack.counter && !attack.retaliation && !attack.brace && !attack.cleaveFollowup
-		&& attack.preemptiveDamagePercent <= 0 && !attack.bulwarkPreemptive && defender)
-		newHorizonsEquipment::beginTentChosenAttack(*gameHandler, battle, *attacker, defender->unitId());
 	std::shared_ptr<battle::CUnitState> attackerState = attacker->acquireState();
 
 	const bool perfectMoment = attack.perfectMomentSide != BattleSide::NONE && !attack.counter && !attack.brace
@@ -3882,7 +3879,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			manaLeech, attack.manaLeechSequenceSpent, frozenContext, frozenResolution,
 			attack.equipmentPoisonSpent,
 			!attack.counter && !attack.retaliation && !attack.brace && attack.preemptiveDamagePercent <= 0
-				&& !attack.cleaveFollowup && attack.attackIndex == 0 && physicalDamage && !bat.spellLike()}, dreadCavalry);
+				&& !attack.cleaveFollowup && !attack.ranged && !bat.shot() && !bat.spellLike()}, dreadCavalry);
 	for(const BattleStackAttacked & hit : bat.bsa)
 	{
 		if(hit.armorerLastStandSide == BattleSide::NONE)

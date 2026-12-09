@@ -35,7 +35,7 @@
 		"manufacturedBy": "core:castle",
 		"text": {
 			"name": "Hospitaller Pavilion",
-			"description": "Treats one eligible ally for 40 + 2 HP per Supply. Removes the oldest eligible harmful spell effect at Supply 25, or two at Supply 60. A healthy ally with an eligible harmful spell effect can be treated. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one surviving friendly living stack for 60 + 2 HP per Supply. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -83,7 +83,7 @@
 		"manufacturedBy": "core:rampart",
 		"text": {
 			"name": "Grove Sanctuary",
-			"description": "Treats one eligible ally for 35 + 2.1 HP per Supply. At the start of its next normal activation, heals up to 10 + 0.3 HP per Supply of surviving wounds once. Reapplication retains the larger pending recovery. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one eligible ally for 35 + 2.1 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -131,7 +131,7 @@
 		"manufacturedBy": "core:tower",
 		"text": {
 			"name": "Arcane Ward Tent",
-			"description": "Treats one eligible ally for 32 + 2 HP per Supply and grants a ward of 20 + 0.8 HP per Supply against hostile spell damage after magical damage reduction. The ward expires when depleted or at the start of its next normal activation; reapplication keeps the larger remaining ward. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Removes the oldest harmful spell effect from one ally and returns 1 Mana, plus 1 per 20 Supply, to its hero, up to maximum Mana. It can act only on an ally with an effect to remove. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -179,7 +179,7 @@
 		"manufacturedBy": "core:inferno",
 		"text": {
 			"name": "Pain Altar",
-			"description": "Treats one eligible ally for 28 + 1.8 HP per Supply. Returns 10% + 0.15 percentage points per Supply of actual HP lost to the next direct primary melee hit as Fire damage, including retaliation or a lethal hit. Uses the stronger applicable Fire return, spends one hit, and expires at the start of the next normal activation. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one eligible ally for 28 + 1.8 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -227,7 +227,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Embalmer's Pavilion",
-			"description": "Treats an eligible Undead ally for 30 + 2 HP per Supply, or a living ally at half strength. Increases the remaining Undead casualty-restoration pool by 25%. Constructs and Elementals are excluded unless Undead. Restoration is permanent within the shared original-army limits. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats an eligible Undead ally for 30 + 2 HP per Supply, or a living ally at half strength. Increases the remaining Undead casualty-restoration pool by 25%. Constructs and Elementals are excluded unless Undead. Restoration is permanent within the shared original-army limits. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -275,7 +275,7 @@
 		"manufacturedBy": "core:dungeon",
 		"text": {
 			"name": "Shadow Apothecary",
-			"description": "Treats one eligible ally for 30 + 2 HP per Supply. Its next chosen physical attack's first direct primary strike ignores 10% + 0.20 percentage points per Supply of remaining positive Creature Defense. Retaliation does not consume it. Expires after the next normal activation; reapplication keeps the stronger preparation. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one eligible ally for 30 + 2 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -323,7 +323,7 @@
 		"manufacturedBy": "core:stronghold",
 		"text": {
 			"name": "Shaman's Yurt",
-			"description": "Treats one eligible ally for 42 + 1.7 HP per Supply. Its first chosen attack during its next normal activation deals 5% + 0.20 percentage points per Supply extra direct primary-target creature damage, including innate follow-up strikes. Retaliation, collateral and triggered damage are excluded. Reapplication keeps the stronger bonus. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Gives one ally a tonic. Its first melee attack on its next turn restores 35% + 0.25 percentage points per Supply of the HP it removes, up to 65 + 2.25 HP per Supply. The tonic is used up after that turn. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -371,7 +371,7 @@
 		"manufacturedBy": "core:fortress",
 		"text": {
 			"name": "Witch's Hut",
-			"description": "Treats one eligible ally for 38 + 2 HP per Supply, clears eligible Poison, and grants 8% + 0.12 percentage points per Supply Physical Damage Reduction until the start of its next normal activation, within the global cap. Reapplication keeps the stronger equipment reduction. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one ally for 30 + 1 HP per Supply, then casts one random Regeneration, Hydra's Vitality or Vampirism that the ally lacks, at Basic mastery with Spell Power equal to Supply. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -419,7 +419,7 @@
 		"manufacturedBy": "core:conflux",
 		"text": {
 			"name": "Elemental Sanctuary",
-			"description": "Treats one eligible ally for 34 + 2.1 HP per Supply and grants 10% + 0.20 percentage points per Supply Magic Resistance until the start of its next normal activation, within the global 75% cap. Reapplication keeps the stronger equipment contribution. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one eligible ally for 34 + 2.1 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {

@@ -95,17 +95,6 @@ protected:
 	{
 		target.addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, type, BonusSource::OTHER, value, BonusSourceID(), subtype));
 	}
-	void sanctuary(CStack & target, int basisPoints)
-	{
-		auto state = target.acquireState();
-		state->tentRiders.sanctuaryBasisPoints = basisPoints;
-		BattleUnitsChanged pack;
-		pack.battleID = battle()->getBattleID();
-		UnitChanges update(target.unitId(), UnitChanges::EOperation::UPDATE);
-		update.data = state->save();
-		pack.changedStacks.push_back(std::move(update));
-		gameHandler->sendAndApply(pack);
-	}
 };
 class MetamagicOverflowRankPipeline : public MetamagicOverflowPipeline, public testing::WithParamInterface<int> {};
 TEST_P(MetamagicOverflowRankPipeline, ActualNativeLiveAndPurePreviewUseSameExcessAndOneSecondaryInjury)
@@ -324,77 +313,6 @@ TEST_F(MetamagicOverflowPipeline, NativeCachedSecondaryResistanceRollBlocksWitho
 	EXPECT_EQ(draws, roster.size());
 }
 
-class FractionalOverflowPipeline : public MetamagicOverflowPipeline, public testing::WithParamInterface<int> {};
-TEST_P(FractionalOverflowPipeline, FractionalSanctuaryUsesOneCachedDrawAndExactPreviewThreshold)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	sanctuary(*secondary, 1020);
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	const auto preview = previewOverflow(*mechanics, {spells::Destination(primary)});
-	ASSERT_TRUE(preview);
-	EXPECT_EQ(preview->secondaryResistanceBasisPoints, 1020);
-	size_t fineDraws = 0, ordinaryDraws = 0;
-	ON_CALL(random, nextInt(0, 9999)).WillByDefault([&](int, int) { ++fineDraws; return GetParam(); });
-	ON_CALL(random, nextInt(0, 99)).WillByDefault([&](int, int) { ++ordinaryDraws; return 99; });
-	const auto rosterSize = battle()->battleGetAllUnits(false).size();
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	ASSERT_FALSE(primary->alive());
-	EXPECT_EQ(health - secondary->getAvailableHealth(), GetParam() < 1020 ? 0 : 30);
-	EXPECT_EQ(fineDraws, 1u);
-	EXPECT_EQ(ordinaryDraws + fineDraws, rosterSize);
-}
-
-TEST_P(FractionalOverflowPipeline, PostKillAuraChangeUpdatesBasisPointsWithoutRescalingOrRedrawingSample)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	sanctuary(*secondary, 1020);
-	bonus(*primary, BonusType::SPELL_RESISTANCE_AURA, 20);
-	ASSERT_EQ(battle()->battleGetMagicResistanceBasisPoints(secondary), 2816);
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	size_t fineDraws = 0;
-	ON_CALL(random, nextInt(0, 9999)).WillByDefault([&](int, int) { ++fineDraws; return GetParam(); });
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	ASSERT_TRUE(mechanics->metamagicOverflowReceipt());
-	EXPECT_EQ(mechanics->metamagicOverflowReceipt()->secondaryResistanceBasisPoints, 1020);
-	EXPECT_EQ(health - secondary->getAvailableHealth(), GetParam() < 1020 ? 0 : 30);
-	EXPECT_EQ(fineDraws, 1u);
-}
-TEST_P(FractionalOverflowPipeline, IrresistiblePrimaryUncachedSpillDrawsExactlyOnceAtFractionalThreshold)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	sanctuary(*secondary, 1020);
-	const auto lance = SpellID(SpellID::decode(newHorizonsSorcerySpells::FORCE_LANCE));
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 3, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->addSpellToSpellbook(lance);
-	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, lance.toSpell());
-	event.setEffectValue(200);
-	auto mechanics = lance.toSpell()->battleMechanics(&event);
-	EXPECT_CALL(random, nextInt(0, 9999)).Times(1).WillOnce(testing::Return(GetParam()));
-	EXPECT_CALL(random, nextInt(0, 99)).Times(0);
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	EXPECT_FALSE(primary->alive());
-	EXPECT_EQ(health - secondary->getAvailableHealth(), GetParam() < 1020 ? 0 : 30);
-}
-TEST_P(FractionalOverflowPipeline, WholePrekillChanceStillCapturesFineDieForFractionalPostkillSanctuary)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	sanctuary(*secondary, 1250);
-	bonus(*primary, BonusType::SPELL_RESISTANCE_AURA, 20);
-	ASSERT_EQ(battle()->battleGetMagicResistanceBasisPoints(secondary), 3000);
-	auto event = cast(); auto mechanics = event.getSpell()->battleMechanics(&event);
-	size_t draws = 0;
-	ON_CALL(random, nextInt(0, 9999)).WillByDefault([&](int, int) { ++draws; return GetParam() + 230; });
-	const auto health = secondary->getAvailableHealth();
-	mechanics->cast(&authority, {spells::Destination(primary)});
-	ASSERT_TRUE(mechanics->metamagicOverflowReceipt());
-	EXPECT_EQ(mechanics->metamagicOverflowReceipt()->secondaryResistanceBasisPoints, 1250);
-	EXPECT_EQ(health - secondary->getAvailableHealth(), GetParam() < 1020 ? 0 : 30);
-	EXPECT_EQ(draws, 1u);
-}
-INSTANTIATE_TEST_SUITE_P(BelowAndAtFractionalResistance, FractionalOverflowPipeline, testing::Values(1019, 1020));
 
 TEST_F(MetamagicOverflowPipeline, NoOtherLivingEnemyGivesCertifiedNoSpill)
 {

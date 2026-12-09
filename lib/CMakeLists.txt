@@ -451,6 +451,9 @@ set(lib_MAIN_SRCS
 	battle/FirstAidTreatment.cpp
 	battle/SpellGroupChronology.cpp
 	battle/FirstAidTargeting.cpp
+	battle/tentActions/TentActionPlan.cpp
+	battle/tentActions/TentActionRules.cpp
+	battle/tentActions/WitchHutSpells.cpp
 	battle/VisibleHeroBonusQueries.cpp
 	battle/FocusFireQueries.cpp
 	battle/CBattleInfoEssentials.cpp
@@ -1683,6 +1686,9 @@ set(lib_MAIN_HEADERS
 	battle/FirstAidTreatment.h
 	battle/SpellGroupChronology.h
 	battle/FirstAidTargeting.h
+	battle/tentActions/TentActionPlan.h
+	battle/tentActions/TentActionRules.h
+	battle/tentActions/WitchHutSpells.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h
 	battle/BattleUnitRootOrigin.h

@@ -72,6 +72,7 @@
 
 
 #include "CreatureUnitView.h"
+#include "../../lib/battle/NewHorizonsSupportEquipment.h"
 
 CCommanderSkillIcon::CCommanderSkillIcon(std::shared_ptr<CIntObject> object_, bool isMasterAbility_, std::function<void()> callback)
 	: object(),
@@ -728,6 +729,7 @@ CStackWindow::CStackWindow(const CStack * stack, bool popup)
 	info->popupWindow = popup;
 	if(const auto * battle = stack->getBattle())
 		info->owner = battle->battleGetOwnerHero(stack);
+	info->machineName = newHorizonsEquipment::deployedMachineName(info->owner, *stack);
 	init();
 }
 

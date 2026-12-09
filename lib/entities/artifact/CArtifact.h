@@ -135,6 +135,7 @@ public:
 	CreatureID getWarMachine() const override;
 	const AnimationPath & getBattleAnimation() const { return battleAnimation; }
 	bool hasCreatureIcons() const { return !creatureIconSmall.empty() && !creatureIconLarge.empty(); }
+	const std::string & getCreatureIconSmall() const { return creatureIconSmall; }
 	/// Creature portrait index of this machine variant, past every creature's own portrait.
 	int32_t getCreatureIconIndex() const;
 	FactionID manufacturingFaction() const { return manufacturer; }

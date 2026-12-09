@@ -11,7 +11,7 @@
 #include "HealingReceipt.h"
 #include "HealingPreview.h"
 #include "NewHorizonsSupportEquipment.h"
-#include "NewHorizonsTentRiders.h"
+#include "tentActions/TentActionPlan.h"
 #include "../CStack.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsHerbalSurgeon.h"
@@ -61,6 +61,9 @@ int64_t CBattleInfoCallback::battleGetFirstAidCreatureHealingOutput(
 		|| target->isTurret() || target->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		|| !battleMatchActionController(healer, target, true))
 		return battleGetFirstAidHealingOutput(healer);
+	if(const auto context = tentActions::context(*this, healer))
+		if(const auto own = tentActions::ownTreatmentBudget(*context, *target))
+			return tentActions::scalePercent(*own, treatmentPercent);
 	const auto * hero = battleGetOwnerHero(healer);
 	const int activationPercent = battleGetActivationOutputPercent(healer);
 	const auto typed = newHorizonsEquipment::typedTentOutput(hero,
@@ -112,23 +115,17 @@ FirstAidHealingPreview CBattleInfoCallback::battleGetFirstAidHealingPreview(
 		result.survivorHealedHP = changed->heal(repair, EHealLevel::HEAL, EHealPower::PERMANENT).healedHealthPoints;
 		return result;
 	}
-	if(newHorizonsEquipment::usesSharedTentTreatment(battleGetOwnerHero(healer)))
+	if(const auto context = tentActions::context(*this, healer))
 	{
-		if(!newHorizonsEquipment::eligibleTentPatient(*this, healer, target))
+		const auto plan = tentActions::plan(*context, *target);
+		if(!plan.eligible)
 			return result;
-		const auto cleanse = newHorizonsEquipment::tentIntrinsicCleanse(*this, healer, target);
-		int64_t survivingWounds = 0;
-		const auto healed = battle::previewHealingAfterRemoval(*target, cleanse.removed,
-			[&](const battle::Unit & cleansed)
-			{
-				survivingWounds = cleansed.getSurvivingMissingHealth();
-				return battleGetFirstAidCreatureHealingOutput(healer, &cleansed, treatmentPercent);
-			}, battle::livingPermanentHealingLevel(*target), EHealPower::PERMANENT);
-		result.survivorHealedHP = std::min(healed.healedHealthPoints, survivingWounds);
-		result.restoredHP = healed.healedHealthPoints - result.survivorHealedHP;
-		result.restoredCount = healed.resurrectedCount;
-		result.intrinsicCleanse = !cleanse.empty();
-		result.usefulRider = newHorizonsEquipment::tentRiderUseful(*this, healer, target);
+		result.survivorHealedHP = plan.survivorHealedHP;
+		result.restoredHP = plan.restoredHP;
+		result.restoredCount = plan.restoredCount;
+		result.intrinsicCleanse = !plan.cleansedBonuses.empty();
+		result.mana = plan.mana;
+		result.usefulRider = !plan.buffs.empty() || plan.tonicImproved;
 		return result;
 	}
 	auto state = target->acquireState();
@@ -152,11 +149,8 @@ bool CBattleInfoCallback::battleCanHealWithFirstAidTent(
 	if(battleCanRepairWarMachine(healer, target))
 		return true;
 
-	if(newHorizonsEquipment::usesSharedTentTreatment(battleGetOwnerHero(healer)))
-	{
-		const auto preview = battleGetFirstAidHealingPreview(healer, target);
-		return preview.totalHealedHP() > 0 || preview.intrinsicCleanse || preview.usefulRider;
-	}
+	if(const auto context = tentActions::context(*this, healer))
+		return tentActions::plan(*context, *target).legal();
 
 	// Preserve ordinary Tent admission; only Medic introduces casualty-only recipients.
 	const auto * stack = dynamic_cast<const CStack *>(target);

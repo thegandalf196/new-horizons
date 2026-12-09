@@ -7,6 +7,7 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/NewHorizonsTentRiders.h"
 
 namespace
 {
@@ -95,71 +96,40 @@ TEST_F(EquipmentCartProjection, ReliquarySoulsAreProjectedOnTheBranchOnly)
 	EXPECT_EQ(child->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 10);
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 0);
 }
-TEST_F(EquipmentCartProjection, GroveHealsOnlySurvivingWoundsAndResumedWaitDoesNotTickAgain)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto target = child->getForUpdate(braced->unitId());
-	int64_t injury = target->getMaxHealth() + 15;
-	target->damage(injury);
-	const auto remaining = target->getCount();
-	target->tentRiders.grovePendingHP = 100;
-	tentRidersAI::begin(*target, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(target->getCount(), remaining);
-	EXPECT_EQ(target->getFirstHPleft(), target->getMaxHealth());
-	EXPECT_EQ(target->tentRiders.grovePendingHP, 0);
-	int64_t secondWound = 10;
-	target->damage(secondWound);
-	target->waiting = true;
-	target->tentRiders.grovePendingHP = 30;
-	tentRidersAI::begin(*target, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_EQ(target->getSurvivingMissingHealth(), 10);
-	EXPECT_EQ(target->tentRiders.grovePendingHP, 30);
-}
-TEST_F(EquipmentCartProjection, ExtraActivationPreservesPreparationAndCompletedNormalSlotExpiresIt)
+TEST_F(EquipmentCartProjection, TonicArmsOnlyForANormalActivationAndEndsWithIt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto actor = child->getForUpdate(braced->unitId());
-	actor->tentRiders.apothecaryBasisPoints = 2200;
-	actor->tentRiders.yurtBasisPoints = 1700;
+	actor->tentRiders.tonicBasisPoints = 5000;
+	actor->tentRiders.tonicCapHP = 200;
 	tentRidersAI::begin(*actor, BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION);
-	EXPECT_FALSE(actor->tentRiders.normalActivation);
-	EXPECT_EQ(actor->tentRiders.apothecaryBasisPoints, 2200);
+	EXPECT_FALSE(actor->tentRiders.tonicArmed);
+	EXPECT_FALSE(actor->tentRiders.empty());
 	tentRidersAI::begin(*actor, BattleUnitTurnReason::TURN_QUEUE);
-	EXPECT_TRUE(actor->tentRiders.normalActivation);
+	EXPECT_TRUE(actor->tentRiders.tonicArmed);
 	actor->tentRiders.completeNormal(true);
-	EXPECT_EQ(actor->tentRiders.yurtBasisPoints, 1700);
+	EXPECT_TRUE(actor->tentRiders.tonicArmed);
 	actor->tentRiders.completeNormal(false);
-	EXPECT_EQ(actor->tentRiders.apothecaryBasisPoints, 0);
-	EXPECT_EQ(actor->tentRiders.yurtBasisPoints, 0);
+	EXPECT_TRUE(actor->tentRiders.empty());
 }
 
-TEST_F(EquipmentCartProjection, PainReturnsFromLethalBodyLossAndSpendsItsSingleHit)
+TEST_F(EquipmentCartProjection, TonicRestoresItsShareOfAMeleeStrikeAndIsSpent)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto target = child->getForUpdate(incoming->unitId());
 	auto actor = child->getForUpdate(braced->unitId());
-	target->tentRiders.painReturnBasisPoints = 1900;
+	int64_t injury = 120;
+	actor->damage(injury);
+	actor->tentRiders.tonicBasisPoints = 5000;
+	actor->tentRiders.tonicCapHP = 40;
+	actor->tentRiders.tonicArmed = true;
 	const auto before = actor->getAvailableHealth();
-	const auto body = target->getAvailableHealth();
-	strike(body);
-	EXPECT_FALSE(target->alive());
-	EXPECT_EQ(actor->getAvailableHealth(), before - body * 19 / 100);
-	EXPECT_EQ(target->tentRiders.painReturnBasisPoints, 0);
-}
-TEST_F(EquipmentCartProjection, PainPreservesItsHitWhenOnlyTemporaryHealthIsLost)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto target = child->getForUpdate(incoming->unitId());
-	auto actor = child->getForUpdate(braced->unitId());
-	target->tentRiders.painReturnBasisPoints = 1900;
-	target->editHealth()->setTemporaryHitPoints(50);
-	const auto before = actor->getAvailableHealth();
-	strike(40);
-	EXPECT_EQ(actor->getAvailableHealth(), before);
-	EXPECT_EQ(target->tentRiders.painReturnBasisPoints, 1900);
-	strike(110);
-	EXPECT_EQ(actor->getAvailableHealth(), before - 19);
-	EXPECT_EQ(target->tentRiders.painReturnBasisPoints, 0);
+	strike(60, true);
+	EXPECT_EQ(child->battleGetUnitByID(braced->unitId())->getAvailableHealth(), before) << "A shot does not spend the tonic";
+	strike(60);
+	EXPECT_EQ(child->battleGetUnitByID(braced->unitId())->getAvailableHealth(), before + 30);
+	EXPECT_TRUE(newHorizonsEquipment::tentRiders(*child->battleGetUnitByID(braced->unitId())).empty());
+	strike(200);
+	EXPECT_EQ(child->battleGetUnitByID(braced->unitId())->getAvailableHealth(), before + 30) << "Spent";
 }
 
 }

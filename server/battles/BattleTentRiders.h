@@ -4,19 +4,18 @@
 #include <cstdint>
 class CGameHandler;
 class CBattleInfoCallback;
+struct BattleAttack;
 namespace battle { class Unit; }
+/// Lifecycle of the Shaman's Yurt tonic on its recipient.
 namespace newHorizonsEquipment
 {
-void applyTentRider(CGameHandler & handler, const CBattleInfoCallback & battle,
-	const battle::Unit * healer, const battle::Unit * patient);
 void beginTentRecipientActivation(CGameHandler & handler, const CBattleInfoCallback & battle,
 	const battle::Unit & patient, BattleUnitTurnReason reason);
 void completeTentRecipientActivation(CGameHandler & handler, const CBattleInfoCallback & battle,
 	const battle::Unit & patient, bool waiting);
 void expireTentOutgoingAtRoundEnd(CGameHandler & handler, const CBattleInfoCallback & battle);
-/// Select one chosen action; its innate multi-strikes retain the same Yurt target.
-void beginTentChosenAttack(CGameHandler & handler, const CBattleInfoCallback & battle,
-	const battle::Unit & source, uint32_t target);
-void completeTentPrimaryStrike(CGameHandler & handler, const CBattleInfoCallback & battle,
-	const battle::Unit & source);
+/// After the attacker's own melee strike: the first one that removes HP from its
+/// target spends an armed tonic and restores its share, wounds first, then casualties.
+void resolveTentTonic(CGameHandler & handler, const CBattleInfoCallback & battle,
+	const battle::Unit & attacker, uint32_t target, const BattleAttack & strike);
 }

@@ -2,7 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1200**,
+The current writer uses format **1201**,
+`NEW_HORIZONS_TENT_ACTIONS`. A stack's Tent state (`TentRiderState`) is now the
+Shaman's Yurt tonic: its share of removed HP in basis points, its HP cap and
+whether the recipient's current normal activation armed it (unit-state JSON keys
+`tentTonicBP`, `tentTonicCapHP`, `tentTonicArmed`). Formats 1177 to 1200 stored
+seven faction Tent riders and their clocks; a reader discards them (their
+mechanics are retired), and an older writer emits that empty layout and refuses
+a held tonic. Unit-update packets with a tonic refuse older formats.
+
+Format **1200**,
 `NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS`. It adds eleven faction-program
 project types (Post Horses, Royal Stables, Fountain Pilgrimage, Order of Fire
 Adepts, Infernal Pact, Amplifier Attunement, Portal Attunement, War Seminars,
