@@ -18310,7 +18310,7 @@
       "rationale": "Uses a short-lived filtered bonus view and detached copied health to quote the same recovery after cleansing, with fourteen complete callable spans."
     },
     "test/server/battles/NewHorizonsTentTreatmentTest.cpp": {
-      "sha256": "d11674b7966059ae6f0ad57676ea06cdec072762eaabf6cb31a6972c7498a6ed",
+      "sha256": "82785912f8aa5e06eeea664501b1205d03672a7e9b925b1db52891a14268bed9",
       "functions": [
         {
           "symbol": "TEST(TentTreatmentBudget, EveryFactionMatchesLinearPrototypeAndExpertOutput)#1",
