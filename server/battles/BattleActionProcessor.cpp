@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "BattleBallistaPerks.h"
+#include "BattleElementalTides.h"
 #include "BattleTentRiders.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
@@ -4021,6 +4022,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		message.lines.push_back(std::move(line));
 		gameHandler->sendAndApply(message);
 	}
+	battleElementalTides::afterAttack(*gameHandler, battle, attacker, defender, bat.bsa,
+		!attack.ranged && !bat.spellLike(), attack.counter || attack.retaliation);
 	std::optional<MetaString> suppressionLogLine;
 	if(suppressedTargetId)
 	{

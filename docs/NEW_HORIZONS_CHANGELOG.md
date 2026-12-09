@@ -178,6 +178,22 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   extra effects until their own update. A faction Cart's or Tent's creature
   window in battle shows the machine's own name, and a Tent's window also shows
   its action's current value. Extra effects held from older saves are dropped.
+- Conflux's faction Skill is now **Elemental Tides**. Each combat round brings
+  one tide in the order Fire, Air, Water, Earth, starting with Fire in round 1.
+  Elementals of that element gain its bonuses for the round: Fire +25/35/50%
+  damage; Air +25/35/50% Initiative, +3/5/7 Attack and +1/2/3 Speed; Water
+  +3/5/7 Defense, and their attacks slow the target's Speed and Initiative by
+  15/20/25% until it next acts; Earth 15/25/35% less physical damage and one
+  more retaliation. No spell or Mana is needed. A tide orb in the battlefield
+  sky shows the current tide; hover it for the next tide and right-click it
+  for the effects. Stacks in the tide show its emblem in the turn queue.
+- Ten new Elemental Tides perks replace the Attunement perks: Ember Wake, Gale
+  Strike, Riptide and Bedrock (Basic); Spirit Current, Confluence, Ebb and
+  Swell (Advanced); Phoenix Tide and Lingering Tide (Expert). Conflux heroes
+  start with one of the new Basic perks. Saved games keep Elemental Attunement
+  and its perks.
+- **Air Elementals** are now shooters with 12 shots. Aenain's **Storm Herald**
+  keeps its chained shots and no longer grants shooting.
 
 ## 0.94.0-beta.18
 

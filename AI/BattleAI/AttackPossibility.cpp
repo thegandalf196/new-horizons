@@ -82,6 +82,7 @@
 
 #include <vcmi/spells/Service.h>
 #include <vcmi/spells/Spell.h>
+#include "../../lib/battle/NewHorizonsElementalTides.h"
 #include "HypotheticBattle.h"
 #include "HypotheticBattleTypes.h"
 
@@ -418,18 +419,23 @@ AttackPossibility AttackPossibility::evaluate(
 			&& newHorizonsConfluxCombat::stormHeraldJumps(*state, *attacker) > 0;
 		const bool projectsOpportunist = ap.attack.physicalDamage && !ap.attack.retaliation
 			&& newHorizonsOpportunist::hasPerk(*state, attacker);
+		// Elemental Tides on-hit debuffs (Water slow, Ember Wake) and Riptide.
+		const auto tideHit = newHorizonsElementalTides::attackerHitEffects(*state, *attacker, *defender);
+		const int tideRiptide = !attackInfo.shooting && !attackInfo.retaliation
+			? newHorizonsElementalTides::riptidePercent(*state, *defender, *attacker) : 0;
+		const bool projectsTides = tideHit.slowPercent > 0 || tideHit.emberWakePercent > 0 || tideRiptide > 0;
 		if(projectsStormHerald || projectsFocus || projectsAttackControllers || projectsInspiration || projectsSting || projectsSylvanTactics || projectsFactionEffects || dreadAction.enabled || projectsAerial || newHorizonsForestAmbush::hasBattlePolicy(*state) || ap.perfectMoment || projectsOpportunist || projectsManaLeeches || projectsSerpentBinding || projectsSoulHarvest || projectsGaze || projectsHexOfPain || projectsCleave || projectsProtect || projectsSkirmisher
 				|| ordinaryRelentlessAssaultAttack || projectsNoQuarter || projectsArcheryState
 				|| projectsBulwarkEffects || projectsBastion || projectsSecondChance || projectsGambler || projectsChainOfFortune || projectsPerfectFortune
 				|| projectsNoEscape || projectsVanish || projectsEvasiveShroud || projectsAmbusher || projectsShadowAssault
-				|| projectsNightProwler || projectsBloodragePain || projectsLastStand || projectsDefiant || projectsLuckSerendipity || projectsFrozen || projectsLuckyRecovery || projectsBrace)
+				|| projectsNightProwler || projectsBloodragePain || projectsLastStand || projectsDefiant || projectsLuckSerendipity || projectsFrozen || projectsLuckyRecovery || projectsBrace || projectsTides)
 			if(const auto model = std::dynamic_pointer_cast<HypotheticBattle>(state))
 				fortunePreview = std::make_shared<HypotheticBattle>(model->env, state);
 	if(projectsStormHerald || projectsFocus || projectsAttackControllers || projectsInspiration || projectsSting || projectsSylvanTactics || projectsFactionEffects || dreadAction.enabled || projectsAerial || newHorizonsForestAmbush::hasBattlePolicy(*state) || projectsManaLeeches || projectsSerpentBinding || projectsSoulHarvest || projectsGaze || projectsHexOfPain || projectsCleave || projectsProtect || projectsSkirmisher
 			|| ordinaryRelentlessAssaultAttack || projectsNoQuarter || projectsArcheryState
 			|| projectsBulwarkEffects || projectsBastion || projectsSecondChance || projectsGambler || projectsChainOfFortune || projectsPerfectFortune
 			|| projectsNoEscape || projectsVanish || projectsEvasiveShroud || projectsAmbusher || projectsShadowAssault
-			|| projectsNightProwler || projectsBloodragePain || projectsLastStand || projectsDefiant || projectsLuckSerendipity || projectsFrozen || projectsBrace)
+			|| projectsNightProwler || projectsBloodragePain || projectsLastStand || projectsDefiant || projectsLuckSerendipity || projectsFrozen || projectsBrace || projectsTides)
 			ap.effectPreview = fortunePreview;
 	if(crossesNightProwlerEnemy && fortunePreview)
 		fortunePreview->addUnitBonus(attacker->unitId(), newHorizonsShroud::nightProwlerDamageBonuses());
@@ -1091,6 +1097,21 @@ AttackPossibility AttackPossibility::evaluate(
 						fortunePreview->addUnitBonus(firstDamaged->first, {suppression});
 					}
 				}
+			}
+			if(projectsTides && fortunePreview)
+			{
+				for(const auto & [hitId, hitDamage] : strike.resolvedHits)
+				{
+					const auto target = defenderStates.find(hitId);
+					if(hitDamage <= 0 || target == defenderStates.end() || !target->second->alive())
+						continue;
+					if(tideHit.slowPercent > 0)
+						fortunePreview->addUnitBonus(hitId, newHorizonsElementalTides::slowBonuses(tideHit.slowPercent));
+					if(tideHit.emberWakePercent > 0)
+						fortunePreview->addUnitBonus(hitId, newHorizonsElementalTides::emberWakeBonuses(tideHit.emberWakePercent));
+				}
+				if(tideRiptide > 0 && ap.attackerState->alive())
+					fortunePreview->addUnitBonus(attacker->unitId(), newHorizonsElementalTides::slowBonuses(tideRiptide));
 			}
 			if(projectsDeadeye && ap.attackerState->archeryDeadeyeRound != currentRound)
 				ap.attackerState->archeryDeadeyeRound = currentRound;

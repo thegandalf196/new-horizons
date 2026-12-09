@@ -33,8 +33,9 @@ bool confluxNewCreaturePresentation(const std::string & key, const ConfluxSpecia
 		const auto & row = *rules.stormHerald;
 		result.name = "Storm Herald";
 		result.creature = CreatureID::AIR_ELEMENTAL;
-		result.description = "Air Elementals become shooters with " + std::to_string(row.shots)
-			+ " shots. Each ranged hit by Air or Storm Elementals chains to up to "
+		result.description = std::string(row.shots > 0 ? "Air Elementals become shooters with "
+			+ std::to_string(row.shots) + " shots. " : "")
+			+ "Each ranged hit by Air or Storm Elementals chains to up to "
 			+ std::to_string(std::min(row.maximumJumps, row.jumps + level / row.levelsPerAdditionalJump))
 			+ " other enemy stacks at full damage. Each jump chooses the nearest enemy not yet hit by that shot, "
 			"breaking ties by unit identity. Jumps spend no extra ammunition and trigger no retaliation. Starts at "

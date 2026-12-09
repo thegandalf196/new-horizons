@@ -16,12 +16,14 @@
 #include "BattleInterface.h"
 #include "BattleSiegeController.h"
 #include "BattleStacksController.h"
+#include "ElementalTidePresentation.h"
 
 #include "../GameEngine.h"
 #include "../gui/WindowHandler.h"
 #include "../render/Colors.h"
 #include "render/Canvas.h"
 #include "render/IFont.h"
+#include "render/IImage.h"
 #include "render/IRenderHandler.h"
 #include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/Images.h"
@@ -189,6 +191,10 @@ void StackQueue::StackBox::setUnit(const battle::Unit * unit, size_t turn, std::
 		ENGINE->statusbar()->clearIfMatching(frozenHelp);
 	frozenHelp = unit && unit->alive() && newHorizonsFrozen::isFrozen(*unit)
 		? LIBRARY->generaltexth->translate("new-horizons.combat.frozen.queue") : std::string();
+	// Tide bonuses last one round: only this round's cards carry the badge.
+	const auto riddenTide = unit && unit->alive() && turn == 0
+		? newHorizonsElementalTides::ridingTide(*unit, 0) : std::nullopt;
+	tideBadge = riddenTide ? owner->tideBadgeImage(static_cast<size_t>(*riddenTide)) : nullptr;
 	if(unit)
 	{
 		boundUnitID = unit->unitId();
@@ -289,10 +295,34 @@ bool StackQueue::StackBox::isBoundUnitHighlighted() const
 void StackQueue::StackBox::showAll(Canvas & to)
 {
 	CIntObject::showAll(to);
+	drawTideBadge(to);
 	drawFrozenBadge(to);
 
 	if(isBoundUnitHighlighted())
 		to.drawBorder(background->pos, Colors::CYAN, 2);
+}
+
+void StackQueue::StackBox::drawTideBadge(Canvas & to) const
+{
+	if(!tideBadge)
+		return;
+	// The large card shares the wait/defend slot, stepping left when one shows.
+	const int size = elementalTidePresentation::badgeSize();
+	Point at(pos.x + 3, pos.y + 1);
+	if(!owner->embedded)
+	{
+		const bool slotTaken = (waitIcon && !waitIcon->isDisabled()) || (defendIcon && !defendIcon->isDisabled());
+		at = Point(pos.x + pos.w - size - (slotTaken ? size + 1 : 0), pos.y + pos.h - size);
+	}
+	to.draw(tideBadge, at);
+}
+
+const std::shared_ptr<IImage> & StackQueue::tideBadgeImage(size_t tideIndex)
+{
+	auto & badge = tideBadges.at(tideIndex);
+	if(!badge)
+		badge = elementalTidePresentation::loadBadge(newHorizonsElementalTides::CYCLE.at(tideIndex));
+	return badge;
 }
 
 void StackQueue::StackBox::drawFrozenBadge(Canvas & to) const
@@ -313,6 +343,7 @@ void StackQueue::StackBox::drawFrozenBadge(Canvas & to) const
 void StackQueue::StackBox::show(Canvas & to)
 {
 	CIntObject::show(to);
+	drawTideBadge(to);
 	drawFrozenBadge(to);
 
 	if(isBoundUnitHighlighted())

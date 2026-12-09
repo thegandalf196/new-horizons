@@ -7825,51 +7825,51 @@
     "lib/entities/hero/NewHorizonsPerkState.h": {
       "functions": [
         {
-          "end": 55,
+          "symbol": "newHorizonsHeroes::PerkState::const std::vector<PerkSelection> & getSelected() const#1",
           "start": 55,
-          "symbol": "newHorizonsHeroes::PerkState::const std::vector<PerkSelection> & getSelected() const#1"
+          "end": 55
         },
         {
-          "end": 59,
+          "symbol": "newHorizonsHeroes::PerkState::const std::shared_ptr<const nativeRules::CapturedPerkRules> & capturedOwner() const#1",
           "start": 59,
-          "symbol": "newHorizonsHeroes::PerkState::const std::shared_ptr<const nativeRules::CapturedPerkRules> & capturedOwner() const#1"
+          "end": 59
         },
         {
-          "end": 91,
+          "symbol": "newHorizonsHeroes::PerkState::OfferWeightContext::OfferWeightContext() : mode(OfferWeightMode::Unspecified)#1",
           "start": 91,
-          "symbol": "newHorizonsHeroes::PerkState::OfferWeightContext::OfferWeightContext() : mode(OfferWeightMode::Unspecified)#1"
+          "end": 91
         },
         {
-          "end": 94,
+          "symbol": "newHorizonsHeroes::PerkState::OfferWeightContext::OfferWeightContext(OfferWeightMode mode, OfferWeightLookup lookup, std::map<std::string, int> referenceWeights = {}) : mode(mode), lookup(std::move(lookup)), referenceWeights(std::move(referenceWeights))#1",
           "start": 92,
-          "symbol": "newHorizonsHeroes::PerkState::OfferWeightContext::OfferWeightContext(OfferWeightMode mode, OfferWeightLookup lookup, std::map<std::string, int> referenceWeights = {}) : mode(mode), lookup(std::move(lookup)), referenceWeights(std::move(referenceWeights))#1"
+          "end": 94
         },
         {
-          "end": 192,
+          "symbol": "newHorizonsHeroes::PerkState::void serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)#1",
           "start": 116,
-          "symbol": "newHorizonsHeroes::PerkState::void serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)#1"
+          "end": 193
         },
         {
-          "end": 122,
+          "symbol": "newHorizonsHeroes::PerkState::serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)::[&h](auto feature)#1",
           "start": 122,
-          "symbol": "newHorizonsHeroes::PerkState::serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)::[&h](auto feature)#1"
+          "end": 122
         },
         {
-          "end": 142,
+          "symbol": "newHorizonsHeroes::PerkState::serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)::[&h](auto feature)#2",
           "start": 142,
-          "symbol": "newHorizonsHeroes::PerkState::serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)::[&h](auto feature)#2"
+          "end": 142
         },
         {
-          "end": 148,
+          "symbol": "newHorizonsHeroes::PerkState::serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)::[&h](auto feature)#3",
           "start": 148,
-          "symbol": "newHorizonsHeroes::PerkState::serialize(Handler & h, std::shared_ptr<const nativeRules::PreparedPilotPerks> * prepared = nullptr)::[&h](auto feature)#3"
+          "end": 148
         }
       ],
-      "rationale": "Complete8body current inventory. Two data-only serialization bodies extracted verbatim into separately parsed NewHorizonsPerkTypes.h; other callable bodies retain semantics. Perk-state serializer includes reviewed one-line legacy-selection normalization. Parser recovery remains only bodyless default argument declarations. No executable body omitted/no size exemption.",
-      "review": "IR-NH092-ORG-M4-SIX-20261116",
+      "rationale": "Complete 8-callable parser inventory after Elemental Tides.",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_scope": "Approval applies only to this exact source-organization record and callable inventory. Other records, semantic correctness, native or rendered validation, performance, and future growth require separate review.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "7a0a46c1b0570f2a82cc376e6e6852a78b6f4a8ce7a41844b68803a335781f22"
+      "sha256": "89ec98a1ec6178443ab1b9c43f4c05b97f0330d854bd04e4b426b5612e399fae"
     },
     "lib/filesystem/CNhArtLoader.h": {
       "functions": [
@@ -15002,76 +15002,76 @@
     "test/server/battles/NewHorizonsFactionSpellDamageTest.cpp": {
       "functions": [
         {
-          "end": 32,
-          "start": 26,
-          "symbol": "NewHorizonsFactionSpellDamageTest::void SetUp() override#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::void SetUp() override#1",
+          "start": 27,
+          "end": 33
         },
         {
-          "end": 40,
-          "start": 33,
-          "symbol": "NewHorizonsFactionSpellDamageTest::void mapLoaded(CMap * map) override#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::void mapLoaded(CMap * map) override#1",
+          "start": 34,
+          "end": 41
         },
         {
-          "end": 56,
-          "start": 41,
-          "symbol": "NewHorizonsFactionSpellDamageTest::void select(std::string_view skill, std::string_view perk)#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::void select(std::string_view skill, std::string_view perk)#1",
+          "start": 42,
+          "end": 57
         },
         {
-          "end": 43,
-          "start": 43,
-          "symbol": "NewHorizonsFactionSpellDamageTest::select(std::string_view skill, std::string_view perk)::[this](const std::string & id)#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::select(std::string_view skill, std::string_view perk)::[this](const std::string & id)#1",
+          "start": 44,
+          "end": 44
         },
         {
-          "end": 76,
-          "start": 57,
-          "symbol": "NewHorizonsFactionSpellDamageTest::void prepare(std::string_view hero, std::string_view skill, std::string_view basic, std::string_view advanced = {})#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::void prepare(std::string_view hero, std::string_view skill, std::string_view basic, std::string_view advanced = {})#1",
+          "start": 58,
+          "end": 77
         },
         {
-          "end": 92,
-          "start": 77,
-          "symbol": "NewHorizonsFactionSpellDamageTest::CStack * summon(BattleSide side, BattleHex position, int count)#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::CStack * summon(BattleSide side, BattleHex position, int count)#1",
+          "start": 78,
+          "end": 93
         },
         {
-          "end": 103,
-          "start": 93,
-          "symbol": "NewHorizonsFactionSpellDamageTest::void injure(CStack * unit, int64_t damage, uint32_t flags = 0)#1"
+          "symbol": "NewHorizonsFactionSpellDamageTest::void injure(CStack * unit, int64_t damage, uint32_t flags = 0)#1",
+          "start": 94,
+          "end": 104
         },
         {
-          "end": 135,
-          "start": 107,
-          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, ShadowHexPerVictimAndExposureRefreshAndActivationExpiry)#1"
+          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, ShadowHexPerVictimAndExposureRefreshAndActivationExpiry)#1",
+          "start": 108,
+          "end": 136
         },
         {
-          "end": 157,
-          "start": 137,
-          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, CurrentConfluxCastProfileDoesNotDependOnSummonRoster)#1"
+          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, CurrentConfluxCastProfileDoesNotDependOnSummonRoster)#1",
+          "start": 138,
+          "end": 158
         },
         {
-          "end": 145,
-          "start": 142,
-          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, CurrentConfluxCastProfileDoesNotDependOnSummonRoster)::[&](SpellID spell)#1"
+          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, CurrentConfluxCastProfileDoesNotDependOnSummonRoster)::[&](SpellID spell)#1",
+          "start": 143,
+          "end": 146
         },
         {
-          "end": 168,
-          "start": 159,
-          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, OrdinarySummonsDoNotExplode)#1"
+          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, OrdinarySummonsDoNotExplode)#1",
+          "start": 160,
+          "end": 169
         },
         {
-          "end": 186,
-          "start": 170,
-          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, CurrentExposureMarkerRoundTripKeepsBothCasterSides)#1"
+          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, CurrentExposureMarkerRoundTripKeepsBothCasterSides)#1",
+          "start": 171,
+          "end": 187
         },
         {
-          "end": 207,
-          "start": 188,
-          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, ActualHeroDamageSpellReceivesCurrentPerRecipientFlankingBonus)#1"
+          "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, ActualHeroDamageSpellReceivesCurrentPerRecipientFlankingBonus)#1",
+          "start": 189,
+          "end": 208
         }
       ],
-      "rationale": "Complete callable count and bodies compared with the predecessor manual inventory. Existing fixture grant helpers use the shared current eligible parent pool and bounded seed limit; test assertions are unchanged. Parser recoveries remain existing braced default arguments.",
-      "review": "PROPOSED-0920-EXACT-CALLABLE-COVERAGE",
+      "rationale": "Complete 13-callable parser inventory after Elemental Tides.",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_scope": "Complete callable measurement proposal only; not compiler, gameplay, native, rendered or publication acceptance.",
       "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "47d941a417c4b527a13ae67136903a4f134d6ddb10b8eba2c97ee6dcbf02f83a"
+      "sha256": "503bd56ae58aa52c08da29c7072d6395e37311dacf80563b1e8b2127268494d2"
     },
     "test/server/battles/NewHorizonsMasteryTest.cpp": {
       "functions": [
@@ -18013,79 +18013,79 @@
     "lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
       "functions": [
         {
-          "end": 25,
+          "symbol": "newHorizonsConfluxCombat::bool confluxFamily(const battle::Unit & unit, const char * key)#1",
           "start": 20,
-          "symbol": "newHorizonsConfluxCombat::bool confluxFamily(const battle::Unit & unit, const char * key)#1"
+          "end": 25
         },
         {
-          "end": 33,
+          "symbol": "newHorizonsConfluxCombat::int stormHeraldDistance(const battle::Unit & from, const battle::Unit & unit)#1",
           "start": 26,
-          "symbol": "newHorizonsConfluxCombat::int stormHeraldDistance(const battle::Unit & from, const battle::Unit & unit)#1"
+          "end": 33
         },
         {
-          "end": 38,
+          "symbol": "newHorizonsConfluxCombat::int grown(int base, int percent, int level)#1",
           "start": 34,
-          "symbol": "newHorizonsConfluxCombat::int grown(int base, int percent, int level)#1"
+          "end": 38
         },
         {
-          "end": 48,
+          "symbol": "newHorizonsConfluxCombat::void familyBonus(std::vector<std::shared_ptr<Bonus>> & result, const CGHeroInstance & hero, const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {})#1",
           "start": 39,
-          "symbol": "newHorizonsConfluxCombat::void familyBonus(std::vector<std::shared_ptr<Bonus>> & result, const CGHeroInstance & hero, const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {})#1"
+          "end": 48
         },
         {
-          "end": 82,
+          "symbol": "newHorizonsConfluxCombat::std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)#1",
           "start": 50,
-          "symbol": "newHorizonsConfluxCombat::std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)#1"
+          "end": 89
         },
         {
-          "end": 89,
-          "start": 83,
-          "symbol": "newHorizonsConfluxCombat::bool passiveBonusesScale(const CGHeroInstance & hero)#1"
-        },
-        {
-          "end": 96,
+          "symbol": "newHorizonsConfluxCombat::bool passiveBonusesScale(const CGHeroInstance & hero)#1",
           "start": 90,
-          "symbol": "newHorizonsConfluxCombat::bool replacesGeneric(const CGHeroInstance * hero)#1"
+          "end": 96
         },
         {
-          "end": 104,
+          "symbol": "newHorizonsConfluxCombat::bool replacesGeneric(const CGHeroInstance * hero)#1",
           "start": 97,
-          "symbol": "newHorizonsConfluxCombat::int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & unit)#1"
+          "end": 103
         },
         {
-          "end": 130,
-          "start": 105,
-          "symbol": "newHorizonsConfluxCombat::bool stormHeraldPreviewDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info, DamageEstimation & output)#1"
+          "symbol": "newHorizonsConfluxCombat::int stormHeraldJumps(const CBattleInfoCallback & callback, const battle::Unit & unit)#1",
+          "start": 104,
+          "end": 111
         },
         {
-          "end": 158,
-          "start": 131,
-          "symbol": "newHorizonsConfluxCombat::std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle, const battle::Unit & source, const battle::Unit & primary, int jumps)#1"
+          "symbol": "newHorizonsConfluxCombat::bool stormHeraldPreviewDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info, DamageEstimation & output)#1",
+          "start": 112,
+          "end": 137
         },
         {
-          "end": 176,
-          "start": 159,
-          "symbol": "newHorizonsConfluxCombat::double damageMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)#1"
+          "symbol": "newHorizonsConfluxCombat::std::vector<const battle::Unit *> stormHeraldTargets(const CBattleInfoCallback & battle, const battle::Unit & source, const battle::Unit & primary, int jumps)#1",
+          "start": 138,
+          "end": 165
         },
         {
-          "end": 182,
-          "start": 177,
-          "symbol": "newHorizonsConfluxCombat::int earthshaperHealth(const CGHeroInstance * hero, int fallback)#1"
+          "symbol": "newHorizonsConfluxCombat::double damageMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)#1",
+          "start": 166,
+          "end": 183
         },
         {
-          "end": 189,
-          "start": 183,
-          "symbol": "newHorizonsConfluxCombat::int undertowDefense(const CGHeroInstance * hero, int fallback)#1"
+          "symbol": "newHorizonsConfluxCombat::int earthshaperHealth(const CGHeroInstance * hero, int fallback)#1",
+          "start": 184,
+          "end": 189
         },
         {
-          "end": 195,
+          "symbol": "newHorizonsConfluxCombat::int undertowDefense(const CGHeroInstance * hero, int fallback)#1",
           "start": 190,
-          "symbol": "newHorizonsConfluxCombat::int risingTideGrowth(const CGHeroInstance * hero, int fallback)#1"
+          "end": 196
         },
         {
-          "end": 204,
-          "start": 196,
-          "symbol": "newHorizonsConfluxCombat::int livingInfernoDamage(const CGHeroInstance * hero, int64_t baseDamage)#1"
+          "symbol": "newHorizonsConfluxCombat::int risingTideGrowth(const CGHeroInstance * hero, int fallback)#1",
+          "start": 197,
+          "end": 202
+        },
+        {
+          "symbol": "newHorizonsConfluxCombat::int livingInfernoDamage(const CGHeroInstance * hero, int64_t baseDamage)#1",
+          "start": 203,
+          "end": 211
         }
       ],
       "previous_review": "IR-CONFLUX-20261127",
@@ -18167,9 +18167,9 @@
         "review": "IR-CONFLUX-20261127",
         "sha256": "92bfdd90b9ae6f6f13afe91a8cf1e8a81f28943a2837a7d7f5ef9e3a3da7f4d7"
       },
-      "rationale": "Complete fourteen function inventory checked directly across the entire179-line focused owner. Typed default BonusSubtypeID produces one parser recovery point and no lost callable. Reviewed integer-domain preview successor: complete fifteen-callable inventory across 205 lines; the existing fourteen callable bodies and symbols are preserved, with one focused endpoint-preview helper added at 105\u2013130 and subsequent spans shifted by 26. Existing parser recovery, review history, and all size ceilings remain unchanged.",
-      "review": "IR-STORM-HERALD-INTEGER-DOMAIN-PREVIEW-BED41-20261129",
-      "sha256": "d20717648b5fa0fab593cb472d32044bea993c1ca3902e13ec7b8d37772f1abd"
+      "rationale": "Complete 15-callable parser inventory after Elemental Tides.",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
+      "sha256": "e87eec9572cf16e7da56a56a21d2ac9e01f17908405115ef284422091b3366cd"
     },
     "client/battle/TentRiderPresentation.cpp": {
       "sha256": "d3776a1921e67bcfab85d2429b684f8392cd8b86226da3643b957a120600baf2",
@@ -18616,6 +18616,367 @@
       "review_scope": "Complete exact-file callable inventory and grammar-recovery coverage only. No native, rendered, release or publication acceptance.",
       "review_status": "INDEPENDENT_EXACT_CALLABLE_SOURCE_REVIEWED_RUNTIME_SEPARATE",
       "sha256": "13ee25aa0122b138c6a3d015e67d3e804fa6160deb93b5b400efa5d5fdd413a2"
+    },
+    "lib/battle/NewHorizonsElementalTides.cpp": {
+      "sha256": "e506ec349905c402dc69b9d8870db2d38030f5defa210b5719700f9c3f361dfb",
+      "functions": [
+        {
+          "symbol": "newHorizonsElementalTides::const BonusSourceID & tidesSkillSource()#1",
+          "start": 28,
+          "end": 32
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::string tidesStacking(std::string_view name)#1",
+          "start": 34,
+          "end": 37
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int tidesRank(const CGHeroInstance * hero)#1",
+          "start": 39,
+          "end": 47
+        },
+        {
+          "symbol": "newHorizonsElementalTides::bool tidesFamilyMember(CreatureID creature, const char * baseKey)#1",
+          "start": 49,
+          "end": 55
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int tidesScaled(int value, int strength)#1",
+          "start": 57,
+          "end": 60
+        },
+        {
+          "symbol": "newHorizonsElementalTides::Bonus tidesBonus(BonusType type, int value, std::string_view stacking, const char * name, BonusSubtypeID subtype = {}, BonusValueType valueType = BonusValueType::ADDITIVE_VALUE)#1",
+          "start": 62,
+          "end": 70
+        },
+        {
+          "symbol": "newHorizonsElementalTides::void appendTideBundle(std::vector<Bonus> & result, const Profile & profile, CreatureID creature, Tide tide, int strength)#1",
+          "start": 72,
+          "end": 112
+        },
+        {
+          "symbol": "newHorizonsElementalTides::appendTideBundle(std::vector<Bonus> & result, const Profile & profile, CreatureID creature, Tide tide, int strength)::[&](BonusType type, int value, const char * name, BonusSubtypeID subtype = {}, BonusValueType valueType = BonusValueType::ADDITIVE_VALUE)#1",
+          "start": 78,
+          "end": 84
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int tidesConfluencePercent(const Profile & profile, CreatureID creature, int32_t round)#1",
+          "start": 114,
+          "end": 124
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::string_view tideKey(Tide tide)#1",
+          "start": 127,
+          "end": 137
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::string_view perkSuffix(Perk perk)#1",
+          "start": 139,
+          "end": 142
+        },
+        {
+          "symbol": "newHorizonsElementalTides::bool usesTides(const JsonNode & rules)#1",
+          "start": 144,
+          "end": 152
+        },
+        {
+          "symbol": "newHorizonsElementalTides::bool usesTides(const CGHeroInstance * hero)#1",
+          "start": 154,
+          "end": 157
+        },
+        {
+          "symbol": "newHorizonsElementalTides::Profile captureProfile(const CGHeroInstance * hero)#1",
+          "start": 159,
+          "end": 170
+        },
+        {
+          "symbol": "newHorizonsElementalTides::Profile unitProfile(const CBattleInfoCallback & battle, const battle::Unit & unit)#1",
+          "start": 172,
+          "end": 178
+        },
+        {
+          "symbol": "newHorizonsElementalTides::bool battleHasTides(const CBattleInfoCallback & battle)#1",
+          "start": 180,
+          "end": 188
+        },
+        {
+          "symbol": "newHorizonsElementalTides::uint8_t elementalFamily(CreatureID creature)#1",
+          "start": 190,
+          "end": 193
+        },
+        {
+          "symbol": "newHorizonsElementalTides::Rider riderKind(CreatureID creature)#1",
+          "start": 195,
+          "end": 205
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int baseStrength(const Profile & profile, CreatureID creature, Tide tide)#1",
+          "start": 207,
+          "end": 219
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::vector<Bonus> roundBonuses(const Profile & profile, CreatureID creature, int32_t round)#1",
+          "start": 221,
+          "end": 248
+        },
+        {
+          "symbol": "newHorizonsElementalTides::bool isTideBonus(const Bonus * bonus)#1",
+          "start": 250,
+          "end": 254
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int ridingStrength(const battle::Unit & unit, Tide tide)#1",
+          "start": 256,
+          "end": 267
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::optional<Tide> ridingTide(const battle::Unit & unit, int32_t round)#1",
+          "start": 269,
+          "end": 285
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::vector<Bonus> slowBonuses(int percent)#1",
+          "start": 287,
+          "end": 303
+        },
+        {
+          "symbol": "newHorizonsElementalTides::std::vector<Bonus> emberWakeBonuses(int percent)#1",
+          "start": 305,
+          "end": 316
+        },
+        {
+          "symbol": "newHorizonsElementalTides::bool isTideDebuff(const Bonus * bonus)#1",
+          "start": 318,
+          "end": 322
+        },
+        {
+          "symbol": "newHorizonsElementalTides::HitEffects attackerHitEffects(const CBattleInfoCallback & battle, const battle::Unit & attacker, const battle::Unit & target)#1",
+          "start": 324,
+          "end": 339
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int riptidePercent(const CBattleInfoCallback & battle, const battle::Unit & defender, const battle::Unit & attacker)#1",
+          "start": 341,
+          "end": 350
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int bedrockReductionPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & info)#1",
+          "start": 352,
+          "end": 367
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int64_t swellHitPoints(const Profile & profile, const battle::Unit & unit, int32_t round)#1",
+          "start": 369,
+          "end": 378
+        },
+        {
+          "symbol": "newHorizonsElementalTides::Bonus swellMarker(int64_t amount)#1",
+          "start": 380,
+          "end": 384
+        },
+        {
+          "symbol": "newHorizonsElementalTides::int64_t swellGranted(const battle::Unit & unit)#1",
+          "start": 386,
+          "end": 397
+        }
+      ],
+      "review": "IR-ELEMENTAL-TIDES-20261209",
+      "rationale": "Complete 32-callable parser inventory after Elemental Tides."
+    },
+    "test/battle/NewHorizonsElementalTidesTest.cpp": {
+      "sha256": "8eb8c0b351b0057205d3b239cf881a04c2a4499dab7c77075334d3caeb29453c",
+      "functions": [
+        {
+          "symbol": "CreatureID tidesCreature(const std::string & name)#1",
+          "start": 21,
+          "end": 27
+        },
+        {
+          "symbol": "newHorizonsElementalTides::Profile tidesProfile(int rank, std::initializer_list<TidesTestPerk> perks = {})#1",
+          "start": 29,
+          "end": 36
+        },
+        {
+          "symbol": "int tidesSum(const std::vector<Bonus> & bonuses, BonusType type, std::optional<BonusSubtypeID> subtype = std::nullopt, std::string_view stackingSuffix = {})#1",
+          "start": 39,
+          "end": 48
+        },
+        {
+          "symbol": "ElementalTidesTest::void SetUp() override#1",
+          "start": 53,
+          "end": 57
+        },
+        {
+          "symbol": "TEST(ElementalTidesCycleTest, RoundOneIsFireAndTheCycleRepeatsEveryFourRounds)#1",
+          "start": 61,
+          "end": 74
+        },
+        {
+          "symbol": "TEST(ElementalTidesPolicyTest, PolicyTwoIsTidesAndNeedsTheTidesFormat)#1",
+          "start": 76,
+          "end": 89
+        },
+        {
+          "symbol": "TEST(ElementalTidesPolicyTest, InstalledRulesAreTidesAndHistoricalRulesKeepAttunement)#1",
+          "start": 91,
+          "end": 106
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, EachTideScalesWithRankForItsOwnElementalsOnly)#1",
+          "start": 108,
+          "end": 156
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, EveryRoundBonusIsAOneRoundSkillBonusWithAStrengthMarker)#1",
+          "start": 158,
+          "end": 170
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, GaleStrikeRemovesTheRangePenaltyOfAirAndStormElementalsInTheAirTide)#1",
+          "start": 172,
+          "end": 183
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, SpiritCurrentGivesSpiritsHalfOfTheCurrentTide)#1",
+          "start": 185,
+          "end": 198
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, PhoenixTideLetsBirdsRideEveryTide)#1",
+          "start": 200,
+          "end": 212
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, LingeringTideKeepsThePreviousTideAtHalfStrength)#1",
+          "start": 214,
+          "end": 225
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, ConfluenceAddsThreePercentPerRiddenTideUpToTwelve)#1",
+          "start": 227,
+          "end": 244
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, ConfluenceAddsThreePercentPerRiddenTideUpToTwelve)::[&](int32_t round)#1",
+          "start": 231,
+          "end": 235
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesTest, EbbProtectsElementalsOutsideTheirTide)#1",
+          "start": 246,
+          "end": 255
+        },
+        {
+          "symbol": "TEST(ElementalTidesDebuffTest, SlowAndEmberWakeLastUntilTheTargetsNextActivation)#1",
+          "start": 257,
+          "end": 280
+        },
+        {
+          "symbol": "TEST(ElementalTidesPolicyTest, TidesCapturesRoundTripAndRefuseOlderFormats)#1",
+          "start": 282,
+          "end": 316
+        }
+      ],
+      "review": "IR-ELEMENTAL-TIDES-20261209",
+      "rationale": "Complete 18-callable parser inventory after Elemental Tides."
+    },
+    "test/server/battles/NewHorizonsElementalTidesCombatTest.cpp": {
+      "sha256": "3651773756cd1fa65e0db8ac71b5ac5fbf7dfb1bc3c72a1ee496c24079a58d05",
+      "functions": [
+        {
+          "symbol": "ElementalTidesCombatTest::void SetUp() override#1",
+          "start": 21,
+          "end": 27
+        },
+        {
+          "symbol": "ElementalTidesCombatTest::void mapLoaded(CMap * map) override#1",
+          "start": 28,
+          "end": 36
+        },
+        {
+          "symbol": "ElementalTidesCombatTest::void prepare(int rank, std::initializer_list<const char *> perks = {})#1",
+          "start": 38,
+          "end": 54
+        },
+        {
+          "symbol": "ElementalTidesCombatTest::static int tideValue(const CStack * stack, BonusType type, std::optional<BonusSubtypeID> subtype = std::nullopt)#1",
+          "start": 55,
+          "end": 63
+        },
+        {
+          "symbol": "ElementalTidesCombatTest::static int debuffValue(const CStack * stack, BonusType type)#1",
+          "start": 64,
+          "end": 72
+        },
+        {
+          "symbol": "ElementalTidesCombatTest::void reachRound(int32_t round)#1",
+          "start": 74,
+          "end": 78
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, HeroProfileReadsRankAndPerksOnlyUnderTides)#1",
+          "start": 82,
+          "end": 94
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, ServerAppliesEachRoundsTideToItsElementalsOnly)#1",
+          "start": 96,
+          "end": 127
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, WaterTideAttackSlowsTheTargetUntilItsNextActivation)#1",
+          "start": 129,
+          "end": 144
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, OffTideAttackDoesNotSlow)#1",
+          "start": 146,
+          "end": 155
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, EmberWakeLowersTheTargetsDefenseDuringTheFireTide)#1",
+          "start": 157,
+          "end": 166
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, RiptideSlowsAnEnemyThatMeleeAttacksAWaterRider)#1",
+          "start": 168,
+          "end": 178
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, BedrockShieldsNeighboursOfAnEarthRider)#1",
+          "start": 180,
+          "end": 196
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, SwellShieldsTheRidersForTheirRoundOnly)#1",
+          "start": 198,
+          "end": 211
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, ConfluenceAndLingeringFollowTheRoundsServed)#1",
+          "start": 213,
+          "end": 224
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesCombatTest, SummonedRidersJoinTheTideWhenTheyFirstAct)#1",
+          "start": 226,
+          "end": 244
+        },
+        {
+          "symbol": "ElementalTidesHistoricalTest::void SetUp() override#1",
+          "start": 249,
+          "end": 253
+        },
+        {
+          "symbol": "TEST_F(ElementalTidesHistoricalTest, PolicyOneCapturesKeepSpellCastAttunementAndNoTides)#1",
+          "start": 256,
+          "end": 272
+        }
+      ],
+      "review": "IR-ELEMENTAL-TIDES-20261209",
+      "rationale": "Complete 18-callable parser inventory after Elemental Tides."
     }
   },
   "schema": 1,
@@ -18647,12 +19008,12 @@
       "composition_predecessor_review": "PROPOSED-IR-CURRENT704-REBASED-FINITE-PREREQUISITES-20261031",
       "deferral": "AI engineer owns extraction of ordinary attack preparation and selected strike projection before further substantive growth; preserve source and sibling isolation, one ammunition and charge consumption, native geometry and complete replay parity. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 1798,
+      "lines": 1819,
       "owner": "AI engineer",
       "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
       "rationale": "Storm Herald uses one shared deterministic base expectation and all nearest enemy victims before primary mutation, then appends branch-local impacts to one selected action. Existing combat search remains authoritative.",
       "responsibleSourcePhase": "GP_FROZEN_C7C191B0_AND_REQUIRED_CD088EB5_PARTITION",
-      "review": "IR-CONFLUX-20261127",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_history": [
         {
           "composition_predecessor_review": "PROPOSED-IR-CURRENT704-REBASED-FINITE-PREREQUISITES-20261031",
@@ -18712,7 +19073,7 @@
       ],
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8620d46f5d4a6b99c2f17fbf5bba731694e8854c79d32b48ed53deb11a190ee8",
+      "sha256": "40b4705c52a2b21aaf3db7544a3ecdb4a5798d2fbf74ddeaf427b4b61d63636e",
       "source_organization_review": {
         "debt_boundary": "The file is almost entirely evaluate (124-1771); projection admission and repeated victim/reaction bookkeeping remain coupled to scoring. Existing movement, hit-context, target, receipt and specialty owners are useful boundaries, not a discharge of remaining orchestration debt.",
         "next_bounded_extraction": {
@@ -18735,12 +19096,12 @@
       "composition_predecessor_review": "PROPOSED-IR-CURRENT704-REBASED-FINITE-PREREQUISITES-20261031",
       "deferral": "AI engineer owns extraction of ordinary attack preparation and selected strike projection before further substantive growth; preserve source and sibling isolation, one ammunition and charge consumption, native geometry and complete replay parity. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "kind": "exception",
-      "lines": 1671,
+      "lines": 1691,
       "owner": "AI engineer",
       "previous_review": "IR-DUNGEON-BETA8-SCOPED-20261127",
       "rationale": "Storm Herald uses one shared deterministic base expectation and all nearest enemy victims before primary mutation, then appends branch-local impacts to one selected action. Existing combat search remains authoritative.",
       "responsibleSourcePhase": "GP_FROZEN_C7C191B0_AND_REQUIRED_CD088EB5_PARTITION",
-      "review": "IR-CONFLUX-20261127",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_history": [
         {
           "composition_predecessor_review": "PROPOSED-IR-CURRENT704-REBASED-FINITE-PREREQUISITES-20261031",
@@ -18800,7 +19161,7 @@
       ],
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "23f54082521b1411ecdeb0fc8ae675351b896b84330e791cd5e895aa409dd8f8",
+      "sha256": "61d80bb0a9e0b102ed7a61f7d17364161b81ce15cdfac5ddaeab9b7ecec02b9f",
       "source_organization_review": {
         "debt_boundary": "Admission lattice (179-424), reaction stages (521-691), primary victim handling (742-975), counterfire (1097-1186), Cleave (1227-1370), retaliation (1372-1659) and final completion are separable responsibilities but ordering-sensitive.",
         "next_bounded_extraction": {
@@ -21149,10 +21510,10 @@
       "sha256": "1d18f6fb5bdce91f74fa6694c7bc6c5fd9cc728ea852542e0618fcc1a5db28b2"
     },
     "client/CMakeLists.txt": {
-      "lines": 874,
-      "sha256": "6eb2efeb650e2ab33dac0f49c4cab027d349156d1e05635bed9e07a2b52193ce",
+      "lines": 878,
+      "sha256": "7b1f9975a89a8fb1755ab61937d268ef995585ab652762733c8ddcb0d5c36ce3",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "869 to 872 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical client source/header registrations only; keep source groups coherent and existing contributor registry obligations. No future size allowance.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -21737,14 +22098,14 @@
     "client/battle/BattleFieldController.cpp": {
       "deferral": "Before further spell-range/controller expansion, extract the spell-family highlight dispatcher into a focused owner and preserve actual target legality, hover/session identity and repaint ordering. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation.",
       "kind": "exception",
-      "lines": 1285,
+      "lines": 1304,
       "owner": "ui_developer",
       "previous_review": "CLAUDE-CART-STORES-20261201",
       "rationale": "1338 to 1285 physical lines: selectAttackDirection moves to BattleFieldAttackSources.cpp beside the new cached melee-source query; attack shading and movement-target highlights use the melee sources so Secret Tunnel targets show. Shrinks.",
-      "review": "IR-SECRET-TUNNEL-20261207",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "9b87a0ed39349b93b7d5f931b7f48e94394e3010419e128d12eb99ef9f7714f4"
+      "sha256": "f63a16e210761de0b15b5914cfc805b75dcbb95486ef6905b4c0431d26137aed"
     },
     "client/battle/BattleFieldController.cpp::void BattleFieldController::showHighlightedHexes(Canvas & canvas)#1": {
       "kind": "legacy",
@@ -22093,14 +22454,14 @@
       },
       "deferral": "Owner: ui_developer. Before further continuation control binding, move its cohesive button/help/shortcut planning into existing CreatureContinuationUI, retaining ordinary and Master Gunner priority, read-only authoritative callbacks, actual output/budget help and rendered enabled/disabled/cancel/reopen evidence. Exact1583 exception only. Exact bounded API/readback migration only: no new rule decisions in this hotspot. UI owner must extract the next touched ShadowGift chooser, temporary-status widget renderer, or hero-status assembly into a cohesive owner before further substantive growth, preserving callback lifetime, current query/ownership, cached-before-redraw ordering and guarded native rendering. Existing obligations remain binding.",
       "kind": "exception",
-      "lines": 1371,
+      "lines": 1376,
       "owner": "ui_developer",
       "previous_review": "CLAUDE-SYLVAN-AMBUSH-20261123",
       "rationale": "Exact 1374 to 1374-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.\n\nIndependently reviewed C14 scope (1374 to 1376 physical lines): Only immutable displayed-shield snapshots are passed to the existing side panels and refresh entry point. New rendering and tooltip logic is kept outside the central window. This bounds only the recorded hash and measured span; all inherited deferrals, ratchets and runtime holds remain binding, with no future growth allowance.\n\nCLAUDE-METAMAGIC6-PHASE5-20261120 (supersedes IR-NH0921-C14-1164-CODEORG-20261117): Two one-line calls to the Double Cast cue, implemented in the focused DoubleCastCue unit. Inherited deferrals remain binding; no future growth credit.\n\nCLAUDE-DOUBLECAST-SAME (supersedes CLAUDE-METAMAGIC6-PHASE5-20261120): The quick-spell shortcut asks the focused QuickSpellPanel::canCastNow helper (castable and not the repeat an open Double Cast offer refuses); the unit shrinks by two lines. Inherited deferrals remain binding; no future growth credit. Exact successor for Sylvan Tactics 5 (Ambush): one-line hooks, includes, the split ranged/melee targeting predicate, one plain unit-state field and its persistence/copy plumbing, or registrations only; the rules live in the focused NewHorizonsSylvanAmbush and SylvanAmbushState units, the client presentation in SylvanAmbushStatusPresentation and SylvanAmbushWaitButton. Existing extraction deferrals retained; 1376 to 1378 lines; no future growth credit. CLAUDE-Q-DURING-INTRO-20261125 (supersedes CLAUDE-SYLVAN-AMBUSH-20261123): the end-with-autocombat key during the battle opening; the opening key routing, confirmation and deferred hand-over live in the focused BattleWindowAutofight unit, leaving one-line hooks here. Exact 1378 to 1371 lines (shrinks); inherited deferrals remain binding; no future growth credit.",
-      "review": "CLAUDE-Q-DURING-INTRO-20261125",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "017d3a5fac7a6b9e14304320e2855ebe214b7351df1783a27ee0e90271d6ee78"
+      "sha256": "4fcc78b4f7737865d8fef00169e4218f4e536c78ee747d1c0b626b2f01cd22d9"
     },
     "client/battle/BattleWindow.cpp::BattleWindow::BattleWindow(BattleInterface & Owner) : owner(Owner)#1": {
       "completed_p_predecessor": {
@@ -22280,26 +22641,26 @@
     "client/battle/StackTemporaryStatusPresenter.cpp::StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stack, const newHorizonsBattleStatus::StackInfoStatusSnapshot & status, const CBattleInfoCallback * battle) : stack(stack), status(status), inspiration(arcaneInspirationPresentation::forStack(*stack, battle)), attunement(elementalAttunementPresentation::forUnit(*stack))#1": {
       "deferral": "Extract status-entry collection before expanding this constructor. Preserve temporary/form priority, hidden Re-animate/Judged/Confusion subtraction, full effect totals, overflow indices and independent Arcane/Inspiration/Attunement status.",
       "kind": "legacy",
-      "lines": 104,
+      "lines": 102,
       "owner": "ui_developer",
       "previous_review": "IR-F86-IMMUTABLE-METADATA-COVERAGE-AND-DEBT-FREEZE-20261109",
       "rationale": "Exact 112 to 104-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "fbe8658b4f32dc6dcff934ea32055a4656efd4842272881c2c2330aa4686368e"
+      "sha256": "a723ec8dc320b29097deb5c0ed93974ccd8fec442525862517a7826d6ec44790"
     },
     "client/battle/StackTemporaryStatusPresenter.cpp::bool StackTemporaryStatusPresenter::append(std::size_t index, const Point & position, Widgets widgets) const#1": {
       "deferral": "Extract one cohesive per-kind widget factory before further expansion, retaining native rectangles/resources, label values, tooltip source and overflow accounting; verify rendered fit separately from metadata acceptance. Inherited extraction obligations: Owner: UI developer. Interface/acceptance: Extract status description and badge composition from initializeData behind an immutable status snapshot; preserve status priority, layout, cache invalidation and rendered refresh transitions. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Extract spell-status icon/badge/tooltip row composition from initializeData into a focused value-only immutable row builder, reusing existing StackInfoActionStatus/faction presentation boundaries. Inputs: visible spell-marker IDs, durations and shared observed status snapshots; outputs: ordered icon/frame/text rows, no callback/window retention or widget ownership. Required characterization: Same row priority/order, hidden-provider boundary, captured legacy/current labels, Genie named marker mapping, refresh equality and before/after activation/dispel/control-change rendered status. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch. UI owner: before further substantive strip growth separate next coherent plan or typed row factory, preserving existing effect priority/order/overflow, hidden-provider context and refresh/rendered evidence.",
       "kind": "legacy",
-      "lines": 108,
+      "lines": 102,
       "owner": "ui_developer",
       "previous_review": "IR-F86-IMMUTABLE-METADATA-COVERAGE-AND-DEBT-FREEZE-20261109",
       "rationale": "Exact 117 to 108-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "55af3cf5610c5a8ae4f0c8c052747dde2e97ae8e3255ace2dca02ab910088ac0"
+      "sha256": "fb0cbbb8a54b4d1e0d4e733a8fdf067c04a8331d0ea4dd34c4cc69da85cdaf47"
     },
     "client/globalLobby/GlobalLobbyClient.cpp": {
       "kind": "legacy",
@@ -24722,10 +25083,10 @@
       "sha256": "494bb0fc04d3213e646385059a4eb13e6205c7d30ae3186d75e6001bd64baff8"
     },
     "lib/CMakeLists.txt": {
-      "lines": 2466,
-      "sha256": "fc24341c593dbefaa746d4e81aa9013e760513fe7a7c7acaac5a8afcd3456e05",
+      "lines": 2468,
+      "sha256": "29ce49cbe7c9911a2e63027084b2844acb690bce678367a976df8b59b3c3622c",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "2457 to 2461 physical lines. Two source and two header registrations for GovernorFactionPrograms and GovernorFactionVisits, the focused owners of the faction programs.",
       "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -25378,10 +25739,10 @@
       "sha256": "541679f1be85ca56c5c7747515411e184bcbe93bfcab8158651b0e15b54c5c1d"
     },
     "lib/battle/DamageFinalization.cpp::void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info, DamageAttackInfo & payload, const IBattleInfo * currentBattle) const#1": {
-      "lines": 121,
-      "sha256": "fa609e2bc93b69e90f560dc5eacd169db73a6bd08edc4593e586f9e7abd8b53e",
+      "lines": 122,
+      "sha256": "6382234882c38626c2b3c107a4bfaaf6f289d66972a5908ef861aa7257d5e376",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "127 to 123 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
       "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -28451,11 +28812,11 @@
       "sha256": "e90f440adbd7c47b8ff1370d2828c6f467a621155cf2038231884ecea87282fc"
     },
     "lib/serializer/ESerializationVersion.h": {
-      "lines": 772,
-      "sha256": "230c60c4867c8075607dd05a31c0ab3917492b7631c3f70b2370383c7d259c6a",
+      "lines": 775,
+      "sha256": "30833b12e32a9ec174b6a954d7765707415906948bc49008e8be6ea394095068",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
-      "rationale": "Exact 772 lines after Siege C1 faction Tent actions (save format 1201).",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
+      "rationale": "Exact 775 lines after Elemental Tides (save format 1202).",
       "previous_review": "governor-package-20261207",
       "deferral": "Engine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nMechanical version enumeration and one shared version-admission predicate only. Before further substantive admission logic growth move the cohesive policy into a focused version-admission owner while retaining exact raw header/file/replay and legacy-format tests.\n\nEngine engineer owns extraction of the affected source and compatibility registry before further substantive growth; preserve append-only epochs, source order and GCC/MSVC linkage. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nBefore further substantive growth, the owning specialist extracts the next coherent touched responsibility; Cart Stores rules stay in lib/entities/artifact/CartStores, server transitions in server/CartStoresTransactions and presentation in client/widgets/CartStoresPresentation. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.\n\nRetain all inherited version-registry obligations. This exact append-only record grants no future substantive admission logic growth or permission to reuse a historical epoch.\n\nKeep version registry changes mechanical. Move unrelated schema validation or codec implementation into the owning serialization unit.\n\nGameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
@@ -29759,10 +30120,10 @@
       "sha256": "86424b16bdbdb1f8d1cead11d9372dbf6bf3a7c0c7f3d47ed7dbf6d368d2002e"
     },
     "server/battles/BattleActionProcessor.cpp": {
-      "lines": 4781,
-      "sha256": "aa96bfaa3a7807378c292e96109c91663193aa767a79e4945ba97827a7a3463b",
+      "lines": 4784,
+      "sha256": "ced26de76c51ff336b37098fd31ebd82b6ebf67fcf7c404e6c19af534c5eddba",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "4795 to 4784 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
       "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
       "deferral": "Gameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of accepted native ranged strike preparation and publication before further substantive growth; preserve one RNG base sample, true shooter geometry, nearest footprint selection, primary-only triggers and one action state consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -30059,10 +30420,10 @@
       "sha256": "687b128f28caddc4e4c373d03cd19bea3a97fb49f5999f752677c6b6d04a35a6"
     },
     "server/battles/BattleFlowProcessor.cpp": {
-      "lines": 2306,
-      "sha256": "2052bf3ebce09998c7619ed1fbe95091bd0b234dba57211fa8fa724efacd608c",
+      "lines": 2310,
+      "sha256": "2ba27baa47466a57377abbb7d26c8a67a52934a1fbeeb833d47b204ab3afd0e9",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "2366 to 2306 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "previous_review": "IR-SIEGE-STORES-REMOVAL-20261208",
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected queue growth move queue activation selection and post-effect actor reacquisition into a focused BattleQueueActivation translation unit using the existing method; preserve normal/Wait/morale/reduced, stun/frozen and lethal start-effect order. All narrower existing obligations remain binding.\n\nGameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
@@ -31455,10 +31816,10 @@
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE"
     },
     "lib/nativeRules/CapturedRulePool.h::nativeRules::CapturedRulePool::void serialize(Handler & h)#1": {
-      "lines": 97,
-      "sha256": "1c1a0def5a529ba5beda3042b59d1057299af21634b27afa38e0308196ebb35d",
+      "lines": 103,
+      "sha256": "1f5033683b99bd38aee7142cfc5aca90c01feeb57c4d380c7e6f285f263211ae",
       "kind": "exception",
-      "review": "governor-package-20261207",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "92 to 97 physical lines. Town Development package: governor-only stewards, Stewardship Hall bonus, Grave Profiteer, format 1197",
       "owner": "Gameplay engineer",
       "previous_review": "2026-12-02 Quartermaster landing review",
@@ -31473,22 +31834,11 @@
         "review": "2026-12-02 Quartermaster landing review"
       }
     },
-    "lib/entities/hero/NewHorizonsConfluxSpecialties.cpp::newHorizonsHeroes::ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)#1": {
-      "lines": 85,
-      "sha256": "003d7ff972f187994664547cd40312671b17dfba33331201453c86249be64d88",
-      "kind": "review",
-      "review": "IR-ELANDRIS-HOUSE-OF-WISDOM-20261208",
-      "rationale": "86 to 85 physical lines. Parses the ancientTomes row (Elandris) and compresses the retired wiseBenefactor parse.",
-      "owner": "Gameplay engineer",
-      "previous_review": "IR-CONFLUX-20261127",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or rendered acceptance.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW"
-    },
     "server/battles/BattleActionProcessor.cpp::void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, const AttackDescriptor & requestedAttack, bool * destroyedEnemyOut, RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction * rainOfArrows, bool * vanishKillOut, dreadCavalryAction::Context * dreadCavalry, std::optional<uint32_t> * primaryMeleeTarget)#1": {
-      "lines": 1110,
-      "sha256": "602a62d8344feea278ee41060382ad3f076c03d94367bd3356bd62d9fe041756",
+      "lines": 1112,
+      "sha256": "0bc5cc90066c2131a8fcd9a10e0a11b2e1771e925f288ca869d5c22a7f2a0d51",
       "kind": "exception",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
       "owner": "Gameplay engineer",
       "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
@@ -31803,9 +32153,9 @@
       }
     },
     "lib/bonuses/OwnedBonusCaptureCodec.cpp::OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVersion epoch, const newHorizonsHeroes::SpecialtySerializationContext & capabilities)#1": {
-      "lines": 89,
-      "sha256": "c61fea30909c911ea00ca3a3ed91f7aa681d1de6f3cef99621201b0f46a9caa2",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "lines": 90,
+      "sha256": "566b2094e95075eb548a72ba436e0391ad89f5090f2b1d31b38a131782184ef2",
+      "review": "IR-ELEMENTAL-TIDES-20261209",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "rationale": "85 to 86 physical lines. One case label: NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS (1198) keeps the equipment bonus capture profile; Governor state only.",

@@ -162,6 +162,8 @@ public:
 
 	/// Get mouse-hovered battle queue unit ID if any found
 	std::optional<uint32_t> getQueueHoveredUnitId();
+	/// Height the embedded queue covers at the top of the battlefield, or 0
+	int embeddedQueueHeight() const;
 
 	void activate() override;
 	void deactivate() override;

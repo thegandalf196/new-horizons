@@ -18,6 +18,7 @@
 #include "BattleProjectileController.h"
 #include "CreatureAnimation.h"
 #include "BattleRenderer.h"
+#include "BattleTideOrb.h"
 #include "BattleSiegeController.h"
 #include "BattleStacksController.h"
 #include "BattleWindow.h"
@@ -144,6 +145,7 @@ BattleFieldController::BattleFieldController(BattleInterface & owner):
 {
 	OBJECT_CONSTRUCTION;
 
+	tideOrb = std::make_shared<BattleTideOrb>(owner);
 	//preparing cells and hexes
 	cellBorder = ENGINE->renderHandler().loadImage(ImagePath::builtin("CCELLGRD.BMP"), EImageBlitMode::COLORKEY);
 	cellShade = ENGINE->renderHandler().loadImage(ImagePath::builtin("CCELLSHD.BMP"), EImageBlitMode::SIMPLE);
@@ -255,6 +257,16 @@ void BattleFieldController::gesturePanning(const Point & initialPosition, const 
 void BattleFieldController::mouseMoved(const Point & cursorPosition, const Point & lastUpdateDistance)
 {
 	currentAttackOriginPoint = cursorPosition;
+	// The tide orb sits in the sky above every hex: hovering it is never a hex hover.
+	const bool overTideOrb = tideOrb->contains(cursorPosition, pos.topLeft());
+	if(overTideOrb)
+	{
+		hoveredHex = BattleHex::INVALID;
+		owner.actionsController->onHoverEnded();
+	}
+	tideOrb->hover(overTideOrb);
+	if(overTideOrb)
+		return;
 
 	// hex rects of the bottom rows extend under the command panel, so only treat the cursor as hovering a hex
 	// when it is actually over the battlefield - otherwise hovering the panel leaks a unit range highlight.
@@ -295,6 +307,11 @@ void BattleFieldController::clickPressed(const Point & cursorPosition)
 
 void BattleFieldController::showPopupWindow(const Point & cursorPosition)
 {
+	if(tideOrb->contains(cursorPosition, pos.topLeft()))
+	{
+		tideOrb->showPopup();
+		return;
+	}
 	BattleHex selectedHex = getHoveredHex();
 	// The Cart prop answers right-clicks only; a unit, a tower or a pending spell takes precedence.
 	if(!owner.getBattle()->battleGetUnitByPos(selectedHex, true) && !owner.actionsController->heroSpellcastingModeActive()
@@ -315,6 +332,7 @@ void BattleFieldController::renderBattlefield(Canvas & canvas)
 	Canvas clippedCanvas(canvas, renderPos);
 
 	showBackground(clippedCanvas);
+	tideOrb->render(clippedCanvas);
 	showHoldTheLineAnchors(clippedCanvas);
 	showProtectLinks(clippedCanvas);
 
@@ -1241,6 +1259,7 @@ void BattleFieldController::tick(uint32_t msPassed)
 {
 	demonicGateAnimationTime += msPassed / 1000.f;
 	updateShake();
+	tideOrb->tick(msPassed);
 	updateAccessibleHexes();
 	owner.stacksController->tick(msPassed);
 	owner.obstacleController->tick(msPassed);

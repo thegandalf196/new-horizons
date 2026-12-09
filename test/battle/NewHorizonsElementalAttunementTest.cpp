@@ -19,7 +19,8 @@ TEST(ElementalAttunementPolicyTest, StrictPolicyDoesNotAdoptAbsentOrMalformedCap
 	rules[attunement::POLICY_KEY]["version"].Integer() = 1;
 	EXPECT_TRUE(attunement::usesRules(rules));
 	EXPECT_NO_THROW(attunement::validatePolicy(rules));
-	EXPECT_THROW(attunement::validatePolicySerialization(rules, false), std::runtime_error);
+	EXPECT_THROW(attunement::validatePolicySerialization(rules, false, false), std::runtime_error);
+	EXPECT_NO_THROW(attunement::validatePolicySerialization(rules, true, false));
 	rules[attunement::POLICY_KEY]["extra"].Bool() = true;
 	EXPECT_THROW(attunement::validatePolicy(rules), std::runtime_error);
 }

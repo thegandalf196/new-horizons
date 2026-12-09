@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../../AI/BattleAI/CandidateCompletion.h"
 #include "../../AI/BattleAI/MetamagicCompletionValue.h"
 #include "../../lib/ScopeGuard.h"
@@ -56,9 +57,9 @@ protected:
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			elementalAttunementHistoricalHeroes());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+			elementalAttunementHistoricalRules());
 	}
 	void select(std::string_view skill, const char * perk, MasteryLevel::Type rank)
 	{

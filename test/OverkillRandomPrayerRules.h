@@ -8,6 +8,7 @@
 #include "../lib/json/JsonNode.h"
 #include "ActivatedOrdinarySpecialties.h"
 #include "SylvanTacticsHistoricalRules.h"
+#include "ElementalAttunementHistoricalRules.h"
 
 /// Pin Metamagic 5 (Overkill, policy 6) and Consecrated Arms 3 (random prayers,
 /// policy 3): the shipped rules captured before Double Cast and Chosen Prayers.
@@ -28,6 +29,13 @@ inline JsonNode overkillRandomPrayerRules(JsonNode rules)
 	{
 		rules["skills"]["new-horizons:sylvanLuck"] = sylvanTacticsHistoricalRules(4)["skills"]["new-horizons:sylvanLuck"];
 		rules["sylvanTacticsPolicy"].Integer() = 4;
+	}
+	// ... and Elemental Tides (format 1196): keep the policy-1 Attunement roster.
+	if(rules.Struct().contains("elementalAttunementPolicy"))
+	{
+		rules["skills"]["new-horizons:elementalRebirth"]
+			= elementalAttunementHistoricalRules()["skills"]["new-horizons:elementalRebirth"];
+		rules["elementalAttunementPolicy"]["version"].Integer() = 1;
 	}
 	// A complete captured registry: never merge the pinned policies into installed ones.
 	rules.setOverrideFlag(true);
@@ -53,6 +61,7 @@ inline JsonNode overkillRandomPrayerHeroes(JsonNode heroes)
 			entry["skill"].String() = "new-horizons:learning";
 			entry["perk"].String() = "new-horizons:learning.scholar";
 		}
+	heroes = elementalAttunementHistoricalHeroes(std::move(heroes));
 	heroes["startingSkills"]["startingBookReplacements"].Struct().erase("core:solmyr"); // Added with the Academy starts.
 	heroes.Struct().erase("revisedSpecialties"); // Revised specialties require format 1166.
 	omitActivatedOrdinaryCoefficients(heroes); // Nor do they carry the 0.93.1 ordinary coefficients.

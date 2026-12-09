@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/NewHorizonsElementalAttunement.h"
@@ -25,9 +26,9 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			elementalAttunementHistoricalHeroes());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+			elementalAttunementHistoricalRules());
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}

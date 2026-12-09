@@ -16,7 +16,8 @@ void PerkState::validateSerializationTarget(const std::function<bool(ESerializat
 	if(!supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
 		nativeRules::validatePilotPerks(rules, false);
 	newHorizonsCommand::validateRulesSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-	newHorizonsElementalAttunement::validatePolicySerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+	newHorizonsElementalAttunement::validatePolicySerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
+		supported(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES));
 	validateSylvanTacticsSerialization(rules, supported(ESerializationVersion::NEW_HORIZONS_SYLVAN_TACTICS));
 	std::optional<ValidatedPerkRules> uncaptured;
 	if(!capturedRules) uncaptured.emplace(rules);

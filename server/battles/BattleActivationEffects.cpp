@@ -6,6 +6,7 @@
 #include "../../lib/spells/ISpellMechanics.h"
 #include "BattleMaintenanceRecovery.h"
 #include "BattleCreatureBurn.h"
+#include "BattleElementalTides.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
@@ -266,5 +267,6 @@ void apply(CGameHandler * gameHandler, const CBattleInfoCallback & battle, const
 	if(battleCreatureBurn::onActivation(*gameHandler, battle, *creatureStack, reason))
 		state = creatureStack->acquireState();
 	applyBulwarkCleanup(gameHandler, battle, creatureStack, hero, state);
+	battleElementalTides::onActivation(*gameHandler, battle, *creatureStack);
 }
 }

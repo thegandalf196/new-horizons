@@ -371,7 +371,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_HOUSE_OF_WISDOM_REFRESH = 1199, // month of each town's last House of Wisdom refresh
 	NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS = 1200, // eleven faction programs, War Seminars receipts, retired caravan-era projects
 	NEW_HORIZONS_TENT_ACTIONS = 1201, // faction Tent actions: the Yurt tonic replaces the seven retired Tent riders
-	CURRENT = NEW_HORIZONS_TENT_ACTIONS,
+	NEW_HORIZONS_ELEMENTAL_TIDES = 1202, // Elemental Attunement policy 2 (Elemental Tides) captures
+	CURRENT = NEW_HORIZONS_ELEMENTAL_TIDES,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -404,6 +405,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS > ES
 	"The Governor faction programs must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_TENT_ACTIONS > ESerializationVersion::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS,
 	"Faction Tent actions must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES > ESerializationVersion::NEW_HORIZONS_TENT_ACTIONS,
+	"Elemental Tides captures must remain append-only");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

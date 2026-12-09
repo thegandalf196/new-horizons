@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameConstants.h"
@@ -45,6 +46,9 @@ protected:
 			{EGameSettings::HEROES_NEW_HORIZONS_PERKS, "config/newHorizonsPerks"},
 			{EGameSettings::MAGIC_NEW_HORIZONS, "config/newHorizonsMagic"}})
 			map->overrideGameSetting(setting, JsonNode(JsonPath::builtin(path)));
+		// Elemental Conduit belongs to the policy-1 Attunement roster.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, elementalAttunementHistoricalRules());
 		auto * attacker = findHeroByOwner(PlayerColor(0));
 		auto * defender = findHeroByOwner(PlayerColor(1));
 		ASSERT_NE(attacker, nullptr);

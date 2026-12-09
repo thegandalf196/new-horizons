@@ -18,7 +18,8 @@ template<typename Handler> void write(Handler & h, newHorizonsHeroes::PerkState 
 		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
 			nativeRules::validatePilotPerks(rules, false);
 		newHorizonsCommand::validateRulesSerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsElementalAttunement::validatePolicySerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+		newHorizonsElementalAttunement::validatePolicySerialization(rules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES));
 	}
 	if(h.saving) newHorizonsHeroes::validateSylvanTacticsSerialization(rules,
 		h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
@@ -47,7 +48,8 @@ template<typename Handler> void write(Handler & h, newHorizonsHeroes::PerkState 
 	if(!h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
 		nativeRules::validatePilotPerks(incomingRules, false);
 	newHorizonsCommand::validateRulesSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-	newHorizonsElementalAttunement::validatePolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+	newHorizonsElementalAttunement::validatePolicySerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN),
+		h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES));
 	validateSylvanTacticsSerialization(incomingRules, h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_TACTICS));
 	h & state.getSelected();
  }

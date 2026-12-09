@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "HeroActionSelectionState.h"
 #include "../server/battles/BattleStartSnapshotFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
@@ -115,8 +116,10 @@ protected:
 		if(addLightSchool)
 			magic["spells"][std::string(newHorizonsLifeDrain::SPELL_KEY)]["schools"].Vector().push_back(JsonNode("new-horizons:light"));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
+			elementalAttunementHistoricalHeroes());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+			elementalAttunementHistoricalRules());
 	}
 	void prepare(bool withPerkAndFrozen)
 	{

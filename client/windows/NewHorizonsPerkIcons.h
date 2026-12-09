@@ -412,6 +412,18 @@ inline constexpr std::pair<const char *, const char *> newHorizonsPerkIconBindin
 		{"new-horizons:warcast.enchantedSteel", "NH_perk_warcasting2_enchanted_steel"},
 		{"new-horizons:warcast.grandConvergence", "NH_perk_warcasting2_grand_convergence"},
 		{"new-horizons:warcast.unbrokenCommand", "NH_perk_warcasting2_unbroken_command"},
+		// Elemental Tides (Attunement policy 2): seven reuse retired Attunement
+		// paintings; Gale Strike, Spirit Current and Bedrock have their own.
+		{"new-horizons:elementalRebirth.emberWake", "NH_perk_primal_burst"},
+		{"new-horizons:elementalRebirth.galeStrike", "NH_perk_elemental_tides_gale_strike"},
+		{"new-horizons:elementalRebirth.riptide", "NH_perk_rebirth_chain"},
+		{"new-horizons:elementalRebirth.bedrock", "NH_perk_elemental_tides_bedrock"},
+		{"new-horizons:elementalRebirth.spiritCurrent", "NH_perk_elemental_tides_spirit_current"},
+		{"new-horizons:elementalRebirth.confluence", "NH_perk_adaptive_element"},
+		{"new-horizons:elementalRebirth.ebb", "NH_perk_swift_rebirth"},
+		{"new-horizons:elementalRebirth.swell", "NH_perk_elemental_ward"},
+		{"new-horizons:elementalRebirth.phoenixTide", "NH_perk_phoenix_spark"},
+		{"new-horizons:elementalRebirth.lingeringTide", "NH_perk_elemental_memory"},
 };
 
 inline const std::string & newHorizonsPerkIcon(const std::string & perkId)

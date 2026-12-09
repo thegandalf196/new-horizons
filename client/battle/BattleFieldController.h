@@ -23,6 +23,7 @@ class CAnimation;
 class Canvas;
 class IImage;
 class BattleInterface;
+class BattleTideOrb;
 
 /// Handles battlefield grid as well as rendering of background layer of battle interface
 class BattleFieldController : public CIntObject
@@ -41,6 +42,8 @@ class BattleFieldController : public CIntObject
 
 	/// Canvas that contains background, hex grid (if enabled), absolute obstacles and movement range of active stack
 	std::unique_ptr<Canvas> backgroundWithHexes;
+	/// Elemental Tides sky orb; shared_ptr keeps its type private to the .cpp.
+	std::shared_ptr<BattleTideOrb> tideOrb;
 
 	/// Whether backgroundWithHexes was built as a GPU render target; compared against usesGpuLayer()
 	/// on each rebuild since a colour-scheme change can flip GPU rendering mid-battle

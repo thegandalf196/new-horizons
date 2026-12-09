@@ -2,7 +2,15 @@
 
 ## Current save boundary
 
-The current writer uses format **1201**,
+The current writer uses format **1202**,
+`NEW_HORIZONS_ELEMENTAL_TIDES`, and adds no field. Heroes captured from the
+installed perk rules carry `elementalAttunementPolicy` version 2 (Elemental
+Tides) and its perk roster; saves before 1202 keep version 1, the spell-cast
+Attunement and its perks. Tide bonuses, the Water slow and Swell use existing
+bonus types and temporary hit points. An older writer refuses a version 2
+capture before writing the world, and an older reader rejects one.
+
+Format **1201**,
 `NEW_HORIZONS_TENT_ACTIONS`. A stack's Tent state (`TentRiderState`) is now the
 Shaman's Yurt tonic: its share of removed HP in basis points, its HP cap and
 whether the recipient's current normal activation armed it (unit-state JSON keys

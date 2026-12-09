@@ -69,10 +69,17 @@ std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)
 		const auto bonus = std::min(row.maximumPhoenixBonusPercent, static_cast<int>(hero.level) * row.phoenixBonusPercentPerLevel);
 		familyBonus(result, hero, "core:phoenix", false, BonusType::REBIRTH, bonus, "phoenixRebirth");
 	}
-	if(const auto * rows = newHorizonsHeroes::confluxRules(&hero, "core:aenain"); rows && rows->stormHerald)
+	if(const auto * rows = newHorizonsHeroes::confluxRules(&hero, "core:aenain"); rows && rows->stormHerald
+		&& rows->stormHerald->shots > 0)
 	{
-		familyBonus(result, hero, "core:airElemental", false, BonusType::SHOOTER, 1, "airShooter");
-		familyBonus(result, hero, "core:airElemental", false, BonusType::SHOTS, rows->stormHerald->shots, "airAmmo");
+		// Historical Storm Herald made Air Elementals shooters without a melee
+		// penalty. Air Elementals now shoot natively with the same 12 shots, so
+		// the capture keeps only the waived melee penalty and any extra shots.
+		const auto * air = CreatureID(CreatureID::AIR_ELEMENTAL).toCreature();
+		const int nativeShots = air ? air->valOfBonuses(BonusType::SHOTS) : 0;
+		if(rows->stormHerald->shots > nativeShots)
+			familyBonus(result, hero, "core:airElemental", false, BonusType::SHOTS,
+				rows->stormHerald->shots - nativeShots, "airAmmo");
 		familyBonus(result, hero, "core:airElemental", false, BonusType::NO_MELEE_PENALTY, 1, "airMelee");
 	}
 	if(const auto * rows = newHorizonsHeroes::confluxRules(&hero, "core:erdamon"); rows && rows->earthshaper)

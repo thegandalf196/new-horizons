@@ -96,6 +96,8 @@ set(vcmiclientcommon_SRCS
 	battle/StackInfoActionStatus.cpp
 	battle/StackSpellStatusPresentation.cpp
 	battle/StackQueue.cpp
+	battle/BattleTideOrb.cpp
+	battle/ElementalTidePresentation.cpp
 	battle/UnitActionPanel.cpp
 
 	gui/CIntObject.cpp
@@ -446,6 +448,7 @@ set(vcmiclientcommon_HEADERS
 	battle/HeroPositiveProcPresentation.h
 	battle/BattleHeroActionWindow.h
 	battle/ElementalAttunementPresentation.h
+	battle/ElementalTidePresentation.h
 	battle/PoisonPresentation.h
 	battle/ThunarRangedPresentation.h
 	battle/StormHeraldRangedPresentation.h
@@ -502,6 +505,7 @@ set(vcmiclientcommon_HEADERS
 	battle/StackTemporaryStatusPresenter.h
 	battle/ArcaneInspirationPresentation.h
 	battle/StackQueue.h
+	battle/BattleTideOrb.h
 	battle/UnitActionPanel.h
 
 	gui/CIntObject.h

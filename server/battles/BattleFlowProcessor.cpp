@@ -21,6 +21,7 @@
 #include "../../lib/battle/NewHorizonsStun.h"
 #include "../../lib/battle/NewHorizonsSpecialtyProcs.h"
 #include "BattleActivationEffects.h"
+#include "BattleElementalTides.h"
 #include "BattleTentRiders.h"
 #include "BattleRoundHealing.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
@@ -438,6 +439,8 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 			}))
 			expiringHydrasVitalityStacks.push_back(unit->unitId());
 	}
+	if(!isFirstRound)
+		battleElementalTides::endRound(*gameHandler, battle);
 	BattleNextRound bnr;
 	bnr.battleID = battle.getBattle()->getBattleID();
 	logGlobal->debug("Next round starts");
@@ -470,6 +473,7 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 		battleAcademySpecialties::regenerateMana(*gameHandler, battle);
 	battleFortressSpecialties::healHydras(*gameHandler, battle);
 	resolveDemonicGates(battle, false);
+	battleElementalTides::beginRound(*gameHandler, battle);
 
 	// operate on copy - removing obstacles will invalidate iterator on 'battle' container
 	auto obstacles = battle.battleGetAllObstacles();

@@ -1276,6 +1276,11 @@ std::optional<uint32_t> BattleWindow::getQueueHoveredUnitId()
 	return queue->getHoveredUnitIdIfAny();
 }
 
+int BattleWindow::embeddedQueueHeight() const
+{
+	return queue && queue->embedded && settings["battle"]["showQueue"].Bool() ? queue->pos.h : 0;
+}
+
 
 void BattleWindow::showAll(Canvas & to)
 {

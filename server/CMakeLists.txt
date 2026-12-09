@@ -20,6 +20,8 @@ set(vcmiservercommon_SRCS
 	battles/BattleCreatureBurn.cpp
 	battles/BattleCreatureBurn.h
 	battles/SupportMachineSalvage.h
+	battles/BattleElementalTides.cpp
+	battles/BattleElementalTides.h
 		battles/BattleCartEffects.cpp
 	battles/BattleToxicSting.cpp
 		battles/BattleCartEffects.h

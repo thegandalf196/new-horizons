@@ -1,6 +1,7 @@
 {
 	"core:airElemental": {
-		"abilities": {"assimilation": {"type": "ASSIMILATION"}},
+		"shots": 12,
+		"abilities": {"assimilation": {"type": "ASSIMILATION"}, "shooter": {"type": "SHOOTER"}},
 		"cost": {
 			"gold": 550
 		},

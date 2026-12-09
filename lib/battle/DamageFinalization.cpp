@@ -31,6 +31,7 @@
 #include "NewHorizonsConfluxCombatSpecialties.h"
 #include "NewHorizonsCoordinatedMarks.h"
 #include "NewHorizonsChargeSpecialties.h"
+#include "NewHorizonsElementalTides.h"
 #include "../GameLibrary.h"
 #include "../IGameSettings.h"
 #include "../combatScripts/IDamageCalculatorScript.h"
@@ -59,7 +60,8 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	payload.intrinsicPhysicalDamageReductionPercent = info.physicalDamage && info.defender
 		? info.defender->intrinsicPhysicalDamageReductionPercent()
 			+ newHorizonsHeroes::ordinaryCreatureProtectionPercent(*this, info)
-			+ newHorizonsSpecialtyEvents::retaliationReduction(*this, info) : 0;
+			+ newHorizonsSpecialtyEvents::retaliationReduction(*this, info)
+			+ newHorizonsElementalTides::bedrockReductionPercent(*this, info) : 0;
 	const auto coordinatedPenetration = newHorizonsCoordinatedMarks::penetration(*this, info);
 	payload.coordinatedMeleeDefenseIgnorePercent = coordinatedPenetration.creatureDefensePercent;
 	payload.coordinatedPhysicalProtectionIgnorePercent = coordinatedPenetration.physicalProtectionPercent;

@@ -27264,6 +27264,139 @@
         }
       ],
       "approval": "Owner-selected for shipping 2026-12-08 from native previews on the stock slot; rendered check recorded separately; no blanket license claim"
+    },
+    {
+      "baselineArchiveSha256": "3a6f00dd8ca490ec3e1dbc79cf830774b0b3ed1714665bbfc760c9348b5e6ec8",
+      "baselineManifestSha256": "4afe6c92ee43ef84dba639c91fd2caa893e2a0ce99fe77599fe6dce4aa45e919",
+      "baselineEntriesSha256": "63b57496ca8794511d9f5f960b26025a546b86727e1fc10e433de62e004339cc",
+      "baselineHeaderSha256": "e072fe9762560d2e5e75e07a81b2a2bddfd1293553b09d96669c066f0dc9adea",
+      "baselineCount": 7265,
+      "entryCount": 7294,
+      "newArchiveSha256": "dbf6bead005471baffdd4c309eb54032b249ec41aaf5f5ef4936f138d1031494",
+      "resources": [
+        "SPRITES/NH_battle_elemental_tide_orb_fire.png",
+        "SPRITES/NH_status_elemental_tide_fire_16.png",
+        "SPRITES/NH_battle_elemental_tide_orb_air.png",
+        "SPRITES/NH_status_elemental_tide_air_16.png",
+        "SPRITES/NH_battle_elemental_tide_orb_water.png",
+        "SPRITES/NH_status_elemental_tide_water_16.png",
+        "SPRITES/NH_battle_elemental_tide_orb_earth.png",
+        "SPRITES/NH_status_elemental_tide_earth_16.png",
+        "SPRITES/NH_perk_elemental_tides_gale_strike.png",
+        "SPRITES/NH_perk_elemental_tides_gale_strike_32.png",
+        "SPRITES/NH_perk_elemental_tides_gale_strike.json",
+        "SPRITES/NH_perk_elemental_tides_gale_strike_normal.png",
+        "SPRITES/NH_perk_elemental_tides_gale_strike_pressed.png",
+        "SPRITES/NH_perk_elemental_tides_gale_strike_disabled.png",
+        "SPRITES/NH_perk_elemental_tides_gale_strike_highlighted.png",
+        "SPRITES/NH_perk_elemental_tides_spirit_current.png",
+        "SPRITES/NH_perk_elemental_tides_spirit_current_32.png",
+        "SPRITES/NH_perk_elemental_tides_spirit_current.json",
+        "SPRITES/NH_perk_elemental_tides_spirit_current_normal.png",
+        "SPRITES/NH_perk_elemental_tides_spirit_current_pressed.png",
+        "SPRITES/NH_perk_elemental_tides_spirit_current_disabled.png",
+        "SPRITES/NH_perk_elemental_tides_spirit_current_highlighted.png",
+        "SPRITES/NH_perk_elemental_tides_bedrock.png",
+        "SPRITES/NH_perk_elemental_tides_bedrock_32.png",
+        "SPRITES/NH_perk_elemental_tides_bedrock.json",
+        "SPRITES/NH_perk_elemental_tides_bedrock_normal.png",
+        "SPRITES/NH_perk_elemental_tides_bedrock_pressed.png",
+        "SPRITES/NH_perk_elemental_tides_bedrock_disabled.png",
+        "SPRITES/NH_perk_elemental_tides_bedrock_highlighted.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "elementalTideArtwork": [
+        {
+          "id": "fire",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_fire.png",
+            "SPRITES/NH_status_elemental_tide_fire_16.png"
+          ],
+          "family": "elemental-tide-indicators",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        },
+        {
+          "id": "air",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_air.png",
+            "SPRITES/NH_status_elemental_tide_air_16.png"
+          ],
+          "family": "elemental-tide-indicators",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        },
+        {
+          "id": "water",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_water.png",
+            "SPRITES/NH_status_elemental_tide_water_16.png"
+          ],
+          "family": "elemental-tide-indicators",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        },
+        {
+          "id": "earth",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_earth.png",
+            "SPRITES/NH_status_elemental_tide_earth_16.png"
+          ],
+          "family": "elemental-tide-indicators",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        }
+      ],
+      "elementalTidePerkArtwork": [
+        {
+          "id": "new-horizons:elementalRebirth.galeStrike",
+          "icon44": "NH_perk_elemental_tides_gale_strike",
+          "image32": "NH_perk_elemental_tides_gale_strike_32",
+          "resources": [
+            "SPRITES/NH_perk_elemental_tides_gale_strike.png",
+            "SPRITES/NH_perk_elemental_tides_gale_strike_32.png",
+            "SPRITES/NH_perk_elemental_tides_gale_strike.json",
+            "SPRITES/NH_perk_elemental_tides_gale_strike_normal.png",
+            "SPRITES/NH_perk_elemental_tides_gale_strike_pressed.png",
+            "SPRITES/NH_perk_elemental_tides_gale_strike_disabled.png",
+            "SPRITES/NH_perk_elemental_tides_gale_strike_highlighted.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        },
+        {
+          "id": "new-horizons:elementalRebirth.spiritCurrent",
+          "icon44": "NH_perk_elemental_tides_spirit_current",
+          "image32": "NH_perk_elemental_tides_spirit_current_32",
+          "resources": [
+            "SPRITES/NH_perk_elemental_tides_spirit_current.png",
+            "SPRITES/NH_perk_elemental_tides_spirit_current_32.png",
+            "SPRITES/NH_perk_elemental_tides_spirit_current.json",
+            "SPRITES/NH_perk_elemental_tides_spirit_current_normal.png",
+            "SPRITES/NH_perk_elemental_tides_spirit_current_pressed.png",
+            "SPRITES/NH_perk_elemental_tides_spirit_current_disabled.png",
+            "SPRITES/NH_perk_elemental_tides_spirit_current_highlighted.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        },
+        {
+          "id": "new-horizons:elementalRebirth.bedrock",
+          "icon44": "NH_perk_elemental_tides_bedrock",
+          "image32": "NH_perk_elemental_tides_bedrock_32",
+          "resources": [
+            "SPRITES/NH_perk_elemental_tides_bedrock.png",
+            "SPRITES/NH_perk_elemental_tides_bedrock_32.png",
+            "SPRITES/NH_perk_elemental_tides_bedrock.json",
+            "SPRITES/NH_perk_elemental_tides_bedrock_normal.png",
+            "SPRITES/NH_perk_elemental_tides_bedrock_pressed.png",
+            "SPRITES/NH_perk_elemental_tides_bedrock_disabled.png",
+            "SPRITES/NH_perk_elemental_tides_bedrock_highlighted.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "0f12eaf5dc2f5bf7fd83814cf119ed10c87fa22f5264547d26961b696756abc4"
+        }
+      ],
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending"
     }
   ]
 }

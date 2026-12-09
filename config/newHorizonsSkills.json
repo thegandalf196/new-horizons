@@ -1821,7 +1821,7 @@
 		}
 	},
 	"elementalRebirth": {
-		"name": "Elemental Attunement",
+		"name": "Elemental Tides",
 		"specialty": [],
 		"tags": {
 			"special": true
@@ -1831,7 +1831,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Attuned creatures deal +20% attack damage for the remainder of combat.",
+			"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation.",
 			"images": {
 				"small": "NH_elementalRebirth_rankart_v2_basic_small.png",
 				"medium": "NH_elementalRebirth_rankart_v2_basic_medium.png",
@@ -1847,7 +1847,7 @@
 			}
 		},
 		"advanced": {
-			"description": "Attuned creatures deal +30% attack damage for the remainder of combat.",
+			"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation.",
 			"images": {
 				"small": "NH_elementalRebirth_rankart_v2_advanced_small.png",
 				"medium": "NH_elementalRebirth_rankart_v2_advanced_medium.png",
@@ -1863,7 +1863,7 @@
 			}
 		},
 		"expert": {
-			"description": "Attuned creatures deal +40% attack damage for the remainder of combat.",
+			"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation.",
 			"images": {
 				"small": "NH_elementalRebirth_rankart_v2_expert_small.png",
 				"medium": "NH_elementalRebirth_rankart_v2_expert_medium.png",

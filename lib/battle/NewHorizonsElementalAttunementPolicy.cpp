@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsElementalAttunement.h"
+#include "NewHorizonsElementalTides.h"
 #include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
@@ -39,18 +40,27 @@ void validatePolicy(const JsonNode & rules)
 	{
 		const auto & skills = rules["skills"];
 		if(skills.isStruct() && skills.Struct().size() >= newHorizonsHeroes::PERK_CANONICAL_SKILL_COUNT)
-			throw std::runtime_error("A complete current perk registry requires Elemental Attunement policy version 1");
+			throw std::runtime_error("A complete current perk registry requires an Elemental Attunement policy");
 		return;
 	}
-	if(!usesRules(rules) || rules[POLICY_KEY].Struct().size() != 1)
+	// Policy 1: spell-cast Attunement. Policy 2: Elemental Tides.
+	if((!usesRules(rules) && !newHorizonsElementalTides::usesTides(rules)) || rules[POLICY_KEY].Struct().size() != 1)
 		throw std::runtime_error("Unsupported captured Elemental Attunement policy");
 }
 
-void validatePolicySerialization(const JsonNode & rules, bool supported)
+void validatePolicySerialization(const JsonNode & rules, bool supported, bool tidesSupported)
 {
 	validatePolicy(rules);
-	if(usesRules(rules) && !supported)
+	if((usesRules(rules) || newHorizonsElementalTides::usesTides(rules)) && !supported)
 		throw std::runtime_error("Cannot discard captured Elemental Attunement policy");
+	if(newHorizonsElementalTides::usesTides(rules) && !tidesSupported)
+		throw std::runtime_error("Cannot write Elemental Tides rules to an older format");
+}
+
+bool requiresElementalTidesFormat(const JsonNode & rules)
+{
+	// Never throw for unrelated documents: callers scan every captured kind.
+	return newHorizonsElementalTides::usesTides(rules);
 }
 
 namespace

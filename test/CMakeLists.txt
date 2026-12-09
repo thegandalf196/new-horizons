@@ -586,6 +586,8 @@ set(test_SRCS
 		spells/NewHorizonsMagicArrowTest.cpp
 		server/battles/NewHorizonsElementalAttunementCombatTest.cpp
 		battle/NewHorizonsElementalAttunementTest.cpp
+		battle/NewHorizonsElementalTidesTest.cpp
+		server/battles/NewHorizonsElementalTidesCombatTest.cpp
 		battleAI/NativeRulesResourceProjectionTest.cpp
 		battleAI/AttunementAllegianceProjectionTest.cpp
 		server/battles/NewHorizonsMagicArrowChargeMechanicsTest.cpp
@@ -1568,6 +1570,7 @@ if(ENABLE_BATTLE_AI)
 		battleAI/NewHorizonsArmorerVeteranAITest.cpp
 		battleAI/NewHorizonsPaviseAITest.cpp
 		battleAI/NewHorizonsArcheryAITest.cpp
+		battleAI/ElementalTidesAITest.cpp
 		battleAI/NewHorizonsAerialSupremacyAITest.cpp
 		battleAI/NewHorizonsDreadCavalryAITest.cpp
 	)

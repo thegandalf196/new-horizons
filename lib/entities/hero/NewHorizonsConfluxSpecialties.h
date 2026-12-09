@@ -9,6 +9,7 @@ namespace newHorizonsHeroes
 {
 struct StormHeraldRules
 {
+	/// Historical captures only: Air Elementals became shooters through the specialty.
 	int shots = 0;
 	int jumps = 0;
 	int levelsPerAdditionalJump = 0;

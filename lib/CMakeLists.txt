@@ -521,6 +521,7 @@ set(lib_MAIN_SRCS
 	battle/NewHorizonsElementalAttunementUnits.cpp
 	battle/NewHorizonsElementalAttunementPolicy.cpp
 	battle/NewHorizonsElementalAttunement.cpp
+	battle/NewHorizonsElementalTides.cpp
 	battle/NewHorizonsCommandResources.cpp
 	battle/SiegeInfo.cpp
 	battle/Unit.cpp
@@ -1722,6 +1723,7 @@ set(lib_MAIN_HEADERS
 	battle/CommittedBonusOperations.h
 	networkPacks/SetElementalAttunementState.h
 	battle/NewHorizonsElementalAttunement.h
+	battle/NewHorizonsElementalTides.h
 	battle/NewHorizonsCommandResources.h
 	battle/SiegeInfo.h
 	battle/Unit.h

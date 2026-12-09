@@ -11,6 +11,7 @@
 #include "../entities/hero/NewHorizonsStrongholdSpecialties.h"
 #include "../entities/hero/NewHorizonsFortressSerialization.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
+#include "../battle/NewHorizonsElementalAttunement.h"
 #include <vector>
 #include <map>
 #include "../constants/EntityIdentifiers.h"
@@ -95,6 +96,9 @@ public:
 					throw std::runtime_error("Cannot write Conflux rules to an older format");
 				if(!sylvanAmbush && newHorizonsHeroes::requiresSylvanAmbushFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Sylvan Tactics 5 rules to an older format");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES)
+					&& newHorizonsElementalAttunement::requiresElementalTidesFormat(documents[index]->document()))
+					throw std::runtime_error("Cannot write Elemental Tides rules to an older format");
 				if(!warcast && newHorizonsHeroes::requiresWarcastFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Warcasting rules to an older format");
 				if(!quartermaster && newHorizonsHeroes::requiresQuartermasterFormat(documents[index]->document()))
@@ -134,6 +138,9 @@ public:
 					throw std::runtime_error("Older format claims revised specialty rules");
 				if(!sylvanAmbush && newHorizonsHeroes::requiresSylvanAmbushFormat(decoded))
 					throw std::runtime_error("Older format claims Sylvan Tactics 5 rules");
+				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES)
+					&& newHorizonsElementalAttunement::requiresElementalTidesFormat(decoded))
+					throw std::runtime_error("Older format claims Elemental Tides rules");
 				if(!warcast && newHorizonsHeroes::requiresWarcastFormat(decoded))
 					throw std::runtime_error("Older format claims Warcasting rules");
 				if(!quartermaster && newHorizonsHeroes::requiresQuartermasterFormat(decoded))

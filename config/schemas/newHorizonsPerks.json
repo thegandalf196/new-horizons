@@ -91,7 +91,7 @@
 		"quartermasterPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Captured1 adds the Quartermaster Skill (new-horizons:quartermaster) as the 34th Skill, with Supply scaling the Tent and Cart. Absence keeps the 33-Skill roster; only the load-time Beta 12 upgrade adds it to an old capture."},
 		"warfarePolicyVersion": {"type": "integer", "enum": [1]},
 		"unifiedSkillProgressionVersion": {"type": "integer", "enum": [1], "description": "One full eligible tier choice immediately follows every acquired Skill rank. Historical random perk-offer limits do not truncate that pool."},
-		"elementalAttunementPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Current deterministic Conflux Attunement and revised perk meanings; a full active registry requires version 1."},
+		"elementalAttunementPolicy": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1, 2]}}, "description": "Conflux faction Skill meanings: 1 is spell-cast Attunement, 2 is Elemental Tides; a full active registry requires a version."},
 		"commandPolicyVersion": {"type": "integer", "enum": [1], "description": "Current finite-Command perk meanings; a full active registry must carry version 1."},
 		"metamagicPolicy": {
 			"oneOf": [{"$ref": "#/definitions/metamagicPolicyV3"}, {"$ref": "#/definitions/metamagicPolicyV4"}, {"$ref": "#/definitions/metamagicPolicyV5"}, {"$ref": "#/definitions/metamagicPolicyV6"}, {"$ref": "#/definitions/metamagicPolicyV7"}]

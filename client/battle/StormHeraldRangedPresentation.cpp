@@ -43,9 +43,11 @@ bool nativeShot(const CBattleInfoCallback & callback, const CStack & stack)
 	return newHorizonsConfluxCombat::stormHeraldJumps(callback, stack) > 0;
 }
 
-bool convertedAir(const CBattleInfoCallback & callback, const CStack & stack)
+bool convertedAir(const CBattleInfoCallback &, const CStack & stack)
 {
-	return stack.creatureId() == CreatureID(CreatureID::AIR_ELEMENTAL) && nativeShot(callback, stack);
+	// Air Elementals shoot natively but have no shooting animation or missile:
+	// borrow the attack pose and the Storm Elemental's projectile and sound.
+	return stack.creatureId() == CreatureID(CreatureID::AIR_ELEMENTAL) && stack.isShooter();
 }
 
 ECreatureAnimType shootingGroup(const CBattleInfoCallback & callback, const CStack & stack,

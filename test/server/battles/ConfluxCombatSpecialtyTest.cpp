@@ -106,7 +106,7 @@ TEST_F(ConfluxCombatSpecialtyTest, HistoricalInteusDoesNotGrantFirebirdRebirth)
 	ASSERT_TRUE(bird);
 	EXPECT_EQ(bird->valOfBonuses(BonusType::REBIRTH), 0);
 }
-TEST_F(ConfluxCombatSpecialtyTest, AenainAirShooterAndJumpsScaleWithoutChangingStormAmmo)
+TEST_F(ConfluxCombatSpecialtyTest, AirElementalsShootNativelyAndAenainKeepsOnlyTheChain)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
 	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
@@ -116,11 +116,40 @@ TEST_F(ConfluxCombatSpecialtyTest, AenainAirShooterAndJumpsScaleWithoutChangingS
 	ASSERT_TRUE(air && storm);
 	EXPECT_TRUE(air->isShooter());
 	EXPECT_EQ(air->shots.total(), 12);
-	EXPECT_TRUE(air->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(storm->shots.total(), 16);
+	// Elemental Tides: the shooter clause left Storm Herald; Air Elementals keep the melee penalty like Storm.
+	EXPECT_FALSE(air->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 3);
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *storm), 3);
 	attackerSideHero->level = 1;
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 1);
+}
+TEST_F(ConfluxCombatSpecialtyTest, AirElementalsShootWithoutAnySpecialty)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ciele", 1));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 20, 1000);
+	ASSERT_TRUE(air);
+	EXPECT_TRUE(air->isShooter());
+	EXPECT_EQ(air->shots.total(), 12);
+	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 0);
+}
+TEST_F(ConfluxCombatSpecialtyTest, HistoricalStormHeraldCaptureKeepsTwelveShotsAndNoMeleePenalty)
+{
+	restored["stormHerald"]["shots"].Integer() = 12;
+	restored["stormHerald"]["jumps"].Integer() = 1;
+	restored["stormHerald"]["levelsPerAdditionalJump"].Integer() = 10;
+	restored["stormHerald"]["maximumJumps"].Integer() = 3;
+	ASSERT_NO_FATAL_FAILURE(specialist("core:aenain", 20));
+	ASSERT_NO_FATAL_FAILURE(initializeSpecialty());
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(3, 5), 20, 1000);
+	ASSERT_TRUE(air);
+	EXPECT_TRUE(air->isShooter());
+	EXPECT_EQ(air->shots.total(), 12); // the native 12, not 24
+	EXPECT_TRUE(air->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 3);
 }
 TEST_F(ConfluxCombatSpecialtyTest, RetainedElementalRulesUseThresholdAndLevelGrowth)
 {

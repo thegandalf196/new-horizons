@@ -3238,7 +3238,6 @@
 						"maximumQuicksandHoldRounds": 3
 					},
 					"stormHerald": {
-						"shots": 12,
 						"jumps": 1,
 						"levelsPerAdditionalJump": 10,
 						"maximumJumps": 3
@@ -4915,31 +4914,31 @@
 						"core:pasis": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.primalBurst"
+								"perk": "new-horizons:elementalRebirth.bedrock"
 							}
 						],
 						"core:thunar": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.swiftRebirth"
+								"perk": "new-horizons:elementalRebirth.bedrock"
 							}
 						],
 						"core:ignissa": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalAttunement"
+								"perk": "new-horizons:elementalRebirth.emberWake"
 							}
 						],
 						"core:monere": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalAttunement"
+								"perk": "new-horizons:elementalRebirth.emberWake"
 							}
 						],
 						"core:erdamon": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalAttunement"
+								"perk": "new-horizons:elementalRebirth.bedrock"
 							}
 						],
 						"core:fiur": [
@@ -4951,7 +4950,7 @@
 						"core:kalt": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalAttunement"
+								"perk": "new-horizons:elementalRebirth.riptide"
 							}
 						],
 						"core:luna": [
@@ -4981,13 +4980,13 @@
 						"core:inteus": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalConduit"
+								"perk": "new-horizons:elementalRebirth.emberWake"
 							}
 						],
 						"core:aenain": [
 							{
 								"skill": "new-horizons:elementalRebirth",
-								"perk": "new-horizons:elementalRebirth.elementalConduit"
+								"perk": "new-horizons:elementalRebirth.galeStrike"
 							}
 						],
 						"core:gelare": [
@@ -12131,143 +12130,140 @@
 					},
 					"new-horizons:elementalRebirth": {
 						"id": "new-horizons:elementalRebirth",
-						"name": "Elemental Attunement",
+						"name": "Elemental Tides",
 						"domain": "Faction",
 						"availability": "Conflux heroes only",
-						"description": "Casting an elemental hero spell Attunes matching Elementals, Firebirds and Phoenixes for the remainder of combat.",
+						"description": "Each combat round brings one tide, cycling Fire, Air, Water and Earth. Your matching Elementals gain that tide's bonuses for the round.",
 						"ranks": {
 							"basic": {
-								"description": "Attuned creatures deal +20% attack damage for the remainder of combat.",
+								"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation.",
 								"effect": {
 									"status": "active",
-									"description": "Attuned creatures deal +20% attack damage for the remainder of combat."
+									"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation."
 								},
-								"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 15% until the target's next activation."
 							},
 							"advanced": {
-								"description": "Attuned creatures deal +30% attack damage for the remainder of combat.",
+								"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation.",
 								"effect": {
 									"status": "active",
-									"description": "Attuned creatures deal +30% attack damage for the remainder of combat."
+									"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation."
 								},
-								"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 20% until the target's next activation."
 							},
 							"expert": {
-								"description": "Attuned creatures deal +40% attack damage for the remainder of combat.",
+								"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation.",
 								"effect": {
 									"status": "active",
-									"description": "Attuned creatures deal +40% attack damage for the remainder of combat."
+									"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation."
 								},
-								"details": "Successfully casting a Fire, Water, Air or Earth hero spell Attunes the corresponding Elemental family. Firebirds and Phoenixes qualify for any element. Attunement applies to melee attacks, ranged attacks and retaliations, and never stacks."
+								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 25% until the target's next activation."
 							}
 						},
 						"perks": [
 							{
-								"id": "new-horizons:elementalRebirth.elementalAttunement",
-								"name": "Magma Weapons",
+								"id": "new-horizons:elementalRebirth.emberWake",
+								"name": "Ember Wake",
 								"requires": "basic",
-								"description": "Attuned creatures deal an additional +20 percentage points of melee attack and retaliation damage.",
+								"description": "During the Fire tide, matching Elementals' attacks lower the target's Defense by 20% until its next activation.",
 								"effect": {
 									"status": "active",
-									"description": "Attuned creatures deal an additional +20 percentage points of melee attack and retaliation damage."
+									"description": "During the Fire tide, matching Elementals' attacks lower the target's Defense by 20% until its next activation."
 								}
 							},
 							{
-								"id": "new-horizons:elementalRebirth.swiftRebirth",
-								"name": "Storm Bolts",
+								"id": "new-horizons:elementalRebirth.galeStrike",
+								"name": "Gale Strike",
 								"requires": "basic",
-								"description": "Attuned creatures deal an additional +20 percentage points of ranged attack damage.",
+								"description": "During the Air tide, Air and Storm Elementals shoot without any distance or range penalty.",
 								"effect": {
 									"status": "active",
-									"description": "Attuned creatures deal an additional +20 percentage points of ranged attack damage."
+									"description": "During the Air tide, Air and Storm Elementals shoot without any distance or range penalty."
 								}
 							},
 							{
-								"id": "new-horizons:elementalRebirth.elementalConduit",
-								"name": "Elemental Conduit",
+								"id": "new-horizons:elementalRebirth.riptide",
+								"name": "Riptide",
 								"requires": "basic",
-								"description": "Your hero's damaging spells deal 15% more damage.",
+								"description": "During the Water tide, an enemy that melee-attacks a matching Elemental is slowed by the tide's Water percentage.",
 								"effect": {
 									"status": "active",
-									"description": "Your hero's damaging spells deal 15% more damage."
-								}
-							},
-							{
-								"id": "new-horizons:elementalRebirth.primalBurst",
-								"name": "Water Veil",
-								"requires": "basic",
-								"description": "Attuned creatures take 20% less magical damage from spells.",
-								"effect": {
-									"status": "active",
-									"description": "Attuned creatures take 20% less magical damage from spells."
-								}
-							},
-							{
-								"id": "new-horizons:elementalRebirth.greaterEssence",
-								"name": "Greater Essence",
-								"requires": "advanced",
-								"description": "Your Elementals, Firebirds and Phoenixes gain 25% maximum HP.",
-								"effect": {
-									"status": "active",
-									"description": "Your Elementals, Firebirds and Phoenixes gain 25% maximum HP."
-								}
-							},
-							{
-								"id": "new-horizons:elementalRebirth.adaptiveElement",
-								"name": "Stonebound Magic",
-								"requires": "advanced",
-								"description": "All friendly creatures take 0.25% less physical damage per point of your hero's final Spell Power, capped at 15%.",
-								"effect": {
-									"status": "active",
-									"description": "All friendly creatures take 0.25% less physical damage per point of your hero's final Spell Power, capped at 15%."
+									"description": "During the Water tide, an enemy that melee-attacks a matching Elemental is slowed by the tide's Water percentage."
 								},
-								"details": "Physical reduction is min(1500, 25 × final hero Spell Power) basis points, independent of Skill rank and Attunement. Apply only to physical damage components and multiply with independent protection. Perfect Convergence contributes through actual Spell Power."
+								"details": "The attacker loses the Water tide's Speed and Initiative percentage until its next activation. Retaliations do not trigger Riptide."
 							},
 							{
-								"id": "new-horizons:elementalRebirth.rebirthChain",
-								"name": "Primal Vigilance",
-								"requires": "advanced",
-								"description": "Attuned creatures gain one additional retaliation per round.",
+								"id": "new-horizons:elementalRebirth.bedrock",
+								"name": "Bedrock",
+								"requires": "basic",
+								"description": "During the Earth tide, friendly stacks next to a matching Elemental take 10% less physical damage.",
 								"effect": {
 									"status": "active",
-									"description": "Attuned creatures gain one additional retaliation per round."
-								},
-								"details": "Increase the normal retaliation allowance by one while Attuned, preserving retaliations already spent. Repeated elemental casts do not replenish the allowance; normal round resets and retaliation restrictions still apply."
+									"description": "During the Earth tide, friendly stacks next to a matching Elemental take 10% less physical damage."
+								}
 							},
 							{
-								"id": "new-horizons:elementalRebirth.elementalCataclysm",
-								"name": "Elemental Cataclysm",
+								"id": "new-horizons:elementalRebirth.spiritCurrent",
+								"name": "Spirit Current",
 								"requires": "advanced",
-								"description": "Your hero's elemental area-damage spells deal 25% more damage.",
+								"description": "Pixies, Sprites, Faeries and Wisps gain half of the current tide's bonuses.",
 								"effect": {
 									"status": "active",
-									"description": "Your hero's elemental area-damage spells deal 25% more damage."
-								},
-								"details": "Requires both an elemental spell tag and explicit area-damage eligibility. Chain and other multi-target spells do not automatically qualify. Adds to Elemental Conduit for +40% spell damage when both apply."
+									"description": "Pixies, Sprites, Faeries and Wisps gain half of the current tide's bonuses."
+								}
 							},
 							{
-								"id": "new-horizons:elementalRebirth.phoenixSpark",
-								"name": "Primordial Host",
+								"id": "new-horizons:elementalRebirth.confluence",
+								"name": "Confluence",
+								"requires": "advanced",
+								"description": "When a tide ends, its Elementals gain +3% damage for the rest of the combat, up to +12%.",
+								"effect": {
+									"status": "active",
+									"description": "When a tide ends, its Elementals gain +3% damage for the rest of the combat, up to +12%."
+								}
+							},
+							{
+								"id": "new-horizons:elementalRebirth.ebb",
+								"name": "Ebb",
+								"requires": "advanced",
+								"description": "Elementals outside the current tide take 10% less damage.",
+								"effect": {
+									"status": "active",
+									"description": "Elementals outside the current tide take 10% less damage."
+								},
+								"details": "Applies to physical damage and to spell damage."
+							},
+							{
+								"id": "new-horizons:elementalRebirth.swell",
+								"name": "Swell",
+								"requires": "advanced",
+								"description": "When a tide begins, its matching Elementals gain a shield of 10% of the stack's total HP for that round.",
+								"effect": {
+									"status": "active",
+									"description": "When a tide begins, its matching Elementals gain a shield of 10% of the stack's total HP for that round."
+								},
+								"details": "The shield absorbs damage before hit points, is not healing and expires at the end of the round."
+							},
+							{
+								"id": "new-horizons:elementalRebirth.phoenixTide",
+								"name": "Phoenix Tide",
 								"requires": "expert",
-								"description": "Your Elementals, Firebirds and Phoenixes deal +15% direct creature-attack and retaliation damage.",
+								"description": "Firebirds and Phoenixes ride every tide.",
 								"effect": {
 									"status": "active",
-									"description": "Your Elementals, Firebirds and Phoenixes deal +15% direct creature-attack and retaliation damage.",
-									"parameters": {
-										"directAttackDamagePercent": 15
-									}
-								},
-								"details": "A standing damage bonus independent of Elemental Attunement. Includes melee, ranged and retaliation attacks, including magical creature attacks. Excludes hero spells, healing, reflection, damage-over-time and unrelated triggered damage; this does not create a slot permission or change creature tiers."
+									"description": "Firebirds and Phoenixes ride every tide."
+								}
 							},
 							{
-								"id": "new-horizons:elementalRebirth.perfectConvergence",
-								"name": "Perfect Convergence",
+								"id": "new-horizons:elementalRebirth.lingeringTide",
+								"name": "Lingering Tide",
 								"requires": "expert",
-								"description": "Increase your hero's actual Spell Power by 25%.",
+								"description": "The previous tide's bonuses last one more round at half strength.",
 								"effect": {
 									"status": "active",
-									"description": "Increase your hero's actual Spell Power by 25%."
-								}
+									"description": "The previous tide's bonuses last one more round at half strength."
+								},
+								"details": "Half strength rounds down. The extra retaliation and shooting without a range penalty do not linger."
 							}
 						]
 					},
@@ -12557,7 +12553,7 @@
 					}
 				},
 				"elementalAttunementPolicy": {
-					"version": 1
+					"version": 2
 				}
 			}
 		},
@@ -14493,7 +14489,7 @@
 			}
 		},
 		"elementalRebirth": {
-			"name": "Elemental Attunement",
+			"name": "Elemental Tides",
 			"specialty": [],
 			"tags": {
 				"special": true
@@ -14503,7 +14499,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Attuned creatures deal +20% attack damage for the remainder of combat.",
+				"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation.",
 				"images": {
 					"small": "NH_elementalRebirth_rankart_v2_basic_small.png",
 					"medium": "NH_elementalRebirth_rankart_v2_basic_medium.png",
@@ -14519,7 +14515,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Attuned creatures deal +30% attack damage for the remainder of combat.",
+				"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation.",
 				"images": {
 					"small": "NH_elementalRebirth_rankart_v2_advanced_small.png",
 					"medium": "NH_elementalRebirth_rankart_v2_advanced_medium.png",
@@ -14535,7 +14531,7 @@
 				}
 			},
 			"expert": {
-				"description": "Attuned creatures deal +40% attack damage for the remainder of combat.",
+				"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation.",
 				"images": {
 					"small": "NH_elementalRebirth_rankart_v2_expert_small.png",
 					"medium": "NH_elementalRebirth_rankart_v2_expert_medium.png",

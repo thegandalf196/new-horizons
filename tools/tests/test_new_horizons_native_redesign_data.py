@@ -38,7 +38,7 @@ class NativeRedesignDataTest(unittest.TestCase):
     def test_new_default_profiles_and_module_are_identical(self):
         self.assertEqual(self.perks["warfarePolicyVersion"], 1)
         self.assertEqual(self.perks["commandAuthorityPolicy"], {"version": 1})
-        self.assertEqual(self.perks["elementalAttunementPolicy"], {"version": 1})
+        self.assertEqual(self.perks["elementalAttunementPolicy"], {"version": 2})
         self.assertEqual(self.orders["warfarePolicyVersion"], 1)
         self.assertNotIn("commandResourcePolicyVersion", self.orders)
         self.magic_validator.validate(self.magic)
@@ -128,17 +128,17 @@ class NativeRedesignDataTest(unittest.TestCase):
             self.assertNotIn("maximum Command", text)
             self.assertEqual(self.skill_entities["command"][rank]["description"], text)
 
-    def test_attunement_ten_perks_preserve_tier_counts_and_ids(self):
+    def test_elemental_tides_ten_perks_preserve_tier_counts_and_ids(self):
         skill = self.perks["skills"]["new-horizons:elementalRebirth"]
-        self.assertEqual(skill["name"], "Elemental Attunement")
+        self.assertEqual(skill["name"], "Elemental Tides")
         self.assertEqual([row["name"] for row in skill["perks"]], [
-            "Magma Weapons", "Storm Bolts", "Elemental Conduit", "Water Veil",
-            "Greater Essence", "Stonebound Magic", "Primal Vigilance", "Elemental Cataclysm",
-            "Primordial Host", "Perfect Convergence"])
+            "Ember Wake", "Gale Strike", "Riptide", "Bedrock",
+            "Spirit Current", "Confluence", "Ebb", "Swell",
+            "Phoenix Tide", "Lingering Tide"])
         self.assertEqual([row["requires"] for row in skill["perks"]],
                          ["basic"] * 4 + ["advanced"] * 4 + ["expert"] * 2)
-        for rank, bonus in zip(("basic", "advanced", "expert"), (20, 30, 40)):
-            self.assertIn(f"+{bonus}% attack damage", skill["ranks"][rank]["description"])
+        for rank, bonus in zip(("basic", "advanced", "expert"), (25, 35, 50)):
+            self.assertIn(f"Fire +{bonus}% damage", skill["ranks"][rank]["description"])
             self.assertEqual(self.skill_entities["elementalRebirth"][rank]["description"],
                              skill["ranks"][rank]["description"])
 

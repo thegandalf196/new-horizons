@@ -9,6 +9,7 @@
     "conflux-faerie-and-elemental-nexus",
     "conflux-hero-portraits",
     "conflux-water-ice-runtime",
+    "elemental-tide-indicators",
     "elementalist-hero-portraits",
     "force-lance-provisional-effects",
     "gelare-portrait-runtime",
@@ -34,12 +35,13 @@
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
-    "builtin-skills-perks-orders-and-ui": 3952,
+    "builtin-skills-perks-orders-and-ui": 3973,
     "cabir-and-master": 218,
     "casting-glows": 864,
     "conflux-faerie-and-elemental-nexus": 115,
     "conflux-hero-portraits": 10,
     "conflux-water-ice-runtime": 247,
+    "elemental-tide-indicators": 8,
     "elementalist-hero-portraits": 8,
     "force-lance-provisional-effects": 7,
     "gelare-portrait-runtime": 2,
@@ -72712,6 +72714,296 @@
       "sha256": "bb361717588629a6dcfbf737ec14152501a7c2307dc7a476f092c4afb8d5ea7c",
       "size": 11157,
       "source": "Mods/new-horizons/Images/SethMummies/Sprites/newHorizons/creatures/royalMummy/shoot/g16-f07.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 1, master tide_air_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_air.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "c5ee403c56cd65ead8a6c2a652402b8725c19dd48b318bfac48bcc01ff3307b1",
+      "size": 8916,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_air.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 1, master tide_earth_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_earth.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "01c593aef9b24bbed39b71d0f43429a049a3ff5c6e342ca0ed398853076d78f6",
+      "size": 9809,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_earth.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 1, master tide_fire_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_fire.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "8c78c30085f9d5f5582242f5801302e588e1b83d16fc411083aab6a410a47dea",
+      "size": 7575,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_fire.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 1, master tide_water_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_water.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "ab804bf74d8029f0ddc6ff2e907ff74886a1ea25f30b2df664dd763fe1791e9a",
+      "size": 8810,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_water.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock.json",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "d1c26e7ef4fa464eec794f6067e0f647313dc6ed6175dab0aaf71a473ece53d4",
+      "size": 461,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock.json"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "a57eae40335adf09cb711c0b0e10bae2376b26db418122b9884363178a62f40a",
+      "size": 3396,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock_32.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "bab2b5f5594a92a44b1ee521f55dd04a04d671f106df91926bd94e494fccc06d",
+      "size": 1869,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock_32.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock_disabled.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "1015f291c738ab781621d81ab9490bf7b7a58bbc662a8b2f914ddc7225895e0d",
+      "size": 3237,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock_disabled.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock_highlighted.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "6795feda328c8444db8ef2f381de9e6e2884dae7ee7202593ba833c89bb67b2c",
+      "size": 3441,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock_highlighted.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock_normal.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "f63cbd9b2a5f2ad6150ed0f4b0d721c96125166d7bae400480f24e9ae9311236",
+      "size": 3408,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock_normal.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master bedrock_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_bedrock_pressed.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "45d135a994441709c38610ce07a710daf50c065600771060ca97d3a1d1331483",
+      "size": 3318,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_bedrock_pressed.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike.json",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "f5c7932acc8dde2c25c4c204450136e64b6fdb566b55ffebb2df843fcae05115",
+      "size": 477,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike.json"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "8382be01d112a85b8f279b78328493e3334d30206dafb54a8e0f467c82701654",
+      "size": 3138,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_32.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "2df62a3d13c1f02e0088038df958d4594ab59e004c78bf60323efdfa70e22074",
+      "size": 1824,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike_32.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_disabled.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "edd126775ac52967c85fbc5379405b37c32c211e47f5563070e168e2a8bbba7b",
+      "size": 3026,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike_disabled.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_highlighted.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "a967dc40241c38edd6a06056eb07a7fca4c46d976c627e2ba5583c34bd7cfd77",
+      "size": 3071,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike_highlighted.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_normal.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "b8872604524909d15373efb41df2f196d69dedcdd4a66e90084b3f5853ff9853",
+      "size": 3145,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike_normal.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master gale_strike_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_gale_strike_pressed.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "a11b4f1f72a1023e9332d7a1872b8ea0429598396ea52f94d9d5615a243b6e4d",
+      "size": 3098,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_gale_strike_pressed.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current.json",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "7f479deb46eebede7ac01530aab2001088615d55e86ed1b9915bf9c4f2cb11cf",
+      "size": 489,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current.json"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "1bc7eed99a3d21406258a1f94100148629245492f3c120293d3ca025538bb690",
+      "size": 5261,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_32.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "8ae73404cdc6d0b6a1d71fc5fba0392ee08df4a7db7d82067b3860fba9f3bd9a",
+      "size": 2894,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current_32.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_disabled.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "dcff17f5b74098a7cd5db8a33e6ac0ca70ca4aa255b5c2a8a2bee55e6d67b6b3",
+      "size": 5049,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current_disabled.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_highlighted.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "976ee89e84b8a91c2324a615da477de97f3fc003c148cf77ac649269e4df232a",
+      "size": 5193,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current_highlighted.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_normal.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "5aacd17e20db53063f7e5bcc5cae0982eaae6c68c66f093a1ee2d699e80bb590",
+      "size": 5261,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current_normal.png"
+    },
+    {
+      "approval": "Provisional, not Final: selected provisional runtime art; owner visual approval and rendered in-game acceptance pending",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role image generation (call 3, option A master spirit_current_a_raw), then local processing: transparent RGBA native exports 44x44 (fit 40) and 32x32 (fit 28); four 44 px button states and their descriptor derived with the perk importer recipe (tools/import_new_horizons_perk_art.py); no key colours",
+      "resource": "SPRITES/NH_perk_elemental_tides_spirit_current_pressed.png",
+      "selection": "Elemental Tides perk icons, 2026-12-08: the owner delegated the choice to Claude, who chose option A for Gale Strike, Spirit Current and Bedrock; the other seven Tides perks reuse retiring Elemental Attunement icons (reuse mapping proposal of 2026-12-08)",
+      "sha256": "7c3d2f79b0d770860c4d76b902c0eaae75829666d81436971183d7c8cab11522",
+      "size": 5187,
+      "source": "Mods/new-horizons/Images/NH_perk_elemental_tides_spirit_current_pressed.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 2, master tide_air_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade, 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+      "resource": "SPRITES/NH_status_elemental_tide_air_16.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "fd7265668ec917898fd225993ed6f9d6c1dc1a43dd57a5ab491679db84131811",
+      "size": 801,
+      "source": "Mods/new-horizons/Images/NH_status_elemental_tide_air_16.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 2, master tide_earth_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade, 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+      "resource": "SPRITES/NH_status_elemental_tide_earth_16.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "7bbd897938a98cb778581d70e6204c16727b81edb10f5c252018d6b5d1c6c505",
+      "size": 715,
+      "source": "Mods/new-horizons/Images/NH_status_elemental_tide_earth_16.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 2, master tide_fire_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade (brightness x1.22), 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+      "resource": "SPRITES/NH_status_elemental_tide_fire_16.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "1c82f4348e0d7b2134b5bb6c47e18511995c5ee5af8b0b18ba5a9371de4794d0",
+      "size": 607,
+      "source": "Mods/new-horizons/Images/NH_status_elemental_tide_fire_16.png"
+    },
+    {
+      "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
+      "family": "elemental-tide-indicators",
+      "origin": "Codex artist role image generation (call 2, master tide_water_emblem_raw), then local processing: emblem fit 14 top-aligned in a 16x16 RGBA canvas, light grade, 1 px soft dark contact edge like the stock queueDefend/queueWait, rows 0-14 only; no key colours",
+      "resource": "SPRITES/NH_status_elemental_tide_water_16.png",
+      "selection": "Owner-chosen Elemental Tides battle indicator (via the coordinator), 2026-12-08: the floating battlefield-sky tide orb from the A-orb masters and the B-emblem turn-queue badges; artist exports orb-export/final delivered 2026-12-08",
+      "sha256": "f97ff35e86313aca89e002282b86548fd87a601611d1edc1003241a67943821f",
+      "size": 868,
+      "source": "Mods/new-horizons/Images/NH_status_elemental_tide_water_16.png"
     }
   ]
 }

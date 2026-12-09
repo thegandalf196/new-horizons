@@ -36,7 +36,16 @@ void validateConfluxSpecialtyRows(const JsonNode & row)
 		detail::require(row["confluxLevelScaling"]["enabled"].isBool() && row["confluxLevelScaling"]["enabled"].Bool(),
 			"Conflux level scaling");
 	}
-	confluxFields(row, "stormHerald", {"shots", "jumps", "levelsPerAdditionalJump", "maximumJumps"});
+	if(row.Struct().contains("stormHerald"))
+	{
+		// Historical captures carry the 12 Air Elemental shots; current Air Elementals shoot natively.
+		const auto & herald = row["stormHerald"];
+		detail::fields(herald, {"shots", "jumps", "levelsPerAdditionalJump", "maximumJumps"});
+		for(const auto * field : {"jumps", "levelsPerAdditionalJump", "maximumJumps"})
+			detail::require(detail::integer(herald[field], 1, 10000), "Conflux specialty coefficient");
+		detail::require(!herald.Struct().contains("shots") || detail::integer(herald["shots"], 1, 10000),
+			"Conflux specialty coefficient");
+	}
 	confluxFields(row, "avleesGift", {
 		"baseProtectionPercent", "protectionPercentPerLevel", "maximumProtectionPercent",
 		"retaliations", "levelsPerAdditionalRetaliation", "maximumRetaliations",
@@ -78,6 +87,18 @@ void validateConfluxSpecialtyRows(const JsonNode & row)
 		detail::require(row["childOfFlame"]["firebirdRebirthPercent"].Integer() <= 100
 			&& row["childOfFlame"]["maximumPhoenixBonusPercent"].Integer() <= 80, "Child of Flame rebirth cap");
 }
+
+namespace
+{
+/// Historical captures carry `shots`; current rows omit it (0: native Air Elemental shooting).
+StormHeraldRules stormHeraldRules(const JsonNode & herald)
+{
+	const auto value = [&herald](const char * key) { return static_cast<int>(herald[key].Integer()); };
+	return {herald.Struct().contains("shots") ? value("shots") : 0,
+		value("jumps"), value("levelsPerAdditionalJump"), value("maximumJumps")};
+}
+}
+
 ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)
 {
 	ConfluxSpecialtyRules result;
@@ -86,12 +107,7 @@ ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)
 	validateConfluxSpecialtyRows(row);
 	result.levelScaling = row.Struct().contains("confluxLevelScaling");
 	if(row.Struct().contains("stormHerald"))
-		result.stormHerald = StormHeraldRules{
-			static_cast<int>(row["stormHerald"]["shots"].Integer()),
-			static_cast<int>(row["stormHerald"]["jumps"].Integer()),
-			static_cast<int>(row["stormHerald"]["levelsPerAdditionalJump"].Integer()),
-			static_cast<int>(row["stormHerald"]["maximumJumps"].Integer()),
-		};
+		result.stormHerald = stormHeraldRules(row["stormHerald"]);
 	if(row.Struct().contains("avleesGift"))
 		result.avleesGift = AvleesGiftRules{
 			static_cast<int>(row["avleesGift"]["baseProtectionPercent"].Integer()),

@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #pragma once
+#include "../../ElementalAttunementHistoricalRules.h"
 
 #include "HeroCommandFixture.h"
 #include "../../../lib/CStack.h"
@@ -31,8 +32,8 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		const JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+			elementalAttunementHistoricalHeroes());
+		const JsonNode perks = elementalAttunementHistoricalRules();
 		bool registered = false;
 		for(const auto & perk : perks["skills"][SKILL]["perks"].Vector())
 			if(perk["id"].String() == CHAIN)

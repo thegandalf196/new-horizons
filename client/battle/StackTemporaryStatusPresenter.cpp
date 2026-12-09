@@ -48,6 +48,33 @@ std::string physicalPoisonTooltip(const newHorizonsBattleStatus::PhysicalPoisonS
 	}
 	return result;
 }
+
+/// Legacy Attunement keeps its "A" icon; a Tides rider shows its stock school icon.
+void appendAttunement(const elementalAttunementPresentation::Readout & attunement, int slotX, int slotY,
+	const StackTemporaryStatusPresenter::Widgets & widgets)
+{
+	if(attunement.attuned)
+	{
+		widgets.physicalStatusIcons.push_back(std::make_shared<CAnimImage>(
+			AnimationPath::builtin(elementalAttunementPresentation::ICON), 0, Rect(slotX + 8, slotY + 2, 32, 32)));
+		widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
+			ETextAlignment::BOTTOMRIGHT, Colors::YELLOW, "A"));
+	}
+	else
+	{
+		// The creature window keeps the 32 px stock school icon; the 16 px
+		// painted badge belongs to the turn queue.
+		const auto & tideStyle = elementalTidePresentation::style(attunement.tides.iconTide());
+		widgets.physicalStatusIcons.push_back(std::make_shared<CAnimImage>(
+			AnimationPath::builtin(tideStyle.fallbackAnimation), tideStyle.fallbackFrame, Rect(slotX + 8, slotY + 2, 32, 32)));
+		if(attunement.tides.tide && attunement.tides.strength < 100)
+			widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
+				ETextAlignment::BOTTOMRIGHT, Colors::YELLOW, std::to_string(attunement.tides.strength) + "%"));
+	}
+	const auto tooltip = elementalAttunementPresentation::tooltip(attunement);
+	widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(
+		Rect(slotX, slotY, 48, 36), tooltip, tooltip));
+}
 }
 
 StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stack,
@@ -56,8 +83,6 @@ StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stac
 	attunement(elementalAttunementPresentation::forUnit(*stack))
 {
 	const auto spells = stack->activeSpells();
-
-
 	std::vector<newHorizonsBattleStatus::StackStatusIconKind> statusKinds;
 	std::size_t hiddenReanimateSpellEffects = 0;
 	std::size_t hiddenJudgedSpellEffects = 0;
@@ -139,7 +164,7 @@ StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stac
 		entries.push_back({newHorizonsBattleStatus::StackStatusIconKind::ORDINARY, std::nullopt, true});
 		statusKinds.push_back(newHorizonsBattleStatus::StackStatusIconKind::ORDINARY);
 	}
-	if(attunement.attuned)
+	if(attunement.shown())
 	{
 		entries.push_back({newHorizonsBattleStatus::StackStatusIconKind::ELEMENTAL_ATTUNEMENT, std::nullopt});
 		statusKinds.push_back(newHorizonsBattleStatus::StackStatusIconKind::ELEMENTAL_ATTUNEMENT);
@@ -150,7 +175,7 @@ StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stac
 		+ (status.frozen ? 1 : 0)
 		+ (status.shadowGift.hasMaximumHealthLoss() ? 1 : 0)
 		+ (retributionJudged.active() ? 1 : 0) + (battleForm.active() ? 1 : 0)
-		+ (inspiration.active() ? 1 : 0) + (attunement.attuned ? 1 : 0);
+		+ (inspiration.active() ? 1 : 0) + (attunement.shown() ? 1 : 0);
 	displayPlan = newHorizonsBattleStatus::stackStatusDisplayPlan(statusKinds, totalEffectCount);
 	empty = totalEffectCount == 0;
 }
@@ -173,13 +198,7 @@ bool StackTemporaryStatusPresenter::append(std::size_t index, const Point & posi
 		? totalEffectCount - displayPlan.visibleEntryIndices.size() : 0;
 	if(entry.kind == newHorizonsBattleStatus::StackStatusIconKind::ELEMENTAL_ATTUNEMENT)
 	{
-		widgets.physicalStatusIcons.push_back(std::make_shared<CAnimImage>(
-			AnimationPath::builtin(elementalAttunementPresentation::ICON), 0, Rect(slotX + 8, slotY + 2, 32, 32)));
-		widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
-			ETextAlignment::BOTTOMRIGHT, Colors::YELLOW, "A"));
-		const auto tooltip = elementalAttunementPresentation::tooltip(attunement);
-		widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(
-			Rect(slotX, slotY, 48, 36), tooltip, tooltip));
+		appendAttunement(attunement, slotX, slotY, widgets);
 		return true;
 	}
 	if(entry.inspiration)
