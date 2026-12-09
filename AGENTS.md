@@ -249,6 +249,7 @@ Set ccache's `base_dir` to a common parent of all checkouts and worktrees, and s
 (currently 30 GB).
 
 **Cache upkeep.**
+
 - At session start and task close, check `ccache -s`.
 - Many cleanups and a cache at its limit mean it is too small and thrashing. Raise
   `max_size` if disk allows.
