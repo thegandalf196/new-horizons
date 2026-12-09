@@ -100,6 +100,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   example **95%\*** for Wisps, and its help lists the spell value and the
   value against normal magical creature attacks, such as a Lich's cloud.
   Combat damage is unchanged.
+- The Conflux Planeswalker class is renamed Avatar.
 
 ## 0.94.0-beta.18
 

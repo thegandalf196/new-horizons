@@ -34,7 +34,8 @@ randomizer and authoritative level-up order; a selected perk must not retroactiv
 change a roll taken from the pre-offer view.
 
 Class IDs and displayed names are different concerns: Tower core:alchemist is
-Battle Mage and Stronghold core:battlemage is Shaman; Solmyr is a Wizard.
+Battle Mage, Stronghold core:battlemage is Shaman and Conflux core:planeswalker
+is Avatar; Solmyr is a Wizard.
 Prototype class changes do not prove that historical class identity was captured.
 
 ## Source and regression ownership

@@ -214,6 +214,19 @@ TEST_F(NewHorizonsHalonInitializationTest, FormerAlchemistClassIsPresentedAsBatt
 	EXPECT_EQ(fafner->getHeroClass()->getNameTranslated(), "Battle Mage");
 }
 
+TEST_F(NewHorizonsHalonInitializationTest, FormerPlaneswalkerClassIsPresentedAsAvatar)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	builder.size(36, false).playerActive(PlayerColor(0))
+		.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:pasis")), PlayerColor(0));
+	startWithMap(std::move(builder));
+
+	const auto * veyra = findHeroAt({5, 5, 0});
+	ASSERT_NE(veyra, nullptr);
+	EXPECT_EQ(veyra->getHeroClass()->getJsonKey(), "core:planeswalker");
+	EXPECT_EQ(veyra->getHeroClass()->getNameTranslated(), "Avatar");
+}
+
 TEST_F(NewHorizonsHalonInitializationTest, MasterChainLightningDescriptionTracksCurrentHeroLevel)
 {
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);

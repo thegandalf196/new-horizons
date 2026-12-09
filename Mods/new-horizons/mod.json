@@ -15360,7 +15360,8 @@
 		"core.heroClass.alchemist.name": "Battle Mage",
 		"core.heroClass.demoniac.name": "Tyrant",
 		"core.heroClass.heretic.name": "Cultist",
-		"core.heroClass.battlemage.name": "Shaman"
+		"core.heroClass.battlemage.name": "Shaman",
+		"core.heroClass.planeswalker.name": "Avatar"
 	},
 	"bonuses": {
 		"core:UNDEAD": {

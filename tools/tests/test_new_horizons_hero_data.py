@@ -90,6 +90,7 @@ CANONICAL_CLASS_NAMES = {
     'core:battlemage': 'Shaman',
     'core:demoniac': 'Tyrant',
     'core:heretic': 'Cultist',
+    'core:planeswalker': 'Avatar',
 }
 
 
@@ -521,10 +522,10 @@ class HeroDataTest(unittest.TestCase):
                        'growth': [value // 5 for value in starting]}
             for class_id, starting in CANONICAL_STARTS.items()
         })
-        # Unchanged names continue to come from HCTRAITS; only the four
+        # Unchanged names continue to come from HCTRAITS; only the five
         # canonical renames are authored as New Horizons translation
         # overrides, so the core class JSON does not replace localization for
-        # the other fourteen classes.
+        # the other thirteen classes.
         self.assertTrue(all('name' not in hero for hero in classes.values()))
         translations = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['translations']
         class_patch = json.loads((ROOT / 'Mods/new-horizons/Content/config/heroClasses/names.json').read_text())
