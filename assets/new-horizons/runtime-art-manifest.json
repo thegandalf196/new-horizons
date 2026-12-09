@@ -9,6 +9,7 @@
     "conflux-faerie-and-elemental-nexus",
     "conflux-hero-portraits",
     "conflux-water-ice-runtime",
+    "elementalist-hero-portraits",
     "force-lance-provisional-effects",
     "gelare-portrait-runtime",
     "ghost-creature-animation",
@@ -39,6 +40,7 @@
     "conflux-faerie-and-elemental-nexus": 115,
     "conflux-hero-portraits": 10,
     "conflux-water-ice-runtime": 247,
+    "elementalist-hero-portraits": 8,
     "force-lance-provisional-effects": 7,
     "gelare-portrait-runtime": 2,
     "ghost-creature-animation": 1,
@@ -832,6 +834,16 @@
       "source": "Mods/new-horizons/Content/data/TZSMAGSW5.png"
     },
     {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Luna from scratch (candidate A) with the Gem treatment recipe and the owner-supplied Heroes II portrait of Luna as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hpl000el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "db620e1fa7379386b9bf121566699fcfd07e57eebc6d6c379eb751b79c0fd6ae",
+      "size": 8408,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl000el.png"
+    },
+    {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
       "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Veyra portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
@@ -852,6 +864,16 @@
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl003pl.png"
     },
     {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Inteus from scratch (candidate A) with the Gem treatment recipe and the stock Inteus portrait as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hpl004el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "ffd241baafdbfc1e3fd7f8825c5bd988324bcda4bf673c5f12fb47897f16baa4",
+      "size": 8383,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl004el.png"
+    },
+    {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
       "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Orun portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
@@ -860,6 +882,16 @@
       "sha256": "96824f86fb62c43f0caae92cbe145430f341ef587d548f55981cbb0f3d2d2cb0",
       "size": 9055,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl004pl.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Aenain from scratch (candidate A) with the Gem treatment recipe and the stock Aenain portrait as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hpl005el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "367647364e1098a89367230eb9b8047ace86d35a8f9e70757969991079271614",
+      "size": 8200,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl005el.png"
     },
     {
       "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately",
@@ -882,6 +914,16 @@
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl006pl.png"
     },
     {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Grindan from scratch (candidate C) with the Gem treatment recipe and the stock Grindan portrait as identity reference, made rougher by a Codex correction (R2) and given a gold front tooth by a masked Codex edit with local tooth and teeth grades, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hpl007el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "4bbe94964c7abcb82245eb2766ddcfeda5b22dd57b60aaef7f44f5c988fcdbec",
+      "size": 8719,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hpl007el.png"
+    },
+    {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
       "origin": "Colour and lighting grade (strong) of the 2026-12-08 detail-pass Kalt portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
@@ -900,6 +942,16 @@
       "sha256": "c3ea873d50c4c160a2de923cb9c16aab5813322694597e01e39826114ff08f82",
       "size": 8935,
       "source": "Mods/new-horizons/Images/RampartHeroes/DATA/hpl027dr.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Luna from scratch (candidate A) with the Gem treatment recipe and the owner-supplied Heroes II portrait of Luna as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hps000el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "20c0ad005f12c8fe29a45e8d6a25377f3a6f4d8a2587caffadecaa308b90505f",
+      "size": 3442,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps000el.png"
     },
     {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
@@ -922,6 +974,16 @@
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps003pl.png"
     },
     {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Inteus from scratch (candidate A) with the Gem treatment recipe and the stock Inteus portrait as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hps004el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "9d6f91ba8f0d54dd1896bf101b2bad359ee2ae7fcf42823193b82e05156d297d",
+      "size": 3372,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps004el.png"
+    },
+    {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",
       "family": "conflux-hero-portraits",
       "origin": "Colour and lighting grade (mild) of the 2026-12-08 detail-pass Orun portrait, no repaint: same identity, crop and pose; each slot graded from its own file in OKLab (local contrast, global tone, highlight shoulder, chroma; parameters in the selection record), adaptive MEDIANCUT palette of at most 245 colours without dithering, opaque RGB, no key colours",
@@ -930,6 +992,16 @@
       "sha256": "ff7ea230bb10f6ba47b0452ccb02db20df704897f0aff336a42debce4f9349c7",
       "size": 3958,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps004pl.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Aenain from scratch (candidate A) with the Gem treatment recipe and the stock Aenain portrait as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hps005el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "545709fdf4e880596e2b3f18e538393bcba179d3961fa95730d6acf8c69d4610",
+      "size": 3491,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps005el.png"
     },
     {
       "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately",
@@ -950,6 +1022,16 @@
       "sha256": "f1e1190fc31e6811f0a808e9a1271c6584efc7269f4362c13ae66330e66eab1e",
       "size": 3782,
       "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps006pl.png"
+    },
+    {
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
+      "family": "elementalist-hero-portraits",
+      "origin": "Codex artist role painting of Grindan from scratch (candidate C) with the Gem treatment recipe and the stock Grindan portrait as identity reference, made rougher by a Codex correction (R2) and given a gold front tooth by a masked Codex edit with local tooth and teeth grades, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
+      "resource": "DATA/hps007el.png",
+      "selection": "Owner-selected Conflux Elementalist portraits, 2026-12-08: Luna A, Inteus A, Aenain A, Grindan C (rougher, with a gold front tooth)",
+      "sha256": "6aa2f1a9ea2539ddb4131c0bb32a0ebc9a31b68b307b6acf9ca8cab2139d9f9f",
+      "size": 3360,
+      "source": "Mods/new-horizons/Images/ConfluxHeroes/DATA/hps007el.png"
     },
     {
       "approval": "Owner-selected for shipping 2026-12-08: one colour and lighting grade per hero and a framed 1:1 crop for the Vulnavia 48x32 slot, exact candidate hashes; rendered check recorded separately",

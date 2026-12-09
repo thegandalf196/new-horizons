@@ -27140,6 +27140,72 @@
         }
       ],
       "approval": "Owner-selected for shipping 2026-12-08: round 4 R3 (light dither) of the from-scratch repaint; exact candidate hashes; rendered check recorded separately"
+    },
+    {
+      "baselineArchiveSha256": "fd4597b8d301157032b89d82d871873a576aeffd353c3fdb82a7aebe54477373",
+      "baselineManifestSha256": "ed35a296d97538b4e467438857066023c9c7c2f82cd99a9e96e440a192f37839",
+      "baselineEntriesSha256": "15eb491b89ccdafe0b19fc2cc4714fd18996b54e5374d556671120219f30ba36",
+      "baselineHeaderSha256": "610876046dfb44f8c42ebcefd36392cd3dbc8afb1cc4372ba5b5af9d3281eaab",
+      "baselineCount": 7252,
+      "entryCount": 7260,
+      "newArchiveSha256": "9781928b3afb8312ac3d8ac41c40681153e9c2d53f8f17ae5e76e5e63239d3c9",
+      "resources": [
+        "DATA/hpl000el.png",
+        "DATA/hps000el.png",
+        "DATA/hpl004el.png",
+        "DATA/hps004el.png",
+        "DATA/hpl005el.png",
+        "DATA/hps005el.png",
+        "DATA/hpl007el.png",
+        "DATA/hps007el.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "elementalistPortraitArtwork": [
+        {
+          "id": "core:luna",
+          "candidate": "A",
+          "resources": [
+            "DATA/hpl000el.png",
+            "DATA/hps000el.png"
+          ],
+          "family": "elementalist-hero-portraits",
+          "selectionRecordSha256": "ab37e36f6c9affb5ba53d471dfb00febaaeb57e48182a9b288e3dfc16d483891"
+        },
+        {
+          "id": "core:inteus",
+          "candidate": "A",
+          "resources": [
+            "DATA/hpl004el.png",
+            "DATA/hps004el.png"
+          ],
+          "family": "elementalist-hero-portraits",
+          "selectionRecordSha256": "ab37e36f6c9affb5ba53d471dfb00febaaeb57e48182a9b288e3dfc16d483891"
+        },
+        {
+          "id": "core:aenain",
+          "candidate": "A",
+          "resources": [
+            "DATA/hpl005el.png",
+            "DATA/hps005el.png"
+          ],
+          "family": "elementalist-hero-portraits",
+          "selectionRecordSha256": "ab37e36f6c9affb5ba53d471dfb00febaaeb57e48182a9b288e3dfc16d483891"
+        },
+        {
+          "id": "core:grindan",
+          "candidate": "C R2 with a gold front tooth",
+          "resources": [
+            "DATA/hpl007el.png",
+            "DATA/hps007el.png"
+          ],
+          "family": "elementalist-hero-portraits",
+          "selectionRecordSha256": "ab37e36f6c9affb5ba53d471dfb00febaaeb57e48182a9b288e3dfc16d483891"
+        }
+      ],
+      "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately"
     }
   ]
 }

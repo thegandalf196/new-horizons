@@ -92,6 +92,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   their portraits, Vulnavia's small portrait is a framed close-up like the
   original heroes, Gem and Gelare have new portraits, and Solmyr's specialty
   icon is a storm cloud with a forked bolt.
+- Luna's portrait gets her Heroes II look, and Inteus, Aenain and Grindan are
+  repainted.
 - The creature window's **Magical Protection** row no longer shows 0% for
   Wisps, Golems and other stacks whose all-school protection works only
   against spells and magical abilities. It shows that value with a `*`, for
