@@ -27206,6 +27206,33 @@
         }
       ],
       "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately"
+    },
+    {
+      "baselineArchiveSha256": "9781928b3afb8312ac3d8ac41c40681153e9c2d53f8f17ae5e76e5e63239d3c9",
+      "baselineManifestSha256": "1df6b23deaaa490186e89c10f6013388b41339994e4e1ea8239fa04356d98665",
+      "baselineEntriesSha256": "1a874da2319c3b4116a736dfb47c35e1d04ac87b8691043fea0f87cd0d9f691a",
+      "baselineHeaderSha256": "610876046dfb44f8c42ebcefd36392cd3dbc8afb1cc4372ba5b5af9d3281eaab",
+      "baselineCount": 7260,
+      "entryCount": 7261,
+      "newArchiveSha256": "27e03c6c423f7b31e19699a9c893efb98b170052d2ca2d1f68313bc82ba29bbd",
+      "resources": [
+        "SPRITES/NH_ability_charge.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "reusedBindings": [],
+      "chargeAbilityArtwork": [
+        {
+          "id": "JOUSTING",
+          "resources": [
+            "SPRITES/NH_ability_charge.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "14e000aa2438e4c8ddff6c8f83b1cab1260f2fc1254f86963897dd6f2b7ddbcd"
+        }
+      ],
+      "approval": "Selected for shipping 2026-12-08 under the owner's delegation: round 2 candidate B; exact candidate hash; rendered check recorded separately"
     }
   ]
 }

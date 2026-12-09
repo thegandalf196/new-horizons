@@ -34,7 +34,7 @@
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
-    "builtin-skills-perks-orders-and-ui": 3951,
+    "builtin-skills-perks-orders-and-ui": 3952,
     "cabir-and-master": 218,
     "casting-glows": 864,
     "conflux-faerie-and-elemental-nexus": 115,
@@ -1832,6 +1832,16 @@
       "sha256": "bedd39787fbde40241e41052502c72992a1bb0735dd81acf6a875f230fc1069b",
       "size": 3416,
       "source": "Mods/new-horizons/Images/NH_ability_blocks_ranged_retaliation.png"
+    },
+    {
+      "approval": "Selected for shipping 2026-12-08 under the owner's delegation: round 2 candidate B; exact candidate hash; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Codex artist role, round 2 of the Charge creature-ability icon (one render call for three candidates; candidate B, uncorrected), then local reduction: alpha-bbox crop, premultiplied LANCZOS contain to 40 px, centred 44x44 RGBA, no key colours",
+      "resource": "SPRITES/NH_ability_charge.png",
+      "selection": "Charge (JOUSTING) creature-ability icon, round 2 candidate B (a lance through a splintering shield), selection delegated by the owner, 2026-12-08",
+      "sha256": "c26384d5fc3c3bbd424a79c2d3efa037c99a5748e4f8e2eb12108927a84a17b5",
+      "size": 4363,
+      "source": "Mods/new-horizons/Images/NH_ability_charge.png"
     },
     {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",

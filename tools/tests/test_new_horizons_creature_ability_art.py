@@ -60,7 +60,8 @@ class CreatureAbilityArtTest(unittest.TestCase):
     def test_new_native_families_and_existing_jousting_immunity(self):
         for kind, stem in {"CHARGE_IMMUNITY": "jousting_immunity", "PASS_THROUGH": "pass_through",
                            "LONG_REACH": "long_reach", "ELEMENTAL_SPELL_DAMAGE_RECEIVED": "elemental_affinity",
-                           "SPELL_DAMAGE_REDUCTION_BASIS_POINTS": "magical_protection"}.items():
+                           "SPELL_DAMAGE_REDUCTION_BASIS_POINTS": "magical_protection",
+                           "JOUSTING": "charge"}.items():
             self.assertEqual(self.bonuses[kind]["graphics"]["icon"], "NH_ability_" + stem + ".png")
 
     def test_explicit_creature_traits_have_stat_and_adventure_icons(self):

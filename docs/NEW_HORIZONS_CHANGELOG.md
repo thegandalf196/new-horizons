@@ -133,6 +133,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Recovery Teams and Supply Line Master Quartermaster.
 - Vulnavia and Gem now start with Swift Orderlies, and Rion and Verdish with
   Reinforced Pavilion, each with Basic Quartermaster.
+- The **Charge** ability card of Cavaliers and Champions has its own icon, a
+  lance smashing through a shield, instead of the Charge! Order icon.
 
 ## 0.94.0-beta.18
 

@@ -275,7 +275,7 @@
 	
 	"JOUSTING":
 	{
-		"graphics": {"icon": "NH_charge_icon.png"}
+		"graphics": {"icon": "NH_ability_charge.png"}
 	},
 
 	"KING":
