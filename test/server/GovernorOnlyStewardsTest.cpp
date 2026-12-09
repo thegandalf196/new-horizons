@@ -15,9 +15,16 @@
 // Owner decisions of 2026-12-07: Estates policy 3 makes stewards governor-only and
 // gives the Stewardship perk a Hall bonus; Clavius's Grave Profiteer replaces Lord
 // of the Crypts. Released (policy 2, Lord of the Crypts) captures keep their rules.
+// Using-declarations, not a using-directive, keep the estatesTest names inside this
+// namespace: a directive would expose them at global scope to the other sources of
+// this file's test-build Unity batch.
+namespace governorOnlyStewardsTest
+{
 namespace
 {
-using namespace estatesTest;
+using estatesTest::PLAYER;
+using estatesTest::RevisedFixture;
+using estatesTest::creature;
 using newHorizonsGovernors::TownIncomeSource;
 
 class GovernorOnlyStewardsFixture : public RevisedFixture
@@ -419,3 +426,4 @@ TEST_F(LegacyGraveProfiteerTest, ReleasedCaptureKeepsLordOfTheCryptsAcrossSaveAn
 	EXPECT_EQ(newHorizonsHeroes::graveProfiteerPercent(*reloaded), 0);
 	EXPECT_TRUE(newHorizonsHeroes::lordOfTheCryptsRules(reloaded->getPrimaryGrowthRules()).has_value());
 }
+} // namespace governorOnlyStewardsTest

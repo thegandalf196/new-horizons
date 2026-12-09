@@ -4,7 +4,8 @@
 # beside the other sources of its Unity group: a file-private name defined twice, or a
 # namespace-scope using-directive that makes a later name ambiguous. Configure with
 # -DENABLE_NH_TEST_UNITY_BUILD=ON and run tools/ci/unity_private_names.py on the build
-# directory to find the first kind; MSVC reports the second.
+# directory to find the first kind, and the second for namespaces declared in project
+# headers; MSVC reports the rest.
 set(NH_TEST_UNITY_STANDALONE_vcmitest
 	../AI/BattleAI/AttackPossibility.cpp
 	../AI/BattleAI/ForecastExchangeIntegration.cpp
@@ -138,4 +139,7 @@ set(NH_TEST_UNITY_STANDALONE_vcmiservercommon
 	ArtifactPurchases.cpp
 )
 set(NH_TEST_UNITY_STANDALONE_Nullkiller2
+	# Its global `using namespace NK2AI;` makes Goals::DismissHero clash with the
+	# DismissHero pack that a later source of its group defines (GCC rejects it).
+	Pathfinding/Actors.cpp
 )

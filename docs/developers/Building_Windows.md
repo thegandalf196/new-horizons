@@ -346,7 +346,9 @@ an object with others: they define the same file-private name twice, or a
 namespace-scope `using namespace` makes a later name ambiguous. These sources are
 listed in `cmake_modules/NewHorizonsTestUnityStandalone.cmake`.
 `tools/ci/unity_private_names.py` reports the first kind from a build directory
-configured with the option. MSVC reports the second kind in this workflow.
+configured with the option, and the second when a project header the source
+includes declares the namespace. This workflow runs it after its tests; MSVC
+reports the rest, such as directives for `std` or Boost.
 
 The compiler cache and the rebuilt Debug packages pass from run to run as the
 `nh-windows-test-cache-v1` artifact, not as Actions caches. Actions caches are

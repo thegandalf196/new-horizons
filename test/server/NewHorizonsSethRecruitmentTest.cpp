@@ -9,9 +9,12 @@
 #include <array>
 #include <tuple>
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
-using namespace estatesTest;
 constexpr size_t TOMB = 2;
 
 class NewHorizonsSethRecruitmentTest : public Fixture
@@ -348,3 +351,4 @@ TEST_F(NewHorizonsSethRecruitmentTest, AncientOathsReplacesPersonalExperienceBut
 	EXPECT_TRUE(newHorizonsHeroes::learningSpecialtyRules(first));
 	EXPECT_EQ(first->getSpecialtyPresentation().name, "Grave Archivist");
 }
+} // namespace estatesTest

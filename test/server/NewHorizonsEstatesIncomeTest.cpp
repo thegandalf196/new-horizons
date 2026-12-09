@@ -3,10 +3,13 @@
 #include "../PerkStateFixture.h"
 #include "NewHorizonsEstatesFixture.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
 class NewHorizonsEstatesIncomeTest : public estatesTest::Fixture {};
-using namespace estatesTest;
 }
 
 TEST_F(NewHorizonsEstatesIncomeTest, ProsperityAndAlchemistProduceOnlyTheirAuthoredResourcesEveryDay)
@@ -98,3 +101,4 @@ TEST_F(NewHorizonsEstatesIncomeTest, ResourceCapIsPreservedAndSaveLoadDoesNotRep
     EXPECT_EQ(restored->getPlayerState(PLAYER)->resources[EGameResID::WOOD], GameConstants::PLAYER_RESOURCES_CAP);
     EXPECT_EQ(restored->getPlayerState(PLAYER)->resources[EGameResID::ORE], oreBefore + 1);
 }
+} // namespace estatesTest

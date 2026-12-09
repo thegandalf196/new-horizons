@@ -142,6 +142,8 @@ bool cartDestroyed(const IBattleInfo & battle, BattleSide side)
 	return cartState(battle, side) == 0;
 }
 
+using MarkedEntry = std::map<uint32_t, uint32_t>::value_type;
+
 void MarkerLedger::record(uint32_t machine, uint32_t actor)
 {
 	marked.emplace(machine, actor);
@@ -149,17 +151,19 @@ void MarkerLedger::record(uint32_t machine, uint32_t actor)
 
 void MarkerLedger::startAction(uint32_t actor, bool followUpShot)
 {
-	std::erase_if(marked, [actor, followUpShot](const auto & entry)
+	std::erase_if(marked, [actor, followUpShot](const MarkedEntry & entry)
 	{
 		return !followUpShot || entry.second != actor;
 	});
 }
 
-void MarkerLedger::endAction(const std::function<bool(uint32_t)> & markerFollowUpPending)
+void MarkerLedger::endAction(const std::function<bool(uint32_t)> & followUpPending)
 {
-	std::erase_if(marked, [&markerFollowUpPending](const auto & entry)
+	// MSVC v142 binds a call of a capture in a generic lambda to a namespace-scope
+	// function of the same name (markerFollowUpPending() below) and fails with C2228.
+	std::erase_if(marked, [&followUpPending](const MarkedEntry & entry)
 	{
-		return !markerFollowUpPending(entry.second);
+		return !followUpPending(entry.second);
 	});
 }
 

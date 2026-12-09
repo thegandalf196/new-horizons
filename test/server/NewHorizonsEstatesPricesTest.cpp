@@ -5,6 +5,10 @@
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTownHandler.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
 class NewHorizonsEstatesPricesTest : public estatesTest::Fixture {};
@@ -21,7 +25,6 @@ public:
     }
     ~ScopedRecruitmentCost() { cost = original; }
 };
-using namespace estatesTest;
 }
 
 using NewHorizonsEstatesPrices = vcmiTestData::OriginalDataTest;
@@ -165,3 +168,4 @@ TEST_F(NewHorizonsEstatesPricesTest, ArchitectLeavesRareComponentsAndRejectsInsu
     ASSERT_TRUE(handler.buildStructure(town->id, building));
     EXPECT_TRUE(gameState()->getPlayerState(PLAYER)->resources.empty());
 }
+} // namespace estatesTest

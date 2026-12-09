@@ -11,18 +11,30 @@ one batch become one translation unit, so these become redefinitions there:
   anonymous namespace, or `static`/`inline`/`constexpr` at the same scope;
 * same-named variables, aliases or class/enum definitions at the same
   namespace scope;
-* the same macro defined in two sources without a matching `#undef`.
+* the same macro defined in two sources without a matching `#undef`;
+* a namespace-scope `using namespace X;` whose namespace (found in the quoted
+  headers the source includes) declares a name that another source of the
+  batch defines privately, or that another directive's namespace declares:
+  every later unqualified use of that name becomes ambiguous;
+* a generic lambda (an `auto` parameter) that calls an explicit capture named
+  like a file-private namespace-scope function of the batch. MSVC v142 parses
+  the call as a dependent call of that function, not of the capture.
 
-Overloads with different parameter types are legal and not reported. The scan
-is a quick lexical check, not a compiler: compile the Unity targets for proof.
+Variables may be direct-initialized (`const PlayerColor PLAYER(0);`). Overloads
+with different parameter types are legal and not reported. The scan is a quick
+lexical check, not a compiler: compile the Unity targets for proof.
 """
 import argparse
 from collections import defaultdict
+import functools
 from pathlib import Path
 import re
 import sys
 
 INCLUDE = re.compile(r'^#include\s+"([^"]+\.(?:cpp|cc|cxx))"', re.M)
+QUOTED_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
+LAMBDA_CAPTURES = re.compile(r'(?<![\w\])>])\[([^\[\]]*)\]\s*\(')
+EXPORT_MACRO = re.compile(r'[A-Z][A-Z0-9]*_(?:LINKAGE|EXPORT|API)')
 IDENT = re.compile(r'[A-Za-z_]\w*')
 NOT_NAMES = {'static_assert', 'operator', 'decltype', 'sizeof', 'alignas', 'noexcept', 'requires',
              'if', 'for', 'while', 'switch', 'return', 'template', 'typename', 'extern'}
@@ -94,17 +106,35 @@ def parameter_types(parameters):
     return tuple(t for t in types if t != 'void')
 
 
-def classify(head, has_body):
-    """Return (kind, name, signature) for a namespace-scope head, or None."""
+def is_initializer(arguments):
+    """Whether `T name(arguments);` direct-initializes a variable rather than declaring a function."""
+    for argument in split_top(arguments):
+        argument = split_top(argument, '=')[0] if '=' in argument else argument
+        plain = argument
+        while re.search(r'<[^<>]*>', plain):
+            plain = re.sub(r'<[^<>]*>', '', plain)
+        if (re.match(r'[\d"\'{(+\-!~]', argument) or argument in ('true', 'false', 'nullptr', 'this')
+                or re.fullmatch(r'(?:\w+::)*[A-Z][A-Z0-9_]*', argument)
+                or re.search(r'\w\s*\(', plain) and not re.search(r'\(\s*[*&]', plain)
+                or re.search(r'\.|->', plain)):
+            return True
+    return False
+
+
+def classify(head, has_body, declarations=False):
+    """Return (kind, name, signature) for a namespace-scope head, or None.
+
+    Only definitions are returned unless `declarations` is set."""
     head = re.sub(r'\[\[.*?\]\]', ' ', head).strip()
     head = re.sub(r'^template\s*<.*?>\s*', '', head, flags=re.S) if head.startswith('template') else head
     if not head or head.startswith(('using namespace', 'namespace', 'friend', 'extern ')):
         return None
     words = head.split()
     if words[0] in ('struct', 'class', 'union', 'enum'):
-        if not has_body:
+        if not has_body and not declarations:
             return None
-        names = [w for w in IDENT.findall(head) if w not in ('struct', 'class', 'union', 'enum', 'alignas')]
+        names = [w for w in IDENT.findall(head)
+                 if w not in ('struct', 'class', 'union', 'enum', 'alignas') and not EXPORT_MACRO.fullmatch(w)]
         return ('type', names[0], None) if names else None
     alias = re.match(r'using\s+([A-Za-z_]\w*)\s*=(.*)$', head)
     if alias:  # repeating an alias of the same type is legal
@@ -120,14 +150,17 @@ def classify(head, has_body):
         match = re.search(r'(~?[A-Za-z_]\w*)$', before)
         if not match or match.group(1) in NOT_NAMES or '::' in before[-len(match.group(1)) - 2:]:
             return None
-        if not has_body:
-            return None  # a declaration; only definitions collide
         depth, end = 0, paren
         for end in range(paren, len(head)):
             depth += {'(': 1, ')': -1}.get(head[end], 0)
             if depth == 0:
                 break
-        return ('function', match.group(1), parameter_types(head[paren + 1:end]))
+        arguments = head[paren + 1:end]
+        if not has_body and IDENT.search(before[:match.start()]) and is_initializer(arguments):
+            return ('variable', match.group(1), None)  # `const PlayerColor PLAYER(0);`
+        if not has_body and not declarations:
+            return None  # a declaration; only definitions collide
+        return ('function', match.group(1), parameter_types(arguments))
     target = head[:equals] if equals >= 0 else head
     target = re.sub(r'\[[^\]]*\]\s*$', '', target.rstrip())
     names = IDENT.findall(target)
@@ -136,9 +169,18 @@ def classify(head, has_body):
     return ('variable', names[-1], None)
 
 
-def scan_source(path):
-    """Return (scope, kind, name, signature, line) for file-private namespace-scope definitions."""
-    text = strip_code(Path(path).read_text(encoding='utf-8', errors='replace'))
+@functools.lru_cache(maxsize=None)
+def stripped_text(path):
+    return strip_code(Path(path).read_text(encoding='utf-8', errors='replace'))
+
+
+@functools.lru_cache(maxsize=None)
+def scan_source(path, everything=False):
+    """Return (scope, kind, name, signature, line) for file-private namespace-scope definitions.
+
+    Namespace-scope `using namespace X;` directives are returned as kind `using`
+    with name X. With `everything`, public names and declarations are included."""
+    text = stripped_text(path)
     lines = text.split('\n')
     code = '\n'.join('' if line.lstrip().startswith('#') else line for line in lines)
     # Only namespace bodies are entered; every other brace body is skipped whole,
@@ -153,7 +195,7 @@ def scan_source(path):
                 scopes.append(match.group(2).split('::') if match.group(2) else ['(anonymous)'])
                 head_start = i = i + 1
                 continue
-            record(results, scopes, head, True, code.count('\n', 0, i) + 1)
+            record(results, scopes, head, True, code.count('\n', 0, i) + 1, everything)
             # skip the whole body
             body_depth, j = 0, i
             while j < len(code):
@@ -174,7 +216,7 @@ def scan_source(path):
                 scopes.pop()
             head_start = i + 1
         elif c == ';':
-            record(results, scopes, code[head_start:i], False, code.count('\n', 0, i) + 1)
+            record(results, scopes, code[head_start:i], False, code.count('\n', 0, i) + 1, everything)
             head_start = i + 1
         i += 1
     for macro in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)((?:\\\n|.)*)', text, re.M):
@@ -182,23 +224,27 @@ def scan_source(path):
         if not re.search(r'^\s*#\s*undef\s+' + name + r'\b', text[macro.end():], re.M):
             body = ' '.join(macro.group(2).replace('\\\n', ' ').split())  # identical redefinition is legal
             results.append(('#', 'macro', name, body, text.count('\n', 0, macro.start()) + 1))
-    return results
+    return tuple(results)
 
 
-def record(results, scopes, head, has_body, line):
+def record(results, scopes, head, has_body, line, everything=False):
     head = ' '.join(head.split())
-    found = classify(head, has_body)
+    flat = [part for scope in scopes for part in scope]
+    directive = re.fullmatch(r'using namespace ((?:::)?\w+(?:\s*::\s*\w+)*)', head)
+    if directive and not has_body:
+        results.append(('::'.join(flat), 'using', directive.group(1).replace(' ', ''), None, line))
+        return
+    found = classify(head, has_body, everything)
     if not found:
         return
     kind, name, signature = found
-    flat = [part for scope in scopes for part in scope]
     anonymous = '(anonymous)' in flat
     # Internal or inline linkage: anonymous namespace, static/inline/constexpr, or
     # a namespace-scope const variable. Class and alias names clash in any scope.
     declarator = head.split('=')[0] if kind == 'variable' else head
     specifiers = r'\b(static|inline|constexpr|const)\b' if kind == 'variable' else r'^(template\s*<.*?>\s*)?(static|inline|constexpr)\b'
     private = anonymous or kind in ('type', 'alias') or re.search(specifiers, re.sub(r'\[\[.*?\]\]\s*', '', declarator)) is not None
-    if private:
+    if private or everything:
         results.append(('::'.join(flat), kind, name, signature, line))
 
 
@@ -212,11 +258,129 @@ def conflict(first, second):
     return True
 
 
-def collisions(batch_sources):
+def named(scope):
+    """Scope parts that matter for unqualified lookup: anonymous namespaces are transparent."""
+    return tuple(part for part in scope.split('::') if part and part != '(anonymous)')
+
+
+@functools.lru_cache(maxsize=None)
+def raw_text(path):
+    return Path(path).read_text(encoding='utf-8', errors='replace')
+
+
+@functools.lru_cache(maxsize=None)
+def quoted_includes(path, root):
+    found = []
+    for include in QUOTED_INCLUDE.findall(raw_text(path)):
+        for base in (Path(path).parent, root):
+            candidate = base / include if base else None
+            if candidate and candidate.is_file():
+                found.append(str(candidate.resolve()))
+                break
+    return tuple(found)
+
+
+@functools.lru_cache(maxsize=None)
+def visible_files(source, root):
+    """The source and every project file it includes with quotes, transitively."""
+    seen, pending = {source}, [source]
+    while pending:
+        for header in quoted_includes(pending.pop(), root):
+            if header not in seen:
+                seen.add(header)
+                pending.append(header)
+    return tuple(sorted(seen))
+
+
+def nominated_members(source, scope, nominated, root):
+    """Resolve `using namespace nominated;` at `scope`: (lookup scope, namespace, members)."""
+    here, wanted = named(scope), tuple(nominated.lstrip(':').split('::'))
+    pattern = re.compile(r'\bnamespace\b[^;{]*\b' + re.escape(wanted[-1]) + r'\b')
+    entries = [(path, entry) for path in visible_files(source, root) if pattern.search(raw_text(path))
+               for entry in scan_source(path, True) if entry[1] not in ('using', 'macro')]
+    candidates = [wanted] if nominated.startswith('::') else [here[:k] + wanted for k in range(len(here), -1, -1)]
+    for candidate in candidates:
+        members = [(path, line, kind, signature, name) for path, (inner, kind, name, signature, line) in entries
+                   if named(inner) == candidate]
+        if members:
+            common = 0
+            while common < min(len(here), len(candidate) - 1) and here[common] == candidate[common]:
+                common += 1
+            # Its names appear in the nearest namespace enclosing both the directive and the namespace.
+            return here[:common], candidate, members
+    return None
+
+
+def directive_collisions(batch_sources, root):
+    """Names a namespace-scope using-directive makes ambiguous with another source of the batch."""
+    directives = []
+    for source in batch_sources:
+        for scope, kind, nominated, _, line in scan_source(source):
+            resolved = nominated_members(source, scope, nominated, root) if kind == 'using' else None
+            if resolved:
+                directives.append((source, line, nominated) + resolved)
+    for index, (source, line, nominated, lookup, namespace, members) in enumerate(directives):
+        using = (source, line, f'using namespace {nominated}', None)
+        rivals = [(other, entry_line, kind, signature, name) for other in batch_sources if other != source
+                  for scope, kind, name, signature, entry_line in scan_source(other)
+                  if kind not in ('using', 'macro') and named(scope) == lookup]
+        for (other, other_line, other_nominated, other_lookup, other_namespace, other_members) in directives[index + 1:]:
+            if other != source and other_lookup == lookup and other_namespace != namespace:
+                rivals += [(path, entry_line, kind, signature, name) for path, entry_line, kind, signature, name in other_members]
+        clashes = defaultdict(dict)
+        for member in members:
+            for rival in rivals:
+                if member[4] == rival[4] and conflict(member[:4], rival[:4]):
+                    clashes[member[4]][member[:2]] = member[:4]
+                    clashes[member[4]][rival[:2]] = rival[:4]
+        for name, places in sorted(clashes.items()):
+            yield f'{"::".join(lookup) or "(global)"} via using namespace {"::".join(namespace)}', name, [using] + list(places.values())
+
+
+def generic_lambda_body(text, start):
+    """The body of a lambda whose parameter list starts at `start` and uses `auto`, or None."""
+    if not text.startswith('(', start):
+        return None
+    depth, end = 0, start
+    for end in range(start, len(text)):
+        depth += {'(': 1, ')': -1}.get(text[end], 0)
+        if depth == 0:
+            break
+    opening = text.find('{', end)
+    if not re.search(r'\bauto\b', text[start:end]) or opening < 0 or ';' in text[end:opening]:
+        return None
+    depth, close = 0, opening
+    for close in range(opening, len(text)):
+        depth += {'{': 1, '}': -1}.get(text[close], 0)
+        if depth == 0:
+            break
+    return text[opening:close]
+
+
+def lambda_capture_collisions(batch_sources):
+    """A generic lambda calling an explicit capture named like a namespace-scope function of the batch."""
+    functions = defaultdict(list)
+    for source in batch_sources:
+        for scope, kind, name, signature, line in scan_source(source):
+            if kind == 'function':
+                functions[name].append((source, line, kind, signature))
+    for source in batch_sources:
+        text = stripped_text(source)
+        for match in LAMBDA_CAPTURES.finditer(text):
+            body = generic_lambda_body(text, match.end() - 1)
+            for capture in split_top(match.group(1)) if body else ():
+                name = re.match(r'&?\s*([A-Za-z_]\w*)\s*$', capture)
+                if name and name.group(1) in functions and re.search(r'\b' + name.group(1) + r'\s*\(', body):
+                    line = text.count('\n', 0, match.start()) + 1
+                    yield 'generic lambda capture', name.group(1), [(source, line, 'capture', None)] + functions[name.group(1)]
+
+
+def collisions(batch_sources, root=None):
     seen = defaultdict(list)
     for source in batch_sources:
         for scope, kind, name, signature, line in scan_source(source):
-            seen[(scope, name, kind == 'macro')].append((source, line, kind, signature))
+            if kind != 'using':
+                seen[(scope, name, kind == 'macro')].append((source, line, kind, signature))
     for (scope, name, _), places in seen.items():
         clashing = {}
         for index, first in enumerate(places):
@@ -226,6 +390,8 @@ def collisions(batch_sources):
                     clashing[second[:2]] = second
         if clashing:
             yield scope, name, list(clashing.values())
+    yield from directive_collisions(batch_sources, root)
+    yield from lambda_capture_collisions(batch_sources)
 
 
 def main(argv=None):
@@ -241,7 +407,7 @@ def main(argv=None):
     for batch in batches:
         # Generated sources (such as Version.cpp) may not exist before a build.
         sources = [source for source in INCLUDE.findall(batch.read_text()) if Path(source).is_file()]
-        for scope, name, places in collisions(sources):
+        for scope, name, places in collisions(sources, root):
             found += 1
             print(f'{batch.relative_to(args.build_dir)}: {scope or "(global)"}::{name}')
             for source, line, kind, signature in places:

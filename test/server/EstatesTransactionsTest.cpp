@@ -8,9 +8,12 @@
 #include "../../lib/mapObjects/RecruitmentBasketAdmission.h"
 #include "../../lib/networkPacks/EstatesPacks.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
-using namespace estatesTest;
 class EstatesTransactionsTest : public RevisedFixture {};
 }
 
@@ -332,3 +335,4 @@ TEST_F(EstatesTransactionsTest, BasketAdmissionAccountsForEarlierRowsWithoutChan
 		EXPECT_EQ(unchanged[i].count, original[i].count);
 	}
 }
+} // namespace estatesTest

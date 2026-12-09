@@ -7,9 +7,12 @@
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../server/processors/TurnOrderProcessor.h"
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
-using namespace estatesTest;
 
 /// Estates policy 2: every owned hero may be a steward.
 class CoreStewardshipTest : public RevisedFixture
@@ -125,7 +128,6 @@ TEST_F(CoreStewardshipTest, OwnershipLossEndsTheAppointment)
 	EXPECT_EQ(newHorizonsEstates::stewardedTown(*first), nullptr);
 }
 
-
 TEST_F(LordOfTheCryptsTest, StewardClaviusAddsOneSkeletonPerLevelToHisNecropolisTown)
 {
 	ASSERT_NO_FATAL_FAILURE(startNecropolisGame());
@@ -233,7 +235,6 @@ TEST(RevisedSpecialtyRules, LordOfTheCryptsRowIsStrict)
 	EXPECT_FALSE(newHorizonsHeroes::lordOfTheCryptsRules(heroes).has_value());
 }
 
-
 namespace
 {
 class DistrictClaviusTest : public LordOfTheCryptsTest
@@ -292,3 +293,4 @@ TEST_F(DistrictClaviusTest, FreshDistrictGrowthAndGoldUseSavedClaimRatherThanDis
 	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), castleOrdinaryGrowth);
 	EXPECT_EQ(necropolis->getStewardGoldBeforeHandicap(), 0);
 }
+} // namespace estatesTest

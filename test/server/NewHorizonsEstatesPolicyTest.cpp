@@ -6,9 +6,12 @@
 #include "../../lib/rewardable/Reward.h"
 #include <limits>
 
+// The tests live in the fixture namespace instead of importing it with a using-directive,
+// which would make its PLAYER and creature() ambiguous in a shared Unity batch.
+namespace estatesTest
+{
 namespace
 {
-using namespace estatesTest;
 
 using NewHorizonsRevisedEstatesTest = estatesTest::RevisedFixture;
 }
@@ -183,3 +186,4 @@ TEST_F(NewHorizonsRevisedEstatesTest, AlchemistUsesNormalWeeklyProductionWithout
 	for(const auto resource : {EGameResID::MERCURY, EGameResID::SULFUR, EGameResID::CRYSTAL, EGameResID::GEMS})
 		EXPECT_EQ(owner->resources[resource], afterWeekly[resource]);
 }
+} // namespace estatesTest

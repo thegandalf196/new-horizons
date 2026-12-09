@@ -53,10 +53,10 @@
     },
     ".github/workflows/new-horizons-windows-tests.yml": {
       "functions": [],
-      "sha256": "e79ef2ac0f99b5181502b555bb238f2012373f5635d01a4481056871822b11ae",
-      "review": "CLAUDE-CISPEED-WINDOWS-TEST-CACHE-20261202",
+      "sha256": "339525851272cc2baa25ea2466a5b028806af3fa6c48f476963bda9a7f1aaa35",
+      "review": "CLAUDE-UNITY-NAME-SCAN-STEP-20261209",
       "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. The Windows test workflow gains artifact cache handoff, stable Debug dependency folders and test-build Unity; every step stays a short command block.",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans. The Windows test workflow gains one short step that runs the Unity private-name scan after the tests; every step stays a short command block.",
       "review_scope": "Exact source only. The first Windows test run provides build and runtime evidence.",
       "previous_review": "CLAUDE-CISPEED-WINDOWS-TEST-CACHE-20261202"
     },
