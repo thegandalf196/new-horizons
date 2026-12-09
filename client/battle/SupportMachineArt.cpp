@@ -8,7 +8,7 @@
 #include "render/IFont.h"
 
 #include "../../lib/CStack.h"
-#include "../../lib/Rect.h"
+#include "../../lib/battle/BattleHex.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/entities/artifact/CArtifact.h"
@@ -59,9 +59,14 @@ void drawMarkers(Canvas & canvas, const Rect & hexRect, const battle::Unit & uni
 	const auto text = markerText(unit);
 	if(text.empty())
 		return;
-	const Rect badge(hexRect.x + hexRect.w / 2 - 15, hexRect.y + hexRect.h - 9, 30, 15);
+	const Rect badge = battleCountLayout::markerBadge(hexRect.center());
 	canvas.drawColor(badge, ColorRGBA(32, 20, 12, 235));
 	canvas.drawBorder(badge, ColorRGBA(220, 184, 105, 255));
 	canvas.drawText(badge.center(), EFonts::FONT_TINY, Colors::WHITE, ETextAlignment::CENTER, text);
+}
+
+BattleHex amountTile(const CStack & stack, const BattleHex & location)
+{
+	return supportMachineMarkers::isMarkerMachine(stack) ? BattleHex(BattleHex::HEX_AFTER_ALL) : location;
 }
 }

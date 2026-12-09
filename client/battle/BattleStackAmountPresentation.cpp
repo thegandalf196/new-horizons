@@ -41,14 +41,14 @@ void BattleStacksController::showStackAmountBox(Canvas & canvas, const CStack * 
 
 	if (moveInside)
 	{
-		boxPosition = owner.fieldController->hexPositionLocal(stackPos).center() + Point(-15, 1);
+		boxPosition = owner.fieldController->hexPositionLocal(stackPos).center() + battleCountLayout::INSIDE_OFFSET;
 	}
 	else
 	{
 		if (turnedRight)
-			boxPosition = owner.fieldController->hexPositionLocal(frontPos).center() + Point (-22, 1);
+			boxPosition = owner.fieldController->hexPositionLocal(frontPos).center() + battleCountLayout::OUTSIDE_RIGHT_OFFSET;
 		else
-			boxPosition = owner.fieldController->hexPositionLocal(frontPos).center() + Point(-8, -14);
+			boxPosition = owner.fieldController->hexPositionLocal(frontPos).center() + battleCountLayout::OUTSIDE_LEFT_OFFSET;
 	}
 
 	Point textPosition = Point(amountBG->dimensions().x/2 + boxPosition.x, boxPosition.y + amountBG->dimensions().y/2);

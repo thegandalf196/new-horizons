@@ -97,6 +97,7 @@ set(test_SRCS
 		bonus/BonusDependencyTerrainTest.cpp
 		client/DirectionalMissileFramesTest.cpp
 		client/ShieldPresentationTest.cpp
+		client/BattleCountLayoutTest.cpp
 		client/ConsecratedArmsPrayerChoiceTest.cpp
 		client/CreatureDamagePresentationTest.cpp
 		client/LeadershipEfficiencyRowTest.cpp

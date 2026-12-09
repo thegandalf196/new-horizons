@@ -151,7 +151,7 @@ void BattleStacksController::collectRenderableObjects(BattleRenderer & renderer)
 
 		if (stackNeedsAmountBox(stack))
 		{
-			renderer.insert(EBattleFieldLayer::STACK_AMOUNTS, location, [this, stack]( BattleRenderer::RendererRef renderer ){
+			renderer.insert(EBattleFieldLayer::STACK_AMOUNTS, supportMachineArt::amountTile(*stack, location), [this, stack]( BattleRenderer::RendererRef renderer ){
 				showStackAmountBox(renderer, stack);
 			});
 		}
