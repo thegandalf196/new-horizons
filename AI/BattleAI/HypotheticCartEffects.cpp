@@ -22,5 +22,7 @@ std::optional<uint32_t> cartEffectsAI::applyPrimary(HypotheticBattle & battle,
 	const auto * source = battle.battleGetUnitByID(hit.source);
 	newHorizonsCartEffects::applyPoison(*target, hit,
 		source ? battle.battleGetOwner(source) : PlayerColor::CANNOT_DETERMINE);
+	// The Capacitor's shred is deterministic: later projected spells see the reduced protection.
+	newHorizonsCartEffects::applyCapacitor(*target, hit);
 	return std::nullopt;
 }

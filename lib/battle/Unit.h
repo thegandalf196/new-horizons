@@ -149,6 +149,8 @@ public:
 	virtual int32_t getFirstHPleft() const = 0;
 	/// Quartermaster Spare Parts: the next hit on this Cart or Tent removes no hit marker.
 	virtual bool hasSparePart() const { return false; }
+	/// Arcane Capacitor: Magical Damage Reduction removed from this unit, in basis points (0-10000).
+	virtual int32_t magicalProtectionShredBasisPoints() const { return 0; }
 	virtual std::optional<int64_t> maximumBodyDamageForCasualties(int32_t) const { return std::nullopt; }
 
 	/// returns total amount of killed in this unit

@@ -9,6 +9,8 @@ class CGHeroInstance;
 struct BattleAttackInfo;
 namespace battle { class Unit; class CUnitState; }
 
+/// Faction Ammo Cart effects. Every effect needs a standing Cart (not supportMachineMarkers::cartDestroyed)
+/// and uses the commanding hero's Cart Supply (cartScaling: Ordnance Supplies adds 20).
 namespace newHorizonsCartEffects
 {
 struct PrimaryHit
@@ -17,38 +19,54 @@ struct PrimaryHit
 	uint32_t target = 0;
 	int64_t hellforge = 0;
 	int64_t poison = 0;
+	/// Arcane Capacitor: Magical Damage Reduction this landed Mage shot removes from the target.
+	int capacitorShred = 0;
 };
 DLL_LINKAGE PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, int64_t actualBodyHP);
 DLL_LINKAGE int64_t hellforgeDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t raw);
 DLL_LINKAGE bool applyPoison(battle::CUnitState & target, const PrimaryHit & prepared, PlayerColor sourceOwner);
+/// Adds the hit's Capacitor shred to the target, capped at 100 percentage points. Returns whether it changed.
+DLL_LINKAGE bool applyCapacitor(battle::CUnitState & target, const PrimaryHit & prepared);
 
 DLL_LINKAGE const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battle::Unit * unit);
 /// The hero's Cart profile; a Cart that does not stand on the battlefield provides no faction benefit.
 DLL_LINKAGE Profile capture(const CGHeroInstance * hero, int round, bool standing);
-DLL_LINKAGE UnitPassives passives(const Profile & profile);
+/// Standing effects of a profile on one friendly creature stack (the Prism only reaches the four Elemental families).
+DLL_LINKAGE UnitPassives passives(const Profile & profile, const battle::Unit & unit);
 DLL_LINKAGE UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target);
-DLL_LINKAGE int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting);
 /// The Supply the Cart's faction effect uses (Ordnance Supplies adds 20; Siege for captures without Quartermaster).
 DLL_LINKAGE int cartScaling(const CGHeroInstance * hero);
 /// The equipped Cart's faction; NONE without a Cart or for the original Cart.
-/// Every faction benefit, forecast and preview reads this gate.
 DLL_LINKAGE FactionID activeFaction(const CGHeroInstance * hero);
-DLL_LINKAGE bool quiverAvailable(const State & state, int round);
-DLL_LINKAGE void consumeQuiver(State & state, int round);
 /// The hero's equipped Cart is of this faction (outside battle: previews and texts).
 DLL_LINKAGE bool equipped(const CGHeroInstance * hero, FactionID faction);
 /// In battle: the hero's Cart is of this faction and its battlefield unit was not destroyed.
 DLL_LINKAGE bool equipped(const CBattleInfoCallback & battle, const CGHeroInstance * hero, FactionID faction);
-DLL_LINKAGE int wagonBasisPoints(int siege);
-DLL_LINKAGE int quiverLuck(int siege);
-DLL_LINKAGE int capacitorLimit(int siege);
+
+/// Royal Supply Wagon: 1 + floor(S/60) Speed and Initiative.
+DLL_LINKAGE int wagonSpeed(int supply);
+/// Muster Drum: round + floor(round x S/100) Creature Attack from round 1; nothing before it.
+DLL_LINKAGE int drumAttack(int supply, int round);
+/// Elemental Prism: 25% + 0.50 percentage points per Supply of vulnerability bonus damage suppressed, at most 80%.
+DLL_LINKAGE int prismBasisPoints(int supply);
+/// Arcane Capacitor: 5 + 0.10 x S percentage points of Magical Damage Reduction per landed Mage shot.
+DLL_LINKAGE int capacitorShredBasisPoints(int supply);
+/// Soul Reliquary: floor(souls x (1 + S/60)) Spell Power, at most floor(battle-start Spell Power x (0.50 + S/120)).
+DLL_LINKAGE int reliquarySpellPower(int souls, int battleStartSpellPower, int supply);
+/// The hero's current Reliquary Spell Power in this battle: zero once the Reliquary is destroyed.
+DLL_LINKAGE int reliquarySpellPower(const CBattleInfoCallback & battle, const CGHeroInstance & hero);
+/// Battle start: the side's Cart state (the Reliquary's Spell Power snapshot).
+DLL_LINKAGE State battleStart(const CGHeroInstance * hero);
+/// A Mage or Arch Mage, whose landed shots the Capacitor turns into shred.
+DLL_LINKAGE bool capacitorShooter(const battle::Unit & unit);
+/// One of the four Elemental families or their upgrades, which the Prism protects.
+DLL_LINKAGE bool prismElemental(const battle::Unit & unit);
+/// Reduces the vulnerability share of damage: base is the damage without the vulnerability, amplified with it.
+DLL_LINKAGE int64_t suppressVulnerability(int64_t base, int64_t amplified, int suppressionBasisPoints);
+
 DLL_LINKAGE int hellforgeBasisPoints(int siege);
-DLL_LINKAGE int reliquaryBasisPoints(int siege);
 DLL_LINKAGE int obeliskBasisPoints(int siege);
-DLL_LINKAGE int drumInitiative(int siege);
 DLL_LINKAGE int venomBasisPoints(int siege);
-DLL_LINKAGE int prismBasisPoints(int siege);
 DLL_LINKAGE int64_t fraction(int64_t amount, int basisPoints);
 DLL_LINKAGE int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
-DLL_LINKAGE int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target);
 }

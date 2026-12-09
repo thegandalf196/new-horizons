@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../battle/NewHorizonsCartEffects.h"
 #include "SpellEffectPreview.h"
 #include "HeroSpellCastContext.h"
 #include "CSpell.h"
@@ -60,7 +61,8 @@ int initialSpellPower(const CGHeroInstance & hero, const CSpell & spell, const C
 {
 	const int power = std::max(0, hero.getEffectPower(&spell));
 	return power + (callback ? brimstoneSpellPowerBonus(hero, *callback)
-		+ metamagicDoubleCast::crescendoSpellPower(hero, *callback) : 0);
+		+ metamagicDoubleCast::crescendoSpellPower(hero, *callback)
+		+ newHorizonsCartEffects::reliquarySpellPower(*callback, hero) : 0);
 }
 
 

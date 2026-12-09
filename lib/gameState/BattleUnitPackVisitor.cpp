@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "GameStatePackVisitor.h"
 #include "CombatDestructionAftermath.h"
-#include "../battle/CartReliquary.h"
 #include "../battle/GraveDustBodyCleanup.h"
 #include "../battle/NewHorizonsElementalRebirth.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -17,9 +16,6 @@ void BattleStatePackVisitor::visitStacksInjured(StacksInjured & pack)
 	{
 		battleState.updateUnit(stack.newState.id, stack.newState.data, stack.newState.healthDelta);
 	}
-	const auto deaths = battleDestructionAftermath::cartDeathCandidates(pack.stacks);
-	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState); callback && !deferCartDestruction)
-		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, deaths);
 }
 
 void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
@@ -56,7 +52,6 @@ void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 		}
 		return;
 	}
-	const auto cartDeaths = battleDestructionAftermath::cartDeathCandidates(pack.changedStacks);
 	for(auto & elem : pack.changedStacks)
 	{
 		switch(elem.operation)
@@ -75,8 +70,6 @@ void BattleStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 				break;
 		}
 	}
-	if(const auto * callback = dynamic_cast<const CBattleInfoCallback *>(&battleState); callback && !deferCartDestruction)
-		newHorizonsCartEffects::resolveDestroyed(battleState, *callback, cartDeaths);
 }
 
 void BattleStatePackVisitor::visitBattleStalemateStateChanged(BattleStalemateStateChanged & pack)

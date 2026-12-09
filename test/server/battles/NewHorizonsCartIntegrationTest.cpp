@@ -1,14 +1,17 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+// Standing Cart effects (siege machine rework slice B1), at 0 and 60 Supply; the
+// private handoff's Faction-Cart-Mechanics notes give every expected value.
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
-#include "../../../server/ServerSpellCastEnvironment.h"
 #include "../../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
-#include "../../../lib/battle/CartReliquary.h"
+#include "../../../lib/battle/SupportMachineMarkers.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/ProjectedUnitEnvironmentState.h"
-#include "../../../lib/spells/CartSpellRefund.h"
+#include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/MagicalDamageReduction.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../server/battles/BattleCartEffects.h"
@@ -27,29 +30,30 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons content";
 	}
-	void prepare(const char * artifact, const char * creature = "core:archer", bool enemyReliquary = false)
+	/// The attacker's hero holds the Cart and \p creature; the defender has \p enemy (50).
+	void prepare(const char * artifact, const char * creature = "core:archer", bool expert = true,
+		const char * enemy = "core:pikeman", int attackerSpellPower = 0)
 	{
 		startGame();
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		// Cart benefits scale with Supply: Expert Quartermaster gives 60.
-		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		// Cart benefits scale with Supply: Expert Quartermaster gives 60, none gives 0.
+		if(expert)
+			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+		if(attackerSpellPower > 0)
+			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, attackerSpellPower, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), ArtifactPosition::MACH2);
 		attackerSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), 20));
-		if(enemyReliquary)
-		{
-			giveArtifact(defenderSideHero, ArtifactID(ArtifactID::decode("new-horizons:soulReliquary")), ArtifactPosition::MACH2);
-			defenderSideHero->clearSlots();
-			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName("core:boneDragon"), 10));
-			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(1), creatureByName("core:skeleton"), 20));
-		}
+		defenderSideHero->clearSlots();
+		ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName(enemy), 50));
 		startBattle();
 		for(const auto & unit : battle()->stacks)
 			if(unit->unitSide() == BattleSide::ATTACKER && unit->creatureId() == creatureByName(creature))
 				archer = unit.get();
 		ASSERT_NE(archer, nullptr);
-		ASSERT_EQ(newHorizonsCartEffects::cartScaling(attackerSideHero), 60);
+		ASSERT_EQ(newHorizonsCartEffects::cartScaling(attackerSideHero), expert ? 60 : 0);
+		ASSERT_TRUE(supportMachineMarkers::cartStanding(static_cast<const IBattleInfo &>(*battle()), BattleSide::ATTACKER));
 	}
 	void nextRound()
 	{
@@ -57,57 +61,153 @@ protected:
 		next.battleID = battle()->getBattleID();
 		gameState()->apply(next);
 	}
+	const CStack * enemyStack() const
+	{
+		for(const auto & unit : battle()->stacks)
+			if(unit->unitSide() == BattleSide::DEFENDER && unit->alive() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
+				return unit.get();
+		return nullptr;
+	}
+	/// Kills \p creatures of \p unit through the battle's unit update, as the server does.
+	void kill(const battle::Unit & unit, int creatures)
+	{
+		auto state = unit.acquireState();
+		int64_t lost = static_cast<int64_t>(unit.getMaxHealth()) * creatures;
+		state->damage(lost);
+		battle()->updateUnit(unit.unitId(), state->save(), -lost);
+	}
+	void destroyCart()
+	{
+		const auto * cart = supportMachineMarkers::cartUnit(*battle(), BattleSide::ATTACKER);
+		ASSERT_NE(cart, nullptr);
+		auto state = cart->acquireState();
+		const auto removed = supportMachineMarkers::destroy(*state);
+		battle()->updateUnit(cart->unitId(), state->save(), -removed);
+		ASSERT_FALSE(supportMachineMarkers::cartStanding(static_cast<const IBattleInfo &>(*battle()), BattleSide::ATTACKER));
+	}
 };
-TEST_F(CartIntegration, EquippedPrismAppliesFractionalSharedProtection)
+class CartIntegrationSupply : public CartIntegration, public ::testing::WithParamInterface<bool>
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalPrism"));
+};
+
+TEST_P(CartIntegrationSupply, WagonAddsSpeedAndInitiativeOnceUntilItIsDestroyed)
+{
+	const bool expert = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:royalSupplyWagon", "core:archer", expert, "core:archer"));
+	const int wagon = expert ? 2 : 1;
+	EXPECT_EQ(archer->cartPassives().speed, wagon);
+	const auto initiative = archer->getInitiative();
+	const auto movement = archer->getMovementRange(0);
+	const auto * enemy = enemyStack();
+	ASSERT_NE(enemy, nullptr);
+	EXPECT_EQ(initiative, enemy->getInitiative() + wagon); // the same archers, once
+	const auto queuePosition = [this](uint32_t id)
+	{
+		std::vector<battle::Units> order;
+		battle()->battleGetTurnOrder(order, 100, 1);
+		int index = 0;
+		for(const auto & turn : order)
+			for(const auto * unit : turn)
+			{
+				if(unit->unitId() == id) return index;
+				++index;
+			}
+		return -1;
+	};
+	EXPECT_LT(queuePosition(archer->unitId()), queuePosition(enemy->unitId()));
+	ASSERT_NO_FATAL_FAILURE(destroyCart());
+	EXPECT_EQ(archer->cartPassives().speed, 0);
+	EXPECT_EQ(archer->getInitiative(), initiative - wagon);
+	EXPECT_EQ(archer->getMovementRange(0), movement - wagon);
+	EXPECT_EQ(archer->getInitiative(), enemy->getInitiative()); // the queue reads the live value
+	for(const auto & unit : battle()->stacks)
+	{
+		if(unit->unitSide() == BattleSide::ATTACKER && unit->isAmmoCart())
+		{
+			EXPECT_FALSE(unit->alive());
+		}
+	}
+}
+TEST_P(CartIntegrationSupply, DrumAddsTheRoundsAttackUntilItIsDestroyed)
+{
+	const bool expert = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:musterDrum", "core:archer", expert));
+	while(battle()->getRound() < 1) nextRound();
+	EXPECT_EQ(archer->cartPassives().attack, 1);
+	while(battle()->getRound() < 5) nextRound();
+	const int drum = expert ? 8 : 5;
+	EXPECT_EQ(archer->cartPassives().attack, drum);
+	const auto attack = archer->getAttack(false);
+	EXPECT_EQ(archer->cartPassives().speed, 0);
+	ASSERT_NO_FATAL_FAILURE(destroyCart());
+	EXPECT_EQ(archer->getAttack(false), attack - drum);
+}
+TEST_P(CartIntegrationSupply, PrismSuppressesTheConfiguredFireballVulnerability)
+{
+	const bool expert = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:elementalPrism", "core:waterElemental", expert));
 	EXPECT_EQ(newHorizonsEquipment::manufacture(attackerSideHero, ArtifactPosition::MACH2), FactionID::CONFLUX);
-	EXPECT_EQ(archer->cartPassives().magicalReductionBasisPoints, 1600);
-	EXPECT_EQ(archer->cartPassives().initiative, 0);
+	EXPECT_EQ(archer->cartPassives().vulnerabilitySuppressionBasisPoints, expert ? 5500 : 2500);
+	const auto * fireball = SpellID(SpellID::FIREBALL).toSpell();
+	const auto adjust = [&]() { return fireball->adjustRawDamage(nullptr, archer, 100, 0, 0, 100, false, false, false); };
+	EXPECT_EQ(adjust(), expert ? 145 : 175);
 	const auto snapshot = battle::ProjectedUnitEnvironmentState::capture(*battle());
 	EXPECT_EQ(snapshot.inputs(BattleSide::ATTACKER).cart.faction, FactionID::CONFLUX);
-	EXPECT_EQ(snapshot.inputs(BattleSide::ATTACKER).cart.siege, 60);
+	ASSERT_NO_FATAL_FAILURE(destroyCart());
+	EXPECT_EQ(adjust(), 200);
 }
-TEST_F(CartIntegration, DrumAddsFlatInitiativeOnlyInRoundOne)
+TEST_P(CartIntegrationSupply, ReliquaryTurnsKillsIntoSpellPowerLostWithTheReliquary)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:musterDrum"));
-	while(battle()->getRound() < 1) nextRound();
-	EXPECT_EQ(archer->cartPassives().initiative, 2);
-	const auto opening = archer->getInitiative();
-	nextRound();
-	EXPECT_EQ(archer->cartPassives().initiative, 0);
-	EXPECT_EQ(archer->getInitiative(), opening - 2);
+	const bool expert = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton", expert, "core:pikeman", 140));
+	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquaryBaseSpellPower,
+		attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 140);
+	const auto * enemy = enemyStack();
+	ASSERT_NE(enemy, nullptr);
+	kill(*enemy, 10);
+	kill(*enemy, 20); // individual losses of a surviving stack count
+	ASSERT_TRUE(enemy->alive());
+	kill(*archer, 3); // own losses do not
+	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
+	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), expert ? 60 : 30);
+	ASSERT_NO_FATAL_FAILURE(destroyCart());
+	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), 0);
+	kill(*enemy, 5);
+	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
 }
-TEST_F(CartIntegration, QuiverHasOneSideAllowanceAndRefreshesNextRound)
+TEST_P(CartIntegrationSupply, CapacitorShredStacksAndOutlastsTheCapacitor)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:enchantedQuiver"));
-	while(battle()->getRound() < 1) nextRound();
-	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*battle(), archer, true), 2);
-	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*battle(), archer, false), 0);
-	BattleCartEffectStateChanged consumed;
-	consumed.battleID = battle()->getBattleID();
-	consumed.side = BattleSide::ATTACKER;
-	consumed.state.quiverRound = battle()->getRound();
-	gameState()->apply(consumed);
-	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*battle(), archer, true), 0);
-	nextRound();
-	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*battle(), archer, true), 2);
+	const bool expert = GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:arcaneCapacitor", "core:mage", expert));
+	const auto * enemy = enemyStack();
+	ASSERT_NE(enemy, nullptr);
+	const int shred = expert ? 1100 : 500;
+	BattleAttackInfo shot(archer, enemy, 0, true);
+	const auto hit = newHorizonsCartEffects::primaryHit(*battle(), shot, 10);
+	EXPECT_EQ(hit.capacitorShred, shred);
+	BattleAttackInfo melee(archer, enemy, 0, false);
+	EXPECT_EQ(newHorizonsCartEffects::primaryHit(*battle(), melee, 10).capacitorShred, 0);
+	EXPECT_EQ(newHorizonsCartEffects::primaryHit(*battle(), shot, 0).capacitorShred, 0); // a shot that removes nothing
+	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), hit);
+	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), hit);
+	EXPECT_EQ(battle()->battleGetUnitByID(hit.target)->magicalProtectionShredBasisPoints(), 2 * shred);
+	// 50% reduction: the shred restores its points of the raw damage, never past it.
+	EXPECT_EQ(spells::applyMagicalProtectionShred(*battle()->battleGetUnitByID(hit.target), 1000, 500), 500 + 2 * shred / 10);
+	EXPECT_EQ(spells::applyMagicalProtectionShred(*battle()->battleGetUnitByID(hit.target), 1000, 990), 1000);
+	EXPECT_EQ(spells::applyMagicalProtectionShred(*battle()->battleGetUnitByID(hit.target), 1000, 1200), 1200);
+	ASSERT_NO_FATAL_FAILURE(destroyCart());
+	EXPECT_EQ(battle()->battleGetUnitByID(hit.target)->magicalProtectionShredBasisPoints(), 2 * shred);
+	EXPECT_EQ(newHorizonsCartEffects::primaryHit(*battle(), shot, 10).capacitorShred, 0);
+	// The shred is unit state: it survives the unit's JSON round trip.
+	auto copy = battle()->battleGetUnitByID(hit.target)->acquireState();
+	auto restored = battle()->battleGetUnitByID(hit.target)->acquireState();
+	restored->capacitorShredBasisPoints = 0;
+	restored->load(copy->save());
+	EXPECT_EQ(restored->capacitorShredBasisPoints, 2 * shred);
 }
-TEST_F(CartIntegration, CapacitorRefundsHalfNetPaymentAndKeepsBufferProvenance)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:arcaneCapacitor"));
-	while(battle()->getRound() < 1) nextRound();
-	attackerSideHero->initializeSpellPoints(0, 10);
-	attackerSideHero->spendMana(gameHandler->spellEnv.get(), 4);
-	newHorizonsCartEffects::refundPaidSpell(*gameHandler->spellEnv, *battle(), *attackerSideHero,
-		BattleSide::ATTACKER, 4, 0, 10, 0, 10);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 0);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 8);
-	attackerSideHero->spendMana(gameHandler->spellEnv.get(), 2);
-	newHorizonsCartEffects::refundPaidSpell(*gameHandler->spellEnv, *battle(), *attackerSideHero,
-		BattleSide::ATTACKER, 2, 0, 8, 0, 8);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 6);
-}
+INSTANTIATE_TEST_SUITE_P(Supply, CartIntegrationSupply, ::testing::Values(false, true),
+	[](const auto & info) { return info.param ? std::string("Supply60") : std::string("Supply0"); });
 TEST_F(CartIntegration, ObeliskUsesOnlyPrimaryPhysicalShots)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:obeliskOfMalassa"));
@@ -120,36 +220,6 @@ TEST_F(CartIntegration, ObeliskUsesOnlyPrimaryPhysicalShots)
 	shot.secondaryAttack = false;
 	shot.physicalDamage = false;
 	EXPECT_EQ(newHorizonsCartEffects::rangedPenetration(*battle(), shot), 0);
-}
-TEST_F(CartIntegration, ReliquaryRestoresOnlyTemporaryCasualtiesAndCountsEachEnemyOnce)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton"));
-	auto patient = archer->acquireState();
-	int64_t ownLoss = archer->getMaxHealth() * 10;
-	patient->damage(ownLoss);
-	battle()->updateUnit(archer->unitId(), patient->save(), -ownLoss);
-	const auto survivorCount = archer->getCount();
-	const battle::Unit * enemy = nullptr;
-	for(const auto * unit : battle()->battleAliveUnits())
-		if(unit->unitSide() == BattleSide::DEFENDER && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
-		{
-			enemy = unit;
-			break;
-		}
-	ASSERT_NE(enemy, nullptr);
-	ASSERT_GT(enemy->getBattleStartMaximumAggregateHP(), 0);
-	const auto deadID = enemy->unitId();
-	auto dead = enemy->acquireState();
-	int64_t lethal = dead->getAvailableHealth();
-	dead->damage(lethal);
-	battle()->updateUnit(deadID, dead->save(), -lethal);
-	newHorizonsCartEffects::resolveDestroyed(*battle(), *battle(), {deadID});
-	EXPECT_TRUE(battle()->getCartEffectState(BattleSide::ATTACKER).harvestedUnits.contains(deadID));
-	EXPECT_GT(archer->getCount(), survivorCount);
-	EXPECT_GT(archer->getHealth().getResurrected(), 0);
-	const auto restored = archer->getAvailableHealth();
-	newHorizonsCartEffects::resolveDestroyed(*battle(), *battle(), {deadID});
-	EXPECT_EQ(archer->getAvailableHealth(), restored);
 }
 TEST_F(CartIntegration, CauldronPoisonIsTwoFlatTicksAndWeakerApplicationPreservesSchedule)
 {
@@ -175,54 +245,6 @@ TEST_F(CartIntegration, CauldronPoisonIsTwoFlatTicksAndWeakerApplicationPreserve
 	EXPECT_FALSE(poisoned->equipmentPoison);
 	newHorizonsCartEffects::applyPrimary(*gameHandler, *battle(), {archer->unitId(), id, 0, 7});
 	EXPECT_EQ(battle()->battleGetUnitByID(id)->acquireState()->physicalPoisonBaseDamage, 8);
-}
-
-TEST_F(CartIntegration, CompoundAttackDefersReliquaryUntilAllItsDeathsAreCommitted)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:arcaneCapacitor", "core:archer", true));
-	const battle::Unit * dyingDragon = nullptr;
-	const battle::Unit * survivingSkeletons = nullptr;
-	for(const auto * unit : battle()->battleAliveUnits())
-		if(unit->unitSide() == BattleSide::DEFENDER)
-		{
-			if(unit->creatureId() == creatureByName("core:boneDragon")) dyingDragon = unit;
-			if(unit->creatureId() == creatureByName("core:skeleton")) survivingSkeletons = unit;
-		}
-	ASSERT_NE(dyingDragon, nullptr);
-	ASSERT_NE(survivingSkeletons, nullptr);
-	const auto injure = [this](const battle::Unit & unit, int creatures)
-	{
-		auto state = unit.acquireState();
-		int64_t lost = static_cast<int64_t>(unit.getMaxHealth()) * creatures;
-		state->damage(lost);
-		battle()->updateUnit(unit.unitId(), state->save(), -lost);
-	};
-	injure(*dyingDragon, 9);
-	injure(*survivingSkeletons, 10);
-	const auto skeletonCount = survivingSkeletons->getCount();
-	auto reflectedAttacker = archer->acquireState();
-	int64_t reflected = reflectedAttacker->getAvailableHealth();
-	reflectedAttacker->damage(reflected);
-	BattleAttack packet;
-	packet.battleID = battle()->getBattleID();
-	packet.stackAttacking = archer->unitId();
-	packet.attackerChanges.battleID = packet.battleID;
-	UnitChanges attackerUpdate(archer->unitId(), UnitChanges::EOperation::UPDATE);
-	attackerUpdate.data = reflectedAttacker->save();
-	attackerUpdate.healthDelta = -reflected;
-	packet.attackerChanges.changedStacks.push_back(std::move(attackerUpdate));
-	BattleStackAttacked victim;
-	victim.attackerID = archer->unitId();
-	victim.stackAttacked = dyingDragon->unitId();
-	victim.damageAmount = dyingDragon->getAvailableHealth();
-	auto killedDragon = dyingDragon->acquireState();
-	CStack::prepareAttacked(victim, gameHandler->getRandomGenerator(), killedDragon, false, false);
-	packet.bsa.push_back(std::move(victim));
-	ASSERT_NO_THROW(gameState()->apply(packet));
-	EXPECT_FALSE(dyingDragon->alive());
-	EXPECT_GT(survivingSkeletons->getCount(), skeletonCount);
-	EXPECT_GT(survivingSkeletons->acquireState()->getHealth().getResurrected(), 0);
-	EXPECT_TRUE(battle()->getCartEffectState(BattleSide::DEFENDER).harvestedUnits.contains(archer->unitId()));
 }
 
 }

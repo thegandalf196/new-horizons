@@ -6,6 +6,7 @@
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
+#include "../../lib/battle/CUnitState.h"
 
 namespace
 {
@@ -70,16 +71,29 @@ TEST_F(EquipmentCartProjection, VenomCapturesTwoFlatTicksAndDoesNotAffectLiveSta
 	EXPECT_EQ(newHorizonsBulwark::physicalPoisonTickDamage(target.get()), 8);
 	EXPECT_FALSE(incoming->equipmentPoison);
 }
-TEST_F(EquipmentCartProjection, QuiverAllowanceIsSharedAndCopiedPerBranch)
+TEST_F(EquipmentCartProjection, CapacitorShredIsProjectedOnTheBranchOnly)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareCart("new-horizons:enchantedQuiver"));
-	auto actor = child->getForUpdate(braced->unitId());
+	ASSERT_NO_FATAL_FAILURE(prepareCart("new-horizons:arcaneCapacitor"));
+	auto * mage = addStack(BattleSide::ATTACKER, creatureByName("core:mage"), BattleHex(95), 10);
+	ASSERT_NE(mage, nullptr);
+	resetChild();
+	auto actor = child->getForUpdate(mage->unitId());
 	auto target = child->getForUpdate(incoming->unitId());
 	BattleAttackInfo attack(actor.get(), target.get(), 0, true);
-	ASSERT_EQ(newHorizonsCartEffects::shotLuck(*child, actor.get(), true), 2);
-	child->projectFortuneStrike(attack, {}, actor.get(), false, ProjectedLuckOutcome::UNKNOWN);
-	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*child, actor.get(), true), 0);
-	EXPECT_EQ(newHorizonsCartEffects::shotLuck(*live, braced, true), 2);
+	PhysicalStrikeProjection projection(child.get());
+	int64_t damage = 100;
+	projection.damage(*child, attack, *target, damage, battle::DamageProvenance::PHYSICAL_CREATURE);
+	projection.finish(actor->unitId());
+	EXPECT_EQ(child->battleGetUnitByID(incoming->unitId())->magicalProtectionShredBasisPoints(), 1100);
+	EXPECT_EQ(incoming->magicalProtectionShredBasisPoints(), 0);
+}
+TEST_F(EquipmentCartProjection, ReliquarySoulsAreProjectedOnTheBranchOnly)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareCart("new-horizons:soulReliquary"));
+	const auto perCreature = incoming->getMaxHealth();
+	strike(int64_t{perCreature} * 10);
+	EXPECT_EQ(child->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 10);
+	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 0);
 }
 TEST_F(EquipmentCartProjection, GroveHealsOnlySurvivingWoundsAndResumedWaitDoesNotTickAgain)
 {

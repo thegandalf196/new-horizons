@@ -6,24 +6,6 @@
 #include "../networkPacks/PacksForClientBattle.h"
 namespace battleDestructionAftermath
 {
-std::set<uint32_t> cartDeathCandidates(const std::vector<BattleStackAttacked> & updates)
-{
-	std::set<uint32_t> result;
-	for(const auto & hit : updates)
-		if(hit.killed() && !hit.willRebirth())
-			result.insert(hit.stackAttacked);
-	return result;
-}
-
-std::set<uint32_t> cartDeathCandidates(const std::vector<UnitChanges> & updates)
-{
-	std::set<uint32_t> result;
-	for(const auto & change : updates)
-		if(change.operation == BattleChanges::EOperation::UPDATE && change.healthDelta < 0)
-			result.insert(change.id);
-	return result;
-}
-
 std::set<uint32_t> bloodrageDeathCandidates(BattleInfo & battle, const std::vector<BattleStackAttacked> & updates)
 {
 	std::set<uint32_t> result;

@@ -28,7 +28,8 @@ int CUnitState::getAttack(bool ranged) const
 {
 	const int ordinary = bonusCache.getBonusValue(ranged
 		? UnitBonusValuesProxy::ATTACK_RANGED : UnitBonusValuesProxy::ATTACK_MELEE);
-	return nativeDamage::ordinaryStatWithWarfare(ordinary, warfareStatBonus());
+	// Muster Drum: Creature Attack for the current round, a live query like Warfare.
+	return nativeDamage::ordinaryStatWithWarfare(ordinary, warfareStatBonus() + cartPassives().attack);
 }
 
 int CUnitState::getDefense(bool ranged) const

@@ -367,7 +367,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_ELEMENTAL_NEXUS = 1195, // Conflux Elemental Nexus mode per town and its change packets
 	NEW_HORIZONS_SUPPORT_MACHINE_MARKERS = 1196, // Cart and Tent hit markers, revised Quartermaster perks, Stores retired
 	NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS = 1197, // captured Estates policy 3 (governor-only stewards), Grave Profiteer and Town Development specializations
-	CURRENT = NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS,
+	NEW_HORIZONS_STANDING_CART_EFFECTS = 1198, // standing Cart effects: Reliquary souls, Capacitor shred; old Cart receipts dropped
+	CURRENT = NEW_HORIZONS_STANDING_CART_EFFECTS,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -392,6 +393,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS > ESer
 	"Support machine hit markers must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS > ESerializationVersion::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS,
 	"Governor-only stewards must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_STANDING_CART_EFFECTS > ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS,
+	"Standing Cart effects follow the governor-only steward format");
 
 static_assert(ESerializationVersion::NEW_HORIZONS_CART_STORES > ESerializationVersion::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT,
 	"Ammo Cart Stores must remain append-only");

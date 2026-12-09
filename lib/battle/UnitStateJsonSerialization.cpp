@@ -55,6 +55,9 @@ void CUnitState::serializeJsonActivationState(JsonSerializeFormat & handler)
 	handler.serializeBool("cleaveUsedThisActivation", cleaveUsedThisActivation);
 	handler.serializeInt("rangedFollowUpDamagePercent", rangedFollowUpDamagePercent, 0);
 	handler.serializeBool("sparePartReady", sparePartReady);
+	handler.serializeInt("capacitorShredBasisPoints", capacitorShredBasisPoints, 0);
+	if(capacitorShredBasisPoints < 0 || capacitorShredBasisPoints > 10000)
+		throw std::runtime_error("Invalid Arcane Capacitor shred");
 	if(rangedFollowUpDamagePercent < 0 || rangedFollowUpDamagePercent > 100)
 		throw std::runtime_error("Invalid saved ranged follow-up state");
 	handler.serializeInt("archeryCounterfireRound", archeryCounterfireRound, -1);

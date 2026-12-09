@@ -2,7 +2,15 @@
 
 ## Current save boundary
 
-The current writer uses format **1197**,
+The current writer uses format **1198**,
+`NEW_HORIZONS_STANDING_CART_EFFECTS`. It adds no saved field. The battle side's
+Cart state (in `BattleStart`) carries the Soul Reliquary's souls and battle-start
+Spell Power instead of the retired Quiver and Capacitor round receipts and the
+Reliquary's restored-victim set; an older `BattleStart` is read with those
+receipts discarded and an empty Reliquary. The Arcane Capacitor's shred travels
+in the unit-state JSON with a default of 0.
+
+Format **1197**,
 `NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS`. It adds no wire field: it protects
 captured rule changes of 2026-12-07. Estates policy 3 (`estatesPolicyVersion`
 in the perk rules) marks the Town Development package: stewards exist only as

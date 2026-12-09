@@ -222,5 +222,5 @@ newHorizonsCartEffects::UnitPassives battle::UnitEnvironmentQueries::unitCartPas
 		|| unit->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
 		|| unit->isClone() || unit->getPhantomInitialIntegrity() > 0)
 		return {};
-	return newHorizonsCartEffects::passives(context.cartProfile(side));
+	return newHorizonsCartEffects::passives(context.cartProfile(side), *unit);
 }

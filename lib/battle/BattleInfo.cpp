@@ -22,6 +22,7 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "NewHorizonsCartEffects.h"
 #include "../mapObjects/GovernorProjects.h"
 #include "BattleEntryEffects.h"
 #include "NewHorizonsSerpentsEmbrace.h"
@@ -633,7 +634,6 @@ void BattleInfo::localInit()
 	crisisCommand.validate(*this);
 }
 
-
 //RNG that works like H3 one
 struct RandGen
 {
@@ -767,6 +767,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 				"new-horizons:discipline", "new-horizons:discipline.unbreakable");
 			currentBattle->sides[i].rapidResponse.enabled = heroes[i]->hasActivePerk(
 				"new-horizons:battlecraft", std::string(newHorizonsRapidResponse::PERK_KEY));
+			currentBattle->sides[i].cartEffects = newHorizonsCartEffects::battleStart(heroes[i]);
 			auto & fortune = currentBattle->sides[i].sylvanLuck;
 			fortune.secondChance = heroes[i]->hasActivePerk("new-horizons:luck", "new-horizons:luck.secondChance");
 			fortune.gambler = false;
@@ -805,7 +806,6 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 		currentBattle->si.canonicalStructuralHP = canonicalSiege;
 
 		currentBattle->si.gateState = EGateState::CLOSED;
-
 		currentBattle->si.wallState[EWallPart::GATE] = EWallState::INTACT;
 
 		for(const auto wall : {EWallPart::BOTTOM_WALL, EWallPart::BELOW_GATE, EWallPart::OVER_GATE, EWallPart::UPPER_WALL})
@@ -1220,7 +1220,6 @@ battle::Units BattleInfo::getUnitsIf(const battle::UnitFilter & predicate) const
 			ret.push_back(stack.get());
 	return ret;
 }
-
 
 BattleField BattleInfo::getBattlefieldType() const
 {

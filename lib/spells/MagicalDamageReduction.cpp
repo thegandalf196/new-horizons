@@ -268,9 +268,6 @@ std::vector<int> collectMagicalDamageReductionSources(const CSpell & spell, cons
 	const int intrinsicReduction = affectedCreature->intrinsicMagicalDamageReductionPercent();
 	if(intrinsicReduction > 0)
 		sources.push_back(std::clamp(intrinsicReduction, 0, 100) * 100);
-	const int equipment = affectedCreature->cartPassives().magicalReductionBasisPoints;
-	if(equipment > 0)
-		sources.push_back(equipment);
 	return sources;
 }
 std::vector<int> targetMdrPenetrations(const battle::Unit & target)
@@ -352,15 +349,14 @@ std::optional<int> battleProtection(const CBattleInfoCallback & battle, const ba
 	// Same sources and order as ordinary magical attacks. Arbitrary ANY-school
 	// bonuses cannot be promoted to that channel by an informational query.
 	auto sources = commandArmyBonuses::magicalReductionBasisPoints(target);
-	if(const auto equipment = target.cartPassives().magicalReductionBasisPoints; equipment > 0)
-		sources.push_back(equipment);
 	appendCommonProtection(sources, target.intrinsicMagicalDamageReductionPercent(),
 		newHorizonsMagicalAbilityDamage::spellwardReductionBasisPoints(battle.battleGetOwnerHero(&target))
 			+ newHorizonsWarcast::wardedRanksBasisPoints(battle, &target));
 	if(includeSpellOnly)
 		appendSpellOnlyProtection(sources, *target.getBonusBearer());
-	const auto remaining = calculateMagicalDamageReductionBasisPoints(PROTECTION_DISPLAY_PRECISION,
-		sources, targetMdrPenetrations(target)).damageWithPenetration;
+	const auto remaining = applyMagicalProtectionShred(target, PROTECTION_DISPLAY_PRECISION,
+		calculateMagicalDamageReductionBasisPoints(PROTECTION_DISPLAY_PRECISION,
+		sources, targetMdrPenetrations(target)).damageWithPenetration);
 	return protectionBasisPoints(newHorizonsCommand::mitigateIncomingDamage(battle, &target, remaining));
 }
 }
@@ -387,6 +383,15 @@ std::optional<int> spellMagicalProtectionBasisPoints(const CBattleInfoCallback &
 	const battle::Unit & target)
 {
 	return battleProtection(battle, target, true);
+}
+
+int64_t applyMagicalProtectionShred(const battle::Unit & target, int64_t raw, int64_t mitigated)
+{
+	const int64_t shred = std::clamp<int64_t>(target.magicalProtectionShredBasisPoints(), 0, 10000);
+	if(shred == 0 || raw <= 0 || mitigated >= raw)
+		return mitigated;
+	const int64_t restored = raw / 10000 * shred + raw % 10000 * shred / 10000;
+	return mitigated >= raw - restored ? raw : mitigated + restored;
 }
 
 int64_t applyTargetMdrPenetration(const battle::Unit & target, int64_t raw, int64_t mitigated)
@@ -460,7 +465,8 @@ int64_t applyLegacyMagicalDamageReduction(const CSpell & spell, const battle::Un
 			ret = spells::calculateMagicalDamageReduction(ret, std::vector<int>{intrinsicReduction},
 				ignoreSpellDamageReductionPercent).damageWithPenetration;
 	}
-	return spell.isMagical() ? applyTargetMdrPenetration(*affectedCreature, raw, ret) : ret;
+	return spell.isMagical() ? applyMagicalProtectionShred(*affectedCreature, raw,
+		applyTargetMdrPenetration(*affectedCreature, raw, ret)) : ret;
 }
 
 }

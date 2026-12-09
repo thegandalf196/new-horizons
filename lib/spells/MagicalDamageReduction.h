@@ -98,6 +98,9 @@ DLL_LINKAGE std::vector<int> collectMagicalDamageReductionSources(const CSpell &
 /// Generic target-side relative penetration. No source/hero identity dispatch.
 DLL_LINKAGE std::vector<int> targetMdrPenetrations(const battle::Unit & target);
 DLL_LINKAGE int64_t applyTargetMdrPenetration(const battle::Unit & target, int64_t raw, int64_t mitigated);
+/// Arcane Capacitor: lowers the reduction the target actually received by its shred, in
+/// percentage points of the raw damage, down to no reduction. Never adds vulnerability.
+DLL_LINKAGE int64_t applyMagicalProtectionShred(const battle::Unit & target, int64_t raw, int64_t mitigated);
 DLL_LINKAGE int64_t applyLegacyMagicalDamageReduction(const CSpell & spell, const battle::Unit * target,
 	const IBonusBearer * bearer, int64_t raw, int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints);
 

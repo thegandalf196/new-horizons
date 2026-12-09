@@ -132,11 +132,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 				{
 					if(info.attacker->isBallista())
 					{
-						const auto base = hero->getCapturedSiegeOutput(0, "ballistaDamage");
 						payload.machineBaseDamage = siege->ballistaDamage;
-						if(newHorizonsCartEffects::equipped(*this, hero, FactionID::CASTLE))
-							payload.machineEquipmentDamage = std::max(0, base)
-								* (newHorizonsCartEffects::wagonBasisPoints(newHorizonsCartEffects::cartScaling(hero)) / 10000.0);
 					}
 					else if(info.attacker->isTurret())
 					{

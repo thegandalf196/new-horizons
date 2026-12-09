@@ -24,10 +24,10 @@ std::optional<PhysicalStrikeProjection::Destruction> configuredCasualty(
 	if(!unit.alive()) return std::nullopt;
 	const auto solidarity = newHorizonsReactiveDefense::solidarityConfiguredPercent(battle, unit.unitSide()) > 0
 		? newHorizonsReactiveDefense::captureDestruction(unit) : std::nullopt;
-	const bool reliquary = newHorizonsCartEffects::equipped(battle.getSideHero(BattleSide::ATTACKER), FactionID::NECROPOLIS)
-		|| newHorizonsCartEffects::equipped(battle.getSideHero(BattleSide::DEFENDER), FactionID::NECROPOLIS);
+	// Soul Reliquary: the opposing standing Reliquary harvests one soul per creature this unit loses.
+	const bool reliquary = newHorizonsCartEffects::reliquaryHarvests(battle, unit);
 	if(!solidarity && !reliquary) return std::nullopt;
-	return PhysicalStrikeProjection::Destruction{unit.unitId(), solidarity};
+	return PhysicalStrikeProjection::Destruction{unit.unitId(), solidarity, reliquary ? unit.getCount() : -1};
 }
 }
 bool PhysicalStrikeProjection::needsPostAttackState(const CBattleInfoCallback & battle, const battle::Unit & unit, bool shooting)
@@ -50,11 +50,13 @@ std::vector<PhysicalStrikeProjection::Destruction> PhysicalStrikeProjection::cap
 	std::vector<Destruction> result;
 	for(const auto & hit : hits)
 	{
-		if((!hit.killed() && !hit.cloneKilled()) || hit.willRebirth())
-			continue;
+		const bool death = (hit.killed() || hit.cloneKilled()) && !hit.willRebirth();
 		const auto * unit = battle.battleGetUnitByID(hit.stackAttacked);
-		if(!unit || !unit->alive()) continue;
-		if(const auto candidate = configuredCasualty(battle, *unit)) result.push_back(*candidate);
+		if(!unit || !unit->alive() || (!death && hit.damageAmount <= 0)) continue;
+		auto candidate = configuredCasualty(battle, *unit);
+		if(candidate && !death)
+			candidate->solidarity.reset(); // Partial losses only harvest souls.
+		if(candidate && (death || candidate->countBefore >= 0)) result.push_back(*candidate);
 	}
 	return result;
 }
@@ -76,20 +78,21 @@ void PhysicalStrikeProjection::completeDamagePacket(HypotheticBattle & battle,
 	std::span<const Destruction> candidates)
 {
 	std::vector<newHorizonsReactiveDefense::Destruction> destroyed;
-	std::set<uint32_t> deadIds;
 	for(const auto & candidate : candidates)
-		if(const auto * unit = battle.battleGetUnitByID(candidate.unit); unit && !unit->alive())
-		{
-			if(candidate.solidarity) destroyed.push_back(*candidate.solidarity);
-			deadIds.insert(candidate.unit);
-		}
+	{
+		const auto * unit = battle.battleGetUnitByID(candidate.unit);
+		if(!unit) continue;
+		if(candidate.countBefore >= 0)
+			newHorizonsCartEffects::harvestSouls(battle, battle, *unit, candidate.countBefore);
+		if(!unit->alive() && candidate.solidarity)
+			destroyed.push_back(*candidate.solidarity);
+	}
 	for(const auto & plan : newHorizonsReactiveDefense::solidarityAftermath(battle, destroyed))
 	{
 		auto recipient = battle.getForUpdate(plan.target);
 		recipient->removeUnitBonus(plan.remove);
 		recipient->addUnitBonus(plan.add);
 	}
-	newHorizonsCartEffects::resolveDestroyed(battle, battle, deadIds);
 }
 int64_t PhysicalStrikeProjection::applyExpectedReactionDamage(HypotheticBattle & battle,
 	const BattleAttackInfo & attack, battle::CUnitState & target)
@@ -209,10 +212,10 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 		const auto prepared = newHorizonsCartEffects::primaryHit(*branch, hit,
 			battle::bodyHealthLoss(amount, temporaryBefore));
 		if(prepared.poison > 0) poisonSpent.insert(prepared.source);
-		if(prepared.hellforge > 0 || prepared.poison > 0)
+		if(prepared.hellforge > 0 || prepared.poison > 0 || prepared.capacitorShred > 0)
 			cartHits.push_back(prepared);
 	}
-	if(casualty && !target.alive() && attack.attacker)
+	if(casualty && attack.attacker && (!target.alive() || target.getCount() < casualty->countBefore))
 		deaths.push_back({attack.attacker->unitId(), *casualty});
 }
 

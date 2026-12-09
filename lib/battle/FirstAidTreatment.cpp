@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "FirstAidTreatment.h"
 #include "NewHorizonsSupportEquipment.h"
-#include "NewHorizonsCartEffects.h"
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "Unit.h"
@@ -83,7 +82,7 @@ TentCleansePlan tentIntrinsicCleanse(const CBattleInfoCallback & battle,
 	return result;
 }
 
-int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent, bool royalSupply, bool halfLiving, int specialtyPercent)
+int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent, bool halfLiving, int specialtyPercent)
 {
 	if(faction.getNum() < 0 || faction.getNum() >= 9 || siege < 0 || outputPercent < 0 || outputPercent > 100
 		|| specialtyPercent < 0 || specialtyPercent > 1250)
@@ -91,11 +90,8 @@ int64_t tentRawTreatment(FactionID faction, int siege, int outputPercent, bool r
 	constexpr std::array<int, 9> bases{40, 35, 32, 28, 30, 30, 42, 38, 34};
 	constexpr std::array<int, 9> slopesTenths{20, 21, 20, 18, 20, 20, 17, 20, 21};
 	const int base = bases.at(faction.getNum());
-	// Keep direct specialty and Wagon on separate branches until the final floor.
-	int64_t numerator = (int64_t{base} * 10 + int64_t{slopesTenths.at(faction.getNum())} * siege)
+	const int64_t numerator = (int64_t{base} * 10 + int64_t{slopesTenths.at(faction.getNum())} * siege)
 		* 10 * (100 + specialtyPercent);
-	if(royalSupply)
-		numerator += int64_t{base} * (1500LL + 25LL * siege);
 	const int64_t denominator = 10000LL * (halfLiving ? 2 : 1) * 100;
 	return numerator * outputPercent / denominator;
 }
@@ -118,19 +114,17 @@ int tentDirectTreatmentPercent(const CGHeroInstance * hero, FactionID faction, b
 	return percent;
 }
 std::optional<int64_t> typedTentOutput(const CGHeroInstance * hero,
-	int outputPercent, bool creatureTreatment, const battle::Unit * target, const CBattleInfoCallback * battle)
+	int outputPercent, bool creatureTreatment, const battle::Unit * target, const CBattleInfoCallback *)
 {
 	const auto faction = manufacture(hero, ArtifactPosition::MACH3);
 	if(faction == FactionID::NONE)
 		return std::nullopt;
 	const int siege = tentScaling(hero);
-	const bool supply = creatureTreatment && (battle ? newHorizonsCartEffects::equipped(*battle, hero, FactionID::CASTLE)
-		: newHorizonsCartEffects::equipped(hero, FactionID::CASTLE));
 	const bool half = creatureTreatment && target && faction == FactionID::NECROPOLIS
 		&& !target->hasBonusOfType(BonusType::UNDEAD);
 	const int specialty = creatureTreatment
 		? tentDirectTreatmentPercent(hero, faction, target && target->getSurvivingMissingHealth() > 0) : 0;
-	return tentRawTreatment(faction, siege, outputPercent, supply, half, specialty);
+	return tentRawTreatment(faction, siege, outputPercent, half, specialty);
 }
 bool eligibleTentPatient(const CBattleInfoCallback & battle,
 	const battle::Unit * healer, const battle::Unit * patient)

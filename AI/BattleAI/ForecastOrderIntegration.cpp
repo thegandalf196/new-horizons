@@ -47,7 +47,9 @@ void NativeAdapter::refreshOrderDerived(HypotheticBattle & prospective, State & 
 		const Counter shots{unit->shots.available(), unit->shots.total(), unit->shots.isLimited()};
 		const bool shotsChanged = next.activation.shots.available != shots.available
 			|| next.activation.shots.total != shots.total || next.activation.shots.limited != shots.limited;
-		const bool statsChanged = next.warfareStat != warfare;
+		// Cart death or a new round can change the Muster Drum's Attack like Warfare does.
+		const bool statsChanged = next.warfareStat != warfare
+			|| (next.numeric[0] && next.numeric[0]->cartAttack != unit->cartPassives().attack);
 		const bool counterChanged = next.activation.retaliation.total != retaliation.total
 			|| next.activation.retaliation.available != retaliation.available
 			|| next.activation.retaliation.limited != retaliation.limited;

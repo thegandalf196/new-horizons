@@ -76,13 +76,12 @@ public:
 	/// Cleave may create at most one automatic follow-up strike in a genuine
 	/// creature activation. Hero actions and same-activation continuations keep it.
 	bool cleaveUsedThisActivation;
-	/// A ranged follow-up damage multiplier, persisted until used or declined.
-	/// Zero means no pending shot; values from 1 to 100 are valid percentages.
+	/// A ranged follow-up damage multiplier, kept until used or declined: 0 (none) or a 1-100 percentage.
 	int32_t rangedFollowUpDamagePercent = 0;
 	/// Quartermaster Spare Parts: this Cart's or Tent's first hit of the battle removes no hit marker.
 	bool sparePartReady = false;
-	/// Positive Luck earned by this actor's own still-open attack sequence.
-	/// Master Gunner holds it across the separately selected second shot.
+	int32_t capacitorShredBasisPoints = 0; ///< Arcane Capacitor: MDR basis points removed by Mage shots, for the whole combat.
+	/// Positive Luck earned by this actor's own still-open attack sequence (Master Gunner keeps it for the second shot).
 	bool luckyOwnAttackSequence = false;
 	/// Round in which this stack last used Archery's once-per-round Counterfire.
 	int32_t archeryCounterfireRound = -1;
@@ -273,6 +272,7 @@ public:
 	int32_t getCurrentOriginalCreatureCount() const override;
 	int32_t getFirstHPleft() const override;
 	bool hasSparePart() const override { return sparePartReady; }
+	int32_t magicalProtectionShredBasisPoints() const override { return capacitorShredBasisPoints; }
 	std::optional<int64_t> maximumBodyDamageForCasualties(int32_t casualties) const override;
 	int32_t getUnusableRemains() const override;
 	int32_t getPersonalBloodrageIncrement() const override { return personalBloodrageIncrement; }

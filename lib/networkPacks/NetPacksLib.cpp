@@ -1392,14 +1392,12 @@ void BattleCartEffectStateChanged::validateAgainst(const IBattleInfo & battle) c
 		throw std::runtime_error("Invalid supply equipment side update");
 	state.validate();
 	const auto & old = battle.getCartEffectState(side);
-	if(state.quiverRound < old.quiverRound || state.capacitorRound < old.capacitorRound
-		|| state.quiverRound > battle.getRound() || state.capacitorRound > battle.getRound()
+	// Soul Reliquary state changes only through unit updates, never through this packet.
+	if(state.reliquarySouls != old.reliquarySouls || state.reliquaryBaseSpellPower != old.reliquaryBaseSpellPower
 		|| state.supplyLineQuiverRound < old.supplyLineQuiverRound || state.supplyLineCapacitorRound < old.supplyLineCapacitorRound
 		|| state.ballistaHitRound < old.ballistaHitRound || state.volleyRound < old.volleyRound
 		|| state.supplyLineQuiverRound > battle.getRound() || state.supplyLineCapacitorRound > battle.getRound()
 		|| state.ballistaHitRound > battle.getRound() || state.conduitRound > battle.getRound()
-		|| state.volleyRound > battle.getRound()
-		|| !std::includes(state.harvestedUnits.begin(), state.harvestedUnits.end(),
-			old.harvestedUnits.begin(), old.harvestedUnits.end()))
+		|| state.volleyRound > battle.getRound())
 		throw std::runtime_error("Supply equipment receipts cannot move backwards");
 }

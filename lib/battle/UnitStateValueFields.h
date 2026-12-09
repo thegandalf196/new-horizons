@@ -45,6 +45,7 @@ private:
 			unit.cleaveUsedThisActivation,
 			unit.rangedFollowUpDamagePercent,
 			unit.sparePartReady,
+			unit.capacitorShredBasisPoints,
 			unit.luckyOwnAttackSequence,
 			unit.archeryCounterfireRound,
 			unit.aerialRetaliationRound,

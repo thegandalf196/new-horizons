@@ -51,7 +51,10 @@ void applyPrimary(CGameHandler & game, const CBattleInfoCallback & battle, const
 	if(!target) return;
 	auto state = target->acquireState();
 	const auto * source = battle.battleGetUnitByID(prepared.source);
-	if(!applyPoison(*state, prepared, source ? battle.battleGetOwner(source) : PlayerColor::CANNOT_DETERMINE))
+	// One update carries both lasting results: Venom's Poison and the Capacitor's shred.
+	const bool poisoned = applyPoison(*state, prepared, source ? battle.battleGetOwner(source) : PlayerColor::CANNOT_DETERMINE);
+	const bool shredded = applyCapacitor(*state, prepared);
+	if(!poisoned && !shredded)
 		return;
 	BattleUnitsChanged changed;
 	changed.battleID = battle.getBattle()->getBattleID();

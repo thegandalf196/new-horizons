@@ -9,7 +9,6 @@
  */
 #include "StdInc.h"
 #include "../ScopeGuard.h"
-#include "../battle/CartReliquary.h"
 #include "AcceptedHeroSpellHistory.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
@@ -2247,11 +2246,7 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 	if(pack.luckSerendipityState)
 		battle->setLuckSerendipityState(pack.luckSerendipitySide, *pack.luckSerendipityState);
 
-	{
-		const bool previous = std::exchange(deferCartDestruction, true);
-		const auto restore = vstd::makeScopeGuard([this, previous]() { deferCartDestruction = previous; });
-		pack.attackerChanges.visit(*this);
-	}
+	pack.attackerChanges.visit(*this);
 
 	for(BattleStackAttacked & stack : pack.bsa)
 	{
@@ -2272,10 +2267,6 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 			battle->consumeArmorerLastStand(side);
 	if(pack.relentlessAssaultState)
 		battle->setRelentlessAssaultState(pack.relentlessAssaultSide, *pack.relentlessAssaultState);
-	auto cartDeaths = battleDestructionAftermath::cartDeathCandidates(pack.attackerChanges.changedStacks);
-	const auto directDeaths = battleDestructionAftermath::cartDeathCandidates(pack.bsa);
-	cartDeaths.insert(directDeaths.begin(), directDeaths.end());
-	newHorizonsCartEffects::resolveDestroyed(*battle, *battle, cartDeaths);
 	recordBloodrageDeaths(*battle, bloodrageCandidates);
 	newHorizonsStrongholdCombat::recordSpoilsOfRage(*battle, strongholdCasualties);
 	newHorizonsStrongholdCombat::applyVendettaCasualties(*battle, strongholdCasualties);
@@ -2974,7 +2965,7 @@ void GameStatePackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 			&& !unit->acquireState()->summoned && !unit->isClone())
 			removed.insert(change.id);
 	}
-	BattleStatePackVisitor battleVisitor(*battle, deferCartDestruction);
+	BattleStatePackVisitor battleVisitor(*battle);
 	pack.visitTyped(battleVisitor);
 	recordBloodrageDeaths(*battle, removed);
 	recordCrisisDeaths(*battle, crisisCandidates);

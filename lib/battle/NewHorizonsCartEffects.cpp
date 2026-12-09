@@ -6,8 +6,10 @@
 #include "CBattleInfoCallback.h"
 #include "BattleAttackInfo.h"
 #include "Unit.h"
+#include "UnitCreatureResolver.h"
 #include "IBattleState.h"
 #include "SupportMachineMarkers.h"
+#include "../CCreatureHandler.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include <algorithm>
@@ -21,12 +23,27 @@ int linear(int base, int perSiege, int value, int cap)
 {
 	return static_cast<int>(std::clamp<int64_t>(int64_t{base} + int64_t{perSiege} * std::max(0, value), 0, cap));
 }
+int saturate(int64_t value)
+{
+	return static_cast<int>(std::clamp<int64_t>(value, 0, std::numeric_limits<int>::max()));
+}
 bool creature(const battle::Unit * unit)
 {
 	return unit && unit->unitType() && !unit->isTurret()
 		&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
 		&& !unit->isClone() && unit->getPhantomInitialIntegrity() == 0;
+}
+/// The creature's identifier in the unit's own identity domain (owned AI frames bind a resolver).
+std::string creatureKey(const battle::Unit & unit)
+{
+	if(const auto * resolver = unit.unitCreatureResolver())
+		return resolver->encode(unit.creatureId().getNum());
+	return unit.unitType() ? unit.unitType()->getJsonKey() : std::string();
+}
+bool standingEffect(FactionID faction)
+{
+	return faction == FactionID::CASTLE || faction == FactionID::STRONGHOLD || faction == FactionID::CONFLUX;
 }
 }
 const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battle::Unit * unit)
@@ -40,41 +57,25 @@ Profile capture(const CGHeroInstance * hero, int round, bool standing)
 {
 	return {standing ? activeFaction(hero) : FactionID::NONE, cartScaling(hero), round};
 }
-UnitPassives passives(const Profile & profile)
+UnitPassives passives(const Profile & profile, const battle::Unit & unit)
 {
-	return {profile.faction == FactionID::CONFLUX ? std::min(9500, prismBasisPoints(profile.siege)) : 0,
-		profile.faction == FactionID::STRONGHOLD && profile.round == 1 ? drumInitiative(profile.siege) : 0};
+	UnitPassives result;
+	if(profile.faction == FactionID::CASTLE)
+		result.speed = wagonSpeed(profile.siege);
+	else if(profile.faction == FactionID::STRONGHOLD)
+		result.attack = drumAttack(profile.siege, profile.round);
+	else if(profile.faction == FactionID::CONFLUX && prismElemental(unit))
+		result.vulnerabilitySuppressionBasisPoints = prismBasisPoints(profile.siege);
+	return result;
 }
 UnitPassives passives(const CBattleInfoCallback & battle, const battle::Unit * target)
 {
 	if(!creature(target)) return {};
 	const auto * hero = commander(battle, target);
 	if(!hero) return {};
-	// The unit scan runs only for a hero with a faction Cart (a hot environment query).
-	const bool standing = activeFaction(hero) != FactionID::NONE && !supportMachineMarkers::cartDestroyed(battle, target->unitSide());
-	return passives(capture(hero, battle.battleGetRound(), standing));
-}
-int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * source, bool shooting)
-{
-	if(battle.battleGetRound() < 1 || !shooting || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(source)
-		|| !newHorizonsCombatSkills::isPhysicalAttackDamage(source, true, false)
-		|| source->hasBonusOfType(BonusType::NO_LUCK) || source->hasBonusOfType(BonusType::MAX_LUCK))
-		return 0;
-	const auto side = battle.playerToSide(battle.battleGetActionController(source));
-	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || side != source->unitSide())
-		return 0;
-	const auto * hero = commander(battle, source);
-	if(!quiverAvailable(battle.getBattle()->getCartEffectState(side), battle.battleGetRound()))
-		return 0;
-	return equipped(battle, hero, FactionID::RAMPART) ? quiverLuck(cartScaling(hero)) : 0;
-}
-bool quiverAvailable(const State & state, int round)
-{
-	return state.quiverRound != round;
-}
-void consumeQuiver(State & state, int round)
-{
-	state.quiverRound = round;
+	// A hot environment query: the unit scan runs only for a hero whose Cart has a standing effect.
+	const bool standing = standingEffect(activeFaction(hero)) && !supportMachineMarkers::cartDestroyed(battle, target->unitSide());
+	return standing ? passives(capture(hero, battle.battleGetRound(), true), *target) : UnitPassives{};
 }
 int cartScaling(const CGHeroInstance * hero)
 {
@@ -97,15 +98,64 @@ bool equipped(const CBattleInfoCallback & battle, const CGHeroInstance * hero, F
 			return !supportMachineMarkers::cartDestroyed(battle, side);
 	return false;
 }
-int wagonBasisPoints(int value) { return linear(1500, 25, value, std::numeric_limits<int>::max()); }
-int quiverLuck(int value) { return 1 + std::max(0, value) / 60; }
-int capacitorLimit(int value) { return static_cast<int>((300LL + int64_t{std::max(0, value)} * 5) / 100); }
+int wagonSpeed(int supply) { return 1 + std::max(0, supply) / 60; }
+int drumAttack(int supply, int round)
+{
+	if(round < 1) return 0;
+	return saturate(int64_t{round} + int64_t{round} * std::max(0, supply) / 100);
+}
+int prismBasisPoints(int supply) { return linear(2500, 50, supply, 8000); }
+int capacitorShredBasisPoints(int supply) { return linear(500, 10, supply, 10000); }
+int reliquarySpellPower(int souls, int battleStartSpellPower, int supply)
+{
+	const int64_t scale = 60 + int64_t{std::max(0, supply)};
+	const int64_t gained = int64_t{std::max(0, souls)} * scale / 60;
+	const int64_t cap = int64_t{std::max(0, battleStartSpellPower)} * scale / 120;
+	return saturate(std::min(gained, cap));
+}
+int reliquarySpellPower(const CBattleInfoCallback & battle, const CGHeroInstance & hero)
+{
+	const auto * state = battle.getBattle();
+	if(!state) return 0;
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		if(state->getSideHero(side) != &hero) continue;
+		if(!equipped(battle, &hero, FactionID::NECROPOLIS)) return 0;
+		const auto & cart = state->getCartEffectState(side);
+		return reliquarySpellPower(cart.reliquarySouls, cart.reliquaryBaseSpellPower, cartScaling(&hero));
+	}
+	return 0;
+}
+State battleStart(const CGHeroInstance * hero)
+{
+	State result;
+	if(equipped(hero, FactionID::NECROPOLIS))
+		result.reliquaryBaseSpellPower = std::max(0, hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+	return result;
+}
+bool capacitorShooter(const battle::Unit & unit)
+{
+	const auto key = creatureKey(unit);
+	return key == "core:mage" || key == "core:archMage";
+}
+bool prismElemental(const battle::Unit & unit)
+{
+	const auto key = creatureKey(unit);
+	for(const char * family : {"core:airElemental", "core:stormElemental", "core:earthElemental", "core:magmaElemental",
+		"core:fireElemental", "core:energyElemental", "core:waterElemental", "core:iceElemental"})
+		if(key == family)
+			return true;
+	return false;
+}
+int64_t suppressVulnerability(int64_t base, int64_t amplified, int suppressionBasisPoints)
+{
+	if(amplified <= base || suppressionBasisPoints <= 0)
+		return amplified;
+	return amplified - fraction(amplified - base, std::min(10000, suppressionBasisPoints));
+}
 int hellforgeBasisPoints(int value) { return linear(1000, 10, value, std::numeric_limits<int>::max()); }
-int reliquaryBasisPoints(int value) { return linear(1500, 25, value, 10000); }
 int obeliskBasisPoints(int value) { return linear(1500, 25, value, 10000); }
-int drumInitiative(int value) { return 1 + std::max(0, value) / 60; }
 int venomBasisPoints(int value) { return linear(500, 5, value, std::numeric_limits<int>::max()); }
-int prismBasisPoints(int value) { return linear(1000, 10, value, 9500); }
 int64_t fraction(int64_t amount, int basisPoints)
 {
 	if(amount <= 0 || basisPoints <= 0) return 0;
@@ -122,11 +172,5 @@ int rangedPenetration(const CBattleInfoCallback & battle, const BattleAttackInfo
 		return 0;
 	const auto * hero = commander(battle, attack.attacker);
 	return equipped(battle, hero, FactionID::DUNGEON) ? std::min(10000, obeliskBasisPoints(cartScaling(hero))) : 0;
-}
-int magicalProtection(const CBattleInfoCallback & battle, const battle::Unit * target)
-{
-	if(!creature(target)) return 0;
-	const auto * hero = commander(battle, target);
-	return equipped(battle, hero, FactionID::CONFLUX) ? std::min(9500, prismBasisPoints(cartScaling(hero))) : 0;
 }
 }

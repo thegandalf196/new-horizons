@@ -31,8 +31,6 @@ int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & ta
 		return spells::adjustUnmitigatedMagicalDamage(target, rawDamage);
 
 	std::vector<int> reductionSourcesBasisPoints;
-	if(const auto equipment = target.cartPassives().magicalReductionBasisPoints; equipment > 0)
-		reductionSourcesBasisPoints.push_back(equipment);
 	const int intrinsicReduction = target.intrinsicMagicalDamageReductionPercent();
 	if(intrinsicReduction > 0)
 		reductionSourcesBasisPoints.push_back(std::clamp(intrinsicReduction, 0, 100) * 100);
@@ -67,8 +65,8 @@ int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & ta
 	if(perkReduction > 0)
 		reductionSourcesBasisPoints.push_back(perkReduction);
 
-	const auto mitigated = spells::calculateMagicalDamageReductionBasisPoints(
-		rawDamage, reductionSourcesBasisPoints, spells::targetMdrPenetrations(target)).damageWithPenetration;
+	const auto mitigated = spells::applyMagicalProtectionShred(target, rawDamage, spells::calculateMagicalDamageReductionBasisPoints(
+		rawDamage, reductionSourcesBasisPoints, spells::targetMdrPenetrations(target)).damageWithPenetration);
 	return spells::applyIncomingMagicalDamageModifier(target, mitigated);
 }
 bool fireImmune(const battle::Unit & target)
@@ -108,13 +106,13 @@ int64_t adjustFireDamage(const FireDamageContext & context, const battle::Unit &
 			if(bonus->val > 0)
 				reductions.push_back(std::clamp(bonus->val, 0, 10'000));
 	}
-	for(const int value : {target.cartPassives().magicalReductionBasisPoints, target.intrinsicMagicalDamageReductionPercent() * 100,
+	for(const int value : {target.intrinsicMagicalDamageReductionPercent() * 100,
 		context.holdTheLineReductionBasisPoints(target),
 		context.perkReductionBasisPoints(target)})
 		if(value > 0)
 			reductions.push_back(std::clamp(value, 0, 10'000));
-	int64_t result = spells::calculateMagicalDamageReductionBasisPoints(rawDamage, reductions,
-		spells::targetMdrPenetrations(target)).damageWithPenetration;
+	int64_t result = spells::applyMagicalProtectionShred(target, rawDamage, spells::calculateMagicalDamageReductionBasisPoints(
+		rawDamage, reductions, spells::targetMdrPenetrations(target)).damageWithPenetration);
 	if(target.getPhantomIntegrity() > 0)
 		result = result > std::numeric_limits<int64_t>::max() / 2
 			? std::numeric_limits<int64_t>::max() : result * 2;

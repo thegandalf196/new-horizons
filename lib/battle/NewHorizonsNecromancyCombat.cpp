@@ -89,8 +89,8 @@ bool needsCombatPassiveSnapshot(const battle::Unit & unit)
 int64_t adjustUnmitigatedMagicalDamage(const battle::Unit & target, int64_t rawDamage)
 {
 	const int reduction = target.intrinsicMagicalDamageReductionPercent();
-	return reduction > 0 ? spells::calculateMagicalDamageReduction(rawDamage,
-		std::vector<int>{reduction}, spells::targetMdrPenetrations(target)).damageWithPenetration : rawDamage;
+	return reduction > 0 ? spells::applyMagicalProtectionShred(target, rawDamage, spells::calculateMagicalDamageReduction(rawDamage,
+		std::vector<int>{reduction}, spells::targetMdrPenetrations(target)).damageWithPenetration) : rawDamage;
 }
 
 

@@ -180,7 +180,7 @@ TEST_F(NewHorizonsMachineSpecialtyTest, HeavyBatteryRecognizesActualCatapultIden
 	EXPECT_EQ(newHorizonsMachineSpecialties::catapultStructuralOutput(*attackerSideHero, catapult, siege->siegeRating, siege->catapultStructuralDamage), siege->catapultStructuralDamage);
 }
 
-TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonFollowsSapperBeforeHitQualityAndQuartermaster)
+TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonAddsNoCatapultOutputAfterSapperAndHitQuality)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:arlach"));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
@@ -194,37 +194,37 @@ TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonFollowsSapperBeforeHitQualityA
 	auto * catapult = addStack(BattleSide::ATTACKER, CreatureID::CATAPULT, BattleHex(3, 4), 1);
 	ASSERT_NE(catapult, nullptr);
 	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 350);
+	// Since B1 the Royal Supply Wagon gives Speed and Initiative, no machine output.
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
-	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 380);
-	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 760);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 350);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 700);
 	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 0), 0);
 	ReducedExtraActivationState reduced;
 	reduced.enabled = true; reduced.used = true;
 	reduced.activeUnitId = catapult->unitId(); reduced.outputPercent = 50;
 	battle()->setReducedExtraActivationState(BattleSide::ATTACKER, reduced);
-	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 190);
-	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 380);
-	// A Siege bonus raises the Catapult but not the Wagon, which reads Supply:
-	// 283*1.25 + 100*0.30 = 383.75, kept whole at final HP.
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 175);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 350);
+	// A Siege bonus raises the Catapult: 283*1.25 = 353.75, kept whole at final HP.
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::SIEGE_RATING, BonusSource::OTHER, 1, BonusSourceID()));
-	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 383);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 2), 353);
 	// Imported supplies never add structural output to the creature adapter.
 	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(upgraded, 1), 283);
 }
 
-TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonUsesUnmodifiedBaseAfterHeavyBatteryForBothMachines)
+TEST_F(NewHorizonsMachineSpecialtyTest, RoyalWagonAddsNothingAfterHeavyBatteryForBothMachines)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:gurnisson"));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:warMachines")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	// Expert Quartermaster: Supply 60 puts the Wagon at 30%.
+	// Expert Quartermaster (Supply 60): the Wagon still adds no machine output.
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
 	auto * catapult = addStack(BattleSide::ATTACKER, CreatureID::CATAPULT, BattleHex(3, 4), 1);
 	ASSERT_NE(catapult, nullptr);
-	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 325 + 30);
+	EXPECT_EQ(battle()->battleGetCatapultStructuralDamage(catapult, 1), 325);
 	const BattleAttackInfo attack(actor, victim, 0, true);
 	EXPECT_EQ(battle()->battleAttackBaseDamageRange(attack).min, 200);
 	// Actual sampled and forecast paths must keep the same deterministic addition.

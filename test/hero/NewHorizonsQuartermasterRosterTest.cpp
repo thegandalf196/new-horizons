@@ -147,17 +147,6 @@ TEST(NewHorizonsQuartermasterRoster, OnlyBeta12RegistriesMigrate)
 	EXPECT_FALSE(newHorizonsQuartermaster::needsRosterMigration(migrated));
 }
 
-// Supply Line is retired: the Quiver's shot is the first each round only.
-TEST(NewHorizonsQuartermasterRoster, QuiverServesTheFirstShotEachRound)
-{
-	newHorizonsCartEffects::State state;
-	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 2));
-	newHorizonsCartEffects::consumeQuiver(state, 2);
-	EXPECT_FALSE(newHorizonsCartEffects::quiverAvailable(state, 2));
-	EXPECT_TRUE(newHorizonsCartEffects::quiverAvailable(state, 3));
-	EXPECT_EQ(state.supplyLineQuiverRound, -1);
-}
-
 // The revised table (2026-12-08) keeps each identifier at its tier, so a capture of the
 // original table (Surgeon first) takes the shipped names and texts and nothing else.
 TEST(NewHorizonsQuartermasterRoster, OriginalTableCaptureTakesTheRevisedTexts)

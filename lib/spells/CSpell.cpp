@@ -29,6 +29,7 @@
 #include "../json/JsonBonus.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../texts/CGeneralTextHandler.h"
+#include "../battle/NewHorizonsCartEffects.h"
 
 #include <vcmi/spells/Caster.h>
 
@@ -144,7 +145,6 @@ int64_t CSpell::applyElementalDamageBonus(const spells::Caster * caster, const i
 		return maximum;
 	return scaledWholeDamage + fractionalDamage;
 }
-
 
 bool CSpell::hasSchool(SpellSchool which) const
 {
@@ -327,7 +327,6 @@ bool CSpell::isCommonHeroSpell() const
 	return !isSpecial() && !isCreatureAbility();
 }
 
-
 bool CSpell::hasEffects() const
 {
 	return !levels[0].effects.Struct().empty() || !levels[0].cumulativeEffects.Struct().empty();
@@ -489,8 +488,8 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 				penetrations.push_back(ignoreSpellDamageReductionPercent);
 			const auto targetPenetrations = spells::targetMdrPenetrations(*affectedCreature);
 			penetrations.insert(penetrations.end(), targetPenetrations.begin(), targetPenetrations.end());
-			ret = spells::calculateMagicalDamageReductionBasisPoints(
-				ret, reductionSourcesBasisPoints, penetrations).damageWithPenetration;
+			ret = spells::applyMagicalProtectionShred(*affectedCreature, ret, spells::calculateMagicalDamageReductionBasisPoints(
+				ret, reductionSourcesBasisPoints, penetrations).damageWithPenetration);
 		}
 		else
 			ret = spells::applyLegacyMagicalDamageReduction(*this, affectedCreature, bearer, ret,
@@ -499,8 +498,8 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 		//dmg increasing
 		if(id != SpellID::NONE && bearer->hasBonusOfType(BonusType::MORE_DAMAGE_FROM_SPELL, BonusSubtypeID(id)))
 		{
-			ret *= 100 + bearer->valOfBonuses(BonusType::MORE_DAMAGE_FROM_SPELL, BonusSubtypeID(id));
-			ret /= 100;
+			ret = newHorizonsCartEffects::suppressVulnerability(ret, ret * (100 + bearer->valOfBonuses(BonusType::MORE_DAMAGE_FROM_SPELL,
+				BonusSubtypeID(id))) / 100, affectedCreature->cartPassives().vulnerabilitySuppressionBasisPoints); // Elemental Prism
 		}
 
 		//invincible

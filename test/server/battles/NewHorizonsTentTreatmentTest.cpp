@@ -37,33 +37,30 @@ TEST(TentTreatmentBudget, EveryFactionMatchesLinearPrototypeAndExpertOutput)
 }
 TEST(TentTreatmentBudget, EmbalmerSpecialtyScalesDirectPoolBeforeCasualtyRemainder)
 {
-	const auto levelOne = newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, false, false, 10);
+	const auto levelOne = newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, false, 10);
 	EXPECT_EQ(levelOne, 165);
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(levelOne, 30, 75), 266);
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, false, false, 50), 225);
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, false, true, 10), 82);
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 50, false, false, 10), 82);
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 25, 25, false, true, 12), 11);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, false, 50), 225);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, true, 10), 82);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 50, false, 10), 82);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 25, 25, true, 12), 11);
 }
-TEST(TentTreatmentBudget, SupplyUsesSiegeZeroBaseAndReducedActivationBeforeCasualtyBonus)
+// The Royal Supply Wagon no longer adds to Tent treatment (siege machine rework B1).
+TEST(TentTreatmentBudget, ReducedActivationAppliesBeforeCasualtyBonus)
 {
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::CASTLE, 60, 100, true), 172);
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::CASTLE, 60, 50, true), 86);
-	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, false, true), 75);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::CASTLE, 60, 100), 160);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::CASTLE, 60, 50), 80);
+	EXPECT_EQ(newHorizonsEquipment::tentRawTreatment(FactionID::NECROPOLIS, 60, 100, true), 75);
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(150, 30, 50), 210);
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(150, 30, 75), 240);
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(150, 0, 75), 262);
 	EXPECT_EQ(newHorizonsEquipment::tentPoolWithCasualtyBonus(75, 30, 75), 108);
 }
-TEST(TentTreatmentBudget, WagonIsIndependentOfDirectSpecialtyBeforeOneFinalFloor)
+TEST(TentTreatmentBudget, DirectSpecialtyFloorsOnceAndDoesNotOverflow)
 {
 	using newHorizonsEquipment::tentRawTreatment;
-	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 100, true, false, 50), 234);
-	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 100, true, true, 50), 117);
-	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 50, true, false, 50), 117);
-	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 25, true, true, 50), 29);
-	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 25, 25, true, true, 12), 11);
-	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 2147483647, 100, true, false, 50), 6603512264LL);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 60, 25, true, 50), 28);
+	EXPECT_EQ(tentRawTreatment(FactionID::NECROPOLIS, 2147483647, 100, false, 50), 6442450986LL);
 }
 class FirstAidTriageTest : public HeroCommandFixture
 {
@@ -133,16 +130,17 @@ protected:
 		std::ranges::sort(patients, [](const CStack * left, const CStack * right) { return left->unitId() < right->unitId(); });
 		beginCombat();
 	}
-	void checkWagonDirectSpecialty(const char * heroID)
+	void checkWagonAddsNothingToTent(const char * heroID)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(false, false, heroID, "new-horizons:hospitallerPavilion"));
 		attackerSideHero->level = 20;
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
 		injure(patients[0], 100);
 		EXPECT_EQ(newHorizonsEquipment::tentDirectTreatmentPercent(attackerSideHero, FactionID::CASTLE, true), 100);
-		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 332);
-		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 166);
-		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 332);
+		// Since B1 the Royal Supply Wagon adds nothing to Tent treatment: only the direct specialty remains.
+		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 320);
+		EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 160);
+		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(tent, patients[0]), 320);
 		EXPECT_EQ(battle()->battleGetFirstAidCreatureHealingOutput(patients[1], patients[0]), 0);
 	}
 
@@ -285,30 +283,30 @@ TEST_F(FirstAidTriageTest, VulnaviaLeavesOrdinaryRepairOutputAndLivingPenaltyInt
 
 }
 
-TEST_F(FirstAidTriageTest, RionDoesNotMultiplyRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, RionTentGetsNoRoyalWagonContribution)
 {
-	checkWagonDirectSpecialty("core:rion");
+	checkWagonAddsNothingToTent("core:rion");
 }
-TEST_F(FirstAidTriageTest, HistoricalGemDoesNotMultiplyRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, HistoricalGemTentGetsNoRoyalWagonContribution)
 {
 	historicalGemPolicy = true;
-	checkWagonDirectSpecialty("core:gem");
+	checkWagonAddsNothingToTent("core:gem");
 }
-TEST_F(FirstAidTriageTest, CapturedVerdishDoesNotMultiplyRoyalWagonContribution)
+TEST_F(FirstAidTriageTest, CapturedVerdishTentGetsNoRoyalWagonContribution)
 {
 	herbalPolicy = true;
-	checkWagonDirectSpecialty("core:verdish");
+	checkWagonAddsNothingToTent("core:verdish");
 }
-TEST_F(FirstAidTriageTest, VulnaviaAndRoyalWagonUseIndependentContributions)
+TEST_F(FirstAidTriageTest, VulnaviaTentGetsNoRoyalWagonContribution)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, "new-horizons:vulnavia", "new-horizons:embalmersPavilion", "core:boneDragon"));
 	attackerSideHero->level = 21;
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:royalSupplyWagon")), ArtifactPosition::MACH2);
 	injure(patients[0], 100);
-	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 234);
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 100, true, patients[0]), 225);
 	// The callback subsequently adds Pavilion casualty efficiency to the remainder;
-	// the direct pool itself remains exactly 234 before that allocation.
-	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 117);
+	// the direct pool itself remains exactly 225 before that allocation.
+	EXPECT_EQ(newHorizonsEquipment::typedTentOutput(attackerSideHero, 50, true, patients[0]), 112);
 }
 
 TEST_F(FirstAidTriageTest, CastleCleansesOldestGroupAndDurationRefreshRetainsAge)

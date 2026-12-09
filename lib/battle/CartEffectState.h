@@ -16,16 +16,21 @@ struct Profile
 	int siege = 0;
 	int round = 0;
 };
+/// Standing Cart contributions to one friendly creature stack (live queries, never bonuses).
 struct UnitPassives
 {
-	int magicalReductionBasisPoints = 0;
-	int initiative = 0;
+	/// Royal Supply Wagon: Speed, also Initiative once (through Speed, or flat for an explicit Initiative base).
+	int speed = 0;
+	/// Muster Drum: Creature Attack in the current round.
+	int attack = 0;
+	/// Elemental Prism: share of a friendly Elemental's vulnerability bonus damage suppressed.
+	int vulnerabilitySuppressionBasisPoints = 0;
 };
 struct State
 {
-	int quiverRound = -1;
-	int capacitorRound = -1;
-	std::set<uint32_t> harvestedUnits;
+	/// Soul Reliquary: enemy creatures killed while it stood, and the hero's battle-start Spell Power.
+	int32_t reliquarySouls = 0;
+	int32_t reliquaryBaseSpellPower = 0;
 	// Quartermaster format: the retired Supply Line's second Quiver shot and
 	// Capacitor refund (inert, kept for the format), the first Ballista hit (Mana Bolts, Spell Conduit), the round of a
 	// pending Spell Conduit reduction (-1 once spent) and Arcane Volley.
@@ -37,38 +42,53 @@ struct State
 	bool operator==(const State &) const = default;
 	void validate() const
 	{
-		if(quiverRound < -1 || capacitorRound < -1 || supplyLineQuiverRound < -1 || supplyLineCapacitorRound < -1
+		if(supplyLineQuiverRound < -1 || supplyLineCapacitorRound < -1
 			|| ballistaHitRound < -1 || conduitRound < -1 || volleyRound < -1)
 			throw std::runtime_error("Invalid supply equipment round receipt");
+		if(reliquarySouls < 0 || reliquaryBaseSpellPower < 0)
+			throw std::runtime_error("Invalid Soul Reliquary state");
 	}
 	bool quartermasterEmpty() const
 	{
 		return supplyLineQuiverRound == -1 && supplyLineCapacitorRound == -1 && ballistaHitRound == -1
 			&& conduitRound == -1 && volleyRound == -1;
 	}
-	bool empty() const { return quiverRound == -1 && capacitorRound == -1 && harvestedUnits.empty() && quartermasterEmpty(); }
-	// Storage exchange: associative-container moves may allocate on MSVC.
+	bool reliquaryEmpty() const { return reliquarySouls == 0 && reliquaryBaseSpellPower == 0; }
+	bool empty() const { return reliquaryEmpty() && quartermasterEmpty(); }
 	void swap(State & other) noexcept
 	{
-		std::swap(quiverRound, other.quiverRound);
-		std::swap(capacitorRound, other.capacitorRound);
+		std::swap(reliquarySouls, other.reliquarySouls);
+		std::swap(reliquaryBaseSpellPower, other.reliquaryBaseSpellPower);
 		std::swap(supplyLineQuiverRound, other.supplyLineQuiverRound);
 		std::swap(supplyLineCapacitorRound, other.supplyLineCapacitorRound);
 		std::swap(ballistaHitRound, other.ballistaHitRound);
 		std::swap(conduitRound, other.conduitRound);
 		std::swap(volleyRound, other.volleyRound);
-		static_assert(noexcept(harvestedUnits.swap(other.harvestedUnits)));
-		harvestedUnits.swap(other.harvestedUnits);
 	}
 	template <typename Handler> void serialize(Handler & h)
 	{
-		h & quiverRound & capacitorRound & harvestedUnits;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_STANDING_CART_EFFECTS))
+		{
+			h & reliquarySouls & reliquaryBaseSpellPower;
+			h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
+			validate();
+			return;
+		}
+		if(h.saving && !reliquaryEmpty())
+			throw std::runtime_error("Cannot discard Soul Reliquary state");
+		// Retired passive Cart receipts (Quiver and Capacitor rounds, restored Reliquary victims) are read and discarded.
+		int legacyQuiverRound = -1;
+		int legacyCapacitorRound = -1;
+		std::set<uint32_t> legacyHarvestedUnits;
+		h & legacyQuiverRound & legacyCapacitorRound & legacyHarvestedUnits;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER))
 			h & supplyLineQuiverRound & supplyLineCapacitorRound & ballistaHitRound & conduitRound & volleyRound;
 		else if(h.saving && !quartermasterEmpty())
 			throw std::runtime_error("Cannot discard Quartermaster and Ballista perk receipts");
 		else if(!h.saving)
 			supplyLineQuiverRound = supplyLineCapacitorRound = ballistaHitRound = conduitRound = volleyRound = -1;
+		if(!h.saving)
+			reliquarySouls = reliquaryBaseSpellPower = 0;
 		validate();
 	}
 };

@@ -101,8 +101,8 @@ int64_t spells::applyIncomingMagicalDamageModifier(const battle::Unit & target, 
 int64_t spells::adjustUnmitigatedMagicalDamage(const battle::Unit & target, int64_t damage)
 {
 	const int reduction = target.intrinsicMagicalDamageReductionPercent();
-	const auto mitigated = reduction > 0 ? calculateMagicalDamageReduction(damage,
-		std::vector<int>{reduction}, targetMdrPenetrations(target)).damageWithPenetration : damage;
+	const auto mitigated = reduction > 0 ? applyMagicalProtectionShred(target, damage, calculateMagicalDamageReduction(damage,
+		std::vector<int>{reduction}, targetMdrPenetrations(target)).damageWithPenetration) : damage;
 	return applyIncomingMagicalDamageModifier(target, mitigated);
 }
 

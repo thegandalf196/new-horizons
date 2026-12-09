@@ -135,6 +135,19 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Reinforced Pavilion, each with Basic Quartermaster.
 - The **Charge** ability card of Cavaliers and Champions has its own icon, a
   lance smashing through a shield, instead of the Charge! Order icon.
+- Five faction Carts have new effects while they stand (S is the hero's
+  Supply). Royal Supply Wagon: friendly creatures gain 1 + S/60 Speed and the
+  same Initiative, counted once. Muster Drum: friendly creatures gain the round
+  number plus S% of it as Attack each round. Elemental Prism: friendly
+  Elementals take 25% + 0.5 points per Supply (up to 80%) less of their spell
+  vulnerability and opposing-family bonus damage. Soul Reliquary: each enemy
+  creature killed adds a soul worth 1 + S/60 Spell Power, up to half of the
+  hero's starting Spell Power plus S/120 of it; the bonus is lost with the
+  Reliquary. Arcane Capacitor: each landed Mage or Arch Mage shot removes
+  5 + 0.1 points per Supply of the target's Magical Damage Reduction until the
+  battle ends. The Enchanted Quiver's Luck, the old Wagon output bonus, the
+  Capacitor's Mana refund, the Reliquary's restoration, the Drum's round-one
+  Initiative and the Prism's damage reduction are removed.
 
 ## 0.94.0-beta.18
 

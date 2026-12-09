@@ -57,7 +57,8 @@ std::optional<PreparedUnit> prepareOwnedBonuses(const BonusList & effective,
 	if(facts.minDamage > facts.maxDamage) return {};
 	if(changed(BonusType::PRIMARY_SKILL))
 	{
-		facts.attack = ordinaryStatWithWarfare(amount(shooting ? UnitBonusValuesProxy::ATTACK_RANGED : UnitBonusValuesProxy::ATTACK_MELEE), warfare);
+		facts.attack = ordinaryStatWithWarfare(amount(shooting ? UnitBonusValuesProxy::ATTACK_RANGED : UnitBonusValuesProxy::ATTACK_MELEE),
+			warfare + result.cartAttack);
 		facts.defense = ordinaryStatWithWarfare(amount(shooting ? UnitBonusValuesProxy::DEFENCE_RANGED : UnitBonusValuesProxy::DEFENCE_MELEE), warfare);
 	}
 	if(changed(BonusType::PHYSICAL_DEFENSE))

@@ -11,6 +11,7 @@
 #include "UnitUpdateAdmission.h"
 #include "UnitTransitionSidecars.h"
 #include "SupportMachineMarkers.h"
+#include "CartReliquary.h"
 #include "../bonuses/BonusSelector.h"
 #include <stdexcept>
 
@@ -76,6 +77,7 @@ void BattleInfo::updateUnit(uint32_t id, const JsonNode & data, int64_t healthDe
 	const bool spareReady = changedStack->sparePartReady;
 	//applying changes
 	changedStack->load(data);
+	newHorizonsCartEffects::harvestSouls(*this, *this, *changedStack, previousCount); // Soul Reliquary
 	if((healthDelta < 0 || (spareReady && !changedStack->sparePartReady)) && supportMachineMarkers::isMarkerMachine(*changedStack))
 		machineMarkers.record(id, activeStack >= 0 ? static_cast<uint32_t>(activeStack) : id);
 	const bool serpentSourceRetired = (killed && healthDelta < 0)

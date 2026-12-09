@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../battle/NewHorizonsCartEffects.h"
 #include "ISpellMechanics.h"
 #include "HeroSpellCastContext.h"
 #include "NewHorizonsMagic.h"
@@ -77,7 +78,8 @@ void BaseMechanics::initializeCastPower(const IBattleCast * event)
 		// Only a governor project's extra power is added here.
 		if(const auto * heroCaster = caster->getHeroCaster())
 			effectPower += newHorizonsMagic::brimstoneSpellPowerBonus(*heroCaster, *cb)
-				+ metamagicDoubleCast::crescendoSpellPower(*heroCaster, *cb);
+				+ metamagicDoubleCast::crescendoSpellPower(*heroCaster, *cb)
+				+ newHorizonsCartEffects::reliquarySpellPower(*cb, *heroCaster); // Soul Reliquary, while it stands
 		// Sanya's Quick Study: a copied spell uses a fraction of her Spell Power.
 		if(const auto * heroCaster = caster->getHeroCaster(); heroCaster && mode == Mode::HERO && !value)
 			effectPower = quickStudySpecialty::copyEffectPower(*heroCaster, owner->getId(), effectPower);

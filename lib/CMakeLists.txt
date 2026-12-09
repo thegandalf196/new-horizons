@@ -1117,7 +1117,6 @@ set(lib_MAIN_SRCS
 	scripting/ScriptVariablesStorage.cpp
 
 	spells/AbilityCaster.cpp
-	spells/CartSpellRefund.cpp
 	spells/BattleOrdinaryTargetTransformation.cpp
 	spells/BattleSpellMechanics.cpp
 	spells/BattleSpellTargetProtection.cpp
@@ -2207,7 +2206,6 @@ set(lib_MAIN_HEADERS
 	serializer/SerializerReflection.h
 
 	spells/AbilityCaster.h
-	spells/CartSpellRefund.h
 	spells/BattleSpellMechanics.h
 	spells/BonusCaster.h
 	spells/CSpell.h

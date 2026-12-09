@@ -1,6 +1,5 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
-#include "NewHorizonsCartEffects.h"
 #include "PassiveDivineMandate.h"
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
@@ -63,8 +62,7 @@ int CBattleInfoCallback::battleGetAttackLuck(const battle::Unit * attacker, cons
 		&& battleIsFocusFireTargetActive(side) && mark && mark->targetUnitId == target->unitId();
 	const auto & fortune = getBattle()->getSylvanLuckState(side);
 	int luck = fortune.chanceLuck(baseLuck, attacker->unitId(), focused)
-		+ newHorizonsForestAmbush::shotLuck(*this, attacker, shooting)
-		+ newHorizonsCartEffects::shotLuck(*this, attacker, shooting);
+		+ newHorizonsForestAmbush::shotLuck(*this, attacker, shooting);
 	const auto controllerSide = playerToSide(battleGetActionController(attacker));
 	if((controllerSide == BattleSide::ATTACKER || controllerSide == BattleSide::DEFENDER)
 		&& getBattle()->getLuckSerendipityState(controllerSide).availableAt(battleGetRound())

@@ -1621,9 +1621,9 @@ int32_t CUnitState::getInitiative(int turn) const
 {
 	if(turn == 0 && hasBattleForm() && battleFormInitiativeSnapshotActive)
 		return battleFormInitiativeSnapshot;
-	const int64_t speed = stackSpeedPerTurn.getValue(turn)
+	const int64_t wagon = cartPassives().speed, speed = stackSpeedPerTurn.getValue(turn) // Wagon: Initiative once
 		+ (turn == 0 && env ? env->unitFortuneSpeed(this) : 0)
-		+ (env ? env->unitSpeedBonus(this) : 0);
+		+ (env ? env->unitSpeedBonus(this) : 0) + wagon;
 	const bool explicitBase = initiativeBasePresencePerTurn.getValue(turn);
 	int64_t baseInitiative = explicitBase ? initiativeBasePerTurn.getValue(turn) : speed;
 	if(!explicitBase && env)
@@ -1636,7 +1636,7 @@ int32_t CUnitState::getInitiative(int turn) const
 	const int64_t percent = std::max<int64_t>(0, 100 + initiativePercentPerTurn.getValue(turn)
 		+ (turn == 0 && env ? env->unitSylvanTacticsInitiativePercent(this) : 0));
 	return static_cast<int32_t>(std::clamp<int64_t>(baseInitiative * percent / 100 + initiativeFlatPerTurn.getValue(turn)
-		+ (turn == 0 ? cartPassives().initiative : 0), 0, std::numeric_limits<int32_t>::max()));
+		+ (explicitBase ? wagon : 0), 0, std::numeric_limits<int32_t>::max()));
 }
 
 ui32 CUnitState::getMovementRange(int turn) const
@@ -1650,7 +1650,7 @@ ui32 CUnitState::getMovementRange(int turn) const
 	const int64_t movementRange = stackSpeedPerTurn.getValue(0) + movementRangePerTurn.getValue(0)
 		+ (env ? env->unitFortuneSpeed(this) : 0)
 		+ (env ? env->unitSpeedBonus(this) : 0)
-		+ (env ? env->unitNecromancyPassives(this).movementSpeed : 0)
+		+ (env ? env->unitNecromancyPassives(this).movementSpeed : 0) + cartPassives().speed
 		+ (turn == 0 ? activationMovementBonus : 0)
 		+ (env ? env->unitSylvanTacticsSpeed(this, turn) : 0);
 	return static_cast<ui32>(std::max<int64_t>(0, movementRange));

@@ -10,7 +10,6 @@
 #include "StdInc.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "BattleBallistaPerks.h"
-#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "BattleTentRiders.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
 #include "../../lib/battle/BattleAttackInfo.h"
@@ -3062,16 +3061,6 @@ void BattleActionProcessor::rollAttackFlags(const CBattleInfoCallback & battle, 
 	auto serendipity = (perfectFortuneSide == BattleSide::ATTACKER || perfectFortuneSide == BattleSide::DEFENDER)
 		? battle.getBattle()->getLuckSerendipityState(perfectFortuneSide) : LuckSerendipityState{};
 	const bool guaranteedPositiveLuck = perfectMoment || perfectFortune;
-	if(!guaranteedPositiveLuck && newHorizonsCartEffects::shotLuck(battle, attacker, bat.shot()) > 0)
-	{
-		auto state = battle.getBattle()->getCartEffectState(side);
-		newHorizonsCartEffects::consumeQuiver(state, battle.battleGetRound());
-		BattleCartEffectStateChanged update;
-		update.battleID = battle.getBattle()->getBattleID();
-		update.side = side;
-		update.state = std::move(state);
-		gameHandler->sendAndApply(update);
-	}
 
 
 	if(guaranteedPositiveLuck || (attackerLuck > 0 && gameHandler->randomizer->rollGoodLuck(ownerArmy, attackerLuck)))

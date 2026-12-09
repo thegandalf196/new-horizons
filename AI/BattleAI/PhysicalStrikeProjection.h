@@ -23,6 +23,8 @@ public:
 	{
 		uint32_t unit;
 		std::optional<newHorizonsReactiveDefense::Destruction> solidarity;
+		/// Creatures before the hit while an opposing Reliquary harvests souls; -1 otherwise.
+		int32_t countBefore = -1;
 	};
 private:
 	HypotheticBattle * branch;

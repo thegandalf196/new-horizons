@@ -9,6 +9,7 @@
 #include "../bonuses/BonusParameters.h"
 #include "../GameLibrary.h"
 #include "../CCreatureHandler.h"
+#include "../battle/NewHorizonsCartEffects.h"
 
 namespace nativeDamage
 {
@@ -159,6 +160,10 @@ void captureOrdinaryFactors(const CBattleInfoCallback & battle, const DamageAtta
 	{
 		facts.defender.creatureKey = creatureKey(defender);
 		facts.hatedCreature = attacker.valOfBonuses(BonusType::HATE, defender.creatureId());
+		// Elemental Prism: the opposing Elemental family's hatred of a protected Elemental is suppressed in part.
+		if(facts.hatedCreature > 0 && newHorizonsCartEffects::prismElemental(attacker))
+			if(const int prism = defender.cartPassives().vulnerabilitySuppressionBasisPoints; prism > 0)
+				facts.hatedCreature = facts.hatedCreature * (10000 - std::min(10000, prism)) / 10000.0;
 	}
 	if(info.shooting && !info.archeryAdjacentRangedTarget)
 		facts.distancePenalty = battle.battleHasDistancePenalty(&attacker, info.attackerHex, info.defenderHex);
@@ -218,6 +223,7 @@ std::optional<PreparedUnit> prepareUnit(const battle::Unit & unit, bool shooting
 	facts.count = unit.getCount();
 	facts.attack = unit.getAttack(shooting);
 	facts.defense = unit.getDefense(shooting);
+	result.cartAttack = unit.cartPassives().attack;
 	facts.firstHealth = unit.getFirstHPleft();
 	facts.maxHealth = unit.getMaxHealth();
 	facts.phantomIntegrity = static_cast<double>(unit.getPhantomIntegrity());
