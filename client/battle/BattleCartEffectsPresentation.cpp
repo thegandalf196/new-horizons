@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "BattleCartEffectsPresentation.h"
 #include "BattleAnimationClasses.h"
-#include "BattleEffectsController.h"
 #include "BattleFieldController.h"
 #include "BattleInterface.h"
 #include "BattleRenderer.h"
@@ -129,11 +128,5 @@ void stackPushed(BattleInterface & owner, const CStack * stack, const BattleHexA
 	});
 	owner.executeStagedAnimations();
 	owner.waitForAnimations();
-}
-
-void gazeStrike(BattleInterface & owner, BattleHex dest)
-{
-	if(dest.isAvailable() && owner.effectsController)
-		owner.effectsController->displayEffect(EBattleEffect::MAGIC_MIRROR, dest);
 }
 }

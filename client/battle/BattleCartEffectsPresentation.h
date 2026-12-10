@@ -24,7 +24,4 @@ public:
 /// Plays a non-spell forced-displacement slide (Force Arrow push / Shadow Apothecary relocation)
 /// without purple teleport fade or staging stalls.
 void stackPushed(BattleInterface & owner, const CStack * stack, const BattleHexArray & destHex);
-
-/// Brief visual feedback on target hex at Medusa's Umbral Obelisk ranged-gaze climax frame.
-void gazeStrike(BattleInterface & owner, BattleHex dest);
 }

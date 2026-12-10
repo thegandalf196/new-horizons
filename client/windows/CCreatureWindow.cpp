@@ -557,11 +557,10 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 {
 	OBJECT_CONSTRUCTION;
 	initializeStatMetadata();
-	const CArtifact * tentVariant = nullptr;
-	if(const auto * stack = parent->info->stack; stack && stack->isFirstAidTent() && stack->getMyHero())
-		if(const auto * equipped = stack->getMyHero()->getArt(ArtifactPosition::MACH3); equipped && equipped->getType()->hasCreatureIcons())
-			tentVariant = equipped->getType();
-	animation = std::make_shared<CCreaturePic>(5, 41, parent->info->creature, true, true, Point(), tentVariant);
+	const auto * stack = parent->info->stack;
+	const auto * variant = stack ? newHorizonsEquipment::deployedMachineVariant(parent->info->owner, *stack) : nullptr;
+	animation = std::make_shared<CCreaturePic>(5, 41, parent->info->creature, true, true, Point(),
+		variant && (variant->hasCreatureIcons() || !variant->getBattleAnimation().empty()) ? variant : nullptr);
 	if(parent->info->commander && !parent->info->commander->alive)
 	{
 		deadCommanderOverlay = std::make_shared<CPicture>(ImagePath::builtin("stackWindow/dead-commander-overlay.png"));

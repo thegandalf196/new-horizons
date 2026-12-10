@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleAnimationClasses.h"
-#include "BattleCartEffectsPresentation.h"
 #include "BattleInterface.h"
 #include "BattleProjectileController.h"
 #include "BattleStacksController.h"
@@ -45,8 +44,7 @@ RangedAttackAnimation::RangedAttackAnimation(BattleInterface & owner_, const CSt
 bool RangedAttackAnimation::init()
 {
 	setAnimationGroup();
-	if(!skipProjectile)
-		initializeProjectile();
+	initializeProjectile();
 
 	return AttackAnimation::init();
 }
@@ -103,14 +101,6 @@ void RangedAttackAnimation::initializeProjectile()
 void RangedAttackAnimation::emitProjectile()
 {
 	logAnim->debug("Ranged attack projectile emitted");
-	if(skipProjectile)
-	{
-		battleCartEffectsPresentation::gazeStrike(owner, dest);
-		projectileEmitted = true;
-		projectileImpactEmitted = true;
-		owner.executeAnimationStage(EAnimationEvents::HIT);
-		return;
-	}
 	owner.projectilesController->emitStackProjectile(attackingStack);
 	projectileEmitted = true;
 }
@@ -174,10 +164,7 @@ ShootingAnimation::ShootingAnimation(BattleInterface & owner, const CStack * att
 {
 	logAnim->debug("Created ShootingAnimation for %s", stack->getName());
 	if(obeliskGaze)
-	{
-		skipProjectile = true;
 		setSound(getCreature()->sounds.attack);
-	}
 	else if(stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attacker))
 		setSound(CreatureID(CreatureID::decode("core:stormElemental")).toCreature()->sounds.shoot);
 	else if(focusMagicRanged && !stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attacker))
@@ -206,6 +193,13 @@ bool ShootingAnimation::init()
 
 void ShootingAnimation::initializeProjectile()
 {
+	if(obeliskGaze)
+	{
+		const auto target = owner.stacksController->getStackPositionAtHex(dest, defendingStack) + Point(225, 225);
+		const int face = stackFacingRight(attackingStack) ? 1 : -1;
+		createProjectile(stackAnimation(attackingStack)->pos.topLeft() + Point(222 + 18 * face, 215), target);
+		return;
+	}
 	if(stormHeraldRangedPresentation::convertedAir(*owner.getBattle(), *attackingStack))
 	{
 		const auto target = owner.stacksController->getStackPositionAtHex(dest, defendingStack) + Point(225, 225);
@@ -231,12 +225,12 @@ void ShootingAnimation::initializeProjectile()
 void ShootingAnimation::createProjectile(const Point & from, const Point & dest) const
 {
 	const bool nativeStormShot = stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attackingStack);
-	owner.projectilesController->createProjectile(attackingStack, from, dest, focusMagicRanged && !nativeStormShot, mutatedBroodReach);
+	owner.projectilesController->createProjectile(attackingStack, from, dest, focusMagicRanged && !nativeStormShot, mutatedBroodReach, obeliskGaze);
 }
 
 void ShootingAnimation::playProjectileImpact()
 {
-	if(focusMagicRanged && !stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attackingStack))
+	if(obeliskGaze || (focusMagicRanged && !stormHeraldRangedPresentation::nativeShot(*owner.getBattle(), *attackingStack)))
 		return;
 	const auto & impact = getCreature()->animation.projectileImpactName;
 	if(!impact.empty() && dest.isValid())

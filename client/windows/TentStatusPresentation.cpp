@@ -4,9 +4,13 @@
 #include "../widgets/SupportEquipmentPresentation.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/FirstAidTreatment.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/battle/NewHorizonsTentRiders.h"
+#include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/Unit.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/battle/tentActions/TentActionPlan.h"
 #include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
 #include "../../lib/entities/artifact/CArtifact.h"
@@ -63,6 +67,58 @@ std::string tonicText(const battle::TentRiderState & tonic)
 {
 	return "Tonic " + formatBasisPoints(tonic.tonicBasisPoints) + " · up to " + std::to_string(tonic.tonicCapHP) + " HP";
 }
+
+std::string cartSummary(FactionID faction, int siege)
+{
+	using namespace newHorizonsCartEffects;
+	if(faction == FactionID::CASTLE)
+		return "Allies +" + std::to_string(wagonSpeed(siege)) + " Speed & Initiative (once)";
+	if(faction == FactionID::RAMPART)
+		return "Elves ignore 50% Def · " + formatBasisPoints(forceArrowChanceBasisPoints(siege)) + " push & stun";
+	if(faction == FactionID::TOWER)
+		return "Mages shred " + formatBasisPoints(capacitorShredBasisPoints(siege)) + " Magic Res per shot";
+	if(faction == FactionID::INFERNO)
+		return "Gogs ignite hex · " + formatBasisPoints(hellforgeBasisPoints(siege)) + " Fire burn";
+	if(faction == FactionID::NECROPOLIS)
+		return "Enemy kills grant +SP (cap +" + formatBasisPoints(5000 + int64_t{std::max(0, siege)} * 10000 / 120) + ")";
+	if(faction == FactionID::DUNGEON)
+		return "Medusae ranged gaze · " + formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " petrify";
+	if(faction == FactionID::STRONGHOLD)
+		return "Allies +Attack each round (rd 5: +" + std::to_string(drumAttack(siege, 5)) + ")";
+	if(faction == FactionID::FORTRESS)
+		return "Lizardmen Poison 2 turns (" + formatBasisPoints(venomBasisPoints(siege)) + " / tick)";
+	return "Elementals -" + formatBasisPoints(prismBasisPoints(siege)) + " vuln & opposing dmg";
+}
+
+std::optional<std::string> cartBenefitSummary(const CBattleInfoCallback & battle, const battle::Unit & unit, FactionID faction, int siege)
+{
+	using namespace newHorizonsCartEffects;
+	if(unit.hasBonusOfType(BonusType::SIEGE_WEAPON))
+		return std::nullopt;
+	if(faction == FactionID::CASTLE)
+		return "Royal Supply Wagon: +" + std::to_string(wagonSpeed(siege)) + " Speed & Initiative";
+	if(faction == FactionID::RAMPART && quiverShooter(unit))
+		return "Force Arrow: ignore 50% Def · " + formatBasisPoints(forceArrowChanceBasisPoints(siege)) + " push & stun";
+	if(faction == FactionID::TOWER && capacitorShooter(unit))
+		return "Arcane Capacitor: shots shred " + formatBasisPoints(capacitorShredBasisPoints(siege)) + " Magic Res";
+	if(faction == FactionID::INFERNO && hellforgeShooter(unit))
+		return "Hellforge: shots ignite hex (" + formatBasisPoints(hellforgeBasisPoints(siege)) + " Fire burn)";
+	if(faction == FactionID::DUNGEON && obeliskShooter(unit))
+		return "Umbral Gaze: ranged, no range penalty, " + formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " petrify";
+	if(faction == FactionID::STRONGHOLD)
+	{
+		const int round = std::max(0, battle.battleGetRound());
+		const int bonus = drumAttack(siege, round);
+		return bonus > 0
+			? "Muster Drum: +" + std::to_string(bonus) + " Attack (round " + std::to_string(round) + ")"
+			: "Muster Drum: +Attack each round";
+	}
+	if(faction == FactionID::FORTRESS && venomShooter(unit))
+		return "Venom Cauldron: shots Poison 2 turns (" + formatBasisPoints(venomBasisPoints(siege)) + " / tick)";
+	if(faction == FactionID::CONFLUX && prismElemental(unit))
+		return "Elemental Prism: -" + formatBasisPoints(prismBasisPoints(siege)) + " vuln & opposing dmg";
+	return std::nullopt;
+}
 }
 
 std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & unit)
@@ -74,6 +130,37 @@ std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & u
 			result.push_back({actionValue(*context), variant->getCreatureIconSmall(),
 				"{" + variant->getNameTranslated() + "}\n\n"
 					+ supportEquipmentPresentation::description(*variant, context->hero)});
+	}
+	else if(unit.isAmmoCart())
+	{
+		const auto * hero = battle.battleGetFightingHero(unit.unitSide());
+		if(const auto * variant = newHorizonsEquipment::deployedMachineVariant(hero, unit))
+		{
+			const auto faction = variant->manufacturingFaction();
+			if(faction.getNum() >= 0 && faction.getNum() < 9)
+			{
+				const int siege = newHorizonsCartEffects::cartScaling(hero);
+				result.push_back({cartSummary(faction, siege), variant->getCreatureIconSmall(),
+					"{" + variant->getNameTranslated() + "}\n\n"
+						+ supportEquipmentPresentation::description(*variant, hero)});
+			}
+		}
+	}
+	else if(const auto * hero = newHorizonsCartEffects::commander(battle, &unit))
+	{
+		const auto faction = newHorizonsCartEffects::activeFaction(hero);
+		if(faction.getNum() >= 0 && faction.getNum() < 9 && newHorizonsCartEffects::equipped(battle, hero, faction))
+		{
+			const int siege = newHorizonsCartEffects::cartScaling(hero);
+			if(auto summary = cartBenefitSummary(battle, unit, faction, siege))
+			{
+				const auto * equipped = hero->getArt(ArtifactPosition::MACH2);
+				const auto * variant = equipped ? equipped->getType() : nullptr;
+				result.push_back({std::move(*summary), variant ? variant->getCreatureIconSmall() : std::string(),
+					variant ? "{" + variant->getNameTranslated() + "}\n\n"
+						+ supportEquipmentPresentation::description(*variant, hero) : std::string()});
+			}
+		}
 	}
 	const auto & tonic = newHorizonsEquipment::tentRiders(unit);
 	if(!tonic.empty())

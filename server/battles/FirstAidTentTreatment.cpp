@@ -10,6 +10,7 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/tentActions/TentActionPlan.h"
 #include "../../lib/battle/tentActions/WitchHutSpells.h"
+#include "TentActionAnimations.h"
 #include "TentMultiTargetExecution.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
@@ -60,11 +61,15 @@ void treat(CGameHandler & handler, const tentActions::Context & context, const t
 	const battle::Unit & patient)
 {
 	const auto battleID = context.battle->getBattle()->getBattleID();
+	tentActions::playSpellAffect(handler, battleID, SpellID::FRENZY,
+		{{static_cast<int32_t>(patient.unitId()), patient.getPosition()}});
 	auto changed = patient.acquireState();
 	auto budget = plan.healBudget;
 	const auto receipt = changed->heal(budget, battle::livingPermanentHealingLevel(patient), EHealPower::PERMANENT);
 	if(receipt.healedHealthPoints <= 0)
 		return;
+	tentActions::playSpellAffect(handler, battleID, SpellID::CURE,
+		{{static_cast<int32_t>(patient.unitId()), patient.getPosition()}});
 	publishState(handler, battleID, *changed, receipt.healedHealthPoints);
 	auto line = tentLine("new-horizons.combat.tent.treated", context);
 	line.replaceNumber(receipt.healedHealthPoints);
@@ -77,6 +82,8 @@ void cleanse(CGameHandler & handler, const tentActions::Context & context, const
 	const battle::Unit & patient)
 {
 	const auto battleID = context.battle->getBattle()->getBattleID();
+	tentActions::playSpellAffect(handler, battleID, SpellID::DISPEL,
+		{{static_cast<int32_t>(patient.unitId()), patient.getPosition()}});
 	SetStackEffect removal;
 	removal.battleID = battleID;
 	removal.toRemove.emplace_back(patient.unitId(), plan.cleansedBonuses);
@@ -119,6 +126,8 @@ void giveTonic(CGameHandler & handler, const tentActions::Context & context, con
 	const battle::Unit & patient)
 {
 	const auto battleID = context.battle->getBattle()->getBattleID();
+	tentActions::playSpellAffect(handler, battleID, SpellID::FRENZY,
+		{{static_cast<int32_t>(patient.unitId()), patient.getPosition()}});
 	auto changed = patient.acquireState();
 	changed->tentRiders = plan.tonic;
 	publishState(handler, battleID, *changed);

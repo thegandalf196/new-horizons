@@ -235,7 +235,6 @@ protected:
 	bool projectileEmitted;
 	bool presentationAborted = false;
 	bool projectileImpactEmitted = false;
-	bool skipProjectile = false;
 	void setAnimationGroup();
 	virtual void initializeProjectile();
 	virtual void playProjectileImpact() {}

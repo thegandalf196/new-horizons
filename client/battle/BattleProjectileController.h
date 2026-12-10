@@ -132,7 +132,7 @@ public:
 	void emitStackProjectile(const CStack * stack);
 
 	/// creates (but not emits!) projectile and initializes it based on parameters
-	void createProjectile(const CStack * shooter, Point from, Point dest, bool focusMagicRanged = false, bool mutatedBroodReach = false);
+	void createProjectile(const CStack * shooter, Point from, Point dest, bool focusMagicRanged = false, bool mutatedBroodReach = false, bool obeliskGaze = false);
 	/// Reuses the shooter's projectile art with facing derived from the accepted hop.
 	void createRangedChainHop(const CStack * shooter, Point from, Point dest);
 	void createSpellProjectile(const CStack * shooter, Point from, Point dest, const CSpell * spell);

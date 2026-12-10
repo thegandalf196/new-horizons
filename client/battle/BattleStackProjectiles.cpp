@@ -15,19 +15,38 @@ ColorRGBA mutatedBroodRayColor(const ColorRGBA & original)
 	const auto brightness = std::max({original.r, original.g, original.b});
 	return ColorRGBA(brightness, brightness, static_cast<uint8_t>(brightness / 5), original.a);
 }
+
+std::vector<RayColor> obeliskGazeRayColors()
+{
+	return {
+		{ColorRGBA(110, 155, 120, 255), ColorRGBA(110, 155, 120, 64)},
+		{ColorRGBA(165, 215, 175, 255), ColorRGBA(165, 215, 175, 136)},
+		{ColorRGBA(225, 245, 228, 255), ColorRGBA(225, 245, 228, 255)},
+		{ColorRGBA(165, 215, 175, 255), ColorRGBA(165, 215, 175, 136)},
+		{ColorRGBA(110, 155, 120, 255), ColorRGBA(110, 155, 120, 64)},
+	};
+}
 }
 
-void BattleProjectileController::createProjectile(const CStack * shooter, Point from, Point dest, bool focusMagicRanged, bool mutatedBroodReach)
+void BattleProjectileController::createProjectile(const CStack * shooter, Point from, Point dest, bool focusMagicRanged, bool mutatedBroodReach, bool obeliskGaze)
 {
 	const CCreature & shooterInfo = focusMagicRanged ? *shooter->unitType() : getShooter(shooter);
 
 	std::shared_ptr<ProjectileBase> projectile;
-	if (!focusMagicRanged && stackUsesRayProjectile(shooter) && stackUsesMissileProjectile(shooter))
+	if (!obeliskGaze && !focusMagicRanged && stackUsesRayProjectile(shooter) && stackUsesMissileProjectile(shooter))
 	{
 		logAnim->error("Mod error: Creature '%s' has both missile and ray projectiles configured. Mod should be fixed. Using ray projectile configuration...", shooterInfo.getNameSingularTranslated());
 	}
 
-	if(focusMagicRanged)
+	if(obeliskGaze)
+	{
+		auto rayProjectile = new ProjectileRay();
+		projectile.reset(rayProjectile);
+		rayProjectile->rayConfig = obeliskGazeRayColors();
+		rayProjectile->linger    = 0.08f;
+		rayProjectile->speed     = computeProjectileFlightTime(from, dest, AnimationControls::getRayProjectileSpeed());
+	}
+	else if(focusMagicRanged)
 		projectile = createFocusMagicProjectile(from, dest);
 	else if (stackUsesRayProjectile(shooter))
 	{

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "TentMultiTargetExecution.h"
+#include "TentActionAnimations.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/BattleDisplacementCause.h"
@@ -86,6 +87,10 @@ void executePainAltar(CGameHandler & handler, const Context & context, const Mul
 		return;
 	const int64_t maxSacrifice = std::max<int64_t>(0, donor->getAvailableHealth() - 1);
 	int64_t sacrifice = std::min(maxSacrifice, painAltarSacrifice(receipt.healedHealthPoints));
+	playSpellAffect(handler, battleID, SpellID::SACRIFICE,
+		{{static_cast<int32_t>(donor->unitId()), donor->getPosition()}}, true, true);
+	playSpellAffect(handler, battleID, SpellID::SACRIFICE,
+		{{static_cast<int32_t>(recipient->unitId()), recipient->getPosition()}}, false, false);
 	if(sacrifice > 0)
 	{
 		auto donorState = donor->acquireState();
@@ -149,6 +154,7 @@ void executeApothecaryRelocation(CGameHandler & handler, const Context & context
 	if(!patient || !patient->alive() || patient->isGhost())
 		return;
 	const auto battleID = context.battle->getBattle()->getBattleID();
+	playSpellSound(handler, battleID, SpellID::TELEPORT);
 	BattleStackMoved movement;
 	movement.battleID = battleID;
 	movement.stack = patient->unitId();
@@ -176,8 +182,20 @@ bool executeMultiTarget(CGameHandler & handler, const Context & context, const b
 		executePainAltar(handler, context, plan);
 		return true;
 	}
+	const auto battleID = context.battle->getBattle()->getBattleID();
+	if(plan.kind == Kind::EMBALMERS_PAVILION)
+		playSpellHitHex(handler, battleID, SpellID::DEATH_CLOUD, plan.centerHex);
+	std::vector<BattleAnimationPlayed::Target> healedTargets;
 	for(const auto & entry : plan.heals)
-		applyHealEntry(handler, context, entry, true);
+	{
+		const auto * unit = context.battle->battleGetUnitByID(entry.unitId);
+		const auto pos = unit ? unit->getPosition() : BattleHex();
+		const auto receipt = applyHealEntry(handler, context, entry, true);
+		if(receipt.healedHealthPoints > 0 && pos.isValid())
+			healedTargets.push_back({static_cast<int32_t>(entry.unitId), pos});
+	}
+	if(plan.kind != Kind::EMBALMERS_PAVILION && !healedTargets.empty())
+		playSpellAffect(handler, battleID, SpellID::CURE, healedTargets);
 	if(plan.kind == Kind::EMBALMERS_PAVILION)
 		executeFumeDamages(handler, context, plan);
 	else if(plan.kind == Kind::SHADOW_APOTHECARY)

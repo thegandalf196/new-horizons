@@ -24038,15 +24038,15 @@
         "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
         "sha256": "9fa1aecef39d089ba3ee589eb5ec6be61971096bf973a8b51df7fb5314df7020"
       },
-      "lines": 1273,
+      "lines": 1272,
       "owner": "ui_developer",
       "previous_exact_review": "IR-NH0923-OVERFLOW-LIFETIME-ESTATE-SOURCE-20261118",
       "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
       "rationale": "1267 to 1271 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-SIEGE-MACHINES-C1-20261209",
+      "review": "IR-BETA20-CART-STACK-WINDOW-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "4e63c20581fd72c38392f723ea79b02b30fbeff68377e05446cafa2da97e6aef"
+      "sha256": "7abf5b4fe97410941415ec131bc81c627340034dca3b8f340d5ac2dfee3641f9"
     },
     "client/windows/CCreatureWindow.cpp::CStackWindow::ButtonsSection::ButtonsSection(CStackWindow * owner, int yOffset) : CWindowSection(owner, ImagePath::builtin(\"stackWindow/button-panel\"), yOffset)#1": {
       "deferral": "Owner: ui_developer. Root-approved urgent correctness exception limited to this exact same-size predicate-routing edit; no size-ceiling increase or future-growth allowance. Before further substantive change to this constructor, extract persistent creature-reference button creation into a focused WikiCreatureNavigation presentation owner taking creature identity, popup/Commander state and style; return the owned native button and retain the shared WikiCommon predicate. Acceptance: Characterize ordinary/Ghost/Living Armor/registered-war-machine/null/internal and Commander/popup cases, exact-key destination, existing shortcut/button geometry and callback/window lifetime. Verify native click plus unchanged upgrade/dismiss/Commander controls.",
@@ -24070,12 +24070,12 @@
     "client/windows/CCreatureWindow.cpp::CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank, bool showLeadershipRows) : CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset), showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)#1": {
       "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance.",
       "kind": "exception",
-      "lines": 151,
+      "lines": 150,
       "rationale": "None to 151 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "review": "IR-BETA20-CART-STACK-WINDOW-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "3e3f10ba3d1ef46685dc71578b713a590f98a6deb7dfc29eeed3d3c51c983586"
+      "sha256": "b38377c57a820d66a8b48e8d07086088f822f88ec4fba8337c5c5e1cfda09570"
     },
     "client/windows/CCreatureWindow.cpp::void CStackWindow::initBonusesList()#1": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
