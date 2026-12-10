@@ -147,8 +147,8 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_ON_HIT_CART_EFFECTS);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1203);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1204);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_ELEMENTAL_TIDES), 1202);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_TENT_ACTIONS), 1201);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS), 1200);

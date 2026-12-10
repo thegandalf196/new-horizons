@@ -71,7 +71,7 @@ Goals::TGoalVec RecruitHeroBehavior::decompose(const Nullkiller * aiNk) const
 				townThreats,
 				aiNk->settings->getSafeAttackRatio(),
 				visitabilityRatio,
-				aiNk->cc->getHeroRecruitmentGoldCost(aiNk->playerID));
+				aiNk->cc->getHeroRecruitmentGoldCost(aiNk->playerID, town));
 		}
 
 		if(town->hasCapitol())
@@ -172,7 +172,7 @@ void RecruitHeroBehavior::calculateFinalDecision(
 			   treasureSourcesCount,
 			   aiNk.getFreeResources()[EGameResID::GOLD],
 			   aiNk.buildAnalyzer->isGoldPressureOverMax(),
-			   aiNk.cc->getHeroRecruitmentGoldCost(aiNk.playerID)))
+			   aiNk.cc->getHeroRecruitmentGoldCost(aiNk.playerID, bestChoice.town)))
 		{
 			if(bestChoice.defensiveEmergency)
 			{

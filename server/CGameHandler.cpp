@@ -15,6 +15,7 @@
 #include "../lib/pathfinder/NewHorizonsLighthouse.h"
 #include "../lib/pathfinder/NewHorizonsElusive.h"
 #include "GovernorExpansionService.h"
+#include "TownSpecializationVisit.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
 #include "CGameHandler.h"
 #include "GovernorProjectService.h"
@@ -1449,28 +1450,23 @@ void CGameHandler::heroVisitCastle(const CGTownInstance * obj, const CGHeroInsta
 
 void CGameHandler::visitCastleObjects(const CGTownInstance * t, const CGHeroInstance * h)
 {
-	std::vector<const CGHeroInstance * > visitors;
-	visitors.push_back(h);
-	visitCastleObjects(t, visitors);
+	visitCastleObjects(t, std::vector<const CGHeroInstance *>{h});
 }
 
 void CGameHandler::visitCastleObjects(const CGTownInstance * t, const std::vector<const CGHeroInstance * > & visitors)
 {
 	std::vector<BuildingID> buildingsToVisit;
 	for (auto const & hero : visitors)
+	{
 		giveSpells(t, hero, hero == t->getVisitingHero());
+		newHorizonsTowns::applyCoachingInnVisit(*this, *t, *hero);
+	}
 
 	for (const auto & building : t->rewardableBuildings)
-	{
 		if (!t->getTown()->buildings.at(building.first)->manualHeroVisit && t->hasBuilt(building.first))
 			buildingsToVisit.push_back(building.first);
-	}
-
 	if (!buildingsToVisit.empty())
-	{
-		auto visitQuery = std::make_shared<TownBuildingVisitQuery>(this, t, visitors, buildingsToVisit);
-		queries->addQuery(visitQuery);
-	}
+		queries->addQuery(std::make_shared<TownBuildingVisitQuery>(this, t, visitors, buildingsToVisit));
 }
 
 void CGameHandler::stopHeroVisitCastle(const CGTownInstance * obj, const CGHeroInstance * hero)

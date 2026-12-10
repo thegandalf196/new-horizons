@@ -7,6 +7,7 @@
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/TownSpecialization.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapObjects/NewHorizonsEstates.h"
 #include "../../lib/mapObjects/NewHorizonsEstatesPolicy.h"
@@ -16,6 +17,63 @@
 #include "../../lib/callback/IGameRandomizer.h"
 #include <vstd/RNG.h>
 
+namespace
+{
+void addWeeklyTownIncome(CGameHandler & gameHandler, const PlayerState & state, const CGTownInstance & town,
+	bool usesNewHorizonsEconomy, ResourceSet & income,
+	std::map<ObjectInstanceID, std::vector<GameResID>> & mysticPondResults)
+{
+	if(town.hasBuilt(BuildingSubID::TREASURY))
+	{
+		// Legacy Treasury interest is intentionally unchanged. New Horizons
+		// applies its cap per physical Treasury, using the balance at week start.
+		const int treasuryIncome = usesNewHorizonsEconomy
+			? newHorizonsEconomy::treasuryWeeklyIncome(state.resources[EGameResID::GOLD])
+			: state.resources[EGameResID::GOLD] / 10;
+		income[EGameResID::GOLD] += treasuryIncome;
+	}
+
+	if(const auto specialty = newHorizonsTowns::specialization(town);
+		specialty && specialty->weeklyResource > 0 && specialty->resource.hasValue())
+		income[specialty->resource] += specialty->weeklyResource;
+
+	if(!town.hasBuilt(BuildingSubID::MYSTIC_POND))
+		return;
+
+	static constexpr std::array rareResources = {
+		GameResID::MERCURY,
+		GameResID::SULFUR,
+		GameResID::CRYSTAL,
+		GameResID::GEMS
+	};
+
+	if(usesNewHorizonsEconomy)
+	{
+		auto & result = mysticPondResults[town.id];
+		result.clear();
+		const int picks = newHorizonsGovernors::factionMysticPondPicks(town);
+		const auto directed = newHorizonsGovernors::factionMysticPondDirectedResource(town);
+		result.reserve(picks);
+		for(int pick = 0; pick < picks; ++pick)
+		{
+			const auto random = *RandomGeneratorUtil::nextItem(rareResources, gameHandler.getRandomGenerator());
+			const auto resID = pick == 0 && directed != GameResID::NONE ? directed : random;
+			result.push_back(resID);
+			income[resID] += 1;
+		}
+	}
+	else
+	{
+		auto resID = *RandomGeneratorUtil::nextItem(rareResources, gameHandler.getRandomGenerator());
+		int resVal = gameHandler.getRandomGenerator().nextInt(1, 4);
+		income[resID] += resVal;
+
+		gameHandler.setObjPropertyValue(town.id, ObjProperty::BONUS_VALUE_FIRST, resID);
+		gameHandler.setObjPropertyValue(town.id, ObjProperty::BONUS_VALUE_SECOND, resVal);
+	}
+}
+}
+
 ResourceSet NewTurnProcessor::generatePlayerIncome(PlayerColor playerID, bool newWeek,
 	std::map<ObjectInstanceID, std::vector<GameResID>> & mysticPondResults)
 {
@@ -23,62 +81,13 @@ ResourceSet NewTurnProcessor::generatePlayerIncome(PlayerColor playerID, bool ne
 	ResourceSet income;
 	const bool usesNewHorizonsEconomy = newHorizonsMagic::rulesActive(gameHandler->gameState().getMagicRules());
 
-	for (const auto & town : state.getTowns())
+	if(newWeek)
 	{
-		if (newWeek && town->hasBuilt(BuildingSubID::TREASURY))
-		{
-			// Legacy Treasury interest is intentionally unchanged. New Horizons
-			// applies its cap per physical Treasury, using the balance at week start.
-			const int treasuryIncome = usesNewHorizonsEconomy
-				? newHorizonsEconomy::treasuryWeeklyIncome(state.resources[EGameResID::GOLD])
-				: state.resources[EGameResID::GOLD] / 10;
-			income[EGameResID::GOLD] += treasuryIncome;
-		}
+		for(const auto & town : state.getTowns())
+			addWeeklyTownIncome(*gameHandler, state, *town, usesNewHorizonsEconomy, income, mysticPondResults);
 
-		// Give resources if there's a Mystic Pond. Legacy worlds keep the
-		// original one-resource, 1..4 output and town reveal properties. New
-		// Horizons emits two one-unit picks into the authoritative weekly income
-		// pack; duplicate picks aggregate naturally in ResourceSet.
-		if (newWeek && town->hasBuilt(BuildingSubID::MYSTIC_POND))
-		{
-			static constexpr std::array rareResources = {
-				GameResID::MERCURY,
-				GameResID::SULFUR,
-				GameResID::CRYSTAL,
-				GameResID::GEMS
-			};
-
-			if (usesNewHorizonsEconomy)
-			{
-				auto & result = mysticPondResults[town->id];
-				result.clear();
-				const int picks = newHorizonsGovernors::factionMysticPondPicks(*town);
-				const auto directed = newHorizonsGovernors::factionMysticPondDirectedResource(*town);
-				result.reserve(picks);
-				for (int pick = 0; pick < picks; ++pick)
-				{
-					const auto random = *RandomGeneratorUtil::nextItem(rareResources, gameHandler->getRandomGenerator());
-					const auto resID = pick == 0 && directed != GameResID::NONE ? directed : random;
-					result.push_back(resID);
-					income[resID] += 1;
-				}
-			}
-			else
-			{
-				auto resID = *RandomGeneratorUtil::nextItem(rareResources, gameHandler->getRandomGenerator());
-				int resVal = gameHandler->getRandomGenerator().nextInt(1, 4);
-				income[resID] += resVal;
-
-				gameHandler->setObjPropertyValue(town->id, ObjProperty::BONUS_VALUE_FIRST, resID);
-				gameHandler->setObjPropertyValue(town->id, ObjProperty::BONUS_VALUE_SECOND, resVal);
-			}
-		}
-	}
-
-	if(newWeek) //weekly crystal generation if 1 or more crystal dragons in any hero army or town garrison
-	{
 		bool hasCrystalGenCreature = false;
-		for (const auto & hero : state.getHeroes())
+		for(const auto & hero : state.getHeroes())
 			for(const auto & stack : hero->stacks)
 				if(stack.second->hasBonusOfType(BonusType::SPECIAL_CRYSTAL_GENERATION))
 					hasCrystalGenCreature = true;
@@ -90,10 +99,9 @@ ResourceSet NewTurnProcessor::generatePlayerIncome(PlayerColor playerID, bool ne
 
 		if(hasCrystalGenCreature)
 			income[EGameResID::CRYSTAL] += 3;
-	}
 
-	if(newWeek)
 		income += newHorizonsEstates::weeklyAlchemistIncome(state);
+	}
 	return state.dailyResourceIncome(income);
 }
 

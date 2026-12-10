@@ -310,6 +310,7 @@ def write_outputs(root, parser, check, metadata, destination, preview_output, ca
 def apply_default_edition(settings, metadata, canonical):
     """Attach the live edition's saved registries, convenience content and resources."""
     settings['artifacts'] = canonical('newHorizonsArtifacts.json')
+    settings['towns'] = {'specializations': canonical('newHorizonsTownSpecializations.json')}
     # Default edition carries current captured magic and faction rules and
     # carries the canonical perk registry for saved runtime identity.
     # Explicit historical preview/control branches retain their own identities.

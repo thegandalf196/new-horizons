@@ -174,7 +174,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS
 		|| Version::CURRENT == Version::NEW_HORIZONS_TENT_ACTIONS
 		|| Version::CURRENT == Version::NEW_HORIZONS_ELEMENTAL_TIDES
-		|| Version::CURRENT == Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS)
+		|| Version::CURRENT == Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS
+		|| Version::CURRENT == Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_CONFLUX_SPECIALTIES
 		|| Version::CURRENT == Version::NEW_HORIZONS_ACTIVATION_INPUT_READY)
@@ -207,7 +208,8 @@ TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnkn
 		Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS,
 		Version::NEW_HORIZONS_TENT_ACTIONS,
 		Version::NEW_HORIZONS_ELEMENTAL_TIDES,
-		Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS})
+		Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS,
+		Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS})
 	{
 		SCOPED_TRACE(static_cast<int>(epoch));
 		EXPECT_EQ(capabilities(epoch), equipmentCapabilities);

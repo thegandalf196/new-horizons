@@ -65,17 +65,17 @@ void CMap::validateGovernorResearchSerialization(bool supported, const JsonNode 
 	}
 }
 
-void CMap::validateTownDevelopmentSerialization(bool supported) const
+void CMap::validateTownDevelopmentSerialization(bool supported, bool nameModeSupported) const
 {
 	if(!supported)
 		gameSettings->validateLegacyTownDevelopmentSerialization();
-	newHorizonsTowns::validateMapSpecializations(*this, supported);
+	newHorizonsTowns::validateMapSpecializations(*this, supported, nameModeSupported);
 }
 
-void CGameState::validateTownDevelopmentSerialization(bool supported) const
+void CGameState::validateTownDevelopmentSerialization(bool supported, bool nameModeSupported) const
 {
-	if(map && !supported)
-		map->validateTownDevelopmentSerialization(supported);
+	if(map && (!supported || !nameModeSupported))
+		map->validateTownDevelopmentSerialization(supported, nameModeSupported);
 }
 
 void CGameState::validateGovernorResearchSerialization(bool supported) const

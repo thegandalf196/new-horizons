@@ -156,10 +156,13 @@ ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIn
 	if(!town.getOwner().isValidPlayer())
 		return ret;
 
-	if(const auto specialty = newHorizonsTowns::specialization(town); specialty && specialty->dailyResource > 0)
+	if(const auto specialty = newHorizonsTowns::specialization(town))
 	{
-		ret[specialty->resource] += specialty->dailyResource;
-		recordScalarIncome(rows, TownIncomeSource::SPECIALIZATION, specialty->resource, specialty->dailyResource);
+		if(const int amount = specialty->activeDailyResource(); amount > 0)
+		{
+			ret[specialty->resource] += amount;
+			recordScalarIncome(rows, TownIncomeSource::SPECIALIZATION, specialty->resource, amount);
+		}
 	}
 
 	const auto steward = town.getStewardGoldBeforeHandicap();
@@ -220,6 +223,14 @@ int CGTownInstance::getMarketEfficiency() const
 	// Keep the ordinary Marketplace gate and every consuming offer's own cap.
 	const int legacyBonus = hasMerchantPrince(getVisitingHero()) || hasMerchantPrince(getGarrisonHero()) ? 2 : 0;
 	marketCount += std::max(legacyBonus, newHorizonsEstates::marketplaceBonus(*p));
+	for(const auto * ownedTown : p->getTowns())
+	{
+		if(!ownedTown || !ownedTown->hasBuiltResourceMarketplace())
+			continue;
+		if(const auto specialty = newHorizonsTowns::specialization(*ownedTown);
+			specialty && specialty->marketplaceCount > 0)
+			marketCount += specialty->marketplaceCount;
+	}
 
 	return marketCount;
 }
@@ -241,7 +252,15 @@ TResources CGTownInstance::getBuildingCost(const BuildingID & buildingID) const
 		cost = newHorizonsEstates::buildingCost(cost,
 			newHorizonsEstates::townHasPerk(*this, "new-horizons:estates.architect"));
 		cost = newHorizonsGovernors::applyQuarryConstructionDiscount(*this, std::move(cost));
-		return newHorizonsGovernors::applyForestryConstructionDiscount(*this, std::move(cost));
+		cost = newHorizonsGovernors::applyForestryConstructionDiscount(*this, std::move(cost));
+		if(const auto specialty = newHorizonsTowns::specialization(*this);
+			specialty && specialty->constructionDiscountPercent > 0 && cost[EGameResID::GOLD] > 0)
+		{
+			const int remaining = std::max(0, 100 - specialty->constructionDiscountPercent);
+			const int64_t base = cost[EGameResID::GOLD];
+			cost[EGameResID::GOLD] = static_cast<TResource>(base / 100 * remaining + (base % 100 * remaining + 99) / 100);
+		}
+		return cost;
 	}
 	else
 	{

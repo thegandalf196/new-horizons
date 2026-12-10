@@ -165,7 +165,7 @@ bool HeroPoolProcessor::hireHero(const ObjectInstanceID & objectID, const HeroTy
 		return false;
 	}
 
-	const int recruitmentCost = gameHandler->gameInfo().getHeroRecruitmentGoldCost(player);
+	const int recruitmentCost = gameHandler->gameInfo().getHeroRecruitmentGoldCost(player, town);
 	if (playerState->resources[EGameResID::GOLD] < recruitmentCost && gameHandler->complain("Not enough gold for buying hero!"))
 		return false;
 

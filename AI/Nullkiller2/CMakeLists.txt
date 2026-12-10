@@ -66,6 +66,8 @@ set(Nullkiller2_SRCS
 		Engine/DeepDecomposer.cpp
 		Engine/PriorityEvaluator.cpp
 		Engine/TownDefenceEvaluation.cpp
+		Engine/TownSpecializationValuation.cpp
+		Engine/TownSpecializationValuation.h
 		Engine/AdventureSpecialtyRewards.cpp
 		Engine/ConfluxAdventureRewards.cpp
 		Engine/SkillRewardEvaluator.cpp

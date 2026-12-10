@@ -163,6 +163,8 @@ public:
 	virtual const PlayerState * getPlayerState(PlayerColor color, bool verbose = true) const = 0;
 	/// Gold price for the next successful Tavern hire by this player.
 	int getHeroRecruitmentGoldCost(PlayerColor player) const;
+	/// Gold price for the next successful Tavern hire by this player at a specific town (if any).
+	int getHeroRecruitmentGoldCost(PlayerColor player, const CGTownInstance * town) const;
 	/// Returns starting settings of a specified player. Player must be valid
 	virtual const PlayerSettings * getPlayerSettings(PlayerColor color) const = 0;
 	/// Returns relations (allies, enemies, etc) of two specified, valid players

@@ -443,7 +443,8 @@ CTavernWindow::CTavernWindow(const CGObjectInstance * TavernObj, const std::func
 	heroToInvite(nullptr)
 {
 	OBJECT_CONSTRUCTION;
-	const int recruitmentGoldCost = GAME->interface()->cb->getHeroRecruitmentGoldCost(GAME->interface()->playerID);
+	const int recruitmentGoldCost = GAME->interface()->cb->getHeroRecruitmentGoldCost(
+		GAME->interface()->playerID, dynamic_cast<const CGTownInstance *>(TavernObj));
 
 	std::vector<const CGHeroInstance*> h = GAME->interface()->cb->getAvailableHeroes(TavernObj);
 	if(h.size() < 2)

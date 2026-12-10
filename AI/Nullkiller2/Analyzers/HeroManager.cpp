@@ -295,7 +295,7 @@ bool HeroManager::canRecruitHero(const CGTownInstance * town) const
 	if(!town || !townHasFreeTavern(town))
 		return false;
 
-	if(cc->getResourceAmount(EGameResID::GOLD) < cc->getHeroRecruitmentGoldCost(aiNk->playerID))
+	if(cc->getResourceAmount(EGameResID::GOLD) < cc->getHeroRecruitmentGoldCost(aiNk->playerID, town))
 		return false;
 
 	if(heroCapReached())

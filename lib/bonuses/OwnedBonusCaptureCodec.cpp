@@ -98,6 +98,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_TENT_ACTIONS: // Unit Tent tonic state only.
 	case Version::NEW_HORIZONS_ELEMENTAL_TIDES: // Captured rules only; tide bonuses use existing types.
 	case Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS: // Unit Hellforge ignition state only.
+	case Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS: // Town specialization rules and weekly visit week only.
 		profile = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 		break;
 	default:

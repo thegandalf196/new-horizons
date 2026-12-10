@@ -16,6 +16,7 @@
 #include "CGameState.h"
 #include "../mapObjects/NewHorizonsNeutralArmies.h"
 #include "../mapObjects/GovernorsMatchOption.h"
+#include "../mapObjects/TownSpecialization.h"
 #include "../bonuses/NativeBonusGraphAdmission.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 
@@ -875,46 +876,7 @@ void CGameState::initStartingBonus(IGameRandomizer & gameRandomizer)
 
 void CGameState::initTownNames(vstd::RNG & randomGenerator)
 {
-	std::map<FactionID, std::vector<int>> availableNames;
-	for(const auto & faction : LIBRARY->townh->getDefaultAllowed())
-	{
-		std::vector<int> potentialNames;
-		if(faction.toFaction()->town->getRandomNamesCount() > 0)
-		{
-			for(int i = 0; i < faction.toFaction()->town->getRandomNamesCount(); ++i)
-				potentialNames.push_back(i);
-
-			availableNames[faction] = potentialNames;
-		}
-	}
-
-	for (const auto & townID : map->getAllTowns())
-	{
-		auto vti = getTown(townID);
-
-		if(!vti->getNameTextID().empty())
-			continue;
-
-		FactionID faction = vti->getFactionID();
-
-		if(availableNames.empty())
-		{
-			logGlobal->warn("Failed to find available name for a random town!");
-			vti->setNameTextId("core.genrltxt.508"); // Unnamed
-			continue;
-		}
-
-		// If town has no available names (for example - all were picked) - pick names from some other faction that still has names available
-		if(!availableNames.count(faction))
-			faction = RandomGeneratorUtil::nextItem(availableNames, randomGenerator)->first;
-
-		auto nameIt = RandomGeneratorUtil::nextItem(availableNames[faction], randomGenerator);
-		vti->setNameTextId(faction.toFaction()->town->getRandomNameTextID(*nameIt));
-
-		availableNames[faction].erase(nameIt);
-		if(availableNames[faction].empty())
-			availableNames.erase(faction);
-	}
+	newHorizonsTowns::initTownNamesAndSpecializations(*map, randomGenerator);
 }
 
 void CGameState::initTowns(vstd::RNG & randomGenerator)

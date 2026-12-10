@@ -1,0 +1,636 @@
+{
+	"assignment": "townName",
+	"randomNoneWeight": 3,
+	"names": {
+		"core:castle": [
+			"masonsGuild",
+			"civicAcademy",
+			"tradeCharter",
+			"veteransHall",
+			"gemsWealth",
+			"woodYard",
+			"merchantsFair",
+			"castleCore1",
+			"castleElite1",
+			"oreWorks",
+			"castleCore3",
+			"informationCenter",
+			"archeryRange",
+			"heroesHiringPlace",
+			"recruitingOffice",
+			"fieldHospital"
+		],
+		"core:rampart": [
+			"civicAcademy",
+			"woodYard",
+			"gemsWealth",
+			"crystalWealth",
+			"woodlandBowyers",
+			"coachingInn",
+			"merchantsFair",
+			"rampartCore1",
+			"rampartElite1",
+			"tradeCharter",
+			"masonsGuild",
+			"heroesHiringPlace",
+			"ballistaWorks",
+			"rampartCore2",
+			"recruitingOffice",
+			"veteransHall"
+		],
+		"core:tower": [
+			"academyCore3",
+			"coachingInn",
+			"masonsGuild",
+			"gargoyleMasons",
+			"academyCore1",
+			"mercuryWealth",
+			"academyElite1",
+			"veteransHall",
+			"civicAcademy",
+			"tradeCharter",
+			"recruitingOffice",
+			"gemsWealth",
+			"informationCenter",
+			"merchantsFair",
+			"oreWorks",
+			"ballistaWorks"
+		],
+		"core:inferno": [
+			"recruitingOffice",
+			"coachingInn",
+			"infernoCore1",
+			"sulfurWealth",
+			"infernoCore2",
+			"oreWorks",
+			"infernoElite1",
+			"civicAcademy",
+			"tradeCharter",
+			"ballistaWorks",
+			"woodYard",
+			"kennels",
+			"heroesHiringPlace",
+			"veteransHall",
+			"informationCenter",
+			"merchantsFair"
+		],
+		"core:necropolis": [
+			"coachingInn",
+			"veteransHall",
+			"recruitingOffice",
+			"civicAcademy",
+			"merchantsFair",
+			"informationCenter",
+			"masonsGuild",
+			"necropolisCore1",
+			"ballistaWorks",
+			"mercuryWealth",
+			"tradeCharter",
+			"necropolisElite1",
+			"spiritVaults",
+			"necropolisCore2",
+			"heroesHiringPlace",
+			"oreWorks"
+		],
+		"core:dungeon": [
+			"merchantsFair",
+			"tradeCharter",
+			"munitionsDepot",
+			"informationCenter",
+			"masonsGuild",
+			"dungeonCore1",
+			"heroesHiringPlace",
+			"harpyRoosts",
+			"sulfurWealth",
+			"recruitingOffice",
+			"gemsWealth",
+			"civicAcademy",
+			"dungeonCore3",
+			"oreWorks",
+			"dungeonElite1",
+			"coachingInn"
+		],
+		"core:stronghold": [
+			"oreWorks",
+			"tradeCharter",
+			"strongholdCore3",
+			"crystalWealth",
+			"civicAcademy",
+			"merchantsFair",
+			"veteransHall",
+			"masonsGuild",
+			"strongholdElite1",
+			"fieldHospital",
+			"recruitingOffice",
+			"informationCenter",
+			"strongholdCore1",
+			"coachingInn",
+			"heroesHiringPlace",
+			"wolfPens"
+		],
+		"core:fortress": [
+			"marshArchers",
+			"oreWorks",
+			"veteransHall",
+			"heroesHiringPlace",
+			"coachingInn",
+			"fortressElite1",
+			"sulfurWealth",
+			"woodYard",
+			"tradeCharter",
+			"fortressCore3",
+			"recruitingOffice",
+			"informationCenter",
+			"ballistaWorks",
+			"masonsGuild",
+			"fortressCore1",
+			"merchantsFair"
+		],
+		"core:conflux": [
+			"civicAcademy",
+			"masonsGuild",
+			"heroesHiringPlace",
+			"tidalSanctuary",
+			"merchantsFair",
+			"confluxCore1",
+			"confluxCore2",
+			"tradeCharter",
+			"mercuryWealth",
+			"oreWorks",
+			"confluxElite1",
+			"woodYard",
+			"munitionsDepot",
+			"recruitingOffice",
+			"veteransHall",
+			"coachingInn"
+		]
+	},
+	"definitions": {
+		"tradeCharter": {
+			"name": "Trade Charter",
+			"nameTextId": "new-horizons.town.specialization.name.tradeCharter",
+			"effect": "resources",
+			"resource": "core:gold",
+			"amount": 150,
+			"randomWeight": 1
+		},
+		"capital": {
+			"name": "Capital",
+			"nameTextId": "new-horizons.town.specialization.name.capital",
+			"effect": "resources",
+			"resource": "core:gold",
+			"amount": 300
+		},
+		"woodYard": {
+			"name": "Timber Yard",
+			"nameTextId": "new-horizons.town.specialization.name.woodYard",
+			"effect": "resources",
+			"resource": "core:wood",
+			"requiresBuilding": "resourceSilo",
+			"amount": 1
+		},
+		"oreWorks": {
+			"name": "Ore Works",
+			"nameTextId": "new-horizons.town.specialization.name.oreWorks",
+			"effect": "resources",
+			"resource": "core:ore",
+			"requiresBuilding": "resourceSilo",
+			"amount": 1
+		},
+		"mercuryWealth": {
+			"name": "Mercury Wealth",
+			"nameTextId": "new-horizons.town.specialization.name.mercuryWealth",
+			"effect": "resources",
+			"resource": "core:mercury",
+			"period": "week",
+			"amount": 2
+		},
+		"sulfurWealth": {
+			"name": "Sulfur Wealth",
+			"nameTextId": "new-horizons.town.specialization.name.sulfurWealth",
+			"effect": "resources",
+			"resource": "core:sulfur",
+			"period": "week",
+			"amount": 2
+		},
+		"crystalWealth": {
+			"name": "Crystal Wealth",
+			"nameTextId": "new-horizons.town.specialization.name.crystalWealth",
+			"effect": "resources",
+			"resource": "core:crystal",
+			"period": "week",
+			"amount": 2
+		},
+		"gemsWealth": {
+			"name": "Gems Wealth",
+			"nameTextId": "new-horizons.town.specialization.name.gemsWealth",
+			"effect": "resources",
+			"resource": "core:gems",
+			"period": "week",
+			"amount": 2
+		},
+		"merchantsFair": {
+			"name": "Merchant's Fair",
+			"nameTextId": "new-horizons.town.specialization.name.merchantsFair",
+			"effect": "marketplaceCount",
+			"amount": 1
+		},
+		"masonsGuild": {
+			"name": "Masons' Guild",
+			"nameTextId": "new-horizons.town.specialization.name.masonsGuild",
+			"effect": "constructionDiscount",
+			"percent": 10
+		},
+		"recruitingOffice": {
+			"name": "Recruiting Office",
+			"nameTextId": "new-horizons.town.specialization.name.recruitingOffice",
+			"effect": "recruitDiscount",
+			"percent": 10
+		},
+		"ballistaWorks": {
+			"name": "Ballista Works",
+			"nameTextId": "new-horizons.town.specialization.name.ballistaWorks",
+			"effect": "machinePrice",
+			"artifact": "core:ballista",
+			"percent": 50
+		},
+		"fieldHospital": {
+			"name": "Field Hospital",
+			"nameTextId": "new-horizons.town.specialization.name.fieldHospital",
+			"effect": "machinePrice",
+			"artifact": "core:firstAidTent",
+			"percent": 50
+		},
+		"munitionsDepot": {
+			"name": "Munitions Depot",
+			"nameTextId": "new-horizons.town.specialization.name.munitionsDepot",
+			"effect": "machinePrice",
+			"artifact": "core:ammoCart",
+			"percent": 50
+		},
+		"civicAcademy": {
+			"name": "Civic Academy",
+			"nameTextId": "new-horizons.town.specialization.name.civicAcademy",
+			"effect": "governorExperience",
+			"amount": 40,
+			"randomWeight": 1
+		},
+		"heroesHiringPlace": {
+			"name": "Heroes' Hiring Place",
+			"nameTextId": "new-horizons.town.specialization.name.heroesHiringPlace",
+			"effect": "heroHireDiscount",
+			"percent": 10
+		},
+		"informationCenter": {
+			"name": "Information Center",
+			"nameTextId": "new-horizons.town.specialization.name.informationCenter",
+			"effect": "thievesGuildCount",
+			"amount": 1
+		},
+		"coachingInn": {
+			"name": "Coaching Inn",
+			"nameTextId": "new-horizons.town.specialization.name.coachingInn",
+			"effect": "visitMovement",
+			"percent": 10
+		},
+		"veteransHall": {
+			"name": "Veterans' Hall",
+			"nameTextId": "new-horizons.town.specialization.name.veteransHall",
+			"effect": "weeklyVisitExperience",
+			"amount": 750
+		},
+		"castleCore1": {
+			"name": "Militia Muster",
+			"nameTextId": "new-horizons.town.specialization.name.castleCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:castle",
+			"creature": "core:pikeman",
+			"slot": "core1",
+			"amount": 3
+		},
+		"archeryRange": {
+			"name": "Archery Range",
+			"nameTextId": "new-horizons.town.specialization.name.archeryRange",
+			"effect": "creatureGrowth",
+			"faction": "core:castle",
+			"creature": "core:archer",
+			"slot": "core2",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"castleCore3": {
+			"name": "Sword Hall",
+			"nameTextId": "new-horizons.town.specialization.name.castleCore3",
+			"effect": "creatureGrowth",
+			"faction": "core:castle",
+			"creature": "core:swordsman",
+			"slot": "core3",
+			"amount": 2
+		},
+		"castleElite1": {
+			"name": "Griffin Eyrie",
+			"nameTextId": "new-horizons.town.specialization.name.castleElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:castle",
+			"creature": "core:griffin",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"rampartCore1": {
+			"name": "Centaur Glades",
+			"nameTextId": "new-horizons.town.specialization.name.rampartCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:rampart",
+			"creature": "core:centaur",
+			"slot": "core1",
+			"amount": 3
+		},
+		"rampartCore2": {
+			"name": "Dwarven Delvings",
+			"nameTextId": "new-horizons.town.specialization.name.rampartCore2",
+			"effect": "creatureGrowth",
+			"faction": "core:rampart",
+			"creature": "core:dwarf",
+			"slot": "core2",
+			"amount": 2
+		},
+		"woodlandBowyers": {
+			"name": "Woodland Bowyers",
+			"nameTextId": "new-horizons.town.specialization.name.woodlandBowyers",
+			"effect": "creatureGrowth",
+			"faction": "core:rampart",
+			"creature": "core:woodElf",
+			"slot": "core3",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"rampartElite1": {
+			"name": "Pegasus Meadows",
+			"nameTextId": "new-horizons.town.specialization.name.rampartElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:rampart",
+			"creature": "core:pegasus",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"academyCore1": {
+			"name": "Cabir Forges",
+			"nameTextId": "new-horizons.town.specialization.name.academyCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:tower",
+			"creature": "core:gremlin",
+			"slot": "core1",
+			"amount": 3
+		},
+		"gargoyleMasons": {
+			"name": "Gargoyle Masons",
+			"nameTextId": "new-horizons.town.specialization.name.gargoyleMasons",
+			"effect": "creatureGrowth",
+			"faction": "core:tower",
+			"creature": "core:stoneGargoyle",
+			"slot": "core2",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"academyCore3": {
+			"name": "Golem Foundry",
+			"nameTextId": "new-horizons.town.specialization.name.academyCore3",
+			"effect": "creatureGrowth",
+			"faction": "core:tower",
+			"creature": "core:ironGolem",
+			"slot": "core3",
+			"amount": 2
+		},
+		"academyElite1": {
+			"name": "Lamp Vaults",
+			"nameTextId": "new-horizons.town.specialization.name.academyElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:tower",
+			"creature": "core:genie",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"infernoCore1": {
+			"name": "Imp Warrens",
+			"nameTextId": "new-horizons.town.specialization.name.infernoCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:inferno",
+			"creature": "core:imp",
+			"slot": "core1",
+			"amount": 3
+		},
+		"infernoCore2": {
+			"name": "Gog Furnaces",
+			"nameTextId": "new-horizons.town.specialization.name.infernoCore2",
+			"effect": "creatureGrowth",
+			"faction": "core:inferno",
+			"creature": "core:gog",
+			"slot": "core2",
+			"amount": 2
+		},
+		"kennels": {
+			"name": "Infernal Kennels",
+			"nameTextId": "new-horizons.town.specialization.name.kennels",
+			"effect": "creatureGrowth",
+			"faction": "core:inferno",
+			"creature": "core:hellHound",
+			"slot": "core3",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"infernoElite1": {
+			"name": "Demon Pits",
+			"nameTextId": "new-horizons.town.specialization.name.infernoElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:inferno",
+			"creature": "core:demon",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"necropolisCore1": {
+			"name": "Ossuary",
+			"nameTextId": "new-horizons.town.specialization.name.necropolisCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:necropolis",
+			"creature": "core:skeleton",
+			"slot": "core1",
+			"amount": 3
+		},
+		"necropolisCore2": {
+			"name": "Charnel Pits",
+			"nameTextId": "new-horizons.town.specialization.name.necropolisCore2",
+			"effect": "creatureGrowth",
+			"faction": "core:necropolis",
+			"creature": "core:walkingDead",
+			"slot": "core2",
+			"amount": 2
+		},
+		"spiritVaults": {
+			"name": "Spirit Vaults",
+			"nameTextId": "new-horizons.town.specialization.name.spiritVaults",
+			"effect": "creatureGrowth",
+			"faction": "core:necropolis",
+			"creature": "core:wight",
+			"slot": "core3",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"necropolisElite1": {
+			"name": "Vampire Crypts",
+			"nameTextId": "new-horizons.town.specialization.name.necropolisElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:necropolis",
+			"creature": "core:vampire",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"dungeonCore1": {
+			"name": "Troglodyte Warrens",
+			"nameTextId": "new-horizons.town.specialization.name.dungeonCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:dungeon",
+			"creature": "core:troglodyte",
+			"slot": "core1",
+			"amount": 3
+		},
+		"harpyRoosts": {
+			"name": "Harpy Roosts",
+			"nameTextId": "new-horizons.town.specialization.name.harpyRoosts",
+			"effect": "creatureGrowth",
+			"faction": "core:dungeon",
+			"creature": "core:harpy",
+			"slot": "core2",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"dungeonCore3": {
+			"name": "Eye Vaults",
+			"nameTextId": "new-horizons.town.specialization.name.dungeonCore3",
+			"effect": "creatureGrowth",
+			"faction": "core:dungeon",
+			"creature": "core:beholder",
+			"slot": "core3",
+			"amount": 2
+		},
+		"dungeonElite1": {
+			"name": "Medusa Grottoes",
+			"nameTextId": "new-horizons.town.specialization.name.dungeonElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:dungeon",
+			"creature": "core:medusa",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"strongholdCore1": {
+			"name": "Goblin Barracks",
+			"nameTextId": "new-horizons.town.specialization.name.strongholdCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:stronghold",
+			"creature": "core:goblin",
+			"slot": "core1",
+			"amount": 3
+		},
+		"wolfPens": {
+			"name": "Wolf Pens",
+			"nameTextId": "new-horizons.town.specialization.name.wolfPens",
+			"effect": "creatureGrowth",
+			"faction": "core:stronghold",
+			"creature": "core:goblinWolfRider",
+			"slot": "core2",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"strongholdCore3": {
+			"name": "Orc War Camp",
+			"nameTextId": "new-horizons.town.specialization.name.strongholdCore3",
+			"effect": "creatureGrowth",
+			"faction": "core:stronghold",
+			"creature": "core:orc",
+			"slot": "core3",
+			"amount": 2
+		},
+		"strongholdElite1": {
+			"name": "Ogre Fort",
+			"nameTextId": "new-horizons.town.specialization.name.strongholdElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:stronghold",
+			"creature": "core:ogre",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"fortressCore1": {
+			"name": "Gnoll Dens",
+			"nameTextId": "new-horizons.town.specialization.name.fortressCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:fortress",
+			"creature": "core:gnoll",
+			"slot": "core1",
+			"amount": 3
+		},
+		"marshArchers": {
+			"name": "Marsh Archers",
+			"nameTextId": "new-horizons.town.specialization.name.marshArchers",
+			"effect": "creatureGrowth",
+			"faction": "core:fortress",
+			"creature": "core:lizardman",
+			"slot": "core2",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"fortressCore3": {
+			"name": "Fly Hives",
+			"nameTextId": "new-horizons.town.specialization.name.fortressCore3",
+			"effect": "creatureGrowth",
+			"faction": "core:fortress",
+			"creature": "core:serpentFly",
+			"slot": "core3",
+			"amount": 2
+		},
+		"fortressElite1": {
+			"name": "Basilisk Pits",
+			"nameTextId": "new-horizons.town.specialization.name.fortressElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:fortress",
+			"creature": "core:basilisk",
+			"slot": "elite1",
+			"amount": 1
+		},
+		"confluxCore1": {
+			"name": "Pixie Lanterns",
+			"nameTextId": "new-horizons.town.specialization.name.confluxCore1",
+			"effect": "creatureGrowth",
+			"faction": "core:conflux",
+			"creature": "core:pixie",
+			"slot": "core1",
+			"amount": 3
+		},
+		"confluxCore2": {
+			"name": "Wisp Hollows",
+			"nameTextId": "new-horizons.town.specialization.name.confluxCore2",
+			"effect": "creatureGrowth",
+			"faction": "core:conflux",
+			"creature": "new-horizons:wisp",
+			"slot": "core2",
+			"amount": 2
+		},
+		"tidalSanctuary": {
+			"name": "Tidal Sanctuary",
+			"nameTextId": "new-horizons.town.specialization.name.tidalSanctuary",
+			"effect": "creatureGrowth",
+			"faction": "core:conflux",
+			"creature": "core:waterElemental",
+			"slot": "core3",
+			"amount": 2,
+			"randomWeight": 1
+		},
+		"confluxElite1": {
+			"name": "Wind Shrine",
+			"nameTextId": "new-horizons.town.specialization.name.confluxElite1",
+			"effect": "creatureGrowth",
+			"faction": "core:conflux",
+			"creature": "core:airElemental",
+			"slot": "elite1",
+			"amount": 1
+		}
+	}
+}

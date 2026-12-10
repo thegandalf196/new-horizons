@@ -239,7 +239,7 @@ public:
 	int governorWeeklyAllowanceUsed(newHorizonsGovernors::ProjectType type, ObjectInstanceID town, int week) const;
 	void spendGovernorWeeklyAllowance(newHorizonsGovernors::ProjectType type, ObjectInstanceID town, int week, int amount);
 	void validateGovernorExpansionSerialization(int formatLevel) const;
-	void validateTownDevelopmentSerialization(bool supported) const;
+	void validateTownDevelopmentSerialization(bool supported, bool nameModeSupported = true) const;
 	void cancelGovernorProjectsForLostObject(ObjectInstanceID target);
 	void validateGovernorAdministrationSerialization(bool supported, const JsonNode * capturedMagic = nullptr) const;
 	void validateCommandSerialization(bool supported, bool leadershipSupported = false, bool fourOfferSupported = false, bool estatesSupported = false) const;
@@ -413,7 +413,9 @@ public:
 	{
 		if(h.saving)
 		{
-			validateTownDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			validateTownDevelopmentSerialization(
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
 			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
 			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
@@ -552,7 +554,9 @@ public:
 		h & instanceNames;
 		h & *gameSettings;
 		if(!h.saving)
-			newHorizonsTowns::validateMapSpecializations(*this, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			newHorizonsTowns::validateMapSpecializations(*this,
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
 		h & uidCounter;
 
 		if(h.hasFeature(Handler::Version::SCRIPT_VARIABLES))

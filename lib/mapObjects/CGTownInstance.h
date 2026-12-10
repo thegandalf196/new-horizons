@@ -61,6 +61,7 @@ private:
 	friend class CTownInstanceConstructor;
 	std::string nameTextId; // identifier of town name, registered in the map text container
 	std::string specializationId; // Stable definition ID, independent of the town owner.
+	int32_t specializationVisitLastWeek = -1; // Weekly visit specialization (Veterans' Hall) week index.
 
 	std::map<BuildingID, TownRewardableBuildingInstance*> convertOldBuildings(std::vector<TownRewardableBuildingInstance*> oldVector);
 	std::set<BuildingID> builtBuildings;
@@ -289,6 +290,13 @@ public:
 		else if(!h.saving)
 			newHorizonsHouseOfWisdomRefreshMonth = 0;
 
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS))
+			h & specializationVisitLastWeek;
+		else if(h.saving && specializationVisitLastWeek != -1)
+			throw std::runtime_error("Town specialization weekly visit state requires save format 1204");
+		else if(!h.saving)
+			specializationVisitLastWeek = -1;
+
 		if(!h.saving)
 			for(const auto guildLevel : newHorizonsAdventureSpellGuildLevelsUnlocked)
 				if(guildLevel < 1 || guildLevel > 5)
@@ -324,6 +332,8 @@ public:
 	const std::string & getSpecializationId() const { return specializationId; }
 	/// Used by authored map setup and the random map generator.
 	void setSpecializationId(std::string id) { specializationId = std::move(id); }
+	int32_t getSpecializationVisitLastWeek() const { return specializationVisitLastWeek; }
+	void setSpecializationVisitLastWeek(int32_t week) { specializationVisitLastWeek = week; }
 	/// Registers the player-chosen name in the map text container and points this town at it
 	void setCustomName(CMap & map, const std::string & newName);
 

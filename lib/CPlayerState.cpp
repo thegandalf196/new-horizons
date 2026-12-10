@@ -20,6 +20,7 @@
 #include "callback/IGameInfoCallback.h"
 #include "mapObjects/CGHeroInstance.h"
 #include "mapObjects/CGTownInstance.h"
+#include "mapObjects/TownSpecialization.h"
 #include "gameState/CGameState.h"
 #include "gameState/QuestInfo.h"
 #include "texts/CGeneralTextHandler.h"
@@ -44,9 +45,22 @@ PlayerState::~PlayerState() = default;
 
 int IGameInfoCallback::getHeroRecruitmentGoldCost(PlayerColor player) const
 {
+	return getHeroRecruitmentGoldCost(player, nullptr);
+}
+
+int IGameInfoCallback::getHeroRecruitmentGoldCost(PlayerColor player, const CGTownInstance * town) const
+{
 	const auto * state = getPlayerState(player, false);
-	return state && state->firstTavernHireAvailable
+	int cost = state && state->firstTavernHireAvailable
 		? GameConstants::FIRST_HERO_GOLD_COST : GameConstants::HERO_GOLD_COST;
+	if(town)
+		if(const auto specialty = newHorizonsTowns::specialization(*town);
+			specialty && specialty->heroHireDiscountPercent > 0)
+		{
+			const int remaining = std::max(0, 100 - specialty->heroHireDiscountPercent);
+			cost = (cost / 100) * remaining + ((cost % 100) * remaining + 99) / 100;
+		}
+	return cost;
 }
 
 void PlayerState::validateFirstTavernHireSerialization(bool supported) const

@@ -436,7 +436,9 @@ public:
 				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
-			newHorizonsTowns::validateSpecializationOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			newHorizonsTowns::validateSpecializationOverrides(overrides,
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
 			newHorizonsTowns::validateTownConstructionOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateWrite(h, overrides);
@@ -451,7 +453,9 @@ public:
 				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
-			newHorizonsTowns::validateSpecializationOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			newHorizonsTowns::validateSpecializationOverrides(overrides,
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
 			newHorizonsTowns::validateTownConstructionOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
 			validateGovernorResearchOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_RESEARCH));
 			validateRead(h, overrides);

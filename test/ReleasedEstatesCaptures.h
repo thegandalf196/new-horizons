@@ -22,5 +22,8 @@ inline void useReleasedEstatesAndSpecialties(CMap & map)
 	perks.setOverrideFlag(true);
 	map.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 	map.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
+	JsonNode emptySpecs(JsonMap{});
+	emptySpecs.setOverrideFlag(true);
+	map.overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, std::move(emptySpecs));
 }
 }

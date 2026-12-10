@@ -3,10 +3,31 @@
 	"$schema": "http://json-schema.org/draft-04/schema",
 	"additionalProperties": false,
 	"properties": {
+		"assignment": {
+			"type": "string",
+			"enum": [
+				"random",
+				"townName"
+			]
+		},
 		"randomNoneWeight": {
 			"type": "integer",
 			"minimum": 0,
 			"maximum": 1000
+		},
+		"names": {
+			"type": "object",
+			"maxProperties": 64,
+			"additionalProperties": {
+				"type": "array",
+				"minItems": 1,
+				"maxItems": 64,
+				"items": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 128
+				}
+			}
 		},
 		"definitions": {
 			"type": "object",
@@ -16,8 +37,7 @@
 				"additionalProperties": false,
 				"required": [
 					"name",
-					"effect",
-					"amount"
+					"effect"
 				],
 				"properties": {
 					"name": {
@@ -34,9 +54,16 @@
 						"enum": [
 							"resources",
 							"creatureGrowth",
-							"governorExperience"
-						],
-						"description": "Resource and creature effects require their corresponding target. Governor experience has no target."
+							"governorExperience",
+							"marketplaceCount",
+							"heroHireDiscount",
+							"thievesGuildCount",
+							"constructionDiscount",
+							"recruitDiscount",
+							"machinePrice",
+							"visitMovement",
+							"weeklyVisitExperience"
+						]
 					},
 					"faction": {
 						"type": "string",
@@ -48,7 +75,34 @@
 						"minLength": 1,
 						"maxLength": 128
 					},
+					"requiresBuilding": {
+						"type": "string",
+						"enum": [
+							"resourceSilo"
+						]
+					},
+					"period": {
+						"type": "string",
+						"enum": [
+							"day",
+							"week"
+						]
+					},
 					"creature": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128
+					},
+					"slot": {
+						"type": "string",
+						"enum": [
+							"core1",
+							"core2",
+							"core3",
+							"elite1"
+						]
+					},
+					"artifact": {
 						"type": "string",
 						"minLength": 1,
 						"maxLength": 128
@@ -57,6 +111,11 @@
 						"type": "integer",
 						"minimum": 1,
 						"maximum": 1000000
+					},
+					"percent": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 100
 					},
 					"randomWeight": {
 						"type": "integer",

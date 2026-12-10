@@ -20,6 +20,7 @@
 #include "../gameState/TavernHeroesPool.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/TownSpecialization.h"
 #include "../mapObjects/MiscObjects.h"
 #include "../spells/CSpell.h"
 #include "../spells/NewHorizonsMagic.h"
@@ -263,7 +264,13 @@ void CGameInfoCallback::getThievesGuildInfo(SThievesGuildInfo & thi, const CGObj
 
 	if(obj->ID == Obj::TOWN || obj->ID == Obj::TAVERN)
 	{
-		int taverns = gameState().players.at(*getPlayerID()).valOfBonuses(BonusType::THIEVES_GUILD_ACCESS);
+		const auto & playerState = gameState().players.at(*getPlayerID());
+		int taverns = playerState.valOfBonuses(BonusType::THIEVES_GUILD_ACCESS);
+		for(const auto * ownedTown : playerState.getTowns())
+			if(ownedTown && ownedTown->hasBuilt(BuildingID::TAVERN))
+				if(const auto specialty = newHorizonsTowns::specialization(*ownedTown);
+					specialty && specialty->thievesGuildCount > 0)
+					taverns += specialty->thievesGuildCount;
 		gameState().obtainPlayersStats(thi, taverns);
 	}
 	else if(obj->ID == Obj::DEN_OF_THIEVES)

@@ -1176,6 +1176,7 @@ set(test_SRCS
 		server/GovernorAppointmentTest.cpp
 		server/GovernorsMatchOptionTest.cpp
 		server/TownDevelopmentTest.cpp
+		server/TownNameSpecializationsTest.cpp
 		server/battles/GovernorFortificationTest.cpp
 		server/GovernorResearchTest.cpp
 		server/ForcedMarchSpecialtyTest.cpp
@@ -1795,6 +1796,7 @@ add_executable(nhGovernorResearchTest EXCLUDE_FROM_ALL
 	server/GovernorAppointmentTest.cpp
 	server/GovernorsMatchOptionTest.cpp
 	server/TownDevelopmentTest.cpp
+	server/TownNameSpecializationsTest.cpp
 	server/battles/BattleTestFixture.cpp
 	server/battles/GovernorFortificationTest.cpp
 	server/GovernorResearchTest.cpp

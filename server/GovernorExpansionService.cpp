@@ -3,6 +3,7 @@
 #include "GovernorExpansionService.h"
 #include "CGameHandler.h"
 #include "GovernorFactionService.h"
+#include "TownSpecializationVisit.h"
 #include "processors/PatronessVisit.h"
 #include "../lib/entities/building/CBuilding.h"
 #include "../lib/bonuses/Bonus.h"
@@ -40,6 +41,7 @@ void spendWeeklyAllowance(CGameHandler & handler, const CGTownInstance & town, P
 void serveTownArrival(CGameHandler & handler, const CGTownInstance & town, const CGHeroInstance & hero)
 {
 	newHorizonsPatroness::collectOnArrival(handler, town, hero);
+	newHorizonsTowns::applyVeteransHallArrival(handler, town, hero);
 	drillHero(handler, town, hero);
 	holdWarSeminar(handler, town, hero, false);
 }

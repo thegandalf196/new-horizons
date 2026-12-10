@@ -16,6 +16,7 @@
 
 #include "Nullkiller.h"
 #include "TownDefenceEvaluation.h"
+#include "TownSpecializationValuation.h"
 #include "../Helpers/DwellingGrowthValue.h"
 #include "../Helpers/LeadershipEvaluation.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
@@ -697,10 +698,9 @@ int32_t RewardEvaluator::getGoldReward(const CGObjectInstance * target, const CG
 		return 1000 + waterWheelSpecialtyReward(*target, hero);
 	case Obj::TOWN:
 	{
-		// Jenova's Patroness: her first entry this week collects part of an own town's income.
 		const auto * town = dynamic_cast<const CGTownInstance *>(target);
-		const auto patroness = town ? newHorizonsHeroes::patronessOnNextEntry(*hero, *town) : TResources();
-		return dailyIncomeMultiplier * estimateTownIncome(aiNk->cc.get(), target, hero) + getResourcesGoldReward(patroness);
+		return dailyIncomeMultiplier * estimateTownIncome(aiNk->cc.get(), target, hero)
+			+ (town ? townSpecializationExtraReward(*town, *hero, relations, dailyIncomeMultiplier) : 0);
 	}
 	case Obj::MINE:
 	case Obj::ABANDONED_MINE:

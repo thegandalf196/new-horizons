@@ -1,6 +1,7 @@
 /* Part of VCMI engine. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
 #include "TownDefenceEvaluation.h"
+#include "TownSpecializationValuation.h"
 #include "Nullkiller.h"
 #include "../Markers/DefendTown.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
@@ -36,7 +37,7 @@ void DefendTownEvaluator::buildEvaluationContext(EvaluationContext & evaluationC
 		if(enemySpeed > ourSpeed) multiplier *= 0.7f;
 	}
 
-	auto dailyIncome = town->dailyIncome()[EGameResID::GOLD];
+	auto dailyIncome = town->dailyIncome()[EGameResID::GOLD] + townSpecializationDailyGoldValue(*town);
 	auto armyGrowth = evaluationContext.evaluator.townArmyGrowth(town);
 
 	evaluationContext.armyGrowth += armyGrowth * multiplier;

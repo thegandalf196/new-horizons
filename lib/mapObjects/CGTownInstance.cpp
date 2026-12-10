@@ -79,6 +79,9 @@ void CGTownInstance::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 		case ObjProperty::BONUS_VALUE_SECOND:
 			bonusValue.second = identifier.getNum();
 			break;
+		case ObjProperty::NEW_HORIZONS_TOWN_SPEC_VISIT_WEEK:
+			specializationVisitLastWeek = identifier.getNum();
+			break;
 	}
 }
 CGTownInstance::EFortLevel CGTownInstance::fortLevel() const //0 - none, 1 - fort, 2 - citadel, 3 - castle

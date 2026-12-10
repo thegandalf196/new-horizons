@@ -351,7 +351,7 @@ public:
 	void validateGovernorExpansionSerialization(int formatLevel) const;
 	void validateGovernorProjectTracksSerialization(bool supported) const;
 	void validateGovernorFoundrySerialization(bool supported) const;
-	void validateTownDevelopmentSerialization(bool supported) const;
+	void validateTownDevelopmentSerialization(bool supported, bool nameModeSupported = true) const;
 	void validateFirstTavernHireSerialization(bool supported) const;
 
 	template <typename Handler> void validateWorldWriteCompatibility(Handler & h) const;
@@ -363,7 +363,9 @@ public:
 		validateWorldWriteCompatibility(h);
 		if(h.saving)
 		{
-			validateTownDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS));
+			validateTownDevelopmentSerialization(
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),
+				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS));
 			validateGovernorFoundrySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_TERRAIN_PROTOTYPES));
 			validateGovernorExpansionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_EXPANSION) + h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS));
 			validateGovernorProjectTracksSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));

@@ -66,6 +66,9 @@ protected:
 			perks = elementalAttunementHistoricalRules();
 			perks["estatesPolicyVersion"].Integer() = 2;
 			perks.setOverrideFlag(true);
+			auto releasedSpecs = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["specializations"];
+			releasedSpecs.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, std::move(releasedSpecs));
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));

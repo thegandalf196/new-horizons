@@ -17,6 +17,7 @@
 #include "../widgets/Images.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/TownSpecialization.h"
 
@@ -71,17 +72,59 @@ public:
 	}
 };
 
-std::shared_ptr<CComponent> specializationIcon(const newHorizonsTowns::Specialization & specialty)
+ArtifactID townMachineIconArtifact(const CGTownInstance & town, ArtifactID baseArtifact)
 {
-	if(specialty.dailyResource > 0)
-		return std::make_shared<CComponent>(ComponentType::RESOURCE_PER_DAY, specialty.resource,
-			specialty.dailyResource, CComponent::medium);
-	if(specialty.weeklyGrowth > 0)
+	const auto * target = baseArtifact.hasValue() ? baseArtifact.toArtifact() : nullptr;
+	if(!target || target->getWarMachine() == CreatureID::NONE)
+		return baseArtifact;
+	for(const auto & offer : town.getWarMachineShopOffers())
+		if(const auto * entity = offer.artifact.toArtifact(); entity && entity->getWarMachine() == target->getWarMachine())
+			return offer.artifact;
+	return baseArtifact;
+}
+
+std::shared_ptr<CComponent> specializationIcon(const CGTownInstance & town, const newHorizonsTowns::Specialization & specialty)
+{
+	switch(specialty.effect)
+	{
+	case newHorizonsTowns::SpecializationEffect::RESOURCES:
+		if(specialty.dailyResource > 0)
+			return std::make_shared<CComponent>(ComponentType::RESOURCE_PER_DAY, specialty.resource,
+				specialty.dailyResource, CComponent::medium);
+		if(specialty.weeklyResource > 0)
+			return std::make_shared<CComponent>(ComponentType::RESOURCE, specialty.resource,
+				specialty.weeklyResource, CComponent::medium);
+		return {};
+	case newHorizonsTowns::SpecializationEffect::CREATURE_GROWTH:
 		return std::make_shared<CComponent>(ComponentType::CREATURE, specialty.creature,
 			specialty.weeklyGrowth, CComponent::medium);
-	if(specialty.governorExperience > 0)
+	case newHorizonsTowns::SpecializationEffect::GOVERNOR_EXPERIENCE:
 		return std::make_shared<CComponent>(ComponentType::EXPERIENCE, ComponentSubType(),
 			specialty.governorExperience, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::WEEKLY_VISIT_EXPERIENCE:
+		return std::make_shared<CComponent>(ComponentType::EXPERIENCE, ComponentSubType(),
+			specialty.weeklyVisitExperience, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::MACHINE_PRICE:
+		return std::make_shared<CComponent>(ComponentType::ARTIFACT,
+			townMachineIconArtifact(town, specialty.machineArtifact), std::nullopt, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::MARKETPLACE_COUNT:
+		return std::make_shared<CComponent>(ComponentType::BUILDING,
+			BuildingTypeUniqueID(town.getFactionID(), BuildingID::MARKETPLACE), std::nullopt, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::HERO_HIRE_DISCOUNT:
+	case newHorizonsTowns::SpecializationEffect::THIEVES_GUILD_COUNT:
+		return std::make_shared<CComponent>(ComponentType::BUILDING,
+			BuildingTypeUniqueID(town.getFactionID(), BuildingID::TAVERN), std::nullopt, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::CONSTRUCTION_DISCOUNT:
+		return std::make_shared<CComponent>(ComponentType::BUILDING,
+			BuildingTypeUniqueID(town.getFactionID(), BuildingID::TOWN_HALL), std::nullopt, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::RECRUIT_DISCOUNT:
+		return std::make_shared<CComponent>(ComponentType::RESOURCE, GameResID(GameResID::GOLD), std::nullopt, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::VISIT_MOVEMENT:
+		return std::make_shared<CComponent>(ComponentType::SEC_SKILL, SecondarySkill(SecondarySkill::LOGISTICS),
+			1, CComponent::medium);
+	case newHorizonsTowns::SpecializationEffect::NONE:
+		return {};
+	}
 	return {};
 }
 
@@ -92,6 +135,7 @@ class TownSpecializationWindow final : public CWindowObject
 	std::shared_ptr<CLabel> heading;
 	std::shared_ptr<CTextBox> name;
 	std::shared_ptr<CTextBox> effect;
+	std::shared_ptr<CTextBox> lore;
 	std::shared_ptr<CComponent> icon;
 	std::shared_ptr<CButton> rename;
 	std::shared_ptr<CButton> back;
@@ -117,6 +161,68 @@ class TownSpecializationWindow final : public CWindowObject
 			CButton::tooltip(), [this] { close(); }, EShortcut::GLOBAL_ACCEPT);
 	}
 
+	void layoutContent(const CGTownInstance & town, int maximumHeight, int footer)
+	{
+		const auto specialty = newHorizonsTowns::specialization(town);
+		if(specialty)
+		{
+			icon = specializationIcon(town, *specialty);
+			if(icon)
+			{
+				icon->clearLines();
+				icon->setInputEnabled(false);
+			}
+		}
+
+		const bool wideIcon = icon && icon->image && icon->image->pos.w > 64;
+		const int textX = (icon && !wideIcon) ? 70 : 14;
+		const int textWidth = pos.w - textX - 14;
+		heading = std::make_shared<CLabel>(textX, 12, FONT_TINY, ETextAlignment::TOPLEFT, Colors::YELLOW,
+			specializationText("new-horizons.town.specialization.title"), textWidth);
+		const auto title = specialty ? specialty->name : GAME->translator().translate(town.getNameTextID());
+		const int maximumNameHeight = std::min(60, (maximumHeight - footer - 32) / 3);
+		const int nameHeight = std::min(maximumNameHeight, CMessage::guessHeight(title, textWidth, FONT_MEDIUM));
+		name = std::make_shared<CTextBox>(title, Rect(textX, 28, textWidth, nameHeight), 0,
+			FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::YELLOW);
+
+		int contentY = 32 + nameHeight;
+		int wideIconY = contentY;
+		if(wideIcon)
+		{
+			wideIconY = contentY + 2;
+			contentY = wideIconY + icon->image->pos.h + 8;
+		}
+
+		const auto description = specialty ? specialty->description() : specializationText("new-horizons.town.specialization.none");
+		const std::string loreText = specialty ? specialty->lore : std::string();
+		const int availableTextHeight = std::max(42, maximumHeight - footer - contentY);
+		const int rawEffectHeight = std::max(28, CMessage::guessHeight(description, textWidth, FONT_SMALL));
+		const int rawLoreHeight = loreText.empty() ? 0 : CMessage::guessHeight(loreText, textWidth, FONT_SMALL);
+		const int loreGap = loreText.empty() ? 0 : 8;
+		const int effectHeight = loreText.empty()
+			? std::min(availableTextHeight, std::max(42, rawEffectHeight))
+			: std::min(rawEffectHeight, std::max(28, availableTextHeight - loreGap - std::min(rawLoreHeight, availableTextHeight / 2)));
+		effect = std::make_shared<CTextBox>(description, Rect(textX, contentY, textWidth, effectHeight), 0,
+			FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+		int bottomY = contentY + effectHeight;
+		if(!loreText.empty())
+		{
+			const int remaining = std::max(20, maximumHeight - footer - bottomY - loreGap);
+			const int loreHeight = std::min(remaining, rawLoreHeight);
+			lore = std::make_shared<CTextBox>(loreText, Rect(textX, bottomY + loreGap, textWidth, loreHeight), 0,
+				FONT_SMALL, ETextAlignment::TOPLEFT, ColorRGBA(224, 208, 168));
+			bottomY += loreGap + loreHeight;
+		}
+		pos.h = std::max(bottomY + footer, (!wideIcon && icon && icon->image) ? (icon->image->pos.h + 36 + footer) : 0);
+		if(icon && icon->image)
+		{
+			if(wideIcon)
+				icon->moveTo(pos.topLeft() + Point((pos.w - icon->image->pos.w) / 2, wideIconY));
+			else
+				icon->moveTo(pos.topLeft() + Point(14, 28 + (pos.h - footer - 28 - icon->image->pos.h) / 2));
+		}
+	}
+
 public:
 	TownSpecializationWindow(const CGTownInstance & town, const Rect & anchor, bool transient)
 		: CWindowObject(BORDERED | (transient ? RCLICK_POPUP : 0)), townId(town.id)
@@ -127,43 +233,17 @@ public:
 		if(bounds.w < 200 || bounds.h < 200)
 			bounds = Rect(Point(), ENGINE->screenDimensions());
 		constexpr int frameMargin = 16;
-		pos.w = std::min(360, std::max(160, bounds.w - 2 * frameMargin));
-		const int maximumHeight = std::min(transient ? 300 : 360, bounds.h - 2 * frameMargin);
+		pos.w = std::min(372, std::max(180, bounds.w - 2 * frameMargin));
+		const int maximumHeight = std::min(transient ? 360 : 420, bounds.h - 2 * frameMargin);
 		const int footer = transient ? 14 : 58;
-		const auto specialty = newHorizonsTowns::specialization(town);
-		if(specialty)
-		{
-			icon = specializationIcon(*specialty);
-			if(icon)
-			{
-				icon->clearLines();
-				icon->setInputEnabled(false);
-			}
-		}
-
-		const int textX = icon ? 70 : 14;
-		const int textWidth = pos.w - textX - 14;
-		heading = std::make_shared<CLabel>(textX, 12, FONT_TINY, ETextAlignment::TOPLEFT, Colors::YELLOW,
-			specializationText("new-horizons.town.specialization.title"), textWidth);
-		const auto title = specialty ? specialty->name : GAME->translator().translate(town.getNameTextID());
-		const int maximumNameHeight = std::min(60, (maximumHeight - footer - 32) / 3);
-		const int nameHeight = std::min(maximumNameHeight, CMessage::guessHeight(title, textWidth, FONT_MEDIUM));
-		name = std::make_shared<CTextBox>(title, Rect(textX, 28, textWidth, nameHeight), 0,
-			FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::YELLOW);
-		const int effectY = 32 + nameHeight;
-		const auto description = specialty ? specialty->description() : specializationText("new-horizons.town.specialization.none");
-		const int effectHeight = std::min(maximumHeight - footer - effectY,
-			std::max(42, CMessage::guessHeight(description, textWidth, FONT_SMALL)));
-		effect = std::make_shared<CTextBox>(description, Rect(textX, effectY, textWidth, effectHeight), 0,
-			FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
-		pos.h = effectY + effectHeight + footer;
-		if(icon)
-			icon->moveTo(pos.topLeft() + Point(14, 28 + (pos.h - footer - 28 - icon->image->pos.h) / 2));
+		layoutContent(town, maximumHeight, footer);
 
 		texture = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, pos.w, pos.h));
 		moveChildForeground(heading.get());
 		moveChildForeground(name.get());
 		moveChildForeground(effect.get());
+		if(lore)
+			moveChildForeground(lore.get());
 		if(icon)
 			moveChildForeground(icon.get());
 		if(transient)

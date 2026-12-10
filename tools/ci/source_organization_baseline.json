@@ -7990,392 +7990,392 @@
     "lib/callback/CGameInfoCallback.cpp": {
       "functions": [
         {
-          "end": 36,
-          "start": 36,
-          "symbol": "#define ERROR_VERBOSE_OR_NOT_RET_VAL_IF#1"
-        },
-        {
           "end": 37,
           "start": 37,
-          "symbol": "#define ERROR_RET_IF#1"
+          "symbol": "#define ERROR_VERBOSE_OR_NOT_RET_VAL_IF#1"
         },
         {
           "end": 38,
           "start": 38,
+          "symbol": "#define ERROR_RET_IF#1"
+        },
+        {
+          "end": 39,
+          "start": 39,
           "symbol": "#define ERROR_RET_VAL_IF#1"
         },
         {
-          "end": 44,
-          "start": 40,
+          "end": 45,
+          "start": 41,
           "symbol": "const JsonNode & IGameInfoCallback::getHeroPerkRules() const#1"
         },
         {
-          "end": 50,
-          "start": 46,
+          "end": 51,
+          "start": 47,
           "symbol": "const std::set<ArtifactID> & IGameInfoCallback::getRandomArtifactPoolExclusions() const#1"
         },
         {
-          "end": 65,
-          "start": 52,
+          "end": 66,
+          "start": 53,
           "symbol": "std::vector<const CGObjectInstance *> IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const#1"
         },
         {
-          "end": 63,
-          "start": 60,
+          "end": 64,
+          "start": 61,
           "symbol": "IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const::[this, hero, &pos](const CGObjectInstance * guardian)#1"
         },
         {
-          "end": 71,
-          "start": 67,
+          "end": 72,
+          "start": 68,
           "symbol": "const IMarket * CGameInfoCallback::getMarket(ObjectInstanceID objid) const#1"
         },
         {
-          "end": 79,
-          "start": 73,
+          "end": 80,
+          "start": 74,
           "symbol": "int CGameInfoCallback::getResource(PlayerColor Player, GameResID which) const#1"
         },
         {
-          "end": 84,
-          "start": 81,
+          "end": 85,
+          "start": 82,
           "symbol": "const PlayerSettings * CGameInfoCallback::getPlayerSettings(PlayerColor color) const#1"
         },
         {
-          "end": 89,
-          "start": 86,
+          "end": 90,
+          "start": 87,
           "symbol": "std::optional<PlayerColor> CGameInfoCallback::getPlayerID() const#1"
         },
         {
-          "end": 94,
-          "start": 91,
+          "end": 95,
+          "start": 92,
           "symbol": "const Player * CGameInfoCallback::getPlayer(PlayerColor color) const#1"
         },
         {
-          "end": 122,
-          "start": 96,
+          "end": 123,
+          "start": 97,
           "symbol": "const PlayerState * CGameInfoCallback::getPlayerState(PlayerColor color, bool verbose) const#1"
         },
         {
-          "end": 138,
-          "start": 124,
+          "end": 139,
+          "start": 125,
           "symbol": "TurnTimerInfo CGameInfoCallback::getPlayerTurnTime(PlayerColor color) const#1"
         },
         {
-          "end": 158,
-          "start": 144,
+          "end": 159,
+          "start": 145,
           "symbol": "const CGObjectInstance * CGameInfoCallback::getObj(const ObjectInstanceID objId, const bool verbose) const#1"
         },
         {
-          "end": 194,
-          "start": 160,
+          "end": 195,
+          "start": 161,
           "symbol": "void CGameInfoCallback::fillUpgradeInfo(const CArmedInstance *obj, SlotID stackPos, UpgradeInfo & out) const#1"
         },
         {
-          "end": 199,
-          "start": 196,
+          "end": 200,
+          "start": 197,
           "symbol": "const StartInfo * CGameInfoCallback::getStartInfo() const#1"
         },
         {
-          "end": 204,
-          "start": 201,
+          "end": 205,
+          "start": 202,
           "symbol": "const StartInfo * CGameInfoCallback::getInitialStartInfo() const#1"
         },
         {
-          "end": 209,
-          "start": 206,
+          "end": 210,
+          "start": 207,
           "symbol": "const scripting::Pool & CGameInfoCallback::getScriptContextPool() const#1"
         },
         {
-          "end": 222,
-          "start": 211,
+          "end": 223,
+          "start": 212,
           "symbol": "int32_t CGameInfoCallback::getSpellCost(const spells::Spell * sp, const CGHeroInstance * caster) const#1"
         },
         {
-          "end": 246,
-          "start": 224,
+          "end": 247,
+          "start": 225,
           "symbol": "SpellCostBreakdown CGameInfoCallback::getSpellCostBreakdown(const spells::Spell * sp, const CGHeroInstance * caster) const#1"
         },
         {
-          "end": 256,
-          "start": 248,
+          "end": 257,
+          "start": 249,
           "symbol": "int64_t CGameInfoCallback::estimateSpellDamage(const CSpell * sp, const CGHeroInstance * hero) const#1"
         },
         {
-          "end": 273,
-          "start": 258,
+          "end": 280,
+          "start": 259,
           "symbol": "void CGameInfoCallback::getThievesGuildInfo(SThievesGuildInfo & thi, const CGObjectInstance * obj)#1"
         },
         {
-          "end": 279,
-          "start": 275,
+          "end": 286,
+          "start": 282,
           "symbol": "int CGameInfoCallback::howManyTowns(PlayerColor Player) const#1"
         },
         {
-          "end": 302,
-          "start": 281,
+          "end": 309,
+          "start": 288,
           "symbol": "bool CGameInfoCallback::getTownInfo(const CGObjectInstance * town, InfoAboutTown & dest, const CGObjectInstance * selectedObject) const#1"
         },
         {
-          "end": 308,
-          "start": 304,
+          "end": 315,
+          "start": 311,
           "symbol": "int3 CGameInfoCallback::guardingCreaturePosition (int3 pos) const#1"
         },
         {
-          "end": 319,
-          "start": 310,
+          "end": 326,
+          "start": 317,
           "symbol": "std::vector<const CGObjectInstance*> CGameInfoCallback::getGuardingCreatures (int3 pos) const#1"
         },
         {
-          "end": 324,
-          "start": 321,
+          "end": 331,
+          "start": 328,
           "symbol": "bool CGameInfoCallback::isTileGuardedUnchecked(int3 tile) const#1"
         },
         {
-          "end": 444,
-          "start": 326,
+          "end": 451,
+          "start": 333,
           "symbol": "bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const#1"
         },
         {
-          "end": 388,
-          "start": 367,
+          "end": 395,
+          "start": 374,
           "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[](InfoAboutHero & info)#1"
         },
         {
-          "end": 396,
-          "start": 390,
+          "end": 403,
+          "start": 397,
           "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[&doBasicDisguise](InfoAboutHero & info)#1"
         },
         {
-          "end": 420,
-          "start": 398,
+          "end": 427,
+          "start": 405,
           "symbol": "CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const::[this,h](InfoAboutHero & info)#1"
         },
         {
-          "end": 449,
-          "start": 446,
+          "end": 456,
+          "start": 453,
           "symbol": "Calendar CGameInfoCallback::getCalendar() const#1"
         },
         {
-          "end": 454,
-          "start": 451,
+          "end": 461,
+          "start": 458,
           "symbol": "bool CGameInfoCallback::isVisibleFor(int3 pos, PlayerColor player) const#1"
         },
         {
-          "end": 466,
-          "start": 456,
+          "end": 473,
+          "start": 463,
           "symbol": "bool CGameInfoCallback::isVisible(int3 pos) const#1"
         },
         {
-          "end": 471,
-          "start": 468,
+          "end": 478,
+          "start": 475,
           "symbol": "bool CGameInfoCallback::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const#1"
         },
         {
-          "end": 488,
-          "start": 473,
+          "end": 495,
+          "start": 480,
           "symbol": "bool CGameInfoCallback::isVisible(const CGObjectInstance * obj) const#1"
         },
         {
-          "end": 483,
-          "start": 480,
+          "end": 490,
+          "start": 487,
           "symbol": "CGameInfoCallback::isVisible(const CGObjectInstance * obj) const::[this](const int3 & pos) -> bool#1"
         },
         {
-          "end": 499,
-          "start": 490,
+          "end": 506,
+          "start": 497,
           "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getBlockingObjs( int3 pos ) const#1"
         },
         {
-          "end": 517,
-          "start": 501,
+          "end": 524,
+          "start": 508,
           "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getVisitableObjs(int3 pos, bool verbose) const#1"
         },
         {
-          "end": 527,
-          "start": 519,
+          "end": 534,
+          "start": 526,
           "symbol": "std::vector<const CGObjectInstance *> CGameInfoCallback::getAllVisitableObjs() const#1"
         },
         {
-          "end": 532,
-          "start": 529,
+          "end": 539,
+          "start": 536,
           "symbol": "const CGObjectInstance * CGameInfoCallback::getTopObj(int3 pos) const#1"
         },
         {
-          "end": 546,
-          "start": 534,
+          "end": 553,
+          "start": 541,
           "symbol": "std::vector <const CGObjectInstance *> CGameInfoCallback::getFlaggableObjects(int3 pos) const#1"
         },
         {
-          "end": 559,
-          "start": 548,
+          "end": 566,
+          "start": 555,
           "symbol": "std::vector<const CGHeroInstance *> CGameInfoCallback::getAvailableHeroes(const CGObjectInstance * townOrTavern) const#1"
         },
         {
-          "end": 569,
-          "start": 561,
+          "end": 576,
+          "start": 568,
           "symbol": "const TerrainTile * CGameInfoCallback::getTile(int3 tile, bool verbose) const#1"
         },
         {
-          "end": 577,
-          "start": 571,
+          "end": 584,
+          "start": 578,
           "symbol": "const TerrainTile * CGameInfoCallback::getTileUnchecked(int3 tile) const#1"
         },
         {
-          "end": 590,
-          "start": 579,
+          "end": 597,
+          "start": 586,
           "symbol": "EDiggingStatus CGameInfoCallback::getTileDigStatus(int3 tile, bool verbose) const#1"
         },
         {
-          "end": 595,
-          "start": 592,
+          "end": 602,
+          "start": 599,
           "symbol": "const CMap * CGameInfoCallback::getMapConstPtr() const#1"
         },
         {
-          "end": 600,
-          "start": 597,
+          "end": 607,
+          "start": 604,
           "symbol": "bool CGameInfoCallback::hasAccess(std::optional<PlayerColor> playerId) const#1"
         },
         {
-          "end": 608,
-          "start": 602,
+          "end": 615,
+          "start": 609,
           "symbol": "EPlayerStatus CGameInfoCallback::getPlayerStatus(PlayerColor player, bool verbose) const#1"
         },
         {
-          "end": 641,
-          "start": 610,
+          "end": 648,
+          "start": 617,
           "symbol": "std::string CGameInfoCallback::getTavernRumor(const CGObjectInstance * townOrTavern, const ITranslator * translator) const#1"
         },
         {
-          "end": 646,
-          "start": 643,
+          "end": 653,
+          "start": 650,
           "symbol": "PlayerRelations CGameInfoCallback::getPlayerRelations( PlayerColor color1, PlayerColor color2 ) const#1"
         },
         {
-          "end": 651,
-          "start": 648,
+          "end": 658,
+          "start": 655,
           "symbol": "bool CGameInfoCallback::canGetFullInfo(const CGObjectInstance *obj) const#1"
         },
         {
-          "end": 666,
-          "start": 653,
+          "end": 673,
+          "start": 660,
           "symbol": "int CGameInfoCallback::getHeroCount( PlayerColor player, bool includeGarrisoned ) const#1"
         },
         {
-          "end": 680,
-          "start": 668,
+          "end": 687,
+          "start": 675,
           "symbol": "std::vector<const CGHeroInstance*> CGameInfoCallback::getHeroes(PlayerColor player) const#1"
         },
         {
-          "end": 685,
-          "start": 682,
+          "end": 692,
+          "start": 689,
           "symbol": "bool CGameInfoCallback::isPlayerMakingTurn(PlayerColor player) const#1"
         },
         {
-          "end": 713,
-          "start": 687,
+          "end": 720,
+          "start": 694,
           "symbol": "const TeamState * CGameInfoCallback::getTeam( TeamID teamID ) const#1"
         },
         {
-          "end": 726,
-          "start": 715,
+          "end": 733,
+          "start": 722,
           "symbol": "const TeamState * CGameInfoCallback::getPlayerTeam( PlayerColor color ) const#1"
         },
         {
-          "end": 731,
-          "start": 728,
+          "end": 738,
+          "start": 735,
           "symbol": "void CGameInfoCallback::getVisibleTilesInRange(FowTilesType &tiles, int3 pos, int radious, int3::EDistanceFormula distanceFormula) const#1"
         },
         {
-          "end": 736,
-          "start": 733,
+          "end": 743,
+          "start": 740,
           "symbol": "void CGameInfoCallback::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const#1"
         },
         {
-          "end": 742,
-          "start": 738,
+          "end": 749,
+          "start": 745,
           "symbol": "const CArtifactSet * CGameInfoCallback::getArtSet(const ArtifactLocation & loc) const#1"
         },
         {
-          "end": 752,
-          "start": 744,
+          "end": 759,
+          "start": 751,
           "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getVisibleTeleportObjects(std::vector<ObjectInstanceID> ids, PlayerColor player) const#1"
         },
         {
-          "end": 750,
-          "start": 746,
+          "end": 757,
+          "start": 753,
           "symbol": "CGameInfoCallback::getVisibleTeleportObjects(std::vector<ObjectInstanceID> ids, PlayerColor player) const::[&](const ObjectInstanceID & id) -> bool#1"
         },
         {
-          "end": 757,
-          "start": 754,
+          "end": 764,
+          "start": 761,
           "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getTeleportChannelEntrances(TeleportChannelID id, PlayerColor player) const#1"
         },
         {
-          "end": 762,
-          "start": 759,
+          "end": 769,
+          "start": 766,
           "symbol": "std::vector<ObjectInstanceID> CGameInfoCallback::getTeleportChannelExits(TeleportChannelID id, PlayerColor player) const#1"
         },
         {
-          "end": 781,
-          "start": 764,
+          "end": 788,
+          "start": 771,
           "symbol": "ETeleportChannelType CGameInfoCallback::getTeleportChannelType(TeleportChannelID id, PlayerColor player) const#1"
         },
         {
-          "end": 786,
-          "start": 783,
+          "end": 793,
+          "start": 790,
           "symbol": "bool CGameInfoCallback::isTeleportChannelImpassable(TeleportChannelID id, PlayerColor player) const#1"
         },
         {
-          "end": 791,
-          "start": 788,
+          "end": 798,
+          "start": 795,
           "symbol": "bool CGameInfoCallback::isTeleportChannelBidirectional(TeleportChannelID id, PlayerColor player) const#1"
         },
         {
-          "end": 796,
-          "start": 793,
+          "end": 803,
+          "start": 800,
           "symbol": "bool CGameInfoCallback::isTeleportChannelUnidirectional(TeleportChannelID id, PlayerColor player) const#1"
         },
         {
-          "end": 801,
-          "start": 798,
+          "end": 808,
+          "start": 805,
           "symbol": "bool CGameInfoCallback::isTeleportEntrancePassable(const CGTeleport * obj, PlayerColor player) const#1"
         },
         {
-          "end": 838,
-          "start": 803,
+          "end": 845,
+          "start": 810,
           "symbol": "void CGameInfoCallback::getFreeTiles(std::vector<int3> & tiles, bool skipIfNearbyGuarded) const#1"
         },
         {
-          "end": 875,
-          "start": 840,
+          "end": 882,
+          "start": 847,
           "symbol": "void CGameInfoCallback::getTilesInRange(FowTilesType & tiles, const int3 & pos, int radious, ETileVisibility mode, std::optional<PlayerColor> player, int3::EDistanceFormula distanceFormula) const#1"
         },
         {
-          "end": 853,
-          "start": 853,
+          "end": 860,
+          "start": 860,
           "symbol": "CGameInfoCallback::getTilesInRange(FowTilesType & tiles, const int3 & pos, int radious, ETileVisibility mode, std::optional<PlayerColor> player, int3::EDistanceFormula distanceFormula) const::[](auto * tile)#1"
         },
         {
-          "end": 908,
-          "start": 877,
+          "end": 915,
+          "start": 884,
           "symbol": "void CGameInfoCallback::getAllTiles(FowTilesType & tiles, std::optional<PlayerColor> Player, int level, const std::function<bool(const TerrainTile *)> & filter) const#1"
         },
         {
-          "end": 924,
-          "start": 910,
+          "end": 931,
+          "start": 917,
           "symbol": "void CGameInfoCallback::getAllowedSpells(std::vector<SpellID> & out, std::optional<ui16> level) const#1"
         },
         {
-          "end": 931,
-          "start": 926,
+          "end": 938,
+          "start": 933,
           "symbol": "bool CGameInfoCallback::checkForVisitableDir(const int3 & src, const int3 & dst) const#1"
         }
       ],
       "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "rationale": "Complete 76-callable parser inventory after the change. Shrinks: the captured-rule and match-policy read-only forwards (magic, development, capability, mastery, perk, creature-category, artifact-pool exclusions, Leadership bypass/mode, Day's March) move to lib/callback/CGameInfoCallbackCapturedRules.cpp, satisfying the recorded deferral before another match-policy query.",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1e5d27bc25df85917b4c0f0f5ae277dda4199eb625e14c540ec7f66f3f072885"
+      "sha256": "a9a57c780849a0f27fb445ad5039bfa261105be943796b09a8682b25e3336784"
     },
     "lib/callback/IGameActionCallback.h": {
       "functions": [
@@ -21295,10 +21295,10 @@
       "owner": "ai_engineer",
       "previous_review": "IR-ARRIVING-TOWN-DEFENCE-SOURCE-ORGANIZATION-20261025",
       "rationale": "594 to 595 lines. The existing emergency recruitment decision reads the shared current-player Tavern quote once, admits an exactly affordable hire, and passes that same quote to its cost-relative eligibility helper. No candidate enumeration, command or threat lifecycle is added. Exact source review only. Runtime acceptance remains separate.",
-      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
-      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "951383838d9b2dcdcc31f0ebe049b121c860e283a4e151c7ad6f242a5e18884f"
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "45de75f4c24062b89863b331e7ea1f260793ab11d374cc7fe634fb50f8e8c8a5"
     },
     "AI/Nullkiller2/Behaviors/DefenceBehavior.cpp::NK2AI::void DefenceBehavior::evaluateDefence(Goals::TGoalVec & tasks, const CGTownInstance * town, const Nullkiller * aiNk) const#1": {
       "deferral": "The ai_engineer owns extraction of the next per-threat response family before further substantive additions to DefenceBehavior::evaluateDefence. Retain the reviewed 250-line shrinking boundary and existing defence/recruitment routing order. This exact successor grants no future growth allowance or native/gameplay certification.",
@@ -21324,10 +21324,10 @@
       "lines": 85,
       "owner": "ai_engineer",
       "rationale": "84 to 85 lines. One current-player quote local feeds the existing affordability comparison and emergency eligibility call. This narrow integration prevents the AI refusing the first affordable 1000 Gold hire. The remaining threat and reservation decision is unchanged. Exact source review only. Runtime acceptance remains separate.",
-      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
-      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "359021099fa47300c169607fa59af076ef25683d69d2fd3024002691d2128b8b"
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "f3eb9e26dcd9276b885a15c176f3bfd9acd531bda2777910e3e33e9427d2a5b1"
     },
     "AI/Nullkiller2/Behaviors/ExplorationBehavior.cpp::NK2AI::Goals::TGoalVec ExplorationBehavior::decompose(const Nullkiller * aiNk) const#1": {
       "kind": "legacy",
@@ -21434,10 +21434,10 @@
       "owner": "AI engineer",
       "previous_review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
       "rationale": "1743 to 1742 physical lines. The House of Wisdom gold cost now reads the shared scrollQuote (Elandris discount and Hoarder).",
-      "review": "IR-ELANDRIS-HOUSE-OF-WISDOM-20261208",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or rendered acceptance.",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1f3b456161ea9ae8e85fb44716e5732a48a384937a9800dce599ebc5cd90c65e"
+      "sha256": "1de87f18f9ecf9f832e0ec94fa7f8759a228abe21bfc62fe93790e24c97300f5"
     },
     "AI/Nullkiller2/Engine/PriorityEvaluator.cpp::NK2AI::BuildThisEvaluationContextBuilder::void buildEvaluationContext(EvaluationContext & evaluationContext, Goals::TSubgoal task) const override#1": {
       "kind": "legacy",
@@ -21842,12 +21842,13 @@
       "deferral": "Exact committed hash and size only, not future growth or native/build/performance approval. Owner engine_engineer must keep future conditional compile policy in focused target helpers and extract the next cohesive stage before further orchestration expansion. Preserve all stricter inherited source/link/guard/ordering obligations below.\nOnly this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Engine owner must extract cohesive component-selection/assembly before further routing growth, preserving explicit full/minimal-library, servercommon, facade, client, test and tool dependencies and ordering. Compare ordinary toolOFF and toolON/full-library graphs and reject toolON+minimal. No cosmetic forwarding include, install expansion or future growth credit; exact1126-line endpoint only.",
       "inherited_deferral_step2": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Engine owner must extract cohesive component-selection/assembly before further routing growth, preserving explicit full/minimal-library, servercommon, facade, client, test and tool dependencies and ordering. Compare ordinary toolOFF and toolON/full-library graphs and reject toolON+minimal. No cosmetic forwarding include, install expansion or future growth credit; exact1126-line endpoint only.",
       "kind": "exception",
-      "lines": 1112,
+      "lines": 1116,
       "previous_review": "CLAUDE-LUA-RETIRE-20261124",
       "rationale": "Exact 1112to1112 physical-line edit: the existing curated hero-class translation check loop lists planeswalker beside the four earlier class renames so configure verifies the Avatar override. No responsibility added and no future growth credit. Previous rationale: Exact 1137to1112 physical-line reduction: the retired Lua oracle option, interpreter discovery and backend/test registration are removed with their sources. No responsibility added and no future growth credit. Previous rationale: Exact bounded 1134to1137 physical-line successor. Three dispatcher lines include focused81-line Unity and30-line hot-PCH owners and call the latter from existing enable_pch. Conditional policy is owned by those bounded helpers; existing source/target/link ordering remains. Both experiments defaultOFF.",
-      "review": "CLAUDE-AVATAR-CLASS-NAME-20261208",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_ONLY",
-      "sha256": "729e7b66d77879dc8483d6f45fdf598e986ca6d0fb8ec37e20750203857a4242"
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "7650562b52165c9dd6e4d8d4d19173e4d56a937b153dca2400f0c544ea101404"
     },
     "Global.h": {
       "kind": "legacy",
@@ -24435,7 +24436,7 @@
       },
       "inherited_deferral": "\nUI developer owns extraction of CUniversityWindow/CUnivConfirmWindow and cohesive helpers into a focused UniversityWindow component before expansion. Preserve interfaces, original art/layout and command submission. Acceptance requires local compile, existing regression coverage and rendered offer/acquired rank, tuition/help, affordability/payment, cancellation and close checks; decrease this exact3066-line baseline. No unrelated GUI extraction is approved. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. UI developer: before further affected growth, extract coherent secondary-Skill slot refresh consuming owned descriptions and actual hero context; preserve saved/current text, original rank and event ownership with native and rendered parity. UI developer: before further substantive garrison-dialog growth, extract cohesive CGarrisonWindow construction/update/holdsGarrison into its focused owner; preserve CArmedInstance/hero inputs, original panels, CGarrisonInt ownership and validated transfer callbacks. Verify neutral blank marker, all valid player crests, town visiting hero portrait, split/transfer and normal close; retain all earlier deferrals and decreasing bounds. Before further substantive expansion, owning engine/gameplay/UI specialist must extract the next coherent touched policy, ordered stage, codec family or widget responsibility into a focused owner, preserving callback visibility, rejection atomicity, serialized field order, payment and RNG/packet order. This exact bounded migration/registry/validation routing gives no future growth credit.",
       "kind": "exception",
-      "lines": 2235,
+      "lines": 2236,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2236,
@@ -24446,10 +24447,10 @@
       "preceding_review": "IR-SYLVAN-CAPTURED-ICONS-LINEAGE-EXACT-20261029",
       "previous_review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
       "rationale": "2237 to 2235 physical lines. The House of Wisdom storefront prices each scroll with the shared scrollQuote for the trading hero.",
-      "review": "IR-ELANDRIS-HOUSE-OF-WISDOM-20261208",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or rendered acceptance.",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "bc577e1f4c9cb02639ea3601d14e573efba67fc38a10a54b6dd5fd7efc7733e0"
+      "sha256": "8596ebd2707c367763e20e7eb3913fb3ff9769d556471757de17fd479a9fa15f"
     },
     "client/windows/GUIClasses.cpp::CSplitWindow::CSplitWindow(const CCreature * creature, std::function<void(int, int)> callback_, int leftMin_, int rightMin_, int leftAmount_, int rightAmount_, CSplitWindowOwner leftOwnerInfo, CSplitWindowOwner rightOwnerInfo) : CWindowObject(0, splitDialogBackgroundImage()), callback(callback_), leftAmount(leftAmount_), rightAmount(rightAmount_), initialLeftAmount(leftAmount_), initialRightAmount(rightAmount_), splitCreature(creature), leftArmy(leftOwnerInfo.army), rightArmy(rightOwnerInfo.army), leftSlot(leftOwnerInfo.slot), rightSlot(rightOwnerInfo.slot), leftMin(leftMin_), rightMin(rightMin_)#1": {
       "kind": "review",
@@ -24467,13 +24468,13 @@
         "sha256": "ead00d77128cab3804b7ecc57c2be42bed741f4294c74a78aa5d3d6fb9628a0c"
       },
       "kind": "exception",
-      "lines": 82,
+      "lines": 83,
       "owner": "ui_developer",
       "rationale": "82 to 82 lines. One shared recruitment quote replaces two fixed-price reads. The final nested selected-hero branch is equivalently flattened. Quote display, affordability and existing selection/action ownership remain together. Exact source review only. Runtime acceptance remains separate.",
-      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
-      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "8fae7d58ec06fac9fb0a9982eed147145509dd1ebb3299fdc8c8d583e116b0fe"
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "64afa03fbdce12d5ca5cedda76fec21ff6ec900773e73309465c265f767eb61b"
     },
     "client/windows/GUIClasses.cpp::CThievesGuildWindow::CThievesGuildWindow(const CGObjectInstance * _owner): CWindowObject(PLAYER_COLORED | BORDERED, ImagePath::builtin(\"TpRank\")), owner(_owner)#1": {
       "kind": "legacy",
@@ -25585,7 +25586,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2476,
+      "lines": 2477,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -25602,10 +25603,10 @@
       },
       "rationale": "2457 to 2461 physical lines. Two source and two header registrations for GovernorFactionPrograms and GovernorFactionVisits, the focused owners of the faction programs.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "siege-c2-multitarget-tents-20261209",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "7ca2b0bc31391e35ee0a3da674ddc5dec8cabf455a2c876c5ef72d5f6a12ff94",
+      "sha256": "ad465ba3b2446e5be8ffa72ebc5c9004bb125d39113514795197e5a6c0110c59",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -26701,15 +26702,15 @@
         "review": "IR-SIEGE-MACHINES-A1-20261208",
         "sha256": "1dc91ebee8cd0376e1e5f5a273fdc60e6cda0d72b6b36d6ae0a21b3418c52e3c"
       },
-      "lines": 91,
+      "lines": 92,
       "owner": "Gameplay engineer",
       "previous_review": "governor-package-20261207",
       "rationale": "85 to 86 physical lines. One case label: NEW_HORIZONS_GOVERNOR_FACTION_PROGRAMS (1198) keeps the equipment bonus capture profile; Governor state only.",
       "reason": "Bounded Siege B2 on-hit Cart effect dispatch or serialization field; new logic extracted to CartIgnition, ForceArrowPush, BattleCartIgnition and BattleCartEffectsPresentation.",
-      "review": "IR-SIEGE-B2-20261209",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "d7ca08dbde4818150771fe32d2f5b5c09d41b6709aa6b973514a8c73dc65356b"
+      "sha256": "990eaa26b505cf9dc43176afe5fd31626051b5f3e28df0552ca3be84f63b126b"
     },
     "lib/callback/CGameInfoCallback.cpp": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\n\nBefore adding another match-policy query, extract a cohesive captured-rule read-only forwarding unit and verify state and callback lifetime.",
@@ -26722,7 +26723,7 @@
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
         "sha256": "aec7b60da7b924569f487aecb925902c892fe7c21b9e0f350e632d8f60b47516"
       },
-      "lines": 931,
+      "lines": 938,
       "owner": "engine_engineer",
       "previous_review": "IR-LEADERSHIP-MODES-POLICY-20261206",
       "prior_a1_health_scope": {
@@ -26733,10 +26734,10 @@
         "sha256": "93ea2f0b1e5985627fdadd9de0a6868550d41f91cdc50dcc8652673f84ddb246"
       },
       "rationale": "986 to 931 physical lines. Shrinks: the captured-rule and match-policy read-only forwards (magic, development, capability, mastery, perk, creature-category, artifact-pool exclusions, Leadership bypass/mode, Day's March) move to lib/callback/CGameInfoCallbackCapturedRules.cpp, satisfying the recorded deferral before another match-policy query.",
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1e5d27bc25df85917b4c0f0f5ae277dda4199eb625e14c540ec7f66f3f072885"
+      "sha256": "a9a57c780849a0f27fb445ad5039bfa261105be943796b09a8682b25e3336784"
     },
     "lib/callback/CGameInfoCallback.cpp::bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero & dest, const CGObjectInstance * selectedObject) const#1": {
       "kind": "legacy",
@@ -27268,7 +27269,7 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "2ff6b1ae390ad5938f81791f770839e87bc16585786ceafbca16a75e5a9bf905",
-      "lines": 2204,
+      "lines": 2166,
       "next_bounded_extraction": "Engine: extract one touched nonwriting captured-policy admission family from1905-2173 into the existing serialization/domain owner using explicit world/map/start inputs. Preserve prefixes and traversal order. Separately, when Guild initialization is next touched, extract the1015-1160 generation phase with explicit town, captured magic rules and RNG, retaining every draw/order. Require world/map/lobby/replay refusal and absence controls, fixed-seed complete initialization and retirement/restore characterization; no broad world-context object.",
       "owner": "Engine engineer",
       "previous_review": "IR-GOVERNORS-OPTION-20261206",
@@ -27299,10 +27300,10 @@
         "1905-2173 nonwriting compatibility forwarding",
         "2175-2197 save/load and script context"
       ],
-      "review": "IR-DAYS-MARCH-OPTION-20261206",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "b6a6de1e20f104c705fc2af71e8ec3bd9befe937dc6c1e3fb5295ae717514203"
+      "sha256": "2d3ca8f360d32f03b9aece299f5fc9540025dab8241bf73828977de6a46c7d59"
     },
     "lib/gameState/CGameState.cpp::bool CGameState::checkForVictory(const PlayerColor & player, const EventCondition & condition) const#1": {
       "kind": "legacy",
@@ -27367,7 +27368,7 @@
         "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
         "sha256": "877509a83916a6f633f12ee570ff733f26125b2a8f797afaf82dc25a291d4159"
       },
-      "lines": 728,
+      "lines": 730,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -27392,10 +27393,10 @@
         "sha256": "d682c41d0adc93792319f56f4bb028dd9d846510eec758bf427564ccce589ec0"
       },
       "rationale": "728 to 728 physical lines. Same size: the world writer passes the summed expansion and faction-program format features to the expansion preflight.",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "aca5185f416a16ea5effb7cd6704ab3c1607f60ffe11745e386a472c9239638c"
+      "sha256": "a834b572c01e389514e2366119c4c7f49b2048569d0019ae48db9ef0b9b5acf7"
     },
     "lib/gameState/CGameState.h::CGameState::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -27432,7 +27433,7 @@
         "review": "IR-BETA17-LEADERSHIP-BYPASS-20261205",
         "sha256": "e53aa5570d632864ba92b8e3678c6bd9695b8b8e518de9807116daf8590e464f"
       },
-      "lines": 301,
+      "lines": 303,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -27450,10 +27451,10 @@
         "sha256": "c82a472794477772fec598736dbfdb8e747b83a7139fb272d7813b835389d1eb"
       },
       "rationale": "301 to 301 physical lines. Same size: the expansion preflight receives a format level (expansion + faction programs) instead of one boolean.",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "cc6438c37cdb2b3dcd53a97078f35268a2dbc2bd00b2c9ea92fec942a2b298ea"
+      "sha256": "4c93dc0d3ec117a9869dabed06d12cfef6f62b852d0e4ae337e5f19b5de03003"
     },
     "lib/gameState/CGameStateCampaign.cpp": {
       "kind": "legacy",
@@ -28060,7 +28061,7 @@
         "review": "IR-SELECTIVE-GOVERNOR-DEVELOPMENT-BETA15",
         "sha256": "20debc6e86f37dd552694f9240b40fe8754581a6db428241cba6df0e688e7f11"
       },
-      "lines": 1053,
+      "lines": 1056,
       "owner": "engine_engineer",
       "previous_review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "publication_predecessor": {
@@ -28070,10 +28071,10 @@
         "sha256": "4eaf86bf94cc99fa2f88fb12bad9961481212093d2422e6f89336c4a76ef185c"
       },
       "rationale": "1065 to 1053 physical lines. House of Wisdom stock accessors move to HouseOfWisdomStock.cpp; newTurn calls the monthly refresh.",
-      "review": "IR-ELANDRIS-HOUSE-OF-WISDOM-20261208",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or rendered acceptance.",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "c3ad5506b7fef63b05f89bc1368f3e800e4a5808028367ee5f318d6451918c8c"
+      "sha256": "08e99471ccf9e98c84334428ce6727e8f58b57944ee86bfac7b161c335754649"
     },
     "lib/mapObjects/CGTownInstance.h::CGTownInstance::void serialize(Handler &h)#1": {
       "deferral": "Engine: extract town feature-prefix admission into a class-owned nonwriting helper while preserving army/townAndVis/building-configuration ownership and exception order; validate real historical/current town/map/world configurations before reducing the serializer baseline. Engine engineer: before further town wire-field growth, extract Portal selection validation and versioned codec into a typed adapter preserving exact wire order, zero-prefix downgrade rejection, count/source/week invariants and historical0/1 defaults. Retain all existing town serialization deferrals.",
@@ -28084,7 +28085,7 @@
         "sha256": "7c5a5870949da04227d76ce0ef30d98cb27f730d172680a2ff2a0f3b617c3f9c"
       },
       "kind": "exception",
-      "lines": 174,
+      "lines": 181,
       "owner": "engine_engineer",
       "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
       "publication_predecessor": {
@@ -28094,10 +28095,10 @@
         "sha256": "6a764a52eb781477e5fa5c27024c9dcab01aba04e7c9ace2a1ca9621d85172f9"
       },
       "rationale": "167 to 174 physical lines. Town serialization appends the House of Wisdom refresh month behind its format feature.",
-      "review": "IR-ELANDRIS-HOUSE-OF-WISDOM-20261208",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or rendered acceptance.",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "cf0401de8892b9361be7f43a2409b752617df57c64bc88c865e89a29c0cdd8c1"
+      "sha256": "988ae20e2ecbc101ae994d81d891458a71f8152390cede4fcddf76a7f957f479"
     },
     "lib/mapObjects/HeroStartingEquipment.cpp::void CGHeroInstance::initArmy(vstd::RNG & rand, IArmyDescriptor * dst)#1": {
       "deferral": "Before further initArmy branching, extract the next deterministic package projection step. Preserve authored armies, specialty exceptions, original draws and projection/runtime parity. Prior stricter obligations remain in inherited_deferral, where present. UI/gameplay owner: before further substantive growth, extract the next coherent touched starting-equipment or presentation-table stage with explicit captured inputs. Preserve authored default intent, immutable definition lifetimes, exact artifact identity, original row order and navigation/popup behavior; retain inherited deferrals.",
@@ -28326,7 +28327,7 @@
       },
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: consolidate captured-map save-profile preflight in CommandAuthorityAdmission using immutable map/settings/hero references; retain prefix-refusal and unchanged map stream comparisons.",
       "kind": "exception",
-      "lines": 614,
+      "lines": 618,
       "neutral_predecessor_review": "IR-SERIALIZATION-FOUNDATION-19-FINAL-EXACT-20261030",
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -28343,10 +28344,10 @@
         "sha256": "5dbf684ba037410a5ea4303c83e8a750b6965a71a6039fde510e3b5a02e564db"
       },
       "rationale": "614 to 614 physical lines. Same size: the map writer passes the summed expansion and faction-program format features to the expansion preflight.",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "c0bb4cf972c40ebe64069080031911ff5a95d138239882034ea14d5b4b6f12c9"
+      "sha256": "4d64cc8ce89b96f620c42892c3311a76113e0964e5439e6f70cabceee1d86bc9"
     },
     "lib/mapping/CMap.h::CMap::void serialize(Handler &h)#1": {
       "completed_p_predecessor": {
@@ -28371,7 +28372,7 @@
       },
       "inherited_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Engine: extract feature-specific prefix admission groups from this template into named class-owned nonwriting helpers, keeping actual serialized ownership, version conditions, exception order and fields. Require supported historical/current hero/map/world controls and absence/reused-object semantics before lowering the exact baseline; no rule/state migration. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment. Current exact Command/Authority scope: Engine: consolidate captured-map save-profile preflight in CommandAuthorityAdmission using immutable map/settings/hero references; retain prefix-refusal and unchanged map stream comparisons.",
       "kind": "exception",
-      "lines": 182,
+      "lines": 186,
       "neutral_predecessor_review": "IR-SERIALIZATION-FOUNDATION-19-FINAL-EXACT-20261030",
       "nine_projects_predecessor": {
         "kind": "exception",
@@ -28388,10 +28389,10 @@
         "sha256": "f15bf725c2cc1fc2a7bb326357c1fed4763eb82a8f51bd87f47bc1752b142d56"
       },
       "rationale": "182 to 182 physical lines. Same size: the expansion preflight receives a format level instead of one boolean.",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "ba312b8f0e2f93f5ffc5574fd952c6117027630e4c774170d3685e8f00c33501"
+      "sha256": "f905fdc3260075ab5fc443b0fbad11a3e5ebb28526dabe9bba1de9ae351f4932"
     },
     "lib/mapping/CMapOperation.cpp": {
       "kind": "legacy",
@@ -29584,7 +29585,7 @@
         "review": "IR-SIEGE-MACHINES-A1-20261208",
         "sha256": "744d024d617310d31ca5329c30b20f6588d824dbe20f02240b1879cca3d1c37e"
       },
-      "lines": 778,
+      "lines": 781,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 745,
@@ -29601,10 +29602,10 @@
       },
       "rationale": "Exact 775 lines after Elemental Tides (save format 1202).",
       "reason": "Bounded Siege B2 on-hit Cart effect dispatch or serialization field; new logic extracted to CartIgnition, ForceArrowPush, BattleCartIgnition and BattleCartEffectsPresentation.",
-      "review": "IR-SIEGE-B2-20261209",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "8c7e9db795f3329ca9339038162b36c1851a94b02e92be1f84f1ea0f30229447",
+      "sha256": "c67c6dc018672704cf3876217bc03eb01eb54211d9bdfb10ca20451b8d1c2c48",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/serializer/JsonSerializeFormat.h": {
@@ -30544,7 +30545,7 @@
         "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
         "sha256": "641866ed426cdd32f16f76dfe636dc7b0adda236496ec93b0bb1d459798fd324"
       },
-      "lines": 5472,
+      "lines": 5468,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 5494,
@@ -30561,10 +30562,10 @@
         "sha256": "8ad9948a7d3b8bec6ed00d48d9def2454ac48570f37b98fd2bd1b9f4924c5be2"
       },
       "rationale": "5471 to 5472 physical lines. One include; the Portal of Summoning move keeps the departure town's Portal Attunement share of Movement instead of zero.",
-      "review": "IR-GOVERNOR-FACTION-PROGRAMS-20261208",
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "b07ba9798536b40797e5700e8a82a046bdb9e9449943920a95706e3f50830f9e"
+      "sha256": "3b2865838c7bbb7e1c1789ba479c6be9891abb357aa034e119741ddc566484c7"
     },
     "server/CGameHandler.cpp::bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, bool force)#1": {
       "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -31653,10 +31654,10 @@
       "lines": 112,
       "owner": "engine_engineer",
       "rationale": "112 to 112 lines. The existing hire route snapshots the shared quote before applying HeroRecruited, validates exact affordability and debits the same quote immediately after that receipt. Target admission restricts the route to a town or Tavern. Remaining offer replacement, visit and fog ordering is preserved. Exact source review only. Runtime acceptance remains separate.",
-      "review": "IR-FIRST-TAVERN-HIRE-EXACT-STRUCTURE-20261204-V1",
-      "review_scope": "Independent exact source responsibility and physical-size review only. No runtime, platform, balance, playable selection or publication acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "94c16e0835fe330d39ae0495a39808d4c3f011ba564f239b4749708d1b311d28"
+      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "57ab1cd4b51615a70ced322fa9195203a4b45fd56e67ab27b4572adcd3668f92"
     },
     "server/processors/NeutralTownGarrison.cpp::void NewTurnProcessor::updateNeutralTownGarrison(const CGTownInstance * t, int currentWeek) const#1": {
       "deferral": "Before enlarging this decision, separate recruitment-stock bookkeeping from reinforcement selection with explicit inputs and deterministic parity; do not introduce new town policy in a generic helper.",

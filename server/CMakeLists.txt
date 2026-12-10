@@ -160,6 +160,8 @@ set(vcmiservercommon_SRCS
 		GovernorProjectService.h
 		GovernorExpansionService.cpp
 		GovernorFactionService.cpp
+		TownSpecializationVisit.cpp
+		TownSpecializationVisit.h
 		GovernorExpansionService.h
 		GovernorFactionService.h
 		TownSpellTeaching.cpp

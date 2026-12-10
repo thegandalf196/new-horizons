@@ -906,7 +906,8 @@ set(lib_MAIN_SRCS
 	mapObjects/HeroEstateIncome.cpp
 	mapObjects/TownDevelopment.cpp
 	mapObjects/TownEstateEconomy.cpp
-	mapObjects/TownSpecialization.cpp
+	mapObjects/TownSpecializationEffects.cpp
+	mapObjects/TownSpecializationAssignment.cpp
 	mapObjects/DwellingRecruitmentCost.cpp
 	mapObjects/NewHorizonsEstates.cpp
 	mapObjects/MineCompanyDefense.cpp
