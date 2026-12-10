@@ -54,30 +54,11 @@ std::string cart(FactionID faction, int siege)
 		+ " less of their spell vulnerability bonus and of the opposing Elemental family's bonus damage.";
 }
 
-/// Slice C2 replaces these Tents' actions; until then they keep single-target treatment.
-std::string interimTent(const CGHeroInstance * hero, FactionID faction, int siege)
-{
-	const int embalmer = newHorizonsEquipment::embalmerTreatmentPercent(hero, faction);
-	const auto pool = [&](bool living, bool wounded = false)
-	{
-		const int specialty = newHorizonsEquipment::tentDirectTreatmentPercent(hero, faction, wounded);
-		return newHorizonsEquipment::tentRawTreatment(faction, siege, 100, living, specialty);
-	};
-	std::string result = "Treats one ally for " + std::to_string(pool(false)) + " HP";
-	if(faction == FactionID::NECROPOLIS)
-		result += " (Undead); " + std::to_string(pool(true)) + " HP for living creatures";
-	result += ".";
-	if(embalmer)
-		result += " Includes Embalmer +" + std::to_string(embalmer) + "%.";
-	if(hero && hero->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::RESTORATIVE_SORCERESS))
-		result += " With surviving wounds: " + std::to_string(pool(false, true)) + " HP (Restorative Sorceress).";
-	return result;
-}
-
 std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 {
 	using namespace tentActions;
 	const int percent = 100 + newHorizonsEquipment::tentDirectTreatmentPercent(hero, faction, false);
+	const int embalmer = newHorizonsEquipment::embalmerTreatmentPercent(hero, faction);
 	const auto hp = [&](int64_t base) { return std::to_string(scalePercent(base, percent)); };
 	std::string result;
 	switch(kindOf(faction))
@@ -85,10 +66,33 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 	case Kind::HOSPITALLER:
 		result = "Treats one surviving friendly living stack for " + hp(hospitallerTreatment(siege)) + " HP.";
 		break;
+	case Kind::GROVE_SANCTUARY:
+		result = "Treats friendly stacks in a 1-hex radius for up to " + hp(grovePerStack(siege))
+			+ " HP each from a shared pool of " + hp(grovePool(siege)) + " HP, redistributing unused shares.";
+		break;
 	case Kind::ARCANE_WARD:
 		result = "Removes the oldest harmful spell effect from one ally and returns "
 			+ std::to_string(arcaneWardMana(siege)) + " Mana to its hero, up to maximum Mana. Requires an effect to remove.";
 		break;
+	case Kind::PAIN_ALTAR:
+		result = "Sacrifices HP from one original friendly living stack to restore another friendly stack for up to "
+			+ hp(painAltarBudget(siege)) + " HP. The donor loses 2 HP per 3 HP actually restored, rounded up, keeping at least 1 HP.";
+		break;
+	case Kind::EMBALMERS_PAVILION:
+		result = "Releases toxic fumes in a 1-hex radius affecting both sides: restores Undead for "
+			+ hp(embalmerFumes(siege)) + " HP and deals " + std::to_string(embalmerFumes(siege))
+			+ " fixed damage to living stacks, ignoring Defense, PDR and Magic Resistance.";
+		if(embalmer)
+			result += " Includes Embalmer +" + std::to_string(embalmer) + "% on Undead recovery.";
+		break;
+	case Kind::SHADOW_APOTHECARY:
+	{
+		const int range = shadowApothecaryRange(siege);
+		result = "Treats one friendly stack for " + hp(shadowApothecaryTreatment(siege))
+			+ " HP and may relocate it up to " + std::to_string(range) + (range == 1 ? " hex" : " hexes")
+			+ " onto a free legal hex, not across siege walls.";
+		break;
+	}
 	case Kind::WITCH_HUT:
 		result = "Treats one ally for " + hp(witchHutTreatment(siege)) + " HP and casts a random Regeneration, Hydra's Vitality or Vampirism it lacks, at Basic with "
 			+ std::to_string(witchHutSpellPower(siege)) + " Spell Power.";
@@ -98,8 +102,13 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 			+ formatBasisPoints(scalePercent(yurtTonicBasisPoints(siege), percent)) + " of the HP it removes, up to "
 			+ hp(yurtTonicCap(siege)) + " HP.";
 		break;
+	case Kind::ELEMENTAL_SANCTUARY:
+		result = "Treats one selected friendly Elemental stack for " + hp(elementalSanctuaryPrimary(siege))
+			+ " HP and automatically divides " + hp(elementalSanctuarySecondary(siege))
+			+ " HP among all other injured friendly Elementals except the opposing family.";
+		break;
 	default:
-		result = interimTent(hero, faction, siege);
+		break;
 	}
 	if(kindOf(faction) != Kind::ARCANE_WARD)
 		result += "\nRestored HP heals surviving wounds first, then restores fallen creatures.";
@@ -124,7 +133,7 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	result += isCart
 		? "Supplies unlimited ordinary ammunition while it stands. Battlefield unit with " + markers
 			+ " hit markers; its faction effect ends when it is destroyed."
-		: "Treats one eligible ally. Battlefield unit with " + markers + " hit markers, Initiative "
+		: "Faction First Aid Tent. Battlefield unit with " + markers + " hit markers, Initiative "
 			+ std::to_string(newHorizonsQuartermaster::tentInitiative(hero, 5)) + ", one normal turn per round.";
 	result += "\n\nEffective Supply: " + std::to_string(siege) + ".\n";
 	result += isCart ? cart(faction, siege) : tent(hero, faction, siege);

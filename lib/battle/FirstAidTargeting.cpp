@@ -5,6 +5,7 @@
 #include "HealingPreview.h"
 #include "CUnitState.h"
 #include "tentActions/TentActionPlan.h"
+#include "tentActions/TentMultiTargetChooser.h"
 #include <limits>
 #include <tuple>
 
@@ -68,6 +69,8 @@ std::optional<BattleAction> chooseTentTreatment(const CBattleInfoCallback & batt
 	const auto context = tentActions::context(battle, healer);
 	if(!context)
 		return choosePlainTreatment(battle, healer);
+	if(tentActions::isMultiTargetKind(context->kind))
+		return tentActions::chooseMultiTargetAction(*context);
 	using Rank = std::tuple<bool, int32_t, int64_t>;
 	std::optional<Rank> best;
 	std::optional<BattleAction> action;

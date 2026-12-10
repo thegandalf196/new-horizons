@@ -36,11 +36,39 @@ TEST(TentRiderState, ActionFormulasFollowTheHandoff)
 	EXPECT_EQ(yurtTonicCap(60), 200);
 	EXPECT_THROW(hospitallerTreatment(-1), std::invalid_argument);
 	EXPECT_EQ(kindOf(FactionID::CASTLE), Kind::HOSPITALLER);
+	EXPECT_EQ(kindOf(FactionID::RAMPART), Kind::GROVE_SANCTUARY);
 	EXPECT_EQ(kindOf(FactionID::TOWER), Kind::ARCANE_WARD);
-	EXPECT_EQ(kindOf(FactionID::FORTRESS), Kind::WITCH_HUT);
+	EXPECT_EQ(kindOf(FactionID::INFERNO), Kind::PAIN_ALTAR);
+	EXPECT_EQ(kindOf(FactionID::NECROPOLIS), Kind::EMBALMERS_PAVILION);
+	EXPECT_EQ(kindOf(FactionID::DUNGEON), Kind::SHADOW_APOTHECARY);
 	EXPECT_EQ(kindOf(FactionID::STRONGHOLD), Kind::SHAMAN_TONIC);
-	EXPECT_EQ(kindOf(FactionID::RAMPART), Kind::SINGLE_TARGET_TREATMENT);
+	EXPECT_EQ(kindOf(FactionID::FORTRESS), Kind::WITCH_HUT);
+	EXPECT_EQ(kindOf(FactionID::CONFLUX), Kind::ELEMENTAL_SANCTUARY);
 	EXPECT_EQ(kindOf(FactionID::NONE), Kind::PLAIN_TREATMENT);
+	EXPECT_EQ(grovePerStack(0), 25);
+	EXPECT_EQ(grovePerStack(60), 79);
+	EXPECT_EQ(grovePool(0), 75);
+	EXPECT_EQ(grovePool(60), 225);
+	EXPECT_EQ(painAltarBudget(0), 80);
+	EXPECT_EQ(painAltarBudget(60), 230);
+	EXPECT_EQ(painAltarSacrifice(0), 0);
+	EXPECT_EQ(painAltarSacrifice(1), 1);
+	EXPECT_EQ(painAltarSacrifice(230), 154);
+	EXPECT_EQ(painAltarMaxAffordableRestore(154), 231);
+	EXPECT_EQ(embalmerFumes(0), 20);
+	EXPECT_EQ(embalmerFumes(60), 65);
+	EXPECT_EQ(shadowApothecaryTreatment(0), 25);
+	EXPECT_EQ(shadowApothecaryTreatment(60), 79);
+	EXPECT_EQ(shadowApothecaryRange(0), 1);
+	EXPECT_EQ(shadowApothecaryRange(60), 3);
+	EXPECT_EQ(elementalSanctuaryPrimary(0), 40);
+	EXPECT_EQ(elementalSanctuaryPrimary(60), 130);
+	EXPECT_EQ(elementalSanctuarySecondary(0), 30);
+	EXPECT_EQ(elementalSanctuarySecondary(60), 105);
+	EXPECT_EQ(opposingElementalFamily(1), 8);
+	EXPECT_EQ(opposingElementalFamily(8), 1);
+	EXPECT_EQ(opposingElementalFamily(2), 4);
+	EXPECT_EQ(opposingElementalFamily(4), 2);
 }
 
 TEST(TentRiderState, TonicGrantScalesWithOutputAndSpecialtiesAndKeepsTheStrongerParts)

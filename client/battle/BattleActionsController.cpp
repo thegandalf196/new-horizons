@@ -10,7 +10,7 @@
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "BattleActionsController.h"
-#include "TentRiderPresentation.h"
+#include "BattleTentTargeting.h"
 #include "BattleConsole.h"
 #include "LifeDrainPresentation.h"
 #include "BattleMovementPreview.h"
@@ -628,6 +628,7 @@ static std::string prepareHydrasVitalityText(
 
 BattleActionsController::BattleActionsController(BattleInterface & owner):
 	owner(owner),
+	tentTargeting(std::make_unique<BattleTentTargeting>(owner)),
 	selectedStack(nullptr),
 	heroSpellToCast(nullptr)
 {
@@ -3383,29 +3384,8 @@ std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattle
 		}
 
 		case PossiblePlayerBattleAction::HEAL:
-		{
-			const auto * healer = owner.stacksController->getActiveStack();
-			const auto repair = owner.getBattle()->battleGetFirstAidStructureRepairPreview(
-				healer, owner.getBattle()->battleHexToWallPart(targetHex));
-			if(repair.repairedHP() > 0)
-			{
-				auto text = MetaString::createFromTextID("new-horizons.combat.firstAid.structureRepair");
-				text.replaceRawString(std::to_string(repair.repairedHP()));
-				text.replaceRawString(std::to_string(repair.replacementHP));
-				text.replaceRawString(std::to_string(owner.getBattle()->getWallStructuralMaximumHP(repair.part)));
-				return text.toString(&GAME->translator());
-			}
-			spells::effects::SpellEffectValue value = {};
-			// HEAL is also offered to ordinary HEALER creatures, whose existing
-			// targeting and prediction must not inherit Tent-only perk rules.
-			if(!healer || !healer->isFirstAidTent())
-			{
-				value.hpDelta = owner.getBattle()->getFirstAidHealValue(owner.currentHero(), targetStack);
-				return prepareSpellEffectText(419, value, "", targetStack->getName());
-			}
-			return tentRiderPresentation::preview(*owner.getBattle(), healer, targetStack,
-				owner.console ? owner.console->pos.w : 400);
-		}
+			return tentTargeting->statusMessage(owner.stacksController->getActiveStack(), targetStack,
+				targetHex, owner.console ? owner.console->pos.w : 400);
 
 		case PossiblePlayerBattleAction::CATAPULT:
 		{
@@ -3497,6 +3477,8 @@ std::string BattleActionsController::actionGetStatusMessageBlocked(PossiblePlaye
 		}
 		case PossiblePlayerBattleAction::DEMONIC_GATE:
 			return demonicGateBlockedStatus();
+		case PossiblePlayerBattleAction::HEAL:
+			return tentTargeting->blockedMessage(owner.stacksController->getActiveStack());
 		default:
 			return "";
 	}
@@ -3513,7 +3495,7 @@ bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, c
 			return (targetStack && targetStackOwned && targetStack->getMovementRange() > 0);
 
 		case PossiblePlayerBattleAction::CREATURE_INFO:
-			return (targetStack && targetStack->alive());
+			return (!tentTargeting->hasSelection() && targetStack && targetStack->alive());
 
 		case PossiblePlayerBattleAction::HERO_INFO:
 			if (targetHex == BattleHex::HERO_ATTACKER)
@@ -3634,17 +3616,7 @@ bool BattleActionsController::actionIsLegal(PossiblePlayerBattleAction action, c
 			return owner.siegeController && owner.siegeController->isAttackableByCatapult(targetHex);
 
 		case PossiblePlayerBattleAction::HEAL:
-		{
-			const auto * healer = owner.stacksController->getActiveStack();
-			if(owner.getBattle()->battleGetFirstAidStructureRepairPreview(
-				healer, owner.getBattle()->battleHexToWallPart(targetHex)).repairedHP() > 0)
-				return true;
-			if(!targetStack || !targetStackOwned)
-				return false;
-			if(healer && healer->isFirstAidTent())
-				return owner.getBattle()->battleCanHealWithFirstAidTent(healer, targetStack);
-			return targetStack->canBeHealed();
-		}
+			return tentTargeting->isLegal(owner.stacksController->getActiveStack(), targetStack, targetStackOwned, targetHex);
 	}
 
 	assert(0);
@@ -3726,10 +3698,8 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 		}
 
 		case PossiblePlayerBattleAction::HEAL:
-		{
-			owner.giveCommand(EActionType::STACK_HEAL, targetHex);
+			tentTargeting->realize(owner.stacksController->getActiveStack(), targetStack, targetHex);
 			return;
-		};
 
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 		{
@@ -4340,6 +4310,7 @@ void BattleActionsController::activateStack()
 	if(vengefulVinesTargetSelectionModeActive() && !vengefulVinesSelectionContextIsCurrent())
 		endCastingSpell();
 	cancelHeroOrderTargeting();
+	tentTargeting->reset();
 	skirmisherTargetHex = BattleHex::INVALID;
 	invalidateSkirmisherTargetCache();
 	demonicGatingCreature = CreatureID();
@@ -4356,6 +4327,8 @@ void BattleActionsController::activateStack()
 
 void BattleActionsController::onHexRightClicked(const BattleHex & clickedHex)
 {
+	if(tentTargeting->cancelSelection())
+		return;
 	if(skirmisherActionModeActive())
 	{
 		if(skirmisherTargetHex.isValid())

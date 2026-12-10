@@ -83,7 +83,7 @@
 		"manufacturedBy": "core:rampart",
 		"text": {
 			"name": "Grove Sanctuary",
-			"description": "Treats one eligible ally for 35 + 2.1 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats friendly creature stacks in a radius of one hex. Each can receive 25 + 0.9 HP per Supply from a shared pool of 75 + 2.5 HP per Supply, redistributing unused shares up to the per-stack limit. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -179,7 +179,7 @@
 		"manufacturedBy": "core:inferno",
 		"text": {
 			"name": "Pain Altar",
-			"description": "Treats one eligible ally for 28 + 1.8 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Sacrifices HP from one original friendly living stack to restore another friendly stack for up to 80 + 2.5 HP per Supply. The donor loses 2 HP per 3 HP actually restored, rounded up, and always keeps at least 1 HP. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -227,7 +227,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Embalmer's Pavilion",
-			"description": "Treats an eligible Undead ally for 30 + 2 HP per Supply, or a living ally at half strength. Increases the remaining Undead casualty-restoration pool by 25%. Constructs and Elementals are excluded unless Undead. Restoration is permanent within the shared original-army limits. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Releases toxic fumes in a radius of one hex affecting both sides. Restores Undead stacks for 20 + 0.75 HP per Supply (wounds first, then permanent casualties) and deals 20 + 0.75 HP per Supply of fixed damage to living stacks, ignoring Defense, Physical Damage Reduction and Magic Resistance. Constructs, Elementals and machines are unaffected. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -275,7 +275,7 @@
 		"manufacturedBy": "core:dungeon",
 		"text": {
 			"name": "Shadow Apothecary",
-			"description": "Treats one eligible ally for 30 + 2 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one friendly stack for 25 + 0.9 HP per Supply and may relocate it up to 1 + floor(Supply / 30) hexes to a free legal hex, not across siege walls. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -419,7 +419,7 @@
 		"manufacturedBy": "core:conflux",
 		"text": {
 			"name": "Elemental Sanctuary",
-			"description": "Treats one eligible ally for 34 + 2.1 HP per Supply. Its new faction action arrives in a later update. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
+			"description": "Treats one selected friendly Elemental stack for 40 + 1.5 HP per Supply, and automatically divides a further 30 + 1.25 HP per Supply among all other injured friendly Elemental stacks except those of the opposing family (Fire/Plasma oppose Water/Ice; Air/Storm oppose Earth/Magma). Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 2 hit markers plus 1 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {

@@ -893,35 +893,25 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 	// pointer is outside the field. Do not rebuild prediction on mouse motion.
 	if(showTeleportDestinationHexes(canvas))
 		return;
-	// Skirmisher is a player-directed two-click choice: first mark an enemy,
-	// then pick any legal half-Speed firing position. Keep these candidates
-	// distinct from the ordinary direct-shot and melee actions.
 	if(owner.actionsController->skirmisherActionModeActive())
 	{
 		const auto & targets = owner.actionsController->getSkirmisherLegalTargetHexes();
-		for(const auto & hex : targets)
-			showHighlightedHex(canvas, cellShade, hex, true);
 		const auto & firingHexes = owner.actionsController->getSkirmisherLegalFiringHexes();
-		for(const auto & hex : firingHexes)
-			showHighlightedHex(canvas, cellShade, hex, true);
+		for(const auto & hex : targets) showHighlightedHex(canvas, cellShade, hex, true);
+		for(const auto & hex : firingHexes) showHighlightedHex(canvas, cellShade, hex, true);
 		const auto hovered = getHoveredHex();
 		if(hovered.isValid() && (vstd::contains(targets, hovered) || vstd::contains(firingHexes, hovered)))
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hovered, false);
 		return;
 	}
-	// Canonical Land Mine and saved-marker Quicksand share an ordered placement
-	// selector. Keep candidates and selected cells visually distinct from
-	// movement/attack shadows, including when the pointer leaves the battlefield.
 	if(owner.actionsController->repeatedPlacementModeActive())
 	{
 		for(const auto & hex : owner.actionsController->getRepeatedPlacementLegalHexes())
 			showHighlightedHex(canvas, cellShade, hex, true);
-
 		const auto hoveredHex = getHoveredHex();
 		if(hoveredHex.isValid() && owner.actionsController->repeatedPlacementHexIsLegal(hoveredHex)
 			&& !owner.actionsController->repeatedPlacementHexIsSelected(hoveredHex))
 			showHighlightedHex(canvas, cellShade, hoveredHex, false);
-
 		for(const auto & hex : owner.actionsController->getRepeatedPlacementSelectedHexes())
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hex, false);
 		return;
@@ -1015,6 +1005,14 @@ void BattleFieldController::showHighlightedHexes(Canvas & canvas)
 		const auto hovered = getHoveredHex();
 		if(hovered.isValid() && owner.actionsController->heroOrderTargetingHexIsLegal(hovered))
 			showHighlightedHex(canvas, cellUnitMovementHighlight, hovered, false);
+		return;
+	}
+
+	if(const auto [tentCandidates, tentEmphasis] = owner.actionsController->getTentTargetingHighlights(getHoveredHex());
+		!tentCandidates.empty() || !tentEmphasis.empty())
+	{
+		for(const auto & hex : tentCandidates) showHighlightedHex(canvas, cellShade, hex, true);
+		for(const auto & hex : tentEmphasis) showHighlightedHex(canvas, cellUnitMovementHighlight, hex, false);
 		return;
 	}
 

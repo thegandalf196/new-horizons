@@ -10,6 +10,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleActionProcessor.cpp
 		battles/BattleTentRiders.cpp
 		battles/FirstAidTentTreatment.cpp
+		battles/TentMultiTargetExecution.cpp
 		battles/SupportMachineSalvage.cpp
 		battles/BattleOrderIssuance.cpp
 		battles/BattlePassiveDivineMandate.cpp
@@ -185,6 +186,7 @@ set(vcmiservercommon_HEADERS
 		StdInc.h
 
 		battles/BattleTentRiders.h
+		battles/TentMultiTargetExecution.h
 		battles/BattleActionProcessor.h
 		battles/BattlePetrifyingBlood.h
 		battles/BattleSylvanStrikeAftermath.h

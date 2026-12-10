@@ -110,6 +110,10 @@ std::optional<int64_t> ownTreatmentBudget(const Context & context, const battle:
 		base = hospitallerTreatment(context.supply);
 	else if(context.kind == Kind::WITCH_HUT)
 		base = witchHutTreatment(context.supply);
+	else if(context.kind == Kind::SHADOW_APOTHECARY)
+		base = shadowApothecaryTreatment(context.supply);
+	else if(context.kind == Kind::ELEMENTAL_SANCTUARY)
+		base = elementalSanctuaryPrimary(context.supply);
 	else
 		return std::nullopt;
 	return scalePercent(scalePercent(base, restorationPercent(context, patient)), context.outputPercent);

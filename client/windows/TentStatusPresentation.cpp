@@ -8,6 +8,7 @@
 #include "../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/battle/tentActions/TentActionPlan.h"
+#include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/texts/PercentageFormatting.h"
 
@@ -27,14 +28,29 @@ std::string actionValue(const tentActions::Context & context)
 	{
 	case Kind::HOSPITALLER:
 		return "Treats " + hp(hospitallerTreatment(context.supply)) + " HP";
+	case Kind::GROVE_SANCTUARY:
+		return "Area " + hp(grovePerStack(context.supply)) + " / stack · " + hp(grovePool(context.supply)) + " pool";
 	case Kind::ARCANE_WARD:
 		return "Cleanse 1 · +" + std::to_string(scalePercent(arcaneWardMana(context.supply), context.outputPercent)) + " Mana";
+	case Kind::PAIN_ALTAR:
+		return "Sacrifice 2:3 · up to " + hp(painAltarBudget(context.supply)) + " HP";
+	case Kind::EMBALMERS_PAVILION:
+		return "Fumes: +" + hp(embalmerFumes(context.supply)) + " Undead / "
+			+ std::to_string(scalePercent(embalmerFumes(context.supply), context.outputPercent)) + " dmg";
+	case Kind::SHADOW_APOTHECARY:
+	{
+		const int range = effectiveApothecaryRange(context);
+		return "Treats " + hp(shadowApothecaryTreatment(context.supply)) + " HP · move " + std::to_string(range);
+	}
 	case Kind::WITCH_HUT:
 		return "Treats " + hp(witchHutTreatment(context.supply)) + " HP · buff "
 			+ std::to_string(scalePercent(witchHutSpellPower(context.supply), context.outputPercent)) + " SP";
 	case Kind::SHAMAN_TONIC:
 		return "Tonic " + formatBasisPoints(scalePercent(yurtTonicBasisPoints(context.supply), percent))
 			+ " · up to " + hp(yurtTonicCap(context.supply)) + " HP";
+	case Kind::ELEMENTAL_SANCTUARY:
+		return "Elemental " + hp(elementalSanctuaryPrimary(context.supply)) + " + "
+			+ hp(elementalSanctuarySecondary(context.supply)) + " split";
 	default:
 		break;
 	}

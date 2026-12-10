@@ -361,11 +361,11 @@ TEST(TentTreatmentBudget, HistoricalUnstampedGroupsTieByStableSpellId)
 	EXPECT_LT(groups[0], groups[1]);
 }
 
-TEST_F(FirstAidTriageTest, InterimConfluxTentTreatsWithoutARider)
+TEST_F(FirstAidTriageTest, ConfluxElementalSanctuaryExcludesNonElementals)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false, nullptr, "new-horizons:elementalSanctuary", "core:pixie"));
-	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patients[0])) << "No rider makes a healthy stack eligible";
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patients[0])) << "Non-Elementals cannot be selected";
 	injure(patients[1], 15);
-	ASSERT_TRUE(treat(patients[1]));
-	EXPECT_TRUE(patients[1]->tentRiders.empty());
+	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, patients[1]));
+	EXPECT_FALSE(treat(patients[1]));
 }

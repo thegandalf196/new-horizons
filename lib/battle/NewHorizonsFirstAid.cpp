@@ -12,6 +12,7 @@
 #include "HealingPreview.h"
 #include "NewHorizonsSupportEquipment.h"
 #include "tentActions/TentActionPlan.h"
+#include "tentActions/TentMultiTargetPlan.h"
 #include "../CStack.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsHerbalSurgeon.h"
@@ -117,6 +118,18 @@ FirstAidHealingPreview CBattleInfoCallback::battleGetFirstAidHealingPreview(
 	}
 	if(const auto context = tentActions::context(*this, healer))
 	{
+		if(tentActions::isMultiTargetKind(context->kind))
+		{
+			const auto multi = tentActions::planMultiTarget(*context, {battle::Destination(target)});
+			for(const auto & entry : multi.heals)
+				if(entry.unitId == target->unitId())
+				{
+					result.survivorHealedHP = entry.survivorHealedHP;
+					result.restoredHP = entry.restoredHP;
+					result.restoredCount = entry.restoredCount;
+				}
+			return result;
+		}
 		const auto plan = tentActions::plan(*context, *target);
 		if(!plan.eligible)
 			return result;
@@ -150,7 +163,13 @@ bool CBattleInfoCallback::battleCanHealWithFirstAidTent(
 		return true;
 
 	if(const auto context = tentActions::context(*this, healer))
+	{
+		if(tentActions::isMultiTargetKind(context->kind))
+			return tentActions::isTwoStepKind(context->kind)
+				? tentActions::validFirstStep(*context, *target)
+				: tentActions::planMultiTarget(*context, {battle::Destination(target)}).legal();
 		return tentActions::plan(*context, *target).legal();
+	}
 
 	// Preserve ordinary Tent admission; only Medic introduces casualty-only recipients.
 	const auto * stack = dynamic_cast<const CStack *>(target);

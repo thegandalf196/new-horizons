@@ -35,6 +35,7 @@ enum class Mode;
 }
 
 class BattleInterface;
+class BattleTentTargeting;
 class PrayerRecipientTargeting;
 
 struct StormOfDaggersTargetPreview
@@ -122,6 +123,7 @@ class BattleActionsController
 {
 	BattleInterface & owner;
 	
+	std::unique_ptr<BattleTentTargeting> tentTargeting;
 	/// all actions possible to call at the moment by player
 	std::vector<PossiblePlayerBattleAction> possibleActions;
 
@@ -535,16 +537,12 @@ public:
 	std::optional<newHorizonsBlink::Preview> getBlinkDestinationPreview(
 		const CSpell * spell, const BattleHex & targetHex);
 
-	/// methods to work with array of possible actions, needed to control special creatures abilities
 	const std::vector<PossiblePlayerBattleAction> & getPossibleActions() const;
-	
-	/// sets list of high-priority actions that should be selected before any other actions
 	void setPriorityActions(const std::vector<PossiblePlayerBattleAction> &);
 	void selectDemonicGatingCreature(CreatureID creature);
 	bool skirmisherActionModeActive() const;
 	const BattleHexArray & getSkirmisherLegalTargetHexes() const;
 	const BattleHexArray & getSkirmisherLegalFiringHexes() const;
-
-	/// resets possible actions to original state
 	void resetCurrentStackPossibleActions();
+	std::pair<BattleHexArray, BattleHexArray> getTentTargetingHighlights(const BattleHex & hoveredHex) const;
 };

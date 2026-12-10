@@ -11,6 +11,7 @@
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/battle/FirstAidTargeting.h"
 #include "../../lib/battle/FirstAidTreatment.h"
+#include "../../lib/battle/tentActions/TentMultiTargetPlan.h"
 #include "../../lib/battle/UnitEnvironmentQueries.h"
 #include "BattleFortressSpecialties.h"
 #include "../../lib/battle/NewHorizonsEarthsinger.h"
@@ -1398,11 +1399,9 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfFirstAidTent(const CBattleInfo
 	const CGHeroInstance * curOwner = battle.battleGetOwnerHero(next);
 	if (next->isFirstAidTent())
 	{
-		TStacks possibleStacks = battle.battleGetStacksIf([&battle, &next](const CStack * s)
-		{
-			return battle.battleCanHealWithFirstAidTent(next, s);
-		});
-
+		const bool sharedTent = newHorizonsEquipment::usesSharedTentTreatment(curOwner);
+		TStacks possibleStacks = sharedTent ? TStacks{}
+			: battle.battleGetStacksIf([&](const CStack * s) { return battle.battleCanHealWithFirstAidTent(next, s); });
 		std::vector<EWallPart> repairableParts;
 		for(int i = 0; i < static_cast<int>(EWallPart::PARTS_COUNT); ++i)
 		{
@@ -1410,7 +1409,7 @@ bool BattleFlowProcessor::tryMakeAutomaticActionOfFirstAidTent(const CBattleInfo
 			if(battle.battleGetFirstAidStructureRepairPreview(next, part).repairedHP() > 0)
 				repairableParts.push_back(part);
 		}
-		if (possibleStacks.empty() && repairableParts.empty())
+		if((sharedTent ? !tentActions::hasAnyLegalAction(battle, next) : possibleStacks.empty()) && repairableParts.empty())
 		{
 			makeStackDoNothing(battle, next);
 			return true;

@@ -970,6 +970,7 @@ set(test_SRCS
 		server/battles/TentRiderTreatmentTest.cpp
 		server/battles/NewHorizonsCartIntegrationTest.cpp
 		server/battles/NewHorizonsTentTreatmentTest.cpp
+		server/battles/MultiTargetTentActionsTest.cpp
 	server/battles/NewHorizonsDeepTranceTest.cpp
 	server/battles/BattleStalemateTest.cpp
 	server/battles/NewHorizonsManaFurnaceTest.cpp

@@ -455,6 +455,8 @@ set(lib_MAIN_SRCS
 	battle/FirstAidTargeting.cpp
 	battle/tentActions/TentActionPlan.cpp
 	battle/tentActions/TentActionRules.cpp
+	battle/tentActions/TentMultiTargetChooser.cpp
+	battle/tentActions/TentMultiTargetPlan.cpp
 	battle/tentActions/WitchHutSpells.cpp
 	battle/VisibleHeroBonusQueries.cpp
 	battle/FocusFireQueries.cpp
@@ -1693,6 +1695,8 @@ set(lib_MAIN_HEADERS
 	battle/FirstAidTargeting.h
 	battle/tentActions/TentActionPlan.h
 	battle/tentActions/TentActionRules.h
+	battle/tentActions/TentMultiTargetChooser.h
+	battle/tentActions/TentMultiTargetPlan.h
 	battle/tentActions/WitchHutSpells.h
 	battle/UnitStateValueExchange.h
 	battle/PreparedStackStateTransfer.h

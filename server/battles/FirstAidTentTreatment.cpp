@@ -10,6 +10,7 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/tentActions/TentActionPlan.h"
 #include "../../lib/battle/tentActions/WitchHutSpells.h"
+#include "TentMultiTargetExecution.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -130,10 +131,16 @@ void giveTonic(CGameHandler & handler, const tentActions::Context & context, con
 }
 
 bool BattleActionProcessor::doFirstAidTentAction(const CBattleInfoCallback & battle,
-	const CStack * tent, const battle::Unit * patient)
+	const CStack * tent, const battle::Target & target)
 {
 	const auto context = tentActions::context(battle, tent);
-	if(!context || !patient)
+	if(!context || target.empty())
+		return false;
+	if(tentActions::isMultiTargetKind(context->kind))
+		return tentActions::executeMultiTarget(*gameHandler, *context, target);
+	const battle::Unit * patient = target.front().unitValue
+		? target.front().unitValue : battle.battleGetUnitByPos(target.front().hexValue);
+	if(!patient)
 		return false;
 	const auto plan = tentActions::plan(*context, *patient);
 	if(!plan.legal())

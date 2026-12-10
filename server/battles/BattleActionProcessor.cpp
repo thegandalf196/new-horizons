@@ -1674,10 +1674,7 @@ bool BattleActionProcessor::doHealAction(const CBattleInfoCallback & battle, con
 		return true;
 	}
 
-	if(target.at(0).unitValue)
-		destStack = target.at(0).unitValue;
-	else
-		destStack = battle.battleGetUnitByPos(target.at(0).hexValue);
+	destStack = target.at(0).unitValue ? target.at(0).unitValue : battle.battleGetUnitByPos(target.at(0).hexValue);
 	const auto * destCreatureStack = dynamic_cast<const CStack *>(destStack);
 
 	if(battle.battleCanRepairWarMachine(stack, destStack))
@@ -1699,7 +1696,7 @@ bool BattleActionProcessor::doHealAction(const CBattleInfoCallback & battle, con
 
 	if(stack->isFirstAidTent()
 		&& newHorizonsEquipment::usesSharedTentTreatment(battle.battleGetOwnerHero(stack)))
-		return doFirstAidTentAction(battle, stack, destStack);
+		return doFirstAidTentAction(battle, stack, target);
 
 	if(stack == nullptr || destStack == nullptr || !healerAbility || !healerAbility->subtype.hasValue())
 	{
