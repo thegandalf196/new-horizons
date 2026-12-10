@@ -295,6 +295,15 @@ std::string incomeHelp(const CGTownInstance & town)
 		details += "\n";
 	for(const auto & row : income.rows)
 		details += "\n" + sourceName(row) + " — " + amounts(row.amount, true);
+	if(const auto specialty = newHorizonsTowns::specialization(town))
+	{
+		if(specialty->weeklyResource > 0 && specialty->resource.hasValue())
+			details += "\n" + specialty->name + " — +" + std::to_string(specialty->weeklyResource) + " "
+				+ specialty->resource.toResource()->getNameTranslated() + " / week (day 1)";
+		else if(specialty->requiresResourceSilo && !specialty->resourceSiloBuilt && specialty->dailyResource > 0)
+			details += "\n" + specialty->name + " — +" + std::to_string(specialty->dailyResource) + " "
+				+ specialty->resource.toResource()->getNameTranslated() + " / day (requires Resource Silo)";
+	}
 	return CInfoWindow::genText("Daily town income", details + "\n\nClick to open the Marketplace.");
 }
 
@@ -314,11 +323,19 @@ std::string capitolHelp(const CGTownInstance & town, bool blocked)
 
 std::string constructionHelp(const CGTownInstance & town)
 {
+	std::string help;
 	for(const auto * hero : {town.getVisitingHero(), town.getGarrisonHero()})
 		if(hero && hero->getOwner() == town.getOwner()
 			&& newHorizonsEstates::hasRevisedPerk(hero, "new-horizons:estates.architect"))
-			return "\n\nArchitect: the shown Gold, Wood and Ore costs include a 20% discount, rounded up. Other resources are unchanged.";
-	return {};
+		{
+			help += "\n\nArchitect: the shown Gold, Wood and Ore costs include a 20% discount, rounded up. Other resources are unchanged.";
+			break;
+		}
+	if(const auto specialty = newHorizonsTowns::specialization(town);
+		specialty && specialty->constructionDiscountPercent > 0)
+		help += "\n\n" + specialty->name + ": the shown Gold cost includes a "
+			+ std::to_string(specialty->constructionDiscountPercent) + "% discount.";
+	return help;
 }
 
 }

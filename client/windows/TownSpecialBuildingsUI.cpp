@@ -120,7 +120,8 @@ bool isInteractiveSpecial(const CGTownInstance & town, BuildingID bid)
 	const CBuilding & b = *it->second;
 	if(b.manualHeroVisit && town.rewardableBuildings.count(bid))
 		return true;
-	if(b.subId == BuildingSubID::CASTLE_GATE || b.subId == BuildingSubID::MYSTIC_POND || b.subId == BuildingSubID::BANK)
+	if(b.subId == BuildingSubID::CASTLE_GATE || b.subId == BuildingSubID::PORTAL_OF_SUMMONING
+		|| b.subId == BuildingSubID::MYSTIC_POND || b.subId == BuildingSubID::BANK)
 		return true;
 	if(!b.marketModes.empty() || town.getWarMachineInBuilding(bid).hasValue())
 		return true;
@@ -266,7 +267,8 @@ std::vector<BuildingID> collectSpecialBuildings(const CGTownInstance & town)
 		else if(town.rewardableBuildings.count(bid))
 			rewardable.push_back(bid);
 	}
-	return interactive.empty() ? rewardable : interactive;
+	interactive.insert(interactive.end(), rewardable.begin(), rewardable.end());
+	return interactive;
 }
 
 void enterRewardable(const CGTownInstance & town, BuildingID building)

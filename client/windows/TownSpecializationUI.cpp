@@ -105,8 +105,11 @@ std::shared_ptr<CComponent> specializationIcon(const CGTownInstance & town, cons
 		return std::make_shared<CComponent>(ComponentType::EXPERIENCE, ComponentSubType(),
 			specialty.weeklyVisitExperience, CComponent::medium);
 	case newHorizonsTowns::SpecializationEffect::MACHINE_PRICE:
-		return std::make_shared<CComponent>(ComponentType::ARTIFACT,
-			townMachineIconArtifact(town, specialty.machineArtifact), std::nullopt, CComponent::medium);
+	{
+		const ArtifactID iconArt = specialty.machineDisplayArtifact.hasValue()
+			? specialty.machineDisplayArtifact : townMachineIconArtifact(town, specialty.machineArtifact);
+		return std::make_shared<CComponent>(ComponentType::ARTIFACT, iconArt, std::nullopt, CComponent::medium);
+	}
 	case newHorizonsTowns::SpecializationEffect::MARKETPLACE_COUNT:
 		return std::make_shared<CComponent>(ComponentType::BUILDING,
 			BuildingTypeUniqueID(town.getFactionID(), BuildingID::MARKETPLACE), std::nullopt, CComponent::medium);

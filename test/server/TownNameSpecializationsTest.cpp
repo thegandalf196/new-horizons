@@ -337,15 +337,24 @@ TEST_F(TownNameSpecializationsTest, RecruitmentAndBlacksmithHooks)
 	castle->setSpecializationId("recruitingOffice");
 	EXPECT_EQ(castle->getTotalRecruitmentCost(ballista, 1, heroA), baseBallista);
 
-	// W1: Ballista Works / Field Hospital / Munitions Depot halve matching war machine family in Blacksmith.
-	ASSERT_TRUE(handler.buildStructure(castle->id, BuildingID::BLACKSMITH, true));
+	// W1: Ballista Works / Field Hospital / Munitions Depot halve matching war machine family in Blacksmith
+	// and display the town's actual local faction machine name and prerequisite status.
 	castle->setSpecializationId("fieldHospital");
+	{
+		const auto unbuiltSpec = newHorizonsTowns::specialization(*castle);
+		ASSERT_TRUE(unbuiltSpec.has_value());
+		EXPECT_FALSE(unbuiltSpec->prerequisiteBuilt);
+		EXPECT_NE(unbuiltSpec->description().find("Requires Blacksmith"), std::string::npos);
+		EXPECT_NE(unbuiltSpec->machineDisplayArtifact, ArtifactID::NONE);
+	}
+	ASSERT_TRUE(handler.buildStructure(castle->id, BuildingID::BLACKSMITH, true));
 	const auto tentOffers = castle->getWarMachineShopOffers();
 	bool sawHalfTent = false;
 	for(const auto & offer : tentOffers)
 		if(offer.artifact.toArtifact()->getWarMachine() == CreatureID::FIRST_AID_TENT)
 		{
 			EXPECT_EQ(offer.price, offer.artifact.toArtifact()->getPrice() / 2);
+			EXPECT_EQ(newHorizonsTowns::specialization(*castle)->machineDisplayArtifact, offer.artifact);
 			sawHalfTent = true;
 		}
 	EXPECT_TRUE(sawHalfTent);
@@ -402,11 +411,13 @@ TEST_F(TownNameSpecializationsTest, CoachingInnVeteransHallAndFormat1204Serializ
 
 	// H2: Veterans' Hall awards 750 XP (with Learning) once per week on arrival only.
 	handler.stopHeroVisitCastle(castle, heroA);
+	EXPECT_NE(newHorizonsTowns::specialization(*conflux)->description().find("Available this week"), std::string::npos);
 	const TExpType expBefore = heroA->exp;
 	const TExpType expectedGain = heroA->calculateXp(750);
 	handler.heroVisitCastle(conflux, heroA);
 	EXPECT_EQ(heroA->exp, expBefore + expectedGain);
 	EXPECT_EQ(conflux->getSpecializationVisitLastWeek(), 0);
+	EXPECT_NE(newHorizonsTowns::specialization(*conflux)->description().find("Already claimed this week"), std::string::npos);
 
 	// Second arriving owner hero in the same week does not claim.
 	handler.stopHeroVisitCastle(conflux, heroA);

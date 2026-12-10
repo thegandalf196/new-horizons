@@ -51,9 +51,12 @@ struct DLL_LINKAGE Specialization
 	int constructionDiscountPercent = 0;
 	int recruitDiscountPercent = 0;
 	ArtifactID machineArtifact;
+	ArtifactID machineDisplayArtifact;
 	int machinePricePercent = 0;
 	int visitMovementPercent = 0;
 	int weeklyVisitExperience = 0;
+	bool prerequisiteBuilt = true;
+	bool weeklyVisitClaimed = false;
 	/// Governor experience with nobody to receive it: the match has Governors off.
 	bool inactiveWithoutGovernors = false;
 

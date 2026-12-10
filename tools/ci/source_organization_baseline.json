@@ -24039,15 +24039,15 @@
         "review": "CLAUDE-BETA12-TENT-SERIES-20261201",
         "sha256": "9fa1aecef39d089ba3ee589eb5ec6be61971096bf973a8b51df7fb5314df7020"
       },
-      "lines": 1272,
+      "lines": 1270,
       "owner": "ui_developer",
       "previous_exact_review": "IR-NH0923-OVERFLOW-LIFETIME-ESTATE-SOURCE-20261118",
       "previous_review": "CLAUDE-BETA12-TENT-SERIES-20261201",
       "rationale": "1267 to 1271 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-BETA20-CART-STACK-WINDOW-20261210",
+      "review": "IR-BETA20-AUDIT-POLISH-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "7abf5b4fe97410941415ec131bc81c627340034dca3b8f340d5ac2dfee3641f9"
+      "sha256": "ff98fdc8b21ef12dd28ce2277c0c6d24ee0e5ddf699bf8b28f905b3eb226726e"
     },
     "client/windows/CCreatureWindow.cpp::CStackWindow::ButtonsSection::ButtonsSection(CStackWindow * owner, int yOffset) : CWindowSection(owner, ImagePath::builtin(\"stackWindow/button-panel\"), yOffset)#1": {
       "deferral": "Owner: ui_developer. Root-approved urgent correctness exception limited to this exact same-size predicate-routing edit; no size-ceiling increase or future-growth allowance. Before further substantive change to this constructor, extract persistent creature-reference button creation into a focused WikiCreatureNavigation presentation owner taking creature identity, popup/Commander state and style; return the owned native button and retain the shared WikiCommon predicate. Acceptance: Characterize ordinary/Ghost/Living Armor/registered-war-machine/null/internal and Commander/popup cases, exact-key destination, existing shortcut/button geometry and callback/window lifetime. Verify native click plus unchanged upgrade/dismiss/Commander controls.",
@@ -24071,12 +24071,12 @@
     "client/windows/CCreatureWindow.cpp::CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank, bool showLeadershipRows) : CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset), showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)#1": {
       "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance.",
       "kind": "exception",
-      "lines": 150,
+      "lines": 147,
       "rationale": "None to 151 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-BETA20-CART-STACK-WINDOW-20261210",
+      "review": "IR-BETA20-AUDIT-POLISH-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "b38377c57a820d66a8b48e8d07086088f822f88ec4fba8337c5c5e1cfda09570"
+      "sha256": "11059cef22a91d73c24ec545f4e999e5fb83ffb1d4d7c9615accf3c847b6c881"
     },
     "client/windows/CCreatureWindow.cpp::void CStackWindow::initBonusesList()#1": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
@@ -28244,6 +28244,24 @@
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "sha256": "100a277877b78edb063f93143b89a622bf4e222f476d489db95d3c23dedc2f2c"
+    },
+    "lib/mapObjects/TownSpecializationEffects.cpp": {
+      "kind": "review",
+      "lines": 514,
+      "rationale": "Self-audit UX polish: local machine display names, prerequisite notes, weekly claim status, and deployed machine portrait descriptions.",
+      "review": "IR-BETA20-AUDIT-POLISH-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "20a3522adcbfa66dd53c07bce18b2f96848da70b223e3baa438fb190c4c11ade"
+    },
+    "lib/mapObjects/TownSpecializationEffects.cpp::newHorizonsTowns::std::string Specialization::description() const#1": {
+      "kind": "review",
+      "lines": 85,
+      "rationale": "Self-audit UX polish: local machine display names, prerequisite notes, weekly claim status, and deployed machine portrait descriptions.",
+      "review": "IR-BETA20-AUDIT-POLISH-20261210",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "279dfacf052118c108f3c38843b66affca1b7dcaae9bb48d0e1e604f61c21f88"
     },
     "lib/mapObjects/army/CArmedInstance.cpp::void CArmedInstance::updateMoraleBonusFromArmy()#1": {
       "kind": "legacy",

@@ -32,6 +32,7 @@
 #include "../widgets/Images.h"
 #include "../widgets/TextControls.h"
 #include "../widgets/ObjectLists.h"
+#include "../widgets/SupportEquipmentPresentation.h"
 #include "GUIClasses.h"
 #include "InfoWindows.h"
 #include "NewHorizonsOrderBadgeHelp.h"
@@ -567,25 +568,22 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 		deadCommanderOverlay->needRefresh = true;
 		deadCommanderOverlay->moveTo(Point(animation->pos.x + (animation->pos.w - deadCommanderOverlay->pos.w) / 2, animation->pos.y + (animation->pos.h - deadCommanderOverlay->pos.h) / 2));
 	}
+	const CCreature * cre = parent->info->creature;
+	animationArea = std::make_shared<LRClickableArea>(Rect(5, 41, 100, 130), [cre, commander = parent->info->commander]()
 	{
-		const CCreature * cre = parent->info->creature;
-		animationArea = std::make_shared<LRClickableArea>(Rect(5, 41, 100, 130), [cre, commander = parent->info->commander]()
-		{
-			if(!commander && isWikiCreatureVisible(cre))
-				ENGINE->windows().createAndPushWindow<WikiWindow>(
-					WikiWindow::Style::BROWN,
-					WikiEntryKey{WikiCategory::CREATURE, cre->getJsonKey()});
-		}, [&]{
-			std::string description = parent->info->creature->getDescriptionTranslated();
-			const auto * unit = parent->info->stack;
-			const auto * battle = unit ? unit->getBattle() : nullptr;
-			if(battle && battle->battleIsForcedDisplacementImmune(unit, BattleDisplacementCause::NON_MAGICAL))
-				description += "\n\nActive displacement protection: non-magical forced moves are blocked. "
-					"Magical relocation is unaffected.";
-			if(!description.empty())
-				CRClickPopup::createAndPush(description);
-		});
-	}
+		if(!commander && isWikiCreatureVisible(cre))
+			ENGINE->windows().createAndPushWindow<WikiWindow>(WikiWindow::Style::BROWN, WikiEntryKey{WikiCategory::CREATURE, cre->getJsonKey()});
+	}, [this, variant]()
+	{
+		std::string description = variant ? supportEquipmentPresentation::description(*variant, parent->info->owner)
+			: parent->info->creature->getDescriptionTranslated();
+		const auto * unit = parent->info->stack;
+		const auto * battle = unit ? unit->getBattle() : nullptr;
+		if(battle && battle->battleIsForcedDisplacementImmune(unit, BattleDisplacementCause::NON_MAGICAL))
+			description += "\n\nActive displacement protection: non-magical forced moves are blocked. Magical relocation is unaffected.";
+		if(!description.empty())
+			CRClickPopup::createAndPush(description);
+	});
 	if(parent->info->stackNode != nullptr && parent->info->commander == nullptr)
 	{
 		//normal stack, not a commander and not non-existing stack (e.g. recruitment dialog)

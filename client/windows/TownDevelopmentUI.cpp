@@ -19,6 +19,7 @@
 #include "../../lib/mapObjects/GovernorExperience.h"
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/TownDevelopment.h"
+#include "../../lib/mapObjects/TownSpecialization.h"
 #include "../../lib/texts/MetaString.h"
 
 #include <boost/algorithm/string/join.hpp>
@@ -109,15 +110,19 @@ class TownTitle final : public CIntObject
 	std::shared_ptr<LRClickableArea> nameAction;
 	std::shared_ptr<TownLevelHelp> levelHelp;
 	std::string currentName;
+	std::string currentSpecialty;
 	int currentLevel = -1;
 
 	bool refresh()
 	{
 		const auto translatedName = GAME->translator().translate(town.getNameTextID());
 		const int townLevel = newHorizonsTowns::developmentLevel(town);
-		if(translatedName == currentName && townLevel == currentLevel)
+		const auto specialty = newHorizonsTowns::specialization(town);
+		const std::string specialtyName = specialty ? specialty->name : std::string();
+		if(translatedName == currentName && townLevel == currentLevel && specialtyName == currentSpecialty)
 			return false;
 		currentName = translatedName;
+		currentSpecialty = specialtyName;
 		currentLevel = townLevel;
 
 		// Town Levels belong to the Governors package and are hidden with Governors off.
@@ -140,7 +145,8 @@ class TownTitle final : public CIntObject
 		{
 			const auto message = owned
 				? "new-horizons.town.specialization.hoverOwned" : "new-horizons.town.specialization.hover";
-			nameHover->hoverText = text(message);
+			nameHover->hoverText = specialtyName.empty()
+				? text(message) : (specialtyName + " — " + text(message));
 		}
 		else
 		{

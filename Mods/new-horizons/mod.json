@@ -16007,7 +16007,7 @@
 		"new-horizons.town.specialization.effect.recruitDiscount": "Creatures recruited in this town cost %d%% less Gold. Rare resources and War Machines are unchanged.",
 		"new-horizons.town.specialization.effect.machinePrice": "This town's Blacksmith sells %s at %d%% of base price.",
 		"new-horizons.town.specialization.effect.visitMovement": "A hero who visits this town gains +%d%% maximum land Movement until the end of the week. Does not stack with Castle Stables.",
-		"new-horizons.town.specialization.effect.weeklyVisitExperience": "Once per week, the first visiting hero owned by this town gains %d Experience (modified by Learning). A staying hero does not claim it.",
+		"new-horizons.town.specialization.effect.weeklyVisitExperience": "Once per week, the first of your heroes to enter this town gains %d Experience (modified by Learning). A hero staying inside does not claim it.",
 		"new-horizons.town.specialization.name.capital": "Capital",
 		"new-horizons.town.specialization.name.woodYard": "Timber Yard",
 		"new-horizons.town.specialization.name.oreWorks": "Ore Works",

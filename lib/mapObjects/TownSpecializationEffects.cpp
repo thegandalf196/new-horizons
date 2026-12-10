@@ -3,6 +3,7 @@
 #include "TownSpecialization.h"
 #include "CGTownInstance.h"
 #include "EstatesStewardship.h"
+#include "GovernorFoundry.h"
 #include "../CCreatureHandler.h"
 #include "../GameLibrary.h"
 #include "../IGameSettings.h"
@@ -11,6 +12,9 @@
 #include "../entities/artifact/CArtifact.h"
 #include "../entities/artifact/CArtHandler.h"
 #include "../entities/faction/CTownHandler.h"
+#include "../entities/hero/NewHorizonsFactionEquipmentShop.h"
+#include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../nativeRules/CompiledCapabilityRules.h"
 #include "../json/JsonNode.h"
 #include "../mapping/CMap.h"
 #include "../modding/IdentifierStorage.h"
@@ -150,6 +154,27 @@ void validateNamesTable(const JsonNode & namesNode, const JsonNode & definitions
 	}
 }
 
+ArtifactID resolveDisplayMachineArtifact(const CGTownInstance & town, ArtifactID baseArtifact)
+{
+	if(!baseArtifact.hasValue() || !town.cb || !town.getFactionID().hasValue())
+		return baseArtifact;
+	const auto * target = baseArtifact.toArtifact();
+	if(!target || target->getWarMachine() == CreatureID::NONE)
+		return baseArtifact;
+	const auto * compiled = town.cb->getCompiledHeroCapabilityRules();
+	const auto & rules = town.cb->getHeroCapabilityRules();
+	const bool universal = compiled ? compiled->version() >= 4
+		: newHorizonsHeroes::usesRules(rules) && rules["rulesetVersion"].Integer() >= 4;
+	if(!universal)
+		return baseArtifact;
+	const auto inventory = compiled ? compiled->warMachineShopInventory(town.getFactionID())
+		: newHorizonsHeroes::capabilityWarMachineShopInventory(rules, town.getFactionID());
+	for(const auto candidate : inventory)
+		if(const auto * entity = candidate.toArtifact(); entity && entity->getWarMachine() == target->getWarMachine())
+			return candidate;
+	return baseArtifact;
+}
+
 std::optional<Specialization> resolveTownSpecialization(const CGTownInstance & town, const IGameSettings & settings, bool nameModeSupported)
 {
 	const auto & id = town.getSpecializationId();
@@ -174,9 +199,6 @@ std::optional<Specialization> resolveTownSpecialization(const CGTownInstance & t
 		throw std::runtime_error("Town specialization " + id + " does not match the town faction");
 	if(!detail::matchesCreatureLine(town, result))
 		throw std::runtime_error("Creature growth specialization " + id + " requires a matching town dwelling");
-	if(result.requiresResourceSilo)
-		result.resourceSiloBuilt = town.hasBuilt(BuildingID::RESOURCE_SILO);
-	result.lore = detail::resolveLore(town, rules, id);
 	return result;
 }
 
@@ -323,13 +345,19 @@ std::string Specialization::description() const
 		break;
 	case SpecializationEffect::MARKETPLACE_COUNT:
 		text = formatEffectText("marketplaceCount", "This town's Marketplace counts as two for exchange rates while built.");
+		if(!prerequisiteBuilt)
+			text.appendRawString(" (Requires Marketplace.)");
 		break;
 	case SpecializationEffect::HERO_HIRE_DISCOUNT:
 		text = formatEffectText("heroHireDiscount", "Heroes hired in this town's Tavern cost %d%% less Gold.");
 		text.replaceNumber(heroHireDiscountPercent);
+		if(!prerequisiteBuilt)
+			text.appendRawString(" (Requires Tavern.)");
 		break;
 	case SpecializationEffect::THIEVES_GUILD_COUNT:
 		text = formatEffectText("thievesGuildCount", "This town's Tavern counts as two for the Thieves' Guild while built.");
+		if(!prerequisiteBuilt)
+			text.appendRawString(" (Requires Tavern.)");
 		break;
 	case SpecializationEffect::CONSTRUCTION_DISCOUNT:
 		text = formatEffectText("constructionDiscount", "Buildings constructed in this town cost %d%% less Gold.");
@@ -340,17 +368,23 @@ std::string Specialization::description() const
 		text.replaceNumber(recruitDiscountPercent);
 		break;
 	case SpecializationEffect::MACHINE_PRICE:
+	{
 		text = formatEffectText("machinePrice", "This town's Blacksmith sells %s at %d%% of base price.");
-		text.replaceTextID(machineArtifact.toArtifact()->getNameTextID());
+		const ArtifactID shown = machineDisplayArtifact.hasValue() ? machineDisplayArtifact : machineArtifact;
+		text.replaceTextID(shown.toArtifact()->getNameTextID());
 		text.replaceNumber(machinePricePercent);
+		if(!prerequisiteBuilt)
+			text.appendRawString(" (Requires Blacksmith.)");
 		break;
+	}
 	case SpecializationEffect::VISIT_MOVEMENT:
 		text = formatEffectText("visitMovement", "A hero who visits this town gains +%d%% maximum land Movement until the end of the week. Does not stack with Castle Stables.");
 		text.replaceNumber(visitMovementPercent);
 		break;
 	case SpecializationEffect::WEEKLY_VISIT_EXPERIENCE:
-		text = formatEffectText("weeklyVisitExperience", "Once per week, the first visiting hero owned by this town gains %d Experience (modified by Learning). A staying hero does not claim it.");
+		text = formatEffectText("weeklyVisitExperience", "Once per week, the first of your heroes to enter this town gains %d Experience (modified by Learning). A hero staying inside does not claim it.");
 		text.replaceNumber(weeklyVisitExperience);
+		text.appendRawString(weeklyVisitClaimed ? " Already claimed this week." : " Available this week.");
 		break;
 	case SpecializationEffect::NONE:
 		break;
@@ -368,8 +402,29 @@ std::optional<Specialization> specialization(const CGTownInstance & town)
 	if(result && newHorizonsEstates::townDevelopmentPackageOff(*town.cb))
 		return std::nullopt;
 	if(result)
+	{
+		if(result->requiresResourceSilo)
+			result->resourceSiloBuilt = town.hasBuilt(BuildingID::RESOURCE_SILO);
+		if(result->effect == SpecializationEffect::MARKETPLACE_COUNT)
+			result->prerequisiteBuilt = town.hasBuiltResourceMarketplace();
+		else if(result->effect == SpecializationEffect::HERO_HIRE_DISCOUNT
+			|| result->effect == SpecializationEffect::THIEVES_GUILD_COUNT)
+			result->prerequisiteBuilt = town.hasBuilt(BuildingID::TAVERN);
+		else if(result->effect == SpecializationEffect::MACHINE_PRICE)
+		{
+			result->prerequisiteBuilt = town.hasBuilt(BuildingID::BLACKSMITH);
+			result->machineDisplayArtifact = resolveDisplayMachineArtifact(town, result->machineArtifact);
+		}
+		else if(result->effect == SpecializationEffect::WEEKLY_VISIT_EXPERIENCE)
+		{
+			const int32_t currentWeek = newHorizonsGovernors::foundryWeek(town.cb->getCalendar());
+			result->weeklyVisitClaimed = town.getSpecializationVisitLastWeek() == currentWeek;
+		}
+		result->lore = detail::resolveLore(town, town.cb->getSettings().getValue(EGameSettings::TOWNS_SPECIALIZATIONS),
+			result->id);
 		result->inactiveWithoutGovernors = result->governorExperience > 0 && !town.cb->areGovernorsEnabled()
 			&& !town.cb->getSettings().getBoolean(EGameSettings::TOWNS_GOVERNOR_RESEARCH_POC);
+	}
 	return result;
 }
 
