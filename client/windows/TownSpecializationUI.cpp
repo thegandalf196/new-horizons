@@ -177,8 +177,9 @@ class TownSpecializationWindow final : public CWindowObject
 			}
 		}
 
-		const bool wideIcon = icon && icon->image && icon->image->pos.w > 64;
-		const int textX = (icon && !wideIcon) ? 70 : 14;
+		const int iconW = (icon && icon->image) ? icon->image->pos.w : 0;
+		const bool wideIcon = iconW > 64;
+		const int textX = (icon && !wideIcon) ? (14 + iconW + 14) : 14;
 		const int textWidth = pos.w - textX - 14;
 		heading = std::make_shared<CLabel>(textX, 12, FONT_TINY, ETextAlignment::TOPLEFT, Colors::YELLOW,
 			specializationText("new-horizons.town.specialization.title"), textWidth);
@@ -201,7 +202,7 @@ class TownSpecializationWindow final : public CWindowObject
 		const int availableTextHeight = std::max(42, maximumHeight - footer - contentY);
 		const int rawEffectHeight = std::max(28, CMessage::guessHeight(description, textWidth, FONT_SMALL));
 		const int rawLoreHeight = loreText.empty() ? 0 : CMessage::guessHeight(loreText, textWidth, FONT_SMALL);
-		const int loreGap = loreText.empty() ? 0 : 8;
+		const int loreGap = loreText.empty() ? 0 : 10;
 		const int effectHeight = loreText.empty()
 			? std::min(availableTextHeight, std::max(42, rawEffectHeight))
 			: std::min(rawEffectHeight, std::max(28, availableTextHeight - loreGap - std::min(rawLoreHeight, availableTextHeight / 2)));
@@ -213,16 +214,19 @@ class TownSpecializationWindow final : public CWindowObject
 			const int remaining = std::max(20, maximumHeight - footer - bottomY - loreGap);
 			const int loreHeight = std::min(remaining, rawLoreHeight);
 			lore = std::make_shared<CTextBox>(loreText, Rect(textX, bottomY + loreGap, textWidth, loreHeight), 0,
-				FONT_SMALL, ETextAlignment::TOPLEFT, ColorRGBA(224, 208, 168));
+				FONT_SMALL, ETextAlignment::TOPLEFT, ColorRGBA(220, 198, 138));
 			bottomY += loreGap + loreHeight;
 		}
 		pos.h = std::max(bottomY + footer, (!wideIcon && icon && icon->image) ? (icon->image->pos.h + 36 + footer) : 0);
 		if(icon && icon->image)
 		{
-			if(wideIcon)
-				icon->moveTo(pos.topLeft() + Point((pos.w - icon->image->pos.w) / 2, wideIconY));
-			else
-				icon->moveTo(pos.topLeft() + Point(14, 28 + (pos.h - footer - 28 - icon->image->pos.h) / 2));
+			// CComponent::init can shift icon->pos left of icon->image->pos for centered subtitles;
+			// anchor by the actual image rectangle so the portrait never overlaps the text column.
+			const Point imageOffset = icon->image->pos.topLeft() - icon->pos.topLeft();
+			const Point targetImageTopLeft = wideIcon
+				? pos.topLeft() + Point((pos.w - icon->image->pos.w) / 2, wideIconY)
+				: pos.topLeft() + Point(14, 28 + (pos.h - footer - 28 - icon->image->pos.h) / 2);
+			icon->moveTo(targetImageTopLeft - imageOffset);
 		}
 	}
 
@@ -236,7 +240,7 @@ public:
 		if(bounds.w < 200 || bounds.h < 200)
 			bounds = Rect(Point(), ENGINE->screenDimensions());
 		constexpr int frameMargin = 16;
-		pos.w = std::min(372, std::max(180, bounds.w - 2 * frameMargin));
+		pos.w = std::min(396, std::max(180, bounds.w - 2 * frameMargin));
 		const int maximumHeight = std::min(transient ? 360 : 420, bounds.h - 2 * frameMargin);
 		const int footer = transient ? 14 : 58;
 		layoutContent(town, maximumHeight, footer);

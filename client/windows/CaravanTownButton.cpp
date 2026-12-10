@@ -22,28 +22,29 @@
 
 namespace
 {
-// Native-size 3-tone gilded pixel glyph: full covered 2-wheel merchant wagon hitched
-// to a 4-legged trotting horse, matching HoMM3's gold town-button icons.
-constexpr std::array<std::string_view, 19> wagon = {
-	"    HHHHHH                          H H     ",
-	"  HHGGGGGGHH                       HHGGH    ",
-	" HGGGBGGGBGGH                    HHGGLGLH   ",
-	"HGGGBGGGGGBGGH                  HHGGLGDLGH  ",
-	"HGGBGGGGGGGBGGH                HHGGGGLLGGH  ",
-	"HGGGBGGGGGBGGGH               HHGGGGGGLLGGH ",
-	"HGGBGGGGGGGBGGH              HHGGGGGGGBLGB  ",
-	"HGGGBGGGGGBGGGH       HHHHH  HGGGGGGGB  BB  ",
-	"HHHHHHHHHHHHHHH     HHGGGGGHHLGGGGGGGB      ",
-	"GGGGGGGGGGGGGGG    HGGGGGGBGHLGGGGGGGB      ",
-	"BBBBBBBBBBBBBBB    HGGBGGLLLLLHHGGGGGB      ",
-	" BBBBBBBBBBBBBBHHHHHHGLLLLLLHHLHLLLLLB      ",
-	"  HHH     HHH     HGBLGGGGGGLHHGGGGGGB      ",
-	" HDHDH   HDHDH   HGB HGGGGGGBLLGGGGGGH      ",
-	" HHHHH   HHHHH   HGB HGBBBBBBLBGGHGGGH      ",
-	" HDHDH   HDHDH   GB  HGGB  HGB BGGB BGH     ",
-	"  BBB     BBB       HGB    BGB HGB   BGH    ",
-	"                    HGB    BGB HGB    BGH   ",
-	"                    LLB    LLB LLB    LLB   ",
+// Native-size 3-tone gilded pixel glyph: covered 2-wheel merchant wagon hitched
+// to a slender, long-legged trotting horse on a unified ground line.
+constexpr std::array<std::string_view, 20> wagon = {
+	"                                    H H   ",
+	"                                   HHGH   ",
+	"                                  HHGGGH  ",
+	"                                 HHGGDGGH ",
+	"    HHHHHH                      HHGGGGGGGH",
+	"  HHGGGGGGHH                   HHGGGBB GBB",
+	" HGGGBGGGBGGH                 HHGGGGGB    ",
+	"HGGGBGGGGGBGGH               HHGGGGGB     ",
+	"HGGBGGGGGGGBGGH       HHHHH  HGGGGGB      ",
+	"HGGGBGGGGGBGGGH     HHGGGGGHHLGGGGGGB     ",
+	"HGGGBGGGGGBGGGH    HGGGGGGBGHLGGGGGGGB    ",
+	"HHHHHHHHHHHHHHH   HGGBGGGGLLLLGGGGGGGB    ",
+	"GGGGGGGGGGGGGGG  HGBBGLLLLLLHHBGGGGGB     ",
+	"BBBBBBBBBBBBBBBHHHHBG  HGGGB   BGG BGB    ",
+	" BBBBBBBBBBBBBB  HGB   HGGBGB  HGB  BGH   ",
+	"  HHH     HHH   HGB   HGB  GB  HGB   BGH  ",
+	" HDHDH   HDHDH  HGB   HGB  GB  HGB    BGH ",
+	" HHHHH   HHHHH  GB   HGB   GB  HGB     BGH",
+	" HDHDH   HDHDH       HGB   GB  HGB     BGH",
+	"  BBB     BBB        LLB   LLB LLB     LLB",
 };
 
 ColorRGBA caravanPixel(char pixel)

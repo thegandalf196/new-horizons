@@ -149,8 +149,12 @@ std::string buildingSubline(const CGTownInstance & town, BuildingID bid)
 	if(!status.empty())
 		return status.toString(&GAME->translator());
 	const auto it = town.getTown()->buildings.find(bid);
-	return it != town.getTown()->buildings.end() && it->second
+	std::string text = it != town.getTown()->buildings.end() && it->second
 		? townBuildingPresentation::description(town, *it->second) : std::string();
+	// Keep the row summary concise (first sentence); right-click shows the full text.
+	if(const auto dot = text.find(". "); dot != std::string::npos && dot + 1 < text.size() && dot >= 24)
+		text.resize(dot + 1);
+	return text;
 }
 
 class SpecialBuildingRow final : public CIntObject
@@ -158,18 +162,19 @@ class SpecialBuildingRow final : public CIntObject
 	std::shared_ptr<TransparentFilledRectangle> frame;
 	std::shared_ptr<CAnimImage> icon;
 	std::shared_ptr<CLabel> nameLabel;
-	std::shared_ptr<CTextBox> statusBox;
+	std::shared_ptr<CMultiLineLabel> statusBox;
 	std::function<void()> onClick;
 	std::string popupTitle;
 	std::string popupBody;
-	std::shared_ptr<CComponent> popupComp;
+	FactionID factionId;
+	BuildingID buildingId;
 
 public:
 	SpecialBuildingRow(Point topLeft, int width, const CGTownInstance & town, BuildingID bid, std::function<void()> cb)
-		: onClick(std::move(cb))
+		: onClick(std::move(cb)), factionId(town.getFactionID()), buildingId(bid)
 	{
 		OBJECT_CONSTRUCTION;
-		pos = Rect(topLeft, Point(width, 62));
+		pos = Rect(pos.topLeft() + topLeft, Point(width, 66));
 		addUsedEvents(LCLICK | SHOW_POPUP | HOVER);
 
 		const auto & bld = *town.getTown()->buildings.at(bid);
@@ -177,16 +182,14 @@ public:
 		popupBody = townBuildingPresentation::description(town, bld);
 		if(const auto status = townBuildingPresentation::visitStatus(&town, bid); !status.empty())
 			popupBody += "\n\n" + status.toString(&GAME->translator());
-		popupComp = std::make_shared<CComponent>(ComponentType::BUILDING,
-			BuildingTypeUniqueID(town.getFactionID(), bid));
 
-		frame = std::make_shared<TransparentFilledRectangle>(Rect(0, 0, width, 62),
+		frame = std::make_shared<TransparentFilledRectangle>(Rect(0, 0, width, 66),
 			ColorRGBA(0, 0, 0, 72), Colors::METALLIC_GOLD);
-		icon = std::make_shared<CAnimImage>(town.getTown()->clientInfo.buildingsIcons, bid.getNum(), Rect(6, 6, 108, 50));
+		icon = std::make_shared<CAnimImage>(town.getTown()->clientInfo.buildingsIcons, bid.getNum(), Rect(6, 8, 108, 50));
 		nameLabel = std::make_shared<CLabel>(122, 8, FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::YELLOW,
 			bld.getNameTranslated(), width - 130);
-		statusBox = std::make_shared<CTextBox>(buildingSubline(town, bid),
-			Rect(122, 27, width - 130, 30), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+		statusBox = std::make_shared<CMultiLineLabel>(Rect(122, 28, width - 130, 34), FONT_SMALL,
+			ETextAlignment::TOPLEFT, Colors::WHITE, buildingSubline(town, bid));
 	}
 
 	void clickPressed(const Point & cursorPosition) override
@@ -197,7 +200,8 @@ public:
 
 	void showPopupWindow(const Point & cursorPosition) override
 	{
-		CRClickPopup::createAndPush(CInfoWindow::genText(popupTitle, popupBody), popupComp);
+		auto comp = std::make_shared<CComponent>(ComponentType::BUILDING, BuildingTypeUniqueID(factionId, buildingId));
+		CRClickPopup::createAndPush(CInfoWindow::genText(popupTitle, popupBody), comp);
 	}
 
 	void hover(bool on) override
@@ -221,8 +225,8 @@ public:
 		: CWindowObject(PLAYER_COLORED | BORDERED)
 	{
 		OBJECT_CONSTRUCTION;
-		constexpr int width = 430;
-		constexpr int rowStep = 68;
+		constexpr int width = 456;
+		constexpr int rowStep = 72;
 		pos.w = width;
 		pos.h = 44 + static_cast<int>(buildings.size()) * rowStep + 42;
 		center();
@@ -233,7 +237,7 @@ public:
 			"Special Buildings");
 
 		const ObjectInstanceID townId = town.id;
-		int y = 38;
+		int y = 40;
 		for(const BuildingID bid : buildings)
 		{
 			rows.push_back(std::make_shared<SpecialBuildingRow>(Point(14, y), width - 28, town, bid,
