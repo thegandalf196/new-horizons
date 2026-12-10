@@ -7,7 +7,11 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## Unreleased
+## 0.94.0-beta.19
+
+Beta 19 also includes the Beta 18 Windows launcher fix below, as Beta 18 was not
+published separately. Beta 19 writes save format 1203 (minimum supported save
+format remains 1164); supported older saves retain their captured rules.
 
 - The Conflux hero Gelare is now **Elandris**, with a new biography and a new
   specialty, **Connoisseur of Ancient Tomes**, shown as a sealed scroll bundle:
@@ -174,10 +178,51 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   equal to Supply. Stronghold's **Shaman's Yurt** gives a tonic: the ally's
   first melee attack on its next turn restores 35% plus 0.25 points per Supply
   of the damage it deals, up to 65 HP plus 2.25 per Supply. Restored HP heals
-  wounds first, then fallen creatures. The other Tents treat without their old
-  extra effects until their own update. A faction Cart's or Tent's creature
+  wounds first, then fallen creatures. A faction Cart's or Tent's creature
   window in battle shows the machine's own name, and a Tent's window also shows
   its action's current value. Extra effects held from older saves are dropped.
+- The remaining four faction Carts have new on-hit effects while they stand (S
+  is the hero's Supply). **Enchanted Quiver** (Rampart): Wood Elves and Grand
+  Elves ignore 50% of Creature Defense and roll once after the full volley
+  (10% + 0.25 percentage points per Supply) to push the surviving target up to
+  3 hexes away and stun it through its next normal turn. **Hellforge**
+  (Inferno): Gog and Magog shots ignite the primary target's hex; ending its
+  next activation there deals Fire damage equal to 15% + 0.15 points per Supply
+  of the HP removed by the shot. **Umbral Obelisk** (Dungeon): Medusae and
+  Medusa Queens fire a ranged gaze using no ammunition that ignores distance
+  penalty and can petrify at range (20% + 0.20 points per Supply). **Venom
+  Cauldron** (Fortress): Lizardman and Lizard Warrior shots Poison susceptible
+  targets for two activations (5% + 0.05 points per Supply of HP removed per
+  tick).
+- The remaining five faction **First Aid Tents** have new multi-target actions.
+  **Grove Sanctuary** (Rampart) distributes a shared pool of 75 + 2.5 HP per
+  Supply across friendly stacks within one hex (up to 25 + 0.9 HP per Supply
+  each, redistributing unused shares). **Embalmer's Pavilion** (Necropolis)
+  releases toxic fumes in a one-hex radius affecting both sides, restoring
+  Undead and dealing fixed damage to living stacks (20 + 0.75 HP per Supply).
+  **Pain Altar** (Inferno) sacrifices HP from one friendly living stack (2 HP
+  per 3 HP restored, leaving at least 1 HP) to restore another friendly stack
+  for up to 80 + 2.5 HP per Supply. **Shadow Apothecary** (Dungeon) treats one
+  ally for 25 + 0.9 HP per Supply and may relocate it up to 1 + floor(S/30)
+  hexes to a free legal hex (not across siege walls). **Elemental Sanctuary**
+  (Conflux) treats one chosen friendly Elemental stack for 40 + 1.5 HP per
+  Supply and divides a further 30 + 1.25 HP per Supply across other injured
+  friendly Elementals outside the opposing family.
+- All nine faction Ammo Carts have dedicated turn-queue icons and battle
+  portraits, and six revised Quartermaster perks (Quartermaster's Contacts,
+  Medical Supplies, Salvage Crew, Spare Parts, Ordnance Supplies and Recovery
+  Teams) have dedicated perk icons.
+- **Governor projects** expand with seven new general projects (Tax Reform,
+  Public Works, Commodity Exchange, Forestry, Armory Drills, Scriptorium and
+  Ossuary Rites), a creature-growth **Fishery**, and eleven **faction programs**
+  (retiring the older caravan-era projects). Six unique town buildings are
+  revised, including Brotherhood of the Sword (+100 Leadership training for
+  visiting heroes) and click-to-activate Gates of Hell.
+- The **Town Governor** window is simplified with a compact amber experience
+  bar, full resource costs shown directly on every project row, a Town Level
+  ETA readout, and a confirmation dialog before commissioning projects.
+  Adventure Options are tidied up and the Elemental Tide orb uses a subtle
+  hover glow.
 - Conflux's faction Skill is now **Elemental Tides**. Each combat round brings
   one tide in the order Fire, Air, Water, Earth, starting with Fire in round 1.
   Elementals of that element gain its bonuses for the round: Fire +25/35/50%
