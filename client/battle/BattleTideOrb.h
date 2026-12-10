@@ -9,8 +9,8 @@ class Canvas;
 class IImage;
 
 /// The Elemental Tides orb in the battlefield sky: drawn behind the creatures
-/// and above the hex rows, it gently floats with element-themed motion,
-/// cross-fades on round change, and brightens its glow while hovered.
+/// and above the hex rows at a fixed position, with an internal swirling
+/// elemental animation, round-change cross-fade, and hover glow.
 /// It owns no widget and takes input only inside its own rectangle, which lies
 /// outside every hex.
 class BattleTideOrb
@@ -50,9 +50,8 @@ private:
 	std::optional<Tide> currentTide() const;
 	Rect localRect() const;
 	OrbImage & imageFor(Tide tide);
-	Point bobOffset() const;
 	void drawOrb(Canvas & canvas, Tide tide, uint8_t alpha);
 	void drawGlow(Canvas & canvas, Tide tide, double intensity) const;
-	void drawAmbientMotion(Canvas & canvas, Tide tide, double alphaScale) const;
+	void drawSwirlMotion(Canvas & canvas, Tide tide, double alphaScale) const;
 	void refreshStatus();
 };

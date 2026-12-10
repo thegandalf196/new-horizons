@@ -30,7 +30,8 @@ int startingMarkers(const CGHeroInstance * hero, bool cart)
 
 int64_t markerLoss(int64_t amount, const battle::DamageContext * context, bool alreadyMarkedThisAction)
 {
-	if(amount <= 0 || alreadyMarkedThisAction || (context && context->origin == battle::DamageOrigin::PERIODIC))
+	(void)alreadyMarkedThisAction;
+	if(amount <= 0 || (context && context->origin == battle::DamageOrigin::PERIODIC))
 		return 0;
 	const int markers = context ? std::max<int>(1, context->machineMarkers) : 1;
 	return std::min<int64_t>(amount, markers);
@@ -81,8 +82,6 @@ void absorbHit(int64_t & amount, bool & sparePartReady, const battle::DamageCont
 
 int attackMarkers(const CBattleInfoCallback & battle, const battle::Unit * attacker, const battle::Unit & defender)
 {
-	if(battle.getBattle() && battle.getBattle()->machineMarkedThisAction(defender.unitId()))
-		return 0;
 	return attacker && battle.battleIsCounterBatteryMachineTarget(attacker, &defender) ? COUNTER_BATTERY_MARKERS : 1;
 }
 

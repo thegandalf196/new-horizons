@@ -7,6 +7,7 @@
 #include "../GameEngine.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -95,7 +96,8 @@ struct ArrowSelection
 			return values;
 		const auto & [active, callback, hero, target, spell] = *state;
 		const auto & rules = callback->getBattle()->getMagicRules();
-		const int powerForCap = hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+		const int powerForCap = hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)
+			+ newHorizonsCartEffects::reliquarySpellPower(*callback, *hero);
 		values.maximumOvercharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, spellId,
 			powerForCap, newHorizonsMagic::magicArrowOverchargeModifiers(hero));
 		values.availableMana = hero->getManaAvailable();

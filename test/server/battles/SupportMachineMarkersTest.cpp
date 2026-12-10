@@ -105,7 +105,7 @@ TEST_F(SupportMachineMarkersTest, AHitRemovesOneMarkerAndTicksNone)
 	EXPECT_EQ(tent->getFirstHPleft(), 1);
 }
 
-TEST_F(SupportMachineMarkersTest, OneMarkerPerMachinePerAction)
+TEST_F(SupportMachineMarkersTest, EachStrikeRemovesOneMarker)
 {
 	startGame();
 	equip(attackerSideHero, MasteryLevel::BASIC, {"swiftOrderlies"});
@@ -116,14 +116,15 @@ TEST_F(SupportMachineMarkersTest, OneMarkerPerMachinePerAction)
 	auto first = cart->acquireState();
 	int64_t amount = 100;
 	first->damage(amount);
+	EXPECT_EQ(amount, 1);
 	battle()->updateUnit(cart->unitId(), first->save(), -amount);
 	EXPECT_TRUE(battle()->machineMarkedThisAction(cart->unitId()));
-	// Collateral, a rider or a second strike in the same action removes no further marker.
+	// A second strike in the same action (e.g. double strike) removes a second hit marker.
 	auto second = cart->acquireState();
 	amount = 100;
 	second->damage(amount);
-	EXPECT_EQ(amount, 0);
-	EXPECT_EQ(second->getFirstHPleft(), 2);
+	EXPECT_EQ(amount, 1);
+	EXPECT_EQ(second->getFirstHPleft(), 1);
 	// The next action starts a fresh ledger.
 	supportMachineMarkers::startAction(*battle(), -1);
 	EXPECT_FALSE(battle()->machineMarkedThisAction(cart->unitId()));
@@ -160,7 +161,7 @@ TEST_F(SupportMachineMarkersTest, SparePartsAbsorbsEachMachinesFirstHit)
 	EXPECT_EQ(amount, 1);
 }
 
-TEST_F(SupportMachineMarkersTest, DestroyedCartEndsAmmunitionAndStanding)
+TEST_F(SupportMachineMarkersTest, FactionCartDoesNotSupplyUnlimitedAmmoAndEndsStandingWhenDestroyed)
 {
 	startGame();
 	equip(attackerSideHero, MasteryLevel::BASIC, {"swiftOrderlies"});
@@ -170,7 +171,8 @@ TEST_F(SupportMachineMarkersTest, DestroyedCartEndsAmmunitionAndStanding)
 	const auto * shooter = creature(BattleSide::ATTACKER);
 	ASSERT_NE(cart, nullptr);
 	ASSERT_NE(shooter, nullptr);
-	EXPECT_TRUE(battle()->battleUnitHasAmmoCart(shooter));
+	EXPECT_FALSE(battle()->battleUnitHasAmmoCart(shooter));
+	EXPECT_TRUE(supportMachineMarkers::cartStanding(static_cast<const IBattleInfo &>(*battle()), BattleSide::ATTACKER));
 	destroy(*cart);
 	EXPECT_FALSE(cart->alive());
 	EXPECT_FALSE(supportMachineMarkers::cartStanding(static_cast<const IBattleInfo &>(*battle()), BattleSide::ATTACKER));

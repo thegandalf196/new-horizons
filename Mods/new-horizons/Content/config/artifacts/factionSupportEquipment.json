@@ -12,7 +12,7 @@
 		"manufacturedBy": "core:castle",
 		"text": {
 			"name": "Royal Supply Wagon",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Friendly creatures gain 1 + floor(Supply / 60) Speed and the same amount of Initiative; Initiative that derives from Speed gains it once. Movement and the turn order update when the Wagon is destroyed. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Friendly creatures gain 1 + floor(Supply / 60) Speed and the same amount of Initiative; Initiative that derives from Speed gains it once. Movement and the turn order update when the Wagon is destroyed. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -62,7 +62,7 @@
 		"manufacturedBy": "core:rampart",
 		"text": {
 			"name": "Enchanted Quiver",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Wood Elves and Grand Elves gain Force Arrow: ranged attacks ignore 50% of Creature Defense, and after the full volley roll once (10% + 0.25 percentage points per Supply) to push the surviving target up to 3 hexes away and stun it through its next normal turn. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Wood Elves and Grand Elves gain Force Arrow: ranged attacks ignore 50% of Creature Defense, and after the full volley roll once (10% + 0.25 percentage points per Supply) to push the surviving target up to 3 hexes away and stun it through its next normal turn. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -112,7 +112,7 @@
 		"manufacturedBy": "core:tower",
 		"text": {
 			"name": "Arcane Capacitor",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Each landed Mage or Arch Mage shot lowers the target's Magical Damage Reduction by 5 + 0.10 percentage points per Supply, down to zero. The reductions stack and last until combat ends, even after the Capacitor is destroyed, which stops further reductions. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Each landed Mage or Arch Mage shot lowers the target's Magical Damage Reduction by 5 + 0.10 percentage points per Supply, down to zero. The reductions stack and last until combat ends, even after the Capacitor is destroyed, which stops further reductions. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -162,7 +162,7 @@
 		"manufacturedBy": "core:inferno",
 		"text": {
 			"name": "Hellforge",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Gog and Magog shots ignite the primary target's hex; if that stack ends its next activation on the burning hex, it takes Fire damage equal to 15% + 0.15 percentage points per Supply of the HP removed by the shot. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Gog and Magog shots ignite the primary target's hex; if that stack ends its next activation on the burning hex, it takes Fire damage equal to 15% + 0.15 percentage points per Supply of the HP removed by the shot. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -212,7 +212,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Soul Reliquary",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Each enemy creature killed while it stands adds one soul, including losses from stacks that survive; copied, phantom and machine stacks give none. The hero gains floor(souls × (1 + Supply / 60)) Spell Power, up to floor(battle-start Spell Power × (0.50 + Supply / 120)). The whole bonus is lost when the Reliquary is destroyed. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Each enemy creature killed while it stands adds one soul, including losses from stacks that survive; copied, phantom and machine stacks give none. The hero gains floor(souls × (1 + Supply / 60)) Spell Power, up to floor(battle-start Spell Power × (0.50 + Supply / 120)). The whole bonus is lost when the Reliquary is destroyed. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -262,7 +262,7 @@
 		"manufacturedBy": "core:dungeon",
 		"text": {
 			"name": "Umbral Obelisk",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Medusae and Medusa Queens replace their shot with a ranged gaze that uses no ammunition, ignores the distance penalty, still takes the obstacle penalty, and can petrify at range (20% + 0.20 percentage points per Supply). A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Medusae and Medusa Queens replace their shot with a ranged gaze that uses no ammunition, ignores the distance penalty, still takes the obstacle penalty, and can petrify at range (20% + 0.20 percentage points per Supply). A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -312,7 +312,7 @@
 		"manufacturedBy": "core:stronghold",
 		"text": {
 			"name": "Muster Drum",
-			"description": "Supplies unlimited ordinary ammunition while it stands. In each round, friendly creatures gain round + floor(round × Supply / 100) Creature Attack, replacing the previous round's bonus; round 5 gives +5 at 0 Supply or +8 at 60 Supply. Separate from Bloodrage's War Drums perk. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "In each round, friendly creatures gain round + floor(round × Supply / 100) Creature Attack, replacing the previous round's bonus; round 5 gives +5 at 0 Supply or +8 at 60 Supply. Separate from Bloodrage's War Drums perk. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -362,7 +362,7 @@
 		"manufacturedBy": "core:fortress",
 		"text": {
 			"name": "Venom Cauldron",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Lizardman and Lizard Warrior ranged attacks Poison a susceptible target for two target activations, dealing 5% + 0.05 percentage points per Supply of the HP removed by the shot per tick. Equal or stronger Poison replaces the existing schedule; weaker Poison does not. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Lizardman and Lizard Warrior ranged attacks Poison a susceptible target for two target activations, dealing 5% + 0.05 percentage points per Supply of the HP removed by the shot per tick. Equal or stronger Poison replaces the existing schedule; weaker Poison does not. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {
@@ -412,7 +412,7 @@
 		"manufacturedBy": "core:conflux",
 		"text": {
 			"name": "Elemental Prism",
-			"description": "Supplies unlimited ordinary ammunition while it stands. Friendly Air, Earth, Fire and Water Elementals and their upgrades take 25% + 0.50 percentage points per Supply less of the extra damage from their configured spell vulnerabilities and from the opposing Elemental family's attacks, up to 80% less. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
+			"description": "Friendly Air, Earth, Fire and Water Elementals and their upgrades take 25% + 0.50 percentage points per Supply less of the extra damage from their configured spell vulnerabilities and from the opposing Elemental family's attacks, up to 80% less. A battlefield unit with 2 hit markers plus 1 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero.",
 			"event": ""
 		},
 		"graphics": {

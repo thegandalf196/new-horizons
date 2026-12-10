@@ -25,25 +25,25 @@ namespace
 // Native-size 3-tone gilded pixel glyph: full covered 2-wheel merchant wagon hitched
 // to a 4-legged trotting horse, matching HoMM3's gold town-button icons.
 constexpr std::array<std::string_view, 19> wagon = {
-	"     HHHHHH                               ",
-	"   HHGGGGGGHH                       H     ",
-	"  HGGGBGGGBGGH                     HHG    ",
-	" HGGGBGGGGGBGGH                   HGGGH   ",
-	" HGGBGGGGGGGBGGH                 HGGGGGHH ",
-	" HGGGBGGGGGBGGGH                HGGGGGGGGH",
-	" HGGBGGGGGGGBGGH               HGGGGB  HGB",
-	" HGGGBGGGGGBGGGH              HGGGGGB     ",
-	" HHHHHHHHHHHHHHH              HGGGGGB     ",
-	" BBBBBBBBBBBBBBB      HHHHHHHHGGGGGB      ",
-	" GGGGGGGGGGGGGGGHHHHHHHGGGGGGGGGGGGH      ",
-	" BBBBBBBBBBBBBBBBBBBBBGGGGGGGGGGGGGH      ",
-	"   B  HHH   HHH    B BGGGBBBBBBGGGGB      ",
-	"     HGBGH HGBGH  B  BGGH BGH BGGBGB      ",
-	"    HG H G G H GH B  HGB  BG  BGB  BG     ",
-	"    HGGHGG GGHGGH    HGB  BG  BGB   BG    ",
-	"     HGBGH HGBGH    HGB   BG  BGB    BG   ",
-	"      BBB   BBB     HGB   BG  BGB    BG   ",
-	"                    BB    BB  BB     BB   ",
+	"    HHHHHH                          H H     ",
+	"  HHGGGGGGHH                       HHGGH    ",
+	" HGGGBGGGBGGH                    HHGGLGLH   ",
+	"HGGGBGGGGGBGGH                  HHGGLGDLGH  ",
+	"HGGBGGGGGGGBGGH                HHGGGGLLGGH  ",
+	"HGGGBGGGGGBGGGH               HHGGGGGGLLGGH ",
+	"HGGBGGGGGGGBGGH              HHGGGGGGGBLGB  ",
+	"HGGGBGGGGGBGGGH       HHHHH  HGGGGGGGB  BB  ",
+	"HHHHHHHHHHHHHHH     HHGGGGGHHLGGGGGGGB      ",
+	"GGGGGGGGGGGGGGG    HGGGGGGBGHLGGGGGGGB      ",
+	"BBBBBBBBBBBBBBB    HGGBGGLLLLLHHGGGGGB      ",
+	" BBBBBBBBBBBBBBHHHHHHGLLLLLLHHLHLLLLLB      ",
+	"  B HHH   HHH     HGBLGGGGGGLHHGGGGGGB      ",
+	"   HDHDH HDHDH   HGB HGGGGGGBLLGGGGGGH      ",
+	"   HHHHH HHHHH   HGB HGBBBBBBLBGGHGGGH      ",
+	"   HDHDH HDHDH   GB  HGGB  HGB BGGB BGH     ",
+	"    BBB   BBB       HGB    BGB HGB   BGH    ",
+	"                    HGB    BGB HGB    BGH   ",
+	"                    LLB    LLB LLB    LLB   ",
 };
 
 ColorRGBA caravanPixel(char pixel)
@@ -51,8 +51,10 @@ ColorRGBA caravanPixel(char pixel)
 	switch(pixel)
 	{
 	case 'H': return ColorRGBA(254, 243, 159, 255);
-	case 'G': return ColorRGBA(226, 192, 98, 255);
-	default:  return ColorRGBA(152, 112, 42, 255);
+	case 'G': return ColorRGBA(228, 192,  98, 255);
+	case 'B': return ColorRGBA(156, 114,  42, 255);
+	case 'L': return ColorRGBA( 84,  50,  22, 255);
+	default:  return ColorRGBA( 28,  16,   8, 255);
 	}
 }
 

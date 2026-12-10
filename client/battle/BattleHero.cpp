@@ -30,6 +30,7 @@
 #include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/hero/CHero.h"
@@ -402,6 +403,9 @@ void BattleHero::heroRightClicked() const
 	{
 		const auto * h = defender ? owner.defendingHeroInstance : owner.attackingHeroInstance;
 		targetHero.initFromHero(h, InfoAboutHero::EInfoLevel::INBATTLE);
+		if(targetHero.details && h && owner.getBattle())
+			targetHero.details->primskills[PrimarySkill::SPELL_POWER] +=
+				newHorizonsCartEffects::reliquarySpellPower(*owner.getBattle(), *h);
 		ENGINE->windows().createAndPushWindow<HeroInfoWindow>(targetHero, &windowPosition);
 	}
 }

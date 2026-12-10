@@ -2,7 +2,10 @@
 #include "StdInc.h"
 #include "TentStatusPresentation.h"
 #include "../widgets/SupportEquipmentPresentation.h"
+#include "../../lib/CSkillHandler.h"
+#include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
+#include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
@@ -68,7 +71,7 @@ std::string tonicText(const battle::TentRiderState & tonic)
 	return "Tonic " + formatBasisPoints(tonic.tonicBasisPoints) + " · up to " + std::to_string(tonic.tonicCapHP) + " HP";
 }
 
-std::string cartSummary(FactionID faction, int siege)
+std::string cartSummary(const CBattleInfoCallback & battle, const CGHeroInstance * hero, BattleSide side, FactionID faction, int siege)
 {
 	using namespace newHorizonsCartEffects;
 	if(faction == FactionID::CASTLE)
@@ -80,7 +83,14 @@ std::string cartSummary(FactionID faction, int siege)
 	if(faction == FactionID::INFERNO)
 		return "Gogs ignite hex · " + formatBasisPoints(hellforgeBasisPoints(siege)) + " Fire burn";
 	if(faction == FactionID::NECROPOLIS)
-		return "Enemy kills grant +SP (cap +" + formatBasisPoints(5000 + int64_t{std::max(0, siege)} * 10000 / 120) + ")";
+	{
+		const int bonus = hero ? reliquarySpellPower(battle, *hero) : 0;
+		const int souls = battle.getBattle() ? battle.getBattle()->getCartEffectState(side).reliquarySouls : 0;
+		const auto capPct = formatBasisPoints(5000 + int64_t{std::max(0, siege)} * 10000 / 120);
+		return souls > 0
+			? std::to_string(souls) + " souls · +" + std::to_string(bonus) + " SP (cap +" + capPct + ")"
+			: "Enemy kills grant +SP (cap +" + capPct + ")";
+	}
 	if(faction == FactionID::DUNGEON)
 		return "Medusae ranged gaze · " + formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " petrify";
 	if(faction == FactionID::STRONGHOLD)
@@ -119,6 +129,37 @@ std::optional<std::string> cartBenefitSummary(const CBattleInfoCallback & battle
 		return "Elemental Prism: -" + formatBasisPoints(prismBasisPoints(siege)) + " vuln & opposing dmg";
 	return std::nullopt;
 }
+
+void appendBloodrageRow(const CBattleInfoCallback & battle, const battle::Unit & unit, std::vector<Row> & result)
+{
+	if(unit.hasBonusOfType(BonusType::SIEGE_WEAPON))
+		return;
+	const int bloodragePct = battle.battleGetBloodrageDamagePercent(&unit);
+	if(bloodragePct <= 0)
+		return;
+	const auto * state = battle.getBattle();
+	const auto side = unit.unitSide();
+	const int sidePct = state ? state->getBloodrageDamagePercent(side) : bloodragePct;
+	const int capPct = state ? state->getBloodrageCapPercent(side) : bloodragePct;
+	const int personalPct = std::max(0, bloodragePct - sidePct);
+	std::string icon = "NH_bloodrage_rankart_v2_basic_small.png";
+	if(const auto * hero = battle.battleGetFightingHero(side); hero && LIBRARY && LIBRARY->skillh)
+	{
+		for(const auto & skill : LIBRARY->skillh->objects)
+			if(skill && skill->getCombatStatusProvider() == CSkill::CombatStatusProvider::BLOODRAGE_DAMAGE)
+			{
+				const int rank = std::clamp(hero->getPerkSkillRank(skill->getJsonKey()), 1, 3);
+				icon = skill->at(rank).iconSmall;
+				break;
+			}
+	}
+	std::string help = "{Bloodrage}\n\nThis stack currently deals +" + std::to_string(bloodragePct)
+		+ "% attack and retaliation damage from Bloodrage";
+	if(personalPct > 0)
+		help += " (+" + std::to_string(sidePct) + "% army Bloodrage, +" + std::to_string(personalPct) + "% Rage Through Pain)";
+	help += capPct > 0 ? ", up to the +" + std::to_string(capPct) + "% cap." : ".";
+	result.push_back({"Bloodrage: +" + std::to_string(bloodragePct) + "% damage", icon, std::move(help)});
+}
 }
 
 std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & unit)
@@ -140,7 +181,7 @@ std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & u
 			if(faction.getNum() >= 0 && faction.getNum() < 9)
 			{
 				const int siege = newHorizonsCartEffects::cartScaling(hero);
-				result.push_back({cartSummary(faction, siege), variant->getCreatureIconSmall(),
+				result.push_back({cartSummary(battle, hero, unit.unitSide(), faction, siege), variant->getCreatureIconSmall(),
 					"{" + variant->getNameTranslated() + "}\n\n"
 						+ supportEquipmentPresentation::description(*variant, hero)});
 			}
@@ -162,6 +203,7 @@ std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & u
 			}
 		}
 	}
+	appendBloodrageRow(battle, unit, result);
 	const auto & tonic = newHorizonsEquipment::tentRiders(unit);
 	if(!tonic.empty())
 		result.push_back({tonicText(tonic) + (tonic.tonicArmed ? " (this turn)" : ""), {},

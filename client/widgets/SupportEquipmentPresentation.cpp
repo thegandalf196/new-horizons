@@ -131,8 +131,8 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	const auto markers = std::to_string(supportMachineMarkers::startingMarkers(hero, isCart));
 	result = artifact.getNameTranslated() + ". ";
 	result += isCart
-		? "Supplies unlimited ordinary ammunition while it stands. Battlefield unit with " + markers
-			+ " hit markers; its faction effect ends when it is destroyed."
+		? "Faction support machine with " + markers
+			+ " hit markers; its effect ends when it is destroyed."
 		: "Faction First Aid Tent. Battlefield unit with " + markers + " hit markers, Initiative "
 			+ std::to_string(newHorizonsQuartermaster::tentInitiative(hero, 5)) + ", one normal turn per round.";
 	result += "\n\nEffective Supply: " + std::to_string(siege) + ".\n";

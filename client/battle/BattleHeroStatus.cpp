@@ -14,7 +14,10 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/NewHorizonsStaffbreaker.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace
@@ -74,12 +77,32 @@ void appendStaffbreakerStatus(const CBattleInfoCallback & battle, BattleSide sid
 		CInfoWindow::genText(name, details.toString(&GAME->translator()))});
 }
 
+void appendSoulReliquaryStatus(const CGHeroInstance & hero, const CBattleInfoCallback & battle,
+	BattleSide side, std::vector<CombatStatusEntry> & entries)
+{
+	if(!newHorizonsCartEffects::equipped(battle, &hero, FactionID::NECROPOLIS))
+		return;
+	const int bonus = newHorizonsCartEffects::reliquarySpellPower(battle, hero);
+	const auto & state = battle.getBattle()->getCartEffectState(side);
+	const int supply = newHorizonsCartEffects::cartScaling(&hero);
+	const int cap = static_cast<int>((int64_t{state.reliquaryBaseSpellPower} * (60 + std::max(0, supply))) / 120);
+	const auto * equipped = hero.getArt(ArtifactPosition::MACH2);
+	const auto * variant = equipped ? equipped->getType() : nullptr;
+	const std::string name = variant ? variant->getNameTranslated() : "Soul Reliquary";
+	const std::string details = "Harvested souls: " + std::to_string(state.reliquarySouls)
+		+ "\nSpell Power bonus: +" + std::to_string(bonus) + " (cap +" + std::to_string(cap) + ")"
+		+ "\n\nThe bonus applies while the Soul Reliquary stands and is lost if it is destroyed.";
+	entries.push_back({variant ? variant->getCreatureIconSmall() : std::string(), name,
+		"+" + std::to_string(bonus) + " SP", CInfoWindow::genText(name, details)});
+}
+
 std::vector<CombatStatusEntry> heroSkillStatuses(const CGHeroInstance * hero,
 	const CBattleInfoCallback * battleCallback, BattleSide side)
 {
 	std::vector<CombatStatusEntry> entries;
 	const auto * battle = battleCallback->getBattle();
 	appendStaffbreakerStatus(*battleCallback, side, entries);
+	appendSoulReliquaryStatus(*hero, *battleCallback, side, entries);
 	if(const auto attunement = passiveFactionSkillPresentation::elementalAttunement(*hero, *battleCallback, side))
 		entries.push_back({{}, "Attunement", attunement->value,
 			CInfoWindow::genText("Elemental Attunement", attunement->details)});
@@ -168,7 +191,18 @@ void BattleWindow::refreshHeroBattleStatus(BattleSide side)
 
 	const auto panel = side == BattleSide::ATTACKER ? attackerHeroWindow : defenderHeroWindow;
 	if(panel)
+	{
+		if(visibleHero)
+		{
+			InfoAboutHero info;
+			info.initFromHero(visibleHero, InfoAboutHero::EInfoLevel::INBATTLE);
+			if(info.details)
+				info.details->primskills[PrimarySkill::SPELL_POWER] +=
+					newHorizonsCartEffects::reliquarySpellPower(*battleCallback, *visibleHero);
+			panel->update(info);
+		}
 		panel->setBattleStatus(entries, normalHeroActionAvailable, showNormalHeroAction);
+	}
 
 	const auto statusArea = side == BattleSide::ATTACKER ? attackerHeroStatus : defenderHeroStatus;
 	if(statusArea)
