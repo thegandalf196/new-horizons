@@ -21903,7 +21903,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "5afa28ae60cdce8e4966361a1f64c5369ede7df3a5d7c591461b2b232b4c1615"
       },
-      "lines": 886,
+      "lines": 888,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 865,
@@ -21920,10 +21920,10 @@
       },
       "rationale": "869 to 872 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "siege-c2-multitarget-tents-20261209",
+      "review": "IR-BETA20-TOWN-SPECIAL-BUILDINGS-UI-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "cfd2e7620f4be8b6d658ee927dc190665235edb58d5d16e62697516105c85b94"
+      "sha256": "1c90c97e2419fb8eb3f3a257acf2936e30bec618e38ebad0ce8c380cda60d9cb"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -23950,7 +23950,7 @@
         "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
         "sha256": "8b7553f0dedf8383e2da23a8daada0e1fef53003009fd001b41705b66ae86864"
       },
-      "lines": 2865,
+      "lines": 2863,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2905,
@@ -23966,10 +23966,10 @@
         "sha256": "099bd1a35993fdf6966691595987a84b130a5fa6234c6ea98ebb0e1072539f5a"
       },
       "rationale": "2889 to 2865 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
-      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "review": "IR-BETA20-TOWN-SPECIAL-BUILDINGS-UI-20261210",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "43d7c34a77aa2e8326d56c8c30093f46061d5880abc52080f6bec82584ac390e"
+      "sha256": "99c33287fb5a7c626485707ab81d8fd5ef52b852064f7824611c46d9970d122a"
     },
     "client/windows/CCastleInterface.cpp::CFortScreen::CFortScreen(const CGTownInstance * town): CWindowObject(PLAYER_COLORED | BORDERED, {})#1": {
       "kind": "legacy",

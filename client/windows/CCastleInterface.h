@@ -239,6 +239,8 @@ class CCastleInterface final : public CStatusbarWindow, public IGarrisonHolder, 
 
 	std::shared_ptr<CButton> exit;
 	std::shared_ptr<CButton> garrisonAction;
+	std::shared_ptr<CButton> specialBuildingsAction;
+	std::shared_ptr<CPicture> specialBuildingsDivider;
 	std::shared_ptr<CButton> fastTownHall;
 	std::shared_ptr<CButton> fastArmyPurchase;
 	std::shared_ptr<LRClickableArea> fastMarket;

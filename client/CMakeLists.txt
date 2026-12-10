@@ -329,6 +329,7 @@ set(vcmiclientcommon_SRCS
 	windows/InfoWindowDetails.cpp
 	windows/KingdomHeroHelp.cpp
 	windows/CaravanTownButton.cpp
+	windows/TownSpecialBuildingsUI.cpp
 	windows/CaravanWindow.cpp
 	windows/CaravanWindowPages.cpp
 	windows/QuickRecruitmentWindow.cpp
@@ -756,6 +757,7 @@ set(vcmiclientcommon_HEADERS
 	windows/NewHorizonsMusterUI.h
 	windows/InfoWindows.h
 	windows/CaravanTownButton.h
+	windows/TownSpecialBuildingsUI.h
 	windows/CaravanWindow.h
 	windows/QuickRecruitmentWindow.h
 	windows/CHeroBackpackWindow.h

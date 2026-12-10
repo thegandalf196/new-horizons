@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "CCastleInterface.h"
 #include "CaravanTownButton.h"
+#include "TownSpecialBuildingsUI.h"
 #include "TownEstateUI.h"
 #include "TownDevelopmentUI.h"
 #include "TownBuildingPresentation.h"
@@ -1322,21 +1323,7 @@ bool CCastleBuildings::buildingTryActivateCustomUI(BuildingID buildingToTest, Bu
 
 void CCastleBuildings::enterRewardable(BuildingID building)
 {
-	if (town->getVisitingHero() == nullptr)
-	{
-		MetaString message;
-		message.appendTextID("core.genrltxt.273"); // only visiting heroes may visit %s
-		message.replaceTextID(town->getTown()->buildings.at(building)->getNameTextID());
-
-		GAME->interface()->showInfoDialog(message.toString(&GAME->translator()));
-	}
-	else
-	{
-		if (town->rewardableBuildings.at(building)->wasVisited(town->getVisitingHero()))
-			enterBuilding(building);
-		else
-			GAME->interface()->cb->visitTownBuilding(town, building);
-	}
+	townSpecialBuildingsUI::enterRewardable(*town, building);
 }
 
 void CCastleBuildings::enterBlacksmith(BuildingID building, ArtifactID artifactID)
@@ -1822,14 +1809,16 @@ CCastleInterface::CCastleInterface(const CGTownInstance * Town, const CGTownInst
 	exit->setImageOrder(4, 5, 6, 7);
 
 	garrisonAction = makeTownGarrisonActionButton(Point(744, 382), town->id, garr);
+	specialBuildingsDivider = std::make_shared<CPicture>(panel->getSurface(), Rect(743, 37, 50, 4), 743, 442);
+	specialBuildingsDivider->setInputEnabled(false);
 
 	Rect barRect(9, 182, 732, 18);
 	auto statusbarBackground = std::make_shared<CPicture>(panel->getSurface(), barRect, 9, 555);
 	statusbar = CGStatusBar::create(statusbarBackground);
 	resdatabar = std::make_shared<CResDataBar>(ImagePath::builtin("ARESBAR"), 3, 575, 37, 3, 84, 78);
 
-	townlist = std::make_shared<CTownList>(3, Rect(Point(743, 414), Point(48, 128)), Point(1,16), Point(0, 32), GAME->interface()->localState->getOwnedTowns().size() );
-	townlist->setScrollUpButton( std::make_shared<CButton>( Point(744, 414), AnimationPath::builtin("IAM014"), CButton::tooltipLocalized("core.help.306"), 0));
+	townlist = std::make_shared<CTownList>(2, Rect(Point(743, 446), Point(48, 96)), Point(1,16), Point(0, 32), GAME->interface()->localState->getOwnedTowns().size() );
+	townlist->setScrollUpButton( std::make_shared<CButton>( Point(744, 446), AnimationPath::builtin("IAM014"), CButton::tooltipLocalized("core.help.306"), 0));
 	townlist->setScrollDownButton( std::make_shared<CButton>( Point(744, 526), AnimationPath::builtin("IAM015"), CButton::tooltipLocalized("core.help.307"), 0));
 
 	if(from)
@@ -1869,6 +1858,14 @@ void CCastleInterface::updateGarrisons()
 	garr->recreateSlots();
 	heroes->update();
 	refreshIncome();
+	if(specialBuildingsAction)
+		specialBuildingsAction->deactivate();
+	{
+		OBJECT_CONSTRUCTION;
+		specialBuildingsAction = townSpecialBuildingsUI::makeTownSpecialBuildingButton(Point(744, 414), *town);
+	}
+	if(isActive() && specialBuildingsAction)
+		specialBuildingsAction->activate();
 
 	redraw();
 }
@@ -2010,6 +2007,7 @@ void CCastleInterface::recreateIcons()
 		CRClickPopup::createAndPush(townEstateUI::incomeHelp(*town));
 	});
 	fastAdministration = townEstateUI::createGovernorAccess(*town, Rect(15, 387, 58, 64));
+	specialBuildingsAction = townSpecialBuildingsUI::makeTownSpecialBuildingButton(Point(744, 414), *town);
 
 	townRadialArea = std::make_shared<TownRadialArea>(Rect(15, 387, 213, 66), town, builds.get(), this);
 
