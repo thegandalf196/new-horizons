@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../../../lib/constants/EntityIdentifiers.h"
+#include "../../../lib/constants/Enumerations.h"
 
 class CGHeroInstance;
 class CGTownInstance;
