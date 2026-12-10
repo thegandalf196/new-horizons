@@ -31825,12 +31825,12 @@
     "tools/ci/package_new_horizons_windows.py": {
       "deferral": "Owner: engine_engineer. Before next substantive expansion, extract payload inventory/resource filtering and its validation into a focused pure inventory/filter boundary returning the exact payload manifest before any package mutation. Preserve exact-source binding, selected art and licensing, native binary/facade identity, complete manifest agreement, and negative tests proving invalid input causes no partial package mutation. Keep extracted callables <=150 lines and files <=1000 lines. Only the present native Lua-resource filter at the recorded hash/size is excepted; no future growth allowance. ",
       "kind": "review",
-      "lines": 683,
-      "rationale": "Packager shrinks 684 to 683: the GitHub run id/attempt identity fields move with the new release track into windows_portable_layout.release_identity (tested), so BUILD-IDENTITY.json gains release_channel without growth. The existing payload-inventory extraction deferral remains.",
-      "review": "CLAUDE-BETA-PACKAGE-TRACK-20261123",
-      "review_scope": "Exact A5 notice/provider admission and finalbinding source only; no compiler, realselectedCMake/newpackage or redistribution authorization.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ONLY",
-      "sha256": "9be9b43dfa6b67861161bfc4ddfdbd90c08a5de2a654bd91ac5b286e05308c5e"
+      "lines": 682,
+      "rationale": "Packager shrinks 683 to 682: updates the two Microsoft VS 2026 license DOCX download URLs from /2025/10/ to Microsoft's relocated /2026/07/*-2-1.docx path while preserving the exact pinned SHA-256 digests and filenames. Existing payload-inventory extraction deferral remains.",
+      "review": "BETA19-MS-NOTICE-URL-20261210",
+      "review_scope": "Exact relocated Microsoft license URL update only; pinned SHA-256 digests, output filenames, payload and audit order are unchanged.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "c9600f0ab4d0298c1341fd42025abd94e40df597b2725723ae8e244f3d0ee4e9"
     },
     "tools/ci/package_new_horizons_windows.py::collect_notices#1": {
       "kind": "legacy",

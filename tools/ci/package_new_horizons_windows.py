@@ -168,10 +168,9 @@ def collect_microsoft_notices(package):
     ]
     provenance = []
     for filename, landing, expected in terms:
-        url = "https://visualstudio.microsoft.com/wp-content/uploads/2025/10/" + filename + "?download=1"
+        url = "https://visualstudio.microsoft.com/wp-content/uploads/2026/07/" + filename.removesuffix(".docx") + "-2-1.docx?download=1"
         page = "https://visualstudio.microsoft.com/license-terms/" + landing + "/"
-        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": page})
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": page}), timeout=60) as response:
             data = response.read(256 * 1024 + 1)
             resolved = response.url
         if len(data) > 256 * 1024 or hashlib.sha256(data).hexdigest() != expected:
