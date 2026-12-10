@@ -9,6 +9,15 @@ from .nhart_test_resources import later_art_waves, read_resource, verified_index
 
 def load_consumers():
     header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
+    # Beta 19 reworked Quartermaster's Forager/Triage into Ordnance Supplies/Recovery Teams
+    # with their own approved icons; reverse only those two rebindings for the 2026-11-30 check.
+    for current, historical in (
+        ('{"new-horizons:quartermaster.forager", "NH_perk_ordnance_supplies"}',
+         '{"new-horizons:quartermaster.forager", "NH_perk_forager"}'),
+        ('{"new-horizons:quartermaster.triage", "NH_perk_recovery_teams"}',
+         '{"new-horizons:quartermaster.triage", "NH_perk_triage"}'),
+    ):
+        header = header.replace(current, historical, 1)
     skills = json.loads((ROOT / 'config/newHorizonsSkills.json').read_text())
     module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['skills']
     layout = (ROOT / 'client/windows/CHeroWindowLayout.cpp').read_text()

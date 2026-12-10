@@ -19,7 +19,9 @@
 			"image": "nh/support-review/faction-carts/castle/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/castle/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/castle"
+			"battleAnimation": "nh/support-review/faction-carts/castle",
+			"creatureIconSmall": "nh/support-review/faction-carts/castle/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/castle/icons/portrait-58x64.png"
 		}
 	},
 	"hospitallerPavilion": {
@@ -67,7 +69,9 @@
 			"image": "nh/support-review/faction-carts/rampart/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/rampart/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/rampart"
+			"battleAnimation": "nh/support-review/faction-carts/rampart",
+			"creatureIconSmall": "nh/support-review/faction-carts/rampart/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/rampart/icons/portrait-58x64.png"
 		}
 	},
 	"groveSanctuary": {
@@ -115,7 +119,9 @@
 			"image": "nh/support-review/faction-carts/tower/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/tower/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/tower"
+			"battleAnimation": "nh/support-review/faction-carts/tower",
+			"creatureIconSmall": "nh/support-review/faction-carts/tower/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/tower/icons/portrait-58x64.png"
 		}
 	},
 	"arcaneWardTent": {
@@ -163,7 +169,9 @@
 			"image": "nh/support-review/faction-carts/inferno/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/inferno/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/inferno"
+			"battleAnimation": "nh/support-review/faction-carts/inferno",
+			"creatureIconSmall": "nh/support-review/faction-carts/inferno/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/inferno/icons/portrait-58x64.png"
 		}
 	},
 	"painAltar": {
@@ -211,7 +219,9 @@
 			"image": "nh/support-review/faction-carts/necropolis/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/necropolis/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/necropolis"
+			"battleAnimation": "nh/support-review/faction-carts/necropolis",
+			"creatureIconSmall": "nh/support-review/faction-carts/necropolis/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/necropolis/icons/portrait-58x64.png"
 		}
 	},
 	"embalmersPavilion": {
@@ -259,7 +269,9 @@
 			"image": "nh/support-review/faction-carts/dungeon/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/dungeon/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/dungeon"
+			"battleAnimation": "nh/support-review/faction-carts/dungeon",
+			"creatureIconSmall": "nh/support-review/faction-carts/dungeon/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/dungeon/icons/portrait-58x64.png"
 		}
 	},
 	"shadowApothecary": {
@@ -307,7 +319,9 @@
 			"image": "nh/support-review/faction-carts/stronghold/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/stronghold/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/stronghold"
+			"battleAnimation": "nh/support-review/faction-carts/stronghold",
+			"creatureIconSmall": "nh/support-review/faction-carts/stronghold/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/stronghold/icons/portrait-58x64.png"
 		}
 	},
 	"shamansYurt": {
@@ -355,7 +369,9 @@
 			"image": "nh/support-review/faction-carts/fortress/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/fortress/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/fortress"
+			"battleAnimation": "nh/support-review/faction-carts/fortress",
+			"creatureIconSmall": "nh/support-review/faction-carts/fortress/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/fortress/icons/portrait-58x64.png"
 		}
 	},
 	"witchDoctorsHut": {
@@ -403,7 +419,9 @@
 			"image": "nh/support-review/faction-carts/conflux/inventory-44.png",
 			"scenarioBonus": "nh/support-review/faction-carts/conflux/inventory-44.png",
 			"map": "",
-			"battleAnimation": "nh/support-review/faction-carts/conflux"
+			"battleAnimation": "nh/support-review/faction-carts/conflux",
+			"creatureIconSmall": "nh/support-review/faction-carts/conflux/icons/small-32.png",
+			"creatureIconLarge": "nh/support-review/faction-carts/conflux/icons/portrait-58x64.png"
 		}
 	},
 	"elementalSanctuary": {

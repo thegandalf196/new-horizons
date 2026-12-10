@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = 'assets/new-horizons/runtime-art-source-transitions.json'
-RECORD_SHA256 = 'cc953da79b3d52f34e1b77ae3373ee6e8f812a63e403f6d973a245b404ee527e'
+RECORD_SHA256 = 'b39c75647b44f4879f7e60b95571f9929a08c198e20bf3c8f0196447d0c77488'
 
 
 def source_records():
