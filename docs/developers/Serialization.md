@@ -2,8 +2,12 @@
 
 ## Current save boundary
 
-The current writer uses format **1203**,
-`NEW_HORIZONS_ON_HIT_CART_EFFECTS`, adding per-unit `CartIgnitionState` for
+The current writer uses format **1204**,
+`NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS`, adding per-town specialization name
+provenance and weekly visit tracking for Heroes V–model town-name
+specializations across all 144 town names (supported older saves retain their
+captured specialization state). Format **1203**,
+`NEW_HORIZONS_ON_HIT_CART_EFFECTS`, added per-unit `CartIgnitionState` for
 Inferno's Hellforge burning-hex effect (hex, damage, source, armed). Older
 stack descriptors and unit updates reject active ignition state and clear it
 on load. Format **1202**, `NEW_HORIZONS_ELEMENTAL_TIDES`, adds no field:

@@ -7,6 +7,41 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.20
+
+Beta 20 writes save format 1204 (minimum supported save format remains 1164);
+supported older saves retain their captured rules.
+
+- **Town-name specializations (Heroes V model):** Every town name across all nine
+  factions (144 names, 55 specializations) now grants a thematic intrinsic
+  specialization with Antagarich lore, creature/building/economy hooks, AI
+  valuation, and updated Town Hall & income tooltips. Hovering a town's name
+  shows its specialization; clicking opens the specialization panel with clear
+  portrait spacing and gold-parchment lore.
+- **Town Special Buildings quick-access button & modal:** Added a dedicated town
+  screen button beside the Caravan button to open or choose among built
+  interactive and visiting unique buildings (including Gates of Hell, Artifact
+  Merchants, House of Wisdom, Elemental Nexus, Portal of Summoning, and weekly
+  visiting structures) with clean framed rows and right-click details.
+- **Caravan button art:** Refined the town Caravan icon with a slimmer trotting
+  horse silhouette and wider-spaced spoked wagon wheels.
+- **Battlefield Ammo Carts, First Aid Tents & combat clarity:**
+  - Ammo Carts no longer grant unlimited ammunition; their battlefield role is
+    their faction effect while standing.
+  - Multi-strike attacks against war machines (such as Wolf Riders' double
+    strike) now remove one hit marker per landed strike.
+  - Right-clicking a deployed faction Cart or First Aid Tent portrait in battle
+    now shows its faction machine name and effect instead of the generic stock
+    machine card.
+  - Added combat UI readouts for **Bloodrage** damage increases on creature
+    windows and **Soul Reliquary** Spell Power gains in battle.
+  - **Embalmer's Pavilion** now plays a toxic-fume animation when acting, and
+    **Umbral Obelisk** Medusa shots play a gaze ray instead of Magic Mirror.
+  - **Elemental Tide** orbs now stay fixed in place with an internal swirling
+    animation.
+- **Conflux town-selection UI:** Corrected Wisp placement in the New Game town
+  alignment popup.
+
 ## 0.94.0-beta.19
 
 Beta 19 also includes the Beta 18 Windows launcher fix below, as Beta 18 was not
