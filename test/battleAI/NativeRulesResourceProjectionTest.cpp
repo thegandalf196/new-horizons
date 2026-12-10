@@ -22,7 +22,7 @@ using namespace heroQueueTest;
 class NativeRulesResourceProjectionTest : public HeroQueueSelectorTest
 {
 protected:
-	NativeRulesResourceProjectionTest() { useRevisedOrders = true; }
+	NativeRulesResourceProjectionTest() { useRevisedOrders = true; useHistoricalElementalAttunement1 = true; }
 	static constexpr auto side = BattleSide::ATTACKER;
 	void branches()
 	{

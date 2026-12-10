@@ -10,7 +10,7 @@ using namespace heroQueueTest;
 class StoneboundPeriodicProjectionTest : public HeroQueueSelectorTest
 {
 protected:
-	StoneboundPeriodicProjectionTest() { useRevisedOrders = true; }
+	StoneboundPeriodicProjectionTest() { useRevisedOrders = true; useHistoricalElementalAttunement1 = true; }
 	void prepare()
 	{
 		ASSERT_NO_FATAL_FAILURE(world());

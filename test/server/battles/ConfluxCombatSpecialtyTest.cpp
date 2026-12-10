@@ -485,7 +485,6 @@ TEST_P(FreshConfluxPassiveTest, HistoricalDefaultsDoNotInstallTheNewFamily)
 	EXPECT_EQ(bundleSize(*attackerSideHero), 0);
 	EXPECT_EQ(attackerSideHero->getStackPtr(SlotID(0))->valOfBonuses(GetParam().type), 0);
 }
-INSTANTIATE_TEST_SUITE_P(CieleInteusAndAenain, FreshConfluxPassiveTest, testing::Values(
+INSTANTIATE_TEST_SUITE_P(CieleAndInteus, FreshConfluxPassiveTest, testing::Values(
 	FreshConfluxCase{"core:ciele", "core:sprite", "avleesGift", BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, 1000, 4},
-	FreshConfluxCase{"core:inteus", "core:firebird", "childOfFlame", BonusType::REBIRTH, 20, 3},
-	FreshConfluxCase{"core:aenain", "core:airElemental", "stormHerald", BonusType::SHOOTER, 1, 3}));
+	FreshConfluxCase{"core:inteus", "core:firebird", "childOfFlame", BonusType::REBIRTH, 20, 3}));

@@ -120,6 +120,7 @@ TEST_F(ForecastSideStateTest, WisdomAutomaticCompletionAndRoundUseNativeValueTra
 
 TEST_F(ForecastSideStateTest, ZeroPerkAenainAttunementKeepsOriginalSideAcrossControlAndForks)
 {
+	useHistoricalElementalAttunement1 = true;
 	ASSERT_NO_FATAL_FAILURE(prepareSide(true));
 	const auto * fire = addStack(SIDE, CreatureID(CreatureID::FIRE_ELEMENTAL), BattleHex(6, 3), 10);
 	ASSERT_NE(fire, nullptr);

@@ -121,6 +121,7 @@ TEST_F(HeroQueueSelectorTest, CarriedDivineDisciplineRecipientCompletesOnlyInSel
 TEST_F(HeroQueueSelectorTest, AttunementDeathAddsNoQueueEntryAndIndependentSummonUsesNormalOrdering)
 {
 	useRevisedOrders = true;
+	useHistoricalElementalAttunement1 = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));
 	defenderSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));

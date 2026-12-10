@@ -6,6 +6,7 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/CSkillHandler.h"
@@ -413,6 +414,9 @@ JsonNode betaOneCapture()
 	rules.Struct().erase("quartermasterPolicy");
 	rules["skills"].Struct().erase("new-horizons:quartermaster");
 	rules["estatesPolicyVersion"].Integer() = 2; // Governor-only stewards came with format 1197.
+	const JsonNode attunement1(JsonPath::builtin("test/newHorizonsElementalAttunement1Skill"));
+	rules["skills"]["new-horizons:elementalRebirth"] = attunement1["skill"];
+	rules["elementalAttunementPolicy"]["version"].Integer() = 1; // Elemental Tides came with format 1202.
 	rules["skills"]["new-horizons:warcasting"]["name"].String() = "Warcasting";
 	for(auto & perk : rules["skills"]["new-horizons:warcasting"]["perks"].Vector())
 		if(perk["id"].String() == "new-horizons:warcasting.battleFocus")

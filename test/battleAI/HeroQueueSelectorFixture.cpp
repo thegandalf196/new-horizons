@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../PerkTestSetup.h"
 #include "HeroQueueSelectorFixture.h"
 #include "HeroQueueBonusSnapshot.h"
@@ -34,6 +35,11 @@ void HeroQueueSelectorTest::mapLoaded(CMap * map)
 		{EGameSettings::HEROES_NEW_HORIZONS_PERKS, "config/newHorizonsPerks"},
 		{EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, "config/newHorizonsCapabilities"}})
 		map->overrideGameSetting(key, JsonNode(JsonPath::builtin(path)));
+	if(useHistoricalElementalAttunement1)
+	{
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, elementalAttunementHistoricalRules());
+	}
 }
 
 void HeroQueueSelectorTest::world()

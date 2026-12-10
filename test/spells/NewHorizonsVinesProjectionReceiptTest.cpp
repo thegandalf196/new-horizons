@@ -8,6 +8,7 @@
 #include "../mock/mock_ServerCallback.h"
 #include "../mock/mock_battle_Unit.h"
 #include "../server/battles/NewHorizonsElementalTerrainFixture.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
@@ -146,6 +147,7 @@ class NewHorizonsVinesProjectionIntegration : public NewHorizonsElementalTerrain
 {
 protected:
 	NewHorizonsVinesProjectionIntegration() { useRevisedOrders = true; }
+	bool useHistoricalElementalAttunement1 = false;
 	std::shared_ptr<ReceiptEnvironment> environment;
 	std::shared_ptr<CBattleCallback> callback;
 	std::shared_ptr<CBattleInfoCallback> projectionSource;
@@ -154,8 +156,19 @@ protected:
 	const BattleHex firstHex{8, 5}, secondHex{9, 5};
 	SpellID vines() const { return SpellID(SpellID::decode(std::string(newHorizonsVengefulVines::SPELL_KEY))); }
 
+	void mapLoaded(CMap * loaded) override
+	{
+		NewHorizonsElementalTerrainFixture::mapLoaded(loaded);
+		if(useHistoricalElementalAttunement1)
+		{
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, elementalAttunementHistoricalRules());
+		}
+	}
+
 	void prepare(bool concentration = false, bool lethalConflux = false)
 	{
+		useHistoricalElementalAttunement1 = lethalConflux;
 		startGame();
 		attackerSideHero->clearSlots();
 		defenderSideHero->clearSlots();

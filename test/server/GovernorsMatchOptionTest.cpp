@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "battles/FullGameSnapshotTypes.h"
@@ -58,10 +59,13 @@ protected:
 		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 		if(releasedCaptures)
 		{
+			heroes = elementalAttunementHistoricalHeroes(std::move(heroes));
 			heroes["revisedSpecialties"].Struct().erase("graveProfiteer");
 			heroes["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
 			heroes.setOverrideFlag(true);
+			perks = elementalAttunementHistoricalRules();
 			perks["estatesPolicyVersion"].Integer() = 2;
+			perks.setOverrideFlag(true);
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));

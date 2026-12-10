@@ -17,7 +17,7 @@ protected:
 	std::string attackerHeroIdentity = "core:orrin";
 	/// Revised specialty rows erased to pin a historical (0.93.1) capture.
 	std::vector<std::string> historicalRows;
-	NativePassiveSpecialtyProjectionTest() { useRevisedOrders = true; }
+	NativePassiveSpecialtyProjectionTest() { useRevisedOrders = true; useHistoricalElementalAttunement1 = true; }
 	void mapLoaded(CMap * map) override
 	{
 		HeroQueueSelectorTest::mapLoaded(map);

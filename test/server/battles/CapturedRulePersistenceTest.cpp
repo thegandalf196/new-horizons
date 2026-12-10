@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../ElementalAttunementHistoricalRules.h"
 #include "PreparedPilotFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkOperation.h"
 #include "../../../lib/GameSettings.h"
@@ -133,12 +134,14 @@ TEST_F(CapturedRulePersistenceTest, PooledPerkBytesAndAdmissionViewsScaleWithOne
 	cold.oser & state.getRules();
 	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_SORCERY_RETIREMENT;
 	constexpr size_t owners = 32;
+	auto legacyState = state;
+	legacyState.replaceRules(elementalAttunementHistoricalRules());
 	{
 		nativeRules::CapturedRuleWireScope scope(pooled.oser, pool);
 		for(size_t index = 0; index < owners; ++index)
 		{
 			pooled.oser & state;
-			legacy.oser & state;
+			legacy.oser & legacyState;
 		}
 	}
 	const auto pooledBytes = pooled.extractBuffer().size();

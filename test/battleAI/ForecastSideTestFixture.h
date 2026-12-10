@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #pragma once
 #include "ProjectedTargetHitFixture.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../../AI/BattleAI/ForecastSideState.h"
 #include "../../lib/nativeRules/CapturedRuleSet.h"
 #include "../../lib/nativeRules/CapturedPerkRules.h"
@@ -12,6 +13,18 @@ inline constexpr auto SIDE = BattleSide::ATTACKER;
 class ForecastSideStateTest : public ProjectedTargetHitFixture
 {
 protected:
+	bool useHistoricalElementalAttunement1 = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		ProjectedTargetHitFixture::mapLoaded(loaded);
+		if(useHistoricalElementalAttunement1)
+		{
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, elementalAttunementHistoricalRules());
+		}
+	}
+
 	void prepareSide(bool elemental = false)
 	{
 		startGame();

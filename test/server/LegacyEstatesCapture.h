@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/mapping/CMap.h"
@@ -163,7 +164,7 @@ inline constexpr std::string_view LEGACY_ESTATES_SKILL = R"estates(
 
 inline JsonNode legacyEstatesPerks()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
+	JsonNode rules = elementalAttunementHistoricalRules();
 	rules.Struct().erase("estatesPolicyVersion");
 	rules.Struct().erase("fourOfferProgressionVersion");
 	rules["unifiedSkillProgressionVersion"].Integer() = 1;
