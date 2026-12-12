@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 
+#include "../../OriginalDataRequirement.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/queries/CQuery.h"
@@ -71,7 +72,7 @@ public:
 	}
 };
 
-class MovementQueryReadinessTest : public ::testing::Test
+class MovementQueryReadinessTest : public vcmiTestData::OriginalDataTest
 {
 protected:
 	const PlayerColor red{0};
