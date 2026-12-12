@@ -183,6 +183,10 @@ bool CRewardableObject::wasVisitedBefore(const CGHeroInstance * contextHero) con
 		case Rewardable::VISIT_HERO:
 			return contextHero->visitedObjects.count(ObjectInstanceID(id));
 		case Rewardable::VISIT_LIMITER:
+			// The Witch Hut's rank limiter also handles an Expert's first visit.
+			// Accepted lessons are already saved per hero and per object instance.
+			if (ID == Obj::WITCH_HUT && subID == MapObjectSubID(0) && contextHero->visitedObjects.count(id))
+				return true;
 			return configuration.visitLimiter.heroAllowed(contextHero);
 		default:
 			return false;
@@ -222,7 +226,7 @@ bool CRewardableObject::wasVisited(const CGHeroInstance * h) const
 		case Rewardable::VISIT_HERO:
 			return h->visitedObjects.count(ObjectInstanceID(id));
 		case Rewardable::VISIT_LIMITER:
-			return wasScouted(h->getOwner()) && configuration.visitLimiter.heroAllowed(h);
+			return wasScouted(h->getOwner()) && wasVisitedBefore(h);
 		default:
 			return wasVisited(h->getOwner());
 	}

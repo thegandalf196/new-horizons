@@ -25,7 +25,7 @@ struct PrimaryHit
 	/// Arcane Capacitor: Magical Damage Reduction this landed Mage shot removes from the target.
 	int capacitorShred = 0;
 };
-DLL_LINKAGE PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, int64_t actualBodyHP);
+DLL_LINKAGE PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, int64_t appliedDamage, int64_t temporaryHealthBefore = 0);
 DLL_LINKAGE int64_t hellforgeDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t raw);
 /// Records a stronger Hellforge ignition on the struck hex. Returns whether state changed.
 DLL_LINKAGE bool applyIgnition(battle::CUnitState & target, const PrimaryHit & prepared);

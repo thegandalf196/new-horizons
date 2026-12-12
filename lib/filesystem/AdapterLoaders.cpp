@@ -164,6 +164,14 @@ bool CFilesystemList::createResource(const std::string & filename, bool update)
 	return false;
 }
 
+bool CFilesystemList::writeResource(const std::string & filename, const std::function<void(const boost::filesystem::path &)> & writer)
+{
+	for(auto & loader : std::views::reverse(loaders))
+		if(writeableLoaders.contains(loader.get()) && loader->writeResource(filename, writer))
+			return true;
+	return false;
+}
+
 bool CFilesystemList::removeResource(const ResourcePath & resourceName)
 {
 	logGlobal->trace("Removing %s", resourceName.getOriginalName());

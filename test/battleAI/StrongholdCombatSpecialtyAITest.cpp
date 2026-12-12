@@ -71,8 +71,10 @@ TEST_F(StrongholdCombatSpecialtyAITest, ProjectedCasualtiesMarkOnlyTheCausalKill
 	EXPECT_DOUBLE_EQ(newHorizonsStrongholdCombat::vendettaMultiplier(*battle(), BattleAttackInfo(ally, killer, 0, false)), expected);
 }
 
-TEST_F(StrongholdCombatSpecialtyAITest, StrongmanDamageUsesTheNativeForecastPipeline)
+TEST_F(StrongholdCombatSpecialtyAITest, SavedStrongmanDamageUsesTheNativeForecastPipeline)
 {
+	restored["strongman"]["basePercent"].Integer() = 15;
+	restored["strongman"]["percentOfBasePerLevel"].Integer() = 3;
 	ASSERT_NO_FATAL_FAILURE(specialist("core:terek", 11));
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * source = place(BattleSide::ATTACKER, "core:ancientBehemoth", BattleHex(4, 5), 4, 1000);

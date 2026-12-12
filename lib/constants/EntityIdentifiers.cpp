@@ -33,8 +33,12 @@
 #include "CCreatureHandler.h"
 #include "CSkillHandler.h"
 #include "constants/StringConstants.h"
+#include "TownStructureIdentifier.h"
 #include "entities/artifact/CArtifact.h"
 #include "entities/faction/CFaction.h"
+#include "entities/faction/CTown.h"
+#include "entities/faction/CTownHandler.h"
+#include "entities/building/CBuilding.h"
 #include "entities/hero/CHero.h"
 #include "entities/hero/CHeroClass.h"
 #include "entities/ResourceTypeHandler.h"
@@ -49,6 +53,7 @@
 #include "ObstacleHandler.h"
 #include "MapLayerHandler.h"
 #include "mapObjectConstructors/CObjectClassesHandler.h"
+#include <charconv>
 
 const CampaignScenarioID CampaignScenarioID::NONE(-1);
 const BattleID BattleID::NONE(-1);
@@ -708,16 +713,94 @@ std::string GameResID::encode(const si32 index)
 	return GameResID(index).toResource()->getJsonKey();
 }
 
+namespace
+{
+// A local building ID only has meaning inside its faction. Either component may
+// be supplied by a different mod, so preserve both scope-qualified JSON keys.
+template<typename Lookup, typename Assign>
+void resolveTownStructure(const std::string & key, Lookup lookup, Assign assign)
+{
+	if(key.empty())
+	{
+		assign(BuildingTypeUniqueID());
+		return;
+	}
+	if(key.front() == '#')
+	{
+		// A diagnostic may contain a packed ID with no entry in the current registry.
+		int32_t packed = -1;
+		const auto end = key.data() + key.size();
+		const auto parsed = std::from_chars(key.data() + 1, end, packed);
+		assign(parsed.ec == std::errc{} && parsed.ptr == end && packed >= 0
+			? BuildingTypeUniqueID(packed) : BuildingTypeUniqueID());
+		return;
+	}
+	const auto separator = key.find('/');
+	if(separator == std::string::npos || separator == 0 || separator + 1 == key.size()
+		|| key.find('/', separator + 1) != std::string::npos)
+	{
+		logMod->warn("Invalid town structure identifier '%s'", key);
+		assign(BuildingTypeUniqueID());
+		return;
+	}
+	lookup("faction", key.substr(0, separator), [lookup, assign, buildingKey = key.substr(separator + 1)](int32_t faction)
+	{
+		if(faction < 0 || faction > 0x7fff || static_cast<size_t>(faction) >= LIBRARY->townh->objects.size()
+			|| !LIBRARY->townh->objects[faction])
+		{
+			assign(BuildingTypeUniqueID());
+			return;
+		}
+		const auto type = "building." + LIBRARY->townh->objects[faction]->getJsonKey();
+		lookup(type, buildingKey, [faction, assign](int32_t building)
+		{
+			assign(building >= 0 && building <= 0xffff
+				? BuildingTypeUniqueID(FactionID(faction), BuildingID(building)) : BuildingTypeUniqueID());
+		});
+	});
+}
+}
+
 si32 BuildingTypeUniqueID::decode(const std::string & identifier)
 {
-	assert(0); //TODO
-	return -1;
+	int32_t result = -1;
+	const auto lookup = [](const std::string & type, const std::string & key, const std::function<void(int32_t)> & found)
+	{
+		if(auto value = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), type, key))
+			found(*value);
+	};
+	resolveTownStructure(identifier, lookup, [&](BuildingTypeUniqueID value) { result = value.getNum(); });
+	return result;
+}
+
+void townStructureIdentifier::request(const std::string & scope, const std::string & identifier,
+	const std::function<void(BuildingTypeUniqueID)> & assign)
+{
+	const auto lookup = [source = scope.empty() ? ModScope::scopeGame() : scope](const std::string & type,
+		const std::string & key, const std::function<void(int32_t)> & found)
+	{
+		LIBRARY->identifiers()->requestIdentifier(source, type, key, found);
+	};
+	resolveTownStructure(identifier, lookup, assign);
 }
 
 std::string BuildingTypeUniqueID::encode(const si32 index)
 {
-	assert(0); // TODO
-	return "";
+	if(index < 0)
+		return {};
+	const BuildingTypeUniqueID packed(index);
+	const auto faction = packed.getFaction().getNum();
+	if(LIBRARY && LIBRARY->townh && static_cast<size_t>(faction) < LIBRARY->townh->objects.size())
+	{
+		const auto & owner = LIBRARY->townh->objects[faction];
+		if(owner && owner->town)
+		{
+			const auto building = owner->town->buildings.find(packed.getBuilding());
+			if(building != owner->town->buildings.end() && building->second)
+				return owner->getJsonKey() + "/" + building->second->getJsonKey();
+		}
+	}
+	return "#" + std::to_string(index);
 }
 
 std::string GameResID::entityType()

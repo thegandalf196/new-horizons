@@ -227,7 +227,7 @@ MultiTargetPlan planPainAltar(const Context & context, const battle::Target & ta
 		|| !newHorizonsEquipment::eligibleTentPatient(*context.battle, context.healer, recipient))
 		return result;
 
-	const int64_t maxSacrifice = donor->getAvailableHealth() - 1;
+	const int64_t maxSacrifice = donor->getShadowGiftCurrentHealth() - 1;
 	const int64_t maxAffordable = painAltarMaxAffordableRestore(maxSacrifice);
 	const int64_t rawBudget = scalePercent(scalePercent(painAltarBudget(context.supply),
 		restorationPercent(context, *recipient)), context.outputPercent);
@@ -380,7 +380,7 @@ bool eligiblePainAltarDonor(const Context & context, const battle::Unit & unit)
 {
 	return newHorizonsEquipment::eligibleTentPatient(*context.battle, context.healer, &unit)
 		&& unit.isLiving() && !unit.isSummoned() && !unit.isClone()
-		&& unit.getPhantomInitialIntegrity() == 0 && unit.getAvailableHealth() > 1;
+		&& unit.getPhantomInitialIntegrity() == 0 && unit.getShadowGiftCurrentHealth() > 1;
 }
 
 bool validFirstStep(const Context & context, const battle::Unit & unit)

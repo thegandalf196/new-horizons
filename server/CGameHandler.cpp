@@ -742,7 +742,7 @@ bool CGameHandler::removeObject(const CGObjectInstance * obj, const PlayerColor 
 	sendAndApply(ro);
 
 	checkVictoryLossConditionsForAll(); //e.g. if monster escaped (removing objs after battle is done directly by endBattle, not this function)
-	if(removedHero && previousOwner.isValidPlayer()) resumeMasteryQueries(previousOwner);
+	if(removedHero && previousOwner.isValidPlayer()) completeHeroOwnerMutation(previousOwner);
 	return true;
 }
 
@@ -2258,9 +2258,16 @@ void CGameHandler::wrongPlayerMessage(GameConnectionID connectionID, const CPack
 
 void CGameHandler::throwIfWrongOwner(GameConnectionID connectionID, const CPackForServer * pack, ObjectInstanceID id)
 {
-	if(!isPlayerOwns(connectionID, pack, id))
+	const auto * object = gameState().getObj(id, false);
+	if(!object)
 	{
-		wrongPlayerMessage(connectionID, pack, gameState().getOwner(id));
+		logNetwork->warn("Rejected request for object %d which no longer exists", id.getNum());
+		throwNotAllowedAction(connectionID);
+	}
+	const auto owner = object->getOwner();
+	if(pack->player != owner || !hasPlayerAt(owner, connectionID))
+	{
+		wrongPlayerMessage(connectionID, pack, owner);
 		throwNotAllowedAction(connectionID);
 	}
 }
@@ -2305,120 +2312,56 @@ bool CGameHandler::responseStatistic(PlayerColor player)
 	return true;
 }
 
-namespace
+bool CGameHandler::save(const std::string & filename, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit,
+	PlayerColor playerToNotifyOnFailure)
 {
-struct AutosaveFile
-{
-	ResourcePath path;
-	std::time_t lastWrite;
-};
-
-std::string getDirectoryName(const std::string & path)
-{
-	const size_t separator = path.find_last_of("/\\");
-	return separator == std::string::npos ? std::string() : path.substr(0, separator);
-}
-
-void pruneAutosaves(const ResourcePath & currentAutosave, int countLimit)
-{
-	if(countLimit <= 0 || !SavegamePath::isAutosaveName(currentAutosave.getOriginalName()))
-		return;
-
-	const std::string gameDirectory = getDirectoryName(currentAutosave.getName());
-	auto * filesystem = CResourceHandler::get("local");
-	std::vector<AutosaveFile> autosaves;
-	const auto resources = filesystem->getFilteredFiles([&gameDirectory](const ResourcePath & resource)
-	{
-		return resource.getType() == EResType::SAVEGAME
-			&& getDirectoryName(resource.getName()) == gameDirectory
-			&& SavegamePath::isAutosaveName(resource.getOriginalName());
-	});
-
-	for(const auto & resource : resources)
-	{
-		try
-		{
-			autosaves.push_back({resource, filesystem->getLastWriteTime(resource)});
-		}
-		catch(const boost::filesystem::filesystem_error & e)
-		{
-			logGlobal->warn("Failed to get modification time of autosave %s: %s",
-				resource.getOriginalName(), e.what());
-		}
-	}
-
-	if(autosaves.size() <= static_cast<size_t>(countLimit))
-		return;
-
-	std::ranges::sort(autosaves, [&currentAutosave](const AutosaveFile & left, const AutosaveFile & right)
-	{
-		if(left.lastWrite != right.lastWrite)
-			return left.lastWrite < right.lastWrite;
-		if(left.path == currentAutosave)
-			return false;
-		if(right.path == currentAutosave)
-			return true;
-		return left.path < right.path;
-	});
-
-	const size_t filesToRemove = autosaves.size() - static_cast<size_t>(countLimit);
-	for(size_t index = 0; index < filesToRemove; ++index)
-	{
-		if(filesystem->removeResource(autosaves[index].path))
-			logGlobal->info("Removed old autosave %s", autosaves[index].path.getOriginalName());
-		else
-			logGlobal->warn("Failed to remove old autosave %s", autosaves[index].path.getOriginalName());
-	}
-}
-
-}
-
-void CGameHandler::save(const std::string & filename, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit)
-{
-	newHorizonsLevelUp::validateNoPendingOptionalOffer(*this);
 	logGlobal->info("Saving to %s", filename);
-	ResourcePath savePath(filename, EResType::SAVEGAME);
-	const auto savefname = savePath.getOriginalName() + ".vsgm1";
-	CResourceHandler::get("local")->createResource(savefname);
-
-	std::string filenameWithoutPath;
-	auto pos = filename.find_last_of("/\\");
-	if (pos != std::string::npos)
-		filenameWithoutPath = filename.substr(pos + 1);
-	else
-		filenameWithoutPath = filename;
-	InfoWindow iw;
-	iw.player = playerToNotifyOnSuccess;
-
+	const ResourcePath savePath(filename, EResType::SAVEGAME);
+	const auto notify = [&](PlayerColor player, const char * message)
+	{
+		if(!player.isValidPlayer())
+			return;
+		InfoWindow info;
+		info.player = player;
+		info.text = MetaString::createFromTextID(message);
+		info.text.replaceRawString(filename.substr(filename.find_last_of("/\\") + 1));
+		sendAndApply(info);
+	};
 	try
 	{
+		newHorizonsLevelUp::validateNoPendingOptionalOffer(*this);
+		// During simultaneous turns the requester's stack may be clear while
+		// another player is midway through an unserialized town interaction.
+		if(queries->findQuery<VisitQuery>([&](const VisitQuery & visit)
+		{
+			return gameState().getTown(visit.visitedObject) != nullptr;
+		}))
+			throw std::runtime_error("Finish the active town visit before saving");
 		CSaveFile save;
 		gameState().saveGame(save);
 		logGlobal->info("Saving server state");
 		save.save(*this);
-		const auto saveFile = *CResourceHandler::get("local")->getResourceName(savePath);
-		save.write(saveFile);
-
-		pruneAutosaves(savePath, autosaveCountLimit);
-
-		if(playerToNotifyOnSuccess.isValidPlayer())
-		{
-			iw.text = MetaString::createFromTextID("core.genrltxt.350");
-			iw.text.replaceRawString(filenameWithoutPath);
-			sendAndApply(iw);
-		}
-		logGlobal->info("Game has been successfully saved!");
+		const auto write = [&](const boost::filesystem::path & target) { save.write(target); };
+		if(!CResourceHandler::get("local")->writeResource(savePath.getOriginalName() + ".vsgm1", write))
+			throw std::runtime_error("No writable save destination");
 	}
-	catch(std::exception &e)
+	catch(const std::exception & error)
 	{
-		if(playerToNotifyOnSuccess.isValidPlayer())
-		{
-			iw.text = MetaString::createFromTextID("core.genrltxt.9");
-			iw.text.replaceRawString(filenameWithoutPath);
-			sendAndApply(iw);
-		}
-		logGlobal->error("Failed to save game: %s", e.what());
+		logGlobal->error("Failed to save game: %s", error.what());
+		notify(playerToNotifyOnFailure.isValidPlayer() ? playerToNotifyOnFailure : playerToNotifyOnSuccess, "core.genrltxt.9");
+		return false;
 	}
+	try
+	{
+		SavegamePath::pruneAutosaves(savePath, autosaveCountLimit);
+	}
+	catch(const std::exception & error)
+	{
+		logGlobal->warn("Save was committed, but removing older autosaves failed: %s", error.what());
+	}
+	notify(playerToNotifyOnSuccess, "core.genrltxt.350");
+	logGlobal->info("Game has been successfully saved!");
+	return true;
 }
 
 void CGameHandler::load(const StartInfo &info)

@@ -80,6 +80,7 @@ public:
 	void updateFilteredFiles(std::function<bool(const std::string &)> filter) override;
 	std::unordered_set<ResourcePath> getFilteredFiles(std::function<bool(const ResourcePath &)> filter) const override;
 	bool createResource(const std::string & filename, bool update = false) override;
+	bool writeResource(const std::string & filename, const std::function<void(const boost::filesystem::path &)> & writer) override;
 	bool removeResource(const ResourcePath & resourceName) override;
 	std::vector<const ISimpleResourceLoader *> getResourcesWithName(const ResourcePath & resourceName) const override;
 	std::string getFullFileURI(const ResourcePath& resourceName) const override;

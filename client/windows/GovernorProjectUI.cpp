@@ -8,6 +8,7 @@
 #include "GUIClasses.h"
 #include "InfoWindows.h"
 #include "../ClientNetPackVisitors.h"
+#include "../Client.h"
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
@@ -42,6 +43,26 @@
 namespace governorProjectUI
 {
 using namespace newHorizonsGovernors;
+std::string appointmentDate(const CGTownInstance & town, uint32_t day)
+{
+	const auto date = town.cb->getCalendar(day);
+	auto text = MetaString::createFromTextID("new-horizons.governors.appointment.date");
+	text.replaceNumber(date.getDayOfWeek());
+	text.replaceNumber(date.getWeek());
+	text.replaceNumber(date.getMonth());
+	return text.toString(&GAME->translator());
+}
+
+std::string interregnumText(const CGTownInstance & town)
+{
+	const auto ready = townAppointmentReadyDay(town);
+	if(ready <= static_cast<uint32_t>(town.cb->getCalendar().getCurrentDay()))
+		return {};
+	auto text = MetaString::createFromTextID("new-horizons.governors.appointment.interregnum");
+	text.replaceRawString(appointmentDate(town, ready));
+	return text.toString(&GAME->translator());
+}
+
 std::string costText(const ResourceSet & cost)
 {
 	std::string text;
@@ -119,7 +140,10 @@ std::string progressText(const CGTownInstance & town, const newHorizonsGovernors
 	if(rate > 0)
 		text += " — estimated " + std::to_string((project.requiredWork - project.completedWork + rate - 1) / rate) + " eligible dawns";
 	if(!newHorizonsEstates::townSteward(town))
-		text += "; paused — appoint a governor.";
+	{
+		const auto interregnum = interregnumText(town);
+		text += interregnum.empty() ? "; paused — appoint a governor." : "; paused. " + interregnum;
+	}
 	else if(!newHorizonsGovernors::canWorkOnProject(town))
 		text += "; paused — governor must return inside this town's jurisdiction.";
 	else if(newHorizonsGovernors::mineGuardProjectPaused(town, project))
@@ -213,4 +237,19 @@ void ApplyClientNetPackVisitor::visitGovernorProjectChanged(GovernorProjectChang
 	for(const auto & window : ENGINE->windows().findWindows<CCastleInterface>())
 		if(window->town->id == pack.town)
 			window->refreshIncome();
+	if(!pack.completed)
+		return;
+	const auto local = cl.playerint.find(pack.owner);
+	if(local == cl.playerint.end())
+		return;
+	const auto * owner = dynamic_cast<CPlayerInterface *>(local->second.get());
+	const auto * town = owner ? owner->cb->getTown(pack.town) : nullptr;
+	if(!town)
+		return;
+	InfoWindow report;
+	report.player = pack.owner;
+	report.text = MetaString::createFromTextID("new-horizons.governors.project.completed");
+	report.text.replaceTextID(town->getNameTextID());
+	report.text.replaceRawString(governorProjectUI::projectName(pack.before));
+	visitInfoWindow(report);
 }

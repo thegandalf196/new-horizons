@@ -55,8 +55,10 @@ TEST_F(StrongholdCombatSpecialtyTest, ActualEnemyCasualtiesMarkTheirKillerForDes
 	EXPECT_DOUBLE_EQ(newHorizonsStrongholdCombat::vendettaMultiplier(*battle(), BattleAttackInfo(ally, killer, 0, false)), 1.1);
 	EXPECT_DOUBLE_EQ(newHorizonsStrongholdCombat::vendettaMultiplier(*battle(), BattleAttackInfo(killer, ally, 0, false)), 1.0);
 }
-TEST_F(StrongholdCombatSpecialtyTest, StrongmanIsOnePreciseCreatureFamilyDamageFactor)
+TEST_F(StrongholdCombatSpecialtyTest, SavedStrongmanIsOnePreciseCreatureFamilyDamageFactor)
 {
+	restored["strongman"]["basePercent"].Integer() = 15;
+	restored["strongman"]["percentOfBasePerLevel"].Integer() = 3;
 	ASSERT_NO_FATAL_FAILURE(specialist("core:terek", 11));
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * behemoth = place(BattleSide::ATTACKER, "core:ancientBehemoth", BattleHex(4, 5), 4, 1000);

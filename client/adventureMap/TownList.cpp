@@ -20,8 +20,17 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/GovernorProjectExpansion.h"
+#include "../../lib/mapObjects/GovernorProjects.h"
 #include "../../lib/mapObjects/TownDevelopment.h"
 #include "../../lib/texts/MetaString.h"
+
+namespace
+{
+bool hasIdleProjectOffice(const CGTownInstance & town)
+{
+	return newHorizonsGovernors::projectsEnabled(*town.cb) && town.cb->getGovernorProject(town.id).empty();
+}
+}
 
 std::shared_ptr<CIntObject> CTownList::createItem(size_t index)
 {
@@ -64,6 +73,12 @@ void CTownList::CTownItem::showAll(Canvas & to)
 	const Point corner = picture->pos.bottomRight() - Point(2, 2);
 	to.drawText(corner + Point(1, 1), FONT_TINY, Colors::BLACK, ETextAlignment::BOTTOMRIGHT, numeral);
 	to.drawText(corner, FONT_TINY, Colors::YELLOW, ETextAlignment::BOTTOMRIGHT, numeral);
+	if(hasIdleProjectOffice(*town))
+	{
+		const Point marker = picture->pos.topLeft() + Point(2, 1);
+		to.drawText(marker + Point(1, 1), FONT_SMALL, Colors::BLACK, ETextAlignment::TOPLEFT, "!");
+		to.drawText(marker, FONT_SMALL, Colors::YELLOW, ETextAlignment::TOPLEFT, "!");
+	}
 }
 
 void CTownList::CTownItem::select(bool on)
@@ -180,7 +195,10 @@ void CTownList::CTownItem::keyPressed(EShortcut key)
 
 std::string CTownList::CTownItem::getHoverText()
 {
-	return town->getObjectName().toString(&GAME->translator());
+	auto name = town->getObjectName().toString(&GAME->translator());
+	if(hasIdleProjectOffice(*town))
+		name += " - " + GAME->translator().translate("new-horizons.governors.project.idle");
+	return name;
 }
 
 CTownList::CTownList(int visibleItemsCount, Rect widgetPosition, Point firstItemOffset, Point itemOffsetDelta, size_t initialItemsCount)

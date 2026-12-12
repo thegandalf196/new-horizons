@@ -32,7 +32,9 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 	{
 		const bool sylvanRedeploy = st->defended() && !st->armorerLastStandDefending;
 		newHorizonsSerpentsEmbrace::releaseBindings(*this, unitId);
-		st->moraleExtraActivation = moraleExtraDamagePercent != 100 && reason == BattleUnitTurnReason::MORALE;
+		// Second Wind can interrupt an earned Morale action before the unit spends it.
+		const bool resumingMorale = reason == BattleUnitTurnReason::TURN_QUEUE && st->moraleExtraActivation && !st->movedThisRound;
+		st->moraleExtraActivation = moraleExtraDamagePercent != 100 && (reason == BattleUnitTurnReason::MORALE || resumingMorale);
 		newHorizonsHeroicSpirit::beginActivation(*st, reason);
 		const auto vanguard = newHorizonsPrismaticVanguard::activationPlan(*this, *st, reason);
 		if(!vanguard.remove.empty()) st->removeBonuses(CSelector(newHorizonsPrismaticVanguard::isEffect));

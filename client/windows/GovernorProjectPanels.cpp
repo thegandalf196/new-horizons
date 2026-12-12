@@ -83,9 +83,9 @@ std::string governorPopupText(const CGTownInstance & town)
 	const auto * hero = newHorizonsEstates::townSteward(town);
 	const auto day = callback->getCalendar().getCurrentDay();
 	std::string text = "Governor: " + (hero ? GAME->translator().translate(hero->getNameTextID()) : "Office vacant");
-	const auto ready = townAppointmentReadyDay(town);
-	if(ready > static_cast<uint32_t>(day))
-		text += "\nInterregnum: appointments reopen on day " + std::to_string(ready) + ".";
+	const auto interregnum = interregnumText(town);
+	if(!interregnum.empty())
+		text += "\n" + interregnum;
 	if(hero && projectTracksEnabled(*town.cb))
 		text += isServing(town)
 			? "\nWithin the jurisdiction. Project work, administrative XP and governor benefits are active."
@@ -102,11 +102,11 @@ std::string governorPopupText(const CGTownInstance & town)
 			const auto heroReady = heroAppointmentReadyDay(*resident);
 			if(heroReady > static_cast<uint32_t>(day))
 				text += "\n" + GAME->translator().translate(resident->getNameTextID())
-					+ " may be appointed from day " + std::to_string(heroReady) + ".";
+					+ " may be appointed from " + appointmentDate(town, heroReady) + ".";
 		}
 	const auto lastService = callback->getGovernorLastServiceDay(town.id);
 	if(lastService > 0)
-		text += "\nLast eligible governor dawn: day " + std::to_string(lastService) + ".";
+		text += "\nLast eligible governor dawn: " + appointmentDate(town, lastService) + ".";
 	text += "\nOrdinary production continues during absence or interregnum.";
 	return text;
 }
@@ -237,11 +237,8 @@ void buildGovernorPanel(const CGTownInstance & town, std::vector<std::shared_ptr
 	widgets.push_back(std::make_shared<TransparentFilledRectangle>(Rect(32, 56, 58, 64),
 		ColorRGBA(24, 18, 14, 255), ColorRGBA(145, 111, 71)));
 	widgets.push_back(std::make_shared<CLabel>(100, 66, FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::YELLOW, "Office vacant"));
-	const auto day = GAME->interface()->cb->getCalendar().getCurrentDay();
-	const auto ready = townAppointmentReadyDay(town);
-	const std::string sub = ready > static_cast<uint32_t>(day)
-		? "Interregnum until day " + std::to_string(ready)
-		: "No governor appointed";
+	const auto interregnum = interregnumText(town);
+	const std::string sub = interregnum.empty() ? "No governor appointed" : interregnum;
 	widgets.push_back(std::make_shared<CLabel>(100, 92, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, sub, 500));
 	const auto townId = town.id;
 	widgets.push_back(std::make_shared<PopupRegion>(panel, [townId]

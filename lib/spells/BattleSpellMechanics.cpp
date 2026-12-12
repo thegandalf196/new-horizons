@@ -1843,7 +1843,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	}
 	const uint8_t divineMandatePairsBeforeSpell = mode == Mode::HERO && casterHero && validHeroSide
 		? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : 0;
-	bool spendsHeroAllowance = !getAutomaticHeroCast().automatic();
 	std::vector<uint32_t> sharedPurposeFirstRecipients;
 	if(mode == Mode::HERO && !getAutomaticHeroCast().automatic() && validHeroSide && battleRound >= 0
 		&& heroCommands::supportedByRules(battleInfo->getHeroCommandRules(), HeroCommand::CHARGE))
@@ -1852,8 +1851,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		if(allowances.currentRound == battleRound)
 		{
 			const auto selection = battle()->battleGetSpellActionAllowance(casterSide, owner->getId());
-			spendsHeroAllowance = selection
-				&& selection->allowance == HeroActionAllowanceState::AllowanceKind::HERO;
 			if(selection && selection->source == HeroActionAllowanceState::GrantSource::DIVINE_MANDATE
 				&& newHorizonsDivineMandate::hasSharedPurposePerk(casterHero))
 			{
@@ -1863,8 +1860,6 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 					sharedPurposeFirstRecipients = grant->divineMandateRecipients;
 			}
 		}
-		else
-			spendsHeroAllowance = false;
 	}
 
 

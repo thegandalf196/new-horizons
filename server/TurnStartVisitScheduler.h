@@ -32,6 +32,7 @@ public:
 	void processNext(PlayerColor player);
 	void onQueryStackChanged(PlayerColor player) override;
 	void clear(PlayerColor player);
+	bool hasPending() const;
 
 private:
 	CGameHandler & gameHandler;

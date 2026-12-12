@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "StewardReminder.h"
+#include "GovernorReminderPaths.h"
 #include "../CPlayerInterface.h"
 #include "../GameInstance.h"
 #include "../../lib/CConfigHandler.h"
@@ -68,8 +69,22 @@ std::optional<std::string> projectGovernorReminder(const std::vector<const CGTow
 	const CGTownInstance * away = nullptr;
 	for(const auto * town : towns)
 	{
-		if(!newHorizonsEstates::townSteward(*town) || newHorizonsGovernors::isServing(*town))
+		const auto * governor = newHorizonsEstates::townSteward(*town);
+		if(!governor || newHorizonsGovernors::isServing(*town))
 			continue;
+		if(newHorizonsGovernors::projectTracksEnabled(*town->cb))
+		{
+			if(governor->movementPointsRemaining() <= 0)
+				continue;
+			const auto paths = GAME->interface()->getPathsInfo(governor);
+			const auto reachable = [&paths](const int3 & tile)
+			{
+				return canEnterToday(*paths, tile);
+			};
+			if(!reachable(town->visitablePos())
+				&& !std::ranges::any_of(GAME->interface()->cb->getGovernorJurisdictionTiles(town->id), reachable))
+				continue;
+		}
 		away = town;
 		if(!town->cb->getGovernorProject(town->id).empty() && !newHorizonsGovernors::canWorkOnProject(*town))
 			break;

@@ -156,7 +156,7 @@
 		"fireballPower": {"powerPermille": 150, "powerPermillePerLevel": 15, "maximumPowerPermille": 450},
 		"battleHungry": {"charges": 1, "levelsPerAdditionalCharge": 10, "maximumCharges": 3},
 		"vendetta": {"basePercent": 10, "percentPerLevel": 1, "maximumPercent": 30},
-		"strongman": {"basePercent": 15, "percentOfBasePerLevel": 3},
+		"strongman": {"primaryPointsPerBonus": 3},
 		"spiritTeacher": {"baseMentorPermille": 250, "mentorPermillePerLevel": 25, "maximumMentorPermille": 750},
 		"victorsMomentum": {"damagePercent": 5, "damagePermillePerLevel": 5, "maximumDamagePercent": 15},
 		"spoilsOfRage": {"maximumGems": 2, "levelsPerAdditionalGem": 5},

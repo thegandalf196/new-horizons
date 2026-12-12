@@ -1,0 +1,6 @@
+add_library(HorizonsBattleAI OBJECT HorizonsBattleAI.cpp HeroActions.cpp SupportMachines.cpp Deployment.cpp HorizonsBattleAI.h HeroActions.h SupportMachines.h StdInc.h)
+target_compile_definitions(HorizonsBattleAI PRIVATE VCMI_DLL=1)
+target_link_libraries(HorizonsBattleAI PRIVATE vcmiMain)
+target_include_directories(HorizonsBattleAI PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+vcmi_set_output_dir(HorizonsBattleAI "AI")
+enable_pch(HorizonsBattleAI)

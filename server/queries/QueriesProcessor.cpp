@@ -12,6 +12,80 @@
 
 #include "CQuery.h"
 
+QueriesProcessor::QueryMutation::QueryMutation(QueriesProcessor & owner)
+	: owner(&owner), initialSerial(owner.mutationSerial)
+{
+	++owner.mutationDepth;
+}
+
+QueriesProcessor::QueryMutation::~QueryMutation()
+{
+	// Completion may publish packets. Never publish or throw while unwinding.
+	if(owner)
+		--owner->mutationDepth;
+}
+
+void QueriesProcessor::QueryMutation::complete()
+{
+	auto * processor = owner;
+	owner = nullptr;
+	--processor->mutationDepth;
+	if(initialSerial != processor->mutationSerial)
+		processor->completeMovementNotifications();
+}
+
+void QueriesProcessor::deferMovementEnd(PlayerColor player, std::function<void()> notification)
+{
+	assert(player.isValidPlayer());
+	pendingMovementEnds.at(player.getNum()) = std::move(notification);
+}
+
+void QueriesProcessor::cancelMovementEnd(PlayerColor player)
+{
+	assert(player.isValidPlayer());
+	pendingMovementEnds.at(player.getNum()) = {};
+}
+
+void QueriesProcessor::completeMovementNotifications(const std::function<void()> & continuation)
+{
+	QueryMutation mutation(*this);
+	continuation();
+	mutation.complete();
+	// A silent discard need not have changed the lifecycle serial.
+	completeMovementNotifications();
+}
+
+void QueriesProcessor::completeMovementNotifications()
+{
+	if(mutationDepth || dispatchingMovementEnds)
+		return;
+	dispatchingMovementEnds = true;
+	try
+	{
+		for(bool dispatched = true; dispatched;)
+		{
+			dispatched = false;
+			for(size_t player = 0; player < pendingMovementEnds.size(); ++player)
+			{
+				if(!pendingMovementEnds[player] || !queries[player].empty())
+					continue;
+				// Remove before invocation. Re-scan after callbacks because nested
+				// completion may enqueue this player or an earlier one again.
+				auto notification = std::move(pendingMovementEnds[player]);
+				pendingMovementEnds[player] = {};
+				notification();
+				dispatched = true;
+			}
+		}
+	}
+	catch(...)
+	{
+		dispatchingMovementEnds = false;
+		throw;
+	}
+	dispatchingMovementEnds = false;
+}
+
 void QueriesProcessor::popQuery(PlayerColor player, QueryPtr query)
 {
 	LOG_TRACE_PARAMS(logGlobal, "player='%s', query='%s'", player % query);
@@ -26,6 +100,7 @@ void QueriesProcessor::popQuery(PlayerColor player, QueryPtr query)
 
 	auto & stack = queries.at(idx);
 	stack.pop_back();
+	++mutationSerial;
 	auto nextQuery = topQuery(player);
 
 	query->onRemoval(player);
@@ -43,7 +118,10 @@ void QueriesProcessor::popQuery(const CQuery &query)
 	LOG_TRACE_PARAMS(logGlobal, "query='%s'", query);
 
 	assert(query.players.size());
-	for(auto player : query.players)
+	QueryMutation mutation(*this);
+	const auto players = query.players;
+	const auto description = logGlobal->isTraceEnabled() ? query.toString() : std::string();
+	for(auto player : players)
 	{
 		auto top = topQuery(player);
 		if(top.get() == &query)
@@ -54,7 +132,7 @@ void QueriesProcessor::popQuery(const CQuery &query)
 			{
 				const auto idx = static_cast<size_t>(player.getNum());
 
-				logGlobal->trace("Cannot remove query %s", query.toString());
+				logGlobal->trace("Cannot remove query %s", description);
 				logGlobal->trace("Queries found:");
 				for(const auto & q : queries.at(idx))
 				{
@@ -63,12 +141,15 @@ void QueriesProcessor::popQuery(const CQuery &query)
 			}
 		}
 	}
+	mutation.complete();
 }
 
 void QueriesProcessor::popQuery(QueryPtr query)
 {
+	QueryMutation mutation(*this);
 	for(auto player : query->players)
 		popQuery(player, query);
+	mutation.complete();
 }
 
 void QueriesProcessor::discardQuery(const QueryPtr & query)
@@ -80,8 +161,10 @@ void QueriesProcessor::discardQuery(const QueryPtr & query)
 
 void QueriesProcessor::addQuery(QueryPtr query)
 {
+	QueryMutation mutation(*this);
 	for(auto player : query->players)
 		addQuery(player, query);
+	mutation.complete();
 }
 
 void QueriesProcessor::addQuery(PlayerColor player, QueryPtr query)
@@ -96,6 +179,7 @@ void QueriesProcessor::addQuery(PlayerColor player, QueryPtr query)
 		return;
 	query->onAdding(player);
 	queries.at(idx).push_back(query);
+	++mutationSerial;
 	query->onAdded(player);
 
 	if(queriesStackListener)
@@ -125,9 +209,12 @@ void QueriesProcessor::popIfTop(QueryPtr query)
 
 void QueriesProcessor::popIfTop(const CQuery & query)
 {
-	for(PlayerColor color : query.players)
+	QueryMutation mutation(*this);
+	const auto players = query.players;
+	for(PlayerColor color : players)
 		if(topQuery(color).get() == &query)
 			popQuery(color, topQuery(color));
+	mutation.complete();
 }
 
 QueriesProcessor::AllQueriesViewConst QueriesProcessor::allQueries() const

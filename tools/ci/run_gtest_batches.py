@@ -78,41 +78,54 @@ def remaining(suites, pattern_suites, results):
     return patterns
 
 
+def as_text(stream):
+    # TimeoutExpired can carry bytes even when subprocess.run used text=True.
+    if isinstance(stream, bytes):
+        return stream.decode(errors='replace')
+    return stream or ''
+
+
 def run(args):
     suites = list_tests(args.binary, args.cwd)
     results, queue = {}, [suite + '.*' for suite in suites]
+    errors = []
     with open(args.log, 'w', encoding='utf-8', errors='replace') as log:
         while queue:
             group = next(batches(queue))
             queue = queue[len(group):]
-            command = [args.binary, '--gtest_filter=' + ':'.join(group)]
+            command = [args.binary, '--gtest_filter=' + ':'.join(group), '--gtest_color=no']
             try:
                 process = subprocess.run(command, cwd=args.cwd, capture_output=True, text=True,
                                          errors='replace', timeout=args.timeout)
                 output, code = process.stdout + process.stderr, process.returncode
             except subprocess.TimeoutExpired as error:
-                output = (error.stdout or '') + (error.stderr or '')
-                output = output.decode(errors='replace') if isinstance(output, bytes) else output
+                output = as_text(error.stdout) + as_text(error.stderr)
                 code = None
             log.write(output)
-            crashed = parse(output, results)
-            if code in (0, 1) and crashed is None:
-                continue
+            current = {}
+            crashed = parse(output, current)
+            results.update(current)
             if crashed is None:
-                print(f'Batch ended with exit code {code} outside a case:\n' + '\n'.join(output.splitlines()[-10:]))
-                break
+                if code != 0 and not (code == 1 and 'FAILED' in current.values()):
+                    reason = 'timeout' if code is None else f'exit code {code}'
+                    message = f'Batch ended outside a case ({reason})'
+                    errors.append(message)
+                    print(message + ':\n' + '\n'.join(output.splitlines()[-10:]))
+                continue
             results[crashed] = 'CRASHED' if code is not None else 'TIMEOUT'
             print(f'`{crashed}` ended the process (exit code {code}):\n```\n'
                   + '\n'.join(output.splitlines()[-10:]) + '\n```')
             group_suites = sorted({pattern.split('.', 1)[0] for pattern in group})
             queue = remaining(suites, group_suites, results) + queue
-    return suites, results
+    return suites, results, errors
 
 
-def summarize(suites, results, title):
+def summarize(suites, results, title, errors=()):
     expected = [f'{suite}.{case}' for suite, cases in suites.items() for case in cases]
     counts = {'OK': 0, 'FAILED': 0, 'SKIPPED': 0, 'CRASHED': 0, 'TIMEOUT': 0, 'MISSING': 0}
-    problems = []
+    problems = ['- ' + error for error in errors]
+    if not expected:
+        problems.append('- No eligible GoogleTest cases were discovered')
     for name in expected:
         status = results.get(name, 'MISSING')
         counts[status] += 1
@@ -134,8 +147,8 @@ def main(argv=None):
     parser.add_argument('--title', default='GoogleTest results')
     args = parser.parse_args(argv)
     args.binary = str(Path(args.binary).resolve())
-    suites, results = run(args)
-    summary, passed = summarize(suites, results, args.title)
+    suites, results, errors = run(args)
+    summary, passed = summarize(suites, results, args.title, errors)
     print(summary)
     return 0 if passed else 1
 

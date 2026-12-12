@@ -60,12 +60,57 @@ class RunGtestBatchesTest(unittest.TestCase):
     def tearDown(self):
         self.directory.cleanup()
 
-    def run_main(self):
+    def run_main(self, seconds=30):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             code = runner.main([str(self.binary), '--cwd', str(self.root),
-                                '--log', str(self.root / 'log.txt'), '--title', 'Fake'])
+                                '--log', str(self.root / 'log.txt'), '--title', 'Fake', '--timeout', str(seconds)])
         return code, output.getvalue()
+
+    def install_child(self, source):
+        self.binary.write_text("#!" + sys.executable + "\nimport sys, time\n" + source)
+
+    def test_nonzero_exit_after_the_final_success_is_a_batch_error(self):
+        for code in (0, 1, 23):
+            with self.subTest(code=code):
+                self.install_child("""
+if "--gtest_list_tests" in sys.argv:
+    print("Suite.")
+    print("  Pass")
+    sys.exit(0)
+print("[ RUN      ] Suite.Pass")
+print("[       OK ] Suite.Pass (0 ms)")
+sys.exit(""" + str(code) + ")")
+                status, summary = self.run_main()
+                self.assertEqual(status, int(code != 0))
+                self.assertIn("ok: 1", summary)
+                if code:
+                    self.assertIn(f"outside a case (exit code {code})", summary)
+
+    def test_empty_eligible_listing_is_an_error(self):
+        self.install_child('print("Suite.")\nprint("  DISABLED_Off")')
+        status, summary = self.run_main()
+        self.assertEqual(status, 1)
+        self.assertIn("No eligible", summary)
+
+    def test_stdout_only_timeout_still_runs_the_following_suite(self):
+        self.install_child("""
+if "--gtest_list_tests" in sys.argv:
+    for line in ["First.", "  Slow", "Next.", "  Fast"]:
+        print(line)
+    sys.exit(0)
+if "First." in sys.argv[1]:
+    print("[ RUN      ] First.Slow", flush=True)
+    time.sleep(30)
+print("[ RUN      ] Next.Fast")
+print("[       OK ] Next.Fast (1 ms)")
+""")
+        status, summary = self.run_main(1)
+        self.assertEqual(status, 1)
+        self.assertIn("TIMEOUT: ", summary)
+        self.assertIn("First.Slow", summary)
+        self.assertIn("ok: 1", summary)
+        self.assertIn("missing: 0", summary)
 
     def test_aborting_case_is_reported_and_the_rest_of_its_suite_still_runs(self):
         code, summary = self.run_main()

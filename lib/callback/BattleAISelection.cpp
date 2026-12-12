@@ -18,8 +18,8 @@ std::string factoryName(bool automatic, std::string_view ordinary,
 		return std::string(ordinary);
 	if(!quick)
 		return "BattleAIQuick";
-	if(*quick != "BattleAIQuick" && *quick != "BattleAI")
-		throw std::invalid_argument("Automatic combat AI must be BattleAIQuick or BattleAI");
+	if(*quick != "BattleAIQuick" && *quick != "BattleAI" && *quick != "HorizonsBattleAI")
+		throw std::invalid_argument("Automatic combat AI must be BattleAIQuick, BattleAI or HorizonsBattleAI");
 	return std::string(*quick);
 }
 }

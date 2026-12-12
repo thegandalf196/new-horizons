@@ -93,7 +93,8 @@ constexpr std::array<ExpectedSpecialtyArt, 164> expectedSpecialtyArt = {{
 	{"core:charna", "CharnaChillingPresence", ""},
 	{"core:tamika", "TamikaDreadCavalry", ""},
 	{"core:isra", "IsraGraveReaper", ""},
-	{"core:clavius", "ClaviusGoldIncome", "Grave Profiteer reuses his Gold icon; released Lord of the Crypts captures borrow GalthranSkeletonLine"},
+	// Released Lord of the Crypts captures borrow GalthranSkeletonLine. Grave Profiteer uses Clavius's Gold icon.
+	{"core:clavius", "ClaviusGoldIncome", ""},
 	{"core:galthran", "GalthranBoneFormation", ""},
 	{"core:septienna", "", "no icon was made for Residual Life; SeptiennaPlague belonged to the retired specialty"},
 	{"core:aislinn", "", "no icon was made for Earthbound Drain; AislinnMeteorShower belonged to the retired specialty"},
@@ -130,7 +131,7 @@ constexpr std::array<ExpectedSpecialtyArt, 164> expectedSpecialtyArt = {{
 	{"core:gird", "GirdPrimalFormula", ""},
 	{"core:vey", "VeyOgreWarcaller", ""},
 	{"core:dessa", "", "no icon was made for Vendetta; DessaLogisticsCore belonged to the retired specialty"},
-	{"core:terek", "", "no icon was made for Strongman; TerekHaste belonged to the retired specialty"},
+	{"core:terek", "TerekMensSanaInCorporeSano", ""},
 	{"core:zubin", "", "Fireball keeps the native spell icon; ZubinFocusMagic belonged to his retired Focus Magic specialty"},
 	{"core:gundula", "", "no icon was made for Victor's Momentum; GundulaOffenseCore belonged to the retired specialty"},
 	{"core:oris", "OrisSpiritTeacher", ""},

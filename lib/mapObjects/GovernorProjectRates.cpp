@@ -13,7 +13,6 @@
 #include "TownSpecialization.h"
 #include "../IGameSettings.h"
 #include "../callback/IGameInfoCallback.h"
-#include "../bonuses/PrimarySkillPolicy.h"
 #include "../json/JsonNode.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../entities/hero/LeadershipModeContent.h"
@@ -32,13 +31,8 @@ bool remainsAdministrativeAtDawn(const Bonus * bonus)
 
 int administrativePrimary(const CGHeroInstance & hero, PrimarySkill skill)
 {
-	const auto selector = Selector::typeSubtype(BonusType::PRIMARY_SKILL, BonusSubtypeID(skill))
-		.And(CSelector(remainsAdministrativeAtDawn));
-	const BonusList bonuses(*hero.getAllBonuses(selector));
-	const int projected = primarySkillPolicy::projectedValue(skill, bonuses,
-		hero.usesPrimaryGrowth() ? &hero.getPrimaryGrowthRules() : nullptr);
-	const int sage = skill == PrimarySkill::KNOWLEDGE && hero.hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.sage") ? 50 : 0;
-	return static_cast<int>(std::min<int64_t>(std::numeric_limits<int>::max(), static_cast<int64_t>(projected) + sage));
+	const auto selector = Selector::type()(BonusType::PRIMARY_SKILL).And(CSelector(remainsAdministrativeAtDawn));
+	return hero.getProjectedPrimSkillLevel(skill, *hero.getAllBonuses(selector));
 }
 
 int64_t administrativeRating(const CGHeroInstance & hero, BonusType type, int64_t current)

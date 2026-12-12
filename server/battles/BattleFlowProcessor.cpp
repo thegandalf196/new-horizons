@@ -2039,6 +2039,9 @@ void BattleFlowProcessor::onActionMade(const CBattleInfoCallback & battle, const
 		if(ba.actionType != EActionType::WAIT)
 		{
 			applyPlagueEndOfActivation(gameHandler, battle, actedStack);
+			// A Morale bonus starts a different activation. Resolve its predecessor's burn first.
+			if(actedStack->alive())
+				newHorizonsCartEffects::completeIgnitionActivation(*gameHandler, battle, *actedStack, false);
 			if(owner->checkBattleStateChanges(battle))
 				return;
 			if(!actedStack->alive())

@@ -2546,7 +2546,7 @@
 			"iconScenarioBonus" : "NH_plague_32.png"
 		},
 		"animation" : {
-			"hit" : ["C18SPW0"]
+			"hit" : ["SP05_"]
 		},
 		"sounds" : {
 			"cast" : "MAGICBLT"

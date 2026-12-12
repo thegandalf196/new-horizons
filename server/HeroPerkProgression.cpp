@@ -158,6 +158,17 @@ void CGameHandler::detachHeroProgression(const CGHeroInstance * hero, bool remov
 	}
 }
 
+void CGameHandler::completeHeroOwnerMutation(PlayerColor previousOwner, PlayerColor currentOwner)
+{
+	// Silent query detach must never resume movement before removal/transfer and
+	// pending-progression acknowledgement are complete.
+	queries->completeMovementNotifications([&]
+	{
+		if(previousOwner.isValidPlayer()) resumeMasteryQueries(previousOwner);
+		if(currentOwner.isValidPlayer() && currentOwner != previousOwner) resumeMasteryQueries(currentOwner);
+	});
+}
+
 void CGameHandler::resumeTransferredHeroProgression(const CGHeroInstance * hero, PlayerColor previousOwner)
 {
 	if(!hero || !newHorizonsHeroes::usesPersistentHeroProgression(hero->getPerkState().getRules())) return;
@@ -184,6 +195,5 @@ void CGameHandler::resumeTransferredHeroProgression(const CGHeroInstance * hero,
 		}
 	}
 	if(!hero->getOwner().isValidPlayer() && !hadSavedOffer) heroLevelUpChoiceDone(hero);
-	if(previousOwner.isValidPlayer()) resumeMasteryQueries(previousOwner);
-	if(hero->getOwner().isValidPlayer()) resumeMasteryQueries(hero->getOwner());
+	completeHeroOwnerMutation(previousOwner, hero->getOwner());
 }

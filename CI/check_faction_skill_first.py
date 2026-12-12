@@ -56,7 +56,11 @@ def class_issues(rules, classes):
     for name, definition in sorted(classes.items()):
         weights = rules['skillOfferWeights'].get('core:' + name)
         own = faction_skills.get('core:' + definition['faction'])
-        if weights is None or own is None:
+        if own is None:
+            issues.append(f"core:{name}: missing Faction Skill for core:{definition['faction']}")
+            continue
+        if weights is None:
+            issues.append(f'core:{name}: missing skill offer weights')
             continue
         if weights.get(own) != FACTION_WEIGHT:
             issues.append(f'core:{name}: its Faction Skill {own} does not have offer weight {FACTION_WEIGHT}')
@@ -72,6 +76,9 @@ def profile_issues(rules, factions):
             issues.append(f'{hero}: no hero class with a faction')
             continue
         own = starting['factionSkills'].get(faction)
+        if own is None:
+            issues.append(f'{hero}: missing Faction Skill for {faction}')
+            continue
         skills = [row['skill'] for row in profile['skills']]
         if own in skills and skills[0] != own:
             issues.append(f'{hero}: lists {skills}; its Faction Skill {own} must be first')

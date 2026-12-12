@@ -19,6 +19,7 @@
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/serializer/GameConnectionID.h"
 #include "queries/HeroLevelUpOffer.h"
+#include "TurnStartVisitScheduler.h"
 #include "../lib/serializer/PlayerConnectionID.h"
 
 struct SideInBattle;
@@ -54,7 +55,6 @@ class QueriesProcessor;
 class CObjectVisitQuery;
 class NewTurnProcessor;
 class IGameServer;
-class TurnStartVisitScheduler;
 
 namespace newHorizonsHeroes
 {
@@ -229,6 +229,7 @@ public:
 	void rememberHeroProgressionOffer(const HeroLevelUp & offer);
 	void validatePendingHeroProgression() const;
 	void detachHeroProgression(const CGHeroInstance * hero, bool removed);
+	void completeHeroOwnerMutation(PlayerColor previousOwner, PlayerColor currentOwner = PlayerColor::NEUTRAL);
 	void resumeTransferredHeroProgression(const CGHeroInstance * hero, PlayerColor previousOwner);
 	bool heroMasteryReply(QueryID qid, ObjectInstanceID hero, uint64_t sequence, int32_t choice, PlayerColor player);
 	/// Set continueProgression=false when the caller must acknowledge a query only after the choice pack.
@@ -298,7 +299,8 @@ public:
 	bool bulkMergeStacks(SlotID slotSrc, ObjectInstanceID srcOwner);
 	bool bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID srcOwner);
 	bool responseStatistic(PlayerColor player);
-	void save(const std::string &fname, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit = 0);
+	bool save(const std::string &fname, PlayerColor playerToNotifyOnSuccess, int autosaveCountLimit = 0,
+		PlayerColor playerToNotifyOnFailure = PlayerColor::CANNOT_DETERMINE);
 	void load(const StartInfo &info);
 
 	void onPlayerTurnStarted(PlayerColor which);
@@ -333,6 +335,8 @@ public:
 			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY) && !pendingHeroLevelUps.empty())
 				throw std::runtime_error("Cannot write pending unified progression to an older format");
 		}
+		if(h.saving && turnStartVisitScheduler->hasPending())
+			throw std::runtime_error("Cannot discard pending town visits in an older save");
 		h & QID;
 		h & pendingProdigyLevels;
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY))

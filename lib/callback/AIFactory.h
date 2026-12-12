@@ -19,4 +19,5 @@ namespace AIFactory
 
 	/// Returns true if the given name maps to a known statically-linked adventure AI.
 	DLL_LINKAGE bool isAvailableAdventureAI(const std::string & name);
+	DLL_LINKAGE bool isAvailableBattleAI(const std::string & name);
 }

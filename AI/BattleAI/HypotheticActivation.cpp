@@ -228,7 +228,8 @@ void HypotheticBattle::applyProjectedActivationStartEffects(uint32_t unitId,
 	// the accepted activation reason, so retain its earned receipt with the marker.
 	if(reason == BattleUnitTurnReason::MORALE)
 		unit->hadMorale = true;
-	unit->moraleExtraActivation = getMoraleExtraDamagePercent() != 100 && reason == BattleUnitTurnReason::MORALE;
+	const bool resumingMorale = reason == BattleUnitTurnReason::TURN_QUEUE && unit->moraleExtraActivation && !unit->movedThisRound;
+	unit->moraleExtraActivation = getMoraleExtraDamagePercent() != 100 && (reason == BattleUnitTurnReason::MORALE || resumingMorale);
 	const bool redeploy = unit->defended() && !unit->armorerLastStandDefending;
 	const bool waited = unit->waited();
 	prismaticVanguardAI::begin(*this, *unit, reason);

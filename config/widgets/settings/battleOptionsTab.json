@@ -150,6 +150,22 @@
 							"text": "vcmi.battleOptions.quickCombatAI.full.hover"
 						}
 					]
+				},
+				{
+					"index": 2,
+					"type": "toggleButton",
+					"image": "settingsWindow/button46",
+					"help": "vcmi.battleOptions.quickCombatAI",
+					"position": { "x": 98, "y": 0 },
+					"items": [
+						{
+							"type": "label",
+							"font": "small",
+							"alignment": "center",
+							"color": "yellow",
+							"text": "vcmi.battleOptions.quickCombatAI.horizons.hover"
+						}
+					]
 				}
 			],
 			"callback": "quickCombatAIChanged"

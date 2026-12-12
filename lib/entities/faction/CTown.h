@@ -43,7 +43,7 @@ struct DLL_LINKAGE CStructure
 class DLL_LINKAGE CTown : boost::noncopyable
 {
 	friend class CTownHandler;
-	size_t namesCount = 0;
+	std::vector<std::string> authoredRandomNames;
 
 public:
 	CTown();
@@ -56,6 +56,7 @@ public:
 
 	std::string getRandomNameTextID(size_t index) const;
 	size_t getRandomNamesCount() const;
+	const std::string & getAuthoredRandomName(size_t index) const { return authoredRandomNames.at(index); }
 
 	CFaction * faction;
 

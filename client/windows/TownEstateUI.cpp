@@ -22,6 +22,7 @@
 #include "../widgets/Images.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/callback/Calendar.h"
 #include "../../lib/entities/ResourceTypeHandler.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTownHandler.h"
@@ -104,6 +105,12 @@ public:
 			: governorRules ? "The governor's office is vacant." : "This town has no steward.";
 		if(governor && governorRules)
 			help += "\n" + townDevelopmentUI::governorExperienceText(*town, *governor);
+		else if(governorRules)
+		{
+			const auto interregnum = governorProjectUI::interregnumText(*town);
+			if(!interregnum.empty())
+				help += "\n" + interregnum;
+		}
 		help += "\n\nClick this town portrait or press S to manage administration.";
 		CRClickPopup::createAndPush(CInfoWindow::genText("Town " + office, help));
 	}
@@ -179,8 +186,36 @@ void showStewards(ObjectInstanceID townID)
 	}
 	if(candidates.empty())
 	{
-		GAME->interface()->showInfoDialog(governorRules ? "Bring an owned hero into this town to appoint a governor."
-			: coreStewardship() ? "You have no hero to appoint as steward."
+		if(governorRules)
+		{
+			const auto interregnum = governorProjectUI::interregnumText(*town);
+			if(!interregnum.empty())
+			{
+				GAME->interface()->showInfoDialog(interregnum);
+				return;
+			}
+			const auto day = static_cast<uint32_t>(callback->getCalendar().getCurrentDay());
+			std::string unavailable;
+			for(const auto * hero : {town->getVisitingHero(), town->getGarrisonHero()})
+				if(hero && hero->getOwner() == town->getOwner() && newHorizonsEstates::eligibleSteward(hero)
+					&& !newHorizonsEstates::stewardedTown(*hero))
+				{
+					const auto ready = newHorizonsGovernors::heroAppointmentReadyDay(*hero);
+					if(ready > day)
+					{
+						auto text = MetaString::createFromTextID("new-horizons.governors.appointment.heroReady");
+						text.replaceTextID(hero->getNameTextID());
+						text.replaceRawString(governorProjectUI::appointmentDate(*town, ready));
+						if(!unavailable.empty())
+							unavailable += "\n";
+						unavailable += text.toString(&GAME->translator());
+					}
+				}
+			GAME->interface()->showInfoDialog(unavailable.empty()
+				? GAME->translator().translate("new-horizons.governors.appointment.bringHero") : unavailable);
+			return;
+		}
+		GAME->interface()->showInfoDialog(coreStewardship() ? "You have no hero to appoint as steward."
 			: "No active hero has Stewardship. Learn Stewardship to appoint a town steward.");
 		return;
 	}

@@ -623,11 +623,11 @@ void CTownHandler::loadTown(CTown * town, const JsonNode & source)
 
 	town->mageLevel = static_cast<ui32>(source["mageGuild"].Float());
 
-	town->namesCount = 0;
+	town->authoredRandomNames.clear();
 	for(const auto & name : source["names"].Vector())
 	{
-		LIBRARY->generaltexth->registerString(town->faction->modScope, town->getRandomNameTextID(town->namesCount), name);
-		town->namesCount += 1;
+		LIBRARY->generaltexth->registerString(town->faction->modScope, town->getRandomNameTextID(town->getRandomNamesCount()), name);
+		town->authoredRandomNames.push_back(name.String());
 	}
 
 	if (!source["moatAbility"].isNull()) // VCMI 1.2 compatibility code

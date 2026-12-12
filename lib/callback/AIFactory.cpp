@@ -25,11 +25,19 @@
 #  include "../../AI/MMAI/MMAI.h"
 #endif
 #include "../../AI/EmptyAI/CEmptyAI.h"
+#include "../../AI/HorizonsAI/HorizonsAI.h"
+#include "../../AI/HorizonsBattleAI/HorizonsBattleAI.h"
 
 std::shared_ptr<CGlobalAI> AIFactory::createAdventureAI(const std::string & name)
 {
 	logGlobal->info("Creating adventure AI %s", name);
 
+	if(name == "HorizonsAI")
+	{
+		auto controller = std::make_shared<HorizonsAI>();
+		controller->dllName = name;
+		return controller;
+	}
 	if(name == "Nullkiller2")
 	{
 #ifdef ENABLE_NULLKILLER2_AI
@@ -37,7 +45,8 @@ std::shared_ptr<CGlobalAI> AIFactory::createAdventureAI(const std::string & name
 		ret->dllName = name;
 		return ret;
 #else
-		throw std::runtime_error("Nullkiller2 is not available in this build!");
+		logGlobal->warn("Saved controller %s is unavailable. Selecting HorizonsAI.", name);
+		return createAdventureAI("HorizonsAI");
 #endif
 	}
 
@@ -49,27 +58,38 @@ std::shared_ptr<CGlobalAI> AIFactory::createAdventureAI(const std::string & name
 std::shared_ptr<CBattleGameInterface> AIFactory::createBattleAI(const std::string & name)
 {
 	logGlobal->info("Creating battle AI %s", name);
+	if(name == "HorizonsBattleAI")
+		return std::make_shared<HorizonsBattleAI>();
 
 #ifdef ENABLE_BATTLE_AI
 	if(const auto profile = battleSearch::profileForAIName(name))
 		return std::make_shared<CBattleAI>(nullptr, nullptr, *profile);
 #else
-	if(name == "BattleAI" || name == "BattleAIBeamOne" || name == "BattleAIQuick")
-		throw std::runtime_error("BattleAI is not available in this build!");
+	if(name == "BattleAI" || name == "BattleAIBeamOne" || name == "BattleAIQuick" || name == "BattleAIUnlimitedReference")
+	{
+		logGlobal->warn("Saved controller %s is unavailable. Selecting HorizonsBattleAI.", name);
+		return createBattleAI("HorizonsBattleAI");
+	}
 #endif
 
 	if(name == "StupidAI")
 #ifdef ENABLE_STUPID_AI
 		return std::make_shared<CStupidAI>();
 #else
-		throw std::runtime_error("StupidAI is not available in this build!");
+	{
+		logGlobal->warn("Saved controller %s is unavailable. Selecting HorizonsBattleAI.", name);
+		return createBattleAI("HorizonsBattleAI");
+	}
 #endif
 
 	if(name == "MMAI")
 #ifdef ENABLE_MMAI
 		return std::make_shared<MMAI::BAI::Router>();
 #else
-		throw std::runtime_error("MMAI is not available in this build!");
+	{
+		logGlobal->warn("Saved controller %s is unavailable. Selecting HorizonsBattleAI.", name);
+		return createBattleAI("HorizonsBattleAI");
+	}
 #endif
 
 	return std::make_shared<CEmptyAI>();
@@ -77,10 +97,29 @@ std::shared_ptr<CBattleGameInterface> AIFactory::createBattleAI(const std::strin
 
 bool AIFactory::isAvailableAdventureAI(const std::string & name)
 {
-	if(name == "EmptyAI")
+	if(name == "EmptyAI" || name == "HorizonsAI")
 		return true;
 #ifdef ENABLE_NULLKILLER2_AI
 	if(name == "Nullkiller2")
+		return true;
+#endif
+	return false;
+}
+
+bool AIFactory::isAvailableBattleAI(const std::string & name)
+{
+	if(name == "HorizonsBattleAI" || name == "EmptyAI")
+		return true;
+#ifdef ENABLE_BATTLE_AI
+	if(battleSearch::profileForAIName(name))
+		return true;
+#endif
+#ifdef ENABLE_STUPID_AI
+	if(name == "StupidAI")
+		return true;
+#endif
+#ifdef ENABLE_MMAI
+	if(name == "MMAI")
 		return true;
 #endif
 	return false;

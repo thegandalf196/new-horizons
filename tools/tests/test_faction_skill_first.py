@@ -55,6 +55,17 @@ class FactionSkillFirstTest(unittest.TestCase):
         rules["skillOfferWeights"]["core:deathknight"]["nh:necromancy"] = 9
         self.assertEqual(len(class_issues(rules, CLASSES)), 1)
 
+    def test_missing_faction_mapping_fails_for_the_class_and_its_heroes(self):
+        rules = self.rules()
+        del rules["startingSkills"]["factionSkills"]["core:necropolis"]
+        self.assertEqual(len(class_issues(rules, CLASSES)), 1)
+        self.assertEqual(len(profile_issues(rules, FACTIONS)), 2)
+
+    def test_class_without_weights_is_rejected(self):
+        rules = self.rules()
+        del rules["skillOfferWeights"]["core:deathknight"]
+        self.assertEqual(len(class_issues(rules, CLASSES)), 1)
+
     def test_repository_data_and_module_copy_pass(self):
         self.assertEqual(check(Path(__file__).resolve().parents[2]), [])
 

@@ -83,6 +83,15 @@ struct Journey
 	int32_t governorSupportWeek = -1;
 	bool governorGateRelay = false;
 
+	/// Redirecting retains the dispatch sponsorship. A gate relay belongs to its original destination.
+	void setDestination(ObjectInstanceID target, PlayerColor targetOwner)
+	{
+		if(target != destination)
+			governorGateRelay = false;
+		destination = target;
+		destinationOwner = targetOwner;
+	}
+
 	bool hasGovernorSupport() const { return governorSponsor != ObjectInstanceID::NONE; }
 	bool requiresGovernorFormat() const { return hasGovernorSupport() || governorSupportWeek != -1 || governorGateRelay; }
 

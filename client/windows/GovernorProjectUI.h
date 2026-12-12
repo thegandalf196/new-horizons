@@ -17,6 +17,8 @@ namespace newHorizonsGovernors { struct ProjectQuote; }
 
 namespace governorProjectUI
 {
+std::string appointmentDate(const CGTownInstance & town, uint32_t day);
+std::string interregnumText(const CGTownInstance & town);
 std::string romanStep(int level);
 std::string workText(int64_t work);
 std::string rateText(const CGTownInstance & town, newHorizonsGovernors::ProjectType type, SpellID spell);

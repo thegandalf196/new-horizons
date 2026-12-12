@@ -34,8 +34,8 @@ void addWeeklyTownIncome(CGameHandler & gameHandler, const PlayerState & state, 
 	}
 
 	if(const auto specialty = newHorizonsTowns::specialization(town);
-		specialty && specialty->weeklyResource > 0 && specialty->resource.hasValue())
-		income[specialty->resource] += specialty->weeklyResource;
+		specialty && specialty->activeWeeklyResource() > 0 && specialty->resource.hasValue())
+		income[specialty->resource] += specialty->activeWeeklyResource();
 
 	if(!town.hasBuilt(BuildingSubID::MYSTIC_POND))
 		return;

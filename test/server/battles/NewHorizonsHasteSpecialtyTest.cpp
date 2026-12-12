@@ -168,7 +168,7 @@ protected:
 		if(type->getJsonKey() == "core:terek")
 			EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"]["strongman"].isStruct(), retiredFocus);
 		if(retiredFocus)
-			EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Strongman");
+			EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Mens Sana in Corpore Sano");
 		if(specialist)
 		{
 			const auto selected = newHorizonsHeroes::resolveSpecialtyPresentation(*type,
@@ -229,7 +229,7 @@ protected:
 		if(retiredFocus)
 		{
 			EXPECT_TRUE(restored->spellbookContainsSpell(confusion));
-			EXPECT_EQ(restored->getSpecialtyPresentation().name, "Strongman");
+			EXPECT_EQ(restored->getSpecialtyPresentation().name, "Mens Sana in Corpore Sano");
 		}
 		EXPECT_EQ(restored->getPrimaryGrowthRules()["revisedSpecialties"]["strongman"],
 			attackerSideHero->getPrimaryGrowthRules()["revisedSpecialties"]["strongman"]);

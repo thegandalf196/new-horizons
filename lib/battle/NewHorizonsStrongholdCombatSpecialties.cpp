@@ -20,14 +20,14 @@ int battleHungryCharges(const CGHeroInstance * hero)
 bool hasStrongman(const CGHeroInstance * hero)
 {
 	const auto * rows = newHorizonsHeroes::strongholdRules(hero, "core:terek");
-	return rows && rows->strongman.has_value();
+	return rows && rows->strongman && rows->strongman->primaryPointsPerBonus == 0;
 }
 double strongmanMultiplier(const CBattleInfoCallback & callback, const BattleAttackInfo & attack)
 {
 	if(!attack.attacker || !attack.physicalDamage) return 1.0;
 	const auto * hero = callback.battleGetOwnerHero(attack.attacker);
 	const auto * rows = newHorizonsHeroes::strongholdRules(hero, "core:terek");
-	if(!rows || !rows->strongman || !attack.attacker->unitType()) return 1.0;
+	if(!rows || !rows->strongman || rows->strongman->primaryPointsPerBonus || !attack.attacker->unitType()) return 1.0;
 	const CreatureID base(CreatureID::decode("core:behemoth"));
 	if(!base.hasValue() || !base.toCreature()) return 1.0;
 	if(attack.attacker->creatureId() != base && !base.toCreature()->isMyDirectOrIndirectUpgrade(attack.attacker->unitType())) return 1.0;

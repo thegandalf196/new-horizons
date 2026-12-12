@@ -35,6 +35,7 @@ public:
 	bool caravansEnabled() const;
 	bool isCaravanDestination(const CGTownInstance * town) const;
 	std::vector<const caravans::Caravan *> getActiveCaravans() const;
+	std::optional<caravans::TravelEstimate> estimateCaravanTravel(uint32_t activeCaravan, const CGTownInstance * town) const;
 	std::optional<caravans::TravelEstimate> estimateCaravanTravel(int3 from, const CGTownInstance * town) const;
 	bool canReceiveCaravanCargo(const CGTownInstance * town, const std::vector<caravans::CargoStack> & cargo) const;
 	int dispatchDwellingCaravans(ObjectInstanceID destination, const std::vector<caravans::DwellingOrder> & selections);

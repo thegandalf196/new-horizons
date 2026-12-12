@@ -35,6 +35,7 @@
 #include "../lib/AsyncRunner.h"
 #include "../lib/CConsoleHandler.h"
 #include "../lib/CConfigHandler.h"
+#include "../lib/callback/AIFactory.h"
 #include "../lib/CThreadHelper.h"
 #include "../lib/ExceptionsCommon.h"
 #include "../lib/filesystem/Filesystem.h"
@@ -197,7 +198,8 @@ int main(int argc, char * argv[])
 		("spectate-skip-battle-result", "skip battle result window")
 		("onlyAI", "allow one to run without human player, all players will be default AI")
 		("headless", "runs without GUI, implies --onlyAI")
-		("ai", po::value<std::vector<std::string>>(), "AI to be used for the player, can be specified several times for the consecutive players")
+		("ai", po::value<std::vector<std::string>>()->composing(), "Headless adventure controllers in player color order, starting with red. Repeat for additional colors.")
+		("battle-ai", po::value<std::vector<std::string>>()->composing(), "Headless automatic battle controllers in player color order. The neutral side uses quickCombatAI.")
 		("oneGoodAI", "puts one default AI and the rest will be EmptyAI")
 		("autoSkip", "automatically skip turns in GUI")
 		("disable-video", "disable video player")
@@ -286,6 +288,24 @@ int main(int argc, char * argv[])
 	setSettingBool("session/disableVideo", "disable-video");
 	if(vm.count("headless"))
 	{
+		for(const auto * option : {"ai", "battle-ai"})
+		{
+			auto & overrides = session[option].Vector();
+			overrides.clear();
+			if(vm.count(option))
+				for(const auto & name : vm[option].as<std::vector<std::string>>())
+				{
+					const bool adventure = std::string_view(option) == "ai";
+					const bool supported = adventure ? AIFactory::isAvailableAdventureAI(name)
+						: AIFactory::isAvailableBattleAI(name) && (name == "HorizonsBattleAI" || name == "BattleAIQuick" || name == "BattleAI");
+					if(!supported)
+					{
+						std::cerr << "Unavailable controller for --" << option << ": " << name << std::endl;
+						return EXIT_FAILURE;
+					}
+					overrides.emplace_back(name);
+				}
+		}
 		session["headless"].Bool() = true;
 		session["onlyai"].Bool() = true;
 	}

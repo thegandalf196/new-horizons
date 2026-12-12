@@ -162,3 +162,68 @@ std::string SavegamePath::getPath(const StartInfo & startInfo,
 {
 	return "Saves/" + getGameDirectoryName(startInfo, mapHeader) + filename;
 }
+
+namespace
+{
+struct AutosaveFile
+{
+	ResourcePath path;
+	std::time_t lastWrite;
+};
+
+std::string getDirectoryName(const std::string & path)
+{
+	const size_t separator = path.find_last_of("/\\");
+	return separator == std::string::npos ? std::string() : path.substr(0, separator);
+}
+
+}
+
+void SavegamePath::pruneAutosaves(const ResourcePath & currentAutosave, int countLimit)
+{
+	if(countLimit <= 0 || !SavegamePath::isAutosaveName(currentAutosave.getOriginalName()))
+		return;
+
+	const std::string gameDirectory = getDirectoryName(currentAutosave.getName());
+	auto * filesystem = CResourceHandler::get("local");
+	std::vector<AutosaveFile> autosaves;
+	const auto resources = filesystem->getFilteredFiles([&](const ResourcePath & resource)
+	{
+		return resource != currentAutosave && resource.getType() == EResType::SAVEGAME
+			&& getDirectoryName(resource.getName()) == gameDirectory
+			&& SavegamePath::isAutosaveName(resource.getOriginalName());
+	});
+
+	for(const auto & resource : resources)
+	{
+		try
+		{
+			autosaves.push_back({resource, filesystem->getLastWriteTime(resource)});
+		}
+		catch(const boost::filesystem::filesystem_error & e)
+		{
+			logGlobal->warn("Failed to get modification time of autosave %s: %s",
+				resource.getOriginalName(), e.what());
+		}
+	}
+
+	const auto olderSlotsToKeep = static_cast<size_t>(countLimit - 1);
+	if(autosaves.size() <= olderSlotsToKeep)
+		return;
+
+	std::ranges::sort(autosaves, [](const AutosaveFile & left, const AutosaveFile & right)
+	{
+		if(left.lastWrite != right.lastWrite)
+			return left.lastWrite < right.lastWrite;
+		return left.path < right.path;
+	});
+
+	const size_t filesToRemove = autosaves.size() - olderSlotsToKeep;
+	for(size_t index = 0; index < filesToRemove; ++index)
+	{
+		if(filesystem->removeResource(autosaves[index].path))
+			logGlobal->info("Removed old autosave %s", autosaves[index].path.getOriginalName());
+		else
+			logGlobal->warn("Failed to remove old autosave %s", autosaves[index].path.getOriginalName());
+	}
+}

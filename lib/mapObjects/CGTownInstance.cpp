@@ -791,6 +791,7 @@ void CGTownInstance::setNameTextId( const std::string & newName )
 
 void CGTownInstance::setCustomName(CMap & map, const std::string & newName)
 {
+	newHorizonsTowns::retainLoreBeforeRename(map, *this);
 	// "map" prefix keeps repeated renames out of the duplicate-registration assert
 	nameTextId = mapRegisterLocalizedString("map", map, TextIdentifier("map", "town", instanceName, "name"), newName);
 }

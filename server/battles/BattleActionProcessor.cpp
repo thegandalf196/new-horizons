@@ -22,8 +22,10 @@
 #include "../../lib/battle/NewHorizonsPassiveSpecialties.h"
 #include "../../lib/battle/ArcaneReprisal.h"
 #include "../../lib/battle/PassiveDivineMandate.h"
+#include "../../lib/battle/BodyHealthLoss.h"
 #include "../../lib/battle/PassiveDivineMandateInspiration.h"
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
+#include "../../lib/spells/NewHorizonsMetamagicCore.h"
 #include "BattleSylvanStrikeAftermath.h"
 #include "BattlePrimaryStrikeAftermath.h"
 #include "BattlePrimaryAftermathPublication.h"
@@ -1055,7 +1057,9 @@ bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle
 		}
 	}
 
-	battleBallistaPerks::afterHeroSpell(*gameHandler, battle, *h, *s, target.size() == 1 ? target.front().unitValue : nullptr,
+	const auto * volleyTarget = target.size() == 1 && target.front().unitValue && s->isDamage()
+		&& newHorizonsMetamagic::singleTargetSpell(*m) ? target.front().unitValue : nullptr;
+	battleBallistaPerks::afterHeroSpell(*gameHandler, battle, *h, *s, volleyTarget,
 		[&](const CStack * ballista, const CStack * enemy)
 		{ makeAttack(battle, ballista, enemy, {.targetHex = enemy->getPosition(), .first = true, .ranged = true}); });
 	gameHandler->useChargeBasedSpell(h->id, ba.spell);
@@ -4029,7 +4033,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		{
 			SetStackEffect suppression;
 			suppression.battleID = battle.getBattle()->getBattleID();
-			const Bonus slow(BonusDuration::STACK_GETS_TURN, BonusType::STACKS_SPEED,
+			const Bonus slow(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED,
 				BonusSource::OTHER, -1, BonusSourceID());
 			suppression.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{slow});
 			gameHandler->sendAndApply(suppression);
@@ -4392,10 +4396,8 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		const int64_t guardianSpiritBefore = defenderState->guardianSpiritHitPoints;
 		const int64_t healthBeforeAttack = def->getAvailableHealth();
 		bool defenderStateChanged = false;
-		const bool physicalCreatureAttack = bai.physicalDamage
-			&& !attackerState->isTurret()
-			&& !attackerState->hasBonusOfType(BonusType::SIEGE_WEAPON)
-			&& attackerState->unitSlot() != SlotID::WAR_MACHINES_SLOT;
+		const auto damageProvenance = battle::strikeProvenance(attackerState.get(), bai.physicalDamage);
+		const bool physicalCreatureAttack = damageProvenance == battle::DamageProvenance::PHYSICAL_CREATURE;
 		const auto standSide = battle.playerToSide(battle.battleGetOwner(def));
 		const bool validStandSide = standSide == BattleSide::ATTACKER || standSide == BattleSide::DEFENDER;
 		const auto * targetHero = validStandSide ? battle.battleGetFightingHero(standSide) : nullptr;
@@ -4405,10 +4407,6 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 			*defenderState, lastStandUsedThisAttack, retaliation, damageContext);
 		const bool bastionProtectionConsumed = newHorizonsCombatSkills::isPhysicalCreatureAttack(
 			attackerState.get(), bai.physicalDamage) && battle.battleHasBastionProtection(def);
-		const auto damageProvenance = !bai.physicalDamage
-			? battle::DamageProvenance::SPELL
-			: physicalCreatureAttack ? battle::DamageProvenance::PHYSICAL_CREATURE
-				: battle::DamageProvenance::OTHER;
 		int64_t postShieldBeforeCasualties = 0;
 		CStack::prepareAttacked(bsa, gameHandler->getRandomGenerator(), defenderState,
 			false, false, damageProvenance, &postShieldBeforeCasualties, &damageContext); //calculate casualties

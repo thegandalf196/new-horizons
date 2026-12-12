@@ -318,8 +318,28 @@ std::optional<PlayerColor> CClient::findPlayerColorForSpectatorInterface() const
 	return std::nullopt;
 }
 
+namespace
+{
+std::optional<std::string> headlessController(PlayerColor color, const char * key)
+{
+	if(!settings["session"]["headless"].Bool() || !color.isValidPlayer())
+		return std::nullopt;
+	const auto & names = settings["session"][key];
+	if(!names.isVector() || static_cast<size_t>(color.getNum()) >= names.Vector().size())
+		return std::nullopt;
+	return names.Vector()[color.getNum()].String();
+}
+}
+
 std::string CClient::aiNameForPlayer(const PlayerSettings & ps, bool battleAI, bool alliedToHuman) const
 {
+	if(!battleAI)
+		if(const auto override = headlessController(ps.color, "ai"))
+		{
+			if(!AIFactory::isAvailableAdventureAI(*override))
+				throw std::invalid_argument("Unavailable headless adventure controller: " + *override);
+			return *override;
+		}
 	if(ps.name.size() && AIFactory::isAvailableAdventureAI(ps.name))
 		return ps.name;
 
@@ -444,7 +464,15 @@ void CClient::battleStarted(const BattleID & battleID)
 		if(vstd::contains(battleints, color))
 		{
 			if(auto adventureAI = std::dynamic_pointer_cast<CAdventureAI>(battleints[color]))
-				adventureAI->prepareBattleAISelection(battleID, automatic, quickAI);
+			{
+				auto selected = headlessController(color, "battle-ai");
+				if(!selected)
+					selected = quickAI;
+				adventureAI->prepareBattleAISelection(battleID, automatic, selected);
+				if(automatic)
+					logNetwork->info("Battle %d player %s uses %s", battleID.getNum(), color.toString(),
+						battleAISelection::factoryName(true, {}, selected));
+			}
 			battleints[color]->battleStart(info->battleID, leftSide.getArmy(), rightSide.getArmy(), info->tile, leftSide.getHero(), rightSide.getHero(), side, info->replayAllowed);
 		}
 	};

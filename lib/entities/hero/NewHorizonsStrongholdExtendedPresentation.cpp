@@ -47,6 +47,13 @@ bool strongholdCombatPresentation(const std::string & key, const StrongholdSpeci
 			+ std::to_string(row.base) + "%, plus " + std::to_string(row.perLevel)
 			+ " percentage point per further hero level, capped at " + std::to_string(row.maximum) + "%.";
 	}
+	else if(key == "core:terek" && rules.strongman && rules.strongman->primaryPointsPerBonus > 0)
+	{
+		const auto divisor = std::to_string(rules.strongman->primaryPointsPerBonus);
+		result.name = "Mens Sana in Corpore Sano";
+		result.artwork = "newHorizons/heroSpecialties/TerekMensSanaInCorporeSano";
+		result.description = "Terek gains +1 Spell Power for every " + divisor + " Attack and +1 Knowledge for every " + divisor + " Defense.";
+	}
 	else if(key == "core:terek" && rules.strongman)
 	{
 		const auto & row = *rules.strongman;

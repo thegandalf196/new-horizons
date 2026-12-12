@@ -5,11 +5,19 @@ There are two types of AI: adventure and battle.
 **Adventure AIs** are responsible for moving heroes across the map and developing towns  
 **Battle AIs** are responsible for fighting, i.e. moving stacks on the battlefield  
 
-We have 3 battle AIs so far:
+## Independent New Horizons controllers
 
-* BattleAI - reference search, with the profiles described below
-* StupidAI - for neutrals, should be simple so that experienced players can abuse it
-* Empty AI - should do nothing at all. If needed another battle AI can be introduced.  
+Fresh profiles use `HorizonsAI` for adventure and `HorizonsBattleAI` for combat. Both controllers are C++ implementations. They require game data and use the engine's rules, pathfinder and validated commands. There are no model weights or training step.
+
+The adventure controller scores visible goals and compares short sequences of objectives. It revisits a decision when the server acknowledges movement, a battle or a town action. Each hero remembers directed edges actually crossed during its turn. It can turn back from a dead end, but cannot spend the rest of that turn repeating the same edge. Town recruitment uses the saved Leadership rules. Governor appointments preserve a field commander. Project scores use cost, completion time and quoted income or growth. The score weights are implementation assumptions.
+
+The combat controller selects a legal action for each active stack. Enemy damage, expected retaliation, reachable attack positions and future contact contribute to its scores. Hero actions compete for casting mana and command opportunities through the game's spell and Order rules. The implementation and its supported action types live under `AI/HorizonsBattleAI`.
+
+A standalone build can set `ENABLE_NULLKILLER2_AI=OFF` and `ENABLE_BATTLE_AI=OFF`. A comparison build can include both legacy libraries. The headless client accepts repeated `--ai` and `--battle-ai` options in player-color order, starting with red. Unspecified colors use the configured controllers. The neutral side uses the automatic combat setting. Check the per-battle log entry for each colored side to verify a comparison.
+
+### Other battle implementations
+
+`BattleAI` provides the legacy search profiles described below. `StupidAI` and `EmptyAI` are simpler optional or diagnostic opponents.
 
 Each battle AI consist of a few classes, but the main class, kind of entry point usually has the same name as the package itself. In BattleAI it is the BattleAI class. It implements some battle specific interface, do not remember. Main method there is `activeStack(battle::Unit * stack)`. It is invoked by the system when it's time to move your stack. The thing you use to interact with the game and receive the gamestate is usually referenced in the code as `cb`. `CPlayerSpecificCallback` it should be. It has a lot of methods and can do anything. For instance it has battleGetUnitsIf(), which returns all units on the battlefield matching some lambda condition.
 Each side in a battle is represented by an `CArmedInstance` object. `CHeroInstance` and `CGDwelling`, `CGMonster` and more are subclasses of `CArmedInstance`. `CArmedInstance` contains a set of stacks. When the battle starts, these stacks are converted to battle stacks. Usually Battle AIs reference them using the interface `battle::Unit *`.
@@ -22,7 +30,7 @@ One important class is `HypotheticBattle`. It is used to evaluate the effects of
 
 ### Search profiles
 
-`AIFactory` registers three names for the same BattleAI implementation:
+`AIFactory` exposes these BattleAI profiles through player settings.
 
 | Factory name | Candidate beam | Future-actor prefix |
 | --- | --- | --- |
@@ -30,10 +38,11 @@ One important class is `HypotheticBattle`. It is used to evaluate the effects of
 | `BattleAIBeamOne` | One shortlisted candidate | Uncapped |
 | `BattleAIQuick` | One shortlisted candidate | Two activation bodies |
 
-`ai.quickCombatAI` selects auto-resolved battles: `BattleAIQuick` (Fast) is
-the default; `BattleAI` selects Full. The in-game Battle options expose both
-choices. This setting covers human Quick Combat and AI-versus-AI auto battles;
-it is separate from visible auto-fight and manually played battle controllers.
+`ai.quickCombatAI` selects the controller for human Quick Combat and AI-versus-AI
+auto battles. Battle options offer Fast (`BattleAIQuick`), Full
+(`BattleAI`) and NH AI (`HorizonsBattleAI`, the default). In automatic battles this choice
+applies to both sides. Visible auto-fight and manual battles use the ordinary
+combat controller settings.
 Uncapped retains the existing configured round horizon. Beam and prefix limits apply to admitted canonical ordinary-creature
 forecasts; unsupported contexts retain reference evaluation. These are search
 approximations: choices and casualties may change, while gameplay rules, damage

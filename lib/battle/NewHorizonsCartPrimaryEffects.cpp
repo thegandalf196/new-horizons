@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsCartEffects.h"
 #include "BattleAttackInfo.h"
+#include "BodyHealthLoss.h"
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
 #include "NewHorizonsCombatSkills.h"
@@ -12,10 +13,10 @@
 
 namespace newHorizonsCartEffects
 {
-PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, int64_t lost)
+PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, int64_t appliedDamage, int64_t temporaryHealthBefore)
 {
 	PrimaryHit result;
-	if(lost <= 0 || !attack.equipmentChosenAttack || !attack.attacker || !attack.defender || attack.retaliation
+	if(appliedDamage <= 0 || !attack.equipmentChosenAttack || !attack.attacker || !attack.defender || attack.retaliation
 		|| attack.secondaryAttack || attack.bracePreemptive || attack.preemptiveDamagePercent > 0
 		|| attack.cleaveDamagePercent > 0 || !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
 		|| battle.battleGetOwner(attack.attacker) == battle.battleGetOwner(attack.defender))
@@ -23,7 +24,8 @@ PrimaryHit primaryHit(const CBattleInfoCallback & battle, const BattleAttackInfo
 	result.source = attack.attacker->unitId();
 	result.target = attack.defender->unitId();
 	const auto * hero = commander(battle, attack.attacker);
-	if(attack.shooting && attack.physicalDamage && hellforgeShooter(*attack.attacker)
+	const auto lost = battle::bodyHealthLoss(appliedDamage, temporaryHealthBefore);
+	if(attack.shooting && hellforgeShooter(*attack.attacker)
 		&& !attack.defender->isClone() && attack.defender->getPosition().isAvailable()
 		&& equipped(battle, hero, FactionID::INFERNO))
 	{

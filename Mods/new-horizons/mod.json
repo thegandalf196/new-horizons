@@ -3615,8 +3615,7 @@
 						"maximumPercent": 30
 					},
 					"strongman": {
-						"basePercent": 15,
-						"percentOfBasePerLevel": 3
+						"primaryPointsPerBonus": 3
 					},
 					"spiritTeacher": {
 						"baseMentorPermille": 250,
@@ -15974,6 +15973,12 @@
 		"new-horizons.economy.stewardship.help": "Each Stewardship holder who ends the day visiting or garrisoned in this owned town contributes +250 Gold on the next day. Two distinct holders contribute +500. This preview uses current residents; moving them before the day ends changes the next day's income.",
 		"new-horizons.economy.stewardship.lordOfTheCrypts": "Lord of the Crypts (steward)",
 		"new-horizons.economy.stewardship.endTurnReminder": "%s has no steward, and %s is free to be one. End the turn anyway?",
+		"new-horizons.governors.project.completed": "{Governor’s Report}\n\n%s has completed its project, “%s”.",
+		"new-horizons.governors.project.idle": "No active governor project",
+		"new-horizons.governors.appointment.date": "day %d, week %d, month %d",
+		"new-horizons.governors.appointment.interregnum": "Interregnum. Appointments reopen on %s.",
+		"new-horizons.governors.appointment.bringHero": "Bring an eligible hero of yours to visit or garrison this town to appoint a governor.",
+		"new-horizons.governors.appointment.heroReady": "%s can take office on %s.",
 		"new-horizons.governors.reminder.vacant": "%s has no governor. %s can be appointed now. End the turn anyway?",
 		"new-horizons.governors.reminder.vacantOffsite": "%s has no governor. %s is available and can be appointed after entering the town. End the turn anyway?",
 		"new-horizons.governors.reminder.away": "%s is away from %s. Service Experience and governor benefits pause at dawn. End the turn anyway?",
@@ -16000,6 +16005,7 @@
 		"new-horizons.town.specialization.effect.resourceSilo": "This town produces +%d %s per day while its Resource Silo is built.",
 		"new-horizons.town.specialization.effect.resourceSiloInactive": "Produces +%d %s per day once this town builds its Resource Silo.",
 		"new-horizons.town.specialization.effect.weeklyResource": "This town produces +%d %s each week on day 1 before income modifiers.",
+		"new-horizons.town.specialization.effect.weeklyResourceSilo": "This town produces +%d %s on day 1 of each week while its Resource Silo is built.",
 		"new-horizons.town.specialization.effect.marketplaceCount": "This town's Marketplace counts as two for exchange rates while built.",
 		"new-horizons.town.specialization.effect.heroHireDiscount": "Heroes hired in this town's Tavern cost %d%% less Gold.",
 		"new-horizons.town.specialization.effect.thievesGuildCount": "This town's Tavern counts as two for the Thieves' Guild while built.",

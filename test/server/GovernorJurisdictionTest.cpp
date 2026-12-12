@@ -10,6 +10,8 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../server/CGameHandler.h"
+#include "../../client/adventureMap/GovernorReminderPaths.h"
+#include "../../lib/pathfinder/PathfinderCache.h"
 
 namespace
 {
@@ -38,12 +40,14 @@ protected:
 			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
 	}
 
-	void startGame()
+	void startGame(bool withFieldHero = false)
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36).playerActive(jurisdictionOwner).playerActive(jurisdictionOpponent)
 			.town({8, 10, 0}, FactionID::CASTLE, jurisdictionOpponent).townGarrison({})
 			.town({12, 10, 0}, FactionID::TOWER, jurisdictionOwner).townGarrison({});
+		if(withFieldHero)
+			builder.hero({30, 10, 0}, HeroTypeID(0), jurisdictionOwner).heroGarrison({{CreatureID(0), 1}});
 		startWithMap(std::move(builder));
 		first = expectAt<CGTownInstance>({8, 10, 0});
 		second = expectAt<CGTownInstance>({12, 10, 0});
@@ -73,6 +77,50 @@ TEST_F(GovernorJurisdictionTest, ReservesAllEntrancesThenAllocatesOverlapsByStab
 	EXPECT_EQ(map()->governorJurisdictionTown(a + int3(-4, -4, 0)), ObjectInstanceID::NONE);
 	EXPECT_EQ(map()->governorJurisdictionTown(int3(a.x, a.y, 1)), ObjectInstanceID::NONE);
 	EXPECT_EQ(map()->governorJurisdictionTown(int3(-1, a.y, 0)), ObjectInstanceID::NONE);
+}
+
+TEST_F(GovernorJurisdictionTest, FieldHeroMustBeAbleToReachClaimBeforeTheNextDawn)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame(true));
+	auto * hero = expectAt<CGHeroInstance>({30, 10, 0});
+	ASSERT_NE(hero, nullptr);
+	revealMap(jurisdictionOwner);
+	auto callback = makeCallback(jurisdictionOwner);
+	const auto tiles = callback->getGovernorJurisdictionTiles(second->id);
+	ASSERT_FALSE(tiles.empty());
+	ASSERT_FALSE(vstd::contains(tiles, hero->visitablePos()));
+	PathfinderCache cache(callback.get(), PathfinderOptions(*callback));
+	const auto canReturn = [&](int movement)
+	{
+		hero->setMovementPoints(movement);
+		cache.invalidatePaths();
+		const auto paths = cache.getPathsInfo(hero);
+		return std::ranges::any_of(tiles, [&](const int3 & tile) { return stewardReminder::canEnterToday(*paths, tile); });
+	};
+	EXPECT_FALSE(canReturn(0));
+	EXPECT_FALSE(canReturn(1));
+	EXPECT_TRUE(canReturn(3000));
+}
+
+TEST(GovernorJurisdictionReminder, RequiresArrivalRatherThanInteractionOrTransit)
+{
+	CGPathNode node;
+	node.turns = 0;
+	node.layer = EPathfindingLayer::LAND;
+	node.accessible = EPathAccessibility::ACCESSIBLE;
+	node.action = EPathNodeAction::NORMAL;
+	EXPECT_TRUE(stewardReminder::canEnterToday(node));
+	node.action = EPathNodeAction::BLOCKING_VISIT;
+	EXPECT_FALSE(stewardReminder::canEnterToday(node));
+	node.action = EPathNodeAction::TELEPORT_BLOCKING_VISIT;
+	EXPECT_FALSE(stewardReminder::canEnterToday(node));
+	node.action = EPathNodeAction::NORMAL;
+	node.layer = EPathfindingLayer::AIR;
+	EXPECT_FALSE(stewardReminder::canEnterToday(node));
+	node.layer = EPathfindingLayer::SAIL;
+	EXPECT_TRUE(stewardReminder::canEnterToday(node));
+	node.turns = 1;
+	EXPECT_FALSE(stewardReminder::canEnterToday(node));
 }
 
 TEST_F(GovernorJurisdictionTest, CaptureAndLateCastleDoNotRebuildClaimsOrRestoreExpansionCapacity)

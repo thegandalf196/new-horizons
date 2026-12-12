@@ -40,6 +40,8 @@ def before_sorcery(config, path=CONFIG):
     if path != CONFIG:
         return copy.deepcopy(config)
     config = before_presentation(config)
+    if config.get('plague', {}).get('animation') == {'hit': ['SP05_']}:
+        config['plague']['animation'] = {'hit': ['C18SPW0']}
     # Replay the art proof against the descriptions present at selection time.
     levels = config.get('lifeDrain', {}).get('levels', {})
     if levels and all(levels.get(rank, {}).get('description') == DIRECT_HEALING_DESCRIPTION

@@ -89,14 +89,6 @@ GrowthInfo CGTownInstance::getGrowthInfo(int level) const
 	const int base = creatureBaseGrowth(creature->getId());
 	int castleBonus = 0;
 
-	if(tempOwner.isValidPlayer())
-	{
-		auto * playerSettings = cb->getPlayerSettings(tempOwner);
-		ret.handicapPercentage = playerSettings->handicap.percentGrowth;
-	}
-	else
-		ret.handicapPercentage = 100;
-
 	ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[590], base); // \n\nBasic growth %d"
 
 	if (hasBuilt(BuildingID::CASTLE))
@@ -151,6 +143,15 @@ GrowthInfo CGTownInstance::getGrowthInfo(int level) const
 
 	if(hasBuilt(BuildingID::GRAIL)) //grail - +50% to ALL (so far added) growth
 		ret.entries.emplace_back(subID, BuildingID::GRAIL, ret.totalGrowth() / 2);
+
+	// Compute the Grail from the raw subtotal before applying either player handicap or recruitment scaling.
+	if(tempOwner.isValidPlayer())
+	{
+		auto * playerSettings = cb->getPlayerSettings(tempOwner);
+		ret.handicapPercentage = playerSettings->handicap.percentGrowth;
+	}
+	else
+		ret.handicapPercentage = 100;
 
 	ret.recruitmentGrowthPercentage = newHorizonsRecruitmentGrowth::percentage(cb->getSettings());
 	return ret;

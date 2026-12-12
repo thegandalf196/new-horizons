@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "SupportMachineMarkers.h"
+#include "BodyHealthLoss.h"
 #include "NewHorizonsBallistaPerks.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "NewHorizonsWarcast.h"
@@ -2410,6 +2411,7 @@ DamageEstimation CBattleInfoCallback::calculateDmgRange(const BattleAttackInfo &
 		magical.runicBoltsPart = newHorizonsBallistaPerks::RUNIC_MAGICAL_HALF;
 		magical.physicalDamage = false;
 		auto combined = newHorizonsBallistaPerks::combineRunicHalves(info, calculateDmgRange(physical), calculateDmgRange(magical));
+		battle::adjustShieldedCasualtyRange(info, combined);
 		supportMachineMarkers::normalizeAttack(*this, info, combined);
 		return combined;
 	}
@@ -2439,6 +2441,8 @@ DamageEstimation CBattleInfoCallback::calculateDmgRange(const BattleAttackInfo &
 	result.archeryCrossfireDamagePercent = payload.archeryCrossfireDamagePercent;
 	result.archeryDeadeye = payload.archeryMaximumCreatureDamage;
 	result.archeryHighArc = payload.archeryHighArc;
+	if(info.defender)
+		battle::adjustShieldedCasualtyRange(info, result);
 	supportMachineMarkers::normalizeAttack(*this, info, result);
 	return result;
 }

@@ -363,15 +363,22 @@ void CHeroMovementQuery::onExposure(QueryPtr topQuery)
 
 void CHeroMovementQuery::onRemoval(PlayerColor color)
 {
-	PlayerBlocked pb;
-	pb.player = color;
-	pb.reason = PlayerBlocked::ONGOING_MOVEMENT;
-	pb.startOrEnd = PlayerBlocked::BLOCKADE_ENDED;
-	gh->sendAndApply(pb);
+	// The processor is owned by this handler and drops callbacks on destruction.
+	// Do not retain this query or its hero through deferred progression dialogs.
+	owner->deferMovementEnd(color, [handler = gh, color]
+	{
+		PlayerBlocked pb;
+		pb.player = color;
+		pb.reason = PlayerBlocked::ONGOING_MOVEMENT;
+		pb.startOrEnd = PlayerBlocked::BLOCKADE_ENDED;
+		handler->sendAndApply(pb);
+	});
 }
 
 void CHeroMovementQuery::onAdding(PlayerColor color)
 {
+	// A new movement owns the blockade; an older deferred end cannot release it.
+	owner->cancelMovementEnd(color);
 	PlayerBlocked pb;
 	pb.player = color;
 	pb.reason = PlayerBlocked::ONGOING_MOVEMENT;

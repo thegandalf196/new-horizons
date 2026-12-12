@@ -3,7 +3,6 @@
 #include "VendettaProjection.h"
 #include "HypotheticCartEffects.h"
 #include "../../lib/battle/CartReliquary.h"
-#include "../../lib/battle/BodyHealthLoss.h"
 #include "PhysicalStrikeProjection.h"
 #include "NewHorizonsHexOfPain.h"
 #include "HypotheticBattle.h"
@@ -195,7 +194,7 @@ void PhysicalStrikeProjection::damage(const CBattleInfoCallback & world, const B
 		if(hit.equipmentAttackIndex == 0) poisonSpent.erase(hit.attacker->unitId());
 		hit.equipmentPoisonAvailable &= !poisonSpent.contains(hit.attacker->unitId());
 		const auto prepared = newHorizonsCartEffects::primaryHit(*branch, hit,
-			battle::bodyHealthLoss(amount, temporaryBefore));
+			amount, temporaryBefore);
 		if(prepared.poison > 0) poisonSpent.insert(prepared.source);
 		if(prepared.hellforge > 0 || prepared.poison > 0 || prepared.capacitorShred > 0)
 			cartHits.push_back(prepared);

@@ -17,6 +17,8 @@ endif()
 
 # Adventure AI's
 add_subdirectory(EmptyAI)
+add_subdirectory(HorizonsBattleAI)
+add_subdirectory(HorizonsAI)
 
 if(ENABLE_NULLKILLER2_AI)
 	add_subdirectory(Nullkiller2)

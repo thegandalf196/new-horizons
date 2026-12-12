@@ -13,6 +13,8 @@
 #include "../entities/hero/NewHorizonsNecromancyPolicy.h"
 
 #include "../Point.h"
+#include "../bonuses/BonusSelector.h"
+#include "../constants/StringConstants.h"
 #include "../filesystem/ResourcePath.h"
 #include "../GameLibrary.h"
 #include "../texts/CGeneralTextHandler.h"
@@ -370,6 +372,18 @@ JsonNode CampaignState::crossoverSerialize(CGHeroInstance * hero) const
 	JsonNode node;
 	JsonSerializer handler(nullptr, node);
 	hero->serializeJsonOptions(handler);
+	// Carry permanent scenario rewards as personal primary points. Equipment, map
+	// objects and short-lived effects continue to follow their own travel rules.
+	for(const auto skill : PrimarySkill::ALL_SKILLS())
+	{
+		const auto reward = Selector::typeSubtype(BonusType::PRIMARY_SKILL, BonusSubtypeID(skill))
+			.And(Selector::sourceType()(BonusSource::CAMPAIGN_BONUS));
+		const int points = hero->valOfBonuses(reward);
+		if(points != 0)
+			node["primarySkills"][NPrimarySkill::names[skill.getNum()]].Integer() += points;
+	}
+	// This absolute week belongs to the outgoing scenario's calendar.
+	node.Struct().erase("reinforcementDrillLastWeek");
 	if(hero->usesPrimaryGrowth())
 		node["primaryGrowthRules"] = hero->primaryGrowthRules;
 	if(newHorizonsHeroes::usesRules(hero->capabilityRules))
@@ -392,6 +406,8 @@ std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNo
 	auto hero = std::make_shared<CGHeroInstance>(map ? map->cb : nullptr);
 	hero->ID = Obj::HERO;
 	hero->serializeJsonOptions(handler);
+	// Older crossover records may still include the outgoing calendar's use.
+	hero->setTrainingDrillLastWeek(-1);
 	hero->primaryGrowthRules = node["primaryGrowthRules"];
 	newHorizonsHeroes::validateResolvedHeroRules(hero->primaryGrowthRules);
 	hero->validateDefaultCreatureLineSerialization(true);

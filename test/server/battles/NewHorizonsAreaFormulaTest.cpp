@@ -5,11 +5,11 @@
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
-// Future UNREGISTERED coverage of the existing area-damage primitive. This is
-// core Fireball, NOT a substitute/acceptance claim for a new Sorcery spell.
+// Cover the existing area-damage primitive with core Fireball.
 class NewHorizonsAreaFormulaTest : public HeroCommandFixture
 {
 protected:
@@ -20,9 +20,9 @@ protected:
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 		if(useFormula)
 		{
-			rules["rulesetVersion"].Integer() = 2;
-			rules.Struct().erase("schoolRankPowerCoefficientPercent");
-			rules.Struct().erase("spellcraftEfficiencyPercent");
+			rules = historicalCrusadeRules(std::move(rules), 2);
+			// Keep clauses introduced after v2 out of the captured map when settings merge.
+			rules.setOverrideFlag(true);
 			auto & formula = rules["spells"][SpellID(SpellID::FIREBALL).toSpell()->getJsonKey()]["directDamage"];
 			formula["base"].Integer() = 20;
 			formula["powerCoefficient"].Integer() = 20;

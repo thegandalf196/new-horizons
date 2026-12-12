@@ -15,6 +15,7 @@
 
 #include "../GameLibrary.h"
 #include "../CBonusTypeHandler.h"
+#include "../constants/TownStructureIdentifier.h"
 #include "../modding/IdentifierStorage.h"
 
 namespace
@@ -115,8 +116,10 @@ void JsonBonusIdentifiers::requestSourceInstance(BonusSource source, const JsonN
 			requestSource<SpellID>("spell", node, assign);
 			break;
 		case BonusSource::TOWN_STRUCTURE:
-			assert(0); // TODO
-			assign(BuildingTypeUniqueID());
+			townStructureIdentifier::request(node.getModScope(), node.String(), [assign](BuildingTypeUniqueID id)
+			{
+				assign(id);
+			});
 			break;
 		case BonusSource::SECONDARY_SKILL:
 			requestSource<SecondarySkill>("secondarySkill", node, assign);

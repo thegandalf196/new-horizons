@@ -289,6 +289,8 @@ public:
 
 	ui8 getSecSkillLevel(const SecondarySkill & skill) const; //0 - no skill
 	int getPrimSkillLevel(PrimarySkill id) const;
+	/// Resolve permanent derived stats against the caller's projection of all four primaries.
+	int getProjectedPrimSkillLevel(PrimarySkill id, const BonusList & primary) const;
 	bool usesPrimaryGrowth() const;
 	std::optional<newHorizonsHeroes::PrimaryGrowthView> getPrimaryGrowthView() const;
 	const JsonNode & getPrimaryGrowthRules() const { return primaryGrowthRules; }

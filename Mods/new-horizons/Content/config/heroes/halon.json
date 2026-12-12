@@ -221,14 +221,20 @@
 		}
 	},
 	"core:terek": {
+		"images": {
+			"small": "HPS107BM.bmp",
+			"large": "HPL107BM.bmp",
+			"specialtySmall": "newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-32.png",
+			"specialtyLarge": "newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-44.png"
+		},
 		"spellbook": [
 			"new-horizons:focusMagic"
 		],
 		"texts": {
 			"specialty": {
-				"name": "Focus Magic",
-				"tooltip": "Focus Magic grants +10 percentage points of ranged damage",
-				"description": "Focus Magic cast by this hero grants an additional 10 percentage points of ranged damage, independent of hero level and creature tier. This stacks with Arcane Arsenal."
+				"name": "Mens Sana in Corpore Sano",
+				"tooltip": "+1 Spell Power per 3 Attack, +1 Knowledge per 3 Defense",
+				"description": "Terek gains +1 Spell Power for every 3 Attack and +1 Knowledge for every 3 Defense."
 			}
 		},
 		"specialty": {

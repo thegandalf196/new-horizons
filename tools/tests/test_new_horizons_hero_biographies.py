@@ -77,7 +77,7 @@ class NewHorizonsHeroBiographyTest(unittest.TestCase):
         patch_path = ROOT / "Mods/new-horizons/Content/config/heroes/biographies.json"
         patch = json.loads(patch_path.read_text())
         self.assertEqual(patch, expected)
-        self.assertEqual(len(expected), 55)
+        self.assertEqual(len(expected), 56)
         for hero, definition in patch.items():
             self.assertEqual(set(definition), {"texts"}, hero)
             self.assertEqual(set(definition["texts"]), {"biography"}, hero)
@@ -86,6 +86,17 @@ class NewHorizonsHeroBiographyTest(unittest.TestCase):
         self.assertIn("config/heroes/biographies.json", module["heroes"])
         subprocess.run([sys.executable, str(ROOT / "tools/update-new-horizons-module.py"),
                         "--check"], check=True, capture_output=True)
+
+    def test_generator_preserves_tereks_authored_biography_verbatim(self):
+        biography = (
+            "Terek spent several years as a strong-man in the Circus of the Sun, challenging "
+            "spectators to see who could throw large rocks the furthest. One day he lost, and "
+            "was run out of the Circus, but the man who had beaten him recruited him for the "
+            "Krewlod Army. It was there that Terek discovered that the same discipline which "
+            "strengthened his body could also strengthen his magic."
+        )
+        generated = load_module_generator().biography_patch(ROOT)
+        self.assertEqual(generated["core:terek"]["texts"]["biography"], biography)
 
     def test_custom_map_biography_still_precedes_type_biography(self):
         source = (ROOT / "lib/mapObjects/CGHeroInstance.cpp").read_text()
@@ -105,8 +116,9 @@ class NewHorizonsHeroBiographyTest(unittest.TestCase):
         matching, remaining = matching.split("catch(const std::exception & error)", 1)
         self.assertIn("hero && hero->getHeroTypeID() == id && hero->getOwner() == owner", matching)
         self.assertIn("authored = hero;", matching)
-        self.assertIn("if(!authored && newHorizonsHeroes::guaranteesDefaultFirstAidTent(id, context.development))", matching)
-        self.assertIn("authored = map->tryGetFromHeroPool(id);", matching)
+        self.assertRegex(matching, r"if\(!authored && newHorizonsHeroes::defaultStartingFirstAidTent\("
+                         r"prototype, context\.development, context\.capabilities\)\)\s+"
+                         r"authored = map->tryGetFromHeroPool\(id\);")
         self.assertIn("if(!capturedHero)", matching)
         self.assertIn("CompositeTranslator mapTranslator;", matching)
         self.assertIn("mapTranslator.install(map->texts);", matching)

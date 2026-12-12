@@ -53,6 +53,12 @@ CCreaturePic::CCreaturePic(int x, int y, const CCreature * cre, bool Big, bool A
 		bg->scaleTo(previewViewport);
 		anim->fitPreview(previewViewport, cre->hasBonusOfType(BonusType::SIEGE_WEAPON));
 	}
+	else if(variantAnimation && machineVariant->getWarMachine() == CreatureID::AMMO_CART)
+	{
+		// Faction carts have compact frames; their battlefield registration is
+		// outside the ordinary creature crop. Centre their visible poses here.
+		anim->fitPreview(bg->pos.dimensions(), true);
+	}
 	else
 		anim->clipRect(cre->isDoubleWide()?170:150, 155, bg->pos.w, bg->pos.h);
 	anim->setEffectColor(battleStackColorPresentation::appearance(nullptr, creatureKey, false, {}).color);

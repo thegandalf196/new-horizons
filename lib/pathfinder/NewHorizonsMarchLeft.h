@@ -55,6 +55,9 @@ DLL_LINKAGE void recordMarch(CGHeroInstance & hero, int day);
 DLL_LINKAGE void recordReserveWithdrawal(CGHeroInstance & hero,
 	const std::map<CreatureID, TQuantity> & nextReserve, int day);
 
+/// Least march remaining in this army today. A fresh army or a match without Day's March returns FULL.
+DLL_LINKAGE int armyMarchLeft(const CGHeroInstance & hero, int day);
+
 /// Whether any stack of the hero has less than a full day's march left today, i.e.
 /// he spent movement or took marched troops. A hero re-hired the same day keeps his movement.
 DLL_LINKAGE bool hasMarchedToday(const CGHeroInstance & hero, int day);

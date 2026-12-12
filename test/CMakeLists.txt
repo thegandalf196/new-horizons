@@ -239,6 +239,8 @@ set(test_SRCS
 		json/GrayscalePngPaletteTest.cpp
 		json/NewHorizonsSaveDirectoryTest.cpp
 		server/battles/NewHorizonsGuildSpellHelpTest.cpp
+		server/battles/NewHorizonsGuildLevelZeroTest.cpp
+		server/battles/NewHorizonsAreaFormulaTest.cpp
 
 		battle/AutocombatPreferencesTest.cpp
 		battle/SpellResponseStateTest.cpp
@@ -848,6 +850,7 @@ set(test_SRCS
 		server/battles/NewHorizonsMagicFixtureExportTest.cpp
 		server/battles/NewHorizonsBloodrageUIFixtureExportTest.cpp
 		server/battles/NewHorizonsSkillRewardTest.cpp
+		server/battles/WitchHutVisitTest.cpp
 		server/battles/NewHorizonsRewardSkillFilterTest.cpp
 		server/battles/NewHorizonsSkillFeedbackTest.cpp
 		server/battles/NewHorizonsSpellRewardFilterTest.cpp
@@ -918,6 +921,7 @@ set(test_SRCS
 		server/battles/OwnedBonusEnvelopeSerializationTest.cpp
 		server/battles/NewHorizonsStartingSkillMigrationTest.cpp
 		server/battles/NewHorizonsCreatureCategoryStateTest.cpp
+		server/battles/NewHorizonsCreatureCategoryLoadEntrypointTest.cpp
 		server/battles/NewHorizonsCreaturePopupTextTest.cpp
 		server/battles/NewHorizonsCreatureCategoryWireTest.cpp
 		server/battles/NewHorizonsCreatureCategoryFixtureExportTest.cpp
@@ -1132,6 +1136,7 @@ set(test_SRCS
 		server/battles/NewHorizonsHeroPositiveCueFixtureExportTest.cpp
 		server/battles/NewHorizonsSpecialtyPresentationFixtureExportTest.cpp
 		server/queries/QueriesProcessorTest.cpp
+		server/queries/MovementQueryReadinessTest.cpp
 		server/queries/NewHorizonsPerkVerticalSliceTest.cpp
 		server/queries/NewHorizonsPerkRewardContextTest.cpp
 		server/queries/NewHorizonsQuickStudyTest.cpp
@@ -1643,6 +1648,7 @@ if(ENABLE_NULLKILLER2_AI)
 		nullkiller2/CoreStewardshipAITest.cpp
 		nullkiller2/FourOfferProgressionAITest.cpp
 		nullkiller2/NewHorizonsMarketSelectionAITest.cpp
+		nullkiller2/Engine/ResourceTraderTest.cpp
 		nullkiller2/NewHorizonsLearningMentorAITest.cpp
 		nullkiller2/NewHorizonsLearningMasterTeacherAITest.cpp
 		nullkiller2/NewHorizonsTeachingMeetingAITest.cpp
@@ -1739,7 +1745,37 @@ if(ENABLE_NH_PERF_EXPERIMENTS)
 endif()
 
 add_executable(vcmitest ${test_SRCS} ${test_HEADERS} ${mock_HEADERS})
+target_sources(vcmitest PRIVATE ../AI/HorizonsAI/AdventurePlannerTest.cpp
+	../AI/HorizonsAI/GovernanceTest.cpp battleAI/HorizonsBattleAITest.cpp
+	bonus/TownStructureBonusIdentifierTest.cpp)
 nh_enable_test_unity_build(vcmitest)
+
+add_executable(nhIndependentPlannerTest EXCLUDE_FROM_ALL
+	main.cpp CVcmiTestConfig.cpp
+	mock/mock_MapService.cpp mock/mock_MapServiceTinyH3M.cpp
+	mock/TinyMapGameTest.cpp mock/TinyH3MWriter.cpp mock/TinyH3MBuilder.cpp
+	mock/GameHandlerTestServer.cpp server/battles/BattleTestFixture.cpp
+	../AI/HorizonsAI/AdventurePlannerTest.cpp ../AI/HorizonsAI/GovernanceTest.cpp
+	battleAI/HorizonsBattleAITest.cpp bonus/TownStructureBonusIdentifierTest.cpp)
+target_include_directories(nhIndependentPlannerTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(nhIndependentPlannerTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})
+vcmi_set_output_dir(nhIndependentPlannerTest "")
+
+add_executable(nhReportedGameplayTest EXCLUDE_FROM_ALL
+	main.cpp CVcmiTestConfig.cpp
+	mock/mock_MapService.cpp mock/mock_MapServiceTinyH3M.cpp
+	mock/TinyMapGameTest.cpp mock/TinyH3MWriter.cpp mock/TinyH3MBuilder.cpp
+	mock/GameHandlerTestServer.cpp server/battles/BattleTestFixture.cpp
+	server/queries/MovementQueryReadinessTest.cpp
+	server/battles/WitchHutVisitTest.cpp
+	server/battles/NewHorizonsMysticismRecoveryTest.cpp
+	server/battles/NewHorizonsHasteSpecialtyTest.cpp
+	server/battles/NewHorizonsSpecialtyArtAgreementTest.cpp
+	server/GovernorJurisdictionTest.cpp
+	map/StrongholdStartingDevelopmentTest.cpp battle/BattleResultReplyTest.cpp)
+target_include_directories(nhReportedGameplayTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}")
+target_link_libraries(nhReportedGameplayTest PRIVATE gtest gmock vcmi vcmiservercommon TBB::tbb Threads::Threads ${SYSTEM_LIBS})
+vcmi_set_output_dir(nhReportedGameplayTest "")
 
 add_executable(nhCaravanTest
 	main.cpp
@@ -1891,7 +1927,7 @@ if(ENABLE_NULLKILLER2_AI)
 	endif()
 	target_sources(vcmitest PRIVATE $<TARGET_OBJECTS:Nullkiller2>)
 	set(vcmitest_LIBS gtest gmock vcmiMain vcmiservercommon TBB::tbb ${SYSTEM_LIBS})
-	foreach(optional_vcmitest_target IN ITEMS EmptyAI StupidAI MMAI)
+	foreach(optional_vcmitest_target IN ITEMS EmptyAI HorizonsAI HorizonsBattleAI StupidAI MMAI)
 		if(TARGET ${optional_vcmitest_target})
 			list(APPEND vcmitest_LIBS ${optional_vcmitest_target})
 		endif()

@@ -49,9 +49,9 @@ std::optional<NameMatch> matchByRandomNameTextId(const std::string & textId)
 	return std::nullopt;
 }
 
-std::optional<NameMatch> matchByTranslatedName(const CGTownInstance & town, const std::string & translatedLower)
+std::optional<NameMatch> matchByAuthoredName(const CGTownInstance & town, const std::string & authoredLower)
 {
-	if(translatedLower.empty())
+	if(authoredLower.empty())
 		return std::nullopt;
 	auto scanFaction = [&](FactionID faction) -> std::optional<NameMatch>
 	{
@@ -62,8 +62,8 @@ std::optional<NameMatch> matchByTranslatedName(const CGTownInstance & town, cons
 		for(int i = 0; i < count; ++i)
 		{
 			const auto candidate = boost::algorithm::to_lower_copy(
-				LIBRARY->generaltexth->translate(townType->getRandomNameTextID(i)));
-			if(candidate == translatedLower)
+				townType->getAuthoredRandomName(i));
+			if(candidate == authoredLower)
 				return NameMatch{faction, i};
 		}
 		return std::nullopt;
@@ -85,17 +85,27 @@ std::optional<NameMatch> resolveTownNameMatch(const CGTownInstance & town, const
 		return std::nullopt;
 	if(auto direct = matchByRandomNameTextId(textId))
 		return direct;
-	const TextIdentifier identifier(textId);
-	std::string resolved;
-	const auto * mapTexts = map ? map->texts.get()
-		: (town.cb && town.cb->getMapHeader() ? town.cb->getMapHeader()->texts.get() : nullptr);
-	if(mapTexts && mapTexts->identifierExists(identifier))
-		resolved = mapTexts->translateString(identifier);
-	else if(LIBRARY->generaltexth->identifierExists(identifier))
-		resolved = LIBRARY->generaltexth->translateString(identifier);
-	else
-		resolved = textId;
-	return matchByTranslatedName(town, boost::algorithm::to_lower_copy(resolved));
+	const CMapHeader * header = map ? static_cast<const CMapHeader *>(map)
+		: (town.cb ? town.cb->getMapHeader() : nullptr);
+	if(header)
+	{
+		// VMAP registers the author's base catalog here before applying display-language overrides.
+		// Multiple complete catalogs use the same deterministic size ordering as the map reader.
+		const JsonNode * base = nullptr;
+		for(const auto & [language, catalog] : header->translations.Struct())
+			if(catalog.isStruct() && catalog[textId].isString()
+				&& (!base || catalog.Struct().size() > base->Struct().size()))
+				base = &catalog;
+		if(base)
+			return matchByAuthoredName(town, boost::algorithm::to_lower_copy((*base)[textId].String()));
+	}
+	return matchByAuthoredName(town, boost::algorithm::to_lower_copy(textId));
+}
+
+TextIdentifier loreSourceKey(const CGTownInstance & town)
+{
+	// VMAP authored keys are prefixed with "map". This separate namespace is reserved for captured lore references.
+	return TextIdentifier("new-horizons", "townLoreSource", std::to_string(town.id.getNum()));
 }
 
 std::string translateForTownFaction(const CGTownInstance & town, const JsonNode & rules, const std::string & specId)
@@ -145,7 +155,12 @@ std::string resolveLore(const CGTownInstance & town, const JsonNode & rules, con
 	if(!rules.isStruct() || !rules["names"].isStruct())
 		return {};
 	const auto & namesNode = rules["names"];
-	if(const auto match = resolveTownNameMatch(town))
+	const auto * header = town.cb ? town.cb->getMapHeader() : nullptr;
+	const auto key = loreSourceKey(town);
+	const auto match = header && header->texts->identifierExists(key)
+		? matchByRandomNameTextId(header->texts->translateString(key))
+		: resolveTownNameMatch(town);
+	if(match)
 	{
 		const auto & list = namesNode[match->faction.toFaction()->getJsonKey()];
 		if(list.isVector() && match->index >= 0 && static_cast<size_t>(match->index) < list.Vector().size())
@@ -167,6 +182,19 @@ std::string resolveLore(const CGTownInstance & town, const JsonNode & rules, con
 	}
 	return {};
 }
+}
+
+void retainLoreBeforeRename(CMap & map, const CGTownInstance & town)
+{
+	if(town.getSpecializationId().empty() || town.getSpecializationId() == SPECIALIZATION_NONE_OVERRIDE)
+		return;
+	const auto key = loreSourceKey(town);
+	if(!map.texts->identifierExists(key))
+		if(const auto match = resolveTownNameMatch(town, &map))
+		{
+			const auto original = match->faction.toFaction()->town->getRandomNameTextID(match->index);
+			map.texts->registerString("map", key, original);
+		}
 }
 
 bool hasSpecializedTowns(const CMap & map)

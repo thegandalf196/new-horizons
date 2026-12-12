@@ -170,11 +170,6 @@ const AdventureSpellDefinition * adventureSpellDefinition(std::string_view ident
 	return found == ADVENTURE_SPELLS.end() ? nullptr : &*found;
 }
 
-bool sorceryMember(const SpellSchool school)
-{
-	return school.serializationKey() == "new-horizons:sorcery";
-}
-
 constexpr std::array<int, 4> SCHOOL_RANK_POWER_COEFFICIENT_PERCENT{100, 115, 130, 145};
 constexpr std::array<int, 4> SPELLCRAFT_EFFICIENCY_PERCENT{100, 110, 120, 130};
 

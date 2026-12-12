@@ -269,7 +269,7 @@ std::optional<Goals::DispatchCaravan> planCaravanRedirection(const Nullkiller & 
 	{
 		if(town->getOwner() != ai.playerID || hasTownThreat(ai, *town) || !ai.cc->canReceiveCaravanCargo(town, cargo))
 			continue;
-		const auto travel = ai.cc->estimateCaravanTravel(caravan.position, town);
+		const auto travel = ai.cc->estimateCaravanTravel(caravan.id, town);
 		if(travel && (!best || std::tie(travel->days, town->id) < std::tie(bestDays, best->id)))
 		{
 			best = town;

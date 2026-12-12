@@ -103,10 +103,7 @@ bool CGameHandler::redirectCaravan(const CaravanCommand & command)
 	}
 
 	Journey journey = at->second;
-	journey.destination = target->id;
-	journey.destinationOwner = target->getOwner();
-	if(journey.destination != at->second.destination)
-		journey.governorGateRelay = false;
+	journey.setDestination(target->id, target->getOwner());
 	const int dailyMovement = governorDailyMovement(state, journey);
 	const auto route = governorRoute(state, journey);
 	journey.status = route ? Status::Travelling : Status::Blocked;

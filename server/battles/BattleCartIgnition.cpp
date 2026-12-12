@@ -86,7 +86,7 @@ void completeIgnitionActivation(CGameHandler & handler, const CBattleInfoCallbac
 	const auto ignition = stateView->cartIgnition;
 	auto changed = unit.acquireState();
 	changed->cartIgnition.clear();
-	const bool stillOnHex = changed->alive() && !changed->isGhost() && changed->getPosition() == ignition.hex;
+	const bool stillOnHex = changed->alive() && !changed->isGhost() && changed->coversPos(ignition.hex);
 	publishUnitState(handler, battle, *changed);
 	if(!stillOnHex)
 		return;

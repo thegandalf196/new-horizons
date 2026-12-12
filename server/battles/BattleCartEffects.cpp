@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "BattleCartEffects.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
-#include "../../lib/battle/BodyHealthLoss.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
@@ -25,7 +24,7 @@ PrimaryHit preparePrimary(const CBattleInfoCallback & battle, const BattleAttack
 	const auto * before = dynamic_cast<const battle::CUnitState *>(attack.defender);
 	if(hit == resolved.bsa.end() || !before) return {};
 	return primaryHit(battle, attack,
-		battle::bodyHealthLoss(hit->damageAmount, before->getHealth().getTemporaryHitPoints()));
+		hit->damageAmount, before->getHealth().getTemporaryHitPoints());
 }
 void applyPrimary(CGameHandler & game, const CBattleInfoCallback & battle, const PrimaryHit & prepared)
 {

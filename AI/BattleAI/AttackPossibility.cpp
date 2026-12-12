@@ -1092,7 +1092,7 @@ AttackPossibility AttackPossibility::evaluate(
 					const auto targetState = defenderStates.find(firstDamaged->first);
 					if(targetState != defenderStates.end() && targetState->second->alive())
 					{
-						const Bonus suppression(BonusDuration::STACK_GETS_TURN, BonusType::STACKS_SPEED,
+						const Bonus suppression(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED,
 							BonusSource::OTHER, -1, BonusSourceID());
 						fortunePreview->addUnitBonus(firstDamaged->first, {suppression});
 					}

@@ -297,7 +297,7 @@ void CPlayerInterface::yourTurn(QueryID queryID)
 		GAME->setInterfaceInstance(this);
 
 		NotificationHandler::notify("Your turn");
-		if(settings["general"]["startTurnAutosave"].Bool())
+		if(!queryID.hasValue() && settings["general"]["startTurnAutosave"].Bool())
 		{
 			performAutosave();
 		}
@@ -370,8 +370,14 @@ void CPlayerInterface::acceptTurn(QueryID queryID, bool hotseatWait)
 			logGlobal->warn("Player has no towns, but daysWithoutCastle is not set");
 	}
 
-	if (queryID.hasValue())
+	if(queryID.hasValue())
+	{
+		// Queue the timer reply first. Town visits blocked by that pause can
+		// resolve before the server handles this client's autosave request.
 		cb->selectionMade(0, queryID);
+		if(settings["general"]["startTurnAutosave"].Bool())
+			performAutosave();
+	}
 	movementController->onPlayerTurnStarted();
 }
 
@@ -845,7 +851,7 @@ void CPlayerInterface::battleLogMessage(const BattleID & battleID, const std::ve
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	BATTLE_EVENT_POSSIBLE_RETURN;
 
-	battleInt->displayBattleLog(lines);
+	displayLiveBattleLog(battleInt, battleID, lines);
 }
 
 void CPlayerInterface::battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport)
@@ -1331,8 +1337,24 @@ void CPlayerInterface::showGarrisonDialog(const CArmedInstance * up, const CGHer
 	ENGINE->windows().pushWindow(cgw);
 }
 
+void CPlayerInterface::requestSent(const CPackForServer * pack, int requestID)
+{
+	if(const auto * save = dynamic_cast<const SaveGame *>(pack); save && save->fname == getQuickSavePath())
+		pendingQuickSaves.insert(requestID);
+}
+
 void CPlayerInterface::requestRealized( PackageApplied *pa )
 {
+	if(pa->packType == CTypeList::getInstance().getTypeID<SaveGame>(nullptr)
+		&& pendingQuickSaves.erase(pa->requestID) && pa->result && !hasQuickSave)
+	{
+		auto * local = CResourceHandler::get("local");
+		if(!local->existsResource(ResourcePath(getQuickSavePath(), EResType::SAVEGAME)))
+			local->updateFilteredFiles([](const std::string & mount){ return mount == "SAVES/"; });
+		hasQuickSave = checkQuickLoadingGame();
+		if(hasQuickSave && adventureInt)
+			adventureInt->updateActiveState();
+	}
 	// Request identities are connection-wide; each window accepts only its own
 	// in-flight failure. A successful ACK never closes an enhancement query.
 	for(const auto & window : ENGINE->windows().findWindows<CommandEnhancementWindow>())
@@ -2054,9 +2076,6 @@ void CPlayerInterface::quickSaveGame()
 	txt.replaceRawString(quickSavePath);
 	GAME->server().getGameChat().sendMessageGameplay(txt.toString(&GAME->translator()));
 	GAME->interface()->cb->save(quickSavePath, false);
-	hasQuickSave = true;
-	if(adventureInt)
-		adventureInt->updateActiveState();
 }
 
 bool CPlayerInterface::checkQuickLoadingGame(bool verbose)

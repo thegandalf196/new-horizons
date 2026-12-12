@@ -27543,6 +27543,36 @@
         "SPRITES/nh/support-review/faction-carts/tower/icons/small-32.png"
       ],
       "statuses": []
+    },
+    {
+      "approval": "Existing selected Magi map art and provisional Terek specialty icon; player review of the new specialty is pending",
+      "baselineArchiveSha256": "d5b79dba43b24f71c79b2cde08cf6a7c4e3e7046716bb9986d2590f5c16ec3a0",
+      "baselineCount": 7354,
+      "baselineEntriesSha256": "43332b11bdbdacfe315d2fea86c6c0b652d213debb5c3d8795c3c8f5cf57abe1",
+      "entryCount": 7360,
+      "newArchiveSha256": "f6f8bbfc36cb6da4dd5f607788ee4334473076d49b7b3ac3617f1ce3fb1b2ea6",
+      "perks": [],
+      "reportedPresentationFixes": [
+        {
+          "resources": [
+            "SPRITES/AVWmage0.json",
+            "SPRITES/AVWmagx0.json",
+            "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/32.json",
+            "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/44.json",
+            "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-32.png",
+            "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-44.png"
+          ]
+        }
+      ],
+      "resources": [
+        "SPRITES/AVWmage0.json",
+        "SPRITES/AVWmagx0.json",
+        "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/32.json",
+        "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/44.json",
+        "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-32.png",
+        "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-44.png"
+      ],
+      "statuses": []
     }
   ]
 }

@@ -7,6 +7,37 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.21
+
+Beta 21 keeps save format 1204 and the minimum supported format of 1164.
+Supported older saves retain their captured rules.
+
+- Fresh profiles now use **HorizonsAI** on the adventure map and
+  **HorizonsBattleAI** in combat. They handle recruitment, town development,
+  Governor projects, hero progression, Orders, spells and faction support
+  machines. Existing controller selections remain available.
+- Computer players finish post-battle level-up choices before moving again.
+  This prevents the server warning about unanswered queries during their turn.
+  Adventure planning also accounts for a town's visiting hero and garrison
+  together and follows known subterranean connections.
+- Terek gains **Mens Sana in Corpore Sano**, granting +1 Spell Power per
+  3 Attack and +1 Knowledge per 3 Defense under his new specialty rules.
+  His specialty icon and biography now match it, while his original portraits
+  are preserved. Caravan preparation and Governor research account for these
+  derived attributes correctly.
+- Governor office feedback and caravan movement previews are corrected.
+  Rehiring a hero on the same day preserves movement already spent.
+  Town-name specializations retain their effects after translation or renaming,
+  and Grail creature growth agrees with its preview under handicaps.
+- Combat repairs distinguish temporary protection from lost creature health
+  when predicting casualties and resolving Pain Altar payments. Additional
+  fixes cover faction Cart effects, two-hex targeting and morale interactions.
+  Plague uses its intended hit animation.
+- Saving writes and flushes a replacement before replacing an existing slot,
+  reports failed writes correctly and protects the current autosave during
+  pruning. Campaign transitions retain permanent primary-skill rewards, and
+  town-building bonus identifiers survive siege serialization.
+
 ## 0.94.0-beta.20
 
 Beta 20 writes save format 1204 (minimum supported save format remains 1164);

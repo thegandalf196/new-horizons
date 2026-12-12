@@ -1081,6 +1081,26 @@
       "source": "Mods/new-horizons/Content/sprites/ADVMAP/NHBUGREPORTBEETLE.png"
     },
     {
+      "approval": "Existing user-selected Magi artwork; reuse of the same packed frame bytes",
+      "family": "magi-and-archmagi",
+      "origin": "New Horizons animation metadata referencing thirty existing selected map frames; no new pixels",
+      "resource": "SPRITES/AVWmage0.json",
+      "selection": "Wire the selected turbaned forms at the adventure map's existing monster template names",
+      "sha256": "2804502ddbe2875ca878ecdab46451707cef3e17c9f8f37167a293ec754bb1f7",
+      "size": 723,
+      "source": "Mods/new-horizons/Content/sprites/AVWmage0.json"
+    },
+    {
+      "approval": "Existing user-selected Magi artwork; reuse of the same packed frame bytes",
+      "family": "magi-and-archmagi",
+      "origin": "New Horizons animation metadata referencing thirty existing selected map frames; no new pixels",
+      "resource": "SPRITES/AVWmagx0.json",
+      "selection": "Wire the selected turbaned forms at the adventure map's existing monster template names",
+      "sha256": "2a4f4404da706327b872716a90e9a03dfaa88d325dc4e83efa3e72187c21c524",
+      "size": 727,
+      "source": "Mods/new-horizons/Content/sprites/AVWmagx0.json"
+    },
+    {
       "approval": "Owner-approved 2026-12-08 after reviewing rendered in-game screenshots of the beta integration; selection (2026-12-07) and origin unchanged",
       "family": "conflux-faerie-and-elemental-nexus",
       "origin": "Owner handoff 2026-12-07: purple Faerie repaint of the original Heroes III Sprite's poses, frame order and registration; original-based rights and attribution retained",
@@ -68321,6 +68341,46 @@
       "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/TerekHaste/icon-44.png"
     },
     {
+      "approval": "Implementation selection for the requested Terek specialty; player visual review pending",
+      "family": "hero-specialty-icons",
+      "origin": "New Horizons one-frame specialty animation descriptor",
+      "resource": "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/32.json",
+      "selection": "Terek's Mens Sana in Corpore Sano specialty in the 32 and 44 pixel slots",
+      "sha256": "0652ce88f1b204963b262cb53fd51530373b46a022abb29ce19746552b6c7d55",
+      "size": 111,
+      "source": "Mods/new-horizons/Content/sprites/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/32.json"
+    },
+    {
+      "approval": "Implementation selection for the requested Terek specialty; player visual review pending",
+      "family": "hero-specialty-icons",
+      "origin": "New Horizons one-frame specialty animation descriptor",
+      "resource": "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/44.json",
+      "selection": "Terek's Mens Sana in Corpore Sano specialty in the 32 and 44 pixel slots",
+      "sha256": "ee7e967cf651d27d822cff0a620178af98e42eb8134a989751af02ab4ef078a8",
+      "size": 111,
+      "source": "Mods/new-horizons/Content/sprites/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/44.json"
+    },
+    {
+      "approval": "Implementation selection for the requested Terek specialty; player visual review pending",
+      "family": "hero-specialty-icons",
+      "origin": "Original OpenAI image generation for Terek; strongman's hand levitating a rock by turquoise light. Lanczos reduction and subtle unsharp mask.",
+      "resource": "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-32.png",
+      "selection": "Terek's Mens Sana in Corpore Sano specialty in the 32 and 44 pixel slots",
+      "sha256": "e3ad48d6fb394b4b8b2433f99f66ea211d1011fbc989e699025505d4b3518716",
+      "size": 2579,
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-32.png"
+    },
+    {
+      "approval": "Implementation selection for the requested Terek specialty; player visual review pending",
+      "family": "hero-specialty-icons",
+      "origin": "Original OpenAI image generation for Terek; strongman's hand levitating a rock by turquoise light. Lanczos reduction and subtle unsharp mask.",
+      "resource": "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-44.png",
+      "selection": "Terek's Mens Sana in Corpore Sano specialty in the 32 and 44 pixel slots",
+      "sha256": "b001873628c6d1e7892efb05ce447d4b2b826c86ca1d6c7cc24b8a3933213deb",
+      "size": 4576,
+      "source": "Mods/new-horizons/Images/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-44.png"
+    },
+    {
       "approval": "Provisional; no Final approval; rendered acceptance pending; no blanket license claim",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "authored-normal-group0-frame0-animation-descriptor",
@@ -73593,9 +73653,9 @@
     "governor-project-icons": 49,
     "guild-room-composites-and-bindings": 10,
     "hero-interface-buttons": 11,
-    "hero-specialty-icons": 260,
+    "hero-specialty-icons": 264,
     "mage-guild-town-art-and-ui": 87,
-    "magi-and-archmagi": 348,
+    "magi-and-archmagi": 350,
     "mummy-runtime": 102,
     "native-specialty-effect-aliases": 1,
     "orders-command-entry-button": 5,

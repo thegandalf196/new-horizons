@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
+#include "battles/FullGameSnapshotTypes.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"

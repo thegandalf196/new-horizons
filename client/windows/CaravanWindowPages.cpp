@@ -202,7 +202,7 @@ void CaravanWindow::drawTransit()
 	if(destination && (journey->status == caravans::Status::Travelling
 		|| journey->status == caravans::Status::AwaitingGarrisonSpace))
 	{
-		if(const auto estimate = callback.estimateCaravanTravel(journey->position, destination))
+		if(const auto estimate = callback.estimateCaravanTravel(journey->id, destination))
 		{
 			constexpr int barWidth = 294;
 			const uint64_t total = estimate->movementCost + journey->travelled;

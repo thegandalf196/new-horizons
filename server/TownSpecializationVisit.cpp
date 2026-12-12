@@ -69,14 +69,16 @@ void applyVeteransHallArrival(CGameHandler & handler, const CGTownInstance & tow
 	// Mark the week before awarding Experience so a level-up callback cannot double-claim.
 	handler.setObjPropertyValue(town.id, ObjProperty::NEW_HORIZONS_TOWN_SPEC_VISIT_WEEK, currentWeek);
 
+	const auto before = hero.exp;
+	handler.giveExperienceWithoutLevelUp(&hero, experience);
 	InfoWindow info;
 	info.player = hero.getOwner();
 	info.type = EInfoWindowMode::AUTO;
 	info.text.appendRawString(specialty->name + ": %s trains with the town's veterans and gains %d Experience.");
 	info.text.replaceTextID(hero.getNameTextID());
-	info.text.replaceNumber(experience);
+	info.text.replaceNumber(hero.exp - before);
 	handler.sendAndApply(info);
 
-	handler.giveExperience(&hero, experience);
+	handler.expGiven(&hero);
 }
 }

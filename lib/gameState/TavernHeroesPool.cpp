@@ -66,7 +66,9 @@ void TavernHeroesPool::setHeroForPlayer(PlayerColor player, TavernHeroSlot slot,
 	assert(h != nullptr);
 	// A hero who marched today (or took marched troops) and was dismissed must not
 	// come back from the tavern the same day with his spent movement restored.
-	const bool marchedToday = newHorizonsMarchLeft::hasMarchedToday(*h, owner->getCalendar().getCurrentDay());
+	const auto day = owner->getCalendar().getCurrentDay();
+	const int retainedMarch = newHorizonsMarchLeft::armyMarchLeft(*h, day);
+	const bool replacesArmy = static_cast<bool>(army);
 
 	if(army && h->getArmyCommand())
 	{
@@ -86,8 +88,12 @@ void TavernHeroesPool::setHeroForPlayer(PlayerColor player, TavernHeroSlot slot,
 
 	if (replenishPoints)
 	{
-		if(!marchedToday)
+		if(retainedMarch == newHorizonsMarchLeft::FULL)
 			h->setMovementPoints(h->movementPointsLimit());
+		else if(replacesArmy)
+			// A second offer may replace this one today. Changing the offered army must not erase the first receipt.
+			for(const auto & [slot, stack] : h->Slots())
+				stack->lowerMarchLeft(day, retainedMarch);
 		h->setNormalSpellPoints(h->manaLimit());
 	}
 

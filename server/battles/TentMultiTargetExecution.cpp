@@ -85,7 +85,7 @@ void executePainAltar(CGameHandler & handler, const Context & context, const Mul
 	const auto receipt = applyHealEntry(handler, context, plan.heals.front(), false);
 	if(receipt.healedHealthPoints <= 0)
 		return;
-	const int64_t maxSacrifice = std::max<int64_t>(0, donor->getAvailableHealth() - 1);
+	const int64_t maxSacrifice = std::max<int64_t>(0, donor->getShadowGiftCurrentHealth() - 1);
 	int64_t sacrifice = std::min(maxSacrifice, painAltarSacrifice(receipt.healedHealthPoints));
 	playSpellAffect(handler, battleID, SpellID::SACRIFICE,
 		{{static_cast<int32_t>(donor->unitId()), donor->getPosition()}}, true, true);
@@ -96,6 +96,7 @@ void executePainAltar(CGameHandler & handler, const Context & context, const Mul
 		auto donorState = donor->acquireState();
 		int64_t applied = sacrifice;
 		donorState->damageShadowGiftSacrifice(applied);
+		sacrifice = applied;
 		publishUnitState(handler, battleID, *donorState, -sacrifice);
 	}
 	auto line = tentHeader("new-horizons.combat.tent.painAltar", context);

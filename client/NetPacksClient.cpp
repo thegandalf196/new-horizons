@@ -40,6 +40,9 @@
 #include "../lib/filesystem/FileInfo.h"
 #include "../lib/texts/CGeneralTextHandler.h"
 #include "../lib/entities/building/CBuilding.h"
+#include "../lib/entities/artifact/CArtifact.h"
+#include "../lib/entities/artifact/CArtifactInstance.h"
+#include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/GameLibrary.h"
 #include "../lib/mapping/CMap.h"
 #include "../lib/VCMIDirs.h"
@@ -51,6 +54,7 @@
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/gameState/CGameState.h"
 #include "../lib/CStack.h"
+#include "../lib/CCreatureHandler.h"
 #include "../lib/battle/BattleInfo.h"
 #include "../lib/GameConstants.h"
 #include "../lib/CPlayerState.h"
@@ -369,7 +373,7 @@ void ApplyClientNetPackVisitor::visitPlayerEndsGame(PlayerEndsGame & pack)
 	bool localHumanWinsGame = vstd::contains(cl.playerint, pack.player) && cl.gameInfo().getPlayerState(pack.player)->human && pack.victoryLossCheckResult.victory();
 	bool lastHumanEndsGame = GAME->server().howManyPlayerInterfaces() == 1 && vstd::contains(cl.playerint, pack.player) && cl.gameInfo().getPlayerState(pack.player)->human && !settings["session"]["spectate"].Bool();
 
-	if(lastHumanEndsGame || localHumanWinsGame || pack.silentEnd)
+	if(!settings["session"]["headless"].Bool() && (lastHumanEndsGame || localHumanWinsGame || pack.silentEnd))
 	{
 		assert(adventureInt);
 		if(adventureInt)
@@ -390,7 +394,10 @@ void ApplyClientNetPackVisitor::visitPlayerEndsGame(PlayerEndsGame & pack)
 	// In auto testing pack.mode we always close client if red pack.player won or lose
 	if(!settings["session"]["testmap"].isNull() && pack.player == PlayerColor(0))
 	{
-		logAi->info("Red player %s. Ending game.", pack.victoryLossCheckResult.victory() ? "won" : "lost");
+		if(pack.silentEnd)
+			logAi->info("Encounter finished. Ending game.");
+		else
+			logAi->info("Red player %s. Ending game.", pack.victoryLossCheckResult.victory() ? "won" : "lost");
 
 		GAME->onShutdownRequested(settings["session"]["spectate"].Bool()); // if spectator is active ask to close client or not
 	}
@@ -733,6 +740,27 @@ void ApplyFirstClientNetPackVisitor::visitBattleStart(BattleStart & pack)
 
 void ApplyClientNetPackVisitor::visitBattleStart(BattleStart & pack)
 {
+	if(settings["session"]["headless"].Bool() && gs.getMap().battleOnly)
+	{
+		const auto & battle = *gs.getBattle(pack.battleID);
+		logNetwork->debug("Duel start %d terrain %s battlefield %s", pack.battleID.getNum(),
+			TerrainId::encode(battle.getTerrainType().getNum()), BattleField::encode(battle.getBattlefieldType().getNum()));
+		for(const auto * unit : battle.battleGetAllUnits(false))
+		{
+			if(unit->unitSlot().validSlot() && !unit->isSummoned() && !unit->isClone())
+				logNetwork->debug("Duel stack %d %s %u %d %s %d %d", pack.battleID.getNum(),
+					battle.getSidePlayer(unit->unitSide()).toString(), unit->unitId(), unit->unitSlot().getNum(),
+					unit->unitType()->getJsonKey(), unit->getCurrentOriginalCreatureCount(), unit->unitType()->getAIValue());
+			if(unit->unitSlot() != SlotID::WAR_MACHINES_SLOT || (!unit->isFirstAidTent() && !unit->isAmmoCart()))
+				continue;
+			const auto * hero = battle.getSideHero(unit->unitSide());
+			const auto * item = hero ? hero->getArt(unit->isAmmoCart() ? ArtifactPosition::MACH2 : ArtifactPosition::MACH3) : nullptr;
+			if(item && item->getType()->getWarMachine() == unit->creatureId())
+				logNetwork->debug("Duel machine %d %s %u %s %s %s", pack.battleID.getNum(),
+					battle.getSidePlayer(unit->unitSide()).toString(), unit->unitId(), unit->unitType()->getJsonKey(),
+					unit->isAmmoCart() ? "mach2" : "mach3", item->getType()->getJsonKey());
+		}
+	}
 	cl.battleStarted(pack.battleID);
 }
 
@@ -748,6 +776,8 @@ void ApplyFirstClientNetPackVisitor::visitBattleNextRound(BattleNextRound & pack
 
 void ApplyClientNetPackVisitor::visitBattleNextRound(BattleNextRound & pack)
 {
+	if(settings["session"]["headless"].Bool() && gs.getMap().battleOnly)
+		logNetwork->debug("Duel round %d %d", pack.battleID.getNum(), gs.getBattle(pack.battleID)->getRound());
 	callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::battleNewRound, pack.battleID);
 }
 
@@ -781,6 +811,23 @@ void ApplyFirstClientNetPackVisitor::visitBattleResult(BattleResult & pack)
 	}
 	else
 	{
+		if(settings["session"]["headless"].Bool())
+		{
+			const auto winner = pack.winner == BattleSide::NONE ? std::string("draw") : battle->getSide(pack.winner).color.toString();
+			logNetwork->debug("Battle %d at %s ended with winner %s", pack.battleID.getNum(), battle->tile.toString(), winner);
+			if(gs.getMap().battleOnly)
+			{
+				for(const auto * unit : battle->battleGetAllUnits(false))
+					if(unit->unitSlot().validSlot() && !unit->isSummoned() && !unit->isClone())
+						logNetwork->debug("Duel survivor %d %u %d", pack.battleID.getNum(), unit->unitId(),
+							unit->getCurrentOriginalCreatureCount());
+				logNetwork->debug("Duel end %d %d %d", pack.battleID.getNum(), battle->getRound(), static_cast<int>(pack.result));
+			}
+			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+				for(const auto & [creature, count] : pack.casualties[side])
+					logNetwork->debug("Battle %d player %s casualties creature %d count %d", pack.battleID.getNum(),
+						battle->getSide(side).color.toString(), creature.getNum(), count);
+		}
 		std::vector<PlayerColor> players = {
 			battle->getSide(BattleSide::ATTACKER).color,
 			battle->getSide(BattleSide::DEFENDER).color
@@ -819,6 +866,24 @@ void ApplyClientNetPackVisitor::visitBattleAttack(BattleAttack & pack)
 
 void ApplyFirstClientNetPackVisitor::visitStartAction(StartAction & pack)
 {
+	if(settings["session"]["headless"].Bool() && gs.getMap().battleOnly && pack.ba.side != BattleSide::NONE)
+	{
+		const auto * battle = gs.getBattle(pack.battleID);
+		logNetwork->debug("Duel action %d %s %d", pack.battleID.getNum(),
+			battle->getSidePlayer(pack.ba.side).toString(), static_cast<int>(pack.ba.actionType));
+		if(pack.ba.actionType == EActionType::STACK_HEAL)
+		{
+			const auto * unit = battle->battleGetUnitByID(pack.ba.stackNumber);
+			if(unit && unit->isFirstAidTent())
+			{
+				std::string targets;
+				for(const auto & target : pack.ba.target)
+					targets += " " + std::to_string(target.unitValue) + "@" + std::to_string(target.hexValue.toInt());
+				logNetwork->debug("Duel tent %d %s %u%s", pack.battleID.getNum(), battle->getSidePlayer(pack.ba.side).toString(),
+					unit->unitId(), targets);
+			}
+		}
+	}
 	cl.currentBattleAction = std::make_unique<BattleAction>(pack.ba);
 	callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::actionStarted, pack.battleID, pack.ba);
 }

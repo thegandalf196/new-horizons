@@ -90,15 +90,24 @@ BattleOptionsTab::BattleOptionsTab(BattleInterface * owner)
 	});
 	addCallback("quickCombatAIChanged", [](int value)
 	{
-		if(value != 0 && value != 1)
+		static const std::array<std::string, 3> names{"BattleAIQuick", "BattleAI", "HorizonsBattleAI"};
+		if(value < 0 || static_cast<size_t>(value) >= names.size())
 			return;
 		Settings quickAI = settings.write["ai"]["quickCombatAI"];
-		quickAI->String() = value == 1 ? "BattleAI" : "BattleAIQuick";
+		quickAI->String() = names[value];
 	});
 	build(config);
-	widget<CToggleGroup>("quickCombatAIPicker")->setSelected(
-		settings["ai"]["quickCombatAI"].isString()
-			&& settings["ai"]["quickCombatAI"].String() == "BattleAI" ? 1 : 0);
+#ifdef ENABLE_BATTLE_AI
+	const auto & quick = settings["ai"]["quickCombatAI"];
+	int quickIndex = 0;
+	if(quick.isString() && quick.String() == "BattleAI")
+		quickIndex = 1;
+	else if(quick.isString() && quick.String() == "HorizonsBattleAI")
+		quickIndex = 2;
+	widget<CToggleGroup>("quickCombatAIPicker")->setSelected(quickIndex);
+#else
+	widget<CToggleGroup>("quickCombatAIPicker")->setSelectedOnly(2);
+#endif
 
 	std::shared_ptr<CToggleGroup> animationSpeedToggle = widget<CToggleGroup>("animationSpeedPicker");
 	animationSpeedToggle->setSelected(getAnimSpeed());

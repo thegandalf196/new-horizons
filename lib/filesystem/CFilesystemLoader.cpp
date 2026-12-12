@@ -115,6 +115,33 @@ bool CFilesystemLoader::createResource(const std::string & requestedFilename, bo
 	return true;
 }
 
+bool CFilesystemLoader::writeResource(const std::string & filename, const std::function<void(const boost::filesystem::path &)> & writer)
+{
+	if(!boost::istarts_with(filename, mountPoint))
+		return false;
+	const auto relative = TextOperations::Utf8TofilesystemPath(filename.substr(mountPoint.size()));
+	if(relative.empty() || relative.has_root_path() || std::find(relative.begin(), relative.end(), "..") != relative.end())
+		throw std::runtime_error("Invalid resource destination");
+
+	std::unique_lock lock(fileListGuard);
+	// Resolve existing names with their actual disk spelling on case-sensitive systems.
+	// Reserve the index entry before commit, keeping it invisible until the write succeeds.
+	const auto [entry, inserted] = fileList.try_emplace(ResourcePath(filename), relative);
+	try
+	{
+		const auto destination = baseDirectory / entry->second;
+		boost::filesystem::create_directories(destination.parent_path());
+		writer(destination);
+	}
+	catch(...)
+	{
+		if(inserted)
+			fileList.erase(entry);
+		throw;
+	}
+	return true;
+}
+
 bool CFilesystemLoader::removeResource(const ResourcePath & resourceName)
 {
 	std::lock_guard lock(fileListGuard);

@@ -45,6 +45,7 @@ struct StrongmanRules
 {
 	int basePercent = 0;
 	int percentOfBasePerLevel = 0;
+	int primaryPointsPerBonus = 0; // Positive in Terek's revised capture. The damage fields belong to historical captures.
 	bool operator==(const StrongmanRules &) const = default;
 };
 struct SpoilsOfRageRules

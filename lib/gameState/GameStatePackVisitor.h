@@ -36,7 +36,7 @@ private:
 	std::set<ObjectInstanceID> spellPointHeroes;
 	bool spellPointBonusGraphChanged = false;
 
-	void removeDefeatedHero(CGObjectInstance * obj);
+	void removeDefeatedHero(CGObjectInstance * obj, PlayerColor initiator);
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
 
 public:

@@ -62,7 +62,9 @@ struct DLL_LINKAGE Specialization
 
 	std::string description() const;
 	/// Daily resource income actually active today (zero if Resource Silo is required and not built).
-	int activeDailyResource() const { return (!requiresResourceSilo || resourceSiloBuilt) ? dailyResource : 0; }
+	bool resourceProductionActive() const { return !requiresResourceSilo || resourceSiloBuilt; }
+	int activeDailyResource() const { return resourceProductionActive() ? dailyResource : 0; }
+	int activeWeeklyResource() const { return resourceProductionActive() ? weeklyResource : 0; }
 };
 
 inline constexpr auto SPECIALIZATION_SETTING = "specializations";
@@ -72,12 +74,13 @@ DLL_LINKAGE std::optional<Specialization> specialization(const CGTownInstance & 
 DLL_LINKAGE bool isTownNameMode(const IGameSettings & settings);
 DLL_LINKAGE bool rulesRequireFormat1204(const JsonNode & rules);
 void serializeSpecializationId(JsonSerializeFormat & handler, std::string & id);
+void retainLoreBeforeRename(CMap & map, const CGTownInstance & town);
 bool hasSpecializedTowns(const CMap & map);
 void captureSpecializations(CMap & map);
 DLL_LINKAGE void initTownNamesAndSpecializations(CMap & map, vstd::RNG & random);
 DLL_LINKAGE void assignTownNameSpecializations(CMap & map);
 DLL_LINKAGE void assignRandomSpecializations(CMap & map, vstd::RNG & random);
-void validateSpecializationRules(const JsonNode & rules, bool supported = true, bool nameModeSupported = true);
+DLL_LINKAGE void validateSpecializationRules(const JsonNode & rules, bool supported = true, bool nameModeSupported = true);
 void validateTownSpecialization(const CGTownInstance & town, const IGameSettings & settings, bool nameModeSupported = true);
 DLL_LINKAGE void validateMapSpecializations(const CMap & map, bool supported, bool nameModeSupported = true);
 DLL_LINKAGE void validateSpecializationOverrides(const JsonNode & overrides, bool supported, bool nameModeSupported = true);

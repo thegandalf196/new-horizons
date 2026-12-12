@@ -321,7 +321,9 @@ std::string Specialization::description() const
 	case SpecializationEffect::RESOURCES:
 		if(weeklyResource > 0)
 		{
-			text = formatEffectText("weeklyResource", "This town produces +%d %s each week on day 1 before income modifiers.");
+			text = requiresResourceSilo
+				? formatEffectText("weeklyResourceSilo", "This town produces +%d %s on day 1 of each week while its Resource Silo is built.")
+				: formatEffectText("weeklyResource", "This town produces +%d %s each week on day 1 before income modifiers.");
 			text.replaceNumber(weeklyResource);
 		}
 		else if(requiresResourceSilo)

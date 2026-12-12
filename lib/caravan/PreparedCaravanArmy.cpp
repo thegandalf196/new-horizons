@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include <set>
 #include "PreparedCaravanArmy.h"
 #include "CaravanDelivery.h"
 #include "../bonuses/NativeBonusGraphAccess.h"
@@ -11,7 +12,6 @@
 #include "../gameState/CGameState.h"
 #include "../mapping/CMap.h"
 #include "../mapObjects/CGHeroInstance.h"
-#include "../bonuses/PrimarySkillPolicy.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/CHero.h"
 #include "../spells/NewHorizonsMagic.h"
@@ -150,18 +150,26 @@ struct PreparedCaravanArmy::Data
 	{
 		auto & world = dynamic_cast<CGameState &>(*town.cb);
 		if(!newHorizonsMagic::spellPointRulesActive(world.getMagicRules())) return;
+		// An army change can propagate a primary bonus through a player. Only
+		// heroes reached by the projected invalidations need a new mana budget.
+		// Ordinary cargo must not rewrite every hero and tavern candidate.
+		std::set<const CBonusSystemNode *> affected;
+		for(const auto & event : graph.invalidationEvents())
+			for(const auto * node : event.targets)
+				if(node->getNodeType() == BonusNodeType::HERO)
+					affected.insert(node);
+		if(affected.empty())
+			return;
 		auto heroes = world.getMap().getObjects<CGHeroInstance>();
 		for(const auto type : world.getMap().getHeroesInPool())
 			if(auto * hero = world.getMap().tryGetFromHeroPool(type)) heroes.push_back(hero);
 		for(auto * hero : heroes)
 		{
-			if(!hero->areSpellPointsInitialized()) continue;
+			if(!affected.contains(hero) || !hero->areSpellPointsInitialized())
+				continue;
 			graph.capture(*hero);
 			const auto primary = graph.query(*hero, Selector::type()(BonusType::PRIMARY_SKILL), false);
-			int knowledge = primarySkillPolicy::projectedValue(PrimarySkill::KNOWLEDGE, *primary,
-				hero->usesPrimaryGrowth() ? std::optional<int>(hero->compiledDevelopment()->maximumPrimary()) : std::nullopt);
-			if(hero->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.sage"))
-				knowledge = static_cast<int>(std::min<int64_t>(std::numeric_limits<int>::max(), int64_t{knowledge} + 50));
+			const int knowledge = hero->getProjectedPrimSkillLevel(PrimarySkill::KNOWLEDGE, *primary);
 			const int maximum = hero->manaLimitForKnowledge(knowledge, 0);
 			HeroValue prepared{hero, hero->spellPointState, nullptr, 0};
 			prepared.points.clampNormal(maximum);

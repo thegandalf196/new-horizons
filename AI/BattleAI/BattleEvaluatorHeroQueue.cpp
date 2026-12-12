@@ -164,17 +164,17 @@ void BattleEvaluator::projectHeroActionQueueActivation(PossibleSpellcast::ValueM
 		: static_cast<float>(potentialTargets.bestActionValue());
 
 	bav += dreadCavalryAI::projectPending(state, unit->unitId(), damageCache).value;
-	//best action is from effective owner`s point if view, we need to convert to our point if view
+	// Convert the effective controller's value to our point of view.
 	if(state->battleGetActionController(unit) != playerID)
 		bav = -bav;
 	values[unit->unitId()] += bav;
 	if(potentialTargets.berserk)
 		expireCompletedProjectedBerserkActivation(*state,
 			state->battleGetUnitByID(unit->unitId()));
-		state->getForUpdate(unit->unitId())->removeUnitBonus(CSelector([](const Bonus * bonus)
-		{
-			return Bonus::UntilActivationEnds(bonus) && !newHorizonsOffense::isNoQuarterMoralePenalty(bonus);
-		}));
+	state->getForUpdate(unit->unitId())->removeUnitBonus(CSelector([](const Bonus * bonus)
+	{
+		return Bonus::UntilActivationEnds(bonus) && !newHorizonsOffense::isNoQuarterMoralePenalty(bonus);
+	}));
 	// No-target movement is not a modeled completed action here.
 	const auto completed = state->getForUpdate(unit->unitId());
 	if(!potentialTargets.possibleAttacks.empty()

@@ -651,34 +651,34 @@
 			"properties" : {
 				"adventureAlliedAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "Nullkiller2" ],
-					"default" : "Nullkiller2"
+					"enum" : [ "EmptyAI", "Nullkiller2", "HorizonsAI" ],
+					"default" : "HorizonsAI"
 				},
 				"adventureEnemyAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "Nullkiller2" ],
-					"default" : "Nullkiller2"
+					"enum" : [ "EmptyAI", "Nullkiller2", "HorizonsAI" ],
+					"default" : "HorizonsAI"
 				},
 				"quickCombatAI" : {
-					"description" : "Combat AI for human Quick Combat and AI-versus-AI auto-resolved battles. BattleAIQuick is the Fast default with reduced search and potentially different decisions or casualties; BattleAI selects Full search and may take longer. Visible auto-fight and manually played battles use the ordinary combat controllers.",
+					"description" : "Combat AI for human Quick Combat and AI-versus-AI auto-resolved battles. HorizonsBattleAI selects the native New Horizons controller. BattleAIQuick and BattleAI select the legacy Fast and Full profiles when available. Visible auto-fight and manually played battles use the ordinary combat controllers.",
 					"type" : "string",
-					"enum" : [ "BattleAIQuick", "BattleAI" ],
-					"default" : "BattleAIQuick"
+					"enum" : [ "BattleAIQuick", "BattleAI", "HorizonsBattleAI" ],
+					"default" : "HorizonsBattleAI"
 				},
 				"combatEnemyAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "MMAI" ],
-					"default" : "BattleAI"
+					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI", "MMAI" ],
+					"default" : "HorizonsBattleAI"
 				},
 				"combatAlliedAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "MMAI" ],
-					"default" : "BattleAI"
+					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI", "MMAI" ],
+					"default" : "HorizonsBattleAI"
 				},
 				"combatNeutralAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "MMAI" ],
-					"default" : "BattleAI"
+					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI", "MMAI" ],
+					"default" : "HorizonsBattleAI"
 				}
 			}
 		},

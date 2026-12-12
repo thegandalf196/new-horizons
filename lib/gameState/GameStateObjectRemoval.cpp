@@ -13,12 +13,14 @@
 #include "QuestInfo.h"
 #include "TavernHeroesPool.h"
 #include "../CPlayerState.h"
+#include "../callback/Calendar.h"
 #include "../battle/BattleInfo.h"
 #include "../entities/artifact/CArtifact.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/MiscObjects.h"
 #include "../mapping/CMap.h"
+#include "../pathfinder/NewHorizonsMarchLeft.h"
 
 void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)
 {
@@ -41,7 +43,7 @@ void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)
 
 	if(obj->ID == Obj::HERO)
 	{
-		removeDefeatedHero(obj);
+		removeDefeatedHero(obj, pack.initiator);
 		return;
 	}
 
@@ -75,7 +77,7 @@ void GameStatePackVisitor::visitRemoveObject(RemoveObject & pack)
 	gs.getMap().calculateGuardingGreaturePositions(objPosition - objDimensions - int3(1,1,0), objPosition + int3(1,1,0));
 }
 
-void GameStatePackVisitor::removeDefeatedHero(CGObjectInstance * obj)
+void GameStatePackVisitor::removeDefeatedHero(CGObjectInstance * obj, PlayerColor initiator)
 {
 	// Diagnostic: heroes engaged in active battles should only be removed
 	// via BattleResultProcessor::battleFinalize, which clears heroID inside
@@ -93,6 +95,10 @@ void GameStatePackVisitor::removeDefeatedHero(CGObjectInstance * obj)
 
 	auto beatenHero = dynamic_cast<CGHeroInstance*>(obj);
 	assert(beatenHero);
+	// Voluntary dismissal may follow an exchange of every marched stack. Keep today's spent
+	// movement on the army that actually enters the tavern pool, before removing owner bonuses.
+	if(initiator.isValidPlayer() && beatenHero->getOwner() == initiator)
+		newHorizonsMarchLeft::recordMarch(*beatenHero, gs.getCalendar().getCurrentDay());
 	beatenHero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
 
 	vstd::erase_if(beatenHero->artifactsInBackpack, [](const ArtSlotInfo& asi)

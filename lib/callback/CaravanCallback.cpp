@@ -33,6 +33,33 @@ std::vector<const caravans::Caravan *> CCallback::getActiveCaravans() const
 	return result;
 }
 
+namespace
+{
+std::optional<caravans::TravelEstimate> travelEstimate(const CGameState & state, const caravans::Journey & journey)
+{
+	const int dailyMovement = caravans::governorDailyMovement(state, journey);
+	const auto route = caravans::governorRoute(state, journey);
+	if(!route)
+		return std::nullopt;
+	uint64_t movement = 0;
+	for(const auto & step : *route)
+		movement += step.cost;
+	return caravans::TravelEstimate{std::max(1, estimateCaravanRouteDays(*route, dailyMovement)), movement};
+}
+}
+
+std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(uint32_t activeCaravan, const CGTownInstance * town) const
+{
+	if(!caravansEnabled() || !isCaravanDestination(town))
+		return std::nullopt;
+	const auto found = gameState().caravans.find(activeCaravan);
+	if(found == gameState().caravans.end() || found->second.owner != *getPlayerID())
+		return std::nullopt;
+	caravans::Journey journey = found->second;
+	journey.setDestination(town->id, town->getOwner());
+	return travelEstimate(gameState(), journey);
+}
+
 std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(int3 from, const CGTownInstance * town) const
 {
 	if(!caravansEnabled() || !isCaravanDestination(town))
@@ -57,14 +84,7 @@ std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(int3 fr
 	}
 	auto reservations = gameState().caravanGovernorDispatches;
 	caravans::reserveGovernorDispatch(gameState(), journey, reservations);
-	const int dailyMovement = caravans::governorDailyMovement(gameState(), journey);
-	const auto route = caravans::governorRoute(gameState(), journey);
-	if(!route)
-		return std::nullopt;
-	uint64_t movement = 0;
-	for(const auto & step : *route)
-		movement += step.cost;
-	return caravans::TravelEstimate{std::max(1, estimateCaravanRouteDays(*route, dailyMovement)), movement};
+	return travelEstimate(gameState(), journey);
 }
 
 int CCallback::dispatchDwellingCaravans(ObjectInstanceID destination, const std::vector<caravans::DwellingOrder> & selections)

@@ -93,6 +93,13 @@ public:
 		return false;
 	}
 
+	/// Publish a file supplied by an atomic writer, then make it visible to lookups.
+	/// Returns false for an unsupported mount. A failed write throws.
+	virtual bool writeResource(const std::string & filename, const std::function<void(const boost::filesystem::path &)> & writer)
+	{
+		return false;
+	}
+
 	/**
 	 * Removes an existing resource from a writable loader.
 	 *

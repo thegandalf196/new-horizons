@@ -82,14 +82,18 @@ void recordReserveWithdrawal(CGHeroInstance & hero, const std::map<CreatureID, T
 	}
 }
 
+int armyMarchLeft(const CGHeroInstance & hero, int day)
+{
+	int left = FULL;
+	if(appliesTo(hero))
+		for(const auto & [slot, stack] : hero.Slots())
+			left = std::min(left, stack->getMarchLeft(day));
+	return left;
+}
+
 bool hasMarchedToday(const CGHeroInstance & hero, int day)
 {
-	if(!appliesTo(hero))
-		return false;
-	return std::ranges::any_of(hero.Slots(), [day](const auto & slot)
-	{
-		return slot.second->getMarchLeft(day) < FULL;
-	});
+	return armyMarchLeft(hero, day) < FULL;
 }
 
 std::optional<int> limitedMovement(const CGHeroInstance & hero, int marchLeft)

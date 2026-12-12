@@ -134,8 +134,9 @@ void CSettingsView::fillValidCombatAILibraries(QComboBox * comboBox, QString act
 	comboBox->addItem(tr("StupidAI (deprecated)"), "StupidAI");
 #endif
 
+	comboBox->addItem(tr("HorizonsBattleAI (default)"), "HorizonsBattleAI");
 #ifdef ENABLE_BATTLE_AI
-	comboBox->addItem(tr("BattleAI (default, recommended)"), "BattleAI");
+	comboBox->addItem(tr("BattleAI"), "BattleAI");
 	comboBox->addItem(tr("BattleAIBeamOne (experimental)"), "BattleAIBeamOne");
 	comboBox->addItem(tr("BattleAIQuick (experimental)"), "BattleAIQuick");
 #endif
@@ -153,8 +154,9 @@ void CSettingsView::fillValidAdventureAILibraries(QComboBox * comboBox, QString 
 	comboBox->blockSignals(true);
 	comboBox->clear();
 
+	comboBox->addItem(tr("HorizonsAI (default)"), "HorizonsAI");
 #ifdef ENABLE_NULLKILLER2_AI
-	comboBox->addItem(tr("Nullkiller2 (default, recommended)"), "Nullkiller2");
+	comboBox->addItem(tr("Nullkiller2"), "Nullkiller2");
 #endif
 
 	fillValidAnyAILibraries(comboBox, activeAI);
