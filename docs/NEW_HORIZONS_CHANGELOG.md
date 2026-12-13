@@ -10,6 +10,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 ## Unreleased
 
 Saves now use format 1205; the minimum supported format remains 1164.
+**Saves from Beta 18 and earlier load again.** Betas 19 to 21 refused them
+with "Stale or forged resolved Leadership metadata".
 Supported older saves retain their captured rules, including the earlier
 Cart, Tent and Fleetfoot rules.
 

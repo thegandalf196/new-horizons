@@ -49,6 +49,8 @@ class DLL_LINKAGE CapturedRulePool final
 				newHorizonsHeroes::validateFactionEquipmentSerialization(document->document(),
 					h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT));
 	}
+	/// Derived tables that depend on the installed creature library are recomputed for a loaded document.
+	static JsonNode refreshLoaded(CapturedRuleKind kind, JsonNode decoded);
 public:
 	CapturedDocumentId intern(CapturedRuleKind kind, const JsonNode & document);
 	CapturedDocumentId adopt(std::shared_ptr<const CapturedRuleDocument> document);
@@ -135,7 +137,7 @@ public:
 					throw std::runtime_error("Older format claims Elemental Tides rules");
 				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(decoded))
 					throw std::runtime_error("Older format claims governor-only steward or Grave Profiteer rules");
-				if(candidate.intern(kind, decoded) != index + 1)
+				if(candidate.intern(kind, refreshLoaded(kind, std::move(decoded))) != index + 1)
 					throw std::runtime_error("Duplicate captured rules document identity");
 			}
 		}

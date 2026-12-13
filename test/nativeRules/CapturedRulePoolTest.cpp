@@ -11,6 +11,8 @@
 #include "../../lib/entities/hero/NewHorizonsFortressSerialization.h"
 #include "../../lib/entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../OverkillRandomPrayerRules.h"
+#include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
+#include "../../lib/CCreatureHandler.h"
 
 namespace
 {
@@ -338,6 +340,55 @@ TEST(CapturedRulePool, ActivatedOrdinaryCoefficientsRoundtripAndOlderCapturesSta
 			for(const auto & [key, value] : row.coefficients)
 				EXPECT_FALSE(policy(loaded, legacyId).Struct().contains(key)) << key;
 	}
+}
+
+TEST(CapturedRulePool, ResolvedCapabilityWrittenBeforeACreatureExistedLoadsWithItsRows)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const JsonNode world(JsonPath::builtin("config/newHorizonsCapabilities"));
+	const auto knight = HeroClassID(HeroClassID::decode("core:knight"));
+	const CreatureID faerie(CreatureID::decode("new-horizons:faerie"));
+	const auto fresh = newHorizonsHeroes::resolveCapabilityRules(world, knight);
+	auto saved = fresh;
+	for(const auto * table : {"resolvedCreatureRequirements", "resolvedCreatureLines"})
+		ASSERT_EQ(saved["leadership"][table].Struct().erase(faerie.toCreature()->getJsonKey()), 1u) << table;
+	CapturedRulePool strict;
+	EXPECT_THROW(strict.intern(CapturedRuleKind::ResolvedCapability, saved), std::runtime_error);
+
+	// The table as a Beta 18 writer stored it: the pool itself cannot hold such a document.
+	for(const auto version : {ESerializationVersion::NEW_HORIZONS_LEADERSHIP_BYPASS, ESerializationVersion::CURRENT})
+	{
+		CMemorySerializer wire;
+		wire.oser.version = version;
+		wire.iser.version = version;
+		wire.oser & int64_t{1};
+		wire.oser & static_cast<int64_t>(CapturedRuleKind::ResolvedCapability);
+		wire.oser & saved;
+		wire.oser & int64_t{0};
+		CapturedRulePool loaded;
+		ASSERT_NO_THROW(wire.iser & loaded);
+		ASSERT_EQ(loaded.documentCount(), 1u);
+		const auto & document = loaded.document(1, CapturedRuleKind::ResolvedCapability)->document();
+		EXPECT_TRUE(equalCapturedDocuments(document, fresh));
+		EXPECT_EQ(newHorizonsHeroes::capabilityCreatureLeadershipRequirement(document, faerie), 45);
+		// A hero of that class captured after the load shares the loaded document.
+		const auto worldId = loaded.intern(CapturedRuleKind::WorldCapability, world);
+		EXPECT_EQ(loaded.captureCapability(worldId, knight), loaded.document(1, CapturedRuleKind::ResolvedCapability));
+		EXPECT_EQ(loaded.documentCount(), 2u);
+	}
+
+	// A forged stored row still refuses the whole table and keeps the previous pool.
+	auto forged = saved;
+	forged["leadership"]["resolvedCreatureRequirements"]["core:skeletonWarrior"].Integer() = 1;
+	CMemorySerializer wire;
+	wire.oser & int64_t{1};
+	wire.oser & static_cast<int64_t>(CapturedRuleKind::ResolvedCapability);
+	wire.oser & forged;
+	wire.oser & int64_t{0};
+	CapturedRulePool kept;
+	kept.intern(CapturedRuleKind::Mastery, JsonNode());
+	EXPECT_THROW(wire.iser & kept, std::runtime_error);
+	EXPECT_EQ(kept.documentCount(), 1u);
 }
 
 TEST(CapturedRulePool, DungeonDocumentsRejectHistoricalWriterAndForgedHistoricalReader)

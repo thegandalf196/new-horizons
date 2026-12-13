@@ -47,6 +47,13 @@ CapturedDocumentId CapturedRulePool::find(const CapturedRuleDocument & source) c
 	return find(source.kind(), source.document());
 }
 
+JsonNode CapturedRulePool::refreshLoaded(CapturedRuleKind kind, JsonNode decoded)
+{
+	if(kind == CapturedRuleKind::ResolvedCapability)
+		return newHorizonsHeroes::refreshResolvedCapabilityRules(std::move(decoded));
+	return decoded;
+}
+
 CapturedDocumentId CapturedRulePool::intern(CapturedRuleKind kind, const JsonNode & source)
 {
 	for(size_t index = 0; index < documents.size(); ++index)

@@ -412,7 +412,7 @@ std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNo
 	newHorizonsHeroes::validateResolvedHeroRules(hero->primaryGrowthRules);
 	hero->validateDefaultCreatureLineSerialization(true);
 	hero->primaryGrowthCaptured = true; // Old crossover snapshots remain legacy too.
-	hero->capabilityRules = node["capabilityRules"];
+	hero->capabilityRules = newHorizonsHeroes::refreshResolvedCapabilityRules(node["capabilityRules"]);
 	newHorizonsHeroes::validateResolvedCapabilityRules(hero->capabilityRules);
 	hero->capabilityRulesCaptured = true;
 	hero->restoreCommandProgression(node["commandProgression"]);

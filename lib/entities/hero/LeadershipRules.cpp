@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsCapabilityRules.h"
+#include "NewHorizonsLeadership.h"
 #include "../../CCreatureHandler.h"
 #include "../../GameLibrary.h"
 #include "../../modding/IdentifierStorage.h"
@@ -144,6 +145,34 @@ void validateLeadershipEfficiencyPolicy(const JsonNode & leadership, bool resolv
 	require(leadership["resolvedCreatureRequirements"] == expected["resolvedCreatureRequirements"]
 		&& leadership["resolvedCreatureLines"] == expected["resolvedCreatureLines"],
 		"Stale or forged resolved Leadership metadata");
+}
+
+JsonNode refreshLeadershipEfficiencyMetadata(const JsonNode & leadership)
+{
+	// The tables hold one row per creature of the writer's library, so a writer that
+	// predates a creature lacks its rows. Every row it did write must still match.
+	const auto expected = resolveLeadershipEfficiencyMetadata(leadership);
+	for(const auto * table : {"resolvedCreatureRequirements", "resolvedCreatureLines"})
+	{
+		require(leadership[table].isStruct() && !leadership[table].Struct().empty(), "Missing resolved Leadership metadata");
+		for(const auto & [key, value] : leadership[table].Struct())
+			require(expected[table].Struct().contains(key) && expected[table][key] == value,
+				"Stale or forged resolved Leadership metadata");
+	}
+	return expected;
+}
+
+JsonNode refreshResolvedCapabilityRules(JsonNode rules)
+{
+	const JsonNode & saved = rules;
+	const auto & leadership = saved["leadership"];
+	// A malformed document is left as it is for the strict validator to refuse.
+	if(!usesLeadershipEfficiency(saved) || !leadership["creatureRequirements"].isStruct()
+		|| leadership["upgradeMultiplierPercent"].Integer() < 1 || leadership["upgradeRounding"].Integer() < 1)
+		return rules;
+	auto refreshed = refreshLeadershipEfficiencyMetadata(leadership);
+	rules["leadership"] = std::move(refreshed);
+	return rules;
 }
 
 void validateLeadershipEfficiencySerialization(const JsonNode & rules, bool supported)

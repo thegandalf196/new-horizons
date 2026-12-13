@@ -26917,12 +26917,12 @@
       "kind": "exception",
       "lines": 575,
       "owner": "engine_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "Transfer only permanent campaign primary bonuses into personal primary points, and clear old scenario weekly-use calendar field on crossover. Physical size 559 to 575 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "64694310f6df8bbcbfce3b8f1024caecd33d2654c239c79f4f8e9a04f1b844e6"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "Same-size one-line edit, 575 to 575 physical lines: the crossover hero's loaded resolved capability rules pass through refreshResolvedCapabilityRules so saves written before a creature was added load again. No growth and no new responsibility.",
+      "review": "IR-OLD-SAVE-LEADERSHIP-REFRESH-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "65339199e35d7592de9dc71d36b9aff5c691978f37700d9e7d0755ac6ebffa8d"
     },
     "lib/combatScripts/IDamageCalculatorScript.h::DamageAttackInfo::void serializeScript(Serializer & s)#1": {
       "composition_predecessor_review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
@@ -28843,12 +28843,12 @@
       },
       "lines": 91,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-ELEMENTAL-TIDES-20261209",
-      "rationale": "103 to 91 physical lines. Reduction 103 to 91 after review finding O1: the Sylvan Tactics 5, Warcasting, Quartermaster and reinforced-machines guards of both branches go through the one validateRosterPolicyFormats helper with a RosterFormatSupport value; messages unchanged. Recorded after the review from its prescribed fix; the exact bytes of that fix were not re-read by the reviewer.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "Same-size one-line edit, 91 to 91 physical lines: a loaded ResolvedCapability document passes through refreshLoaded before interning so saves written before a creature was added load again. No growth and no new responsibility.",
+      "review": "IR-OLD-SAVE-LEADERSHIP-REFRESH-20261213",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "233ed99855a848704f23c86afe2dc36d410c5e78447b95539939e55f2c89f88a"
+      "sha256": "89dc90ab9af0cdc3a5a24edbfc3fcf86f3352ac0ba0fb6dd54af8d3f16a0129d"
     },
     "lib/networkPacks/NetPacksLib.cpp": {
       "completed_p_predecessor": {

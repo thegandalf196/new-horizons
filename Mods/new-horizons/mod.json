@@ -15945,6 +15945,7 @@
 		"new-horizons.adventure.spellLearning.requires": "Requires ",
 		"new-horizons.adventure.spellLearning.proficiencyIn": " proficiency in ",
 		"new-horizons.adventure.spellLearning.or": " or ",
+		"building.core.necropolis.special2.rewards.0": "The Necromancy Amplifier increases this hero's Necromancy raising by 10 percentage points for 7 days. This benefit does not stack with other Amplifiers.",
 		"new-horizons.town.level.short": "Lv. %d",
 		"new-horizons.town.level.help": "Town Level %d",
 		"new-horizons.town.level.requiredConstruction": "Requires Town Level %d (currently %d)",
