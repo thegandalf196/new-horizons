@@ -3,7 +3,9 @@
 Pass a staged client, Heroes III Data directory, and fresh result directory.
 Repeat with different --adventure / --combat settings to compare controllers.
 The layout, hero, defenders and initial server seed are fixed for paired runs.
-The quick-combat setting applies to both armies in a battle.
+The combat controller applies to both armies in a battle. Current clients take
+controllers only from the command line; the ai settings written here matter
+only to clients that predate --neutral-battle-ai.
 """
 
 import argparse
@@ -91,6 +93,20 @@ def client_receipt(client):
             "libvcmi_resolved_path": str(runtime)}
 
 
+def controller_overrides(client, env, adventure, combat, neutral):
+    """Command-line controllers in player color order, or None for a client that reads them from settings."""
+    help_text = subprocess.check_output([str(client), "--help"], env=env, cwd=client.parent,
+                                        stderr=subprocess.STDOUT, timeout=15)
+    if b"--neutral-battle-ai" not in help_text:
+        return None
+    command = []
+    for name in adventure:
+        command += ["--ai", name]
+    for name in combat:
+        command += ["--battle-ai", name]
+    return command + ["--neutral-battle-ai", neutral]
+
+
 def run(args):
     if not sys.platform.startswith("linux"):
         raise ValueError("Run against a Linux client in Linux or WSL")
@@ -128,6 +144,8 @@ def run(args):
                SDL_VIDEODRIVER="dummy", SDL_VIDEO_DRIVER="dummy", DISPLAY="", WAYLAND_DISPLAY="")
     command = [str(client), "--headless", "--disable-video", "--savefrequency", "0",
                "--testmap", "Maps/guarded-mines.vmap"]
+    # Red and blue, then the neutral guards.
+    command += controller_overrides(client, env, [args.adventure] * 2, [args.combat] * 2, args.combat) or []
     if args.leadership != "default":
         help_text = subprocess.check_output([str(client), "--help"], env=env, cwd=client.parent,
                                             stderr=subprocess.STDOUT, timeout=15)

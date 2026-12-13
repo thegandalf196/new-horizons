@@ -37,9 +37,6 @@ class ClientCommandManager //take mantis #2292 issue about account if thinking a
 	// Gives you control over specified AI player. If none is specified gives you control over all AI players
 	void handleControlaiCommand(std::istringstream& singleWordBuffer);
 
-	// Change battle AI used by neutral creatures to the one specified. Persists through game quit
-	void handleSetBattleAICommand(std::istringstream& singleWordBuffer);
-
 	// Redraw the current screen
 	void handleRedrawCommand();
 

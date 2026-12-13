@@ -33,6 +33,11 @@ Cart, Tent and Fleetfoot rules.
   target and when a stunned stack loses its activation. The Quiver's
   description now says the stun costs the target's next Creature Activation,
   including one granted by Morale or Second Wind.
+- **The New Horizons AI now plays every computer side.** Quick Combat,
+  auto-fight, enemy and allied heroes and neutral armies all use it, on the
+  adventure map and in battle. The "Battle AI" choice is gone from Battle
+  Options, and the launcher no longer offers AI choices. Older saved choices
+  are ignored.
 
 ## 0.94.0-beta.21
 

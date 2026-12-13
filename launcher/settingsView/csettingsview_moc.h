@@ -42,11 +42,6 @@ public slots:
 private slots:
 	void on_comboBoxResolution_currentTextChanged(const QString & arg1);
 	void on_comboBoxFullScreen_currentIndexChanged(int index);
-	void on_comboBoxFriendlyAI_currentIndexChanged(int index);
-	void on_comboBoxNeutralAI_currentIndexChanged(int index);
-	void on_comboBoxEnemyAI_currentIndexChanged(int index);
-	void on_comboBoxAlliedPlayerAI_currentIndexChanged(int index);
-	void on_comboBoxEnemyPlayerAI_currentIndexChanged(int index);
 	void on_spinBoxNetworkPort_valueChanged(int arg1);
 	void on_buttonSaveBeforeVisit_toggled(bool value);
 	void on_buttonShowIntro_toggled(bool value);
@@ -109,8 +104,4 @@ private:
 	void fillValidScalingRange();
 	QSize getPreferredRenderingResolution();
 
-	void fillValidAILibraries();
-	void fillValidCombatAILibraries(QComboBox *, QString activeAI);
-	void fillValidAdventureAILibraries(QComboBox *, QString activeAI);
-	void fillValidAnyAILibraries(QComboBox *, QString activeAI);
 };

@@ -4106,47 +4106,47 @@
           "symbol": "static void prog_help(const po::options_description &opts)#1"
         },
         {
-          "end": 535,
+          "end": 531,
           "start": 145,
           "symbol": "conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1"
         },
         {
-          "end": 278,
-          "start": 272,
+          "end": 279,
+          "start": 273,
           "symbol": "[&](const std::string & key, const std::string & arg)#1"
         },
         {
-          "end": 285,
-          "start": 279,
+          "end": 286,
+          "start": 280,
           "symbol": "[&](const std::string & key, const std::string & arg, si64 defaultValue)#1"
         },
         {
-          "end": 363,
-          "start": 359,
+          "end": 359,
+          "start": 355,
           "symbol": "[]()#1"
         },
         {
-          "end": 458,
-          "start": 439,
+          "end": 454,
+          "start": 435,
           "symbol": "[]()#2"
         },
         {
-          "end": 520,
-          "start": 460,
+          "end": 516,
+          "start": 456,
           "symbol": "[&reports]()#1"
         },
         {
-          "end": 552,
-          "start": 539,
+          "end": 548,
+          "start": 535,
           "symbol": "void handleFatalError(const std::string & message, bool terminate)#1"
         }
       ],
-      "previous_review": "IR-DAYS-MARCH-OPTION-UI-20261207",
-      "rationale": "Complete eleven-body inventory including the conditional platform entrypoint and cleanup lambda. Preprocessor branches around entrypoint names and lambda captures cause parser recovery. The conditional catch clause introduces no callable body.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-EXACT-CALLABLE-RECOVERY-20261212",
-      "review_scope": "Exact independent source organization and reused prior source review only; no native compilation, GUI, Windows execution, performance, promotion or future growth permission.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "fd886b75a146f81b397eb27ce90905cb4f8a81212ae5cc0e89441a7c18388435"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-EXACT-CALLABLE-RECOVERY-20261212",
+      "rationale": "Complete eleven-body inventory after the headless controller validation moved out; main shrank by four lines. Preprocessor branches around the entrypoint names and lambda captures cause parser recovery. The conditional catch clause introduces no callable body.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "e1a1050e4154d1400d6a2f5be03c1626618c476d7702b17367a437512d78108a"
     },
     "clientapp/ios/GameChatKeyboardHandler.h": {
       "functions": [],
@@ -7961,6 +7961,14 @@
       "review_scope": "Complete existing manual callable coverage retained body-exact; two-line declaration only, exact header358. Source-only; native and genuine-client checks unrun.",
       "review_status": "INDEPENDENT_DECLARATION_ONLY_MANUAL_RENEWAL_NATIVE_UNRUN",
       "sha256": "ab56ef17dd077955794f5fe8c372782d7c4e49b20eb734814f403740154b8b38"
+    },
+    "lib/callback/BattleAISelection.h": {
+      "functions": [],
+      "rationale": "Declarations only: two constants, one aggregate and seven function declarations in a 53-line header with one responsibility. The forward declaration inside the library namespace macros causes parser recovery; there is no callable body.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "daf8126b0c192d503161ef5f91c88a966eba20bb1ff1ae913170ed9cab9d91ea"
     },
     "lib/callback/CCallback.h": {
       "functions": [
@@ -21026,17 +21034,17 @@
         "review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
         "sha256": "3652730034e4d67a84c909cbb533788fc1dd42d913c0ed99a3e49c59be4a15dc"
       },
-      "lines": 2200,
+      "lines": 2198,
       "owner": "ai_engineer",
-      "previous_review": "IR-CONFLUX-FAERIE-NEXUS-20261207",
+      "previous_review": "IR-UNIQUE-BUILDINGS-20261207-V1",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2302,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V2",
         "sha256": "66ed026f4f453d2c68bc4723da4d3c89a23757d279401b2040aaaf0f8bb438d8"
       },
-      "rationale": "2203 to 2200 physical lines. Unique-building revision (Stables, Brimstone, Gates of Hell, Amplifier, Dungeon Portal teleport, Ballista Yard): removed retired Portal recruitment, Inferno gate and daily Stables paths; no unit grows.",
-      "review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "rationale": "2200 to 2198 physical lines. Reduction: the controller name for a battle comes from battleAISelection, so the per-seat settings lookup is removed.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
       "review_history": [
         {
           "deferral": "AI engineer owns extraction of current-node special-action dispatch/current-day execution boundary into a focused executor before any further affected-area growth. Preserve parent dependencies, composite and DimensionDoor stale recovery, current-day approaches, exact request/wait/ack ordering, exceptions and captured historical behavior; characterize them with focused native tests. Gateway file remains capped at2861 until shrinking extraction.",
@@ -21085,9 +21093,9 @@
           "unit": "AI/Nullkiller2/AIGateway.cpp"
         }
       ],
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "a5a5841f2f75c02ac01e90f4a6150e7721e961131ad38432b33f305b5237c7a6",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "e362f613c0c67d8670a6f4155c58e3d985446fe12e6a777288bb7e858db5e795",
       "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "AI/Nullkiller2/AIGateway.cpp::NK2AI::AIGateway::pickBestArtifacts(const std::shared_ptr<CCallback> & cc, const CGHeroInstance * h, const CGHeroInstance * other)::[cc](const CGHeroInstance * h, const CGHeroInstance * otherh, bool giveStuffToFirstHero) -> void#1": {
@@ -22110,14 +22118,14 @@
       },
       "deferral": "Engine engineer extracts controller selection helpers from battleStarted before further substantive growth; preserve per-seat automatic/manual selection, neutral behavior and lifecycle callback order. Inherited bounded extraction obligations also remain. No future growth credit. Any subsequent edit requires renewed independent review; engine/UI owners must retain focused state/visitor/replay debt extraction and separately validate origin-thread destruction, native root-writer/restart ordering and real owner integration before routing use. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
       "kind": "exception",
-      "lines": 609,
+      "lines": 583,
       "owner": "ui_developer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "Add bounded color-indexed headless controller overrides and choose the configured battle controller through the existing battle lifecycle. Physical size 581 to 609 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact changed source and responsibility boundaries only. Rendered and runtime acceptance are separate.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "1fb0eec529b3e74b0bc91169699269dd147d820a4aedcf386e04087d37860da6"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "609 to 583 physical lines. Reduction: controller selection moved to lib/callback/BattleAISelection; the retired ai.* settings are no longer read here.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "6287de79ae846dd5138fa05b6ab61935ff9842a6d4b619488369aacb48e4c1a3"
     },
     "client/Client.cpp::void CClient::battleStarted(const BattleID & battleID)#1": {
       "completed_p_predecessor": {
@@ -22128,22 +22136,25 @@
       },
       "deferral": "Engine engineer extracts controller selection helpers from battleStarted before further substantive growth; preserve per-seat automatic/manual selection, neutral behavior and lifecycle callback order.",
       "kind": "exception",
-      "lines": 124,
+      "lines": 118,
       "owner": "ui_developer",
-      "previous_review": "IR-COMMAND-AUTHORITY-SCOPED-ORGANIZATION-20261109-UNITS",
-      "rationale": "Add bounded color-indexed headless controller overrides and choose the configured battle controller through the existing battle lifecycle. Physical size 116 to 124 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "b39d52a3c7acf6a0b145bcef3f7727223ebad55b97640d4650f80bed37b3ed89"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "124 to 118 physical lines. Reduction: battleStarted asks battleAISelection for the controller instead of reading the retired ai.* settings.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "a012bd47f452b4b912761d6e4a00d493eaff33ca38507841b158ca7196179804"
     },
     "client/ClientCommandManager.cpp": {
       "kind": "legacy",
-      "lines": 738,
+      "lines": 713,
       "owner": "ui_developer",
-      "rationale": "Existing file owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 738 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "81b77f9d9bb8789a7d9a786c296f52fafcb52552c310581eeee48a3a87db7d78"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "738 to 713 physical lines. Reduction: the setBattleAI console command and its handler are removed with the in-game AI choice.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "bdc7e8a0468ad9ef1c1cad99023f2507fa6b5a7be8eed9b04372366004eafd89"
     },
     "client/ClientCommandManager.cpp::void ClientCommandManager::handleTranslateMapsCommand()#1": {
       "kind": "legacy",
@@ -22156,12 +22167,14 @@
     },
     "client/ClientCommandManager.cpp::void ClientCommandManager::processCommand(const std::string & message, bool calledFromIngameConsole)#1": {
       "kind": "legacy",
-      "lines": 93,
+      "lines": 90,
       "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 93 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "415394f347c9c86f3102f301d7985506fd2d3935fbd7dfbcbef7dd5989c2f8f6"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "93 to 90 physical lines. Reduction: the setBattleAI console command is removed with the in-game AI choice.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "f19962c8f50dbd09052e11b0cb96ab9a494d8f33ab98f70befdac2ff5e5cc460"
     },
     "client/NetPacksClient.cpp": {
       "completed_p_predecessor": {
@@ -24768,13 +24781,14 @@
       },
       "deferral": "UI developer extracts the controller-picker initialization before further growth; preserve old profile names, index bounds and configured factory selection. Inherited bounded extraction obligations also remain. Before further constructor growth, extract a cohesive checkbox registration group. Preserve default-on absence, persisted false, redraw lifetime and mechanically unchanged simulation. Prior stricter obligations remain in inherited_deferral, where present.",
       "kind": "exception",
-      "lines": 136,
+      "lines": 117,
       "owner": "ui_developer",
-      "rationale": "Extend existing quick-combat picker to three registered names and select the only available native controller in stripped builds. Physical size 127 to 136 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Only exact source organization, measured bounds and stated responsibility. Native/rendered/performance/gameplay/publication acceptance not established.",
-      "review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "69563df85be7e7e54114c5f086988f2d535ae8c059e3b69f0527ab3bdf2c281e"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "136 to 117 physical lines. Reduction: the Quick Combat AI picker is removed from the constructor.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "09809fe59432f4d4a137ae758127303c87e9f8615939736537631fd61fb608f8"
     },
     "client/windows/settings/GeneralOptionsTab.cpp::GeneralOptionsTab::GeneralOptionsTab() : InterfaceObjectConfigurable(), onFullscreenChanged(settings.listen[\"video\"][\"fullscreen\"])#1": {
       "deferral": "Before another control group is added, extract one cohesive checkbox/binding group into focused setup methods; preserve existing persistent keys, defaults, and callback ownership. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
@@ -25025,14 +25039,14 @@
         "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
         "sha256": "4a57c423a29a32fae959d7bd6995341c35d440b1f29ad1c548627b33c0c1128d"
       },
-      "lines": 552,
+      "lines": 548,
       "owner": "engine_engineer",
-      "previous_review": "IR-DAYS-MARCH-OPTION-UI-20261207",
-      "rationale": "Admit repeated headless AI selectors, validate against factories and limit combat overrides to supported profiles before game launch. Physical size 532 to 552 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "fd886b75a146f81b397eb27ce90905cb4f8a81212ae5cc0e89441a7c18388435"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "552 to 548 physical lines. Reduction: headless controller validation moved to battleAISelection::setCommandLineControllers, which delivers the recorded deferral; one --neutral-battle-ai option added.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "e1a1050e4154d1400d6a2f5be03c1626618c476d7702b17367a437512d78108a"
     },
     "clientapp/EntryPoint.cpp::conditional entrypoint wmain(int argc, wchar_t* argv[]) | SDL_main(int argc, char *argv[]) | main(int argc, char * argv[])#1": {
       "deferral": "Engine engineer extracts headless controller argument validation from the entrypoint before further substantive growth, keeping startup order, compile-time entry variants, unknown-controller rejection, per-color mapping and shutdown ownership tests. Prior stricter lifecycle deferrals remain inherited. Inherited bounded extraction obligations also remain. Urgent correctness exception only; retain characterized extraction obligation before further substantive shared-entrypoint growth, shrinking this385-line entrypoint and546-line file together. Preserve every platform branch, initialization ordering, GUI/network temporary-unlock wait contracts, destruction/async ordering and rendered transition verification. No generic function ceiling increase or testing/gameplay expansion admitted. Current exact534-file/373-entrypoint bounds ratchet inherited546/385 historical figures downward; inherited initialization, cleanup and extraction obligations remain binding. Exact v5 bounded follow-up: Before further affected expansion, owning specialist must extract the next cohesive query/selection/ordered-transition responsibility; preserve all inherited source/ownership/order/RNG/lifecycle obligations and shrinking baselines. No unrelated or future growth credit.",
@@ -25043,14 +25057,14 @@
         "review": "PROPOSED-CLAUDE-CLIENT-START-LOG-PRODUCT-20261124",
         "sha256": "b8d7bc547dd6816b2fe46ceb6b7c7209d2f483e92fdecb44a181d521c17fea30"
       },
-      "lines": 391,
+      "lines": 387,
       "owner": "engine_engineer",
-      "previous_review": "IR-DAYS-MARCH-OPTION-UI-20261207",
-      "rationale": "Conditional Windows, SDL-mobile and ordinary main entrypoint is one manually inventoried callable. Add factory-validated headless AI option parsing inside existing startup settings stage. Physical size372 to391; native/rendered startup and clean exit evidence cover exercised Linux paths. Coupling additional lifecycle extraction to this release would expand startup/thread risk.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "305b6b49cf1a29e9fbdfacef04f9914bec4b8e54653b8b16139b697a03b9ab41"
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "391 to 387 physical lines. Reduction: headless controller validation moved to battleAISelection::setCommandLineControllers; one --neutral-battle-ai option added.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "35ef8867f3423796ad54c69e4775901bc89a5dbade96480d5a5f78c06d718316"
     },
     "clientapp/PrivateWineStartupWitness.h::privateWineStartup::inline int verifyBeforeSDL()#1": {
       "kind": "legacy",
@@ -25562,7 +25576,7 @@
     "launcher/settingsView/csettingsview_moc.cpp": {
       "deferral": "UI developer extracts AI settings choice population before further substantive growth; preserve compile-time availability and stored controller identity. Inherited bounded extraction obligations also remain. Next bounded extraction (ui_developer with engine_engineer reviewing SDL platform integration, spans [[339, 419], [446, 552]]): Before display/renderer logic growth, extract narrow platform discovery and resolution/scaling value planning; retain Qt slot names and widget binding in CSettingsView. Interface: Explicit selected screen index, Qt screen geometry/device ratio, fullscreen mode and stored dimensions produce available driver/mode values and an explicit fallback decision. SDL discovery owns only its existing bounded platform resources. Invariants: QSignalBlocker prevents list rebuild from masquerading as user input; SDL2 and SDL3 mobile/desktop initialization boundaries remain distinct; SDL display IDs are not confused with stored indices; allocated display/mode arrays freed; Borderless desktop dimensions are display-only; selectable-mode fallback persistence remains explicit; AI choices stay factory names and translation/mod callbacks remain Qt-owned. Acceptance: Characterize no/invalid screen, DPI, windowed/exclusive/borderless modes, stale resolution, driver filtering and programmatic versus user updates; compare persisted keys and platform branches, then later launcher/rendered evidence. No generated-code exemption or new framework.",
       "kind": "exception",
-      "lines": 1062,
+      "lines": 955,
       "next_bounded_extraction": {
         "acceptance": "Characterize no/invalid screen, DPI, windowed/exclusive/borderless modes, stale resolution, driver filtering and programmatic versus user updates; compare persisted keys and platform branches, then later launcher/rendered evidence. No generated-code exemption or new framework.",
         "interface": "Explicit selected screen index, Qt screen geometry/device ratio, fullscreen mode and stored dimensions produce available driver/mode values and an explicit fallback decision. SDL discovery owns only its existing bounded platform resources.",
@@ -25587,8 +25601,9 @@
         ]
       },
       "owner": "ui_developer",
-      "rationale": "Add native Horizons controllers to existing Qt settings choices and remove legacy default recommendation labels. This file is handwritten despite suffix. Physical size 1060 to 1062 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "1062 to 955 physical lines. Reduction: the launcher AI selection controls and their handlers are removed; the file is now below the ceiling.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
       "review_history": [
         {
           "kind": "legacy",
@@ -25598,18 +25613,20 @@
           "sha256": "edadd64cbb5bce5052b36d3a2f535f74a45b977b42e9bf9a669a6acd3367794e"
         }
       ],
-      "review_scope": "Complete independent reading of the exact listed source unit and its responsibility boundaries at f86a363b65005005fde9d6d53151ab97d7f03fa4; unchanged pre-existing bytes only, no future growth allowance.",
-      "review_status": "INDEPENDENT_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-      "sha256": "21fea4c61bf389a79e80c326a9ef5b91e78204b0037c995aad0ef28915480179"
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "00aa1de79d87c2804fbc0256acf7d47cc63dca06df36a348fa5b212b7349cbc6"
     },
     "launcher/settingsView/csettingsview_moc.cpp::void CSettingsView::loadSettings()#1": {
       "kind": "legacy",
-      "lines": 105,
+      "lines": 104,
       "owner": "ui_developer",
-      "rationale": "Existing function owned for structural review by ui_developer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 105 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "70fdabcea6621628dd439e8e56a56eeede8d1ca73f4a88c5746ed68a760b0769"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "105 to 104 physical lines. Reduction: the AI selection controls are no longer loaded.",
+      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "a028e7c4559aedd83af878c5065bf7685dc6d3e29d7b3e8797c3c9e79f865f41"
     },
     "launcher/startGame/StartGameTab.cpp": {
       "kind": "legacy",

@@ -264,12 +264,7 @@ void CClient::initPlayerInterfaces()
 			logNetwork->info("Preparing interface for player %s", color.toString());
 			if(playerInfo.second.isControlledByAI() || settings["session"]["onlyai"].Bool())
 			{
-				bool alliedToHuman = false;
-				for(const auto & allyInfo : gameState().getStartInfo()->playerInfos)
-					if (gameState().getPlayerTeam(allyInfo.first) == gameState().getPlayerTeam(playerInfo.first) && allyInfo.second.isControlledByHuman())
-						alliedToHuman = true;
-
-				auto AiToGive = aiNameForPlayer(playerInfo.second, false, alliedToHuman);
+				auto AiToGive = aiNameForPlayer(playerInfo.second, false);
 				logNetwork->info("Player %s will be lead by %s", color.toString(), AiToGive);
 				installNewPlayerInterface(AIFactory::createAdventureAI(AiToGive), color);
 			}
@@ -295,7 +290,7 @@ void CClient::initPlayerInterfaces()
 	}
 
 	if(GAME->server().getAllClientPlayers(GAME->server().logicConnection->connectionID).count(PlayerColor::NEUTRAL))
-		installNewBattleInterface(AIFactory::createBattleAI(settings["ai"]["combatNeutralAI"].String()), PlayerColor::NEUTRAL);
+		installNewBattleInterface(AIFactory::createBattleAI(battleAISelection::battleAIName(settings.toJsonNode(), PlayerColor::NEUTRAL)), PlayerColor::NEUTRAL);
 
 	logNetwork->trace("Initialized player interfaces %d ms", GAME->server().th->getDiff());
 }
@@ -318,40 +313,25 @@ std::optional<PlayerColor> CClient::findPlayerColorForSpectatorInterface() const
 	return std::nullopt;
 }
 
-namespace
+std::string CClient::aiNameForPlayer(const PlayerSettings & ps, bool battleAI) const
 {
-std::optional<std::string> headlessController(PlayerColor color, const char * key)
-{
-	if(!settings["session"]["headless"].Bool() || !color.isValidPlayer())
-		return std::nullopt;
-	const auto & names = settings["session"][key];
-	if(!names.isVector() || static_cast<size_t>(color.getNum()) >= names.Vector().size())
-		return std::nullopt;
-	return names.Vector()[color.getNum()].String();
-}
-}
-
-std::string CClient::aiNameForPlayer(const PlayerSettings & ps, bool battleAI, bool alliedToHuman) const
-{
+	// Only an explicit command-line override names another controller. The player's
+	// name and stored ai.* settings never do; see battleAISelection.
 	if(!battleAI)
-		if(const auto override = headlessController(ps.color, "ai"))
+		if(const auto override = battleAISelection::commandLineAdventureAI(settings.toJsonNode(), ps.color))
 		{
 			if(!AIFactory::isAvailableAdventureAI(*override))
 				throw std::invalid_argument("Unavailable headless adventure controller: " + *override);
 			return *override;
 		}
-	if(ps.name.size() && AIFactory::isAvailableAdventureAI(ps.name))
-		return ps.name;
 
-	return aiNameForPlayer(battleAI, alliedToHuman);
+	return aiNameForPlayer(battleAI);
 }
 
-std::string CClient::aiNameForPlayer(bool battleAI, bool alliedToHuman) const
+std::string CClient::aiNameForPlayer(bool battleAI) const
 {
 	const int sensibleAILimit = settings["session"]["oneGoodAI"].Bool() ? 1 : PlayerColor::PLAYER_LIMIT_I;
-	std::string goodAdventureAI = alliedToHuman ? settings["ai"]["adventureAlliedAI"].String() : settings["ai"]["adventureEnemyAI"].String();
-	std::string goodBattleAI = settings["ai"]["combatNeutralAI"].String();
-	std::string goodAI = battleAI ? goodBattleAI : goodAdventureAI;
+	std::string goodAI(battleAI ? battleAISelection::defaultBattleAI : battleAISelection::defaultAdventureAI);
 	std::string badAI = battleAI ? "StupidAI" : "EmptyAI";
 
 	//TODO what about human players
@@ -438,16 +418,13 @@ void CClient::battleStarted(const BattleID & battleID)
 		isHuman(leftSide.color) || isHuman(rightSide.color), info->replayAllowed,
 		settings["adventure"]["quickCombat"].Bool(), gameState().getMap().battleOnly,
 		settings["adventure"]["forceQuickCombat"].Bool());
-	std::optional<std::string> quickAI;
-	if(settings["ai"]["quickCombatAI"].getType() == JsonNode::JsonType::DATA_STRING)
-		quickAI = settings["ai"]["quickCombatAI"].String();
-	// Neutral controllers persist between fights, but their search profile is
-	// immutable. Replace the controller before binding this battle's callback.
+	// Neutral controllers would persist between fights. Give each battle a
+	// fresh one before binding this battle's callback.
 	if((leftSide.color == PlayerColor::NEUTRAL || rightSide.color == PlayerColor::NEUTRAL)
 		&& vstd::contains(battleints, PlayerColor::NEUTRAL))
 	{
-		auto neutralAI = AIFactory::createBattleAI(battleAISelection::factoryName(
-			automatic, settings["ai"]["combatNeutralAI"].String(), quickAI));
+		auto neutralAI = AIFactory::createBattleAI(
+			battleAISelection::battleAIName(settings.toJsonNode(), PlayerColor::NEUTRAL));
 		neutralAI->initBattleInterface(playerEnvironments.at(PlayerColor::NEUTRAL), battleCallbacks.at(PlayerColor::NEUTRAL));
 		installNewBattleInterface(neutralAI, PlayerColor::NEUTRAL, false);
 	}
@@ -465,13 +442,10 @@ void CClient::battleStarted(const BattleID & battleID)
 		{
 			if(auto adventureAI = std::dynamic_pointer_cast<CAdventureAI>(battleints[color]))
 			{
-				auto selected = headlessController(color, "battle-ai");
-				if(!selected)
-					selected = quickAI;
-				adventureAI->prepareBattleAISelection(battleID, automatic, selected);
+				const auto selected = battleAISelection::battleAIName(settings.toJsonNode(), color);
+				adventureAI->prepareBattleAISelection(battleID, selected);
 				if(automatic)
-					logNetwork->info("Battle %d player %s uses %s", battleID.getNum(), color.toString(),
-						battleAISelection::factoryName(true, {}, selected));
+					logNetwork->info("Battle %d player %s uses %s", battleID.getNum(), color.toString(), selected);
 			}
 			battleints[color]->battleStart(info->battleID, leftSide.getArmy(), rightSide.getArmy(), info->tile, leftSide.getHero(), rightSide.getHero(), side, info->replayAllowed);
 		}

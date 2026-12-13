@@ -1,9 +1,11 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
+#include "../../lib/callback/AIFactory.h"
 #include "../../lib/callback/BattleAISelection.h"
 #include "../../lib/callback/CAdventureAI.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/json/JsonNode.h"
 #include "../../AI/BattleAI/BattleSearchPolicy.h"
 #include <stdexcept>
 
@@ -18,34 +20,133 @@ TEST(BattleAISelectionTest, HumanQuickCombatKeepsExistingReplayAndForceRules)
 	EXPECT_FALSE(automaticBattle(true, true, false, false, false));
 }
 
-TEST(BattleAISelectionTest, BattlesWithoutHumansUseAutomaticProfileWithoutQuickToggle)
+TEST(BattleAISelectionTest, BattlesWithoutHumansAreAutomaticWithoutQuickToggle)
+{
+	// Covers both AI versus AI and AI versus a neutral guard: neither has a human participant.
+	EXPECT_TRUE(battleAISelection::automaticBattle(false, false, false, false, false));
+}
+
+namespace
+{
+std::vector<PlayerColor> seats()
+{
+	return {PlayerColor(0), PlayerColor(1), PlayerColor(7), PlayerColor::NEUTRAL};
+}
+
+/// A profile written by an older version: every stored choice names a legacy controller.
+JsonNode legacyProfile()
+{
+	JsonNode config;
+	config["ai"]["adventureAlliedAI"].String() = "Nullkiller2";
+	config["ai"]["adventureEnemyAI"].String() = "Nullkiller2";
+	config["ai"]["quickCombatAI"].String() = "BattleAIQuick";
+	config["ai"]["combatEnemyAI"].String() = "BattleAI";
+	config["ai"]["combatAlliedAI"].String() = "StupidAI";
+	config["ai"]["combatNeutralAI"].String() = "BattleAIBeamOne";
+	return config;
+}
+
+/// EmptyAI is always registered, so the adventure override does not depend on the build's legacy libraries.
+std::string otherAdventureAI()
+{
+	return AIFactory::isAvailableAdventureAI("Nullkiller2") ? "Nullkiller2" : "EmptyAI";
+}
+}
+
+TEST(BattleAISelectionTest, StoredLegacyControllersResolveToNewHorizons)
 {
 	using namespace battleAISelection;
-	// Covers both AI versus AI and AI versus a neutral guard: neither has a human participant.
-	EXPECT_TRUE(automaticBattle(false, false, false, false, false));
-	EXPECT_EQ(factoryName(automaticBattle(false, false, false, false, false), "BattleAI"), "BattleAIQuick");
-	EXPECT_EQ(factoryName(automaticBattle(false, false, false, false, false), "BattleAI", "BattleAI"), "BattleAI");
+	const JsonNode config = legacyProfile();
+	for(const PlayerColor seat : seats())
+	{
+		EXPECT_FALSE(commandLineAdventureAI(config, seat));
+		EXPECT_FALSE(commandLineBattleAI(config, seat));
+		EXPECT_EQ(adventureAIName(config, seat), "HorizonsAI");
+		EXPECT_EQ(battleAIName(config, seat), "HorizonsBattleAI");
+	}
 }
 
-TEST(BattleAISelectionTest, OldProfilesDefaultAutomaticCombatToQuickAndExplicitFullWins)
+TEST(BattleAISelectionTest, CommandLineOverrideWinsForExactlyTheNamedSeats)
 {
-	using battleAISelection::factoryName;
-	EXPECT_EQ(factoryName(true, "BattleAI"), "BattleAIQuick");
-	EXPECT_EQ(factoryName(true, "StupidAI"), "BattleAIQuick");
-	EXPECT_EQ(factoryName(true, "BattleAI", "BattleAIQuick"), "BattleAIQuick");
-	EXPECT_EQ(factoryName(true, "BattleAIQuick", "BattleAI"), "BattleAI");
-	EXPECT_THROW(factoryName(true, "BattleAI", ""), std::invalid_argument);
-	EXPECT_THROW(factoryName(true, "BattleAI", "BattleAIBeamOne"), std::invalid_argument);
+	using namespace battleAISelection;
+	JsonNode config = legacyProfile();
+	config["session"]["headless"].Bool() = true;
+	ASSERT_FALSE(setCommandLineControllers(config["session"],
+		{{"HorizonsAI", otherAdventureAI()}, {"BattleAI", "BattleAIQuick"}, "BattleAI"}));
+
+	EXPECT_EQ(adventureAIName(config, PlayerColor(0)), "HorizonsAI");
+	EXPECT_EQ(adventureAIName(config, PlayerColor(1)), otherAdventureAI());
+	EXPECT_EQ(battleAIName(config, PlayerColor(0)), "BattleAI");
+	EXPECT_EQ(battleAIName(config, PlayerColor(1)), "BattleAIQuick");
+	EXPECT_EQ(battleAIName(config, PlayerColor::NEUTRAL), "BattleAI");
+	// Colors beyond the given lists fall back to New Horizons, not to the stored profile.
+	EXPECT_EQ(adventureAIName(config, PlayerColor(2)), "HorizonsAI");
+	EXPECT_EQ(battleAIName(config, PlayerColor(2)), "HorizonsBattleAI");
+	EXPECT_EQ(adventureAIName(config, PlayerColor::NEUTRAL), "HorizonsAI");
 }
 
-TEST(BattleAISelectionTest, ManualOpponentAndVisibleAutofightKeepOrdinaryChoice)
+TEST(BattleAISelectionTest, NeutralOverrideIsIndependentOfPlayerOverrides)
 {
-	using battleAISelection::factoryName;
-	EXPECT_EQ(factoryName(false, "BattleAI"), "BattleAI");
-	EXPECT_EQ(factoryName(false, "BattleAIBeamOne", "BattleAIQuick"), "BattleAIBeamOne");
-	EXPECT_EQ(factoryName(false, "StupidAI", "BattleAI"), "StupidAI");
-	// An automatic-only setting is not read/validated on the ordinary path.
-	EXPECT_EQ(factoryName(false, "MMAI", "unrelated"), "MMAI");
+	using namespace battleAISelection;
+	JsonNode config = legacyProfile();
+	config["session"]["headless"].Bool() = true;
+	ASSERT_FALSE(setCommandLineControllers(config["session"], {{}, {"BattleAI"}, std::nullopt}));
+	EXPECT_EQ(battleAIName(config, PlayerColor(0)), "BattleAI");
+	EXPECT_EQ(battleAIName(config, PlayerColor::NEUTRAL), "HorizonsBattleAI");
+}
+
+TEST(BattleAISelectionTest, OverrideChannelIsIgnoredOutsideAHeadlessRun)
+{
+	using namespace battleAISelection;
+	JsonNode config = legacyProfile();
+	ASSERT_FALSE(setCommandLineControllers(config["session"], {{otherAdventureAI()}, {"BattleAI"}, "BattleAI"}));
+	for(const PlayerColor seat : seats())
+	{
+		EXPECT_EQ(adventureAIName(config, seat), "HorizonsAI");
+		EXPECT_EQ(battleAIName(config, seat), "HorizonsBattleAI");
+	}
+}
+
+TEST(BattleAISelectionTest, EachCommandLineReplacesTheWholeChannel)
+{
+	using namespace battleAISelection;
+	JsonNode config = legacyProfile();
+	config["session"]["headless"].Bool() = true;
+	// Values that did not come from this command line, e.g. a hand-edited settings file.
+	config["session"]["ai"].Vector().emplace_back("EmptyAI");
+	config["session"]["battle-ai"].Vector().emplace_back("StupidAI");
+	config["session"]["neutral-battle-ai"].String() = "StupidAI";
+
+	ASSERT_FALSE(setCommandLineControllers(config["session"], {}));
+	for(const PlayerColor seat : seats())
+	{
+		EXPECT_EQ(adventureAIName(config, seat), "HorizonsAI");
+		EXPECT_EQ(battleAIName(config, seat), "HorizonsBattleAI");
+	}
+}
+
+TEST(BattleAISelectionTest, RejectedCommandLineNamesTheOptionAndLeavesNoOverride)
+{
+	using namespace battleAISelection;
+	const auto expectRejected = [](const CommandLineControllers & requested, const std::string & option, const std::string & name)
+	{
+		JsonNode config = legacyProfile();
+		config["session"]["headless"].Bool() = true;
+		ASSERT_FALSE(setCommandLineControllers(config["session"], {{"HorizonsAI"}, {"BattleAI"}, "BattleAI"}));
+		const auto message = setCommandLineControllers(config["session"], requested);
+		ASSERT_TRUE(message);
+		EXPECT_NE(message->find("--" + option + ": " + name), std::string::npos) << *message;
+		for(const PlayerColor seat : seats())
+		{
+			EXPECT_EQ(adventureAIName(config, seat), "HorizonsAI");
+			EXPECT_EQ(battleAIName(config, seat), "HorizonsBattleAI");
+		}
+	};
+	expectRejected({{"HorizonsAI", "NoSuchAI"}, {"BattleAI"}, std::nullopt}, "ai", "NoSuchAI");
+	// Registered controllers outside the maintained comparison profiles are not selectable either.
+	expectRejected({{}, {"BattleAI", "BattleAIBeamOne"}, std::nullopt}, "battle-ai", "BattleAIBeamOne");
+	expectRejected({{}, {""}, std::nullopt}, "battle-ai", "");
+	expectRejected({{}, {}, "EmptyAI"}, "neutral-battle-ai", "EmptyAI");
 }
 
 namespace
@@ -81,50 +182,52 @@ TEST(BattleAISelectionTest, AdventureContextIsBoundToBattleAndConsumedOnFailure)
 {
 	SelectionAdventureAI ai;
 	ai.cbc = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	ai.prepareBattleAISelection(BattleID(1), true);
-	// A stale automatic selection must neither affect another battle nor persist after rejection.
+	ai.prepareBattleAISelection(BattleID(1), "EmptyAI");
+	// A stale selection must neither affect another battle nor persist after rejection.
 	EXPECT_THROW(startEmptyBattle(ai, BattleID(2)), std::logic_error);
 	EXPECT_FALSE(ai.battleAI);
 	EXPECT_EQ(ai.ordinaryReads, 0u);
 	startEmptyBattle(ai, BattleID(2));
 	EXPECT_NE(ai.battleAI, nullptr);
 	EXPECT_EQ(ai.ordinaryReads, 1u);
-	EXPECT_THROW(ai.prepareBattleAISelection(BattleID(3), true), std::logic_error);
+	EXPECT_THROW(ai.prepareBattleAISelection(BattleID(3), "EmptyAI"), std::logic_error);
 	ai.battleEnd(BattleID(2), nullptr, QueryID(-1));
 	EXPECT_FALSE(ai.battleAI);
 }
 
-TEST(BattleAISelectionTest, ManualAdventureContextClearsAnUnstartedAutomaticSelection)
+TEST(BattleAISelectionTest, PreparedControllerReplacesTheAdventureFallbackForOneBattle)
 {
 	SelectionAdventureAI ai;
 	ai.cbc = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	ai.prepareBattleAISelection(BattleID(1), true, "BattleAI");
-	ai.prepareBattleAISelection(BattleID(2), false);
+	ai.prepareBattleAISelection(BattleID(1), "BattleAI");
+	ai.prepareBattleAISelection(BattleID(2), "EmptyAI");
 	startEmptyBattle(ai, BattleID(2));
 	EXPECT_NE(ai.battleAI, nullptr);
-	EXPECT_EQ(ai.ordinaryReads, 1u);
+	EXPECT_EQ(ai.ordinaryReads, 0u);
 	ai.battleEnd(BattleID(2), nullptr, QueryID(-1));
 	startEmptyBattle(ai, BattleID(3));
-	EXPECT_EQ(ai.ordinaryReads, 2u);
+	EXPECT_EQ(ai.ordinaryReads, 1u);
 	ai.battleEnd(BattleID(3), nullptr, QueryID(-1));
 }
 
-TEST(BattleAISelectionTest, InvalidPreparedSettingCannotReuseThePreviousBattleChoice)
+TEST(BattleAISelectionTest, EmptyPreparedControllerCannotReuseThePreviousBattleChoice)
 {
 	SelectionAdventureAI ai;
 	ai.cbc = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	ai.prepareBattleAISelection(BattleID(1), true);
-	EXPECT_THROW(ai.prepareBattleAISelection(BattleID(1), true, "unsupported"), std::invalid_argument);
+	ai.prepareBattleAISelection(BattleID(1), "BattleAI");
+	EXPECT_THROW(ai.prepareBattleAISelection(BattleID(1), ""), std::invalid_argument);
 	startEmptyBattle(ai, BattleID(1));
 	EXPECT_EQ(ai.ordinaryReads, 1u);
 	ai.battleEnd(BattleID(1), nullptr, QueryID(-1));
 }
 
-TEST(BattleAISelectionTest, AutomaticSelectionReusesExistingProfilesWithoutArmingSearch)
+TEST(BattleAISelectionTest, LegacyProfilesStayRegisteredForCommandLineComparisons)
 {
 	using battleSearch::Profile;
-	EXPECT_EQ(battleSearch::profileForAIName(battleAISelection::factoryName(true, "BattleAI")), Profile::BeamOneTwoActors);
-	EXPECT_EQ(battleSearch::profileForAIName(battleAISelection::factoryName(true, "BattleAI", "BattleAI")), Profile::Full);
+	EXPECT_EQ(battleSearch::profileForAIName("BattleAIQuick"), Profile::BeamOneTwoActors);
+	EXPECT_EQ(battleSearch::profileForAIName("BattleAI"), Profile::Full);
+	EXPECT_TRUE(AIFactory::isAvailableBattleAI("BattleAI"));
+	EXPECT_TRUE(AIFactory::isAvailableBattleAI("BattleAIQuick"));
 	EXPECT_FALSE(battleSearch::forecastBeamOne());
 	EXPECT_EQ(battleSearch::forecastFutureActors(), 0u);
 }

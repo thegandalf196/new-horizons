@@ -35,7 +35,7 @@
 #include "../lib/AsyncRunner.h"
 #include "../lib/CConsoleHandler.h"
 #include "../lib/CConfigHandler.h"
-#include "../lib/callback/AIFactory.h"
+#include "../lib/callback/BattleAISelection.h"
 #include "../lib/CThreadHelper.h"
 #include "../lib/ExceptionsCommon.h"
 #include "../lib/filesystem/Filesystem.h"
@@ -199,7 +199,8 @@ int main(int argc, char * argv[])
 		("onlyAI", "allow one to run without human player, all players will be default AI")
 		("headless", "runs without GUI, implies --onlyAI")
 		("ai", po::value<std::vector<std::string>>()->composing(), "Headless adventure controllers in player color order, starting with red. Repeat for additional colors.")
-		("battle-ai", po::value<std::vector<std::string>>()->composing(), "Headless automatic battle controllers in player color order. The neutral side uses quickCombatAI.")
+		("battle-ai", po::value<std::vector<std::string>>()->composing(), "Headless battle controllers in player color order, starting with red. Repeat for additional colors.")
+		("neutral-battle-ai", po::value<std::string>(), "Headless battle controller for the neutral side")
 		("oneGoodAI", "puts one default AI and the rest will be EmptyAI")
 		("autoSkip", "automatically skip turns in GUI")
 		("disable-video", "disable video player")
@@ -286,26 +287,21 @@ int main(int argc, char * argv[])
 
 	setSettingBool("session/onlyai", "onlyAI");
 	setSettingBool("session/disableVideo", "disable-video");
+	// Controllers other than New Horizons come only from this headless command line.
+	battleAISelection::CommandLineControllers controllers;
+	if(vm.count("headless") && vm.count("ai"))
+		controllers.adventure = vm["ai"].as<std::vector<std::string>>();
+	if(vm.count("headless") && vm.count("battle-ai"))
+		controllers.battle = vm["battle-ai"].as<std::vector<std::string>>();
+	if(vm.count("headless") && vm.count("neutral-battle-ai"))
+		controllers.neutralBattle = vm["neutral-battle-ai"].as<std::string>();
+	if(const auto rejected = battleAISelection::setCommandLineControllers(*session.operator->(), controllers))
+	{
+		std::cerr << *rejected << std::endl;
+		return EXIT_FAILURE;
+	}
 	if(vm.count("headless"))
 	{
-		for(const auto * option : {"ai", "battle-ai"})
-		{
-			auto & overrides = session[option].Vector();
-			overrides.clear();
-			if(vm.count(option))
-				for(const auto & name : vm[option].as<std::vector<std::string>>())
-				{
-					const bool adventure = std::string_view(option) == "ai";
-					const bool supported = adventure ? AIFactory::isAvailableAdventureAI(name)
-						: AIFactory::isAvailableBattleAI(name) && (name == "HorizonsBattleAI" || name == "BattleAIQuick" || name == "BattleAI");
-					if(!supported)
-					{
-						std::cerr << "Unavailable controller for --" << option << ": " << name << std::endl;
-						return EXIT_FAILURE;
-					}
-					overrides.emplace_back(name);
-				}
-		}
 		session["headless"].Bool() = true;
 		session["onlyai"].Bool() = true;
 	}

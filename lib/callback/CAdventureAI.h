@@ -23,12 +23,13 @@ public:
 	std::shared_ptr<CBattleGameInterface> battleAI;
 	std::shared_ptr<CBattleCallback> cbc;
 
-	virtual std::string getBattleAIName() const = 0; //has to return name of the battle AI to be used
+	/// Battle controller used when no selection was prepared for the battle.
+	virtual std::string getBattleAIName() const = 0;
 
-	/// Client dispatch supplies the accepted per-battle presentation context.
-	/// Consumed once before factory creation; never saved or reused by another battle.
-	void prepareBattleAISelection(const BattleID & battleID, bool automatic,
-		std::optional<std::string> quick = std::nullopt);
+	/// Client dispatch supplies the controller resolved by battleAISelection for
+	/// this battle. Consumed once before factory creation; never saved or reused
+	/// by another battle.
+	void prepareBattleAISelection(const BattleID & battleID, const std::string & controller);
 
 	//battle interface
 	void activeStack(const BattleID & battleID, const CStack * stack) override;

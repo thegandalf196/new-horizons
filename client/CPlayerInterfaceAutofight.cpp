@@ -20,11 +20,8 @@
 
 void CPlayerInterface::prepareAutoFightingAI(const BattleID &bid, const CCreatureSet *army1, const CCreatureSet *army2, int3 tile, const CGHeroInstance *hero1, const CGHeroInstance *hero2, BattleSide side, bool automatic)
 {
-	std::optional<std::string_view> quickAI;
-	if(settings["ai"]["quickCombatAI"].getType() == JsonNode::JsonType::DATA_STRING)
-		quickAI = settings["ai"]["quickCombatAI"].String();
-	autofightingAI = AIFactory::createBattleAI(battleAISelection::factoryName(
-		automatic, settings["ai"]["combatAlliedAI"].String(), quickAI));
+	// Quick combat and visible auto-fight share one controller, so "automatic" no longer picks a profile.
+	autofightingAI = AIFactory::createBattleAI(battleAISelection::battleAIName(settings.toJsonNode(), playerID));
 
 	AutocombatPreferences autocombatPreferences = AutocombatPreferences();
 	autocombatPreferences.enableSpellsUsage = settings["battle"]["enableAutocombatSpells"].Bool();

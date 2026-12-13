@@ -3,7 +3,9 @@
 Linux / WSL. Positional arguments are the staged Linux client, Heroes III Data
 directory and a fresh output directory. --mirror swaps the player colors assigned
 to the two physical starts. --red and --blue accept an adventure and combat AI.
---defaults tests the packaged controller settings without writing AI overrides.
+--defaults tests the built-in controllers without AI overrides. Current clients
+take other controllers only from the command line; the ai settings written here
+matter only to clients that predate --neutral-battle-ai.
 """
 
 import argparse
@@ -18,7 +20,7 @@ import sys
 import time
 
 from capital_match_fixture import make_capital_map
-from guarded_mines_match import client_receipt, sha256
+from guarded_mines_match import client_receipt, controller_overrides, sha256
 from horizons_trace import accepted_actions, battle_receipts, movement_receipt, server_movement_receipt
 
 
@@ -47,10 +49,14 @@ def stage(args):
     return out, path
 
 
+def isolated_env(out):
+    return dict(os.environ, XDG_DATA_HOME=str(out / "data"), XDG_CONFIG_HOME=str(out / "config"),
+                XDG_CACHE_HOME=str(out / "cache"), SDL_AUDIODRIVER="dummy", SDL_AUDIO_DRIVER="dummy",
+                SDL_VIDEODRIVER="dummy", SDL_VIDEO_DRIVER="dummy", DISPLAY="", WAYLAND_DISPLAY="")
+
+
 def play(command, out, timeout, days):
-    env = dict(os.environ, XDG_DATA_HOME=str(out / "data"), XDG_CONFIG_HOME=str(out / "config"),
-               XDG_CACHE_HOME=str(out / "cache"), SDL_AUDIODRIVER="dummy", SDL_AUDIO_DRIVER="dummy",
-               SDL_VIDEODRIVER="dummy", SDL_VIDEO_DRIVER="dummy", DISPLAY="", WAYLAND_DISPLAY="")
+    env = isolated_env(out)
     log = out / "console.log"
     completed = {"red": 0, "blue": 0}
     with log.open("wb") as writer, log.open(errors="replace") as reader:
@@ -198,9 +204,14 @@ def main():
     command = [str(client), "--headless", "--disable-video", "--savefrequency", "0",
                "--testmap", "Maps/capital-match.vmap", "--leadership-mode", args.leadership,
                "--governors", args.governors, "--days-march", args.march]
-    if not args.defaults and (args.red != args.blue or args.red[1] != args.neutral):
-        command += ["--ai", args.red[0], "--ai", args.blue[0],
-                    "--battle-ai", args.red[1], "--battle-ai", args.blue[1]]
+    if not args.defaults:
+        overrides = controller_overrides(client, isolated_env(out), [args.red[0], args.blue[0]],
+                                         [args.red[1], args.blue[1]], args.neutral)
+        if overrides is not None:
+            command += overrides
+        elif args.red != args.blue or args.red[1] != args.neutral:
+            command += ["--ai", args.red[0], "--ai", args.blue[0],
+                        "--battle-ai", args.red[1], "--battle-ai", args.blue[1]]
     status = play(command, out, args.seconds, args.days)
     result = summarize(args, out, path, status)
     result.update(binary)

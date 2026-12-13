@@ -169,7 +169,6 @@ Below a list of supported commands, with their arguments wrapped in `<>`
 
 #### AI commands
 
-- `setBattleAI <ai name>` - change battle AI used by neutral creatures to the one specified, persists through game quit
 - `gosolo` - AI takes over until the end of turn (unlike original H3 currently causes AI to take over until typed again)
 - `controlai <[red][blue][tan][green][orange][purple][teal][pink]>` - gives you control over specified AI player. If none is specified gives you control over all AI players
 - `autoskip` - Toggles autoskip mode on and off. In this mode, player turns are automatically skipped and only AI moves. However, GUI is still present and allows to observe AI moves. After this option is activated, you need to end first turn manually. Press `[Shift]` before your turn starts to not skip it

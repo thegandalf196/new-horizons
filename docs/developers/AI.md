@@ -7,13 +7,29 @@ There are two types of AI: adventure and battle.
 
 ## Independent New Horizons controllers
 
-Fresh profiles use `HorizonsAI` for adventure and `HorizonsBattleAI` for combat. Both controllers are C++ implementations. They require game data and use the engine's rules, pathfinder and validated commands. There are no model weights or training step.
+Every game uses `HorizonsAI` for adventure and `HorizonsBattleAI` for combat. Both controllers are C++ implementations. They require game data and use the engine's rules, pathfinder and validated commands. There are no model weights or training step.
 
 The adventure controller scores visible goals and compares short sequences of objectives. It revisits a decision when the server acknowledges movement, a battle or a town action. Each hero remembers directed edges actually crossed during its turn. It can turn back from a dead end, but cannot spend the rest of that turn repeating the same edge. Town recruitment uses the saved Leadership rules. Governor appointments preserve a field commander. Project scores use cost, completion time and quoted income or growth. The score weights are implementation assumptions.
 
 The combat controller selects a legal action for each active stack. Enemy damage, expected retaliation, reachable attack positions and future contact contribute to its scores. Hero actions compete for casting mana and command opportunities through the game's spell and Order rules. The implementation and its supported action types live under `AI/HorizonsBattleAI`.
 
-A standalone build can set `ENABLE_NULLKILLER2_AI=OFF` and `ENABLE_BATTLE_AI=OFF`. A comparison build can include both legacy libraries. The headless client accepts repeated `--ai` and `--battle-ai` options in player-color order, starting with red. Unspecified colors use the configured controllers. The neutral side uses the automatic combat setting. Check the per-battle log entry for each colored side to verify a comparison.
+### Controller selection
+
+Players cannot choose a controller. Quick Combat, visible auto-fight, enemy, allied and neutral battles all use `HorizonsBattleAI`, and every computer player uses `HorizonsAI`. The game and the launcher offer no controller option.
+
+[`battleAISelection`](../../lib/callback/BattleAISelection.h) owns this rule. It does not read the `ai.*` settings. Profiles written by older versions may still hold values such as `Nullkiller2`, `BattleAI` or `BattleAIQuick`; they stay in the [settings schema](../../config/schemas/settings.json) only so those profiles validate, and they select nothing. A player's name does not select a controller either.
+
+Developers can still compare controllers in a headless run:
+
+| Option | Seats | Accepted names |
+| --- | --- | --- |
+| `--ai NAME` | Adventure controllers in player-color order, starting with red. Repeat for more colors. | Any registered adventure controller |
+| `--battle-ai NAME` | Battle controllers in the same order | `HorizonsBattleAI`, `BattleAI`, `BattleAIQuick` |
+| `--neutral-battle-ai NAME` | The neutral side | `HorizonsBattleAI`, `BattleAI`, `BattleAIQuick` |
+
+These options work only together with `--headless`. Colors without an option use the New Horizons controllers. The client stores the request in the `session` settings node, which is rebuilt from the command line at every start and never written to disk. An unavailable name stops the client before the game starts. Check the per-battle `Battle N player COLOR uses NAME` log entry to verify a comparison.
+
+A standalone build can set `ENABLE_NULLKILLER2_AI=OFF` and `ENABLE_BATTLE_AI=OFF`. A comparison build can include both legacy libraries. Tests construct legacy controllers directly through `AIFactory` or their own classes.
 
 ### Other battle implementations
 
@@ -30,7 +46,8 @@ One important class is `HypotheticBattle`. It is used to evaluate the effects of
 
 ### Search profiles
 
-`AIFactory` exposes these BattleAI profiles through player settings.
+`AIFactory` registers these BattleAI profiles. They are reachable only through the
+headless options in [Controller selection](#controller-selection) and through tests.
 
 | Factory name | Candidate beam | Future-actor prefix |
 | --- | --- | --- |
@@ -38,11 +55,6 @@ One important class is `HypotheticBattle`. It is used to evaluate the effects of
 | `BattleAIBeamOne` | One shortlisted candidate | Uncapped |
 | `BattleAIQuick` | One shortlisted candidate | Two activation bodies |
 
-`ai.quickCombatAI` selects the controller for human Quick Combat and AI-versus-AI
-auto battles. Battle options offer Fast (`BattleAIQuick`), Full
-(`BattleAI`) and NH AI (`HorizonsBattleAI`, the default). In automatic battles this choice
-applies to both sides. Visible auto-fight and manual battles use the ordinary
-combat controller settings.
 Uncapped retains the existing configured round horizon. Beam and prefix limits apply to admitted canonical ordinary-creature
 forecasts; unsupported contexts retain reference evaluation. These are search
 approximations: choices and casualties may change, while gameplay rules, damage
@@ -60,12 +72,8 @@ Each controller owns an immutable profile. `activeStack` installs it in a scoped
 thread-local policy; nested scopes restore the preceding policy, and worker
 threads must enter their own scope. Diagnostic collection does not select it.
 
-The ordinary `ai.combatAlliedAI`, `ai.combatNeutralAI` and `ai.combatEnemyAI`
-settings retain their `BattleAI` defaults for battles that are not auto-resolved.
-Changing the auto-resolved selector does not overwrite those settings.
-See [factory registration](../../lib/callback/AIFactory.cpp),
-[profile policy](../../AI/BattleAI/BattleSearchPolicy.h) and the
-[settings schema](../../config/schemas/settings.json).
+See [factory registration](../../lib/callback/AIFactory.cpp) and
+[profile policy](../../AI/BattleAI/BattleSearchPolicy.h).
 
 ### Responsibility boundaries
 

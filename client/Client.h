@@ -186,8 +186,8 @@ public:
 	void initMapHandler();
 	void initPlayerEnvironments();
 	void initPlayerInterfaces();
-	std::string aiNameForPlayer(const PlayerSettings & ps, bool battleAI, bool alliedToHuman) const; //empty means no AI -> human
-	std::string aiNameForPlayer(bool battleAI, bool alliedToHuman) const;
+	std::string aiNameForPlayer(const PlayerSettings & ps, bool battleAI) const; //empty means no AI -> human
+	std::string aiNameForPlayer(bool battleAI) const;
 	void installNewPlayerInterface(std::shared_ptr<CGameInterface> gameInterface, PlayerColor color, bool battlecb = false);
 	void installNewBattleInterface(std::shared_ptr<CBattleGameInterface> battleInterface, PlayerColor color, bool needCallback = true);
 

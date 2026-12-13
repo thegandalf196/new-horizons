@@ -1930,10 +1930,8 @@ void AIGateway::requestSent(const CPackForServer * pack, int requestID)
 
 std::string AIGateway::getBattleAIName() const
 {
-	if(settings["ai"]["combatEnemyAI"].getType() == JsonNode::JsonType::DATA_STRING)
-		return settings["ai"]["combatEnemyAI"].String();
-	else
-		return "BattleAI";
+	// The client prepares the resolved controller for every battle; stored ai.* settings are not read.
+	return "HorizonsBattleAI";
 }
 
 void AIGateway::validateObject(const CGObjectInstance * obj)

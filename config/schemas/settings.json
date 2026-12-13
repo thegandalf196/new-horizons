@@ -643,7 +643,7 @@
 			}
 		},
 		"ai" : {
-			"description" : "Auto-resolved battles use quickCombatAI independently of the ordinary combat controllers. Fast search may change decisions and casualties; BattleAI retains full reference search.",
+			"description" : "Retained only so profiles written by older versions still validate. The game ignores these values: every seat uses HorizonsAI and HorizonsBattleAI. Other controllers are selected only by the headless command line (--ai, --battle-ai, --neutral-battle-ai).",
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
@@ -660,7 +660,6 @@
 					"default" : "HorizonsAI"
 				},
 				"quickCombatAI" : {
-					"description" : "Combat AI for human Quick Combat and AI-versus-AI auto-resolved battles. HorizonsBattleAI selects the native New Horizons controller. BattleAIQuick and BattleAI select the legacy Fast and Full profiles when available. Visible auto-fight and manually played battles use the ordinary combat controllers.",
 					"type" : "string",
 					"enum" : [ "BattleAIQuick", "BattleAI", "HorizonsBattleAI" ],
 					"default" : "HorizonsBattleAI"

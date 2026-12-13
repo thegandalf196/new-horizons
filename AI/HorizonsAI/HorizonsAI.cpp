@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "HorizonsAI.h"
 #include "Governance.h"
-#include "../../lib/CConfigHandler.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/ScopeGuard.h"
 #include "../../lib/callback/CCallback.h"
@@ -28,8 +27,7 @@ void HorizonsAI::initGameInterface(std::shared_ptr<Environment> environment, std
 
 std::string HorizonsAI::getBattleAIName() const
 {
-	const auto & name = settings["ai"]["combatEnemyAI"];
-	return name.getType() == JsonNode::JsonType::DATA_STRING ? name.String() : "HorizonsBattleAI";
+	return "HorizonsBattleAI";
 }
 
 void HorizonsAI::yourTurn(QueryID id)
