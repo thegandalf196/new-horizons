@@ -414,6 +414,8 @@ JsonNode betaOneCapture()
 	rules.Struct().erase("quartermasterPolicy");
 	rules["skills"].Struct().erase("new-horizons:quartermaster");
 	rules["estatesPolicyVersion"].Integer() = 2; // Governor-only stewards came with format 1197.
+	rules.Struct().erase("supportMachinePolicy"); // Reinforced machines came with format 1205.
+	rules["sylvanTacticsPolicy"].Integer() = 5; // Fleetfoot after Wait came with format 1205 too.
 	const JsonNode attunement1(JsonPath::builtin("test/newHorizonsElementalAttunement1Skill"));
 	rules["skills"]["new-horizons:elementalRebirth"] = attunement1["skill"];
 	rules["elementalAttunementPolicy"]["version"].Integer() = 1; // Elemental Tides came with format 1202.

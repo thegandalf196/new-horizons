@@ -1266,8 +1266,8 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(patch, {
             'core:ballista': {'hitPoints': 300},
             'core:catapult': {'hitPoints': 500},
-            'core:firstAidTent': {'hitPoints': 250},
-            'core:ammoCart': {'hitPoints': 250},
+            'core:firstAidTent': {'initiative': 5, 'hitPoints': 4},
+            'core:ammoCart': {'hitPoints': 4},
         })
         self.assertIn(path, load('Mods/new-horizons/mod.json')['creatures'])
 

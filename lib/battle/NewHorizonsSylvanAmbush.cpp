@@ -154,6 +154,20 @@ int huntingPackPercent(const CBattleInfoCallback & battle, const battle::Unit * 
 	return hasPerk(hero, "elvenPrecision")
 		? newHorizonsSylvanTacticsV2::perkValue(hero, "elvenPrecision", "attackDamagePercent") : 0;
 }
+int huntingPackRoundsRemaining(const CBattleInfoCallback & battle, const battle::Unit * target)
+{
+	const auto * victim = stateOf(target);
+	if(!victim || !victim->alive() || victim->isGhost())
+		return 0;
+	const auto round = battle.battleGetRound();
+	const auto marked = victim->sylvanAmbush.huntingPackRound;
+	if(!recent(marked, round))
+		return 0;
+	const auto side = sideOf(battle, target);
+	if(side == BattleSide::NONE || !hasPerk(battle.battleGetFightingHero(battle.otherSide(side)), "elvenPrecision"))
+		return 0;
+	return marked == round ? 2 : 1;
+}
 void finalizeDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info, DamageAttackInfo & payload)
 {
 	if(startled(battle, info))
@@ -185,12 +199,22 @@ ConcealmentOffer concealmentOffer(const CBattleInfoCallback & battle, const batt
 	ConcealmentOffer offer;
 	const auto & state = unit.sylvanAmbush;
 	const auto round = battle.battleGetRound();
-	if(state.concealed || state.harmedThisRound || state.concealedRound == round || state.concealedRound == round - 1
-		|| unit.forestAmbush.concealed || !newHorizonsSylvanTactics::ordinary(&unit)
-		|| unit.hasBonusOfType(BonusType::SANCTIFIED))
+	if(!newHorizonsSylvanTactics::ordinary(&unit))
 		return offer;
 	const auto * hero = heroOf(battle, &unit);
 	if(!enabled(hero))
+		return offer;
+	if(state.concealed || unit.forestAmbush.concealed || state.concealedRound == round)
+		offer.block = ConcealmentBlock::ALREADY_CONCEALED;
+	else if(state.harmedThisRound)
+		offer.block = ConcealmentBlock::HARMED;
+	else if(state.concealedRound >= 0 && state.concealedRound == round - 1)
+		offer.block = ConcealmentBlock::PREVIOUS_ROUND;
+	else if(unit.hasBonusOfType(BonusType::SANCTIFIED))
+		offer.block = ConcealmentBlock::SANCTIFIED;
+	else
+		offer.block = ConcealmentBlock::NONE;
+	if(offer.block != ConcealmentBlock::NONE)
 		return offer;
 	const auto side = sideOf(battle, &unit);
 	int rankUsed = 0;
@@ -212,6 +236,8 @@ ConcealmentOffer concealmentOffer(const CBattleInfoCallback & battle, const batt
 	else if(!coverUsed && hasPerk(hero, "forestCover")
 		&& newHorizonsRampart::besideObstacleOrWall(battle, unit, unit.getPosition()))
 		offer.slot = Source::FOREST_COVER;
+	else
+		offer.block = ConcealmentBlock::NO_SLOTS;
 	return offer;
 }
 std::optional<Source> concealmentSlot(const CBattleInfoCallback & battle, const battle::CUnitState & unit)

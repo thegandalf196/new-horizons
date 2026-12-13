@@ -7,6 +7,33 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## Unreleased
+
+Saves now use format 1205; the minimum supported format remains 1164.
+Supported older saves retain their captured rules, including the earlier
+Cart, Tent and Fleetfoot rules.
+
+- **Ammo Carts and First Aid Tents are sturdier but melee hits them harder.**
+  They start with 4 hit markers plus 2 per 20 Supply. Reinforced Pavilion and
+  Well-Stocked each add 2, and Salvage Crew adds 4. Each landed melee strike
+  removes 2 markers. A ranged strike or a direct damaging spell removes 1,
+  Counter-Battery removes 2, and periodic damage removes none. Ballistae and
+  Catapults keep ordinary hit points.
+- **Fleetfoot** now gives friendly creatures +1 Speed after each Wait. The
+  bonus lasts through the end of the activation the creature resumes in that
+  round and is renewed by every Wait. It no longer applies to the first
+  activation of combat.
+- Enemies marked by **Hunting Pack** show a PACK badge and a status row with
+  the remaining duration. Patient Hunter's text now states that only the
+  first shot of a multi-shot attack gains its bonus.
+- The Wait button explains why a stack cannot become Concealed: already
+  Concealed, harmed this round, Concealed last round, Sanctified, or no
+  hiding places left.
+- The battle log reports when the Enchanted Quiver's Force Arrow stuns a
+  target and when a stunned stack loses its activation. The Quiver's
+  description now says the stun costs the target's next Creature Activation,
+  including one granted by Morale or Second Wind.
+
 ## 0.94.0-beta.21
 
 Beta 21 keeps save format 1204 and the minimum supported format of 1164.

@@ -7,9 +7,9 @@
 	},
 	"core:firstAidTent": {
 		"initiative": 5,
-		"hitPoints": 2
+		"hitPoints": 4
 	},
 	"core:ammoCart": {
-		"hitPoints": 2
+		"hitPoints": 4
 	}
 }

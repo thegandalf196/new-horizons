@@ -60,6 +60,8 @@ DLL_LINKAGE const char * legacyWarMachinesPerkId(Perk perk);
 
 /// Whether the hero's captured roster has the Quartermaster Skill.
 DLL_LINKAGE bool usesSupply(const CGHeroInstance * hero);
+/// Old perk captures retain their original machine health and per-strike loss.
+DLL_LINKAGE bool usesReinforcedMachines(const CGHeroInstance * hero);
 DLL_LINKAGE int quartermasterRank(const CGHeroInstance * hero);
 /// The commanding hero's actual Supply (Sp), Master Quartermaster included; Siege for
 /// captures without Quartermaster. Hit markers read this value.

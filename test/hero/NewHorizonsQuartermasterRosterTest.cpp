@@ -29,6 +29,7 @@ JsonNode beta12Registry(const JsonNode & shipped)
 {
 	JsonNode result = shipped;
 	result.Struct().erase("quartermasterPolicy");
+	result.Struct().erase("supportMachinePolicy");
 	result["skills"].Struct().erase(QM_ROSTER_QUARTERMASTER);
 	auto & perks = result["skills"][QM_ROSTER_WAR_MACHINES]["perks"].Vector();
 	perks.clear();
@@ -51,6 +52,21 @@ TEST(NewHorizonsQuartermasterRoster, SupplyFollowsRank)
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(2), 40);
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(3), 60);
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(7), 60);
+}
+
+TEST(NewHorizonsQuartermasterRoster, MachineDurabilityIsAnExplicitCapturedRule)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
+	ASSERT_EQ(rules["supportMachinePolicy"].Integer(), 2);
+	EXPECT_NO_THROW(newHorizonsHeroes::validatePerkRules(rules));
+	rules.Struct().erase("supportMachinePolicy");
+	EXPECT_NO_THROW(newHorizonsHeroes::validatePerkRules(rules));
+	for(const auto & invalid : {JsonNode(0), JsonNode(3), JsonNode(2.0), JsonNode(true), JsonNode()})
+	{
+		rules["supportMachinePolicy"] = invalid;
+		EXPECT_THROW(newHorizonsHeroes::validatePerkRules(rules), std::runtime_error);
+	}
 }
 
 // Sections 2 and 3: the exact pools; the revised table (2026-12-08) keeps every identifier at its tier.

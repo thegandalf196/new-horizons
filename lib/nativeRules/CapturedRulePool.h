@@ -82,9 +82,7 @@ public:
 			const auto kind = static_cast<CapturedRuleKind>(wireKind);
 			const bool currentPolicies = h.hasFeature(Handler::Version::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS);
 			const bool revisedSpecialties = h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_SPECIALTIES);
-			const bool sylvanAmbush = h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH);
-			const bool warcast = h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST);
-			const bool quartermaster = h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER);
+			const auto rosterFormats = newHorizonsHeroes::RosterFormatSupport::of(h);
 			const bool governorOnlyStewards = h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS);
 			if(h.saving)
 			{
@@ -94,15 +92,10 @@ public:
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_CONFLUX_SPECIALTIES)
 					&& newHorizonsHeroes::requiresConfluxSpecialtyFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Conflux rules to an older format");
-				if(!sylvanAmbush && newHorizonsHeroes::requiresSylvanAmbushFormat(documents[index]->document()))
-					throw std::runtime_error("Cannot write Sylvan Tactics 5 rules to an older format");
+				newHorizonsHeroes::validateRosterPolicyFormats(documents[index]->document(), documents[index]->document(), rosterFormats, true);
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES)
 					&& newHorizonsElementalAttunement::requiresElementalTidesFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write Elemental Tides rules to an older format");
-				if(!warcast && newHorizonsHeroes::requiresWarcastFormat(documents[index]->document()))
-					throw std::runtime_error("Cannot write Warcasting rules to an older format");
-				if(!quartermaster && newHorizonsHeroes::requiresQuartermasterFormat(documents[index]->document()))
-					throw std::runtime_error("Cannot write Quartermaster rules to an older format");
 				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(documents[index]->document()))
 					throw std::runtime_error("Cannot write governor-only steward or Grave Profiteer rules to an older format");
 				if(!currentPolicies && newHorizonsMetamagic::requiresDoubleCastFormat(documents[index]->document()))
@@ -136,15 +129,10 @@ public:
 					throw std::runtime_error("Older format claims Double Cast or Chosen Prayers rules");
 				if(!revisedSpecialties && newHorizonsHeroes::requiresRevisedSpecialtyFormat(decoded))
 					throw std::runtime_error("Older format claims revised specialty rules");
-				if(!sylvanAmbush && newHorizonsHeroes::requiresSylvanAmbushFormat(decoded))
-					throw std::runtime_error("Older format claims Sylvan Tactics 5 rules");
+				newHorizonsHeroes::validateRosterPolicyFormats(decoded, decoded, rosterFormats, false);
 				if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ELEMENTAL_TIDES)
 					&& newHorizonsElementalAttunement::requiresElementalTidesFormat(decoded))
 					throw std::runtime_error("Older format claims Elemental Tides rules");
-				if(!warcast && newHorizonsHeroes::requiresWarcastFormat(decoded))
-					throw std::runtime_error("Older format claims Warcasting rules");
-				if(!quartermaster && newHorizonsHeroes::requiresQuartermasterFormat(decoded))
-					throw std::runtime_error("Older format claims Quartermaster rules");
 				if(!governorOnlyStewards && newHorizonsHeroes::requiresGovernorOnlyStewardFormat(decoded))
 					throw std::runtime_error("Older format claims governor-only steward or Grave Profiteer rules");
 				if(candidate.intern(kind, decoded) != index + 1)

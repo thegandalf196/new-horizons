@@ -229,17 +229,6 @@ bool requiresWarcastFormat(const JsonNode & rules)
 	return rules.isStruct() && rules.Struct().contains("warcastPolicy");
 }
 
-void validateRosterPolicyFormats(const JsonNode & perks, const JsonNode & heroes,
-	bool sylvanAmbushSupported, bool warcastSupported, bool saving)
-{
-	if(!sylvanAmbushSupported && requiresSylvanAmbushFormat(perks))
-		throw std::runtime_error(saving ? "Cannot write Sylvan Tactics 5 rules to an older format"
-			: "Older format claims Sylvan Tactics 5 rules");
-	if(!warcastSupported && (requiresWarcastFormat(perks) || requiresWarcastFormat(heroes)))
-		throw std::runtime_error(saving ? "Cannot write Warcasting rules to an older format"
-			: "Older format claims Warcasting rules");
-}
-
 void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving)
 {
 	if(!supported && (requiresQuartermasterFormat(perks) || requiresQuartermasterFormat(heroes)))
@@ -326,9 +315,12 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	if(!usesPerkRules(rules))
 		return;
 	fields(rules, {"schemaVersion", "rulesetVersion", "sourceDocument", "sourceSha256",
-		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion",
+		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion", "supportMachinePolicy",
 		"perkOfferNormalization", "perkProgressionPolicyVersion", "necromancyPolicy", "sylvanTacticsPolicy", "commandPolicyVersion", "elementalAttunementPolicy", "connoisseurPolicy",
 		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
+	if(rules.Struct().contains("supportMachinePolicy"))
+		require(rules["supportMachinePolicy"].getType() == JsonNode::JsonType::DATA_INTEGER
+			&& rules["supportMachinePolicy"].Integer() == 2, "supportMachinePolicy");
 	usesResistancePreciseCasting(rules);
 	newHorizonsEstates::validateRevisedPolicy(rules);
 	validatePassiveFactionPolicies(rules);

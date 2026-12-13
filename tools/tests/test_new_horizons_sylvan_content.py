@@ -36,19 +36,31 @@ class SylvanContentTest(unittest.TestCase):
         cls.skill = cls.rules['skills'][SKILL]
         cls.perks = {row['id'].split('.')[-1]: row for row in cls.skill['perks']}
 
-    def test_policy_five_and_historical_markers_are_supported(self):
+    def test_policy_six_and_historical_markers_are_supported(self):
         validator = Draft4Validator(self.schema)
-        self.assertEqual(self.rules['sylvanTacticsPolicy'], 5)
-        for marker in (None, 1, 2, 3, 4, 5):
+        self.assertEqual(self.rules['sylvanTacticsPolicy'], 6)
+        for marker in (None, 1, 2, 3, 4, 5, 6):
             candidate = copy.deepcopy(self.rules)
             if marker is None:
                 candidate.pop('sylvanTacticsPolicy')
             else:
                 candidate['sylvanTacticsPolicy'] = marker
             validator.validate(candidate)
-        for invalid in (None, False, True, 0, -1, 6, 1.0, 5.0, '5', {}, []):
+        for invalid in (None, False, True, 0, -1, 7, 1.0, 6.0, '6', {}, []):
             candidate = copy.deepcopy(self.rules)
             candidate['sylvanTacticsPolicy'] = invalid
+            self.assertTrue(list(validator.iter_errors(candidate)), repr(invalid))
+
+    def test_support_machine_policy_preserves_absent_captures_and_rejects_invalid_markers(self):
+        validator = Draft4Validator(self.schema)
+        self.assertEqual(self.rules['supportMachinePolicy'], 2)
+        historical = copy.deepcopy(self.rules)
+        historical.pop('supportMachinePolicy')
+        validator.validate(historical)
+        validator.validate(self.rules)
+        for invalid in (None, False, True, 0, 1, 3, 2.0, '2', {}, []):
+            candidate = copy.deepcopy(self.rules)
+            candidate['supportMachinePolicy'] = invalid
             self.assertTrue(list(validator.iter_errors(candidate)), repr(invalid))
 
     def test_stable_ids_tiers_and_central_parameters(self):

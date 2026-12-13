@@ -95,7 +95,7 @@ TEST_F(QuartermasterPerksTest, SupplyAndTentControlFollowQuartermasterRank)
 	EXPECT_EQ(newHorizonsBallistaPerks::manaBoltsRecovery(attackerSideHero), 5);
 }
 
-// Section 2: Swift Orderlies (Initiative 5 -> 8) and Reinforced Pavilion (one more hit marker).
+// Section 2: Swift Orderlies (Initiative 5 -> 8) and Reinforced Pavilion (two more hit markers).
 TEST_F(QuartermasterPerksTest, TentPerksRaiseInitiativeAndHealth)
 {
 	startGame();
@@ -112,8 +112,8 @@ TEST_F(QuartermasterPerksTest, TentPerksRaiseInitiativeAndHealth)
 	ASSERT_NE(swift, nullptr);
 	ASSERT_NE(reinforced, nullptr);
 	EXPECT_EQ(swift->getInitiative(), reinforced->getInitiative() + 3);
-	EXPECT_EQ(swift->getMaxHealth(), 3); // 2 + Supply 20 / 20
-	EXPECT_EQ(reinforced->getMaxHealth(), swift->getMaxHealth() + 1);
+	EXPECT_EQ(swift->getMaxHealth(), 6); // 4 + 2 per full 20 Supply
+	EXPECT_EQ(reinforced->getMaxHealth(), swift->getMaxHealth() + 2);
 	EXPECT_EQ(reinforced->getAvailableHealth(), reinforced->getMaxHealth());
 }
 

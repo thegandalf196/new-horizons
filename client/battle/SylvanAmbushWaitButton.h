@@ -32,7 +32,23 @@ inline Presentation present(const newHorizonsSylvanAmbush::ConcealmentOffer & of
 	using Source = battle::SylvanAmbushState::Source;
 	Presentation result;
 	if(!offer.slot)
+	{
+		using Block = newHorizonsSylvanAmbush::ConcealmentBlock;
+		const char * key = nullptr;
+		switch(offer.block)
+		{
+			case Block::ALREADY_CONCEALED: key = "alreadyConcealed"; break;
+			case Block::HARMED: key = "harmed"; break;
+			case Block::PREVIOUS_ROUND: key = "previousRound"; break;
+			case Block::SANCTIFIED: key = "sanctified"; break;
+			case Block::NO_SLOTS: key = "noSlots"; break;
+			case Block::NONE:
+			case Block::INELIGIBLE: return result;
+		}
+		result.title = translate("new-horizons.combat.sylvanAmbush.wait.blocked.title");
+		result.help = translate(std::string("new-horizons.combat.sylvanAmbush.wait.blocked.") + key);
 		return result;
+	}
 	result.ambush = true;
 	result.title = translate("new-horizons.combat.sylvanAmbush.wait.title");
 	if(*offer.slot == Source::FOREST_COVER)
@@ -49,6 +65,6 @@ inline Presentation present(const newHorizonsSylvanAmbush::ConcealmentOffer & of
 /// Switch art and help for the active stack. `ambushArtShown` remembers the
 /// current image so the button reloads only on a change. Without the art
 /// resource the hourglass stays and only the help text changes.
-/// Returns true when it applied the Ambush help (the caller keeps its own otherwise).
+/// Returns true when it applied eligibility help (the caller keeps its own otherwise).
 bool refresh(CButton & wait, bool & ambushArtShown, const CPlayerBattleCallback & battle, const CStack * active);
 }

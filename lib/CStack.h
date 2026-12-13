@@ -521,13 +521,13 @@ public:
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS)) h & cartIgnition;
 		else if(!h.saving) cartIgnition.clear();
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this, true);
-		if(!h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS)) stripLegacyTentHealth();
+		if(!h.saving) normalizeLegacyMachineHealth(h.hasFeature(Handler::Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS), h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES));
 	}
 
 private:
 	void onBattleFormChanged() override;
-	/// Before hit markers, Reinforced Pavilion added Tent HP; a Tent now counts hit markers.
-	void stripLegacyTentHealth();
+	/// Load only: drops pre-marker Reinforced Pavilion Tent HP; keeps a pre-1205 Cart or Tent's saved marker capacity.
+	void normalizeLegacyMachineHealth(bool hitMarkers, bool reinforcedMachines);
 
 	const BattleInfo * battle = nullptr; //do not serialize
 	UnitQueryTerrain queryTerrain; // immutable query-only input, NOT serialized

@@ -503,6 +503,7 @@ set(vcmiclientcommon_HEADERS
 	battle/BattleTargetSelectionPanel.h
 	battle/BattleWindow.h
 	battle/SylvanAmbushWaitButton.h
+	battle/SylvanAmbushPresentation.h
 	battle/PassiveFactionSkillPresentation.h
 	battle/CurrentFactionSkillPresentation.h
 	battle/NewHorizonsRealityWarpPreview.h

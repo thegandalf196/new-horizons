@@ -30,6 +30,8 @@ inline JsonNode overkillRandomPrayerRules(JsonNode rules)
 		rules["skills"]["new-horizons:sylvanLuck"] = sylvanTacticsHistoricalRules(4)["skills"]["new-horizons:sylvanLuck"];
 		rules["sylvanTacticsPolicy"].Integer() = 4;
 	}
+	// ... and reinforced support machines (format 1205).
+	rules.Struct().erase("supportMachinePolicy");
 	// ... and Elemental Tides (format 1196): keep the policy-1 Attunement roster.
 	if(rules.Struct().contains("elementalAttunementPolicy"))
 	{

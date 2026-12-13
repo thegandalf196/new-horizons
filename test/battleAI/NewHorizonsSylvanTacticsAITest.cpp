@@ -94,6 +94,25 @@ TEST_P(NewHorizonsSylvanTacticsAITest, FleetfootWaitAndRedeploymentNeverChangeIn
 	EXPECT_EQ(actor->getMovementRange(), speed - (GetParam() ? 1 : 0));
 }
 
+TEST_P(NewHorizonsSylvanTacticsAITest, PolicySixFleetfootRunsFromWaitThroughTheResumedActivationOnly)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	enable([](auto & state) { state.fleetfoot = true; state.fleetfootAfterWait = true; });
+	auto actor = model->getForUpdate(source->unitId());
+	const auto speed = actor->getMovementRange();
+	const int bonus = GetParam() ? 1 : 0;
+	model->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_EQ(actor->getMovementRange(), speed);
+	model->makeWait(actor.get());
+	EXPECT_EQ(actor->getMovementRange(), speed + bonus);
+	EXPECT_EQ(actor->getMovementRange(1), speed);
+	model->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	EXPECT_EQ(actor->getMovementRange(), speed + bonus);
+	// The resumed action is over: the forecast must not keep the Speed for the rest of the round.
+	model->completeNormalActivation(actor->unitId());
+	EXPECT_EQ(actor->getMovementRange(), speed);
+}
+
 TEST_P(NewHorizonsSylvanTacticsAITest, LastStandDefendCannotGrantRedeployment)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

@@ -30,6 +30,7 @@
 #include "../../lib/mapObjects/GovernorExperience.h"
 #include "../../lib/mapObjects/GovernorProjectRanks.h"
 #include "../../lib/mapObjects/GovernorProjects.h"
+#include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/GovernorTerrainEconomy.h"
 
 #include <algorithm>

@@ -16,7 +16,8 @@
 	"fourOfferProgressionVersion": 1,
 	"estatesPolicyVersion": 3,
 	"spellcraftPolicyVersion": 2,
-	"sylvanTacticsPolicy": 5,
+	"sylvanTacticsPolicy": 6,
+	"supportMachinePolicy": 2,
 	"metamagicPolicy": {
 		"version": 7,
 		"usesPerCombatByRank": [
@@ -3626,37 +3627,37 @@
 					"id": "new-horizons:sylvanLuck.elvenPrecision",
 					"name": "Hunting Pack",
 					"requires": "basic",
-					"description": "Friendly Rampart creatures deal +15% damage to an enemy hit by a friendly Ambush strike this round or the next.",
+					"description": "Friendly Rampart creatures deal +15% damage to an enemy marked by a friendly Ambush strike for the rest of this round and the next round.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly Rampart creatures deal +15% damage to an enemy hit by a friendly Ambush strike this round or the next.",
+						"description": "Friendly Rampart creatures deal +15% damage to an enemy marked by a friendly Ambush strike for the rest of this round and the next round.",
 						"parameters": {
 							"attackDamagePercent": 15
 						}
 					},
-					"details": "The Ambush strike itself marks the enemy; the mark lasts until the end of the next round. The bonus applies to melee and ranged attacks and to retaliations without granting another action."
+					"details": "An Ambush strike marks the enemy through the end of the following round. The bonus applies to friendly Rampart creatures' melee and ranged attacks and retaliations. Its duration follows rounds, regardless of how many actions the enemy takes. It grants no extra action."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.forestSFavor",
 					"name": "Fleetfoot",
 					"requires": "basic",
-					"description": "Friendly creatures gain +1 Speed during their first activation of combat.",
+					"description": "Friendly creatures gain +1 Speed after each Wait.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly creatures gain +1 Speed during their first activation of combat."
+						"description": "Friendly creatures gain +1 Speed after each Wait."
 					},
-					"details": "Only the first creature activation receives this Speed bonus. Waiting, Defending and subsequent activations do not renew it."
+					"details": "The bonus starts when a creature Waits and lasts through the end of the activation it resumes in that round. If the round ends first, the bonus ends with it. Every Wait renews the bonus; it does not stack."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.serendipity",
 					"name": "Patient Hunter",
 					"requires": "basic",
-					"description": "The first attack after Waiting deals +15% damage; an Ambush strike deals +30% instead.",
+					"description": "The first physical attack after Waiting deals +15% damage. An Ambush strike deals +30% instead.",
 					"effect": {
 						"status": "active",
-						"description": "The first attack after Waiting deals +15% damage; an Ambush strike deals +30% instead."
+						"description": "The first physical attack after Waiting deals +15% damage. An Ambush strike deals +30% instead."
 					},
-					"details": "Waiting prepares one attack bonus, consumed by the first qualifying attack. It grants no extra attack or activation."
+					"details": "Each Wait prepares one bonus for the first physical attack afterward. Only the first shot of a multi-shot attack receives it, including Grand Elves. It grants no extra attack or activation."
 				},
 				{
 					"id": "new-horizons:sylvanLuck.luckyRecovery",
@@ -4904,23 +4905,23 @@
 					"id": "new-horizons:quartermaster.reinforcedPavilion",
 					"name": "Reinforced Pavilion",
 					"requires": "basic",
-					"description": "Your First Aid Tent has one more hit marker.",
+					"description": "Your First Aid Tent has 2 more hit markers.",
 					"effect": {
 						"status": "active",
-						"description": "Your First Aid Tent has one more hit marker."
+						"description": "Your First Aid Tent has 2 more hit markers."
 					},
-					"details": "A First Aid Tent starts each battle with 2 hit markers plus 1 per 20 Supply; Reinforced Pavilion adds one more."
+					"details": "A First Aid Tent starts each battle with 4 hit markers plus 2 per 20 Supply. Reinforced Pavilion adds 2 more. Each landed melee strike removes 2 markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none."
 				},
 				{
 					"id": "new-horizons:quartermaster.wellStocked",
 					"name": "Well-Stocked",
 					"requires": "basic",
-					"description": "Your Ammo Cart has one more hit marker.",
+					"description": "Your Ammo Cart has 2 more hit markers.",
 					"effect": {
 						"status": "active",
-						"description": "Your Ammo Cart has one more hit marker."
+						"description": "Your Ammo Cart has 2 more hit markers."
 					},
-					"details": "An Ammo Cart starts each battle with 2 hit markers plus 1 per 20 Supply; Well-Stocked adds one more."
+					"details": "An Ammo Cart starts each battle with 4 hit markers plus 2 per 20 Supply. Well-Stocked adds 2 more. Each landed melee strike removes 2 markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none."
 				},
 				{
 					"id": "new-horizons:quartermaster.battlefieldMedic",
@@ -4937,20 +4938,20 @@
 					"id": "new-horizons:quartermaster.fieldWorkshop",
 					"name": "Salvage Crew",
 					"requires": "advanced",
-					"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 2 hit markers and 2 maximum.",
+					"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 4 current and maximum hit markers.",
 					"effect": {
 						"status": "active",
-						"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 2 hit markers and 2 maximum."
+						"description": "Once per combat, when your Ammo Cart or First Aid Tent is destroyed, the surviving other gains 4 current and maximum hit markers."
 					}
 				},
 				{
 					"id": "new-horizons:quartermaster.readyReserves",
 					"name": "Spare Parts",
 					"requires": "advanced",
-					"description": "The first hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit marker.",
+					"description": "The first damaging hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit markers.",
 					"effect": {
 						"status": "active",
-						"description": "The first hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit marker."
+						"description": "The first damaging hit each combat on your Ammo Cart, and the first on your First Aid Tent, removes no hit markers."
 					}
 				},
 				{

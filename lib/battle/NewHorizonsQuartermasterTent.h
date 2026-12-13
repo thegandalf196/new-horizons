@@ -7,9 +7,10 @@ class IBattleInfo;
 
 namespace newHorizonsQuartermasterTent
 {
-/// Battle-start Cart and Tent bonuses of the owning hero: the hit markers that Supply,
-/// Well-Stocked (Cart) and Reinforced Pavilion (Tent) add to the base two, and
-/// Swift Orderlies (+3 Tent Initiative). Applied once to the newly generated
-/// war-machine stack, before its health starts.
+/// Battle-start Cart and Tent capacity from the owning hero's captured rules,
+/// including Supply, Well-Stocked (Cart), Reinforced Pavilion (Tent), and
+/// Swift Orderlies (+3 Tent Initiative). Historical captures also normalize the
+/// installed creature's Health to their original marker capacity. Applied once
+/// to the newly generated war-machine stack, before its health starts.
 DLL_LINKAGE void apply(const IBattleInfo & battle, CStack & stack);
 }

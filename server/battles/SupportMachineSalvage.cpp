@@ -15,7 +15,8 @@ namespace supportMachineSalvage
 {
 namespace
 {
-constexpr int SALVAGE_CREW_MARKERS = 2;
+constexpr int SALVAGE_CREW_MARKERS = 4;
+constexpr int LEGACY_SALVAGE_CREW_MARKERS = 2;
 const std::string SALVAGE_CREW_STACKING = "new-horizons:quartermaster:salvage-crew";
 
 bool salvageCrewGranted(const battle::Unit & unit)
@@ -29,9 +30,11 @@ bool salvageCrewGranted(const battle::Unit & unit)
 void grantSalvageCrew(CGameHandler & handler, const CBattleInfoCallback & battle, const battle::Unit & survivor)
 {
 	const auto battleID = battle.getBattle()->getBattleID();
+	const int markers = newHorizonsQuartermaster::usesReinforcedMachines(battle.battleGetOwnerHero(&survivor))
+		? SALVAGE_CREW_MARKERS : LEGACY_SALVAGE_CREW_MARKERS;
 	const BonusSourceID quartermaster(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")));
 	Bonus capacity(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH, BonusSource::SECONDARY_SKILL,
-		SALVAGE_CREW_MARKERS, quartermaster);
+		markers, quartermaster);
 	capacity.stacking = SALVAGE_CREW_STACKING;
 	SetStackEffect effect;
 	effect.battleID = battleID;
@@ -42,7 +45,7 @@ void grantSalvageCrew(CGameHandler & handler, const CBattleInfoCallback & battle
 	if(!updated || !updated->alive())
 		return;
 	auto state = updated->acquireState();
-	int64_t amount = SALVAGE_CREW_MARKERS;
+	int64_t amount = markers;
 	const auto healed = state->heal(amount, EHealLevel::HEAL, EHealPower::PERMANENT);
 	BattleUnitsChanged pack;
 	pack.battleID = battleID;

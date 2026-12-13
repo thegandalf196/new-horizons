@@ -28,7 +28,7 @@ std::string cart(FactionID faction, int siege)
 	if(faction == FactionID::RAMPART)
 		return "While the Quiver stands, Wood Elves and Grand Elves gain Force Arrow: ranged attacks ignore 50% of Creature Defense, and after the full volley have a "
 			+ formatBasisPoints(forceArrowChanceBasisPoints(siege))
-			+ " chance to push the surviving target up to 3 hexes away and stun it through its next normal turn.";
+			+ " chance to push the surviving target up to 3 hexes away and stun it, costing its next Creature Activation, including Morale or Second Wind.";
 	if(faction == FactionID::TOWER)
 		return "While the Capacitor stands, each landed Mage or Arch Mage shot removes " + formatBasisPoints(capacitorShredBasisPoints(siege))
 			+ " Magical Damage Reduction from its target until combat ends, down to zero.";

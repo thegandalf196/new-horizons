@@ -25,6 +25,7 @@
 #include "BattleElementalTides.h"
 #include "BattleTentRiders.h"
 #include "BattleCartIgnition.h"
+#include "BattleStunActivation.h"
 #include "BattleRoundHealing.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
 #include "../../lib/spells/IncomingMagicalDamage.h"
@@ -716,12 +717,15 @@ bool BattleFlowProcessor::tryMakeAutomaticAction(const CBattleInfoCallback & bat
 		auto forfeitedStatuses = newHorizonsFrozen::removalPlan(*next);
 		const auto stun = newHorizonsStun::removalPlan(*next);
 		forfeitedStatuses.insert(forfeitedStatuses.end(), stun.begin(), stun.end());
+		auto feedback = battleStunFeedback::forfeitureMessage(battleID, *next);
 		const bool accepted = makeStackDoNothing(battle, next);
 		// Automatic actions return to activateNextStack's loop, not onActionMade.
 		// Finish this normal forfeiture here without recursively advancing the
 		// queue or granting any morale/Order/extra activation after the thaw.
 		const auto * currentBattle = gameHandler->gameState().getBattle(battleID);
 		const auto * current = currentBattle ? currentBattle->battleGetStackByID(unitID, false) : nullptr;
+		if(accepted && !stun.empty() && current && current->alive())
+			gameHandler->sendAndApply(feedback);
 		if(accepted && current && !current->alive() && newHorizonsStun::isStunned(*current))
 		{
 			SetStackEffect consumed;

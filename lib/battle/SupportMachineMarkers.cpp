@@ -25,7 +25,18 @@ int startingMarkers(const CGHeroInstance * hero, bool cart)
 	using newHorizonsQuartermaster::Perk;
 	const int supply = std::max(0, newHorizonsQuartermaster::supplyRating(hero));
 	const auto perk = cart ? Perk::WellStocked : Perk::ReinforcedPavilion;
-	return BASE_MARKERS + supply / SUPPLY_PER_MARKER + (newHorizonsQuartermaster::hasPerk(hero, perk) ? 1 : 0);
+	const int historical = LEGACY_BASE_MARKERS + supply / SUPPLY_PER_MARKER
+		+ (newHorizonsQuartermaster::hasPerk(hero, perk) ? 1 : 0);
+	return newHorizonsQuartermaster::usesReinforcedMachines(hero)
+		? historical * REINFORCED_MARKER_MULTIPLIER : historical;
+}
+
+std::shared_ptr<Bonus> capacityBonus(int extra)
+{
+	auto bonus = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH, BonusSource::SECONDARY_SKILL, extra,
+		BonusSourceID(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster"))));
+	bonus->stacking = CAPACITY_STACKING;
+	return bonus;
 }
 
 int64_t markerLoss(int64_t amount, const battle::DamageContext * context, bool alreadyMarkedThisAction)
@@ -34,7 +45,7 @@ int64_t markerLoss(int64_t amount, const battle::DamageContext * context, bool a
 	if(amount <= 0 || (context && context->origin == battle::DamageOrigin::PERIODIC))
 		return 0;
 	const int markers = context ? std::max<int>(1, context->machineMarkers) : 1;
-	return std::min<int64_t>(amount, markers);
+	return markers;
 }
 
 float aiTargetValue(const battle::Unit & machine, uint64_t markersRemoved)
@@ -80,16 +91,20 @@ void absorbHit(int64_t & amount, bool & sparePartReady, const battle::DamageCont
 	}
 }
 
-int attackMarkers(const CBattleInfoCallback & battle, const battle::Unit * attacker, const battle::Unit & defender)
+int attackMarkers(const CBattleInfoCallback & battle, const battle::Unit * attacker,
+	const battle::Unit & defender, bool shooting)
 {
-	return attacker && battle.battleIsCounterBatteryMachineTarget(attacker, &defender) ? COUNTER_BATTERY_MARKERS : 1;
+	if(attacker && battle.battleIsCounterBatteryMachineTarget(attacker, &defender))
+		return COUNTER_BATTERY_MARKERS;
+	return attacker && !shooting && newHorizonsQuartermaster::usesReinforcedMachines(battle.battleGetOwnerHero(&defender))
+		? MELEE_MARKERS : 1;
 }
 
 void normalizeAttack(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, DamageEstimation & estimate)
 {
 	if(!attack.defender || !isMarkerMachine(*attack.defender))
 		return;
-	const int64_t markers = attack.defender->hasSparePart() ? 0 : attackMarkers(battle, attack.attacker, *attack.defender);
+	const int64_t markers = attack.defender->hasSparePart() ? 0 : attackMarkers(battle, attack.attacker, *attack.defender, attack.shooting);
 	estimate.damage.min = estimate.damage.max = markers;
 	const int64_t killed = markers > 0 && markers >= attack.defender->getFirstHPleft() ? 1 : 0;
 	estimate.kills.min = estimate.kills.max = killed;
@@ -187,10 +202,27 @@ void endAction(BattleInfo & battle)
 }
 }
 
-void CStack::stripLegacyTentHealth()
+void CStack::normalizeLegacyMachineHealth(bool hitMarkers, bool reinforcedMachines)
 {
-	getExportedBonusList().remove_if([](const Bonus * bonus)
+	if(!hitMarkers)
+		getExportedBonusList().remove_if([](const Bonus * bonus)
+		{
+			return bonus->stacking == "new-horizons:quartermaster:reinforced-pavilion";
+		});
+	const bool machine = typeID == CreatureID::AMMO_CART || typeID == CreatureID::FIRST_AID_TENT;
+	if(reinforcedMachines || !machine)
+		return;
+	// A battle in progress in an older save holds a capacity bonus computed against the
+	// historical base of two markers. Rebase it on the current creature Health.
+	const auto markerBonus = [](const Bonus * bonus)
 	{
-		return bonus->stacking == "new-horizons:quartermaster:reinforced-pavilion";
-	});
+		return bonus->type == BonusType::STACK_HEALTH && bonus->stacking == supportMachineMarkers::CAPACITY_STACKING;
+	};
+	int extra = supportMachineMarkers::LEGACY_BASE_MARKERS - static_cast<int>(typeID.toCreature()->getMaxHealth());
+	for(const auto & bonus : getExportedBonusList())
+		if(markerBonus(bonus.get()))
+			extra += bonus->val;
+	getExportedBonusList().remove_if(markerBonus);
+	if(extra != 0)
+		getExportedBonusList().push_back(supportMachineMarkers::capacityBonus(extra));
 }

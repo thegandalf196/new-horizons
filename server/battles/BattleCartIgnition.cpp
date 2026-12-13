@@ -151,9 +151,17 @@ void resolveForceArrow(CGameHandler & handler, BattleProcessor & processor,
 		return;
 	if(newHorizonsStun::isStunned(*currentTarget))
 		return;
+	BattleLogMessage feedback;
+	feedback.battleID = battleId;
+	MetaString line;
+	line.appendTextID("new-horizons.combat.forceArrow.stun");
+	shooter->addNameReplacement(line, shooter->getCount());
+	currentTarget->addNameReplacement(line, currentTarget->getCount());
+	feedback.lines.push_back(std::move(line));
 	SetStackEffect effect;
 	effect.battleID = battleId;
 	effect.toAdd.emplace_back(currentTarget->unitId(), std::vector<Bonus>{newHorizonsStun::marker()});
 	handler.sendAndApply(effect);
+	handler.sendAndApply(feedback);
 }
 }

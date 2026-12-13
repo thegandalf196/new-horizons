@@ -52,6 +52,9 @@ void configure(const CGHeroInstance & hero, SylvanLuckState & fortune)
 		const bool revised = newHorizonsHeroes::usesSylvanTacticsV4(hero.getPerkState().getRules());
 		const bool ambush = newHorizonsHeroes::usesSylvanTacticsV5(hero.getPerkState().getRules());
 		tactics.fleetfoot = perk("forestSFavor");
+		// Policy 6: +1 Speed after each Wait instead of during the first activation.
+		tactics.fleetfootAfterWait = tactics.fleetfoot
+			&& newHorizonsHeroes::usesSylvanFleetfootAfterWait(hero.getPerkState().getRules());
 		tactics.patientHunter = perk("serendipity");
 		tactics.dappledCover = !revised && perk("luckyRecovery");
 		tactics.disruptiveStrike = perk("fortunateAim");

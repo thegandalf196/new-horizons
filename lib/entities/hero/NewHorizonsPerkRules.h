@@ -111,10 +111,15 @@ DLL_LINKAGE bool usesSylvanTacticsV2(const JsonNode & rules);
 DLL_LINKAGE bool usesSylvanTacticsV3(const JsonNode & rules);
 /// Revised Dappled Cover, Quick Redeployment and Hunting Pack.
 DLL_LINKAGE bool usesSylvanTacticsV4(const JsonNode & rules);
-/// Sylvan Tactics 5 (Ambush): Concealment on Wait and Ambush strikes.
+/// Ambush family (policies 5 and 6): Concealment on Wait and Ambush strikes.
 DLL_LINKAGE bool usesSylvanTacticsV5(const JsonNode & rules);
+/// Policy 6: Fleetfoot grants its Speed after each Wait, through the resumed activation.
+DLL_LINKAGE bool usesSylvanFleetfootAfterWait(const JsonNode & rules);
+/// Support-machine policy 2 and Sylvan Tactics policy 6 captures need
+/// NEW_HORIZONS_REINFORCED_MACHINES; older formats cannot hold them.
+DLL_LINKAGE bool requiresReinforcedMachinesFormat(const JsonNode & rules);
 DLL_LINKAGE void validateSylvanTacticsSerialization(const JsonNode & rules, bool supported);
-/// Policy-5 captures need NEW_HORIZONS_SYLVAN_AMBUSH; older formats cannot hold them.
+/// Ambush captures need NEW_HORIZONS_SYLVAN_AMBUSH; older formats cannot hold them.
 DLL_LINKAGE bool requiresSylvanAmbushFormat(const JsonNode & rules);
 /// Captured Spellcraft policy 2: Precise Casting halves hostile resistance instead of
 /// protecting a friendly area centre. Absence keeps the historical effect.
@@ -140,9 +145,23 @@ DLL_LINKAGE bool usesQuartermasterPolicy(const JsonNode & rules);
 /// A Quartermaster capture needs NEW_HORIZONS_QUARTERMASTER; older formats cannot hold it.
 DLL_LINKAGE bool requiresQuartermasterFormat(const JsonNode & rules);
 DLL_LINKAGE void validateQuartermasterFormat(const JsonNode & perks, const JsonNode & heroes, bool supported, bool saving);
-/// Sylvan Tactics 5 and Warcasting captures in the perk/hero override envelopes need their formats.
+/// Which roster and policy formats a stream can hold.
+struct RosterFormatSupport
+{
+	bool sylvanAmbush = false;
+	bool warcast = false;
+	bool quartermaster = false;
+	bool reinforcedMachines = false;
+	template<typename Handler> static RosterFormatSupport of(const Handler & h)
+	{
+		return {h.hasFeature(Handler::Version::NEW_HORIZONS_SYLVAN_AMBUSH), h.hasFeature(Handler::Version::NEW_HORIZONS_WARCAST),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_QUARTERMASTER), h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES)};
+	}
+};
+/// The one save/load guard for those formats. Game settings pass the perk and hero
+/// override envelopes; the captured rule pool passes each document as both.
 DLL_LINKAGE void validateRosterPolicyFormats(const JsonNode & perks, const JsonNode & heroes,
-	bool sylvanAmbushSupported, bool warcastSupported, bool saving);
+	const RosterFormatSupport & supported, bool saving);
 DLL_LINKAGE size_t canonicalSkillCount(const JsonNode & rules);
 DLL_LINKAGE void validateSkillOfferWeightRow(const JsonNode & classWeights, const JsonNode & rules);
 /// Absence preserves the historical automatic fifth-level policy.

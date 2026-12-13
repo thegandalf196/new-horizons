@@ -25,6 +25,15 @@ inline Art forRow(std::string_view row)
 		std::string_view revisedRow = {};
 	};
 	static constexpr Entry entries[] = {
+		{"Hunting Pack", "NH_perk_sylvan_tactics_wild_hunt.png",
+			"The mark lasts through the end of the round after the Ambush strike. Only Rampart creatures on the "
+			"ambusher's side gain its +15% attack damage."},
+		{"Fleetfoot", "NH_perk_sylvan_tactics_fleetfoot.png",
+			"Each Wait grants +1 Speed through the end of the activation it resumes, or until the round ends. "
+			"Every Wait renews the bonus; it does not stack.", "after Waiting"},
+		{"Dappled Cover", "NH_perk_sylvan_tactics_dappled_cover.png",
+			"A Waiting stack that is not Concealed takes 25% less ranged attack damage until its delayed activation. "
+			"Melee attacks and spells are unaffected.", "25%"},
 		{"Dappled Cover", "NH_perk_sylvan_tactics_dappled_cover.png",
 			"A creature that voluntarily moved at least 3 hexes during its activation takes 20% less ranged attack "
 			"damage until its next activation. Teleports and forced movement do not count. It does not reduce melee "

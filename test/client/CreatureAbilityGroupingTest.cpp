@@ -44,6 +44,15 @@ TEST(SylvanStatusArt, RowsGetPerkIconAndTimingHelp)
 	EXPECT_EQ(sylvanStatusArt::forRow("Disruptive Strike: -15% Initiative until this stack's next activation.").image,
 		"NH_perk_sylvan_tactics_disruptive_strike.png");
 	EXPECT_TRUE(sylvanStatusArt::forRow("Unknown: something").image.empty());
+	const auto pack = sylvanStatusArt::forRow("Hunting Pack: +15% damage through the end of the next round.");
+	EXPECT_EQ(pack.image, "NH_perk_sylvan_tactics_wild_hunt.png");
+	EXPECT_NE(pack.help.find("ambusher's side"), std::string::npos);
+	const auto waitingCover = sylvanStatusArt::forRow("Dappled Cover: 25% ranged creature-damage protection (current).");
+	EXPECT_NE(waitingCover.help.find("not Concealed"), std::string::npos);
+	const auto waited = sylvanStatusArt::forRow("Fleetfoot: +1 Speed after Waiting, until this stack's resumed activation ends.");
+	EXPECT_EQ(waited.image, "NH_perk_sylvan_tactics_fleetfoot.png");
+	EXPECT_NE(waited.help.find("Every Wait renews"), std::string::npos);
+	EXPECT_NE(sylvanStatusArt::forRow("Fleetfoot: +1 Speed (current).").help.find("first activation"), std::string::npos);
 }
 
 namespace

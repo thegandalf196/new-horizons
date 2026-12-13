@@ -66,7 +66,8 @@ int battle::UnitEnvironmentQueries::unitSylvanTacticsSpeed(const Unit * unit, in
 	context.requireSubject(*unit);
 	const auto side = context.ownership().playerToSide(context.ownership().owner(*unit));
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) return 0;
-	return context.fortune(side).tactics.speedBonus(unit->unitId(), turn);
+	// Policy 6 Fleetfoot follows the stack's own Waiting flag until its resumed activation begins.
+	return context.fortune(side).tactics.speedBonus(unit->unitId(), turn, unit->waited(turn));
 }
 int battle::UnitEnvironmentQueries::unitSylvanTacticsInitiativePercent(const Unit * unit) const
 {

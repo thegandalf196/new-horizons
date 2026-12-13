@@ -25,17 +25,30 @@ using namespace rampartCombatTest;
 namespace ambush = newHorizonsSylvanAmbush;
 using AmbushSource = battle::SylvanAmbushState::Source;
 
-/// Sylvan Tactics 5 on the shipped rules, driven through the authoritative
-/// battle processor where a server hook exists.
+/// The Ambush roster on the shipped rules (policy 6), driven through the
+/// authoritative battle processor where a server hook exists.
 class SylvanAmbushTest : public RampartCombatSpecialtyTest
 {
 protected:
-	virtual int policy() const { return 5; }
+	virtual int policy() const { return 6; }
 	void mapLoaded(CMap * map) override
 	{
 		RampartCombatSpecialtyTest::mapLoaded(map);
-		if(policy() != 5)
+		if(policy() == 5)
+		{
+			// A policy-5 capture: the same Ambush roster with first-activation Fleetfoot.
+			JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
+			rules["sylvanTacticsPolicy"] = JsonNode(5);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(rules));
+		}
+		else if(policy() != 6)
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, sylvanTacticsHistoricalRules(policy()));
+	}
+	int fleetfoot(const CStack * unit) const { return battle()->battleSylvanTacticsSpeed(unit); }
+	bool defend(const CStack * unit)
+	{
+		activate(unit);
+		return submit(BattleAction::makeDefend(unit), battle()->sideToPlayer(unit->unitSide()));
 	}
 	/// One perk per Sylvan Tactics rank, in acquisition order; `rank` may exceed it.
 	void sylvan(int rank, std::initializer_list<const char *> perks)
@@ -97,6 +110,11 @@ class SylvanAmbushPolicy4Test : public SylvanAmbushTest
 {
 protected:
 	int policy() const override { return 4; }
+};
+class SylvanAmbushPolicy5Test : public SylvanAmbushTest
+{
+protected:
+	int policy() const override { return 5; }
 };
 
 TEST_F(SylvanAmbushTest, PolicyFiveCapturesTheAmbushRosterAndRetiresReusedMeanings)
@@ -198,14 +216,19 @@ TEST_F(SylvanAmbushTest, NoConcealmentAfterHarmOrTwoRoundsInARowButAgainTwoRound
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_TRUE(attack(enemy, struck->getPosition()));
 	EXPECT_TRUE(struck->sylvanAmbush.harmedThisRound);
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *struck).block, ambush::ConcealmentBlock::HARMED);
 	ASSERT_TRUE(wait(struck));
 	EXPECT_FALSE(struck->sylvanAmbush.concealed);
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *hider).block, ambush::ConcealmentBlock::NONE);
 	ASSERT_TRUE(wait(hider));
 	EXPECT_TRUE(hider->sylvanAmbush.concealed);
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *hider).block, ambush::ConcealmentBlock::ALREADY_CONCEALED);
 	battle()->nextRound();
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *hider).block, ambush::ConcealmentBlock::PREVIOUS_ROUND);
 	ASSERT_TRUE(wait(hider));
 	EXPECT_FALSE(hider->sylvanAmbush.concealed);
 	battle()->nextRound();
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *hider).block, ambush::ConcealmentBlock::NONE);
 	ASSERT_TRUE(wait(hider));
 	EXPECT_TRUE(hider->sylvanAmbush.concealed);
 	// Any damage, not just an attack, reveals and spends the round.
@@ -430,6 +453,7 @@ TEST_F(SylvanAmbushTest, StartleHalvesOnlyTheRetaliationToThatStrikeAndHuntingPa
 	// Forecasts read the pending strike before it marks its victim.
 	const auto forecast = damage(prey, hider, false, true);
 	EXPECT_EQ(ambush::huntingPackPercent(*battle(), pack, prey), 0);
+	EXPECT_EQ(ambush::huntingPackRoundsRemaining(*battle(), prey), 0);
 	ASSERT_TRUE(attack(hider, prey->getPosition()));
 	EXPECT_FALSE(hider->sylvanAmbush.strikePending);
 	EXPECT_EQ(prey->sylvanAmbush.huntingPackRound, battle()->battleGetRound());
@@ -440,10 +464,28 @@ TEST_F(SylvanAmbushTest, StartleHalvesOnlyTheRetaliationToThatStrikeAndHuntingPa
 	EXPECT_EQ(damage(prey, hider, false, true), damage(prey, pack, false, true));
 	EXPECT_EQ(ambush::huntingPackPercent(*battle(), pack, prey), 15);
 	EXPECT_EQ(ambush::huntingPackPercent(*battle(), human, prey), 0); // Not Rampart.
+	EXPECT_EQ(ambush::huntingPackRoundsRemaining(*battle(), prey), 2);
 	battle()->nextRound();
 	EXPECT_EQ(ambush::huntingPackPercent(*battle(), pack, prey), 15);
+	EXPECT_EQ(ambush::huntingPackRoundsRemaining(*battle(), prey), 1);
 	battle()->nextRound();
 	EXPECT_EQ(ambush::huntingPackPercent(*battle(), pack, prey), 0);
+	EXPECT_EQ(ambush::huntingPackRoundsRemaining(*battle(), prey), 0);
+}
+
+TEST_F(SylvanAmbushTest, AnAmbushWithoutHuntingPackDoesNotAdvertiseExtraDamage)
+{
+	ASSERT_NO_FATAL_FAILURE(sylvan(1, {"serendipity"}));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * hider = ours("core:dwarf", BattleHex(6, 5), 10, 300);
+	auto * prey = theirs("core:dwarf", BattleHex(7, 5), 30, 900);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_TRUE(wait(hider));
+	walked(prey, BattleHex(12, 5));
+	ASSERT_NO_FATAL_FAILURE(delayedActivation(hider));
+	ASSERT_TRUE(attack(hider, prey->getPosition()));
+	ASSERT_EQ(prey->sylvanAmbush.huntingPackRound, battle()->battleGetRound());
+	EXPECT_EQ(ambush::huntingPackRoundsRemaining(*battle(), prey), 0);
 }
 
 TEST_F(SylvanAmbushTest, IvorElvesStrikeOnlyEveryOtherRoundAndKeepMeleeProtection)
@@ -496,6 +538,117 @@ TEST_F(SylvanAmbushTest, DappledCoverProtectsAWaitingStackThatDidNotHide)
 	EXPECT_TRUE(newHorizonsSylvanTactics::rangedProtection(*battle(), hider).empty());
 	EXPECT_EQ(newHorizonsSylvanTactics::rangedProtection(*battle(), exposed), std::vector<int>{25});
 	EXPECT_NEAR(static_cast<double>(damage(archers, exposed, true)), ordinary * 0.75, 1.0);
+}
+
+TEST_F(SylvanAmbushTest, PolicySixFleetfootFollowsEachWaitThroughTheResumedActivation)
+{
+	ASSERT_NO_FATAL_FAILURE(sylvan(1, {"forestSFavor"}));
+	const auto & rules = attackerSideHero->getPerkState().getRules();
+	EXPECT_TRUE(newHorizonsHeroes::usesSylvanFleetfootAfterWait(rules));
+	EXPECT_TRUE(newHorizonsHeroes::usesSylvanTacticsV5(rules));
+	EXPECT_TRUE(newHorizonsHeroes::requiresSylvanAmbushFormat(rules));
+	EXPECT_TRUE(newHorizonsHeroes::requiresReinforcedMachinesFormat(rules));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * runner = ours("core:dwarf", BattleHex(2, 5), 10, 700);
+	auto * other = ours("core:dwarf", BattleHex(2, 9), 10, 600);
+	auto * enemy = theirs("core:pikeman", BattleHex(14, 1));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	// The state is returned by value, so read it afresh for every check.
+	const auto tactics = [this] { return battle()->getSylvanLuckState(ATTACKER).tactics; };
+	ASSERT_TRUE(tactics().fleetfoot);
+	ASSERT_TRUE(tactics().fleetfootAfterWait);
+	// No first-activation bonus, and none without a Wait.
+	EXPECT_EQ(fleetfoot(runner), 0);
+	const auto base = runner->getMovementRange();
+	activate(runner);
+	EXPECT_EQ(fleetfoot(runner), 0);
+	EXPECT_EQ(runner->getMovementRange(), base);
+	ASSERT_TRUE(wait(runner));
+	EXPECT_EQ(fleetfoot(runner), 1);
+	EXPECT_EQ(runner->getMovementRange(), base + 1);
+	EXPECT_EQ(fleetfoot(other), 0);
+	EXPECT_EQ(fleetfoot(enemy), 0);
+	using Row = std::pair<std::string, int>;
+	EXPECT_EQ(newHorizonsSylvanTactics::speedContributions(*battle(), runner), std::vector<Row>{Row("Fleetfoot", 1)});
+	EXPECT_TRUE(newHorizonsSylvanTactics::speedContributions(*battle(), other).empty());
+	// Other activations do not end a Waiting stack's bonus; a Defend grants none.
+	ASSERT_TRUE(defend(other));
+	EXPECT_EQ(fleetfoot(other), 0);
+	EXPECT_EQ(fleetfoot(runner), 1);
+	// The resumed activation moves with the extra hex, then the bonus ends.
+	ASSERT_NO_FATAL_FAILURE(delayedActivation(runner));
+	EXPECT_EQ(fleetfoot(runner), 1);
+	EXPECT_EQ(tactics().fleetfootActivation, runner->unitId());
+	const BattleHex destination(2 + static_cast<int>(base) + 1, 5);
+	ASSERT_TRUE(submit(BattleAction::makeMove(runner, destination)));
+	EXPECT_EQ(runner->getPosition(), destination);
+	EXPECT_EQ(fleetfoot(runner), 0);
+	EXPECT_EQ(runner->getMovementRange(), base);
+	EXPECT_FALSE(tactics().fleetfootActivation);
+	// A further activation in the same round has no bonus.
+	activate(runner);
+	EXPECT_EQ(fleetfoot(runner), 0);
+	// A Wait that the round overtakes ends with the round; the next Wait renews it once.
+	battle()->nextRound();
+	EXPECT_EQ(fleetfoot(runner), 0);
+	ASSERT_TRUE(wait(runner));
+	EXPECT_EQ(fleetfoot(runner), 1);
+	battle()->nextRound();
+	EXPECT_EQ(fleetfoot(runner), 0);
+	EXPECT_EQ(runner->getMovementRange(), base);
+	ASSERT_TRUE(wait(runner));
+	EXPECT_EQ(fleetfoot(runner), 1);
+	EXPECT_EQ(runner->getMovementRange(), base + 1);
+	EXPECT_TRUE(tactics().activated.empty());
+
+	// Format 1205 keeps the resumed activation; format 1204 cannot hold the policy.
+	ASSERT_NO_FATAL_FAILURE(delayedActivation(runner));
+	const auto fortune = battle()->getSylvanLuckState(ATTACKER);
+	ASSERT_EQ(fortune.tactics.fleetfootActivation, runner->unitId());
+	CMemorySerializer current;
+	ASSERT_NO_THROW(current.oser & fortune);
+	SylvanLuckState loaded;
+	ASSERT_NO_THROW(current.iser & loaded);
+	EXPECT_EQ(loaded, fortune);
+	CMemorySerializer old;
+	old.oser.version = ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS;
+	EXPECT_THROW(old.oser & fortune, std::runtime_error);
+}
+
+TEST_F(SylvanAmbushPolicy5Test, CapturedPolicyFiveKeepsFirstActivationFleetfoot)
+{
+	ASSERT_NO_FATAL_FAILURE(sylvan(1, {"forestSFavor"}));
+	const auto & rules = attackerSideHero->getPerkState().getRules();
+	EXPECT_TRUE(newHorizonsHeroes::usesSylvanTacticsV5(rules));
+	EXPECT_FALSE(newHorizonsHeroes::usesSylvanFleetfootAfterWait(rules));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	// A faster stack opens the battle, so the runner has not been activated yet.
+	ASSERT_TRUE(ours("core:dwarf", BattleHex(2, 9), 10, 900));
+	auto * runner = ours("core:dwarf", BattleHex(2, 5), 10, 700);
+	ASSERT_TRUE(theirs("core:pikeman", BattleHex(14, 1)));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	// The state is returned by value, so read it afresh for every check.
+	const auto tactics = [this] { return battle()->getSylvanLuckState(ATTACKER).tactics; };
+	ASSERT_TRUE(tactics().fleetfoot);
+	EXPECT_FALSE(tactics().fleetfootAfterWait);
+	// Historical rule: +1 Speed until the first activation ends, Wait included.
+	EXPECT_EQ(fleetfoot(runner), 1);
+	activate(runner);
+	EXPECT_EQ(fleetfoot(runner), 1);
+	ASSERT_TRUE(wait(runner));
+	EXPECT_EQ(fleetfoot(runner), 0);
+	ASSERT_NO_FATAL_FAILURE(delayedActivation(runner));
+	EXPECT_EQ(fleetfoot(runner), 0);
+	EXPECT_FALSE(tactics().fleetfootActivation);
+	// Old formats still hold this state unchanged.
+	const auto fortune = battle()->getSylvanLuckState(ATTACKER);
+	CMemorySerializer old;
+	old.oser.version = ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS;
+	old.iser.version = ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS;
+	ASSERT_NO_THROW(old.oser & fortune);
+	SylvanLuckState loaded;
+	ASSERT_NO_THROW(old.iser & loaded);
+	EXPECT_EQ(loaded, fortune);
 }
 
 TEST_F(SylvanAmbushPolicy4Test, CapturedPolicyFourNeverConcealsOrStrikes)
@@ -619,12 +772,14 @@ TEST_F(SylvanAmbushTest, WaitButtonOffersExactlyWhatTheServerGrants)
 	ASSERT_NO_FATAL_FAILURE(check(second));
 	EXPECT_EQ(shown(covered).help, "<new-horizons.combat.sylvanAmbush.wait.forestCover>");
 	EXPECT_FALSE(shown(open).ambush);
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *open).block, ambush::ConcealmentBlock::NO_SLOTS);
 	ASSERT_NO_FATAL_FAILURE(check(covered));
 	ASSERT_NO_FATAL_FAILURE(check(open));
-	// Harmed, last-round, Sanctified and policy-absent cases all fall back.
+	// Every rejected offer remains a normal Wait.
 	battle()->nextRound();
 	EXPECT_FALSE(shown(first).ambush); // Concealed last round.
 	effect(open, Bonus(BonusDuration::ONE_BATTLE, BonusType::SANCTIFIED, BonusSource::OTHER, 1, BonusSourceID()));
+	EXPECT_EQ(ambush::concealmentOffer(*battle(), *open).block, ambush::ConcealmentBlock::SANCTIFIED);
 	EXPECT_FALSE(shown(open).ambush);
 	auto harmed = open->acquireState();
 	harmed->sylvanAmbush.harm();

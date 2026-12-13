@@ -32,7 +32,7 @@ TEST(SylvanTacticsStateTest, MissingPolicyRetainsLegacyAndPresentInvalidTypesFai
 {
 	JsonNode rules;
 	EXPECT_FALSE(newHorizonsHeroes::usesSylvanTactics(rules));
-	for(const auto & invalid : {JsonNode(), JsonNode(false), JsonNode(0), JsonNode(6), JsonNode(1.0), JsonNode("1")})
+	for(const auto & invalid : {JsonNode(), JsonNode(false), JsonNode(0), JsonNode(7), JsonNode(1.0), JsonNode("1")})
 	{
 		rules["sylvanTacticsPolicy"] = invalid;
 		EXPECT_THROW(newHorizonsHeroes::usesSylvanTactics(rules), std::runtime_error);
@@ -72,6 +72,54 @@ TEST(SylvanTacticsStateTest, FleetfootIsConsumedByFirstRealActivationIncludingWa
 	state.nextRound();
 	EXPECT_EQ(state.speedBonus(4), 0);
 	EXPECT_EQ(state.speedBonus(5), 1);
+}
+TEST(SylvanTacticsStateTest, PolicySixFleetfootFollowsEachWaitThroughItsResumedActivation)
+{
+	SylvanTacticsState state;
+	state.enabled = state.fleetfoot = state.fleetfootAfterWait = true;
+	EXPECT_NO_THROW(state.validate());
+	// No first-activation bonus and nothing without a Wait.
+	EXPECT_EQ(state.speedBonus(4), 0);
+	state.beginActivation(4, true);
+	EXPECT_EQ(state.speedBonus(4), 0);
+	EXPECT_TRUE(state.activated.empty());
+	// The Wait itself: the stack's Waiting flag carries the bonus.
+	state.endActivation();
+	EXPECT_EQ(state.speedBonus(4, 0, true), 1);
+	EXPECT_EQ(state.speedBonus(4, 1, true), 0);
+	EXPECT_EQ(state.speedBonus(5, 0, false), 0);
+	// The resumed activation keeps it after the action clears the Waiting flag.
+	state.beginActivation(4, true, false, true);
+	EXPECT_EQ(state.fleetfootActivation, 4u);
+	EXPECT_EQ(state.speedBonus(4), 1);
+	EXPECT_EQ(state.speedBonus(4, 1), 0);
+	EXPECT_EQ(state.speedBonus(5), 0);
+	state.endActivation();
+	EXPECT_EQ(state.speedBonus(4), 0);
+	// A forecast may keep the Waiting flag after the action; the resumed Wait is spent.
+	EXPECT_EQ(state.speedBonus(4, 0, true), 0);
+	EXPECT_TRUE(state.fleetfootResumed.contains(4));
+	// A later activation in the same round (Morale) has no bonus.
+	state.beginActivation(4, true);
+	EXPECT_EQ(state.speedBonus(4), 0);
+	// Another stack's activation ends a resumed one; an enemy's Wait grants nothing.
+	state.beginActivation(4, true, false, true);
+	state.beginActivation(9, false, false, true);
+	EXPECT_FALSE(state.fleetfootActivation);
+	EXPECT_EQ(state.speedBonus(9), 0);
+	// The round ends an unfinished bonus, and every Wait renews it without stacking.
+	state.beginActivation(4, true, false, true);
+	state.nextRound();
+	EXPECT_EQ(state.speedBonus(4), 0);
+	state.beginActivation(4, true, false, true);
+	EXPECT_EQ(state.speedBonus(4, 0, true), 1);
+	// Histories of the two rules never mix.
+	state.fleetfootAfterWait = false;
+	EXPECT_THROW(state.validate(), std::runtime_error);
+	state.fleetfootActivation.reset();
+	state.fleetfoot = false;
+	state.fleetfootAfterWait = true;
+	EXPECT_THROW(state.validate(), std::runtime_error);
 }
 TEST(SylvanTacticsStateTest, DefendRedeploymentIsOneActivationAndDoesNotRearmFleetfoot)
 {

@@ -352,6 +352,8 @@ newHorizonsBattleStatus::StackInfoStatusSnapshot currentStackInfoStatus(
 		result.forestAmbush = stack->forestAmbush;
 		result.sylvanConcealed = newHorizonsSylvanAmbush::concealed(stack);
 		result.sylvanStrikeReady = newHorizonsSylvanAmbush::strikeReady(stack);
+		if(battleCallback)
+			result.sylvanHuntingPackRounds = newHorizonsSylvanAmbush::huntingPackRoundsRemaining(*battleCallback, stack);
 		result.frozen = stack->alive() && newHorizonsFrozen::isFrozen(*stack);
 		if(result.frozen && battleCallback && battleCallback->getBattle())
 			result.frozenShatterBonusPercent = newHorizonsFrozen::shatterBonusPercent(battleCallback->getBattle()->getMagicRules());

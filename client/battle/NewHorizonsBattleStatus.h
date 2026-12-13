@@ -1011,6 +1011,7 @@ struct StackInfoStatusSnapshot
 	battle::ForestAmbushState forestAmbush;
 	bool sylvanConcealed = false; ///< Sylvan Tactics 5 Concealment.
 	bool sylvanStrikeReady = false;
+	int sylvanHuntingPackRounds = 0;
 	SylvanLuckStackStatus sylvanLuck;
 	BattleFormStatus battleForm;
 	PhysicalPoisonStatus physicalPoison;

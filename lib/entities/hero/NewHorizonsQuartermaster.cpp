@@ -52,6 +52,16 @@ bool usesSupply(const CGHeroInstance * hero)
 	return hero && newHorizonsHeroes::requiresQuartermasterFormat(hero->getPerkState().getRules());
 }
 
+bool usesReinforcedMachines(const CGHeroInstance * hero)
+{
+	// Uncommanded machines use the installed creature's base health.
+	if(!hero)
+		return true;
+	const auto & rules = hero->getPerkState().getRules();
+	return rules.isStruct() && rules.Struct().contains("supportMachinePolicy")
+		&& rules["supportMachinePolicy"].Integer() == 2;
+}
+
 int quartermasterRank(const CGHeroInstance * hero)
 {
 	const auto * catalogue = hero ? hero->getPerkState().compiledCatalogue() : nullptr;

@@ -2,8 +2,17 @@
 
 ## Current save boundary
 
-The current writer uses format **1204**,
-`NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS`, adding per-town specialization name
+The current writer uses format **1205**,
+`NEW_HORIZONS_REINFORCED_MACHINES`. Heroes captured from the installed perk
+rules carry `supportMachinePolicy` 2 (doubled Cart and Tent hit markers, two
+per melee strike) and `sylvanTacticsPolicy` 6 (Fleetfoot after each Wait).
+`SylvanTacticsState` gains `fleetfootAfterWait`, `fleetfootActivation` (the
+stack whose activation resumed from a Wait) and `fleetfootResumed` (the stacks
+whose Wait already resumed this round); older saves load them empty and
+keep their captured marker and first-activation Fleetfoot rules. An older
+writer refuses either capture or a set Fleetfoot field, and an older reader
+rejects the captures. Format **1204**,
+`NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS`, added per-town specialization name
 provenance and weekly visit tracking for Heroes V–model town-name
 specializations across all 144 town names (supported older saves retain their
 captured specialization state). Format **1203**,
@@ -72,7 +81,10 @@ which has no stewards and no specializations either.
 
 Format **1196**,
 `NEW_HORIZONS_SUPPORT_MACHINE_MARKERS`, adds no saved field. Ammo Carts and
-First Aid Tents count hit markers (their creature Health is 2), and the
+First Aid Tents count hit markers (their creature Health was 2 until format
+1205 doubled it; a capture without `supportMachinePolicy` is normalized back to
+its original capacity at battle start, and a battle in progress in a save below
+1205 has its capacity bonus rebased on load), and the
 battle-only Spare Parts flag travels in the unit-state JSON with a default. A
 `BattleStart` read from an older format drops the retired Reinforced Pavilion
 Tent Health bonus, so an older replay's Tent has the base 2 markers. On load, a

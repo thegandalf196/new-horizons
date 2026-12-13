@@ -36,8 +36,9 @@ bool refresh(CButton & wait, bool & ambushArtShown, const CPlayerBattleCallback 
 		wait.setImage(AnimationPath::builtin(art ? AMBUSH_ANIMATION : DEFAULT_ANIMATION));
 		ambushArtShown = art;
 	}
-	if(shown.ambush)
-		wait.setHelp(CButton::tooltip(shown.title, shown.help));
-	return shown.ambush;
+	if(!shown.title.empty())
+		wait.setHelp(CButton::tooltip(shown.ambush ? shown.title : shown.help,
+			shown.ambush ? shown.help : wait.getHelp() + "\n\n" + shown.help));
+	return !shown.title.empty();
 }
 }

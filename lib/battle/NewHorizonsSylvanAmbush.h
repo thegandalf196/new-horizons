@@ -51,12 +51,19 @@ DLL_LINKAGE int waitStrikePercent(const CBattleInfoCallback & battle, const Batt
 	bool patientHunter, int ordinaryPercent);
 DLL_LINKAGE int huntingPackPercent(const CBattleInfoCallback & battle, const battle::Unit * attacker,
 	const battle::Unit * target);
+/// Current round included. Only visible when the opposing hero has Hunting Pack.
+DLL_LINKAGE int huntingPackRoundsRemaining(const CBattleInfoCallback & battle, const battle::Unit * target);
 /// Startle's retaliation factor.
 DLL_LINKAGE void finalizeDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info,
 	DamageAttackInfo & payload);
 /// Damage that depends on Ambush state: never reuse an ID-only cached value.
 DLL_LINKAGE bool dynamicDamage(const CBattleInfoCallback & battle, const battle::Unit * attacker,
 	const battle::Unit * defender);
+
+enum class ConcealmentBlock : uint8_t
+{
+	NONE, INELIGIBLE, ALREADY_CONCEALED, HARMED, PREVIOUS_ROUND, SANCTIFIED, NO_SLOTS
+};
 
 /// What a Wait by this stack would grant now. The server grants exactly
 /// `slot`; the client's Wait button reads the same offer.
@@ -65,6 +72,7 @@ struct ConcealmentOffer
 	std::optional<battle::SylvanAmbushState::Source> slot;
 	int rankSlots = 0;
 	int rankUsed = 0;
+	ConcealmentBlock block = ConcealmentBlock::INELIGIBLE;
 };
 DLL_LINKAGE ConcealmentOffer concealmentOffer(const CBattleInfoCallback & battle, const battle::CUnitState & unit);
 /// The slot a Waiting stack would take now, or none when it cannot hide.

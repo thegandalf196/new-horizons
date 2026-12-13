@@ -43,7 +43,7 @@ std::vector<std::pair<std::string, int>> speedContributions(const CBattleInfoCal
 	if(!tactics.enabled) return {};
 	std::vector<std::pair<std::string, int>> result;
 	const auto id = unit->unitId();
-	if(tactics.fleetfoot && (!tactics.activated.contains(id) || tactics.firstActivation == id))
+	if(tactics.fleetfootActive(id, 0, unit->waited()))
 		result.emplace_back("Fleetfoot", SylvanTacticsState::FLEETFOOT_SPEED);
 	if(tactics.redeploymentActivation == id) result.emplace_back("Quick Redeployment", SylvanTacticsState::REDEPLOYMENT_SPEED);
 	if(tactics.huntTriggered) result.emplace_back("Wild Hunt", SylvanTacticsState::HUNT_SPEED);

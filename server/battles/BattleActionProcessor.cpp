@@ -4402,7 +4402,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		const bool validStandSide = standSide == BattleSide::ATTACKER || standSide == BattleSide::DEFENDER;
 		const auto * targetHero = validStandSide ? battle.battleGetFightingHero(standSide) : nullptr;
 		auto damageContext = battleConsecratedArms::damageContext(consecrated, *def, bai.physicalDamage);
-		damageContext.machineMarkers = static_cast<int8_t>(std::max(1, supportMachineMarkers::attackMarkers(battle, bai.attacker, *def)));
+		damageContext.machineMarkers = static_cast<int8_t>(std::max(1, supportMachineMarkers::attackMarkers(battle, bai.attacker, *def, bai.shooting)));
 		defenderStateChanged = battleLastStandDamage::prepare(battle, bai, bat, bsa,
 			*defenderState, lastStandUsedThisAttack, retaliation, damageContext);
 		const bool bastionProtectionConsumed = newHorizonsCombatSkills::isPhysicalCreatureAttack(

@@ -577,5 +577,18 @@
 	"new-horizons.combat.sylvanAmbush.badge.strike": "AMBUSH",
 	"new-horizons.combat.sylvanAmbush.wait.title": "Wait in ambush",
 	"new-horizons.combat.sylvanAmbush.wait.rank": "Wait and hide in ambush (%LEFT% of %TOTAL% hiding places left this round). While Concealed, ranged attacks and hostile single-target spells cannot select this stack; melee still can.",
-	"new-horizons.combat.sylvanAmbush.wait.forestCover": "Wait and hide in ambush in Forest Cover beside this obstacle (the rank hiding places are taken this round). While Concealed, ranged attacks and hostile single-target spells cannot select this stack; melee still can."
+	"new-horizons.combat.sylvanAmbush.wait.forestCover": "Wait and hide in ambush in Forest Cover beside this obstacle (the rank hiding places are taken this round). While Concealed, ranged attacks and hostile single-target spells cannot select this stack; melee still can.",
+	"new-horizons.combat.forceArrow.stun": "Enchanted Quiver lets %s stun %s with Force Arrow.",
+	"new-horizons.combat.stun.forfeit": "Stun causes %s to lose this Creature Activation.",
+	"new-horizons.combat.sylvanAmbush.wait.blocked.title": "Wait",
+	"new-horizons.combat.sylvanAmbush.wait.blocked.harmed": "This stack was attacked or damaged this round and cannot become Concealed.",
+	"new-horizons.combat.sylvanAmbush.wait.blocked.previousRound": "This stack was Concealed last round and cannot hide in consecutive rounds.",
+	"new-horizons.combat.sylvanAmbush.wait.blocked.noSlots": "No Concealment slots remain this round. This stack will Wait without hiding.",
+	"new-horizons.combat.sylvanAmbush.wait.blocked.sanctified": "Sanctified creatures cannot become Concealed.",
+	"new-horizons.combat.sylvanAmbush.wait.blocked.alreadyConcealed": "This stack is already Concealed.",
+	"new-horizons.combat.sylvanAmbush.huntingPack.title": "Hunting Pack",
+	"new-horizons.combat.sylvanAmbush.huntingPack.help": "Rampart creatures on the ambusher's side deal +15% attack damage to this marked stack through the end of %DURATION%.",
+	"new-horizons.combat.sylvanAmbush.huntingPack.currentRound": "this round",
+	"new-horizons.combat.sylvanAmbush.huntingPack.nextRound": "the next round",
+	"new-horizons.combat.sylvanAmbush.huntingPack.badge": "PACK"
 }
