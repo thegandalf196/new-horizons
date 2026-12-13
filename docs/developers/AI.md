@@ -30,6 +30,15 @@ A siege that cannot finish is bounded by the engine, not by the controller: [`Ba
 
 `HorizonsAITest` drives the real `HorizonsAI` through its callbacks with a scripted authority that accepts or refuses each request. `HorizonsBattleAIRejectionTest` covers the returned prompt and the refused deployment.
 
+### Strength benchmarks
+
+Two headless benchmarks measure the controllers against the older ones. Record both before and after a scoring change, and keep the change only if neither gets worse.
+
+- **Battles.** [`headless_duel.py`](../../tools/tests/headless_duel.py) plays one battle-only map with `--battle-ai` per side. A suite plays every position and seed twice with the controllers' sides exchanged. Most positions are decided by the armies, so compare the surviving-value margin and the positions lost from both sides, not only the win count.
+- **Campaigns.** [`ai_campaign_match.py`](../../tools/tests/ai_campaign_match.py) plays an AI-only match on a real map with `--ai` and `--battle-ai` per colour, up to a fixed day. The server logs one `Standing` line per player and day (towns, heroes, army strength, best hero level, experience, income), and the driver sums the last standing per adventure controller. Play each map and seed twice with the seats exchanged. The headless client ends a test game when red wins or loses.
+
+The driver's `--trace` option logs the adventure decisions and every request.
+
 ### Controller selection
 
 Players cannot choose a controller. Quick Combat, visible auto-fight, enemy, allied and neutral battles all use `HorizonsBattleAI`, and every computer player uses `HorizonsAI`. The game and the launcher offer no controller option.
