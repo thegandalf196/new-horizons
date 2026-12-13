@@ -7,9 +7,14 @@
 
 // Data-free: pure arithmetic, no game library and no installed content.
 
-namespace
+// A named namespace keeps the using-directive out of the other test sources
+// that share a unity translation unit with this file.
+namespace resistanceMathTest
 {
 using namespace resistance;
+
+namespace
+{
 
 Source source(const std::string & label, int32_t basisPoints, bool situational = false)
 {
@@ -355,4 +360,5 @@ TEST(ResistanceMathTest, EachEffectKindAppliesExactlyOneRule)
 
 	for(const auto kind : {EffectKind::UNAFFECTED, EffectKind::NUMERIC, EffectKind::ON_OFF, EffectKind::DAMAGE_OVER_TIME})
 		EXPECT_EQ(resistedEffect(kind, original, 0, MagnitudeRounding::NEAREST_MINIMUM_ONE), original);
+}
 }
