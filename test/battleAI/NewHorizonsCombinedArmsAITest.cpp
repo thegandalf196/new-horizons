@@ -343,7 +343,7 @@ TEST_F(NewHorizonsCombinedArmsAITest, CombinedArmsAdmitsMeleeOnlyFocusFireAndMat
 	for(const auto * unit : {active, enemy})
 	{
 		ASSERT_NE(unit->unitType(), nullptr);
-		ASSERT_EQ(unit->unitType()->getBaseAttack(), 20);
+		ASSERT_EQ(unit->unitType()->getBaseMeleeAttack(), 20);
 		ASSERT_EQ(unit->unitType()->getBaseDefense(), 20);
 		ASSERT_EQ(unit->getCurrentTerrain(), TerrainId(ETerrainId::GRASS));
 		ASSERT_TRUE(unit->isOnNativeTerrain());

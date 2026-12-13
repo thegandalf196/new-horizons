@@ -15,7 +15,11 @@
 			},
 			"then" : {
 				"required" : [
-					"name", "level", "cost", "speed", "hitPoints", "attack", "defense", "damage", "fightValue", "aiValue", "graphics", "sound"
+					"name", "level", "cost", "speed", "hitPoints", "defense", "damage", "fightValue", "aiValue", "graphics", "sound"
+				],
+				"anyOf" : [
+					{ "required" : [ "attack" ] },
+					{ "required" : [ "meleeAttack", "rangedAttack" ] }
 				]
 			}
 		},
@@ -119,7 +123,18 @@
 			"description" : "Base battle initiative. If omitted, initiative defaults to speed for legacy-compatible creatures."
 		},
 		"hitPoints" : { "type" : "number" },
-		"attack" :    { "type" : "number" },
+		"attack" :    {
+			"type" : "number",
+			"description" : "Attack Skill. Stands for both Melee and Ranged Attack Skill unless meleeAttack or rangedAttack names one of them. Required unless both of them are given."
+		},
+		"meleeAttack" : {
+			"type" : "number",
+			"description" : "Melee Attack Skill. Defaults to attack."
+		},
+		"rangedAttack" : {
+			"type" : "number",
+			"description" : "Ranged Attack Skill. Defaults to attack. It does not grant the ability to shoot."
+		},
 		"defense" :   { "type" : "number" },
 		"damage" : {
 			"type" : "object",

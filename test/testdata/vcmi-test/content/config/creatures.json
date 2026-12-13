@@ -334,5 +334,40 @@
 		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
 		"sound" : {},
 		"abilities" : { "damageCap" : { "type" : "DAMAGE_RECEIVED_CAP", "val" : 10 } }
+	},
+
+	// Two shooters that differ only in which Attack Skill is the high one, and that name both
+	// skills without the "attack" shorthand. Read with the wrong mode, each would deal the
+	// other's damage; read without a mode, both would deal the same.
+	"testAttackSkillsRangedHigh" :
+	{
+		"faction" : "neutral",
+		"level" : 1,
+		"special" : true,
+		"name" : { "singular" : "Test Marksman", "plural" : "Test Marksmans" },
+		"meleeAttack" : 4, "rangedAttack" : 16, "defense" : 10, "hitPoints" : 100, "speed" : 10,
+		"damage" : { "min" : 10, "max" : 10 },
+		"shots" : 24,
+		"cost" : { "gold" : 100 },
+		"fightValue" : 100, "aiValue" : 100,
+		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
+		"sound" : {},
+		"abilities" : { "shooter" : { "type" : "SHOOTER" } }
+	},
+
+	"testAttackSkillsMeleeHigh" :
+	{
+		"faction" : "neutral",
+		"level" : 1,
+		"special" : true,
+		"name" : { "singular" : "Test Brawler", "plural" : "Test Brawlers" },
+		"meleeAttack" : 16, "rangedAttack" : 4, "defense" : 10, "hitPoints" : 100, "speed" : 10,
+		"damage" : { "min" : 10, "max" : 10 },
+		"shots" : 24,
+		"cost" : { "gold" : 100 },
+		"fightValue" : 100, "aiValue" : 100,
+		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
+		"sound" : {},
+		"abilities" : { "shooter" : { "type" : "SHOOTER" } }
 	}
 }

@@ -12,6 +12,7 @@
 
 #include "CBonusTypeHandler.h"
 #include "ResourceSet.h"
+#include "entities/creature/CreatureAttackSkill.h"
 #include "entities/faction/CFaction.h"
 #include "entities/faction/CTownHandler.h"
 #include "filesystem/Filesystem.h"
@@ -122,12 +123,6 @@ int32_t CCreature::getHorde() const
 FactionID CCreature::getFactionID() const
 {
 	return FactionID(faction);
-}
-
-int32_t CCreature::getBaseAttack() const
-{
-	static const auto SELECTOR = Selector::typeSubtype(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)).And(Selector::sourceTypeSel(BonusSource::CREATURE_ABILITY));
-	return getExportedBonusList().valOfBonuses(SELECTOR);
 }
 
 int32_t CCreature::getBaseDefense() const
@@ -337,6 +332,8 @@ void CCreature::addBonus(int val, BonusType type)
 
 void CCreature::addBonus(int val, BonusType type, BonusSubtypeID subtype)
 {
+	if(type == BonusType::PRIMARY_SKILL && subtype == BonusSubtypeID(PrimarySkill::ATTACK))
+		return creatureAttackSkill::setBase(*this, getId(), {val, val}); // one value stands for both Attack Skills
 	auto selector = Selector::typeSubtype(type, subtype).And(Selector::source(BonusSource::CREATURE_ABILITY, BonusSourceID(getId())));
 	BonusList & exported = getExportedBonusList();
 
@@ -616,7 +613,7 @@ std::shared_ptr<CCreature> CCreatureHandler::loadFromJson(const std::string & sc
 	cre->addBonus(node["speed"].Integer(), BonusType::STACKS_SPEED);
 	if(!node["initiative"].isNull())
 		cre->addBonus(node["initiative"].Integer(), BonusType::STACKS_INITIATIVE_BASE);
-	cre->addBonus(node["attack"].Integer(), BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK));
+	creatureAttackSkill::setBase(*cre, cre->getId(), creatureAttackSkill::baseFromJson(node));
 	cre->addBonus(node["defense"].Integer(), BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::DEFENSE));
 
 	int minDamage = node["damage"]["min"].Integer();

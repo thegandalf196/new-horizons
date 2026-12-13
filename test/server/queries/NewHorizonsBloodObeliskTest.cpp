@@ -356,7 +356,7 @@ TEST_F(NewHorizonsBloodObeliskTest, SiegeAttackIsDefenderOnlyAndScopedCleanupPre
 		return stack->unitSide() == BattleSide::DEFENDER;
 	});
 	ASSERT_EQ(defendingStacks.size(), 1u);
-	EXPECT_EQ(defendingStacks.front()->getAttack(false), defendingStacks.front()->unitType()->getBaseAttack())
+	EXPECT_EQ(defendingStacks.front()->getAttack(false), defendingStacks.front()->unitType()->getBaseMeleeAttack())
 		<< "The siege-only Hero Attack bonus must not be added to creature Attack";
 	const auto attackBonuses = siegeAttackBonuses(*defenderSideHero, defendingSource);
 	ASSERT_EQ(attackBonuses.size(), 1u);

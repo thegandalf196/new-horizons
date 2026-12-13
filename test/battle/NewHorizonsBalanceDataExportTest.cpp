@@ -61,7 +61,7 @@ TEST_F(NewHorizonsBalanceDataExportTest, DISABLED_ExportSelectedMergedCreatureFa
 		row["id"].Integer() = id.getNum();
 		row["factionID"].Integer() = creature->getFactionID().getNum();
 		row["hitPoints"].Integer() = creature->getBaseHitPoints();
-		row["attack"].Integer() = creature->getBaseAttack();
+		row["attack"].Integer() = creature->getBaseMeleeAttack();
 		row["defense"].Integer() = creature->getBaseDefense();
 		row["damageMin"].Integer() = creature->getBaseDamageMin();
 		row["damageMax"].Integer() = creature->getBaseDamageMax();

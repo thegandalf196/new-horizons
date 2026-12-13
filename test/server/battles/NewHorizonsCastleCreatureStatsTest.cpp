@@ -90,7 +90,8 @@ TEST_F(NewHorizonsCastleCreatureStatsTest, LoadedCastleFormsUseCanonicalStatsEco
 		const auto * definition = LIBRARY->creh->getById(row.id);
 		ASSERT_NE(definition, nullptr);
 
-		EXPECT_EQ(definition->getBaseAttack(), row.attack);
+		EXPECT_EQ(definition->getBaseMeleeAttack(), row.attack);
+		EXPECT_EQ(definition->getBaseRangedAttack(), row.attack);
 		EXPECT_EQ(definition->getBaseDefense(), row.defense);
 		EXPECT_EQ(definition->getBaseDamageMin(), row.damageMin);
 		EXPECT_EQ(definition->getBaseDamageMax(), row.damageMax);

@@ -166,7 +166,8 @@ TEST_F(ConfluxFaerieNexusTest, FaerieCompletesThePixieLineWithItsStatsCostsAndFa
 	EXPECT_EQ(faerieType->getFactionID(), FactionID::CONFLUX);
 	EXPECT_EQ(faerieType->getLevel(), 1);
 	EXPECT_EQ(faerieType->getGrowth(), 14);
-	EXPECT_EQ(faerieType->getBaseAttack(), 3);
+	EXPECT_EQ(faerieType->getBaseMeleeAttack(), 3);
+	EXPECT_EQ(faerieType->getBaseRangedAttack(), 3);
 	EXPECT_EQ(faerieType->getBaseDefense(), 3);
 	EXPECT_EQ(faerieType->getBaseHitPoints(), 4);
 	EXPECT_EQ(faerieType->getBaseSpeed(), 10);

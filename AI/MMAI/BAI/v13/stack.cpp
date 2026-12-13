@@ -85,7 +85,7 @@ namespace
 		 * D* = <bonus factor>
 		 */
 
-		auto att = cr->getBaseAttack();
+		auto att = cr->hasBonusOfType(BonusType::SHOOTER) ? cr->getBaseRangedAttack() : cr->getBaseMeleeAttack();
 		auto def = cr->getBaseDefense();
 		auto dmg = (cr->getBaseDamageMax() + cr->getBaseDamageMin()) / 2.0;
 		auto hp = cr->getBaseHitPoints();

@@ -83,7 +83,14 @@ In order to make functional creature you also need:
 	"horde" : 0,
 	
 	// Creature stats in battle
+	// Attack Skill used for both melee and ranged attacks
 	"attack" : 0,
+	// Optional. Melee and Ranged Attack Skill when they differ; each defaults to "attack".
+	// A Ranged Attack Skill does not make a creature a shooter.
+	// "attack" may be omitted when both are given. A named skill wins over "attack", so a mod
+	// that changes a creature which names them must change "meleeAttack" / "rangedAttack".
+	"meleeAttack" : 0,
+	"rangedAttack" : 0,
 	"defense" : 0,
 	"hitPoints" : 0,
 	"speed" : 0,

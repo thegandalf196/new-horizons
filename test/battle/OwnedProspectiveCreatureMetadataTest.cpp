@@ -42,7 +42,8 @@ TEST_F(OwnedProspectiveCreatureMetadataTest, CopiedHpAndAiValueRemainIndependent
 		EXPECT_EQ(creature->getId(), CreatureID(7));
 		EXPECT_EQ(creature->getFactionID(), FactionID(2));
 		EXPECT_EQ(resolver.decode("owned:prospective7"), 7);
-		EXPECT_THROW(creature->getBaseAttack(), std::logic_error);
+		EXPECT_THROW(creature->getBaseMeleeAttack(), std::logic_error);
+		EXPECT_THROW(creature->getBaseRangedAttack(), std::logic_error);
 		EXPECT_THROW(creature->getBonusBearer(), std::logic_error);
 	}
 	EXPECT_EQ(PreparedBonusGraphStorage::currentGeneration(), generation);

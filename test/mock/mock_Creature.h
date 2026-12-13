@@ -48,7 +48,8 @@ public:
 	MOCK_CONST_METHOD0(getHorde, int32_t());
 	MOCK_CONST_METHOD0(getFactionID, FactionID());
 
-	MOCK_CONST_METHOD0(getBaseAttack, int32_t());
+	MOCK_CONST_METHOD0(getBaseMeleeAttack, int32_t());
+	MOCK_CONST_METHOD0(getBaseRangedAttack, int32_t());
 	MOCK_CONST_METHOD0(getBaseDefense, int32_t());
 	MOCK_CONST_METHOD0(getBaseDamageMin, int32_t());
 	MOCK_CONST_METHOD0(getBaseDamageMax, int32_t());

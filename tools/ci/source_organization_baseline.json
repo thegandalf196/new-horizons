@@ -17459,51 +17459,52 @@
           "symbol": "SethMummyCombatTest::void expectOrdinaryAttack(bool ranged)#1"
         },
         {
-          "end": 175,
+          "end": 176,
           "start": 125,
           "symbol": "TEST_F(SethMummyCombatTest, LoadedUpgradePreservesOrdinaryMummyStatsAndCanonicalEconomics)#1"
         },
         {
-          "end": 232,
-          "start": 180,
+          "end": 233,
+          "start": 181,
           "symbol": "SethMummyCurseTest::void resolve(bool succeeds, bool immune = false)#1"
-        },
-        {
-          "end": 235,
-          "start": 235,
-          "symbol": "TEST_P(SethMummyCurseTest, SuccessfulNativeProcPreservesDurationAndHeroResources)#1"
         },
         {
           "end": 236,
           "start": 236,
-          "symbol": "TEST_P(SethMummyCurseTest, FailedNativeRollDoesNotCastCurse)#1"
+          "symbol": "TEST_P(SethMummyCurseTest, SuccessfulNativeProcPreservesDurationAndHeroResources)#1"
         },
         {
           "end": 237,
           "start": 237,
+          "symbol": "TEST_P(SethMummyCurseTest, FailedNativeRollDoesNotCastCurse)#1"
+        },
+        {
+          "end": 238,
+          "start": 238,
           "symbol": "TEST_P(SethMummyCurseTest, SpecificCurseImmunityPreventsTheNativeProc)#1"
         },
         {
-          "end": 260,
-          "start": 240,
+          "end": 261,
+          "start": 241,
           "symbol": "TEST_F(SethMummyCombatTest, RoyalMeleeUsesFullDamageAndDoesNotSpendAmmunition)#1"
         },
         {
-          "end": 285,
-          "start": 262,
+          "end": 286,
+          "start": 263,
           "symbol": "TEST_F(SethMummyCombatTest, RoyalNormalBlockingAndAmmoRejectWithoutDamageOrHeroPayment)#1"
         },
         {
-          "end": 299,
-          "start": 287,
+          "end": 300,
+          "start": 288,
           "symbol": "TEST_F(SethMummyCombatTest, RoyalSiegeShotKeepsOrdinaryDistanceAndWallPenalties)#1"
         }
       ],
-      "rationale": "Complete300-line test source read independently, including original293-line manual review and exact seven-line legal ranged-comparison repair. Same14 authored callable bodies; no callable added or removed. RoyalMelee now240-260; later two cases262-285 and287-299. Parser recovery remains only the pre-existing parenthesized pointer-to-member EXPECT_EQ at146. All actual melee health/ammunition assertions retained; no broad parser ignore or executable acceptance.",
-      "review": "IR-091-REPAIR-SETH-LEGAL-SHOT-20261114",
-      "review_scope": "Whole exact300-line test source, complete14-callable inventory only; no production size exception or runtime approval.",
-      "review_status": "INDEPENDENT_COMPLETE_CALLABLE_SOURCE_INVENTORY_RUNTIME_UNRUN",
-      "sha256": "6295a63c4ef5d64de7bf1bb068a46279b356885b414346a4ced3619fdb197e63"
+      "previous_review": "IR-091-REPAIR-SETH-LEGAL-SHOT-20261114",
+      "rationale": "Complete 301-line test source, same 14 callable bodies. One line added at 136 (the ranged Attack base expectation beside the melee one), so every later span moves down by one. Parser recovery remains only the pointer-to-member initializer list, now at line 147.",
+      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "review_scope": "Whole exact 301-line test source, complete 14-callable inventory only; no production size exception or runtime approval.",
+      "review_status": "INDEPENDENT_COMPLETE_CALLABLE_SOURCE_INVENTORY_REVIEWED",
+      "sha256": "bb2417832ae8f1e54ca2cd0a35ea69fd65d0e98d6fa449f1a73c31a1a9831343"
     },
     "test/server/queries/NewHorizonsGlyphsOfFearTest.cpp": {
       "functions": [
@@ -20931,13 +20932,16 @@
       "sha256": "04921c8deec436a73f9ca7b6776a178bdeab7dcdd9a64ee683efb5418a0a1788"
     },
     "AI/MMAI/BAI/v13/stack.cpp": {
-      "kind": "legacy",
+      "deferral": "Resolved by the planned removal of MMAI; until then only interface-rename edits at unchanged size, no growth.",
+      "kind": "exception",
       "lines": 576,
       "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 576 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "4d822c6aa17b66491b1b9d2c31f769d456f93b4330be4ceee2dfbc880b19ae23"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "One line edited at unchanged size: getBaseAttack() became getBaseMeleeAttack() when the creature interface stopped offering a mode-less Attack getter.",
+      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "e6d385dc84ce2252d8c54e417c3fc35f1c92b7581af540cddd952a0c84f87083"
     },
     "AI/MMAI/BAI/v13/stack.cpp::MMAI::BAI::V13::Stack::Stack( const CStack * cstack_, const Queue & q, const StatsContainer & statsContainer, const ReachabilityInfo & rinfo_, bool blocked, bool blocking, const DamageEstimation & estdmg ) : cstack(cstack_), rinfo(rinfo_)#1": {
       "kind": "legacy",
@@ -20949,13 +20953,16 @@
       "sha256": "271441cca1b47abe7163832df920c953cafe200f2b77b8112fe924219f3f329b"
     },
     "AI/MMAI/BAI/v13/stack.cpp::MMAI::BAI::V13::int calculateValue(const CCreature * cr)#1": {
-      "kind": "legacy",
+      "deferral": "Resolved by the planned removal of MMAI; until then only interface-rename edits at unchanged size, no growth.",
+      "kind": "exception",
       "lines": 115,
       "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 115 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "1fdafacdc02fc14907138e74b8e31cab458cfd9bf99b3ca374497210a7c740fb"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "One line edited at unchanged size: getBaseAttack() became getBaseMeleeAttack() when the creature interface stopped offering a mode-less Attack getter.",
+      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "8df8b43a2dd0748a8d3bfc06423abaa542b441a6efd0d122afd4a1a150a8b25f"
     },
     "AI/MMAI/BAI/v13/stack.cpp::MMAI::BAI::V13::void Stack::processBonuses()#1": {
       "kind": "legacy",
@@ -25638,23 +25645,26 @@
       "deferral": "Retain every inherited creature-loader extraction and codec invariant; future growth must remain in focused metadata owners.",
       "inherited_deferral": "\n Retain every existing extraction obligation. No general regrowth, large-serializer waiver or factory/injury permission: further codec decisions must use focused coherent value/validation owners, preserve native field order and ABI rebuild; no dynamic frame or hidden-policy import is established.",
       "kind": "exception",
-      "lines": 1345,
+      "lines": 1342,
       "owner": "engine_engineer",
-      "previous_review": "IR-OWNED-CREATURE-RESOLVER-E1-E1A-20261030",
-      "rationale": "1374 to1344: static animation metadata parsing is extracted coherently into37-line CreatureAnimationConfig.cpp (32-line function), consolidating existing missile/ray inputs with optional phase/impact fields. No creature simulation, identifier callbacks, saved state or generic damage rule is moved or duplicated.\n\nIndependently reviewed C14 scope (1344 to 1345 physical lines): One call attaches an immutable typed descriptor to an innate bonus only when no authored descriptor exists. Descriptor classification and validation remain in the focused domain owner. This bounds only the recorded hash and measured span; all inherited deferrals, ratchets and runtime holds remain binding, with no future growth allowance.",
-      "review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "review_scope": "Exact recorded C14 source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "4e7eadc3067e7eb7e3b7345caa37485a9bbc9c87da4b740457e195204edd41b7"
+      "previous_review": "IR-NH0921-C14-1164-CODEORG-20261117",
+      "rationale": "1345 to 1342: getBaseAttack removed and the Attack base registration moved to CreatureAttackSkill. The review approved the ratchet at 1340 lines; its required fix D4 then added a two-line route in CCreature::addBonus that hands an Attack value to the same component, so this hash and count were recomputed after the review and the decision is unchanged.",
+      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_DECISION_REVIEWED_HASH_RECOMPUTED_AFTER_REQUIRED_FIX",
+      "sha256": "f741b116ceeb721f4ca91bce5af5932c8681ef2b62469ad9e31cd9ceef7eff81"
     },
     "lib/CCreatureHandler.cpp::std::shared_ptr<CCreature> CCreatureHandler::loadFromJson(const std::string & scope, const JsonNode & node, const std::string & identifier, size_t index)#1": {
-      "kind": "legacy",
+      "deferral": "engine_engineer extracts the base-statistic bonus registration block (hit points, speed, initiative, Attack, Defense, damage) into a creature base-statistics owner in the Beta 23 slice that next touches this function; no growth permitted.",
+      "kind": "exception",
       "lines": 100,
       "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 100 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "ee6b7bdbfdec5fcf7e7768bad12ccfe1655f8df95f39fadcdd77e57d158c8a6f"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "One routing line replaced one line at unchanged size; the Attack base registration itself moved to CreatureAttackSkill.",
+      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "d40a82a443c585dad40117d269ef51e55982900d70441a4bd6aeee21ac263f5c"
     },
     "lib/CCreatureHandler.cpp::std::vector<JsonNode> CCreatureHandler::loadLegacyData()#1": {
       "kind": "legacy",
@@ -25696,7 +25706,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2479,
+      "lines": 2481,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -25704,19 +25714,19 @@
         "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde"
       },
       "owner": "Engine engineer",
-      "previous_review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "previous_review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2408,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab"
       },
-      "rationale": "Two registration lines for the new files entities/hero/ClassSkillOdds.cpp and its header. No build logic.",
+      "rationale": "Two registration lines for entities/creature/CreatureAttackSkill.{cpp,h}; no build logic.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
+      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "dd47894f5358f66477c8688e905ded757c983fbfc37dc27e9e8bc86267d5013c",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "d54ed5bbbd9f0f0a5741fa2cdb9375dbdde9796152414ade4a56f172c62168eb",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {

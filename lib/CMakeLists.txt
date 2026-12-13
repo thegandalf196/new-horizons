@@ -109,6 +109,7 @@ set(lib_MAIN_SRCS
 	battle/OrderFormation.cpp
 	battle/LeadershipQueries.cpp
 	entities/creature/NewHorizonsAssimilation.cpp
+	entities/creature/CreatureAttackSkill.cpp
 	entities/hero/NewHorizonsCommandRules.cpp
 	entities/hero/NewHorizonsCommandState.cpp
 	entities/hero/NewHorizonsCommandStateJson.cpp
@@ -1422,6 +1423,7 @@ set(lib_MAIN_HEADERS
 	battle/CommandArmyBonuses.h
 	battle/OrderFormation.h
 	entities/creature/NewHorizonsAssimilation.h
+	entities/creature/CreatureAttackSkill.h
 	entities/hero/NewHorizonsCommandRules.h
 	entities/hero/NewHorizonsCommandState.h
 	entities/hero/NewHorizonsCommandPlacement.h

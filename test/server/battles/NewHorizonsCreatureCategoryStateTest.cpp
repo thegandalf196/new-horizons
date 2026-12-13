@@ -325,7 +325,7 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, RealBattleAndAiKeepDifferentMapping
 	alternative["sourceRulesetId"].String() = "new-horizons:otherWorldCategories";
 	const auto * creature = pixie().toCreature();
 	const auto tier = creature->getLevel();
-	const auto attack = creature->getBaseAttack();
+	const auto attack = creature->getBaseMeleeAttack();
 	const auto upgrades = creature->upgrades;
 	const auto army = attackerSideHero->getArmyStrength();
 	const auto count = attackerSideHero->getStackCount(SlotID(0));
@@ -348,7 +348,7 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, RealBattleAndAiKeepDifferentMapping
 	EXPECT_EQ(otherWorld.getCreatureCategory(pixie())->category, CreatureCategory::CHAMPION);
 	EXPECT_EQ(otherWorld.getCreatureCategory(pixie())->sourceRulesetId, "new-horizons:otherWorldCategories");
 	EXPECT_EQ(creature->getLevel(), tier);
-	EXPECT_EQ(creature->getBaseAttack(), attack);
+	EXPECT_EQ(creature->getBaseMeleeAttack(), attack);
 	EXPECT_EQ(creature->upgrades, upgrades);
 	EXPECT_EQ(attackerSideHero->getArmyStrength(), army);
 	EXPECT_EQ(attackerSideHero->getStackCount(SlotID(0)), count);

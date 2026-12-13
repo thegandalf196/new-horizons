@@ -132,13 +132,14 @@ TEST_F(SethMummyCombatTest, LoadedUpgradePreservesOrdinaryMummyStatsAndCanonical
 	EXPECT_TRUE(base->upgrades.contains(royal->getId()));
 	EXPECT_EQ(base->getIndex(), 141);
 	EXPECT_EQ(base->getBaseHitPoints(), 30);
-	EXPECT_EQ(base->getBaseAttack(), 7);
+	EXPECT_EQ(base->getBaseMeleeAttack(), 7);
+	EXPECT_EQ(base->getBaseRangedAttack(), 7);
 	EXPECT_EQ(base->getBaseDefense(), 7);
 	EXPECT_EQ(base->getBaseDamageMin(), 3);
 	EXPECT_EQ(base->getBaseDamageMax(), 5);
 	EXPECT_EQ(base->getBaseSpeed(), 5);
 	EXPECT_EQ(base->getBaseInitiative(), 5);
-	for(const auto getter : {&CCreature::getBaseHitPoints, &CCreature::getBaseAttack,
+	for(const auto getter : {&CCreature::getBaseHitPoints, &CCreature::getBaseMeleeAttack, &CCreature::getBaseRangedAttack,
 		&CCreature::getBaseDefense, &CCreature::getBaseDamageMin, &CCreature::getBaseDamageMax,
 		&CCreature::getBaseSpeed, &CCreature::getBaseInitiative, &CCreature::getFightValue,
 		&CCreature::getAIValue, &CCreature::getHorde, &CCreature::getAdvMapAmountMin,
