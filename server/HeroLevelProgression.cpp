@@ -171,6 +171,11 @@ void CGameHandler::resumeMasteryQueries(PlayerColor player)
 	const auto * state = gameInfo().getPlayerState(player);
 	if(!state || (state->isHuman() && !uiReadyForDialogs.contains(player)))
 		return;
+	// A battle another participant has not accepted yet has not applied its results.
+	// Its query resumes every participant once it has left the last stack.
+	for(const auto & pending : queries->allQueries())
+		if(pending->getType() == QueryType::Battle && vstd::contains(pending->players, player))
+			return;
 	for(const auto * hero : state->getHeroes())
 	{
 		if(restoreHeroProgressionOffer(hero) || offerHeroRequiredPerk(hero)

@@ -202,6 +202,8 @@ public:
 
 	void handleReceivedPack(CPackForClient & pack, ClientPacketReceiveSession & receive);
 	void handlePack(CPackForClient & pack); //applies the given pack and deletes it
+	/// True while any thread applies a pack, so a worker can tell a busy packet thread from an idle one.
+	static bool applyingPack();
 
 	/// Applies the pack on gamestate only, without notifying any interface.
 	/// Used by the replay system to fast-forward to the turn that shall be shown.

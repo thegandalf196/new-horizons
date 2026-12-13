@@ -66,6 +66,7 @@ bool ArtifactsUIController::askToAssemble(const CGHeroInstance * hero, const Art
 		auto askThread = new std::thread([this, hero, slot, assemblyPossibilities, checkIgnored]() -> void
 			{
 				std::scoped_lock interfaceLock(ENGINE->interfaceMutex);
+				auto * const owner = GAME->interface();
 				for(const auto combinedArt : assemblyPossibilities)
 				{
 					if(checkIgnored)
@@ -75,7 +76,8 @@ bool ArtifactsUIController::askToAssemble(const CGHeroInstance * hero, const Art
 						ignoredArtifacts.emplace(combinedArt->getId());
 					}
 
-					bool assembleConfirmed = false;
+					// The prompt may outlive this thread, so it shares the answer instead of referring to it.
+					const auto assembleConfirmed = std::make_shared<bool>(false);
 					MetaString message = MetaString::createFromTextID(combinedArt->getDescriptionTextID());
 					message.appendEOL();
 					message.appendEOL();
@@ -84,15 +86,22 @@ bool ArtifactsUIController::askToAssemble(const CGHeroInstance * hero, const Art
 					else
 						message.appendTextID("core.genrltxt.732"); // You possess all of the components needed to assemble the
 					message.replaceName(ArtifactID(combinedArt->getId()));
-					GAME->interface()->showYesNoDialog(message.toString(&GAME->translator()), [&assembleConfirmed, hero, slot, combinedArt]()
+					// This is not the packet thread: a level-up it finds open is answered first.
+					if(!CPlayerInterface::waitWhileAnyDialog(owner))
+						return;
+					owner->showYesNoDialog(message.toString(&GAME->translator()), [assembleConfirmed]()
 						{
-							assembleConfirmed = true;
-							GAME->interface()->cb->assembleArtifacts(hero->id, slot, true, combinedArt->getId());
+							*assembleConfirmed = true;
 						}, nullptr, {std::make_shared<CComponent>(ComponentType::ARTIFACT, combinedArt->getId())});
 
-					GAME->interface()->waitWhileDialog();
-					if(assembleConfirmed)
+					// The server refuses the request while a level-up waits for its answer, so that comes first.
+					if(!CPlayerInterface::waitWhileAnyDialog(owner))
+						return;
+					if(*assembleConfirmed)
+					{
+						owner->cb->assembleArtifacts(hero->id, slot, true, combinedArt->getId());
 						break;
+					}
 				}
 			});
 		askThread->detach();

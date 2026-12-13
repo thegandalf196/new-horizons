@@ -400,6 +400,7 @@ set(vcmiclientcommon_SRCS
 	mapView/GovernorBorderOverlay.h
 	mapView/MapRendererOverlay.cpp
 	CPlayerInterfaceFourOfferLevel.cpp
+	CPlayerInterfaceDialogGate.cpp
 	CPlayerInterfaceLevelDialogs.cpp
 	PlayerLocalState.cpp
 	CServerHandler.cpp
@@ -779,6 +780,7 @@ set(vcmiclientcommon_HEADERS
 	ArtifactsUIController.h
 	CMT.h
 	CPlayerInterface.h
+	DialogGateWait.h
 	GameEngine.h
 	GameEngineUser.h
 	GameInstance.h

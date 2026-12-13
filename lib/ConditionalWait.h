@@ -124,4 +124,22 @@ public:
 		if (terminate)
 			throw TerminationRequestedException();
 	}
+
+	/// Bounded form for a waiter that must re-check its own conditions, such as a
+	/// packet thread that may itself be needed to release the gate. True once free.
+	template<typename Rep, typename Period>
+	bool waitWhileBusyFor(const std::chrono::duration<Rep, Period> & limit)
+	{
+		std::unique_lock un(mx);
+		++activeWaiters;
+		const bool released = cond.wait_for(un, limit, [this](){ return !isBusyValue; });
+
+		const bool terminate = isTerminating;
+		if (--activeWaiters == 0)
+			waitersExited.notify_all();
+
+		if (terminate)
+			throw TerminationRequestedException();
+		return released;
+	}
 };

@@ -20,6 +20,13 @@ Cart, Tent and Fleetfoot rules.
   circulates inside the glass. The orb fades and grows into place with a glow
   of its element's colour instead of popping in, and at a Tide change the old
   orb shrinks away before the next one appears.
+- **Capturing an enemy hero's artifacts no longer freezes the game.** When the
+  winning hero also gained a level, the game stopped responding after the
+  level-up choice until another window was opened and closed. The captured
+  artifacts are now shown first, then the level-up, as after any other battle.
+  If a captured artifact completes a combination, the question whether to
+  assemble it now comes after the level-up; answered earlier, the server
+  refused the assembly.
 - **Ammo Carts and First Aid Tents are sturdier but melee hits them harder.**
   They start with 4 hit markers plus 2 per 20 Supply. Reinforced Pavilion and
   Well-Stocked each add 2, and Salvage Crew adds 4. Each landed melee strike

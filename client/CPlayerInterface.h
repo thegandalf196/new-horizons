@@ -233,7 +233,12 @@ public: // public interface for use by client via GAME->interface() access
 	void showShipyardDialog(const IShipyard *obj) override; //obj may be town or shipyard;
 
 	void showHeroExchange(ObjectInstanceID hero1, ObjectInstanceID hero2);
+	/// For the packet thread: returns at once when only a packet it applies can release the dialog.
 	void waitWhileDialog();
+	/// For any other worker thread: blocks until no dialog is shown, queued or about to arrive, query-backed
+	/// ones included. False when the given interface is no longer the current one, because the game ended.
+	static bool waitWhileAnyDialog(const CPlayerInterface * expected);
+	bool dialogAwaitsPacket() const;
 	void waitForAllDialogs();
 	void openTownWindow(const CGTownInstance * town); //shows townscreen
 	void openHeroWindow(const CGHeroInstance * hero); //shows hero window with given hero

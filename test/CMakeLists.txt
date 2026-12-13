@@ -254,6 +254,7 @@ set(test_SRCS
 		battle/OrderTransitionCharacterizationTest.cpp
 		battle/BattleHexTest.cpp
 		battle/BattleResultReplyTest.cpp
+		client/DialogGateWaitTest.cpp
 		battle/BattleFieldReachabilityTest.cpp
 		battle/ReachabilityLifetimeTest.cpp
 		battle/BattleFormAccessibilityTest.cpp
@@ -775,6 +776,7 @@ set(test_SRCS
 		server/battles/NewHorizonsRealityWarpTest.cpp
 		server/battles/NewHorizonsPursuitMarchTest.cpp
 		server/battles/NewHorizonsCutpurseCompletionTest.cpp
+		server/battles/PostBattleLevelUpOrderTest.cpp
 		server/battles/NewHorizonsRunningStartTest.cpp
 		server/battles/ConfluxAdventureCompletionTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp

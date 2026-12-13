@@ -52,8 +52,14 @@ void MapObjectVisitQuery::onExposure(QueryPtr topQuery)
 		// `object` and `hero` may be dangling now: battleFinished can remove either.
 		if(!processingDeferredBattleLevelUps)
 			newHorizonsPatroness::collectAfterBattle(*gh, visitedObject, visitingHero);
-		auto levelUps = battleQuery->takeDeferredLevelUps();
-		deferredBattleLevelUps.insert(deferredBattleLevelUps.end(), levelUps.begin(), levelUps.end());
+		// A battle between two players applies its results only after its query has
+		// left both stacks. While another participant still holds it, the level-ups
+		// stay with the battle query, which offers them after BattleResultsApplied.
+		if(owner->countQuery(topQuery) == 0)
+		{
+			auto levelUps = battleQuery->takeDeferredLevelUps();
+			deferredBattleLevelUps.insert(deferredBattleLevelUps.end(), levelUps.begin(), levelUps.end());
+		}
 	}
 
 	if(owner->topQuery(players.front()).get() == this)

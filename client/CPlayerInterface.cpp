@@ -1527,21 +1527,6 @@ void CPlayerInterface::showRecruitmentDialog(const CGDwelling *dwelling, const C
 	ENGINE->windows().createAndPushWindow<CRecruitmentWindow>(dwelling, level, dst, recruitCb, closeCb);
 }
 
-void CPlayerInterface::waitWhileDialog()
-{
-	if (ENGINE->amIGuiThread())
-	{
-		// Network/event callbacks can arrive while the GUI owns the interface
-		// mutex.  Blocking here would deadlock the frame that is responsible for
-		// closing the current dialog; the normal dialog pump will make progress
-		// after this callback returns.
-		return;
-	}
-
-	auto unlockInterface = vstd::makeUnlockGuard(ENGINE->interfaceMutex);
-	showingDialog->waitWhileBusy();
-}
-
 void CPlayerInterface::showShipyardDialog(const IShipyard *obj)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
@@ -1935,21 +1920,6 @@ void CPlayerInterface::artifactDisassembled(const ArtifactLocation &al)
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
 	artifactController->artifactDisassembled();
-}
-
-void CPlayerInterface::waitForAllDialogs()
-{
-	if (!makingTurn)
-		return;
-	if (ENGINE->amIGuiThread())
-		return; // The GUI event loop must remain free to drain the dialog queue.
-
-	while(!dialogs.empty())
-	{
-		auto unlockInterface = vstd::makeUnlockGuard(ENGINE->interfaceMutex);
-		std::this_thread::sleep_for(std::chrono::milliseconds(5));
-	}
-	waitWhileDialog();
 }
 
 void CPlayerInterface::createAndQueueDialog(PendingDialog::Type blockingPolicy, std::function<void()> showCallback, QueryID queryID)
