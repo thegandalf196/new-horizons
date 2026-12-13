@@ -9,6 +9,7 @@
 
 class CCallback;
 class CGHeroInstance;
+class CGTownInstance;
 class CGDwelling;
 class CArmedInstance;
 namespace horizons
@@ -38,6 +39,8 @@ struct Advance
 	SpellID spell = SpellID::NONE;
 };
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
+/// Mirrors the server's garrison-swap rule, so a swap it would refuse is never sent.
+DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town);
 DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts);
 double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero);
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,

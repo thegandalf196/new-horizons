@@ -1,5 +1,8 @@
 #pragma once
 #include "../../lib/callback/CBattleGameInterface.h"
+#include "../../lib/battle/BattleAction.h"
+
+class CPlayerBattleCallback;
 
 class HorizonsBattleAI final : public CBattleGameInterface
 {
@@ -11,6 +14,8 @@ public:
 	void yourTacticPhase(const BattleID &, int) override;
 	void actionFinished(const BattleID &, const BattleAction &) override;
 	void actionStarted(const BattleID &, const BattleAction &) override;
+	void battleActiveStackReasonChanged(const BattleID &, uint32_t stackID, BattleUnitTurnReason reason) override;
+	void battleRequestRejected() override;
 
 private:
 	std::shared_ptr<CBattleCallback> cb;
@@ -25,4 +30,10 @@ private:
 		bool finalRelocation;
 	};
 	std::optional<PendingDeployment> pendingDeployment;
+	/// The unit whose prompt the server returned after refusing the last request for it.
+	std::optional<uint32_t> rejectedUnit;
+	int rejections = 0;
+	std::optional<HeroCommand> lastOrder;
+	std::set<HeroCommand> refusedOrders;
+	void recoverFromRejection(const BattleID &, const CPlayerBattleCallback &, const CStack &);
 };

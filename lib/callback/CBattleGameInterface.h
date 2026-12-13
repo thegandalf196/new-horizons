@@ -54,6 +54,10 @@ public:
 		activeStack(battleID, stack);
 	}
 
+	/// The server refused this player's last battle request. A refused unit or hero action is
+	/// followed by a BattleSetActiveStack with ACTION_REJECTED; a refused deployment request is not.
+	virtual void battleRequestRejected() {}
+
 	//battle call-ins
 	virtual void activeStack(const BattleID & battleID, const CStack * stack)=0; //called when it's turn of that stack
 	virtual void yourTacticPhase(const BattleID & battleID, int distance)=0; //called when interface has opportunity to use Tactics skill -> use cb->battleMakeTacticAction from this function

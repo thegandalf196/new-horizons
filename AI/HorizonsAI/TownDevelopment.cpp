@@ -84,7 +84,7 @@ bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts)
 	if(offers.empty()) return false;
 	if(visitor)
 	{
-		if(!attempts.emplace(town.id,-5).second) return false;
+		if(!canSwapGarrisonHero(cb,town) || !attempts.emplace(town.id,-5).second) return false;
 		cb.swapGarrisonHero(&town);
 		return true;
 	}
@@ -214,6 +214,17 @@ bool build(CCallback & cb, const CGTownInstance & town, Attempts & attempts)
 	attempts.emplace(town.id,-3);
 	return cb.buildBuilding(&town,best);
 }
+}
+
+bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)
+{
+	const auto * visitor = town.getVisitingHero();
+	const auto * resident = town.getGarrisonHero();
+	if(visitor && !resident)
+		return visitor->canBeMergedWith(town); // The town's troops join the hero's army.
+	if(resident && !visitor)
+		return cb.howManyHeroes(false) < cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP);
+	return visitor && resident;
 }
 
 bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts)

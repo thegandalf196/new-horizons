@@ -13,6 +13,23 @@ The adventure controller scores visible goals and compares short sequences of ob
 
 The combat controller selects a legal action for each active stack. Enemy damage, expected retaliation, reachable attack positions and future contact contribute to its scores. Hero actions compete for casting mana and command opportunities through the game's spell and Order rules. The implementation and its supported action types live under `AI/HorizonsBattleAI`.
 
+### Refused requests
+
+The server validates every request and can refuse one. Neither controller may repeat a refused request without a bound.
+
+`HorizonsAI` reads `PackageApplied::result` for each request it sent:
+
+- A refused query answer is sent again with a safe legal answer (0, or the first legal level-up reply), at most three sends for one query. Mastery and Command enhancement queries use their dedicated reply packs and always receive an answer, the first choice when the scorer fails.
+- A refused field command retires that objective for the day. Town attempts are recorded before they are sent. Three refusals in a row end the day's planning.
+- Only an open query or a flying or water-walking hero without a legal landing blocks `EndTurn`. Before `EndTurn` the controller walks `newHorizonsTravel::planRequiredLanding` for each hero. A refused `EndTurn` answers the still-open query once more. After three refusals in a row the controller logs an error and waits; an accepted answer or the next turn resumes it.
+- `horizons::canSwapGarrisonHero` mirrors `CGameHandler::garrisonSwap`, so a garrison swap the server would refuse is never sent.
+
+`HorizonsBattleAI` learns of a refusal in two ways. For a unit or hero action the server returns the prompt with `BattleUnitTurnReason::ACTION_REJECTED` ([`BattleRejectedActionRecovery.cpp`](../../server/battles/BattleRejectedActionRecovery.cpp)); `CAdventureAI` forwards `battleActiveStackReasonChanged` to the battle controller. The controller then sends Defend, then `NO_ACTION`. A continuation and a Crisis choice get `NO_ACTION` first, and a Battle Plan or Double Command prompt gets a different Order. If those are refused too it retreats when the rules allow, and otherwise stops answering with an error in the log. A refused deployment request produces no prompt, so `HorizonsAI` calls `CBattleGameInterface::battleRequestRejected` and the controller ends the tactics phase.
+
+A siege that cannot finish is bounded by the engine, not by the controller: [`BattleStalemate.h`](../../lib/battle/BattleStalemate.h) withdraws the attacker after 30 full rounds without a destroyed stack or a 1% health loss.
+
+`HorizonsAITest` drives the real `HorizonsAI` through its callbacks with a scripted authority that accepts or refuses each request. `HorizonsBattleAIRejectionTest` covers the returned prompt and the refused deployment.
+
 ### Controller selection
 
 Players cannot choose a controller. Quick Combat, visible auto-fight, enemy, allied and neutral battles all use `HorizonsBattleAI`, and every computer player uses `HorizonsAI`. The game and the launcher offer no controller option.

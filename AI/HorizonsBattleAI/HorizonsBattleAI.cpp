@@ -433,6 +433,11 @@ void HorizonsBattleAI::initBattleInterface(std::shared_ptr<Environment>, std::sh
 	cb->waitTillRealize = false;
 	preferences = settings;
 	lastHeroOffer.reset();
+	pendingDeployment.reset();
+	rejectedUnit.reset();
+	rejections = 0;
+	lastOrder.reset();
+	refusedOrders.clear();
 }
 
 void HorizonsBattleAI::actionStarted(const BattleID & battleID, const BattleAction & action)
@@ -450,14 +455,33 @@ void HorizonsBattleAI::actionStarted(const BattleID & battleID, const BattleActi
 void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * stack)
 {
 	const auto battle = cb->getBattle(battleID);
+	if(std::exchange(rejectedUnit, std::nullopt) == std::optional<uint32_t>(stack->unitId()))
+	{
+		recoverFromRejection(battleID, *battle, *stack);
+		return;
+	}
 	const auto selected = chooseStackAction(*battle, *stack);
 	const auto prompt = std::make_tuple(battleID, battle->battleGetRound(), battle->getBattle()->getActivationSerial(), stack->unitId());
-	if(horizonsCombat::orderRequired(*battle) || (lastHeroOffer != prompt && !stack->dreadCavalryState.pending))
+	const bool required = horizonsCombat::orderRequired(*battle);
+	lastOrder.reset();
+	if(required || (lastHeroOffer != prompt && !stack->dreadCavalryState.pending))
 		if(auto hero = horizonsCombat::heroAction(*battle, *stack, selected, preferences.enableSpellsUsage))
 		{
 			lastHeroOffer = prompt;
+			if(hero->actionType == EActionType::HERO_COMMAND)
+				lastOrder = hero->command;
 			cb->battleMakeSpellAction(battleID, *hero);
 			return;
 		}
+	if(required && battle->getBattle()->getCrisisCommandState().chooser() == battle->battleGetMySide())
+	{
+		// No Order is worth issuing: decline the Crisis choice. A creature action is refused here.
+		auto decline = BattleAction::makeNoAction(stack);
+		decline.side = battle->battleGetMySide();
+		cb->battleMakeUnitAction(battleID, decline);
+		return;
+	}
+	if(required)
+		logAi->error("HorizonsBattleAI battle=%d: the prompt requires an Order and none is available", battleID.getNum());
 	cb->battleMakeUnitAction(battleID, selected);
 }

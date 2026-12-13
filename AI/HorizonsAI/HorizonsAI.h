@@ -9,8 +9,23 @@ class HorizonsAI final : public CAdventureAI
 	bool playing = false, inMovement = false, inCombat = false, skipGovernors = false;
 	bool submitting = false, ending = false;
 	int actions = 0;
+	/// A query answer in flight. A rejected one is sent again with `fallback`.
+	struct Answer
+	{
+		enum class Kind { SELECTION, MASTERY, ENHANCEMENT };
+		QueryID query;
+		int choice = 0, fallback = 0;
+		Kind kind = Kind::SELECTION;
+		ObjectInstanceID hero = ObjectInstanceID::NONE;
+		int64_t serial = 0;
+		int sends = 0;
+	};
+	static constexpr int maximumActions = 256, maximumLandings = 32, maximumAnswerSends = 3, maximumRejectedEndTurns = 3, maximumRejectedCommands = 3;
+	int rejectedCommands = 0, rejectedEndTurns = 0, landings = 0;
 	std::set<int> pending;
-	std::optional<int> governanceReceipt;
+	std::map<int, Answer> answers;
+	std::optional<Answer> unresolved;
+	std::optional<int> governanceReceipt, endTurnReceipt, fieldReceipt, sent;
 	std::set<std::pair<ObjectInstanceID,int>> townAttempts;
 	std::map<ObjectInstanceID,horizons::HeroCampaign> campaigns;
 	std::set<ObjectInstanceID> resting;
@@ -18,7 +33,13 @@ class HorizonsAI final : public CAdventureAI
 	std::optional<horizons::Advance> route;
 	int3 origin;
 	void advance();
-	void reply(QueryID id, int answer);
+	void reply(QueryID id, int answer, int fallback = 0);
+	bool submit(Answer answer);
+	void settleAnswer(Answer answer, bool accepted);
+	void settleEndTurn(bool accepted);
+	void settleCommand(int request, bool accepted);
+	bool commandHero();
+	bool landTraveler();
 	void reconcileMove();
 public:
 	void initGameInterface(std::shared_ptr<Environment>, std::shared_ptr<CCallback>) override;

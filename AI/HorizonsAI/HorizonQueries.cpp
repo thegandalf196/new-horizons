@@ -78,31 +78,87 @@ struct HeroRole
 };
 }
 
-void HorizonsAI::reply(QueryID id, int answer)
+void HorizonsAI::reply(QueryID id, int answer, int fallback)
 {
 	if(id != QueryID::NONE)
+		submit({id,answer,fallback});
+}
+
+bool HorizonsAI::submit(Answer answer)
+{
+	int receipt = -1;
+	if(answer.kind == Answer::Kind::MASTERY)
+		receipt = cb->chooseHeroMastery(answer.hero,answer.query,static_cast<uint64_t>(answer.serial),answer.choice);
+	else if(answer.kind == Answer::Kind::ENHANCEMENT)
+		receipt = cb->chooseCommandEnhancement(answer.hero,answer.query,answer.serial,answer.choice);
+	else
+		receipt = cb->selectionMade(answer.choice,answer.query);
+	if(receipt < 0)
 	{
-		const int receipt = cb->selectionMade(answer,id);
-		if(receipt >= 0) pending.insert(receipt);
+		logAi->error("HorizonsAI player %s: answer %d to query %d could not be sent", playerID.toString(), answer.choice, answer.query.getNum());
+		unresolved = answer;
+		return false;
 	}
+	++answer.sends;
+	pending.insert(receipt);
+	answers[receipt] = answer;
+	return true;
+}
+
+void HorizonsAI::settleAnswer(Answer answer, bool accepted)
+{
+	if(accepted)
+	{
+		// The query that blocked EndTurn may be closed now, so EndTurn may be tried again.
+		rejectedEndTurns = 0;
+		if(unresolved && unresolved->query == answer.query)
+			unresolved.reset();
+		return;
+	}
+	logAi->warn("HorizonsAI player %s: the server refused answer %d to query %d (attempt %d)",
+		playerID.toString(), answer.choice, answer.query.getNum(), answer.sends);
+	if(answer.sends < maximumAnswerSends)
+	{
+		answer.choice = answer.fallback;
+		if(submit(answer))
+			return;
+	}
+	logAi->error("HorizonsAI player %s: query %d is still open after %d refused answers",
+		playerID.toString(), answer.query.getNum(), answer.sends);
+	unresolved = answer;
 }
 
 void HorizonsAI::heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, QueryID id)
 {
-	if(const auto * hero = cb->getHero(offer.hero))
+	int choice = 0;
+	try
 	{
-		const auto receipt = cb->chooseHeroMastery(offer.hero,id,offer.sequence,newHorizonsHeroes::chooseMasteryForArmy(offer,*hero,cb.get()));
-		if(receipt >= 0) pending.insert(receipt);
+		if(const auto * hero = cb->getHero(offer.hero))
+			choice = newHorizonsHeroes::chooseMasteryForArmy(offer,*hero,cb.get());
 	}
+	catch(const std::exception & error)
+	{
+		logAi->error("HorizonsAI player %s: Mastery choice failed (%s), taking the first", playerID.toString(), error.what());
+	}
+	submit({id,std::clamp(choice,0,2),0,Answer::Kind::MASTERY,offer.hero,static_cast<int64_t>(offer.sequence)});
 }
 
 void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID id)
 {
-	if(const auto * hero = cb->getHero(offer.hero); hero && offer.player == playerID)
+	if(offer.player != playerID)
+		return;
+	int choice = 0;
+	try
 	{
-		const auto receipt = cb->chooseCommandEnhancement(offer.hero,id,offer.milestone,commandAI::chooseEnhancement(offer,*hero));
-		if(receipt >= 0) pending.insert(receipt);
+		if(const auto * hero = cb->getHero(offer.hero))
+			choice = commandAI::chooseEnhancement(offer,*hero);
 	}
+	catch(const std::exception & error)
+	{
+		logAi->error("HorizonsAI player %s: Command enhancement choice failed (%s), taking the first", playerID.toString(), error.what());
+	}
+	const int last = std::max(0,static_cast<int>(offer.options.size()) - 1);
+	submit({id,std::clamp(choice,0,last),0,Answer::Kind::ENHANCEMENT,offer.hero,offer.milestone});
 }
 
 void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::vector<SecondarySkill> & skills,
@@ -123,16 +179,19 @@ void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::ve
 		const auto score = role.perkValue(perks[i]);
 		if(score > bestScore) { bestScore = score; best = static_cast<int>(skills.size()+i); }
 	}
-	reply(id,best);
+	// An empty or wholly ineligible offer is closed with 0, the only reply the server accepts.
+	reply(id,std::max(0,best));
 }
 
 void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill,
 	const newHorizonsHeroes::FourOfferProgressionOffer & offer, QueryID id, bool, QueryID replaces, int)
 {
-	if(!hero || replaces >= 0) return;
+	if(replaces >= 0) return;
+	if(!hero) { reply(id,0); return; }
 	const auto legal = newHorizonsHeroes::legalFourOfferReplies(offer,hero->getPerkState(),
 		newHorizonsHeroes::fourOfferCandidates(*cb,*hero));
-	int best = 0;
+	const int first = legal.empty() ? 0 : legal.front();
+	int best = first;
 	double bestScore = -std::numeric_limits<double>::infinity();
 	const HeroRole role(*hero);
 	for(const int choice : legal)
@@ -143,7 +202,7 @@ void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill
 			: role.skillValue(selection->skill,SecondarySkill::encode(selection->skill.getNum()));
 		if(score > bestScore) { bestScore = score; best = choice; }
 	}
-	reply(id,best);
+	reply(id,best,first);
 }
 
 void HorizonsAI::showBlockingDialog(const std::string &, const std::vector<Component> & components,

@@ -75,3 +75,18 @@ void HorizonsBattleAI::actionFinished(const BattleID & battleID, const BattleAct
 		return;
 	cb->battleMakeTacticAction(battleID, BattleAction::makeEndOFTacticPhase(state->battleGetMySide()));
 }
+
+void HorizonsBattleAI::battleRequestRejected()
+{
+	// A refused relocation produces neither actionFinished nor a new prompt, so
+	// the phase would never end. Close it without the move.
+	if(!pendingDeployment)
+		return;
+	const auto refused = *std::exchange(pendingDeployment, std::nullopt);
+	const auto state = cb->getBattle(refused.battle);
+	if(state->battleGetTacticDist() <= 0 || state->battleGetTacticsSide() != state->battleGetMySide())
+		return;
+	logAi->warn("HorizonsBattleAI battle=%d: the server refused the deployment of unit %d, ending the phase",
+		refused.battle.getNum(), refused.unit);
+	cb->battleMakeTacticAction(refused.battle, BattleAction::makeEndOFTacticPhase(state->battleGetMySide()));
+}

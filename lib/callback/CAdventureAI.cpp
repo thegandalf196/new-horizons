@@ -113,6 +113,13 @@ void CAdventureAI::battleUnitsChanged(const BattleID & battleID, const std::vect
 	battleAI->battleUnitsChanged(battleID, units);
 }
 
+void CAdventureAI::battleActiveStackReasonChanged(const BattleID & battleID, uint32_t stackID, BattleUnitTurnReason reason)
+{
+	// Sent to both sides of every battle the client knows, also before this side's controller exists.
+	if(battleAI)
+		battleAI->battleActiveStackReasonChanged(battleID, stackID, reason);
+}
+
 void CAdventureAI::activeStack(const BattleID & battleID, const CStack * stack)
 {
 	battleAI->activeStack(battleID, stack);

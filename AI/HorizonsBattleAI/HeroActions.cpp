@@ -1,5 +1,6 @@
 #include "StdInc.h"
 #include "HeroActions.h"
+#include "RejectionRecovery.h"
 #include "FocusMagicTactics.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
@@ -25,9 +26,12 @@ struct Offer
 {
 	std::optional<BattleAction> best;
 	double score = 0;
+	const std::set<HeroCommand> * refusedOrders = nullptr;
 
 	void consider(BattleAction action, double value)
 	{
+		if(refusedOrders && action.actionType == EActionType::HERO_COMMAND && refusedOrders->contains(action.command))
+			return;
 		if(value > score)
 		{
 			score = value;
@@ -466,5 +470,17 @@ std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallba
 				choices.best->prayerChoices.push_back(static_cast<uint8_t>(consecratedArms::Prayer::STEADFAST_SOUL));
 		}
 	}
+	return choices.best;
+}
+
+std::optional<BattleAction> horizonsCombat::orderExcept(const CPlayerBattleCallback & battle, const CStack & actor,
+	const std::set<HeroCommand> & refusedOrders)
+{
+	if(!battle.battleGetMyHero())
+		return std::nullopt;
+	Offer choices;
+	choices.score = -std::numeric_limits<double>::infinity();
+	choices.refusedOrders = &refusedOrders;
+	orders(choices, battle, actor, BattleAction::makeDefend(&actor));
 	return choices.best;
 }

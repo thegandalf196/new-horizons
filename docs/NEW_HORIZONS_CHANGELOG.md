@@ -42,6 +42,12 @@ Cart, Tent and Fleetfoot rules.
   adventure map and in battle. The "Battle AI" choice is gone from Battle
   Options, and the launcher no longer offers AI choices. Older saved choices
   are ignored.
+- **Computer players recover from refused requests.** A computer player no
+  longer repeats an answer, a move or an end of turn that the game refused,
+  which could freeze its turn. In battle it falls back to Defend when an
+  action is refused, and a refused deployment move still ends the tactics
+  phase. It also no longer tries to move a governor into a garrison whose
+  troops cannot join the hero's army.
 
 ## 0.94.0-beta.21
 
