@@ -30,6 +30,14 @@ A siege that cannot finish is bounded by the engine, not by the controller: [`Ba
 
 `HorizonsAITest` drives the real `HorizonsAI` through its callbacks with a scripted authority that accepts or refuses each request. `HorizonsBattleAIRejectionTest` covers the returned prompt and the refused deployment.
 
+### Town economy
+
+`horizons::developTowns` runs each town in this order: hire, take the garrison's troops, build, recruit, buy a support machine.
+
+- **Build order.** `buildingPriority` ranks the next Town Hall, City Hall or Capitol and every structure it still requires above everything else. Dwellings, fortifications and the remaining structures follow.
+- **Treasury reserve.** While the next step towards a hall only lacks gold and is at most a week of income away, `treasuryReserve` keeps its price back. Recruitment, other structures, support machines and further heroes spend only the gold above it. Without the reserve, daily recruitment emptied the treasury and the Town Hall was never built.
+These weights are implementation assumptions, chosen with the benchmarks below.
+
 ### Strength benchmarks
 
 Two headless benchmarks measure the controllers against the older ones. Record both before and after a scoring change, and keep the change only if neither gets worse.

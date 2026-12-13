@@ -121,3 +121,20 @@ TEST_F(HorizonsAdventurePlanner, courierDeliveryPricesTheRecipientsLostMarch)
 	ASSERT_TRUE(horizons::planDelivery(*courier,*receiver,day,full));
 	EXPECT_EQ(horizons::planDelivery(*courier,*receiver,day,0).has_value(),!newHorizonsMarchLeft::appliesTo(*receiver));
 }
+
+TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
+{
+	const int dwelling = horizons::buildingPriority(BuildingID::DWELL_LVL_7,false);
+	EXPECT_GT(horizons::buildingPriority(BuildingID::CITY_HALL,true),horizons::buildingPriority(BuildingID::TAVERN,false));
+	EXPECT_GT(horizons::buildingPriority(BuildingID::MARKETPLACE,true),dwelling) << "A City Hall requirement outranks a dwelling";
+	EXPECT_LT(horizons::buildingPriority(BuildingID::MARKETPLACE,false),dwelling);
+	EXPECT_GT(horizons::buildingPriority(BuildingID::CAPITOL,true),horizons::buildingPriority(BuildingID::CASTLE,true));
+}
+
+TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
+{
+	EXPECT_EQ(horizons::treasuryReserve(5000,4000,1000),5000) << "One day short: keep the price";
+	EXPECT_EQ(horizons::treasuryReserve(5000,9000,1000),5000) << "Affordable but not yet built today";
+	EXPECT_EQ(horizons::treasuryReserve(10000,2000,1000),0) << "More than a week away: the army comes first";
+	EXPECT_EQ(horizons::treasuryReserve(0,2000,1000),0);
+}

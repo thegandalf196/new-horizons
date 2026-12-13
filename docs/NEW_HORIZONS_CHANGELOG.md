@@ -49,6 +49,9 @@ Cart, Tent and Fleetfoot rules.
   adventure map and in battle. The "Battle AI" choice is gone from Battle
   Options, and the launcher no longer offers AI choices. Older saved choices
   are ignored.
+- **Computer players build their economy.** A computer player now builds its
+  Town Hall and City Hall, and what they require, before it spends gold on
+  troops, and keeps the price of the next step back while it saves.
 - **Computer players recover from refused requests.** A computer player no
   longer repeats an answer, a move or an end of turn that the game refused,
   which could freeze its turn. In battle it falls back to Defend when an

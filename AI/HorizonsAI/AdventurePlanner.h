@@ -44,5 +44,9 @@ DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town
 DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts);
 double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGHeroInstance & hero);
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
-	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1);
+	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1, int reserve = 0);
+/// Build order of a town structure. `towardsHall` marks the next hall upgrade and what it still requires.
+DLL_LINKAGE int buildingPriority(BuildingID id, bool towardsHall);
+/// Gold recruitment leaves untouched for a hall upgrade that only lacks gold; 0 when it is too far away.
+DLL_LINKAGE int treasuryReserve(int hallCost, int gold, int dailyIncome);
 }
