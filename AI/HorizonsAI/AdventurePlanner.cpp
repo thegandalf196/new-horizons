@@ -70,7 +70,8 @@ MapThreats assessThreats(CCallback & cb, const CGHeroInstance & hero, double our
 			continue;
 		InfoAboutHero info;
 		if(!cb.getHeroInfo(object,info,&hero)) continue;
-		const double strength = std::max(1,info.army.getStrength()) * 1.25;
+		const double strength = std::max(1,info.army.getStrength())
+			* enemyHeroFactor(static_cast<const CGHeroInstance *>(object)->level);
 		if(strength >= battleLimit * ourPower)
 			result.superiorArmies.push_back(object->visitablePos());
 		for(const auto * town : towns)
@@ -196,7 +197,8 @@ double opponentStrength(const CGObjectInstance & obj, const CGHeroInstance & her
 	if(obj.ID == Obj::HERO)
 	{
 		InfoAboutHero info;
-		if(cb.getHeroInfo(&obj, info, &hero)) return std::max(0, info.army.getStrength()) * 1.25;
+		if(cb.getHeroInfo(&obj, info, &hero))
+			return std::max(0, info.army.getStrength()) * enemyHeroFactor(static_cast<const CGHeroInstance &>(obj).level);
 	}
 	if(obj.ID == Obj::TOWN)
 	{
@@ -211,7 +213,8 @@ double opponentStrength(const CGObjectInstance & obj, const CGHeroInstance & her
 				if(occupant->ID != Obj::HERO || !occupant->getOwner().isValidPlayer()
 					|| cb.getPlayerRelations(hero.getOwner(),occupant->getOwner()) != PlayerRelations::ENEMIES) continue;
 				InfoAboutHero defender;
-				if(cb.getHeroInfo(occupant,defender,&hero)) defenders += 1.25 * std::max(0,defender.army.getStrength());
+				if(cb.getHeroInfo(occupant,defender,&hero))
+					defenders += enemyHeroFactor(static_cast<const CGHeroInstance *>(occupant)->level) * std::max(0,defender.army.getStrength());
 			}
 			return defenders * (1 + 0.2 * std::max(0,info.fortLevel));
 		}
@@ -270,6 +273,9 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 		if(!delivery) return {};
 		reward = std::min(reward,delivery->value);
 	}
+	// Beating an enemy army or taking a held town is worth more the more it removes.
+	if(!friendly && (obj.ID == Obj::HERO || obj.ID == Obj::TOWN))
+		reward = conquestReward(reward,danger);
 	const double heroPower = strength * std::max(1.0, hero.getHeroStrength());
 	const double ratio = danger / heroPower;
 	const double loss = std::min(strength, strength * ratio * ratio * factor);
@@ -345,6 +351,17 @@ std::optional<int3> shortcut(CCallback & cb, const CGHeroInstance & hero, const 
 	}
 	return {};
 }
+}
+
+double enemyHeroFactor(int level)
+{
+	// An enemy's skills stay hidden; its level stands in for them. Level 5 matches the old flat estimate.
+	return std::clamp(1.1 + 0.03 * level, 1.25, 2.0);
+}
+
+double conquestReward(double base, double defeatedStrength)
+{
+	return base + 0.6 * std::max(0.0,defeatedStrength);
 }
 
 std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign)

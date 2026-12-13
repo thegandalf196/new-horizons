@@ -53,7 +53,9 @@ Cart, Tent and Fleetfoot rules.
   player now builds its Town Hall and City Hall, and what they require,
   before it spends gold on troops, and keeps the price of the next step back
   while it saves. It hires a second hero at once and may field two more
-  heroes than it has towns.
+  heroes than it has towns. A large computer army now accepts a costly fight
+  against an enemy hero or town when it expects to win, and it rates a
+  high-level enemy hero as more dangerous than a novice.
 - **Computer players recover from refused requests.** A computer player no
   longer repeats an answer, a move or an end of turn that the game refused,
   which could freeze its turn. In battle it falls back to Defend when an

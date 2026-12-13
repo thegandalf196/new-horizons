@@ -39,6 +39,10 @@ struct Advance
 	SpellID spell = SpellID::NONE;
 };
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign);
+/// Multiplier on an enemy hero's visible army: its level stands in for its hidden skills.
+DLL_LINKAGE double enemyHeroFactor(int level);
+/// Value of beating an enemy hero or taking an enemy town that fields `defeatedStrength`.
+DLL_LINKAGE double conquestReward(double base, double defeatedStrength);
 /// Mirrors the server's garrison-swap rule, so a swap it would refuse is never sent.
 DLL_LINKAGE bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town);
 DLL_LINKAGE bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts);

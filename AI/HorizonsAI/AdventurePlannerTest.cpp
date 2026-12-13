@@ -148,3 +148,19 @@ TEST(HorizonsTownEconomy, theSecondHeroIsHiredAtOnceAndLaterOnesKeepABuildingFun
 	EXPECT_FALSE(horizons::affordsAnotherHero(3,1,50000,2500)) << "At most two more heroes than towns";
 	EXPECT_TRUE(horizons::affordsAnotherHero(3,2,50000,2500));
 }
+
+TEST(HorizonsAdventureStakes, conquestIsWorthMoreTheLargerTheBeatenArmy)
+{
+	// The review's case: 200k against a 100k hero predicts a 78k loss, weighted 0.8 in the score.
+	EXPECT_LT(14000, 0.8 * 78000) << "The old constant reward refused this winning fight";
+	EXPECT_GT(horizons::conquestReward(14000,125000), 0.8 * 78000);
+	EXPECT_DOUBLE_EQ(horizons::conquestReward(20000,0), 20000) << "An empty town keeps its base value";
+}
+
+TEST(HorizonsAdventureStakes, aVeteranEnemyHeroCountsForMoreThanANovice)
+{
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(1), 1.25);
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(5), 1.25);
+	EXPECT_GT(horizons::enemyHeroFactor(15), horizons::enemyHeroFactor(5));
+	EXPECT_DOUBLE_EQ(horizons::enemyHeroFactor(60), 2.0);
+}
