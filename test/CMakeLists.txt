@@ -132,6 +132,7 @@ set(test_SRCS
 		nativeDamage/HellfireBatteryDamageTest.cpp
 		server/battles/NewHorizonsHellfireBatteryTest.cpp
 		battle/VokialDamagePrecisionTest.cpp
+		battle/ResistanceMathTest.cpp
 		nativeDamage/PreciseOutgoingDamageTest.cpp
 		hero/NewHorizonsCommandRulesTest.cpp
 		hero/NewHorizonsCommandStateTest.cpp
