@@ -100,6 +100,8 @@ NewHorizonsToggleRow::NewHorizonsToggleRow(Point origin, Definition rowDefinitio
 		CButton::tooltip(name, "{" + name + "}\n\n" + description));
 	toggle->addCallback([this](bool on)
 	{
+		if(definition.toggled)
+			return definition.toggled(on);
 		submit([this, on](ExtraOptionsInfo & info) { definition.apply(info, on); });
 	});
 	title = std::make_shared<CLabel>(NH_ROW_TOGGLE_TEXT_X, 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, name);

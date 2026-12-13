@@ -33,6 +33,10 @@ Cart, Tent and Fleetfoot rules.
   target and when a stunned stack loses its activation. The Quiver's
   description now says the stun costs the target's next Creature Activation,
   including one granted by Morale or Second Wind.
+- The NH Options tab has a **Use as default** checkbox. While it is checked,
+  new games open with your current NH Options instead of the built-in ones.
+  Unchecking it restores the built-in options. Saved games and campaigns are
+  unaffected.
 - **The New Horizons AI now plays every computer side.** Quick Combat,
   auto-fight, enemy and allied heroes and neutral armies all use it, on the
   adventure map and in battle. The "Battle AI" choice is gone from Battle

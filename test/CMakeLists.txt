@@ -103,6 +103,8 @@ set(test_SRCS
 		client/LeadershipEfficiencyRowTest.cpp
 		client/SpellSchoolBadgeLayoutTest.cpp
 		client/WarMachineShopRowLayoutTest.cpp
+		client/NewHorizonsLobbyDefaultsTest.cpp
+		../client/lobby/NewHorizonsLobbyDefaults.cpp
 		client/CreatureAbilityGroupingTest.cpp
 		client/ShortcutSharedBindingTest.cpp
 		../client/gui/ShortcutHandler.cpp

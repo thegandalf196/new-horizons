@@ -8,9 +8,11 @@
 #pragma once
 
 #include "OptionsTabBase.h"
+#include "NewHorizonsLobbyDefaults.h"
 #include "../../lib/LeadershipMode.h"
 
 class NewHorizonsOptionsRow;
+struct StartInfo;
 
 /// "NH Options" lobby tab: New Horizons match rules chosen before a new game
 /// starts. Read-only for saved games and in the in-game scenario information.
@@ -18,12 +20,16 @@ class NewHorizonsOptionsRow;
 /// The tab is a vertical list of rows (see NewHorizonsOptionsRows.h). To add a
 /// match rule, add its ExtraOptionsInfo request field, then append one
 /// `addRow(...)` call in buildRows() with a NewHorizonsToggleRow or
-/// NewHorizonsSliderRow definition and its text IDs.
+/// NewHorizonsSliderRow definition and its text IDs, and add the rule to
+/// NewHorizonsLobbyDefaults so "Use as default" remembers it.
 class NewHorizonsOptionsTab : public OptionsTabBase
 {
 	static constexpr int FIRST_ROW_Y = 92;
 	int nextRowY = FIRST_ROW_Y;
 	std::vector<std::shared_ptr<NewHorizonsOptionsRow>> rows;
+	/// "Use as default" checkbox; shown only where the options can be changed.
+	std::shared_ptr<NewHorizonsOptionsRow> defaultsRow;
+	newHorizonsLobbyDefaults::LobbySession lobbyDefaults;
 
 	void buildRows();
 	template<typename Row, typename Definition>
@@ -33,6 +39,9 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addGovernorsRow();
 	void addMarchRow();
 	void addCaravansRow();
+	void addDefaultsRow();
+	/// Request the stored default once per lobby, then keep it equal to the admitted options.
+	void synchronizeLobbyDefaults(const StartInfo & start);
 
 public:
 	NewHorizonsOptionsTab();

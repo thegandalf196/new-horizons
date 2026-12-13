@@ -3,7 +3,7 @@
 {
 	"type" : "object",
 	"$schema" : "http://json-schema.org/draft-04/schema",
-	"required" : [ "general", "video", "adventure", "battle", "input", "server", "logging", "launcher", "lobby", "gameTweaks", "mods", "ai" ],
+	"required" : [ "general", "video", "adventure", "battle", "input", "server", "logging", "launcher", "lobby", "gameTweaks", "mods", "ai", "newHorizons" ],
 	"definitions" : {
 		"logLevelEnum" : {
 			"type" : "string",
@@ -877,6 +877,50 @@
 				"languageRooms" : {
 					"type" : "array",
 					"default" : []
+				}
+			}
+		},
+		"newHorizons" : {
+			"type" : "object",
+			"additionalProperties" : false,
+			"default" : {},
+			"required" : [ "lobbyDefaults" ],
+			"properties" : {
+				"lobbyDefaults" : {
+					"description" : "The player's default for the NH Options tab of a new game, kept while 'Use as default' is checked. The client validates each value and falls back to the built-in default for that option alone.",
+					"type" : "object",
+					"additionalProperties" : false,
+					"default" : {},
+					"required" : [ "enabled", "leadershipMode", "neutralArmySizePercent", "governors", "daysMarch", "caravans" ],
+					"properties" : {
+						"enabled" : {
+							"type" : "boolean",
+							"default" : false
+						},
+						"leadershipMode" : {
+							"description" : "no, soft or hard.",
+							"type" : "string",
+							"default" : "soft"
+						},
+						"neutralArmySizePercent" : {
+							"description" : "1-100, or 0 to keep the map/installed percentage.",
+							"type" : "number",
+							"default" : 0
+						},
+						"governors" : {
+							"description" : "Town Development.",
+							"type" : "boolean",
+							"default" : true
+						},
+						"daysMarch" : {
+							"type" : "boolean",
+							"default" : true
+						},
+						"caravans" : {
+							"type" : "boolean",
+							"default" : true
+						}
+					}
 				}
 			}
 		},

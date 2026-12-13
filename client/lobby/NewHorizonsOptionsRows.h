@@ -80,6 +80,8 @@ public:
 		int helpHeight = 28;
 		std::function<bool(const StartInfo &)> enabled;
 		std::function<void(ExtraOptionsInfo &, bool)> apply;
+		/// For a checkbox that is not a match rule: called instead of submitting `apply`.
+		std::function<void(bool)> toggled;
 	};
 
 	NewHorizonsToggleRow(Point origin, Definition definition);

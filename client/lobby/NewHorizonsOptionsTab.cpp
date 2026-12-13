@@ -16,6 +16,7 @@
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
+#include "../../lib/json/JsonNode.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/NewHorizonsNeutralArmies.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -29,6 +30,21 @@ namespace
 std::string nhOptionsText(const std::string & textId)
 {
 	return LIBRARY->generaltexth->translate(textId);
+}
+
+std::optional<newHorizonsLobbyDefaults::Values> storedLobbyDefaults()
+{
+	// A hand-edited settings file may hold anything here; read() validates the node itself.
+	const JsonNode & section = settings["newHorizons"];
+	if(!section.isStruct())
+		return std::nullopt;
+	return newHorizonsLobbyDefaults::read(section["lobbyDefaults"]);
+}
+
+void storeLobbyDefaults(const JsonNode & node)
+{
+	Settings stored = settings.write["newHorizons"]["lobbyDefaults"];
+	stored->Struct() = node.Struct();
 }
 
 /// Send one headless start request to the host and wait until the lobby admits it.
@@ -113,6 +129,8 @@ void NewHorizonsOptionsTab::buildRows()
 	addGovernorsRow();
 	addMarchRow();
 	addCaravansRow();
+	// Not a match rule: the player's own default for the rows above. Keep it last.
+	addDefaultsRow();
 }
 
 template<typename Row, typename Definition>
@@ -246,6 +264,36 @@ void NewHorizonsOptionsTab::addCaravansRow()
 	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 
+void NewHorizonsOptionsTab::addDefaultsRow()
+{
+	NewHorizonsToggleRow::Definition row;
+	row.titleTextId = "vcmi.optionsTab.newHorizonsDefaults.title";
+	row.helpTextId = "vcmi.optionsTab.newHorizonsDefaults.help";
+	row.helpHeight = 14;
+	row.enabled = [](const StartInfo &) { return storedLobbyDefaults().has_value(); };
+	row.toggled = [](bool on)
+	{
+		const auto * start = SEL ? SEL->getStartInfo() : nullptr;
+		if(!start || !NewHorizonsOptionsRow::canChangeStartOptions())
+			return;
+		storeLobbyDefaults(on ? newHorizonsLobbyDefaults::write(newHorizonsLobbyDefaults::capture(start->extraOptionsInfo))
+			: newHorizonsLobbyDefaults::cleared());
+	};
+	addRow<NewHorizonsToggleRow>(std::move(row));
+	defaultsRow = rows.back();
+	// Saved games, guests and the in-game scenario information never show it.
+	defaultsRow->disable();
+}
+
+void NewHorizonsOptionsTab::synchronizeLobbyDefaults(const StartInfo & start)
+{
+	const auto step = lobbyDefaults.update(start.extraOptionsInfo, storedLobbyDefaults());
+	if(step.store)
+		storeLobbyDefaults(newHorizonsLobbyDefaults::write(*step.store));
+	if(step.request)
+		GAME->server().setExtraOptionsInfo(*step.request);
+}
+
 void NewHorizonsOptionsTab::recreate(bool campaign)
 {
 	OptionsTabBase::recreate(campaign);
@@ -253,6 +301,10 @@ void NewHorizonsOptionsTab::recreate(bool campaign)
 	if(!start)
 		return;
 	const bool editable = NewHorizonsOptionsRow::canChangeStartOptions();
+	// Only the host of a fresh new game: loads, campaigns and guests keep their options.
+	if(editable)
+		synchronizeLobbyDefaults(*start);
 	for(const auto & row : rows)
 		row->refresh(*start, editable);
+	defaultsRow->setEnabled(editable);
 }
