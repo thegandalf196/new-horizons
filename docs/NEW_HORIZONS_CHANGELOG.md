@@ -7,11 +7,12 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## Unreleased
+## 0.94.0-beta.22
 
-Saves now use format 1205; the minimum supported format remains 1164.
 **Saves from Beta 18 and earlier load again.** Betas 19 to 21 refused them
 with "Stale or forged resolved Leadership metadata".
+Beta 22 writes save format 1205 and loads saves from format 1164 on.
+Earlier betas cannot open a save written by Beta 22.
 Supported older saves retain their captured rules, including the earlier
 Cart, Tent and Fleetfoot rules.
 
