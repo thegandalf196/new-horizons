@@ -47,6 +47,8 @@ bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance
 	std::set<std::pair<ObjectInstanceID,int>> & attempts, int selectedRow = -1, int reserve = 0);
 /// Build order of a town structure. `towardsHall` marks the next hall upgrade and what it still requires.
 DLL_LINKAGE int buildingPriority(BuildingID id, bool towardsHall);
+/// Whether the player hires a further hero now: up to two more heroes than towns.
+DLL_LINKAGE bool affordsAnotherHero(size_t heroes, size_t towns, int gold, int cost);
 /// Gold recruitment leaves untouched for a hall upgrade that only lacks gold; 0 when it is too far away.
 DLL_LINKAGE int treasuryReserve(int hallCost, int gold, int dailyIncome);
 }

@@ -76,10 +76,10 @@ bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int 
 	if(visitor && (newHorizonsEstates::stewardedTown(*visitor) != &town || town.getGarrisonHero())) return false;
 	const auto heroes = cb.getHeroesInfo();
 	const auto cost = cb.getHeroRecruitmentGoldCost(town.getOwner(), &town);
-	if(heroes.size() >= cb.getTownsInfo().size() + 1
+	if(!affordsAnotherHero(heroes.size(), cb.getTownsInfo().size(),
+			cb.getResourceAmount(GameResID::GOLD) - (heroes.size() < 2 ? 0 : reserve), cost)
 		|| cb.howManyHeroes(false) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP)
-		|| cb.howManyHeroes(true) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP)
-		|| cb.getResourceAmount(GameResID::GOLD) - reserve < cost + (heroes.empty() ? 0 : 4000))
+		|| cb.howManyHeroes(true) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP))
 		return false;
 	const auto offers = cb.getAvailableHeroes(&town);
 	if(offers.empty()) return false;
@@ -279,6 +279,13 @@ int buildingPriority(BuildingID id, bool towardsHall)
 	if(id == BuildingID::MAGES_GUILD_1 || id == BuildingID::MARKETPLACE) return 78;
 	if(id >= BuildingID::DWELL_LVL_1_UP && id <= BuildingID::DWELL_LVL_7_UP) return 70;
 	return 50;
+}
+
+bool affordsAnotherHero(size_t heroes, size_t towns, int gold, int cost)
+{
+	// The second hero doubles what one turn can collect and scout, so it is hired at once.
+	// Later heroes wait until the treasury also covers a few days of building.
+	return heroes < towns + 2 && gold >= cost + (heroes < 2 ? 0 : 4000);
 }
 
 int treasuryReserve(int hallCost, int gold, int dailyIncome)

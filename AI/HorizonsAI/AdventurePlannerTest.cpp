@@ -138,3 +138,13 @@ TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
 	EXPECT_EQ(horizons::treasuryReserve(10000,2000,1000),0) << "More than a week away: the army comes first";
 	EXPECT_EQ(horizons::treasuryReserve(0,2000,1000),0);
 }
+
+TEST(HorizonsTownEconomy, theSecondHeroIsHiredAtOnceAndLaterOnesKeepABuildingFund)
+{
+	EXPECT_TRUE(horizons::affordsAnotherHero(1,1,2500,2500));
+	EXPECT_FALSE(horizons::affordsAnotherHero(1,1,2499,2500));
+	EXPECT_FALSE(horizons::affordsAnotherHero(2,1,6000,2500));
+	EXPECT_TRUE(horizons::affordsAnotherHero(2,1,6500,2500));
+	EXPECT_FALSE(horizons::affordsAnotherHero(3,1,50000,2500)) << "At most two more heroes than towns";
+	EXPECT_TRUE(horizons::affordsAnotherHero(3,2,50000,2500));
+}
