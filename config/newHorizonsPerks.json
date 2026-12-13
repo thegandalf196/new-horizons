@@ -1278,7 +1278,7 @@
 			"domain": "Martial",
 			"availability": "All heroes",
 			"description": "Universal Martial Skill specializing effective Leadership.",
-			"details": "Available to Might and Magic heroes. Rank and applicable perk bonuses add before one final Leadership rounding. Authority raises the full-efficiency threshold; stacks already at 100% gain no independent damage bonus. Army-composition eligibility is captured at battle start and excludes temporary summons.",
+			"details": "Available to Might and Magic heroes. Rank and applicable perk bonuses add before one final Leadership rounding. Authority only raises effective Leadership; it grants no damage bonus of its own. Army-composition eligibility is captured at battle start and excludes temporary summons.",
 			"ranks": {
 				"basic": {
 					"description": "Increases effective Leadership by +15%.",

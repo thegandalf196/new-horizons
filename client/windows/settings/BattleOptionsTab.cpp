@@ -11,8 +11,12 @@
 #include "BattleOptionsTab.h"
 
 #include "../../battle/BattleInterface.h"
+#include "../../CPlayerInterface.h"
 #include "../../GameEngine.h"
+#include "../../GameInstance.h"
 #include "../../../lib/CConfigHandler.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/callback/CCallback.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
 #include "../../widgets/Buttons.h"
@@ -134,6 +138,13 @@ BattleOptionsTab::BattleOptionsTab(BattleInterface * owner)
 	widget<CToggleButton>("showLeadershipEfficiencyCheckbox")->setSelected(
 		!settings["battle"].Struct().contains("showLeadershipEfficiency")
 			|| settings["battle"]["showLeadershipEfficiency"].Bool());
+	// A match without Leadership has no efficiency to show.
+	if(GAME->interface() && GAME->interface()->cb && !leadershipModes::hasLeadership(GAME->interface()->cb->getLeadershipMode()))
+	{
+		widget<CToggleButton>("showLeadershipEfficiencyCheckbox")->disable();
+		if(const auto label = widget<CIntObject>("showLeadershipEfficiencyLabel"))
+			label->disable();
+	}
 }
 
 int BattleOptionsTab::getAnimSpeed() const

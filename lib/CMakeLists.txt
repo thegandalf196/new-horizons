@@ -788,6 +788,7 @@ set(lib_MAIN_SRCS
 	entities/hero/HardLeadershipText.cpp
 	entities/hero/LeadershipComposition.cpp
 	entities/hero/LeadershipEfficiency.cpp
+	entities/hero/ClassSkillOdds.cpp
 	entities/hero/LeadershipModeContent.cpp
 	entities/hero/LeadershipRules.cpp
 	entities/hero/NewHorizonsUnifiedProgression.cpp
@@ -1917,6 +1918,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsStartingPerks.h
 	entities/hero/NewHorizonsLeadership.h
 	entities/hero/HardLeadershipAdmission.h
+	entities/hero/ClassSkillOdds.h
 	entities/hero/LeadershipModeContent.h
 	entities/hero/LeadershipComposition.h
 	entities/hero/NewHorizonsDefaultHeroRoster.h

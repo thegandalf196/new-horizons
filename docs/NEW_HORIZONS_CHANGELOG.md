@@ -20,6 +20,16 @@ Cart, Tent and Fleetfoot rules.
   circulates inside the glass. The orb fades and grows into place with a glow
   of its element's colour instead of popping in, and at a Tide change the old
   orb shrinks away before the next one appears.
+- **Authority stays out of sight when Leadership is Off.** The class skill
+  odds no longer list it or count its weight, the hero development window has
+  no Leadership page, the in-game wiki leaves the Skill out, and the battle
+  option "Show Leadership Efficiency" is disabled. A campaign bonus that would
+  grant Authority grants Discipline at the same rank, like every other grant,
+  and never lowers a Discipline rank the hero already has. Authority's
+  description now reads the same under Soft and Hard Leadership: it only
+  raises effective Leadership and gives no damage bonus of its own. The hero
+  window's Leadership help describes stack maximums under Hard Leadership
+  instead of Soft's falling contribution.
 - **Capturing an enemy hero's artifacts no longer freezes the game.** When the
   winning hero also gained a level, the game stopped responding after the
   level-up choice until another window was opened and closed. The captured

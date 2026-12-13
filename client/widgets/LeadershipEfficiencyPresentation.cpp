@@ -129,7 +129,9 @@ std::string detailText(const newHorizonsHeroes::LeadershipStackReadout & readout
 std::string heroDetailText(const CGHeroInstance & hero)
 {
 	const auto readout = newHorizonsHeroes::leadershipHeroReadout(hero);
-	auto text = LIBRARY->generaltexth->translate("new-horizons.leadership.heroHelp");
+	// Soft explains reduced damage beyond capacity; Hard explains the stack maximum.
+	auto text = LIBRARY->generaltexth->translate(leadershipModes::capsStackAdmission(newHorizonsHeroes::matchLeadershipMode(&hero))
+		? "new-horizons.leadership.hard.heroHelp" : "new-horizons.leadership.heroHelp");
 	boost::replace_all(text, "%BASE%", std::to_string(readout.baseLeadership));
 	boost::replace_all(text, "%AUTHORITY%", std::to_string(readout.authorityBonusPercent));
 	boost::replace_all(text, "%RANK_EFFECTIVE%", std::to_string(readout.effectiveLeadership));

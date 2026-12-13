@@ -4,6 +4,7 @@
 #include "../mock/GameHandlerTestServer.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/GameRandomizer.h"
+#include "../../lib/entities/hero/ClassSkillOdds.h"
 #include "../../lib/entities/hero/LeadershipModeContent.h"
 #include "../../lib/entities/hero/NewHorizonsFourOfferProgression.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
@@ -165,6 +166,27 @@ TEST_P(LeadershipModeContentTest, DevelopDwellingUsesAFixedAttributeRateOnlyInNo
 		EXPECT_EQ(rate.attributes, rate.base * leadershipModeContent::NO_MODE_DWELLING_ATTRIBUTE_RATING / 10000);
 	EXPECT_EQ(rate.base, 100 * WORK_SCALE);
 	EXPECT_LE(rate.total, rate.base * 2);
+}
+
+TEST_P(LeadershipModeContentTest, ClassSkillOddsListAuthorityAndCountItsWeightOnlyWhenItIsOffered)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto authority = skillId(leadershipModeContent::AUTHORITY_ID);
+	const auto & savedRow = hero->getPrimaryGrowthRules()["skillOfferWeights"];
+	const int authorityWeight = static_cast<int>(savedRow[leadershipModeContent::AUTHORITY_ID].Integer());
+	ASSERT_GT(authorityWeight, 0) << "the saved class row keeps Authority in every mode";
+
+	const auto odds = newHorizonsHeroes::classSkillOdds(*hero);
+	ASSERT_FALSE(odds.empty());
+	const bool listed = std::any_of(odds.begin(), odds.end(), [&](const auto & entry) { return entry.skill == authority; });
+	EXPECT_EQ(listed, !noMode());
+
+	int savedTotal = 0;
+	for(const auto & entry : odds)
+		savedTotal += static_cast<int>(savedRow[entry.key].Integer());
+	EXPECT_EQ(newHorizonsHeroes::totalWeight(odds), savedTotal) << "shares divide by the listed rows only";
+	for(const auto & entry : odds)
+		EXPECT_FALSE(leadershipModeContent::hidesSkill(GetParam(), entry.skill)) << entry.key;
 }
 
 INSTANTIATE_TEST_SUITE_P(AllModes, LeadershipModeContentTest,

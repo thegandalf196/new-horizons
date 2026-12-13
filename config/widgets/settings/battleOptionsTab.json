@@ -102,6 +102,7 @@
 			"callback": "showLeadershipEfficiencyChanged"
 		},
 		{
+			"name": "showLeadershipEfficiencyLabel",
 			"type": "labelDescription",
 			"font": "small",
 			"position": {"x": 45, "y": 486},

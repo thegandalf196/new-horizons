@@ -59,6 +59,9 @@ size_t selectedPerksForSkill(const newHorizonsHeroes::PerkState & state, const s
 
 std::optional<std::string> leadershipSection(const CGHeroInstance & hero)
 {
+	// A match without Leadership has no Leadership or Authority to explain.
+	if(!leadershipModes::hasLeadership(newHorizonsHeroes::matchLeadershipMode(&hero)))
+		return std::nullopt;
 	const bool efficiency = newHorizonsHeroes::usesLeadershipEfficiency(hero.getCapabilityRules());
 	if(!efficiency && !hero.getArmyCommand())
 		return std::nullopt;

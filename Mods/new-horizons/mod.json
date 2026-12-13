@@ -8840,7 +8840,7 @@
 						"domain": "Martial",
 						"availability": "All heroes",
 						"description": "Universal Martial Skill specializing effective Leadership.",
-						"details": "Available to Might and Magic heroes. Rank and applicable perk bonuses add before one final Leadership rounding. Authority raises the full-efficiency threshold; stacks already at 100% gain no independent damage bonus. Army-composition eligibility is captured at battle start and excludes temporary summons.",
+						"details": "Available to Might and Magic heroes. Rank and applicable perk bonuses add before one final Leadership rounding. Authority only raises effective Leadership; it grants no damage bonus of its own. Army-composition eligibility is captured at battle start and excludes temporary summons.",
 						"ranks": {
 							"basic": {
 								"description": "Increases effective Leadership by +15%.",
@@ -15855,6 +15855,7 @@
 		"new-horizons.progression.perkTitle": "%HERO% — choose a perk",
 		"new-horizons.progression.perkInstruction": "Choose one perk to complete this Skill rank.",
 		"new-horizons.leadership.heroHelp": "{Leadership: %BASE%}\n\nThe hero’s Leadership determines each stack’s capacity: how many creatures can deal full damage, based on their Leadership Cost.\n\nCreatures beyond this capacity still contribute damage, but each additional creature contributes less. All creatures contribute their full health, regardless of capacity.\n\nAuthority rank bonus: +%AUTHORITY%%\nWith Authority rank, before perks: %RANK_EFFECTIVE%\n\nAdditional Authority perk bonuses depend on the creature and the army composition. Each stack has its own capacity; there is no shared Leadership budget.",
+		"new-horizons.leadership.hard.heroHelp": "{Leadership: %BASE%}\n\nThe hero’s Leadership determines each stack’s maximum size: how many creatures of one kind a stack can hold, based on their Leadership Cost.\n\nA stack cannot take in creatures beyond its maximum. Every creature in the army fights at full strength.\n\nAuthority rank bonus: +%AUTHORITY%%\nWith Authority rank, before perks: %RANK_EFFECTIVE%\n\nAdditional Authority perk bonuses depend on the creature and the army composition. Each stack has its own maximum; there is no shared Leadership budget.",
 		"new-horizons.creature.stat.retaliations.name": "Retaliations",
 		"new-horizons.creature.stat.retaliations.help": "Available retaliations / round allowance. Unlimited retaliations are shown as Unlimited. Attack-specific restrictions can still prevent retaliation.",
 		"new-horizons.creature.stat.retaliations.unlimited": "Unlimited",

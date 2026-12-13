@@ -23,7 +23,7 @@
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/CSkillHandler.h"
-#include "../../lib/entities/hero/CHeroClass.h"
+#include "../../lib/entities/hero/ClassSkillOdds.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
@@ -106,41 +106,13 @@ public:
 	}
 };
 
-std::vector<SkillWeight> classSkillWeights(const CGHeroInstance & hero, const JsonNode & rules, bool canonical)
+std::vector<SkillWeight> classSkillWeights(const CGHeroInstance & hero)
 {
-	const auto ownFactionSkill = canonical
-		? newHorizonsHeroes::factionSkill(rules, hero.getFactionID())
-		: std::optional<SecondarySkill>();
-	const auto isForeignFactionSkill = [&](SecondarySkill skill)
-	{
-		// Legacy classes have no New Horizons faction-skill registry.  Keep the
-		// old pane's exact roster there; this filter is deliberately scoped to a
-		// saved canonical New Horizons rules snapshot.
-		return canonical && newHorizonsHeroes::isFactionSkill(rules, skill)
-			&& (!ownFactionSkill || !newHorizonsHeroes::isFactionSkillForFaction(
-				rules, hero.getFactionID(), skill));
-	};
-
+	// The library owns the roster: saved class row, own faction Skill only,
+	// and nothing the match Leadership mode hides.
 	std::vector<SkillWeight> weights;
-	if(canonical)
-	{
-		// Read this hero's saved class row, not the current module's defaults.
-		for(const auto & [id, weight] : rules["skillOfferWeights"].Struct())
-		{
-			const int decoded = SecondarySkill::decode(id);
-			if(decoded < 0)
-				continue;
-			const SecondarySkill skill(decoded);
-			if(isForeignFactionSkill(skill))
-				continue;
-			weights.push_back({skill, id, skillName(hero, skill, id), std::max<int>(0, weight.Integer())});
-		}
-	}
-	else
-	{
-		for(const auto & [skill, weight] : hero.getHeroClass()->secSkillProbability)
-			weights.push_back({skill, SecondarySkill::encode(skill.getNum()), skillName(hero, skill, "Unknown"), std::max(1, weight)});
-	}
+	for(const auto & entry : newHorizonsHeroes::classSkillOdds(hero))
+		weights.push_back({entry.skill, entry.key, skillName(hero, entry.skill, entry.key), entry.weight});
 	std::stable_sort(weights.begin(), weights.end(), [](const SkillWeight & left, const SkillWeight & right)
 	{
 		return left.name < right.name;
@@ -172,7 +144,7 @@ HeroSkillOddsWindow::HeroSkillOddsWindow(const CGHeroInstance & hero)
 	OBJECT_CONSTRUCTION;
 	const auto & rules = hero.getPrimaryGrowthRules();
 	const bool canonical = newHorizonsHeroes::usesSkillOfferWeights(rules);
-	const auto weights = classSkillWeights(hero, rules, canonical);
+	const auto weights = classSkillWeights(hero);
 
 	int total = 0;
 	for(const auto & entry : weights)
