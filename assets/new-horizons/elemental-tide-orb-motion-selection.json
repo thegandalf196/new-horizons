@@ -1,0 +1,209 @@
+{
+  "format": 1,
+  "selection": "Motion frames for the owner-chosen Elemental Tides battle orbs, requested by the owner 2026-12-13 (the orb itself swirls instead of an overlaid spiral, and it materialises instead of popping in); derived from the selected A-orb masters, no repaint",
+  "selectedBy": "owner (request for motion of the selected orbs, 2026-12-13)",
+  "selectedOn": "2026-12-13",
+  "approval": "Provisional, not Final: pre-rendered motion of the already selected orb art, exact exported hashes; owner visual approval of the motion pending",
+  "design": "The orb's own painted contents circulate inside a fixed glass sphere (no overlay); the orb scales and fades in with one glow flare of the tide's colour after the battlefield is drawn, and the previous orb shrinks away before the next materialises at a tide change. Glow, fade and timing are engine-side.",
+  "binding": "config/widgets/elementalTides.json: per-tide \"swirl\" stem and the \"swirl\" layout block (idleFrames, enterFrames, frame and transition times); without a sheet the still orb is shown",
+  "layout": {
+    "frame": [
+      64,
+      64
+    ],
+    "idleFrames": 16,
+    "enterFrames": 8,
+    "rows": [
+      "idle loop, seamless",
+      "scale-in; the last frame equals the last idle frame, so idle frame 0 follows"
+    ]
+  },
+  "invariants": "Every idle frame has exactly the selected still orb's alpha channel; pixels outside the still radius are the still's pixels; no renderer key colour",
+  "license": "Derived only from original artwork generated for New Horizons at the owner's direction (see elemental-tide-art-selections.json); no blanket license claim",
+  "generator": {
+    "flowLayers": 3,
+    "fit": 62
+  },
+  "sheets": [
+    {
+      "tide": "fire",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_fire_swirl.png",
+      "sha256": "f4dea0f622eca333cc9a510bfeecc57996509dd2281f3559691bc67c012b9500",
+      "size": 111068,
+      "dimensions": [
+        1024,
+        128
+      ],
+      "mode": "RGBA",
+      "origin": "Local processing of the selected orb master tide_fire_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "master": "tide_fire_orb_raw.png",
+      "masterSha256": "27321dfcfe508eb40309ffa7efd4df4fc4e8b0c7737e2294719668c7a5a200e3",
+      "masterCrop": [
+        80,
+        23,
+        923,
+        991
+      ],
+      "stillResource": "SPRITES/NH_battle_elemental_tide_orb_fire.png",
+      "stillSha256": "8c78c30085f9d5f5582242f5801302e588e1b83d16fc411083aab6a410a47dea",
+      "sphere": {
+        "centre": [
+          500.6,
+          570.7
+        ],
+        "radius": 419.5
+      },
+      "vortexEye": [
+        510,
+        512
+      ],
+      "eyeTravelDegreesPerLoop": -96,
+      "stillFromSphereRadiusFraction": 0.9,
+      "enterScales": [
+        0.601,
+        0.759,
+        0.878,
+        0.96,
+        1.009,
+        1.028,
+        1.022,
+        1.0
+      ]
+    },
+    {
+      "tide": "air",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_air_swirl.png",
+      "sha256": "767fd876347b3922cf522058e2619515c623dca67810f9e3b9770780e4fb3901",
+      "size": 123050,
+      "dimensions": [
+        1024,
+        128
+      ],
+      "mode": "RGBA",
+      "origin": "Local processing of the selected orb master tide_air_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "master": "tide_air_orb_raw.png",
+      "masterSha256": "3b0df04d3250add9947780924a9e1d49f12ff64deab1827fc8a235b71234defd",
+      "masterCrop": [
+        49,
+        45,
+        950,
+        980
+      ],
+      "stillResource": "SPRITES/NH_battle_elemental_tide_orb_air.png",
+      "stillSha256": "c5ee403c56cd65ead8a6c2a652402b8725c19dd48b318bfac48bcc01ff3307b1",
+      "sphere": {
+        "centre": [
+          508.8,
+          541.4
+        ],
+        "radius": 434.9
+      },
+      "vortexEye": [
+        506,
+        500
+      ],
+      "eyeTravelDegreesPerLoop": 104,
+      "stillFromSphereRadiusFraction": 0.92,
+      "enterScales": [
+        0.601,
+        0.759,
+        0.878,
+        0.96,
+        1.009,
+        1.028,
+        1.022,
+        1.0
+      ]
+    },
+    {
+      "tide": "water",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_water_swirl.png",
+      "sha256": "4a72c434097deb5804642d8ccff556760dd87b06bcf813aec3eb62b6ac6e22f5",
+      "size": 133422,
+      "dimensions": [
+        1024,
+        128
+      ],
+      "mode": "RGBA",
+      "origin": "Local processing of the selected orb master tide_water_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "master": "tide_water_orb_raw.png",
+      "masterSha256": "820c21293471d992f651a2a717c9c56c868f909a66486ef85a2cdeeccf2788e4",
+      "masterCrop": [
+        66,
+        46,
+        937,
+        985
+      ],
+      "stillResource": "SPRITES/NH_battle_elemental_tide_orb_water.png",
+      "stillSha256": "ab804bf74d8029f0ddc6ff2e907ff74886a1ea25f30b2df664dd763fe1791e9a",
+      "sphere": {
+        "centre": [
+          500.2,
+          550.1
+        ],
+        "radius": 432.3
+      },
+      "vortexEye": [
+        502,
+        524
+      ],
+      "eyeTravelDegreesPerLoop": -96,
+      "stillFromSphereRadiusFraction": 0.9,
+      "enterScales": [
+        0.601,
+        0.759,
+        0.878,
+        0.96,
+        1.009,
+        1.028,
+        1.022,
+        1.0
+      ]
+    },
+    {
+      "tide": "earth",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_earth_swirl.png",
+      "sha256": "c294f5ac37f99cdeabb6f1650469c84fe27862cb4c59b1efdaa220b6a17cdc58",
+      "size": 143961,
+      "dimensions": [
+        1024,
+        128
+      ],
+      "mode": "RGBA",
+      "origin": "Local processing of the selected orb master tide_earth_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "master": "tide_earth_orb_raw.png",
+      "masterSha256": "ad8eea1cc94bd5b32193494b312efe37c759cc5ef1c495161cfb6ec5266e4260",
+      "masterCrop": [
+        55,
+        74,
+        944,
+        980
+      ],
+      "stillResource": "SPRITES/NH_battle_elemental_tide_orb_earth.png",
+      "stillSha256": "01c593aef9b24bbed39b71d0f43429a049a3ff5c6e342ca0ed398853076d78f6",
+      "sphere": {
+        "centre": [
+          499.3,
+          532.6
+        ],
+        "radius": 442.5
+      },
+      "vortexEye": [
+        498,
+        500
+      ],
+      "eyeTravelDegreesPerLoop": 66,
+      "stillFromSphereRadiusFraction": 0.9,
+      "enterScales": [
+        0.601,
+        0.759,
+        0.878,
+        0.96,
+        1.009,
+        1.028,
+        1.022,
+        1.0
+      ]
+    }
+  ]
+}

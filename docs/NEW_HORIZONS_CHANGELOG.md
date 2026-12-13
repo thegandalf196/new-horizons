@@ -15,6 +15,11 @@ with "Stale or forged resolved Leadership metadata".
 Supported older saves retain their captured rules, including the earlier
 Cart, Tent and Fleetfoot rules.
 
+- **The Elemental Tides orb now swirls and materialises.** The white spiral
+  drawn over the orb is gone: the orb's own flame, cloud, water or earth
+  circulates inside the glass. The orb fades and grows into place with a glow
+  of its element's colour instead of popping in, and at a Tide change the old
+  orb shrinks away before the next one appears.
 - **Ammo Carts and First Aid Tents are sturdier but melee hits them harder.**
   They start with 4 hit markers plus 2 per 20 Supply. Reinforced Pavilion and
   Well-Stocked each add 2, and Salvage Crew adds 4. Each landed melee strike

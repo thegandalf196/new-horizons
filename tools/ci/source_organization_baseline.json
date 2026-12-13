@@ -21999,7 +21999,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "5afa28ae60cdce8e4966361a1f64c5369ede7df3a5d7c591461b2b232b4c1615"
       },
-      "lines": 891,
+      "lines": 892,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 865,
@@ -22007,19 +22007,19 @@
         "sha256": "e16de37242f7890a65ee0f7a3fd12c4f02304e399261421e01ef56ec2f094bee"
       },
       "owner": "gameplay_engineer",
-      "previous_review": "IR-BETA20-TOWN-SPECIAL-BUILDINGS-UI-20261210",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 842,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "4f7c985dfc710353652723fc5557ab2c1e4eb3811e0b129732032a125314d43c"
       },
-      "rationale": "888 to 891 physical lines. Three registration lines for new files: battle/SylvanAmbushPresentation.h, lobby/NewHorizonsLobbyDefaults.cpp and its header. No build logic.",
+      "rationale": "891 to 892 physical lines. One registration line for the new header battle/TideOrbTimeline.h. No build logic.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review": "IR-TIDE-ORB-MOTION-20261213",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "33f10e669eab3ad05bd3098fa9ac637922c8fcc434e08c6d8e732caa9844070f"
+      "sha256": "8bad100ff45680038d5be4c8a6509f463bfd02357f2d0e6deb5e909e61273a64"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {

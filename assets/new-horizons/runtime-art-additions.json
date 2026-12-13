@@ -27573,6 +27573,56 @@
         "SPRITES/newHorizons/heroSpecialties/TerekMensSanaInCorporeSano/icon-44.png"
       ],
       "statuses": []
+    },
+    {
+      "approval": "Provisional, not Final: pre-rendered motion of the already selected orb art, exact exported hashes; owner visual approval of the motion pending",
+      "baselineArchiveSha256": "f6f8bbfc36cb6da4dd5f607788ee4334473076d49b7b3ac3617f1ce3fb1b2ea6",
+      "baselineCount": 7360,
+      "baselineEntriesSha256": "a7a00ae6003b3573508733ed8ef6398cac5a30bc1d6b259d885688a5c20a5e6d",
+      "elementalTideOrbMotion": [
+        {
+          "id": "fire",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_fire_swirl.png"
+          ],
+          "family": "elemental-tide-orb-motion",
+          "selectionRecordSha256": "0488573d972d9c182c39c2a44bded44db278de4828a5b6469bcec0f39334b15c"
+        },
+        {
+          "id": "air",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_air_swirl.png"
+          ],
+          "family": "elemental-tide-orb-motion",
+          "selectionRecordSha256": "0488573d972d9c182c39c2a44bded44db278de4828a5b6469bcec0f39334b15c"
+        },
+        {
+          "id": "water",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_water_swirl.png"
+          ],
+          "family": "elemental-tide-orb-motion",
+          "selectionRecordSha256": "0488573d972d9c182c39c2a44bded44db278de4828a5b6469bcec0f39334b15c"
+        },
+        {
+          "id": "earth",
+          "resources": [
+            "SPRITES/NH_battle_elemental_tide_orb_earth_swirl.png"
+          ],
+          "family": "elemental-tide-orb-motion",
+          "selectionRecordSha256": "0488573d972d9c182c39c2a44bded44db278de4828a5b6469bcec0f39334b15c"
+        }
+      ],
+      "entryCount": 7364,
+      "newArchiveSha256": "d3cf554c1f0c46c1763de43fb5de3be499d835e415c43eb9d8a1c979498221d4",
+      "perks": [],
+      "resources": [
+        "SPRITES/NH_battle_elemental_tide_orb_fire_swirl.png",
+        "SPRITES/NH_battle_elemental_tide_orb_air_swirl.png",
+        "SPRITES/NH_battle_elemental_tide_orb_water_swirl.png",
+        "SPRITES/NH_battle_elemental_tide_orb_earth_swirl.png"
+      ],
+      "statuses": []
     }
   ]
 }

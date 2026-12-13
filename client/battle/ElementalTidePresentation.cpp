@@ -26,7 +26,25 @@ struct TidePresentationConfig
 	std::array<Style, 4> styles;
 	int orbSize = 64;
 	int badgeSize = 16;
+	TideOrbTimeline::Layout swirl;
 };
+
+uint32_t tideMilliseconds(const JsonNode & node, uint32_t fallback)
+{
+	return node.isNumber() && node.Integer() > 0 ? static_cast<uint32_t>(node.Integer()) : fallback;
+}
+
+TideOrbTimeline::Layout tideSwirlLayout(const JsonNode & node)
+{
+	TideOrbTimeline::Layout layout;
+	layout.idleFrames = std::max(1, static_cast<int>(node["idleFrames"].Integer()));
+	layout.enterFrames = std::max(1, static_cast<int>(node["enterFrames"].Integer()));
+	layout.frameMs = tideMilliseconds(node["frameMs"], layout.frameMs);
+	layout.delayMs = tideMilliseconds(node["delayMs"], layout.delayMs);
+	layout.enterMs = tideMilliseconds(node["enterMs"], layout.enterMs);
+	layout.leaveMs = tideMilliseconds(node["leaveMs"], layout.leaveMs);
+	return layout;
+}
 
 const TidePresentationConfig & tidePresentationConfig()
 {
@@ -36,12 +54,14 @@ const TidePresentationConfig & tidePresentationConfig()
 		const JsonNode node(JsonPath::builtin("config/widgets/elementalTides.json"));
 		result.orbSize = static_cast<int>(node["orbSize"].Integer());
 		result.badgeSize = static_cast<int>(node["badgeSize"].Integer());
+		result.swirl = tideSwirlLayout(node["swirl"]);
 		for(const auto tide : tides::CYCLE)
 		{
 			const auto & row = node["tides"][std::string(tides::tideKey(tide))];
 			auto & style = result.styles[static_cast<size_t>(tide)];
 			style.name = row["name"].String();
 			style.orb = row["orb"].String();
+			style.swirl = row["swirl"].String();
 			style.badge = row["badge"].String();
 			style.fallbackAnimation = row["fallback"]["animation"].String();
 			style.fallbackFrame = static_cast<int>(row["fallback"]["frame"].Integer());
@@ -153,6 +173,25 @@ std::shared_ptr<IImage> loadOrb(Tide tide, bool & authored)
 	if(authored)
 		return ENGINE->renderHandler().loadImage(ImagePath::builtin(style(tide).orb), EImageBlitMode::COLORKEY);
 	return tideStockIcon(tide);
+}
+
+const TideOrbTimeline::Layout & swirlLayout()
+{
+	return tidePresentationConfig().swirl;
+}
+
+std::shared_ptr<IImage> loadOrbSwirl(Tide tide)
+{
+	if(!tideArtPacked(style(tide).swirl))
+		return nullptr;
+	auto sheet = ENGINE->renderHandler().loadImage(ImagePath::builtin(style(tide).swirl), EImageBlitMode::COLORKEY);
+	const auto & layout = swirlLayout();
+	const Point expected(std::max(layout.idleFrames, layout.enterFrames) * orbSize(), 2 * orbSize());
+	if(sheet && sheet->dimensions() == expected)
+		return sheet;
+	logGlobal->warn("Elemental Tides swirl sheet '%s' does not have the configured %dx%d layout; the still orb is shown",
+		style(tide).swirl, expected.x, expected.y);
+	return nullptr;
 }
 
 std::shared_ptr<IImage> loadBadge(Tide tide)

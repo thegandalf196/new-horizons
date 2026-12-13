@@ -517,6 +517,7 @@ set(vcmiclientcommon_HEADERS
 	battle/ArcaneInspirationPresentation.h
 	battle/StackQueue.h
 	battle/BattleTideOrb.h
+	battle/TideOrbTimeline.h
 	battle/UnitActionPanel.h
 
 	gui/CIntObject.h

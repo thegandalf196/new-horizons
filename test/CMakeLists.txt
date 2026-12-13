@@ -1885,6 +1885,9 @@ add_executable(nhHeroPositiveProcPresentationTest ../client/tests/HeroPositivePr
 add_test(NAME nhHeroPositiveProcPresentationTest COMMAND nhHeroPositiveProcPresentationTest)
 add_executable(nhAnimationPhaseStartTest ../client/tests/AnimationPhaseStartTest.cpp)
 add_test(NAME nhAnimationPhaseStartTest COMMAND nhAnimationPhaseStartTest)
+add_executable(nhTideOrbTimelineTest ../client/tests/TideOrbTimelineTest.cpp)
+target_compile_features(nhTideOrbTimelineTest PRIVATE cxx_std_20)
+add_test(NAME nhTideOrbTimelineTest COMMAND nhTideOrbTimelineTest)
 
 add_executable(nhSupportTentArtTest ../client/tests/SupportTentArtTest.cpp ../client/render/SupportTentArt.cpp
 	../client/render/SupportTentFrameLayers.cpp ../client/render/SupportTentIconArt.cpp)
@@ -1900,7 +1903,7 @@ set_tests_properties(
 	nhBattleStackColorPresentationTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest
 	nhBattleEndDispatchTest nhBattleCallbackRegistryTest nhBattleActivationInputDispatchTest
-	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest
+	nhHeroPositiveProcPresentationTest nhAnimationPhaseStartTest nhTideOrbTimelineTest
 	PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 10)
 # Image-sized pixel work: Debug builds (the Windows CI) need more than the 10 s pure-state budget.
 set_tests_properties(nhSupportTentArtTest PROPERTIES LABELS "nh-pure;ui;state" TIMEOUT 30)

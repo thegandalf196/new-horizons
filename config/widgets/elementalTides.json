@@ -1,11 +1,13 @@
 {
-	"_comment": "Elemental Tides battle presentation. 'orb' and 'badge' name the authored NHART images; while one is missing, the stock Heroes III Expert school icon in 'fallback' (SECSK32 frame) is shown instead. 'color' is the tide's frame and glow colour (Elemental Nexus orb colours).",
+	"_comment": "Elemental Tides battle presentation. 'orb' and 'badge' name the authored NHART images; while one is missing, the stock Heroes III Expert school icon in 'fallback' (SECSK32 frame) is shown instead. 'color' is the tide's frame and glow colour (Elemental Nexus orb colours). 'swirl' names the orb's pre-rendered motion sheet of orbSize-square frames: row 0 is the seamless idle loop of 'idleFrames' frames shown 'frameMs' each, row 1 the 'enterFrames' scale-in frames played over 'enterMs' when the orb materialises 'delayMs' after the battlefield is drawn, and backwards over 'leaveMs' when the tide changes. Without a sheet the still 'orb' fades in instead.",
 	"orbSize": 64,
 	"badgeSize": 16,
+	"swirl": {"idleFrames": 16, "enterFrames": 8, "frameMs": 80, "delayMs": 400, "enterMs": 800, "leaveMs": 300},
 	"tides": {
 		"fire": {
 			"name": "Fire",
 			"orb": "NH_battle_elemental_tide_orb_fire",
+			"swirl": "NH_battle_elemental_tide_orb_fire_swirl",
 			"badge": "NH_status_elemental_tide_fire_16",
 			"fallback": {"animation": "SECSK32", "frame": 47},
 			"color": [214, 52, 28]
@@ -13,6 +15,7 @@
 		"air": {
 			"name": "Air",
 			"orb": "NH_battle_elemental_tide_orb_air",
+			"swirl": "NH_battle_elemental_tide_orb_air_swirl",
 			"badge": "NH_status_elemental_tide_air_16",
 			"fallback": {"animation": "SECSK32", "frame": 50},
 			"color": [236, 236, 228]
@@ -20,6 +23,7 @@
 		"water": {
 			"name": "Water",
 			"orb": "NH_battle_elemental_tide_orb_water",
+			"swirl": "NH_battle_elemental_tide_orb_water_swirl",
 			"badge": "NH_status_elemental_tide_water_16",
 			"fallback": {"animation": "SECSK32", "frame": 53},
 			"color": [40, 104, 214]
@@ -27,6 +31,7 @@
 		"earth": {
 			"name": "Earth",
 			"orb": "NH_battle_elemental_tide_orb_earth",
+			"swirl": "NH_battle_elemental_tide_orb_earth_swirl",
 			"badge": "NH_status_elemental_tide_earth_16",
 			"fallback": {"animation": "SECSK32", "frame": 56},
 			"color": [118, 128, 58]

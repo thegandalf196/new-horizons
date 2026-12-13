@@ -6561,6 +6561,16 @@
       "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_air.png"
     },
     {
+      "approval": "Provisional, not Final: pre-rendered motion of the already selected orb art, exact exported hashes; owner visual approval of the motion pending",
+      "family": "elemental-tide-orb-motion",
+      "origin": "Local processing of the selected orb master tide_air_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_air_swirl.png",
+      "selection": "Motion frames for the owner-chosen Elemental Tides battle orbs, requested by the owner 2026-12-13 (the orb itself swirls instead of an overlaid spiral, and it materialises instead of popping in); derived from the selected A-orb masters, no repaint",
+      "sha256": "767fd876347b3922cf522058e2619515c623dca67810f9e3b9770780e4fb3901",
+      "size": 123050,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_air_swirl.png"
+    },
+    {
       "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
       "family": "elemental-tide-indicators",
       "origin": "Codex artist role image generation (call 1, master tide_earth_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
@@ -6569,6 +6579,16 @@
       "sha256": "01c593aef9b24bbed39b71d0f43429a049a3ff5c6e342ca0ed398853076d78f6",
       "size": 9809,
       "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_earth.png"
+    },
+    {
+      "approval": "Provisional, not Final: pre-rendered motion of the already selected orb art, exact exported hashes; owner visual approval of the motion pending",
+      "family": "elemental-tide-orb-motion",
+      "origin": "Local processing of the selected orb master tide_earth_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_earth_swirl.png",
+      "selection": "Motion frames for the owner-chosen Elemental Tides battle orbs, requested by the owner 2026-12-13 (the orb itself swirls instead of an overlaid spiral, and it materialises instead of popping in); derived from the selected A-orb masters, no repaint",
+      "sha256": "c294f5ac37f99cdeabb6f1650469c84fe27862cb4c59b1efdaa220b6a17cdc58",
+      "size": 143961,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_earth_swirl.png"
     },
     {
       "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
@@ -6581,6 +6601,16 @@
       "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_fire.png"
     },
     {
+      "approval": "Provisional, not Final: pre-rendered motion of the already selected orb art, exact exported hashes; owner visual approval of the motion pending",
+      "family": "elemental-tide-orb-motion",
+      "origin": "Local processing of the selected orb master tide_fire_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_fire_swirl.png",
+      "selection": "Motion frames for the owner-chosen Elemental Tides battle orbs, requested by the owner 2026-12-13 (the orb itself swirls instead of an overlaid spiral, and it materialises instead of popping in); derived from the selected A-orb masters, no repaint",
+      "sha256": "f4dea0f622eca333cc9a510bfeecc57996509dd2281f3559691bc67c012b9500",
+      "size": 111068,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_fire_swirl.png"
+    },
+    {
       "approval": "Provisional, not Final: integration-ready artist exports for the owner-decided indicator direction, exact exported hashes; owner visual approval and rendered in-game acceptance pending",
       "family": "elemental-tide-indicators",
       "origin": "Codex artist role image generation (call 1, master tide_water_orb_raw), then local processing: alpha clean, bbox crop, premultiplied LANCZOS contain 62 in a 64x64 RGBA canvas, no glow (the engine adds the hover pulse), no grade; no key colours",
@@ -6589,6 +6619,16 @@
       "sha256": "ab804bf74d8029f0ddc6ff2e907ff74886a1ea25f30b2df664dd763fe1791e9a",
       "size": 8810,
       "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_water.png"
+    },
+    {
+      "approval": "Provisional, not Final: pre-rendered motion of the already selected orb art, exact exported hashes; owner visual approval of the motion pending",
+      "family": "elemental-tide-orb-motion",
+      "origin": "Local processing of the selected orb master tide_water_orb_raw (Codex artist role image generation, 2026-12-08), no new painting: the interior is advected by a differential rotation about the painted vortex eye that falls to zero before the glass rim, three phase-shifted copies blended into a seamless 16-frame loop with the fitted static lighting divided out and restored; rim, highlights, silhouette and alpha are the master's; then the approved export (alpha clean, bbox crop, premultiplied LANCZOS contain 62 in 64x64 RGBA). Row 0: idle loop; row 1: 8 scale-in frames; no glow baked; no key colours",
+      "resource": "SPRITES/NH_battle_elemental_tide_orb_water_swirl.png",
+      "selection": "Motion frames for the owner-chosen Elemental Tides battle orbs, requested by the owner 2026-12-13 (the orb itself swirls instead of an overlaid spiral, and it materialises instead of popping in); derived from the selected A-orb masters, no repaint",
+      "sha256": "4a72c434097deb5804642d8ccff556760dd87b06bcf813aec3eb62b6ac6e22f5",
+      "size": 133422,
+      "source": "Mods/new-horizons/Images/NH_battle_elemental_tide_orb_water_swirl.png"
     },
     {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
@@ -73612,6 +73652,7 @@
     "conflux-hero-portraits",
     "conflux-water-ice-runtime",
     "elemental-tide-indicators",
+    "elemental-tide-orb-motion",
     "elementalist-hero-portraits",
     "force-lance-provisional-effects",
     "gelare-portrait-runtime",
@@ -73645,6 +73686,7 @@
     "conflux-hero-portraits": 10,
     "conflux-water-ice-runtime": 247,
     "elemental-tide-indicators": 8,
+    "elemental-tide-orb-motion": 4,
     "elementalist-hero-portraits": 8,
     "force-lance-provisional-effects": 7,
     "gelare-portrait-runtime": 2,
