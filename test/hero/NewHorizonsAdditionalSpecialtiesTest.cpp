@@ -128,9 +128,9 @@ TEST_F(NewHorizonsPhysicianDefaultStartTest, ObserveActualDefaultTentAndKeepGuar
 	EXPECT_EQ(hero->getHeroType()->initialArmy[1].creature, CreatureID::FIRST_AID_TENT);
 	const auto chances = gameState()->getSettings().getVector(EGameSettings::HEROES_STARTING_STACKS_CHANCES);
 	ASSERT_GE(chances.size(), 2u);
-	EXPECT_EQ(chances[1], 88);
+	EXPECT_EQ(chances[1], 100);
 	const auto * tent = hero->getArt(ArtifactPosition::MACH3);
-	RecordProperty("observedDefaultTentCount", tent ? 1 : 0); // Observation, not a guarantee across seeds.
+	EXPECT_NE(tent, nullptr);
 	EXPECT_TRUE(hero->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:guardianSpirit"))));
 	EXPECT_FALSE(hero->spellbookContainsSpell(SpellID::CURE));
 	// Owner decision 2026-12-08: Rion starts with Basic Quartermaster and Reinforced Pavilion.

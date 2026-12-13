@@ -557,6 +557,7 @@ set(test_SRCS
 		map/NewHorizonsNavigationSuccessorTest.cpp
 		server/NewHorizonsStartingBookReplacementTest.cpp
 		server/NewHorizonsStartingEquipmentTest.cpp
+		server/GuaranteedStartingArmyTest.cpp
 		server/battles/NewHorizonsRemainingSpellSpecialtyTest.cpp
 		NewHorizonsHistoricalAdventurePolicyTestUtils.h
 		game/NewHorizonsLighthouseDepartureFixture.h

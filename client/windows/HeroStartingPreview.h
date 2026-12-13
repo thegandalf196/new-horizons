@@ -39,6 +39,9 @@ struct HeroStartingPreview
 	std::map<SecondarySkill, std::string> skillDescriptions;
 	std::map<SecondarySkill, std::string> skillNames;
 	bool defaultProfile = true;
+
+	/// False when every listed stack and war machine is certain: there is no chance to state.
+	bool showsStackChances() const { return !newHorizonsHeroes::startingArmyIsCertain(values, stackChances); }
 };
 struct StartingWarMachinePresentation
 {

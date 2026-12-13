@@ -117,6 +117,17 @@ std::vector<int> startingArmyChances(const StartingHeroProjection & projection,
 	return ordinary;
 }
 
+bool startingArmyIsCertain(const StartingHeroProjection & projection, const std::vector<int> & chances)
+{
+	// A row past the end of the chance list is never rolled.
+	if(chances.size() < projection.army.size())
+		return false;
+	for(size_t index = 0; index < projection.army.size(); ++index)
+		if(chances[index] != 100)
+			return false;
+	return true;
+}
+
 std::optional<SpellID> authoredRemainingSpellReplacement(const CHero & hero, const JsonNode & development, const JsonNode & magic, SpellID source)
 {
 	if(!newHorizonsHeroes::usesRemainingSpellSpecialties(development)

@@ -2914,17 +2914,17 @@
           "symbol": "CPlayerInterface::PendingDialog::bool isLevelUpDialog() const#1"
         },
         {
-          "end": 283,
-          "start": 280,
+          "end": 288,
+          "start": 285,
           "symbol": "CPlayerInterface::IgnoreEvents::IgnoreEvents(CPlayerInterface & Owner):owner(Owner)#1"
         },
         {
-          "end": 287,
-          "start": 284,
+          "end": 292,
+          "start": 289,
           "symbol": "CPlayerInterface::IgnoreEvents::~IgnoreEvents()#1"
         }
       ],
-      "previous_review": "PROPOSED-0920-EXACT-CALLABLE-COVERAGE",
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-EXACT-CALLABLE-RECOVERY-20261212",
       "previous_review_record": {
         "functions": [
           {
@@ -2933,29 +2933,25 @@
             "symbol": "CPlayerInterface::PendingDialog::bool isLevelUpDialog() const#1"
           },
           {
-            "end": 279,
-            "start": 276,
+            "end": 283,
+            "start": 280,
             "symbol": "CPlayerInterface::IgnoreEvents::IgnoreEvents(CPlayerInterface & Owner):owner(Owner)#1"
           },
           {
-            "end": 283,
-            "start": 280,
+            "end": 287,
+            "start": 284,
             "symbol": "CPlayerInterface::IgnoreEvents::~IgnoreEvents()#1"
           }
         ],
-        "proposal_predecessor_review": "PROPOSED-CLIENT225-MANUAL-20261103",
-        "rationale": "Complete three-body header inventory: unchanged PendingDialog isLevelUpDialog plus IgnoreEvents constructor/destructor. Q/progression changes are declarations only; the one recovery is the existing braced showInfoDialog default.",
-        "review": "PROPOSED-0920-EXACT-CALLABLE-COVERAGE",
-        "review_scope": "Complete callable measurement proposal only; not compiler, gameplay, native, rendered or publication acceptance.",
-        "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-        "sha256": "5a833657e8a1e9539fcf482ee285522855f59c4c0155051fa4672cd883f1ac17"
+        "review": "IR-BETA21-HORIZONS-AUDIT-EXACT-CALLABLE-RECOVERY-20261212",
+        "sha256": "8089b4cd9c5a1f5fcbaa1bd5244ebd2ca1cd3d3108f490160bf3a46db079b251"
       },
       "proposal_predecessor_review": "PROPOSED-CLIENT225-MANUAL-20261103",
-      "rationale": "Complete three-body inline inventory. Default braced dialog arguments are declarations. Receipt declarations shift existing constructor and destructor offsets.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-EXACT-CALLABLE-RECOVERY-20261212",
+      "rationale": "Complete three-body inline inventory. Five added lines are declarations (waitWhileAnyDialog, dialogAwaitsPacket and comments) and shift the unchanged constructor and destructor.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Whole exact current header callable inventory; only declarations or receipt vectors shift unchanged bodies. No runtime or rendered acceptance.",
       "review_status": "INDEPENDENT_COMPLETE_EXACT_CALLABLE_INVENTORY",
-      "sha256": "8089b4cd9c5a1f5fcbaa1bd5244ebd2ca1cd3d3108f490160bf3a46db079b251"
+      "sha256": "69a3495e00b7ddb45d92d215f90d65dfb92661a20b80645234e5d0bbf394df44"
     },
     "client/CServerHandler.h": {
       "functions": [
@@ -8694,12 +8690,12 @@
     },
     "lib/entities/hero/HeroStartingProjection.h": {
       "functions": [],
-      "previous_review": "IR-0911-INTEGRATION-SOURCE-ORGANIZATION",
-      "rationale": "Complete declaration-only header independently inspected. Exact-artifact optionals and shared selector declaration add no inline body. Existing empty aggregate default at line73 is parser recovery; all structs contain only fields/initializers.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V2",
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V2",
+      "rationale": "Complete declaration-only header: one added declaration, startingArmyIsCertain. No inline body; the empty aggregate default remains parser recovery.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Complete exact-file callable inventory independently inspected; recorded spans/source hashes cover all bodies including scriptblock callbacks, excluding quoted script data. Grammar-recovery/manual coverage is source measurement, not compiler or platform runtime validation.",
       "review_status": "INDEPENDENT_EXACT_CALLABLE_SOURCE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "a28ba26232bb24d86d75113ad9e2abca160e24b82d40c1e9e96691f39cae3e8d"
+      "sha256": "84d38df780aeeea04aa27a581f86204abf24dc01b66f6c696b94bd3b5e56cbc6"
     },
     "lib/entities/hero/NewHorizonsCommandRules.cpp": {
       "functions": [
@@ -21999,7 +21995,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "5afa28ae60cdce8e4966361a1f64c5369ede7df3a5d7c591461b2b232b4c1615"
       },
-      "lines": 892,
+      "lines": 894,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 865,
@@ -22007,19 +22003,19 @@
         "sha256": "e16de37242f7890a65ee0f7a3fd12c4f02304e399261421e01ef56ec2f094bee"
       },
       "owner": "gameplay_engineer",
-      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "previous_review": "IR-TIDE-ORB-MOTION-20261213",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 842,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "4f7c985dfc710353652723fc5557ab2c1e4eb3811e0b129732032a125314d43c"
       },
-      "rationale": "891 to 892 physical lines. One registration line for the new header battle/TideOrbTimeline.h. No build logic.",
+      "rationale": "Two registration lines for the new files CPlayerInterfaceDialogGate.cpp and DialogGateWait.h. No build logic.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-TIDE-ORB-MOTION-20261213",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8bad100ff45680038d5be4c8a6509f463bfd02357f2d0e6deb5e909e61273a64"
+      "sha256": "bded8bb388016ee09f0b5d695189cc2b0a5e6dd9e11649770a967791467e8811"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -22038,9 +22034,9 @@
         "review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
         "sha256": "8b1bd7c55a840caed25e6c8717653e3d96b7bcb22f9ed3e5f51f6b5cc9574967"
       },
-      "lines": 2187,
+      "lines": 2157,
       "owner": "UI developer",
-      "previous_review": "IR-LUNA-SAND-COMPOSED-46B-20261129",
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
       "previous_review_record": {
         "completed_p_predecessor": {
           "kind": "legacy",
@@ -22063,11 +22059,11 @@
         "sha256": "1a862ca2bdaff0538dd82389a3bf466d174281063abd44005e0c261e6d13432b"
       },
       "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Move timed autosave after timer reply; mark quickload available only after successful quicksave acknowledgement; live battle log routes through existing guarded display helper. Physical size 2168 to 2187 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "Shrinks 2187 to 2157 physical lines: waitWhileDialog, dialogAwaitsPacket and waitForAllDialogs move to the focused unit CPlayerInterfaceDialogGate.cpp. No growth; inherited extraction obligations remain.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "4cc787f5d8b39d1f30d26e9952cc756e230131eb5a57512b8f60887db27b02d3"
+      "sha256": "b6976773ecb0ab1572e960e6396b49be14b2c952d7983dc324b9140e8886e979"
     },
     "client/CPlayerInterfaceLevelUp.cpp::void CPlayerInterface::heroGotLevelWithReroll(const CGHeroInstance *hero, PrimarySkill pskill, std::vector<SecondarySkill>& skills, const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID queryID, bool optionalRerollAvailable, QueryID replacesQueryID, int reachedLevel)#1": {
       "completed_p_predecessor": {
@@ -24209,18 +24205,18 @@
       "kind": "exception",
       "lines": 167,
       "owner": "ui_developer",
-      "previous_review": "IR-NECROMANCY-CAPTURED-UI-SOURCE-20261026",
+      "previous_review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V2",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 197,
         "review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
         "sha256": "4dd55a774e677a30c31d940e87582d4fa27034f0e97a835a6fe6f3b3a81588d1"
       },
-      "rationale": "Starting war-machine construction extracted from genControls into the focused41-line genStartingWarMachines method. Main constructor shrinks197 to167 lines, retaining existing control order; shared StartingWarMachinePresentation supplies exact captured equipment identity and tooltip, without mutation. Exact reviewed source only; no future growth allowance.",
-      "review": "IR-GOVERNORS-BETA14-PUBLICATION-STRUCTURE-20261203-V2",
+      "rationale": "Same size, hash renewal only: two existing label conditions also test starting.showsStackChances(), computed by HeroStartingPreview. Zero growth; inherited extraction obligations remain.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact cohesive extraction and source organization only; native, rendered and publication acceptance remain separate.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
-      "sha256": "be853326844ff7371ac7f70634acdb395acd112bb780b0f20151aefae6d95d05"
+      "sha256": "39701d017117657b6aec6d5710eea718d6c52ce7424ce4a233c67e49dd96b6ae"
     },
     "client/windows/CHeroWindow.cpp": {
       "completed_p_predecessor": {
@@ -24639,14 +24635,14 @@
       "deferral": "Extract read-only perk-skill panel construction into a focused UI presentation owner returning card widgets; preserve event lifetime, selection/page state, positions and native rendered equivalence. Remaining 397-line refresh/515-line window remains debt; future affected expansion requires characterization and independent review, not restored old limits.",
       "hybrid_predecessor_review": "IR-LEADERSHIP-CURRENT-UI-READOUT-20261114",
       "kind": "exception",
-      "lines": 519,
+      "lines": 522,
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-ORIGINAL-CLOSE-BUTTONS-20261123",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
+      "previous_review": "2026-12-02 Quartermaster landing review",
+      "rationale": "Leadership section returns no page when the match has no Leadership; one include and one early return. Exact renewal only.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
       "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "78df5605c6db34a2dd584022d930f49b75bb1abb8668f08daab96059d6c73441"
+      "sha256": "f78b75e975930901344caa39cf1e2eb9366236b610309015196e4a311ba3a41a"
     },
     "client/windows/HeroGrowthWindow.cpp::void HeroGrowthWindow::refresh(const CGHeroInstance & hero)#1": {
       "completed_p_predecessor": {
@@ -24781,14 +24777,14 @@
       },
       "deferral": "UI developer extracts the controller-picker initialization before further growth; preserve old profile names, index bounds and configured factory selection. Inherited bounded extraction obligations also remain. Before further constructor growth, extract a cohesive checkbox registration group. Preserve default-on absence, persisted false, redraw lifetime and mechanically unchanged simulation. Prior stricter obligations remain in inherited_deferral, where present.",
       "kind": "exception",
-      "lines": 117,
+      "lines": 124,
       "owner": "ui_developer",
-      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "rationale": "136 to 117 physical lines. Reduction: the Quick Combat AI picker is removed from the constructor.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "Disables the Leadership Efficiency checkbox and its label when the match has no Leadership. Exact renewal only.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "09809fe59432f4d4a137ae758127303c87e9f8615939736537631fd61fb608f8"
+      "sha256": "ab5acfbf16ee5a64236384ba165f5fd08e049ff505e9cdee3e7678e1cbe49669"
     },
     "client/windows/settings/GeneralOptionsTab.cpp::GeneralOptionsTab::GeneralOptionsTab() : InterfaceObjectConfigurable(), onFullscreenChanged(settings.listen[\"video\"][\"fullscreen\"])#1": {
       "deferral": "Before another control group is added, extract one cohesive checkbox/binding group into focused setup methods; preserve existing persistent keys, defaults, and callback ownership. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
@@ -24891,12 +24887,13 @@
     "client/windows/wiki/WikiModContent.cpp::std::vector<std::shared_ptr<CIntObject>> buildModContent( CViewport & viewport, const std::string & modId, int viewportWidth, bool blueStyle, WikiModNavigateCallback navigateCallback)#1": {
       "deferral": "Owner: ui_developer. Root-approved urgent correctness exception limited to this exact same-size predicate-routing edit; no size-ceiling increase or future-growth allowance. Before further substantive change to buildModContent, extract its creature section into WikiModCreatureSection with viewport/mod-scope/style/navigation/start-position inputs and explicit widgets/next-position output; retain WikiCommon visibility as the sole eligibility owner. Acceptance: Characterize empty and creature-only mods, ordinary/war-machine/positive modeled specials and hidden internal/special-Commander rows, exact scope-prefix filtering, ordering, destination keys and scroll positions; verify native mod list and creature navigation.",
       "kind": "exception",
-      "lines": 309,
+      "lines": 311,
       "owner": "ui_developer",
-      "rationale": "Exact urgent UI reachability repair: routes visibility to one focused16-line WikiCommon predicate without changing creature special/randomization flags or gameplay. Ordinary and reciprocal registered war-machine references remain; positive-tier modeled specials gain references except special Commander registrations. No new policy is computed in this caller. Exact captured size/hash only; native/rendered validation pending.",
-      "review": "IR-GHOST-WIKI-VISIBILITY-URGENT-ROUTING-20261028-V1",
+      "previous_review": "IR-GHOST-WIKI-VISIBILITY-URGENT-ROUTING-20261028-V1",
+      "rationale": "Skips a Skill hidden by the match Leadership mode. Exact renewal only.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "exact-urgent-wiki-query-routing-no-future-growth",
-      "sha256": "073bce7adcbcb8094f1d032cf8a8e56190ec30f7c27fb3c238bc1218ef6f6206"
+      "sha256": "5cd0dd67612dbe0ff1ecc2b29849c6cda2be4ee2424d99b57452ebdfd3f46fa7"
     },
     "client/windows/wiki/WikiTownContent.cpp": {
       "kind": "legacy",
@@ -24928,14 +24925,14 @@
     "client/windows/wiki/WikiWindow.cpp": {
       "deferral": "This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. UI developer: before further affected growth, extract coherent secondary-Skill slot refresh consuming owned descriptions and actual hero context; preserve saved/current text, original rank and event ownership with native and rendered parity.",
       "kind": "exception",
-      "lines": 1831,
+      "lines": 1835,
       "owner": "ui_developer",
-      "previous_review": "IR-GHOST-WIKI-VISIBILITY-URGENT-ROUTING-20261028-V1",
-      "rationale": "Current/captured Skill label substitutions use shared presentation while keeping existing Wiki entries, layout, callbacks and source ordering; same-size constructor511 is separately bounded. Exact 1831 to 1831 physical lines/hash renewal only; all inherited extraction and characterization obligations remain binding.",
-      "review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
+      "previous_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
+      "rationale": "Skips a Skill hidden by the match Leadership mode in the Skill list. Exact renewal only; inherited obligations remain.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact private047bb composition whole file 1831 physical lines; bounded technical ceiling renewal only. No future growth, native, rendered or actual-Main gate claim.",
       "review_status": "INDEPENDENT_SOURCE_METADATA_REVIEWED_NATIVE_PENDING",
-      "sha256": "7e9c1d5b318c939625d0fd69c0620e20ca64d23180efd01c66a6ad5281022e73"
+      "sha256": "a346e9fee6657c2c294c084468eae9da0f26aa2549a12bf399da4c4120f201bb"
     },
     "client/windows/wiki/WikiWindow.cpp::WikiListItem::WikiListItem(size_t itemIndex, std::string itemText, std::string itemSubtitle, // NOSONAR (8 params required for widget configuration) std::function<void(WikiListItem *)> callback, std::optional<WikiIconInfo> iconInfo, bool blueStyle_, int itemWidth, bool hasSlider) : onSelected(std::move(callback)) , text(std::move(itemText)) , index(itemIndex) , blueStyle(blueStyle_)#1": {
       "kind": "legacy",
@@ -24949,14 +24946,14 @@
     "client/windows/wiki/WikiWindow.cpp::WikiWindow::WikiWindow(WikiWindow::Style style_, std::optional<WikiEntryKey> initialEntry) // NOSONAR : CWindowObject(BORDERED) , style(style_)#1": {
       "deferral": "This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. UI developer: before further affected growth, extract coherent secondary-Skill slot refresh consuming owned descriptions and actual hero context; preserve saved/current text, original rank and event ownership with native and rendered parity. Extract the next touched secondary-Skill/growth presentation section into immutable context-owned value rows using existing NewHorizonsSkillPresentation/PerkHelp and starting/growth view contracts. Inputs: explicit hero/world captured registry and growth values; outputs: labels/help/slot values, leaving widgets/events in the window. Required characterization: Historical Sylvan versus current Tactics names/ranks, display-only Nighon rename, unchanged other captured descriptions, actual Sage gain readback, ordering and rendered refresh; no lost callbacks or implicit installed-default fallback. Trigger: Before the next substantive expansion of this affected responsibility. Existing stronger invariant/deferral obligations remain; this approval covers only the pinned finite batch.",
       "kind": "exception",
-      "lines": 511,
+      "lines": 514,
       "owner": "ui_developer",
-      "previous_review": "IR-GHOST-WIKI-VISIBILITY-URGENT-ROUTING-20261028-V1",
-      "rationale": "Same-size captured-context label substitutions, or exactly1line additional Sage earned-growth readback; no new gameplay formulas, command or widget lifecycle. Shared captured-name/rank and fixed-growth inputs prevent live-global reinterpretation. Exact 511 to 511 physical lines/hash renewal only; all inherited extraction and characterization obligations remain binding.",
-      "review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
+      "previous_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
+      "rationale": "Skips a Skill hidden by the match Leadership mode in the Skill list. Exact renewal only; inherited obligations remain.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact private047bb composition maintained function span 322-832 (511 physical lines, including any template declaration); bounded technical ceiling renewal only. No future growth, native, rendered or actual-Main gate claim.",
       "review_status": "INDEPENDENT_SOURCE_METADATA_REVIEWED_NATIVE_PENDING",
-      "sha256": "69bbec246b4c93869e8db8c0c3ccc11f791690d8b18e755d3bb8c1e7ca5830da"
+      "sha256": "2a99ed580d36212d57ab1891af2335fad6b371b0aa2cd0616bea16208a7416f0"
     },
     "client/windows/wiki/WikiWindow.cpp::void WikiWindow::updateContent() // NOSONAR#1": {
       "kind": "legacy",
@@ -25699,7 +25696,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2477,
+      "lines": 2479,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -25707,19 +25704,19 @@
         "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde"
       },
       "owner": "Engine engineer",
-      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
+      "previous_review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2408,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab"
       },
-      "rationale": "2457 to 2461 physical lines. Two source and two header registrations for GovernorFactionPrograms and GovernorFactionVisits, the focused owners of the faction programs.",
+      "rationale": "Two registration lines for the new files entities/hero/ClassSkillOdds.cpp and its header. No build logic.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "ad465ba3b2446e5be8ffa72ebc5c9004bb125d39113514795197e5a6c0110c59",
+      "sha256": "dd47894f5358f66477c8688e905ded757c983fbfc37dc27e9e8bc86267d5013c",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -27566,13 +27563,15 @@
       "sha256": "4c93dc0d3ec117a9869dabed06d12cfef6f62b852d0e4ae337e5f19b5de03003"
     },
     "lib/gameState/CGameStateCampaign.cpp": {
-      "kind": "legacy",
-      "lines": 744,
-      "owner": "engine_engineer",
-      "rationale": "Existing file owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 744 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "deferral": "This exception covers only the exact hash and size and grants no future growth. Gameplay engineer: before further growth, extract the starting-bonus application (giveCampaignBonusToHero) into a focused unit with its campaign tests.",
+      "kind": "exception",
+      "lines": 748,
+      "owner": "gameplay_engineer",
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "744 to 748 physical lines: one include and the campaign secondary-Skill bonus routed through the Leadership-mode grant, keeping the higher existing rank when the grant is replaced (review finding D4). Exact renewal only.",
+      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "7a70c35125a53d9dbd73e9fd9347b0976c217259635cec800d6bd64bd478620c"
+      "sha256": "331d98f741f17236491df060425dd861ae8b2114ae1e0bdb685cc34a0c7f8912"
     },
     "lib/gameState/CGameStateCampaign.cpp::void CGameStateCampaign::generateCampaignHeroesToReplace()#1": {
       "kind": "legacy",

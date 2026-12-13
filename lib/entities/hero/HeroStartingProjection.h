@@ -67,6 +67,8 @@ DLL_LINKAGE std::optional<ArtifactID> defaultStartingFirstAidTent(const CHero & 
 	const JsonNode & development, const JsonNode & capabilities);
 DLL_LINKAGE std::vector<int> startingArmyChances(const StartingHeroProjection & projection,
 	const StartingHeroOverrides & overrides, std::vector<int> ordinary);
+/// Every listed starting stack and war machine is certain, so a preview has no chance to state.
+DLL_LINKAGE bool startingArmyIsCertain(const StartingHeroProjection & projection, const std::vector<int> & chances);
 /// Only for an uninitialized loader hero, not a saved/current hero's inventory.
 DLL_LINKAGE StartingHeroOverrides authoredStartingHeroOverrides(const CGHeroInstance & hero, const CMap * map = nullptr);
 DLL_LINKAGE StartingHeroProjection projectStartingHero(const CHero & hero,

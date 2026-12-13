@@ -20,6 +20,13 @@ Cart, Tent and Fleetfoot rules.
   circulates inside the glass. The orb fades and grows into place with a glow
   of its element's colour instead of popping in, and at a Tide change the old
   orb shrinks away before the next one appears.
+- **Heroes always start with their full army.** Every creature stack and war
+  machine listed for a hero is now certain; the second and third used to
+  appear 88% and 25% of the time. Hard Leadership still limits each stack to
+  what the hero can command. This applies to new games and to heroes that
+  arrive in the tavern from now on, including in older saves. The starting-hero
+  preview no longer prints a chance under each unit unless a map or mod lowers
+  one.
 - **Authority stays out of sight when Leadership is Off.** The class skill
   odds no longer list it or count its weight, the hero development window has
   no Leadership page, the in-game wiki leaves the Skill out, and the battle
