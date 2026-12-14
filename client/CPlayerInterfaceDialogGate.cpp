@@ -21,31 +21,33 @@ void CPlayerInterface::waitWhileDialog()
 		return;
 	}
 
+	// An assembly prompt already passed the stricter gate below under this
+	// lock. showYesNoDialog must not drop it again for a packet-thread wait.
+	if(artifactController->currentAssemblyWorker())
+		return;
+
 	waitWhileDialogShown(*showingDialog, [this]{ return dialogAwaitsPacket(); },
 		[]{ return vstd::makeUnlockGuard(ENGINE->interfaceMutex); });
 }
 
 bool CPlayerInterface::waitWhileAnyDialog(const CPlayerInterface * expected)
 {
+	const auto current = [expected] { return expected && GAME && GAME->interface() == expected; };
 	if(ENGINE->amIGuiThread())
-		return expected && GAME->interface() == expected;
-	// A queued dialog counts as shown, and a pack being applied may be about to show one: the
-	// server can already hold a level-up query whose pack waits behind an animation. The quiet
-	// spell covers the gaps between queued packs and between the offers of a chain of level-ups.
-	constexpr auto quietSpell = std::chrono::milliseconds(250);
-	auto quietSince = std::chrono::steady_clock::now();
-	for(;;)
+		return current();
+
+	return waitForDialogQuiet(current, [expected]
 	{
-		// The game may have ended while the lock was released; nothing of the old interface may be touched then.
-		if(!expected || GAME->interface() != expected)
-			return false;
-		if(expected->showingDialog->isBusy() || !expected->dialogs.empty() || CClient::applyingPack())
-			quietSince = std::chrono::steady_clock::now();
-		else if(std::chrono::steady_clock::now() - quietSince >= quietSpell)
-			return true;
+		return expected->showingDialog->isBusy() || !expected->dialogs.empty() || CClient::applyingPack();
+	}, [expected]
+	{
+		if(auto * worker = expected->artifactController->currentAssemblyWorker())
+			return worker->waitForNextPoll();
+
 		auto unlockInterface = vstd::makeUnlockGuard(ENGINE->interfaceMutex);
 		std::this_thread::sleep_for(std::chrono::milliseconds(10));
-	}
+		return true;
+	});
 }
 
 bool CPlayerInterface::dialogAwaitsPacket() const
