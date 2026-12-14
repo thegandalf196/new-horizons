@@ -320,7 +320,9 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         texts = {"server/Arms.cpp": "x = newHorizonsMagicalAbilityDamage::adjustDamage(a); y = other::adjustDamage(b); adjustDamage(c);",
                  "lib/spells/Seam.cpp": "resistance::MagicHit hit; hit.target = unit;",
                  "lib/spells/Fine.cpp": "auto hit = resistance::magicHitFor(battle, caster, target); MagicHitter h;",
-                 "lib/battle/resistance/ResistanceMagic.cpp": "MagicHitRecord record;"}
+                 "lib/spells/CSpell.h": "resistance::MagicHitRecord * hit = nullptr",
+                 "lib/spells/MagicHitForCast.cpp": "MagicHit hit;",
+                 "lib/battle/resistance/ResistanceMagic.cpp": "MagicHit hit; MagicHitRecord record;"}
         found = check_magic_resistance_sources.scan(texts)
         self.assertEqual(found["folds"]["newHorizonsMagicalAbilityDamage::adjustDamage"], {"server/Arms.cpp": 1})
         issues = check_magic_resistance_sources.hand_filled_hits(texts)

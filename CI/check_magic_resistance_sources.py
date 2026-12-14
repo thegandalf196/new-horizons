@@ -17,9 +17,10 @@ What is enumerated:
     a magical protection (FOLD_CALLS);
   * rolls: every use of the functions and types that roll whether a spell is
     resisted (ROLL_NAMES);
-  * a resistance::MagicHit or MagicHitRecord named outside
-    lib/battle/resistance/: a caller takes the hit from the one helper there
-    and passes it on by `auto`, it never fills one by hand.
+  * a resistance::MagicHit named outside lib/battle/resistance/ and the one
+    helper lib/spells/MagicHitForCast: a caller takes the resolved record
+    from the helper and passes it on, it never fills a hit by hand. The
+    record type, MagicHitRecord, may be named: it is what a seam receives.
 A file may override the status of its name with its own record in `files`.
 
 Recorded but not enumerated yet (the `pending` list; each counts as not yet
@@ -55,8 +56,9 @@ STATUSES = {"migrated": None, "outside": "reason", "notYet": "missing"}
 RECORD = "CI/magic_resistance_sources.json"
 # A magical hit is described by resistance::magicHitFor alone, so that no
 # caller adds up the sources or the penetration itself.
-HIT_TYPE = re.compile(r"(?<![A-Za-z0-9_])MagicHit(?:Record)?(?![A-Za-z0-9_])")
+HIT_TYPE = re.compile(r"(?<![A-Za-z0-9_])MagicHit(?![A-Za-z0-9_])")
 HIT_HOME = "lib/battle/resistance/"
+HIT_HELPERS = ("lib/spells/MagicHitForCast.h", "lib/spells/MagicHitForCast.cpp")
 
 
 def pattern(name: str) -> re.Pattern:
@@ -87,7 +89,8 @@ def scan(texts: dict[str, str]) -> dict[str, dict[str, dict[str, int]]]:
 def hand_filled_hits(texts: dict[str, str]) -> list[str]:
     return [f"{path}: names resistance::MagicHit; take the hit from the helper in {HIT_HOME} instead of filling one"
             for path, text in sorted(texts.items())
-            if path.endswith(CODE_SUFFIXES) and not path.startswith(HIT_HOME) and HIT_TYPE.search(text)]
+            if path.endswith(CODE_SUFFIXES) and not path.startswith(HIT_HOME) and path not in HIT_HELPERS
+            and HIT_TYPE.search(text)]
 
 
 def status_issue(where: str, entry) -> str | None:
@@ -141,7 +144,8 @@ def compare(found: dict, record: dict) -> tuple[list[str], int]:
 
 
 def tracked_texts(root: Path) -> dict[str, str]:
-    listed = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", *CODE_ROOTS, *DATA_ROOTS],
+    listed = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard",
+                             "--", *CODE_ROOTS, *DATA_ROOTS],
                             check=True, capture_output=True).stdout.decode().split("\0")
     texts = {}
     for relative in listed:

@@ -270,6 +270,21 @@ std::vector<int> collectMagicalDamageReductionSources(const CSpell & spell, cons
 		sources.push_back(std::clamp(intrinsicReduction, 0, 100) * 100);
 	return sources;
 }
+int64_t applyIndependentSpellReduction(const CSpell & spell, const battle::Unit * target, int64_t raw,
+	int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints,
+	bool fractional, const std::vector<int> & independentPenetrationsPercent)
+{
+	const auto reductionSourcesBasisPoints = collectMagicalDamageReductionSources(spell, target,
+		magicalDamageReductionBasisPoints, perkMagicalDamageReductionBasisPoints, fractional);
+
+	auto penetrations = independentPenetrationsPercent;
+	if(ignoreSpellDamageReductionPercent > 0)
+		penetrations.push_back(ignoreSpellDamageReductionPercent);
+	const auto targetPenetrations = targetMdrPenetrations(*target);
+	penetrations.insert(penetrations.end(), targetPenetrations.begin(), targetPenetrations.end());
+	return applyMagicalProtectionShred(*target, raw, calculateMagicalDamageReductionBasisPoints(
+		raw, reductionSourcesBasisPoints, penetrations).damageWithPenetration);
+}
 std::vector<int> targetMdrPenetrations(const battle::Unit & target)
 {
 	std::vector<int> result;

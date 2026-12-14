@@ -14,8 +14,9 @@ class JsonNode;
 /// protections), the penetration of the hit, and Spell Grounding.
 ///
 /// Immunities are not read here; the absolute checks stay where they are.
-/// Nothing calls the resolver yet: spell damage, ability damage and magical
-/// attacks still use their older reductions in every battle.
+/// Hero and creature spell damage reaches it through magicHitFor() when the
+/// captured rules opt in; ability damage and magical attacks still use their
+/// older reductions in every battle.
 namespace resistance
 {
 /// Who the damage answers to, which is what Spell Grounding asks.
@@ -77,6 +78,14 @@ DLL_LINKAGE std::optional<int32_t> usedForMagicHit(const JsonNode & magicRules, 
 
 /// The same resolution with its named sources, for the interface and the log.
 DLL_LINKAGE std::optional<Breakdown> forMagicHit(const JsonNode & magicRules, const MagicHit & hit);
+
+/// The record of the hit with its Magic Resistance and its Grounding decided,
+/// before any damage is known. Empty when the rules do not opt in.
+DLL_LINKAGE std::optional<MagicHitRecord> resolveMagicHit(const JsonNode & magicRules, const MagicHit & hit);
+
+/// Applies a resolved record to one amount of damage and adds what was kept
+/// out to the record. A record that was never resolved changes nothing.
+DLL_LINKAGE int64_t applyResolvedMagicHit(MagicHitRecord & record, int64_t damage);
 
 /// The damage that remains, and what happened in the record. Spell damage has
 /// no minimum of 1. Without the Resistance rules the damage is returned as it

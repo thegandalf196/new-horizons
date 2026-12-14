@@ -11,6 +11,7 @@
 #include "ISpellMechanics.h"
 #include "CSpell.h"
 #include "MagicalDamageReduction.h"
+#include "MagicHitForCast.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsLightDamage.h"
 #include "NewHorizonsMetamagicEffects.h"
@@ -47,12 +48,14 @@ int64_t Mechanics::adjustRecipientDamage(const battle::Unit * target, int64_t ra
 			callback ? callback->getBattle() : nullptr) : std::vector<int>{};
 	if(callback && getUnitCaster() && !isGenuineHeroCast())
 		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*callback, *getUnitCaster(), *target, rawDamage);
+	auto hit = callback ? resistance::magicHitFor(*callback, *spell, caster, isGenuineHeroCast() ? Mode::HERO
+		: dynamic_cast<const ObstacleCasterProxy *>(caster) ? Mode::PASSIVE : Mode::CREATURE_ACTIVE, *target) : std::nullopt;
 	const auto ordinary = spell->adjustRawDamage(caster, target, newHorizonsMetamagic::retainedFriendlyDamage(rawDamage,
 		newHorizonsMetamagic::recipientDamagePercent(*this, target)), 0,
 		holdReductionBasisPoints, 100, usesNewHorizonsMultiplicativeMDR(),
-		usesNewHorizonsMagicV3(), false, perkReductionBasisPoints, penetrations);
+		usesNewHorizonsMagicV3(), false, perkReductionBasisPoints, penetrations, hit ? &*hit : nullptr);
 	return callback ? newHorizonsMetamagic::spellDamage(ordinary, getMetamagicCastProfile(), *callback,
-		target, callback->sideToPlayer(getEffectCasterSide()), spell->isMagical()) : ordinary;
+		target, callback->sideToPlayer(getEffectCasterSide()), spell->isMagical(), hit.has_value()) : ordinary;
 }
 
 int64_t BaseMechanics::adjustEffectValue(const battle::Unit * target) const
@@ -114,16 +117,17 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 	}
 	if(cb && target && getUnitCaster() && !isGenuineHeroCast())
 		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*cb, *getUnitCaster(), *target, rawDamage);
+	auto hit = cb && target ? resistance::magicHitFor(*cb, *owner, caster, mode, *target) : std::nullopt;
 	int64_t adjustedDamage = owner->adjustRawDamage(caster, target, newHorizonsMetamagic::retainedFriendlyDamage(
 		scaleHeroLuckDamage(rawDamage), newHorizonsMetamagic::recipientDamagePercent(*this, target)),
 		useIndependentMagicalDamageReduction ? 0 : legacyIgnoreReduction,
 		holdReductionBasisPoints, finalDamageMultiplierPercent, useIndependentMagicalDamageReduction,
 		usesNewHorizonsMagicV3(), true, perkReductionBasisPoints,
-		useIndependentMagicalDamageReduction ? penetrations : std::vector<int>{});
+		useIndependentMagicalDamageReduction ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
 	if(hero && target && cb)
 		adjustedDamage = newHorizonsRampart::holyWrathDamage(*cb, hero, *owner, *target, adjustedDamage);
 	adjustedDamage = newHorizonsMetamagic::spellDamage(adjustedDamage, getMetamagicCastProfile(), *cb,
-		target, cb->sideToPlayer(getEffectCasterSide()), magicalHpDamage);
+		target, cb->sideToPlayer(getEffectCasterSide()), magicalHpDamage, hit.has_value());
 	if(applyExecution && target && soulReaper)
 		adjustedDamage = newHorizonsMagic::soulReaperDamageAfterExecution(
 			target->getShadowGiftMaximumHealth(), target->getAvailableHealth(), adjustedDamage);

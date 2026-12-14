@@ -19,6 +19,7 @@
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsSorcery.h"
 #include "MagicalDamageReduction.h"
+#include "../battle/resistance/ResistanceMagic.h"
 
 #include "../CBonusTypeHandler.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -466,7 +467,7 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	int finalDamageMultiplierPercent, bool useIndependentMagicalDamageReduction,
 	bool useFractionalMagicalDamageReduction, bool applyCasterBonuses,
 	int perkMagicalDamageReductionBasisPoints,
-	const std::vector<int> & independentPenetrationsPercent) const
+	const std::vector<int> & independentPenetrationsPercent, resistance::MagicHitRecord * hit) const
 {
 	if(isMagical() && isDamage() && affectedCreature
 		&& newHorizonsPassiveSpecialties::magicalDamageImmune(*affectedCreature))
@@ -477,23 +478,14 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	if(nullptr != affectedCreature)
 	{
 		const auto * bearer = affectedCreature->getBonusBearer();
-		if(useIndependentMagicalDamageReduction && isMagical())
-		{
-			const auto reductionSourcesBasisPoints = magicalDamageReductionSourcesBasisPoints(affectedCreature,
-				magicalDamageReductionBasisPoints, perkMagicalDamageReductionBasisPoints,
-				useFractionalMagicalDamageReduction);
-
-			auto penetrations = independentPenetrationsPercent;
-			if(ignoreSpellDamageReductionPercent > 0)
-				penetrations.push_back(ignoreSpellDamageReductionPercent);
-			const auto targetPenetrations = spells::targetMdrPenetrations(*affectedCreature);
-			penetrations.insert(penetrations.end(), targetPenetrations.begin(), targetPenetrations.end());
-			ret = spells::applyMagicalProtectionShred(*affectedCreature, ret, spells::calculateMagicalDamageReductionBasisPoints(
-				ret, reductionSourcesBasisPoints, penetrations).damageWithPenetration);
-		}
-		else
-			ret = spells::applyLegacyMagicalDamageReduction(*this, affectedCreature, bearer, ret,
-				ignoreSpellDamageReductionPercent, magicalDamageReductionBasisPoints);
+		// A hit that Magic Resistance resolves takes that one reduction, further down.
+		if(!hit || !isMagical())
+			ret = useIndependentMagicalDamageReduction && isMagical()
+				? spells::applyIndependentSpellReduction(*this, affectedCreature, ret, ignoreSpellDamageReductionPercent,
+					magicalDamageReductionBasisPoints, perkMagicalDamageReductionBasisPoints,
+					useFractionalMagicalDamageReduction, independentPenetrationsPercent)
+				: spells::applyLegacyMagicalDamageReduction(*this, affectedCreature, bearer, ret,
+					ignoreSpellDamageReductionPercent, magicalDamageReductionBasisPoints);
 
 		//dmg increasing
 		if(id != SpellID::NONE && bearer->hasBonusOfType(BonusType::MORE_DAMAGE_FROM_SPELL, BonusSubtypeID(id)))
@@ -529,6 +521,8 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	//cap damage received per single creature (e.g. HotA war machines), same rule as melee/ranged damage
 	if(affectedCreature != nullptr)
 	{
+		if(hit && isMagical())
+			ret = resistance::applyResolvedMagicHit(*hit, ret);
 		int capPercentage = affectedCreature->valOfBonuses(BonusType::DAMAGE_RECEIVED_CAP);
 		if(capPercentage > 0)
 			ret = std::min<int64_t>(ret, affectedCreature->getMaxHealth() * capPercentage / 100);

@@ -526,6 +526,10 @@
 				"lib/CCreatureHandler.cpp": 1,
 				"lib/battle/OwnedRecipientPeer.cpp": 1,
 				"lib/battle/UnitMagicResistanceQuery.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicSources.cpp": {
+					"count": 1,
+					"status": "migrated"
+				},
 				"lib/bonuses/BonusEnum.h": {
 					"count": 1,
 					"status": "outside",
@@ -679,6 +683,11 @@
 				"lib/spells/BattleSpellMirror.cpp": 6,
 				"lib/spells/BattleSpellRunicReflection.cpp": 7,
 				"lib/spells/ISpellMechanics.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR, not the bonus type."
+				},
 				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
 			}
@@ -709,6 +718,10 @@
 					"count": 1,
 					"status": "outside",
 					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"lib/battle/resistance/ResistanceMagicPenetration.cpp": {
+					"count": 2,
+					"status": "migrated"
 				},
 				"lib/bonuses/Bonus.cpp": 2,
 				"lib/bonuses/BonusEnum.h": {
@@ -805,9 +818,8 @@
 				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
 				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
 				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
-				"lib/spells/CSpell.cpp": 1,
 				"lib/spells/IncomingSpellDamage.cpp": 1,
-				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/MagicalDamageReduction.cpp": 4,
 				"lib/spells/MagicalDamageReduction.h": 1
 			}
 		},
@@ -818,9 +830,8 @@
 				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
 				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
 				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
-				"lib/spells/CSpell.cpp": 1,
 				"lib/spells/IncomingSpellDamage.cpp": 1,
-				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/MagicalDamageReduction.cpp": 4,
 				"lib/spells/MagicalDamageReduction.h": 1
 			}
 		},
@@ -847,7 +858,7 @@
 				"lib/battle/NewHorizonsCommandResources.h": 1,
 				"lib/spells/MagicalDamageReduction.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
-				"lib/spells/NewHorizonsMetamagicEffects.cpp": 2,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
 			}
 		}
@@ -976,11 +987,11 @@
 		},
 		{
 			"name": "magicTable",
-			"missing": "The rows computed from the battle do not exist yet (Hold the Line, Spellward, Warded Ranks, Water Veil, Boneward, Steadfast Soul, Perfect Mount, Command warding and Authority, the spell half of Crisis Command, Hardened on non-physical attacks, Aura of Resistance). The resolver takes their sum as MagicHit::situationalBasisPoints; each row must be claimed by a record."
+			"missing": "ResistanceMagicSources holds seven rows (Hold the Line, Spellward, Warded Ranks, Water Veil, Boneward, Unbroken Ranks and Warfare, Aura of Resistance); Hardened is Melee and Ranged only and has none. Still missing: Steadfast Soul, Clancy's larger aura, and the named rows in the breakdown (forMagicHit shows their sum as one battlefield source). Perfect Mount and the Command projections arrive through the bridge at their older values (bridge.finalValues)."
 		},
 		{
 			"name": "magicPenetration",
-			"missing": "The penetration feed does not exist yet (Spell Penetration, Archmage, Annihilator, Overwhelming Formula, Arcane Capacitor charge clamped to 1500, the target mark, Arcane Supremacy, captured points of delayed effects). The resolver takes it as MagicHit::penetrationOfTheHitBasisPoints."
+			"missing": "ResistanceMagicPenetration feeds Spell Penetration, Archmage, the Arcane Capacitor charge and the target mark. Still missing: Annihilator, Overwhelming Formula with its token, Arcane Supremacy on a magical attack, and the captured points of delayed effects (Plague, obstacles, Divine Retribution, Soul Chain), which today carry only what is stored on the target. The target mark (TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION) has no producer today and the sheet has no value for it: its older percent is read as points; decide the number before anything grants it."
 		},
 		{
 			"name": "bridge.schoolRows",
@@ -996,11 +1007,11 @@
 		},
 		{
 			"name": "resolver.orb",
-			"missing": "The Orb of Vulnerability's battle-wide row must make every hit bypass Magic Resistance; the resolver has the flag (MagicHit::bypassesResistance) and no caller sets it."
+			"missing": "magicHitFor sets the bypass from the Orb's battle-wide row for spells. Force Lance's named bypass and the ability and attack callers do not set it yet."
 		},
 		{
 			"name": "resolver.callers",
-			"missing": "Nothing calls resistance::applyMagicHit: spells (CSpell::adjustRawDamage), ability folds and magical creature attacks still use their older reductions under the Resistance rules. Before the first caller, the one helper that describes a hit must exist; the check already refuses a MagicHit named outside lib/battle/resistance/."
+			"missing": "Two of the ten spell callers pass a resolved record to CSpell::adjustRawDamage (SpellRecipientDamage.cpp: the hero path and the recipient path). The other eight (Plague, Soul Chain, native event damage, Divine Retribution, Metamagic completion and overflow, Nature's Wrath, Pandemonium, the AI completion value), the ability folds and magical creature attacks still use their older reductions under the Resistance rules. A mirrored hero spell reaches the recipient path as a creature cast and is not grounded there."
 		},
 		{
 			"name": "effects.capture",
@@ -1016,7 +1027,7 @@
 		},
 		{
 			"name": "bridge.finalValues",
-			"missing": "The bridge passes each older bonus at its older number: Dwarf 20 and Battle Dwarf 40 (sheet 25 and 35), Perfect Mount 43% + 3% per level capped at 50 (sheet min(40, 20 + level)), Holy Armor, Crusade, Ebb, Command warding, and the hero's Resistance skill (BASE_NUMBER) is counted. It needs the sheet's final value per source, keyed as the physical bridge keys its rules."
+			"missing": "The bridge passes each older bonus at its older number: Dwarf 20 and Battle Dwarf 40 (sheet 25 and 35), Perfect Mount 43% + 3% per level capped at 50 (sheet min(40, 20 + level)), Holy Armor, Crusade, Ebb, Command warding, and the hero's Resistance skill (BASE_NUMBER) is counted. It needs the sheet's final value per source, keyed as the physical bridge keys its rules. Also: Stone Golem (core:ironGolem, older 50) gives 50 where the sheet has 40, and Crystal Dragon gives 20 where the sheet has 25."
 		},
 		{
 			"name": "bridge.tableDoubleCount",
@@ -1037,6 +1048,22 @@
 		{
 			"name": "rolls.unshakableFaith",
 			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll the check does not enumerate; it becomes the once-per-prayer ward of the plan."
+		},
+		{
+			"name": "rolls.besideResistance",
+			"missing": "Until the roll off-switch slice a wired spell meets Magic Resistance and the older resistance roll: a Dwarf has 20 points and still rolls 20%, a Boneward Skeleton has 30 and still rolls 50%, a Unicorn's neighbour has 15 and still rolls."
+		},
+		{
+			"name": "seam.unbrokenRanksElsewhere",
+			"missing": "Unbroken Ranks and the Warfare reduction are a Magic Resistance source only for a hit the seam resolved (newHorizonsMetamagic::spellDamage skips mitigateIncomingDamage for it). Every other caller keeps the older fifth off after its older fold. The two readouts (client/windows/CreatureSupplementalStats.cpp and spells::spellMagicalProtectionBasisPoints in lib/spells/MagicalDamageReduction.cpp) still show the older factor under the Resistance rules; they move with the creature window slice, which shows the Resistance breakdown."
+		},
+		{
+			"name": "seam.mirroredRecipientPath",
+			"missing": "Interim, against decision 7: Mechanics::adjustRecipientDamage has no cast mode and guesses it, so a mirrored hero spell on the spill and share paths is read as a creature cast: not grounded. Pass the real mode."
+		},
+		{
+			"name": "seam.preventedNotFinal",
+			"missing": "MagicHitRecord::prevented is taken at the seam; Giant Slayer, the metamagic output and the Soul Reaper execution multiply the damage afterwards, so it is not the final prevented amount. Settle before the Runic return and the refund read it."
 		}
 	]
 }

@@ -16,9 +16,10 @@
 
 // The MAGIC_SHOT and SPELL_GROUNDING bonus types of save format 1207: fixture
 // creatures carry them from their JSON abilities, the current format keeps
-// them and an older writer refuses them. Nothing reads either type yet, so a
-// bearer fights exactly as it would without it, with and without the
-// Resistance rules.
+// them and an older writer refuses them. No attack reads either type yet and
+// CSpell::adjustRawDamage reads neither without a resolved hit record, so a
+// bearer takes the same blows and the same raw adjustment with and without
+// the Resistance rules. ResistanceSpellSeamTest covers Grounding at the seam.
 
 class MagicShotGroundingBonusTest : public BattleTestFixture, public testing::WithParamInterface<bool>
 {

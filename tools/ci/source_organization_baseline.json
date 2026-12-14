@@ -7549,11 +7549,12 @@
           "symbol": "resistance::Penetration::bool capped() const#1"
         }
       ],
-      "rationale": "Complete callable inventory of the 81-line header: one inline callable, Penetration::capped at line 60; everything else is a declaration.",
-      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "previous_review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "rationale": "Complete callable inventory of the 81-line header, unchanged: Penetration::capped at line 60. Two comment lines reworded (callers now exist).",
+      "review": "IR-BETA23-MAGIC-M3-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "df023266c5236950fc81b62f39b8ebba8076f806380f6e7dc12f0d3ff4334c3b"
+      "sha256": "2339540af04644e23508e15ce79d1453afc05af3db52d8479247a17e37f95a06"
     },
     "lib/bonuses/Bonus.h": {
       "confirming_review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
@@ -10345,16 +10346,17 @@
     "lib/spells/CSpell.h": {
       "functions": [
         {
-          "end": 139,
-          "start": 139,
+          "end": 140,
+          "start": 140,
           "symbol": "CSpell::SpellDamageElement getDamageElement() const#1"
         }
       ],
-      "rationale": "Complete exact-file callable inventory: 1 body-bearing definitions/macros (previous 1; 1 exact body-span bytes retained from the independently reviewed HEAD preimage). Named current spans include nested lambdas and all inline/template bodies; removed/added identities are separately reconciled. Recovery contexts: line239: const std::vector<int> & independentPenetrationsPercent = {}) const;. These coverage spans are not size exceptions, parser/gate exclusions, native acceptance or future-content approval.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
+      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
+      "rationale": "Complete exact callable inventory: one body-bearing definition, getDamageElement, moved from line 139 to 140 by one forward declaration (resistance::MagicHitRecord); the adjustRawDamage declaration gains one trailing parameter on its last line (240).",
+      "review": "IR-BETA23-MAGIC-M3-20261214",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "57a4be4b7a503b4b0a15d409a2caf4a1c3f8dc31c54b8579884c45f0dd1c7b6b"
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "3854cfc612fc61a8a43dc78edf0562be0ef2e2cf3ab31f808e6a6d19a31ffd53"
     },
     "lib/spells/NewHorizonsElementalTerrain.h": {
       "functions": [],
@@ -25723,7 +25725,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2498,
+      "lines": 2504,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -25731,19 +25733,19 @@
         "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde"
       },
       "owner": "Engine engineer",
-      "previous_review": "IR-BETA23-SLICE4B-PROTECTION-MIGRATION-20261214",
+      "previous_review": "IR-BETA23-MAGIC-M0M2-20261214",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2408,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab"
       },
-      "rationale": "2492to2498: three sources and three headers of lib/battle/resistance (ResistanceRulesBlock, ResistanceMagic, ResistanceMagicBridge) appended to the existing lists.",
+      "rationale": "2498to2504: three sources and three headers appended to the existing lists (battle/resistance/ResistanceMagicPenetration, battle/resistance/ResistanceMagicSources, spells/MagicHitForCast).",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-BETA23-MAGIC-M0M2-20261214",
+      "review": "IR-BETA23-MAGIC-M3-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "be46f834c5acc032a4a9117406762c03a9e41e730d40e99b89b54ac9cdef0526",
+      "sha256": "0be62790c42a6a1fa8730aafc6978a2c4bfee005d9c6b6a8378dc0f5fb38c86a",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -29979,12 +29981,12 @@
     "lib/spells/CSpell.cpp": {
       "deferral": "Gameplay owner must extract a cohesive damage-component evaluation boundary before further substantive expansion of this file, preserving fixed/power separation, hero and indirect modes, saved context, modifiers and preview/AI/native agreement. Exact805-line no-growth exception only. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. Gameplay/AI owners: retain focused passive snapshot and damage adjustment owners; before further caller growth extract the affected coherent query/damage stage, preserving current-controller ownership, hypothetical isolation, damage taxonomy, attack order and historical absence. This exact mixed-capture correction grants no future growth. Gameplay engineer: before further affected expansion, extract the legacy recipient magical-reduction stage with explicit magical classification and penetration inputs; require native legacy/current rounding and floor parity tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Retain obligations transferred from the removed exact117-line adjustRawDamage record: no future growth allowance; preserve explicit magical classification, recipient bearer and penetration provenance, current/legacy query/source/reduction/floor/increase/cap ordering and rejection/lifecycle boundaries. Gameplay engineer must establish native legacy/current rounding and floor parity for the extracted shared-MDR stage and keep later decision logic in its cohesive domain owner. No generic context or textual Part-file split. The source extraction is fulfilled by this change; its native characterization remains pending. Before further substantive expansion, engine/gameplay owner must extract the next touched coherent formula-family, typed validation or presentation/registry group with a narrow interface and exact unchanged state/packet/RNG ordering. This approval permits only the exact deletion/signature/text migration; no future growth credit.",
       "kind": "legacy",
-      "lines": 657,
+      "lines": 651,
       "organization_acceptance": "Legacy/current MDR staged rounding/floors, independent penetration, invincible/Phantom/capped targets and fixed/power preview/AI/native parity. Prior superseded adjustRawDamage obligations remain as received; no save/native result is supplied.",
       "organization_interface": "Const spell/caster/recipient query inputs and raw damage with explicit independent/fractional/caster-bonus flags; return adjusted value with no action, resource, packet or RNG side effects.",
       "organization_invariants": [
         "Keep fixed spell bases outside School/Spellcraft/Empower/specialty power terms and preserve optional explicit zero versus absence in callers.",
-        "Preserve current order: specialty immunity, independent or legacy MDR, spell-specific incoming increase, invincibility, optional caster bonus, Phantom magical adjustment, final multiplier, outgoing/incoming elemental/magical factors and per-creature cap.",
+        "Preserve current order: specialty immunity, independent or legacy MDR, spell-specific incoming increase, invincibility, optional caster bonus, Phantom magical adjustment, final multiplier, outgoing/incoming elemental/magical factors and per-creature cap; with a resolved hit record the older reduction is skipped and Magic Resistance is applied once, after the incoming factors and before the per-creature cap.",
         "Magical taxonomy and penetration/recipient provenance remain explicit; alternative availability modes retain independent Problems and no mutation or hidden-state bypass."
       ],
       "organization_next_extraction": "Before further damage growth, extract the remaining recipient-adjustment orchestration (482-556) behind explicit spell/caster/recipient and captured reduction/penetration inputs, continuing to use the existing shared MDR owner rather than duplicating it.",
@@ -29997,19 +29999,19 @@
       "pre_legacy_freeze_review_scope": "Exact source organization only; conditional on exact frozen afterimage. The original two bounded review findings are resolved in this exact successor. No native/rendered acceptance or source adoption/publication authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_ORGANIZATION_ONLY_NATIVE_RENDERED_UNRUN",
       "pre_legacy_freeze_sha256": "d197ae7328fdc5087a55ca9007e5f1715ef209e342e4672f579f7a243897603e",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "658 to 657 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
+      "previous_review": "IR-SIEGE-MACHINES-B1-20261208",
+      "rationale": "657to651: the independent magical-reduction stage of adjustRawDamage moves to spells::applyIndependentSpellReduction in MagicalDamageReduction.cpp; adjustRawDamage takes a trailing resistance::MagicHitRecord pointer, skips the older stage when one is given and applies it before the per-creature cap. adjustRawDamage 75to68 lines.",
       "responsibleSourcePhase": "GP_FROZEN_C7C191B0_AND_REQUIRED_CD088EB5_PARTITION",
-      "review": "IR-SIEGE-MACHINES-B1-20261208",
+      "review": "IR-BETA23-MAGIC-M3-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1a26c29b56a712395b7ea0b7943ab0e5b5709de8054eec3154b39f46b01e391f",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "9d893a315e37f75849bd417c62574ef4f3da15327e4f3f3cc9c666b29c7f5ed6",
       "superseded_function_review": {
         "original_obligation": " This exact mixed-capture correction grants no future growth. Gameplay engineer: before further affected expansion, extract the legacy recipient magical-reduction stage with explicit magical classification and penetration inputs; require native legacy/current rounding and floor parity tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split.",
         "previous_review": "IR-SORCERY-LIVINGARMOR-EXACT-METADATA-20261027",
         "remaining_acceptance": "Native legacy/current rounding/floor parity remains required; removing the117-line numeric allowance does not establish that evidence.",
         "source_extraction": "Legacy recipient MDR stage is now extracted with explicit spell/bearer/classification/penetration inputs; original query, source, staged-floor and post-reduction increase/cap order remain protected.",
-        "unit": "lib/spells/CSpell.cpp::int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Unit * affectedCreature, int64_t rawDamage, int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints, int finalDamageMultiplierPercent, bool useIndependentMagicalDamageReduction, bool useFractionalMagicalDamageReduction, bool applyCasterBonuses, int perkMagicalDamageReductionBasisPoints, const std::vector<int> & independentPenetrationsPercent) const#1"
+        "unit": "lib/spells/CSpell.cpp::int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Unit * affectedCreature, int64_t rawDamage, int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints, int finalDamageMultiplierPercent, bool useIndependentMagicalDamageReduction, bool useFractionalMagicalDamageReduction, bool applyCasterBonuses, int perkMagicalDamageReductionBasisPoints, const std::vector<int> & independentPenetrationsPercent, resistance::MagicHitRecord * hit) const#1"
       }
     },
     "lib/spells/CSpellHandler.cpp": {

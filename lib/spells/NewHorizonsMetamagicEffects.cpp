@@ -125,7 +125,7 @@ int64_t outgoingMagnitude(int64_t ordinary, const CastProfile * cast, const batt
 }
 
 int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const CBattleInfoCallback & callback,
-	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage)
+	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage, bool resolvedByMagicResistance)
 {
 	if(!recipient)
 		return ordinary;
@@ -134,12 +134,17 @@ int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const CBattleInf
 	const int32_t factionBonus = newHorizonsFactionSpellDamage::bonusPercent(callback, cast ? cast->hero : nullptr, recipient)
 		+ (cast ? cast->factionSpellDamageBonus : 0);
 	const int32_t offensiveBonus = targetFreeEffectivenessBonusPercent(cast) + factionBonus;
+	// A hit that Magic Resistance resolved already holds the Order's protection as one of its sources.
+	const auto mitigated = [&](int64_t damage)
+	{
+		return resolvedByMagicResistance ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, recipient, damage);
+	};
 	if(offensiveBonus == 0)
-		return newHorizonsCommand::mitigateIncomingDamage(callback, recipient, ordinary);
+		return mitigated(ordinary);
 	const int capPercent = offensiveBonus > 0 ? recipient->valOfBonuses(BonusType::DAMAGE_RECEIVED_CAP) : 0;
 	const int64_t cap = capPercent > 0 ? static_cast<int64_t>(recipient->getMaxHealth()) * capPercent / 100 : 0;
 	const auto adjusted = spellDamageOutput(ordinary, cast ? cast->perks : Profile{}, cap, factionBonus);
-	return newHorizonsCommand::mitigateIncomingDamage(callback, recipient, adjusted);
+	return mitigated(adjusted);
 }
 
 void adjustAppliedBonuses(const CastProfile * cast, const CBattleInfoCallback & callback,

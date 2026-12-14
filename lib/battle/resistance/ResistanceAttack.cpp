@@ -46,11 +46,12 @@ bool resistancePenetrationIgnored(const DamageAttackInfo & attack)
 
 bool rulesActive(const JsonNode & magicRules)
 {
-	if(!newHorizonsMagic::rulesActive(magicRules)
+	// The block first: a game without it, which is every shipped game, answers after one lookup.
+	const auto & block = magicRules["resistance"];
+	if(!block.isStruct() || !newHorizonsMagic::rulesActive(magicRules)
 		|| magicRules["rulesetVersion"].Integer() != newHorizonsMagic::CURRENT_RULESET_VERSION)
 		return false;
-	const auto & block = magicRules["resistance"];
-	return block.isStruct() && block["rulesetVersion"].isNumber() && block["rulesetVersion"].Integer() == RULES_VERSION;
+	return block["rulesetVersion"].isNumber() && block["rulesetVersion"].Integer() == RULES_VERSION;
 }
 
 int summonHealthFactor(const JsonNode & magicRules)

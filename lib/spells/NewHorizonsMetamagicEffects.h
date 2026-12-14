@@ -36,7 +36,8 @@ DLL_LINKAGE int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captu
 DLL_LINKAGE int64_t factionSpellDamagePreview(int64_t ordinary,
 	const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules);
 DLL_LINKAGE int64_t spellDamage(int64_t ordinary, const CastProfile * cast,
-	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage = true);
+	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage = true,
+	bool resolvedByMagicResistance = false);
 /// Only this cast's new/updated spell bonuses are transformed. Removed bonuses,
 /// categorical abilities and non-round lifetime markers remain ordinary.
 DLL_LINKAGE void adjustAppliedBonuses(const CastProfile * cast, const CBattleInfoCallback & battle,

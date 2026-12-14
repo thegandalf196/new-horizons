@@ -24,6 +24,7 @@ class CBattleInfoCallback;
 class AdventureSpellCastParameters;
 class SpellCastEnvironment;
 class JsonSerializeFormat;
+namespace resistance { struct MagicHitRecord; }
 
 namespace test
 {
@@ -236,7 +237,7 @@ public://internal, for use only by Mechanics classes
 		int finalDamageMultiplierPercent = 100, bool useIndependentMagicalDamageReduction = false,
 		bool useFractionalMagicalDamageReduction = false, bool applyCasterBonuses = true,
 		int perkMagicalDamageReductionBasisPoints = 0,
-		const std::vector<int> & independentPenetrationsPercent = {}) const;
+		const std::vector<int> & independentPenetrationsPercent = {}, resistance::MagicHitRecord * hit = nullptr) const;
 	/// Exact current source presence, independent of integer damage rounding.
 	/// Uses the same matching-school/ANY, Hold the Line and perk sources as damage.
 	bool hasApplicableMagicalDamageReduction(const battle::Unit * affectedCreature,

@@ -171,10 +171,11 @@ TEST_F(ResistanceRealCastTest, AParadoxShieldMarksThePhysicalBonusAddsNoPointsTo
 	// The physical bonus: the spell's own 80%, no +10, and the marker.
 	EXPECT_EQ(physical->val, 8000);
 	EXPECT_EQ(physical->stacking, resistance::PARADOX_SHIELD_STACKING);
-	// Spell damage still runs on the older rules, so that bonus keeps the perk's points.
+	// The spell-damage bonus keeps the older number with the perk's points; a
+	// hero's spell reads it as one Magic Resistance source, at most the cap.
 	EXPECT_EQ(magical->val, 9000);
 	EXPECT_NE(magical->stacking, resistance::PARADOX_SHIELD_STACKING);
-	EXPECT_NEAR(static_cast<double>(holyWrathDamage(enemy)), static_cast<double>(magicalBefore) / 10, 1.0);
+	EXPECT_EQ(holyWrathDamage(enemy), resistance::applyToDamage(magicalBefore, 5000));
 	EXPECT_TRUE(resistance::ignoresPenetration(*enemy));
 	EXPECT_FALSE(resistance::ignoresPenetration(*friendly));
 	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 5000);

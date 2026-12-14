@@ -1,0 +1,187 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
+
+#include "BattleTestFixture.h"
+
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
+#include "../../../lib/battle/resistance/ResistanceMagicSources.h"
+#include "../../../lib/battle/resistance/ResistanceMath.h"
+#include "../../../lib/bonuses/Bonus.h"
+#include "../../../lib/bonuses/BonusCustomTypes.h"
+#include "../../../lib/mapping/CMap.h"
+#include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/CSpellHandler.h"
+#include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../lib/spells/MagicHitForCast.h"
+
+// The spell seam under the Resistance rules: a hero's spell damage meets the
+// target's Magic Resistance once, through resistance::magicHitFor(), and the
+// number the forecast, the AI and the applied effect all read
+// (Mechanics::adjustEffectValue) is the unprotected number less that share.
+// Without the rules magicHitFor() answers nothing and the older fold runs.
+
+class ResistanceSpellSeamTest : public BattleTestFixture, public testing::WithParamInterface<bool>
+{
+protected:
+	CStack * plain = nullptr;
+	CStack * protectedStack = nullptr;
+	const CStack * grounded = nullptr;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		BattleTestFixture::mapLoaded(loaded);
+		if(!GetParam())
+			return;
+		JsonNode rules = LIBRARY->engineSettings()->getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+		resistanceRulesForTests::optIn(rules);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+
+	void SetUp() override
+	{
+		BattleTestFixture::SetUp();
+		startGame();
+		startBattle();
+		plain = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
+		protectedStack = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 2 * GameConstants::BFIELD_WIDTH), 100);
+		grounded = addStack(BattleSide::DEFENDER, creatureByName("vcmi-test:testSpellGrounded"), BattleHex(rightHex + 4 * GameConstants::BFIELD_WIDTH), 100);
+		ASSERT_NE(plain, nullptr);
+		ASSERT_NE(protectedStack, nullptr);
+		ASSERT_NE(grounded, nullptr);
+	}
+
+	static std::shared_ptr<Bonus> seamBonus(BonusType type, int32_t value, BonusSubtypeID subtype = BonusSubtypeID())
+	{
+		return std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, type, BonusSource::OTHER, value, BonusSourceID(), subtype);
+	}
+
+	int64_t dealt(SpellID spell, const CStack * target) const
+	{
+		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+		return spell.toSpell()->battleMechanics(&cast)->adjustEffectValue(target);
+	}
+
+	std::optional<resistance::MagicHitRecord> hit(SpellID spell, const CStack * target) const
+	{
+		return resistance::magicHitFor(*battle(), *spell.toSpell(), attackerSideHero, spells::Mode::HERO, *target);
+	}
+};
+
+TEST_P(ResistanceSpellSeamTest, TheHelperAnswersOnlyUnderTheRules)
+{
+	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, plain).has_value(), GetParam());
+}
+
+TEST_P(ResistanceSpellSeamTest, MagicResistanceIsTheOneReductionOfASpell)
+{
+	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
+	for(const auto spell : {SpellID(SpellID::MAGIC_ARROW), SpellID(SpellID::LIGHTNING_BOLT), SpellID(SpellID::IMPLOSION)})
+	{
+		const auto open = dealt(spell, plain);
+		ASSERT_GT(open, 0) << spell.toSpell()->identifier;
+		if(GetParam())
+		{
+			const auto record = hit(spell, protectedStack);
+			ASSERT_TRUE(record.has_value());
+			EXPECT_EQ(record->usedBasisPoints, 3000);
+			EXPECT_EQ(dealt(spell, protectedStack), resistance::applyToDamage(open, 3000)) << spell.toSpell()->identifier;
+		}
+		else
+			EXPECT_EQ(dealt(spell, protectedStack), open) << spell.toSpell()->identifier;
+	}
+}
+
+TEST_P(ResistanceSpellSeamTest, AnOlderAllSchoolProtectionCountsOnceAndIsCapped)
+{
+	const auto open = dealt(SpellID::MAGIC_ARROW, plain);
+	protectedStack->addNewBonus(seamBonus(BonusType::SPELL_DAMAGE_REDUCTION, 80, BonusSubtypeID(SpellSchool::ANY)));
+	if(!GetParam())
+	{
+		EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), open * 20 / 100);
+		return;
+	}
+	// 80 is one source of 50 at most; the older fold is not run beside it.
+	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, protectedStack)->usedBasisPoints, 5000);
+	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), resistance::applyToDamage(open, 5000));
+}
+
+TEST_P(ResistanceSpellSeamTest, TheOrbTakesMagicResistanceAway)
+{
+	if(!GetParam())
+		GTEST_SKIP() << "the bypass belongs to the Resistance rules";
+	const auto open = dealt(SpellID::MAGIC_ARROW, plain);
+	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC)));
+	ASSERT_LT(dealt(SpellID::MAGIC_ARROW, protectedStack), open);
+	protectedStack->addNewBonus(seamBonus(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, 0, BonusCustomSubtype::immunityBattleWide));
+	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, protectedStack)->usedBasisPoints, 0);
+	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), open);
+}
+
+TEST_P(ResistanceSpellSeamTest, GroundingStopsHeroSpellsUpToItsLevel)
+{
+	// The fixture creature grounds levels 1 and 2.
+	for(const auto & spell : LIBRARY->spellh->objects)
+	{
+		if(!spell || !spell->isCombat() || !spell->isDamage() || !spell->isMagical() || spell->isSpecial() || spell->isCreatureAbility())
+			continue;
+		const int level = battle()->battleGetSpellLevel(spell->getId());
+		const auto open = dealt(spell->getId(), plain);
+		if(open <= 0 || level <= 0)
+			continue;
+		const auto record = hit(spell->getId(), grounded);
+		if(GetParam())
+		{
+			ASSERT_TRUE(record.has_value());
+			EXPECT_EQ(record->grounded, level <= 2) << spell->identifier;
+			if(level <= 2)
+				EXPECT_EQ(dealt(spell->getId(), grounded), 0) << spell->identifier;
+		}
+		else
+			EXPECT_FALSE(record.has_value());
+	}
+	if(GetParam())
+	{
+		// A creature's cast of the same spell is nobody's hero spell.
+		const auto creatureCast = resistance::magicHitFor(*battle(), *SpellID(SpellID::MAGIC_ARROW).toSpell(), plain, spells::Mode::CREATURE_ACTIVE, *grounded);
+		ASSERT_TRUE(creatureCast.has_value());
+		EXPECT_FALSE(creatureCast->grounded);
+	}
+}
+
+TEST_P(ResistanceSpellSeamTest, TheSourcesTableNamesEveryRowOnce)
+{
+	std::set<std::string_view> names;
+	for(size_t index = 0; index < static_cast<size_t>(resistance::MagicSource::COUNT); ++index)
+	{
+		const auto & entry = resistance::row(static_cast<resistance::MagicSource>(index));
+		EXPECT_EQ(static_cast<size_t>(entry.id), index);
+		EXPECT_TRUE(names.insert(entry.name).second) << entry.name;
+	}
+	EXPECT_EQ(resistance::magicSituationalBasisPoints(*battle(), *plain), 0);
+}
+
+TEST_P(ResistanceSpellSeamTest, PrintsTheCostOfTheHelperPerHit)
+{
+	if(!std::getenv("NH_SPELL_SEAM_COST"))
+		GTEST_SKIP() << "set NH_SPELL_SEAM_COST to time the helper and the whole adjustment";
+	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
+	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto mechanics = spell->battleMechanics(&cast);
+	constexpr int rounds = 200000;
+	int64_t sink = 0;
+	const auto timed = [&sink](auto && call)
+	{
+		const auto start = std::chrono::steady_clock::now();
+		for(int round = 0; round < rounds; ++round)
+			sink += call();
+		return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - start).count() / rounds;
+	};
+	const double helper = timed([&] { return hit(SpellID::MAGIC_ARROW, protectedStack) ? 1 : 0; });
+	const double whole = timed([&] { return mechanics->adjustEffectValue(protectedStack); });
+	std::cout << "NH_SPELL_SEAM_COST rules=" << GetParam() << " helper_ns=" << helper << " adjustEffectValue_ns=" << whole << " sink=" << sink << std::endl;
+}
+
+INSTANTIATE_TEST_SUITE_P(WithAndWithoutTheResistanceRules, ResistanceSpellSeamTest, testing::Bool());

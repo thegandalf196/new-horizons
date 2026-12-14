@@ -101,6 +101,12 @@ DLL_LINKAGE int64_t applyTargetMdrPenetration(const battle::Unit & target, int64
 /// Arcane Capacitor: lowers the reduction the target actually received by its shred, in
 /// percentage points of the raw damage, down to no reduction. Never adds vulnerability.
 DLL_LINKAGE int64_t applyMagicalProtectionShred(const battle::Unit & target, int64_t raw, int64_t mitigated);
+/// The reduction stage of a spell under the multiplicative rules, as
+/// the spell's damage adjustment ran it: sources, penetrations of the cast and of
+/// the target, the fold and the shred. Not run for a hit that Magic Resistance resolves.
+DLL_LINKAGE int64_t applyIndependentSpellReduction(const CSpell & spell, const battle::Unit * target, int64_t raw,
+	int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints,
+	bool fractional, const std::vector<int> & independentPenetrationsPercent);
 DLL_LINKAGE int64_t applyLegacyMagicalDamageReduction(const CSpell & spell, const battle::Unit * target,
 	const IBonusBearer * bearer, int64_t raw, int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints);
 

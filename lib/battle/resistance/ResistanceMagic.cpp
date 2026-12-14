@@ -97,16 +97,34 @@ std::optional<Breakdown> forMagicHit(const JsonNode & magicRules, const MagicHit
 	return breakdown;
 }
 
+std::optional<MagicHitRecord> resolveMagicHit(const JsonNode & magicRules, const MagicHit & hit)
+{
+	const auto used = usedForMagicHit(magicRules, hit);
+	if(!used)
+		return std::nullopt;
+	MagicHitRecord record;
+	record.hit = hit;
+	record.usedBasisPoints = *used;
+	record.grounded = groundsMagicHit(hit);
+	return record;
+}
+
+int64_t applyResolvedMagicHit(MagicHitRecord & record, int64_t damage)
+{
+	if(record.usedBasisPoints < 0)
+		return damage;
+	const int64_t remaining = record.grounded ? 0 : applyToDamage(damage, record.usedBasisPoints);
+	record.prevented += std::max<int64_t>(0, damage - remaining);
+	return remaining;
+}
+
 int64_t applyMagicHit(const JsonNode & magicRules, MagicHitRecord & record, int64_t damage)
 {
-	const auto used = usedForMagicHit(magicRules, record.hit);
-	if(!used)
+	auto resolved = resolveMagicHit(magicRules, record.hit);
+	if(!resolved)
 		return damage;
-	record.usedBasisPoints = *used;
-	record.grounded = groundsMagicHit(record.hit);
-	const int64_t remaining = record.grounded ? 0 : applyToDamage(damage, *used);
-	record.prevented = std::max<int64_t>(0, damage - remaining);
-	return remaining;
+	record = *resolved;
+	return applyResolvedMagicHit(record, damage);
 }
 }
 

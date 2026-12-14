@@ -1208,6 +1208,7 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsLifeDrainProjection.cpp
 	spells/BattleSpellProjectionTargets.cpp
 	spells/OrientedSpellPattern.cpp
+	spells/MagicHitForCast.cpp
 	spells/MagicalDamageReduction.cpp
 	spells/NewHorizonsSorceryRevision.cpp
 	spells/NewHorizonsMetamagicResolution.cpp
@@ -1309,6 +1310,8 @@ set(lib_MAIN_SRCS
 	battle/resistance/ResistanceRulesBlock.cpp
 	battle/resistance/ResistanceMagic.cpp
 	battle/resistance/ResistanceMagicBridge.cpp
+	battle/resistance/ResistanceMagicPenetration.cpp
+	battle/resistance/ResistanceMagicSources.cpp
 	battle/resistance/ResistanceSources.cpp
 	battle/resistance/ResistanceBonusBridge.cpp
 	battle/resistance/ResistanceAttackPreparation.cpp
@@ -1641,6 +1644,8 @@ set(lib_MAIN_HEADERS
 	battle/resistance/ResistanceRulesBlock.h
 	battle/resistance/ResistanceMagic.h
 	battle/resistance/ResistanceMagicBridge.h
+	battle/resistance/ResistanceMagicPenetration.h
+	battle/resistance/ResistanceMagicSources.h
 	battle/resistance/ResistanceAttackFacts.h
 	battle/resistance/ResistanceAttackPreparation.h
 	battle/resistance/ResistanceBonusBridge.h
@@ -2307,6 +2312,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsVengefulVines.h
 	spells/NewHorizonsLifeDrainProjection.h
 	spells/OrientedSpellPattern.h
+	spells/MagicHitForCast.h
 	spells/MagicalDamageReduction.h
 	spells/IncomingMagicalDamage.h
 	spells/NewHorizonsSorceryRevision.h

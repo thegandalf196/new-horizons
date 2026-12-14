@@ -13,8 +13,8 @@ struct Bonus;
 /// reader of the RESISTANCE and RESISTANCE_PENETRATION bonus types: combat,
 /// previews, AI and the interface ask here, so they cannot disagree.
 ///
-/// Nothing grants either bonus yet and no damage path calls this; the cutover
-/// to the Resistance rules does both.
+/// Under the Resistance rules attacks reach this through ResistanceAttack and
+/// spells through ResistanceMagic; a game without the rules asks nothing here.
 namespace resistance
 {
 /// Subtype that a RESISTANCE or RESISTANCE_PENETRATION bonus of this kind carries
