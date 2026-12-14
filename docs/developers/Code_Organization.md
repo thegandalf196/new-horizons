@@ -144,6 +144,17 @@ design quality: edits require a reviewed reduction, or a bounded technical
 exception with deferred extraction. Removed/reduced units ratchet the baseline
 down; new or moved oversized units cannot inherit an old allowance.
 
+The `check` command fails when a unit or manual function inventory has awaited
+source review for more than 60 UTC calendar days. Use `--max-pending-days N` to
+set a nonnegative limit. A review exactly at the limit still passes. Pending
+runtime or native testing does not count as outstanding source review.
+
+Use a full Git checkout for this check. The clock starts on the first commit
+that marks the same key pending in its baseline section, using the committer
+date along first-parent history. Changing the review identifier or switching
+between pending statuses preserves the clock. A new working-tree entry starts
+today. Completing the review ends that period.
+
 Physical file counts cover the selected tracked sources. Function inventories
 use Python AST, pinned language parsers, a CMake lexer, or exact-content reviewed
 manual spans. Parser recovery and unsupported dialects are explicit coverage

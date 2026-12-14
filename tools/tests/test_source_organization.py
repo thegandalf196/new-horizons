@@ -14,6 +14,13 @@ from source_organization import apply_manual, check, main, proposal, units
 from source_organization_inventory import classification, cpp_measurement_source, inventory, language, measure, span
 
 
+# Include the history cases in the existing focused CI discovery pattern.
+if __package__:
+    from .source_organization_review_cases import PendingReviewTest
+else:
+    from source_organization_review_cases import PendingReviewTest
+
+
 def report(path, data):
     return {'schema': 1, 'files': [measure(path, data)]}
 

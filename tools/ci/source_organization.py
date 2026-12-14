@@ -13,10 +13,12 @@ import sys
 from pathlib import Path
 
 from source_organization_inventory import git, inventory, span
+from source_organization_reviews import pending_review_errors
 
 
 REVIEW = {'file': 500, 'function': 80}
 CEILING = {'file': 1000, 'function': 150}
+DEFAULT_PENDING_DAYS = 60
 
 
 def units(report: dict) -> dict:
@@ -184,8 +186,14 @@ def main(argv=None) -> int:
                         help='Diagnostic inventory/proposal including unpublished nonignored source files')
     parser.add_argument('--base-ref', help='Required comparison tree for check; never inferred')
     parser.add_argument('--baseline', type=Path, default=Path('tools/ci/source_organization_baseline.json'))
+    parser.add_argument('--max-pending-days', type=int, metavar='N',
+                        help=f'Maximum UTC calendar days awaiting source review in check (default {DEFAULT_PENDING_DAYS})')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args(argv)
+    if args.max_pending_days is None:
+        args.max_pending_days = DEFAULT_PENDING_DAYS
+    elif args.command != 'check' or args.max_pending_days < 0:
+        parser.error('--max-pending-days requires check and a nonnegative day count')
     try:
         root = args.root.resolve()
         if args.include_untracked and (args.command == 'check' or args.revision):
@@ -220,6 +228,7 @@ def main(argv=None) -> int:
                                    lambda path: git(root, 'show', args.base_ref + ':' + path),
                                    historical_baseline=True,
                                    current_manual=baseline.get('manual_functions', {}))
+            errors += pending_review_errors(root, relative, baseline, args.max_pending_days)
             result = check(current, previous, baseline, old_baseline)
             result['errors'] = sorted(set(result['errors'] + errors))
             result['coverage_pending'] = [file['path'] for file in current['files']
