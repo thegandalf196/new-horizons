@@ -772,11 +772,6 @@
 				"type" : "MORALE",
 				"val" : 1,
 				"valueType" : "BASE_NUMBER"
-			},
-			"mindImmunity" : {
-				"type" : "MIND_IMMUNITY",
-				"val" : 0,
-				"valueType" : "BASE_NUMBER"
 			}
 		},
 		"index" : 49,
