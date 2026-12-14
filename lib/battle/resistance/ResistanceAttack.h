@@ -22,6 +22,15 @@ constexpr int RULES_VERSION = 1;
 /// Resistance rules.
 DLL_LINKAGE bool rulesActive(const JsonNode & magicRules);
 
+/// Stacking key of the Health each Living Armor gains under the Resistance rules.
+inline constexpr std::string_view SUMMON_HEALTH_STACKING = "new-horizons:resistance.summonHealth";
+
+/// Living Armor and Phantoms lose half of what their older protection kept out
+/// (75% becomes 50), so under the Resistance rules they are twice as durable:
+/// each Living Armor has double Health (same number, same damage) and a Phantom
+/// has double Integrity. 2 under the rules, 1 in any other battle.
+DLL_LINKAGE int summonHealthFactor(const JsonNode & magicRules);
+
 /// Refuses a malformed `resistance` block and one in an older magic ruleset.
 /// Rules without the block are valid, whatever their ruleset.
 DLL_LINKAGE void validateRules(const JsonNode & magicRules);

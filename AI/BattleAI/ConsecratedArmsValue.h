@@ -30,6 +30,9 @@ struct Exposure
 	bool moraleEligible = true;
 	/// Chosen Prayers only: [0,1] chance hostile non-damaging magic targets this side.
 	double enemySpellThreat = 0;
+	/// The most a retaliation can be weakened in this battle, basis points: 5000
+	/// under the Resistance rules, where Dauntless Assault shares that ceiling.
+	int retaliationCeilingBP = 10000;
 };
 using Prayers = std::array<std::optional<consecratedArms::ActivePrayer>, 6>;
 /// Exactly six uniform singletons or fifteen uniform unordered pairs. Never

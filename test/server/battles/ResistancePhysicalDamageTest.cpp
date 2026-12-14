@@ -29,6 +29,9 @@
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
 #include "../../../lib/json/JsonNode.h"
+#include "../../../lib/networkPacks/ArtifactLocation.h"
+#include "../../../lib/entities/artifact/CArtifact.h"
+#include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
 // Ordinary physical damage under the Resistance rules, which a battle uses when
@@ -389,15 +392,39 @@ TEST_F(ResistancePhysicalDamageTest, ResistanceOfAHeroAndOfAnArtifactReachesDama
 		resistance::subtypeFor(resistance::Kind::MELEE)));
 	ASSERT_TRUE(to->mayHaveBonusType(BonusType::RESISTANCE));
 	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 1500));
-	giveArtifact(defenderSideHero, ArtifactID(ArtifactID::SPELLBOOK), ArtifactPosition::SPELLBOOK);
-	auto * worn = defenderSideHero->getArt(ArtifactPosition::SPELLBOOK);
-	ASSERT_NE(worn, nullptr);
-	const_cast<CArtifactInstance *>(worn)->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE,
-		BonusSource::ARTIFACT, 1000, BonusSourceID(worn->getTypeId()), resistance::subtypeFor(resistance::Kind::MELEE)));
-	// A stack that joins after the artifact was put on, as in any battle that starts with it worn.
-	to = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + GameConstants::BFIELD_WIDTH), 100);
-	ASSERT_NE(to, nullptr);
+	// An artifact whose type grants Resistance, put on the ordinary way while the stack is on the field.
+	const ArtifactID spyglass(ArtifactID::decode("core:spyglass"));
+	auto * type = const_cast<CArtifact *>(spyglass.toArtifact());
+	ASSERT_NE(type, nullptr);
+	const auto granted = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE, BonusSource::ARTIFACT,
+		1000, BonusSourceID(spyglass), resistance::subtypeFor(resistance::Kind::MELEE));
+	type->addNewBonus(granted);
+	const std::shared_ptr<void> restoreType(nullptr, [&](void *) { type->removeBonus(granted); });
+	ASSERT_EQ(defenderSideHero->getArt(ArtifactPosition::MISC1), nullptr);
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 1500));
+	giveArtifact(defenderSideHero, spyglass, ArtifactPosition::MISC1);
+	ASSERT_NE(defenderSideHero->getArt(ArtifactPosition::MISC1), nullptr);
+	auto * present = to;
 	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 2500));
+	// A stack that joins afterwards has it as well.
+	auto * joined = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + GameConstants::BFIELD_WIDTH), 100);
+	ASSERT_NE(joined, nullptr);
+	to = joined;
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 2500));
+	// Taken off, both lose it; put on again, both have it.
+	gameHandler->removeArtifact(ArtifactLocation(defenderSideHero->id, ArtifactPosition::MISC1));
+	ASSERT_EQ(defenderSideHero->getArt(ArtifactPosition::MISC1), nullptr);
+	for(auto * stack : {present, joined})
+	{
+		to = stack;
+		EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 1500));
+	}
+	giveArtifact(defenderSideHero, spyglass, ArtifactPosition::MISC1);
+	for(auto * stack : {present, joined})
+	{
+		to = stack;
+		EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 2500));
+	}
 	// The attacker's hero pierces through the same gate.
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE_PENETRATION,
 		BonusSource::HERO_SPECIAL, 1000, BonusSourceID(), resistance::subtypeFor(resistance::Kind::MELEE)));
@@ -409,8 +436,14 @@ TEST_F(ResistancePhysicalDamageTest, OlderProtectionBonusesAreBridgedIntoTheCapA
 	stacks("core:angel");
 	const auto base = estimate().damage.min;
 	// Shield of Chaos at Spell Power 50: "largest only" 57.5% today, 42.5 under the rules.
+	// The formula belongs to the spell: the same bonus from any other source would be read as 50.
+	SpellID chaosSpell = SpellID::NONE;
+	for(const auto & spell : LIBRARY->spellh->objects)
+		if(spell && spell->getJsonKey() == "new-horizons:shieldOfChaos")
+			chaosSpell = spell->getId();
+	ASSERT_NE(chaosSpell, SpellID(SpellID::NONE));
 	const auto chaos = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSource::SPELL_EFFECT, 5750, BonusSourceID(SpellID(SpellID::SHIELD)));
+		BonusSource::SPELL_EFFECT, 5750, BonusSourceID(chaosSpell));
 	chaos->valType = BonusValueType::INDEPENDENT_MAX;
 	to->addNewBonus(chaos);
 	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 4250));

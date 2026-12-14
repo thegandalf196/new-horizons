@@ -70,6 +70,9 @@ struct DLL_LINKAGE DamageEstimation
 	int archeryCrossfireDamagePercent = 0;
 	bool archeryDeadeye = false;
 	bool archeryHighArc = false;
+	/// The Melee or Ranged Resistance this estimate met, in basis points after the cap
+	/// and penetration; -1 when the Resistance rules did not resolve it. Transient.
+	int32_t resistanceUsedBasisPoints = -1;
 	/// Actual Guardian Spirit absorption during a resolved creature hit; transient feedback only.
 	int64_t guardianSpiritAbsorbedDamage = 0;
 	/// Incoming portion left after Guardian Spirit absorption, before Health caps it.

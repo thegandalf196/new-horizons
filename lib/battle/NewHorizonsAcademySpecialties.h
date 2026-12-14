@@ -27,5 +27,8 @@ DLL_LINKAGE int hardenedPermille(const battle::Unit & unit);
 /// Fafner's extra damage when a Naga stack strikes a target it has bound, in percent (0 otherwise).
 DLL_LINKAGE int serpentsEmbraceBoundPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 /// Hardened and Serpent's Embrace on one creature attack (1 when neither applies).
-DLL_LINKAGE double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
+/// Under the Resistance rules Hardened is a Resistance source of the defender
+/// and is left out here (`hardenedMultiplies` false).
+DLL_LINKAGE double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAttackInfo & attack,
+	bool hardenedMultiplies = true);
 }

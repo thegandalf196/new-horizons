@@ -15,14 +15,31 @@ namespace resistance
 /// its final value (ResistanceSources.cpp).
 struct AttackFacts
 {
-	/// Set by the preparation step. Under the Resistance rules a physical
-	/// payload without it was assembled outside the ordinary preparation.
+	/// Set by the preparation step in every battle: the captured rules were
+	/// asked once, and `prepared` is their answer. A payload without it was
+	/// assembled by hand and the calculator asks the rules itself.
+	bool rulesChecked = false;
+	/// The battle's captured rules use Resistance and the preparation step ran.
+	/// Under the Resistance rules a physical payload without it was assembled
+	/// outside the ordinary preparation.
 	bool prepared = false;
 	/// The one reading of "the defender is Defending" that every source tied to
 	/// the Defend stance asks (see resistance::countsAsDefending).
 	bool defenderDefending = false;
 	/// Shield Master lifts the ceiling of Hold the Line!.
 	bool shieldMaster = false;
+	/// The defending hero's specialty is Armorer: the ceiling of the Skill is 20.
+	bool armorerSpecialist = false;
+	/// Level of the defending hero, for the specialties that grow with it.
+	int16_t defenderHeroLevel = 0;
+	/// Battlecraft's Defend value by rank with Entrench, percent, without the
+	/// doubling of Battlefield Mastery.
+	int16_t battlecraftDefendPercent = 0;
+	/// Defense that Battlefield Mastery adds to a doubled Defend in place of
+	/// the doubling.
+	int16_t masteryDefense = 0;
+	/// Hardened on the defender, in thousandths as the marker carries it.
+	int16_t hardenedPermille = 0;
 
 	// Orders on the defender, percent.
 	int16_t holdTheLinePercent = 0;
@@ -42,6 +59,11 @@ struct AttackFacts
 	int16_t bedrockPercent = 0;
 	/// Korbac's Evasive Flight weakens a retaliation; not a Resistance.
 	int16_t evasiveFlightPercent = 0;
+	/// Startle weakens the retaliation of the prey; not a Resistance.
+	bool startled = false;
+	/// Dauntless Assault weakens the retaliation against the praying stack, in
+	/// basis points as the prayer carries it; not a Resistance.
+	int16_t dauntlessBasisPoints = 0;
 
 	// Bulwark of the Mire, final values in basis points; all zero unless the
 	// older Bulwark reduction applies to this attack.

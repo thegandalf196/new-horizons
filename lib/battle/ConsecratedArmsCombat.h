@@ -11,6 +11,12 @@ struct JudgmentPotency
 	bool righteousSentence = false;
 };
 DLL_LINKAGE int fearlessAdvanceChance(const battle::Unit & attacker);
+/// Dauntless Assault: how much weaker a melee retaliation against the praying
+/// stack is, in basis points; 0 for any other attack.
+DLL_LINKAGE int retaliationReductionBasisPoints(const BattleAttackInfo & attack);
+/// Applies that reduction after the calculator. Does nothing to an estimate that
+/// met a Resistance (resistanceUsedBasisPoints), where Dauntless Assault is one
+/// of the sources of the single weakened-retaliation modifier.
 DLL_LINKAGE void adjustRetaliationDamage(const BattleAttackInfo & attack, DamageEstimation & damage);
 DLL_LINKAGE int64_t judgmentDamage(int64_t actualBodyDamage, int judgmentBP, bool righteousSentence, bool targetAlreadyActed);
 DLL_LINKAGE JudgmentPotency judgmentPotency(const battle::Unit & source);

@@ -1,5 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../../lib/battle/ConsecratedArmsOrder.h"
+#include "../../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../../lib/networkPacks/SetStackEffect.h"
 #include "RampartCombatSpecialtyFixture.h"
 #include "../../SpellPointTestUtils.h"
 #include "../../SylvanTacticsHistoricalRules.h"
@@ -812,4 +815,57 @@ TEST_F(SylvanAmbushTest, DamageIsDynamicOnlyWhileAnAmbushRiderCanApply)
 	EXPECT_FALSE(ambush::dynamicDamage(*battle(), target, hider));
 	target->sylvanAmbush.huntingPackRound = -1;
 	EXPECT_FALSE(ambush::dynamicDamage(*battle(), hider, target));
+}
+
+/// The same Ambush in a battle whose captured rules use Resistance.
+class SylvanAmbushResistanceRulesTest : public SylvanAmbushTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		SylvanAmbushTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		rules["resistance"]["rulesetVersion"].Integer() = resistance::RULES_VERSION;
+		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+
+TEST_F(SylvanAmbushResistanceRulesTest, StartleIsTheOneWeakeningOfARetaliationAndDoesNotStackWithAnother)
+{
+	ASSERT_NO_FATAL_FAILURE(sylvan(3, {"elvenPrecision", "startle", "apexPredator"}));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * hider = ours("core:dwarf", BattleHex(6, 5), 20, 300);
+	auto * pack = ours("core:dwarf", BattleHex(6, 6), 20, 200);
+	auto * prey = theirs("core:dwarf", BattleHex(7, 5), 30, 900);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_TRUE(resistance::rulesActive(battle()->getBattle()->getMagicRules()));
+	ASSERT_TRUE(wait(hider));
+	walked(prey, BattleHex(12, 5));
+	ASSERT_NO_FATAL_FAILURE(delayedActivation(hider));
+	const auto full = damage(prey, pack, false, true);
+	const auto startled = damage(prey, hider, false, true);
+	EXPECT_GE(startled, full / 2 - 1);
+	EXPECT_LE(startled, full / 2 + 1);
+	// A retaliation that names the Magic kind meets no Resistance: Startle is the multiplier it was.
+	const auto magicAnswer = [this](const CStack * actor, const CStack * target)
+	{
+		BattleAttackInfo info(actor, target, 0, false);
+		info.retaliation = true;
+		info.damageKind = battle::DamageKind::MAGIC;
+		return battle()->calculateDmgRange(info).damage.min;
+	};
+	EXPECT_GE(magicAnswer(prey, hider), magicAnswer(prey, pack) / 2 - 1);
+	EXPECT_LE(magicAnswer(prey, hider), magicAnswer(prey, pack) / 2 + 1);
+	// Dauntless Assault on the hider as well (Faith 400, its ceiling): the stronger of
+	// the two applies once. Under the older rules the pair multiplied to a fifth.
+	auto prayer = consecratedArms::orderEffects(*battle(), BattleSide::ATTACKER, {hider->unitId()},
+		{consecratedArms::Prayer::DAUNTLESS_ASSAULT}, consecratedArms::Policy{1}, 400);
+	gameHandler->sendAndApply(prayer);
+	EXPECT_EQ(damage(prey, hider, false, true), startled);
+	// Resistance at the cap beside it: a quarter of the full retaliation, never less.
+	hider->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE, BonusSource::OTHER,
+		9000, BonusSourceID(), resistance::subtypeFor(resistance::Kind::MELEE)));
+	EXPECT_EQ(damage(prey, hider, false, true), resistance::applyToDamage(startled, 5000));
+	EXPECT_GE(damage(prey, hider, false, true) * 4 + 4, full);
 }

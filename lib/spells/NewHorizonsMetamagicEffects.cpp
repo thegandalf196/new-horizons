@@ -17,6 +17,7 @@
 #include "NewHorizonsTimedUtility.h"
 #include "NewHorizonsRestorationPools.h"
 #include "../battle/NewHorizonsSoulChain.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../battle/NewHorizonsFactionSpellDamage.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -273,7 +274,13 @@ int64_t Mechanics::getPhantomArmyIntegrity(const battle::Unit * source) const
 		hero && hero->hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"),
 		getSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
 		hero ? hero->getNonDamageSpellSpecialtyBonusPercent(getSpellId()) : 0));
-	return adjustMetamagicMagnitude(ordinary, source);
+	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	// A copy of a summon whose own Health is already doubled is not doubled again.
+	const bool doubles = state && !source->hasBonus(Selector::type()(BonusType::STACK_HEALTH).And(CSelector([](const Bonus * bonus)
+	{
+		return bonus->stacking == resistance::SUMMON_HEALTH_STACKING;
+	})));
+	return adjustMetamagicMagnitude(ordinary * (doubles ? resistance::summonHealthFactor(state->getMagicRules()) : 1), source);
 }
 
 int64_t Mechanics::getGuardianSpiritHitPoints(const battle::Unit * target) const

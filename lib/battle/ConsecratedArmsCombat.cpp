@@ -26,12 +26,20 @@ int fearlessAdvanceChance(const battle::Unit & attacker)
 	return prayer && prayer->policy.has(Perk::FEARLESS_ADVANCE) ? 20 : 0;
 }
 
-void adjustRetaliationDamage(const BattleAttackInfo & attack, DamageEstimation & damage)
+int retaliationReductionBasisPoints(const BattleAttackInfo & attack)
 {
 	if(!attack.retaliation || attack.shooting || attack.bracePreemptive
 		|| attack.preemptiveDamagePercent > 0 || !attack.defender)
+		return 0;
+	return prayerValues(*attack.defender, Prayer::DAUNTLESS_ASSAULT).retaliationReductionBP;
+}
+
+void adjustRetaliationDamage(const BattleAttackInfo & attack, DamageEstimation & damage)
+{
+	// Under the Resistance rules the weakening is a factor of the calculation.
+	if(damage.resistanceUsedBasisPoints >= 0)
 		return;
-	const int reduction = prayerValues(*attack.defender, Prayer::DAUNTLESS_ASSAULT).retaliationReductionBP;
+	const int reduction = retaliationReductionBasisPoints(attack);
 	if(!reduction)
 		return;
 	for(auto * bound : {&damage.damage.min, &damage.damage.max})

@@ -127,7 +127,6 @@ void finalizeDamage(const CBattleInfoCallback & battle, const BattleAttackInfo &
 			payload.sylvanAttackMultipliers.push_back(100 + SylvanTacticsState::CROSSFIRE_PERCENT);
 	}
 	if(info.shooting)
-		for(int reduction : rangedProtection(battle, info.defender))
-			payload.sylvanDefenseMultipliers.push_back(100 - reduction);
+		applyRangedProtection(battle, info.defender, payload);
 }
 }

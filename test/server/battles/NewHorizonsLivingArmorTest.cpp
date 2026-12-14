@@ -7,6 +7,7 @@
 #include "../../OriginalDataRequirement.h"
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
+#include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -352,4 +353,65 @@ TEST_F(NewHorizonsLivingArmorTest, NegativeAllMagicalMarkerIsIdentityWhileExactS
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::MORE_DAMAGE_FROM_SPELL,
 		BonusSource::OTHER, -50, BonusSourceID(), BonusSubtypeID(arrow->getId())));
 	EXPECT_EQ(arrow->adjustRawDamage(nullptr, target, 40, 0, 0, 100, true, true, false), 20);
+}
+
+namespace
+{
+/// The same summon in a battle whose captured rules use Resistance.
+class NewHorizonsLivingArmorResistanceRulesTest : public NewHorizonsLivingArmorTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsLivingArmorTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		rules["resistance"]["rulesetVersion"].Integer() = resistance::RULES_VERSION;
+		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+}
+
+TEST_F(NewHorizonsLivingArmorResistanceRulesTest, EachArmorHasTwiceItsHealthWhileTheirNumberAndDamageStay)
+{
+	prepare();
+	// 42 HP of the older rules were five armors of 10; now five armors of 20 holding 84.
+	const auto preview = battle()->getSpellEffectValue(summonSpell().toSpell(), attackerSideHero, spells::Mode::HERO, destination);
+	ASSERT_NE(preview, nullptr);
+	EXPECT_EQ(preview->hpDelta, 84);
+	EXPECT_EQ(preview->unitsDelta, 5);
+	ASSERT_TRUE(cast(destination));
+	auto * unit = summoned();
+	ASSERT_NE(unit, nullptr);
+	EXPECT_EQ(unit->getCount(), 5);
+	EXPECT_EQ(unit->getMaxHealth(), 20);
+	EXPECT_EQ(unit->getAvailableHealth(), 84);
+	EXPECT_EQ(unit->getFirstHPleft(), 4);
+	EXPECT_EQ(unit->summonRoundsRemaining, 3);
+	// Five armors placed by hand deal what the five summoned ones deal.
+	auto * plain = addStack(BattleSide::ATTACKER, creatureByName("new-horizons:livingArmor"), BattleHex(8, 7), 5);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(9, 6), 100);
+	ASSERT_NE(plain, nullptr);
+	ASSERT_NE(enemy, nullptr);
+	ASSERT_EQ(plain->getMaxHealth(), 10);
+	const auto dealt = battle()->calculateDmgRange(BattleAttackInfo(unit, enemy, 0, false)).damage;
+	const auto expected = battle()->calculateDmgRange(BattleAttackInfo(plain, enemy, 0, false)).damage;
+	EXPECT_EQ(dealt.min, expected.min);
+	EXPECT_EQ(dealt.max, expected.max);
+	// A blow against them meets 50 Resistance.
+	EXPECT_EQ(battle()->calculateDmgRange(BattleAttackInfo(enemy, unit, 0, false)).resistanceUsedBasisPoints, 5000);
+	// A Phantom copy takes its share of the Health they have; it is not doubled a second time.
+	const auto * phantomArmy = SpellID(SpellID::decode("new-horizons:phantomArmy")).toSpell();
+	ASSERT_NE(phantomArmy, nullptr);
+	spells::BattleCast context(battle(), attackerSideHero, spells::Mode::HERO, phantomArmy);
+	const auto mechanics = phantomArmy->battleMechanics(&context);
+	const auto ofSummon = mechanics->getPhantomArmyIntegrity(unit);
+	const auto ofPlain = mechanics->getPhantomArmyIntegrity(plain);
+	ASSERT_GT(ofSummon, 0);
+	// plain: 50 Health, doubled; summon: 84 Health, not doubled.
+	EXPECT_NEAR(static_cast<double>(ofSummon) / 84, static_cast<double>(ofPlain) / 100, 0.02);
+	advanceRound();
+	advanceRound();
+	advanceRound();
+	EXPECT_FALSE(unit->alive());
 }

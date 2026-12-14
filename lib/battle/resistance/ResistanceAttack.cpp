@@ -53,6 +53,11 @@ bool rulesActive(const JsonNode & magicRules)
 	return block.isStruct() && block["rulesetVersion"].isNumber() && block["rulesetVersion"].Integer() == RULES_VERSION;
 }
 
+int summonHealthFactor(const JsonNode & magicRules)
+{
+	return rulesActive(magicRules) ? 2 : 1;
+}
+
 void validateRules(const JsonNode & magicRules)
 {
 	if(!magicRules.isStruct() || !magicRules.Struct().contains("resistance"))
@@ -94,7 +99,7 @@ std::vector<Source> attackSources(const DamageAttackInfo & attack, Kind kind)
 		result.push_back(resistancePayloadSource(id, basisPoints));
 	});
 	if(attack.defender)
-		appendBridgedSources(*attack.defender, kind, result);
+		appendBridgedSources(*attack.defender, kind, result, attack.resistanceFacts.defenderHeroLevel);
 	return result;
 }
 
@@ -111,7 +116,7 @@ std::vector<Source> attackPenetrationSources(const DamageAttackInfo & attack, Ki
 int64_t attackBasisPoints(const DamageAttackInfo & attack, Kind kind)
 {
 	return payloadBasisPoints(attack, kind, SourceRole::RESISTANCE)
-		+ (attack.defender ? bridgedBasisPoints(*attack.defender, kind) : 0);
+		+ (attack.defender ? bridgedBasisPoints(*attack.defender, kind, attack.resistanceFacts.defenderHeroLevel) : 0);
 }
 
 std::optional<Breakdown> forAttack(const DamageAttackInfo & attack, const Rules & rules)
@@ -137,7 +142,9 @@ int32_t usedForAttack(const DamageAttackInfo & attack, const Rules & rules)
 
 int32_t usedForAttack(const DamageAttackInfo & attack, const JsonNode & magicRules)
 {
-	if(!rulesActive(magicRules))
+	// The preparation step asked the rules for this attack; only a payload
+	// assembled by hand makes the calculator ask them again.
+	if(attack.resistanceFacts.rulesChecked ? !attack.resistanceFacts.prepared : !rulesActive(magicRules))
 		return -1;
 	// A physical payload that did not pass the ordinary preparation has neither a
 	// kind nor its facts; resolving it would quietly fall back to the older

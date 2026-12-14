@@ -3,15 +3,19 @@
 #include "ResistanceAttackPreparation.h"
 
 #include "ResistanceAttack.h"
+#include "ResistanceSources.h"
 #include "../BattleAttackInfo.h"
 #include "../CBattleInfoCallback.h"
+#include "../CUnitState.h"
+#include "../ConsecratedArmsCombat.h"
 #include "../DamagePayloadPreparation.h"
 #include "../HeroCommandRevision.h"
 #include "../IBattleState.h"
+#include "../NewHorizonsAcademySpecialties.h"
+#include "../NewHorizonsBattlecraft.h"
 #include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsElementalTides.h"
 #include "../NewHorizonsSpecialtyEvents.h"
-#include "../NewHorizonsSylvanTactics.h"
 #include "../Unit.h"
 #include "../../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -79,43 +83,82 @@ void resistanceBulwarkFacts(const CBattleInfoCallback & battle, const CGHeroInst
 		facts.sharedCoverBasisPoints = static_cast<int16_t>(std::min(1000, bulwark / 2));
 }
 
-/// Sylvan ranged cover: Covering Fire 15, Dappled Cover 20 / 25 become 15 / 20.
-void resistanceSylvanFacts(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, AttackFacts & facts)
-{
-	if(!attack.shooting)
-		return;
-	for(const int percent : newHorizonsSylvanTactics::rangedProtection(battle, attack.defender))
-	{
-		if(percent == newHorizonsSylvanTactics::COVERING_FIRE_REDUCTION_PERCENT && facts.coveringFireBasisPoints == 0)
-			facts.coveringFireBasisPoints = 1500;
-		else if(percent > 0)
-			facts.dappledCoverBasisPoints = std::max<int16_t>(facts.dappledCoverBasisPoints, percent >= 25 ? 2000 : 1500);
-	}
-}
 }
 
 void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, DamagePayloadPreparation & p)
 {
 	const auto * state = battle.getBattle();
-	if(!state || !attack.defender || !rulesActive(state->getMagicRules()))
+	if(!state || !attack.defender)
 		return;
 	auto & facts = p.payload.resistanceFacts;
-	facts = AttackFacts{};
+	// The one place that asks the captured rules for this attack.
+	facts.rulesChecked = true;
+	if(!rulesActive(state->getMagicRules()))
+		return;
 	facts.prepared = true;
 	if(!attack.physicalDamage)
 		return;
 	facts.defenderDefending = p.defenderDefended(attack);
 	facts.phantomForm = attack.defender->getPhantomIntegrity() > 0;
-	facts.graveplatePercent = resistanceFactValue(attack.defender->intrinsicPhysicalDamageReductionPercent());
-	facts.stoneSentinelPercent = resistanceFactValue(newHorizonsHeroes::ordinaryCreatureProtectionPercent(battle, attack));
-	facts.evasiveFlightPercent = resistanceFactValue(newHorizonsSpecialtyEvents::retaliationReduction(battle, attack));
-	facts.bedrockPercent = resistanceFactValue(newHorizonsElementalTides::bedrockReductionPercent(battle, attack));
 	resistanceOrderFacts(p, facts);
+	const auto & payload = p.payload;
+	// The hero is asked for only when a number of the payload needs its origin.
+	const bool heroBorne = facts.holdTheLinePercent > 0 || payload.newHorizonsArmorerReductionPercent > 0
+		|| payload.battlecraftDefendReductionPercent > 0 || payload.bulwarkDamageReductionBasisPoints > 0;
 	const auto * hero = p.readDefenderHero(battle, attack);
+	facts.defenderHeroLevel = hero ? static_cast<int16_t>(std::clamp<int>(hero->level, 1, 1000)) : 0;
+	if(!heroBorne || !hero)
+		return;
 	facts.shieldMaster = facts.holdTheLinePercent > 0
 		&& heroCommands::revisedPerkBonus(state->getHeroCommandRules(), hero, HeroCommand::HOLD_THE_LINE) > 0;
-	resistanceBulwarkFacts(battle, hero, p.payload, facts);
-	resistanceSylvanFacts(battle, attack, facts);
+	facts.armorerSpecialist = payload.newHorizonsArmorerReductionPercent > 0
+		&& hero->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARMORER)) > 0;
+	if(payload.battlecraftDefendReductionPercent > 0)
+	{
+		// The rank value without a stack is the value before Battlefield Mastery.
+		facts.battlecraftDefendPercent = resistanceFactValue(newHorizonsBattlecraft::defendReductionPercent(hero, nullptr));
+		const auto * stack = dynamic_cast<const battle::CUnitState *>(attack.defender);
+		if(stack && stack->defended() && stack->battlecraftDefendMasteryDoubled)
+			facts.masteryDefense = MASTERY_DEFENSE;
+	}
+	resistanceBulwarkFacts(battle, hero, payload, facts);
+}
+
+double intrinsicProtectionPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, AttackFacts & facts)
+{
+	if(!attack.physicalDamage || !attack.defender)
+		return 0;
+	const auto graveplate = attack.defender->intrinsicPhysicalDamageReductionPercent();
+	const auto stoneSentinel = newHorizonsHeroes::ordinaryCreatureProtectionPercent(battle, attack);
+	const auto evasiveFlight = newHorizonsSpecialtyEvents::retaliationReduction(battle, attack);
+	const auto bedrock = newHorizonsElementalTides::bedrockReductionPercent(battle, attack);
+	if(facts.prepared)
+	{
+		facts.graveplatePercent = resistanceFactValue(graveplate);
+		facts.stoneSentinelPercent = resistanceFactValue(stoneSentinel);
+		facts.evasiveFlightPercent = resistanceFactValue(evasiveFlight);
+		facts.bedrockPercent = resistanceFactValue(bedrock);
+	}
+	// The sum finalisation always made, in its order.
+	return graveplate + stoneSentinel + evasiveFlight + bedrock;
+}
+
+void finishAttackFacts(const BattleAttackInfo & attack, AttackFacts & facts)
+{
+	if(!facts.prepared || !attack.physicalDamage || !attack.defender)
+		return;
+	facts.hardenedPermille = resistanceFactValue(newHorizonsAcademy::hardenedPermille(*attack.defender));
+	facts.dauntlessBasisPoints = resistanceFactValue(consecratedArms::retaliationReductionBasisPoints(attack));
+}
+
+void recordRangedCover(AttackFacts & facts, bool coveringFire, int olderPercent)
+{
+	if(!facts.prepared || olderPercent <= 0)
+		return;
+	if(coveringFire)
+		facts.coveringFireBasisPoints = 1500;
+	else
+		facts.dappledCoverBasisPoints = std::max<int16_t>(facts.dappledCoverBasisPoints, olderPercent >= 25 ? 2000 : 1500);
 }
 }
 

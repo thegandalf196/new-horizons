@@ -85,7 +85,11 @@ DamageEstimation NativeDamageCalculator::calculate(const CBattleInfoCallback & b
 		info.resistanceUsedBasisPoints = resistance::usedForAttack(info, state->getMagicRules());
 	const auto * attacker = battle.preparedUnitDamageFacts(*info.attacker, info.shooting);
 	const auto * defender = battle.preparedUnitDamageFacts(*info.defender, info.shooting);
-	return nativeDamage::calculateAttack(info, attacker && defender
+	auto result = nativeDamage::calculateAttack(info, attacker && defender
 		? nativeDamage::capturePrepared(battle, info, *attacker, *defender)
 		: nativeDamage::capture(battle, info), &battle, nativeDamage::hellfireBattery::firePermille(battle, info));
+	// Under the Resistance rules a weakened retaliation is one factor of the
+	// calculation above; the number tells later steps not to weaken it again.
+	result.resistanceUsedBasisPoints = info.resistanceUsedBasisPoints;
+	return result;
 }

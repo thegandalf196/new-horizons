@@ -53,6 +53,7 @@ enum class PhysicalSource : uint8_t
 	DAPPLED_COVER,
 	LUCKY_RECOVERY,
 	PHANTOM_FORM,
+	HARDENED,
 	// Penetration: points the attack removes after the cap.
 	BREAKTHROUGH,
 	ARCANE_SUPREMACY,
@@ -105,11 +106,24 @@ DLL_LINKAGE BonusSourceID sourceIdOf(PhysicalSource source);
 /// Player-facing name of a payload source.
 DLL_LINKAGE std::string payloadSourceLabel(PhysicalSource source);
 
-/// How much weaker a retaliation is because of what provoked it, in percent of
-/// its damage: the strongest of Feint and Evasive Flight, at most 50. This is a
-/// modifier of the retaliating stack's output and no Resistance; it is not
-/// capped with Resistance and penetration does not touch it.
-DLL_LINKAGE int weakenedRetaliationPercent(const DamageAttackInfo & attack);
+/// Defense that Battlefield Mastery adds to the Defend it would have doubled.
+constexpr int16_t MASTERY_DEFENSE = 4;
+
+/// How much weaker a retaliation is because of what provoked it, in basis
+/// points of its damage: the strongest of Feint (at most 50%), Evasive Flight
+/// (at most 30%), Startle (50%) and Dauntless Assault (at most 50%), and never
+/// more than 50%. This is the one modifier of the retaliating stack's output
+/// and no Resistance; it is not capped with Resistance and penetration does
+/// not touch it.
+DLL_LINKAGE int weakenedRetaliationBasisPoints(const DamageAttackInfo & attack);
+
+/// The value of a specialty that grows with the hero's level under the
+/// Resistance rules: base + 0.5 points per level, up to the ceiling.
+/// What Startle left of a retaliation as a multiplier of its own, percent
+/// (newHorizonsSylvanAmbush::STARTLE_RETALIATION_PERCENT); used where a prepared
+/// attack meets no Resistance.
+inline constexpr int STARTLE_OLDER_RETALIATION_PERCENT = 50;
+DLL_LINKAGE int32_t levelGrownBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints);
 
 /// Heavenly Gale's Ranged Resistance from the value the spell carries today,
 /// min(80%, 50% + 0.15% x Spell Power) in basis points: min(35, 25 + 0.10 x

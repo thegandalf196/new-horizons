@@ -7,6 +7,7 @@
 #include "BattleAttackInfo.h"
 #include "CBattleInfoCallback.h"
 #include "CUnitState.h"
+#include "resistance/ResistanceSources.h"
 #include "../CCreatureHandler.h"
 #include "../combatScripts/IDamageCalculatorScript.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
@@ -168,9 +169,17 @@ int huntingPackRoundsRemaining(const CBattleInfoCallback & battle, const battle:
 		return 0;
 	return marked == round ? 2 : 1;
 }
+static_assert(STARTLE_RETALIATION_PERCENT == resistance::STARTLE_OLDER_RETALIATION_PERCENT);
+
 void finalizeDamage(const CBattleInfoCallback & battle, const BattleAttackInfo & info, DamageAttackInfo & payload)
 {
-	if(startled(battle, info))
+	if(!startled(battle, info))
+		return;
+	// Under the Resistance rules Startle is one source of the single
+	// weakened-retaliation modifier and no multiplier of its own.
+	if(payload.resistanceFacts.prepared)
+		payload.resistanceFacts.startled = true;
+	else
 		payload.sylvanAttackMultipliers.push_back(STARTLE_RETALIATION_PERCENT);
 }
 bool dynamicDamage(const CBattleInfoCallback & battle, const battle::Unit * attacker, const battle::Unit * defender)

@@ -6,6 +6,8 @@
 #include "SearchBudget.h"
 #include "../../lib/battle/ConsecratedArmsCombat.h"
 #include "../../lib/battle/HeroOrderRecipients.h"
+#include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/ConsecratedArmsChoice.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -58,7 +60,7 @@ double exposureValue(const Prayers & prayers, const Exposure & exposure, bool ch
 		case consecratedArms::Prayer::DAUNTLESS_ASSAULT:
 		{
 			const double provoked = prayer->policy.has(consecratedArms::Perk::FEARLESS_ADVANCE) ? 0.8 : 1;
-			result += duration * exposure.retaliation * (1 - provoked * (1 - value.retaliationReductionBP / 10000.0));
+			result += duration * exposure.retaliation * (1 - provoked * (1 - std::min(value.retaliationReductionBP, exposure.retaliationCeilingBP) / 10000.0));
 			break;
 		}
 		case consecratedArms::Prayer::UNBROKEN_VOW:
@@ -205,6 +207,8 @@ std::optional<RecipientExposure> measure(const std::shared_ptr<HypotheticBattle>
 	// Dauntless Assault answers only retaliation after the bearer's own melee.
 	exposure.retaliation = retaliatedMelee(*state, *unit, *nearest) ? exposure.incoming : 0;
 	exposure.counterStrikes = retaliatedMelee(*state, *nearest, *unit);
+	if(state->getBattle() && resistance::rulesActive(state->getBattle()->getMagicRules()))
+		exposure.retaliationCeilingBP = resistance::EFFECTIVE_CAP_BASIS_POINTS;
 	exposure.count = unit->getCount(); exposure.firstHP = unit->getFirstHPleft(); exposure.maximumHP = unit->getMaxHealth();
 	exposure.movement = unit->getMovementRange(0); exposure.moraleEligible = !unit->unaffectedByMorale();
 	exposure.enemySpellThreat = spellThreat;

@@ -45,6 +45,7 @@ constexpr std::array<PhysicalSourceRow, static_cast<size_t>(PhysicalSource::COUN
 	{PhysicalSource::DAPPLED_COVER, "sylvan.dappledCover", "Dappled Cover", RESISTANCE_ROLE_GIVES, false, true, false},
 	{PhysicalSource::LUCKY_RECOVERY, "sylvanLuck.luckyRecovery", "Lucky Recovery", RESISTANCE_ROLE_GIVES, false, true, false},
 	{PhysicalSource::PHANTOM_FORM, "state.phantomForm", "Phantom Form", RESISTANCE_ROLE_GIVES, true, true, false},
+	{PhysicalSource::HARDENED, "academy.hardened", "Hardened", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::BREAKTHROUGH, "battlecraft.breakthrough", "Breakthrough", RESISTANCE_ROLE_PIERCES, true, false, true},
 	{PhysicalSource::ARCANE_SUPREMACY, "warcasting.arcaneSupremacy", "Arcane Supremacy", RESISTANCE_ROLE_PIERCES, true, true, false},
 	{PhysicalSource::FEATHERED_FEINT, "lorelei.featheredFeint", "Feathered Feint", RESISTANCE_ROLE_PIERCES, true, true, false},
@@ -73,11 +74,14 @@ void resistanceVisitSources(const DamageAttackInfo & attack, Kind kind, SourceRo
 	};
 	const auto upTo = [](int64_t ceiling, int64_t value) { return std::min(ceiling, value); };
 
-	give(ARMORER, upTo(1500, resistanceSourcePercent(attack.newHorizonsArmorerReductionPercent)));
+	// 5 / 10 / 15 by rank; the Armorer specialty raises the rank value and may reach 20.
+	give(ARMORER, upTo(facts.armorerSpecialist ? 2000 : 1500, resistanceSourcePercent(attack.newHorizonsArmorerReductionPercent)));
 	give(FORMATION_FIGHTING, attack.formationFightingReductionPercent > 0 ? 500 : 0);
 	give(PAVISE, attack.paviseDamageReductionPercent > 0 ? 1500 : 0);
 	give(BASTION, attack.armorerBastionFinalDamageMultiplier < 100 ? 1500 : 0);
-	give(BATTLECRAFT_DEFEND, upTo(2000, resistanceSourcePercent(attack.battlecraftDefendReductionPercent)));
+	// The rank value with Entrench; Battlefield Mastery gives Defense instead of doubling it.
+	give(BATTLECRAFT_DEFEND, attack.battlecraftDefendReductionPercent > 0
+		? upTo(2000, resistanceSourcePercent(facts.battlecraftDefendPercent)) : 0);
 	give(BULWARK, facts.bulwarkBasisPoints);
 	give(MIREBORN, facts.mirebornBasisPoints);
 	give(SHARED_COVER, facts.sharedCoverBasisPoints);
@@ -94,13 +98,15 @@ void resistanceVisitSources(const DamageAttackInfo & attack, Kind kind, SourceRo
 	give(UNYIELDING_BONES, upTo(1500, attack.unyieldingBonesReductionBasisPoints));
 	give(USE_THE_GROUND, upTo(1500, attack.useTheGroundReductionBasisPoints));
 	give(GRAVEPLATE, upTo(2000, resistanceSourcePercent(facts.graveplatePercent)));
-	give(STONE_SENTINEL, upTo(1500, resistanceSourcePercent(facts.stoneSentinelPercent)));
+	give(STONE_SENTINEL, facts.stoneSentinelPercent > 0 ? levelGrownBasisPoints(500, facts.defenderHeroLevel, 1500) : 0);
 	give(IRON_HIDE, upTo(1500, resistanceSourcePercent(attack.ironHideReductionPercent)));
 	give(ARCANE_BULWARK, upTo(1000, resistanceSourcePercent(attack.arcaneBulwarkReductionPercent)));
 	give(COVERING_FIRE, facts.coveringFireBasisPoints);
 	give(DAPPLED_COVER, facts.dappledCoverBasisPoints);
 	give(LUCKY_RECOVERY, facts.luckyRecoveryBasisPoints);
 	give(PHANTOM_FORM, facts.phantomForm ? EFFECTIVE_CAP_BASIS_POINTS : 0);
+	// 5 per hit taken, in total 10 rising to 20 with the hero's level; the marker carries thousandths.
+	give(HARDENED, upTo(2000, int64_t{facts.hardenedPermille} * 10));
 
 	give(BREAKTHROUGH, attack.defensiveStanceDamageReductionIgnorePercent > 0 ? 1500 : 0);
 	give(ARCANE_SUPREMACY, attack.legacyPhysicalDamageReductionIgnorePercent > 0 ? 1000 : 0);
@@ -146,10 +152,17 @@ std::string payloadSourceLabel(PhysicalSource source)
 	return std::string(entry.label);
 }
 
-int weakenedRetaliationPercent(const DamageAttackInfo & attack)
+int weakenedRetaliationBasisPoints(const DamageAttackInfo & attack)
 {
 	const auto & facts = attack.resistanceFacts;
-	return std::clamp(std::max(std::min<int>(facts.feintPercent, 50), std::min<int>(facts.evasiveFlightPercent, 30)), 0, 50);
+	const int strongest = std::max({std::min(facts.feintPercent * 100, 5000), std::min(facts.evasiveFlightPercent * 100, 3000),
+		facts.startled ? 5000 : 0, std::min<int>(facts.dauntlessBasisPoints, 5000)});
+	return std::clamp(strongest, 0, 5000);
+}
+
+int32_t levelGrownBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints)
+{
+	return std::min(ceilingBasisPoints, baseBasisPoints + 100 * (std::max(0, heroLevel) / 2));
 }
 
 int32_t heavenlyGaleBasisPoints(int32_t olderBasisPoints)

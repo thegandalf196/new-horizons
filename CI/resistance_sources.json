@@ -76,9 +76,9 @@
 		"sylvanDefenseMultipliers": {
 			"status": "migrated",
 			"source": "sylvan.dappledCover",
-			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp",
-			"token": "rangedProtection",
-			"note": "The list is not read: the same reductions are asked for by name."
+			"readIn": "lib/battle/NewHorizonsSylvanTacticsPresentation.cpp",
+			"token": "recordRangedCover",
+			"note": "The list is not read: the Sylvan finalisation names each cover to the attack facts as it applies it, in one pass."
 		},
 		"defensiveStanceDamageReductionIgnorePercent": {
 			"status": "migrated",
@@ -107,16 +107,44 @@
 	},
 	"attackerFields": {
 		"rampartSpecialtyDamageMultiplier": {
-			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Strongman, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities; Hardened is a protection of the defender folded into the same product.",
+			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Strongman, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities. Hardened, a protection of the defender, is part of the product only in a battle without the Resistance rules.",
 			"protections": [
 				"academy.hardened"
-			]
+			],
+			"guards": {
+				"academy.hardened": [
+					{
+						"file": "lib/battle/NewHorizonsAcademySpecialties.cpp",
+						"token": "hardenedMultiplies ? hardenedPermille(*attack.defender) : 0"
+					},
+					{
+						"file": "lib/battle/DamageFinalization.cpp",
+						"token": "!(payload.resistanceFacts.prepared && info.physicalDamage)"
+					},
+					{
+						"file": "lib/combatScripts/NativeDamageFactors.cpp",
+						"token": "applyPreparedProtectionWithoutResistance(info, result)"
+					}
+				]
+			}
 		},
 		"sylvanAttackMultipliers": {
-			"reason": "Attacker-side Sylvan Ambush riders (Hunting Pack, Patient Hunter, Briar Grip); Startle halves the retaliation of the prey through the same list.",
+			"reason": "Attacker-side Sylvan Ambush riders (Hunting Pack, Patient Hunter, Briar Grip). Startle halves the retaliation of the prey through the same list only in a battle without the Resistance rules.",
 			"protections": [
 				"sylvan.startle"
-			]
+			],
+			"guards": {
+				"sylvan.startle": [
+					{
+						"file": "lib/battle/NewHorizonsSylvanAmbush.cpp",
+						"token": "payload.resistanceFacts.startled = true"
+					},
+					{
+						"file": "lib/combatScripts/NativeDamageFactors.cpp",
+						"token": "applyPreparedProtectionWithoutResistance(info, result)"
+					}
+				]
+			}
 		}
 	},
 	"factorSlots": {
@@ -380,9 +408,9 @@
 		},
 		"lib/battle/resistance/ResistanceBonusBridge.cpp": {
 			"status": "migrated",
-			"count": 8,
+			"count": 11,
 			"via": "bridge",
-			"note": "The bridge itself."
+			"note": "The bridge itself; also reads the Earth tide bonus to add its Defense and the Shield of Chaos bonus for the Paradox Shield marker."
 		},
 		"lib/bonuses/Bonus.h": {
 			"status": "outside",
@@ -528,10 +556,10 @@
 	"other": [
 		{
 			"name": "divineMandate.dauntlessAssault",
-			"file": "lib/battle/ConsecratedArmsCombat.cpp",
-			"token": "retaliationReductionBP",
-			"status": "notYet",
-			"missing": "STILL STACKING: applied after the calculator with its own ceiling of 60 (20 + 0.1 x Faith), it multiplies with the weakened-retaliation factor of Feint and Evasive Flight. It must join the strongest-only rule as min(50, 20 + 0.1 x Faith)."
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "dauntlessBasisPoints",
+			"status": "outside",
+			"reason": "Weakened retaliation: min(50, 20 + 0.1 x Faith), strongest source only, one factor of the calculation. adjustRetaliationDamage does nothing to an estimate that met a Resistance, and the AI values the prayer under the same ceiling (Exposure::retaliationCeilingBP)."
 		},
 		{
 			"name": "order.feint",
@@ -557,23 +585,23 @@
 		{
 			"name": "spell.shieldOfChaos.paradoxShield",
 			"file": "lib/battle/resistance/ResistanceBonusBridge.cpp",
-			"token": "ignoresPenetration",
-			"status": "notYet",
-			"missing": "The cast leaves no marker for Paradox Shield (its +10 points are folded into the value), so nothing ignores penetration yet and a Paradox cast below Spell Power 100 reads up to 10 points high. The cast must grant a marker."
+			"token": "PARADOX_SHIELD_STACKING",
+			"status": "migrated",
+			"note": "Melee and Ranged: a Paradox Shield cast marks its physical bonus with a stacking key and adds no points to it; a marked bearer ignores Melee and Ranged penetration. The rule is keyed on the Shield of Chaos spell, not on the value type."
 		},
 		{
 			"name": "elementalRebirth.earthTide.defense",
-			"file": "lib/battle/NewHorizonsElementalTides.cpp",
-			"token": "earthPhysicalReductionBasisPoints",
-			"status": "notYet",
-			"missing": "The +2 / +4 / +6 Defense that replaces part of the Earth tide is not granted; only the Resistance half (10 / 15 / 20) is in place."
+			"file": "server/battles/BattleElementalTides.cpp",
+			"token": "appendEarthTideDefense",
+			"status": "migrated",
+			"note": "+2 / +4 / +6 Defense (half for the halved tide) granted with the tide bonus, same duration and stacking key."
 		},
 		{
 			"name": "summon.health",
-			"file": "lib/spells/NewHorizonsSorceryRevision.cpp",
-			"token": "livingArmorHitPoints",
-			"status": "notYet",
-			"missing": "Living Armor's Health (80 + 2 x Spell Power) and a Phantom's Integrity (min(80%, 40% + 0.30% x Spell Power)) are not doubled yet; the 50 Resistance is in place."
+			"file": "lib/spells/effects/native/NativeTimedSummons.cpp",
+			"token": "doubleHealth(context, mechanics, *unit, health);",
+			"status": "migrated",
+			"note": "Owner decision: durability only. Each Living Armor has double Health through a STACK_HEALTH bonus (same number, same damage); a Phantom has double Integrity, except a copy of a Living Armor, whose Health is doubled already."
 		},
 		{
 			"name": "command.crisisCommand.spells",
@@ -605,45 +633,80 @@
 		},
 		{
 			"name": "academy.hardened",
-			"file": "lib/battle/NewHorizonsAcademySpecialties.cpp",
-			"token": "hardenedPermille(*attack.defender)",
-			"status": "notYet",
-			"missing": "STILL STACKING: Neela's Hardened (5% per hit, total 10% rising to 20%) multiplies outside the cap inside rampartSpecialtyDamageMultiplier (lines 64-65). It must become a Melee and Ranged Resistance source of 10 to 20 points and leave the multiplier under the Resistance rules."
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "hardenedPermille",
+			"status": "migrated",
+			"note": "Table row academy.hardened: 5 per hit, total 10 rising to 20, Melee and Ranged, inside the cap. A creature attack that is not physical keeps the older multiplier until the magical cutover."
 		},
 		{
 			"name": "sylvan.startle",
-			"file": "lib/battle/NewHorizonsSylvanAmbush.cpp",
-			"token": "STARTLE_RETALIATION_PERCENT",
-			"status": "notYet",
-			"missing": "STILL STACKING: Startle halves the retaliation through sylvanAttackMultipliers (lines 115-127 and 173-174) and multiplies with the weakened-retaliation factor. It must feed 50 into the strongest-only rule and leave the list under the Resistance rules."
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "facts.startled",
+			"status": "outside",
+			"reason": "Weakened retaliation: 50, strongest source only; not pushed to sylvanAttackMultipliers under the Resistance rules."
 		},
 		{
 			"name": "armorer.specialty",
-			"file": "lib/battle/NewHorizonsCombatSkills.cpp",
-			"token": "getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARMORER))",
-			"status": "notYet",
-			"missing": "Open: the Armorer specialty multiplies the rank value, so under the ceiling of 15 a specialist reaches 15 at Advanced and gains nothing at Expert. The value decision (a specialist ceiling or a replacement) is not implemented."
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "armorerSpecialist",
+			"status": "migrated",
+			"note": "Armorer 5 / 10 / 15; the specialist keeps the multiplied rank value under a ceiling of 20."
 		},
 		{
 			"name": "battlecraft.masteryDoubling",
-			"file": "lib/battle/NewHorizonsBattlecraft.cpp",
-			"token": "battlecraftDefendMasteryDoubled",
-			"status": "notYet",
-			"missing": "Open: Battlecraft Mastery doubles the Defend reduction before the ceiling of 20, so a doubled Basic rank reads 15 where the sheet gives 10 and +4 Defense. The undoubled rank must be read and the Defense granted."
+			"file": "lib/combatScripts/NativeDamageFactors.cpp",
+			"token": "masteryDefense",
+			"status": "migrated",
+			"note": "The Defend value is read by rank without the doubling (ceiling 20 with Entrench); a doubled Defend gives +4 Defense in the Attack against Defense layer of an attack that meets a Resistance."
 		},
 		{
 			"name": "levelScaling.sorshaMariusStoneSentinel",
-			"file": "lib/entities/hero/NewHorizonsRevisedSpecialties.cpp",
-			"token": "shieldAndSwordPhysicalReductionPercent",
-			"status": "notYet",
-			"missing": "Open: Sorsha (25), Marius (20) and Stone Sentinel (15) sit at their ceiling from hero level 1, so the specialties no longer grow with level. A growth formula under the same ceilings is not implemented."
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "levelGrownBasisPoints",
+			"status": "migrated",
+			"note": "Sorsha 10 + level / 2 up to 25, Marius 8 + level / 2 up to 20 (bridge), Stone Sentinel 5 + level / 2 up to 15 (table); level / 2 is whole points rounded down."
 		},
 		{
 			"name": "hellfireBattery.firePart",
 			"file": "lib/combatScripts/NativeHellfireBatteryDamage.cpp",
 			"token": "adjustFireDamage(battle, target, budget.fire)",
 			"status": "notYet",
-			"missing": "Open: the Fire part of a Hellfire Battery shot lost the ranged cover and Crisis Command it had through the common factor; Resistance applies to the physical part only. Decide what protects the Fire part."
+			"missing": "Magical cutover: the Fire part of a Hellfire Battery shot has no ranged cover and no Crisis Command under the Resistance rules; it meets Magic Resistance when spells do."
+		},
+		{
+			"name": "spell.shieldOfChaos.paradoxShield.magic",
+			"file": "lib/spells/NewHorizonsTimedStatusPlan.cpp",
+			"token": "physicalRow && chaosShieldIgnoresPenetrationForCast(m)",
+			"status": "notYet",
+			"missing": "Magical cutover: against spell damage a Paradox Shield still adds its 10 points to the spell-damage bonus and nothing ignores Magic penetration. When spells meet Magic Resistance the points go and ignoresPenetration is asked for the Magic kind (the marker must then be on what the Magic bridge reads)."
+		},
+		{
+			"name": "divineMandate.dauntlessAssault.text",
+			"file": "client/battle/CurrentFactionSkillPresentation.h",
+			"token": "prayerPercent(value.retaliationReductionBP)",
+			"status": "notYet",
+			"missing": "Flip: the prayer text prints up to 60% while damage uses at most 50 under the Resistance rules; the function has no battle to ask."
+		},
+		{
+			"name": "levelScaling.display",
+			"file": "lib/battle/resistance/ResistanceBonusBridge.cpp",
+			"token": "int heroLevel",
+			"status": "notYet",
+			"missing": "Flip: the hero level reaches the bridge only through the attack facts. A window that reads the bridge outside an attack would show Sorsha 10 and Marius 8 while damage uses up to 25 and 20; nothing reads it there today."
+		},
+		{
+			"name": "battlecraft.masteryDefense.display",
+			"file": "lib/battle/resistance/ResistanceAttackPreparation.cpp",
+			"token": "facts.masteryDefense = MASTERY_DEFENSE",
+			"status": "notYet",
+			"missing": "Flip: the +4 Defense of a doubled Defend exists only inside the calculation, so the Defense shown on the stack does not include it. Make it a bonus granted with the Defend or state the exception in the text."
+		},
+		{
+			"name": "texts.movedValues",
+			"file": "lib/spells/effects/native/NativeTimedSummons.cpp",
+			"token": "healthFactor(mechanics)",
+			"status": "notYet",
+			"missing": "Flip: texts of the values that moved under the Resistance rules: the Shield of Chaos description (Paradox adds 10 points), the Living Armor ability card (75%), the summon and Phantom Health texts, Hardened, Startle and the level-grown specialties."
 		}
 	]
 }

@@ -9,7 +9,10 @@ record names something that no longer exists.
 What is enumerated:
   * the fields of DamageAttackInfo whose name says protection, whatever their type;
   * the fields that carry an attacker's output but hold a named protection of
-    the defender as well (attackerFields), each with the protections it holds;
+    the defender as well (attackerFields), each with the protections it holds
+    and, once such a protection is resolved, its own guards: the expressions in
+    the code that keep it out of the field under the Resistance rules (a tripwire
+    for the guard being removed, not a proof that the guard is right);
   * the slots of the nativeDamage::factors() array: their number, and for each
     slot its recorded classification and the token its statement must name;
   * the members of nativeDamage::FinalDamageFactors;
@@ -47,6 +50,7 @@ FACTORS_H = "lib/combatScripts/NativeDamageFactors.h"
 FACTORS_CPP = "lib/combatScripts/NativeDamageFactors.cpp"
 TABLE = "lib/battle/resistance/ResistanceSources.cpp"
 BRIDGE = "lib/battle/resistance/ResistanceBonusBridge.cpp"
+GUARD_TOKEN_LENGTH = 16
 OLDER = ("GENERAL_DAMAGE_REDUCTION", "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS")
 FIELD = re.compile(r"^\t(?:const )?[\w:]+(?:<[^>;]+>)? (\w+)(?: = [^;]+| ?\{[^;]*\})?;", re.M)
 PROTECTS = re.compile(r"Reduction|Protection|Immovable|Bastion|sylvanDefense|commandBeneficiary")
@@ -91,7 +95,7 @@ class Report:
 
 def check_attacker_fields(record, report, every):
     """Fields of an attacker's output that also hold a protection of the defender."""
-    named = {entry.get("name") for entry in record["other"]}
+    named = {entry.get("name"): entry.get("status") for entry in record["other"]}
     for name, entry in record["attackerFields"].items():
         if name not in every:
             report.errors.append(f"attacker field {name} is recorded but no longer exists")
@@ -99,9 +103,27 @@ def check_attacker_fields(record, report, every):
             report.errors.append(f"attacker field {name}: its name says protection, record it among the payload fields")
         if not str(entry.get("reason", "")).strip():
             report.errors.append(f"attacker field {name} needs a 'reason' text")
+        guards = entry.get("guards", {})
+        if not isinstance(guards, dict):
+            report.errors.append(f"attacker field {name}: 'guards' must map each resolved protection to its own guards")
+            guards = {}
         for protection in entry.get("protections", []):
             if protection not in named:
                 report.errors.append(f"attacker field {name}: protection {protection} has no record of its own")
+            elif named[protection] in ("migrated", "outside") and not guards.get(protection):
+                report.errors.append(f"attacker field {name}: {protection} is recorded as resolved, so 'guards' must name "
+                    "the code that keeps it out of the field under the Resistance rules")
+        for protection, sites in guards.items():
+            if protection not in entry.get("protections", []):
+                report.errors.append(f"attacker field {name}: guards are recorded for {protection}, which the field does not hold")
+            for guard in sites:
+                token = str(guard.get("token", "")).strip()
+                path = ROOT / guard.get("file", "")
+                if len(token) < GUARD_TOKEN_LENGTH:
+                    report.errors.append(f"attacker field {name}: a guard of {protection} needs a token of at least "
+                        f"{GUARD_TOKEN_LENGTH} characters, the guarding expression itself")
+                elif not guard.get("file") or not path.is_file() or token not in path.read_text(encoding="utf-8", errors="replace"):
+                    report.errors.append(f"attacker field {name}: {guard.get('file')} no longer contains the guard of {protection}: {token}")
     return len(record["attackerFields"])
 
 

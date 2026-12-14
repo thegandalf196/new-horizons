@@ -55,7 +55,11 @@ void resistanceSetToday(ResistanceSourceId id, DamageAttackInfo & p)
 	case ResistanceSourceId::FORMATION_FIGHTING: p.formationFightingReductionPercent = 10; break;
 	case ResistanceSourceId::PAVISE: p.paviseDamageReductionPercent = 25; break;
 	case ResistanceSourceId::BASTION: p.armorerBastionFinalDamageMultiplier = 70; break;
-	case ResistanceSourceId::BATTLECRAFT_DEFEND: p.battlecraftDefendReductionPercent = 20; break;
+	case ResistanceSourceId::BATTLECRAFT_DEFEND:
+		// Battlefield Mastery doubled the Expert rank (15 x 2 + 5); the rank value with Entrench is 20.
+		p.battlecraftDefendReductionPercent = 35;
+		p.resistanceFacts.battlecraftDefendPercent = 20;
+		break;
 	case ResistanceSourceId::BULWARK: p.resistanceFacts.bulwarkBasisPoints = 1600; break;
 	case ResistanceSourceId::MIREBORN: p.resistanceFacts.mirebornBasisPoints = 500; break;
 	case ResistanceSourceId::SHARED_COVER: p.resistanceFacts.sharedCoverBasisPoints = 800; break;
@@ -72,13 +76,17 @@ void resistanceSetToday(ResistanceSourceId id, DamageAttackInfo & p)
 	case ResistanceSourceId::UNYIELDING_BONES: p.unyieldingBonesReductionBasisPoints = 1500; break;
 	case ResistanceSourceId::USE_THE_GROUND: p.useTheGroundReductionBasisPoints = 1500; break;
 	case ResistanceSourceId::GRAVEPLATE: p.resistanceFacts.graveplatePercent = 20; break;
-	case ResistanceSourceId::STONE_SENTINEL: p.resistanceFacts.stoneSentinelPercent = 20; break;
+	case ResistanceSourceId::STONE_SENTINEL:
+		p.resistanceFacts.stoneSentinelPercent = 20;
+		p.resistanceFacts.defenderHeroLevel = 20;
+		break;
 	case ResistanceSourceId::IRON_HIDE: p.ironHideReductionPercent = 30; break;
 	case ResistanceSourceId::ARCANE_BULWARK: p.arcaneBulwarkReductionPercent = 10; break;
 	case ResistanceSourceId::COVERING_FIRE: p.resistanceFacts.coveringFireBasisPoints = 1500; break;
 	case ResistanceSourceId::DAPPLED_COVER: p.resistanceFacts.dappledCoverBasisPoints = 2000; break;
 	case ResistanceSourceId::LUCKY_RECOVERY: p.resistanceFacts.luckyRecoveryBasisPoints = 1500; break;
 	case ResistanceSourceId::PHANTOM_FORM: p.resistanceFacts.phantomForm = true; break;
+	case ResistanceSourceId::HARDENED: p.resistanceFacts.hardenedPermille = 200; break;
 	default: break;
 	}
 }
@@ -107,6 +115,7 @@ const std::vector<ResistanceSourceCase> RESISTANCE_SOURCE_CASES{
 	{ResistanceSourceId::USE_THE_GROUND, 1500, 1500},
 	{ResistanceSourceId::GRAVEPLATE, 2000, 2000},
 	{ResistanceSourceId::STONE_SENTINEL, 0, 1500},
+	{ResistanceSourceId::HARDENED, 2000, 2000},
 	{ResistanceSourceId::IRON_HIDE, 1500, 0},
 	{ResistanceSourceId::ARCANE_BULWARK, 1000, 1000},
 	{ResistanceSourceId::COVERING_FIRE, 0, 1500},
@@ -208,8 +217,10 @@ TEST(ResistanceSources, StanceSourcesAskOnePredicate)
 		auto shot = resistanceSourcePayload(true, defending);
 		shot.paviseDamageReductionPercent = 25;
 		shot.battlecraftDefendReductionPercent = 15;
+		shot.resistanceFacts.battlecraftDefendPercent = 15;
 		shot.resistanceFacts.bulwarkBasisPoints = 1600;
 		shot.resistanceFacts.stoneSentinelPercent = 20;
+		shot.resistanceFacts.defenderHeroLevel = 20;
 		shot.newHorizonsArmorerReductionPercent = 15;
 		EXPECT_EQ(resistance::countsAsDefending(shot), defending);
 		EXPECT_EQ(resistanceOf(shot, resistance::Kind::RANGED), defending ? 1500 + 1500 + 1600 + 1500 + 1500 : 1500);
@@ -237,13 +248,25 @@ TEST(ResistanceSources, TheOlderIgnoreScalarsArePenetrationPoints)
 TEST(ResistanceSources, AWeakenedRetaliationIsTheStrongestSourceAndNoResistance)
 {
 	auto blow = resistanceSourcePayload(false);
-	EXPECT_EQ(resistance::weakenedRetaliationPercent(blow), 0);
+	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 0);
 	blow.resistanceFacts.evasiveFlightPercent = 45;
-	EXPECT_EQ(resistance::weakenedRetaliationPercent(blow), 30);
+	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 3000);
+	// Dauntless Assault: 20 + 0.1 x Faith, here Faith 150.
+	blow.resistanceFacts.dauntlessBasisPoints = 3500;
+	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 3500);
 	blow.resistanceFacts.feintPercent = 40;
-	EXPECT_EQ(resistance::weakenedRetaliationPercent(blow), 40);
+	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 4000);
+	// Every source at its strongest: the older ceilings of 60 give 50, once.
 	blow.resistanceFacts.feintPercent = 60;
-	EXPECT_EQ(resistance::weakenedRetaliationPercent(blow), 50);
+	blow.resistanceFacts.dauntlessBasisPoints = 6000;
+	blow.resistanceFacts.startled = true;
+	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 5000);
+	blow.resistanceFacts = resistance::AttackFacts{};
+	blow.resistanceFacts.prepared = true;
+	blow.resistanceFacts.startled = true;
+	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 5000);
+	blow.resistanceFacts.feintPercent = 60;
+	blow.resistanceFacts.dauntlessBasisPoints = 6000;
 	EXPECT_EQ(resistanceOf(blow, resistance::Kind::MELEE), 0);
 	// It multiplies the blow beside Resistance and is not capped with it.
 	nativeDamage::Facts facts;
@@ -253,7 +276,18 @@ TEST(ResistanceSources, AWeakenedRetaliationIsTheStrongestSourceAndNoResistance)
 	facts.defender.maxHealth = facts.defender.firstHealth = 10;
 	blow.resistanceUsedBasisPoints = 5000;
 	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 250);
+	// A prepared blow that meets no Resistance (it names the Magic kind): Startle and
+	// Hardened are the multipliers they were; Feint and Dauntless Assault return
+	// through the older steps outside this function.
 	blow.resistanceUsedBasisPoints = -1;
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 500);
+	blow.resistanceFacts.hardenedPermille = 200;
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 400);
+	blow.resistanceFacts.startled = false;
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 800);
+	// Neither applies to a payload that was not prepared under the rules.
+	blow.resistanceFacts.startled = true;
+	blow.resistanceFacts.prepared = false;
 	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 1000);
 }
 
@@ -312,13 +346,31 @@ TEST(ResistanceBridge, OlderProtectionBonusesTakeTheirFinalValues)
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 3000, "new-horizons:conflux:core:ciele:physical")), 2000);
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 3000, "new-horizons:conflux:core:erdamon:physical")), 1500);
 	// Shield of Chaos: min(80, 50 + 0.15 SP) as "largest only" becomes min(50, 35 + 0.15 SP).
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 5000, "", BonusValueType::INDEPENDENT_MAX)), 3500);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 5750, "", BonusValueType::INDEPENDENT_MAX)), 4250);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 6500, "", BonusValueType::INDEPENDENT_MAX)), 5000);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 9000, "", BonusValueType::INDEPENDENT_MAX)), 5000);
-	// Percent bonuses: Sorsha 40 becomes 25, Marius stays 20, a statue is 50, Shield and Air Shield keep their kind.
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(general, 40, "new-horizons:ordinary-creature-specialty:core:sorsha:shieldAndSword", BonusValueType::BASE_NUMBER)), 2500);
-	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(general, 20, "new-horizons:ordinary-creature-specialty:core:marius:demonicSolidarity", BonusValueType::BASE_NUMBER)), 2000);
+	// "The largest only" from anything but the Shield of Chaos spell keeps its own number:
+	// 30% is 30 points, never read through the spell's formula.
+	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 3000, "", BonusValueType::INDEPENDENT_MAX)), 3000);
+	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 1500, "", BonusValueType::INDEPENDENT_MAX)), 1500);
+	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(basis, 5750, "", BonusValueType::INDEPENDENT_MAX)), 5000);
+	EXPECT_FALSE(resistance::isShieldOfChaos(resistanceBridgeBonus(basis, 5750, "", BonusValueType::INDEPENDENT_MAX)));
+	// Specialties that grow with the hero: Sorsha 10 + level / 2 up to 25, Marius 8 + level / 2 up to 20.
+	const auto sorsha = resistanceBridgeBonus(general, 40, "new-horizons:ordinary-creature-specialty:core:sorsha:shieldAndSword", BonusValueType::BASE_NUMBER);
+	const auto marius = resistanceBridgeBonus(general, 20, "new-horizons:ordinary-creature-specialty:core:marius:demonicSolidarity", BonusValueType::BASE_NUMBER);
+	// Whole points, rounded down: an odd level gives what the even level below it gives.
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 1), 1000);
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 2), 1100);
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 3), 1100);
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 10), 1500);
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 29), 2400);
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 30), 2500);
+	EXPECT_EQ(resistance::bridgedValue(sorsha, 60), 2500);
+	EXPECT_EQ(resistance::bridgedValue(marius, 1), 800);
+	EXPECT_EQ(resistance::bridgedValue(marius, 7), 1100);
+	EXPECT_EQ(resistance::bridgedValue(marius, 23), 1900);
+	EXPECT_EQ(resistance::bridgedValue(marius, 24), 2000);
+	EXPECT_EQ(resistance::bridgedValue(marius, 40), 2000);
+	EXPECT_EQ(resistance::levelGrownBasisPoints(500, 1, 1500), 500); // Stone Sentinel
+	EXPECT_EQ(resistance::levelGrownBasisPoints(500, 19, 1500), 1400);
+	EXPECT_EQ(resistance::levelGrownBasisPoints(500, 20, 1500), 1500);
 	EXPECT_EQ(resistance::bridgedValue(resistanceBridgeBonus(general, 50)), 5000);
 	const auto shield = resistanceBridgeBonus(general, 30, "", BonusValueType::ADDITIVE_VALUE, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee));
 	const auto airShield = resistanceBridgeBonus(general, 25, "", BonusValueType::ADDITIVE_VALUE, BonusSubtypeID(BonusCustomSubtype::damageTypeRanged));
@@ -408,6 +460,7 @@ TEST(ResistanceOverflow, ThePhysicalCombinationsComeOutOfTheTableWithTheSameTota
 	// Fortress first hit: Bulwark 16 + Mireborn 5 + Armorer 15 + Defend 15 + Immovable 10.
 	auto fortress = resistanceWith(false, {BULWARK, MIREBORN, ARMORER, IMMOVABLE});
 	fortress.battlecraftDefendReductionPercent = 15;
+	fortress.resistanceFacts.battlecraftDefendPercent = 15;
 	EXPECT_EQ(melee(fortress), 6100);
 	// Tazar: Bulwark 16 + Mireborn 5 + Holdout 10 + Armorer 15 stays under the cap.
 	EXPECT_EQ(melee(resistanceWith(false, {BULWARK, MIREBORN, HOLDOUT, ARMORER})), 4600);
@@ -419,4 +472,41 @@ TEST(ResistanceOverflow, ThePhysicalCombinationsComeOutOfTheTableWithTheSameTota
 	EXPECT_EQ(ranged(gargoyles), 6500);
 	EXPECT_EQ(ranged(resistanceWith(true, {DAPPLED_COVER, LUCKY_RECOVERY, ARMORER})), 5000);
 	EXPECT_EQ(melee(resistanceWith(false, {PHANTOM_FORM})), 5000);
+}
+
+TEST(ResistanceSources, AnArmorerSpecialistMayReachTwentyAndEveryoneElseFifteen)
+{
+	auto blow = resistanceSourcePayload(false);
+	// Expert rank 15 raised by the specialty: 15 x 1.40 = 21 on the older payload.
+	blow.newHorizonsArmorerReductionPercent = 21;
+	EXPECT_EQ(resistanceOf(blow, resistance::Kind::MELEE), 1500);
+	blow.resistanceFacts.armorerSpecialist = true;
+	EXPECT_EQ(resistanceOf(blow, resistance::Kind::MELEE), 2000);
+	blow.newHorizonsArmorerReductionPercent = 12; // Advanced with a young specialist
+	EXPECT_EQ(resistanceOf(blow, resistance::Kind::MELEE), 1200);
+}
+
+TEST(ResistanceSources, BattlefieldMasteryGivesDefenseInPlaceOfASecondDefendValue)
+{
+	nativeDamage::Facts facts;
+	facts.attacker.minDamage = facts.attacker.maxDamage = 1;
+	facts.attacker.count = 1000;
+	facts.attacker.attack = 10;
+	facts.defender.count = 1000;
+	facts.defender.defense = 10;
+	facts.defender.maxHealth = facts.defender.firstHealth = 10;
+	auto blow = resistanceSourcePayload(false);
+	blow.attackFactorPerPoint = 0.05;
+	blow.attackFactorCap = 4.0;
+	blow.defenseFactorPerPoint = 0.025;
+	blow.defenseFactorCap = 0.7;
+	// Basic rank doubled by the mastery: 10 on the older payload, 5 by rank.
+	blow.battlecraftDefendReductionPercent = 10;
+	blow.resistanceFacts.battlecraftDefendPercent = 5;
+	EXPECT_EQ(resistanceOf(blow, resistance::Kind::MELEE), 500);
+	blow.resistanceUsedBasisPoints = 500;
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 950);
+	blow.resistanceFacts.masteryDefense = resistance::MASTERY_DEFENSE;
+	// +4 Defense: 4 x 2.5% less before the Resistance.
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 855);
 }

@@ -6,6 +6,7 @@
 #include "../../NewHorizonsTimedStatusPlan.h"
 #include "../../NewHorizonsTimedBuffMagnitude.h"
 #include "../../../battle/Unit.h"
+#include "../../../battle/resistance/ResistanceBonusBridge.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../bonuses/BonusList.h"
 #include "../../../bonuses/BonusParameters.h"
@@ -77,7 +78,12 @@ void Timed::recipientPower(const Mechanics * mechanics, const battle::Unit * uni
 			bonus["val"].Integer() = newHorizonsMagic::heavenlyGaleReductionForRecipient(*mechanics, *unit);
 		if(key == "new-horizons:shieldOfChaos" && mechanics->usesNewHorizonsMagicV3()
 			&& (type == "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS" || type == "SPELL_DAMAGE_REDUCTION_BASIS_POINTS"))
-			bonus["val"].Integer() = newHorizonsMagic::chaosShieldReductionForCast(*mechanics);
+		{
+			const bool physicalRow = type != "SPELL_DAMAGE_REDUCTION_BASIS_POINTS";
+			bonus["val"].Integer() = newHorizonsMagic::chaosShieldReductionForCast(*mechanics, physicalRow);
+			if(physicalRow && newHorizonsMagic::chaosShieldIgnoresPenetrationForCast(*mechanics))
+				bonus["stacking"].String() = std::string(resistance::PARADOX_SHIELD_STACKING);
+		}
 		if(key == "new-horizons:guardianSpirit" && type == "GUARDIAN_SPIRIT")
 			bonus["val"].Integer() = mechanics->getGuardianSpiritHitPoints(unit);
 		if(key == "core:fireShield" && type == "COMBAT_EVENT_TRIGGER" && mechanics->getHeroCaster())

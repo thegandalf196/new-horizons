@@ -232,6 +232,36 @@ class PhysicalProtectionSourcesTest(unittest.TestCase):
         self.assertEqual(report.errors, ["attacker field specialtyMultiplier: protection new.ward has no record of its own",
                                          "attacker field goneMultiplier is recorded but no longer exists"])
 
+    def test_a_resolved_protection_of_an_attacker_field_needs_its_own_guard_that_exists(self):
+        field = {"reason": "Attacker output.", "protections": ["academy.hardened", "sylvan.startle"]}
+        record = {"other": [{"name": "academy.hardened", "status": "migrated"}, {"name": "sylvan.startle", "status": "outside"}],
+                  "attackerFields": {"specialtyMultiplier": field}}
+        real = {"file": "CI/check_resistance_sources.py", "token": "def check_attacker_fields(record, report, every):"}
+
+        def errors():
+            report = check_resistance_sources.Report()
+            check_resistance_sources.check_attacker_fields(record, report, {"specialtyMultiplier"})
+            return report.errors
+
+        self.assertEqual(len(errors()), 2)
+        # One guard does not serve two protections.
+        field["guards"] = {"academy.hardened": [real]}
+        found = errors()
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("sylvan.startle is recorded as resolved", found[0])
+        field["guards"]["sylvan.startle"] = [real]
+        self.assertEqual(errors(), [])
+        # An empty or short token, a token nobody wrote, a list in place of the mapping, a protection the field does not hold.
+        for token in ("", "   ", "if("):
+            field["guards"]["sylvan.startle"] = [{"file": "CI/check_resistance_sources.py", "token": token}]
+            self.assertTrue(any("needs a token of at least" in error for error in errors()), token)
+        field["guards"]["sylvan.startle"] = [{"file": "CI/check_resistance_sources.py", "token": "a guard nobody wrote " + "anywhere"}]
+        self.assertTrue(any("no longer contains the guard of sylvan.startle" in error for error in errors()))
+        field["guards"] = {"academy.hardened": [real], "sylvan.startle": [real], "other.ward": [real]}
+        self.assertTrue(any("which the field does not hold" in error for error in errors()))
+        field["guards"] = [real]
+        self.assertTrue(any("must map each resolved protection" in error for error in errors()))
+
     def test_payload_fields_of_any_type_are_read(self):
         found = check_resistance_sources.FIELD.findall("\tint16_t wardReductionPercent = 0;\n\tint32_t x{0};\n\tstd::vector<int> list;\n")
         self.assertEqual(found, ["wardReductionPercent", "x", "list"])

@@ -6933,37 +6933,37 @@
           "symbol": "#define RETURN_IF_NOT_BATTLE#1"
         },
         {
-          "end": 83,
-          "start": 78,
+          "end": 86,
+          "start": 81,
           "symbol": "DamageEstimation::void recordGuardianSpiritAbsorption(int64_t before, int64_t after, int64_t incoming)#1"
-        },
-        {
-          "end": 96,
-          "start": 96,
-          "symbol": "IBattleInfoCallback::virtual std::optional<const CreatureService *> battleOwnedCreatureService() const#1"
         },
         {
           "end": 99,
           "start": 99,
+          "symbol": "IBattleInfoCallback::virtual std::optional<const CreatureService *> battleOwnedCreatureService() const#1"
+        },
+        {
+          "end": 102,
+          "start": 102,
           "symbol": "IBattleInfoCallback::virtual std::optional<std::shared_ptr<battle::CUnitState>> battleAcquireOwnedUnitState(const battle::Unit &) const#1"
         },
         {
-          "end": 139,
-          "start": 139,
+          "end": 142,
+          "start": 142,
           "symbol": "IBattleInfoCallback::virtual int32_t getWallStructuralHP(EWallPart partOfWall) const#1"
         },
         {
-          "end": 140,
-          "start": 140,
+          "end": 143,
+          "start": 143,
           "symbol": "IBattleInfoCallback::virtual int32_t getWallStructuralMaximumHP(EWallPart partOfWall) const#1"
         }
       ],
-      "previous_review": "IR-COHERENT811-COMPLETE-HEADER-5-20261031",
-      "rationale": "Complete inline callable inventory retained and remapped after inspected bodyless declarations/fields. Existing inline bodies are byte-identical; IBattleInfoCallback adds only the one-line default-zero maximum query. No additional inline body exists.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "rationale": "Complete inline callable inventory retained and remapped. DamageEstimation gains one transient field, resistanceUsedBasisPoints, with its comment (three lines); no function added or changed.",
+      "review": "IR-BETA23-SLICE4C-PROTECTION-VALUES-20261214",
       "review_scope": "Complete3\u21925 exact header inventory, retaining all old bodies and adding only default-nullopt creature-service/retained-state-loan virtuals; existing typed-default recovery remains covered. Real provider authority/lifetime must be separately admitted; coherent vtable rebuild required. Preserved predecessor scope: Complete exact old inline bodies plus retained-service/state-loan defaults; query/apply source reviewed separately, no native capture/action/default or runtime approval.",
       "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_COMPOSITION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "4eb370d5fddb259c9d270a09c664a9aab6ca5ca88c3252dc5ba922db7d91927e"
+      "sha256": "6edee1913b8369e5944221e531d8e4cf840ac38d91387fc1c8ce67b83f4efb2a"
     },
     "lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
       "functions": [
@@ -26441,13 +26441,13 @@
         "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
         "sha256": "75d921a5114650625362fc2407f4348dd3d10480ed119d4ff8184b2a77adc92d"
       },
-      "lines": 122,
-      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
-      "rationale": "127 to 123 physical lines. Slice B1 of the siege machine rework: standing Cart effects (Wagon Speed and Initiative, Drum Attack, Prism vulnerability suppression, Reliquary souls, Capacitor shred) and removal of the retired Wagon output, Quiver Luck, Capacitor refund, Reliquary restoration and Drum Initiative. Line-neutral or shrinking edits in oversized units, except the append-only save-format enumeration; new logic lives in NewHorizonsCartEffects, NewHorizonsCartPrimaryEffects and CartReliquary.",
-      "review": "IR-ELEMENTAL-TIDES-20261209",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "6382234882c38626c2b3c107a4bfaaf6f289d66972a5908ef861aa7257d5e376"
+      "lines": 119,
+      "previous_review": "IR-ELEMENTAL-TIDES-20261209",
+      "rationale": "122 to 119 physical lines. The five-line intrinsic total became one call to resistance::intrinsicProtectionPercent plus resistance::finishAttackFacts; the Academy multiplier call passes whether Hardened still multiplies. The unit shrinks; the standing extraction deferral is unchanged.",
+      "review": "IR-BETA23-SLICE4C-PROTECTION-VALUES-20261214",
+      "review_scope": "Exact source organization hash, count and span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_ORGANIZATION_SOURCE_REVIEWED_NATIVE_UNRUN",
+      "sha256": "e9b7f940959aef0bdace95a3f8e98a23554940d34cd35eb6323f66c553a735fa"
     },
     "lib/battle/DamageOrderPayload.cpp::void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & info, DamagePayloadPreparation & p, const JsonNode & rules, const CGHeroInstance * attack, BattleSide attackerSide, const std::vector<HeroOrderState> & attackerStates) const#1": {
       "completed_p_predecessor": {

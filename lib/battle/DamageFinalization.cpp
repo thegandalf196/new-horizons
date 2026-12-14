@@ -32,6 +32,7 @@
 #include "NewHorizonsCoordinatedMarks.h"
 #include "NewHorizonsChargeSpecialties.h"
 #include "NewHorizonsElementalTides.h"
+#include "resistance/ResistanceAttackPreparation.h"
 #include "../GameLibrary.h"
 #include "../IGameSettings.h"
 #include "../combatScripts/IDamageCalculatorScript.h"
@@ -57,11 +58,8 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 		? attunement.rangedDamagePercent : attunement.meleeDamagePercent;
 	payload.stoneboundPhysicalReductionBasisPoints = info.physicalDamage && info.defender
 		? info.defender->elementalAttunementPassives().physicalReductionBasisPoints : 0;
-	payload.intrinsicPhysicalDamageReductionPercent = info.physicalDamage && info.defender
-		? info.defender->intrinsicPhysicalDamageReductionPercent()
-			+ newHorizonsHeroes::ordinaryCreatureProtectionPercent(*this, info)
-			+ newHorizonsSpecialtyEvents::retaliationReduction(*this, info)
-			+ newHorizonsElementalTides::bedrockReductionPercent(*this, info) : 0;
+	payload.intrinsicPhysicalDamageReductionPercent = resistance::intrinsicProtectionPercent(*this, info, payload.resistanceFacts);
+	resistance::finishAttackFacts(info, payload.resistanceFacts);
 	const auto coordinatedPenetration = newHorizonsCoordinatedMarks::penetration(*this, info);
 	payload.coordinatedMeleeDefenseIgnorePercent = coordinatedPenetration.creatureDefensePercent;
 	payload.coordinatedPhysicalProtectionIgnorePercent = coordinatedPenetration.physicalProtectionPercent;
@@ -83,7 +81,7 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	payload.useTheGroundReductionBasisPoints = newHorizonsRampart::useTheGroundBasisPoints(*this, info);
 	// Compose the revised faction-specialty factors at the common damage boundary.
 	payload.rampartSpecialtyDamageMultiplier = newHorizonsRampart::attackDamageMultiplier(*this, info)
-		* newHorizonsAcademy::attackDamageMultiplier(*this, info)
+		* newHorizonsAcademy::attackDamageMultiplier(*this, info, !(payload.resistanceFacts.prepared && info.physicalDamage))
 		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info)
 		* newHorizonsStrongholdCombat::strongmanMultiplier(*this, info)
 		* newHorizonsStrongholdCombat::vendettaMultiplier(*this, info)

@@ -70,16 +70,32 @@ The sources of the attack come from two places:
 Under the block the older protection stage is not read, and the protections
 that were multipliers of their own (Immovable, Bastion, ranged cover, Crisis
 Command, a Phantom's physical factor, petrification) are sources inside the
-cap. What makes a target take more damage stays a separate multiplier. A
-retaliation weakened by Feint or Evasive Flight is a modifier of the attacker's
-output (strongest only, at most 50%), not a Resistance. A physical payload that
-did not pass the ordinary preparation is refused instead of falling back to
-the older protection. Magical damage is unchanged by the block.
+cap, as is Hardened. What makes a target take more damage stays a separate
+multiplier. A retaliation weakened by Feint, Evasive Flight, Startle or
+Dauntless Assault is one modifier of the attacker's output (strongest only, at
+most 50%), not a Resistance. No other protection multiplies on top of
+Resistance, so protections alone leave an ordinary attack at least half of its
+damage and a retaliation at least a quarter. Four things still lower a blow
+further and are not protections of that kind: Defense in the Attack against
+Defense layer, the attacker's own penalties (range, walls, an unlucky strike,
+Forgetfulness, a reduced Attack), the halved damage of a Magic or Psychic
+Elemental against a target immune to it, and absorb pools with the cap on
+damage received. A physical payload that did not pass the
+ordinary preparation is refused instead of falling back to the older
+protection. Magical damage is unchanged by the block.
 
-Three protections are not migrated yet and still multiply on top of Resistance
-under the block: Hardened (inside the Academy specialty multiplier), Startle
-(inside the Sylvan attack multipliers) and Dauntless Assault (applied after the
-calculator).
+Under the block some values also change form. A specialty that grows with the
+hero (Shield and Sword, Demonic Solidarity, Stone Sentinel) is a base value
+plus one point per two levels, rounded down, under its ceiling. A Defend
+doubled by Battlefield Mastery gives Defense in place of the doubling, the
+Earth tide gives Defense
+beside its Resistance, each Living Armor has double Health (their number and
+damage do not change) and a Phantom double Integrity in place of the older
+reduction. A Paradox Shield cast marks its physical bonus with a stacking key,
+and a marked stack ignores Melee and Ranged penetration; against spell damage
+the perk keeps its older points until spells meet Magic Resistance. A physical
+attack that names the Magic kind meets no Melee or Ranged Resistance and is
+protected the older way, Hardened and Startle included.
 
 `CI/check_resistance_sources.py` enumerates the protection fields of the
 payload, the slots of the factor array, the final factors, the code and data

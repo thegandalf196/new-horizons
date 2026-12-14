@@ -56,12 +56,12 @@ int serpentsEmbraceBoundPercent(const CBattleInfoCallback & battle, const Battle
 	return held.empty() ? 0 : percent;
 }
 
-double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, bool hardenedMultiplies)
 {
 	if(!attack.attacker || !attack.defender)
 		return 1.0;
 	double result = 1.0;
-	if(const int hardened = hardenedPermille(*attack.defender))
+	if(const int hardened = hardenedMultiplies ? hardenedPermille(*attack.defender) : 0)
 		result *= 1.0 - hardened / 1000.0;
 	if(const int bound = serpentsEmbraceBoundPercent(battle, attack))
 		result *= 1.0 + bound / 100.0;

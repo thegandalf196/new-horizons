@@ -27,6 +27,10 @@ DLL_LINKAGE std::string capturedRankDescription(const JsonNode & rules, int rank
 DLL_LINKAGE std::vector<std::pair<std::string, int>> speedContributions(const CBattleInfoCallback & battle, const battle::Unit * unit);
 DLL_LINKAGE std::vector<std::pair<std::string, int>> rangedProtectionContributions(const CBattleInfoCallback & battle, const battle::Unit * unit);
 DLL_LINKAGE std::vector<int> rangedProtection(const CBattleInfoCallback & battle, const battle::Unit * unit);
+/// Appends the multipliers of rangedProtection() to the payload of a shot, in
+/// the same order and without building a list, and under the Resistance rules
+/// records each cover by name (resistance::recordRangedCover).
+DLL_LINKAGE void applyRangedProtection(const CBattleInfoCallback & battle, const battle::Unit * unit, DamageAttackInfo & payload);
 struct StrikeSnapshot
 {
 	bool valid = false;

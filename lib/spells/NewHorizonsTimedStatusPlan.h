@@ -20,7 +20,12 @@ DLL_LINKAGE int64_t heavenlyGaleReductionForRecipient(const spells::Mechanics&, 
 DLL_LINKAGE int32_t entangleDurationForCast(const spells::Mechanics&);
 DLL_LINKAGE int32_t misfortuneDurationForCast(const spells::Mechanics&);
 DLL_LINKAGE int32_t misfortuneChanceForCast(const spells::Mechanics&);
-DLL_LINKAGE int32_t chaosShieldReductionForCast(const spells::Mechanics&);
+/// `physicalRow`: the value of the physical reduction bonus, which under the
+/// Resistance rules carries no Paradox Shield points (the marker replaces them).
+DLL_LINKAGE int32_t chaosShieldReductionForCast(const spells::Mechanics&, bool physicalRow = false);
+/// A Shield of Chaos cast with Paradox Shield in a battle under the Resistance
+/// rules: its bonuses take the stacking key resistance::PARADOX_SHIELD_STACKING.
+DLL_LINKAGE bool chaosShieldIgnoresPenetrationForCast(const spells::Mechanics&);
 DLL_LINKAGE int32_t forgetfulnessDurationForCast(const spells::Mechanics&);
 DLL_LINKAGE double misfortuneValueForRecipient(const spells::Mechanics&, const battle::Unit&, double ordinary);
 /// Literal zero uses the already extended cast timer. Other round timers keep

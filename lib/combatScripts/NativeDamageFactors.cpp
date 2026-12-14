@@ -91,6 +91,9 @@ double attackDefenseFactor(const DamageAttackInfo & info, const Facts & facts)
 	if(!defender.has(BonusType::IN_FRENZY))
 	{
 		defense = defender.defense;
+		// The Resistance rules turn the doubled Defend of Battlefield Mastery into Defense.
+		if(info.resistanceFacts.masteryDefense > 0 && usesResistance(info))
+			defense += info.resistanceFacts.masteryDefense;
 		if(!info.shooting)
 		{
 			const double ignoredStance = std::floor(static_cast<double>(info.defensiveStanceDefenseBonus)
@@ -261,7 +264,20 @@ static void applyResistanceRulesToFinalFactors(const DamageAttackInfo & info, Fi
 	result.immovable = 1.0;
 	result.bastion = 1.0;
 	result.phantom = 1.0;
-	result.weakenedRetaliation = (100.0 - resistance::weakenedRetaliationPercent(info)) / 100;
+	result.weakenedRetaliation = (10000.0 - resistance::weakenedRetaliationBasisPoints(info)) / 10000;
+}
+
+/// A prepared physical attack that meets no Melee or Ranged Resistance (it names
+/// the Magic kind) is protected the older way. Preparation kept Hardened and
+/// Startle out of the attacker's multipliers for the Resistance rules, so they
+/// return here as the multipliers they were: neither lost nor applied twice.
+static void applyPreparedProtectionWithoutResistance(const DamageAttackInfo & info, FinalDamageFactors & result)
+{
+	const auto & prepared = info.resistanceFacts;
+	if(prepared.hardenedPermille > 0)
+		result.specialty *= std::max(0.0, 1.0 - prepared.hardenedPermille / 1000.0);
+	if(prepared.startled)
+		result.sylvan *= resistance::STARTLE_OLDER_RETALIATION_PERCENT / 100.0;
 }
 
 FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts & facts)
@@ -294,6 +310,8 @@ FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts
 		* (100.0 - info.spellshockOutputPenaltyPercent) / 100;
 	if(usesResistance(info))
 		applyResistanceRulesToFinalFactors(info, result);
+	else if(info.physicalDamage && info.resistanceFacts.prepared)
+		applyPreparedProtectionWithoutResistance(info, result);
 	return result;
 }
 

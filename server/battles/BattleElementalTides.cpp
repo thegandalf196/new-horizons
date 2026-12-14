@@ -6,6 +6,7 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/NewHorizonsElementalTides.h"
+#include "../../lib/battle/resistance/ResistanceBonusBridge.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
@@ -117,6 +118,7 @@ void beginRound(CGameHandler & game, const CBattleInfoCallback & battle)
 			continue;
 		const auto profile = tides::unitProfile(battle, *stack);
 		auto bonuses = tides::roundBonuses(profile, stack->creatureId(), round);
+		resistance::appendEarthTideDefense(battle.getBattle()->getMagicRules(), bonuses);
 		if(!bonuses.empty())
 			effect.toAdd.emplace_back(stack->unitId(), std::move(bonuses));
 		if(const auto swell = tides::swellHitPoints(profile, *stack, round); swell > 0)
@@ -146,6 +148,7 @@ void onActivation(CGameHandler & game, const CBattleInfoCallback & battle, const
 	if(profile.rank == 0)
 		return;
 	auto bonuses = tides::roundBonuses(profile, stack.creatureId(), round);
+	resistance::appendEarthTideDefense(battle.getBattle()->getMagicRules(), bonuses);
 	if(bonuses.empty())
 		return;
 	SetStackEffect effect;

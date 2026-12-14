@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "SummonHelpers.h"
 #include "../../NewHorizonsSorceryRevision.h"
+#include "../../../battle/resistance/ResistanceAttack.h"
 #include "../../NewHorizonsTrollSummonPower.h"
 #include "../../NewHorizonsElementalConvergencePower.h"
 #include <cmath>
@@ -26,13 +27,44 @@ class TimedSummon final : public SummonEffect
 		const auto & config = state->getMagicRules()["spells"][mechanics->getSpell()->getJsonKey()]["livingArmor"];
 		return config.isStruct() && config["version"].Integer() == 1 ? config[name].Integer() : 0;
 	}
+	/// Under the Resistance rules each Living Armor has twice its Health (its
+	/// protection is 50, not 75); their number and their damage do not change.
+	int64_t healthFactor(const Mechanics * mechanics) const
+	{
+		const auto * state = mechanics->battle()->getBattle();
+		return kind == SummonKind::LIVING_ARMOR && state ? resistance::summonHealthFactor(state->getMagicRules()) : 1;
+	}
+	/// The creatures are counted from the pool before its doubling.
+	int64_t count(const Mechanics * mechanics, int64_t health) const
+	{
+		const auto factor = healthFactor(mechanics);
+		return static_cast<int64_t>(std::ceil(static_cast<double>((health + factor - 1) / factor)
+			/ mechanics->getSummonedCreatureMaxHealth(type(mechanics), nature())));
+	}
+	/// Gives each creature its doubled Health. The first one keeps its older
+	/// Health when the bonus arrives, so the pool is filled up to `health` here
+	/// and anything above it is trimmed by the caller as for every summon.
+	void doubleHealth(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit & unit, int64_t health) const
+	{
+		Bonus bonus(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH, BonusSource::SPELL_EFFECT,
+			static_cast<int32_t>(unit.getMaxHealth() * (healthFactor(mechanics) - 1)), BonusSourceID(mechanics->getSpellId()));
+		bonus.stacking = std::string(resistance::SUMMON_HEALTH_STACKING);
+		nativeEvents::addBonus(context, unit, bonus, false);
+		auto missing = health - unit.getAvailableHealth();
+		if(missing <= 0)
+			return;
+		auto copy = unit.acquireState();
+		copy->heal(missing, EHealLevel::HEAL, EHealPower::PERMANENT);
+		nativeEvents::changeUnit(context, *copy);
+	}
 	int64_t pool(const Mechanics * mechanics) const
 	{
 		int64_t ordinary;
 		if(kind == SummonKind::LIVING_ARMOR)
 			ordinary = newHorizonsSorceryRevision::livingArmorHitPoints(livingParameter(mechanics, "baseHitPoints"),
 				livingParameter(mechanics, "spellPowerCoefficient"), mechanics->getEffectPower(), mechanics->getEffectPowerDivisor(),
-				mechanics->getSpellPowerCoefficientBasisPoints(), mechanics->getEmpowerSpellBonusPercent());
+				mechanics->getSpellPowerCoefficientBasisPoints(), mechanics->getEmpowerSpellBonusPercent())
+				* healthFactor(mechanics);
 		else if(kind == SummonKind::TROLLS)
 			ordinary = newHorizonsMagic::trollSummonHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(),
 				mechanics->getEmpowerSpellBonusPercent(), summon::perk(mechanics, "new-horizons:natureMagic", "new-horizons:natureMagic.beastcaller"));
@@ -43,8 +75,6 @@ class TimedSummon final : public SummonEffect
 	}
 	bool hasDurationAndPool(const Mechanics * mechanics) const
 	{ return kind != SummonKind::LIVING_ARMOR || (pool(mechanics) > 0 && livingParameter(mechanics, "duration") > 0); }
-	int64_t count(const Mechanics * mechanics, int64_t health) const
-	{ return static_cast<int64_t>(std::ceil(static_cast<double>(health) / mechanics->getSummonedCreatureMaxHealth(type(mechanics), nature()))); }
 public:
 	explicit TimedSummon(SummonKind kind) : kind(kind) {}
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
@@ -85,6 +115,8 @@ public:
 			info.summonRoundsRemaining = mechanics->adjustMetamagicDuration(mechanics->adjustEffectDuration(livingParameter(mechanics, "duration")), nullptr);
 		const auto * unit = nativeEvents::addUnit(context, info);
 		if(!unit) return;
+		if(healthFactor(mechanics) > 1)
+			doubleHealth(context, mechanics, *unit, health);
 		auto excess = unit->getAvailableHealth() - health;
 		if(excess > 0)
 		{
