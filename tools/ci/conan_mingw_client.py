@@ -1,7 +1,7 @@
 """Client-only dependency consumer for local Linux -> MinGW x64 builds.
 
 Uses the pinned VCMI dependency versions/profile options without pulling Qt,
-ONNX, Discord or Lua. oneTBB (adventure AI), combat AI and FFmpeg stay enabled.
+Discord or Lua. oneTBB (adventure AI), combat AI and FFmpeg stay enabled.
 This is not an MSVC-binary conversion and does not modify the pinned submodule.
 """
 

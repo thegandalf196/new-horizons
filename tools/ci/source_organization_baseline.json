@@ -60,20 +60,21 @@
     },
     ".github/workflows/new-horizons-windows-tests.yml": {
       "functions": [],
-      "previous_review": "CLAUDE-CISPEED-WINDOWS-TEST-CACHE-20261202",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. The Windows test workflow gains one short step that runs the Unity private-name scan after the tests; every step stays a short command block.",
-      "review": "CLAUDE-UNITY-NAME-SCAN-STEP-20261209",
+      "previous_review": "CLAUDE-UNITY-NAME-SCAN-STEP-20261209",
+      "rationale": "Conan option removal only. The workflow and its embedded commands define no named or anonymous functions.",
+      "review": "IR-OFFLOAD2-20261214",
       "review_scope": "Exact source only. The first Windows test run provides build and runtime evidence.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "sha256": "339525851272cc2baa25ea2466a5b028806af3fa6c48f476963bda9a7f1aaa35"
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "3419a70a3fe090704f6ad65e5ca645e68a344f0a58852501a679a2abfc240c0a"
     },
     ".github/workflows/new-horizons-windows.yml": {
       "functions": [],
-      "rationale": "Exact 588-line YAML callable inventory is empty. Adds the release_channel dispatch input and one step that runs the tested tools/ci/release_channel.py helper before any dependency build; all other run bodies are unchanged. Branch-model update: only branch names in push triggers or job gates change (main to beta, or the upstream beta push entry removed); no run body changes.",
-      "review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
+      "previous_review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
+      "rationale": "Conan option removal only. The workflow and its embedded commands define no named or anonymous functions.",
+      "review": "IR-OFFLOAD2-20261214",
       "review_scope": "Exact source organization of the package release track (BUILD-IDENTITY release_channel), track-aware launcher selection on Windows and Linux, and the first-start beta save copy; offline PowerShell 7.5 and Python fixtures only, no Windows PowerShell 5.1, WinForms or Windows release build execution.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "sha256": "b6d931eeca2dc133dfca667c125ea245742e929da1f7db0a431b1f545f6600eb"
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "514defb5239c19bcf99917276da2c08e1c87a95735e38ad0a534dfbc39601cef"
     },
     ".github/workflows/qt_translation_update.yml": {
       "functions": [],
@@ -1176,403 +1177,6 @@
       "rationale": "Complete exact-header manual inventory independently inspected: includes and forward declarations, two nested aggregate result structs, one Compare enum and out-of-line static method declarations only. No handwritten callable body, constructor body, lambda, template implementation or function-like macro exists; complete callable inventory is empty. The sole source delta adds DLL_LINKAGE to the existing static applicationChance declaration, preserving its exact signature. Empty shared-pointer default-argument parser recovery is confined to declarations; a syntax-only probe yields zero diagnostics and zero callables. This record approves exact coverage only, with no size, runtime or future-content allowance.",
       "review": "IR-NH0921-C19-APPLICATION-CHANCE-EXPORT-MANUAL-20261117",
       "sha256": "90f9058af637b63449b499a629b388e397c7e003ea7db56e4c4566d6b587016b"
-    },
-    "AI/MMAI/BAI/v13/BAI.cpp": {
-      "functions": [
-        {
-          "end": 36,
-          "start": 33,
-          "symbol": "MMAI::BAI::V13::BAI::BAI(Schema::IModel * model, int version, const std::shared_ptr<Environment> & env, const std::shared_ptr<CBattleCallback> & cb, bool enableSpellsUsage) : model(model), version(version), logger(cb->getPlayerID()->toString()), env(env), cb(cb), enableSpellsUsage(enableSpellsUsage)#1"
-        },
-        {
-          "end": 58,
-          "start": 38,
-          "symbol": "MMAI::BAI::V13::Schema::Action BAI::getNonRenderAction()#1"
-        },
-        {
-          "end": 63,
-          "start": 60,
-          "symbol": "MMAI::BAI::V13::std::unique_ptr<State> BAI::initState(const CPlayerBattleCallback * b)#1"
-        },
-        {
-          "end": 80,
-          "start": 65,
-          "symbol": "MMAI::BAI::V13::void BAI::battleStart( const BattleID & bid, const CCreatureSet * army1, const CCreatureSet * army2, int3 tile, const CGHeroInstance * hero1, const CGHeroInstance * hero2, BattleSide side, bool replayAllowed )#1"
-        },
-        {
-          "end": 128,
-          "start": 85,
-          "symbol": "MMAI::BAI::V13::void BAI::battleEnd(const BattleID & bid, const BattleResult * br, QueryID queryID)#1"
-        },
-        {
-          "end": 133,
-          "start": 130,
-          "symbol": "MMAI::BAI::V13::void BAI::battleStacksAttacked(const BattleID & bid, const std::vector<BattleStackAttacked> & bsa, bool ranged)#1"
-        },
-        {
-          "end": 138,
-          "start": 135,
-          "symbol": "MMAI::BAI::V13::void BAI::battleTriggerEffect(const BattleID & bid, const BattleTriggerEffect & bte)#1"
-        },
-        {
-          "end": 143,
-          "start": 140,
-          "symbol": "MMAI::BAI::V13::void BAI::yourTacticPhase(const BattleID & bid, int distance)#1"
-        },
-        {
-          "end": 167,
-          "start": 145,
-          "symbol": "MMAI::BAI::V13::bool BAI::maybeCastSpell(const CStack * astack, const BattleID & bid)#1"
-        },
-        {
-          "end": 243,
-          "start": 169,
-          "symbol": "MMAI::BAI::V13::std::shared_ptr<BattleAction> BAI::maybeBuildAutoAction(const CStack * astack, const BattleID & bid) const#1"
-        },
-        {
-          "end": 235,
-          "start": 232,
-          "symbol": "MMAI::BAI::V13::BAI::maybeBuildAutoAction(const CStack * astack, const BattleID & bid) const::[](const CStack * a, const CStack * b)#1"
-        },
-        {
-          "end": 279,
-          "start": 245,
-          "symbol": "MMAI::BAI::V13::std::optional<BattleAction> BAI::maybeFleeOrSurrender(const BattleID & bid)#1"
-        },
-        {
-          "end": 294,
-          "start": 281,
-          "symbol": "MMAI::BAI::V13::void BAI::activeStack(const BattleID & bid, const CStack * astack)#1"
-        },
-        {
-          "end": 393,
-          "start": 296,
-          "symbol": "MMAI::BAI::V13::void BAI::_activeStack(const BattleID & bid, const CStack * astack)#1"
-        },
-        {
-          "end": 506,
-          "start": 395,
-          "symbol": "MMAI::BAI::V13::std::shared_ptr<BattleAction> BAI::buildBattleAction()#1"
-        },
-        {
-          "end": 646,
-          "start": 508,
-          "symbol": "MMAI::BAI::V13::void BAI::handleUnexpectedAction(const CStack * acstack, const Hex * hex, Action * action)#1"
-        },
-        {
-          "end": 706,
-          "start": 648,
-          "symbol": "MMAI::BAI::V13::std::string BAI::debugInfo(Action * action, const CStack * astack, const BattleHex * const nbh) const#1"
-        },
-        {
-          "end": 730,
-          "start": 708,
-          "symbol": "MMAI::BAI::V13::std::string BAI::renderANSI() const#1"
-        },
-        {
-          "end": 735,
-          "start": 732,
-          "symbol": "MMAI::BAI::V13::void BAI::actionStarted(const BattleID & bid, const BattleAction & action)#1"
-        },
-        {
-          "end": 740,
-          "start": 737,
-          "symbol": "MMAI::BAI::V13::void BAI::actionFinished(const BattleID & bid, const BattleAction & action)#1"
-        }
-      ],
-      "rationale": "Whole 742 physical lines read, including constructor body, all action/fallback branches, assertion recovery site at 576 and comparator lambda at 232-235. All 20 parser callables are genuine and retained unchanged. No locally defined function-like macro.",
-      "review": "IR-MANUAL-BATCH8-60e55007-20261015",
-      "sha256": "f6bc9c723a76cbc4e71cfac234942d029d3396e29737f61e25e43625f58b1ca5"
-    },
-    "AI/MMAI/BAI/v13/nn_model.cpp": {
-      "functions": [
-        {
-          "end": 35,
-          "start": 29,
-          "symbol": "MMAI::BAI::V13::[[noreturn]] inline void throwf(const std::string & fmt, Args &&... args)#1"
-        },
-        {
-          "end": 71,
-          "start": 37,
-          "symbol": "MMAI::BAI::V13::void assertValidTensor(const std::string & name, const Ort::Value & tensor, int ndim)#1"
-        },
-        {
-          "end": 90,
-          "start": 73,
-          "symbol": "MMAI::BAI::V13::std::vector<T> toVec1D(const std::string & name, const Ort::Value & tensor, int numel)#1"
-        },
-        {
-          "end": 117,
-          "start": 92,
-          "symbol": "MMAI::BAI::V13::Vec2D<T> toVec2D(const std::string & name, const Ort::Value & tensor, const std::pair<int64_t, int64_t> & dims)#1"
-        },
-        {
-          "end": 123,
-          "start": 123,
-          "symbol": "MMAI::BAI::V13::ScopedTimer::explicit ScopedTimer(const std::string & n) : name(n), t0(std::chrono::steady_clock::now())#1"
-        },
-        {
-          "end": 133,
-          "start": 129,
-          "symbol": "MMAI::BAI::V13::ScopedTimer::~ScopedTimer()#1"
-        },
-        {
-          "end": 215,
-          "start": 143,
-          "symbol": "MMAI::BAI::V13::std::pair<Sample, Sample> categorical(const std::vector<float> & probs, float temperature, std::mt19937 & rng)#1"
-        },
-        {
-          "end": 244,
-          "start": 219,
-          "symbol": "MMAI::BAI::V13::Schema::Side NNModel::readSide() const#1"
-        },
-        {
-          "end": 300,
-          "start": 246,
-          "symbol": "MMAI::BAI::V13::Vec3D<int32_t> NNModel::readActionTable() const#1"
-        },
-        {
-          "end": 333,
-          "start": 302,
-          "symbol": "MMAI::BAI::V13::std::vector<const char *> NNModel::readInputNames()#1"
-        },
-        {
-          "end": 373,
-          "start": 335,
-          "symbol": "MMAI::BAI::V13::std::vector<const char *> NNModel::readOutputNames()#1"
-        },
-        {
-          "end": 390,
-          "start": 375,
-          "symbol": "MMAI::BAI::V13::NNModel::NNModel(const std::shared_ptr<NNContainer> & container, float temperature, uint64_t seed) : container(container), temperature(temperature)#1"
-        },
-        {
-          "end": 395,
-          "start": 392,
-          "symbol": "MMAI::BAI::V13::Schema::ModelType NNModel::getType()#1"
-        },
-        {
-          "end": 400,
-          "start": 397,
-          "symbol": "MMAI::BAI::V13::std::string NNModel::getName()#1"
-        },
-        {
-          "end": 405,
-          "start": 402,
-          "symbol": "MMAI::BAI::V13::int NNModel::getVersion()#1"
-        },
-        {
-          "end": 410,
-          "start": 407,
-          "symbol": "MMAI::BAI::V13::Schema::Side NNModel::getSide()#1"
-        },
-        {
-          "end": 506,
-          "start": 412,
-          "symbol": "MMAI::BAI::V13::int NNModel::getAction(const MMAI::Schema::IState * s)#1"
-        },
-        {
-          "end": 513,
-          "start": 508,
-          "symbol": "MMAI::BAI::V13::double NNModel::getValue(const MMAI::Schema::IState * s)#1"
-        },
-        {
-          "end": 580,
-          "start": 515,
-          "symbol": "MMAI::BAI::V13::std::vector<Ort::Value> NNModel::prepareInputsV13(const MMAI::Schema::IState * s, const MMAI::Schema::V13::ISupplementaryData * sup)#1"
-        },
-        {
-          "end": 598,
-          "start": 582,
-          "symbol": "MMAI::BAI::V13::Ort::Value NNModel::toTensor(const std::string & name, std::vector<T> & vec, const std::vector<int64_t> & shape)#1"
-        }
-      ],
-      "rationale": "Complete file read1\u2013600. Twenty complete definitions, including template helpers29\u201335/37\u201371/73\u201390/92\u2013117, empty-body timer ctor123 and destructor129\u2013133, categorical143\u2013215, read methods219\u2013373, constructor375\u2013390, accessors392\u2013410, getAction412\u2013506, getValue508\u2013513, prepareInputs515\u2013580, toTensor582\u2013598. Deleted ScopedTimer members125\u2013128 are not handwritten bodies. Raw diagnostic at423 concerns typeid(...) expression, no hidden callable. Existing95-line getAction numeric freeze retained; no new mechanics/AI execution.",
-      "review": "IR-MANUAL-BATCH7-NINE-1e934f67-20261015",
-      "sha256": "112b2a952e47ee3c6c4290a7425380bad71ccb8495197c51982cce7e8b5fbe59"
-    },
-    "AI/MMAI/BAI/v13/render.cpp": {
-      "functions": [
-        {
-          "end": 49,
-          "start": 44,
-          "symbol": "MMAI::BAI::V13::std::string PadLeft(const std::string & input, size_t desiredLength, char paddingChar)#1"
-        },
-        {
-          "end": 58,
-          "start": 52,
-          "symbol": "MMAI::BAI::V13::inline void expect(bool exp, std::string_view message)#1"
-        },
-        {
-          "end": 73,
-          "start": 60,
-          "symbol": "MMAI::BAI::V13::inline void expect(bool exp, std::string_view format, const Args &... args) requires(sizeof...(Args) > 0)#1"
-        },
-        {
-          "end": 100,
-          "start": 97,
-          "symbol": "MMAI::BAI::V13::std::vector<const CStack *> getAllStacksForSide(const Context & ctx, bool side)#1"
-        },
-        {
-          "end": 112,
-          "start": 103,
-          "symbol": "MMAI::BAI::V13::bool isNA(int v, const CStack * stack, const std::string_view attrname)#1"
-        },
-        {
-          "end": 122,
-          "start": 114,
-          "symbol": "MMAI::BAI::V13::bool checkReachable(const Context & ctx, BattleHex bh, bool v, const CStack * stack)#1"
-        },
-        {
-          "end": 127,
-          "start": 124,
-          "symbol": "MMAI::BAI::V13::void ensureReachability(const Context & ctx, BattleHex bh, bool v, const CStack * stack, const char * attrname)#1"
-        },
-        {
-          "end": 133,
-          "start": 129,
-          "symbol": "MMAI::BAI::V13::void ensureValueMatch(int have, int want, const std::string_view attrname, const std::string & desc = \"\")#1"
-        },
-        {
-          "end": 144,
-          "start": 135,
-          "symbol": "MMAI::BAI::V13::void ensureStackNullOrMatch(HexAttribute a, const CStack * cstack, int have, auto wantfunc, const std::string_view attrname)#1"
-        },
-        {
-          "end": 225,
-          "start": 146,
-          "symbol": "MMAI::BAI::V13::void ensureMeleeability(const Context & ctx, BattleHex bh, HexActMask mask, HexAction ha, const CStack * cstack, const char * attrname)#1"
-        },
-        {
-          "end": 208,
-          "start": 205,
-          "symbol": "MMAI::BAI::V13::ensureMeleeability(const Context & ctx, BattleHex bh, HexActMask mask, HexAction ha, const CStack * cstack, const char * attrname)::[&nbh](const auto & stack)#1"
-        },
-        {
-          "end": 258,
-          "start": 229,
-          "symbol": "MMAI::BAI::V13::void ensureShootability(const Context & ctx, BattleHex bh, int v, const CStack * cstack, const char * attrname)#1"
-        },
-        {
-          "end": 239,
-          "start": 236,
-          "symbol": "MMAI::BAI::V13::ensureShootability(const Context & ctx, BattleHex bh, int v, const CStack * cstack, const char * attrname)::[&bh](auto estack)#1"
-        },
-        {
-          "end": 282,
-          "start": 260,
-          "symbol": "MMAI::BAI::V13::void ensureCorrectMaskOrNA(const Context & ctx, BattleHex bh, int v, const CStack * cstack, const std::string_view attrname)#1"
-        },
-        {
-          "end": 1024,
-          "start": 287,
-          "symbol": "MMAI::BAI::V13::void Verify(const State * state) // NOSONAR - function used for debugging only#1"
-        },
-        {
-          "end": 304,
-          "start": 301,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[](const CStack * a, const CStack * b)#1"
-        },
-        {
-          "end": 477,
-          "start": 467,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&obstacles](auto fn)#1"
-        },
-        {
-          "end": 475,
-          "start": 472,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::(auto fn)::[&fn](const std::shared_ptr<const CObstacleInstance> & obstacle)#1"
-        },
-        {
-          "end": 547,
-          "start": 533,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[side](const CObstacleInstance * o)#1"
-        },
-        {
-          "end": 569,
-          "start": 555,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[side](const CObstacleInstance * o)#2"
-        },
-        {
-          "end": 600,
-          "start": 597,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#1"
-        },
-        {
-          "end": 626,
-          "start": 623,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#2"
-        },
-        {
-          "end": 638,
-          "start": 635,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#3"
-        },
-        {
-          "end": 650,
-          "start": 647,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#4"
-        },
-        {
-          "end": 662,
-          "start": 659,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#5"
-        },
-        {
-          "end": 674,
-          "start": 671,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#6"
-        },
-        {
-          "end": 686,
-          "start": 683,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#7"
-        },
-        {
-          "end": 698,
-          "start": 695,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#8"
-        },
-        {
-          "end": 710,
-          "start": 707,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#9"
-        },
-        {
-          "end": 722,
-          "start": 719,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#10"
-        },
-        {
-          "end": 752,
-          "start": 749,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack]#11"
-        },
-        {
-          "end": 770,
-          "start": 767,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&cstack, &tot]#1"
-        },
-        {
-          "end": 844,
-          "start": 840,
-          "symbol": "MMAI::BAI::V13::Verify(const State * state)::[&battle, &cstack](const auto & adjstack)#1"
-        },
-        {
-          "end": 1563,
-          "start": 1028,
-          "symbol": "MMAI::BAI::V13::std::string Render(const Schema::IState * istate, const Action * action) // NOSONAR - function used for debugging only#1"
-        }
-      ],
-      "rationale": "Complete handwritten physical source 1\u20131564 inspected. Exact inventory: 34 body-bearing definitions = 14 functions and 20 lambdas. Includes PadLeft, both expect overloads (variadic template declaration/requires clause 60\u201373), all validation helpers including abbreviated auto-parameter template 135\u2013144, Verify 287\u20131024 and Render 1028\u20131563. Functions ending }; retain closing physical line. Twenty lambdas include anyobstacle 467\u2013477 and its nested predicate 472\u2013475; repeated [&cstack] callbacks retain ordinals. All 18 Verify lambdas and two helper lambdas included; Render has no lambdas. Sole tree-sitter ERROR const ISupplementaryData * at 1032 is a type-id operand of typeid, not a declaration or callable. Complete Render body inventoried. Data-only Context struct, using aliases, aggregates, fold expression 70, switch/control-flow blocks and macro invocations are not independent definitions; no function-like macro definitions, deleted/defaulted members or conditional compilation branches occur. All original symbols/spans verified against whole-source inspection. No unresolved callable syntax found. Existing VCMI GPL2-or-later attribution preserved. Preserve all three numeric debt records verbatim; coverage only, no numeric approval, growth waiver, ceiling exception or native/rendered acceptance.",
-      "review": "IR-MANUAL-MMAI-V13-RENDER-d46dc1f3-20261015",
-      "sha256": "d46dc1f37f6a6a990a135455069166d5f797a91e600be40f3f5e1996c5d1b416"
-    },
-    "AI/MMAI/schema/v13/types.h": {
-      "functions": [],
-      "rationale": "Complete header read1\u2013640, all enums, aliases, abstract interface members and nested ISupplementaryData Type enum. No handwritten callable bodies; virtual destructors542/549/567/577/592/601/638 are =default and other methods pure declarations. Parser class MMAI_DLL_LINKAGE ISupplementaryData614\u2013639 is a class mistaken for callable; remove this false positive explicitly. No function-like macro definitions.",
-      "review": "IR-MANUAL-BATCH7-NINE-1e934f67-20261015",
-      "sha256": "ccc513f5bfb78a69b30da664fcc576c5480c3c4486f18cdb49571ccf22534577"
     },
     "AI/Nullkiller2/Helpers/NewHorizonsMuster.h": {
       "functions": [
@@ -5400,94 +5004,101 @@
           "symbol": "void SettingsStorage::init(const std::string & dataFilename, const std::string & schema)#1"
         },
         {
-          "end": 100,
+          "end": 101,
           "start": 88,
+          "symbol": "void SettingsStorage::normalize(JsonNode & data, const std::string & schemaName)#1"
+        },
+        {
+          "end": 115,
+          "start": 103,
           "symbol": "void SettingsStorage::invalidateNode(const std::vector<std::string> &changedPath)#1"
         },
         {
-          "end": 109,
-          "start": 102,
+          "end": 124,
+          "start": 117,
           "symbol": "JsonNode & SettingsStorage::getNode(const std::vector<std::string> & path)#1"
         },
         {
-          "end": 114,
-          "start": 111,
+          "end": 129,
+          "start": 126,
           "symbol": "Settings SettingsStorage::get(const std::vector<std::string> & path)#1"
         },
         {
-          "end": 119,
-          "start": 116,
+          "end": 134,
+          "start": 131,
           "symbol": "const JsonNode & SettingsStorage::operator[](const std::string & value) const#1"
         },
         {
-          "end": 124,
-          "start": 121,
+          "end": 139,
+          "start": 136,
           "symbol": "const JsonNode & SettingsStorage::toJsonNode() const#1"
         },
         {
-          "end": 131,
-          "start": 126,
+          "end": 146,
+          "start": 141,
           "symbol": "SettingsListener::SettingsListener(SettingsStorage & _parent, std::vector<std::string> _path): parent(_parent), path(std::move(_path))#1"
         },
         {
-          "end": 139,
-          "start": 133,
+          "end": 154,
+          "start": 148,
           "symbol": "SettingsListener::SettingsListener(const SettingsListener &sl): parent(sl.parent), path(sl.path), callback(sl.callback)#1"
         },
         {
-          "end": 144,
-          "start": 141,
+          "end": 159,
+          "start": 156,
           "symbol": "void SettingsListener::terminate()#1"
         },
         {
-          "end": 150,
-          "start": 146,
+          "end": 165,
+          "start": 161,
           "symbol": "SettingsListener::~SettingsListener()#1"
         },
         {
-          "end": 162,
-          "start": 152,
+          "end": 177,
+          "start": 167,
           "symbol": "void SettingsListener::nodeInvalidated(const std::vector<std::string> &changedPath)#1"
         },
         {
-          "end": 167,
-          "start": 164,
+          "end": 182,
+          "start": 179,
           "symbol": "void SettingsListener::operator() (std::function<void(const JsonNode&)> _callback)#1"
         },
         {
-          "end": 175,
-          "start": 169,
+          "end": 190,
+          "start": 184,
           "symbol": "Settings::Settings(SettingsStorage &_parent, const std::vector<std::string> &_path): parent(_parent), path(_path), node(_parent.getNode(_path)), copy(_parent.getNode(_path))#1"
         },
         {
-          "end": 181,
-          "start": 177,
-          "symbol": "Settings::~Settings()#1"
-        },
-        {
-          "end": 186,
-          "start": 183,
-          "symbol": "JsonNode* Settings::operator -> ()#1"
-        },
-        {
-          "end": 191,
-          "start": 188,
-          "symbol": "const JsonNode* Settings::operator ->() const#1"
-        },
-        {
           "end": 196,
-          "start": 193,
-          "symbol": "const JsonNode & Settings::operator[](const std::string & value) const#1"
+          "start": 192,
+          "symbol": "Settings::~Settings()#1"
         },
         {
           "end": 201,
           "start": 198,
+          "symbol": "JsonNode* Settings::operator -> ()#1"
+        },
+        {
+          "end": 206,
+          "start": 203,
+          "symbol": "const JsonNode* Settings::operator ->() const#1"
+        },
+        {
+          "end": 211,
+          "start": 208,
+          "symbol": "const JsonNode & Settings::operator[](const std::string & value) const#1"
+        },
+        {
+          "end": 216,
+          "start": 213,
           "symbol": "JsonNode & Settings::operator[](const std::string & value)#1"
         }
       ],
-      "rationale": "Twenty-four definitions including four NodeAccessor member templates22\u201327/29\u201335/37\u201341/43\u201349, conversion/call/index operators, constructors/destructors and settings/listener methods51\u2013201. Full initializer lists, template lines and invalidation/save/cleanup conditionals read. Explicit instantiation statements205\u2013206 are type instantiations, not extra handwritten bodies. No lambdas or function-like macros.",
-      "review": "IR-MANUAL-BATCH5-674fe125-20261015",
-      "sha256": "00f2d9c402a747e6b4b34dd8cef10a2ea9f3b35f8c3e2e54a1b98ead1a62b93b"
+      "previous_review": "IR-MANUAL-BATCH5-674fe125-20261015",
+      "rationale": "Settings initialization delegates normalization. Four accessor templates, operators, listener and settings bodies retain their boundaries. The normalization method adds a single definition before invalidation. Explicit instantiations add no bodies.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "dabbcd1a4ce64cf4b7c1b3288fb91911182f040d4c652417363b578d883b4b4e"
     },
     "lib/CPlayerState.h": {
       "first_tavern_predecessor": {
@@ -8967,24 +8578,26 @@
           "symbol": "void ResourcePath::serializeJson(JsonSerializeFormat & handler)#1"
         },
         {
-          "end": 140,
+          "end": 139,
           "start": 87,
           "symbol": "EResType EResTypeHelper::getTypeFromExtension(std::string extension)#1"
         },
         {
-          "end": 178,
-          "start": 142,
+          "end": 177,
+          "start": 141,
           "symbol": "std::string EResTypeHelper::getEResTypeAsString(EResType type)#1"
         },
         {
-          "end": 144,
-          "start": 144,
+          "end": 143,
+          "start": 143,
           "symbol": "#define MAP_ENUM#1"
         }
       ],
-      "rationale": "Nine ordinary functions17\u201320/22\u201325/27\u201347/49\u201353/55\u201359/61\u201366/68\u201385/87\u2013140/142\u2013178 plus function-like MAP_ENUM macro144\u2013144. Three constructor initializer lists and empty bodies count. Macro expansion148\u2013169 produces map entries, not extra functions; all map/guard branches read. No lambdas.",
-      "review": "IR-MANUAL-BATCH5-674fe125-20261015",
-      "sha256": "25e904614a2ca1d8470d6a22049cd720b6428ebd73bddde42b35e9ffba195dcc"
+      "previous_review": "IR-MANUAL-BATCH5-674fe125-20261015",
+      "rationale": "Nine ordinary functions including the extension table and type-name lookup plus the MAP_ENUM macro. One extension initializer is removed. The macro expansions remain table entries.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "b2689b8ed2732cdfb59c4d633cd8977b8b90d72e04511778142a5eb23d5a531f"
     },
     "lib/json/JsonKeyExtractor.h": {
       "functions": [
@@ -12207,14 +11820,16 @@
     "nix/package.nix": {
       "functions": [
         {
-          "end": 145,
+          "end": 144,
           "start": 1,
           "symbol": "<lambda>({pkgs,src,libsquish,minizip,generator,docs,launcher,client,video,scripting})#1"
         }
       ],
-      "rationale": "One anonymous Nix attribute-pattern function1\u2013145 with let/in body. All optional buildInputs/cmake/native input branches read. postFixup73\u201382 is an embedded shell command string (wrapProgram), not a Nix or shell function; interpolation75\u201381 calls makeBinPath and defines no lambda. No nested callable. This newly measured145-line existing unit separately requires numeric legacy-debt freeze review; no automatic exception.",
-      "review": "IR-MANUAL-BATCH5-674fe125-20261015",
-      "sha256": "76747fe032f59272652e52438c3c0518722d3ba639013715219dca067748b532"
+      "previous_review": "IR-MANUAL-BATCH5-674fe125-20261015",
+      "rationale": "The outer attribute-pattern lambda spans the complete package expression. Removing one dependency leaves the embedded shell commands and input branches unchanged.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "5ea0e699cf3300b88a938ef9462e4445a9438c855ac3ae0d24ecd27327682eea"
     },
     "nix/shell.nix": {
       "functions": [
@@ -12230,27 +11845,35 @@
     },
     "packaging/ubuntu-22.04/rules": {
       "functions": [],
-      "rationale": "Whole-file review: flat make recipes without define blocks or embedded shell functions.",
-      "review": "independent-source-manual-review-2026-10-15",
-      "sha256": "33fda5a3365357b10326a58ec36927cfaf73e5d5fceccfc8f56a0ae03254035f"
+      "previous_review": "independent-source-manual-review-2026-10-15",
+      "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "00152f4ce2fc51a1cfe32b627e92d66069c08fc2e7c1d7eb9f767fc784c8a2d0"
     },
     "packaging/ubuntu-24.04/rules": {
       "functions": [],
-      "rationale": "Whole-file review: flat make recipes without define blocks or embedded shell functions.",
-      "review": "independent-source-manual-review-2026-10-15",
-      "sha256": "719b48023658e3bcbdaa26679ba3b8ae27f0c227c73cf654116c52aa7e76fd5d"
+      "previous_review": "independent-source-manual-review-2026-10-15",
+      "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "a60f0abad511e56aa3505f28922f4c8ffd6415f0ad21db90f434db76ebbb4cce"
     },
     "packaging/ubuntu-lobby/rules": {
       "functions": [],
-      "rationale": "Whole-file review: flat make recipes without define blocks or embedded shell functions.",
-      "review": "independent-source-manual-review-2026-10-15",
-      "sha256": "7bbaa2f2e78f2f750dfd76613338cd0b30efced424eb04fa6c9d1bcbd9a073d9"
+      "previous_review": "independent-source-manual-review-2026-10-15",
+      "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "bd4545459ce5eb5de8c2452b8a46c7da0d43b33fe2983cdf99dea42761bb1a9f"
     },
     "packaging/ubuntu/rules": {
       "functions": [],
-      "rationale": "Whole-file review: flat make recipes without define blocks or embedded shell functions.",
-      "review": "independent-source-manual-review-2026-10-15",
-      "sha256": "b112b413d0f6e3607176dc12964b7219da38bcad49461e866331e23933c7e46f"
+      "previous_review": "independent-source-manual-review-2026-10-15",
+      "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "a60f0abad511e56aa3505f28922f4c8ffd6415f0ad21db90f434db76ebbb4cce"
     },
     "rpm/vcmi.spec": {
       "functions": [],
@@ -19073,12 +18696,13 @@
       "kind": "exception",
       "lines": 588,
       "owner": "engine_engineer",
+      "previous_review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
       "prior_deferral": "Existing engine engineer ownership remains. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral. This exception covers only the exact542-line official source URL/comment correction with all transport, size, digest and cache admission controls unchanged. No future growth, numerical ceiling change or coverage exclusion is authorized. This separate review permits only the exact547-line explicit-interpreter successor. Before further expansion, engine_engineer must extract the affected dependency/preflight/package stage into a focused script or shared action, preserving source/cache, CRT/notices, dispatch and artifact contract checks and lowering the orchestration baseline. No future growth, default ceiling increase or exclusion is granted. This separate urgent-correctness review covers only the exact556-line early-bootstrap-smoke ordering successor. Existing extraction obligations and all ceilings remain unchanged; no future growth is authorized.",
-      "rationale": "Workflow grows 579 to 588 lines: a release_channel dispatch input and one step that calls the new focused, unit-tested tools/ci/release_channel.py helper (validation and GITHUB_ENV export are not inline), placed before any dependency build so a release tag without a track fails fast. All other steps, compile timing boundaries and artifacts are unchanged. Existing extraction deferrals apply. Branch-model update: only branch names in push triggers or job gates change (main to beta, or the upstream beta push entry removed); no run body changes.",
-      "review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
-      "review_scope": "Exact source review of the release_channel input and its validation step; the next Windows release build provides acceptance.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "sha256": "b6d931eeca2dc133dfca667c125ea245742e929da1f7db0a431b1f545f6600eb"
+      "rationale": "588 to 588 physical lines. Removed the MMAI registrations, options and packaging arguments with the AI/MMAI directory; no logic added to this unit.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "514defb5239c19bcf99917276da2c08e1c87a95735e38ad0a534dfbc39601cef"
     },
     "AI/BattleAI/AttackDamageValue.cpp::float AttackPossibility::calculateDamageReduce( const battle::Unit * attacker, const battle::Unit * defender, uint64_t damageDealt, DamageCache & damageCache, std::shared_ptr<CBattleInfoCallback> state, DamageCacheProbeTiming * timing, OrdinaryDamageObservation * observation)#1": {
       "deferral": "Owner ai_engineer: retain inherited bound and extract the next affected scoring/preparation responsibility before further substantive estimator growth. Characterize ordinary/Phantom/capacity health, callback identity, canonical provider admission and exception fallback; no future growth allowance.\nExtract the capacity-health valuation branch into a typed detached-state scoring helper before extending this estimator. Characterize Phantom threshold, survivor cohorts, capped damage, fallback reference attacker and original-damage cache observations.",
@@ -20815,219 +20439,6 @@
       "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
       "sha256": "449d511a5e9249fd0261140b1feba63b87d1dcf8256ba0cb8278edacf44117c5"
     },
-    "AI/MMAI/BAI/v13/BAI.cpp": {
-      "kind": "legacy",
-      "lines": 742,
-      "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 742 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "f6bc9c723a76cbc4e71cfac234942d029d3396e29737f61e25e43625f58b1ca5"
-    },
-    "AI/MMAI/BAI/v13/BAI.cpp::MMAI::BAI::V13::std::shared_ptr<BattleAction> BAI::buildBattleAction()#1": {
-      "kind": "legacy",
-      "lines": 112,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 112 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "c37bae7b161bc059d0a94aac320d6114f92e7e682fe7479f040f1ce29e467e5f"
-    },
-    "AI/MMAI/BAI/v13/BAI.cpp::MMAI::BAI::V13::void BAI::_activeStack(const BattleID & bid, const CStack * astack)#1": {
-      "kind": "legacy",
-      "lines": 98,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 98 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "e2afaf804892794617cb6c67c031be47e12339fa35be5529b7a64b1dbad30f6b"
-    },
-    "AI/MMAI/BAI/v13/BAI.cpp::MMAI::BAI::V13::void BAI::handleUnexpectedAction(const CStack * acstack, const Hex * hex, Action * action)#1": {
-      "kind": "legacy",
-      "lines": 139,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 139 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "e2994d9958c0406af36e8d75e4547236368f8fcffab39718082b2371c4bae4e5"
-    },
-    "AI/MMAI/BAI/v13/action.cpp::MMAI::BAI::V13::std::string Action::name() const#1": {
-      "kind": "legacy",
-      "lines": 95,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 95 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "8c511573957614b71da6467e65ed8d61412f6688dc38158c02760a2b7c5be95b"
-    },
-    "AI/MMAI/BAI/v13/battlefield.cpp": {
-      "kind": "legacy",
-      "lines": 532,
-      "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 532 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "b5aa467abecb36ab74213309befb2c575927f7a791135db5241a788fd41c0f4a"
-    },
-    "AI/MMAI/BAI/v13/battlefield.cpp::MMAI::BAI::V13::std::tuple<Stacks, Queue> Battlefield::InitStacks( const CPlayerBattleCallback * battle, const CStack * astack, const GlobalStats * oldgstats, const GlobalStats * gstats, std::map<const CStack *, Stack::Stats> & stacksStats, bool isMorale )#1": {
-      "kind": "legacy",
-      "lines": 110,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 110 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "ff66ca135575aebff01421335aa1f89c57376e36bc83fa11f544ea2f9ff6c6a7"
-    },
-    "AI/MMAI/BAI/v13/battlefield.cpp::MMAI::BAI::V13::void Battlefield::LinkTwoHexes( AllLinks & allLinks, const CPlayerBattleCallback * battle, const Stacks & stacks, const Queue & queue, const Hex * src, const Hex * dst )#1": {
-      "kind": "legacy",
-      "lines": 90,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 90 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "875131733c2bcabdbf86471a4de8edd63ca7aee0ea3caa02ec54b86b19bb33a2"
-    },
-    "AI/MMAI/BAI/v13/encoder.cpp::MMAI::BAI::V13::void Encoder::Encode(const EncoderInput & in, BS & out)#1": {
-      "kind": "legacy",
-      "lines": 103,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 103 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "bed2a97cc4140328c4034b82c3ea1d0923d48d91778b6f37a05db2f09070c4dc"
-    },
-    "AI/MMAI/BAI/v13/hex.cpp::MMAI::BAI::V13::void Hex::setStateMask(const EAccessibility accessibility, const std::vector<std::shared_ptr<const CObstacleInstance>> & obstacles, BattleSide side)#1": {
-      "kind": "legacy",
-      "lines": 101,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 101 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "7d8560199947f947f1907100a3040da93474488429ae73b12975db7463a0b53e"
-    },
-    "AI/MMAI/BAI/v13/nn_model.cpp": {
-      "kind": "legacy",
-      "lines": 600,
-      "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 600 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "112b2a952e47ee3c6c4290a7425380bad71ccb8495197c51982cce7e8b5fbe59"
-    },
-    "AI/MMAI/BAI/v13/nn_model.cpp::MMAI::BAI::V13::int NNModel::getAction(const MMAI::Schema::IState * s)#1": {
-      "kind": "legacy",
-      "lines": 95,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 95 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "4e7157b0e6e91eaf6860b1bf47f755be2bd9cab923d3877a8b62f69fc426b289"
-    },
-    "AI/MMAI/BAI/v13/render.cpp": {
-      "kind": "legacy",
-      "lines": 1564,
-      "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 1564 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "d46dc1f37f6a6a990a135455069166d5f797a91e600be40f3f5e1996c5d1b416"
-    },
-    "AI/MMAI/BAI/v13/render.cpp::MMAI::BAI::V13::std::string Render(const Schema::IState * istate, const Action * action) // NOSONAR - function used for debugging only#1": {
-      "kind": "legacy",
-      "lines": 536,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 536 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "7a79e9a172247763caa7c21be0893129caa239203f21068fc2201dca30aac10c"
-    },
-    "AI/MMAI/BAI/v13/render.cpp::MMAI::BAI::V13::void Verify(const State * state) // NOSONAR - function used for debugging only#1": {
-      "kind": "legacy",
-      "lines": 738,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 738 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "04921c8deec436a73f9ca7b6776a178bdeab7dcdd9a64ee683efb5418a0a1788"
-    },
-    "AI/MMAI/BAI/v13/stack.cpp": {
-      "deferral": "Resolved by the planned removal of MMAI; until then only interface-rename edits at unchanged size, no growth.",
-      "kind": "exception",
-      "lines": 576,
-      "owner": "ai_engineer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "One line edited at unchanged size: getBaseAttack() became getBaseMeleeAttack() when the creature interface stopped offering a mode-less Attack getter.",
-      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "e6d385dc84ce2252d8c54e417c3fc35f1c92b7581af540cddd952a0c84f87083"
-    },
-    "AI/MMAI/BAI/v13/stack.cpp::MMAI::BAI::V13::Stack::Stack( const CStack * cstack_, const Queue & q, const StatsContainer & statsContainer, const ReachabilityInfo & rinfo_, bool blocked, bool blocking, const DamageEstimation & estdmg ) : cstack(cstack_), rinfo(rinfo_)#1": {
-      "kind": "legacy",
-      "lines": 108,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 108 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "271441cca1b47abe7163832df920c953cafe200f2b77b8112fe924219f3f329b"
-    },
-    "AI/MMAI/BAI/v13/stack.cpp::MMAI::BAI::V13::int calculateValue(const CCreature * cr)#1": {
-      "deferral": "Resolved by the planned removal of MMAI; until then only interface-rename edits at unchanged size, no growth.",
-      "kind": "exception",
-      "lines": 115,
-      "owner": "ai_engineer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "One line edited at unchanged size: getBaseAttack() became getBaseMeleeAttack() when the creature interface stopped offering a mode-less Attack getter.",
-      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "8df8b43a2dd0748a8d3bfc06423abaa542b441a6efd0d122afd4a1a150a8b25f"
-    },
-    "AI/MMAI/BAI/v13/stack.cpp::MMAI::BAI::V13::void Stack::processBonuses()#1": {
-      "kind": "legacy",
-      "lines": 140,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 140 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "0aab7ccc4f0dac536bf5152a8975ec8dc335f168323e68cfce62323594ec5fc5"
-    },
-    "AI/MMAI/BAI/v13/state.cpp": {
-      "kind": "legacy",
-      "lines": 556,
-      "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 556 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "a30ed88b14c176ff85e1fd5076fee6b85eead7be50c36d0435867053e1dc2e93"
-    },
-    "AI/MMAI/BAI/v13/state.cpp::MMAI::BAI::V13::void State::_onActionStarted(const BattleAction & ba)#1": {
-      "kind": "legacy",
-      "lines": 147,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 147 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "961857a5967082d8de095caa8f3ea2b20e0a04cdf7be312179634793b6f1ab88"
-    },
-    "AI/MMAI/BAI/v13/state.cpp::MMAI::BAI::V13::void State::onActiveStack(const CStack * astack, CombatResult result, bool recording, bool fastpath)#1": {
-      "kind": "legacy",
-      "lines": 88,
-      "owner": "ai_engineer",
-      "rationale": "Existing function owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 88 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "2a81fcb86db5ce47edac63a243eccd2e7dbf42054b976bc5e7cafd6519bc1913"
-    },
-    "AI/MMAI/schema/v13/types.h": {
-      "kind": "legacy",
-      "lines": 640,
-      "owner": "ai_engineer",
-      "rationale": "Existing file owned for structural review by ai_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 640 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "ccc513f5bfb78a69b30da664fcc576c5480c3c4486f18cdb49571ccf22534577"
-    },
     "AI/Nullkiller2/AIGateway.cpp": {
       "completed_p_predecessor": {
         "kind": "exception",
@@ -21959,13 +21370,13 @@
       "deferral": "Exact committed hash and size only, not future growth or native/build/performance approval. Owner engine_engineer must keep future conditional compile policy in focused target helpers and extract the next cohesive stage before further orchestration expansion. Preserve all stricter inherited source/link/guard/ordering obligations below.\nOnly this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Engine owner must extract cohesive component-selection/assembly before further routing growth, preserving explicit full/minimal-library, servercommon, facade, client, test and tool dependencies and ordering. Compare ordinary toolOFF and toolON/full-library graphs and reject toolON+minimal. No cosmetic forwarding include, install expansion or future growth credit; exact1126-line endpoint only.",
       "inherited_deferral_step2": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Engine owner must extract cohesive component-selection/assembly before further routing growth, preserving explicit full/minimal-library, servercommon, facade, client, test and tool dependencies and ordering. Compare ordinary toolOFF and toolON/full-library graphs and reject toolON+minimal. No cosmetic forwarding include, install expansion or future growth credit; exact1126-line endpoint only.",
       "kind": "exception",
-      "lines": 1116,
-      "previous_review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
-      "rationale": "Exact 1116to1116 physical-line edit: the curated hero-class translation check loop lists ranger beside the five earlier class renames so configure verifies the Warden override. No responsibility added and no future growth credit. Previous rationale: Exact 1112to1112 physical-line edit: the existing curated hero-class translation check loop lists planeswalker beside the four earlier class renames so configure verifies the Avatar override. No responsibility added and no future growth credit. Previous rationale: Exact 1137to1112 physical-line reduction: the retired Lua oracle option, interpreter discovery and backend/test registration are removed with their sources. No responsibility added and no future growth credit. Previous rationale: Exact bounded 1134to1137 physical-line successor. Three dispatcher lines include focused81-line Unity and30-line hot-PCH owners and call the latter from existing enable_pch. Conditional policy is owned by those bounded helpers; existing source/target/link ordering remains. Both experiments defaultOFF.",
-      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "70e4d145be2e5b3992c977a819afbc14c085100527372567a56e0d8cfc7f0e7b"
+      "lines": 1111,
+      "previous_review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "rationale": "1116 to 1111 physical lines. Removed the MMAI registrations, options and packaging arguments with the AI/MMAI directory; no logic added to this unit.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "797ee71fde46d4406988afa9f496e0d4dbab8d03b2f85e5573594c33bbb0b3e3"
     },
     "Global.h": {
       "kind": "legacy",
@@ -30395,15 +29806,6 @@
       "review": "source-size-legacy-freeze-cf2e62f9-v1",
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "0ee1bbcc5c7371169ed32fdb0cbaf015dfd8af5ff9dad580bd29803a24965261"
-    },
-    "nix/package.nix::<lambda>({pkgs,src,libsquish,minizip,generator,docs,launcher,client,video,scripting})#1": {
-      "kind": "review",
-      "lines": 145,
-      "owner": "engine_engineer: build and packaging",
-      "rationale": "Exact existing-byte numeric debt admission only: complete manually inventoried nix function at physical lines 1\u2013145. Source is byte-identical to HEAD and cf2e62f9; no new/expanded behavior or source. Freeze current count only, no permanent size/behavior exception. Before an affected-area edit, the engine/build owner must extract cohesive dependency/configuration groups and lower the reviewed count, or obtain a separately reviewed bounded deferral; unchanged source remains pinned.",
-      "review": "IR-NUMERIC-DEBT-BATCH5-ad16ea9b-20261015",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "e6fe38941aba809becf1011ee192dc90594c6061ec53aefe2918bf899914d79e"
     },
     "server/CGameHandler.cpp": {
       "assert_sweep_note": "One line: a Quick Study copy has no own source to charge, so the charge lookup returns before its canCastThisSpell assert. Same line count; release behaviour unchanged.",

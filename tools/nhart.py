@@ -30,7 +30,7 @@ for _kind, _extensions in {
     "VIDEO": "BIK OGV WEBM MPG MJPG", "ARCHIVE_ZIP": "ZIP",
     "ARCHIVE_LOD": "LOD PAC", "ARCHIVE_VID": "VID", "ARCHIVE_SND": "SND",
     "ARCHIVE_PAK": "PAK", "ARCHIVE_NHART": "NHART", "PALETTE": "PAL", "SAVEGAME": "VSGM1",
-    "LUA_SCRIPT": "LUA", "AI_MODEL": "ONNX",
+    "LUA_SCRIPT": "LUA",
 }.items():
     EXTENSIONS.update({"." + ext: _kind for ext in _extensions.split()})
 

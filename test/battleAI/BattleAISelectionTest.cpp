@@ -5,9 +5,12 @@
 #include "../../lib/callback/CAdventureAI.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/CConfigHandler.h"
 #include "../../lib/json/JsonNode.h"
+#include "../../lib/json/JsonUtils.h"
 #include "../../AI/BattleAI/BattleSearchPolicy.h"
 #include <stdexcept>
+#include <typeinfo>
 
 TEST(BattleAISelectionTest, HumanQuickCombatKeepsExistingReplayAndForceRules)
 {
@@ -63,6 +66,52 @@ TEST(BattleAISelectionTest, StoredLegacyControllersResolveToNewHorizons)
 		EXPECT_FALSE(commandLineBattleAI(config, seat));
 		EXPECT_EQ(adventureAIName(config, seat), "HorizonsAI");
 		EXPECT_EQ(battleAIName(config, seat), "HorizonsBattleAI");
+	}
+}
+
+TEST(BattleAISelectionTest, RemovedControllerInAProfileResolvesToTheDefault)
+{
+	const std::string schema = "vcmi:settings";
+	const auto keys = {"combatEnemyAI", "combatAlliedAI", "combatNeutralAI", "quickCombatAI"};
+	JsonNode original = legacyProfile();
+	for(const auto * key : keys)
+		original["ai"][key].String() = "MMAI";
+	const auto text = original.toCompactString();
+	JsonNode config(text.data(), text.size(), "Legacy AI settings");
+	SettingsStorage::normalize(config, schema);
+	ASSERT_TRUE(JsonUtils::validate(config, schema, "settings"));
+	for(const auto * key : keys)
+		EXPECT_EQ(config["ai"][key].String(), "HorizonsBattleAI");
+	EXPECT_EQ(config["ai"]["adventureEnemyAI"].String(), "Nullkiller2");
+	for(const auto seat : seats())
+		EXPECT_EQ(battleAISelection::battleAIName(config, seat), "HorizonsBattleAI");
+	JsonUtils::minimize(config, schema);
+	EXPECT_EQ(config.toCompactString().find("MMAI"), std::string::npos);
+}
+
+TEST(BattleAISelectionTest, SavedRemovedControllerUsesTheDefaultFactoryType)
+{
+	EXPECT_FALSE(AIFactory::isAvailableBattleAI("MMAI"));
+	const auto saved = AIFactory::createBattleAI("MMAI");
+	const auto current = AIFactory::createBattleAI("HorizonsBattleAI");
+	ASSERT_TRUE(saved);
+	ASSERT_TRUE(current);
+	const auto & restored = *saved;
+	const auto & expected = *current;
+	EXPECT_TRUE(typeid(restored) == typeid(expected));
+}
+
+TEST(BattleAISelectionTest, AvailableCommandLineControllersRemainSelectable)
+{
+	using namespace battleAISelection;
+	JsonNode config;
+	config["session"]["headless"].Bool() = true;
+	for(const auto * battle : {"HorizonsBattleAI", "BattleAI", "BattleAIQuick"})
+	{
+		ASSERT_FALSE(setCommandLineControllers(config["session"], {{"EmptyAI"}, {battle}, battle}));
+		EXPECT_EQ(commandLineAdventureAI(config, PlayerColor(0)), "EmptyAI");
+		EXPECT_EQ(commandLineBattleAI(config, PlayerColor(0)), battle);
+		EXPECT_EQ(commandLineBattleAI(config, PlayerColor::NEUTRAL), battle);
 	}
 }
 
@@ -143,6 +192,9 @@ TEST(BattleAISelectionTest, RejectedCommandLineNamesTheOptionAndLeavesNoOverride
 		}
 	};
 	expectRejected({{"HorizonsAI", "NoSuchAI"}, {"BattleAI"}, std::nullopt}, "ai", "NoSuchAI");
+	expectRejected({{"MMAI"}, {}, std::nullopt}, "ai", "MMAI");
+	expectRejected({{}, {"BattleAI", "MMAI"}, std::nullopt}, "battle-ai", "MMAI");
+	expectRejected({{}, {"BattleAI"}, "MMAI"}, "neutral-battle-ai", "MMAI");
 	// Registered controllers outside the maintained comparison profiles are not selectable either.
 	expectRejected({{}, {"BattleAI", "BattleAIBeamOne"}, std::nullopt}, "battle-ai", "BattleAIBeamOne");
 	expectRejected({{}, {""}, std::nullopt}, "battle-ai", "");

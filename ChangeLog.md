@@ -196,9 +196,7 @@
 
 ### Combat AI
 
-* Removed support for old versions of MMAI mod
-* Added support for additional, siege-only models for MMAI
-* Battle AI and MMAI can now use basic tactics logic
+* Battle AI can now use basic tactics logic
 
 ### Launcher
 
@@ -360,7 +358,6 @@
 
 ### AI
 
-* Fixed MMAI walking into moat without attacking during sieges
 * Reworked Battle AI spellcasting logic to improve performance
 * Improved Batle AI targeting selection for spells like Inferno
 * Battle AI is now less likely to cast spells like Firewall and Force Field
@@ -420,7 +417,6 @@
 * Fixed inability to load 1.6 saves that were made when player has active quests
 * Fix possible crash on shutdown if game is closed with sounds still playing
 * Fix crash on closing game window while there is commander levelup dialog open
-* Fix crash on entering into combat with MMAI library selected but without MMAI mod
 
 ### Mechanics
 
@@ -556,12 +552,6 @@
 * An overall rebalance of priorities for most of the actions the AI can do within a turn.
 * An overall rebalance of nk2ai-settings.json to make it stronger based on the latest improvements.
 
-### Combat AI
-
-* Fixed bug that caused MMAI to move to enemy without attacking it in some cases
-* MMAI will no longer attempt to unnecessarily retreat
-* MMAI will now view Clones as more valuable targets and focus on eliminating them
-
 ### Launcher
 
 * Added Heroes 3 data import overlay with progress bar
@@ -641,9 +631,6 @@
 
 * Removed map hack from Nullkiller2 AI
 * Adjusted Nullkiller2 AI settings to improve performance
-* Fixes an issue where fallback from MMAI to BattleAI was not correctly triggered.
-* Fixed handling of battles with over 20 units present by MMAI
-* Improved performance of MMAI by up to 50%
 
 ### Launcher
 
@@ -671,7 +658,6 @@
 * Implemented quick save & quick load options in game
 * Game will now automatically make save before visiting objects
 * Added an improved Nullkiller2 adventure map AI as the default option.
-* Added an experimental machine learning-based combat AI, MMAI
 * Removed the deprecated VCAI adventure map AI
 * Added translation to Romanian and Turkish languages
 * Initial support for maps with more than two layers

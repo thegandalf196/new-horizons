@@ -8,6 +8,10 @@ import os
 
 class VCMIApp(VCMI):
     generators = "CMakeDeps"
+    # The pinned upstream requirements() reads this option unconditionally.
+    options = {**VCMI.options, "with_onnxruntime": [False]}
+    default_options = {**VCMI.default_options, "with_onnxruntime": False}
+
     # Preserve the upstream recipe, but omit the retired production Lua runtime.
     # SDL_image uses our revision-tracked interlace patch recipe.
     requires = ["sdl_image/3.4.4@newhorizons/patched" if requirement.startswith("sdl_image/")

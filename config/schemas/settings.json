@@ -666,17 +666,17 @@
 				},
 				"combatEnemyAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI", "MMAI" ],
+					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI" ],
 					"default" : "HorizonsBattleAI"
 				},
 				"combatAlliedAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI", "MMAI" ],
+					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI" ],
 					"default" : "HorizonsBattleAI"
 				},
 				"combatNeutralAI" : {
 					"type" : "string",
-					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI", "MMAI" ],
+					"enum" : [ "EmptyAI", "StupidAI", "BattleAI", "BattleAIBeamOne", "BattleAIQuick", "HorizonsBattleAI" ],
 					"default" : "HorizonsBattleAI"
 				}
 			}

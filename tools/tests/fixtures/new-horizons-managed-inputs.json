@@ -823,7 +823,6 @@
     "config/schemas/mapHeader.json",
     "config/schemas/mapLayer.json",
     "config/schemas/market.json",
-    "config/schemas/mmaiSettings.json",
     "config/schemas/mod.json",
     "config/schemas/newHorizonsCapabilities.json",
     "config/schemas/newHorizonsCombat.json",
@@ -4252,10 +4251,6 @@
     "config/schemas/market.json": {
       "sha256": "f980903e95c9935d9ddd328e731475125f3d0ead014a6874a3a7c2ef6ced0477",
       "size": 1623
-    },
-    "config/schemas/mmaiSettings.json": {
-      "sha256": "563340c38127bce4c56341fba0ee91f30d32dd99b8a4102bf9675ac895a564e9",
-      "size": 1276
     },
     "config/schemas/mod.json": {
       "sha256": "941ea7b440c3a2449a1b7ae1d416dfda6842e2e159002639c716be93e91ca6df",

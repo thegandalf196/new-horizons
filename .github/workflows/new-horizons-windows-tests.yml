@@ -176,7 +176,7 @@ jobs:
             -s '&:build_type=Debug' -s 'boost/*:build_type=Debug' -s 'onetbb/*:build_type=Debug' \
             -s '&:compiler.runtime_type=Debug' -s 'boost/*:compiler.runtime_type=Debug' \
             -s 'onetbb/*:compiler.runtime_type=Debug' \
-            -o '&:target_pre_windows10=True' -o '&:with_onnxruntime=False' -o '&:with_discord_presence=False' \
+            -o '&:target_pre_windows10=True' -o '&:with_discord_presence=False' \
             --deployer=tools/ci/conan_stable_deploy.py \
             --format=json > conan-test-graph.json
           if [[ "$hit" != true ]]; then

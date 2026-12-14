@@ -90,7 +90,7 @@ class ManagedProfileTest(unittest.TestCase):
         cls.manifest, cls.inputs, cls.spell = profile.load_inputs(cls.root)
 
     def test_exact_pinned_keysets(self):
-        self.assertEqual(len(self.manifest['player_resources']), 945)
+        self.assertEqual(len(self.manifest['player_resources']), 944)
         self.assertEqual(len(self.manifest['test_resources']), 18)
         self.assertNotIn('config/newHorizonsSpells.json', self.inputs)
         self.assertEqual(profile.digest(self.spell), profile.SPELL_SHA256)
@@ -131,11 +131,11 @@ class ManagedProfileTest(unittest.TestCase):
             data = folder / 'purchaser'; data.mkdir()
             output = folder / 'profile'
             identity = profile.prepare(self.root, output, data)
-            self.assertEqual(identity['player_resource_count'], 945)
+            self.assertEqual(identity['player_resource_count'], 944)
             self.assertEqual(identity['composer_sha256'], profile.digest(SOURCE.read_bytes()))
             self.assertEqual(identity['input_resource_commit'], self.manifest['source_commit'])
             self.assertNotIn('source_commit', identity)
-            self.assertEqual(len(identity['files']), 966)
+            self.assertEqual(len(identity['files']), 965)
             for name, record in identity['files'].items():
                 path = output / name
                 if 'symlink' in record:

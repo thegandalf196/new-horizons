@@ -465,9 +465,7 @@ Use this setup only if you specifically need a MinGW build. It does not use Cona
      mingw-w64-ucrt-x86_64-sqlite3 \
      mingw-w64-ucrt-x86_64-libsquish \
      mingw-w64-ucrt-x86_64-fmt \
-     mingw-w64-ucrt-x86_64-libiconv \
-     mingw-w64-ucrt-x86_64-onnx \
-     mingw-w64-ucrt-x86_64-onnxruntime
+     mingw-w64-ucrt-x86_64-libiconv
    ```
 
 5. Clone and build VCMI from the UCRT64 shell:

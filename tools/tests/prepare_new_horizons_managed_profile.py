@@ -10,7 +10,7 @@ import stat
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = 'tools/tests/fixtures/new-horizons-managed-inputs.json'
-MANIFEST_SHA256 = 'a59d2f17784357ed98e1508dee3db96b3386742709bce6956bbc8b0681027bce'
+MANIFEST_SHA256 = '4341eaf4688958a560791d98e9a96fd0081350741f50badc125de0be30d79ece'
 SPELL = 'tools/tests/fixtures/new-horizons-magic-missile.json'
 SPELL_SHA256 = '4034a8677f6d2da986adcd066b9cca99d95e7b73a27b8e39363985726868e023'
 CATEGORY_DESCRIPTION = (
@@ -84,7 +84,7 @@ def load_inputs(root):
     manifest_bytes = checked_source(root, MANIFEST, MANIFEST_SHA256)
     manifest = decode(manifest_bytes)
     player, tests = manifest['player_resources'], manifest['test_resources']
-    require(len(player) == len(set(player)) == 945 and len(tests) == len(set(tests)) == 18,
+    require(len(player) == len(set(player)) == 944 and len(tests) == len(set(tests)) == 18,
             'Unexpected pinned resource keyset')
     require(not set(player) & set(tests) and set(manifest['files']) == set(player) | set(tests),
             'Unexpected input membership')
@@ -169,7 +169,7 @@ def prepare(root, output, purchaser_data):
     identity = {'scope': 'PRIVATE managed70 test DATA only; no executable, compiler, native or GUI execution',
                 'input_resource_commit': manifest['source_commit'], 'input_manifest_sha256': MANIFEST_SHA256,
                 'composer_sha256': digest(Path(__file__).read_bytes()),
-                'fixture_sha256': SPELL_SHA256, 'player_resource_count': 945, 'test_resource_count': 18,
+                'fixture_sha256': SPELL_SHA256, 'player_resource_count': 944, 'test_resource_count': 18,
                 'files': records, 'purchaser_data_link': str(data),
                 'bootstrap': 'Default vcmitest TEST bootstrap forcibly activates vcmi-test. This is not a player profile or normal client bootstrap.',
                 'required_environment': {'NH_REQUIRE_MANAGED_MISSILE_PROFILE': '1', 'NH_REQUIRE_MASTERY_TEXTS': '1'}}

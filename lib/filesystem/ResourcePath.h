@@ -55,8 +55,8 @@ enum class EResType
 	SAVEGAME,
 	DIRECTORY,
 	LUA_SCRIPT,
-	AI_MODEL,
-	OTHER,
+	// Resource types are serialized. Leave value 21 reserved for old paths.
+	OTHER = 22,
 	UNDEFINED,
 	ARCHIVE_NHART,
 };

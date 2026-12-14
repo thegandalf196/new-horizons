@@ -7,7 +7,7 @@ the live canonical module may advance independently.
 
 ## Inputs and rights
 
-`new-horizons-managed-inputs.json` pins an explicit keyset of 945 common resources
+`new-horizons-managed-inputs.json` pins an explicit keyset of 944 common resources
 and 18 VCMI test resources from commit
 `d90c2ea7ae80456eae06f17f7286cf8debd8e705`. The composer pins that manifest's hash
 and rejects missing, changed, symlinked or additional selected inputs. It does

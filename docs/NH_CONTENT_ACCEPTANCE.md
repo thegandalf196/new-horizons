@@ -13,7 +13,7 @@ and NewHorizons.nhart with licenses/notices. `vcmi` essential files are not the
 optional Extras download. Preserve internal dependency/version checks.
 The client links the `vcmi` facade with simulation and enabled AI implementations;
 Game rules, including the damage calculator, are native; no Lua runtime or script files ship.
-Qt launcher/editor and optional MMAI are separate build choices.
+The Qt launcher and map editor are separate build choices.
 
 ## Contamination and admission
 

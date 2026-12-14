@@ -21,9 +21,6 @@
 #ifdef ENABLE_STUPID_AI
 #  include "../../AI/StupidAI/StupidAI.h"
 #endif
-#ifdef ENABLE_MMAI
-#  include "../../AI/MMAI/MMAI.h"
-#endif
 #include "../../AI/EmptyAI/CEmptyAI.h"
 #include "../../AI/HorizonsAI/HorizonsAI.h"
 #include "../../AI/HorizonsBattleAI/HorizonsBattleAI.h"
@@ -82,15 +79,12 @@ std::shared_ptr<CBattleGameInterface> AIFactory::createBattleAI(const std::strin
 	}
 #endif
 
+	// Older saves can still supply this name directly to the factory.
 	if(name == "MMAI")
-#ifdef ENABLE_MMAI
-		return std::make_shared<MMAI::BAI::Router>();
-#else
 	{
 		logGlobal->warn("Saved controller %s is unavailable. Selecting HorizonsBattleAI.", name);
 		return createBattleAI("HorizonsBattleAI");
 	}
-#endif
 
 	return std::make_shared<CEmptyAI>();
 }
@@ -116,10 +110,6 @@ bool AIFactory::isAvailableBattleAI(const std::string & name)
 #endif
 #ifdef ENABLE_STUPID_AI
 	if(name == "StupidAI")
-		return true;
-#endif
-#ifdef ENABLE_MMAI
-	if(name == "MMAI")
 		return true;
 #endif
 	return false;

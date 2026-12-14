@@ -167,10 +167,6 @@ Don't hesitate to ask for support in our Discord channel or in GitHub issues!
 
 Below some platform details are described.
 
-#### Building for macOS/iOS
-
-Building `onnx` for iOS < 13 or macOS < 10.15 requires a patch, see [here](https://github.com/vcmi/vcmi-dependencies/blob/main/conan_patches/onnx/patches).
-
 #### Building for Android
 
 Android requires a few patches, but they are needed only for specific use cases, so you may evaluate whether you need them. The patches can be found in the [dependencies submodule](../../dependencies/conan_patches/).
