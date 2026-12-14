@@ -46,21 +46,50 @@ so both keep the multiplicative physical protection and its cap. With the block,
 Resistance of an ordinary physical attack once per damage calculation. The kind
 is the one the attack was given (`battle::damageKind`), carried on the payload.
 The sources are the defender's `RESISTANCE` bonuses, then those that belong to
-the attack (the defending hero's Armorer rank, Pavise against a shot, and the
-defender's additive `PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS` bonuses), the 50%
-cap, then the attacker's penetration. A bonus list is requested only when the
-unit's presence bits allow the type. The calculator removes that share from the
-whole damage number in integers, before the minimum of one and
-`DAMAGE_RECEIVED_CAP`.
+the attack, the 50% cap, then penetration (the attacker's
+`RESISTANCE_PENETRATION` bonuses and what only this attack pierces with, under
+the captured cap). A bonus list is requested only when the unit's presence bits
+allow the type. The calculator removes that share from the whole damage number
+in integers, before the minimum of one and `DAMAGE_RECEIVED_CAP`.
 
-Under the block the capped protection stage and its sources are not read for
-that attack, so a source of that stage without a Resistance counterpart gives
-nothing. The multipliers outside that stage are not migrated yet and still
-apply on top of Resistance: Immovable, Bastion, Sylvan defense, Unbroken Ranks,
-the Warfare incoming reduction, the Phantom factor, petrification and Dauntless
-Assault's retaliation reduction. A protection bonus of another value type than
-additive (Shield of Chaos) is not counted. Magical damage is unchanged by the
-block. The block must not be installed until those are settled.
+The sources of the attack come from two places:
+
+- `ResistanceSources.h` is the table of what Skills, perks, Orders,
+  specialties, the Defend stance and the battlefield give: one row per source
+  with its name, the kinds it protects against and its final value. The payload
+  still carries each number the way the older rules computed it;
+  `ResistanceAttackPreparation.cpp` records which Order or specialty stands
+  behind a total. Every source tied to the Defend stance asks
+  `resistance::countsAsDefending`.
+- `ResistanceBonusBridge.h` reads the two older bonus types,
+  `GENERAL_DAMAGE_REDUCTION` and `PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS`, as
+  Resistance sources with their final values. It exists because a game without
+  the block must keep reading the same data; when the block is installed each
+  producer grants `RESISTANCE` itself and the bridge is removed.
+
+Under the block the older protection stage is not read, and the protections
+that were multipliers of their own (Immovable, Bastion, ranged cover, Crisis
+Command, a Phantom's physical factor, petrification) are sources inside the
+cap. What makes a target take more damage stays a separate multiplier. A
+retaliation weakened by Feint or Evasive Flight is a modifier of the attacker's
+output (strongest only, at most 50%), not a Resistance. A physical payload that
+did not pass the ordinary preparation is refused instead of falling back to
+the older protection. Magical damage is unchanged by the block.
+
+Three protections are not migrated yet and still multiply on top of Resistance
+under the block: Hardened (inside the Academy specialty multiplier), Startle
+(inside the Sylvan attack multipliers) and Dauntless Assault (applied after the
+calculator).
+
+`CI/check_resistance_sources.py` enumerates the protection fields of the
+payload, the slots of the factor array, the final factors, the code and data
+that grant the older bonus types (with counts), the bridge's stacking keys and
+producers that would grant `RESISTANCE` beside an older bonus, and compares
+them with `CI/resistance_sources.json`. A new protection must be added to the
+table or recorded there with a reason. Its docstring lists what a text check
+cannot see, chiefly a product folded into an existing factor. Entries marked
+`notYet` list what is still missing; the block must not be installed while any
+remain.
 
 ## Random creature enchantment targeting
 

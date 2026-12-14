@@ -34,11 +34,14 @@ DLL_LINKAGE void validateRules(const JsonNode & magicRules);
 DLL_LINKAGE std::optional<Kind> kindOfAttack(const DamageAttackInfo & attack);
 
 /// Protection that depends on this attack and is therefore not a bonus the
-/// defender displays: the defending hero's Armorer rank, Pavise against shots
-/// while Defending, and the defender's bonuses of the older physical
-/// protection type, which a creature ability such as Living Armor's still
-/// carries. Each is one additive contribution in basis points.
+/// defender displays: the sources of ResistanceSources.h (Skills, perks,
+/// Orders, specialties, stance and battlefield) and the defender's bonuses of
+/// the older protection types, each with its final value (ResistanceBonusBridge.h).
+/// Each is one additive contribution in basis points.
 DLL_LINKAGE std::vector<Source> attackSources(const DamageAttackInfo & attack, Kind kind);
+
+/// What only this attack pierces with, beside the attacker's own bonuses.
+DLL_LINKAGE std::vector<Source> attackPenetrationSources(const DamageAttackInfo & attack, Kind kind);
 
 /// Sum of attackSources() without building the list or naming anything.
 DLL_LINKAGE int64_t attackBasisPoints(const DamageAttackInfo & attack, Kind kind);

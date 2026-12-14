@@ -3,6 +3,8 @@
 #include "NativeDamageFactors.h"
 #include "NativeDamageFacts.h"
 #include "IDamageCalculatorScript.h"
+#include "NativePhysicalProtection.h"
+#include "../battle/resistance/ResistanceSources.h"
 
 #include <cmath>
 #include <stdexcept>
@@ -203,7 +205,8 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	result[16] = info.unluckyStrike ? -0.5 : 0;
 	if(info.shooting && attacker.has(BonusType::FORGETFULL))
 		result[17] = -std::min(attacker.value(BonusType::FORGETFULL), 100.0) / 100;
-	result[18] = defender.has(BonusType::GENERAL_DAMAGE_REDUCTION) ? -facts.petrification / 100 : 0;
+	// Under the Resistance rules a statue's protection is a Resistance source.
+	result[18] = defender.has(BonusType::GENERAL_DAMAGE_REDUCTION) && !usesResistance(info) ? -facts.petrification / 100 : 0;
 	if(defender.value(BonusType::LEVEL_SPELL_IMMUNITY) >= 5 && attacker.creatureKey == "core:magicElemental")
 		result[19] = -0.5;
 	if(defender.has(BonusType::MIND_IMMUNITY) && attacker.creatureKey == "core:psychicElemental")
@@ -247,6 +250,20 @@ DamageModifierTotals foldDamageModifiers(const DamageAttackInfo & info, const Fa
 	return result;
 }
 
+/// Under the Resistance rules every protection that was a multiplier of its own
+/// (ranged cover, Crisis Command, Immovable, Bastion, a Phantom's physical
+/// quarter) is a Resistance source inside the cap, so none multiplies here. What
+/// makes a target take more (a Phantom against magic, Shatter) stays. A weakened
+/// retaliation is a modifier of the attacker's output with a factor of its own.
+static void applyResistanceRulesToFinalFactors(const DamageAttackInfo & info, FinalDamageFactors & result)
+{
+	result.sylvanDefense = 1.0;
+	result.immovable = 1.0;
+	result.bastion = 1.0;
+	result.phantom = 1.0;
+	result.weakenedRetaliation = (100.0 - resistance::weakenedRetaliationPercent(info)) / 100;
+}
+
 FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts & facts)
 {
 	FinalDamageFactors result;
@@ -275,6 +292,8 @@ FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts
 	result.shatter = static_cast<double>(info.frozenShatterFinalDamageMultiplier) / 100;
 	result.inspiration = (100.0 + info.arcaneInspirationDamageBonusPercent) / 100
 		* (100.0 - info.spellshockOutputPenaltyPercent) / 100;
+	if(usesResistance(info))
+		applyResistanceRulesToFinalFactors(info, result);
 	return result;
 }
 
@@ -285,7 +304,7 @@ double finalDamageFactor(const FinalDamageFactors & final, double baseFactor, bo
 		* final.activation * final.sylvan * final.sylvanDefense;
 	if(physicalDefenses)
 		damage = damage * final.phantom * final.immovable * final.bastion;
-	damage *= final.counterBattery;
+	damage *= final.counterBattery * final.weakenedRetaliation;
 	if(physicalDefenses)
 		damage *= final.shatter;
 	return damage * final.specialty * final.luck;

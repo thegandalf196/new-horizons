@@ -3,6 +3,8 @@
 #include "ResistanceAttack.h"
 
 #include "DamageClassification.h"
+#include "ResistanceBonusBridge.h"
+#include "ResistanceSources.h"
 #include "ResistanceValue.h"
 #include "../Unit.h"
 #include "../../GameLibrary.h"
@@ -20,47 +22,25 @@ namespace resistance
 {
 namespace
 {
-constexpr int BASIS_POINTS_PER_PERCENT = 100;
-
-/// The defender's bonuses of the older physical protection type that hold for
-/// this attack's range, already in basis points.
-TConstBonusListPtr resistanceMappedProtection(const IBonusBearer & defender, Kind kind)
-{
-	static const auto type = Selector::type()(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
-	static const CSelector melee = type.And(Selector::effectRange()(BonusLimitEffect::NO_LIMIT)
-		.Or(Selector::effectRange()(BonusLimitEffect::ONLY_MELEE_FIGHT)));
-	static const CSelector ranged = type.And(Selector::effectRange()(BonusLimitEffect::NO_LIMIT)
-		.Or(Selector::effectRange()(BonusLimitEffect::ONLY_DISTANCE_FIGHT)));
-	return kind == Kind::RANGED
-		? defender.getBonuses(ranged, "resistance_mapped_physical_protection_ranged")
-		: defender.getBonuses(melee, "resistance_mapped_physical_protection_melee");
-}
-
-bool resistanceMappedBonusCounts(const Bonus & bonus)
-{
-	return bonus.valType == BonusValueType::ADDITIVE_VALUE && bonus.val != 0;
-}
-
-int32_t resistanceArmorerPoints(const DamageAttackInfo & attack)
-{
-	return std::max(0, attack.newHorizonsArmorerReductionPercent) * BASIS_POINTS_PER_PERCENT;
-}
-
-int32_t resistancePavisePoints(const DamageAttackInfo & attack, Kind kind)
-{
-	return kind == Kind::RANGED ? std::max(0, attack.paviseDamageReductionPercent) * BASIS_POINTS_PER_PERCENT : 0;
-}
-
-Source resistanceArmorerSource(int32_t basisPoints)
+Source resistancePayloadSource(PhysicalSource id, int32_t basisPoints)
 {
 	Source source;
-	source.sourceType = BonusSource::SECONDARY_SKILL;
-	source.sourceId = BonusSourceID(SecondarySkill(SecondarySkill::ARMORER));
-	if(const auto * skill = SecondarySkill(SecondarySkill::ARMORER).toEntity(LIBRARY))
-		source.label = skill->getNameTranslated();
+	source.sourceType = BonusSource::OTHER;
+	source.sourceId = sourceIdOf(id);
+	if(id == PhysicalSource::ARMORER)
+	{
+		source.sourceType = BonusSource::SECONDARY_SKILL;
+		source.sourceId = BonusSourceID(SecondarySkill(SecondarySkill::ARMORER));
+	}
+	source.label = payloadSourceLabel(id);
 	source.basisPoints = basisPoints;
 	source.situational = true;
 	return source;
+}
+
+bool resistancePenetrationIgnored(const DamageAttackInfo & attack)
+{
+	return attack.defender && ignoresPenetration(*attack.defender);
 }
 }
 
@@ -109,37 +89,29 @@ std::optional<Kind> kindOfAttack(const DamageAttackInfo & attack)
 std::vector<Source> attackSources(const DamageAttackInfo & attack, Kind kind)
 {
 	std::vector<Source> result;
-	if(const auto armorer = resistanceArmorerPoints(attack))
-		result.push_back(resistanceArmorerSource(armorer));
-	if(const auto pavise = resistancePavisePoints(attack, kind))
+	visitPayloadSources(attack, kind, SourceRole::RESISTANCE, [&result](PhysicalSource id, int32_t basisPoints)
 	{
-		// Pavise is a perk of the Armorer Skill and has no identifier of its own
-		// here; the interface names it from the Skill's perk text.
-		Source source = resistanceArmorerSource(pavise);
-		source.label.clear();
-		result.push_back(std::move(source));
-	}
+		result.push_back(resistancePayloadSource(id, basisPoints));
+	});
 	if(attack.defender)
+		appendBridgedSources(*attack.defender, kind, result);
+	return result;
+}
+
+std::vector<Source> attackPenetrationSources(const DamageAttackInfo & attack, Kind kind)
+{
+	std::vector<Source> result;
+	visitPayloadSources(attack, kind, SourceRole::PENETRATION, [&result](PhysicalSource id, int32_t basisPoints)
 	{
-		const auto mapped = resistanceMappedProtection(*attack.defender, kind);
-		for(const auto & bonus : *mapped)
-			if(resistanceMappedBonusCounts(*bonus))
-				result.push_back(Source{bonus->source, bonus->sid, sourceLabel(*bonus), bonus->val, true});
-	}
+		result.push_back(resistancePayloadSource(id, basisPoints));
+	});
 	return result;
 }
 
 int64_t attackBasisPoints(const DamageAttackInfo & attack, Kind kind)
 {
-	int64_t result = resistanceArmorerPoints(attack) + resistancePavisePoints(attack, kind);
-	if(attack.defender && attack.defender->mayHaveBonusType(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS))
-	{
-		const auto mapped = resistanceMappedProtection(*attack.defender, kind);
-		for(const auto & bonus : *mapped)
-			if(resistanceMappedBonusCounts(*bonus))
-				result += bonus->val;
-	}
-	return result;
+	return payloadBasisPoints(attack, kind, SourceRole::RESISTANCE)
+		+ (attack.defender ? bridgedBasisPoints(*attack.defender, kind) : 0);
 }
 
 std::optional<Breakdown> forAttack(const DamageAttackInfo & attack, const Rules & rules)
@@ -147,8 +119,10 @@ std::optional<Breakdown> forAttack(const DamageAttackInfo & attack, const Rules 
 	const auto kind = kindOfAttack(attack);
 	if(!kind || !attack.defender)
 		return std::nullopt;
-	return resolveFor(*attack.defender, *kind, collectPenetration(attack.attacker, *kind, rules),
-		attackSources(attack, *kind));
+	// A stack that ignores penetration meets none, whatever the attacker carries.
+	const auto penetration = resistancePenetrationIgnored(attack) ? Penetration{}
+		: collectPenetration(attack.attacker, *kind, rules, attackPenetrationSources(attack, *kind));
+	return resolveFor(*attack.defender, *kind, penetration, attackSources(attack, *kind));
 }
 
 int32_t usedForAttack(const DamageAttackInfo & attack, const Rules & rules)
@@ -156,19 +130,29 @@ int32_t usedForAttack(const DamageAttackInfo & attack, const Rules & rules)
 	const auto kind = kindOfAttack(attack);
 	if(!kind || !attack.defender)
 		return -1;
-	return usedBasisPointsOf(*attack.defender, *kind, penetrationBasisPointsOf(attack.attacker, *kind, rules),
-		attackBasisPoints(attack, *kind));
+	const int32_t penetration = resistancePenetrationIgnored(attack) ? 0 : penetrationBasisPointsOf(attack.attacker, *kind,
+		rules, payloadBasisPoints(attack, *kind, SourceRole::PENETRATION));
+	return usedBasisPointsOf(*attack.defender, *kind, penetration, attackBasisPoints(attack, *kind));
 }
 
 int32_t usedForAttack(const DamageAttackInfo & attack, const JsonNode & magicRules)
 {
 	if(!rulesActive(magicRules))
 		return -1;
+	// A physical payload that did not pass the ordinary preparation has neither a
+	// kind nor its facts; resolving it would quietly fall back to the older
+	// protection, so it is refused instead.
+	if(attack.physicalDamage && !attack.resistanceFacts.prepared)
+		throw std::logic_error("Damage payload was not prepared for the Resistance rules");
 	const auto kind = kindOfAttack(attack);
 	if(!kind || !attack.defender)
 		return -1;
-	const int32_t penetration = attack.attacker && attack.attacker->mayHaveBonusType(BonusType::RESISTANCE_PENETRATION)
-		? penetrationBasisPointsOf(attack.attacker, *kind, Rules::fromCapturedRules(magicRules)) : 0;
+	// The cap is read from the rules and the attacker's list is asked for only
+	// when something may pierce; a stack that ignores penetration meets none.
+	const int64_t ofTheBlow = payloadBasisPoints(attack, *kind, SourceRole::PENETRATION);
+	const bool carried = attack.attacker && attack.attacker->mayHaveBonusType(BonusType::RESISTANCE_PENETRATION);
+	const int32_t penetration = (ofTheBlow > 0 || carried) && !resistancePenetrationIgnored(attack)
+		? penetrationBasisPointsOf(carried ? attack.attacker : nullptr, *kind, Rules::fromCapturedRules(magicRules), ofTheBlow) : 0;
 	const int64_t ofTheAttack = attackBasisPoints(attack, *kind);
 	if(!attack.defender->mayHaveBonusType(BonusType::RESISTANCE))
 		return usedBasisPoints(effectiveBasisPoints(ofTheAttack), penetration);

@@ -88,5 +88,8 @@ TEST(ResistanceDamage, APayloadWithoutAKindOrADefenderResolvesNothing)
 	blow.newHorizonsArmorerReductionPercent = 15;
 	blow.paviseDamageReductionPercent = 25;
 	EXPECT_EQ(resistance::attackBasisPoints(blow, resistance::Kind::MELEE), 1500);
-	EXPECT_EQ(resistance::attackBasisPoints(blow, resistance::Kind::RANGED), 4000);
+	// Pavise belongs to a Defending stack and is 15 under the Resistance rules.
+	EXPECT_EQ(resistance::attackBasisPoints(blow, resistance::Kind::RANGED), 1500);
+	blow.resistanceFacts.defenderDefending = true;
+	EXPECT_EQ(resistance::attackBasisPoints(blow, resistance::Kind::RANGED), 3000);
 }

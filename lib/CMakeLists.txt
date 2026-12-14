@@ -1306,6 +1306,9 @@ set(lib_MAIN_SRCS
 	mapping/MapObjectOptionsJson.cpp
 	battle/resistance/ResistanceCollect.cpp
 	battle/resistance/ResistanceAttack.cpp
+	battle/resistance/ResistanceSources.cpp
+	battle/resistance/ResistanceBonusBridge.cpp
+	battle/resistance/ResistanceAttackPreparation.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -1632,6 +1635,10 @@ set(lib_MAIN_HEADERS
 	battle/CreatureAbility.h
 	battle/RedemptionEvent.h
 	battle/resistance/ResistanceAttack.h
+	battle/resistance/ResistanceAttackFacts.h
+	battle/resistance/ResistanceAttackPreparation.h
+	battle/resistance/ResistanceBonusBridge.h
+	battle/resistance/ResistanceSources.h
 	battle/resistance/ResistanceCollect.h
 	battle/PassiveDivineMandateInspiration.h
 	battle/PassiveDivineMandateSpellPool.h

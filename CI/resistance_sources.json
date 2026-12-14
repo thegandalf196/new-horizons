@@ -1,0 +1,649 @@
+{
+	"_comment": "Every source of physical protection in code and data, and what the Resistance rules do with it. CI/check_resistance_sources.py fails when something it finds is not listed here. status: migrated (a Resistance or penetration source under the captured resistance block), outside (deliberately not Resistance; give the reason), notYet (still to do before the block may be installed; give what is missing).",
+	"payloadFields": {
+		"newHorizonsArmorerReductionPercent": {
+			"status": "migrated",
+			"source": "armorer"
+		},
+		"formationFightingReductionPercent": {
+			"status": "migrated",
+			"source": "armorer.formationFighting"
+		},
+		"paviseDamageReductionPercent": {
+			"status": "migrated",
+			"source": "armorer.pavise"
+		},
+		"armorerBastionFinalDamageMultiplier": {
+			"status": "migrated",
+			"source": "armorer.bastion"
+		},
+		"battlecraftDefendReductionPercent": {
+			"status": "migrated",
+			"source": "battlecraft.defend"
+		},
+		"bulwarkDamageReductionBasisPoints": {
+			"status": "migrated",
+			"source": "bulwark",
+			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp"
+		},
+		"bulwarkImmovableFinalDamageMultiplier": {
+			"status": "migrated",
+			"source": "bulwark.immovable"
+		},
+		"heroOrderDamageReductionPercents": {
+			"status": "migrated",
+			"source": "order.holdTheLine",
+			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp"
+		},
+		"heroOrderDamageReductionPercent": {
+			"status": "outside",
+			"reason": "The first entry of heroOrderDamageReductionPercents, kept for the rules before the capped stage; the list is what is migrated."
+		},
+		"commandBeneficiaryDamageMultiplierPercent": {
+			"status": "migrated",
+			"source": "command.crisisCommand"
+		},
+		"stoneboundPhysicalReductionBasisPoints": {
+			"status": "migrated",
+			"source": "elementalRebirth.stonebound"
+		},
+		"heavenlyGaleDamageReductionBasisPoints": {
+			"status": "migrated",
+			"source": "spell.heavenlyGale"
+		},
+		"unyieldingBonesReductionBasisPoints": {
+			"status": "migrated",
+			"source": "xsi.unyieldingBones"
+		},
+		"useTheGroundReductionBasisPoints": {
+			"status": "migrated",
+			"source": "mephala.useTheGround"
+		},
+		"intrinsicPhysicalDamageReductionPercent": {
+			"status": "migrated",
+			"source": "necromancy.graveplate",
+			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp",
+			"note": "The total is not read: its four parts (Graveplate, Stone Sentinel, Bedrock, Evasive Flight) are asked for one by one."
+		},
+		"ironHideReductionPercent": {
+			"status": "migrated",
+			"source": "alkin.ironHide"
+		},
+		"arcaneBulwarkReductionPercent": {
+			"status": "migrated",
+			"source": "warcasting.arcaneBulwark"
+		},
+		"sylvanDefenseMultipliers": {
+			"status": "migrated",
+			"source": "sylvan.dappledCover",
+			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp",
+			"token": "rangedProtection",
+			"note": "The list is not read: the same reductions are asked for by name."
+		},
+		"defensiveStanceDamageReductionIgnorePercent": {
+			"status": "migrated",
+			"source": "battlecraft.breakthrough"
+		},
+		"legacyPhysicalDamageReductionIgnorePercent": {
+			"status": "migrated",
+			"source": "warcasting.arcaneSupremacy"
+		},
+		"coordinatedPhysicalProtectionIgnorePercent": {
+			"status": "migrated",
+			"source": "lorelei.featheredFeint"
+		},
+		"physicalDamageReductionIgnorePercent": {
+			"status": "outside",
+			"reason": "Sum of the Arcane Supremacy and Feathered Feint scalars, which are migrated one by one as penetration."
+		},
+		"physicalDamageReductionCapPercent": {
+			"status": "outside",
+			"reason": "The cap of the older stage; the Resistance rules have their own cap of 50."
+		},
+		"runicEnduranceReductionPercent": {
+			"status": "outside",
+			"reason": "Retired specialty: the field has no producer and is always 0."
+		}
+	},
+	"attackerFields": {
+		"rampartSpecialtyDamageMultiplier": {
+			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Strongman, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities; Hardened is a protection of the defender folded into the same product.",
+			"protections": [
+				"academy.hardened"
+			]
+		},
+		"sylvanAttackMultipliers": {
+			"reason": "Attacker-side Sylvan Ambush riders (Hunting Pack, Patient Hunter, Briar Grip); Startle halves the retaliation of the prey through the same list.",
+			"protections": [
+				"sylvan.startle"
+			]
+		}
+	},
+	"factorSlots": {
+		"_comment": "Every slot of the nativeDamage::factors() array. attackDefense: the Attack against Defense layer. attacker: the attacker's output. attackerQuirk: Magic and Psychic Elementals against the immune, kept distinct by the balance sheet. vulnerability: the target takes more. legacyStage: the older capped protection, off when the attack uses Resistance. neutralised: asks usesResistance(info) and is off then.",
+		"count": 24,
+		"slots": {
+			"0": {
+				"class": "attackDefense",
+				"token": "attackDefenseFactor"
+			},
+			"1": {
+				"class": "attacker",
+				"token": "damageBoost"
+			},
+			"2": {
+				"class": "attacker",
+				"token": "GENERAL_DAMAGE_PREMY"
+			},
+			"3": {
+				"class": "attacker",
+				"token": "LUCKY_STRIKE_DAMAGE_PERCENTAGE"
+			},
+			"4": {
+				"class": "attacker",
+				"token": "JOUSTING"
+			},
+			"5": {
+				"class": "attacker",
+				"token": "deathBlow"
+			},
+			"6": {
+				"class": "attacker",
+				"token": "doubleDamage"
+			},
+			"7": {
+				"class": "attacker",
+				"token": "BonusType::HATE"
+			},
+			"8": {
+				"class": "legacyStage",
+				"token": "legacyPhysicalProtectionFactors"
+			},
+			"9": {
+				"class": "legacyStage",
+				"token": "legacyPhysicalProtectionFactors"
+			},
+			"10": {
+				"class": "legacyStage",
+				"token": "legacyPhysicalProtectionFactors"
+			},
+			"11": {
+				"class": "legacyStage",
+				"token": "legacyPhysicalProtectionFactors"
+			},
+			"12": {
+				"class": "legacyStage",
+				"token": "legacyPhysicalProtectionFactors"
+			},
+			"13": {
+				"class": "attacker",
+				"token": "rangeFactor"
+			},
+			"14": {
+				"class": "attacker",
+				"token": "wallPenalty"
+			},
+			"15": {
+				"class": "attacker",
+				"token": "attackerAttackReduction"
+			},
+			"16": {
+				"class": "attacker",
+				"token": "unluckyStrike"
+			},
+			"17": {
+				"class": "attacker",
+				"token": "FORGETFULL"
+			},
+			"18": {
+				"class": "neutralised",
+				"token": "petrification"
+			},
+			"19": {
+				"class": "attackerQuirk",
+				"token": "core:magicElemental"
+			},
+			"20": {
+				"class": "attackerQuirk",
+				"token": "core:psychicElemental"
+			},
+			"21": {
+				"class": "vulnerability",
+				"token": "VULNERABLE_FROM_BACK"
+			},
+			"22": {
+				"class": "attacker",
+				"token": "HATES_TRAIT"
+			},
+			"23": {
+				"class": "attacker",
+				"token": "REVENGE"
+			}
+		}
+	},
+	"finalFactors": {
+		"heroOrder": "attacker",
+		"preemptive": "attacker",
+		"cleave": "attacker",
+		"archery": "attacker",
+		"followUp": "attacker",
+		"activation": "attacker",
+		"sylvan": "attacker",
+		"specialty": "attacker",
+		"luck": "attacker",
+		"counterBattery": "attacker",
+		"inspiration": "attacker",
+		"shatter": "vulnerability",
+		"weakenedRetaliation": "weakenedRetaliation",
+		"sylvanDefense": "neutralised",
+		"immovable": "neutralised",
+		"bastion": "neutralised",
+		"phantom": "neutralised"
+	},
+	"codeFiles": {
+		"lib/battle/HeroCommand.cpp": {
+			"status": "migrated",
+			"count": 1,
+			"via": "bridge",
+			"note": "Order protection of the rules before the canonical Orders; carried as it is."
+		},
+		"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
+			"status": "migrated",
+			"count": 1,
+			"via": "bridge",
+			"stackingKeys": [
+				{
+					"key": "new-horizons:conflux:core:ciele:physical",
+					"parts": [
+						{
+							"literal": "new-horizons:conflux:"
+						},
+						{
+							"literal": "core:ciele"
+						},
+						{
+							"literal": ":"
+						},
+						{
+							"literal": "physical"
+						}
+					]
+				},
+				{
+					"key": "new-horizons:conflux:*",
+					"parts": [
+						{
+							"literal": "new-horizons:conflux:"
+						}
+					]
+				}
+			]
+		},
+		"lib/battle/NewHorizonsElementalTides.cpp": {
+			"status": "migrated",
+			"count": 2,
+			"via": "bridge",
+			"stackingKeys": [
+				{
+					"key": "new-horizons:elementalTides:earth",
+					"parts": [
+						{
+							"literal": "new-horizons:elementalTides:"
+						},
+						{
+							"literal": "earth"
+						}
+					]
+				},
+				{
+					"key": "new-horizons:elementalTides:ebb",
+					"parts": [
+						{
+							"literal": "new-horizons:elementalTides:"
+						},
+						{
+							"literal": "ebb"
+						}
+					]
+				}
+			]
+		},
+		"lib/battle/NewHorizonsReactiveDefense.cpp": {
+			"status": "migrated",
+			"count": 2,
+			"via": "bridge",
+			"stackingKeys": [
+				{
+					"key": "new-horizons:ordinary-creature-specialty:core:marius:demonicSolidarity",
+					"parts": [
+						{
+							"literal": "new-horizons:ordinary-creature-specialty:core:marius:demonicSolidarity"
+						}
+					]
+				}
+			]
+		},
+		"lib/battle/NewHorizonsShieldAndSword.cpp": {
+			"status": "migrated",
+			"count": 2,
+			"via": "bridge",
+			"stackingKeys": [
+				{
+					"key": "new-horizons:ordinary-creature-specialty:core:sorsha:shieldAndSword",
+					"parts": [
+						{
+							"literal": "new-horizons:ordinary-creature-specialty:core:sorsha:shieldAndSword"
+						}
+					]
+				}
+			]
+		},
+		"lib/battle/NewHorizonsShroud.cpp": {
+			"status": "migrated",
+			"count": 2,
+			"via": "bridge",
+			"stackingKeys": [
+				{
+					"key": "new-horizons:shroudOfMalassa.evasiveShroud",
+					"parts": [
+						{
+							"literal": "new-horizons:shroudOfMalassa.evasiveShroud",
+							"in": "lib/battle/NewHorizonsShroud.h"
+						}
+					]
+				}
+			]
+		},
+		"lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.cpp": {
+			"status": "migrated",
+			"count": 1,
+			"via": "bridge",
+			"stackingKeys": [
+				{
+					"key": "new-horizons:ordinary-passive:core:ryland:dendroidProtection",
+					"parts": [
+						{
+							"literal": "new-horizons:ordinary-passive:"
+						},
+						{
+							"literal": "core:ryland"
+						},
+						{
+							"runtime": ":"
+						},
+						{
+							"literal": "dendroidProtection"
+						}
+					]
+				}
+			]
+		},
+		"lib/battle/resistance/ResistanceBonusBridge.cpp": {
+			"status": "migrated",
+			"count": 8,
+			"via": "bridge",
+			"note": "The bridge itself."
+		},
+		"lib/bonuses/Bonus.h": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reads the type only (serialization guard)."
+		},
+		"lib/bonuses/BonusCustomTypes.cpp": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reads the type only (subtype naming).",
+			"alsoNamesResistance": "Names every bonus type with a subtype; reads only."
+		},
+		"lib/bonuses/BonusDependencyCapture.cpp": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reads the type only (dependency capture)."
+		},
+		"lib/combatScripts/NativeDamageCapture.cpp": {
+			"status": "outside",
+			"count": 6,
+			"reason": "Reader of the older stage; captures nothing when the attack uses Resistance, and the petrification fact it keeps is not applied then."
+		},
+		"lib/combatScripts/NativeDamageFactors.cpp": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reader: the petrification factor, which is off when the attack uses Resistance."
+		},
+		"lib/combatScripts/NativePhysicalProtection.cpp": {
+			"status": "outside",
+			"count": 2,
+			"reason": "The older stage itself; not consulted when the attack uses Resistance."
+		},
+		"lib/combatScripts/NativePreparedBonuses.cpp": {
+			"status": "outside",
+			"count": 2,
+			"reason": "Prepared facts of the older stage; reads only."
+		},
+		"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+			"status": "outside",
+			"count": 2,
+			"reason": "Reads the type only (which bonuses Metamagic scales)."
+		},
+		"lib/spells/NewHorizonsMetamagicTimedStatus.cpp": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reads the type only (Shield of Chaos magnitude under Metamagic)."
+		},
+		"lib/spells/RecipientTimedSpellEffectPreview.cpp": {
+			"status": "notYet",
+			"count": 1,
+			"missing": "The spell preview still shows Shield of Chaos with the older formula; it must show the Resistance value when texts flip."
+		},
+		"AI/BattleAI/ForecastEffectState.cpp": {
+			"status": "outside",
+			"count": 2,
+			"reason": "AI bookkeeping of which bonus types a forecast tracks; damage itself goes through the calculator.",
+			"alsoNamesResistance": "Lists the bonus types a forecast tracks; grants nothing."
+		},
+		"AI/BattleAI/ForecastNativeAdapter.cpp": {
+			"status": "outside",
+			"count": 2,
+			"reason": "AI bookkeeping; reads only.",
+			"alsoNamesResistance": "Lists the bonus types a forecast tracks; grants nothing."
+		},
+		"AI/BattleAI/HeroSpellRefinement.cpp": {
+			"status": "notYet",
+			"count": 2,
+			"missing": "AI valuation of protective spells still reads the older bonus value; revalue with the bridged number before the flip."
+		},
+		"AI/BattleAI/RunicReflectionValue.cpp": {
+			"status": "outside",
+			"count": 1,
+			"reason": "Reads the type only."
+		},
+		"client/battle/ElementalTidePresentation.cpp": {
+			"status": "notYet",
+			"count": 1,
+			"missing": "Presentation text of the Earth tide shows the older percentage; flips with the texts."
+		}
+	},
+	"stringSites": {
+		"lib/combatScripts/NativePhysicalProtection.cpp": {
+			"count": 2,
+			"status": "outside",
+			"reason": "The older stage itself names both types for its prepared filters; not consulted when the attack uses Resistance."
+		},
+		"lib/spells/effects/native/TimedPower.cpp": {
+			"count": 1,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Line 79: scales a timed spell's physical and spell reduction with the caster's power (Shield of Chaos); the bonus it writes is read by the bridge."
+		},
+		"lib/spells/effects/native/TimedConversion.cpp": {
+			"count": 1,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Line 112: rewrites the Shield and Air Shield value as 100 - val; the bonus it writes is read by the bridge with the rewritten value."
+		}
+	},
+	"dataFiles": {
+		"config/bonuses.json": {
+			"count": 2,
+			"status": "outside",
+			"reason": "Definitions of the two bonus types."
+		},
+		"config/commanders.json": {
+			"count": 1,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Commander ability 30 to Melee and Ranged; commanders are not used by New Horizons."
+		},
+		"config/skills.json": {
+			"count": 1,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Original Armorer row 5/10/15; New Horizons replaces the Skill, so the row is not granted in a New Horizons game."
+		},
+		"config/spells/ability.json": {
+			"count": 1,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Petrified: 50 Melee and Ranged inside the cap."
+		},
+		"config/spells/timed.json": {
+			"count": 2,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Shield (Melee) and Air Shield (Ranged), spells without hero access."
+		},
+		"Mods/new-horizons/Content/config/creatures/livingArmor.json": {
+			"count": 1,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "75 becomes 50."
+		},
+		"Mods/new-horizons/Content/config/spells/newHorizons.json": {
+			"count": 4,
+			"status": "migrated",
+			"via": "bridge",
+			"note": "Shield of Chaos, physical half: min(50, 35 + 0.15 x Spell Power)."
+		}
+	},
+	"other": [
+		{
+			"name": "divineMandate.dauntlessAssault",
+			"file": "lib/battle/ConsecratedArmsCombat.cpp",
+			"token": "retaliationReductionBP",
+			"status": "notYet",
+			"missing": "STILL STACKING: applied after the calculator with its own ceiling of 60 (20 + 0.1 x Faith), it multiplies with the weakened-retaliation factor of Feint and Evasive Flight. It must join the strongest-only rule as min(50, 20 + 0.1 x Faith)."
+		},
+		{
+			"name": "order.feint",
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "feintPercent",
+			"status": "outside",
+			"reason": "Weakened retaliation: strongest source only, ceiling 50; applied as its own factor."
+		},
+		{
+			"name": "korbac.evasiveFlight",
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "evasiveFlightPercent",
+			"status": "outside",
+			"reason": "Weakened retaliation: 3 per hex up to 30, strongest source only."
+		},
+		{
+			"name": "vulnerabilities",
+			"file": "lib/combatScripts/NativeDamageFactors.cpp",
+			"token": "frozenShatterFinalDamageMultiplier",
+			"status": "outside",
+			"reason": "Owner decision B5: what makes a target take more stays a separate multiplier (Shatter, a Phantom against magic, Living Armor against magic)."
+		},
+		{
+			"name": "spell.shieldOfChaos.paradoxShield",
+			"file": "lib/battle/resistance/ResistanceBonusBridge.cpp",
+			"token": "ignoresPenetration",
+			"status": "notYet",
+			"missing": "The cast leaves no marker for Paradox Shield (its +10 points are folded into the value), so nothing ignores penetration yet and a Paradox cast below Spell Power 100 reads up to 10 points high. The cast must grant a marker."
+		},
+		{
+			"name": "elementalRebirth.earthTide.defense",
+			"file": "lib/battle/NewHorizonsElementalTides.cpp",
+			"token": "earthPhysicalReductionBasisPoints",
+			"status": "notYet",
+			"missing": "The +2 / +4 / +6 Defense that replaces part of the Earth tide is not granted; only the Resistance half (10 / 15 / 20) is in place."
+		},
+		{
+			"name": "summon.health",
+			"file": "lib/spells/NewHorizonsSorceryRevision.cpp",
+			"token": "livingArmorHitPoints",
+			"status": "notYet",
+			"missing": "Living Armor's Health (80 + 2 x Spell Power) and a Phantom's Integrity (min(80%, 40% + 0.30% x Spell Power)) are not doubled yet; the 50 Resistance is in place."
+		},
+		{
+			"name": "command.crisisCommand.spells",
+			"file": "lib/battle/NewHorizonsWarfare.cpp",
+			"token": "attackAndSpellReductionPercent",
+			"status": "notYet",
+			"missing": "The spell half of Crisis Command / Unbroken Ranks (mitigateIncomingDamage) becomes +10 Magic Resistance with the magical cutover."
+		},
+		{
+			"name": "creatureWindow",
+			"file": "client/windows/CreatureSupplementalStats.cpp",
+			"token": "physicalDamageReductionCapPercent",
+			"status": "notYet",
+			"missing": "The creature window still computes the older factor; it must show the Resistance breakdown."
+		},
+		{
+			"name": "sylvanLuck.luckyRecovery",
+			"file": "lib/battle/resistance/ResistanceSources.cpp",
+			"token": "luckyRecoveryBasisPoints",
+			"status": "notYet",
+			"missing": "The sheet gives Lucky Recovery 15 Ranged while Waiting; in today's code Lucky Recovery is a heal and no ranged reduction exists, so the table row has no producer."
+		},
+		{
+			"name": "physicalDamageOutsideAttacks",
+			"file": "lib/battle/NewHorizonsBulwark.cpp",
+			"token": "physicalPoisonTickDamage",
+			"status": "outside",
+			"reason": "Poison ticks, moats and reflection do not pass the attack seam and keep their rules (classification slice); the owner forks are recorded in the progress note."
+		},
+		{
+			"name": "academy.hardened",
+			"file": "lib/battle/NewHorizonsAcademySpecialties.cpp",
+			"token": "hardenedPermille(*attack.defender)",
+			"status": "notYet",
+			"missing": "STILL STACKING: Neela's Hardened (5% per hit, total 10% rising to 20%) multiplies outside the cap inside rampartSpecialtyDamageMultiplier (lines 64-65). It must become a Melee and Ranged Resistance source of 10 to 20 points and leave the multiplier under the Resistance rules."
+		},
+		{
+			"name": "sylvan.startle",
+			"file": "lib/battle/NewHorizonsSylvanAmbush.cpp",
+			"token": "STARTLE_RETALIATION_PERCENT",
+			"status": "notYet",
+			"missing": "STILL STACKING: Startle halves the retaliation through sylvanAttackMultipliers (lines 115-127 and 173-174) and multiplies with the weakened-retaliation factor. It must feed 50 into the strongest-only rule and leave the list under the Resistance rules."
+		},
+		{
+			"name": "armorer.specialty",
+			"file": "lib/battle/NewHorizonsCombatSkills.cpp",
+			"token": "getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARMORER))",
+			"status": "notYet",
+			"missing": "Open: the Armorer specialty multiplies the rank value, so under the ceiling of 15 a specialist reaches 15 at Advanced and gains nothing at Expert. The value decision (a specialist ceiling or a replacement) is not implemented."
+		},
+		{
+			"name": "battlecraft.masteryDoubling",
+			"file": "lib/battle/NewHorizonsBattlecraft.cpp",
+			"token": "battlecraftDefendMasteryDoubled",
+			"status": "notYet",
+			"missing": "Open: Battlecraft Mastery doubles the Defend reduction before the ceiling of 20, so a doubled Basic rank reads 15 where the sheet gives 10 and +4 Defense. The undoubled rank must be read and the Defense granted."
+		},
+		{
+			"name": "levelScaling.sorshaMariusStoneSentinel",
+			"file": "lib/entities/hero/NewHorizonsRevisedSpecialties.cpp",
+			"token": "shieldAndSwordPhysicalReductionPercent",
+			"status": "notYet",
+			"missing": "Open: Sorsha (25), Marius (20) and Stone Sentinel (15) sit at their ceiling from hero level 1, so the specialties no longer grow with level. A growth formula under the same ceilings is not implemented."
+		},
+		{
+			"name": "hellfireBattery.firePart",
+			"file": "lib/combatScripts/NativeHellfireBatteryDamage.cpp",
+			"token": "adjustFireDamage(battle, target, budget.fire)",
+			"status": "notYet",
+			"missing": "Open: the Fire part of a Hellfire Battery shot lost the ranged cover and Crisis Command it had through the common factor; Resistance applies to the physical part only. Decide what protects the Fire part."
+		}
+	]
+}

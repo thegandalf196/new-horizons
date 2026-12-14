@@ -16,6 +16,7 @@
 #include "PassiveDivineMandate.h"
 #include "NewHorizonsWarcast.h"
 #include "resistance/DamageClassification.h"
+#include "resistance/ResistanceAttackPreparation.h"
 
 namespace
 {
@@ -72,6 +73,7 @@ void CBattleInfoCallback::prepareDamageOrders(const BattleAttackInfo & info,
 		prepareAttackerDamageOrders(info, p, rules, attack, attackerSide, attackerStates);
 		prepareDefenderDamageOrders(info, p, rules, defend, defenderStates);
 	}
+	resistance::prepareAttackFacts(*this, info, p);
 }
 
 void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & info,

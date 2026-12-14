@@ -130,6 +130,7 @@ set(test_SRCS
 		server/UnifiedHeroProgressionTest.cpp
 		nativeDamage/NativeDamageBoundaryTest.cpp
 		nativeDamage/ResistanceDamageTest.cpp
+		nativeDamage/ResistanceSourcesTest.cpp
 		nativeDamage/HellfireBatteryDamageTest.cpp
 		server/battles/NewHorizonsHellfireBatteryTest.cpp
 		battle/VokialDamagePrecisionTest.cpp

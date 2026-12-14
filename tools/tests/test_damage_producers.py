@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "CI"))
 
 from check_damage_producers import ATTACK, CALLER, MAGIC, SPELL, UNCLASSIFIED, file_issues, main
+import check_resistance_sources
 
 PATH = "server/Example.cpp"
 LITERAL = "battle::DamageKind::%s"
@@ -116,6 +117,125 @@ class DamageProducerTest(unittest.TestCase):
 
     def test_the_tree_matches_the_reviewed_list(self):
         self.assertEqual(main(), 0)
+
+
+class PhysicalProtectionSourcesTest(unittest.TestCase):
+    """What reduces a producer's physical damage: CI/check_resistance_sources.py."""
+
+    def test_every_protection_in_the_tree_is_migrated_or_recorded(self):
+        self.assertEqual(check_resistance_sources.main(), 0)
+
+    def test_an_unrecorded_and_a_stale_source_are_both_reported(self):
+        report = check_resistance_sources.Report()
+        both = report.compare("payload field", {"known", "newShieldReductionPercent"}, {"known", "gone"},
+                              "is not recorded", "no longer exists")
+        self.assertEqual(both, ["known"])
+        self.assertEqual(report.errors, ["payload field newShieldReductionPercent is not recorded",
+                                         "payload field gone no longer exists"])
+
+    def test_a_record_needs_its_reason(self):
+        report = check_resistance_sources.Report()
+        self.assertEqual(report.status("data file", "a.json", {"status": "outside"}), "outside")
+        self.assertEqual(report.status("data file", "b.json", {"status": "notYet", "missing": "the cast marker"}), "notYet")
+        self.assertIsNone(report.status("data file", "c.json", {"status": "done"}))
+        self.assertEqual(len(report.errors), 2)
+        self.assertEqual(len(report.pending), 1)
+
+    FACTORS = ("std::array<double, 3> factors(const DamageAttackInfo & info, const Facts & facts)\n{\n"
+               "\tstd::array<double, 3> result{};\n\tresult[0] = attackDefenseFactor(info, facts);\n"
+               "\tif(info.shooting)\n\t\tresult[1] = rangeFactor(info, facts);\n"
+               "\tresult[2] = defender.has(X) && !usesResistance(info) ? -facts.petrification / 100 : 0;\n\treturn result;\n}\n")
+    SLOTS = {"factorSlots": {"count": 3, "slots": {"0": {"class": "attackDefense", "token": "attackDefenseFactor"},
+                                                   "1": {"class": "attacker", "token": "rangeFactor"},
+                                                   "2": {"class": "neutralised", "token": "petrification"}}}}
+
+    def slot_errors(self, source, record=None):
+        report = check_resistance_sources.Report()
+        check_resistance_sources.check_factor_slots(record or self.SLOTS, report, source)
+        return report.errors
+
+    def test_every_slot_of_the_factor_array_is_counted_and_classified(self):
+        self.assertEqual(self.slot_errors(self.FACTORS), [])
+        grown = self.FACTORS.replace("double, 3>", "double, 4>").replace("\treturn", "\tresult[3] = -newShield / 100;\n\treturn")
+        errors = self.slot_errors(grown)
+        self.assertTrue(any("4 slots, 3 are recorded" in error for error in errors), errors)
+        self.assertTrue(any("factor slot 3 is written and not classified" in error for error in errors), errors)
+        self.assertTrue(any("cannot read" in error for error in self.slot_errors(self.FACTORS.replace("result[1]", "result[index]"))))
+
+    def test_a_slot_that_changes_what_it_holds_or_stops_asking_the_rules_fails(self):
+        repurposed = self.slot_errors(self.FACTORS.replace("rangeFactor(info, facts)", "-info.newWardPercent / 100.0"))
+        self.assertTrue(any("slot 1 no longer names rangeFactor" in error for error in repurposed), repurposed)
+        always = self.slot_errors(self.FACTORS.replace(" && !usesResistance(info)", ""))
+        self.assertTrue(any("slot 2 is recorded as neutralised" in error for error in always), always)
+
+    GRANT = "bonus.type = BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS;\n"
+    BRIDGE = 'BridgeRule{"new-horizons:family:core:hero:ward", bridgeUpTo10},\n'
+
+    def code_errors(self, texts, entry, bridge=""):
+        report = check_resistance_sources.Report()
+        check_resistance_sources.check_code_files({"codeFiles": {"lib/Perk.cpp": entry}}, report, texts, bridge)
+        return report.errors
+
+    def test_a_second_grant_in_a_recorded_code_file_fails(self):
+        entry = {"status": "migrated", "count": 1}
+        self.assertEqual(self.code_errors({"lib/Perk.cpp": self.GRANT}, entry), [])
+        errors = self.code_errors({"lib/Perk.cpp": self.GRANT * 2}, entry)
+        self.assertTrue(any("2 times, 1 recorded" in error for error in errors), errors)
+
+    def test_a_bridge_key_is_matched_whole_and_its_parts_must_still_be_spelled(self):
+        key = {"key": "new-horizons:family:core:hero:ward",
+               "parts": [{"literal": "new-horizons:family:"}, {"literal": "core:hero"}, {"runtime": ":"}, {"literal": "ward"}]}
+        entry = {"status": "migrated", "count": 1, "stackingKeys": [key]}
+        source = self.GRANT + 'prefix("new-horizons:family:" + key); if(key == "core:hero") name("ward");\n'
+        self.assertEqual(self.code_errors({"lib/Perk.cpp": source}, entry, self.BRIDGE), [])
+        renamed = self.code_errors({"lib/Perk.cpp": source.replace("new-horizons:family:", "new-horizons:kin:")}, entry, self.BRIDGE)
+        self.assertTrue(any("no longer spells" in error for error in renamed), renamed)
+        short = dict(entry, stackingKeys=[{"key": "ward", "parts": [{"literal": "ward"}]}])
+        errors = self.code_errors({"lib/Perk.cpp": source}, short, self.BRIDGE)
+        self.assertTrue(any("no rule with the full key ward" in error for error in errors), errors)
+        self.assertTrue(any("claimed by no recorded code file" in error for error in errors), errors)
+        partial = dict(entry, stackingKeys=[dict(key, parts=key["parts"][:2])])
+        self.assertTrue(any("do not spell it whole" in error for error in self.code_errors({"lib/Perk.cpp": source}, partial, self.BRIDGE)))
+
+    def test_a_code_file_granting_resistance_beside_an_older_bonus_fails(self):
+        both = self.GRANT + "bonus.type = BonusType::RESISTANCE;\n"
+        errors = self.code_errors({"lib/Perk.cpp": both}, {"status": "migrated", "count": 1})
+        self.assertTrue(any("must not grant both" in error.replace("\n", " ") for error in errors), errors)
+        reader = {"status": "outside", "reason": "reads", "count": 1, "alsoNamesResistance": "Lists tracked types."}
+        self.assertEqual(self.code_errors({"lib/Perk.cpp": both}, reader), [])
+        # RESISTANCE_PENETRATION is another type and no double grant.
+        self.assertEqual(self.code_errors({"lib/Perk.cpp": self.GRANT + "BonusType::RESISTANCE_PENETRATION;\n"},
+                                          {"status": "migrated", "count": 1}), [])
+
+    def test_a_data_entry_granting_resistance_beside_an_older_bonus_is_found(self):
+        data = ('{\n\t"wardedGolem":\n\t{\n\t\t"a": {"type": "RESISTANCE"},\n\t\t"b": {"type": "GENERAL_DAMAGE_REDUCTION"}\n\t},\n'
+                '\t"plainGolem":\n\t{\n\t\t"b": {"type": "GENERAL_DAMAGE_REDUCTION"}\n\t},\n'
+                '\t"newGolem":\n\t{\n\t\t"a": {"type": "RESISTANCE"}\n\t}\n}\n')
+        self.assertEqual(check_resistance_sources.data_double_grants(data), ["wardedGolem"])
+
+    def test_the_older_type_named_as_a_string_is_recorded_with_its_count(self):
+        site = 'if(type == "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS")\n'
+        record = {"stringSites": {"lib/Timed.cpp": {"status": "outside", "reason": "reads", "count": 1}}}
+        report = check_resistance_sources.Report()
+        check_resistance_sources.check_string_sites(record, report, {"lib/Timed.cpp": site})
+        self.assertEqual(report.errors, [])
+        check_resistance_sources.check_string_sites(record, report, {"lib/Timed.cpp": site * 2, "scripts/new.lua": site})
+        self.assertTrue(any("2 string sites found, 1 recorded" in error for error in report.errors), report.errors)
+        self.assertTrue(any("scripts/new.lua names an older" in error for error in report.errors), report.errors)
+
+    def test_an_attacker_field_names_the_protections_it_holds(self):
+        record = {"other": [{"name": "academy.hardened"}],
+                  "attackerFields": {"specialtyMultiplier": {"reason": "Attacker output.", "protections": ["academy.hardened", "new.ward"]},
+                                     "goneMultiplier": {"reason": "Attacker output."}}}
+        report = check_resistance_sources.Report()
+        check_resistance_sources.check_attacker_fields(record, report, {"specialtyMultiplier"})
+        self.assertEqual(report.errors, ["attacker field specialtyMultiplier: protection new.ward has no record of its own",
+                                         "attacker field goneMultiplier is recorded but no longer exists"])
+
+    def test_payload_fields_of_any_type_are_read(self):
+        found = check_resistance_sources.FIELD.findall("\tint16_t wardReductionPercent = 0;\n\tint32_t x{0};\n\tstd::vector<int> list;\n")
+        self.assertEqual(found, ["wardReductionPercent", "x", "list"])
+
 
 
 if __name__ == "__main__":

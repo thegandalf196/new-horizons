@@ -24,6 +24,8 @@ struct FinalDamageFactors
 	double followUp = 1.0, activation = 1.0, sylvan = 1.0, sylvanDefense = 1.0;
 	double specialty = 1.0, luck = 1.0, phantom = 1.0;
 	double immovable = 1.0, bastion = 1.0, counterBattery = 1.0, inspiration = 1.0, shatter = 1.0;
+	/// Output of a retaliation that Feint or Evasive Flight weakened; Resistance rules only.
+	double weakenedRetaliation = 1.0;
 };
 DLL_LINKAGE DamageModifierTotals foldDamageModifiers(const DamageAttackInfo &, const Facts &, bool includeCommon = false);
 DLL_LINKAGE FinalDamageFactors finalDamageFactors(const DamageAttackInfo &, const Facts &);

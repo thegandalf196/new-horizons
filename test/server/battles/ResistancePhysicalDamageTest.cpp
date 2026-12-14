@@ -17,6 +17,7 @@
 #include "../../../lib/battle/NewHorizonsBallistaPerks.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
 #include "../../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../../lib/battle/resistance/ResistanceSources.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../../lib/combatScripts/NativeDamageFactors.h"
@@ -84,6 +85,15 @@ protected:
 		return battle()->calculateDmgRange(BattleAttackInfo(from, to, 0, shooting));
 	}
 
+	/// The same attack with one bonus taken off the defender for the moment.
+	int64_t estimateWithout(const std::shared_ptr<Bonus> & bonus, bool shooting)
+	{
+		to->removeBonus(bonus);
+		const auto result = estimate(shooting).damage.min;
+		to->addNewBonus(bonus);
+		return result;
+	}
+
 	static void grant(CStack * stack, BonusType type, int32_t value, const BonusSubtypeID & subtype = BonusSubtypeID(),
 		BonusSource source = BonusSource::OTHER, const BonusSourceID & id = BonusSourceID())
 	{
@@ -103,6 +113,8 @@ protected:
 		result.shooting = shooting;
 		result.physicalDamage = true;
 		result.damageKind = shooting ? battle::DamageKind::RANGED : battle::DamageKind::MELEE;
+		result.resistanceFacts.prepared = true;
+		result.resistanceFacts.defenderDefending = true;
 		return result;
 	}
 };
@@ -267,15 +279,21 @@ TEST_F(ResistancePhysicalDamageTest, SourcesAddAndTheSumIsCappedAtHalf)
 	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 5000));
 }
 
-TEST_F(ResistancePhysicalDamageTest, TheOlderProtectionAndItsCapAreNotConsulted)
+TEST_F(ResistancePhysicalDamageTest, TheOlderStageAndItsCapAreNotConsultedAndItsBonusesAreSourcesInsideTheCap)
 {
 	stacks("core:angel");
 	const auto base = estimate().damage.min;
+	// Two shields of 80% each: the older stage would leave 20% under its cap of 80.
 	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 80, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee),
 		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SHIELD)));
 	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 80, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee),
 		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::AIR_SHIELD)));
-	EXPECT_EQ(estimate().damage.min, base);
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 5000));
+	// A melee shield does nothing against a shot.
+	const auto shot = estimate(true).damage.min;
+	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 20, BonusSubtypeID(BonusCustomSubtype::damageTypeRanged),
+		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::AIR_SHIELD)));
+	EXPECT_EQ(estimate(true).damage.min, resistance::applyToDamage(shot, 2000));
 }
 
 TEST_F(ResistancePhysicalDamageTest, PenetrationIsCappedByTheCapturedRuleAndTakenAfterTheCap)
@@ -313,11 +331,11 @@ TEST_F(ResistancePhysicalDamageTest, ACreatureAbilityOfTheOlderProtectionTypeCou
 	ASSERT_TRUE(breakdown.has_value());
 	ASSERT_EQ(breakdown->sources.size(), 1u);
 	EXPECT_TRUE(breakdown->sources.front().situational);
-	EXPECT_EQ(breakdown->sources.front().basisPoints, 7500);
+	EXPECT_EQ(breakdown->sources.front().basisPoints, 5000);
 	EXPECT_EQ(breakdown->sources.front().sourceType, BonusSource::CREATURE_ABILITY);
-	EXPECT_EQ(breakdown->rawBasisPoints, 7500);
+	EXPECT_EQ(breakdown->rawBasisPoints, 5000);
 	EXPECT_EQ(breakdown->effectiveBasisPoints, 5000);
-	EXPECT_TRUE(breakdown->capped());
+	EXPECT_FALSE(breakdown->capped());
 }
 
 TEST_F(ResistancePhysicalDamageTest, ArmorerAndPaviseAreSourcesOfTheAttackAndTheValueAgreesWithTheBreakdown)
@@ -342,15 +360,76 @@ TEST_F(ResistancePhysicalDamageTest, ArmorerAndPaviseAreSourcesOfTheAttackAndThe
 		EXPECT_EQ(breakdown->sources[1].basisPoints, 1500);
 		EXPECT_EQ(breakdown->sources[1].sourceType, BonusSource::SECONDARY_SKILL);
 		EXPECT_FALSE(breakdown->sources[1].label.empty());
-		EXPECT_EQ(breakdown->rawBasisPoints, shooting ? 700 + 1500 + 2500 : 500 + 1500);
-		EXPECT_EQ(breakdown->usedBasisPoints, shooting ? 4700 - 300 : 2000);
+		EXPECT_EQ(breakdown->rawBasisPoints, shooting ? 700 + 1500 + 1500 : 500 + 1500);
+		EXPECT_EQ(breakdown->usedBasisPoints, shooting ? 3700 - 300 : 2000);
+		if(shooting)
+		{
+			// Pavise is a source of its own: 15, named, and told apart from the Armorer rank.
+			EXPECT_EQ(breakdown->sources[2].basisPoints, 1500);
+			EXPECT_EQ(breakdown->sources[2].label, "Pavise");
+			EXPECT_EQ(breakdown->sources[2].sourceId, resistance::sourceIdOf(resistance::PhysicalSource::PAVISE));
+			EXPECT_NE(breakdown->sources[2].sourceId, breakdown->sources[1].sourceId);
+		}
 		EXPECT_EQ(resistance::usedForAttack(payload, rules), breakdown->usedBasisPoints);
-		EXPECT_EQ(resistance::attackBasisPoints(payload, breakdown->kind), shooting ? 4000 : 1500);
+		EXPECT_EQ(resistance::attackBasisPoints(payload, breakdown->kind), shooting ? 3000 : 1500);
 	}
 	auto magical = attack();
 	magical.physicalDamage = false;
 	EXPECT_FALSE(resistance::forAttack(magical, rules).has_value());
 	EXPECT_EQ(resistance::usedForAttack(magical, rules), -1);
+}
+
+TEST_F(ResistancePhysicalDamageTest, ResistanceOfAHeroAndOfAnArtifactReachesDamageThroughTheGate)
+{
+	stacks("core:pikeman");
+	const auto base = estimate().damage.min;
+	// Nothing on the stack itself: both bonuses arrive through the hero's node.
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE,
+		BonusSource::SECONDARY_SKILL, 1500, BonusSourceID(SecondarySkill(SecondarySkill::ARMORER)),
+		resistance::subtypeFor(resistance::Kind::MELEE)));
+	ASSERT_TRUE(to->mayHaveBonusType(BonusType::RESISTANCE));
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 1500));
+	giveArtifact(defenderSideHero, ArtifactID(ArtifactID::SPELLBOOK), ArtifactPosition::SPELLBOOK);
+	auto * worn = defenderSideHero->getArt(ArtifactPosition::SPELLBOOK);
+	ASSERT_NE(worn, nullptr);
+	const_cast<CArtifactInstance *>(worn)->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE,
+		BonusSource::ARTIFACT, 1000, BonusSourceID(worn->getTypeId()), resistance::subtypeFor(resistance::Kind::MELEE)));
+	// A stack that joins after the artifact was put on, as in any battle that starts with it worn.
+	to = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + GameConstants::BFIELD_WIDTH), 100);
+	ASSERT_NE(to, nullptr);
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 2500));
+	// The attacker's hero pierces through the same gate.
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE_PENETRATION,
+		BonusSource::HERO_SPECIAL, 1000, BonusSourceID(), resistance::subtypeFor(resistance::Kind::MELEE)));
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 1500));
+}
+
+TEST_F(ResistancePhysicalDamageTest, OlderProtectionBonusesAreBridgedIntoTheCapAndAStatueNoLongerMultiplies)
+{
+	stacks("core:angel");
+	const auto base = estimate().damage.min;
+	// Shield of Chaos at Spell Power 50: "largest only" 57.5% today, 42.5 under the rules.
+	const auto chaos = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS,
+		BonusSource::SPELL_EFFECT, 5750, BonusSourceID(SpellID(SpellID::SHIELD)));
+	chaos->valType = BonusValueType::INDEPENDENT_MAX;
+	to->addNewBonus(chaos);
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 4250));
+	EXPECT_EQ(estimate(true).damage.min, resistance::applyToDamage(estimateWithout(chaos, true), 4250));
+	to->removeBonus(chaos);
+	// Petrified: 50, inside the cap, so Armorer's 15 adds nothing on top.
+	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 50, BonusSubtypeID(), BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::STONE_GAZE)));
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 5000));
+	resist(to, resistance::Kind::MELEE, 1500);
+	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 5000));
+}
+
+TEST_F(ResistancePhysicalDamageTest, AnAttackThroughTheBattleIsPreparedAndAHandBuiltOneIsRefused)
+{
+	stacks("core:pikeman");
+	EXPECT_NO_THROW(estimate());
+	auto unprepared = attack();
+	unprepared.resistanceFacts = resistance::AttackFacts{};
+	EXPECT_THROW(resistance::usedForAttack(unprepared, battle()->getBattle()->getMagicRules()), std::logic_error);
 }
 
 TEST_F(ResistancePhysicalDamageTest, ADealtBlowTheForecastAndTheProjectionOfTheAIAgree)

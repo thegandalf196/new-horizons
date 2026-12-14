@@ -13,6 +13,7 @@
 #include "../battle/BattleHex.h"
 #include "../battle/IBattleInfoCallback.h"
 #include "../battle/resistance/DamageKind.h"
+#include "../battle/resistance/ResistanceAttackFacts.h"
 
 #include <vcmi/scripting/ApiTags.h>
 
@@ -50,6 +51,9 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	/// Which Resistance the strike answers to, named once when the payload is
 	/// prepared from the attack (battle::damageKind).
 	battle::DamageKind damageKind = battle::DamageKind::UNCLASSIFIED;
+	/// Which Order, perk or specialty stands behind the protection totals below;
+	/// filled only in a battle that uses Resistance.
+	resistance::AttackFacts resistanceFacts;
 	/// Percentage of the already-combined and capped physical damage reduction ignored by this attack.
 	int physicalDamageReductionIgnorePercent = 0;
 	int arcaneInspirationDamageBonusPercent = 0;
@@ -223,6 +227,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Combined independent physical reduction cap; -1 preserves legacy calculations.");
 		s("resistanceUsedBasisPoints", resistanceUsedBasisPoints,
 			"Resistance the attack meets in basis points; -1 keeps the older physical protection.");
+		int damageKindNumber = static_cast<int>(damageKind); // read-only row: the table is a description, not a codec
+		s("damageKind", damageKindNumber, "Which Resistance the strike answers to (battle::DamageKind).");
 		s("legacyPhysicalDamageReductionIgnorePercent", legacyPhysicalDamageReductionIgnorePercent, "Existing ignore scope retained for historical intrinsic/runic/Iron Hide supplements.");
 		s("coordinatedPhysicalProtectionIgnorePercent", coordinatedPhysicalProtectionIgnorePercent, "One-use Feathered Feint entitlement, including historical uncapped physical protection.");
 		s("coordinatedMeleeDefenseIgnorePercent", coordinatedMeleeDefenseIgnorePercent, "One-use allied melee mark penetration of target Creature Defense.");
