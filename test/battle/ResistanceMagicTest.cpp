@@ -248,3 +248,58 @@ TEST(ResistanceMagicTest, ApplyingAHitFillsTheRecordAndLeavesNoMinimumOfOne)
 		EXPECT_EQ(explained->rawBasisPoints, 500 + 1000 + 1200 + rows) << rows;
 	}
 }
+
+TEST(ResistanceMagicTest, AResolvedRecordIsAppliedAsItStandsAndAddsUpWhatItKeptOut)
+{
+	JsonNode rules;
+	rules["rulesetVersion"].Integer() = 3;
+	resistanceRulesForTests::optIn(rules);
+	BonusBearerMock target;
+	target.addNewBonus(magicTestResistance(3000));
+	target.addNewBonus(magicTestBonus(BonusType::SPELL_GROUNDING, 2));
+
+	// Without the rules there is no record, and a record nobody resolved changes nothing.
+	EXPECT_FALSE(resistance::resolveMagicHit(JsonNode(), magicTestHit(target)).has_value());
+	resistance::MagicHitRecord unresolved;
+	unresolved.hit = magicTestHit(target);
+	EXPECT_EQ(resistance::applyResolvedMagicHit(unresolved, 100), 100);
+	EXPECT_EQ(unresolved.prevented, 0);
+
+	if(!resistance::rulesActive(rules))
+		GTEST_SKIP() << "the minimal rules document is not an active ruleset here";
+	// The seam resolves once per recipient and applies the record to the damage it has by then.
+	auto record = resistance::resolveMagicHit(rules, magicTestHit(target));
+	ASSERT_TRUE(record.has_value());
+	EXPECT_EQ(record->usedBasisPoints, 3000);
+	EXPECT_FALSE(record->grounded);
+	EXPECT_EQ(record->prevented, 0);
+	EXPECT_EQ(resistance::applyResolvedMagicHit(*record, 100), 70);
+	EXPECT_EQ(resistance::applyResolvedMagicHit(*record, 10), 7);
+	EXPECT_EQ(record->prevented, 33);
+	// The same answer as resolving and applying in one call.
+	resistance::MagicHitRecord whole;
+	whole.hit = magicTestHit(target);
+	EXPECT_EQ(resistance::applyMagicHit(rules, whole, 100), 70);
+	EXPECT_EQ(whole.usedBasisPoints, record->usedBasisPoints);
+
+	// Grounding is decided when the hit is resolved: a hero spell of a grounded level deals nothing.
+	auto heroSpell = magicTestHit(target);
+	heroSpell.origin = resistance::MagicOrigin::HERO_SPELL;
+	heroSpell.spellLevel = 2;
+	auto grounded = resistance::resolveMagicHit(rules, heroSpell);
+	ASSERT_TRUE(grounded.has_value());
+	EXPECT_TRUE(grounded->grounded);
+	EXPECT_EQ(resistance::applyResolvedMagicHit(*grounded, 500), 0);
+	EXPECT_EQ(grounded->prevented, 500);
+	heroSpell.spellLevel = 3;
+	EXPECT_FALSE(resistance::resolveMagicHit(rules, heroSpell)->grounded);
+	// A full bypass leaves the damage and still grounds.
+	heroSpell.spellLevel = 2;
+	heroSpell.bypassesResistance = true;
+	auto bypassing = resistance::resolveMagicHit(rules, heroSpell);
+	EXPECT_EQ(bypassing->usedBasisPoints, 0);
+	EXPECT_TRUE(bypassing->grounded);
+	heroSpell.spellLevel = 3;
+	auto open = resistance::resolveMagicHit(rules, heroSpell);
+	EXPECT_EQ(resistance::applyResolvedMagicHit(*open, 500), 500);
+}

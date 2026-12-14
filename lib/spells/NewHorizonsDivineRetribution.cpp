@@ -10,6 +10,7 @@
 #include "../bonuses/BonusParameters.h"
 
 #include "CSpell.h"
+#include "MagicHitForCast.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -96,10 +97,11 @@ int64_t recipientDamage(const CBattleInfoCallback & battle,
 		return newHorizonsMetamagic::deferredSpellDamage(rawPayout, capturedOffensive, battle, recipient, spellOwner);
 	// A delayed judgment is not another cast. Its cap already captures the
 	// original SP scaling; do not synthesize a caster or apply that scaling again.
+	auto hit = resistance::magicHitForDelayed(battle, *spell.toSpell(), true, *recipient);
 	const auto ordinary = spell.toSpell()->adjustRawDamage(nullptr, recipient, rawPayout, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(recipient), 100,
 		battle.battleUsesNewHorizonsMultiplicativeMDR(), true, false,
-		battle.battleGetPerkMagicalReductionBasisPoints(recipient));
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedOffensive, battle, recipient, spellOwner);
+		battle.battleGetPerkMagicalReductionBasisPoints(recipient), {}, hit ? &*hit : nullptr);
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedOffensive, battle, recipient, spellOwner, hit.has_value());
 }
 }

@@ -32,7 +32,8 @@ DLL_LINKAGE int64_t outgoingDamageMagnitude(int64_t ordinary, const CastProfile 
 /// Deferred damage never re-reads current hero perks or repeats cast-time scaling.
 DLL_LINKAGE CastProfile capturedOffensiveProfile(const JsonNode * captured);
 DLL_LINKAGE int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured,
-	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner);
+	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner,
+	bool resolvedByMagicResistance = false);
 DLL_LINKAGE int64_t factionSpellDamagePreview(int64_t ordinary,
 	const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules);
 DLL_LINKAGE int64_t spellDamage(int64_t ordinary, const CastProfile * cast,

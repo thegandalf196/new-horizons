@@ -150,6 +150,28 @@ TEST_P(ResistanceSpellSeamTest, GroundingStopsHeroSpellsUpToItsLevel)
 	}
 }
 
+TEST_P(ResistanceSpellSeamTest, DamageACastLeftBehindKeepsItsOriginAndCarriesNoPerks)
+{
+	const auto & arrow = *SpellID(SpellID::MAGIC_ARROW).toSpell();
+	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
+	const auto left = resistance::magicHitForDelayed(*battle(), arrow, true, *protectedStack);
+	ASSERT_EQ(left.has_value(), GetParam());
+	if(!GetParam())
+		return;
+	EXPECT_EQ(left->usedBasisPoints, 3000);
+	EXPECT_EQ(left->hit.origin, resistance::MagicOrigin::HERO_SPELL);
+	EXPECT_EQ(left->hit.dealer, nullptr);
+	EXPECT_EQ(left->hit.penetrationOfTheHitBasisPoints, 0);
+	// What a hero's cast left is still a hero spell of its level; what a creature left is not.
+	EXPECT_TRUE(resistance::magicHitForDelayed(*battle(), arrow, true, *grounded)->grounded);
+	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), arrow, false, *grounded)->grounded);
+	// The record is what CSpell::adjustRawDamage applies, in place of the older stage.
+	auto record = *left;
+	EXPECT_EQ(arrow.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false, 0, {}, &record), 700);
+	EXPECT_EQ(record.prevented, 300);
+	EXPECT_EQ(arrow.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false), 1000);
+}
+
 TEST_P(ResistanceSpellSeamTest, TheSourcesTableNamesEveryRowOnce)
 {
 	std::set<std::string_view> names;

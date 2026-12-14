@@ -6,6 +6,7 @@
 #include "NewHorizonsMagicalMemory.h"
 #include "ISpellMechanics.h"
 #include "CSpell.h"
+#include "MagicHitForCast.h"
 #include "CurePhysicalAffliction.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -84,8 +85,10 @@ void discharge(ServerCallback & server, const CBattleInfoCallback & battle, cons
 		if(newHorizonsPassiveSpecialties::magicalDamageImmune(unit))
 			return;
 		// Target defenses only; no Spell Power, Spellcraft or other caster scaling.
-		amount = spell->adjustRawDamage(nullptr, &unit, amount, 0, 0, 100, true, true, false);
-		amount = newHorizonsCommand::mitigateIncomingDamage(battle, &unit, amount);
+		auto hit = resistance::magicHitForDelayed(battle, *spell, true, unit);
+		amount = spell->adjustRawDamage(nullptr, &unit, amount, 0, 0, 100, true, true, false, 0, {}, hit ? &*hit : nullptr);
+		if(!hit)
+			amount = newHorizonsCommand::mitigateIncomingDamage(battle, &unit, amount);
 	}
 	if(amount > 0)
 	{

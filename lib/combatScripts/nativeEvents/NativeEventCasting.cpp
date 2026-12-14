@@ -5,6 +5,7 @@
 #include "../../spells/AbilityCaster.h"
 #include "../../spells/BattleSpellMechanics.h"
 #include "../../spells/CSpell.h"
+#include "../../spells/MagicHitForCast.h"
 #include "../../spells/ISpellMechanics.h"
 #include "../../spells/NewHorizonsMagic.h"
 #include "../../spells/NewHorizonsMetamagicEffects.h"
@@ -72,10 +73,12 @@ int64_t adjustDamage(const Context & context, const CSpell & spell, const battle
 	const bool fractional = state && newHorizonsMagic::rulesActive(state->getMagicRules())
 		&& state->getMagicRules()["rulesetVersion"].Integer() == newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
 	const int perkReduction = spell.isMagical() ? context.battle.battleGetPerkMagicalReductionBasisPoints(&target) : 0;
+	// The cast of a unit or of an event: nobody's hero spell, whoever lends it Spell Power.
+	auto hit = resistance::magicHitFor(context.battle, spell, caster, spells::Mode::CREATURE_ACTIVE, target);
 	const auto ordinary = spell.adjustRawDamage(caster, &target, rawDamage, 0,
 		context.battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
-		context.battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction);
+		context.battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction, {}, hit ? &*hit : nullptr);
 	return newHorizonsMetamagic::deferredSpellDamage(ordinary, &context.parameters["mdrPenetration"],
-		context.battle, &target, caster->getCasterOwner());
+		context.battle, &target, caster->getCasterOwner(), hit.has_value());
 }
 }

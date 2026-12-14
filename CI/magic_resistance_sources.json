@@ -972,6 +972,84 @@
 			}
 		}
 	},
+	"resolver": {
+		"magicHitFor": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/combatScripts/nativeEvents/NativeEventCasting.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
+				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2
+			}
+		},
+		"magicHitForDelayed": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/NewHorizonsDivineRetribution.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+			}
+		},
+		"resolveMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 2,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 2
+			}
+		},
+		"applyMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 1,
+				"lib/battle/resistance/ResistanceMagic.h": 1
+			}
+		},
+		"applyResolvedMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 2,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/CSpell.cpp": 1
+			}
+		},
+		"usedForMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 4,
+				"lib/battle/resistance/ResistanceMagic.h": 2
+			}
+		},
+		"forMagicHit": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagic.cpp": 1,
+				"lib/battle/resistance/ResistanceMagic.h": 1
+			}
+		},
+		"magicSituationalBasisPoints": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagicSources.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicSources.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1
+			}
+		},
+		"storedPenetrationBasisPoints": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceMagicPenetration.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicPenetration.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1
+			}
+		}
+	},
 	"pending": [
 		{
 			"name": "accessors",
@@ -1011,7 +1089,7 @@
 		},
 		{
 			"name": "resolver.callers",
-			"missing": "Two of the ten spell callers pass a resolved record to CSpell::adjustRawDamage (SpellRecipientDamage.cpp: the hero path and the recipient path). The other eight (Plague, Soul Chain, native event damage, Divine Retribution, Metamagic completion and overflow, Nature's Wrath, Pandemonium, the AI completion value), the ability folds and magical creature attacks still use their older reductions under the Resistance rules. A mirrored hero spell reaches the recipient path as a creature cast and is not grounded there."
+			"missing": "Nine of the ten spell callers pass a resolved record to CSpell::adjustRawDamage: the hero path and the recipient path (SpellRecipientDamage.cpp), Soul Chain, native event damage, Divine Retribution, Metamagic completion and overflow, Nature's Wrath and Pandemonium. Not wired: the Plague tick and the AI completion value (their files hold exact organization records), Force Lance (forceLanceDamage has no target), the AI's Light protection value, the ability folds and magical creature attacks. Delayed damage (magicHitForDelayed) carries only the penetration stored on the target. Nature's Wrath, Pandemonium and the recipient path guess the cast mode, so a mirrored hero spell is read there as a creature cast."
 		},
 		{
 			"name": "effects.capture",

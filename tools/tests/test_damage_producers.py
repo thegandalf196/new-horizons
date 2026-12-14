@@ -321,13 +321,22 @@ class MagicResistanceSourcesTests(unittest.TestCase):
                  "lib/spells/Seam.cpp": "resistance::MagicHit hit; hit.target = unit;",
                  "lib/spells/Fine.cpp": "auto hit = resistance::magicHitFor(battle, caster, target); MagicHitter h;",
                  "lib/spells/CSpell.h": "resistance::MagicHitRecord * hit = nullptr",
+                 "lib/spells/CSpell.cpp": "if(hit) ret = resistance::applyResolvedMagicHit(*hit, ret); breakdown.usedBasisPoints = 0;",
+                 "lib/spells/Reach.cpp": "resistance::MagicHitRecord record; record.hit.situationalBasisPoints = 5000;",
+                 "lib/spells/Typed.cpp": "resistance::MagicHitRecord record; decltype(record.hit) mine;",
+                 "lib/spells/Forged.cpp": "resistance::MagicHitRecord record; record.usedBasisPoints = 5000;",
+                 "lib/battle/resistance/ResistanceAbility.cpp": "MagicHit hit;",
+                 "lib/battle/resistance/ResistanceMath.h": "result.usedBasisPoints = used; if(a.usedBasisPoints == 0) return;",
                  "lib/spells/MagicHitForCast.cpp": "MagicHit hit;",
-                 "lib/battle/resistance/ResistanceMagic.cpp": "MagicHit hit; MagicHitRecord record;"}
+                 "lib/battle/resistance/ResistanceMagic.cpp": "MagicHit hit; MagicHitRecord record; record.usedBasisPoints = *used;"}
         found = check_magic_resistance_sources.scan(texts)
         self.assertEqual(found["folds"]["newHorizonsMagicalAbilityDamage::adjustDamage"], {"server/Arms.cpp": 1})
+        self.assertEqual(found["resolver"]["magicHitFor"], {"lib/spells/Fine.cpp": 1})
+        self.assertEqual(found["resolver"]["applyResolvedMagicHit"], {"lib/spells/CSpell.cpp": 1})
         issues = check_magic_resistance_sources.hand_filled_hits(texts)
-        self.assertEqual(len(issues), 1)
-        self.assertIn("lib/spells/Seam.cpp", issues[0])
+        self.assertEqual([issue.split(":")[0] for issue in issues],
+                         ["lib/battle/resistance/ResistanceAbility.cpp", "lib/spells/Forged.cpp", "lib/spells/Reach.cpp",
+                          "lib/spells/Seam.cpp", "lib/spells/Typed.cpp"])
 
     def test_a_name_without_a_record_and_a_pending_entry_without_text_fail(self):
         record = {group: {name: {"status": "outside", "reason": "test"} for name in names}

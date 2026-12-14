@@ -42,15 +42,15 @@ CastProfile capturedOffensiveProfile(const JsonNode * captured)
 }
 
 int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured,
-	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner)
+	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool resolvedByMagicResistance)
 {
 	auto profile = capturedOffensiveProfile(captured);
 	if(profile.factionSpellDamageBonus == 0)
-		return spellDamage(ordinary, nullptr, battle, recipient, spellOwner);
+		return spellDamage(ordinary, nullptr, battle, recipient, spellOwner, true, resolvedByMagicResistance);
 	profile.heroSide = battle.playerToSide(spellOwner);
 	if(profile.heroSide != BattleSide::ATTACKER && profile.heroSide != BattleSide::DEFENDER)
 		throw std::runtime_error("Captured offensive spell damage requires an owning hero side");
-	return spellDamage(ordinary, &profile, battle, recipient, spellOwner);
+	return spellDamage(ordinary, &profile, battle, recipient, spellOwner, true, resolvedByMagicResistance);
 }
 
 int64_t factionSpellDamagePreview(int64_t ordinary,

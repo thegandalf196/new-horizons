@@ -11,6 +11,7 @@
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsImplosion.h"
 #include "CSpell.h"
+#include "MagicHitForCast.h"
 #include "ISpellMechanics.h"
 #include "BattleSpellMechanics.h"
 #include "effects/native/Damage.h"
@@ -147,11 +148,12 @@ std::optional<int64_t> defendedDamage(const CBattleInfoCallback & callback, cons
 		// does not call the original spell's special Force Lance admission bypass.
 		if(!native->isOverflowRecipientReceptive(&target)) return 0;
 	}
+	auto hit = resistance::magicHitForDelayed(callback, *spell, true, target);
 	const auto damage = spell->adjustRawDamage(nullptr, &target, raw, 0,
 		callback.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		mechanics.usesNewHorizonsMultiplicativeMDR(), mechanics.usesNewHorizonsMagicV3(), false,
-		callback.battleGetPerkMagicalReductionBasisPoints(&target));
-	return newHorizonsCommand::mitigateIncomingDamage(callback, &target, damage);
+		callback.battleGetPerkMagicalReductionBasisPoints(&target), {}, hit ? &*hit : nullptr);
+	return hit ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, &target, damage);
 }
 bool readyRebirth(const battle::Unit * unit)
 {

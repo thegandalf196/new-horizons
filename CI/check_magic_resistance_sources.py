@@ -17,10 +17,14 @@ What is enumerated:
     a magical protection (FOLD_CALLS);
   * rolls: every use of the functions and types that roll whether a spell is
     resisted (ROLL_NAMES);
-  * a resistance::MagicHit named outside lib/battle/resistance/ and the one
-    helper lib/spells/MagicHitForCast: a caller takes the resolved record
-    from the helper and passes it on, it never fills a hit by hand. The
-    record type, MagicHitRecord, may be named: it is what a seam receives.
+  * resolver: every use of the functions that resolve or apply a magical hit
+    and of the two that add up its sources and its stored penetration
+    (RESOLVER_CALLS), so a new caller is seen;
+  * a hit filled by hand: outside the four files named in HIT_FILES nothing
+    names resistance::MagicHit, and a file that names the record type,
+    MagicHitRecord, neither reaches into its hit (`.hit`) nor sets its
+    usedBasisPoints. A caller takes the resolved record from the helper and
+    passes it on.
 A file may override the status of its name with its own record in `files`.
 
 Recorded but not enumerated yet (the `pending` list; each counts as not yet
@@ -48,7 +52,9 @@ FOLD_CALLS = ("adjustRawDamage", "applyLegacyMagicalDamageReduction", "newHorizo
               "applyMagicalProtectionShred", "targetMdrPenetrations", "capturedMdrPenetrations", "mitigateIncomingDamage")
 ROLL_NAMES = ("wouldResist", "ResistanceSample", "magicResistance", "battleGetMagicResistance", "normalResistanceBasisPoints",
               "applicationChance", "prepareResistanceRolls")
-GROUPS = {"bonuses": BONUS_TYPES, "folds": FOLD_CALLS, "rolls": ROLL_NAMES}
+RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "resolveMagicHit", "applyMagicHit", "applyResolvedMagicHit",
+                  "usedForMagicHit", "forMagicHit", "magicSituationalBasisPoints", "storedPenetrationBasisPoints")
+GROUPS = {"bonuses": BONUS_TYPES, "folds": FOLD_CALLS, "rolls": ROLL_NAMES, "resolver": RESOLVER_CALLS}
 CODE_ROOTS = ("lib", "server", "client", "AI", "scripts")
 DATA_ROOTS = ("config", "Mods")
 CODE_SUFFIXES = (".cpp", ".h", ".inl", ".lua")
@@ -57,8 +63,10 @@ RECORD = "CI/magic_resistance_sources.json"
 # A magical hit is described by resistance::magicHitFor alone, so that no
 # caller adds up the sources or the penetration itself.
 HIT_TYPE = re.compile(r"(?<![A-Za-z0-9_])MagicHit(?![A-Za-z0-9_])")
-HIT_HOME = "lib/battle/resistance/"
-HIT_HELPERS = ("lib/spells/MagicHitForCast.h", "lib/spells/MagicHitForCast.cpp")
+HIT_RECORD = re.compile(r"(?<![A-Za-z0-9_])MagicHitRecord(?![A-Za-z0-9_])")
+HIT_REACH = re.compile(r"(?:\.|->)\s*hit(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])usedBasisPoints\s*=(?!=)")
+HIT_FILES = ("lib/battle/resistance/ResistanceMagic.h", "lib/battle/resistance/ResistanceMagic.cpp",
+             "lib/spells/MagicHitForCast.h", "lib/spells/MagicHitForCast.cpp")
 
 
 def pattern(name: str) -> re.Pattern:
@@ -87,10 +95,15 @@ def scan(texts: dict[str, str]) -> dict[str, dict[str, dict[str, int]]]:
 
 
 def hand_filled_hits(texts: dict[str, str]) -> list[str]:
-    return [f"{path}: names resistance::MagicHit; take the hit from the helper in {HIT_HOME} instead of filling one"
-            for path, text in sorted(texts.items())
-            if path.endswith(CODE_SUFFIXES) and not path.startswith(HIT_HOME) and path not in HIT_HELPERS
-            and HIT_TYPE.search(text)]
+    issues = []
+    for path, text in sorted(texts.items()):
+        if not path.endswith(CODE_SUFFIXES) or path in HIT_FILES:
+            continue
+        if HIT_TYPE.search(text):
+            issues.append(f"{path}: names resistance::MagicHit; take the resolved record from resistance::magicHitFor instead of filling a hit")
+        elif HIT_RECORD.search(text) and HIT_REACH.search(text):
+            issues.append(f"{path}: reaches into a MagicHitRecord or sets usedBasisPoints; a record is passed on as the helper resolved it")
+    return issues
 
 
 def status_issue(where: str, entry) -> str | None:

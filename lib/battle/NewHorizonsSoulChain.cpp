@@ -21,6 +21,7 @@
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusParameters.h"
 #include "../spells/CSpell.h"
+#include "../spells/MagicHitForCast.h"
 #include "../spells/ISpellMechanics.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/MagicalDamageReduction.h"
@@ -228,12 +229,13 @@ int64_t adjustedEchoDamage(const CBattleInfoCallback & battle, const BattleSide 
 	const auto penetrations = capturedPenetration
 		&& battle.battleGetOwner(primary) != caster->getCasterOwner()
 		? spells::capturedMdrPenetrations(*capturedPenetration, primary->unitId(), battle.getBattle()) : std::vector<int>{};
+	auto hit = resistance::magicHitForDelayed(battle, *definition, caster->getHeroCaster() != nullptr, *primary);
 	const auto ordinary = definition->adjustRawDamage(caster, primary, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(primary), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
-		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, primary, caster->getCasterOwner());
+		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations, hit ? &*hit : nullptr);
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, primary, caster->getCasterOwner(), hit.has_value());
 }
 }

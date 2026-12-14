@@ -24,6 +24,13 @@ namespace resistance
 /// The record comes back resolved: usedBasisPoints and grounded are set.
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target);
+
+/// The same for damage a cast left behind and that lands later, with no cast
+/// of its own: a tick, a linked share, a delayed judgment, a discharge. It is
+/// a hero spell of its level when a hero's cast left it, and it carries only
+/// what is stored on the target; the points the cast captured are not fed yet.
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitForDelayed(const CBattleInfoCallback & battle, const CSpell & spell,
+	bool leftByHeroCast, const battle::Unit & target);
 }
 
 VCMI_LIB_NAMESPACE_END
