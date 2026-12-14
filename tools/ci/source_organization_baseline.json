@@ -28376,26 +28376,6 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "sha256": "100a277877b78edb063f93143b89a622bf4e222f476d489db95d3c23dedc2f2c"
     },
-    "lib/mapObjects/TownSpecializationEffects.cpp": {
-      "deferral": "Content designer extracts specialization display strings into focused table before further growth; preserve effect/text agreement and all named-town descriptions.",
-      "kind": "exception",
-      "lines": 516,
-      "rationale": "Correct one specialization description branch to mention required Resource Silo while effect rules remain unchanged. Physical size 514 to 516 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "1e83f04153e990472a7af4aae832badd80e4c3ea25e36306edf8e1ba7e6fc78e"
-    },
-    "lib/mapObjects/TownSpecializationEffects.cpp::newHorizonsTowns::std::string Specialization::description() const#1": {
-      "deferral": "Content designer extracts specialization display strings into focused table before further growth; preserve effect/text agreement and all named-town descriptions.",
-      "kind": "exception",
-      "lines": 87,
-      "rationale": "Correct one specialization description branch to mention required Resource Silo while effect rules remain unchanged. Physical size 85 to 87 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "a863785af43640accd6ae8d590f942ff236e82edd5897a8e9c6a52ecc09129c2"
-    },
     "lib/mapObjects/army/CArmedInstance.cpp::void CArmedInstance::updateMoraleBonusFromArmy()#1": {
       "kind": "legacy",
       "lines": 94,

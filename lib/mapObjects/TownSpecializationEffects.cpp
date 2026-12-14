@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "TownSpecialization.h"
+#include "TownSpecializationDescription.h"
 #include "CGTownInstance.h"
 #include "EstatesStewardship.h"
 #include "GovernorFoundry.h"
@@ -201,13 +202,6 @@ std::optional<Specialization> resolveTownSpecialization(const CGTownInstance & t
 		throw std::runtime_error("Creature growth specialization " + id + " requires a matching town dwelling");
 	return result;
 }
-
-MetaString formatEffectText(const char * key, const char * fallback)
-{
-	const TextIdentifier text("new-horizons.town.specialization.effect", key);
-	return LIBRARY->generaltexth->identifierExists(text)
-		? MetaString::createFromTextID(text.get()) : MetaString::createFromRawString(fallback);
-}
 }
 
 namespace detail
@@ -308,6 +302,7 @@ Specialization resolveDefinition(const std::string & id, const JsonNode & defini
 
 std::string Specialization::description() const
 {
+	using specializationText::formatEffectText;
 	MetaString text;
 	switch(effect)
 	{
@@ -319,25 +314,7 @@ std::string Specialization::description() const
 			text.replaceNumber(governorExperience);
 		break;
 	case SpecializationEffect::RESOURCES:
-		if(weeklyResource > 0)
-		{
-			text = requiresResourceSilo
-				? formatEffectText("weeklyResourceSilo", "This town produces +%d %s on day 1 of each week while its Resource Silo is built.")
-				: formatEffectText("weeklyResource", "This town produces +%d %s each week on day 1 before income modifiers.");
-			text.replaceNumber(weeklyResource);
-		}
-		else if(requiresResourceSilo)
-		{
-			text = resourceSiloBuilt
-				? formatEffectText("resourceSilo", "This town produces +%d %s per day while its Resource Silo is built.")
-				: formatEffectText("resourceSiloInactive", "Produces +%d %s per day once this town builds its Resource Silo.");
-			text.replaceNumber(dailyResource);
-		}
-		else
-		{
-			text = formatEffectText("resource", "This town produces +%d %s per day for its owner before income modifiers.");
-			text.replaceNumber(dailyResource);
-		}
+		specializationText::describeResource(text, *this, formatEffectText);
 		text.replaceTextID(resource.toResource()->getNameTextID());
 		break;
 	case SpecializationEffect::CREATURE_GROWTH:

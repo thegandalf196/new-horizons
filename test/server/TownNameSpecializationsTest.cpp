@@ -17,6 +17,7 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/GovernorFactionPrograms.h"
 #include "../../lib/mapObjects/TownSpecialization.h"
+#include "../../lib/mapObjects/TownSpecializationDescription.h"
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
@@ -255,6 +256,39 @@ TEST_F(TownNameSpecializationsTest, TownDevelopmentOffAssignsNothing)
 	EXPECT_TRUE(castle->getSpecializationId().empty());
 	EXPECT_FALSE(newHorizonsTowns::specialization(*castle).has_value());
 	EXPECT_TRUE(neutralTown->getSpecializationId().empty());
+}
+
+TEST(TownSpecializationDescriptionTest, DailyAndWeeklyResourcesKeepTheirSiloConditions)
+{
+	const auto check = [](int weekly, bool required, bool built, const char * key, const char * fallback)
+	{
+		SCOPED_TRACE(key);
+		newHorizonsTowns::Specialization source;
+		source.effect = newHorizonsTowns::SpecializationEffect::RESOURCES;
+		source.dailyResource = 3;
+		source.weeklyResource = weekly;
+		source.requiresResourceSilo = required;
+		source.resourceSiloBuilt = built;
+
+		MetaString actual;
+		newHorizonsTowns::specializationText::describeResource(actual, source, [key](const char * selected, const char * pattern)
+		{
+			EXPECT_STREQ(selected, key);
+			return MetaString::createFromRawString(pattern);
+		});
+		auto expected = MetaString::createFromRawString(fallback);
+		expected.replaceNumber(weekly > 0 ? 7 : 3);
+		EXPECT_EQ(actual, expected);
+	};
+
+	for(bool built : {false, true})
+	{
+		check(0, false, built, "resource", "This town produces +%d %s per day for its owner before income modifiers.");
+		check(7, false, built, "weeklyResource", "This town produces +%d %s each week on day 1 before income modifiers.");
+		check(7, true, built, "weeklyResourceSilo", "This town produces +%d %s on day 1 of each week while its Resource Silo is built.");
+	}
+	check(0, true, false, "resourceSiloInactive", "Produces +%d %s per day once this town builds its Resource Silo.");
+	check(0, true, true, "resourceSilo", "This town produces +%d %s per day while its Resource Silo is built.");
 }
 
 TEST_F(TownNameSpecializationsTest, EconomyAndKingdomHooks)
