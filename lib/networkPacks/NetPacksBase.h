@@ -76,3 +76,7 @@ struct DLL_LINKAGE CPackForLobby : public CPack
 protected:
 	void visitBasic(ICPackVisitor & cpackVisitor) override;
 };
+
+struct DLL_LINKAGE CLobbyPackToPropagate : public CPackForLobby
+{
+};
