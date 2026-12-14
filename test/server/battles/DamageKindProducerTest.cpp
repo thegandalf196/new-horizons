@@ -145,6 +145,7 @@ TEST(DamageKindPacketTest, AKindThatNamesNothingIsRefusedOnRead)
 TEST(DamageKindPacketTest, TheKindTravelsInsideAnAttackPacket)
 {
 	BattleAttack attack;
+	attack.battleID = BattleID(0);
 	attack.bsa.resize(2);
 	attack.bsa[0].damageKind = battle::DamageKind::RANGED;
 	attack.bsa[1].damageKind = battle::DamageKind::MAGIC;
