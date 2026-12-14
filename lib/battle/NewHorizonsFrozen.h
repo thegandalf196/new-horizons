@@ -17,6 +17,9 @@ struct BattleAttackInfo;
 
 namespace newHorizonsFrozen
 {
+/// Refuses a malformed `creatureAbilities` block of the magic rules, or one in
+/// rules older than `version` 3. Rules without the block are valid.
+DLL_LINKAGE void validateRules(const JsonNode & rules, int version);
 DLL_LINKAGE bool enabled(const JsonNode & rules);
 DLL_LINKAGE int chancePercent(const JsonNode & rules);
 DLL_LINKAGE int shatterBonusPercent(const JsonNode & rules);

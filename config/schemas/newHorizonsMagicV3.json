@@ -93,6 +93,17 @@
 			},
 			"description": "Opt in to separate Normal and Buffer Spell Points. Omission preserves legacy single-pool semantics."
 		},
+		"resistance": {
+			"type": "object",
+			"not": {"type": "null"},
+			"required": ["rulesetVersion", "penetrationCapBasisPoints"],
+			"additionalProperties": false,
+			"properties": {
+				"rulesetVersion": {"type": "integer", "enum": [1]},
+				"penetrationCapBasisPoints": {"type": "integer", "not": {"type": "null"}, "minimum": 0, "maximum": 5000}
+			},
+			"description": "Opt in to the Resistance rules: ordinary physical damage meets the defender's additive Melee or Ranged Resistance, capped at 50%, instead of the multiplicative physical protection and its cap. Omission keeps the older protection."
+		},
 		"mageGuildGeneration": {
 			"type": "object",
 			"not": {"type": "null"},

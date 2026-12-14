@@ -5,6 +5,8 @@
 
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/GameLibrary.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/mapping/CMap.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -42,6 +44,19 @@ protected:
 
 	int trainedAttack = 0;
 	int trainedDefense = 0;
+
+	/// NH_DAMAGE_PARITY_RESISTANCE writes the same table from battles whose
+	/// captured rules opt in to the Resistance rules, to compare numbers and time.
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		if(!std::getenv("NH_DAMAGE_PARITY_RESISTANCE"))
+			return;
+		JsonNode rules = LIBRARY->engineSettings()->getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+		rules["resistance"]["rulesetVersion"].Integer() = 1;
+		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
 
 	/// Each half of the table is a battle of its own.
 	void startBattleOfUnits(int attack, int defense)

@@ -169,9 +169,11 @@ public:
 	using Version = ESerializationVersion;
 	static constexpr bool saving = true;
 
-	bool hasFeature(Version) const
+	// Older than every named format. `NONE` is the format of bonus types that
+	// were always writable, so only the affliction guard can refuse the marker.
+	bool hasFeature(Version version) const
 	{
-		return false;
+		return version == Version::NONE;
 	}
 
 	template<typename T>

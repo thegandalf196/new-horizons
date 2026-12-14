@@ -7,11 +7,24 @@
 
 // Data-free: pure arithmetic, no game library and no installed content.
 
-// A named namespace keeps the using-directive out of the other test sources
+// A named namespace keeps the using-declarations out of the other test sources
 // that share a unity translation unit with this file.
 namespace resistanceMathTest
 {
-using namespace resistance;
+using resistance::Kind;
+using resistance::Source;
+using resistance::EffectKind;
+using resistance::MagnitudeRounding;
+using resistance::EffectTerms;
+using resistance::EFFECTIVE_CAP_BASIS_POINTS;
+using resistance::rawBasisPoints;
+using resistance::effectiveBasisPoints;
+using resistance::usedBasisPoints;
+using resistance::resolve;
+using resistance::applyToDamage;
+using resistance::resistedDuration;
+using resistance::resistedMagnitude;
+using resistance::resistedEffect;
 
 namespace
 {

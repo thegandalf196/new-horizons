@@ -8,6 +8,7 @@
 #include "../battle/DamageInteger.h"
 #include "../battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../battle/NewHorizonsPassiveSpecialties.h"
+#include "../battle/resistance/ResistanceMath.h"
 #include "../battle/Unit.h"
 #include "../entities/hero/NewHorizonsInfernoSpecialties.h"
 #include <cmath>
@@ -29,14 +30,16 @@ int64_t casualties(const UnitFacts & target, int64_t damage)
 }
 
 int64_t boundDamage(const CBattleInfoCallback & battle, const battle::Unit & target,
-	double commonDamage, double physicalDamage, int share, int64_t cap)
+	double commonDamage, double physicalDamage, int share, int64_t cap, int resisted)
 {
 	const auto budget = splitBudget(commonDamage, share);
 	const auto totalBudget = budget.physical + budget.fire;
 	const double physicalFraction = totalBudget > 0
 		? static_cast<double>(budget.physical) / static_cast<double>(totalBudget) : 0;
-	const int64_t physical = budget.physical > 0
-		? damageInteger::boundedNonnegative(std::floor(physicalDamage * physicalFraction)) : 0;
+	// Only the part that stays a shot answers to Ranged Resistance; the Fire part
+	// takes the magical reductions inside adjustFireDamage.
+	const int64_t physical = budget.physical > 0 ? resistance::applyToDamage(
+		damageInteger::boundedNonnegative(std::floor(physicalDamage * physicalFraction)), resisted) : 0;
 	const int64_t fire = newHorizonsPassiveSpecialties::magicalDamageImmune(target) ? 0
 		: newHorizonsMagicalAbilityDamage::adjustFireDamage(battle, target, budget.fire);
 	const int64_t combined = physical > std::numeric_limits<int64_t>::max() - fire
@@ -64,15 +67,15 @@ int firePermille(const CBattleInfoCallback & battle, const DamageAttackInfo & in
 }
 
 DamageEstimation calculate(const CBattleInfoCallback & battle, const DamageAttackInfo & info,
-	const Facts & facts, double physicalFactor, double beforeDefenseFactor, int share, double common)
+	const Facts & facts, double physicalFactor, double beforeDefenseFactor, int share, double common, int resisted)
 {
 	const auto [baseMin, baseMax] = baseDamage(info, facts);
 	const double capPercent = facts.defender.value(BonusType::DAMAGE_RECEIVED_CAP);
 	const int64_t cap = capPercent > 0
 		? damageInteger::boundedNonnegative(std::floor(facts.defender.maxHealth * capPercent / 100))
 		: std::numeric_limits<int64_t>::max();
-	const int64_t low = boundDamage(battle, *info.defender, baseMin * common, baseMin * physicalFactor, share, cap);
-	const int64_t high = boundDamage(battle, *info.defender, baseMax * common, baseMax * physicalFactor, share, cap);
+	const int64_t low = boundDamage(battle, *info.defender, baseMin * common, baseMin * physicalFactor, share, cap, resisted);
+	const int64_t high = boundDamage(battle, *info.defender, baseMax * common, baseMax * physicalFactor, share, cap, resisted);
 	const auto beforeDefense = [&](double base)
 	{
 		return std::min(cap, damageInteger::boundedNonnegative(std::max(1.0, std::floor(base * beforeDefenseFactor))));

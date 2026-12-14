@@ -33,7 +33,9 @@
 #include "../bonuses/BonusEnum.h"
 #include "../battle/IBattleState.h"
 #include "../battle/CBattleInfoCallback.h"
+#include "../battle/NewHorizonsFrozen.h"
 #include "../battle/NewHorizonsHeroLuck.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../battle/Unit.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
@@ -893,26 +895,16 @@ void validateRules(const JsonNode & rules)
 {
 	if(legacy(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
 	newHorizonsHeroLuck::validateRules(rules);
+	resistance::validateRules(rules);
 	newHorizonsProtectedMobility::validateRulesSerialization(rules, true);
 	require(integer(rules["schemaVersion"], 1, 1), "schemaVersion");
 	require(integer(rules["rulesetVersion"], RULESET_VERSION, CURRENT_RULESET_VERSION), "rulesetVersion");
 	const int version = rules["rulesetVersion"].Integer();
 	if(!rules["heroLuck"].isNull() || !rules["heroMorale"].isNull())
 		require(version == CURRENT_RULESET_VERSION, "Hero Luck and Morale require magic rules v3");
-	if(rules.Struct().contains("creatureAbilities"))
-	{
-		require(version == CURRENT_RULESET_VERSION, "Creature abilities require magic rules v3");
-		const auto & abilities = rules["creatureAbilities"];
-		require(abilities.isStruct(), "Creature abilities object");
-		fields(abilities, {"rulesetVersion", "freezingTouchChancePercent", "shatterBonusPercent"});
-		require(abilities["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-			&& integer(abilities["rulesetVersion"], 1, 1), "Creature abilities rulesetVersion");
-		for(const auto * key : {"freezingTouchChancePercent", "shatterBonusPercent"})
-			require(abilities[key].getType() == JsonNode::JsonType::DATA_INTEGER
-				&& integer(abilities[key], 0, 100), std::string("Creature abilities ") + key);
-	}
+	newHorizonsFrozen::validateRules(rules, version);
 	if(version == SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 		require(hasCanonicalSchoolRankPowerCoefficientPercent(rules), "canonical school-rank Spell Power coefficient factors");
 	else

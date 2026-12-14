@@ -83,7 +83,12 @@ double defendRemaining(const DamageAttackInfo & info)
 
 bool hasPhysicalDamageReductionStage(const DamageAttackInfo & info)
 {
-	return info.physicalDamage && info.physicalDamageReductionCapPercent >= 0;
+	return info.physicalDamage && (info.physicalDamageReductionCapPercent >= 0 || info.resistanceUsedBasisPoints >= 0);
+}
+
+bool usesResistance(const DamageAttackInfo & info)
+{
+	return info.physicalDamage && info.resistanceUsedBasisPoints >= 0;
 }
 
 PhysicalProtectionFacts captureUniversalPhysicalProtection(const IBonusBearer & bearer)
@@ -105,6 +110,8 @@ PhysicalProtectionFacts capturePhysicalProtection(const DamageAttackInfo & info,
 	bool hasGeneralReduction, bool hasPhysicalBasis)
 {
 	PhysicalProtectionFacts facts;
+	if(usesResistance(info))
+		return facts;
 	if(hasPhysicalDamageReductionStage(info))
 	{
 		if(hasGeneralReduction)

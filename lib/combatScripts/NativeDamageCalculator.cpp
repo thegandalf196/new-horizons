@@ -6,6 +6,8 @@
 #include "NativeDamageFactors.h"
 #include "NativeHellfireBatteryDamage.h"
 #include "../battle/DamageInteger.h"
+#include "../battle/IBattleState.h"
+#include "../battle/resistance/ResistanceAttack.h"
 
 #include <cmath>
 
@@ -13,8 +15,13 @@ namespace nativeDamage
 {
 namespace
 {
-double apply(double base, double factor, double cap, bool stabilize = false)
+double apply(double base, double factor, double cap, bool stabilize = false, int resisted = 0)
 {
+	// Resistance removes its share from the whole damage number, in integers,
+	// before the minimum of one and the cap on damage received.
+	if(resisted > 0)
+		return std::min(cap, std::max(1.0, static_cast<double>(resistance::applyToDamage(
+			damageInteger::boundedNonnegative(std::floor(base * factor)), resisted))));
 	double damage = base * factor;
 	if(stabilize)
 	{
@@ -42,7 +49,8 @@ DamageEstimation calculateAttack(const DamageAttackInfo & info, const Facts & fa
 	const auto [baseMin, baseMax] = baseDamage(info, facts);
 	const auto modifiers = foldDamageModifiers(info, facts, firePermille > 0);
 	const auto final = finalDamageFactors(info, facts);
-	const double protection = usesStage ? physicalDamageReductionFactor(info, facts.physicalProtection) : 1.0;
+	const int resisted = usesResistance(info) ? info.resistanceUsedBasisPoints : 0;
+	const double protection = usesStage && !usesResistance(info) ? physicalDamageReductionFactor(info, facts.physicalProtection) : 1.0;
 	double cap = std::numeric_limits<double>::infinity();
 	const double capPercent = facts.defender.value(BonusType::DAMAGE_RECEIVED_CAP);
 	if(capPercent > 0) cap = std::floor(facts.defender.maxHealth * capPercent / 100);
@@ -53,9 +61,9 @@ DamageEstimation calculateAttack(const DamageAttackInfo & info, const Facts & fa
 		* final.sylvan * final.specialty * final.luck * final.inspiration;
 	if(callback && firePermille > 0)
 		return hellfireBattery::calculate(*callback, info, facts, damageFactor, beforeDefense, firePermille,
-			commonDamageFactor(final, modifiers));
-	const double low = apply(baseMin, damageFactor, cap, stabilize);
-	const double high = apply(baseMax, damageFactor, cap, stabilize);
+			commonDamageFactor(final, modifiers), resisted);
+	const double low = apply(baseMin, damageFactor, cap, stabilize, resisted);
+	const double high = apply(baseMax, damageFactor, cap, stabilize, resisted);
 	return DamageEstimation{
 		{damageInteger::boundedNonnegative(low), damageInteger::boundedNonnegative(high)},
 		{damageInteger::boundedNonnegative(casualties(facts.defender, low)), damageInteger::boundedNonnegative(casualties(facts.defender, high))},
@@ -71,6 +79,10 @@ DamageEstimation calculate(const DamageAttackInfo & info, const Facts & facts)
 
 DamageEstimation NativeDamageCalculator::calculate(const CBattleInfoCallback & battle, DamageAttackInfo & info) const
 {
+	// Resolved here, once per calculation, so that every caller of the calculator
+	// (a dealt blow, a preview, the AI) reads the same number.
+	if(const auto * state = battle.getBattle())
+		info.resistanceUsedBasisPoints = resistance::usedForAttack(info, state->getMagicRules());
 	const auto * attacker = battle.preparedUnitDamageFacts(*info.attacker, info.shooting);
 	const auto * defender = battle.preparedUnitDamageFacts(*info.defender, info.shooting);
 	return nativeDamage::calculateAttack(info, attacker && defender

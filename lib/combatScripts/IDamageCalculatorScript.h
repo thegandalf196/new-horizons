@@ -12,6 +12,7 @@
 
 #include "../battle/BattleHex.h"
 #include "../battle/IBattleInfoCallback.h"
+#include "../battle/resistance/DamageKind.h"
 
 #include <vcmi/scripting/ApiTags.h>
 
@@ -43,6 +44,12 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	bool physicalDamage = true;
 	/// -1 retains legacy reduction factors; nonnegative opts into independent capped PDR.
 	int physicalDamageReductionCapPercent = -1;
+	/// Resistance this physical attack meets, in basis points, resolved once for
+	/// the calculation; -1 when the battle keeps the older physical protection.
+	int resistanceUsedBasisPoints = -1;
+	/// Which Resistance the strike answers to, named once when the payload is
+	/// prepared from the attack (battle::damageKind).
+	battle::DamageKind damageKind = battle::DamageKind::UNCLASSIFIED;
 	/// Percentage of the already-combined and capped physical damage reduction ignored by this attack.
 	int physicalDamageReductionIgnorePercent = 0;
 	int arcaneInspirationDamageBonusPercent = 0;
@@ -207,6 +214,27 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	double defenseFactorPerPoint = 0.0;
 	double defenseFactorCap = 0.0;
 
+	/// The rows between `shooting` and `runicEnduranceReductionPercent`, in their place.
+	template<typename Serializer>
+	void serializeProtectionScript(Serializer & s)
+	{
+		s("physicalDamage", physicalDamage, "Whether this attack deals physical creature damage.");
+		s("physicalDamageReductionCapPercent", physicalDamageReductionCapPercent,
+			"Combined independent physical reduction cap; -1 preserves legacy calculations.");
+		s("resistanceUsedBasisPoints", resistanceUsedBasisPoints,
+			"Resistance the attack meets in basis points; -1 keeps the older physical protection.");
+		s("legacyPhysicalDamageReductionIgnorePercent", legacyPhysicalDamageReductionIgnorePercent, "Existing ignore scope retained for historical intrinsic/runic/Iron Hide supplements.");
+		s("coordinatedPhysicalProtectionIgnorePercent", coordinatedPhysicalProtectionIgnorePercent, "One-use Feathered Feint entitlement, including historical uncapped physical protection.");
+		s("coordinatedMeleeDefenseIgnorePercent", coordinatedMeleeDefenseIgnorePercent, "One-use allied melee mark penetration of target Creature Defense.");
+		s("stormWingsDefenseIgnorePercent", stormWingsDefenseIgnorePercent, "Exact voluntary-flight penetration of target Creature Defense.");
+		s("arcaneInspirationDamageBonusPercent", arcaneInspirationDamageBonusPercent, "Core plus additive retaliation-only Battle Focus, one final attack factor.");
+		s("spellshockOutputPenaltyPercent", spellshockOutputPenaltyPercent, "Nonstacking outgoing attack/retaliation damage reduction.");
+		s("arcaneInspirationDefenseIgnorePercent", arcaneInspirationDefenseIgnorePercent, "Attack-local target Creature Defense penetration.");
+		s("arcaneBulwarkReductionPercent", arcaneBulwarkReductionPercent, "Independent active physical protection.");
+		s("physicalDamageReductionIgnorePercent", physicalDamageReductionIgnorePercent,
+			"Attack-local percentage of combined capped physical damage reduction ignored.");
+	}
+
 	template<typename Serializer>
 	void serializeScript(Serializer & s)
 	{
@@ -219,19 +247,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("sampledBaseDamage", sampledBaseDamage, "Already sampled attacker-side base, or -1 for ordinary sampling.");
 		s("chargeDistance", chargeDistance, "Hexes crossed to reach the target, which is what jousting scales with.");
 		s("shooting", shooting, "Whether the blow is a shot.");
-		s("physicalDamage", physicalDamage, "Whether this attack deals physical creature damage.");
-		s("physicalDamageReductionCapPercent", physicalDamageReductionCapPercent,
-			"Combined independent physical reduction cap; -1 preserves legacy calculations.");
-		s("legacyPhysicalDamageReductionIgnorePercent", legacyPhysicalDamageReductionIgnorePercent, "Existing ignore scope retained for historical intrinsic/runic/Iron Hide supplements.");
-		s("coordinatedPhysicalProtectionIgnorePercent", coordinatedPhysicalProtectionIgnorePercent, "One-use Feathered Feint entitlement, including historical uncapped physical protection.");
-		s("coordinatedMeleeDefenseIgnorePercent", coordinatedMeleeDefenseIgnorePercent, "One-use allied melee mark penetration of target Creature Defense.");
-		s("stormWingsDefenseIgnorePercent", stormWingsDefenseIgnorePercent, "Exact voluntary-flight penetration of target Creature Defense.");
-		s("arcaneInspirationDamageBonusPercent", arcaneInspirationDamageBonusPercent, "Core plus additive retaliation-only Battle Focus, one final attack factor.");
-		s("spellshockOutputPenaltyPercent", spellshockOutputPenaltyPercent, "Nonstacking outgoing attack/retaliation damage reduction.");
-		s("arcaneInspirationDefenseIgnorePercent", arcaneInspirationDefenseIgnorePercent, "Attack-local target Creature Defense penetration.");
-		s("arcaneBulwarkReductionPercent", arcaneBulwarkReductionPercent, "Independent active physical protection.");
-		s("physicalDamageReductionIgnorePercent", physicalDamageReductionIgnorePercent,
-			"Attack-local percentage of combined capped physical damage reduction ignored.");
+		serializeProtectionScript(s);
 		s("runicEnduranceReductionPercent", runicEnduranceReductionPercent, "Captured independent physical protection against additional blows in one ordinary action.");
 		s("ironHideReductionPercent", ironHideReductionPercent, "Captured independent physical protection against the first primary melee hit this round.");
 		s("useTheGroundReductionBasisPoints", useTheGroundReductionBasisPoints,

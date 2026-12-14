@@ -7556,6 +7556,7 @@
       "sha256": "df023266c5236950fc81b62f39b8ebba8076f806380f6e7dc12f0d3ff4334c3b"
     },
     "lib/bonuses/Bonus.h": {
+      "confirming_review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
       "functions": [
         {
           "end": 115,
@@ -7721,7 +7722,7 @@
       "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
       "rationale": "Complete callable inventory of the current file, checked against the parser spans: every callable moves down one line for the added include, serialize is one line shorter, and the callables after it keep their old lines.",
       "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "sha256": "b508983eecee3e5bac6fa3fa1de9998093491b9dbea114838d4a89fe144d2b0e"
     },
     "lib/bonuses/BonusEnum.cpp": {
@@ -25722,7 +25723,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2483,
+      "lines": 2485,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -25730,19 +25731,19 @@
         "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde"
       },
       "owner": "Engine engineer",
-      "previous_review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "previous_review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2408,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab"
       },
-      "rationale": "Two registration lines for battle/resistance/ResistanceCollect.{cpp,h}; the source sits in the block appended for stable Unity batches. No build logic.",
+      "rationale": "2483to2485: two registration lines for battle/resistance/ResistanceAttack.{cpp,h}; the source sits in the block appended for stable Unity batches. No build logic.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "3de383c7a04265b0f421a561b966fb6e1a90e60e5d21097c518c2b7e3bc29b27",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "99ac9b0ad3e21c0bf1da7b9f476f2d2cb65c79eb83224543f4a991b1f65d6141",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -26778,6 +26779,7 @@
       "sha256": "49eebfcbd6ca717790fe7837a2dc78576ff5e0bb981e85bd113fa5ae3ba7bf00"
     },
     "lib/bonuses/Bonus.h": {
+      "confirming_review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.",
       "kind": "exception",
       "lines": 517,
@@ -26785,10 +26787,11 @@
       "rationale": "Same 517 lines: the type-specific writer guard of the damage premium becomes one generic guard that asks bonusTypeFormats::first(type), and one include of the 31-line BonusTypeFormats.h is added. No field, order or format changes; the next bonus type costs no line here.",
       "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "sha256": "b508983eecee3e5bac6fa3fa1de9998093491b9dbea114838d4a89fe144d2b0e"
     },
     "lib/bonuses/Bonus.h::Bonus::void serialize(Handler &h)#1": {
+      "confirming_review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
       "deferral": "Engine engineer owns extraction of the affected Bonus compatibility guard before further substantive growth; preserve enum append order, clone-versus-transport feature masks and raw Bonus current/old serialization regressions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Fafner bounded follow-up: Before further serialization-family growth, extract cohesive non-writing source-marker/captured-policy preflight while retaining direct/enclosing prefix rejection, typed source/reference validation, wire order, historical clear defaults and current malformed-input rejection.\nBefore further persistent Bonus fields, extract their typed nonwriting target-admission group with direct/enclosing prefix rejection and explicit absence/old-profile parity. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
@@ -26798,7 +26801,7 @@
       "rationale": "102to101: the three-line premium guard is replaced by the two-line generic guard over bonusTypeFormats::first(type). The compatibility rule now lives outside this function, as the recorded deferral asked.",
       "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "sha256": "42d4bffb291c16bc411446e1feff6dab16bc6f192a1cbc7449eba9de7c214739"
     },
     "lib/bonuses/BonusList.cpp::int BonusList::totalValue(int baseValue) const#1": {
@@ -26952,26 +26955,26 @@
       "legacy_freeze_predecessor_review_scope": "Exact frozen production patch only. Conditional on root serialized engine/AI/UI/content/test composition; no future growth, old-save matrix, native/render/runtime proof or adoption authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_REVIEWED_NATIVE_RENDERED_UNRUN",
       "legacy_freeze_predecessor_sha256": "9f6473b59558794669e2da126aa91eccd69a9591eaddcfa4ea6839b35fa3aea3",
-      "lines": 149,
+      "lines": 137,
       "next_bounded_extraction": "Gameplay: keep mapping mechanical. Before substantive damage logic is proposed here, put it in the focused shared payload-capture/calculation owner. If the binding itself expands, extract only a named cohesive registration family with the same Serializer and payload reference, after field-name/type/default and native/Lua damage/casualty equivalence characterization; no generic reflection framework.",
       "owner": "Gameplay engineer",
       "preceding_review": "IR-COMPOSED-FEATURE-NUMERIC-EXACT-20261029",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "previous_review": "2026-12-02 Quartermaster landing review",
       "protected_invariants": [
         "Transient captured payload and borrowed unit identities; no new RNG or authority in a script binding",
         "Percent versus basis-point versus fractional-double fields and -1/0/100 neutral sentinels",
         "Native/Lua field-name equivalence and damageBeforeDefense semantics"
       ],
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
+      "rationale": "149to137: the contiguous protection rows (physicalDamage to physicalDamageReductionIgnorePercent, with the new resistanceUsedBasisPoints row among them) moved to serializeProtectionScript, called at the same place, so the row order is unchanged.",
       "responsibility_spans": [
         "197-225 participants, flags, penetration and protection facts",
         "226-315 target/Order/perk and independent multipliers",
         "316-327 strike flags, siege and formula constants"
       ],
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "151275d89fc4231341e2041797a982dc4068cc1f71d6c349c4324c46757ed13e"
+      "sha256": "ad665d81c321966baf0135bae41148fc9214b1506e462737a02cf7ae2f6aa071"
     },
     "lib/constants/EntityIdentifiers.cpp": {
       "deferral": "Engine engineer extracts town-structure codec into focused implementation before further growth; preserve scope resolution, delayed registry callbacks and bonus JSON roundtrip tests.",
@@ -28915,6 +28918,7 @@
       "sha256": "a61497c1d9595df108d866a4b4e79616df3c3a9983272b94c7a085e959d372ac"
     },
     "lib/networkPacks/PacksForClientBattle.h": {
+      "confirming_review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
       "deferral": "Engine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected packet-family growth extract the bounded BattleSetActiveStack schema/admission family with complete consumer/includes/type registration review; preserve current/older packet bytes, prefix refusal and stale/duplicate/actor readiness rejection. Existing BattleStart and other narrower obligations remain binding.\n\nEngine engineer owns extraction of Conflux progression, learning and ranged origin serialization before further substantive growth; preserve contextual validation, atomic reward mutation, field order and raw current/older serializer tests. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "governor_beta14_predecessor": {
         "kind": "exception",
@@ -28928,7 +28932,7 @@
       "rationale": "2413to2414: BattleStackAttacked::serialize calls battle::serializeDamageKind, which holds the versioned read, write and validation in DamageKind.h; the field comment is reworded on its existing line.",
       "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
       "sha256": "c2fe2c7478c5695b63739c899e91152b7337fa42d1710217bbc44ed2739938f2",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
@@ -30068,18 +30072,18 @@
     "lib/spells/NewHorizonsMagic.cpp": {
       "deferral": "Gameplay engineer continues planned decomposition of shared magic policy helpers before future growth; retain captured rules, tier eligibility and school coefficient tests. Inherited bounded extraction obligations also remain. Gameplay engineer owns the next cohesive touched magic-policy stage extraction before expansion; preserve legacy area-center protection and current Havoc/Precise Casting semantics.",
       "kind": "exception",
-      "lines": 1943,
-      "previous_review": "IR-INFERNO-BETA6-20261127",
-      "rationale": "Remove one unused local Sorcery membership predicate; no runtime change or new mechanic. Physical size 1948 to 1943 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "d4a8bb6a78875276cc7c45061a331808af43acaff04127f37ecd73b07df57023"
+      "lines": 1935,
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "1943to1935: the creatureAbilities clause moved to newHorizonsFrozen::validateRules, called at the same position; the resistance key is allowed and resistance::validateRules is called; two includes.",
+      "review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "da0290c4833e3feba74fc3af2fc0e9719043a88450cf74cad854f64b18d8f89f"
     },
     "lib/spells/NewHorizonsMagic.cpp::newHorizonsMagic::void validateRules(const JsonNode & rules)#1": {
       "deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract captured spell-clause dispatch into a dedicated validator preserving accepted rows, validation errors and historical profile behavior. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Before further substantive expansion, engine/gameplay owner must extract the next touched coherent formula-family, typed validation or presentation/registry group with a narrow interface and exact unchanged state/packet/RNG ordering. This approval permits only the exact deletion/signature/text migration; no future growth credit.",
       "kind": "legacy",
-      "lines": 346,
+      "lines": 336,
       "organization_acceptance": "Valid and malformed row corpus must produce identical first errors for recursive/missing bases, scoped identity, costs/power/acquisition, duplicate schools/IDs, unknown fields, historical absence and aggregate completeness; assert input immutability.",
       "organization_interface": "Const rules, canonical row identity and row data plus explicit ruleset version; no mutation, live hero inspection, state construction or RNG. Aggregate mapped-ID/school/adventure completeness stays with validateRules.",
       "organization_invariants": [
@@ -30096,12 +30100,12 @@
       "pre_legacy_freeze_review_scope": "Exact source organization only; conditional on exact frozen afterimage. The original two bounded review findings are resolved in this exact successor. No native/rendered acceptance or source adoption/publication authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_ORGANIZATION_ONLY_NATIVE_RENDERED_UNRUN",
       "pre_legacy_freeze_sha256": "f1f79e02b9c5e61b091c49a46f361060200acaef6583d1dc7d44842aaa6d32bb",
-      "previous_review": "IR-POINTBLANK-FOCUSFIRE-CAPTURED-R4-MAGIC-VALIDATOR-SOURCE-20261102",
-      "rationale": "The entire 346-line validator has sequential aggregate-version, hero/creature/Morale/coefficient, school/skill, adventure roster, spell-row and faction-completeness stages. The row loop mixes several independent clause schemas despite existing specialized validators. This is real validation debt, not a generated table; its exact unchanged hash can be recorded without relaxing schema or increasing a ceiling.",
-      "review": "IR-F86-BATTLE-LIB-COMPLETE-ORGANIZATION-FREEZE-20261110",
-      "review_scope": "Exact unchanged public f86 bytes only; zero production expansion. No future growth, mechanics/save/native/rendered acceptance or publication authority. Existing deferrals and remaining acceptance evidence remain binding.",
-      "review_status": "INDEPENDENT_COMPLETE_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-      "sha256": "ad1f1fb1a3c1a9a7a0a556a30ee84a7b1485bf6c177b378c16d9655309f1f7e1"
+      "previous_review": "IR-F86-BATTLE-LIB-COMPLETE-ORGANIZATION-FREEZE-20261110",
+      "rationale": "346to336: the creatureAbilities clause is validated by its owner, newHorizonsFrozen::validateRules(rules, version), at the same position with the same messages; one allowed key and one call for the resistance block.",
+      "review": "IR-BETA23-SLICE4-PHYSICAL-CUTOVER-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "dc24c9f56364c0f9186003f52ab7f5a1194c3540d7a025460f346e14ea26adcb"
     },
     "lib/spells/NewHorizonsRealityWarp.cpp::newHorizonsRealityWarp::PreparedExchange prepareExchange(const CBattleInfoCallback & callback, uint32_t first, uint32_t second)#1": {
       "deferral": "Owner: Gameplay engineer. Interface/acceptance: Extract specialized recipient adapters only with reciprocal/mixed-legality transfer, stasis, corpse and same-army uniqueness regressions preserving held bundles and packet atomicity.",

@@ -32,11 +32,35 @@ and the resolved breakdown for explanations; the second returns the same sums as
 plain numbers for a hit, without building a list or translating a label. A
 source is labelled by the title of its description (`{Name}`), else by the
 artifact, spell, creature, Skill or hero it comes from, and has an empty label
-when none of them can be named. No content
-grants Resistance yet and damage does not consult it. The creature-ability
+when none of them can be named. The creature-ability
 suppression list does not name `RESISTANCE`, so a creature cannot forget a
 Resistance that comes from its nature. Writers before format 1206 reject both
 types.
+
+A battle consults Resistance only when its captured magic rules are ruleset 3
+and carry a `resistance` block (`rulesetVersion` 1 and
+`penetrationCapBasisPoints`); the block is refused in an older ruleset. The
+installed rules do not define it, and a saved game keeps the rules it captured,
+so both keep the multiplicative physical protection and its cap. With the block,
+`lib/battle/resistance/ResistanceAttack.h` resolves the Melee or Ranged
+Resistance of an ordinary physical attack once per damage calculation. The kind
+is the one the attack was given (`battle::damageKind`), carried on the payload.
+The sources are the defender's `RESISTANCE` bonuses, then those that belong to
+the attack (the defending hero's Armorer rank, Pavise against a shot, and the
+defender's additive `PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS` bonuses), the 50%
+cap, then the attacker's penetration. A bonus list is requested only when the
+unit's presence bits allow the type. The calculator removes that share from the
+whole damage number in integers, before the minimum of one and
+`DAMAGE_RECEIVED_CAP`.
+
+Under the block the capped protection stage and its sources are not read for
+that attack, so a source of that stage without a Resistance counterpart gives
+nothing. The multipliers outside that stage are not migrated yet and still
+apply on top of Resistance: Immovable, Bastion, Sylvan defense, Unbroken Ranks,
+the Warfare incoming reduction, the Phantom factor, petrification and Dauntless
+Assault's retaliation reduction. A protection bonus of another value type than
+additive (Shield of Chaos) is not counted. Magical damage is unchanged by the
+block. The block must not be installed until those are settled.
 
 ## Random creature enchantment targeting
 

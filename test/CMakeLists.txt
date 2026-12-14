@@ -129,6 +129,7 @@ set(test_SRCS
 		hero/UnifiedSkillProgressionTest.cpp
 		server/UnifiedHeroProgressionTest.cpp
 		nativeDamage/NativeDamageBoundaryTest.cpp
+		nativeDamage/ResistanceDamageTest.cpp
 		nativeDamage/HellfireBatteryDamageTest.cpp
 		server/battles/NewHorizonsHellfireBatteryTest.cpp
 		battle/VokialDamagePrecisionTest.cpp
@@ -757,6 +758,7 @@ set(test_SRCS
 		server/battles/CreatureAttackSkillDamageTest.cpp
 		server/battles/DamageKindProducerTest.cpp
 		server/battles/ResistanceCollectTest.cpp
+		server/battles/ResistancePhysicalDamageTest.cpp
 		server/battles/OptionalRegenerationIdentityTest.cpp
 		server/battles/OptionalHydraIdentityTest.cpp
 		server/battles/NewHorizonsMoraleActivationTest.cpp

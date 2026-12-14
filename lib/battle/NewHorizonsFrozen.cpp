@@ -51,6 +51,29 @@ bool isMarker(const Bonus * bonus)
 }
 }
 
+void validateRules(const JsonNode & rules, int version)
+{
+	if(!rules.Struct().contains("creatureAbilities"))
+		return;
+	const auto require = [](bool condition, const std::string & message)
+	{
+		if(!condition)
+			throw std::runtime_error("Unsupported New Horizons magic rules: " + message);
+	};
+	const auto wholeNumber = [](const JsonNode & node, int minimum, int maximum)
+	{
+		return node.getType() == JsonNode::JsonType::DATA_INTEGER && node.Integer() >= minimum && node.Integer() <= maximum;
+	};
+	require(version == newHorizonsMagic::CURRENT_RULESET_VERSION, "Creature abilities require magic rules v3");
+	const auto & abilities = rules["creatureAbilities"];
+	require(abilities.isStruct(), "Creature abilities object");
+	for(const auto & [key, value] : abilities.Struct())
+		require(key == "rulesetVersion" || key == "freezingTouchChancePercent" || key == "shatterBonusPercent", "unknown field " + key);
+	require(wholeNumber(abilities["rulesetVersion"], 1, 1), "Creature abilities rulesetVersion");
+	for(const auto * key : {"freezingTouchChancePercent", "shatterBonusPercent"})
+		require(wholeNumber(abilities[key], 0, 100), std::string("Creature abilities ") + key);
+}
+
 bool enabled(const JsonNode & rules)
 {
 	return creatureAbilities(rules) != nullptr;

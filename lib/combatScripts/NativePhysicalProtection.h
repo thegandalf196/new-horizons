@@ -33,6 +33,9 @@ DLL_LINKAGE PhysicalProtectionFacts captureUniversalPhysicalProtection(const IBo
 
 // Pure folds: these read only payload scalars and owned facts, never unit pointers.
 bool hasPhysicalDamageReductionStage(const DamageAttackInfo & info);
+/// True when the attack answers to Resistance: the stage above then contributes
+/// nothing, none of its sources is consulted and its cap does not apply.
+bool usesResistance(const DamageAttackInfo & info);
 DLL_LINKAGE double physicalDamageReductionFactor(const DamageAttackInfo & info, const PhysicalProtectionFacts & facts);
 std::array<double, 5> legacyPhysicalProtectionFactors(const DamageAttackInfo & info, const PhysicalProtectionFacts & facts);
 double applyLegacyPhysicalProtection(const DamageAttackInfo & info, double damageFactor,

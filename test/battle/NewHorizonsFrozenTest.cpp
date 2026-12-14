@@ -563,3 +563,48 @@ TEST_F(NewHorizonsFrozenFoundationTest, FreezingTouchRequiresExactIceBodyAndUnbl
 	EXPECT_FALSE(newHorizonsFrozen::isFreezingTouchAttacker(*unit, rules));
 }
 }
+
+TEST(NewHorizonsFrozenRulesTest, EachMalformedCreatureAbilitiesBlockKeepsItsMessage)
+{
+	const auto message = [](const JsonNode & rules, int version) -> std::string
+	{
+		try
+		{
+			newHorizonsFrozen::validateRules(rules, version);
+		}
+		catch(const std::runtime_error & error)
+		{
+			return error.what();
+		}
+		return {};
+	};
+	const auto valid = []
+	{
+		JsonNode rules;
+		rules["creatureAbilities"]["rulesetVersion"].Integer() = 1;
+		rules["creatureAbilities"]["freezingTouchChancePercent"].Integer() = 20;
+		rules["creatureAbilities"]["shatterBonusPercent"].Integer() = 50;
+		return rules;
+	};
+	const std::string prefix = "Unsupported New Horizons magic rules: ";
+	JsonNode absent;
+	absent["schemaVersion"].Integer() = 1;
+	EXPECT_EQ(message(absent, 1), "");
+	EXPECT_EQ(message(valid(), 3), "");
+	EXPECT_EQ(message(valid(), 2), prefix + "Creature abilities require magic rules v3");
+	auto notAnObject = valid();
+	notAnObject["creatureAbilities"].Integer() = 1;
+	EXPECT_EQ(message(notAnObject, 3), prefix + "Creature abilities object");
+	auto unknown = valid();
+	unknown["creatureAbilities"]["thawChancePercent"].Integer() = 1;
+	EXPECT_EQ(message(unknown, 3), prefix + "unknown field thawChancePercent");
+	auto wrongVersion = valid();
+	wrongVersion["creatureAbilities"]["rulesetVersion"].Integer() = 2;
+	EXPECT_EQ(message(wrongVersion, 3), prefix + "Creature abilities rulesetVersion");
+	auto chance = valid();
+	chance["creatureAbilities"]["freezingTouchChancePercent"].Integer() = 101;
+	EXPECT_EQ(message(chance, 3), prefix + "Creature abilities freezingTouchChancePercent");
+	auto shatter = valid();
+	shatter["creatureAbilities"]["shatterBonusPercent"].Float() = 1.5;
+	EXPECT_EQ(message(shatter, 3), prefix + "Creature abilities shatterBonusPercent");
+}

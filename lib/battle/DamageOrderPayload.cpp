@@ -15,6 +15,7 @@
 #include "NewHorizonsDivineMandate.h"
 #include "PassiveDivineMandate.h"
 #include "NewHorizonsWarcast.h"
+#include "resistance/DamageClassification.h"
 
 namespace
 {
@@ -31,6 +32,8 @@ bool eligibleDamageOrderUnit(const battle::Unit * unit)
 void CBattleInfoCallback::prepareDamageOrders(const BattleAttackInfo & info,
 	DamagePayloadPreparation & p) const
 {
+	// The calculator sees only the payload, so the attack's kind travels with it.
+	p.payload.damageKind = battle::damageKind(info);
 	if(newHorizonsCommand::unbrokenRanks(*this, info.defender))
 		p.payload.commandBeneficiaryDamageMultiplierPercent = 80;
 	if(heroCommands::isCanonicalRules(getBattle()->getHeroCommandRules())
