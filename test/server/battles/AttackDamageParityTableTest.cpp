@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
 
 #include "BattleTestFixture.h"
 
@@ -53,8 +54,7 @@ protected:
 		if(!std::getenv("NH_DAMAGE_PARITY_RESISTANCE"))
 			return;
 		JsonNode rules = LIBRARY->engineSettings()->getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-		rules["resistance"]["rulesetVersion"].Integer() = 1;
-		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		resistanceRulesForTests::optIn(rules);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 

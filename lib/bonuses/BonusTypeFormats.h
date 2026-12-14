@@ -22,6 +22,9 @@ constexpr ESerializationVersion first(BonusType type)
 	case BonusType::RESISTANCE:
 	case BonusType::RESISTANCE_PENETRATION:
 		return ESerializationVersion::NEW_HORIZONS_RESISTANCE;
+	case BonusType::MAGIC_SHOT:
+	case BonusType::SPELL_GROUNDING:
+		return ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 	default:
 		return ESerializationVersion::NONE;
 	}

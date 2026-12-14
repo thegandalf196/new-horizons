@@ -58,31 +58,6 @@ int summonHealthFactor(const JsonNode & magicRules)
 	return rulesActive(magicRules) ? 2 : 1;
 }
 
-void validateRules(const JsonNode & magicRules)
-{
-	if(!magicRules.isStruct() || !magicRules.Struct().contains("resistance"))
-		return;
-	// No game saved before this block existed carries it, so the ruleset
-	// requirement cannot refuse an existing save.
-	if(!magicRules["rulesetVersion"].isNumber()
-		|| magicRules["rulesetVersion"].Integer() != newHorizonsMagic::CURRENT_RULESET_VERSION)
-		throw std::runtime_error("Unsupported New Horizons magic rules: Resistance requires magic rules v3");
-	const auto & block = magicRules["resistance"];
-	if(!block.isStruct())
-		throw std::runtime_error("Invalid Resistance rules block");
-	for(const auto & [key, value] : block.Struct())
-		if(key != "rulesetVersion" && key != "penetrationCapBasisPoints")
-			throw std::runtime_error("Unknown Resistance rule: " + key);
-	const auto wholeNumber = [](const JsonNode & node, int64_t minimum, int64_t maximum)
-	{
-		return node.getType() == JsonNode::JsonType::DATA_INTEGER && node.Integer() >= minimum && node.Integer() <= maximum;
-	};
-	if(!wholeNumber(block["rulesetVersion"], RULES_VERSION, RULES_VERSION))
-		throw std::runtime_error("Resistance rules need rulesetVersion 1");
-	if(!wholeNumber(block["penetrationCapBasisPoints"], 0, EFFECTIVE_CAP_BASIS_POINTS))
-		throw std::runtime_error("Resistance rules need an integer penetrationCapBasisPoints in [0,5000]");
-}
-
 std::optional<Kind> kindOfAttack(const DamageAttackInfo & attack)
 {
 	const auto kind = kindFor(attack.damageKind);

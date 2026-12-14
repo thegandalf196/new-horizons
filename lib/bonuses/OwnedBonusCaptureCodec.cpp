@@ -105,6 +105,9 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_RESISTANCE: // The two Resistance bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_RESISTANCE;
 		break;
+	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
+		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
+		break;
 	default:
 		throw std::invalid_argument("Unknown owned bonus source epoch");
 	}
@@ -155,6 +158,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 		version = Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT;
 	else if(matches(Version::NEW_HORIZONS_RESISTANCE))
 		version = Version::NEW_HORIZONS_RESISTANCE;
+	else if(matches(Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING))
+		version = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 	else throw std::invalid_argument("Unknown or partial owned bonus capture capabilities");
 	return OwnedBonusCaptureCodec(version);
 }

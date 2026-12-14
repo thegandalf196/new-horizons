@@ -529,6 +529,16 @@ Damage dealt by the affected unit or hero ignores part of the target's Resistanc
 - val: ignored Resistance in basis points (`1000` is 10 percentage points)
 - valueType: only `ADDITIVE_VALUE`, without `effectRange`, as for `RESISTANCE`
 
+### MAGIC_SHOT
+
+Marks a shooter whose shots are magical: under the Resistance rules they are measured against a reference Defense and meet the target's Magic Resistance. No shipped creature has this bonus yet and no damage calculation reads it.
+
+### SPELL_GROUNDING
+
+Hero spells of the given New Horizons spell level or lower deal no damage to the affected unit. It is not an immunity: the other effects of the spell still apply. No shipped creature has this bonus yet and no damage calculation reads it.
+
+- val: highest spell level that deals no damage. Several sources do not add up: the largest value applies.
+
 ### NEGATE_ALL_NATURAL_IMMUNITIES
 
 Negates all natural immunities for affected stacks. (Orb of Vulnerability)

@@ -36,6 +36,7 @@ Dirty Transitions::dirty(const Record & record)
 	case BonusType::SPELL_IMMUNITY:
 	case BonusType::LEVEL_SPELL_IMMUNITY: case BonusType::MAGIC_RESISTANCE: case BonusType::MIND_IMMUNITY:
 	case BonusType::RESISTANCE: case BonusType::RESISTANCE_PENETRATION:
+	case BonusType::MAGIC_SHOT: case BonusType::SPELL_GROUNDING:
 		return Dirty::SpellDefense | Dirty::UnitStats;
 	default: return Dirty::UnitStats;
 	}

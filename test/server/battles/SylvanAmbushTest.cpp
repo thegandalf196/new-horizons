@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
 #include "../../../lib/battle/ConsecratedArmsOrder.h"
 #include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -825,8 +826,7 @@ protected:
 	{
 		SylvanAmbushTest::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		rules["resistance"]["rulesetVersion"].Integer() = resistance::RULES_VERSION;
-		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		resistanceRulesForTests::optIn(rules);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 };

@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../battle/ResistanceTestRules.h"
 
 #include "../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../lib/battle/resistance/ResistanceBonusBridge.h"
@@ -318,8 +319,7 @@ TEST(ResistanceSources, AnUnpreparedPhysicalPayloadIsRefusedUnderTheRules)
 {
 	JsonNode rules;
 	rules["rulesetVersion"].Integer() = 3;
-	rules["resistance"]["rulesetVersion"].Integer() = resistance::RULES_VERSION;
-	rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+	resistanceRulesForTests::optIn(rules);
 	if(!resistance::rulesActive(rules))
 		GTEST_SKIP() << "the minimal rules document is not an active ruleset here";
 	DamageAttackInfo unprepared;

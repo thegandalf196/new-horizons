@@ -393,5 +393,45 @@
 			"lesserMagicWard" : { "type" : "RESISTANCE", "subtype" : "resistanceMagic", "val" : 2000 },
 			"piercingMagic" : { "type" : "RESISTANCE_PENETRATION", "subtype" : "resistanceMagic", "val" : 1500 }
 		}
+	},
+
+	// A shooter whose shots are marked as magical. Nothing reads the marker yet.
+	"testMagicShooter" :
+	{
+		"faction" : "neutral",
+		"level" : 1,
+		"special" : true,
+		"name" : { "singular" : "Test Magic Shooter", "plural" : "Test Magic Shooters" },
+		"attack" : 10, "defense" : 10, "hitPoints" : 100, "speed" : 10,
+		"damage" : { "min" : 10, "max" : 10 },
+		"shots" : 24,
+		"cost" : { "gold" : 100 },
+		"fightValue" : 100, "aiValue" : 100,
+		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
+		"sound" : {},
+		"abilities" :
+		{
+			"shooter" : { "type" : "SHOOTER" },
+			"magicShot" : { "type" : "MAGIC_SHOT" }
+		}
+	},
+
+	// Grounds hero spells of the first two levels. Nothing reads the bonus yet.
+	"testSpellGrounded" :
+	{
+		"faction" : "neutral",
+		"level" : 1,
+		"special" : true,
+		"name" : { "singular" : "Test Grounded One", "plural" : "Test Grounded Ones" },
+		"attack" : 10, "defense" : 10, "hitPoints" : 100, "speed" : 10,
+		"damage" : { "min" : 10, "max" : 10 },
+		"cost" : { "gold" : 100 },
+		"fightValue" : 100, "aiValue" : 100,
+		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
+		"sound" : {},
+		"abilities" :
+		{
+			"grounding" : { "type" : "SPELL_GROUNDING", "val" : 2 }
+		}
 	}
 }

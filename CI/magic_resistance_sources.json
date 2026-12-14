@@ -1,0 +1,1042 @@
+{
+	"note": "Record of CI/check_magic_resistance_sources.py. Every name starts as notYet; a slice of the magical cutover moves the files it resolves to migrated or outside, per name or per file.",
+	"bonuses": {
+		"SPELL_DAMAGE_REDUCTION": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"AI/BattleAI/ForecastEffectState.cpp": 1,
+				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
+				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
+				"AI/BattleAI/LightSpellProtectionValue.cpp": 1,
+				"AI/BattleAI/ProjectedAdjacencyBonuses.cpp": 1,
+				"Mods/new-horizons/Content/config/spells/newHorizons.json": 4,
+				"Mods/new-horizons/mod.json": 1,
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"client/battle/ElementalTidePresentation.cpp": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/creatures/neutral.json": 2,
+				"config/creatures/tower.json": 2,
+				"config/newHorizonsHeroes.json": 1,
+				"config/schemas/newHorizonsHeroes.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"config/schemas/newHorizonsPerks.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"config/spells/timed.json": 4,
+				"lib/CCreatureHandler.cpp": 6,
+				"lib/battle/CommandArmyBonuses.cpp": 3,
+				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": 1,
+				"lib/battle/NewHorizonsElementalTides.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/NewHorizonsRampartSpecialties.cpp": 2,
+				"lib/battle/NewHorizonsRampartSpecialties.h": 1,
+				"lib/battle/resistance/ResistanceMagicBridge.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/battle/resistance/ResistanceMagicBridge.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/bonuses/BonusCustomTypes.cpp": 1,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 2,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": 1,
+				"lib/entities/hero/NewHorizonsPassiveSpecialtyBonuses.cpp": 1,
+				"lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp": 1,
+				"lib/nativeRules/MechanicsAuthoring.cpp": 4,
+				"lib/nativeRules/PreparedPilotRules.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 6,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicTimedStatus.cpp": 1,
+				"lib/spells/NewHorizonsTimedUtility.cpp": 3,
+				"lib/spells/RecipientTimedSpellEffectPreview.cpp": 1,
+				"lib/spells/effects/native/Damage.cpp": 2,
+				"lib/spells/effects/native/TimedPower.cpp": 1,
+				"server/CGameHandler.cpp": 1
+			}
+		},
+		"SPELL_DAMAGE_REDUCTION_BASIS_POINTS": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"AI/BattleAI/BattleEvaluator.cpp": 1,
+				"AI/BattleAI/ForecastEffectState.cpp": 1,
+				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
+				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
+				"Mods/new-horizons/Content/config/creatures/conflux.json": 2,
+				"Mods/new-horizons/Content/config/spells/newHorizons.json": 8,
+				"client/battle/NewHorizonsBattleStatus.h": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"lib/battle/NewHorizonsElementalRebirth.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/resistance/ResistanceMagicBridge.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/battle/resistance/ResistanceMagicBridge.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/bonuses/Bonus.h": 1,
+				"lib/bonuses/BonusCustomTypes.cpp": 1,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicTimedStatus.cpp": 1,
+				"lib/spells/effects/native/TimedPower.cpp": 3
+			}
+		},
+		"MAGIC_RESISTANCE": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"AI/BattleAI/ForecastEffectState.cpp": 1,
+				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
+				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
+				"AI/Nullkiller2/AIUtility.cpp": 2,
+				"Mods/new-horizons/mod.json": 1,
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"client/windows/CStackExperienceDetailsWindow.cpp": 2,
+				"client/windows/CreatureSupplementalStats.cpp": 1,
+				"config/artifacts.json": 4,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/creatures/neutral.json": 1,
+				"config/creatures/rampart.json": 2,
+				"config/newHorizonsConvenienceBonuses.json": 1,
+				"config/skills.json": 1,
+				"lib/BasicTypes.cpp": 1,
+				"lib/CCreatureHandler.cpp": 1,
+				"lib/battle/UnitMagicResistanceQuery.cpp": 1,
+				"lib/battle/resistance/ResistanceMagicBridge.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/battle/resistance/ResistanceMagicBridge.h": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The bridge itself: reads the older bonus as Magic Resistance for the resolver. No caller yet."
+				},
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1
+			}
+		},
+		"SPELL_RESISTANCE_AURA": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"AI/Nullkiller2/AIUtility.cpp": 1,
+				"Mods/new-horizons/mod.json": 1,
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"config/artifacts.json": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/creatures/rampart.json": 2,
+				"config/newHorizonsHeroes.json": 1,
+				"config/schemas/newHorizonsHeroes.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"config/schemas/newHorizonsPerks.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"lib/CCreatureHandler.cpp": 1,
+				"lib/battle/OwnedRecipientPeer.cpp": 1,
+				"lib/battle/UnitMagicResistanceQuery.cpp": 1,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/bonuses/PeerBonusDependencyClosure.cpp": 1,
+				"lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp": 1,
+				"lib/nativeRules/MechanicsAuthoring.cpp": 2,
+				"lib/nativeRules/PreparedPilotRules.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/SylvanTacticsSpellRules.cpp": 1
+			}
+		},
+		"MAGIC_MIRROR": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"Mods/vcmi/Content/config/translations/chinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/czech.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/dutch.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/english.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/filipino.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/french.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/german.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/hungarian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/italian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/japanese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/latvian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/lithuanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/polish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/portuguese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/romanian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/russian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/serbian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/spanish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/swedish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/tchinese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/turkish.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/ukrainian.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"Mods/vcmi/Content/config/translations/vietnamese.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Text shown to players; it names no rule."
+				},
+				"client/battle/BattleConstants.h": 1,
+				"client/battle/BattleInterface.cpp": 1,
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"config/creatures/neutral.json": 1,
+				"config/spells/timed.json": 1,
+				"lib/battle/CBattleInfoCallback.cpp": 2,
+				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": 1,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/constants/EntityIdentifiers.h": 1,
+				"lib/spells/BattleSpellMechanics.cpp": 6,
+				"lib/spells/BattleSpellMirror.cpp": 6,
+				"lib/spells/BattleSpellRunicReflection.cpp": 7,
+				"lib/spells/ISpellMechanics.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+			}
+		},
+		"NATIVE_RESISTANCE_REFLECTION": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"config/bonuses.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Description of the bonus type; it stays while the type exists."
+				},
+				"lib/bonuses/Bonus.cpp": 2,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/spells/NewHorizonsRunicReflection.cpp": 2
+			}
+		},
+		"TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION": {
+			"status": "notYet",
+			"missing": "Magical cutover: this older bonus is read by its own fold; under the Resistance rules it must be bridged into Magic Resistance or replaced by a RESISTANCE grant.",
+			"files": {
+				"config/schemas/bonusInstance.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Schema of the bonus names a mod may write; it follows the enum."
+				},
+				"lib/bonuses/Bonus.cpp": 2,
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
+				},
+				"lib/bonuses/LimiterSerialization.cpp": 2,
+				"lib/spells/MagicalDamageReduction.cpp": 2
+			}
+		}
+	},
+	"folds": {
+		"adjustRawDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"AI/BattleAI/MetamagicCompletionValue.cpp": 1,
+				"lib/battle/NewHorizonsPlague.cpp": 1,
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/battle/resistance/DamageClassification.h": 1,
+				"lib/combatScripts/nativeEvents/NativeEventCasting.cpp": 1,
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/CSpell.h": 1,
+				"lib/spells/ConditionalSpellEffectPreview.cpp": 6,
+				"lib/spells/DirectSpellEffectPreview.cpp": 1,
+				"lib/spells/NewHorizonsDivineRetribution.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
+				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/ObstacleCasterProxy.cpp": 1,
+				"lib/spells/PlacementSpellEffectPreview.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2,
+				"lib/spells/StormSpellEffectPreview.cpp": 1
+			}
+		},
+		"applyLegacyMagicalDamageReduction": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/MagicalDamageReduction.h": 1
+			}
+		},
+		"newHorizonsMagicalAbilityDamage::adjustDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"AI/BattleAI/ConsecratedStrikeProjection.cpp": 1,
+				"lib/battle/ArcaneReprisal.cpp": 1,
+				"server/battles/BattleConsecratedArms.cpp": 1
+			}
+		},
+		"applyMagicalAttackReduction": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/CBattleInfoCallback.cpp": 1,
+				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/MagicalCreatureAttackDamage.h": 1
+			}
+		},
+		"adjustUnmitigatedMagicalDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/DemonicGateArrival.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 1,
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
+				"lib/battle/NewHorizonsNecromancyCombat.h": 1,
+				"lib/spells/IncomingMagicalDamage.h": 1,
+				"lib/spells/IncomingSpellDamage.cpp": 1
+			}
+		},
+		"adjustFireDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"AI/BattleAI/CreatureBurnOwnedProjection.cpp": 1,
+				"lib/battle/DemonicGateArrival.cpp": 1,
+				"lib/battle/NewHorizonsCartPrimaryEffects.cpp": 1,
+				"lib/battle/NewHorizonsCreatureBurn.cpp": 3,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.h": 2,
+				"lib/combatScripts/NativeHellfireBatteryDamage.cpp": 2
+			}
+		},
+		"applyMagicalProtectionShred": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/IncomingSpellDamage.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/MagicalDamageReduction.h": 1
+			}
+		},
+		"targetMdrPenetrations": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/IncomingSpellDamage.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/MagicalDamageReduction.h": 1
+			}
+		},
+		"capturedMdrPenetrations": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"lib/battle/NewHorizonsPlague.cpp": 1,
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/MagicalDamageReduction.h": 1,
+				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
+				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2
+			}
+		},
+		"mitigateIncomingDamage": {
+			"status": "notYet",
+			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"files": {
+				"AI/BattleAI/MetamagicCompletionValue.cpp": 1,
+				"client/windows/CreatureSupplementalStats.cpp": 1,
+				"lib/battle/HeroOrderBenefitQueries.cpp": 1,
+				"lib/battle/NewHorizonsCommandResources.h": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 2,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+			}
+		}
+	},
+	"rolls": {
+		"wouldResist": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"lib/spells/BattleSpellMechanics.cpp": 3,
+				"lib/spells/BattleSpellMechanics.h": 3,
+				"lib/spells/BattleSpellMirror.cpp": 7,
+				"lib/spells/BattleSpellRunicReflection.cpp": 1,
+				"lib/spells/ISpellMechanics.h": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
+				"lib/spells/effects/native/DamageApplication.cpp": 1,
+				"lib/spells/effects/native/NativeOrderedNature.cpp": 2,
+				"lib/spells/effects/native/UnitEffect.cpp": 1
+			}
+		},
+		"ResistanceSample": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"lib/spells/BattleSpellMechanics.h": 2,
+				"lib/spells/BattleSpellMirror.cpp": 9,
+				"lib/spells/BattleSpellRunicReflection.cpp": 3,
+				"lib/spells/ResistanceSample.h": 1
+			}
+		},
+		"magicResistance": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"AI/BattleAI/BattleEvaluator.cpp": 4,
+				"AI/BattleAI/ForecastNativeReadEnvironment.cpp": 1,
+				"AI/BattleAI/ForecastNativeReadViewInternal.h": 1,
+				"AI/BattleAI/HeroActionUtility.cpp": 1,
+				"AI/BattleAI/HeroRandomSpellOutcomeValue.cpp": 1,
+				"AI/BattleAI/RunicReflectionValue.cpp": 1,
+				"AI/BattleAI/SpellTargetsEvaluator.cpp": 4,
+				"client/battle/BattleMagicArrowUI.cpp": 1,
+				"client/windows/CreatureSupplementalStats.cpp": 1,
+				"lib/BasicTypes.cpp": 1,
+				"lib/CStack.cpp": 2,
+				"lib/CStack.h": 1,
+				"lib/battle/CUnitState.cpp": 2,
+				"lib/battle/CUnitState.h": 1,
+				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
+				"lib/battle/LiveUnitEnvironmentContext.h": 1,
+				"lib/battle/OwnedUnitEnvironment.cpp": 1,
+				"lib/battle/ProjectedUnitEnvironment.cpp": 1,
+				"lib/battle/ProjectedUnitEnvironment.h": 1,
+				"lib/battle/ScopedStackEffectQueryState.cpp": 1,
+				"lib/battle/UnitEnvironmentQueries.cpp": 1,
+				"lib/battle/UnitEnvironmentQueries.h": 1,
+				"lib/spells/BattleSpellRunicReflection.cpp": 2,
+				"lib/spells/TargetCondition.cpp": 2
+			}
+		},
+		"battleGetMagicResistance": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"AI/BattleAI/HypotheticBattle.cpp": 1,
+				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
+				"lib/battle/CBattleInfoCallback.h": 2,
+				"lib/battle/LiveUnitEnvironmentContext.cpp": 1,
+				"lib/battle/StackUnitEnvironment.cpp": 1,
+				"lib/battle/UnitMagicResistanceQuery.cpp": 2,
+				"lib/spells/BattleSpellMirror.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 4
+			}
+		},
+		"normalResistanceBasisPoints": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"AI/BattleAI/RunicReflectionValue.cpp": 1,
+				"AI/BattleAI/SpellApplicationChance.cpp": 1,
+				"lib/spells/BattleSpellMirror.cpp": 2,
+				"lib/spells/BattleSpellRunicReflection.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 3,
+				"lib/spells/NewHorizonsMetamagicCore.h": 1,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 2
+			}
+		},
+		"applicationChance": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"AI/BattleAI/BattleEvaluator.cpp": 10,
+				"AI/BattleAI/HandOfFateExpectedValue.cpp": 3,
+				"AI/BattleAI/HeroRandomSpellOutcomeValue.cpp": 4,
+				"AI/BattleAI/MetamagicCompletionValue.cpp": 4,
+				"AI/BattleAI/MetamagicCompletionValue.h": 1,
+				"AI/BattleAI/PassiveDivineFuryValue.cpp": 1,
+				"AI/BattleAI/SpellApplicationChance.cpp": 1,
+				"AI/BattleAI/SpellTargetsEvaluator.cpp": 20,
+				"AI/BattleAI/SpellTargetsEvaluator.h": 1
+			}
+		},
+		"prepareResistanceRolls": {
+			"status": "notYet",
+			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"files": {
+				"lib/spells/BattleSpellMechanics.cpp": 1,
+				"lib/spells/BattleSpellMechanics.h": 1,
+				"lib/spells/BattleSpellMirror.cpp": 1
+			}
+		}
+	},
+	"pending": [
+		{
+			"name": "accessors",
+			"missing": "Enumerate the callers of the non-bonus accessors of magical protection (hero perks and battle state read outside the bonus system)."
+		},
+		{
+			"name": "hostileTimedEffects",
+			"missing": "Enumerate every producer of a hostile timed effect (debuff status tags, turnsRemain assignments, producer components, negative timed spells in data); each must name its row in the effect table or be outside."
+		},
+		{
+			"name": "doubleGrant",
+			"missing": "Detect a producer that grants Magic Resistance beside an older magical protection bonus."
+		},
+		{
+			"name": "magicTable",
+			"missing": "The rows computed from the battle do not exist yet (Hold the Line, Spellward, Warded Ranks, Water Veil, Boneward, Steadfast Soul, Perfect Mount, Command warding and Authority, the spell half of Crisis Command, Hardened on non-physical attacks, Aura of Resistance). The resolver takes their sum as MagicHit::situationalBasisPoints; each row must be claimed by a record."
+		},
+		{
+			"name": "magicPenetration",
+			"missing": "The penetration feed does not exist yet (Spell Penetration, Archmage, Annihilator, Overwhelming Formula, Arcane Capacitor charge clamped to 1500, the target mark, Arcane Supremacy, captured points of delayed effects). The resolver takes it as MagicHit::penetrationOfTheHitBasisPoints."
+		},
+		{
+			"name": "bridge.schoolRows",
+			"missing": "A reduction limited to one school is not bridged. Decide each such row from the migration sheet: Magic Resistance, an immunity, or outside."
+		},
+		{
+			"name": "bridge.fullReduction",
+			"missing": "An all-school reduction of 100% bridges to the 50-point cap (pinned by a test). No shipped data has one (largest: Wisps, 95%); under today's rules such a bonus is capped at 95% and is not an immunity. Decide whether it should be one before a caller uses the resolver."
+		},
+		{
+			"name": "bridge.shieldOfChaos",
+			"missing": "The spell-damage bonus of Shield of Chaos is bridged at its older value up to the cap; give it the sheet's Magic Resistance formula, and Paradox Shield its magical rule, when spells call the resolver."
+		},
+		{
+			"name": "resolver.orb",
+			"missing": "The Orb of Vulnerability's battle-wide row must make every hit bypass Magic Resistance; the resolver has the flag (MagicHit::bypassesResistance) and no caller sets it."
+		},
+		{
+			"name": "resolver.callers",
+			"missing": "Nothing calls resistance::applyMagicHit: spells (CSpell::adjustRawDamage), ability folds and magical creature attacks still use their older reductions under the Resistance rules. Before the first caller, the one helper that describes a hit must exist; the check already refuses a MagicHit named outside lib/battle/resistance/."
+		},
+		{
+			"name": "effects.capture",
+			"missing": "config/newHorizonsResistanceEffects.json is validated and can be merged (resistance::mergeInstalledEffects) but no capture merges it, and no rule yet refuses a negative timed spell without a row."
+		},
+		{
+			"name": "bonus.magicShot",
+			"missing": "MAGIC_SHOT is a save-format type that nothing grants or reads."
+		},
+		{
+			"name": "bonus.spellGrounding",
+			"missing": "SPELL_GROUNDING is read only by the resolver, which has no caller; nothing shipped grants it."
+		},
+		{
+			"name": "bridge.finalValues",
+			"missing": "The bridge passes each older bonus at its older number: Dwarf 20 and Battle Dwarf 40 (sheet 25 and 35), Perfect Mount 43% + 3% per level capped at 50 (sheet min(40, 20 + level)), Holy Armor, Crusade, Ebb, Command warding, and the hero's Resistance skill (BASE_NUMBER) is counted. It needs the sheet's final value per source, keyed as the physical bridge keys its rules."
+		},
+		{
+			"name": "bridge.tableDoubleCount",
+			"missing": "A row computed from the battle beside the same source's bridged older bonus would count twice (Perfect Mount, Hold the Line, Water Veil). Each such row must take its source out of the bridge."
+		},
+		{
+			"name": "effects.markerRows",
+			"missing": "Spellshock, Exposed Weakness, Warcast Opening and Shadow Hex are numeric on the sheet but are marker bonuses (type NONE) whose percentage lives in the reader, so the table has no row for them. Give the marker its value or scale at the reader."
+		},
+		{
+			"name": "effects.statusKeys",
+			"missing": "The `status:` keys of the effect table are names from the sheet. The slice that applies the table binds each to the runtime identity of the effect and makes capture refuse an unbound one."
+		},
+		{
+			"name": "effects.iceBoltRider",
+			"missing": "Flip: the owner decided to delete Ice Bolt's hidden movement rider; delete the rider from the spell data and its row from the effect table together."
+		},
+		{
+			"name": "rolls.unshakableFaith",
+			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll the check does not enumerate; it becomes the once-per-prayer ward of the plan."
+		}
+	]
+}

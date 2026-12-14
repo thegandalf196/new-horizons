@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "CI"))
 
 from check_damage_producers import ATTACK, CALLER, MAGIC, SPELL, UNCLASSIFIED, file_issues, main
+import check_magic_resistance_sources
 import check_resistance_sources
 
 PATH = "server/Example.cpp"
@@ -266,6 +267,74 @@ class PhysicalProtectionSourcesTest(unittest.TestCase):
         found = check_resistance_sources.FIELD.findall("\tint16_t wardReductionPercent = 0;\n\tint32_t x{0};\n\tstd::vector<int> list;\n")
         self.assertEqual(found, ["wardReductionPercent", "x", "list"])
 
+
+
+class MagicResistanceSourcesTests(unittest.TestCase):
+    """What reduces magical damage or rolls to resist a spell: CI/check_magic_resistance_sources.py."""
+
+    NAME = {"status": "notYet", "missing": "magical cutover", "files": {"lib/Ward.cpp": 2}}
+
+    def issues(self, texts, bonuses):
+        record = {group: {name: {"status": "outside", "reason": "test"} for name in names}
+                  for group, names in check_magic_resistance_sources.GROUPS.items()}
+        record["bonuses"].update(bonuses)
+        return check_magic_resistance_sources.compare(check_magic_resistance_sources.scan(texts), record)
+
+    def test_the_repository_matches_its_record(self):
+        self.assertEqual(check_magic_resistance_sources.main(), 0)
+
+    def test_a_recorded_use_passes_and_counts_as_not_yet_migrated(self):
+        text = "a(BonusType::MAGIC_RESISTANCE); b(BonusType::MAGIC_RESISTANCE);"
+        self.assertEqual(self.issues({"lib/Ward.cpp": text}, {"MAGIC_RESISTANCE": self.NAME}), ([], 1))
+
+    def test_a_new_use_in_a_recorded_file_and_a_use_in_a_new_file_fail(self):
+        text = "a(BonusType::MAGIC_RESISTANCE); b(BonusType::MAGIC_RESISTANCE);"
+        grown, _ = self.issues({"lib/Ward.cpp": text * 2}, {"MAGIC_RESISTANCE": self.NAME})
+        self.assertEqual(len(grown), 1)
+        self.assertIn("lib/Ward.cpp holds 4 use(s), recorded 2", grown[0])
+        added, _ = self.issues({"lib/Ward.cpp": text, "config/creatures/new.json": '"type": "MAGIC_RESISTANCE"'}, {"MAGIC_RESISTANCE": self.NAME})
+        self.assertEqual(len(added), 1)
+        self.assertIn("config/creatures/new.json holds 1 use(s), recorded None", added[0])
+        gone, _ = self.issues({}, {"MAGIC_RESISTANCE": self.NAME})
+        self.assertIn("lib/Ward.cpp holds 0 use(s), recorded 2", gone[0])
+
+    def test_a_longer_name_is_not_a_use_of_a_shorter_one_and_data_holds_no_calls(self):
+        found = check_magic_resistance_sources.scan({"lib/A.cpp": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS adjustRawDamageNow wouldResistSpell",
+                                                     "config/a.json": "adjustRawDamage MAGIC_MIRROR"})
+        self.assertEqual(found["bonuses"]["SPELL_DAMAGE_REDUCTION"], {})
+        self.assertEqual(found["bonuses"]["SPELL_DAMAGE_REDUCTION_BASIS_POINTS"], {"lib/A.cpp": 1})
+        self.assertEqual(found["bonuses"]["MAGIC_MIRROR"], {"config/a.json": 1})
+        self.assertEqual(found["folds"]["adjustRawDamage"], {})
+        self.assertEqual(found["rolls"]["wouldResist"], {"lib/A.cpp": 1})
+
+    def test_a_file_may_resolve_its_own_use_and_a_status_needs_its_text(self):
+        resolved = dict(self.NAME, files={"lib/Ward.cpp": {"count": 2, "status": "migrated"}})
+        self.assertEqual(self.issues({"lib/Ward.cpp": "MAGIC_RESISTANCE MAGIC_RESISTANCE"}, {"MAGIC_RESISTANCE": resolved}), ([], 0))
+        silent = dict(self.NAME, files={"lib/Ward.cpp": {"count": 2, "status": "outside"}})
+        issues, _ = self.issues({"lib/Ward.cpp": "MAGIC_RESISTANCE MAGIC_RESISTANCE"}, {"MAGIC_RESISTANCE": silent})
+        self.assertIn("status outside needs a non-empty 'reason'", issues[0])
+        issues, _ = self.issues({}, {"MAGIC_RESISTANCE": {"status": "notYet", "missing": " "}})
+        self.assertIn("status notYet needs a non-empty 'missing'", issues[0])
+
+    def test_a_qualified_fold_is_found_by_its_namespace_and_a_hand_filled_hit_fails(self):
+        texts = {"server/Arms.cpp": "x = newHorizonsMagicalAbilityDamage::adjustDamage(a); y = other::adjustDamage(b); adjustDamage(c);",
+                 "lib/spells/Seam.cpp": "resistance::MagicHit hit; hit.target = unit;",
+                 "lib/spells/Fine.cpp": "auto hit = resistance::magicHitFor(battle, caster, target); MagicHitter h;",
+                 "lib/battle/resistance/ResistanceMagic.cpp": "MagicHitRecord record;"}
+        found = check_magic_resistance_sources.scan(texts)
+        self.assertEqual(found["folds"]["newHorizonsMagicalAbilityDamage::adjustDamage"], {"server/Arms.cpp": 1})
+        issues = check_magic_resistance_sources.hand_filled_hits(texts)
+        self.assertEqual(len(issues), 1)
+        self.assertIn("lib/spells/Seam.cpp", issues[0])
+
+    def test_a_name_without_a_record_and_a_pending_entry_without_text_fail(self):
+        record = {group: {name: {"status": "outside", "reason": "test"} for name in names}
+                  for group, names in check_magic_resistance_sources.GROUPS.items()}
+        del record["rolls"]["wouldResist"]
+        record["pending"] = [{"name": "accessors", "missing": "enumerate them"}, {"name": "magicTable"}]
+        issues, pending = check_magic_resistance_sources.compare(check_magic_resistance_sources.scan({}), record)
+        self.assertEqual(issues, ["rolls.wouldResist: no record", "pending[1]: needs a name and what is missing"])
+        self.assertEqual(pending, 2)
 
 
 if __name__ == "__main__":

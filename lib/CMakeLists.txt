@@ -1306,6 +1306,9 @@ set(lib_MAIN_SRCS
 	mapping/MapObjectOptionsJson.cpp
 	battle/resistance/ResistanceCollect.cpp
 	battle/resistance/ResistanceAttack.cpp
+	battle/resistance/ResistanceRulesBlock.cpp
+	battle/resistance/ResistanceMagic.cpp
+	battle/resistance/ResistanceMagicBridge.cpp
 	battle/resistance/ResistanceSources.cpp
 	battle/resistance/ResistanceBonusBridge.cpp
 	battle/resistance/ResistanceAttackPreparation.cpp
@@ -1635,6 +1638,9 @@ set(lib_MAIN_HEADERS
 	battle/CreatureAbility.h
 	battle/RedemptionEvent.h
 	battle/resistance/ResistanceAttack.h
+	battle/resistance/ResistanceRulesBlock.h
+	battle/resistance/ResistanceMagic.h
+	battle/resistance/ResistanceMagicBridge.h
 	battle/resistance/ResistanceAttackFacts.h
 	battle/resistance/ResistanceAttackPreparation.h
 	battle/resistance/ResistanceBonusBridge.h

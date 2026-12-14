@@ -2,10 +2,12 @@
 
 ## Current save boundary
 
-The current writer uses format **1206**, `NEW_HORIZONS_RESISTANCE`. It admits
-the `RESISTANCE` and `RESISTANCE_PENETRATION` bonus types: a writer of an older
-format refuses a bonus of either type, and in-process owned copies use the
-matching `resistanceBonuses` profile. `BattleStackAttacked` carries the damage
+The current writer uses format **1207**, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`.
+It admits the `MAGIC_SHOT` and `SPELL_GROUNDING` bonus types, as format 1206,
+`NEW_HORIZONS_RESISTANCE`, admitted `RESISTANCE` and `RESISTANCE_PENETRATION`:
+a writer of an older format refuses a bonus of a type its format does not know,
+and in-process owned copies use the matching `magicShotAndGrounding` or
+`resistanceBonuses` profile. `BattleStackAttacked` carries the damage
 kind named by its producer; read from an older format it is unclassified, and
 a value that names no kind is refused. `lib/bonuses/BonusTypeFormats.h` lists
 the first format of every bonus type added after the oldest supported one; the

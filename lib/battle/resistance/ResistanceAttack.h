@@ -2,6 +2,7 @@
 #pragma once
 
 #include "ResistanceCollect.h"
+#include "ResistanceRulesBlock.h"
 
 #include <optional>
 
@@ -30,10 +31,6 @@ inline constexpr std::string_view SUMMON_HEALTH_STACKING = "new-horizons:resista
 /// each Living Armor has double Health (same number, same damage) and a Phantom
 /// has double Integrity. 2 under the rules, 1 in any other battle.
 DLL_LINKAGE int summonHealthFactor(const JsonNode & magicRules);
-
-/// Refuses a malformed `resistance` block and one in an older magic ruleset.
-/// Rules without the block are valid, whatever their ruleset.
-DLL_LINKAGE void validateRules(const JsonNode & magicRules);
 
 /// Melee or Ranged, from the kind the attack was given when its payload was
 /// prepared (battle::damageKind of the BattleAttackInfo, the one derivation).

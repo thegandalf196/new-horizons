@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
 #include "../../PerkStateFixture.h"
 
 #include "HeroCommandFixture.h"
@@ -10,6 +11,7 @@
 #include "../../../lib/battle/NewHorizonsElementalTides.h"
 #include "../../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../../lib/battle/resistance/ResistanceBonusBridge.h"
+#include "../../../lib/battle/resistance/ResistanceMagic.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -41,8 +43,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		rules["resistance"]["rulesetVersion"].Integer() = resistance::RULES_VERSION;
-		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		resistanceRulesForTests::optIn(rules);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
@@ -146,6 +147,15 @@ TEST_F(ResistanceRealCastTest, AnOrdinaryShieldOfChaosIsMeleeResistanceThatPenet
 	EXPECT_EQ(blow(friendly, enemy).damage.max, resistance::applyToDamage(before.damage.max, 4250));
 	pierce(1000);
 	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 3250);
+	// The magic resolver: penetration of a magical hit lowers what the shield's spell-damage bonus gives.
+	resistance::MagicHit spellHit;
+	spellHit.target = enemy;
+	const auto & captured = battle()->getBattle()->getMagicRules();
+	const auto unpierced = resistance::usedForMagicHit(captured, spellHit);
+	ASSERT_TRUE(unpierced.has_value());
+	ASSERT_GT(*unpierced, 1000);
+	spellHit.penetrationOfTheHitBasisPoints = 1000;
+	EXPECT_EQ(resistance::usedForMagicHit(captured, spellHit), *unpierced - 1000);
 }
 
 TEST_F(ResistanceRealCastTest, AParadoxShieldMarksThePhysicalBonusAddsNoPointsToItAndIgnoresPenetration)
@@ -171,6 +181,20 @@ TEST_F(ResistanceRealCastTest, AParadoxShieldMarksThePhysicalBonusAddsNoPointsTo
 	EXPECT_EQ(blow(friendly, enemy).damage.max, resistance::applyToDamage(before.damage.max, 5000));
 	pierce(2500);
 	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 5000);
+	// The magic resolver: a Paradox Shield gives up nothing to the penetration of a magical hit either.
+	resistance::MagicHit spellHit;
+	spellHit.target = enemy;
+	const auto & captured = battle()->getBattle()->getMagicRules();
+	const auto unpierced = resistance::usedForMagicHit(captured, spellHit);
+	ASSERT_TRUE(unpierced.has_value());
+	EXPECT_EQ(*unpierced, 5000);
+	spellHit.penetrationOfTheHitBasisPoints = 2500;
+	spellHit.dealer = friendly;
+	EXPECT_EQ(resistance::usedForMagicHit(captured, spellHit), 5000);
+	const auto explained = resistance::forMagicHit(captured, spellHit);
+	ASSERT_TRUE(explained.has_value());
+	EXPECT_EQ(explained->usedBasisPoints, 5000);
+	EXPECT_EQ(explained->penetrationBasisPoints, 0);
 	// The marker goes with the spell.
 	advanceRound();
 	advanceRound();

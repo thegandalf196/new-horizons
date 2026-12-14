@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
 
 #include "BattleTestFixture.h"
 
@@ -35,8 +36,7 @@ JsonNode migratedSourcesRules(bool optIn)
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	if(optIn)
 	{
-		rules["resistance"]["rulesetVersion"].Integer() = resistance::RULES_VERSION;
-		rules["resistance"]["penetrationCapBasisPoints"].Integer() = 2500;
+		resistanceRulesForTests::optIn(rules);
 	}
 	return rules;
 }

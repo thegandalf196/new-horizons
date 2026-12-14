@@ -256,6 +256,8 @@ class JsonNode;
 	BONUS_NAME(SIEGE_SORTIE) /*town building: defending melee stacks may attack outside the walls and return, see NewHorizonsSecretTunnel.h*/ \
 	BONUS_NAME(RESISTANCE) /*additive Resistance in basis points; subtype resistanceMelee, resistanceRanged or resistanceMagic; read only by battle/resistance/ResistanceCollect.h*/ \
 	BONUS_NAME(RESISTANCE_PENETRATION) /*additive basis points the bearer's damage removes from the target's effective Resistance of the subtype's kind, capped by the captured rules*/ \
+	BONUS_NAME(MAGIC_SHOT) /*the bearer's shots deal magical damage against a reference Defense and meet Magic Resistance; marker, read under the Resistance rules only*/ \
+	BONUS_NAME(SPELL_GROUNDING) /*hero spells of New Horizons level val or lower deal no damage to the bearer; not an immunity, their other effects still apply*/ \
 
 	/* end of list */
 
