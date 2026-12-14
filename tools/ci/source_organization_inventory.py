@@ -68,8 +68,7 @@ def language(path: str) -> str | None:
 def classification(path: str) -> str:
     """Explicit path classes; no generated-name heuristic for handwritten code."""
     parts = PurePosixPath(path).parts
-    if path.startswith(('dependencies/', 'client/lib/discord-presence/',
-                        'launcher/lib/innoextract/', 'test/googletest/')):
+    if path.startswith(('dependencies/', 'launcher/lib/innoextract/', 'test/googletest/')):
         return 'vendor'
     # Upstream-authored build helpers, preserving their embedded license notices.
     if path in {'android/gradlew', 'android/gradlew.bat',

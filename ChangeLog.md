@@ -300,7 +300,6 @@
 * Added in-game Wiki that can be opened via F1 or from adventure map options menu
 * Weblate integrated for translations. Czech, German, Polish, Spanish, Swedish, Turkish and Ukrainian are now fully translated
 * Tutorial map is now correctly imported from gog.com installer
-* Discord integration is now available on all desktop systems
 
 ### Stability
 
@@ -461,7 +460,6 @@
 * Improved support for HotA 1.7 maps
 * Added support for most of new creature abilities from HotA 1.8
 * It is now possible to load a save made with different configuration of submods
-* Added optional Discord integration on Windows, Linux and arm-based MacOS systems
 * Added support for Dutch, Filipino, Serbian and Latvian translations
 * Fixed freezes on hero movement when playing on large maps
 * Disabled save before visits by default to avoid freezes on large maps

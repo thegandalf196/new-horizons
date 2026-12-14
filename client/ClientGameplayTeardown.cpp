@@ -5,7 +5,6 @@
 #include "ClientGameplayRetirement.h"
 #include "GameEngine.h"
 #include "GameInstance.h"
-#include "Discord.h"
 #include "mainmenu/CMainMenu.h"
 #include "replay/GameplayReplayer.h"
 #include "../lib/UnlockGuard.h"
@@ -57,8 +56,6 @@ bool CServerHandler::endGameplay()
 		GAME->mainmenu()->makeActiveInterface();
 	}
 
-	if(ENGINE)
-		ENGINE->discord().setStatus("", "", {0, 0});
 	return true;
 }
 

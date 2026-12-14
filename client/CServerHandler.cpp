@@ -27,7 +27,6 @@
 #include "GameInstance.h"
 #include "LobbyClientNetPackVisitors.h"
 #include "ServerRunner.h"
-#include "Discord.h"
 
 #include "globalLobby/GlobalLobbyClient.h"
 #include "globalLobby/GlobalLobbyRoomWindow.h"
@@ -792,9 +791,6 @@ void CServerHandler::startGameplay(std::shared_ptr<CGameState> gameState)
 	default:
 		throw std::runtime_error("Invalid mode");
 	}
-
-	if(ENGINE)
-		ENGINE->discord().setPlayingStatus(si, &gameState->getMap(), howManyPlayerInterfaces());
 
 	// After everything initialized we can accept CPackToClient netpacks
 	setState(EClientState::GAMEPLAY);

@@ -229,7 +229,6 @@ jobs:
             --conf='tools.cmake.cmaketoolchain:generator=Ninja' \
             --conf="tools.microsoft.msbuild:vs_version=${MSBUILD_VS_VERSION}" \
             -s '&:build_type=RelWithDebInfo' -o '&:target_pre_windows10=True' \
-            -o '&:with_discord_presence=False' \
             --format=json > conan-generated-graph.json
 
       - name: Windows PowerShell 5.1 launcher setup smoke (no game or GUI)

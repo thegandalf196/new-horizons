@@ -18,6 +18,11 @@ class VCMIApp(VCMI):
                 else requirement for requirement in VCMI.requires
                 if not requirement.startswith(("lua/", "luajit/"))]
 
+    def config_options(self):
+        super().config_options()
+        # The upstream recipe already omits this option on mobile.
+        self.options.rm_safe("with_discord_presence")
+
     def _pathForCmake(self, path: str) -> str:
         # CMake doesn't like \ in strings
         return path.replace(os.path.sep, os.path.altsep) if os.path.altsep else path

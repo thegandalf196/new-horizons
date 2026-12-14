@@ -161,11 +161,6 @@ void CSettingsView::loadSettings()
 	ui->buttonIgnoreMuteSwitch->hide();
 #endif
 
-#ifndef ENABLE_DISCORD
-	ui->labelDiscordRichPresence->hide();
-	ui->buttonEnableDiscordRichPresence->hide();
-#endif
-
 	fillValidScalingRange();
 
 	ui->buttonScalingAuto->setChecked(settings["video"]["resolution"]["scaling"].Integer() == 0);
@@ -251,8 +246,6 @@ void CSettingsView::loadToggleButtonSettings()
 	setCheckbuttonState(ui->buttonHandleBackRightMouseButton, settings["input"]["handleBackRightMouseButton"].Bool());
 
 	setCheckbuttonState(ui->buttonIgnoreMuteSwitch, settings["general"]["ignoreMuteSwitch"].Bool());
-
-	setCheckbuttonState(ui->buttonEnableDiscordRichPresence, settings["general"]["enableDiscordRichPresence"].Bool());
 
 	setCheckbuttonState(ui->buttonSaveBeforeVisit, settings["general"]["saveBeforeVisit"].Bool());
 
@@ -945,11 +938,4 @@ void CSettingsView::on_buttonIgnoreMuteSwitch_toggled(bool checked)
 	Settings node = settings.write["general"]["ignoreMuteSwitch"];
 	node->Bool() = checked;
 	updateCheckbuttonText(ui->buttonIgnoreMuteSwitch);
-}
-
-void CSettingsView::on_buttonEnableDiscordRichPresence_toggled(bool checked)
-{
-	Settings node = settings.write["general"]["enableDiscordRichPresence"];
-	node->Bool() = checked;
-	updateCheckbuttonText(ui->buttonEnableDiscordRichPresence);
 }

@@ -1,7 +1,5 @@
 brew "boost"
 brew "ffmpeg"
-brew "fmt"
-brew "glaze"
 brew "libsquish"
 brew "minizip"
 brew "qt"

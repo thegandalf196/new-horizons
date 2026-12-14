@@ -113,7 +113,6 @@ if(IOS OR ANDROID)
 	set(ENABLE_LOBBY OFF)
 	set(ENABLE_SERVER OFF)
 	set(COPY_CONFIG_ON_BUILD OFF)
-	set(ENABLE_DISCORD OFF)
 else()
 	option(ENABLE_MONOLITHIC_INSTALL "Install everything in single directory on Linux and Mac" OFF) # Used for Snap packages and also useful for debugging
 	option(COPY_CONFIG_ON_BUILD "Copies config folder into output directory at building phase" ON)
@@ -122,44 +121,6 @@ else()
 	option(ENABLE_SINGLE_APP_BUILD "Builds client and launcher as single executable" OFF)
 	option(ENABLE_TEST "Enable compilation of unit tests" OFF)
 	option(ENABLE_LOBBY "Enable compilation of lobby server" OFF)
-	option(ENABLE_DISCORD "Enable compilation of discord integration" ON)
-
-	if (ENABLE_DISCORD)
-		include(CheckCXXCompilerFlag)
-		if(MSVC)
-			check_cxx_compiler_flag("/std:c++23" COMPILER_SUPPORTS_CXX23)
-			if(NOT COMPILER_SUPPORTS_CXX23)
-				check_cxx_compiler_flag("/std:c++23preview" COMPILER_SUPPORTS_CXX23_PREVIEW)
-				set(COMPILER_SUPPORTS_CXX23 ${COMPILER_SUPPORTS_CXX23_PREVIEW})
-			endif()
-		else()
-			check_cxx_compiler_flag("-std=c++23" COMPILER_SUPPORTS_CXX23)
-		endif()
-
-		# Determine if Glaze can be used
-		set(DISCORD_RPC_NO_GLAZE OFF)
-		if(
-			(IOS AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS "13.0")
-			OR
-			(NOT COMPILER_SUPPORTS_CXX23)
-		)
-			set(DISCORD_RPC_NO_GLAZE ON)
-		elseif(MACOS)
-			# when deployment target is not set, treat current macOS version as deployment target
-			# it's not strictly correct as default compiler behavior is to set macOS major version as deployment target
-			# e.g. if building on macOS 15.7.7, default deployment target would be 15.0
-			# but in this case it's sufficient
-			if(CMAKE_OSX_DEPLOYMENT_TARGET)
-				set(deploymentTarget ${CMAKE_OSX_DEPLOYMENT_TARGET})
-			else()
-				execute_process(COMMAND sw_vers -productVersion
-					OUTPUT_VARIABLE deploymentTarget OUTPUT_STRIP_TRAILING_WHITESPACE)
-			endif()
-			if(deploymentTarget VERSION_LESS "10.15")
-				set(DISCORD_RPC_NO_GLAZE ON)
-			endif()
-		endif()
-	endif()
 endif()
 
 include(CMakeDependentOption)

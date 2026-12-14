@@ -50,8 +50,7 @@
 				"enableSubtitle",
 				"ignoreMuteSwitch",
 				"highscoreEntriesCap",
-				"highscoreStatisticEntriesCap",
-				"enableDiscordRichPresence"
+				"highscoreStatisticEntriesCap"
 			],
 			"properties" : {
 				"updateChecks" : {
@@ -187,10 +186,6 @@
 				"highscoreStatisticEntriesCap" : {
 					"type" : "number",
 					"default" : 15
-				},
-				"enableDiscordRichPresence" : {
-					"type" : "boolean",
-					"default" : true
 				}
 			}
 		},

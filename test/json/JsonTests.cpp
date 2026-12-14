@@ -432,6 +432,28 @@ TEST(JsonTest, floatsWithMoreDigitsThanADoubleHoldsDoNotOverflow)
 	EXPECT_NEAR(json["b"].Float() / 9007199254740993.5, 1.0, 1e-15);
 }
 
+TEST(SettingsNormalizationTest, RetiredPresenceKeyIsDiscardedBeforeProfileValidation)
+{
+	const std::string schema = "vcmi:settings";
+	for(const bool enabled : {false, true})
+	{
+		SCOPED_TRACE(enabled);
+		JsonNode profile;
+		profile["general"]["enableDiscordRichPresence"].Bool() = enabled;
+		profile["general"]["updateChecks"].Bool() = false;
+		const auto text = profile.toCompactString();
+		JsonNode config(text.data(), text.size(), "Legacy settings");
+		JsonUtils::maximize(config, schema);
+		ASSERT_TRUE(JsonUtils::validate(config, schema, "settings"));
+		const JsonNode & loaded = config;
+		EXPECT_FALSE(loaded["general"].Struct().contains("enableDiscordRichPresence"));
+		EXPECT_FALSE(loaded["general"]["updateChecks"].Bool());
+		JsonUtils::minimize(config, schema);
+		EXPECT_FALSE(loaded["general"].Struct().contains("enableDiscordRichPresence"));
+		EXPECT_FALSE(loaded["general"]["updateChecks"].Bool());
+	}
+}
+
 TEST(SettingsNormalizationTest, MaximizePreservesExplicitUpdaterOptOut)
 {
 	JsonNode config;

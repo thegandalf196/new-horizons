@@ -24,7 +24,6 @@
 | [Google Apps (G Suite)](https://admin.google.com/) | Email for vcmi.eu domain | - | Tow, SXX | Limited to 5 users; 500 emails/day limit per account. Includes: admin email (service registration), "noreply" (Wiki/Bug Tracker), "forum" (Forums authentication). **Likely dead. Verify with Tow** |
 | [Launchpad PPA](https://launchpad.net/~vcmi) | Ubuntu package repository | Mantas Kriaučiūnas | Ivan, SXX, AVS | Contains daily builds and latest releases PPA's for Ubuntu |
 | [Sonar Cloud](https://sonarcloud.io/project/overview?id=vcmi_vcmi) | Code analysis | - | Shares credentials with Github | Integrated into Github pull requests |
-| [Discord Team](https://discord.com/developers/teams/1467529815450976543/information/) | Discord app holder | Ivan | Laserlicht, dydzio, Warmonger | Holds ownership of [Discord VCMI app](https://discord.com/developers/applications/1416538363254669455/information) that is used to display rich presence when people are playing VCMI |
 | [DigitalOcean](https://cloud.digitalocean.com/) | Former hosting sponsor for all our self-hosted services | - | SXX, Warmonger, Ivan, AVS, Tow | - |
 | [Snapcraft Dashboard](https://dashboard.snapcraft.io/) | Snap package distribution | - | SXX | Abandoned in favor of Flatpaks and PPA |
 | [Coverity Scan](https://scan.coverity.com/projects/vcmi) | Code analysis | - | SXX, Warmonger, AVS | Abandoned in favor of Sonar Cloud |

@@ -60,21 +60,21 @@
     },
     ".github/workflows/new-horizons-windows-tests.yml": {
       "functions": [],
-      "previous_review": "CLAUDE-UNITY-NAME-SCAN-STEP-20261209",
+      "previous_review": "IR-OFFLOAD2-20261214",
       "rationale": "Conan option removal only. The workflow and its embedded commands define no named or anonymous functions.",
       "review": "IR-OFFLOAD2-20261214",
       "review_scope": "Exact source only. The first Windows test run provides build and runtime evidence.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "3419a70a3fe090704f6ad65e5ca645e68a344f0a58852501a679a2abfc240c0a"
+      "sha256": "9ddfd982256c776be2bee5caa50191bd8f049c84fcf33d3a63a9ff1e12814ba8"
     },
     ".github/workflows/new-horizons-windows.yml": {
       "functions": [],
-      "previous_review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
+      "previous_review": "IR-OFFLOAD2-20261214",
       "rationale": "Conan option removal only. The workflow and its embedded commands define no named or anonymous functions.",
       "review": "IR-OFFLOAD2-20261214",
       "review_scope": "Exact source organization of the package release track (BUILD-IDENTITY release_channel), track-aware launcher selection on Windows and Linux, and the first-start beta save copy; offline PowerShell 7.5 and Python fixtures only, no Windows PowerShell 5.1, WinForms or Windows release build execution.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "514defb5239c19bcf99917276da2c08e1c87a95735e38ad0a534dfbc39601cef"
+      "sha256": "e8e3864dec0eed51d9218920065b7ccde295d226b675bfb6fdc94aace962368c"
     },
     ".github/workflows/qt_translation_update.yml": {
       "functions": [],
@@ -11845,19 +11845,19 @@
     },
     "packaging/ubuntu-22.04/rules": {
       "functions": [],
-      "previous_review": "independent-source-manual-review-2026-10-15",
+      "previous_review": "IR-OFFLOAD2-20261214",
       "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
       "review": "IR-OFFLOAD2-20261214",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "00152f4ce2fc51a1cfe32b627e92d66069c08fc2e7c1d7eb9f767fc784c8a2d0"
+      "sha256": "0ce88f0a6b1954efe511656773e183a57d71765d7ccc908b45ac5690bb800f4d"
     },
     "packaging/ubuntu-24.04/rules": {
       "functions": [],
-      "previous_review": "independent-source-manual-review-2026-10-15",
+      "previous_review": "IR-OFFLOAD2-20261214",
       "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
       "review": "IR-OFFLOAD2-20261214",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "a60f0abad511e56aa3505f28922f4c8ffd6415f0ad21db90f434db76ebbb4cce"
+      "sha256": "d02d788e545bab8f9522ed2cbf7a72af25b7431f56120992a9ff4c1dc69c1726"
     },
     "packaging/ubuntu-lobby/rules": {
       "functions": [],
@@ -11869,11 +11869,11 @@
     },
     "packaging/ubuntu/rules": {
       "functions": [],
-      "previous_review": "independent-source-manual-review-2026-10-15",
+      "previous_review": "IR-OFFLOAD2-20261214",
       "rationale": "The packaging rules remove an obsolete CMake switch. Make targets and shell invocations contain no function bodies.",
       "review": "IR-OFFLOAD2-20261214",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "a60f0abad511e56aa3505f28922f4c8ffd6415f0ad21db90f434db76ebbb4cce"
+      "sha256": "d02d788e545bab8f9522ed2cbf7a72af25b7431f56120992a9ff4c1dc69c1726"
     },
     "rpm/vcmi.spec": {
       "functions": [],
@@ -18694,15 +18694,15 @@
       "deferral": "Before further workflow expansion, move the next cohesive inline validation or package-check body into a focused tested CI helper while preserving exact inputs, compile-step timing boundaries, failures and artifacts. No generic workflow growth allowance.",
       "inherited_deferral_step2": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count.",
       "kind": "exception",
-      "lines": 588,
+      "lines": 587,
       "owner": "engine_engineer",
       "previous_review": "CLAUDE-BETA-BRANCH-CHECKS-20261123",
       "prior_deferral": "Existing engine engineer ownership remains. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral. This exception covers only the exact542-line official source URL/comment correction with all transport, size, digest and cache admission controls unchanged. No future growth, numerical ceiling change or coverage exclusion is authorized. This separate review permits only the exact547-line explicit-interpreter successor. Before further expansion, engine_engineer must extract the affected dependency/preflight/package stage into a focused script or shared action, preserving source/cache, CRT/notices, dispatch and artifact contract checks and lowering the orchestration baseline. No future growth, default ceiling increase or exclusion is granted. This separate urgent-correctness review covers only the exact556-line early-bootstrap-smoke ordering successor. Existing extraction obligations and all ceilings remain unchanged; no future growth is authorized.",
-      "rationale": "588 to 588 physical lines. Removed the MMAI registrations, options and packaging arguments with the AI/MMAI directory; no logic added to this unit.",
+      "rationale": "588 to 587 physical lines. Removed the Discord rich presence option, sources and build wiring; no logic added to this unit.",
       "review": "IR-OFFLOAD2-20261214",
       "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "514defb5239c19bcf99917276da2c08e1c87a95735e38ad0a534dfbc39601cef"
+      "sha256": "e8e3864dec0eed51d9218920065b7ccde295d226b675bfb6fdc94aace962368c"
     },
     "AI/BattleAI/AttackDamageValue.cpp::float AttackPossibility::calculateDamageReduce( const battle::Unit * attacker, const battle::Unit * defender, uint64_t damageDealt, DamageCache & damageCache, std::shared_ptr<CBattleInfoCallback> state, DamageCacheProbeTiming * timing, OrdinaryDamageObservation * observation)#1": {
       "deferral": "Owner ai_engineer: retain inherited bound and extract the next affected scoring/preparation responsibility before further substantive estimator growth. Characterize ordinary/Phantom/capacity health, callback identity, canonical provider admission and exception fallback; no future growth allowance.\nExtract the capacity-health valuation branch into a typed detached-state scoring helper before extending this estimator. Characterize Phantom threshold, survivor cohorts, capped damage, fallback reference attacker and original-damage cache observations.",
@@ -21370,13 +21370,13 @@
       "deferral": "Exact committed hash and size only, not future growth or native/build/performance approval. Owner engine_engineer must keep future conditional compile policy in focused target helpers and extract the next cohesive stage before further orchestration expansion. Preserve all stricter inherited source/link/guard/ordering obligations below.\nOnly this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Engine owner must extract cohesive component-selection/assembly before further routing growth, preserving explicit full/minimal-library, servercommon, facade, client, test and tool dependencies and ordering. Compare ordinary toolOFF and toolON/full-library graphs and reject toolON+minimal. No cosmetic forwarding include, install expansion or future growth credit; exact1126-line endpoint only.",
       "inherited_deferral_step2": "Only this exact native migration content/hash/size is proposed; no future growth allowance. Owner: engine_engineer. Next substantive edit must extract the affected calculation/query/forecast routing into the existing dedicated component with exact state, packet/RNG, action-choice and lifecycle regressions; preserve any narrower inherited deferral below. Engine owner must extract cohesive component-selection/assembly before further routing growth, preserving explicit full/minimal-library, servercommon, facade, client, test and tool dependencies and ordering. Compare ordinary toolOFF and toolON/full-library graphs and reject toolON+minimal. No cosmetic forwarding include, install expansion or future growth credit; exact1126-line endpoint only.",
       "kind": "exception",
-      "lines": 1111,
+      "lines": 1072,
       "previous_review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
-      "rationale": "1116 to 1111 physical lines. Removed the MMAI registrations, options and packaging arguments with the AI/MMAI directory; no logic added to this unit.",
+      "rationale": "1111 to 1072 physical lines. Removed the Discord rich presence option, sources and build wiring; no logic added to this unit.",
       "review": "IR-OFFLOAD2-20261214",
       "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
       "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "797ee71fde46d4406988afa9f496e0d4dbab8d03b2f85e5573594c33bbb0b3e3"
+      "sha256": "e9954b50cdcd6349487ed528e532adadb4b4420339c29f81908415277d02e99b"
     },
     "Global.h": {
       "kind": "legacy",
@@ -21432,7 +21432,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "5afa28ae60cdce8e4966361a1f64c5369ede7df3a5d7c591461b2b232b4c1615"
       },
-      "lines": 894,
+      "lines": 879,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 865,
@@ -21440,19 +21440,19 @@
         "sha256": "e16de37242f7890a65ee0f7a3fd12c4f02304e399261421e01ef56ec2f094bee"
       },
       "owner": "gameplay_engineer",
-      "previous_review": "IR-TIDE-ORB-MOTION-20261213",
+      "previous_review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 842,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "4f7c985dfc710353652723fc5557ab2c1e4eb3811e0b129732032a125314d43c"
       },
-      "rationale": "Two registration lines for the new files CPlayerInterfaceDialogGate.cpp and DialogGateWait.h. No build logic.",
+      "rationale": "894 to 879 physical lines. Removed the Discord rich presence option, sources and build wiring; no logic added to this unit.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "bded8bb388016ee09f0b5d695189cc2b0a5e6dd9e11649770a967791467e8811"
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "cdcd627c7831e90a999d9385029a4664a3eca78665171cd59b639b17dd145e98"
     },
     "client/CPlayerInterface.cpp": {
       "completed_p_predecessor": {
@@ -21532,14 +21532,14 @@
         "review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
         "sha256": "6c0b4427dae1c5f52c90fca226a87fd5cc3101f190cda1cccaf23fe81cd07ede"
       },
-      "lines": 1270,
+      "lines": 1266,
       "owner": "ui_developer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "1267 to 1270 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "61137c6b70b04b04e01538c5dee0561225c8fe2669c75db60e8f85c4d78236dc"
+      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "rationale": "1270 to 1266 physical lines. Removed the Discord rich presence option, sources and build wiring; no logic added to this unit.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "407f0878c0ea53a5e597893d464a5f29d5e50fb3bf33ceee9725147b2b11cc02"
     },
     "client/Client.cpp": {
       "completed_p_predecessor": {
@@ -24794,7 +24794,7 @@
     "launcher/settingsView/csettingsview_moc.cpp": {
       "deferral": "UI developer extracts AI settings choice population before further substantive growth; preserve compile-time availability and stored controller identity. Inherited bounded extraction obligations also remain. Next bounded extraction (ui_developer with engine_engineer reviewing SDL platform integration, spans [[339, 419], [446, 552]]): Before display/renderer logic growth, extract narrow platform discovery and resolution/scaling value planning; retain Qt slot names and widget binding in CSettingsView. Interface: Explicit selected screen index, Qt screen geometry/device ratio, fullscreen mode and stored dimensions produce available driver/mode values and an explicit fallback decision. SDL discovery owns only its existing bounded platform resources. Invariants: QSignalBlocker prevents list rebuild from masquerading as user input; SDL2 and SDL3 mobile/desktop initialization boundaries remain distinct; SDL display IDs are not confused with stored indices; allocated display/mode arrays freed; Borderless desktop dimensions are display-only; selectable-mode fallback persistence remains explicit; AI choices stay factory names and translation/mod callbacks remain Qt-owned. Acceptance: Characterize no/invalid screen, DPI, windowed/exclusive/borderless modes, stale resolution, driver filtering and programmatic versus user updates; compare persisted keys and platform branches, then later launcher/rendered evidence. No generated-code exemption or new framework.",
       "kind": "exception",
-      "lines": 955,
+      "lines": 941,
       "next_bounded_extraction": {
         "acceptance": "Characterize no/invalid screen, DPI, windowed/exclusive/borderless modes, stale resolution, driver filtering and programmatic versus user updates; compare persisted keys and platform branches, then later launcher/rendered evidence. No generated-code exemption or new framework.",
         "interface": "Explicit selected screen index, Qt screen geometry/device ratio, fullscreen mode and stored dimensions produce available driver/mode values and an explicit fallback decision. SDL discovery owns only its existing bounded platform resources.",
@@ -24819,9 +24819,9 @@
         ]
       },
       "owner": "ui_developer",
-      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "rationale": "1062 to 955 physical lines. Reduction: the launcher AI selection controls and their handlers are removed; the file is now below the ceiling.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "955 to 941 physical lines. Removed the Discord rich presence option, sources and build wiring; no logic added to this unit.",
+      "review": "IR-OFFLOAD2-20261214",
       "review_history": [
         {
           "kind": "legacy",
@@ -24831,20 +24831,20 @@
           "sha256": "edadd64cbb5bce5052b36d3a2f535f74a45b977b42e9bf9a669a6acd3367794e"
         }
       ],
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "00aa1de79d87c2804fbc0256acf7d47cc63dca06df36a348fa5b212b7349cbc6"
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "95265390f86b6a36d4b63804c50ffc09b04d645053e75c248148331a4e00821f"
     },
     "launcher/settingsView/csettingsview_moc.cpp::void CSettingsView::loadSettings()#1": {
       "kind": "legacy",
-      "lines": 104,
+      "lines": 99,
       "owner": "ui_developer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "105 to 104 physical lines. Reduction: the AI selection controls are no longer loaded.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "a028e7c4559aedd83af878c5065bf7685dc6d3e29d7b3e8797c3c9e79f865f41"
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "104 to 99 physical lines. Removed the Discord rich presence option, sources and build wiring; no logic added to this unit.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "9ac3733cf0bfcd80b16c9eaa93389e4d962e891bc11f22c48bb2a62102dd566d"
     },
     "launcher/startGame/StartGameTab.cpp": {
       "kind": "legacy",
@@ -29806,6 +29806,17 @@
       "review": "source-size-legacy-freeze-cf2e62f9-v1",
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "0ee1bbcc5c7371169ed32fdb0cbaf015dfd8af5ff9dad580bd29803a24965261"
+    },
+    "nix/package.nix::<lambda>({pkgs,src,libsquish,minizip,generator,docs,launcher,client,video,scripting})#1": {
+      "kind": "review",
+      "lines": 144,
+      "owner": "engine_engineer: build and packaging",
+      "previous_review": "IR-NUMERIC-DEBT-BATCH5-ad16ea9b-20261015",
+      "rationale": "145 to 144 physical lines. Removed the model runtime dependency with the MMAI battle AI; the package expression is otherwise unchanged.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "978cbbef12700213002ae24ced0df84ef27a3d45e49701e193fd33c418182ec5"
     },
     "server/CGameHandler.cpp": {
       "assert_sweep_note": "One line: a Quick Study copy has no own source to charge, so the charge lookup returns before its canCastThisSpell assert. Same line count; release behaviour unchanged.",

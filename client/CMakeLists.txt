@@ -422,7 +422,6 @@ set(vcmiclientcommon_SRCS
 	ServerRunner.cpp
 	UIHelper.cpp
 	NewHorizonsNecromancyText.cpp
-	Discord.cpp
 )
 
 set(vcmiclientcommon_HEADERS
@@ -801,7 +800,6 @@ set(vcmiclientcommon_HEADERS
 	resource.h
 	UIHelper.h
 	NewHorizonsNecromancyText.h
-	Discord.h
 )
 
 if(IOS)
@@ -860,19 +858,6 @@ target_include_directories(vcmiclientcommon PUBLIC
 
 if(VCMI_PORTMASTER)
 	target_compile_definitions(vcmiclientcommon PRIVATE VCMI_PORTMASTER)
-endif()
-
-if (ENABLE_DISCORD)
-	if(USING_CONAN)
-		# don't search for libs in system locations
-		set(findOptions NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH)
-	endif()
-	find_package(fmt ${findOptions})
-	find_package(glaze ${findOptions})
-
-	add_subdirectory(lib/discord-presence)
-	target_link_libraries(vcmiclientcommon PRIVATE discord-rpc)
-	target_compile_definitions(vcmiclientcommon PRIVATE ENABLE_DISCORD)
 endif()
 
 vcmi_set_output_dir(vcmiclientcommon "")
