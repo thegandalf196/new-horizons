@@ -50,7 +50,7 @@ engine="$tmp/engine with spaces"
 assets="$tmp/purchaser's installation"
 profile="$tmp/NH writable profile"
 mkdir -p -- "$engine/config" "$engine/scripts/damage" "$engine/Mods/vcmi" \
-	"$engine/Mods/unwanted" "$assets/dAtA" "$assets/MAPS" "$assets/mp3" \
+	"$engine/Mods/unwanted" "$engine/Mods/noncurated-fixture" "$assets/dAtA" "$assets/MAPS" "$assets/mp3" \
 	"$assets/Mods/unwanted" "$tmp/inherited/vcmi/Mods/unwanted"
 touch -- "$engine/config/filesystem.json" "$engine/scripts/damage/damageCalculator.lua" \
 	"$engine/Mods/vcmi/mod.json" "$engine/libvcmi.so" \
@@ -104,7 +104,7 @@ if [[ ${EXPECTED_SCRIPTS:-1} == 1 ]]; then
 else
 	[[ ! -e scripts && ! -L scripts ]]
 fi
-[[ -e Mods/vcmi/mod.json && ! -e Mods/unwanted && ! -e Mods/roe-demo ]]
+[[ -e Mods/vcmi/mod.json && ! -e Mods/unwanted && ! -e Mods/noncurated-fixture ]]
 if [[ ${EXPECTED_COMMANDS:-0} == 1 ]]; then
 	[[ -e Mods/new-horizons/mod.json && -d Mods/new-horizons/Images ]]
 	[[ $(readlink -- Mods/new-horizons) == "$EXPECTED_ENGINE/Mods/new-horizons" ]]

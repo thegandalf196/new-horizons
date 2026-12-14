@@ -28838,12 +28838,14 @@
     },
     "lib/modding/ModManager.cpp": {
       "kind": "legacy",
-      "lines": 961,
+      "lines": 937,
       "owner": "engine_engineer",
-      "rationale": "Existing file owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 961 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "36454243eefa18abfa93dda36bed2a800c64daf76c75132e4620b38f0917db5a"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "961 to 937 physical lines. Removed the demo-only synchronization method and its call with the roe-demo mod; discovery, selection and activation of the remaining mods keep their order.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "b646854da94374a4a67c944bb440bd886299542b268479237c8c0da9aea9d02f"
     },
     "lib/modding/ModManager.cpp::void ModDependenciesResolver::tryAddMods(TModList modsToResolve, const ModsStorage & storage)#1": {
       "kind": "legacy",

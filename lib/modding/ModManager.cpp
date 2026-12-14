@@ -518,9 +518,6 @@ ModManager::ModManager(const JsonNode & repositoryList, bool useTestPreset)
 	eraseMissingModsFromPreset();
 	addNewModsToPreset();
 
-	// Sync roe-demo enabled state with demo data presence
-	syncDemoModState();
-
 	std::vector<TModID> desiredModList = modsPreset->getActiveMods();
 	// Force-activate the test fixtures mod regardless of any persisted preset or its
 	// keepDisabled flag; the preset file lives in the user config dir and survives runs.
@@ -630,27 +627,6 @@ void ModManager::addNewModsToPreset()
 		if (!modSettings.count(settingID))
 			modsPreset->setSettingActive(rootMod, settingID, !modsStorage->getMod(modID).keepDisabled());
 	}
-}
-
-void ModManager::syncDemoModState()
-{
-	static const TModID demoModID = "roe-demo";
-
-	if (!vstd::contains(modsStorage->getAllMods(), demoModID))
-		return;
-
-	if (!modsStorage->getMod(demoModID).isInstalled())
-		return;
-
-	bool hasFullData = CResourceHandler::get()->existsResource(ResourcePath("DATA/TENTCOLR.TXT"));
-	bool hasDemoData = !hasFullData && CResourceHandler::get()->existsResource(ResourcePath("MAPS/H3DEMO.H3M"));
-
-	bool isActive = vstd::contains(modsPreset->getActiveRootMods(), demoModID);
-
-	if (hasDemoData && !isActive)
-		modsPreset->setModActive(demoModID, true);
-	else if (!hasDemoData && isActive)
-		modsPreset->setModActive(demoModID, false);
 }
 
 TModList ModManager::getInstalledValidMods() const

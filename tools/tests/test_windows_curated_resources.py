@@ -39,7 +39,7 @@ class CuratedResourceTest(unittest.TestCase):
         nhart.pack(self.manifest, self.install, self.install / RUNTIME_ART_PACK)
 
     def test_includes_managed_module_excludes_optional_and_user_data(self):
-        for name in ('Mods/roe-demo', 'Mods/optional', 'Data', 'Maps', 'Saves'):
+        for name in ('Mods/noncurated-fixture', 'Mods/optional', 'Data', 'Maps', 'Saves'):
             directory = self.install / name
             directory.mkdir(parents=True)
             (directory / 'must-not-ship').write_text('synthetic exclusion control')
