@@ -10,7 +10,7 @@
 #pragma once
 #include "../network/InitializationProfile.h"
 
-#include "StartInfo.h"
+#include "LobbyStartOptions.h"
 #include "../bonuses/BonusSerializationContext.h"
 #include "../entities/hero/NewHorizonsSpecialtySerialization.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
@@ -381,8 +381,7 @@ struct DLL_LINKAGE LobbyUpdateState : public CLobbyPackToPropagate
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		h & state;
-		h & refreshList;
+		lobbyStartOptions::serializeUpdate(h, state, refreshList);
 	}
 };
 
@@ -539,7 +538,7 @@ struct DLL_LINKAGE LobbySetExtraOptions : public CLobbyPackToServer
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		h & extraOptionsInfo;
+		lobbyStartOptions::serializeRequest(h, extraOptionsInfo);
 	}
 };
 

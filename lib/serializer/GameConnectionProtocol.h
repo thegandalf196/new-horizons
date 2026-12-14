@@ -9,7 +9,9 @@
 
 namespace gameConnectionProtocol
 {
-inline constexpr std::byte MAGIC[]{std::byte{'N'}, std::byte{'H'}, std::byte{'P'}, std::byte{1}};
+/// Revision 2 carries the recruitment choice in live lobby requests and updates.
+/// Saves and replay packets use their own unchanged serialization version.
+inline constexpr std::byte MAGIC[]{std::byte{'N'}, std::byte{'H'}, std::byte{'P'}, std::byte{2}};
 inline constexpr size_t HEADER_SIZE = sizeof(MAGIC) + sizeof(uint32_t);
 
 /// The framing boundary is checked before polymorphic packet interpretation,

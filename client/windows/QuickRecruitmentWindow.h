@@ -16,6 +16,7 @@
 
 #include <array>
 #include <optional>
+#include <string>
 
 class CGTownInstance;
 class IGameInfoCallback;
@@ -31,6 +32,7 @@ class QuickRecruitmentWindow : public CWindowObject
 public:
 	int getAvailableCreatures();
 	int getWeeklyGrowth(int recruitmentLevel) const;
+	std::string weeklyGrowthHelp(int recruitmentLevel, CreatureID creature) const;
 	void updateAllSliders();
 	TResources recruitmentCost(CreatureID creature, int amount, const CreaturePurchaseCard * card = nullptr) const;
 	int recruitmentAmount(CreatureID creature, const TResources & resources, int available,

@@ -27398,10 +27398,10 @@
       "legacy_freeze_predecessor_review_scope": "Only exact current source organization, measured span/hash and stated responsibility. Excludes the two identified structural blockers, behavior/save/AI/rendered/platform acceptance and publication authorization.",
       "legacy_freeze_predecessor_review_status": "INDEPENDENT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
       "legacy_freeze_predecessor_sha256": "2ff6b1ae390ad5938f81791f770839e87bc16585786ceafbca16a75e5a9bf905",
-      "lines": 2166,
+      "lines": 2162,
       "next_bounded_extraction": "Engine: extract one touched nonwriting captured-policy admission family from1905-2173 into the existing serialization/domain owner using explicit world/map/start inputs. Preserve prefixes and traversal order. Separately, when Guild initialization is next touched, extract the1015-1160 generation phase with explicit town, captured magic rules and RNG, retaining every draw/order. Require world/map/lobby/replay refusal and absence controls, fixed-seed complete initialization and retirement/restore characterization; no broad world-context object.",
       "owner": "Engine engineer",
-      "previous_review": "IR-GOVERNORS-OPTION-20261206",
+      "previous_review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
       "prior_a1_health_scope": {
         "kind": "exception",
         "lines": 2201,
@@ -27417,7 +27417,7 @@
         "Fixed-school matching/mandatory priority, school draw and shuffle order, legacy weighted spell generation",
         "Map/pooled/campaign compatibility traversal, null-map handling and no load-time army rescaling"
       ],
-      "rationale": "2203 to 2204 physical lines. One captureDaysMarch() call after captureLeadershipMode().",
+      "rationale": "2166 to 2162 physical lines. Recruitment growth New Game option: fresh-world start options are applied through StartInfo::applyMapStartOptions and the two live lobby codecs moved to LobbyStartOptions.h; no logic added to this unit.",
       "responsibility_spans": [
         "85-122 school-slot matching",
         "124-325 environment, hero allocation, destruction and world init",
@@ -27429,10 +27429,10 @@
         "1905-2173 nonwriting compatibility forwarding",
         "2175-2197 save/load and script context"
       ],
-      "review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "2d3ca8f360d32f03b9aece299f5fc9540025dab8241bf73828977de6a46c7d59"
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "2bf5e3987ac72de83992ddefa112a0d83001d6ea674d9bfcf20b9ab4fb9cd3a0"
     },
     "lib/gameState/CGameState.cpp::bool CGameState::checkForVictory(const PlayerColor & player, const EventCondition & condition) const#1": {
       "kind": "legacy",
@@ -29043,10 +29043,10 @@
         "review": "IR-DAYS-MARCH-OPTION-20261206",
         "sha256": "7b024ad1771f6ad9da8af7f229e972f6e7d3c276b0c5bba94db4ec65ef08041d"
       },
-      "lines": 619,
+      "lines": 618,
       "neutral_predecessor_review": "IR-NEUTRAL-START-OPTION-1147-20261030",
       "owner": "engine_engineer",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
+      "previous_review": "IR-CARAVANS-OPTION-20261207",
       "prior_deferral": "Engine engineer: extract the next touched coherent captured-policy preflight family before substantive growth; preserve null-map handling, historical absence, before-prefix rejection and exact field order with direct and enclosing serialization regressions. This exact-source review grants no future growth or runtime acceptance. Neutral start-option follow-up: retain host/NEW_GAME scope, absent map/default preservation, historical reused-read clearing, direct/enclosing zero-prefix admission, and no rescaling on load. Require native and rendered acceptance before delivery; preserve every inherited extraction and historical-policy obligation. Engine: before further substantive affected growth extract cohesive named nonwriting captured-policy preflight groups; preserve exact direct/enclosing refusal order, null-map handling, published1151 absence/resave behavior and supported1152 world/lobby/replay controls. Retain every inherited exception/extraction obligation; no future growth credit or template/context split. Engine: before further substantive affected growth, extract named nonwriting optional-policy prefix checks from the existing serializer owner while preserving field order, historical absence, reused-read clearing, direct and enclosing zero-prefix refusal, real1153 roundtrip,1151/1152 refusal and all saved-world/replay controls. No broad template/context split or future size credit. Engine engineer: before further non-mechanical codec/preflight growth in this exact owner, extract the next touched non-writing capability/shape family into a typed domain validator. Keep Handler I/O contiguous, unchanged prefix position, field order and current1156 roundtrip/malformed-input rejection; no new generic context or include fragment.",
       "publication_predecessor": {
         "kind": "exception",
@@ -29054,11 +29054,11 @@
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "02d8cf333b0e51486ef324f33c38c19b4b4bb4c0ef075fc88bf876ce9559b011"
       },
-      "rationale": "616 to 619 physical lines. One validator declaration and one before-prefix older-writer check for a Caravans-off request.",
-      "review": "IR-CARAVANS-OPTION-20261207",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "b820f58695a2600c615d8c63dd423d4b639ae548b62ba677a3dfd8db76ec2eeb"
+      "rationale": "619 to 618 physical lines. Recruitment growth New Game option: fresh-world start options are applied through StartInfo::applyMapStartOptions and the two live lobby codecs moved to LobbyStartOptions.h; no logic added to this unit.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "8b8371129cd61ff710d1528e14bf2492d77c1fa67df8c1939538fd6eab4fab61"
     },
     "lib/networkPacks/PacksForLobby.h::LobbyStartGame::void serialize(Handler &h)#1": {
       "deferral": "Preserve the current state/packet/render pipeline during measurement. Before adding substantive behavior or expanding observer sites, extract its specific initialization/serialization/render-probe responsibility behind an explicit interface and verify ordering, OFF-path, state/RNG/roundtrip and rendered equivalence. This allowance is capped to the exact source hash and line count. Before further substantive growth, the owning specialist must extract the next cohesive touched responsibility. Preserve authoritative validation, exact field/packet order, historical defaults and focused behavior tests; no future growth allowance.",

@@ -891,7 +891,7 @@
 					"type" : "object",
 					"additionalProperties" : false,
 					"default" : {},
-					"required" : [ "enabled", "leadershipMode", "neutralArmySizePercent", "governors", "daysMarch", "caravans" ],
+					"required" : [ "enabled", "leadershipMode", "neutralArmySizePercent", "recruitmentGrowthPercent", "governors", "daysMarch", "caravans" ],
 					"properties" : {
 						"enabled" : {
 							"type" : "boolean",
@@ -905,6 +905,12 @@
 						"neutralArmySizePercent" : {
 							"description" : "1-100, or 0 to keep the map/installed percentage.",
 							"type" : "number",
+							"default" : 0
+						},
+						"recruitmentGrowthPercent" : {
+							"description" : "50, 75 or 100, or 0 to keep the map or installed growth.",
+							"type" : "number",
+							"enum" : [ 0, 50, 75, 100 ],
 							"default" : 0
 						},
 						"governors" : {

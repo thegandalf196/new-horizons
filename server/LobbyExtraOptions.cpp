@@ -18,6 +18,7 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 	try
 	{
 		pack.extraOptionsInfo.validateNeutralArmySize();
+		pack.extraOptionsInfo.validateRecruitmentGrowth();
 		pack.extraOptionsInfo.validateLeadershipModeSerialization(true);
 		pack.extraOptionsInfo.validateGovernorsSerialization(true);
 	}
@@ -28,6 +29,7 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 	}
 	const auto & current = srv.si->extraOptionsInfo;
 	const bool changed = pack.extraOptionsInfo.neutralArmySizePercent != current.neutralArmySizePercent
+		|| pack.extraOptionsInfo.recruitmentGrowthPercent != current.recruitmentGrowthPercent
 		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode()
 		|| pack.extraOptionsInfo.governors.value_or(true) != current.governors.value_or(true)
 		|| pack.extraOptionsInfo.requestedDaysMarch() != current.requestedDaysMarch()

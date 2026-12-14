@@ -22,6 +22,7 @@
 #include "mapObjects/army/CStackBasicDescriptor.h"
 #include "ResourceSet.h"
 
+class CMap;
 class CMapGenOptions;
 class ITranslator;
 class CampaignState;
@@ -150,6 +151,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	std::shared_ptr<CMapGenOptions> mapGenOptions;
 
 	std::shared_ptr<CampaignState> campState;
+
+	/// Keep lobby-only options in both fresh-world copies, including the one used for Restart.
+	std::unique_ptr<StartInfo> copyForInitialization() const;
+	/// Apply admitted map settings before any creature stocks are generated.
+	void applyMapStartOptions(CMap & map) const;
 
 	PlayerSettings & getIthPlayersSettings(const PlayerColor & no);
 	const PlayerSettings & getIthPlayersSettings(const PlayerColor & no) const;

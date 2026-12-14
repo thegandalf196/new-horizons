@@ -16,12 +16,37 @@
 #include "entities/faction/CTownHandler.h"
 #include "entities/hero/CHeroHandler.h"
 #include "rmg/CMapGenOptions.h"
+#include "mapObjects/GovernorsMatchOption.h"
+#include "mapObjects/NewHorizonsNeutralArmies.h"
+#include "mapping/CMap.h"
 #include "mapping/CMapInfo.h"
 #include "campaign/CampaignState.h"
 #include "mapping/CMapHeader.h"
 #include "mapping/CMapService.h"
 #include "modding/ModIncompatibility.h"
+#include "serializer/CMemorySerializer.h"
 #include "serializer/JsonSerializeFormat.h"
+#include "IGameSettings.h"
+#include "json/JsonNode.h"
+
+std::unique_ptr<StartInfo> StartInfo::copyForInitialization() const
+{
+	auto copy = CMemorySerializer::deepCopy(*this);
+	// The save codec omits this transient request. Preserve it only for a fresh scenario.
+	if(mode == EStartMode::NEW_GAME)
+		copy->extraOptionsInfo.recruitmentGrowthPercent = extraOptionsInfo.recruitmentGrowthPercent;
+	return copy;
+}
+
+void StartInfo::applyMapStartOptions(CMap & map) const
+{
+	extraOptionsInfo.validateRecruitmentGrowth();
+	newHorizonsNeutralArmies::applyStartOption(map, *this);
+	newHorizonsGovernors::applyGovernorsStartOption(map, *this);
+	if(mode == EStartMode::NEW_GAME && !map.battleOnly && extraOptionsInfo.recruitmentGrowthPercent)
+		map.overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT,
+			JsonNode(*extraOptionsInfo.recruitmentGrowthPercent));
+}
 
 void StartInfo::validateNecromancyPolicySerialization(bool supportsV1, bool supportsV2) const
 {

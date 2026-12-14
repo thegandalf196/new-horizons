@@ -35,6 +35,7 @@
 #include "../../lib/mapObjects/GovernorResearch.h"
 #include "../../lib/mapObjects/GovernorTerrainEconomy.h"
 #include "../../lib/mapObjects/MiscObjects.h"
+#include "../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
 #include "../../lib/networkPacks/GovernorProjectPacks.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/spells/CSpell.h"
@@ -94,7 +95,15 @@ std::string holdingDetails(const CGObjectInstance & object)
 		if(mine && !owned && object.getOwner().isValidPlayer())
 			text += "\nDaily production: " + mineIncomeText(*mine, mine->getProducedQuantity());
 		else if(dwelling && dwelling->creatures.size() == 1)
+		{
 			text += "\nWeekly growth: " + std::to_string(dwelling->normalWeeklyGrowth(0));
+			const int percent = newHorizonsRecruitmentGrowth::percentage(callback.getSettings());
+			if(percent < 100)
+			{
+				const auto label = MetaString::createFromTextID("vcmi.optionsTab.recruitmentGrowth.title");
+				text += "\n" + label.toString(&GAME->translator()) + ": " + std::to_string(percent) + "%";
+			}
+		}
 	}
 	if(mine && owned)
 	{

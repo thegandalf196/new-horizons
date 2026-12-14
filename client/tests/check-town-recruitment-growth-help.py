@@ -12,6 +12,7 @@ class RecruitmentGrowthHelpContract(unittest.TestCase):
     def setUpClass(cls):
         cls.help = (ROOT / 'client/windows/TownGrowthPresentation.cpp').read_text()
         cls.town = (ROOT / 'client/windows/CCastleInterface.cpp').read_text()
+        cls.fort = (ROOT / 'client/windows/FortRecruitArea.cpp').read_text()
 
     def test_consumes_final_total_unscaled_subtotal_and_actual_percentage(self):
         for field in ('growth.totalGrowth()', 'growth.unscaledGrowth()', 'growth.recruitmentGrowthPercentage'):
@@ -35,10 +36,34 @@ class RecruitmentGrowthHelpContract(unittest.TestCase):
         self.assertIn('return text.toString(translator)', self.help)
 
     def test_town_and_both_fort_layouts_share_breakdown_owner(self):
-        self.assertEqual(self.town.count('townGrowthPresentation::description('), 3)
+        self.assertEqual(self.town.count('townGrowthPresentation::description('), 1)
+        self.assertEqual(self.fort.count('townGrowthPresentation::description('), 2)
         self.assertIn('return townGrowthPresentation::description(town->getGrowthInfo(level), creature', self.town)
-        self.assertIn('town->creatureGrowth(level), true)', self.town)
+        self.assertIn('town->creatureGrowth(level), true)', self.fort)
         self.assertIn('town->creatures[level].first', self.town)
+
+    def test_compact_quick_recruitment_reuses_the_breakdown_after_switching(self):
+        quick = (ROOT / 'client/windows/QuickRecruitmentWindow.cpp').read_text()
+        card = (ROOT / 'client/windows/CreaturePurchaseCard.cpp').read_text()
+        self.assertIn('townGrowthPresentation::description(town->getGrowthInfo(recruitmentLevel), creature', quick)
+        self.assertIn('compactStatHelp.back()->text = parent->weeklyGrowthHelp(recruitmentLevel, creatureOnTheCard->getId())', card)
+        self.assertIn('if(builtDwelling && !compactStatHelp.empty())', card)
+        self.assertIn('updateCompactStats();', card.split('void CreaturePurchaseCard::switchCreatureLevel()', 1)[1]
+                      .split('void CreaturePurchaseCard::initAmountInfo()', 1)[0])
+
+    def test_governor_dwelling_popup_labels_only_reduced_weekly_growth(self):
+        ui = (ROOT / 'client/windows/GovernorProjectUI.cpp').read_text()
+        popup = (ROOT / 'client/windows/GovernorDwellingRecruitmentUI.cpp').read_text()
+        self.assertIn('CRClickPopup::createAndPush(holdingDetails(*source)', popup)
+        branch = ui.split('else if(dwelling && dwelling->creatures.size() == 1)', 1)[1].split('\n\t\t}', 1)[0]
+        self.assertEqual(branch.count('dwelling->normalWeeklyGrowth(0)'), 1)
+        self.assertIn('newHorizonsRecruitmentGrowth::percentage(callback.getSettings())', branch)
+        self.assertIn('if(percent < 100)', branch)
+        reduced = branch.split('if(percent < 100)', 1)[1]
+        self.assertIn('MetaString::createFromTextID("vcmi.optionsTab.recruitmentGrowth.title")', reduced)
+        self.assertIn('label.toString(&GAME->translator()) + ": " + std::to_string(percent) + "%"', reduced)
+        self.assertNotIn('newHorizonsRecruitmentGrowth::scale', branch)
+        self.assertNotIn('50%', branch)
 
     def test_english_canonical_and_shipped_mirror_agree(self):
         canonical = json.loads((ROOT / 'config/newHorizonsEconomyTexts.json').read_text())
@@ -57,7 +82,7 @@ class RecruitmentGrowthHelpContract(unittest.TestCase):
         self.assertIn('boost::replace_first(dst, "%d", std::to_string(numbers.at(nums++)))', source)
         template = json.loads((ROOT / 'config/newHorizonsEconomyTexts.json').read_text())[
             'new-horizons.growth.recruitmentModifier']
-        for percentage, total in ((0, 0), (50, 2), (100, 3), (150, 5)):
+        for percentage, total in ((0, 0), (50, 2), (75, 3), (100, 3), (150, 5)):
             rendered = template
             for value in (3, percentage, total):
                 rendered = rendered.replace('%d', str(value), 1)

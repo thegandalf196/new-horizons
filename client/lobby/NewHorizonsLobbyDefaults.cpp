@@ -39,6 +39,15 @@ int readNeutralArmySize(const JsonNode & node)
 	return static_cast<int>(value);
 }
 
+std::optional<int32_t> readRecruitmentGrowth(const JsonNode & node)
+{
+	if(node.isNumber())
+		for(const auto percent : ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES)
+			if(node.Float() == percent)
+				return percent;
+	return std::nullopt;
+}
+
 bool readSwitch(const JsonNode & node, bool builtIn)
 {
 	return node.isBool() ? node.Bool() : builtIn;
@@ -52,6 +61,7 @@ Values capture(const ExtraOptionsInfo & info)
 	const int percent = info.neutralArmySizePercent.value_or(NEUTRAL_ARMY_MAP_DEFAULT);
 	if(percent >= NEUTRAL_ARMY_MIN && percent <= NEUTRAL_ARMY_MAX)
 		values.neutralArmySizePercent = percent;
+	values.recruitmentGrowthPercent = info.recruitmentGrowthPercent;
 	values.governors = info.governors.value_or(true);
 	values.daysMarch = info.requestedDaysMarch();
 	values.caravans = info.requestedCaravans();
@@ -70,6 +80,8 @@ void apply(const Values & values, ExtraOptionsInfo & info)
 		else
 			info.neutralArmySizePercent.reset();
 	}
+	if(values.recruitmentGrowthPercent != current.recruitmentGrowthPercent)
+		info.recruitmentGrowthPercent = values.recruitmentGrowthPercent;
 	if(values.governors != current.governors)
 		info.governors = values.governors;
 	if(values.daysMarch != current.daysMarch)
@@ -86,6 +98,7 @@ std::optional<Values> read(const JsonNode & stored)
 	Values values;
 	values.leadershipMode = readLeadershipMode(stored["leadershipMode"]);
 	values.neutralArmySizePercent = readNeutralArmySize(stored["neutralArmySizePercent"]);
+	values.recruitmentGrowthPercent = readRecruitmentGrowth(stored["recruitmentGrowthPercent"]);
 	values.governors = readSwitch(stored["governors"], builtIn.governors);
 	values.daysMarch = readSwitch(stored["daysMarch"], builtIn.daysMarch);
 	values.caravans = readSwitch(stored["caravans"], builtIn.caravans);
@@ -98,6 +111,7 @@ JsonNode write(const Values & values)
 	node["enabled"].Bool() = true;
 	node["leadershipMode"].String() = leadershipModes::key(values.leadershipMode);
 	node["neutralArmySizePercent"].Integer() = values.neutralArmySizePercent;
+	node["recruitmentGrowthPercent"].Integer() = values.recruitmentGrowthPercent.value_or(0);
 	node["governors"].Bool() = values.governors;
 	node["daysMarch"].Bool() = values.daysMarch;
 	node["caravans"].Bool() = values.caravans;

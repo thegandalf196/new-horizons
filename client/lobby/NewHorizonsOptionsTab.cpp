@@ -19,9 +19,14 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/NewHorizonsNeutralArmies.h"
+#include "../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
+#include "../../lib/mapping/CMapHeader.h"
+#include "../../lib/mapping/CMapInfo.h"
+#include "../../lib/mapping/MapFormatSettings.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"
 
+#include <algorithm>
 #include <chrono>
 #include <thread>
 
@@ -126,6 +131,7 @@ void NewHorizonsOptionsTab::buildRows()
 	// One line per match rule, top to bottom. Add new rows at the end.
 	addLeadershipRow();
 	addNeutralArmyRow();
+	addRecruitmentGrowthRow();
 	addGovernorsRow();
 	addMarchRow();
 	addCaravansRow();
@@ -211,6 +217,69 @@ void NewHorizonsOptionsTab::addNeutralArmyRow()
 		help.appendTextID("vcmi.optionsTab.neutralArmySize.help");
 		help.replaceNumber(installedPercent());
 		return help.toString(&GAME->translator());
+	};
+	addRow<NewHorizonsSliderRow>(std::move(row));
+}
+
+void NewHorizonsOptionsTab::addRecruitmentGrowthRow()
+{
+	// A map format can author its own growth rule. An untouched control follows
+	// it and says so; without one, the shown default is the rule that applies.
+	const auto mapRule = []() -> std::optional<int>
+	{
+		const auto * selected = SEL ? SEL->getMapInfo() : nullptr;
+		if(!selected || !selected->mapHeader || !LIBRARY->mapFormat->isSupported(selected->mapHeader->version))
+			return std::nullopt;
+		const auto & authored = LIBRARY->mapFormat->getMapping(selected->mapHeader->version)
+			.getFormatSettings()["creatures"][newHorizonsRecruitmentGrowth::SETTING_KEY];
+		if(authored.getType() != JsonNode::JsonType::DATA_INTEGER)
+			return std::nullopt;
+		return static_cast<int>(authored.Integer());
+	};
+	const auto percent = [mapRule](const StartInfo & start)
+	{
+		// A running game can have any captured map value, including one from an older save.
+		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
+			return newHorizonsRecruitmentGrowth::percentage(GAME->interface()->cb->getSettings());
+		if(start.extraOptionsInfo.recruitmentGrowthPercent)
+			return static_cast<int>(*start.extraOptionsInfo.recruitmentGrowthPercent);
+		return mapRule().value_or(newHorizonsRecruitmentGrowth::percentage(*LIBRARY->engineSettings()));
+	};
+	NewHorizonsSliderRow::Definition row;
+	row.titleTextId = "vcmi.optionsTab.recruitmentGrowth.title";
+	row.positions = static_cast<int>(ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES.size());
+	row.helpHeight = 28;
+	row.position = [percent](const StartInfo & start)
+	{
+		const auto & choices = ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES;
+		const auto selected = percent(start);
+		const auto found = std::find(choices.begin(), choices.end(), selected);
+		return found == choices.end() ? 0 : static_cast<int>(found - choices.begin());
+	};
+	row.apply = [](ExtraOptionsInfo & info, int position)
+	{
+		const auto & choices = ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES;
+		if(position < 0 || position >= static_cast<int>(choices.size()))
+			return;
+		info.recruitmentGrowthPercent = choices.at(position);
+		info.validateRecruitmentGrowth();
+	};
+	row.valueText = [percent, mapRule](const StartInfo & start, int)
+	{
+		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo)
+			return std::to_string(percent(start)) + "%";
+		if(start.mode == EStartMode::LOAD_GAME)
+			return nhOptionsText("vcmi.optionsTab.recruitmentGrowth.saved");
+		if(start.extraOptionsInfo.recruitmentGrowthPercent)
+			return std::to_string(percent(start)) + "%";
+		auto label = MetaString::createFromTextID(mapRule()
+			? "vcmi.optionsTab.recruitmentGrowth.map" : "vcmi.optionsTab.recruitmentGrowth.default");
+		label.replaceNumber(percent(start));
+		return label.toString(&GAME->translator());
+	};
+	row.helpText = [](const StartInfo &, int, bool)
+	{
+		return nhOptionsText("vcmi.optionsTab.recruitmentGrowth.help");
 	};
 	addRow<NewHorizonsSliderRow>(std::move(row));
 }

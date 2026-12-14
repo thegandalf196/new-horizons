@@ -18,6 +18,7 @@
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../server/CGameHandler.h"
+#include <optional>
 
 namespace
 {
@@ -27,6 +28,12 @@ class NewHorizonsRecruitmentGrowthWorldTest : public TinyMapGameTest
 protected:
 	int percent = 50;
 	bool useShippedDefaults = false;
+	std::optional<int32_t> requestedGrowth;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer & rng) const override
+	{
+		TinyMapGameTest::configureWorldInitialization(info, rng);
+		info.extraOptionsInfo.recruitmentGrowthPercent = requestedGrowth;
+	}
 	void SetUp() override
 	{
 		TinyMapGameTest::SetUp();
@@ -61,6 +68,26 @@ protected:
 	}
 	CGTownInstance * town() { return findFirst<CGTownInstance>(); }
 };
+}
+
+TEST_F(NewHorizonsRecruitmentGrowthWorldTest, NewGameOverridesTheMapAndLoadIgnoresNewLobbyDefaults)
+{
+	percent = 37;
+	requestedGrowth = 75;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(newHorizonsRecruitmentGrowth::percentage(gameState()->getSettings()), 75);
+	EXPECT_EQ(gameState()->getInitialStartInfo()->extraOptionsInfo.recruitmentGrowthPercent, 75);
+
+	CGameState loaded;
+	loaded.preInit(LIBRARY);
+	ASSERT_NO_THROW(loaded.loadFromMemory(gameState()->saveToMemory()));
+	StartInfo incoming = *loaded.getStartInfo();
+	incoming.mode = EStartMode::LOAD_GAME;
+	incoming.extraOptionsInfo.recruitmentGrowthPercent = 100;
+	loaded.updateOnLoad(incoming);
+	EXPECT_EQ(newHorizonsRecruitmentGrowth::percentage(loaded.getSettings()), 75);
+	EXPECT_FALSE(loaded.getStartInfo()->extraOptionsInfo.recruitmentGrowthPercent);
+	EXPECT_EQ(loaded.getInitialStartInfo()->extraOptionsInfo.recruitmentGrowthPercent, 75);
 }
 
 TEST_F(NewHorizonsRecruitmentGrowthWorldTest, GeneratedFirstDayAndNextWeekAddHalfWithoutScalingStoredStock)

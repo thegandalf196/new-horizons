@@ -14,8 +14,6 @@
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "../battle/NewHorizonsPlague.h"
 #include "CGameState.h"
-#include "../mapObjects/NewHorizonsNeutralArmies.h"
-#include "../mapObjects/GovernorsMatchOption.h"
 #include "../mapObjects/TownSpecialization.h"
 #include "../bonuses/NativeBonusGraphAdmission.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
@@ -74,7 +72,6 @@
 #include "../pathfinder/CPathfinder.h"
 #include "../pathfinder/PathfinderOptions.h"
 #include "../rmg/CMapGenerator.h"
-#include "../serializer/CMemorySerializer.h"
 #include "../serializer/CLoadFile.h"
 #include "../serializer/GameSaveReader.h"
 #include "../serializer/CSaveFile.h"
@@ -246,8 +243,8 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	nhLoadProfile::Phase phase("authority-world-init");
 	nhLoadProfile::Scope measured(nhLoadProfile::Metric::WorldInit);
 	assert(services);
-	scenarioOps = CMemorySerializer::deepCopy(*si);
-	initialOpts = CMemorySerializer::deepCopy(*si);
+	scenarioOps = si->copyForInitialization();
+	initialOpts = si->copyForInitialization();
 	si = nullptr;
 	auto & randomGenerator = gameRandomizer.getDefault();
 
@@ -267,8 +264,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 		getSettings().getValue(EGameSettings::ARTIFACTS_RANDOM_POOL_EXCLUSIONS));
 	initCaravans();
 	logGlobal->info("Map loaded!");
-	newHorizonsNeutralArmies::applyStartOption(*map, *scenarioOps);
-	newHorizonsGovernors::applyGovernorsStartOption(*map, *scenarioOps);
+	scenarioOps->applyMapStartOptions(*map);
 	captureLeadershipMode();
 	captureDaysMarch();
 

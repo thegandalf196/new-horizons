@@ -12,6 +12,7 @@
 
 #include "LeadershipMode.h"
 
+#include <array>
 #include <cstdint>
 #include <optional>
 
@@ -23,6 +24,10 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	bool recordGame = false;
 	/// Fresh-world request only; absence retains the authored map/default rule.
 	std::optional<int32_t> neutralArmySizePercent;
+	/// Only live lobby packets carry this request. Saved games already store
+	/// the effective recruitment percentage in the map's game settings.
+	static constexpr std::array<int32_t, 3> RECRUITMENT_GROWTH_CHOICES{50, 75, 100};
+	std::optional<int32_t> recruitmentGrowthPercent;
 	/// Fresh-world Leadership mode request; absence means the default (Soft).
 	/// The host captures the admitted mode into the world before initialization.
 	std::optional<LeadershipMode> leadershipMode;
@@ -37,6 +42,7 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	std::optional<bool> caravans;
 
 	void validateNeutralArmySize() const;
+	void validateRecruitmentGrowth() const;
 	void validateNeutralArmySizeSerialization(bool supported) const;
 	/// An older format cannot carry a non-default request; refuse before any prefix.
 	void validateLeadershipModeSerialization(bool supported) const;
@@ -66,6 +72,8 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
 		if(h.saving)
 			validateCaravansSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION));
+		if(!h.saving)
+			recruitmentGrowthPercent.reset();
 		h & cheatsAllowed;
 		h & unlimitedReplay;
 		if(h.hasFeature(Handler::Version::GAME_REPLAY_RECORDING))

@@ -284,6 +284,11 @@ void CreaturePurchaseCard::updateCompactStats()
 	for(size_t index = 0; index < compactStatValues.size(); ++index)
 		if(compactStatValues[index])
 			compactStatValues[index]->setText(values[index]);
+
+	// The last statistic is growth. Keep the one-line hover, but show the
+	// town breakdown on click and refresh its creature name after switching.
+	if(builtDwelling && !compactStatHelp.empty())
+		compactStatHelp.back()->text = parent->weeklyGrowthHelp(recruitmentLevel, creatureOnTheCard->getId());
 }
 
 void CreaturePurchaseCard::initCompactCostInfo()

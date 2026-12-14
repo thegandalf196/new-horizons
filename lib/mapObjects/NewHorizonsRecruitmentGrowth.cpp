@@ -4,13 +4,22 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsRecruitmentGrowth.h"
+#include "../ExtraOptionsInfo.h"
 #include "../IGameSettings.h"
 #include "../json/JsonNode.h"
 #include "../mapping/CMap.h"
 #include "../gameState/CGameState.h"
 #include "../networkPacks/PacksForLobby.h"
+#include <algorithm>
 #include <stdexcept>
 #include <limits>
+
+void ExtraOptionsInfo::validateRecruitmentGrowth() const
+{
+	const auto & choices = RECRUITMENT_GROWTH_CHOICES;
+	if(recruitmentGrowthPercent && std::ranges::find(choices, *recruitmentGrowthPercent) == choices.end())
+		throw std::runtime_error("Recruitment growth must be 50, 75 or 100 percent");
+}
 
 namespace newHorizonsRecruitmentGrowth
 {

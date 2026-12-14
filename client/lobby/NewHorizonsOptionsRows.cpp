@@ -20,11 +20,11 @@
 
 namespace
 {
-constexpr int NH_ROW_SLIDER_Y = 24;
-constexpr int NH_ROW_SLIDER_HELP_Y = 56;
+constexpr int NH_ROW_SLIDER_Y = 19;
+constexpr int NH_ROW_SLIDER_HELP_Y = 47;
 constexpr int NH_ROW_TOGGLE_TEXT_X = 40;
-constexpr int NH_ROW_TOGGLE_HELP_Y = 24;
-constexpr int NH_ROW_SPACING = 12;
+constexpr int NH_ROW_TOGGLE_HELP_Y = 22;
+constexpr int NH_ROW_SPACING = 5;
 }
 
 NewHorizonsOptionsRow::NewHorizonsOptionsRow(Point origin)

@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "QuickRecruitmentWindow.h"
+#include "TownGrowthPresentation.h"
 #include "CCastleInterface.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -360,6 +361,11 @@ int QuickRecruitmentWindow::getWeeklyGrowth(int recruitmentLevel) const
 		|| town->creatures[recruitmentLevel].second.empty())
 		return 0;
 	return town->getGrowthInfo(recruitmentLevel).totalGrowth();
+}
+
+std::string QuickRecruitmentWindow::weeklyGrowthHelp(int recruitmentLevel, CreatureID creature) const
+{
+	return townGrowthPresentation::description(town->getGrowthInfo(recruitmentLevel), creature, &GAME->translator());
 }
 
 void QuickRecruitmentWindow::updateCompactTotalCost(const TResources & resources)

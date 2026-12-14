@@ -11,6 +11,7 @@ newHorizonsLobbyDefaults::Values lobbyDefaultsTestValues()
 	newHorizonsLobbyDefaults::Values values;
 	values.leadershipMode = LeadershipMode::HARD;
 	values.neutralArmySizePercent = 60;
+	values.recruitmentGrowthPercent = 75;
 	values.governors = false;
 	values.daysMarch = false;
 	values.caravans = false;
@@ -33,6 +34,7 @@ TEST(NewHorizonsLobbyDefaults, StoredDefaultsAreRequestedOnceWhenTheLobbyOpens)
 	EXPECT_FALSE(opened.store);
 	EXPECT_EQ(opened.request->leadershipMode, LeadershipMode::HARD);
 	EXPECT_EQ(opened.request->neutralArmySizePercent, 60);
+	EXPECT_EQ(opened.request->recruitmentGrowthPercent, 75);
 	EXPECT_EQ(opened.request->governors, false);
 	EXPECT_EQ(opened.request->daysMarch, false);
 	EXPECT_EQ(opened.request->caravans, false);
@@ -68,12 +70,14 @@ TEST(NewHorizonsLobbyDefaults, LaterChangesBecomeTheStoredDefault)
 
 	lobby.leadershipMode = LeadershipMode::NO;
 	lobby.neutralArmySizePercent = 35;
+	lobby.recruitmentGrowthPercent = 100;
 	const auto changed = session.update(lobby, stored);
 	EXPECT_FALSE(changed.request);
 	ASSERT_TRUE(changed.store);
 	auto expected = lobbyDefaultsTestValues();
 	expected.leadershipMode = LeadershipMode::NO;
 	expected.neutralArmySizePercent = 35;
+	expected.recruitmentGrowthPercent = 100;
 	EXPECT_EQ(*changed.store, expected);
 
 	// What is stored reads back as the same options, so the next update is quiet.
@@ -124,6 +128,7 @@ TEST(NewHorizonsLobbyDefaults, InvalidStoredValuesFallBackPerOption)
 	JsonNode mistyped = newHorizonsLobbyDefaults::write(lobbyDefaultsTestValues());
 	mistyped["leadershipMode"].Integer() = 2;
 	mistyped["neutralArmySizePercent"].String() = "60";
+	mistyped["recruitmentGrowthPercent"].String() = "75";
 	mistyped["governors"].String() = "off";
 	mistyped["daysMarch"].Integer() = 0;
 	mistyped["caravans"].Struct();
@@ -141,12 +146,40 @@ TEST(NewHorizonsLobbyDefaults, InvalidStoredValuesFallBackPerOption)
 	EXPECT_EQ(*values, expected);
 }
 
+TEST(NewHorizonsLobbyDefaults, RecruitmentGrowthRemembersAnExplicitHalfAndKeepsOlderDefaultsImplicit)
+{
+	for(const int percent : {50, 75, 100})
+	{
+		auto desired = lobbyDefaultsTestValues();
+		desired.recruitmentGrowthPercent = percent;
+		const auto stored = newHorizonsLobbyDefaults::read(newHorizonsLobbyDefaults::write(desired));
+		ASSERT_EQ(stored, desired);
+		newHorizonsLobbyDefaults::LobbySession session;
+		const auto first = session.update(ExtraOptionsInfo{}, stored);
+		ASSERT_TRUE(first.request);
+		EXPECT_EQ(first.request->recruitmentGrowthPercent, percent);
+		EXPECT_FALSE(session.update(*first.request, stored).request);
+	}
+
+	auto expected = lobbyDefaultsTestValues();
+	expected.recruitmentGrowthPercent.reset();
+	JsonNode node = newHorizonsLobbyDefaults::write(expected);
+	node.Struct().erase("recruitmentGrowthPercent");
+	EXPECT_EQ(newHorizonsLobbyDefaults::read(node), expected);
+	for(double invalid : {-1.0, 0.0, 49.0, 50.1, 74.5, 99.0, 101.0, 1e100})
+	{
+		node["recruitmentGrowthPercent"].Float() = invalid;
+		EXPECT_EQ(newHorizonsLobbyDefaults::read(node), expected) << invalid;
+	}
+}
+
 TEST(NewHorizonsLobbyDefaults, UncheckingClearsTheStoredDefault)
 {
 	const JsonNode cleared = newHorizonsLobbyDefaults::cleared();
 	EXPECT_FALSE(newHorizonsLobbyDefaults::read(cleared));
 	EXPECT_EQ(cleared["leadershipMode"].String(), "soft");
 	EXPECT_EQ(cleared["neutralArmySizePercent"].Integer(), 0);
+	EXPECT_EQ(cleared["recruitmentGrowthPercent"].Integer(), 0);
 	EXPECT_TRUE(cleared["governors"].Bool());
 	EXPECT_TRUE(cleared["daysMarch"].Bool());
 	EXPECT_TRUE(cleared["caravans"].Bool());

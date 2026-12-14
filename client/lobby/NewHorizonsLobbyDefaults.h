@@ -33,6 +33,8 @@ struct Values
 	LeadershipMode leadershipMode = leadershipModes::DEFAULT;
 	/// 1-100, or NEUTRAL_ARMY_MAP_DEFAULT.
 	int neutralArmySizePercent = NEUTRAL_ARMY_MAP_DEFAULT;
+	/// An explicit 50 is distinct from keeping a map's own growth rule.
+	std::optional<int32_t> recruitmentGrowthPercent;
 	bool governors = true;
 	bool daysMarch = true;
 	bool caravans = true;

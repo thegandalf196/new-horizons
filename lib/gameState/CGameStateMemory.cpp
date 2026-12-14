@@ -23,9 +23,11 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapObjects/MiscObjects.h"
+#include "../mapObjects/NewHorizonsRecruitmentGrowth.h"
 #include "../mapping/CMap.h"
 #include "../rmg/CMapGenOptions.h"
 #include "../serializer/CMemorySerializer.h"
+#include <algorithm>
 
 std::vector<std::byte> CGameState::saveToMemory()
 {
@@ -102,6 +104,16 @@ void CGameState::updateOnLoad(const StartInfo & si)
 	const auto capturedCaravansRequest = scenarioOps->extraOptionsInfo.caravans;
 	scenarioOps->extraOptionsInfo = si.extraOptionsInfo;
 	scenarioOps->extraOptionsInfo.neutralArmySizePercent = capturedNeutralRequest;
+	// A load never applies lobby growth. Restart uses the original start
+	// options, so recover an admitted choice from the saved map only.
+	scenarioOps->extraOptionsInfo.recruitmentGrowthPercent.reset();
+	if(initialOpts && initialOpts->mode == EStartMode::NEW_GAME && !map->battleOnly)
+	{
+		const auto percent = newHorizonsRecruitmentGrowth::percentage(getSettings());
+		const auto & choices = ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES;
+		if(std::ranges::find(choices, percent) != choices.end())
+			initialOpts->extraOptionsInfo.recruitmentGrowthPercent = percent;
+	}
 	scenarioOps->extraOptionsInfo.leadershipMode = capturedLeadershipRequest;
 	scenarioOps->extraOptionsInfo.governors = capturedGovernorsRequest;
 	scenarioOps->extraOptionsInfo.daysMarch = capturedDaysMarchRequest;

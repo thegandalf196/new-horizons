@@ -28,6 +28,21 @@ TEST(NewHorizonsSorceryRetirementBoundary, RejectsMissingOldAndFutureProtocolBef
 	EXPECT_THROW(gameConnectionProtocol::validateHeader(bytes, ESerializationVersion::CURRENT), std::runtime_error);
 }
 
+TEST(NewHorizonsSorceryRetirementBoundary, RejectsPriorLobbyFramingWithTheSameSaveVersion)
+{
+	std::vector<std::byte> packet;
+	gameConnectionProtocol::appendHeader(packet, ESerializationVersion::CURRENT);
+	ASSERT_EQ(packet.size(), gameConnectionProtocol::HEADER_SIZE);
+	constexpr size_t revision = sizeof(gameConnectionProtocol::MAGIC) - 1;
+	ASSERT_EQ(packet[revision], std::byte{2});
+	packet.push_back(std::byte{0xff}); // The payload is irrelevant to both checks.
+	ASSERT_NO_THROW(gameConnectionProtocol::validateHeader(packet, ESerializationVersion::CURRENT));
+
+	// Change only the live framing byte. The four-byte save version stays current.
+	packet[revision] = std::byte{1};
+	EXPECT_THROW(gameConnectionProtocol::validateHeader(packet, ESerializationVersion::CURRENT), std::runtime_error);
+}
+
 TEST(NewHorizonsSorceryRetirementBoundary, UnsupportedProtocolCannotAppendEvenAPrefix)
 {
 	std::vector<std::byte> bytes{std::byte{0x5a}};

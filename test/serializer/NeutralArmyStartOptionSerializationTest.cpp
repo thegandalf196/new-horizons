@@ -169,3 +169,64 @@ TEST(NeutralArmyStartOptionSerialization, InvalidEncodeRejectsBeforeFlagsAndInva
 		EXPECT_THROW(discarded.serialize(malformed.iser), std::runtime_error);
 	}
 }
+
+TEST(RecruitmentGrowthStartOption, LiveLobbyCarriesTheRequestWithoutAddingSavedFields)
+{
+	LobbyState lobby;
+	lobby.si->mode = EStartMode::NEW_GAME;
+	lobby.si->extraOptionsInfo.neutralArmySizePercent = 37;
+	const auto savedFlags = encode(lobby.si->extraOptionsInfo);
+	const auto savedStart = encode(*lobby.si);
+	const auto savedLobby = encode(lobby);
+	LobbyStartGame begin;
+	begin.initializedStartInfo = lobby.si;
+	const auto savedBegin = encode(begin);
+
+	for(const int percent : {50, 75, 100})
+	{
+		LobbySetExtraOptions request;
+		request.extraOptionsInfo = lobby.si->extraOptionsInfo;
+		request.extraOptionsInfo.recruitmentGrowthPercent = percent;
+		LobbySetExtraOptions received;
+		ASSERT_NO_FATAL_FAILURE(currentRoundtrip(request, received));
+		ASSERT_EQ(received.extraOptionsInfo, request.extraOptionsInfo);
+		lobby.si->extraOptionsInfo = received.extraOptionsInfo;
+
+		LobbyUpdateState update;
+		update.state = lobby;
+		update.refreshList = true;
+		LobbyUpdateState reply;
+		ASSERT_NO_FATAL_FAILURE(currentRoundtrip(update, reply));
+		ASSERT_TRUE(reply.state.si);
+		EXPECT_TRUE(reply.refreshList);
+		EXPECT_EQ(reply.state.si->extraOptionsInfo, request.extraOptionsInfo);
+		const auto fresh = reply.state.si->copyForInitialization();
+		ASSERT_TRUE(fresh);
+		EXPECT_EQ(fresh->extraOptionsInfo, request.extraOptionsInfo);
+
+		EXPECT_EQ(encode(lobby.si->extraOptionsInfo), savedFlags);
+		EXPECT_EQ(encode(*lobby.si), savedStart);
+		EXPECT_EQ(encode(lobby), savedLobby);
+		EXPECT_EQ(encode(begin), savedBegin);
+		StartInfo reused;
+		reused.extraOptionsInfo = request.extraOptionsInfo;
+		ASSERT_NO_FATAL_FAILURE(currentRoundtrip(*lobby.si, reused));
+		EXPECT_FALSE(reused.extraOptionsInfo.recruitmentGrowthPercent);
+		EXPECT_EQ(reused.extraOptionsInfo.neutralArmySizePercent, 37);
+	}
+}
+
+TEST(RecruitmentGrowthStartOption, InvalidLobbyChoicesFailBeforeWriteAndOnRead)
+{
+	LobbySetExtraOptions request;
+	request.extraOptionsInfo.recruitmentGrowthPercent = 74;
+	CMemorySerializer outgoing;
+	EXPECT_THROW(request.serialize(outgoing.oser), std::runtime_error);
+	EXPECT_TRUE(outgoing.extractBuffer().empty());
+
+	CMemorySerializer incoming;
+	incoming.oser & request.extraOptionsInfo;
+	incoming.oser & request.extraOptionsInfo.recruitmentGrowthPercent;
+	LobbySetExtraOptions target;
+	EXPECT_THROW(target.serialize(incoming.iser), std::runtime_error);
+}

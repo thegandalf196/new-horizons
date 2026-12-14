@@ -59,6 +59,38 @@ TEST_F(NeutralArmyLobbyOptionsTest, HostSetsAndClearsValidRequestWithoutChanging
 	ASSERT_TRUE(submit(absent));
 	EXPECT_EQ(server.si->extraOptionsInfo, absent);
 }
+TEST_F(NeutralArmyLobbyOptionsTest, RecruitmentGrowthAcceptsOnlyHostChoicesInFreshScenarios)
+{
+	for(const int percent : {50, 75, 100})
+	{
+		auto requested = server.si->extraOptionsInfo;
+		requested.neutralArmySizePercent = 37;
+		requested.recruitmentGrowthPercent = percent;
+		ASSERT_TRUE(submit(requested));
+		EXPECT_EQ(server.si->extraOptionsInfo, requested);
+	}
+	const auto before = server.si->extraOptionsInfo;
+	auto changed = before;
+	changed.cheatsAllowed = !before.cheatsAllowed;
+	for(const int invalid : {-1, 0, 1, 49, 51, 74, 76, 99, 101, 1000})
+	{
+		changed.recruitmentGrowthPercent = invalid;
+		EXPECT_FALSE(submit(changed));
+		EXPECT_EQ(server.si->extraOptionsInfo, before);
+	}
+	changed.recruitmentGrowthPercent = 50;
+	for(const auto mode : {EStartMode::LOAD_GAME, EStartMode::CAMPAIGN})
+	{
+		server.si->mode = mode;
+		EXPECT_FALSE(submit(changed));
+		EXPECT_EQ(server.si->extraOptionsInfo, before);
+	}
+	server.si->mode = EStartMode::NEW_GAME;
+	server.hostClientId = GameConnectionID(123);
+	EXPECT_FALSE(submit(changed));
+	EXPECT_EQ(server.si->extraOptionsInfo, before);
+}
+
 TEST_F(NeutralArmyLobbyOptionsTest, NonHostCannotApplyAnOtherwiseValidRequest)
 {
 	server.hostClientId = GameConnectionID(123);
