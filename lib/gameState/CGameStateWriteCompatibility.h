@@ -1,8 +1,41 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 
+#include "CGameState.h"
+
 template <typename Handler>
 void CGameState::validateWorldWriteCompatibility(Handler & h) const
+{
+	validateMatchOptionsWriteCompatibility(h);
+	validateWorldRulesWriteCompatibility(h);
+	validateWorldSpecialtiesWriteCompatibility(h);
+	validateWorldHeroProgressionWriteCompatibility(h);
+	if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN)
+		&& magicRules.isStruct() && magicRules.Struct().count("creatureAbilities") != 0)
+		throw std::runtime_error("Cannot discard captured creature ability rules in an older world format");
+	if(h.saving)
+	{
+		validateNativePilotSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+		validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
+			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
+		newHorizonsCommand::validateRulesSerialization(heroCommandRules,
+			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
+			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+		newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
+			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
+		heroCommands::validateRules(heroCommandRules);
+		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
+			&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
+			throw std::runtime_error("Cannot discard New Horizons targeted world rules");
+	}
+	if(h.saving)
+		validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
+}
+
+template <typename Handler>
+void CGameState::validateMatchOptionsWriteCompatibility(Handler & h) const
 {
 	if(h.saving && leadershipBypass && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
 		throw std::runtime_error("Cannot write Leadership bypass to an older save format");
@@ -28,6 +61,11 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 	if(h.saving)
 		replayLog.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES));
+}
+
+template <typename Handler>
+void CGameState::validateWorldRulesWriteCompatibility(Handler & h) const
+{
 	if(h.saving)
 		validateCombatScalarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));
@@ -41,6 +79,11 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 		validateProtectedAdventureMobilitySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS));
 	if(h.saving)
 		validateRecruitmentTrainingSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_TRAINING), h.hasFeature(Handler::Version::NEW_HORIZONS_DIPLOMACY_COHORTS));
+}
+
+template <typename Handler>
+void CGameState::validateWorldSpecialtiesWriteCompatibility(Handler & h) const
+{
 	if(h.saving)
 		validateNewHorizonsFrailtySpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FRAILTY_SPECIALTIES));
 	if(h.saving)
@@ -81,6 +124,11 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 		validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 	if(h.saving)
 		validateNewHorizonsGlyphsOfFearSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
+}
+
+template <typename Handler>
+void CGameState::validateWorldHeroProgressionWriteCompatibility(Handler & h) const
+{
 	if(h.saving)
 		validateNewHorizonsStartingDevelopmentSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_STARTING_DEVELOPMENT_PROFILES));
 	if(h.saving)
@@ -112,26 +160,4 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 		validateExtendSpellSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SPELLCRAFT_TARGET_DURATION));
 	if(h.saving)
 		validateNewHorizonsSageSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_SAGE_GUILD_VISITS));
-	if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_FROZEN)
-		&& magicRules.isStruct() && magicRules.Struct().count("creatureAbilities") != 0)
-		throw std::runtime_error("Cannot discard captured creature ability rules in an older world format");
-	if(h.saving)
-	{
-		validateNativePilotSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		validateCommandSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_COMMAND_AUTHORITY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
-			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
-		newHorizonsCommand::validateRulesSerialization(heroCommandRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		heroCommands::validateRules(heroCommandRules);
-		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
-			&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
-			throw std::runtime_error("Cannot discard New Horizons targeted world rules");
-	}
-	if(h.saving)
-		validateOwnedBonusSerialization(BonusSerializationContext::fromHandler(h));
 }
