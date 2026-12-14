@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from .nhart_reported_presentation import validate_reported_presentation
-from .nhart_test_resources import MANIFEST, entries_before_wave, later_art_waves, read_resource
+from tools.tests.nhart_reported_presentation import validate_reported_presentation
+from tools.tests.nhart_test_resources import MANIFEST, entries_before_wave, later_art_waves, read_resource
 
 
 class ReportedPresentationTest(unittest.TestCase):

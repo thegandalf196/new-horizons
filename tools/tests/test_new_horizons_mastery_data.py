@@ -43,6 +43,7 @@ class MasteryDataTest(unittest.TestCase):
         live = ROOT / 'Mods/new-horizons/mod.json'
         before = live.read_bytes()
         script = ROOT / 'tools/update-new-horizons-module.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             command = [sys.executable, str(script), '--mastery-preview-output', str(output)]

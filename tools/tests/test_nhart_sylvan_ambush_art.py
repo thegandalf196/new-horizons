@@ -2,9 +2,9 @@
 import copy
 import json
 import unittest
-from .nhart_sylvan_ambush_art import (EXPECTED, PERKS, ROOT, SELECTION, sylvan_ambush_wave,
+from tools.tests.nhart_sylvan_ambush_art import (EXPECTED, PERKS, ROOT, SELECTION, sylvan_ambush_wave,
                                       validate_bindings, validate_sylvan_ambush_art)
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 HEADER = 'client/windows/NewHorizonsPerkIcons.h'
 HYBRID = 'client/windows/NewHorizonsSylvanHybridPerkIcons.h'

@@ -2,9 +2,9 @@
 import copy
 import json
 import unittest
-from .nhart_quartermaster_art import (EXPECTED, PERKS, RANK_IMAGES, ROOT, SUPPLY, bindings_present, quartermaster_wave,
+from tools.tests.nhart_quartermaster_art import (EXPECTED, PERKS, RANK_IMAGES, ROOT, SUPPLY, bindings_present, quartermaster_wave,
                                       selection_record, validate_bindings, validate_quartermaster_art)
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 
 def load_consumers():

@@ -4,7 +4,10 @@
 import copy
 import unittest
 
-from test_new_horizons_content import legacy_rules, load
+if __package__:
+    from .test_new_horizons_content import legacy_rules, load
+else:
+    from test_new_horizons_content import legacy_rules, load
 
 
 HERO_INACCESSIBLE_NONCANONICAL_CORE_SPELLS = frozenset({
@@ -33,6 +36,36 @@ except ImportError as error:
     raise unittest.SkipTest('Optional offline jsonschema dependencies unavailable; native schema gates remain required') from error
 
 
+def magic_v2_rules(current):
+    """Reconstruct the closed v2 profile without changing the current rules."""
+    rules = copy.deepcopy(current)
+    rules['rulesetVersion'] = 2
+    rules.pop('pointBlankPreservesAdjacentExemption')
+    rules.pop('schoolRankPowerCoefficientPercent')
+    rules.pop('spellcraftEfficiencyPercent')
+    # v2 is an earlier captured profile, not current v3 with a new version.
+    for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
+        rules.pop(key, None)
+    rules['adventureSpells']['core:waterWalk'].pop('requireLegalDayEnd', None)
+    rules['adventureSpells']['core:fly'].pop('requireLegalDayEnd', None)
+    rules['spells']['core:quicksand'].pop('selectedPlacement')
+    rules['spells']['core:quicksand'].pop('rawSpellPowerPerPatch')
+    rules['spells']['core:earthquake'].pop('earthquake')
+    for row in rules['spells'].values():
+        row.pop('structures', None)
+        row.pop('selectedPlacement', None)
+        row.pop('heroAccess', None)
+        row.pop('restoration', None)
+        for key in ('propagationLimit', 'implosion', 'ignoreInterveningBarriers',
+                    'temporaryMagicalEffectsOnly', 'schoolRankDurations',
+                    'burnGroundedFlyers', 'theChosen', 'focusMagic', 'slow', 'livingArmor',
+                    'magicArrow', 'elementalTag', 'elementalAreaDamage'):
+            row.pop(key, None)
+    rules['spells'] = {key: row for key, row in rules['spells'].items()
+                            if 'variant' not in row}
+    return rules
+
+
 class MagicV2DataTest(unittest.TestCase):
     def test_hat_description_patch_is_registered_without_changing_core_artifact(self):
         metadata = load('Mods/new-horizons/mod.json')
@@ -58,31 +91,7 @@ class MagicV2DataTest(unittest.TestCase):
         self.old_validator = Draft4Validator(self.v1, registry=registry)
         self.validator = Draft4Validator(self.v2, registry=registry)
         self.v3_rules = load('config/newHorizonsMagic.json')
-        self.rules = copy.deepcopy(self.v3_rules)
-        self.rules['rulesetVersion'] = 2
-        self.rules.pop('pointBlankPreservesAdjacentExemption')
-        self.rules.pop('schoolRankPowerCoefficientPercent')
-        self.rules.pop('spellcraftEfficiencyPercent')
-        # v2 is an earlier captured profile, not current v3 with a new version.
-        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
-            self.rules.pop(key, None)
-        self.rules['adventureSpells']['core:waterWalk'].pop('requireLegalDayEnd', None)
-        self.rules['adventureSpells']['core:fly'].pop('requireLegalDayEnd', None)
-        self.rules['spells']['core:quicksand'].pop('selectedPlacement')
-        self.rules['spells']['core:quicksand'].pop('rawSpellPowerPerPatch')
-        self.rules['spells']['core:earthquake'].pop('earthquake')
-        for row in self.rules['spells'].values():
-            row.pop('structures', None)
-            row.pop('selectedPlacement', None)
-            row.pop('heroAccess', None)
-            row.pop('restoration', None)
-            for key in ('propagationLimit', 'implosion', 'ignoreInterveningBarriers',
-                        'temporaryMagicalEffectsOnly', 'schoolRankDurations',
-                        'burnGroundedFlyers', 'theChosen', 'focusMagic', 'slow', 'livingArmor',
-                        'magicArrow', 'elementalTag', 'elementalAreaDamage'):
-                row.pop(key, None)
-        self.rules['spells'] = {key: row for key, row in self.rules['spells'].items()
-                                if 'variant' not in row}
+        self.rules = magic_v2_rules(self.v3_rules)
         self.old_rules = legacy_rules(self.rules)
         self.formula_spell = 'core:magicArrow'
 
@@ -203,7 +212,9 @@ class MagicV2DataTest(unittest.TestCase):
             identity for identity, row in spells.items()
             if row.get('heroAccess') is False
         }
-        self.assertEqual(hero_inaccessible, HERO_INACCESSIBLE_NONCANONICAL_CORE_SPELLS)
+        # Clone is retired entirely. The other restricted spells remain world-active.
+        self.assertIs(spells['core:clone']['active'], False)
+        self.assertEqual(hero_inaccessible, HERO_INACCESSIBLE_NONCANONICAL_CORE_SPELLS | {'core:clone'})
 
         non_ordinary_acquisition = {
             identity for identity, row in spells.items()
@@ -212,7 +223,7 @@ class MagicV2DataTest(unittest.TestCase):
         self.assertEqual(
             non_ordinary_acquisition,
             HERO_INACCESSIBLE_NONCANONICAL_CORE_SPELLS
-            | NEW_HORIZONS_NON_ORDINARY_ACQUISITION_SPELLS,
+            | NEW_HORIZONS_NON_ORDINARY_ACQUISITION_SPELLS | {'core:clone'},
         )
 
         for identity in sorted(HERO_INACCESSIBLE_NONCANONICAL_CORE_SPELLS):

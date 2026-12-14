@@ -54,7 +54,8 @@ def check_icon(data):
     if not box or min(box[:2]) < 2 or max(box[2:]) > 42 or any(
             alpha.getpixel(corner) for corner in ((0, 0), (43, 0), (0, 43), (43, 43))):
         raise ValueError('Charge ability icon leaves the transparent inset')
-    if any(a and (r, g, b) in KEYS for r, g, b, a in image.getdata()):
+    pixels = image.get_flattened_data() if hasattr(image, 'get_flattened_data') else image.getdata()
+    if any(a and (r, g, b) in KEYS for r, g, b, a in pixels):
         raise ValueError('Charge ability icon uses a renderer key colour')
 
 

@@ -91,7 +91,7 @@ class CreatureAbilityArtTest(unittest.TestCase):
         self.assertIn("usesCommandSlots = false", header)
 
     def test_existing_reuses_are_selected_shipping_resources(self):
-        from .nhart_test_resources import verified_index
+        from tools.tests.nhart_test_resources import verified_index
         index = {name.casefold() for name in verified_index()}
         for kind in ("JOUSTING", "REBIRTH", "MANA_CHANNELING", "MANA_DRAIN", "SPELL_DAMAGE_REDUCTION",
                      "NO_DISTANCE_PENALTY", "SPELL_RESISTANCE_AURA", "CATAPULT", "HEALER",

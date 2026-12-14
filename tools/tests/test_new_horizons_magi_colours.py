@@ -11,11 +11,11 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 STRING = r'"(?:\\.|[^"\\])*"'
 EXPECTED_RED_RGB = [
-    [192, 32, 24],
-    [232, 48, 40],
-    [255, 64, 48],
-    [232, 48, 40],
-    [192, 32, 24],
+    [192, 32, 32],
+    [224, 128, 128],
+    [176, 32, 32],
+    [224, 128, 128],
+    [192, 32, 32],
 ]
 
 
@@ -51,9 +51,9 @@ class NewHorizonsMagiColoursTest(unittest.TestCase):
         core_arch_mage = copy.deepcopy(core["archMage"])
         arch_mage_patch = module["core:archMage"]
         missile_patch = arch_mage_patch["graphics"]["missile"]
-        self.assertEqual(set(missile_patch), {"ray"})
+        self.assertEqual(set(missile_patch), {"ray", "attackClimaxFrame"})
 
-        base_missile = core_arch_mage["graphics"]["missile"]
+        base_missile = copy.deepcopy(core_arch_mage["graphics"]["missile"])
         self.assertEqual(base_missile["attackClimaxFrame"], 8)
         expected_alpha = [
             ([ray["start"][3], ray["end"][3]]) for ray in base_missile["ray"]
@@ -86,19 +86,20 @@ class NewHorizonsMagiColoursTest(unittest.TestCase):
                 self.assertEqual(len(base_ray["start"]), 4)
                 self.assertEqual(len(base_ray["end"]), 4)
 
-        # Mage changes only the projectile resource; inherited release timing,
-        # offsets and angles remain intact. Its robe animation stays original.
+        # The selected Magi package replaces both animations and the projectile.
+        # Neither creature changes its release timing, offsets or angles.
         mage = copy.deepcopy(core["mage"])
         merge_objects(mage, module["core:mage"])
-        self.assertEqual(mage["graphics"]["animation"], core["mage"]["graphics"]["animation"])
-        self.assertEqual(mage["graphics"]["missile"]["projectile"], "NH_MageRedProjectile.def")
+        self.assertEqual(mage["graphics"]["animation"], "magi-vcmi-complete/magi/NH_CMAGE.def")
+        self.assertEqual(core_arch_mage["graphics"]["animation"], "magi-vcmi-complete/archmagi/NH_CAMAGE.def")
+        self.assertEqual(mage["graphics"]["missile"]["projectile"], "magi-vcmi-complete/projectile/NH_PMAGEX.def")
         self.assertEqual(
             {key: value for key, value in mage["graphics"]["missile"].items() if key != "projectile"},
             {key: value for key, value in core["mage"]["graphics"]["missile"].items() if key != "projectile"},
         )
         self.assertEqual(
             arch_mage_patch["graphics"]["iconLarge"],
-            "NH_academy_archMage_icon_large.png",
+            "magi-vcmi-complete/icons/archmagi-portrait-58x64.png",
         )
 
 

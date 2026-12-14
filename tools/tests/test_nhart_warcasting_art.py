@@ -2,9 +2,9 @@
 import copy
 import json
 import unittest
-from .nhart_warcasting_art import (EXPECTED, PERKS, RANK_IMAGES, ROOT, bindings_present, selection_record,
+from tools.tests.nhart_warcasting_art import (EXPECTED, PERKS, RANK_IMAGES, ROOT, bindings_present, selection_record,
                                    validate_bindings, validate_warcasting_art, warcasting_wave)
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 HEADER = 'client/windows/NewHorizonsPerkIcons.h'
 

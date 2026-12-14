@@ -1,8 +1,8 @@
 """Owner-approved lean glyphs and status icons: exact wave, provenance and native pixels."""
 import copy
 import unittest
-from .nhart_interface_status_art import EXPECTED, interface_status_wave, validate_interface_status_art
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_interface_status_art import EXPECTED, interface_status_wave, validate_interface_status_art
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 
 class InterfaceStatusArtTest(unittest.TestCase):

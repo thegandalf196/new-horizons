@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 from jsonschema import Draft4Validator
-from .test_new_horizons_content import load, validate_rules
+from tools.tests.test_new_horizons_content import load, validate_rules
 
 ROOT = Path(__file__).resolve().parents[2]
 PERKS = ('arcaneWard', 'manaSiphon', 'deepReserves', 'formulaRecovery',

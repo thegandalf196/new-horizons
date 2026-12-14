@@ -10,13 +10,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import import_new_horizons_spell_art as importer
-from .nhart_test_resources import (open_image, read_resource, verified_index,
+from tools.tests.nhart_test_resources import (open_image, read_resource, verified_index,
                                   later_art_resources, later_art_waves,
                                   entries_before_wave, resource_before_wave)
-from .nhart_config_revisions import config_at_revision
-from .nhart_sorcery_config_transition import before_sorcery
-from .nhart_released_history import initial_selection_history, baseline_payload_proof
-from .nhart_retired_interface_icons import retired_count
+from tools.tests.nhart_config_revisions import config_at_revision
+from tools.tests.nhart_sorcery_config_transition import before_sorcery
+from tools.tests.nhart_released_history import initial_selection_history, baseline_payload_proof
+from tools.tests.nhart_retired_interface_icons import retired_count
 from import_new_horizons_art_wave import entries_digest
 
 

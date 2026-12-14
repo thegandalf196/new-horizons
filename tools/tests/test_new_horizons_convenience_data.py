@@ -8,7 +8,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from test_new_horizons_content import ROOT, load
+
+if __package__:
+    from .test_new_horizons_content import ROOT, load
+else:
+    from test_new_horizons_content import ROOT, load
 
 
 class ConvenienceDataTest(unittest.TestCase):
@@ -181,6 +185,7 @@ class ConvenienceDataTest(unittest.TestCase):
         live = ROOT / 'Mods/new-horizons/mod.json'
         before = live.read_bytes()
         script = ROOT / 'tools/update-new-horizons-convenience.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             command = [sys.executable, str(script), '--output', str(output)]

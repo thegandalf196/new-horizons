@@ -3,8 +3,8 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_retired_interface_icons import COUNT, retired_row_proof, retirement_wave, validate_retirement
-from .nhart_test_resources import entries_before_wave, later_art_waves, verified_index
+from tools.tests.nhart_retired_interface_icons import COUNT, retired_row_proof, retirement_wave, validate_retirement
+from tools.tests.nhart_test_resources import entries_before_wave, later_art_waves, verified_index
 
 MANIFEST = Path(__file__).resolve().parents[2] / 'assets/new-horizons/runtime-art-manifest.json'
 

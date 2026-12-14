@@ -8,7 +8,7 @@ import unittest
 from jsonschema import Draft4Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT4
-from .nhart_test_resources import open_image
+from tools.tests.nhart_test_resources import open_image
 
 ROOT = Path(__file__).resolve().parents[2]
 BIOGRAPHY = "The wife of a respected Erathian physician, Vulnavia learned the art of embalming while assisting her husband in his practice. Her curiosity soon led her beyond the preservation of the dead and into the forbidden study of their reanimation. When her husband discovered the true nature of her experiments, he became the unwilling subject of her greatest accomplishment. Vulnavia has since taken her medical expertise to Deyja, where the distinction between a physician and a necromancer is considerably less pronounced."

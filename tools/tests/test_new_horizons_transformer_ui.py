@@ -16,7 +16,14 @@ class TransformerUIContractTest(unittest.TestCase):
         self.assertIn('ImagePath::builtin("SKTRNBK")', constructor)
         preview = body("void CTransformerWindow::updateConversionPreview()", "bool CTransformerWindow::holdsGarrison")
         self.assertIn("newHorizonsSkeletonTransformer::plan(", preview)
-        self.assertIn("getHeroCapabilityRules()", preview)
+        self.assertIn("newHorizonsSkeletonTransformer::plan(*army, selectedSlots, *GAME->interface()->cb,\n"
+                      "\t\tossuaryRitesPreview::allowance(*GAME->interface()->cb, market, *army))", preview)
+        planner = (ROOT / "lib/mapObjects/SkeletonTransformer.cpp").read_text()
+        world = planner.split("const IGameInfoCallback & world,", 1)[1].split("\n}", 1)[0]
+        self.assertIn("const auto * compiled = world.getCompiledHeroCapabilityRules()", world)
+        self.assertIn("compiled ? compiled->skeletonTransformerHealthPercent()", world)
+        self.assertIn("capabilitySkeletonTransformerHealthPercent(world.getHeroCapabilityRules())", world)
+        self.assertIn("return planWithPercent(army, selectedSlots, percent, losslessAllowance)", world)
         self.assertIn("preview.skeletonCount", preview)
         self.assertIn("convert->block(!preview.isReady())", preview)
         for status in ("ZERO_OUTPUT", "HP_OVERFLOW", "OUTPUT_CAPACITY", "LEADERSHIP_LIMIT"):

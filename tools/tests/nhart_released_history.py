@@ -8,6 +8,7 @@ import hashlib
 
 from .nhart_test_resources import ProjectedEntries, entries_before_wave
 from .nhart_force_lance import force_lance_wave
+from .nhart_governor_history import GOVERNOR_ICONS
 from .nhart_skill_rank_art import skill_rank_wave
 from .nhart_release_presentation import presentation_wave
 from .nhart_living_armor_backdrop import backdrop_wave
@@ -186,5 +187,5 @@ def initial_selection_history(entries, waves, digest):
     legacy, _ = released_predecessor_entries(entries, waves, digest)
     restoration = restoration_wave(waves)
     history = [wave for wave in waves if wave is not restoration]
-    return entries_before_wave(legacy, history, 0), legacy, {
-        name for wave in history for name in wave['resources']}
+    additions = {name for wave in history for name in wave['resources']}
+    return entries_before_wave(legacy, history, 0), legacy, additions.union(GOVERNOR_ICONS)

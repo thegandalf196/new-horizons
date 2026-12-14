@@ -3,9 +3,9 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_flat_interface_repaint import COUNT, flat_repaint_wave, flat_replacement_proof, validate_flat_repaint
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
-from .nhart_retired_interface_icons import retired_row_proof
+from tools.tests.nhart_flat_interface_repaint import COUNT, flat_repaint_wave, flat_replacement_proof, validate_flat_repaint
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_retired_interface_icons import retired_row_proof
 
 MANIFEST = Path(__file__).resolve().parents[2] / 'assets/new-horizons/runtime-art-manifest.json'
 

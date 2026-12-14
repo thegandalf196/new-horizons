@@ -3,8 +3,8 @@ import copy
 import hashlib
 from pathlib import Path
 import unittest
-from .nhart_source_transitions import read_historical_source
-from .nhart_perk_presentations import (CONDITION, OVERLOAD_SUFFIX, CURRENT_OVERLOAD_SUFFIX,
+from tools.tests.nhart_source_transitions import read_historical_source
+from tools.tests.nhart_perk_presentations import (CONDITION, OVERLOAD_SUFFIX, CURRENT_OVERLOAD_SUFFIX,
     header_before_perk_presentation, source_bound_icon, validate_perk_presentation,
     WISDOM_REBINDINGS, header_before_wisdom_rebindings,
     WARCASTING_REBINDINGS, LEARNING_REBINDINGS, ESTATES_REBINDINGS,

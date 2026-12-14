@@ -3,9 +3,9 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_inexhaustible_knowledge_art import (
+from tools.tests.nhart_inexhaustible_knowledge_art import (
     EXPECTED, inexhaustible_knowledge_wave, validate_inexhaustible_knowledge)
-from .nhart_test_resources import later_art_waves, read_resource
+from tools.tests.nhart_test_resources import later_art_waves, read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'

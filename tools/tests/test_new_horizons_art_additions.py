@@ -7,60 +7,61 @@ from pathlib import Path
 import re
 import sys
 import unittest
-from .nhart_source_transitions import read_historical_source
-from .nhart_current_faction_perk_art import current_faction_perk_wave, RETIRED_METAMAGIC5_IDS
-from .nhart_sorcery_config_transition import before_sorcery
+from tools.tests.nhart_source_transitions import read_historical_source
+from tools.tests.nhart_current_faction_perk_art import current_faction_perk_wave, RETIRED_METAMAGIC5_IDS
+from tools.tests.nhart_sorcery_config_transition import before_sorcery
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import import_new_horizons_art_wave as importer
 from prepare_new_horizons_authority_art import binding_block as authority_binding_block
-from .nhart_perk_presentations import (header_before_perk_presentation, validate_perk_presentation,
+from tools.tests.nhart_perk_presentations import (header_before_perk_presentation, validate_perk_presentation,
     validate_perk_payload, REWORKED_PERK_REBINDINGS, header_before_reworked_perks)
-from .nhart_sylvan_perk_presentations import validate_sylvan_family
-from .nhart_sylvan_alliance_presentations import (validate_alliance_family,
+from tools.tests.nhart_sylvan_perk_presentations import validate_sylvan_family
+from tools.tests.nhart_sylvan_alliance_presentations import (validate_alliance_family,
     validate_alliance_resource_reuse)
-from .nhart_water_ice_restoration import restoration_wave
-from .nhart_force_lance import validate_force_lance
-from .nhart_skill_rank_art import validate_skill_rank_art
-from .nhart_release_presentation import validate_presentation_art
-from .nhart_living_armor_backdrop import validate_backdrop
-from .nhart_creature_ability_art import validate_ability_art
-from .nhart_interface_status_art import validate_interface_status_art
-from .nhart_status_icon_repaint import validate_repaint
-from .nhart_flat_interface_repaint import validate_flat_repaint
-from .nhart_academy_town_animation import validate_town_animation
-from .nhart_spell_school_badges import validate_school_badges
-from .nhart_warcasting_art import validate_warcasting_art
-from .nhart_academy_town_masks import validate_town_masks
-from .nhart_academy_hall_icons import validate_hall_icons
-from .nhart_hero_portrait_repaint import validate_portrait_repaint
-from .nhart_inexhaustible_knowledge_art import validate_inexhaustible_knowledge
-from .nhart_hoarded_power_art import validate_hoarded_power
-from .nhart_vulnavia_embalmer_art import validate_vulnavia_embalmer
-from .nhart_quartermaster_art import validate_quartermaster_art
-from .nhart_vulnavia_portrait import validate_vulnavia_portrait
-from .nhart_support_equipment import validate_support_equipment
-from .nhart_support_cart_rework import validate_support_cart_rework
-from .nhart_hero_portrait_detail import validate_portrait_detail
-from .nhart_hero_portrait_grade import current_specialty_native, validate_portrait_grade
-from .nhart_gelare_portrait import validate_gelare_portrait
-from .nhart_elementalist_portraits import validate_elementalist_portraits
-from .nhart_elemental_tide_art import validate_elemental_tide_art
-from .nhart_elemental_tide_orb_motion import validate_orb_motion
-from .nhart_beta19_support_qm_art import validate_beta19_support_qm_art
-from .nhart_charge_ability_icon import validate_charge_ability_icon
-from .nhart_reported_presentation import validate_reported_presentation
-from .nhart_elandris_ancient_tomes_art import validate_elandris_ancient_tomes
-from .nhart_retired_interface_icons import validate_retirement
-from .nhart_sylvan_ambush_art import validate_sylvan_ambush_art
-from .nhart_retired_custom_buttons import validate_custom_button_retirement
-from .nhart_released_history import (authority_before_leadership_rework,
+from tools.tests.nhart_water_ice_restoration import restoration_wave
+from tools.tests.nhart_force_lance import validate_force_lance
+from tools.tests.nhart_governor_history import governor_boundary, summary_header_digest, summary_resources
+from tools.tests.nhart_skill_rank_art import validate_skill_rank_art
+from tools.tests.nhart_release_presentation import validate_presentation_art
+from tools.tests.nhart_living_armor_backdrop import validate_backdrop
+from tools.tests.nhart_creature_ability_art import validate_ability_art
+from tools.tests.nhart_interface_status_art import validate_interface_status_art
+from tools.tests.nhart_status_icon_repaint import validate_repaint
+from tools.tests.nhart_flat_interface_repaint import validate_flat_repaint
+from tools.tests.nhart_academy_town_animation import validate_town_animation
+from tools.tests.nhart_spell_school_badges import validate_school_badges
+from tools.tests.nhart_warcasting_art import validate_warcasting_art
+from tools.tests.nhart_academy_town_masks import validate_town_masks
+from tools.tests.nhart_academy_hall_icons import validate_hall_icons
+from tools.tests.nhart_hero_portrait_repaint import validate_portrait_repaint
+from tools.tests.nhart_inexhaustible_knowledge_art import validate_inexhaustible_knowledge
+from tools.tests.nhart_hoarded_power_art import validate_hoarded_power
+from tools.tests.nhart_vulnavia_embalmer_art import validate_vulnavia_embalmer
+from tools.tests.nhart_quartermaster_art import validate_quartermaster_art
+from tools.tests.nhart_vulnavia_portrait import validate_vulnavia_portrait
+from tools.tests.nhart_support_equipment import validate_support_equipment
+from tools.tests.nhart_support_cart_rework import validate_support_cart_rework
+from tools.tests.nhart_hero_portrait_detail import validate_portrait_detail
+from tools.tests.nhart_hero_portrait_grade import current_specialty_native, validate_portrait_grade
+from tools.tests.nhart_gelare_portrait import validate_gelare_portrait
+from tools.tests.nhart_elementalist_portraits import validate_elementalist_portraits
+from tools.tests.nhart_elemental_tide_art import RETIRED_ATTUNEMENT_IDS, validate_elemental_tide_art
+from tools.tests.nhart_elemental_tide_orb_motion import validate_orb_motion
+from tools.tests.nhart_beta19_support_qm_art import beta19_predecessor_digest, validate_beta19_support_qm_art
+from tools.tests.nhart_charge_ability_icon import validate_charge_ability_icon
+from tools.tests.nhart_reported_presentation import validate_reported_presentation
+from tools.tests.nhart_elandris_ancient_tomes_art import validate_elandris_ancient_tomes
+from tools.tests.nhart_retired_interface_icons import validate_retirement
+from tools.tests.nhart_sylvan_ambush_art import validate_sylvan_ambush_art
+from tools.tests.nhart_retired_custom_buttons import validate_custom_button_retirement
+from tools.tests.nhart_released_history import (authority_before_leadership_rework,
     released_predecessor_entries, baseline_payload_proof)
-from .nhart_config_revisions import config_at_revision, wave_config_revision
-from .nhart_legacy_art_lineage import validate_art_roles
-from .nhart_hero_interface_buttons import validate_hero_interface_buttons
-from .nhart_specialty_lineage import specialty_family, spell_sculptor_wave, staffbreaker_wave
-from .nhart_test_resources import later_art_waves, later_art_resources, read_resource, open_image, verified_index, entries_before_wave, resource_before_wave
+from tools.tests.nhart_config_revisions import config_at_revision, wave_config_revision
+from tools.tests.nhart_legacy_art_lineage import validate_art_roles
+from tools.tests.nhart_hero_interface_buttons import validate_hero_interface_buttons
+from tools.tests.nhart_specialty_lineage import specialty_family, spell_sculptor_wave, staffbreaker_wave
+from tools.tests.nhart_test_resources import later_art_waves, later_art_resources, read_resource, open_image, verified_index, entries_before_wave, resource_before_wave
 
 
 # Accepted faction rebindings change presentation identities, not selected bytes.
@@ -313,6 +314,40 @@ class ArtWaveHistoryTest(unittest.TestCase):
                          {'massBless': {'power': 7, 'graphics': {'iconBook': 'first-spell'}}})
 
 
+# Each of these waves has exactly one dedicated payload check. Header and
+# config projections apply to earlier waves with different record shapes.
+PAYLOAD_VALIDATORS = {
+    'flatInterfaceRepaint': validate_flat_repaint,
+    'academyTownAnimation': validate_town_animation,
+    'academyTownAnimationMasks': validate_town_masks,
+    'academyHallIcons': validate_hall_icons,
+    'heroPortraitRepaint': validate_portrait_repaint,
+    'heroPortraitDetailPass': validate_portrait_detail,
+    'heroPortraitColourGrade': validate_portrait_grade,
+    'gelarePortraitArtwork': validate_gelare_portrait,
+    'elementalistPortraitArtwork': validate_elementalist_portraits,
+    'elementalTideArtwork': validate_elemental_tide_art,
+    'elementalTideOrbMotion': validate_orb_motion,
+    'beta19SupportAndQuartermasterArtwork': validate_beta19_support_qm_art,
+    'chargeAbilityArtwork': validate_charge_ability_icon,
+    'elandrisAncientTomesSpecialty': validate_elandris_ancient_tomes,
+    'statusIconRepaint': validate_repaint,
+    'interfaceStatusArtwork': validate_interface_status_art,
+    'spellSchoolBadges': validate_school_badges,
+    'warcastingArtwork': validate_warcasting_art,
+    'vulnaviaEmbalmerSpecialty': validate_vulnavia_embalmer,
+    'quartermasterArtwork': validate_quartermaster_art,
+    'hoardedPowerSpecialty': validate_hoarded_power,
+    'supportEquipmentArtwork': validate_support_equipment,
+    'supportEquipmentCartRework': validate_support_cart_rework,
+    'heroPortraitArtwork': validate_vulnavia_portrait,
+    'inexhaustibleKnowledgeSpecialty': validate_inexhaustible_knowledge,
+    'creatureAbilityArtwork': validate_ability_art,
+    'creatureBackdrops': validate_backdrop,
+    'releaseArtwork': validate_presentation_art,
+}
+
+
 class ArtAdditionsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -366,14 +401,16 @@ class ArtAdditionsTest(unittest.TestCase):
             history = [row for row in self.waves if row is not self.restoration] if index < self.bridgeIndex else self.waves
             baseline = entries_before_wave(entries, history, index)
             self.assertEqual(len(baseline), wave['baselineCount'])
-            self.assertEqual(importer.entries_digest(baseline), wave['baselineEntriesSha256'])
+            digest = (beta19_predecessor_digest(wave, self.waves[index - 1], baseline)
+                      if 'beta19SupportAndQuartermasterArtwork' in wave else importer.entries_digest(baseline))
+            self.assertEqual(digest, wave['baselineEntriesSha256'])
             self.assertEqual(wave['entryCount'], wave['baselineCount'] + len(wave['resources'])
                              - len(wave.get('retiredEntries', [])))
             for row in baseline:
                 proof = baseline_payload_proof(row, resource_before_wave(row['resource'], self.waves, index))
                 self.assertIn(proof, ('verified-matching-payload', 'verified-released-replacement',
                                       'verified-selected-replacement', 'verified-retired-entry'))
-            if index and index != self.bridgeIndex:
+            if index and index != self.bridgeIndex and not governor_boundary(self.waves[index - 1], wave):
                 self.assertEqual(wave['baselineArchiveSha256'], self.waves[index - 1]['newArchiveSha256'])
         self.assertEqual(len(verified_index()), self.waves[-1]['entryCount'])
         self.assertEqual(importer.perks.digest(ROOT / importer.spells.ARCHIVE), self.waves[-1]['newArchiveSha256'])
@@ -388,6 +425,7 @@ class ArtAdditionsTest(unittest.TestCase):
         for wave in self.waves:
             declared = {name for row in wave['perks'] + wave['statuses'] + wave.get('spells', []) + wave.get('specialties', []) + wave.get('creatures', []) + wave.get('perkPresentations', []) + wave.get('artRoles', []) + wave.get('heroInterfaceButtons', []) + wave.get('orderEntryButtons', []) + wave.get('nativeEffectAliases', []) + wave.get('suppliedAuthority', []) + wave.get('forceLanceEffects', []) + wave.get('skillRankArtwork', []) + wave.get('releaseArtwork', []) + wave.get('creatureBackdrops', []) + wave.get('abilityIcons', []) + wave.get('creatureAbilityArtwork', []) + wave.get('interfaceStatusArtwork', []) + wave.get('academyTownAnimation', []) + wave.get('sylvanAmbushArtwork', []) + wave.get('spellSchoolBadges', []) + wave.get('warcastingArtwork', []) + wave.get('inexhaustibleKnowledgeSpecialty', []) + wave.get('hoardedPowerSpecialty', []) + wave.get('vulnaviaEmbalmerSpecialty', []) + wave.get('elandrisAncientTomesSpecialty', []) + wave.get('heroPortraitArtwork', []) + wave.get('gemPortraitArtwork', []) + wave.get('gelarePortraitArtwork', []) + wave.get('elementalistPortraitArtwork', []) + wave.get('elementalTideArtwork', []) + wave.get('elementalTidePerkArtwork', []) + wave.get('elementalTideOrbMotion', []) + wave.get('beta19SupportAndQuartermasterArtwork', []) + wave.get('chargeAbilityArtwork', []) + wave.get('supportEquipmentArtwork', []) + wave.get('supportEquipmentCartRework', []) + wave.get('quartermasterArtwork', []) + ([wave['waterIceRestoration']] if 'waterIceRestoration' in wave else []) for name in row['resources']}
             declared.update(name for row in wave.get('reportedPresentationFixes', []) for name in row['resources'])
+            declared.update(summary_resources(wave))
             alliance = [row for row in wave.get('perkPresentations', []) if row.get('schemaVersion') == 3]
             if alliance:
                 validate_alliance_resource_reuse(wave, declared, self.manifest['entries'],
@@ -396,7 +434,8 @@ class ArtAdditionsTest(unittest.TestCase):
                 self.assertEqual(declared, set(wave['resources']))
             for row in wave['perks']:
                 current_id = WAVE_CURRENT_IDS.get(row['id'], row['id'])
-                if current_id in RETIRED_DIVINE_IDS or current_id in RETIRED_METAMAGIC5_IDS:
+                if (current_id in RETIRED_DIVINE_IDS or current_id in RETIRED_METAMAGIC5_IDS
+                        or current_id in RETIRED_ATTUNEMENT_IDS):
                     self.assertNotIn(current_id, current_ids)
                 else:
                     self.assertIn(current_id, current_ids)
@@ -532,6 +571,10 @@ class ArtAdditionsTest(unittest.TestCase):
 
     def test_header_baseline_and_status_only_graphics(self):
         for index, wave in enumerate(self.waves):
+            if summary_resources(wave):
+                digest = summary_header_digest(wave, (ROOT / importer.HEADER).read_text())
+                self.assertEqual(digest, wave['baselineHeaderSha256'])
+                continue
             if 'reportedPresentationFixes' in wave:
                 validate_reported_presentation(wave, read_resource)
                 continue
@@ -550,88 +593,11 @@ class ArtAdditionsTest(unittest.TestCase):
                 continue
             if wave is staffbreaker_wave(self.waves) or wave is spell_sculptor_wave(self.waves):
                 continue  # Exact art-only specialty waves; records checked by specialty tests.
-            if 'flatInterfaceRepaint' in wave:
-                validate_flat_repaint(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'academyTownAnimation' in wave:
-                validate_town_animation(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'academyTownAnimationMasks' in wave:
-                validate_town_masks(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'academyHallIcons' in wave:
-                validate_hall_icons(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'heroPortraitRepaint' in wave:
-                validate_portrait_repaint(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'heroPortraitDetailPass' in wave:
-                validate_portrait_detail(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'heroPortraitColourGrade' in wave:
-                validate_portrait_grade(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'gelarePortraitArtwork' in wave:
-                validate_gelare_portrait(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'elementalistPortraitArtwork' in wave:
-                validate_elementalist_portraits(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'elementalTideArtwork' in wave:
-                validate_elemental_tide_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'elementalTideOrbMotion' in wave:
-                validate_orb_motion(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'beta19SupportAndQuartermasterArtwork' in wave:
-                validate_beta19_support_qm_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'chargeAbilityArtwork' in wave:
-                validate_charge_ability_icon(wave, self.manifest['entries'], read_resource)
-            if 'elandrisAncientTomesSpecialty' in wave:
-                validate_elandris_ancient_tomes(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'statusIconRepaint' in wave:
-                validate_repaint(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'interfaceStatusArtwork' in wave:
-                validate_interface_status_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'spellSchoolBadges' in wave:
-                validate_school_badges(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'warcastingArtwork' in wave:
-                validate_warcasting_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'vulnaviaEmbalmerSpecialty' in wave:
-                validate_vulnavia_embalmer(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'quartermasterArtwork' in wave:
-                validate_quartermaster_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'hoardedPowerSpecialty' in wave:
-                validate_hoarded_power(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'supportEquipmentArtwork' in wave:
-                validate_support_equipment(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'supportEquipmentCartRework' in wave:
-                validate_support_cart_rework(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'heroPortraitArtwork' in wave:
-                validate_vulnavia_portrait(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'inexhaustibleKnowledgeSpecialty' in wave:
-                validate_inexhaustible_knowledge(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'creatureAbilityArtwork' in wave:
-                validate_ability_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'creatureBackdrops' in wave:
-                validate_backdrop(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'releaseArtwork' in wave:
-                validate_presentation_art(wave, self.manifest['entries'], read_resource)
+            matches = PAYLOAD_VALIDATORS.keys() & wave.keys()
+            if matches:
+                self.assertEqual(len(matches), 1, matches)
+                validate = PAYLOAD_VALIDATORS[matches.pop()]
+                validate(wave, self.manifest['entries'], read_resource)
                 continue
             if 'skillRankArtwork' in wave:
                 validate_skill_rank_art(wave, self.manifest['entries'], read_resource,

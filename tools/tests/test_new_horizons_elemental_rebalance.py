@@ -124,11 +124,13 @@ class ElementalRebalanceDataTest(unittest.TestCase):
 
     def test_unrelated_conflux_roster_is_preserved(self):
         self.assertEqual(set(self.patch), {'core:' + name for name in STATS} | {
-            'core:pixie', 'wisp', 'wispUpgrade', 'core:psychicElemental', 'core:magicElemental'})
+            'core:pixie', 'core:sprite', 'faerie', 'wisp', 'wispUpgrade', 'core:psychicElemental', 'core:magicElemental'})
         for name in ('core:psychicElemental', 'core:magicElemental'):
             self.assertEqual(self.patch[name], {'abilities': {'assimilation': {'type': 'ASSIMILATION'}}})
         self.assertEqual(self.patch['core:pixie'], {'upgrades': ['core:sprite']})
-        for name, cost, health, growth in (('wisp', 160, 12, 8), ('wispUpgrade', 240, 16, 8)):
+        self.assertEqual(self.patch['core:sprite'], {'upgrades': ['new-horizons:faerie']})
+        self.assertEqual(self.patch['faerie']['upgrades'], [])
+        for name, cost, health, growth in (('faerie', 60, 4, 14), ('wisp', 160, 12, 8), ('wispUpgrade', 240, 16, 8)):
             self.assertEqual(self.patch[name]['cost'], {'gold': cost})
             self.assertEqual(self.patch[name]['hitPoints'], health)
             self.assertEqual(self.patch[name]['growth'], growth)

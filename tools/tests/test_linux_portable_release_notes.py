@@ -12,6 +12,11 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+if __package__:
+    from .linux_launcher_window import launcher_window
+else:
+    from linux_launcher_window import launcher_window
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/linux'))
 
@@ -223,11 +228,7 @@ class WindowNotesTest(unittest.TestCase):
     """The window's notes flow without a display: the GTK class is used unbound."""
 
     def setUp(self):
-        try:
-            import PortableLauncherWindow as desktop
-        except (ImportError, ValueError) as error:
-            self.skipTest(f'GTK 4 bindings unavailable: {error}')
-        self.desktop = desktop
+        self.desktop = launcher_window()
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.package = Path(temporary.name)

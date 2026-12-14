@@ -1,44 +1,57 @@
 #!/usr/bin/env python3
-"""Focused Enchanted Command helper contract, alongside native execution tests."""
+"""Guard the Arcane Valor replacement for Enchanted Command (7259614903)."""
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
+from tools.tests.test_new_horizons_perfect_moment_client import function
+
+BATTLE = Path(__file__).resolve().parents[2] / "lib/battle"
 
 
-class EnchantedCommandContractTest(unittest.TestCase):
+class ArcaneValorContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = (ROOT / "lib/battle/NewHorizonsEnchantedCommand.cpp").read_text()
+        cls.rules = (BATTLE / "ArcaneInspirationRules.cpp").read_text()
+        cls.effects = (BATTLE / "ArcaneInspirationEffects.cpp").read_text()
 
-    def test_captured_empowerment_not_current_readiness(self):
-        self.assertIn("order.warcastingBonusPercent > 0", self.source)
-        self.assertIn("hero->hasActivePerk(SKILL, PERK)", self.source)
-        self.assertNotIn("getWarcastingState", self.source)
-        self.assertNotIn("orderBonus(", self.source)
+    def test_perk_is_captured_as_an_inspiration_rider_without_an_order(self):
+        profile = function(self.rules, "Profile profile(")
+        for token in ("hero->hasActivePerk(SKILL,", "if(result.corePercent == 0)",
+                      '{"arcaneValor", VALOR}', "if(has(name))", "result.riders |= rider"):
+            self.assertIn(token, profile)
+        for token in ("enchantedCommand", "getWarcastingState", "orderBonus(", "HeroCommand::"):
+            self.assertNotIn(token, self.rules)
+            self.assertNotIn(token, self.effects)
 
-    def test_native_duration_and_nonstacking_identity(self):
-        self.assertIn("BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::MORALE", self.source)
-        self.assertIn("bonus.stacking = PERK", self.source)
-        self.assertIn("BonusSource::SECONDARY_SKILL", self.source)
+    def test_valor_has_one_point_of_morale_and_an_explicit_expiry(self):
+        self.assertIn('VALOR_KEY = "new-horizons:warcasting.arcaneValor"', self.effects)
+        valor = function(self.effects, "Bonus valorMarker(")
+        self.assertIn("marker(VALOR_KEY, BonusType::MORALE, 1, owner, round)", valor)
+        marker = function(self.effects, "Bonus marker(")
+        for token in ("BonusDuration::ONE_BATTLE", "BonusSource::HERO_SPECIAL", "result.stacking = identity",
+                      "result.statusIdentity = identity", "result.turnsRemain = round + 1"):
+            self.assertIn(token, marker)
+        advance = function(self.effects, "void advanceRound(")
+        self.assertIn("!isRetained(effect.get()) && effect->turnsRemain <= nextRound", advance)
+        self.assertIn("battle.removeUnitBonus(unit->unitId(), expired)", advance)
 
-    def test_read_only_recipient_filter(self):
-        for token in ("BattleSide::ATTACKER", "BattleSide::DEFENDER", "order.issuedRound != battle.battleGetRound()", "!unit->alive()", "unit->isGhost()", "battle.battleGetOwner(unit) != owner", "isOrdinaryCreatureAttacker(unit)"):
-            self.assertIn(token, self.source)
+    def test_active_recipient_lookup_is_owner_scoped_and_read_only(self):
+        active = function(self.rules, "Profile activeProfile(")
+        for token in ("unit.getUnstackedBonuses(CSelector(isActive))", "effect->spellCasterOwner == owner",
+                      "std::max(result.corePercent, effect->val)", "result.riders |="):
+            self.assertIn(token, active)
         for token in ("sendAndApply", "addUnitBonus", "randomizer", "getRandomGenerator", "const_cast"):
-            self.assertNotIn(token, self.source)
+            self.assertNotIn(token, active)
 
-    def test_targeted_coverage_and_melee_capable_shooters(self):
-        protect = self.source.split("case HeroCommand::PROTECT:", 1)[1].split("break;", 1)[0]
-        wind = self.source.split("case HeroCommand::SECOND_WIND:", 1)[1].split("break;", 1)[0]
-        self.assertIn("primaryTargetUnitId", protect)
-        self.assertIn("secondaryTargetUnitId", protect)
-        self.assertIn("primaryTargetUnitId", wind)
-        self.assertNotIn("secondaryTargetUnitId", wind)
-        melee_orders = self.source.split("case HeroCommand::CHARGE:", 1)[1].split("default:", 1)[0]
-        self.assertNotIn("isMeleeAttacker", melee_orders)
-        focus = self.source.split("case HeroCommand::FOCUS_FIRE:", 1)[1].split("break;", 1)[0]
-        self.assertIn("hasCombinedArms", focus)
+    def test_wrong_provenance_and_invalid_valor_magnitude_are_rejected(self):
+        check = function(self.effects, "bool isEffect(")
+        for token in ("bonus->stacking != VALOR_KEY", "bonus->statusIdentity != bonus->stacking",
+                      "BonusStatusTag::NON_TRANSFERABLE", "!bonus->spellCasterOwner.isValidPlayer()",
+                      "bonus->stacking == VALOR_KEY ? BonusType::MORALE : BonusType::NONE",
+                      "bonus->val != (bonus->stacking == SHOCK ? 10 : 1)",
+                      'throw std::runtime_error("Invalid Arcane Inspiration effect provenance")',
+                      'throw std::runtime_error("Invalid Arcane Inspiration rider")'):
+            self.assertIn(token, check)
 
 
 if __name__ == "__main__":

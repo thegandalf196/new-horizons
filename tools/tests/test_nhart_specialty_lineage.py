@@ -4,9 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
-from .nhart_legacy_art_lineage import APPROVED_SPECIALTIES, _digest, legacy_specialty_family
-from .nhart_specialty_lineage import CURRENT_ORIGINAL_COHORT, CURRENT_ORIGINAL_SPECIALTIES, specialty_family
-from .nhart_test_resources import read_resource
+from tools.tests.nhart_legacy_art_lineage import APPROVED_SPECIALTIES, _digest, legacy_specialty_family
+from tools.tests.nhart_specialty_lineage import CURRENT_ORIGINAL_COHORT, CURRENT_ORIGINAL_SPECIALTIES, specialty_family
+from tools.tests.nhart_test_resources import read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 

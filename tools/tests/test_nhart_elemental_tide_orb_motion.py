@@ -3,9 +3,9 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_elemental_tide_orb_motion import (CONFIG, FAMILY, TIDES, orb_motion_wave, sheet, still, validate_binding,
+from tools.tests.nhart_elemental_tide_orb_motion import (CONFIG, FAMILY, TIDES, orb_motion_wave, sheet, still, validate_binding,
                                               validate_orb_motion)
-from .nhart_test_resources import entries_before_wave, later_art_waves, read_resource
+from tools.tests.nhart_test_resources import entries_before_wave, later_art_waves, read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'

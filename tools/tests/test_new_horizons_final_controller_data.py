@@ -5,9 +5,12 @@ import copy
 import re
 import unittest
 
-from jsonschema import Draft4Validator
-
-from test_new_horizons_content import ROOT, load
+if __package__:
+    from .schema_fixtures import hero_validator
+    from .test_new_horizons_content import ROOT, load
+else:
+    from schema_fixtures import hero_validator
+    from test_new_horizons_content import ROOT, load
 
 
 EXPECTED = {
@@ -27,7 +30,7 @@ class FinalControllerDataTest(unittest.TestCase):
     def setUp(self):
         self.rules = load("config/newHorizonsHeroes.json")
         self.policy = self.rules["additionalSpecialties"]["ordinaryCreatureSpecialties"]
-        self.validator = Draft4Validator(load("config/schemas/newHorizonsHeroes.json"))
+        self.validator = hero_validator(load)
 
     def test_exact_current_scalars_and_module_match_without_retired_fields(self):
         self.assertEqual({key: self.policy[key] for key in EXPECTED}, EXPECTED)

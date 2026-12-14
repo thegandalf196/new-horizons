@@ -18,7 +18,9 @@ class CreatureLiveStatusIconsTest(unittest.TestCase):
         pattern = r'"(NH_prayer_[a-z_]+\.png)"'
         self.assertEqual(re.findall(pattern, status), re.findall(pattern, catalogue))
         self.assertEqual(len(re.findall(pattern, status)), 6)
-        self.assertIn("consecratedArms::activePrayers(*battleStack)", status)
+        self.assertEqual(status.count("appendPrayerRows(*battleStack, rows);"), 1)
+        self.assertIn("void appendPrayerRows(const CStack & battleStack, std::vector<Row> & rows)", status)
+        self.assertIn("consecratedArms::activePrayers(battleStack)", status)
         self.assertIn("passiveFactionSkillPresentation::prayerTexts(prayers)", status)
         self.assertIn("prayerImages.at(static_cast<size_t>(prayer->prayer))", status)
         self.assertIn("status.tooltip = text.details", status)

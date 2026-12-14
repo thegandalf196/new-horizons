@@ -12,7 +12,7 @@ BETA = "github.ref == 'refs/heads/beta'"
 GATES = {
     'new-horizons-windows-launcher-smokes.yml': REPOSITORY + BETA,
     'new-horizons-windows-notices.yml': REPOSITORY + BETA,
-    'new-horizons-windows-tests.yml': REPOSITORY + BETA,
+    'new-horizons-windows-tests.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/heads/ci/'))",
     'new-horizons-windows.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/tags/v') || "
         "(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/performance/quick-combat-and-ci'))",
 }
@@ -39,7 +39,7 @@ def job_gates(source):
 
 
 class NewHorizonsRepositoryIdentityTest(unittest.TestCase):
-    def test_windows_jobs_target_only_the_renamed_repository_beta(self):
+    def test_windows_jobs_target_only_the_renamed_repository_and_allowed_refs(self):
         for name, expected in GATES.items():
             with self.subTest(workflow=name):
                 source = (ROOT / '.github/workflows' / name).read_text()

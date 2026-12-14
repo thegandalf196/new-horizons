@@ -43,7 +43,11 @@ def entries_before_wave(entries, waves, index):
     previous = {row['resource']: row for row in entries}
     if len(previous) != len(entries):
         raise ValueError('Duplicate selected resource')
-    for wave in reversed(waves[index:]):
+    from .nhart_governor_history import governor_boundary, remove_governor_icons
+    for position in reversed(range(index, len(waves))):
+        wave = waves[position]
+        if position + 1 < len(waves) and governor_boundary(wave, waves[position + 1]):
+            remove_governor_icons(previous)
         for row in wave.get('retiredEntries', []):
             if row['resource'] in previous:
                 raise ValueError('Retired resource is still selected')

@@ -13,6 +13,11 @@ from unittest.mock import patch
 import sys
 from types import SimpleNamespace
 
+if __package__:
+    from .linux_launcher_window import launcher_window
+else:
+    from linux_launcher_window import launcher_window
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/linux'))
 
@@ -185,7 +190,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         process.terminate.assert_not_called()
 
     def test_closing_launcher_after_readiness_leaves_the_game_drain_active(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         cancellation = StartupCancellation()
         cancellation.mark_ready()
         state = SimpleNamespace(busy=True, kind='game', ready=cancellation.ready, game_cancel=cancellation,
@@ -196,7 +201,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         state.cancel_clicked.assert_not_called()
 
     def test_closing_launcher_during_preparation_accepts_startup_cancellation(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         cancellation = StartupCancellation()
         state = SimpleNamespace(busy=True, closed=False, kind='game', ready=cancellation.ready,
                                 game_cancel=cancellation, set_visible=unittest.mock.Mock())
@@ -259,7 +264,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         self.assertEqual(list(self.store.glob('.accepted-update-*.json')), [])
 
     def test_desktop_game_status_waits_for_stdout_marker_and_sets_owned_environment(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         statuses, environment = [], {}
         state = SimpleNamespace(package=self.original, channel='stable', ready=threading.Event(), cancel=threading.Event(), busy=False,
                                 cancel_button=unittest.mock.Mock(),
@@ -328,7 +333,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         with patch.object(launcher, 'latest_release', return_value=self.release('0.94.0-rc.2')):
             with self.assertRaisesRegex(ValueError, 'Invalid official release version'):
                 launcher.check_release(self.original)
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         status = unittest.mock.Mock()
         state = SimpleNamespace(channel='beta', offer=None, fetched={'beta': None}, install=unittest.mock.Mock(),
                                 status=status, package=self.original)
@@ -478,7 +483,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         desktop.run_window.assert_called_once_with(self.original, self.updated)
 
     def test_window_shows_and_checks_an_empty_stable_track(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         self.make_beta_package()
         label, status = unittest.mock.Mock(), unittest.mock.Mock()
         state = SimpleNamespace(channel='beta', packages={'stable': None, 'beta': self.original}, package=self.original,
@@ -530,7 +535,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
         self.assertEqual(launcher.CODE_ROOT, ROOT / 'tools/linux')
 
     def test_desktop_completion_releases_application_even_on_bad_finish_callback(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         application = unittest.mock.Mock()
         state = SimpleNamespace(busy=False, set_busy=unittest.mock.Mock(), status=unittest.mock.Mock(), closed=True,
                                 get_application=lambda: application, play_after=False, kind='install', started=0)

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Current finite-Command UI source guards; not native or rendered acceptance."""
+"""Source guards for shared Hero Action availability in the Orders UI."""
 from pathlib import Path
 import unittest
 from tools.tests.test_new_horizons_perfect_moment_client import function
 
 BATTLE = Path(__file__).resolve().parents[2] / 'client/battle'
 
-class FiniteCommandClientTest(unittest.TestCase):
+class SharedHeroActionClientTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.interface=(BATTLE/'BattleInterface.cpp').read_text()
@@ -21,22 +21,33 @@ class FiniteCommandClientTest(unittest.TestCase):
                             'Double Command: choose a different Order now'):
                 self.assertNotIn(retired,source)
 
-    def test_display_uses_remaining_and_maximum_without_refilling(self):
+    def test_display_names_the_shared_action_without_refilling_a_command_pool(self):
         body=function(self.availability,'void BattleHeroActionWindow::refresh()')
-        for token in ('getCommandResources(side)','resources.remaining','resources.maximum',
-                      'Each Order costs 1 Command and 1 Hero Action'):
-            self.assertIn(token,body)
+        self.assertIn('refreshCommandButtons(owner, hero)',body)
+        self.assertIn('commandUnavailableReason(*owner)',body)
+        self.assertIn('Uses the shared Hero Action; no Mana or Command is spent.',self.availability)
+        self.assertEqual(self.panel.count('Orders use the shared Hero Action; no Mana or Command is spent.'),2)
+        for token in ('getCommandResources(', 'resources.remaining', 'resources.maximum',
+                      'newHorizonsCommand::available(', 'Each Order costs 1 Command'):
+            self.assertNotIn(token,self.availability)
+            self.assertNotIn(token,self.panel)
         self.assertNotIn('initialize',body)
         self.assertNotIn('remaining =',body)
 
-    def test_command_exhaustion_precedes_target_enumeration(self):
-        self.assertIn('No Command remains. Command is not replenished during combat.',self.availability)
+    def test_shared_action_exhaustion_precedes_target_enumeration(self):
+        reason=function(self.availability,'std::string commandUnavailableReason(')
+        self.assertIn('if(callback->battleHeroActionAllowanceCounts(side).heroActions == 0)\n'
+                      '\t\treturn "The shared Hero Action has already been spent this round.";',reason)
         body=function(self.availability,'bool BattleHeroActionWindow::refreshCommandButtons')
-        self.assertLess(body.index('commandUnavailableReason(*owner)'),body.index('battleGetHeroCommandTargets'))
-        self.assertIn('commonAvailable && supported && targeted',body)
-        self.assertIn('newHorizonsCommand::available(*callback, side)',self.availability)
+        self.assertLess(body.index('const auto commonReason = commandUnavailableReason(*owner)'),
+                        body.index('const bool commonAvailable = commonReason.empty()'))
+        self.assertLess(body.index('commonReason.empty()'),body.index('battleGetHeroCommandTargets'))
+        self.assertIn('const bool targetReady = commonAvailable && supported && targeted\n'
+                      '\t\t\t&& callback->battleCanBeginHeroCommand(side, entry.first)',body)
+        self.assertIn('const bool hasTargets = commonAvailable && supported && targeted\n'
+                      '\t\t\t&& !callback->battleGetHeroCommandTargets(side, entry.first).empty()',body)
 
-    def test_spell_availability_is_independent_of_command_exhaustion(self):
+    def test_spell_availability_is_checked_separately_from_orders(self):
         body=function(self.availability,'void BattleHeroActionWindow::refresh()')
         self.assertIn('callback->battleCanCastSpell(hero, spells::Mode::HERO)',body)
         self.assertIn('spellButton->block(!canAct || !canSpell)',body)

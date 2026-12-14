@@ -8,7 +8,10 @@ from pathlib import Path
 import re
 import unittest
 
-from jsonschema import Draft4Validator
+if __package__:
+    from .schema_fixtures import local_validator
+else:
+    from schema_fixtures import local_validator
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -194,7 +197,7 @@ class NewHorizonsCastleBuildingProgressionTest(unittest.TestCase):
     def test_complete_building_profiles_validate_against_existing_schema(self):
         library = load("config/buildingsLibrary.json")
         town = castle_town()
-        validator = Draft4Validator(load("config/schemas/townBuilding.json"))
+        validator = local_validator(load, "townBuilding.json", "rewardable.json", "bonusInstance.json")
         for name in ("dwellingLvl3", "dwellingLvl4", "dwellingUpLvl3", "dwellingUpLvl4", "dwellingLvl5", "special2"):
             with self.subTest(building=name):
                 profile = copy.deepcopy(library[name])

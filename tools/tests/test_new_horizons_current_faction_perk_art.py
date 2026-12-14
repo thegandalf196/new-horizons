@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 import unittest
 
-from .nhart_current_faction_perk_art import BINDINGS, current_faction_perk_wave_from
-from .nhart_test_resources import later_art_waves, read_resource, open_image
+from tools.tests.nhart_current_faction_perk_art import BINDINGS, current_faction_perk_wave_from
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, open_image
 
 ROOT = Path(__file__).resolve().parents[2]
 

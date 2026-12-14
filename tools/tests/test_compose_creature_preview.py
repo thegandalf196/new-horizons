@@ -27,19 +27,20 @@ class ComposeCreaturePreviewTest(unittest.TestCase):
         self.resources.mkdir()
         self.build = self.root / "build"
         self.build.mkdir()
-        self.client = self.build / "vcmiclient"
+        self.client = self.build / "new-horizons"
         self.client.write_text(
-            "#!/usr/bin/python3\n"
+            f"#!{sys.executable}\n"
             "import json, os, sys\n"
             "from pathlib import Path\n"
             "capture = os.environ.get('NH_PREVIEW_CAPTURE')\n"
             "if capture:\n"
-            "    runtime = Path(os.environ['XDG_DATA_DIRS'])\n"
+            "    runtime = Path(sys.argv[0]).parent\n"
             "    modroot = runtime / 'Mods/new-horizons'\n"
             "    result = {\n"
             "        'argv': sys.argv[1:],\n"
             "        'client': str(Path(sys.argv[0]).resolve()),\n"
             "        'runtime': str(runtime),\n"
+            "        'data_dirs': os.environ['XDG_DATA_DIRS'],\n"
             "        'config_home': os.environ.get('XDG_CONFIG_HOME'),\n"
             "        'data_home': os.environ.get('XDG_DATA_HOME'),\n"
             "        'cache_home': os.environ.get('XDG_CACHE_HOME'),\n"
@@ -208,7 +209,7 @@ class ComposeCreaturePreviewTest(unittest.TestCase):
             "bash", str(LAUNCHER),
             "--assets", str(assets),
             "--profile", str(profile),
-            "--client", str(candidate / "vcmiclient"),
+            "--client", str(candidate / "new-horizons"),
             "--resources", str(candidate),
         ]
 
@@ -224,10 +225,11 @@ class ComposeCreaturePreviewTest(unittest.TestCase):
         self.assertTrue(capture.is_file())
         observed = json.loads(capture.read_text(encoding="utf-8"))
         self.assertEqual(observed["argv"], ["--nointro"])
-        self.assertEqual(observed["client"], str(candidate / "vcmiclient"))
+        self.assertEqual(observed["client"], str(candidate / "new-horizons"))
         self.assertEqual(observed["config_home"], str(profile / "config"))
         self.assertEqual(observed["data_home"], str(profile / "data"))
         self.assertEqual(observed["cache_home"], str(profile / "cache"))
+        self.assertEqual(observed["data_dirs"], "/usr/local/share:/usr/share")
         self.assertTrue(observed["runtime"].startswith(str(profile / "runtime.")))
         self.assertEqual(observed["modroot"], str(candidate / "Mods/new-horizons"))
         self.assertEqual(json.loads(observed["tower"]), {"overlay": "tower"})

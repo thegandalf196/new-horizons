@@ -22,12 +22,16 @@ import git_credential_blobs as reader
 import git_publication_blobs as finite
 import scanner_runtime as runtime
 
+if __package__:
+    from .credential_test_support import ARCHIVE
+    from .test_credential_path_aware import fixture
+else:
+    from credential_test_support import ARCHIVE
+    from test_credential_path_aware import fixture
+
 HERE = Path(policy.__file__).resolve().parent
-ARCHIVE = Path(os.environ['NH_CREDENTIAL_TEST_ARCHIVE'])
 SENTINEL = 'SYNTHETIC-PRIVATE-OUTPUT-SENTINEL'
 
-
-from test_credential_path_aware import fixture
 
 class GitSelection(unittest.TestCase):
     def setUp(self):

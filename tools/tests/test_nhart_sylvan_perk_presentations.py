@@ -4,10 +4,10 @@ import hashlib
 from io import BytesIO
 from pathlib import Path
 import unittest
-from .nhart_source_transitions import read_historical_source
+from tools.tests.nhart_source_transitions import read_historical_source
 from PIL import Image, ImageEnhance
-from .nhart_perk_presentations import validate_perk_presentation, validate_perk_payload
-from .nhart_sylvan_perk_presentations import (SYLVAN_CONDITIONS, SYLVAN_ADAPTER_SHA256,
+from tools.tests.nhart_perk_presentations import validate_perk_presentation, validate_perk_payload
+from tools.tests.nhart_sylvan_perk_presentations import (SYLVAN_CONDITIONS, SYLVAN_ADAPTER_SHA256,
     SYLVAN_ORIGIN, SYLVAN_SELECTION, SYLVAN_APPROVAL, source_bound_sylvan_icon, validate_sylvan_family)
 
 ROOT = Path(__file__).resolve().parents[2]

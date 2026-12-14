@@ -4,9 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
-from .nhart_skill_rank_art import skill_rank_wave, validate_skill_rank_art
-from .nhart_test_resources import later_art_waves, entries_before_wave, read_resource, resource_before_wave
-from .nhart_released_history import baseline_payload_proof
+from tools.tests.nhart_skill_rank_art import skill_rank_wave, validate_skill_rank_art
+from tools.tests.nhart_test_resources import later_art_waves, entries_before_wave, read_resource, resource_before_wave
+from tools.tests.nhart_released_history import baseline_payload_proof
 
 ROOT = Path(__file__).resolve().parents[2]
 

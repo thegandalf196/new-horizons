@@ -32,6 +32,7 @@ class NewHorizonsUiPerkInventoryTest(unittest.TestCase):
         registry = json.loads((ROOT / "config/newHorizonsPerks.json").read_text(encoding="utf-8"))
         cls.reworked = [perk for skill in REWORKED_SKILLS
                         for perk in registry['skills']['new-horizons:' + skill]['perks']]
+        cls.names = {perk["id"]: perk["name"] for skill in registry["skills"].values() for perk in skill["perks"]}
         cls.status = {
             perk["id"]: perk["effect"]["status"]
             for skill in registry["skills"].values()
@@ -95,10 +96,17 @@ class NewHorizonsUiPerkInventoryTest(unittest.TestCase):
             perk_rows[perk_id] = row
 
         self.assertEqual(set(perk_rows), set(self.status))
+        manifest = json.loads((ROOT / "assets/new-horizons/runtime-art-manifest.json").read_text(encoding="utf-8"))
+        resources = {entry["resource"] for entry in manifest["entries"]}
         for perk_id, row in perk_rows.items():
             with self.subTest(perk=perk_id):
                 expected_area = "Active perk" if self.status[perk_id] == "active" else "Planned perk"
                 self.assertEqual(row["Area"], expected_area)
+                self.assertEqual(row["Item / ID"], f"{self.names[perk_id]} ({perk_id})")
+                if expected_area == "Active perk":
+                    icon = self.icons[perk_id]
+                    self.assertRegex(row["Live binding / source"], rf"\b{re.escape(icon)}\b")
+                    self.assertIn(f"SPRITES/{icon}.json", resources)
                 if "effect.status=" in row["Live binding / source"]:
                     self.assertIn(f"effect.status={self.status[perk_id]}", row["Live binding / source"])
 
@@ -108,7 +116,7 @@ class NewHorizonsUiPerkInventoryTest(unittest.TestCase):
         # image at the icon stem. This guards the read-only Development pool;
         # it is not a rendered assertion about the level-up offer dialog.
         self.assertRegex(source, re.compile(
-            r"std::make_shared<CAnimImage>\(\s*AnimationPath::builtin\(newHorizonsHybridCapturedPerkIcon\(perk.id,\s*perk.name,\s*perkState.rules\)\),"
+            r"std::make_shared<CAnimImage>\(\s*AnimationPath::builtin\(newHorizonsHybridCapturedPerkIcon\(perk.id,\s*perk.name,\s*perkState\.getRules\(\)\)\),"
             r"\s*0\s*,"))
         self.assertNotRegex(source, re.compile(
             r"std::make_shared<CPicture>\(ImagePath::builtin\(newHorizonsHybridCapturedPerkIcon\("))

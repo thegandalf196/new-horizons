@@ -16,6 +16,11 @@ import unittest
 from unittest.mock import Mock, patch
 from urllib.error import URLError
 
+if __package__:
+    from .linux_launcher_window import launcher_window
+else:
+    from linux_launcher_window import launcher_window
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/linux'))
 
@@ -120,7 +125,7 @@ class LinuxLauncherLogTest(unittest.TestCase):
         self.assertNotIn('per_page', text)
 
     def test_play_during_a_check_stops_it_then_starts_the_game(self):
-        import PortableLauncherWindow as desktop
+        desktop = launcher_window()
         Window = desktop.LauncherWindow
         widgets = {name: Mock() for name in ('check', 'assets', 'notes', 'play', 'track', 'install',
                                              'cancel_button', 'progress', 'status')}

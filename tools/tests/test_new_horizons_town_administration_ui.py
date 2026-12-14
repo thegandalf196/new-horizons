@@ -13,18 +13,24 @@ def read(path):
 
 
 class TownAdministrationUITest(unittest.TestCase):
-    def test_income_menu_keeps_market_and_administration_separate(self):
+    def test_income_click_keeps_market_and_administration_separate(self):
         source = read("client/windows/TownEstateUI.cpp")
-        self.assertIn('setTextOverlay("Marketplace"', source)
-        self.assertIn('setTextOverlay("Town Administration"', source)
-        self.assertIn('TownIncomeMenu>(\n\t\tGAME->interface()->playerID, std::move(marketplace)', source)
-        self.assertIn('town.getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn', source)
-        # Reuse the existing marketplace routing, including remote owned markets.
-        self.assertIn('getTownsInfo(true)', source)
         castle = read("client/windows/CCastleInterface.cpp")
-        self.assertIn('townEstateUI::showIncomeMenu(*town, [buildings = builds] { buildings->enterAnyMarket(); })', castle)
-        self.assertNotIn('stewardButton', castle)
-        self.assertNotIn('createStewardButton', source)
+        market = castle.split("fastMarket = std::make_shared<LRClickableArea>", 1)[1].split("fastAdministration =", 1)[0]
+        self.assertIn("town->getOwner() == GAME->interface()->playerID && GAME->interface()->makingTurn", market)
+        self.assertIn("builds->enterAnyMarket();", market)
+        self.assertIn("CRClickPopup::createAndPush(townEstateUI::incomeHelp(*town));", market)
+        self.assertNotIn("showAdministration", market)
+        self.assertIn("getTownsInfo(true)", source)
+        self.assertIn("fastAdministration = townEstateUI::createGovernorAccess(*town,", castle)
+        self.assertIn("townEstateUI::showAdministration(*town);", source)
+        admin = source.split("void showAdministration(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("town.getOwner() != GAME->interface()->playerID || !GAME->interface()->makingTurn", admin)
+        self.assertIn("!newHorizonsEstates::stewardsAvailable(*town.cb)", admin)
+        self.assertIn("createAndPushWindow<CGovernorProjectWindow>", admin)
+        self.assertIn("showStewards(town.id);", admin)
+        self.assertNotIn("enterAnyMarket", admin)
+        self.assertNotIn("TownIncomeMenu", source)
 
     def test_shortcut_and_cancel_do_not_confirm_an_appointment(self):
         bindings = parse_jsonc(read("config/keyBindingsConfig.json"))
@@ -32,10 +38,27 @@ class TownAdministrationUITest(unittest.TestCase):
         self.assertIn('"townOpenAdministration", EShortcut::TOWN_OPEN_ADMINISTRATION',
                       read("client/gui/ShortcutHandler.cpp"))
         source = read("client/windows/TownEstateUI.cpp")
-        self.assertIn('buttons[1]->assignedKey = EShortcut::TOWN_OPEN_ADMINISTRATION', source)
-        self.assertIn('if(key == EShortcut::GLOBAL_CANCEL)\n\t\t\tclose();', source)
-        self.assertIn('WindowBase::close();', source)
-        self.assertIn('callback->assignTownSteward(townID, candidates[index]);', source)
+        castle = read("client/windows/CCastleInterface.cpp")
+        shortcut = castle.split("case EShortcut::TOWN_OPEN_ADMINISTRATION:", 1)[1].split("break;", 1)[0]
+        self.assertEqual(shortcut.strip(), "townEstateUI::showAdministration(*town);")
+        appointment = source.split("void showStewards(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("std::make_shared<CObjectListWindow>", appointment)
+        self.assertIn("std::move(select)", appointment)
+        self.assertNotIn("onExit", appointment)
+        self.assertLess(appointment.index("if(index < 0 || static_cast<size_t>(index) >= candidates.size())"),
+                        appointment.index("const auto selected = candidates[index];"))
+        self.assertIn("if(governorRules && selected == ObjectInstanceID::NONE)", appointment)
+        self.assertIn("[callback, townID, selected] { callback->assignTownSteward(townID, selected); }, nullptr)", appointment)
+        self.assertEqual(appointment.count("callback->assignTownSteward(townID, selected);"), 2)
+        objects = read("client/windows/GUIClasses.cpp")
+        self.assertIn("std::bind(&CObjectListWindow::exitPressed, this), EShortcut::GLOBAL_CANCEL", objects)
+        cancel = objects.split("void CObjectListWindow::exitPressed()", 1)[1].split("\n}", 1)[0]
+        self.assertIn("toCall = onExit", cancel)
+        self.assertIn("close();", cancel)
+        self.assertNotIn("onSelect", cancel)
+        confirm = objects.split("void CObjectListWindow::elementSelected()", 1)[1].split("\n}", 1)[0]
+        self.assertIn("toCall = onSelect", confirm)
+        self.assertLess(confirm.index("close();"), confirm.index("toCall(where);"))
 
     def test_gold_refresh_follows_replicated_state_without_payment(self):
         source = read("client/EstatesNetPacks.cpp")

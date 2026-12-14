@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import re
 import unittest
-from .nhart_legacy_art_lineage import _digest
-from .nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
+from tools.tests.nhart_legacy_art_lineage import _digest
+from tools.tests.nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
                                       CURRENT_THIRTEEN_SPECIALTIES, specialty_family)
 
 ROOT = Path(__file__).resolve().parents[2]

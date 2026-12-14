@@ -126,7 +126,7 @@ class WarcastingDataTest(unittest.TestCase):
                 resource = 'SPRITES/' + icons[perk['id']] + suffix
                 self.assertTrue(resource in resources, 'Missing resource: ' + resource)
 
-    def test_all_default_hero_perks_resolve_and_halon_has_basic_arcane_valor(self):
+    def test_all_default_hero_perks_resolve_and_halon_has_formula_recovery(self):
         heroes = load('config/newHorizonsHeroes.json')
         profiles = heroes['startingSkills']['startingPerkProfiles']
         refs = {}
@@ -138,7 +138,9 @@ class WarcastingDataTest(unittest.TestCase):
                 if perk['skill'] == 'new-horizons:warcasting':
                     refs[hero] = perk['perk'].removeprefix(PREFIX)
                     self.assertEqual(found[0]['requires'], 'basic')
-        self.assertEqual(refs, {'core:halon': 'arcaneValor', 'core:straker': 'battleFocus',
+        self.assertEqual(profiles['core:halon'], [
+            {'skill': 'new-horizons:metamagic', 'perk': 'new-horizons:metamagic.formulaRecovery'}])
+        self.assertEqual(refs, {'core:straker': 'battleFocus',
                                'core:thorgrim': 'spellward', 'core:ufretin': 'battleFocus',
                                'core:fafner': 'spellward', 'core:ajit': 'spellshock',
                                'core:portraitYoungYog': 'arcaneValor'})

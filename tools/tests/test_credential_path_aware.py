@@ -22,8 +22,12 @@ import git_credential_blobs as reader
 import git_publication_blobs as finite
 import scanner_runtime as runtime
 
+if __package__:
+    from .credential_test_support import ARCHIVE
+else:
+    from credential_test_support import ARCHIVE
+
 HERE = Path(policy.__file__).resolve().parent
-ARCHIVE = Path(os.environ['NH_CREDENTIAL_TEST_ARCHIVE'])
 SENTINEL = 'SYNTHETIC-PRIVATE-OUTPUT-SENTINEL'
 
 
@@ -265,12 +269,9 @@ class RealBatch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temp.cleanup)
         cls.owned = Path(cls.temp.name)
         cls.binary, cls.template = runtime.prepare(ARCHIVE,cls.owned)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.temp.cleanup()
 
     def scan(self, named):
         objects, aliases = {}, []
@@ -349,7 +350,6 @@ class RealBatch(unittest.TestCase):
 
     def test_version_and_two_file_witness(self):
         policy.witness(self.binary,self.template,self.owned,time.monotonic()+10)
-
 
 
 if __name__ == '__main__':

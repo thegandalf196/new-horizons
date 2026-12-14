@@ -30,11 +30,12 @@ class PerfectMomentClientTest(unittest.TestCase):
         cls.interface = (BATTLE / "BattleInterface.cpp").read_text()
         cls.header = (BATTLE / "BattleInterface.h").read_text()
         cls.panel = (BATTLE / "BattleHeroActionWindow.cpp").read_text()
+        cls.availability = (BATTLE / "BattleHeroActionAvailability.cpp").read_text()
         cls.panelHeader = (BATTLE / "BattleHeroActionWindow.h").read_text()
         cls.controller = (BATTLE / "BattleActionsController.cpp").read_text()
 
     def test_client_has_no_manual_perfect_moment_state_or_control(self):
-        for source in (self.interface, self.header, self.panel, self.panelHeader, self.controller):
+        for source in (self.interface, self.header, self.panel, self.panelHeader, self.controller, self.availability):
             self.assertNotIn("perfectmoment", source.lower())
             self.assertNotIn("perfect moment", source.lower())
 
@@ -50,10 +51,17 @@ class PerfectMomentClientTest(unittest.TestCase):
         self.assertEqual(self.panel.count("[this] { cancelSelection(); }, EShortcut::GLOBAL_CANCEL"), 2)
         self.assertIn('"Cancel", "Return to battle without spending an action."', self.panel)
         self.assertIn("Targeted Orders select stacks directly on the battlefield", self.panel)
-        self.assertIn("Protect uses two clicks: Protector, then adjacent Ward.", self.panel)
-        refresh = function(self.panel, "void BattleHeroActionWindow::refresh()")
-        self.assertIn("pendingDoubleCommand || pendingPreCombatOrder || pendingCrisis", refresh)
-        self.assertIn("cancel->block(pendingOrder && !pendingCrisis)", refresh)
+        self.assertIn("Right-click/Escape cancels without spending an action.", self.panel)
+        choose = function(self.panel, "void BattleHeroActionWindow::chooseTargetedCommand(")
+        unavailable = function(choose, "if(!callback->battleCanBeginHeroCommand(side, command))")
+        self.assertIn("if(command == HeroCommand::PROTECT)", unavailable)
+        self.assertIn("Protect unavailable. No legal Protector/Ward pair is available; "
+                      "the two friendly unit footprints must touch.", unavailable)
+        self.assertTrue(unavailable.rstrip().endswith("return;"))
+        self.assertLess(choose.index(unavailable), choose.index("beginHeroOrderTargeting(command)"))
+        refresh = function(self.availability, "void BattleHeroActionWindow::refresh()")
+        self.assertIn("cancel->block(false)", refresh)
+        self.assertNotIn("pendingOrder", refresh)
 
 
 if __name__ == "__main__":

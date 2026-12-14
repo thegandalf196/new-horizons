@@ -1635,6 +1635,7 @@ class NewHorizonsContentTest(unittest.TestCase):
                               'newHorizonsCapabilities': load('config/newHorizonsCapabilities.json'),
                               'newHorizonsMasteries': load('config/newHorizonsMasteries.json'),
                               'newHorizonsPerks': load('config/newHorizonsPerks.json')}
+        settings['towns'] = {'specializations': load('config/newHorizonsTownSpecializations.json')}
         self.assertEqual(module['settings'], settings)
         self.assertEqual(module['version'], load('config/newHorizonsVersion.json')['version'].split('-', 1)[0])
         self.assertEqual(module['heroes'], [
@@ -1643,7 +1644,9 @@ class NewHorizonsContentTest(unittest.TestCase):
             'config/heroes/fafner.json',
             'config/heroes/halon.json',
             'config/heroes/seth.json',
+            'config/heroes/vulnavia.json',
             'config/heroes/solmyr.json',
+            'config/heroes/elandris.json',
             'config/heroes/classSwaps.json',
         ])
         self.assertIn('Magic Arrow', module['description'])

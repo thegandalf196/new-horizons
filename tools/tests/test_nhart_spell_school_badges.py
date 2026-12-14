@@ -1,8 +1,8 @@
 """Owner-selected spell school badge medallions: exact wave, provenance and native pixels."""
 import copy
 import unittest
-from .nhart_spell_school_badges import EXPECTED, school_badge_wave, validate_school_badges
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_spell_school_badges import EXPECTED, school_badge_wave, validate_school_badges
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 
 class SpellSchoolBadgeArtTest(unittest.TestCase):

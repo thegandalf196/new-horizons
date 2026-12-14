@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import unittest
 from PIL import Image
-from .nhart_support_cart_rework import (
+from tools.tests.nhart_support_cart_rework import (
     FACTIONS, REGISTRATION, cart_rework_replacement_proof, cart_rework_wave, handoff_descriptor_bytes,
     validate_support_cart_rework)
-from .nhart_support_equipment import validate_support_equipment
-from .nhart_test_resources import later_art_waves, read_resource
+from tools.tests.nhart_support_equipment import validate_support_equipment
+from tools.tests.nhart_test_resources import later_art_waves, read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'

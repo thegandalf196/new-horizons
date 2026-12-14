@@ -16,15 +16,22 @@ sys.path.insert(0, str(ROOT / 'tools/linux'))
 
 import PortableLauncherUpgrade as upgrade
 
-OLD_TAG = 'v0.92.5'
+# Pin the peeled v0.92.5 commit so a full-history clone also works without tags.
+OLD_REVISION = '0c5fb2a5b09eb2fad1b5002ae8d7eaa38fcab0d1'
 DIGEST = 'd' * 64
 
 
 def old_source(name):
-    return subprocess.check_output(['git', '-C', str(ROOT), 'show', f'{OLD_TAG}:tools/linux/{name}'])
+    return subprocess.check_output(['git', '-C', str(ROOT), 'show', f'{OLD_REVISION}:tools/linux/{name}'])
 
 
 class LinuxPortableLauncherUpgradeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if subprocess.run(['git', 'cat-file', '-e', OLD_REVISION], cwd=ROOT,
+                          stderr=subprocess.DEVNULL).returncode:
+            raise unittest.SkipTest('Launcher upgrade tests need Git history containing v0.92.5')
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -98,9 +105,6 @@ class LinuxPortableLauncherUpgradeTest(unittest.TestCase):
         self.assertIn('game starts normally', errors)
         self.assertTrue(added.is_symlink())
 
-    def test_package_outside_an_update_store_changes_nothing(self):
-        self.assertIsNone(upgrade.upgrade_original(ROOT / 'tools/linux'))
-
     def test_linked_launcher_file_is_refused_and_the_game_still_starts(self):
         target = self.original / 'PortableLauncherWindow.py'
         real = self.original.parent / 'elsewhere.py'
@@ -114,19 +118,28 @@ class LinuxPortableLauncherUpgradeTest(unittest.TestCase):
         self.assertEqual((self.original / 'PortableReleaseLauncher.py').read_bytes(),
                          old_source('PortableReleaseLauncher.py'))
 
+
+class LauncherUpgradeRoutingTest(unittest.TestCase):
+    def test_package_outside_an_update_store_changes_nothing(self):
+        self.assertIsNone(upgrade.upgrade_original(ROOT / 'tools/linux'))
+
     def test_setup_script_offers_the_upgrade_before_playing(self):
         sys.path.insert(0, str(ROOT / 'tools'))
         import linux_assets_setup as setup
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        package = Path(temporary.name).resolve() / 'New-Horizons-Linux-x64'
+        package.mkdir()
         calls = []
         module = type(sys)('PortableLauncherUpgrade')
         module.upgrade_original = calls.append
         saved = sys.modules.get('PortableLauncherUpgrade')
         sys.modules['PortableLauncherUpgrade'] = module
         try:
-            setup.upgrade_launcher(self.package)
+            setup.upgrade_launcher(package)
         finally:
             sys.modules['PortableLauncherUpgrade'] = saved
-        self.assertEqual(calls, [self.package])
+        self.assertEqual(calls, [package])
 
 
 if __name__ == '__main__':

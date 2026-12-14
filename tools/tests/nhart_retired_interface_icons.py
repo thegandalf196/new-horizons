@@ -36,19 +36,27 @@ def shipping_wave():
     return retirement_wave(later_art_waves())
 
 
-def retired_row_proof(row):
-    """True for an exact retired manifest row, or one whose recorded successors were retired."""
+@lru_cache(maxsize=1)
+def retirement_history():
+    """Index the immutable shipping ledger once, keeping each caller's row checks live."""
+    from .nhart_retired_custom_buttons import custom_button_retirement_wave
     from .nhart_test_resources import later_art_waves
     waves = later_art_waves()
-    successors = {replacement['previous']['resource']: [] for wave in waves for replacement in wave.get('replacedEntries', [])}
+    successors = {}
     for wave in waves:
         for replacement in wave.get('replacedEntries', []):
-            successors[replacement['previous']['resource']].append(replacement)
-    retired = [entry for wave in waves for entry in wave.get('retiredEntries', [])]
+            successors.setdefault(replacement['previous']['resource'], []).append(replacement)
+    retirements = (retirement_wave(waves), custom_button_retirement_wave(waves))
+    return successors, [entry for wave in retirements for entry in wave['retiredEntries']], len(waves)
+
+
+def retired_row_proof(row):
+    """True for an exact retired manifest row, or one whose recorded successors were retired."""
+    successors, retired, wave_count = retirement_history()
     seen = 0
     while row not in retired:
         step = next((r['current'] for r in successors.get(row['resource'], []) if r['previous'] == row), None)
-        if step is None or seen > len(waves):
+        if step is None or seen > wave_count:
             return False
         row, seen = step, seen + 1
     return True

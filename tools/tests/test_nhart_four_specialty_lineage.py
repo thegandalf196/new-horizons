@@ -3,10 +3,10 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_legacy_art_lineage import _digest
-from .nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
+from tools.tests.nhart_legacy_art_lineage import _digest
+from tools.tests.nhart_specialty_lineage import (CURRENT_ORIGINAL_COHORT, CURRENT_THIRTEEN_COHORT,
                                       CURRENT_FOUR_COHORT, CURRENT_FOUR_SPECIALTIES, specialty_family)
-from .test_nhart_thirteen_specialty_lineage import (ordinary_registry, registry_artwork,
+from tools.tests.test_nhart_thirteen_specialty_lineage import (ordinary_registry, registry_artwork,
                                                   assert_battle_wide_aura_delegation)
 
 ROOT = Path(__file__).resolve().parents[2]

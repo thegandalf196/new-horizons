@@ -36,7 +36,10 @@ class SkirmisherPreviewExportSourceTest(unittest.TestCase):
         self.assertIn('std::getenv("NH_EXPORT_HERO_PROC_SAVE_ROOT")', self.bootstrap[:allocate])
 
     def test_shipping_bootstrap_and_exact_registration(self):
-        self.assertIn("const bool useOrdinaryBootstrap = useOrdinaryExport || useSkirmisherExport || usePositiveCueExport;", self.bootstrap)
+        self.assertIn("const bool useOrdinaryBootstrap = useOrdinaryExport || useSkirmisherExport || usePositiveCueExport\n"
+                      "\t\t|| useAuthoredCue || usePassiveSkillExport || useFourSkillExport;", self.bootstrap)
+        self.assertIn("if((useSkirmisherExport || usePositiveCueExport || useAuthoredCue || usePassiveSkillExport || useFourSkillExport)\n"
+                      '\t\t\t&& std::find(mods.begin(), mods.end(), "core") == mods.end())', self.bootstrap)
         self.assertIn("initializeFilesystem(false, /*useTestPreset*/ !useOrdinaryBootstrap)", self.bootstrap)
         self.assertIn('return mod != "core" && mod != "vcmi" && mod != "new-horizons";', self.bootstrap)
         self.assertLess(self.bootstrap.index("requires only the shipping mods"), self.bootstrap.index("initializeLibrary()"))

@@ -4,7 +4,7 @@ import hashlib
 import json
 import unittest
 
-from .nhart_test_resources import entries_before_wave, resource_before_wave
+from tools.tests.nhart_test_resources import entries_before_wave, resource_before_wave
 
 
 def encoded(descriptor):

@@ -1,11 +1,13 @@
 """Elemental Tides indicator art: one exact, additive, provisional selection."""
 import copy
 import json
+import re
 from pathlib import Path
 import unittest
-from .nhart_elemental_tide_art import (FAMILY, PERKS, TIDES, elemental_tide_wave, perk_art, tide_art,
-                                       validate_bindings, validate_elemental_tide_art)
-from .nhart_test_resources import entries_before_wave, later_art_waves, read_resource
+from tools.tests.nhart_elemental_tide_art import (
+    FAMILY, PERKS, PREFIX, RETIRED_ATTUNEMENT_IDS, TIDE_REUSE, TIDES, elemental_tide_wave,
+    perk_art, tide_art, validate_bindings, validate_elemental_tide_art)
+from tools.tests.nhart_test_resources import entries_before_wave, later_art_waves, read_resource, verified_index
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'
@@ -34,6 +36,19 @@ class ElementalTideArtTest(unittest.TestCase):
         validate_bindings(header)
         with self.assertRaises(ValueError):
             validate_bindings(header.replace('NH_perk_elemental_tides_bedrock"}', 'NH_perk_neutral"}'))
+
+    def test_seven_tide_perks_reuse_the_exact_retired_attunement_icons(self):
+        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
+        bindings = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}', header))
+        skills = json.loads((ROOT / 'config/newHorizonsPerks.json').read_text())['skills']
+        active = {perk['id'] for perk in skills[PREFIX.rstrip('.')]['perks']}
+        self.assertEqual(len(active), 10)
+        self.assertEqual(active, set(PERKS.values()) | TIDE_REUSE.keys())
+        self.assertTrue(active.isdisjoint(RETIRED_ATTUNEMENT_IDS))
+        self.assertEqual({key for key in bindings if key.startswith(PREFIX)}, active | RETIRED_ATTUNEMENT_IDS)
+        for current, retired in TIDE_REUSE.items():
+            self.assertEqual(bindings[current], bindings[retired])
+            self.assertIn('SPRITES/' + bindings[current] + '.png', verified_index())
 
     def test_changed_rows_bytes_or_wave_are_rejected(self):
         wave = elemental_tide_wave(later_art_waves())

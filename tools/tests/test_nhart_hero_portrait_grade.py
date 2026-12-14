@@ -3,13 +3,13 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_hero_portrait_detail import detail_replacement_proof, portrait_detail_wave
-from .nhart_hero_portrait_grade import (
+from tools.tests.nhart_hero_portrait_detail import detail_replacement_proof, portrait_detail_wave
+from tools.tests.nhart_hero_portrait_grade import (
     CONFLUX_APPROVAL, GEM_PORTRAITS, SOLMYR_ICONS, current_specialty_native, grade_replacement_proof, is_artwork_replacement,
     is_portrait_replacement, portrait_grade_wave, portraits, validate_portrait_grade)
-from .nhart_hero_portrait_repaint import hero_portrait_replacement_proof, portrait_repaint_wave
-from .nhart_released_history import baseline_payload_proof
-from .nhart_test_resources import entries_before_wave, later_art_waves, read_resource, resource_before_wave
+from tools.tests.nhart_hero_portrait_repaint import hero_portrait_replacement_proof, portrait_repaint_wave
+from tools.tests.nhart_released_history import baseline_payload_proof
+from tools.tests.nhart_test_resources import entries_before_wave, later_art_waves, read_resource, resource_before_wave
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'

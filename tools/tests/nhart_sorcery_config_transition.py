@@ -16,6 +16,43 @@ CHOSEN_CHARGE_DESCRIPTION = 'Choose one friendly living, non-mechanical stack. I
 HISTORICAL_CHOSEN_DESCRIPTION = CHOSEN_CHARGE_DESCRIPTION.replace('intrinsic creature Charge', 'native Jousting')
 
 
+MASS = 'Mods/new-horizons/Content/config/spells/massVariants.json'
+
+# The casualty-restoration revision changed only these two descriptions, at
+# all four ranks. Pin each successor before restoring its selection-time text.
+REGENERATION = {
+    'regeneration': (
+        '92cf1e2e1ec10f0313eafa19720291c5ce170e6853bc51bab1d674f76df98983',
+        'For 3 rounds, mark 25% + 0.15% x Spell Power of damage suffered by surviving creatures as '
+        'Regenerable, up to 50%. In saved v3 battles, Nature School rank scales only the Spell Power term; '
+        'Herbalist adds 10 percentage points before the cap. Restore marked health at the start of the '
+        "stack's next activation; casualties cannot be restored."
+    ),
+    'massRegeneration': (
+        '0f9401ac95a877b7ea71da0d5f1e2554fb0aaf5d39119b50db98167cd37ed730',
+        'Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell '
+        'Power of damage suffered by surviving creatures as Regenerable, up to 50%; Nature Magic rank scales '
+        'only the Spell Power term and Herbalist adds 10 percentage points before the cap. Restore marked '
+        "health at the start of the stack's next activation; casualties cannot be restored. Granted only by "
+        "Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom."
+    ),
+}
+
+
+def restore_regeneration(config, spell):
+    levels = config.get(spell, {}).get('levels', {})
+    ranks = ('none', 'basic', 'advanced', 'expert')
+    current, historical = REGENERATION[spell]
+    descriptions = [levels.get(rank, {}).get('description') for rank in ranks]
+    if all(text == historical for text in descriptions):
+        return
+    if any(not isinstance(text, str) or hashlib.sha256(text.encode()).hexdigest() != current
+           for text in descriptions):
+        raise ValueError('Unrecognized Regeneration description revision')
+    for rank in ranks:
+        levels[rank]['description'] = historical
+
+
 def transition_record():
     payload = (ROOT / RECORD).read_bytes()
     if hashlib.sha256(payload).hexdigest() != RECORD_SHA256:
@@ -38,8 +75,12 @@ def projection(config, excluded, retired=()):
 def before_sorcery(config, path=CONFIG):
     """Restore exact retired definitions for tests, never for runtime loading."""
     if path != CONFIG:
-        return copy.deepcopy(config)
+        result = copy.deepcopy(config)
+        if path == MASS:
+            restore_regeneration(result, 'massRegeneration')
+        return result
     config = before_presentation(config)
+    restore_regeneration(config, 'regeneration')
     if config.get('plague', {}).get('animation') == {'hit': ['SP05_']}:
         config['plague']['animation'] = {'hit': ['C18SPW0']}
     # Replay the art proof against the descriptions present at selection time.

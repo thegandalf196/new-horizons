@@ -11,9 +11,9 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import prepare_new_horizons_authority_art as authority
-from .nhart_test_resources import read_resource, open_image, later_art_waves
-from .test_new_horizons_art_additions import perk_header_history_forms
-from .nhart_released_history import authority_before_leadership_rework
+from tools.tests.nhart_test_resources import read_resource, open_image, later_art_waves
+from tools.tests.test_new_horizons_art_additions import perk_header_history_forms
+from tools.tests.nhart_released_history import authority_before_leadership_rework
 
 
 class AuthorityExportAlgorithmTest(unittest.TestCase):

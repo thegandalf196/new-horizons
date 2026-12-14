@@ -22,7 +22,10 @@ import credential_payload as payload
 import git_credential_blobs as reader
 from scanner_runtime import ScannerError
 
-ARCHIVE = Path(os.environ['NH_CREDENTIAL_TEST_ARCHIVE'])
+if __package__:
+    from .credential_test_support import ARCHIVE
+else:
+    from credential_test_support import ARCHIVE
 
 
 class JksDiagnostic(unittest.TestCase):

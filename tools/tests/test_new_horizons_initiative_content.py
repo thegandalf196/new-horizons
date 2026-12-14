@@ -253,8 +253,10 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
         """The responsive card math must fit both normal Tower and authored bands."""
         castle = (ROOT / "client/windows/CCastleInterface.cpp").read_text(encoding="utf-8")
         self.assertIn("rowBegin += NH_FORT_CARDS_PER_ROW", castle)
-        self.assertIn("void CFortScreen::RecruitArea::showAll", castle)
-        self.assertIn("CanvasClipRectGuard clip(to, pos)", castle)
+        area = (ROOT / "client/windows/FortRecruitArea.cpp").read_text(encoding="utf-8")
+        draw = area.split("void CFortScreen::RecruitArea::showAll(Canvas & to)", 1)[1].split("\n}", 1)[0]
+        self.assertIn("if(rankedLayout)", draw)
+        self.assertLess(draw.index("CanvasClipRectGuard clip(to, pos)"), draw.index("CIntObject::showAll(to)"))
         self.assertIn("availableCardHeight < rankedFortMinimumCardHeight(false)", castle)
 
         viewport = (800, 528)

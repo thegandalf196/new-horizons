@@ -321,8 +321,10 @@ class NewHorizonsSkillEntitiesTest(unittest.TestCase):
                 for index, child in enumerate(value):
                     check(child, f"{path}[{index}]")
             elif isinstance(value, dict):
-                self.assertNotIn(value.get("type"),
-                                 {"METAMAGIC_USES_PER_COMBAT", "RESERVED_METAMAGIC_USES_PER_COMBAT"}, path)
+                # Faction support equipment uses a list of carriers, e.g. ["HERO"].
+                types = value.get("type")
+                for kind in types if isinstance(types, list) else (types,):
+                    self.assertNotIn(kind, ("METAMAGIC_USES_PER_COMBAT", "RESERVED_METAMAGIC_USES_PER_COMBAT"), path)
                 self.assertNotEqual(value.get("provider"), "metamagicUses", path)
                 for key, child in value.items():
                     check(child, path + "." + key)

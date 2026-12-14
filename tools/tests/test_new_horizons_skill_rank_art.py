@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import unittest
-from .nhart_test_resources import open_image, resource_names
+from tools.tests.nhart_test_resources import open_image, resource_names
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = (

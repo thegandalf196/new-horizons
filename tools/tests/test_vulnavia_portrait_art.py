@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from .nhart_test_resources import read_resource
-from .nhart_vulnavia_portrait import EXPECTED, validate_vulnavia_portrait
+from tools.tests.nhart_test_resources import read_resource
+from tools.tests.nhart_vulnavia_portrait import EXPECTED, validate_vulnavia_portrait
 
 ROOT = Path(__file__).resolve().parents[2]
 

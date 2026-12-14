@@ -11,6 +11,11 @@ import unittest
 from jsonschema import Draft4Validator
 from referencing import Registry, Resource
 
+if __package__:
+    from .perk_help import primary_summary
+else:
+    from perk_help import primary_summary
+
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX = 'new-horizons:learning.'
 ROSTER = (
@@ -50,11 +55,11 @@ class LearningDataTest(unittest.TestCase):
             self.assertIn(str(xp) + '%', self.skill['ranks'][rank]['description'])
             self.assertEqual(entities[rank]['effects']['experience']['val'], xp)
         for perk in self.perks.values():
-            summary = perk['description']
+            summary = primary_summary(perk)
             self.assertLessEqual(len(summary.split()), 25)
             self.assertEqual(summary.count('.'), 1)
             self.assertNotIn('\n', summary)
-            self.assertEqual(perk['effect']['description'], summary)
+            self.assertEqual(perk['effect']['description'], perk['description'])
             self.assertTrue(perk['details'])
 
     def test_removed_perks_and_old_policy_are_not_current(self):
@@ -85,8 +90,16 @@ class LearningDataTest(unittest.TestCase):
         schema['id'] = schema_path.as_uri()
         validator = Draft4Validator(schema, registry=registry)
         validator.validate(self.heroes)
+        self.assertNotIn('graveArchivist', self.heroes['additionalSpecialties'])
+        # This optional historical specialty remains loadable, with its old
+        # experience coefficients but no retired extra-spell field.
+        historical = copy.deepcopy(self.heroes)
+        historical['additionalSpecialties']['graveArchivist'] = {
+            'learningPercentPerLevel': 5, 'learningMaximumPercent': 100}
+        validator.validate(historical)
+        historical['additionalSpecialties']['graveArchivist']['additionalEagleEyeSpells'] = 1
+        self.assertFalse(validator.is_valid(historical))
         for table, identity, retired in (
-            ('additionalSpecialties', 'graveArchivist', 'additionalEagleEyeSpells'),
             ('learningExchangeSpecialties', 'ecumenicalScholar', 'additionalSpellsTaught'),
             ('learningExchangeSpecialties', 'occultScholar', 'additionalSpellsReceived'),
         ):
@@ -137,7 +150,7 @@ class LearningDataTest(unittest.TestCase):
                             if p['id'] == reference['perk'])
                 self.assertEqual(perk['requires'], 'basic', hero)
         self.assertEqual(profiles['core:halon'][0]['perk'],
-                         'new-horizons:warcasting.arcaneValor')
+                         'new-horizons:metamagic.formulaRecovery')
 
     def test_current_icons_inventory_and_pack_resource_references_agree(self):
         source = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()

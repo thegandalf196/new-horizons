@@ -539,6 +539,7 @@ class HeroDataTest(unittest.TestCase):
 
     def test_non_mastery_preview_preserves_battle_mage_translation(self):
         script = ROOT / 'tools/update-new-horizons-module.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             subprocess.run([sys.executable, str(script), '--hero-preview-output', str(output)],
@@ -601,6 +602,7 @@ class HeroDataTest(unittest.TestCase):
         biographies = ROOT / 'Mods/new-horizons/Content/config/heroes/biographies.json'
         biographies_before = biographies.read_bytes()
         script = ROOT / 'tools/update-new-horizons-module.py'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / 'build') as temporary:
             output = Path(temporary) / 'mod.json'
             command = [sys.executable, str(script), '--hero-preview-output', str(output)]
@@ -632,14 +634,17 @@ class HeroDataTest(unittest.TestCase):
             (root / 'Mods/new-horizons').mkdir(parents=True)
             for name in ('Combat', 'Artifacts', 'Magic', 'CreatureCategories', 'Schools', 'Skills', 'Heroes', 'Capabilities',
                          'Masteries', 'Perks', 'MasteryTexts', 'CreatureCategoryTexts', 'FortTexts', 'MusterTexts',
-                         'HeroClassTexts', 'CombatTexts', 'EconomyTexts', 'AdventureSpellTexts', 'ConvenienceBonuses'):
+                         'HeroClassTexts', 'CombatTexts', 'EconomyTexts', 'AdventureSpellTexts', 'ConvenienceBonuses',
+                         'TownSpecializations'):
                 shutil.copyfile(ROOT / f'config/newHorizons{name}.json', root / f'config/newHorizons{name}.json')
             shutil.copyfile(ROOT / 'Mods/new-horizons/mod.json', root / 'Mods/new-horizons/mod.json')
             script = root / 'check.cmake'
             script.write_text(f'set(CMAKE_SOURCE_DIR "{root.as_posix()}")\n' + block)
             command = ['cmake', '-P', str(script)]
-            subprocess.run(command, check=True, capture_output=True)
-            for name, key in (('Heroes', 'maxPrimary'), ('Capabilities', 'rulesetVersion'), ('Masteries', 'rulesetVersion')):
+            accepted = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            for name, key in (('Heroes', 'maxPrimary'), ('Capabilities', 'rulesetVersion'),
+                              ('Masteries', 'rulesetVersion'), ('TownSpecializations', 'randomNoneWeight')):
                 with self.subTest(rules=name):
                     path = root / f'config/newHorizons{name}.json'
                     before = path.read_bytes()

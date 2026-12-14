@@ -61,7 +61,11 @@ class MovementPreviewClientTest(unittest.TestCase):
     def test_ordinary_movement_and_melee_keep_shared_warning(self):
         body = function(self.controller, "BattleActionsController::actionGetStatusMessage(")
         self.assertIn("? battleMovementPreview::overwatchWarning(*owner.getBattle(), activeStack, targetHex) : std::string()", body)
-        self.assertIn("+ battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex)", body)
+        self.assertIn("return meleeAttackStatusMessage(owner, action, targetHex, targetStack)", body)
+        melee = function(self.controller, "static std::string meleeAttackStatusMessage(")
+        self.assertIn("const auto sortie = newHorizonsSecretTunnel::sortieDistance(*owner.getBattle(), *attacker, attackFromHex)", melee)
+        self.assertIn(r'+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : '
+                      'battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex))', melee)
         command = function(self.controller, "BattleActionsController::actionRealize(")
         self.assertIn("BattleAction::makeMeleeAttack(attacker, skirmisherTargetHex, targetHex, false)", command)
         self.assertIn("command.archerySkirmisherAttack = true;", command)

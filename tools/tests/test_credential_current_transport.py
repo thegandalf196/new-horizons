@@ -22,7 +22,11 @@ import git_publication_blobs as finite
 import credential_payload as payload
 import scanner_runtime as runtime
 
-ARCHIVE = Path(os.environ['NH_CREDENTIAL_TEST_ARCHIVE'])
+if __package__:
+    from .credential_test_support import ARCHIVE
+else:
+    from credential_test_support import ARCHIVE
+
 SENTINEL = 'SYNTHETIC-OUTPUT-NEVER-EXPORT'
 
 
@@ -103,7 +107,7 @@ class Completion(unittest.TestCase):
                 with self.assertRaisesRegex(runtime.ScannerError, 'scanner-cwd-not-empty'):
                     payload.scan('/unused', '/unused', {}, [], time.monotonic()+5)
 
-    def test_archive_corruption_and_license_member_fail_before_execution(self):
+    def test_archive_corruption_fails_before_execution(self):
         with tempfile.TemporaryDirectory() as directory:
             wrong = Path(directory) / 'bad'
             wrong.write_bytes(b'corrupt archive')
@@ -111,6 +115,9 @@ class Completion(unittest.TestCase):
                     patch.object(runtime, 'ARCHIVE_SHA', hashlib.sha256(wrong.read_bytes()).hexdigest()):
                 with self.assertRaisesRegex(runtime.ScannerError, 'scanner-archive-unavailable'):
                     runtime.prepare(wrong, directory)
+
+    def test_license_member_fails_before_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
             original = runtime.tarfile.TarFile.extractfile
             def wrong_notice(tar, member):
                 return io.BytesIO(b'x' * 1069) if member == 'LICENSE' else original(tar, member)
@@ -123,6 +130,7 @@ class RealBoundaries(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temporary.cleanup)
         parent = Path(cls.temporary.name)
         tools = parent / 'tools'
         tools.mkdir(mode=0o700)
@@ -135,7 +143,6 @@ class RealBoundaries(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.temporary.cleanup()
         print(json.dumps({'per_blob_seconds': cls.measurements}, sort_keys=True))
 
     def scan(self, text):

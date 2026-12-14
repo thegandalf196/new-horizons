@@ -6,7 +6,7 @@ import re
 import sys
 import unittest
 
-from .nhart_test_resources import open_image, read_resource, verified_index
+from tools.tests.nhart_test_resources import open_image, read_resource, verified_index
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))

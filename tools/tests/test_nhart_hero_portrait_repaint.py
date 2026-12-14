@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import unittest
 from PIL import Image
-from .nhart_hero_portrait_repaint import (
+from tools.tests.nhart_hero_portrait_repaint import (
     PORTRAITS, hero_portrait_replacement_proof, portrait_repaint_wave, validate_portrait_repaint)
-from .nhart_test_resources import later_art_waves, read_resource
+from tools.tests.nhart_test_resources import later_art_waves, read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'
@@ -57,7 +57,7 @@ class HeroPortraitRepaintTest(unittest.TestCase):
         image.putpixel((16, 4), (0, 255, 255))
         stream = BytesIO(); image.save(stream, 'PNG')
         changed = stream.getvalue()
-        from . import nhart_hero_portrait_repaint as module
+        from tools.tests import nhart_hero_portrait_repaint as module
         with self.assertRaisesRegex(ValueError, 'key colour'):
             module._check_portrait(changed, PORTRAITS[name][1])
 

@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import unittest
 
-from .nhart_force_lance import force_lance_wave, validate_force_lance
-from .nhart_test_resources import later_art_waves, read_resource, entries_before_wave, resource_before_wave
-from .nhart_released_history import baseline_payload_proof
+from tools.tests.nhart_force_lance import force_lance_wave, validate_force_lance
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, entries_before_wave, resource_before_wave
+from tools.tests.nhart_released_history import baseline_payload_proof
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,6 +37,14 @@ class ForceLanceArtTest(unittest.TestCase):
         self.assertEqual(selected['mirroredTipAnchor'], [49, 138])
         self.assertIn('not Final', selected['approval'])
         self.assertEqual(len(self.wave['resources']), 7)
+
+    def test_manifest_requires_the_exact_canonical_family_order(self):
+        changed = list(self.entries)
+        indices = [i for i, row in enumerate(changed) if row['resource'] in self.wave['resources']]
+        first, second = indices[:2]
+        changed[first], changed[second] = changed[second], changed[first]
+        with self.assertRaisesRegex(ValueError, 'family contains unselected resources'):
+            validate_force_lance(self.wave, changed, read_resource, self.selection)
 
     def test_unknown_missing_duplicate_or_relabelled_selection_is_rejected(self):
         for field in ('baselineArchiveSha256', 'newArchiveSha256', 'resources', 'approval'):

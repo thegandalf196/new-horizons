@@ -5,12 +5,12 @@ import json
 from io import BytesIO
 from pathlib import Path
 import unittest
-from .nhart_source_transitions import read_historical_source
+from tools.tests.nhart_source_transitions import read_historical_source
 from PIL import Image, ImageEnhance
 
-from .nhart_perk_presentations import validate_perk_presentation, validate_perk_payload
-from .nhart_sylvan_perk_presentations import SYLVAN_CONDITIONS, SYLVAN_ADAPTER_SHA256
-from .nhart_sylvan_alliance_presentations import (
+from tools.tests.nhart_perk_presentations import validate_perk_presentation, validate_perk_payload
+from tools.tests.nhart_sylvan_perk_presentations import SYLVAN_CONDITIONS, SYLVAN_ADAPTER_SHA256
+from tools.tests.nhart_sylvan_alliance_presentations import (
     ALLIANCE_ADAPTER_SHA256, ALLIANCE_CONDITIONS, ALLIANCE_ORIGIN,
     ALLIANCE_SELECTION, ALLIANCE_APPROVAL, source_bound_alliance_icon, validate_alliance_family)
 

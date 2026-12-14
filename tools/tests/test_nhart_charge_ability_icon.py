@@ -3,9 +3,9 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_charge_ability_icon import (FAMILY, RESOURCE, charge_ability_wave, jousting_icon,
+from tools.tests.nhart_charge_ability_icon import (FAMILY, RESOURCE, charge_ability_wave, jousting_icon,
                                         validate_charge_ability_icon)
-from .nhart_test_resources import entries_before_wave, later_art_waves, read_resource, resource_before_wave
+from tools.tests.nhart_test_resources import entries_before_wave, later_art_waves, read_resource, resource_before_wave
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'

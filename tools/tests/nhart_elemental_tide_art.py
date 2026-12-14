@@ -31,6 +31,13 @@ PERKS = {'NH_perk_elemental_tides_gale_strike': 'new-horizons:elementalRebirth.g
          'NH_perk_elemental_tides_spirit_current': 'new-horizons:elementalRebirth.spiritCurrent',
          'NH_perk_elemental_tides_bedrock': 'new-horizons:elementalRebirth.bedrock'}
 STATES = ('normal', 'pressed', 'disabled', 'highlighted')
+PREFIX = 'new-horizons:elementalRebirth.'
+TIDE_REUSE = {PREFIX + current: PREFIX + old for current, old in (
+    ('emberWake', 'primalBurst'), ('riptide', 'rebirthChain'), ('confluence', 'adaptiveElement'),
+    ('ebb', 'swiftRebirth'), ('swell', 'elementalCataclysm'), ('phoenixTide', 'phoenixSpark'),
+    ('lingeringTide', 'elementalConduit'))}
+RETIRED_ATTUNEMENT_IDS = frozenset(TIDE_REUSE.values()).union(
+    PREFIX + name for name in ('elementalAttunement', 'greaterEssence', 'perfectConvergence'))
 
 
 def resources(tide):

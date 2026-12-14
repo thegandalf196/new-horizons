@@ -4,8 +4,8 @@ import unittest
 import json
 from pathlib import Path
 import sys
-from .nhart_creature_ability_art import ability_wave, validate_ability_art, validate_named_spell_subtypes, RECORD
-from .nhart_test_resources import later_art_waves, read_resource, verified_index
+from tools.tests.nhart_creature_ability_art import ability_wave, validate_ability_art, validate_named_spell_subtypes, RECORD
+from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 
 class CreatureAbilityArtTest(unittest.TestCase):

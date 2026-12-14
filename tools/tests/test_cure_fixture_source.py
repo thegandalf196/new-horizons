@@ -12,9 +12,9 @@ class FixtureSource(unittest.TestCase):
             '#ifdef NH_CURE_SIMULATION_FIXTURE\n\t\t\t\tnext = cureFixture::beforeHumanActivation(*gameHandler, battle, *next);\n#endif\n'):
             self.assertEqual(source.count(fragment), 1)
             source = source.replace(fragment, '')
-        # Pin ordinary activation flow including the Tent lifecycle and stalemate hooks.
+        # Pin ordinary flow through the explicit damage kind change in c8fc32b83e.
         self.assertEqual(hashlib.sha256(source.encode()).hexdigest(),
-            '9a4abcb9a8de9bc27da16643567eba06c6792b3ac4d0355c015449d82662408c')
+            'd4743461bed349ca2904230164887c43a5de5d6e73c13c239d45fd069491fdce')
 
     def test_one_authoritative_publication_reacquires_before_activation(self):
         source = (ROOT/'server/tests/CureFixture.cpp').read_text()

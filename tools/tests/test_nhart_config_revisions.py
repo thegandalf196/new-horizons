@@ -1,11 +1,12 @@
 """Exact accepted config-lineage reconstruction and fail-closed current checks."""
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
 import unittest
-from .nhart_config_revisions import config_at_revision, wave_config_revision
-from .nhart_sorcery_config_transition import before_sorcery
+from tools.tests.nhart_config_revisions import config_at_revision, wave_config_revision
+from tools.tests.nhart_sorcery_config_transition import before_sorcery
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = 'Mods/new-horizons/Content/config/spells/newHorizons.json'
@@ -29,14 +30,39 @@ class ArtConfigRevisionTest(unittest.TestCase):
         previous = config_at_revision(self.configs[CONFIG], CONFIG, self.proofs, 5)
         self.assertIn('Teleport one friendly or enemy stack to a random legal position',
                       previous['blink']['levels']['base']['description'])
-        self.assertEqual(config_at_revision(self.configs[CONFIG], CONFIG, self.proofs, 6),
-                         before_sorcery(self.configs[CONFIG]))
+        single = config_at_revision(self.configs[CONFIG], CONFIG, self.proofs, 6)
+        self.assertEqual(single, before_sorcery(self.configs[CONFIG]))
         mass = config_at_revision(self.configs[MASS], MASS, self.proofs, 0)
         self.assertEqual(mass['massSlow']['level'], 1)
         self.assertEqual(mass['massSlow']['levels']['basic']['cost'], 12)
         self.assertEqual(mass['massSlow']['levels']['expert']['cost'], 9)
-        self.assertEqual(config_at_revision(self.configs[MASS], MASS, self.proofs, 1), self.configs[MASS])
+        latest_mass = config_at_revision(self.configs[MASS], MASS, self.proofs, 1)
+        self.assertEqual(latest_mass, before_sorcery(self.configs[MASS], MASS))
+        # Full config objects from a85b5af7bb and 9be37456f6^, independently
+        # of the projection helper, including the graphics pointers.
+        for value, expected in (
+            (single, 'ad09c8ac0215b80e3b4a7bee51c270f40d6f928dcc979f75ad9dbebdf5c064e9'),
+            (latest_mass, '511cab5b04c312c5feb8e7ac19d76e8ab48c06baca3a26e8e91e0e29b03ebc82'),
+        ):
+            encoded = json.dumps(value, sort_keys=True, separators=(',', ':')).encode()
+            self.assertEqual(hashlib.sha256(encoded).hexdigest(), expected)
         self.assertEqual(self.configs, original)
+
+    def test_regeneration_replay_requires_exact_descriptions_at_every_rank(self):
+        for path, spell in ((CONFIG, 'regeneration'), (MASS, 'massRegeneration')):
+            current = self.configs[path]
+            historical = before_sorcery(current, path)
+            self.assertEqual(before_sorcery(historical, path), historical)
+            for rank in ('none', 'basic', 'advanced', 'expert'):
+                description = current[spell]['levels'][rank]['description']
+                prior = historical[spell]['levels'][rank]['description']
+                self.assertIn('permanently restores fallen creatures', description)
+                self.assertIn('casualties cannot be restored', prior)
+                for changed in (prior, description + ' changed', None):
+                    corrupted = copy.deepcopy(current)
+                    corrupted[spell]['levels'][rank]['description'] = changed
+                    with self.subTest(spell=spell, rank=rank, changed=changed), self.assertRaises(ValueError):
+                        config_at_revision(corrupted, path, self.proofs, 0)
 
     def test_future_nongraphics_keys_values_and_descriptions_fail_current_projection(self):
         for path in (CONFIG, MASS):

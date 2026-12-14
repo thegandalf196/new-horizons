@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import import_new_horizons_art_wave as importer
 import nhart
-from . import test_perk_art_importer as fixture
+from tools.tests import test_perk_art_importer as fixture
 snapshot = fixture.snapshot
 
 

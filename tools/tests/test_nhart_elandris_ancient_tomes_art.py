@@ -3,9 +3,9 @@ import copy
 import json
 from pathlib import Path
 import unittest
-from .nhart_elandris_ancient_tomes_art import (
+from tools.tests.nhart_elandris_ancient_tomes_art import (
     EXPECTED, elandris_ancient_tomes_wave, validate_elandris_ancient_tomes)
-from .nhart_test_resources import entries_before_wave, later_art_waves, read_resource
+from tools.tests.nhart_test_resources import entries_before_wave, later_art_waves, read_resource
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'assets/new-horizons/runtime-art-manifest.json'
