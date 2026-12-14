@@ -8,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTROLLER = (ROOT / "client/battle/BattleActionsController.cpp").read_text()
 CONTROLLER_HEADER = (ROOT / "client/battle/BattleActionsController.h").read_text()
 INTERFACE = (ROOT / "client/battle/BattleInterface.cpp").read_text()
-WINDOW = (ROOT / "client/battle/PurifyWindow.cpp").read_text()
+PURIFY = (ROOT / "client/battle/PurifyWindow.cpp").read_text()
+WINDOW = PURIFY.split("void appendPurifyPickerStacks(", 1)[0]
 WINDOW_HEADER = (ROOT / "client/battle/PurifyWindow.h").read_text()
 
 
@@ -25,8 +26,17 @@ def check() -> None:
     assert "battleMakeSpellAction" not in realize.split("purifyPicker(pending, targetHex)", 1)[0]
     assert "using PurifyPicker = std::function<bool(const BattleAction &, const BattleHex &)>;" in CONTROLLER_HEADER
 
-    picker = section(INTERFACE, "void BattleInterface::installPurifyUI()",
-                     "void BattleInterface::installTemporalFieldUI()")
+    assert "installPurifyUI();" in INTERFACE
+    display, confirmation, installer = (
+        section(PURIFY, "void appendPurifyPickerStacks(", "auto BattleInterface::makePurifyConfirmation("),
+        section(PURIFY, "auto BattleInterface::makePurifyConfirmation(", "void BattleInterface::installPurifyUI()"),
+        PURIFY.split("void BattleInterface::installPurifyUI()", 1)[1],
+    )
+    assert installer.index("newHorizonsPurify::eligibleStacks(") < installer.index("appendPurifyPickerStacks(")
+    assert installer.index("context.confirm = makePurifyConfirmation(") < installer.index("context.cancel =")
+    assert confirmation.index("getCastingSession() != session") < confirmation.index("newHorizonsPurify::eligibleStacks(")
+    assert confirmation.index("validatedPurifyChoices(") < confirmation.index("canBeCastAt(targetCheck, problem)")
+    picker = display + confirmation + installer
     assert "eligibleStacks(" in picker
     assert "eligible.physicalPoison && !eligible.physicalPoisonAutomaticallyCleared" in picker
     assert "physicalPoisonChoiceID()" in picker

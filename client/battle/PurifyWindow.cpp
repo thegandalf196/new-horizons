@@ -4,6 +4,21 @@
  */
 #include "StdInc.h"
 #include "PurifyWindow.h"
+#include "BattleInterface.h"
+#include "BattleActionsController.h"
+#include "../CPlayerInterface.h"
+#include "../../lib/CStack.h"
+#include "../../lib/battle/BattleAction.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/IBattleState.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/spells/BattleSpellMechanics.h"
+#include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/spells/Problem.h"
+#include "ConsecratedArmsPrayerFlow.h"
+#include "../gui/WindowHandler.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
 
 #include "../GameEngine.h"
@@ -25,8 +40,6 @@
 
 namespace
 {
-constexpr int WINDOW_WIDTH = 640;
-constexpr int WINDOW_HEIGHT = 500;
 constexpr int ROW_HEIGHT = 36;
 constexpr size_t VISIBLE_ROWS = 8;
 
@@ -173,6 +186,8 @@ std::optional<PurifyEffectSelection> validatedPurifyChoices(
 PurifyWindow::PurifyWindow(PurifyContext context_)
 	: CWindowObject(BORDERED), context(std::move(context_)), selection(std::make_shared<SelectionModel>())
 {
+	constexpr int WINDOW_WIDTH = 640;
+	constexpr int WINDOW_HEIGHT = 500;
 	pos.w = WINDOW_WIDTH;
 	pos.h = WINDOW_HEIGHT;
 	center();
@@ -293,4 +308,165 @@ void PurifyWindow::cancel()
 	if(context.cancel)
 		context.cancel();
 	close();
+}
+
+namespace
+{
+void appendPurifyPickerStacks(PurifyContext & context, const std::vector<newHorizonsPurify::EligibleStack> & eligibleStacks,
+	const std::shared_ptr<CPlayerBattleCallback> & callback, BattleSide casterSide)
+{
+	context.stacks.reserve(eligibleStacks.size());
+	for(const auto & eligible : eligibleStacks)
+	{
+		const auto * unit = callback->battleGetUnitByID(static_cast<uint32_t>(eligible.unitId));
+		if(!unit || !unit->alive() || unit->unitSide() != casterSide || !unit->unitType())
+			continue;
+
+		PurifyStackChoices display;
+		display.unitId = eligible.unitId;
+		display.stackName = std::to_string(unit->getCount()) + " "
+			+ (unit->getCount() == 1 ? unit->unitType()->getNameSingularTranslated()
+				: unit->unitType()->getNamePluralTranslated());
+		display.maximumSpellEffectChoices = eligible.maximumSpellEffectChoices;
+		display.physicalPoisonAutomaticallyCleared = eligible.physicalPoisonAutomaticallyCleared;
+		display.graveDustAutomaticallyCleared = eligible.graveDustAutomaticallyCleared;
+		display.stunAutomaticallyCleared = eligible.stunAutomaticallyCleared;
+		display.crippleAutomaticallyCleared = eligible.crippleAutomaticallyCleared;
+		if(eligible.physicalPoison && !eligible.physicalPoisonAutomaticallyCleared)
+			display.eligibleEffects.emplace_back(newHorizonsPurify::physicalPoisonChoiceID(), "Physical Poison");
+		for(const auto sourceSpell : eligible.spellEffectGroups)
+		{
+			const auto * source = sourceSpell.toSpell();
+			if(source)
+				display.eligibleEffects.emplace_back(sourceSpell, source->getNameTranslated());
+		}
+		context.purifierWillClearPhysicalPoison |= display.physicalPoisonAutomaticallyCleared;
+		context.purifierWillClearGraveDust |= display.graveDustAutomaticallyCleared;
+		context.purifierWillClearStun |= display.stunAutomaticallyCleared;
+		context.purifierWillClearCripple |= display.crippleAutomaticallyCleared;
+		context.stacks.push_back(std::move(display));
+	}
+}
+}
+
+auto BattleInterface::makePurifyConfirmation(const BattleAction & pending, BattleID localBattleID,
+	const BattleHex & center, ObjectInstanceID heroID, uint64_t session)
+{
+	return [this, pending, localBattleID, center, heroID, session](const PurifyEffectSelection & choices)
+		-> bool
+	{
+		if(!actionsController || actionsController->getCastingSession() != session
+			|| !actionsController->heroSpellcastingModeActive() || !makingTurn() || !curInt || !curInt->cb)
+			return false;
+
+		const auto callback = curInt->cb->getBattle(localBattleID);
+		const auto * hero = currentHero();
+		const auto * spell = pending.spell.toSpell();
+		if(!callback || !callback->getBattle() || !hero || hero->id != heroID || !spell
+			|| !newHorizonsPurify::enabled(callback->getBattle()->getMagicRules(), pending.spell))
+			return false;
+
+		const bool purifierPerk = newHorizonsPurify::hasPurifierPerk(hero);
+		const int32_t spellPower = hero->getEffectPower(spell);
+		const BattleSide casterSide = callback->battleGetMySide();
+		if(pending.side != casterSide)
+			return false;
+		const auto currentEligible = newHorizonsPurify::eligibleStacks(
+			*callback, casterSide, center, spellPower, purifierPerk);
+
+		auto accepted = validatedPurifyChoices(currentEligible, choices);
+		if(!accepted)
+			return false;
+
+		const bool clearsAutomaticPhysicalEffect = std::ranges::any_of(currentEligible, [](const auto & eligible)
+		{
+			return eligible.physicalPoisonAutomaticallyCleared || eligible.graveDustAutomaticallyCleared
+				|| eligible.stunAutomaticallyCleared || eligible.crippleAutomaticallyCleared;
+		});
+		if(accepted->empty() && !clearsAutomaticPhysicalEffect)
+			return false;
+
+		spells::BattleCast preview(callback.get(), hero, spells::Mode::HERO, spell);
+		auto mechanics = spell->battleMechanics(&preview);
+		spells::detail::ProblemImpl problem;
+		battle::Target targetCheck;
+		targetCheck.emplace_back(center);
+		if(!mechanics || !mechanics->canBeCast(problem) || !mechanics->canBeCastAt(targetCheck, problem))
+			return false;
+
+		BattleAction action = pending;
+		action.target.clear();
+		action.aimToHex(center);
+		action.spellPurifyChoices = std::move(*accepted);
+		consecratedArmsPrayerUI::submitHeroSpell(CPlayerInterface::battleInt, action,
+			[this, localBattleID](const BattleAction & action)
+			{
+				if(curInt && curInt->cb)
+					curInt->cb->battleMakeSpellAction(localBattleID, action);
+			});
+		actionsController->endCastingSpell();
+		return true;
+	};
+}
+
+void BattleInterface::installPurifyUI()
+{
+	if(!actionsController)
+		return;
+
+	actionsController->setPurifyPicker([this](const BattleAction & pending, const BattleHex & center)
+	{
+		const BattleID localBattleID = getBattleID();
+		const auto callback = curInt && curInt->cb ? curInt->cb->getBattle(localBattleID) : nullptr;
+		const auto * hero = currentHero();
+		const auto * spell = pending.spell.toSpell();
+		if(!callback || !callback->getBattle() || !hero || !spell || !center.isValid()
+			|| pending.side != callback->battleGetMySide()
+			|| !newHorizonsPurify::enabled(callback->getBattle()->getMagicRules(), pending.spell))
+		{
+			if(actionsController)
+				actionsController->endCastingSpell();
+			if(curInt)
+				curInt->showInfoDialog("Purify is no longer available in this battle.");
+			return true;
+		}
+
+		const bool purifierPerk = newHorizonsPurify::hasPurifierPerk(hero);
+		const int32_t spellPower = hero->getEffectPower(spell);
+		const int32_t maximumChoices = newHorizonsPurify::maximumSpellEffectChoices(
+			callback->getBattle()->getMagicRules(), hero, spellPower);
+		const BattleSide casterSide = callback->battleGetMySide();
+		const auto eligibleStacks = newHorizonsPurify::eligibleStacks(
+			*callback, casterSide, center, spellPower, purifierPerk);
+
+		PurifyContext context;
+		context.center = center;
+		context.maximumSpellEffectChoices = maximumChoices;
+		appendPurifyPickerStacks(context, eligibleStacks, callback, casterSide);
+
+		const bool hasSelectableEffects = std::ranges::any_of(context.stacks, [](const PurifyStackChoices & stack)
+		{
+			return !stack.eligibleEffects.empty();
+		});
+		if(!hasSelectableEffects && !context.purifierWillClearPhysicalPoison && !context.purifierWillClearGraveDust
+			&& !context.purifierWillClearStun && !context.purifierWillClearCripple)
+		{
+			if(actionsController)
+				actionsController->endCastingSpell();
+			curInt->showInfoDialog("No eligible negative magical or bodily effects are within two hexes.");
+			return true;
+		}
+
+		const auto heroID = hero->id;
+		const auto session = actionsController->getCastingSession();
+		context.confirm = makePurifyConfirmation(pending, localBattleID, center, heroID, session);
+		context.cancel = [this]
+		{
+			if(actionsController)
+				actionsController->endCastingSpell();
+		};
+
+		ENGINE->windows().createAndPushWindow<PurifyWindow>(std::move(context));
+		return true;
+	});
 }

@@ -22606,7 +22606,7 @@
     "client/battle/BattleInterface.cpp": {
       "deferral": "Further growth must extract a cohesive owner first.",
       "kind": "exception",
-      "lines": 1659,
+      "lines": 1273,
       "next_bounded_extraction": {
         "acceptance": "Characterize modal stale-choice/cancel/reopen/teardown and unchanged emitted actions; preserve animation/result ordering. Any later thread/lifetime change requires its own bounded design and restart source/native/rendered evidence; this review supplies none of that runtime acceptance.",
         "interface": "Install a typed picker receiving pending BattleAction and center; synchronously build PurifyContext values and use identity-bound confirm/cancel callbacks through the current command gateway. No unrestricted event bus or generic context owner.",
@@ -22627,7 +22627,7 @@
         ]
       },
       "owner": "ui_developer",
-      "previous_review": "CLAUDE-FADECRASH-20261130",
+      "previous_review": "IR-SIEGE-B2-20261209",
       "previous_review_record": {
         "deferral": "UI owner must extract complete full-stack active-effect row construction, priority and slot admission before further expansion, preserving captured battle context, physical-first eight-slot limit, ordinary spell order, help and current status; lower file/function baselines and verify right-click, reopen, Cure and expiry. BattleInterface owner must retain focused presentation routing before substantive expansion; no teardown/restart/state mutation enlargement. Retain the Cure weak canonical-session admission and command-validation/same-thread teardown contract; remaining independent modal factories still require bounded decomposition before expansion. Order cue follow-up: retain presentation-specific handle cleanup before controller destruction, normal barrier completion and public accepted-receipt routing. General teardown/restart/state-authority enlargement remains forbidden; before further presentation growth keep typed receipt admission, resource selection and transient cue lifetime focused, with reject/duplicate/hidden-side/frozen/restart characterization. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance. Exact bounded API/readback migration only: no new rule decisions in this hotspot. UI owner must extract the next touched ShadowGift chooser, temporary-status widget renderer, or hero-status assembly into a cohesive owner before further substantive growth, preserving callback lifetime, current query/ownership, cached-before-redraw ordering and guarded native rendering. Existing obligations remain binding.\n\nNext bounded extraction (ui_developer; engine_engineer retains thread/scene teardown ownership, spans [[325, 465]]): Extract the Purify picker context/session adapter into a focused presentation owner before additional modal behavior; retain the existing distinct ShadowGift/Cure/Temporal obligations. Interface: Install a typed picker receiving pending BattleAction and center; synchronously build PurifyContext values and use identity-bound confirm/cancel callbacks through the current command gateway. No unrestricted event bus or generic context owner. Invariants: Hero/battle/side/session and current eligible choices are rechecked; No UI mutation of canonical effects, Mana or allowances; Owned gesture is released before borrowed animation/controller targets; Ordered stages drain presentation-only work and release interface mutex while waiting; Restart detaches/stops waiters/clears GUI/releases battle in the documented ownership order; GUI thread owns deferred layer clearing. Acceptance: Characterize modal stale-choice/cancel/reopen/teardown and unchanged emitted actions; preserve animation/result ordering. Any later thread/lifetime change requires its own bounded design and restart source/native/rendered evidence; this review supplies none of that runtime acceptance.\n\nBefore further affected growth, extract the accepted active-stack presentation refresh adapter (typed current battle/active stack and existing redraw/mouse refresh, no authoritative mutations) into an existing focused controller. Characterize stationary bonus add/remove, inactive stacks, blocked/normal/Reach cursor transitions and resize/DND; preserve all prior modal/teardown extraction obligations.",
         "kind": "exception",
@@ -22669,9 +22669,9 @@
         "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
         "sha256": "6dfbdffa80e5f777269986aff30f32af6049ced432f385c1e97c6ce23a7dbc9c"
       },
-      "rationale": "Direct healing presentation removes the manual Cure picker on top of the battle-callback ending change; every retained body is unchanged from the two reviewed sides. This exact record grants no future growth allowance.",
+      "rationale": "1659 to 1273 physical lines. Moved the Purify, Shadow Gift and Temporal Field picker installation from BattleInterface.cpp to their window sources; evaluator and confirmation lambdas are returned by member factories with the same captures.",
       "reason": "Bounded Siege B2 on-hit Cart effect dispatch or serialization field; new logic extracted to CartIgnition, ForceArrowPush, BattleCartIgnition and BattleCartEffectsPresentation.",
-      "review": "IR-SIEGE-B2-20261209",
+      "review": "IR-OFFLOAD2-20261214",
       "review_history": [
         {
           "kind": "exception",
@@ -22682,137 +22682,9 @@
           "sha256": "7f4ff3cf25ba19fdc3feac90f5d513292f72ff12343e49926ff0ba8e2c90b1ce"
         }
       ],
-      "review_scope": "Exact activation readiness and stationary Quicksand entry repair; preserved wire, lifecycle and owner boundaries only. Native/rendered acceptance and publication remain separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "8e762b0ab598c5b807a5fbb30b95611682eb7a730416724a4c9c1fd14d500ced"
-    },
-    "client/battle/BattleInterface.cpp::BattleInterface::installPurifyUI()::[this](const BattleAction & pending, const BattleHex & center)#1": {
-      "deferral": "Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance.\n\nNext bounded extraction (ui_developer, spans [[347, 388]]): Extract pure eligible-stack to PurifyStackChoices/context-value mapping within the focused picker adapter before adding another effect choice. Interface: Ordered shared eligible records plus visible names and maximum-choice/automatic-clear facts return owned display rows; no retained CStack pointer, callback or widget in the mapping result. Invariants: Automatic poison/grave-dust/stun/cripple clearing stays distinct from selected spell groups; Shared eligibleStacks and validatedPurifyChoices remain authoritative query helpers; Confirm rechecks session, hero, side, live eligibility and mechanics before one submission; Cancel performs no resource/effect mutation. Acceptance: Compare row order/names/counts and empty/automatic-only cases; stale session or choices must preserve current rejection/submission behavior. Reduce this lambda and C07 without duplicating the nested callback inventory.",
-      "kind": "exception",
-      "lines": 139,
-      "next_bounded_extraction": {
-        "acceptance": "Compare row order/names/counts and empty/automatic-only cases; stale session or choices must preserve current rejection/submission behavior. Reduce this lambda and C07 without duplicating the nested callback inventory.",
-        "interface": "Ordered shared eligible records plus visible names and maximum-choice/automatic-clear facts return owned display rows; no retained CStack pointer, callback or widget in the mapping result.",
-        "objective": "Extract pure eligible-stack to PurifyStackChoices/context-value mapping within the focused picker adapter before adding another effect choice.",
-        "owner": "ui_developer",
-        "protected_invariants": [
-          "Automatic poison/grave-dust/stun/cripple clearing stays distinct from selected spell groups",
-          "Shared eligibleStacks and validatedPurifyChoices remain authoritative query helpers",
-          "Confirm rechecks session, hero, side, live eligibility and mechanics before one submission",
-          "Cancel performs no resource/effect mutation"
-        ],
-        "source_spans": [
-          [
-            347,
-            388
-          ]
-        ]
-      },
-      "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact successor for 0.93.1 Castle combat specialties (Volley Command, revised Aerial Supremacy, Benediction of Arms, Pariah, Frost Mantle, Quick Study, Sermon): bounded routing hooks into focused new owners only. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-CASTLE-COMBAT-0931",
-      "review_history": [
-        {
-          "kind": "review",
-          "lines": 129,
-          "review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-          "review_scope": "numeric-legacy-debt-freeze-only",
-          "review_status": "INDEPENDENT_BOUNDED_SOURCE_ONLY_NATIVE_UNRUN",
-          "sha256": "e3abe21fd31714a9c5a2f2002e18b2d84c5048ca65a3da1e9d04fd8e84029849"
-        }
-      ],
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "c2dee29085bc1cfe5bf7bb30be9ead8293082a6913f8ee3738bc8dff2604acb3"
-    },
-    "client/battle/BattleInterface.cpp::BattleInterface::installShadowGiftUI()::[this](const BattleAction & pending, const BattleHex &, const CStack * initialTarget) -> std::optional<ShadowGiftContext>#1": {
-      "deferral": "UI owner: before any substantive Shadow Gift chooser expansion, extract a focused BattleShadowGiftUI owner analogous to existing spell-choice UI. Pass existing context/build/selection callbacks explicitly; preserve target legality, captured immutable spell profile, receiving-window lifetime, cancel/reopen behavior and native rendered chooser. Current exact unchanged-length API deletion only; no further size allowance.",
-      "inherited_deferral": "",
-      "kind": "exception",
-      "lines": 103,
-      "owner": "ui_developer",
-      "previous_review": "IR-UI-EXACT-HOTSPOT-EXCEPTION-RECONCILIATION-20261104",
-      "rationale": "Exact 105 to 103-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "5993466a06e786ac70ea64a203542dd83d20c3bdfcfa70883fdf358695af6e22"
-    },
-    "client/battle/BattleInterface.cpp::BattleInterface::installTemporalFieldUI()::[this](const BattleAction & pending) -> std::optional<TemporalFieldContext>#1": {
-      "kind": "legacy",
-      "lines": 117,
-      "owner": "ui_developer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "Exact 120 to 117-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "2baf8462a8538eb567279aef8ac4f4685230ac5cf11f6b147860cb272a1df4db"
-    },
-    "client/battle/BattleInterface.cpp::void BattleInterface::installPurifyUI()#1": {
-      "deferral": "Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Optional UI includes a pure ordered selection extraction into the existing picker/model; actual session/stale-choice/native-resolution journeys remain required, no gameplay mutation or new layout acceptance.\n\nNext bounded extraction (ui_developer, spans [[325, 465]]): Move the cohesive Purify adapter into a focused picker owner and leave guarded installation routing in BattleInterface before substantive expansion. Interface: Typed pending-action/center input and PurifyContext/identity-bound confirmation output using existing actionsController installation; preserve current same-thread lifetime contract. Invariants: No controller dereference before installation guard; Modal values derive from current saved rules, not installed defaults; Confirm/cancel retains current session and validated-command boundaries; Window and callbacks cannot acquire simulation ownership. Acceptance: Characterize initial invalid context, no choices, automatic-only clearing, valid/stale confirmation, cancel and teardown; report both reduced method/lambda spans and destination sizes. Runtime modal/transition evidence remains required separately.",
-      "kind": "exception",
-      "lines": 145,
-      "next_bounded_extraction": {
-        "acceptance": "Characterize initial invalid context, no choices, automatic-only clearing, valid/stale confirmation, cancel and teardown; report both reduced method/lambda spans and destination sizes. Runtime modal/transition evidence remains required separately.",
-        "interface": "Typed pending-action/center input and PurifyContext/identity-bound confirmation output using existing actionsController installation; preserve current same-thread lifetime contract.",
-        "objective": "Move the cohesive Purify adapter into a focused picker owner and leave guarded installation routing in BattleInterface before substantive expansion.",
-        "owner": "ui_developer",
-        "protected_invariants": [
-          "No controller dereference before installation guard",
-          "Modal values derive from current saved rules, not installed defaults",
-          "Confirm/cancel retains current session and validated-command boundaries",
-          "Window and callbacks cannot acquire simulation ownership"
-        ],
-        "source_spans": [
-          [
-            325,
-            465
-          ]
-        ]
-      },
-      "owner": "ui_developer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "Exact successor for 0.93.1 Castle combat specialties (Volley Command, revised Aerial Supremacy, Benediction of Arms, Pariah, Frost Mantle, Quick Study, Sermon): bounded routing hooks into focused new owners only. Existing extraction deferrals retained; no future growth credit.",
-      "review": "CLAUDE-CASTLE-COMBAT-0931",
-      "review_history": [
-        {
-          "kind": "review",
-          "lines": 135,
-          "review": "IR-COMMON-NATIVE48-AI71-CLEANSING-UI-FINITE-E3-20261031",
-          "review_scope": "numeric-legacy-debt-freeze-only",
-          "review_status": "INDEPENDENT_BOUNDED_SOURCE_ONLY_NATIVE_UNRUN",
-          "sha256": "9bcb0e085d3e273a6262bea2bbacbe35607ba8632360b23a1d1ea071ae99a19e"
-        }
-      ],
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "e2ec13bad07a5607b2afc66e3e3aaa3a974b524e36f789440305874440ac5eb6"
-    },
-    "client/battle/BattleInterface.cpp::void BattleInterface::installShadowGiftUI()#1": {
-      "deferral": "UI owner: before any substantive Shadow Gift chooser expansion, extract a focused BattleShadowGiftUI owner analogous to existing spell-choice UI. Pass existing context/build/selection callbacks explicitly; preserve target legality, captured immutable spell profile, receiving-window lifetime, cancel/reopen behavior and native rendered chooser. Current exact unchanged-length API deletion only; no further size allowance.",
-      "inherited_deferral": "",
-      "kind": "exception",
-      "lines": 110,
-      "owner": "ui_developer",
-      "previous_review": "IR-UI-EXACT-HOTSPOT-EXCEPTION-RECONCILIATION-20261104",
-      "rationale": "Exact 112 to 110-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "6637b14df94a33a3c0ada5deac3aceadd2c2fee4d7851cc6493d0f50153f6f9c"
-    },
-    "client/battle/BattleInterface.cpp::void BattleInterface::installTemporalFieldUI()#1": {
-      "kind": "legacy",
-      "lines": 124,
-      "owner": "ui_developer",
-      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "rationale": "Exact 127 to 124-line scope. Client presentation/input routing integrates current spell/action receipts and validated captured views. Preserve command submission, session/teardown ownership, native layout and ordinary input behavior; no direct gameplay mutation is introduced.",
-      "review": "IR-NH092-ORG-3E82D142-20261116",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "d910aa106ddb250885efb4bb7091a29ef7959b1fdada13d1833115a4120da56b"
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "de6c8fc37b02ad21347f65bef1b9fcf7cef7e1b17fe599b77f9a6b01e49f0d83"
     },
     "client/battle/BattleInterface.cpp::void BattleInterface::spellCast(const BattleSpellCast * sc)#1": {
       "deferral": "Extract spell-family announcement/effect routing into focused presentation stages before further growth; preserve accepted-cast order, callback lifetime and repeated-cast visibility. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",

@@ -153,6 +153,12 @@ class BattleInterface
 	void onIntroSoundPlayed();
 	void queueSpellAffectedAnimations(const BattleSpellCast & receipt, const CSpell * spell);
 	void installMagicArrowOverchargeUI();
+	auto makeShadowGiftEvaluator(BattleID localBattleID, uint32_t targetUnitID, const CSpell * spell);
+	auto makePurifyConfirmation(const BattleAction & pending, BattleID localBattleID, const BattleHex & center,
+		ObjectInstanceID heroID, uint64_t session);
+	auto makeTemporalFieldEvaluator(BattleID localBattleID, const CSpell * spell);
+	auto makeTemporalFieldConfirmation(const BattleAction & pending, BattleID localBattleID, const CSpell * spell);
+
 	void installShadowGiftUI();
 	void installSelectiveDispelUI();
 	void installPurifyUI();
