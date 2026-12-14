@@ -43,6 +43,10 @@ private:
 	size_t lastRequiredHumanPlayers = 0;
 	std::string lastCompatibilityNotice;
 
+	void createModeControls(ESelectionScreen screenType);
+	void createScenarioTabs();
+	void createScenarioButtons(ESelectionScreen screenType);
+
 	bool isMultiplayerNetworkLobby() const;
 	bool isMultiplayerHost() const;
 	bool canStartLobbyGame() const;

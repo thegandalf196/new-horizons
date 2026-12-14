@@ -23280,34 +23280,6 @@
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "a3666b09523b86caa389f408a2650f147b71d01130ccb56ea1321c05ae9eb454"
     },
-    "client/lobby/CLobbyScreen.cpp": {
-      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance.",
-      "kind": "exception",
-      "lines": 503,
-      "rationale": "478 to 503 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "820df05aac452e51f6892b1aec86c0572e3b798f0321018fbf5fc26a858ed594"
-    },
-    "client/lobby/CLobbyScreen.cpp::CLobbyScreen::CLobbyScreen(ESelectionScreen screenType, bool hideScreen) : CSelectionBase(screenType), bonusSel(nullptr)#1": {
-      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance.",
-      "kind": "exception",
-      "leadership_modes_predecessor": {
-        "kind": "exception",
-        "lines": 124,
-        "review": "IR-LEADERSHIP-MODES-P1-20261206",
-        "sha256": "d95734d2cbe38d02cc07c7b79085e5abb9854d5c6a26eacb3db88e7ac29e72f2"
-      },
-      "lines": 124,
-      "owner": "ui_developer",
-      "previous_review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "rationale": "124 to 124 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab and its rows live in client/lobby/NewHorizonsOptionsTab and NewHorizonsOptionsRows; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "91507cd9620550bb9299756dbf72223c80a98b1598dac906af0178cbf52eb1d4"
-    },
     "client/lobby/CSelectionBase.cpp": {
       "kind": "legacy",
       "lines": 657,
