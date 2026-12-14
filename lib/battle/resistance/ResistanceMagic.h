@@ -31,7 +31,9 @@ enum class MagicOrigin : uint8_t
 	/// A tick that no hero spell left: burn, ignition.
 	PERIODIC,
 	/// The Runic return of prevented damage. Not a mirrored spell.
-	REFLECTED
+	REFLECTED,
+	/// A share of damage another stack already took: the Soul Chain link.
+	TRANSFERRED
 };
 
 struct MagicHit

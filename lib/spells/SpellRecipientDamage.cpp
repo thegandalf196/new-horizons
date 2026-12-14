@@ -48,8 +48,7 @@ int64_t Mechanics::adjustRecipientDamage(const battle::Unit * target, int64_t ra
 			callback ? callback->getBattle() : nullptr) : std::vector<int>{};
 	if(callback && getUnitCaster() && !isGenuineHeroCast())
 		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*callback, *getUnitCaster(), *target, rawDamage);
-	auto hit = callback ? resistance::magicHitFor(*callback, *spell, caster, isGenuineHeroCast() ? Mode::HERO
-		: dynamic_cast<const ObstacleCasterProxy *>(caster) ? Mode::PASSIVE : Mode::CREATURE_ACTIVE, *target) : std::nullopt;
+	auto hit = callback ? resistance::magicHitFor(*callback, *spell, *this, *target) : std::nullopt;
 	const auto ordinary = spell->adjustRawDamage(caster, target, newHorizonsMetamagic::retainedFriendlyDamage(rawDamage,
 		newHorizonsMetamagic::recipientDamagePercent(*this, target)), 0,
 		holdReductionBasisPoints, 100, usesNewHorizonsMultiplicativeMDR(),

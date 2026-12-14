@@ -148,7 +148,7 @@ std::optional<int64_t> defendedDamage(const CBattleInfoCallback & callback, cons
 		// does not call the original spell's special Force Lance admission bypass.
 		if(!native->isOverflowRecipientReceptive(&target)) return 0;
 	}
-	auto hit = resistance::magicHitForDelayed(callback, *spell, true, target);
+	auto hit = resistance::magicHitForCastRemainder(callback, *spell, target);
 	const auto damage = spell->adjustRawDamage(nullptr, &target, raw, 0,
 		callback.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		mechanics.usesNewHorizonsMultiplicativeMDR(), mechanics.usesNewHorizonsMagicV3(), false,

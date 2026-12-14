@@ -73,8 +73,9 @@ int64_t adjustDamage(const Context & context, const CSpell & spell, const battle
 	const bool fractional = state && newHorizonsMagic::rulesActive(state->getMagicRules())
 		&& state->getMagicRules()["rulesetVersion"].Integer() == newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
 	const int perkReduction = spell.isMagical() ? context.battle.battleGetPerkMagicalReductionBasisPoints(&target) : 0;
-	// The cast of a unit or of an event: nobody's hero spell, whoever lends it Spell Power.
-	auto hit = resistance::magicHitFor(context.battle, spell, caster, spells::Mode::CREATURE_ACTIVE, target);
+	// Damage of a stored effect: a hero spell when a hero's cast left the effect,
+	// a creature's cast otherwise, whoever lends it Spell Power now.
+	auto hit = resistance::magicHitForDelayed(context.battle, spell, &context.parameters["mdrPenetration"], target);
 	const auto ordinary = spell.adjustRawDamage(caster, &target, rawDamage, 0,
 		context.battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		context.battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction, {}, hit ? &*hit : nullptr);

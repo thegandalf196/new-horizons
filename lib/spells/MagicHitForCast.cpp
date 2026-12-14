@@ -3,6 +3,7 @@
 #include "MagicHitForCast.h"
 
 #include "CSpell.h"
+#include "ISpellMechanics.h"
 #include "ObstacleCasterProxy.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -11,6 +12,7 @@
 #include "../battle/resistance/ResistanceMagicPenetration.h"
 #include "../battle/resistance/ResistanceMagicSources.h"
 #include "../bonuses/BonusCustomTypes.h"
+#include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 #include <vcmi/spells/Caster.h>
@@ -70,14 +72,61 @@ std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, co
 	return resolveMagicHit(magicRules, *hit);
 }
 
+std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Mechanics & mechanics, const battle::Unit & target)
+{
+	if(mechanics.isRunicReflectionShare())
+	{
+		auto hit = magicHitBasisOf(battle, spell, target);
+		if(!hit)
+			return std::nullopt;
+		hit->origin = MagicOrigin::REFLECTED;
+		hit->penetrationOfTheHitBasisPoints = 0;
+		return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
+	}
+	const auto * caster = mechanics.caster;
+	const auto mode = mechanics.isGenuineHeroCast() ? spells::Mode::HERO
+		: mechanics.isMagicMirror() ? spells::Mode::MAGIC_MIRROR
+		: dynamic_cast<const spells::ObstacleCasterProxy *>(caster) ? spells::Mode::PASSIVE : spells::Mode::CREATURE_ACTIVE;
+	return magicHitFor(battle, spell, caster, mode, target);
+}
+
+bool leftByHeroCast(const JsonNode * capturedByCast)
+{
+	// Written by the cast of a hero and by nothing else; a number either way,
+	// because a script hands integers back as floating point.
+	return capturedByCast && capturedByCast->isStruct() && (*capturedByCast)["sourceHeroCasterId"].isNumber();
+}
+
 std::optional<MagicHitRecord> magicHitForDelayed(const CBattleInfoCallback & battle, const CSpell & spell,
-	bool leftByHeroCast, const battle::Unit & target)
+	const JsonNode * capturedByCast, const battle::Unit & target)
 {
 	auto hit = magicHitBasisOf(battle, spell, target);
 	if(!hit)
 		return std::nullopt;
-	hit->origin = leftByHeroCast ? MagicOrigin::HERO_SPELL
+	hit->origin = leftByHeroCast(capturedByCast) ? MagicOrigin::HERO_SPELL
 		: spell.isCreatureAbility() ? MagicOrigin::CREATURE_ABILITY : MagicOrigin::CREATURE_SPELL;
+	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
+}
+
+std::optional<MagicHitRecord> magicHitForCastRemainder(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target)
+{
+	auto hit = magicHitBasisOf(battle, spell, target);
+	if(!hit)
+		return std::nullopt;
+	hit->origin = MagicOrigin::HERO_SPELL;
+	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
+}
+
+std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target)
+{
+	auto hit = magicHitBasisOf(battle, spell, target);
+	if(!hit)
+		return std::nullopt;
+	hit->origin = MagicOrigin::TRANSFERRED;
+	hit->bypassesResistance = true;
 	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
 }
 }

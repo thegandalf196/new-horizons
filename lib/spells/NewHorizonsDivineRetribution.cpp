@@ -97,7 +97,7 @@ int64_t recipientDamage(const CBattleInfoCallback & battle,
 		return newHorizonsMetamagic::deferredSpellDamage(rawPayout, capturedOffensive, battle, recipient, spellOwner);
 	// A delayed judgment is not another cast. Its cap already captures the
 	// original SP scaling; do not synthesize a caster or apply that scaling again.
-	auto hit = resistance::magicHitForDelayed(battle, *spell.toSpell(), true, *recipient);
+	auto hit = resistance::magicHitForDelayed(battle, *spell.toSpell(), capturedOffensive, *recipient);
 	const auto ordinary = spell.toSpell()->adjustRawDamage(nullptr, recipient, rawPayout, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(recipient), 100,
 		battle.battleUsesNewHorizonsMultiplicativeMDR(), true, false,

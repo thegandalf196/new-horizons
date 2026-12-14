@@ -9,8 +9,9 @@ VCMI_LIB_NAMESPACE_BEGIN
 
 class CBattleInfoCallback;
 class CSpell;
+class JsonNode;
 namespace battle { class Unit; }
-namespace spells { class Caster; }
+namespace spells { class Caster; class Mechanics; }
 
 namespace resistance
 {
@@ -25,12 +26,36 @@ namespace resistance
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target);
 
-/// The same for damage a cast left behind and that lands later, with no cast
-/// of its own: a tick, a linked share, a delayed judgment, a discharge. It is
-/// a hero spell of its level when a hero's cast left it, and it carries only
-/// what is stored on the target; the points the cast captured are not fed yet.
+/// The same from the mechanics of the cast, for the paths that hold no mode:
+/// a hero's own cast, the copy a mirror turned (a hero spell of its level,
+/// without the hero's perks), a trigger of an obstacle, or a creature's cast.
+/// A Runic share is none of these: it is returned damage, never grounded, and
+/// meets only the Magic Resistance of the stack that receives it.
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Mechanics & mechanics, const battle::Unit & target);
+
+/// Who left a damage that lands later: a hero's cast exactly when the effect
+/// recorded one as it was created. The record is the node every such effect
+/// keeps from its cast; no other reading of "whose damage" is allowed.
+DLL_LINKAGE bool leftByHeroCast(const JsonNode * capturedByCast);
+
+/// Damage a stored effect deals later, with no cast of its own: a tick, a
+/// delayed judgment, a trigger of a status. A hero spell of its level when
+/// leftByHeroCast() says so; it carries only what is stored on the target, the
+/// points the cast captured are not fed yet.
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitForDelayed(const CBattleInfoCallback & battle, const CSpell & spell,
-	bool leftByHeroCast, const battle::Unit & target);
+	const JsonNode * capturedByCast, const battle::Unit & target);
+
+/// More damage of a hero's cast that is still resolving: a discharge, an
+/// overflow. Only a genuine hero cast reaches these, so it is a hero spell of
+/// its level; it carries none of the points of the cast.
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitForCastRemainder(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target);
+
+/// A share of damage another stack already took after its own Magic
+/// Resistance: the Soul Chain link. It is not reduced or grounded again.
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target);
 }
 
 VCMI_LIB_NAMESPACE_END

@@ -338,6 +338,26 @@ class MagicResistanceSourcesTests(unittest.TestCase):
                          ["lib/battle/resistance/ResistanceAbility.cpp", "lib/spells/Forged.cpp", "lib/spells/Reach.cpp",
                           "lib/spells/Seam.cpp", "lib/spells/Typed.cpp"])
 
+    def test_a_record_held_through_auto_is_not_written_to_and_none_is_built_by_position(self):
+        held = "auto hit = resistance::magicHitForDelayed(battle, spell, captured, target); "
+        refused = {"Used": "hit->usedBasisPoints = 0;", "Compound": "hit->usedBasisPoints -= 1000;",
+                   "Level": "hit->hit.spellLevel = 9;", "Grounded": "(*hit).grounded = false;",
+                   "Prevented": "hit->prevented += 5;", "Counted": "++hit->prevented;",
+                   "Remainder": "auto r = resistance::magicHitForCastRemainder(b, s, t); r->grounded = false;",
+                   "Share": "auto r = resistance::magicHitForShare(b, s, t); r->usedBasisPoints = 5000;",
+                   "Designated": "resistance::MagicHitRecord record{.usedBasisPoints = 0};",
+                   "Positional": "resistance::MagicHitRecord record{{}, 0};",
+                   "Temporary": "use(resistance::MagicHitRecord{{}, 0, 0, false});",
+                   "Optional": "std::optional<resistance::MagicHitRecord> record{{{}, 0}};"}
+        allowed = {"Passed": "return hit ? &*hit : nullptr;", "Asked": "if(hit.has_value() && unit.spellLevel == 3) return;",
+                   "Other": "packet.attack.flags |= 1; if(other.grounded == true) return;",
+                   "Sentence": "// Ends the cast.\n\thit.reset();", "Empty": "resistance::MagicHitRecord record{}; int grounded = 0;"}
+        texts = {f"lib/spells/{name}.cpp": (text if "MagicHit" in text or "magicHit" in text else held + text)
+                 for name, text in (refused | allowed).items()}
+        texts["lib/spells/Elsewhere.cpp"] = "breakdown.usedBasisPoints = 0; damage.prevented += 5;"
+        issues = check_magic_resistance_sources.hand_filled_hits(texts)
+        self.assertEqual([issue.split(":")[0] for issue in issues], sorted(f"lib/spells/{name}.cpp" for name in refused))
+
     def test_a_name_without_a_record_and_a_pending_entry_without_text_fail(self):
         record = {group: {name: {"status": "outside", "reason": "test"} for name in names}
                   for group, names in check_magic_resistance_sources.GROUPS.items()}

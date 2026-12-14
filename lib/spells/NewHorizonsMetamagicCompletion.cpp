@@ -81,15 +81,7 @@ void discharge(ServerCallback & server, const CBattleInfoCallback & battle, cons
 		return;
 	int64_t amount = policy.discharge(mana);
 	if(!perk(mechanics.getHeroCaster(), MetamagicPerk::ArcaneRupture))
-	{
-		if(newHorizonsPassiveSpecialties::magicalDamageImmune(unit))
-			return;
-		// Target defenses only; no Spell Power, Spellcraft or other caster scaling.
-		auto hit = resistance::magicHitForDelayed(battle, *spell, true, unit);
-		amount = spell->adjustRawDamage(nullptr, &unit, amount, 0, 0, 100, true, true, false, 0, {}, hit ? &*hit : nullptr);
-		if(!hit)
-			amount = newHorizonsCommand::mitigateIncomingDamage(battle, &unit, amount);
-	}
+		amount = dischargeDamage(battle, *spell, unit, amount);
 	if(amount > 0)
 	{
 		const auto damageContext = mechanics.spellDamageContext(unit);
@@ -129,6 +121,15 @@ void disrupt(ServerCallback & server, const CBattleInfoCallback & battle, const 
 	state->battlecraftDefendMasteryDoubled = false;
 	nativeEvents::changeUnit(context(server, battle), *state);
 }
+}
+
+int64_t dischargeDamage(const CBattleInfoCallback & battle, const CSpell & spell, const battle::Unit & unit, int64_t pool)
+{
+	if(newHorizonsPassiveSpecialties::magicalDamageImmune(unit))
+		return 0;
+	auto record = resistance::magicHitForCastRemainder(battle, spell, unit);
+	const auto damage = spell.adjustRawDamage(nullptr, &unit, pool, 0, 0, 100, true, true, false, 0, {}, record ? &*record : nullptr);
+	return record ? damage : newHorizonsCommand::mitigateIncomingDamage(battle, &unit, damage);
 }
 
 void cancelDefend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & unit)

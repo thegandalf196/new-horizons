@@ -684,7 +684,7 @@
 				"lib/spells/BattleSpellRunicReflection.cpp": 7,
 				"lib/spells/ISpellMechanics.cpp": 1,
 				"lib/spells/MagicHitForCast.cpp": {
-					"count": 1,
+					"count": 2,
 					"status": "outside",
 					"reason": "The cast mode spells::Mode::MAGIC_MIRROR, not the bonus type."
 				},
@@ -739,7 +739,6 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
-				"AI/BattleAI/MetamagicCompletionValue.cpp": 1,
 				"lib/battle/NewHorizonsPlague.cpp": 1,
 				"lib/battle/NewHorizonsSoulChain.cpp": 1,
 				"lib/battle/resistance/DamageClassification.h": 1,
@@ -852,7 +851,6 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
-				"AI/BattleAI/MetamagicCompletionValue.cpp": 1,
 				"client/windows/CreatureSupplementalStats.cpp": 1,
 				"lib/battle/HeroOrderBenefitQueries.cpp": 1,
 				"lib/battle/NewHorizonsCommandResources.h": 1,
@@ -977,9 +975,8 @@
 			"status": "migrated",
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.h": 1,
-				"lib/combatScripts/nativeEvents/NativeEventCasting.cpp": 1,
-				"lib/spells/MagicHitForCast.cpp": 1,
-				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 3,
+				"lib/spells/MagicHitForCast.h": 2,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2
@@ -988,12 +985,35 @@
 		"magicHitForDelayed": {
 			"status": "migrated",
 			"files": {
-				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/battle/NewHorizonsPlague.cpp": 1,
+				"lib/combatScripts/nativeEvents/NativeEventCasting.cpp": 1,
 				"lib/spells/MagicHitForCast.cpp": 1,
 				"lib/spells/MagicHitForCast.h": 1,
-				"lib/spells/NewHorizonsDivineRetribution.cpp": 1,
+				"lib/spells/NewHorizonsDivineRetribution.cpp": 1
+			}
+		},
+		"magicHitForCastRemainder": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
 				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+			}
+		},
+		"magicHitForShare": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/NewHorizonsSoulChain.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
+			}
+		},
+		"leftByHeroCast": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/MagicHitForCast.cpp": 2,
+				"lib/spells/MagicHitForCast.h": 2
 			}
 		},
 		"resolveMagicHit": {
@@ -1001,7 +1021,7 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 2,
 				"lib/battle/resistance/ResistanceMagic.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 2
+				"lib/spells/MagicHitForCast.cpp": 5
 			}
 		},
 		"applyMagicHit": {
@@ -1089,7 +1109,7 @@
 		},
 		{
 			"name": "resolver.callers",
-			"missing": "Nine of the ten spell callers pass a resolved record to CSpell::adjustRawDamage: the hero path and the recipient path (SpellRecipientDamage.cpp), Soul Chain, native event damage, Divine Retribution, Metamagic completion and overflow, Nature's Wrath and Pandemonium. Not wired: the Plague tick and the AI completion value (their files hold exact organization records), Force Lance (forceLanceDamage has no target), the AI's Light protection value, the ability folds and magical creature attacks. Delayed damage (magicHitForDelayed) carries only the penetration stored on the target. Nature's Wrath, Pandemonium and the recipient path guess the cast mode, so a mirrored hero spell is read there as a creature cast."
+			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath and Pandemonium (from the mechanics of the cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge and overflow, and the Soul Chain share. The AI's completion value calls the server's own discharge function. Not wired: Force Lance (forceLanceDamage has no target), the AI's Light protection value, the ability folds and magical creature attacks. Wired to a decided rule but with open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). Nobody decided whether the overflow carries the points of its cast; it carries none. The forecast = HypotheticBattle = dealt test through a real server cast is still missing."
 		},
 		{
 			"name": "effects.capture",
@@ -1136,12 +1156,24 @@
 			"missing": "Unbroken Ranks and the Warfare reduction are a Magic Resistance source only for a hit the seam resolved (newHorizonsMetamagic::spellDamage skips mitigateIncomingDamage for it). Every other caller keeps the older fifth off after its older fold. The two readouts (client/windows/CreatureSupplementalStats.cpp and spells::spellMagicalProtectionBasisPoints in lib/spells/MagicalDamageReduction.cpp) still show the older factor under the Resistance rules; they move with the creature window slice, which shows the Resistance breakdown."
 		},
 		{
-			"name": "seam.mirroredRecipientPath",
-			"missing": "Interim, against decision 7: Mechanics::adjustRecipientDamage has no cast mode and guesses it, so a mirrored hero spell on the spill and share paths is read as a creature cast: not grounded. Pass the real mode."
-		},
-		{
 			"name": "seam.preventedNotFinal",
 			"missing": "MagicHitRecord::prevented is taken at the seam; Giant Slayer, the metamagic output and the Soul Reaper execution multiply the damage afterwards, so it is not the final prevented amount. Settle before the Runic return and the refund read it."
+		},
+		{
+			"name": "seam.delayedOrigin",
+			"missing": "Decided 2026-12-14: delayed damage is a hero spell exactly when a hero's cast created the effect, read by resistance::leftByHeroCast from the effect's captured node (sourceHeroCasterId, written only by a hero's own cast). Gaps until the captured-penetration step gives effects a recorded creator: an effect a Magic Mirror copy of a hero spell created records no hero and is read as a creature cast (decision 7 would make it a hero spell); Adelaide's Frost Mantle is granted by a specialty, not a cast, and is read as a creature cast; an effect saved before the node existed is read as a creature cast."
+		},
+		{
+			"name": "seam.noCasterReturns",
+			"missing": "newHorizonsPlague::adjustedTickDamage and newHorizonsSoulChain::adjustedEchoDamage return the raw damage when the recorded side is invalid or has neither a hero nor a unit: no Magic Resistance and no older fold either. Same as before the cutover; give them the seam without a caster."
+		},
+		{
+			"name": "seam.obstacleNullHero",
+			"missing": "magicHitOriginOf reads every obstacle trigger as a hero spell, also for an obstacle no hero placed (a neutral or map obstacle with a null hero); decision 12 says obstacles created by hero spells. Read the obstacle's captured node as leftByHeroCast does."
+		},
+		{
+			"name": "seam.shareOrigins",
+			"missing": "Decided 2026-12-14 and implemented in MagicHitForCast: a Runic share is MagicOrigin::REFLECTED (not grounded, no perks, no penetration, the receiver's Magic Resistance only) and a Soul Chain share is MagicOrigin::TRANSFERRED (not reduced or grounded again). The Life Drain share still goes through the main hero path and is read as the hero spell it came from; nobody decided it. M10 replaces the Runic return itself."
 		}
 	]
 }

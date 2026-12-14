@@ -1,0 +1,318 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "../../battle/ResistanceTestRules.h"
+
+#include "HeroCommandFixture.h"
+
+#include "../../../AI/BattleAI/HypotheticBattle.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
+#include "../../../lib/battle/HeroCommand.h"
+#include "../../../lib/battle/NewHorizonsCommandResources.h"
+#include "../../../lib/battle/NewHorizonsPlague.h"
+#include "../../../lib/battle/NewHorizonsSoulChain.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
+#include "../../../lib/battle/resistance/ResistanceMath.h"
+#include "../../../lib/bonuses/Bonus.h"
+#include "../../../lib/combatScripts/nativeEvents/NativeEventCommon.h"
+#include "../../../lib/gameState/CGameState.h"
+#include "../../../lib/mapping/CMap.h"
+#include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../lib/spells/MagicHitForCast.h"
+#include "../../../lib/spells/NewHorizonsDivineRetribution.h"
+#include "../../../lib/spells/NewHorizonsMetamagicCompletion.h"
+#include "../../../lib/spells/NewHorizonsNaturesWrath.h"
+#include "../../../lib/spells/NewHorizonsPandemonium.h"
+
+#include <vcmi/Environment.h>
+
+// Each producer of spell damage that takes its record from a helper of
+// MagicHitForCast, run under the Resistance rules through its own function:
+// the damage meets Magic Resistance once, Unbroken Ranks is one of its sources
+// and is not taken off a second time, and Spell Grounding asks whose damage it
+// is. A target of Magic Resistance 30 under an active Unbroken Ranks therefore
+// takes the unprotected number less 40 percent.
+
+namespace
+{
+class ProducerSeamEnvironment final : public Environment
+{
+	std::shared_ptr<CGameState> state;
+public:
+	explicit ProducerSeamEnvironment(std::shared_ptr<CGameState> state) : state(std::move(state)) {}
+	const Services * services() const override { return LIBRARY; }
+	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
+	const GameCb * game() const override { return state.get(); }
+};
+}
+
+class ResistanceProducersTest : public HeroCommandFixture
+{
+protected:
+	CStack * target = nullptr;
+	CStack * ours = nullptr;
+
+	void SetUp() override
+	{
+		HeroCommandFixture::SetUp();
+		useRevisedOrders = true;
+		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+			GTEST_SKIP() << "Requires shipped New Horizons content";
+	}
+
+	void mapLoaded(CMap * loaded) override
+	{
+		HeroCommandFixture::mapLoaded(loaded);
+		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(magic);
+		magic.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+	}
+
+	static void learn(CGHeroInstance * hero, const char * skillName, std::initializer_list<const char *> perks)
+	{
+		const SecondarySkill skill(SecondarySkill::decode(skillName));
+		int tier = 0;
+		for(const auto * perk : perks)
+		{
+			hero->setSecSkillLevel(skill, ++tier, ChangeValueMode::ABSOLUTE);
+			ASSERT_NO_THROW(hero->applyPerkSelection({skillName, perk})) << perk;
+			ASSERT_TRUE(hero->hasActivePerk(skillName, perk)) << perk;
+		}
+	}
+
+	/// One stack on each side; the defender's hero can give Unbroken Ranks.
+	void arena()
+	{
+		startGame();
+		ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, "new-horizons:command",
+			{"new-horizons:command.aggressiveCommander", "new-horizons:command.crisisCommand"}));
+		startBattle();
+		BattleUnitsChanged remove;
+		remove.battleID = BattleID(0);
+		for(const auto * unit : battle()->battleGetAllUnits(false))
+			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(remove);
+		target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11, 5), 1000);
+		ours = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(1, 1), 1000);
+		ASSERT_NE(target, nullptr);
+		ASSERT_NE(ours, nullptr);
+		beginCombat();
+	}
+
+	static void give(CStack * stack, BonusType type, int32_t value, BonusSubtypeID subtype = BonusSubtypeID())
+	{
+		stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, type, BonusSource::OTHER, value, BonusSourceID(), subtype));
+	}
+
+	/// Magic Resistance 30 and an active Unbroken Ranks: 40 in all.
+	void protect()
+	{
+		give(target, BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC));
+		BattleSetActiveStack active;
+		active.battleID = BattleID(0);
+		active.stack = target->unitId();
+		active.reason = BattleUnitTurnReason::TURN_QUEUE;
+		gameHandler->sendAndApply(active);
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
+			BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::BRACE)));
+		ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), target));
+	}
+
+	void ground()
+	{
+		give(target, BonusType::SPELL_GROUNDING, 5);
+	}
+
+	static const CSpell * spell(std::string_view key)
+	{
+		return SpellID(SpellID::decode(std::string(key))).toSpell();
+	}
+
+	std::unique_ptr<spells::Mechanics> heroCast(const CSpell * cast, spells::Mode mode = spells::Mode::HERO) const
+	{
+		spells::BattleCast event(battle(), attackerSideHero, mode, cast);
+		return cast->battleMechanics(&event);
+	}
+
+	/// What a hero's cast of the spell leaves on the effects it creates.
+	JsonNode leftByTheHero(const CSpell * cast) const
+	{
+		return heroCast(cast)->getCapturedMdrPenetration();
+	}
+
+	/// The producer before and after the protection: 40 percent less, and
+	/// nothing at all once the target grounds the spell, when it is a hero's.
+	void expectOneReduction(const std::function<int64_t()> & producer, bool heroSpell)
+	{
+		const auto open = producer();
+		ASSERT_GT(open, 0);
+		ASSERT_NO_FATAL_FAILURE(protect());
+		EXPECT_EQ(producer(), resistance::applyToDamage(open, 4000));
+		ground();
+		EXPECT_EQ(producer(), heroSpell ? 0 : resistance::applyToDamage(open, 4000));
+	}
+};
+
+TEST_F(ResistanceProducersTest, ThePlagueTickOfAHeroIsAHeroSpell)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto left = leftByTheHero(spell(newHorizonsPlague::SPELL_ID));
+	ASSERT_TRUE(resistance::leftByHeroCast(&left));
+	expectOneReduction([&] { return newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, 1000, &left); }, true);
+}
+
+TEST_F(ResistanceProducersTest, APlagueNoHeroLeftIsNot)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	// The side has a hero now; the effect records none.
+	const JsonNode nobody;
+	ASSERT_FALSE(resistance::leftByHeroCast(&nobody));
+	ASSERT_FALSE(resistance::leftByHeroCast(nullptr));
+	expectOneReduction([&] { return newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, 1000, &nobody); }, false);
+}
+
+TEST_F(ResistanceProducersTest, HexOfPainIsTheDelayedDamageOfItsHeroLikeAPlagueTick)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto * hex = spell("new-horizons:hexOfPain");
+	ASSERT_NE(hex, nullptr);
+	JsonNode parameters;
+	parameters["mdrPenetration"] = leftByTheHero(hex);
+	ASSERT_TRUE(resistance::leftByHeroCast(&parameters["mdrPenetration"]));
+	const CombatEventPayload payload;
+	const nativeEvents::Context event{*gameHandler->spellEnv, *battle(), target, ours, parameters, payload};
+	expectOneReduction([&] { return nativeEvents::adjustDamage(event, *hex, *ours, *target, 1000); }, true);
+}
+
+TEST_F(ResistanceProducersTest, AReturnNoHeroCastLeftIsACreatureCast)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto * shield = spell("core:fireShield");
+	ASSERT_NE(shield, nullptr);
+	const JsonNode parameters;
+	const CombatEventPayload payload;
+	const nativeEvents::Context event{*gameHandler->spellEnv, *battle(), ours, target, parameters, payload};
+	expectOneReduction([&] { return nativeEvents::adjustDamage(event, *shield, *ours, *target, 1000); }, false);
+}
+
+TEST_F(ResistanceProducersTest, TheDelayedJudgmentOfDivineRetributionFollowsItsHero)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto * retribution = spell("new-horizons:divineRetribution");
+	ASSERT_NE(retribution, nullptr);
+	const auto left = leftByTheHero(retribution);
+	ASSERT_TRUE(resistance::leftByHeroCast(&left));
+	expectOneReduction([&] { return newHorizonsDivineRetribution::recipientDamage(*battle(), target, 1000, PlayerColor(0), &left); }, true);
+}
+
+TEST_F(ResistanceProducersTest, TheSoulChainShareIsNotReducedOrGroundedAgain)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	// The other stack took 500 of 1000 behind its own Magic Resistance 50; the
+	// link passes 40 percent of that on.
+	ASSERT_EQ(resistance::applyToDamage(1000, 5000), 500);
+	const auto left = leftByTheHero(spell(newHorizonsSoulChain::SPELL_ID));
+	const auto share = [&] { return newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER, target, 500, 4000, &left); };
+	ASSERT_EQ(share(), 200);
+	give(target, BonusType::RESISTANCE, 2000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	ASSERT_NO_FATAL_FAILURE(protect());
+	const auto met = resistance::magicHitFor(*battle(), *spell("core:magicArrow"), attackerSideHero, spells::Mode::HERO, *target);
+	ASSERT_TRUE(met.has_value());
+	ASSERT_EQ(met->usedBasisPoints, 5000);
+	EXPECT_EQ(share(), 200);
+	ground();
+	EXPECT_EQ(share(), 200);
+}
+
+TEST_F(ResistanceProducersTest, NaturesWrathMeetsMagicResistanceOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto mechanics = heroCast(spell(newHorizonsNaturesWrath::SPELL_KEY));
+	expectOneReduction([&] { return mechanics->getNaturesWrathDamage(target, 0); }, true);
+}
+
+TEST_F(ResistanceProducersTest, PandemoniumMeetsMagicResistanceOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto mechanics = heroCast(spell(newHorizonsPandemonium::SPELL_KEY));
+	expectOneReduction([&] { return mechanics->getPandemoniumDamage(target, 2); }, true);
+}
+
+TEST_F(ResistanceProducersTest, TheDischargeIsTheSameNumberForTheServerAndForTheAI)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto * arrow = spell("core:magicArrow");
+	const auto server = [&] { return newHorizonsMetamagic::dischargeDamage(*battle(), *arrow, *target, 1000); };
+	const auto open = server();
+	ASSERT_GT(open, 0);
+	ASSERT_NO_FATAL_FAILURE(protect());
+	EXPECT_EQ(server(), resistance::applyToDamage(open, 4000));
+	// The AI values the discharge on its own copy of the battle with the same function.
+	const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+	ProducerSeamEnvironment environment(gameState());
+	const HypotheticBattle predicted(&environment, callback);
+	const auto * projected = predicted.battleGetUnitByID(target->unitId());
+	ASSERT_NE(projected, nullptr);
+	EXPECT_EQ(newHorizonsMetamagic::dischargeDamage(predicted, *arrow, *projected, 1000), server());
+	ground();
+	EXPECT_EQ(server(), 0);
+}
+
+TEST_F(ResistanceProducersTest, AMirrorCopyIsTheHeroSpellOfItsLevelWithoutThePerks)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:spellcraft", {"new-horizons:spellcraft.spellPenetration"}));
+	const auto * arrow = spell("core:magicArrow");
+	give(target, BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	const auto own = heroCast(arrow);
+	const auto first = resistance::magicHitFor(*battle(), *arrow, *own, *target);
+	ASSERT_TRUE(first.has_value());
+	EXPECT_EQ(first->hit.dealer, attackerSideHero);
+	EXPECT_EQ(first->usedBasisPoints, 3000);
+
+	const auto mirrored = heroCast(arrow, spells::Mode::MAGIC_MIRROR);
+	ASSERT_TRUE(mirrored->isMagicMirror());
+	ASSERT_FALSE(mirrored->isRunicReflectionShare());
+	const auto copy = resistance::magicHitFor(*battle(), *arrow, *mirrored, *target);
+	ASSERT_TRUE(copy.has_value());
+	EXPECT_EQ(copy->hit.origin, resistance::MagicOrigin::HERO_SPELL);
+	EXPECT_EQ(copy->hit.spellLevel, battle()->battleGetSpellLevel(arrow->getId()));
+	EXPECT_EQ(copy->hit.dealer, nullptr);
+	EXPECT_EQ(copy->hit.penetrationOfTheHitBasisPoints, 0);
+	EXPECT_EQ(copy->usedBasisPoints, 4000);
+	const auto open = mirrored->adjustRecipientDamage(ours, 1000);
+	ASSERT_GT(open, 0);
+	EXPECT_EQ(mirrored->adjustRecipientDamage(target, 1000), resistance::applyToDamage(open, 4000));
+	ground();
+	EXPECT_TRUE(resistance::magicHitFor(*battle(), *arrow, *mirrored, *target)->grounded);
+	EXPECT_EQ(mirrored->adjustRecipientDamage(target, 1000), 0);
+}
+
+TEST_F(ResistanceProducersTest, ARunicShareIsReturnedDamageAndMeetsOnlyMagicResistance)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:spellcraft", {"new-horizons:spellcraft.spellPenetration"}));
+	const auto * arrow = spell("core:magicArrow");
+	const auto own = heroCast(arrow);
+	// The share comes back to a stack of the hero who cast the spell.
+	const auto share = own->runicReflectionView();
+	ASSERT_NE(share, nullptr);
+	ASSERT_TRUE(share->isRunicReflectionShare());
+	const auto open = share->adjustRecipientDamage(ours, 1000);
+	ASSERT_GT(open, 0);
+	give(ours, BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	give(ours, BonusType::SPELL_GROUNDING, 5);
+	const auto record = resistance::magicHitFor(*battle(), *arrow, *share, *ours);
+	ASSERT_TRUE(record.has_value());
+	EXPECT_EQ(record->hit.origin, resistance::MagicOrigin::REFLECTED);
+	EXPECT_EQ(record->hit.dealer, nullptr);
+	EXPECT_EQ(record->hit.penetrationOfTheHitBasisPoints, 0);
+	EXPECT_FALSE(record->grounded);
+	EXPECT_EQ(record->usedBasisPoints, 4000);
+	EXPECT_EQ(share->adjustRecipientDamage(ours, 1000), resistance::applyToDamage(open, 4000));
+	// The hero's own cast at the same stack is grounded: the share is not that cast.
+	EXPECT_TRUE(resistance::magicHitFor(*battle(), *arrow, *own, *ours)->grounded);
+}

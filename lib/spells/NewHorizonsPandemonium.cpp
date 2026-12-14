@@ -104,8 +104,7 @@ int64_t damage(const spells::Mechanics & mechanics, const battle::Unit * recipie
 		recipient->unitId(), callback->getBattle());
 	const bool independent = mechanics.usesNewHorizonsMultiplicativeMDR();
 	const int legacyPenetration = penetrations.empty() ? 0 : *std::max_element(penetrations.begin(), penetrations.end());
-	auto hit = resistance::magicHitFor(*callback, *spell, mechanics.caster,
-		mechanics.isGenuineHeroCast() ? spells::Mode::HERO : spells::Mode::CREATURE_ACTIVE, *recipient);
+	auto hit = resistance::magicHitFor(*callback, *spell, mechanics, *recipient);
 	const auto ordinary = spell->adjustRawDamage(mechanics.caster, recipient, newHorizonsMetamagic::retainedFriendlyDamage(
 		rawPower(mechanics, debuffCount), newHorizonsMetamagic::recipientDamagePercent(mechanics, recipient)),
 		independent ? 0 : legacyPenetration,

@@ -229,7 +229,8 @@ int64_t adjustedEchoDamage(const CBattleInfoCallback & battle, const BattleSide 
 	const auto penetrations = capturedPenetration
 		&& battle.battleGetOwner(primary) != caster->getCasterOwner()
 		? spells::capturedMdrPenetrations(*capturedPenetration, primary->unitId(), battle.getBattle()) : std::vector<int>{};
-	auto hit = resistance::magicHitForDelayed(battle, *definition, caster->getHeroCaster() != nullptr, *primary);
+	// The share of what the other stack actually took; nothing reduces it again.
+	auto hit = resistance::magicHitForShare(battle, *definition, *primary);
 	const auto ordinary = definition->adjustRawDamage(caster, primary, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(primary), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())

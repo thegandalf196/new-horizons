@@ -47,6 +47,20 @@ bool contains(const battle::BattleEffectSnapshot & snapshot, const newHorizonsMe
 		{ return battle::exactBattleEffectEqual(bonus, installed); });
 	});
 }
+
+/// The marginal value of the battle without one effect of the unit; empty when
+/// the removal cannot be projected or leaves the effect installed.
+std::optional<float> removalMarginal(const Environment * environment, const std::shared_ptr<HypotheticBattle> & state,
+	uint32_t id, const newHorizonsMetamagic::RemovalCandidate & effect, const fixedActionValue::Reference & reference)
+{
+	auto removed = std::make_shared<HypotheticBattle>(environment, state);
+	removed->removeUnitBonus(id, effect.bonuses);
+	const auto after = removed->captureBattleEffects(id);
+	if(std::any_of(after.effects.begin(), after.effects.end(), [&](const Bonus & installed)
+	{ return std::any_of(effect.bonuses.begin(), effect.bonuses.end(), [&](const Bonus & bonus)
+		{ return battle::exactBattleEffectEqual(installed, bonus); }); })) return std::nullopt;
+	return reference.marginal(removed, std::array{id});
+}
 }
 std::optional<float> completionValue(const Environment * environment, const std::shared_ptr<HypotheticBattle> & state,
 	const CGHeroInstance * hero, const CSpell * spell, const Observation & observation, const DamageCache & damage,
@@ -100,13 +114,7 @@ std::optional<float> completionValue(const Environment * environment, const std:
 		if(!reference) reference.emplace(state, player, damage, positive, negative);
 		for(const auto & effect : effects)
 		{
-			auto removed = std::make_shared<HypotheticBattle>(environment, state);
-			removed->removeUnitBonus(id, effect.bonuses);
-			const auto after = removed->captureBattleEffects(id);
-			if(std::any_of(after.effects.begin(), after.effects.end(), [&](const Bonus & installed)
-			{ return std::any_of(effect.bonuses.begin(), effect.bonuses.end(), [&](const Bonus & bonus)
-				{ return battle::exactBattleEffectEqual(installed, bonus); }); })) return std::nullopt;
-			const auto marginal = reference->marginal(removed, std::array{id});
+			const auto marginal = removalMarginal(environment, state, id, effect, *reference);
 			if(!marginal) return std::nullopt;
 			value += removalChance * *marginal * observation.applicationChance.at(id);
 		}
@@ -115,9 +123,7 @@ std::optional<float> completionValue(const Environment * environment, const std:
 			if(restoration) return target->healingCapacity(pool, EHealLevel::RESURRECT,
 				target->isSummoned() ? EHealPower::ONE_BATTLE : EHealPower::PERMANENT);
 			if(has(nativeRules::MetamagicPerk::ArcaneRupture)) return pool;
-			if(newHorizonsPassiveSpecialties::magicalDamageImmune(*target)) return int64_t{0};
-			pool = spell->adjustRawDamage(nullptr, target, pool, 0, 0, 100, true, true, false);
-			return newHorizonsCommand::mitigateIncomingDamage(*state, target, pool);
+			return newHorizonsMetamagic::dischargeDamage(*state, *spell, *target, pool);
 		};
 		const auto pool = expectedPool(effects, *policy, rank, halon, kind,
 			restoration ? std::numeric_limits<int64_t>::max() : target->getAvailableHealth(), adjust);

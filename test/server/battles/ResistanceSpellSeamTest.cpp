@@ -154,8 +154,18 @@ TEST_P(ResistanceSpellSeamTest, DamageACastLeftBehindKeepsItsOriginAndCarriesNoP
 {
 	const auto & arrow = *SpellID(SpellID::MAGIC_ARROW).toSpell();
 	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
-	const auto left = resistance::magicHitForDelayed(*battle(), arrow, true, *protectedStack);
+	// What a hero's cast records on the effect it leaves; a script may hand the number back as a double.
+	JsonNode byHero;
+	byHero["sourceHeroCasterId"].Float() = 3;
+	JsonNode byNobody;
+	byNobody["penetrations"].Vector().emplace_back(20);
+	EXPECT_TRUE(resistance::leftByHeroCast(&byHero));
+	EXPECT_FALSE(resistance::leftByHeroCast(&byNobody));
+	EXPECT_FALSE(resistance::leftByHeroCast(nullptr));
+	const auto left = resistance::magicHitForDelayed(*battle(), arrow, &byHero, *protectedStack);
 	ASSERT_EQ(left.has_value(), GetParam());
+	EXPECT_EQ(resistance::magicHitForCastRemainder(*battle(), arrow, *protectedStack).has_value(), GetParam());
+	EXPECT_EQ(resistance::magicHitForShare(*battle(), arrow, *protectedStack).has_value(), GetParam());
 	if(!GetParam())
 		return;
 	EXPECT_EQ(left->usedBasisPoints, 3000);
@@ -163,13 +173,33 @@ TEST_P(ResistanceSpellSeamTest, DamageACastLeftBehindKeepsItsOriginAndCarriesNoP
 	EXPECT_EQ(left->hit.dealer, nullptr);
 	EXPECT_EQ(left->hit.penetrationOfTheHitBasisPoints, 0);
 	// What a hero's cast left is still a hero spell of its level; what a creature left is not.
-	EXPECT_TRUE(resistance::magicHitForDelayed(*battle(), arrow, true, *grounded)->grounded);
-	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), arrow, false, *grounded)->grounded);
+	EXPECT_TRUE(resistance::magicHitForDelayed(*battle(), arrow, &byHero, *grounded)->grounded);
+	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), arrow, &byNobody, *grounded)->grounded);
+	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), arrow, nullptr, *grounded)->grounded);
+	EXPECT_TRUE(resistance::magicHitForCastRemainder(*battle(), arrow, *grounded)->grounded);
+	// A share of damage already dealt meets nothing again.
+	const auto share = resistance::magicHitForShare(*battle(), arrow, *protectedStack);
+	EXPECT_EQ(share->usedBasisPoints, 0);
+	EXPECT_FALSE(resistance::magicHitForShare(*battle(), arrow, *grounded)->grounded);
 	// The record is what CSpell::adjustRawDamage applies, in place of the older stage.
 	auto record = *left;
 	EXPECT_EQ(arrow.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false, 0, {}, &record), 700);
 	EXPECT_EQ(record.prevented, 300);
 	EXPECT_EQ(arrow.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false), 1000);
+}
+
+TEST_P(ResistanceSpellSeamTest, AMirroredHeroSpellKeepsItsLevelOnTheRecipientPath)
+{
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	spells::BattleCast mirrored(battle(), attackerSideHero, spells::Mode::MAGIC_MIRROR, arrow);
+	const auto mechanics = arrow->battleMechanics(&mirrored);
+	EXPECT_TRUE(mechanics->isMagicMirror());
+	const auto open = mechanics->adjustRecipientDamage(plain, 1000);
+	ASSERT_GT(open, 0);
+	// Grounded under the rules, as the first cast would have been; untouched without them.
+	EXPECT_EQ(mechanics->adjustRecipientDamage(grounded, 1000), GetParam() ? 0 : open);
+	spells::BattleCast creature(battle(), plain, spells::Mode::CREATURE_ACTIVE, arrow);
+	EXPECT_GT(arrow->battleMechanics(&creature)->adjustRecipientDamage(grounded, 1000), 0);
 }
 
 TEST_P(ResistanceSpellSeamTest, TheSourcesTableNamesEveryRowOnce)

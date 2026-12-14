@@ -22,6 +22,7 @@
 #include "../modding/ModScope.h"
 #include "../spells/BattleSpellMechanics.h"
 #include "../spells/CSpell.h"
+#include "../spells/MagicHitForCast.h"
 #include "../spells/ISpellMechanics.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSorcery.h"
@@ -430,12 +431,13 @@ int64_t adjustedTickDamage(const CBattleInfoCallback & battle, BattleSide caster
 	const auto penetrations = capturedPenetration
 		&& battle.battleGetOwner(target) != caster->getCasterOwner()
 		? spells::capturedMdrPenetrations(*capturedPenetration, target->unitId(), battle.getBattle()) : std::vector<int>{};
+	auto hit = resistance::magicHitForDelayed(battle, *spell, capturedPenetration, *target);
 	const auto ordinary = spell->adjustRawDamage(caster, target, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(target), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
-		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, target, caster->getCasterOwner());
+		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations, hit ? &*hit : nullptr);
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, target, caster->getCasterOwner(), hit.has_value());
 }
 }

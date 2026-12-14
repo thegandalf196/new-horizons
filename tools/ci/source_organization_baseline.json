@@ -19999,17 +19999,6 @@
         "responsibility": "Estimate additional delayed Holy response value before versus after protection for each visible ordinary hostile attacker."
       }
     },
-    "AI/BattleAI/MetamagicCompletionValue.cpp::metamagicAI::std::optional<float> completionValue(const Environment * environment, const std::shared_ptr<HypotheticBattle> & state, const CGHeroInstance * hero, const CSpell * spell, const Observation & observation, const DamageCache & damage, float positive, float negative)#1": {
-      "deferral": "AI engineer: before completion-rule expansion, extract recipient restoration/offense eligibility into a pure typed policy predicate accepting captured capabilities, original owner and spell classification. Keep observation/utility accumulation in the existing owner; compare optional-removal off/on, no-fuel, caster/death and branch/RNG cases.",
-      "kind": "exception",
-      "lines": 88,
-      "owner": "ai_engineer",
-      "rationale": "Newly above the80-line callable review trigger at84lines, below150default ceiling. Existing typed Metamagic expected-value composition now receives shared immutable definitions; same recipient/health/current-perk inputs and legal Full fallback. No policy registry scan or new gameplay mechanics. Exact source scope only.\n\nIndependently reviewed C14 scope (84 to 88 physical lines): Two explicit optional-removal capability predicates qualify the existing positive/offensive completion valuation. Recipient observation and utility assembly remain in one completion owner. This bounds only the recorded hash and measured span; all inherited deferrals, ratchets and runtime holds remain binding, with no future growth allowance.",
-      "review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "review_scope": "Exact recorded C14 source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED_NATIVE_UNRUN",
-      "sha256": "1595418f2ba4e372551d8146483d22000eafc13803c4cb31512c420b42102fa5"
-    },
     "AI/BattleAI/PotentialTargets.cpp::PotentialTargets::PotentialTargets( const battle::Unit * attacker, DamageCache & damageCache, std::shared_ptr<HypotheticBattle> state)#1": {
       "deferral": "Existing owner: before further substantive growth, extract the relevant cohesive state-aware admission or ordered serializer routing into its existing typed domain owner with old-policy, sequencing and branch-isolation characterization. AI engineer must extract a cohesive candidate-generation responsibility before substantive affected-area expansion, retaining source-world ownership, detached branch lifetime, exact candidate order/ties, target-sensitive legality, state and both RNGs. Exact129-line constructor cap remains; this mechanical move permits no future or unrelated growth. Preserve ALL inherited deferrals and exact prior shrinking baselines. Further growth must extract a cohesive domain owner before expansion; no future growth credit or limit increase. Current exact-scope addendum: Retain the inherited before-growth extraction and characterization triggers; this reduction grants no regrowth credit.",
       "inherited_exact_source_review": {

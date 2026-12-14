@@ -41,6 +41,10 @@ struct DLL_LINKAGE ManaPayment
 /// Ends an ordinary Defend stance (Disruptive Casting, Alagar's Brittle); Armorer's
 /// Last Stand and stacks that are not Defending are left unchanged.
 DLL_LINKAGE void cancelDefend(ServerCallback &, const CBattleInfoCallback &, const battle::Unit &);
+/// What a discharge of this pool deals to the unit, for the server and for the
+/// AI's value alike: the target's defenses only, no Spell Power or other caster
+/// scaling. Arcane Rupture bypasses it at each caller.
+DLL_LINKAGE int64_t dischargeDamage(const CBattleInfoCallback &, const CSpell &, const battle::Unit &, int64_t pool);
 DLL_LINKAGE RecipientSnapshots captureRecipients(const CBattleInfoCallback &, const spells::Mechanics &);
 DLL_LINKAGE bool singleTargetFormula(const CSpell &, int32_t mastery);
 /// Guaranteed consequences are shared by authoritative and detached castEval paths.
