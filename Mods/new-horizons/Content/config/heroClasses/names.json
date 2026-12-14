@@ -13,5 +13,8 @@
 	},
 	"core:planeswalker": {
 		"name": "Avatar"
+	},
+	"core:ranger": {
+		"name": "Warden"
 	}
 }

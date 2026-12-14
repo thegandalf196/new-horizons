@@ -1049,7 +1049,7 @@ TEST_F(NewHorizonsPerkAITest, rampartAIChoosesActiveFactionPerkThenFactionSkillR
 	const auto firstSelection = chosenPerk.selection;
 
 	// Second level-up: isolate the AI's faction-skill rank decision from the
-	// Ranger's weighted new-skill pool. Sylvan Luck is a positive-weight choice,
+	// The Warden's (core:ranger) weighted new-skill pool. Sylvan Luck is a positive-weight choice,
 	// but its configured weight does not guarantee that a random offer includes
 	// it when many other skills are learnable.
 	auto skillOfferRules = hero->getPrimaryGrowthRules();

@@ -3,5 +3,6 @@
 	"core.heroClass.demoniac.name": "Tyrant",
 	"core.heroClass.heretic.name": "Cultist",
 	"core.heroClass.battlemage.name": "Shaman",
-	"core.heroClass.planeswalker.name": "Avatar"
+	"core.heroClass.planeswalker.name": "Avatar",
+	"core.heroClass.ranger.name": "Warden"
 }

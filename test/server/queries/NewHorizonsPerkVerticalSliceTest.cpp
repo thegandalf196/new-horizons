@@ -29,7 +29,7 @@
 
 namespace
 {
-constexpr auto rampartHeroId = HeroTypeID(16); // Mephala, a Rampart Ranger.
+constexpr auto rampartHeroId = HeroTypeID(16); // Mephala, a Rampart Warden (core:ranger).
 constexpr auto christianHeroId = HeroTypeID(6); // Christian, a Castle Knight.
 constexpr auto sylvanLuckId = "new-horizons:sylvanLuck";
 constexpr auto sorceryMagicId = "new-horizons:sorceryMagic";
