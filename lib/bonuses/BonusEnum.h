@@ -254,6 +254,8 @@ class JsonNode;
 	BONUS_NAME(ASSIMILATION) /*intrinsic permission to occupy any unlocked permanent army slot; never changes actual creature tier*/ \
 	BONUS_NAME(GENERAL_DAMAGE_PREMY_PERMILLE) /*exact common outgoing damage premium in tenths of one percent*/ \
 	BONUS_NAME(SIEGE_SORTIE) /*town building: defending melee stacks may attack outside the walls and return, see NewHorizonsSecretTunnel.h*/ \
+	BONUS_NAME(RESISTANCE) /*additive Resistance in basis points; subtype resistanceMelee, resistanceRanged or resistanceMagic; read only by battle/resistance/ResistanceCollect.h*/ \
+	BONUS_NAME(RESISTANCE_PENETRATION) /*additive basis points the bearer's damage removes from the target's effective Resistance of the subtype's kind, capped by the captured rules*/ \
 
 	/* end of list */
 

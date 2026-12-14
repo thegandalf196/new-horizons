@@ -61,6 +61,26 @@
 		"blockDescriptionPropagation": true
 	},
 
+	"RESISTANCE":
+	{
+		"description" : "Resistance ${val.signedBasisPoints}",
+		"subtypeDescriptions" : {
+			"bonusSubtype.resistanceMelee" : "Melee Resistance ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceRanged" : "Ranged Resistance ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceMagic" : "Magic Resistance ${val.signedBasisPoints}"
+		}
+	},
+
+	"RESISTANCE_PENETRATION":
+	{
+		"description" : "Resistance penetration ${val.signedBasisPoints}",
+		"subtypeDescriptions" : {
+			"bonusSubtype.resistanceMelee" : "Melee Resistance penetration ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceRanged" : "Ranged Resistance penetration ${val.signedBasisPoints}",
+			"bonusSubtype.resistanceMagic" : "Magic Resistance penetration ${val.signedBasisPoints}"
+		}
+	},
+
 	"BEFORE_BATTLE_REPOSITION":
 	{
 		"blockDescriptionPropagation": true

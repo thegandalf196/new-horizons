@@ -118,6 +118,7 @@ void validateCurrentSpecialtyRules(const JsonNode & development)
 	current.dungeonSpecialties = true;
 	current.preciseDamagePremium = true;
 	current.spellGroupChronology = true;
+	current.resistanceBonuses = true;
 	current.fortressSpecialties = true;
 	current.ordinaryCreatureSpecialties = true;
 	current.adjacencyFilters = true;

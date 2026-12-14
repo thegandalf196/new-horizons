@@ -1179,7 +1179,7 @@ struct BattleStackAttacked
 		SPELL_HIT_EFFECT = 128, // Replay the authored impact on this spell's overflow injury.
 	};
 	ui32 flags = 0; //uses EFlags (above)
-	battle::DamageKind damageKind = battle::DamageKind::UNCLASSIFIED; // Server-side only for now: named by the producer, not serialized, so the client and AIs always read UNCLASSIFIED.
+	battle::DamageKind damageKind = battle::DamageKind::UNCLASSIFIED; // Named by the producer; serialized from NEW_HORIZONS_RESISTANCE, UNCLASSIFIED when read from an older format or built by hand.
 	SpellID spellID = SpellID::NONE; // Used by SPELL_EFFECT and presentation-only SPELL_HIT_EFFECT.
 	BattleSide armorerLastStandSide = BattleSide::NONE;
 	bool armorerLastStandEndsActivation = false;
@@ -1283,6 +1283,7 @@ struct BattleStackAttacked
 			armorerLastStandSide = BattleSide::NONE;
 			armorerLastStandEndsActivation = false;
 		}
+		battle::serializeDamageKind(h, damageKind);
 	}
 	bool operator<(const BattleStackAttacked & b) const
 	{

@@ -513,6 +513,22 @@ Controls whether affected hero can surrender. Works in the same way as `BATTLE_C
 
 Town building bonus (New Horizons Secret Tunnel). During a siege of the town, a defending melee stack that does not fly and starts inside the walls may attack from a hex outside them. Its path passes the wall line, gate and moat, costs normal movement, and the stack returns to its starting hex after the attack. Ordinary movement is unaffected.
 
+### RESISTANCE
+
+Grants Melee, Ranged or Magic Resistance. All sources of the same Resistance add up and the total is capped at 50%. No damage calculation reads this bonus yet.
+
+- subtype: `resistanceMelee`, `resistanceRanged` or `resistanceMagic`
+- val: Resistance in basis points (`2500` is 25%)
+- valueType: only `ADDITIVE_VALUE` (the default). A Resistance bonus with another value type or with an `effectRange` is reported as an error and not loaded.
+
+### RESISTANCE_PENETRATION
+
+Damage dealt by the affected unit or hero ignores part of the target's Resistance of the given kind. The amount is subtracted after the 50% cap on Resistance; the total applied to one damage instance is limited by the game rules. No damage calculation reads this bonus yet.
+
+- subtype: `resistanceMelee`, `resistanceRanged` or `resistanceMagic`
+- val: ignored Resistance in basis points (`1000` is 10 percentage points)
+- valueType: only `ADDITIVE_VALUE`, without `effectRange`, as for `RESISTANCE`
+
 ### NEGATE_ALL_NATURAL_IMMUNITIES
 
 Negates all natural immunities for affected stacks. (Orb of Vulnerability)

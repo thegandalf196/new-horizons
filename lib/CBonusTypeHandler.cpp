@@ -171,6 +171,9 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 		text = LIBRARY->generaltexth->translate(fullTextID);
 	}
 
+	// "+25%" or "-5%": a template that wrote the sign itself would print "+-5%".
+	if(text.find("${val.signedBasisPoints}") != std::string::npos)
+		boost::algorithm::replace_all(text, "${val.signedBasisPoints}", (bonusValue < 0 ? "-" : "+") + TextOperations::formatBasisPoints(std::abs(int64_t{bonusValue})));
 	if(text.find("${val.basisPoints}") != std::string::npos)
 		boost::algorithm::replace_all(text, "${val.basisPoints}", TextOperations::formatBasisPoints(bonusValue));
 	if(bonus->type == BonusType::LONG_REACH && text.find("${reach}") != std::string::npos)

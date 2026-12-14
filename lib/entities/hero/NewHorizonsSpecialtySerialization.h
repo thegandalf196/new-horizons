@@ -50,6 +50,8 @@ struct SpecialtySerializationContext
 	bool creatureAbilityProvenance = false;
 	bool preciseDamagePremium = false;
 	bool spellGroupChronology = false;
+	/// Owned copies may carry the RESISTANCE and RESISTANCE_PENETRATION bonus types.
+	bool resistanceBonuses = false;
 
 	bool operator==(const SpecialtySerializationContext &) const = default;
 
@@ -57,6 +59,7 @@ struct SpecialtySerializationContext
 	static SpecialtySerializationContext fromHandler(const Handler & h)
 	{
 		SpecialtySerializationContext result;
+		result.resistanceBonuses = h.hasFeature(Handler::Version::NEW_HORIZONS_RESISTANCE);
 		result.spellGroupChronology = h.hasFeature(Handler::Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
 		result.preciseDamagePremium = h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES);
 		result.fortuneAndArcane = h.hasFeature(Handler::Version::NEW_HORIZONS_FORTUNE_CHILD_AND_ARCANE_PREPARATION);

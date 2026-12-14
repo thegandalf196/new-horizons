@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 
+#include <stdexcept>
+
 VCMI_LIB_NAMESPACE_BEGIN
 
 namespace battle
@@ -34,6 +36,22 @@ constexpr const char * damageKindName(DamageKind kind)
 	case DamageKind::MAGIC: return "magic";
 	default: return "unclassified";
 	}
+}
+
+/// The kind as a packet carries it: written from the format that introduced
+/// it, refused on read when it names no kind, and UNCLASSIFIED when read from
+/// an older format. An older-format writer drops it; nothing there reads it.
+template<typename Handler>
+void serializeDamageKind(Handler & h, DamageKind & kind)
+{
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_RESISTANCE))
+	{
+		h & kind;
+		if(kind > DamageKind::MAGIC)
+			throw std::runtime_error("Invalid damage kind");
+	}
+	else if(!h.saving)
+		kind = DamageKind::UNCLASSIFIED;
 }
 }
 

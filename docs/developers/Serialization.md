@@ -2,8 +2,17 @@
 
 ## Current save boundary
 
-The current writer uses format **1205**,
-`NEW_HORIZONS_REINFORCED_MACHINES`. Heroes captured from the installed perk
+The current writer uses format **1206**, `NEW_HORIZONS_RESISTANCE`. It admits
+the `RESISTANCE` and `RESISTANCE_PENETRATION` bonus types: a writer of an older
+format refuses a bonus of either type, and in-process owned copies use the
+matching `resistanceBonuses` profile. `BattleStackAttacked` carries the damage
+kind named by its producer; read from an older format it is unclassified, and
+a value that names no kind is refused. `lib/bonuses/BonusTypeFormats.h` lists
+the first format of every bonus type added after the oldest supported one; the
+single guard in `Bonus::serialize` reads it, so a new type adds one line there. No
+existing field changed, so saves from 1164 on load as before.
+
+Format 1205 is `NEW_HORIZONS_REINFORCED_MACHINES`. Heroes captured from the installed perk
 rules carry `supportMachinePolicy` 2 (doubled Cart and Tent hit markers, two
 per melee strike) and `sylvanTacticsPolicy` 6 (Fleetfoot after each Wait).
 `SylvanTacticsState` gains `fleetfootAfterWait`, `fleetfootActivation` (the

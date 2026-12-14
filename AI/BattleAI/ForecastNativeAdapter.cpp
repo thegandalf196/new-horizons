@@ -134,6 +134,8 @@ bool ordinaryRecord(BonusType type)
 	case BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS:
 	case BonusType::ENEMY_ATTACK_REDUCTION:
 	case BonusType::CREATURE_DAMAGE:
+	case BonusType::RESISTANCE:
+	case BonusType::RESISTANCE_PENETRATION:
 		return true;
 	default: return passiveHeroMetadata(type);
 	}

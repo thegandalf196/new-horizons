@@ -369,5 +369,29 @@
 		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
 		"sound" : {},
 		"abilities" : { "shooter" : { "type" : "SHOOTER" } }
+	},
+
+	// Granted Resistance and Resistance penetration by its abilities alone: one Melee and one
+	// Ranged source, two Magic sources that together exceed the cap, and Magic penetration.
+	"testResistanceWarded" :
+	{
+		"faction" : "neutral",
+		"level" : 1,
+		"special" : true,
+		"name" : { "singular" : "Test Warded One", "plural" : "Test Warded Ones" },
+		"attack" : 10, "defense" : 10, "hitPoints" : 100, "speed" : 10,
+		"damage" : { "min" : 10, "max" : 10 },
+		"cost" : { "gold" : 100 },
+		"fightValue" : 100, "aiValue" : 100,
+		"graphics" : { "animation" : "CPKMAN.DEF", "animationTime" : { "attack" : 1.0, "walk" : 1.0, "idle" : 1.0 }, "timeBetweenFidgets" : 1 },
+		"sound" : {},
+		"abilities" :
+		{
+			"meleeWard" : { "type" : "RESISTANCE", "subtype" : "resistanceMelee", "val" : 2500 },
+			"rangedWard" : { "type" : "RESISTANCE", "subtype" : "resistanceRanged", "val" : 1500 },
+			"greaterMagicWard" : { "type" : "RESISTANCE", "subtype" : "resistanceMagic", "val" : 4000 },
+			"lesserMagicWard" : { "type" : "RESISTANCE", "subtype" : "resistanceMagic", "val" : 2000 },
+			"piercingMagic" : { "type" : "RESISTANCE_PENETRATION", "subtype" : "resistanceMagic", "val" : 1500 }
+		}
 	}
 }

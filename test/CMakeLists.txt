@@ -756,6 +756,7 @@ set(test_SRCS
 		server/battles/AttackDamageParityTableTest.cpp
 		server/battles/CreatureAttackSkillDamageTest.cpp
 		server/battles/DamageKindProducerTest.cpp
+		server/battles/ResistanceCollectTest.cpp
 		server/battles/OptionalRegenerationIdentityTest.cpp
 		server/battles/OptionalHydraIdentityTest.cpp
 		server/battles/NewHorizonsMoraleActivationTest.cpp

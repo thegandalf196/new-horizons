@@ -7,6 +7,7 @@
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/BattleAction.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/battle/resistance/DamageClassification.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -104,4 +105,54 @@ TEST_F(DamageKindProducerTest, TheAttackSeamNamesTheKindBeforeAnyDamageIsDealt)
 	EXPECT_TRUE(named.physicalDamage);
 	EXPECT_EQ(battle::damageKind(named), battle::DamageKind::MAGIC);
 	EXPECT_EQ(battle::damageKind(named.reverse()), battle::DamageKind::MELEE);
+}
+
+TEST(DamageKindPacketTest, TheKindTravelsWithTheHitFromTheResistanceFormat)
+{
+	BattleStackAttacked hit;
+	hit.damageKind = battle::DamageKind::RANGED;
+	CMemorySerializer current;
+	current.oser & hit;
+	BattleStackAttacked restored;
+	current.iser & restored;
+	EXPECT_EQ(restored.damageKind, battle::DamageKind::RANGED);
+
+	// A peer or file of the previous format carries no kind: the hit reads as unclassified.
+	CMemorySerializer older;
+	older.oser.version = older.iser.version = ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES;
+	older.oser & hit;
+	BattleStackAttacked legacy;
+	legacy.damageKind = battle::DamageKind::MAGIC;
+	older.iser & legacy;
+	EXPECT_EQ(legacy.damageKind, battle::DamageKind::UNCLASSIFIED);
+}
+
+TEST(DamageKindPacketTest, AKindThatNamesNothingIsRefusedOnRead)
+{
+	CMemorySerializer stream;
+	uint8_t raw = 9;
+	stream.oser & raw;
+	auto kind = battle::DamageKind::MELEE;
+	EXPECT_THROW(battle::serializeDamageKind(stream.iser, kind), std::runtime_error);
+
+	// The same byte at the end of a whole hit is refused as well.
+	BattleStackAttacked hit;
+	hit.damageKind = static_cast<battle::DamageKind>(9);
+	CMemorySerializer whole;
+	EXPECT_THROW(whole.oser & hit, std::runtime_error) << "a writer does not produce it either";
+}
+
+TEST(DamageKindPacketTest, TheKindTravelsInsideAnAttackPacket)
+{
+	BattleAttack attack;
+	attack.bsa.resize(2);
+	attack.bsa[0].damageKind = battle::DamageKind::RANGED;
+	attack.bsa[1].damageKind = battle::DamageKind::MAGIC;
+	CMemorySerializer stream;
+	stream.oser & attack;
+	BattleAttack restored;
+	stream.iser & restored;
+	ASSERT_EQ(restored.bsa.size(), 2u);
+	EXPECT_EQ(restored.bsa[0].damageKind, battle::DamageKind::RANGED);
+	EXPECT_EQ(restored.bsa[1].damageKind, battle::DamageKind::MAGIC);
 }

@@ -1304,6 +1304,7 @@ set(lib_MAIN_SRCS
 	battle/UnitHotStats.cpp
 	battle/StackSerializationChecks.cpp
 	mapping/MapObjectOptionsJson.cpp
+	battle/resistance/ResistanceCollect.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -1629,6 +1630,7 @@ set(lib_MAIN_HEADERS
 	battle/UnitShieldState.h
 	battle/CreatureAbility.h
 	battle/RedemptionEvent.h
+	battle/resistance/ResistanceCollect.h
 	battle/PassiveDivineMandateInspiration.h
 	battle/PassiveDivineMandateSpellPool.h
 	battle/PassiveDivineMandateVanguard.h

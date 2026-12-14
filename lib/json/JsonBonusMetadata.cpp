@@ -2,13 +2,38 @@
 #include "StdInc.h"
 #include "JsonBonusMetadata.h"
 #include "JsonNode.h"
+#include "../GameLibrary.h"
 #include "../bonuses/Bonus.h"
 #include "../battle/CreatureAbility.h"
+#include "../battle/resistance/ResistanceValue.h"
+#include "../modding/IdentifierStorage.h"
 #include <algorithm>
 #include <stdexcept>
 
+namespace
+{
+/// Runs once the bonus type is resolved; value type and effect range are
+/// already parsed. A Resistance bonus that breaks the value contract is
+/// reported to the mod author and dropped, so it can not be mis-summed.
+void refuseUncountedResistanceBonus(const JsonNode & ability, Bonus * bonus)
+{
+	LIBRARY->identifiers()->requestIdentifier("bonus", ability["type"], [bonus, scope = ability.getModScope(), config = ability.toCompactString()](si32 type)
+	{
+		const auto resolved = static_cast<BonusType>(type);
+		if(resolved != BonusType::RESISTANCE && resolved != BonusType::RESISTANCE_PENETRATION)
+			return;
+		const auto violation = resistance::contractViolation(bonus->valType, bonus->effectRange);
+		if(violation.empty())
+			return;
+		logMod->error("Mod '%s': bonus refused, %s. Config: '%s'", scope, violation, config);
+		bonus->type = BonusType::NONE;
+	});
+}
+}
+
 void JsonUtils::parseBonusMetadata(const JsonNode & ability, Bonus * bonus)
 {
+	refuseUncountedResistanceBonus(ability, bonus);
 	const JsonNode * value = &ability["appliedByEnemy"];
 	if(!value->isNull())
 	{

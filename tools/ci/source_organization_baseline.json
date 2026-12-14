@@ -7541,81 +7541,95 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "sha256": "217eb85ff42d75d148fa8a5e69416113e876178a95bfa817d1f69b8b5f556a20"
     },
+    "lib/battle/resistance/ResistanceCollect.h": {
+      "functions": [
+        {
+          "end": 60,
+          "start": 60,
+          "symbol": "resistance::Penetration::bool capped() const#1"
+        }
+      ],
+      "rationale": "Complete callable inventory of the 81-line header: one inline callable, Penetration::capped at line 60; everything else is a declaration.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "df023266c5236950fc81b62f39b8ebba8076f806380f6e7dc12f0d3ff4334c3b"
+    },
     "lib/bonuses/Bonus.h": {
       "functions": [
         {
-          "end": 114,
-          "start": 111,
+          "end": 115,
+          "start": 112,
           "symbol": "Bonus::static bool isValidStatusTag(BonusStatusTag tag)#1"
         },
         {
-          "end": 123,
-          "start": 115,
+          "end": 124,
+          "start": 116,
           "symbol": "Bonus::static bool isValidStatusIdentity(std::string_view identity)#1"
         },
         {
-          "end": 127,
-          "start": 124,
+          "end": 128,
+          "start": 125,
           "symbol": "Bonus::bool hasStatusMetadata() const#1"
         },
         {
-          "end": 141,
-          "start": 128,
+          "end": 142,
+          "start": 129,
           "symbol": "Bonus::bool hasValidStatusMetadata() const#1"
         },
         {
-          "end": 146,
-          "start": 142,
+          "end": 147,
+          "start": 143,
           "symbol": "Bonus::static bool isValidSpellCasterOwner(PlayerColor owner)#1"
         },
         {
-          "end": 162,
-          "start": 157,
+          "end": 163,
+          "start": 158,
           "symbol": "Bonus::void validateParalyzingGazeSerialization(Handler & h) const#1"
         },
         {
-          "end": 169,
-          "start": 164,
+          "end": 170,
+          "start": 165,
           "symbol": "Bonus::void validateSerpentsEmbraceSerialization(Handler & h) const#1"
         },
         {
-          "end": 176,
-          "start": 171,
+          "end": 177,
+          "start": 172,
           "symbol": "Bonus::void validateFrozenSerialization(Handler & h) const#1"
         },
         {
-          "end": 205,
-          "start": 178,
+          "end": 206,
+          "start": 179,
           "symbol": "Bonus::void validateTrainingSerialization(Handler & h) const#1"
         },
         {
-          "end": 212,
-          "start": 207,
+          "end": 213,
+          "start": 208,
           "symbol": "Bonus::void validatePlagueSerialization(Handler & h) const#1"
         },
         {
-          "end": 219,
-          "start": 214,
+          "end": 220,
+          "start": 215,
           "symbol": "Bonus::void validateSwiftRebirthSerialization(Handler & h) const#1"
         },
         {
-          "end": 226,
-          "start": 221,
+          "end": 227,
+          "start": 222,
           "symbol": "Bonus::void validateAllMagicVulnerabilitySerialization(Handler & h) const#1"
         },
         {
-          "end": 255,
-          "start": 233,
+          "end": 256,
+          "start": 234,
           "symbol": "Bonus::void validateStatusMetadataSerialization(Handler & h) const#1"
         },
         {
-          "end": 317,
-          "start": 257,
+          "end": 318,
+          "start": 258,
           "symbol": "Bonus::void validateWriteSerialization(Handler & h) const#1"
         },
         {
           "end": 420,
-          "start": 319,
+          "start": 320,
           "symbol": "Bonus::void serialize(Handler &h)#1"
         },
         {
@@ -7704,10 +7718,11 @@
           "symbol": "Bonus::inline void operator += (const ui32 Val) //no return#1"
         }
       ],
-      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
-      "rationale": "Complete callable inventory of the current file, checked against the parser spans. The 1177 spell-group chronology field moves after every older Bonus field; the serialize body only reorders one existing versioned block.",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
-      "sha256": "bc4c66f173b4b1d0a015be740f95eee88f8b555b0db8f1e14f31c79dc9bc9ca1"
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
+      "rationale": "Complete callable inventory of the current file, checked against the parser spans: every callable moves down one line for the added include, serialize is one line shorter, and the callables after it keep their old lines.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "b508983eecee3e5bac6fa3fa1de9998093491b9dbea114838d4a89fe144d2b0e"
     },
     "lib/bonuses/BonusEnum.cpp": {
       "functions": [
@@ -7744,27 +7759,27 @@
     "lib/bonuses/BonusEnum.h": {
       "functions": [
         {
-          "end": 295,
-          "start": 295,
+          "end": 297,
+          "start": 297,
           "symbol": "#define BONUS_NAME#1"
         },
         {
-          "end": 332,
-          "start": 332,
+          "end": 334,
+          "start": 334,
           "symbol": "#define BONUS_SOURCE#1"
         },
         {
-          "end": 346,
-          "start": 346,
+          "end": 348,
+          "start": 348,
           "symbol": "#define BONUS_VALUE#1"
         }
       ],
-      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
-      "rationale": "Complete exact callable inventory; the only change is one appended SIEGE_SORTIE entry in BONUS_LIST, which shifts the three single-line X-macro definitions down by one line. No added inline callable.",
-      "review": "IR-SECRET-TUNNEL-20261207",
+      "previous_review": "IR-SECRET-TUNNEL-20261207",
+      "rationale": "Complete exact callable inventory; two appended BONUS_LIST rows, RESISTANCE and RESISTANCE_PENETRATION, move the three single-line X-macro definitions down two lines.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "625c3841921178c0e8ece28a20cf7362ab624d346a0a93c1263061fe82dd6e56"
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "f4d91d6e80846db56e1d3c1f3a7f4a6d540ef9fbb9d2e89189668acf53f46c5c"
     },
     "lib/bonuses/BonusSelector.h": {
       "functions": [
@@ -25707,7 +25722,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2481,
+      "lines": 2483,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -25715,19 +25730,19 @@
         "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde"
       },
       "owner": "Engine engineer",
-      "previous_review": "IR-LEVELUP-AUTHORITY-STARTS-20261213",
+      "previous_review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2408,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab"
       },
-      "rationale": "Two registration lines for entities/creature/CreatureAttackSkill.{cpp,h}; no build logic.",
+      "rationale": "Two registration lines for battle/resistance/ResistanceCollect.{cpp,h}; the source sits in the block appended for stable Unity batches. No build logic.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-BETA23-SLICE1-ATTACK-SPLIT-20261213",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
-      "sha256": "d54ed5bbbd9f0f0a5741fa2cdb9375dbdde9796152414ade4a56f172c62168eb",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "3de383c7a04265b0f421a561b966fb6e1a90e60e5d21097c518c2b7e3bc29b27",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
@@ -26766,33 +26781,25 @@
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.",
       "kind": "exception",
       "lines": 517,
-      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
-      "rationale": "The 1177 spell-group chronology field moves after every older Bonus field; the serialize body only reorders one existing versioned block. This exact record grants no future growth allowance.",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "bc4c66f173b4b1d0a015be740f95eee88f8b555b0db8f1e14f31c79dc9bc9ca1"
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
+      "rationale": "Same 517 lines: the type-specific writer guard of the damage premium becomes one generic guard that asks bonusTypeFormats::first(type), and one include of the 31-line BonusTypeFormats.h is added. No field, order or format changes; the next bonus type costs no line here.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "b508983eecee3e5bac6fa3fa1de9998093491b9dbea114838d4a89fe144d2b0e"
     },
     "lib/bonuses/Bonus.h::Bonus::void serialize(Handler &h)#1": {
       "deferral": "Engine engineer owns extraction of the affected Bonus compatibility guard before further substantive growth; preserve enum append order, clone-versus-transport feature masks and raw Bonus current/old serialization regressions. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": " Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Fafner bounded follow-up: Before further serialization-family growth, extract cohesive non-writing source-marker/captured-policy preflight while retaining direct/enclosing prefix rejection, typed source/reference validation, wire order, historical clear defaults and current malformed-input rejection.\nBefore further persistent Bonus fields, extract their typed nonwriting target-admission group with direct/enclosing prefix rejection and explicit absence/old-profile parity. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
-      "lines": 102,
+      "lines": 101,
       "owner": "Engine engineer",
-      "previous_review": "IR-EQUIPMENT-SPELL-CHRONOLOGY-CODECS-20261128",
-      "rationale": "The 1177 spell-group chronology field moves after every older Bonus field; the serialize body only reorders one existing versioned block. This exact record grants no future growth allowance.",
-      "review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "28cb7f4d0301852aa8b408b42b576f944518d3442609644fd47d698544fb8c61"
-    },
-    "lib/bonuses/BonusCustomTypes.cpp::EntityTypeEnum bonusSubtypeEntityType(BonusType type)#1": {
-      "kind": "legacy",
-      "lines": 89,
-      "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 89 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "3b85d4e6047bacb519ff9e384a3cc9b1e3e202296949ae5b02352f11c20f3c80"
+      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261201",
+      "rationale": "102to101: the three-line premium guard is replaced by the two-line generic guard over bonusTypeFormats::first(type). The compatibility rule now lives outside this function, as the recorded deferral asked.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "42d4bffb291c16bc411446e1feff6dab16bc6f192a1cbc7449eba9de7c214739"
     },
     "lib/bonuses/BonusList.cpp::int BonusList::totalValue(int baseValue) const#1": {
       "deferral": "No future growth credit. Engine/UI owners must extract cohesive native graph/query, visitor/replay or publication duties before substantive expansion; any later changed hotspot requires renewed independent exact review. Verify actual owner/thread/shutdown and prepared-tail ordering separately.",
@@ -26814,15 +26821,15 @@
         "review": "IR-SIEGE-MACHINES-A1-20261208",
         "sha256": "1dc91ebee8cd0376e1e5f5a273fdc60e6cda0d72b6b36d6ae0a21b3418c52e3c"
       },
-      "lines": 93,
+      "lines": 96,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
-      "rationale": "92 to 93 physical lines. One mandatory case label for format 1205.",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "93to96: one case for the format 1206 profile; owned copies serialize at the profile version, so the Resistance writer guard needs a profile of its own.",
       "reason": "Bounded Siege B2 on-hit Cart effect dispatch or serialization field; new logic extracted to CartIgnition, ForceArrowPush, BattleCartIgnition and BattleCartEffectsPresentation.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "290e3bdd10a7c9ce65f98cae7dc3e5aee37eb35a1307677b046844389909b5be"
+      "sha256": "ca3de382fd372e0b1814fac4f382829f73cc26d669eccd953f0601cdd3e491e1"
     },
     "lib/callback/CGameInfoCallback.cpp": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.\n\nBefore adding another match-policy query, extract a cohesive captured-rule read-only forwarding unit and verify state and callback lifetime.",
@@ -28766,9 +28773,10 @@
       "legacy_freeze_predecessor_review": "source-size-legacy-freeze-cf2e62f9-v1",
       "legacy_freeze_predecessor_review_scope": "numeric-legacy-debt-freeze-only",
       "legacy_freeze_predecessor_sha256": "0118ca507a850586404c6514cb08617cda77ed4af4f42f5bac0e95a067f7492e",
-      "lines": 538,
+      "lines": 541,
       "next_bounded_extraction": "Engine: before further lookup growth, extract allowed-scope construction into a nonmutating resolver taking ObjectCallback and narrow dependency/active-mod inputs; leave registration, callbacks and queue lifetime in storage. Characterize explicit/implicit game/builtin/self/dependency, invalid scope, bypass inactive mod, case/ambiguity and callback-enqueued requests.",
       "owner": "engine_engineer",
+      "previous_review": "IR-NH092-ORG-E8CD1819-20261116",
       "prior_a1_health_scope": {
         "kind": "legacy",
         "lines": 536,
@@ -28781,7 +28789,7 @@
         "Game/builtin/self/dependency scopes and explicit bypass semantics; optional versus ambiguous results",
         "Case lookup retains canonical identifier; registration dedup and ordered candidate list; no RNG or runtime gameplay mutation"
       ],
-      "rationale": "Exact 536 to 538-line integrated scope. Bounded const typed-owner forwarding, immutable capture/WorldMagic table admission, compiled-out audit hook or source registration only; substantive definition/lookup implementations live in focused new nativeRules units. No broad numerical growth allowance, mutable cache or gameplay rebalance.",
+      "rationale": "538to541: three builtin bonusSubtype identifiers, resistanceMelee, resistanceRanged and resistanceMagic.",
       "responsibility_spans": [
         "23-85 builtin registry",
         "87-242 parsing, queued/immediate requests and lookup adapters",
@@ -28790,10 +28798,10 @@
         "450-494 resolution and reentrant finalization queue",
         "496-536 debug listing and failed-mod report"
       ],
-      "review": "IR-NH092-ORG-E8CD1819-20261116",
-      "review_scope": "Exact source organization hash/count/span only; no runtime, performance, rendered or future-growth approval.",
-      "review_status": "APPROVED_EXACT_ORGANIZATION_METADATA",
-      "sha256": "4efdf0c2626d8fd4a37560ab7969b1dc66587340c39635a39e996897c44bd637"
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "87a5b9440532c5bfbf6ba8cfd173c5b83924222758415f21c6db0f0619e09ca7"
     },
     "lib/modding/IdentifierStorage.cpp::std::vector<CIdentifierStorage::ObjectData> CIdentifierStorage::getPossibleIdentifiers(const ObjectCallback & request) const#1": {
       "deferral": "Engine: extract360-421 as allowedIdentifierScopes(request, dependency access) returning a set or invalid result without callbacks or registry mutation. Keep equal_range/filtering here. Verify scope matrix, exact candidate order/case and optional/ambiguous caller behavior before ratcheting. Protected invariants: Invalid dependency scope returns empty before lookup; Explicit bypass is honored only in the existing branch; game/builtin/self access is preserved; Case-sensitive default and stable equal_range order; ambiguity remains a caller decision.",
@@ -28915,13 +28923,13 @@
         "sha256": "e735996829530020fd4a9cb0c85d41ebda3474024eecdbe8bda046b2bf0504de"
       },
       "kind": "exception",
-      "lines": 2413,
-      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "rationale": "2411 to 2413 physical lines. One include and one ephemeral field, BattleStackAttacked::damageKind, not serialized. The review required its comment to say that only the server sees it; the hash was recomputed for that comment and the decision is unchanged.",
-      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "lines": 2414,
+      "previous_review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "rationale": "2413to2414: BattleStackAttacked::serialize calls battle::serializeDamageKind, which holds the versioned read, write and validation in DamageKind.h; the field comment is reworded on its existing line.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_DECISION_REVIEWED_HASH_RECOMPUTED_AFTER_REQUIRED_FIX",
-      "sha256": "27ac40d900cab65755d4377b4a45388a7eb68ad65bd36bc51fdbddcff03b8332",
+      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
+      "sha256": "c2fe2c7478c5695b63739c899e91152b7337fa42d1710217bbc44ed2739938f2",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/networkPacks/PacksForClientBattle.h::BattleAttack::void serialize(Handler & h)#1": {
@@ -29732,7 +29740,7 @@
         "review": "IR-SIEGE-MACHINES-A1-20261208",
         "sha256": "744d024d617310d31ca5329c30b20f6588d824dbe20f02240b1879cca3d1c37e"
       },
-      "lines": 784,
+      "lines": 787,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 745,
@@ -29740,19 +29748,19 @@
         "sha256": "df5cc6f1383aa0a5c0d85e39bcd336ab07c2852052a6dca035d7ef241c50f882"
       },
       "owner": "gameplay_engineer",
-      "previous_review": "IR-BETA20-TOWN-NAME-SPECIALIZATIONS-20261210",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 723,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "4ca1875b3670f19345a9b98cd51c3ebef2e6c956fb9b7c3e64a7ac1593cddb89"
       },
-      "rationale": "781 to 784 physical lines. Enum append NEW_HORIZONS_REINFORCED_MACHINES = 1205, CURRENT and its ordering assert.",
+      "rationale": "784to787: format 1206 NEW_HORIZONS_RESISTANCE appended, CURRENT moved to it, one ordering assert.",
       "reason": "Bounded Siege B2 on-hit Cart effect dispatch or serialization field; new logic extracted to CartIgnition, ForceArrowPush, BattleCartIgnition and BattleCartEffectsPresentation.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE3-RESISTANCE-BONUS-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "4819628edd2c9c083fe927b95035f9ab7e997f9c1474e23dcbc026aeadb7c07e",
+      "sha256": "055fe19112ce372245d0be9df0d3516a101d9b999d21a1ff6b55bb64256b6463",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/serializer/JsonSerializeFormat.h": {

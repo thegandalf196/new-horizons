@@ -375,7 +375,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_ON_HIT_CART_EFFECTS = 1203, // Hellforge burning-hex ignition state per unit
 	NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS = 1204, // Heroes V town-name specializations, 11 effect types, weekly visit week
 	NEW_HORIZONS_REINFORCED_MACHINES = 1205, // support-machine policy 2 and Sylvan Tactics policy 6 captures, Fleetfoot wait activation
-	CURRENT = NEW_HORIZONS_REINFORCED_MACHINES,
+	NEW_HORIZONS_RESISTANCE = 1206, // RESISTANCE and RESISTANCE_PENETRATION bonus types, damage kind on BattleStackAttacked
+	CURRENT = NEW_HORIZONS_RESISTANCE,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -414,6 +415,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_ON_HIT_CART_EFFECTS > ESeriali
 	"On-hit Cart effects must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_ON_HIT_CART_EFFECTS,
 	"Town-name specializations must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_RESISTANCE > ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES,
+	"Resistance bonus types must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES > ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS,
 	"Reinforced machines and Fleetfoot after Wait must remain append-only");
 

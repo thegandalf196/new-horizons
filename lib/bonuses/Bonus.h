@@ -13,6 +13,7 @@
 #include "../battle/CreatureAbility.h"
 
 #include "BonusEnum.h"
+#include "BonusTypeFormats.h"
 #include "BonusCustomTypes.h"
 #include "Limiters.h"
 #include "../serializer/Serializeable.h"
@@ -318,9 +319,8 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 
 	template <typename Handler> void serialize(Handler &h)
 	{
-		if(h.saving && type == BonusType::GENERAL_DAMAGE_PREMY_PERMILLE
-			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES))
-			throw std::runtime_error("Cannot write precise damage premium in an older format");
+		if(h.saving && !h.hasFeature(bonusTypeFormats::first(type)))
+			throw std::runtime_error("Cannot write this bonus type in an older format");
 		validateWriteSerialization(h);
 		h & duration;
 		h & type;

@@ -141,7 +141,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_CONSECRATED_ARMS
 		|| Version::CURRENT == Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY
 		|| Version::CURRENT == Version::NEW_HORIZONS_STRONGHOLD_SPECIALTIES
-		|| Version::CURRENT == Version::NEW_HORIZONS_FORTRESS_SPECIALTIES)
+		|| Version::CURRENT == Version::NEW_HORIZONS_FORTRESS_SPECIALTIES
+		|| Version::CURRENT == Version::NEW_HORIZONS_RESISTANCE)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION
 		|| Version::CURRENT == Version::NEW_HORIZONS_ESTATES
@@ -218,9 +219,28 @@ TEST(OwnedBonusCaptureCodecTest, GovernorEpochsKeepEquipmentProfileAndRejectUnkn
 		EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(epoch)).version(), equipment);
 		EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, olderCapabilities), std::invalid_argument);
 	}
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), equipment);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(
 		static_cast<Version>(static_cast<int>(Version::CURRENT) + 1), equipmentCapabilities), std::invalid_argument);
+}
+
+TEST(OwnedBonusCaptureCodecTest, ResistanceEpochRequiresItsOwnNamedProfile)
+{
+	const auto epoch = Version::NEW_HORIZONS_RESISTANCE;
+	const auto previous = Version::NEW_HORIZONS_REINFORCED_MACHINES;
+	const auto current = capabilities(epoch);
+	ASSERT_TRUE(current.resistanceBonuses);
+	ASSERT_FALSE(capabilities(previous).resistanceBonuses);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceCapabilities(current).version(), epoch);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), epoch);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(epoch, capabilities(previous)), std::invalid_argument);
+	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(previous, current), std::invalid_argument);
+	// A copy made for a peer of the previous format cannot hold the new bonus types.
+	const auto older = OwnedBonusCaptureCodec::fromSourceEpoch(previous, capabilities(previous));
+	const auto resistance = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE,
+		BonusSource::OTHER, 2500, BonusSourceID());
+	EXPECT_THROW(ownedBonusPayloads::copy({resistance}, older), std::runtime_error);
+	EXPECT_NO_THROW(ownedBonusPayloads::copy({resistance}));
 }
 
 TEST(OwnedBonusCaptureCodecTest, NecropolisStateUsesExistingBonusProfileWithoutChangingFamilyAdmission)
@@ -380,7 +400,7 @@ TEST(OwnedBonusCaptureCodecTest, Revision1156SourceUses1155BonusOnlyProfileAndDe
 	ASSERT_EQ(revised, passive);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS, revised);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_RESISTANCE);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_FACTION_SKILL_REVISIONS,
@@ -413,7 +433,7 @@ TEST(OwnedBonusCaptureCodecTest, Historical1157And1158ProfilesRemainSeparateFrom
 	EXPECT_EQ(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN,
 		capabilities(Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN)).version(), Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN);
 	EXPECT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_FACTION_SUPPORT_EQUIPMENT);
+	EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_RESISTANCE);
 	EXPECT_NE(OwnedBonusCaptureCodec::current().version(), codec.version());
 	EXPECT_THROW(OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
 		capabilities(Version::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES)), std::invalid_argument);

@@ -10,6 +10,34 @@ captured value. Its ordinary `ONE_BATTLE` duration supports a saved advantage
 that lasts through the next combat. Writers before the Stronghold specialty
 format reject this bonus type.
 
+## Resistance
+
+`RESISTANCE` grants one of the three Resistances. Its subtype is
+`resistanceMelee`, `resistanceRanged` or `resistanceMagic` and its value is in
+basis points, so `2500` is 25 percentage points. Sources add up; only the
+result is capped at 50%, and each bonus keeps its own value so that removing
+one resolves again from the rest. `RESISTANCE_PENETRATION` uses the same
+subtypes and units: it is carried by whoever deals the damage and is
+subtracted from the target's capped Resistance, up to the cap the game's
+captured rules define.
+
+Only a plain additive value counts: the value type must be `ADDITIVE_VALUE`
+(the default) and the bonus must have no effect range. The JSON loader reports
+any other Resistance bonus to the mod author and drops it; one built in code is
+ignored. A negative total is no Resistance.
+
+`lib/battle/resistance/ResistanceCollect.h` and `ResistanceValue.h` are the only
+readers of both types. The first returns the list of sources with their labels
+and the resolved breakdown for explanations; the second returns the same sums as
+plain numbers for a hit, without building a list or translating a label. A
+source is labelled by the title of its description (`{Name}`), else by the
+artifact, spell, creature, Skill or hero it comes from, and has an empty label
+when none of them can be named. No content
+grants Resistance yet and damage does not consult it. The creature-ability
+suppression list does not name `RESISTANCE`, so a creature cannot forget a
+Resistance that comes from its nature. Writers before format 1206 reject both
+types.
+
 ## Random creature enchantment targeting
 
 `RANDOM_SPELLCASTER.val` remains the creature's spell proficiency. Absent
@@ -78,7 +106,8 @@ names even when their other fields are identical.
 
 Display descriptions use `${val}` for the raw value or `${val.basisPoints}`
 for an exact percentage, including its percent sign: `7500` becomes `75%`,
-and `1250` becomes `12.5%`. Display metadata does not change damage rules.
+and `1250` becomes `12.5%`. `${val.signedBasisPoints}` writes the sign as well
+(`+25%`, `-5%`). Display metadata does not change damage rules.
 
 `LONG_REACH` descriptions use `${reach}` for the effective maximum occupied-hex
 distance, read through `battleReach::maximumMeleeDistance` from the complete bonus
