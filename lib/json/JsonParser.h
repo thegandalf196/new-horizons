@@ -9,31 +9,15 @@
  */
 #pragma once
 
-#include "JsonNode.h"
+#include "JsonTokenReader.h"
 
 //Internal class for string -> JsonNode conversion
-class JsonParser
+class JsonParser : private JsonTokenReader
 {
-	const JsonParsingSettings settings;
-
-	std::string errors; // Contains description of all encountered errors
-	std::string_view input; // Input data
-	uint32_t lineCount; // Currently parsed line, starting from 1
 	uint32_t currentDepth;
-	size_t lineStart; // Position of current line start
-	size_t pos; // Current position of parser
 
-	// Reads past the end yield '\0', which no JSON token accepts. The input is
-	// not null-terminated, and checked iterators reject an index at its end.
-	char at(size_t index) const { return index < input.size() ? input[index] : '\0'; }
-	char current() const { return at(pos); }
-
-	//Helpers
-	bool extractEscaping(std::string & str);
-	bool extractLiteral(std::string & literal);
+	using JsonTokenReader::extractString;
 	bool extractAndCompareLiteral(const std::string & expectedLiteral);
-	bool extractString(std::string & string);
-	bool extractWhitespace(bool verbose = true);
 	bool extractSeparator();
 	bool extractElement(JsonNode & node, char terminator);
 
@@ -46,9 +30,6 @@ class JsonParser
 	bool extractStruct(JsonNode & node);
 	bool extractTrue(JsonNode & node);
 	bool extractValue(JsonNode & node);
-
-	//Add error\warning message to list
-	bool error(const std::string & message, bool warning = false);
 
 public:
 	JsonParser(const std::byte * inputString, size_t stringSize, const JsonParsingSettings & settings);
