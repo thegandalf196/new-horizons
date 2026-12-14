@@ -116,6 +116,7 @@ class RecruitmentGrowthOption(unittest.TestCase):
             self.assertTrue(text[prefix + suffix])
         self.assertEqual(text[prefix + "title"], "Recruitment growth")
         self.assertIn("rounded up", text[prefix + "help"])
+        self.assertIn("If untouched, the map's own rule applies.", text[prefix + "help"])
         self.assertEqual(text[prefix + "default"].count("%d"), 1)
         # Source dimensions only. Native fonts and sprites still require the renderer.
         layout = read("client/lobby/NewHorizonsOptionsTab.h") + self.rows

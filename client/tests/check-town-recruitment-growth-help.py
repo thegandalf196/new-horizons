@@ -18,6 +18,14 @@ class RecruitmentGrowthHelpContract(unittest.TestCase):
         for field in ('growth.totalGrowth()', 'growth.unscaledGrowth()', 'growth.recruitmentGrowthPercentage'):
             self.assertIn(field, self.help)
         self.assertEqual(self.help.count('growth.totalGrowth()'), 1)
+        self.assertEqual(self.help.count('growth.unscaledGrowth()'), 1)
+
+    def test_subtotal_line_is_omitted_when_it_repeats_the_only_contribution(self):
+        self.assertIn('if(growth.entries.size() != 1 || growth.entries.front().count != subtotal)', self.help)
+        guarded = self.help.split('growth.entries.front().count != subtotal)', 1)[1].split('}', 1)[0]
+        self.assertIn('"new-horizons.growth.recruitmentSubtotal"', guarded)
+        self.assertIn('before.replaceNumber(subtotal)', guarded)
+        self.assertNotIn('recruitmentModifier', guarded)
         for forbidden in ('divideAndCeil', 'std::ceil', 'newHorizonsRecruitmentGrowth::scale',
                           'handicapPercentage', '/ 100', '* 100', 'creatures['):
             self.assertNotIn(forbidden, self.help)
@@ -69,10 +77,13 @@ class RecruitmentGrowthHelpContract(unittest.TestCase):
         canonical = json.loads((ROOT / 'config/newHorizonsEconomyTexts.json').read_text())
         shipped = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['translations']
         key = 'new-horizons.growth.recruitmentModifier'
+        subtotal = 'new-horizons.growth.recruitmentSubtotal'
         self.assertEqual(canonical[key], shipped[key])
-        self.assertEqual(canonical[key].count('%d'), 3)
+        self.assertEqual(canonical[subtotal], shipped[subtotal])
+        self.assertEqual(canonical[subtotal], 'Before recruitment modifier: %d')
+        self.assertEqual(canonical[key].count('%d'), 2)
         self.assertIn('rounded up', canonical[key])
-        self.assertIn('Before recruitment modifier', canonical[key])
+        self.assertNotIn('Before recruitment modifier', canonical[key])
         self.assertIn('Final weekly growth', canonical[key])
         self.assertNotIn('50%', canonical[key])
 
@@ -84,10 +95,9 @@ class RecruitmentGrowthHelpContract(unittest.TestCase):
             'new-horizons.growth.recruitmentModifier']
         for percentage, total in ((0, 0), (50, 2), (75, 3), (100, 3), (150, 5)):
             rendered = template
-            for value in (3, percentage, total):
+            for value in (percentage, total):
                 rendered = rendered.replace('%d', str(value), 1)
-            self.assertEqual(rendered, 'Before recruitment modifier: 3\n'
-                             + f'Recruitment growth: {percentage}% (rounded up)\n'
+            self.assertEqual(rendered, f'Recruitment growth: {percentage}% (rounded up)\n'
                              + f'Final weekly growth: {total}')
             self.assertNotIn('%%', rendered)
             self.assertNotIn('%d', rendered)

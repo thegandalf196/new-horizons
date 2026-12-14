@@ -23,8 +23,16 @@ std::string description(const GrowthInfo & growth, CreatureID creature, const IT
 	}
 	if(growth.recruitmentGrowthPercentage != 100)
 	{
+		const int subtotal = growth.unscaledGrowth();
+		// A lone contribution already shows the subtotal; repeat it only when it differs.
+		if(growth.entries.size() != 1 || growth.entries.front().count != subtotal)
+		{
+			auto before = MetaString::createFromTextID("new-horizons.growth.recruitmentSubtotal");
+			before.replaceNumber(subtotal);
+			text.appendEOL();
+			text.appendRawString(before.toString(translator));
+		}
 		auto modifier = MetaString::createFromTextID("new-horizons.growth.recruitmentModifier");
-		modifier.replaceNumber(growth.unscaledGrowth());
 		modifier.replaceNumber(growth.recruitmentGrowthPercentage);
 		modifier.replaceNumber(total);
 		text.appendEOL();
