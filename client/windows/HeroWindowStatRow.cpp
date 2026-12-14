@@ -6,16 +6,22 @@
 #include "CHeroWindow.h"
 #include "HeroStatRowLayout.h"
 #include "HeroWindowLabelText.h"
+#include "SpellPointPresentation.h"
+#include "HeroCapabilityText.h"
 
 #include "../GameEngine.h"
+#include "../GameInstance.h"
 #include "../gui/TextAlignment.h"
 #include "../render/IFont.h"
 #include "../render/IRenderHandler.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
+#include "../widgets/CComponent.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
 
 using heroStatRow::Cell;
 
@@ -148,4 +154,106 @@ void CHeroWindow::fitStatRow()
 	if(leadership)
 		fitGrowth(commandValue, leadershipGrowthValue, Cell::LEADERSHIP);
 	fitGrowth(movementValue, movementGrowthValue, Cell::MOVEMENT);
+}
+
+void CHeroWindow::createHeroAttributes()
+{
+	for(int v = 0; v < GameConstants::PRIMARY_SKILLS; ++v)
+	{
+		auto area = std::make_shared<LRClickableAreaWTextComp>(Rect(30 + 70 * v, 109, 42, 64), ComponentType::PRIM_SKILL);
+		area->text = GAME->translator().translate("core.arraytxt", 2+v);
+		area->component.subType = PrimarySkill(v);
+		MetaString hoverText;
+		hoverText.appendTextID("core.heroscrn.1");
+		hoverText.replaceTextID("core.priskill", v);
+		area->hoverText = hoverText.toString(&GAME->translator());
+		primSkillAreas.push_back(area);
+
+		auto value = std::make_shared<CLabel>(53 + 70 * v, 166, FONT_SMALL, ETextAlignment::CENTER);
+		primSkillValues.push_back(value);
+	}
+
+	primSkillImages.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 0, 0, 32, 111));
+	primSkillImages.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 1, 0, 102, 111));
+	primSkillImages.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 2, 0, 172, 111));
+	primSkillImages.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 3, 0, 162, 230));
+	primSkillImages.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 4, 0, 20, 230));
+	primSkillImages.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 5, 0, 242, 111));
+
+	specImage = std::make_shared<CAnimImage>(AnimationPath::builtin("UN44"), 0, 0, 18, 180);
+	specArea = std::make_shared<LRClickableAreaWText>(Rect(18, 180, 136, 42), LIBRARY->generaltexth->translate("core.heroscrn.27"));
+	specName = std::make_shared<CLabel>(69, 205, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 104);
+
+	expArea = std::make_shared<LRClickableAreaWText>(Rect(18, 228, 136, 42), LIBRARY->generaltexth->translate("core.heroscrn.9"));
+	morale = std::make_shared<MoraleLuckBox>(true, Rect(175, 179, 53, 45));
+	luck = std::make_shared<MoraleLuckBox>(false, Rect(233, 179, 53, 45));
+	spellPointsArea = std::make_shared<LRClickableAreaWText>(Rect(162,228, 136, 42), LIBRARY->generaltexth->translate("core.heroscrn.22"));
+
+	expValue = std::make_shared<CLabel>(68, 252);
+	manaValue = std::make_shared<CLabel>(211, 252);
+}
+
+void CHeroWindow::createHeroStatLabels()
+{
+	// various texts
+	labels.push_back(std::make_shared<CLabel>(52, 99, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.1")));
+	labels.push_back(std::make_shared<CLabel>(123, 99, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.2")));
+	labels.push_back(std::make_shared<CLabel>(193, 99, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.3")));
+	labels.push_back(std::make_shared<CLabel>(262, 99, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.4")));
+
+	labels.push_back(std::make_shared<CLabel>(69, 183, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.5")));
+	labels.push_back(std::make_shared<CLabel>(69, 232, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.6")));
+	labels.push_back(std::make_shared<CLabel>(213, 232, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->translate("core.jktext.7")));
+}
+
+void CHeroWindow::refreshPrimarySkills()
+{
+	//primary skills support
+	const auto growth = curHero->getPrimaryGrowthView();
+	for(size_t g=0; g<primSkillAreas.size(); ++g)
+	{
+		int value = curHero->getPrimSkillLevel(static_cast<PrimarySkill>(g));
+		primSkillAreas[g]->component.value = value;
+		primSkillValues[g]->setText(std::to_string(value));
+		if(growth)
+		{
+			const auto attribute = static_cast<PrimarySkill>(g);
+			if(attribute == PrimarySkill::ATTACK || attribute == PrimarySkill::DEFENSE)
+				primSkillAreas[g]->text = "This hero rating affects command strength. It is not added directly to creature Attack or Defense.";
+			else if(attribute == PrimarySkill::SPELL_POWER)
+				primSkillAreas[g]->text = "Spell Power uses a scaling divisor of " + std::to_string(growth->powerDivisor) + ". Consult spell descriptions and costs in the spellbook.";
+			else if(attribute == PrimarySkill::KNOWLEDGE)
+				primSkillAreas[g]->text = "Knowledge supplies base mana directly. Skills and artifacts modify the final mana limit shown on this hero screen.";
+			if(newHorizonsLayout)
+			{
+				growthValues[g]->setText("+" + std::to_string(growth->profile.growth[g] + growth->fixedSpecialtyGrowth[g]));
+				primSkillAreas[g]->text += " Saved class growth per level: +" + std::to_string(growth->profile.growth[g])
+					+ "; specialty growth: +" + std::to_string(growth->fixedSpecialtyGrowth[g])
+					+ ". Before caps and extra Skill rolls. Open Hero development for actual last-level gains.";
+			}
+		}
+	}
+}
+
+void CHeroWindow::refreshHeroReadout()
+{
+	if(newHorizonsLayout)
+	{
+		refreshMiddlePaneReadout();
+		alignAttributeReadouts();
+		const auto siege = curHero->getSiegeCapabilities();
+		legacySiegeValue->setText(siege ? std::to_string(siege->siegeRating) : "--");
+		legacySiegeArea->text = heroCapabilityText::siege(*curHero, siege);
+		supplyValue->setText(siege ? std::to_string(siege->supplyRating) : "--");
+		supplyArea->text = heroCapabilityText::supply(*curHero, siege);
+	}
+	else
+	{
+		std::ostringstream expstr;
+		expstr << curHero->exp;
+		expValue->setText(expstr.str());
+
+		manaValue->setText(spellPointPresentation::readout(curHero->getManaAvailable(),
+			curHero->manaLimit(), curHero->getBufferSpellPoints()));
+	}
 }

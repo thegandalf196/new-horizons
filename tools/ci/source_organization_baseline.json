@@ -24216,66 +24216,6 @@
       "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_SEPARATE",
       "sha256": "39701d017117657b6aec6d5710eea718d6c52ce7424ce4a233c67e49dd96b6ae"
     },
-    "client/windows/CHeroWindow.cpp": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 804,
-        "review": "IR-F86-CLIENT-LAUNCHER-SOURCE-ORGANIZATION-20261110",
-        "review_status": "INDEPENDENT_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-        "sha256": "54d5c61f1d884b9d24d89d03a6215c251732645c6326f262cffab4019ac5e0df"
-      },
-      "deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.\n\nBefore further hero-perk presentation growth, extract the per-tier text/visibility plan into a typed pure presentation helper receiving selected perk name/status, returning three lines and visibility. Keep widget ownership/hover binding in hero window and preserve selection, empty tiers and long names; verify ordinary/NH layouts and refresh. Preserve prior attribute/skill rendering extraction obligations.",
-      "hybrid_predecessor_review": "IR-PUBLIC-EC360-RELEASE-DELTA-INDEPENDENT-20261113-V1",
-      "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
-      "kind": "exception",
-      "leadership_modes_predecessor": {
-        "kind": "exception",
-        "lines": 742,
-        "review": "2026-12-02 Quartermaster landing review",
-        "sha256": "bb1878f927e92d97fdb15f3e612d7294bda71abf0ce2ca4696d8c7d09a2eccf5"
-      },
-      "lines": 751,
-      "owner": "ui_developer",
-      "previous_review": "2026-12-02 Quartermaster landing review",
-      "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "742 to 751 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "c5ef4b67ba3aa7dd2081cba242415ebb675efd4e7e7bd6ba5e75a11af5025aa5"
-    },
-    "client/windows/CHeroWindow.cpp::CHeroWindow::CHeroWindow(const CGHeroInstance * hero) : CWindowObject(useNewHorizonsHeroLayout(hero) ? BORDERED : PLAYER_COLORED, ImagePath::builtin(!useNewHorizonsHeroLayout(hero) ? (ENGINE->isRoeData() ? \"HeroScr3\" : \"HeroScr4\") : heroWindowShowsLeadership(hero) ? \"newHorizonsHeroBackground\" : \"newHorizonsHeroBackgroundNoLeadership\"))#1": {
-      "deferral": "Before further substantive growth, the owning specialist extracts the next cohesive touched responsibility into a focused owner. Preserve field/packet order, historical defaults and focused tests. This exact record grants no future growth allowance.",
-      "kind": "exception",
-      "lines": 205,
-      "rationale": "None to 205 physical lines. Leadership modes phase 1 (No and Soft): mode-aware efficiency, No-mode content rules and the NH Options lobby tab. Policy and content rules live in lib/LeadershipMode.h and lib/entities/hero/LeadershipModeContent; the tab lives in client/lobby/NewHorizonsOptionsTab; edits here are routing hooks and layout flags.",
-      "review": "IR-LEADERSHIP-MODES-P1-20261206",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "87864c6de937a66e2a25a4a714442975c7d9940bc72e314ccdee56fb02a46d13"
-    },
-    "client/windows/CHeroWindow.cpp::void CHeroWindow::refreshHero(bool refreshArtifactInteraction)#1": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 395,
-        "review": "IR-F86-CLIENT-LAUNCHER-SOURCE-ORGANIZATION-20261110",
-        "review_status": "INDEPENDENT_SOURCE_ORGANIZATION_LEGACY_FREEZE_ONLY",
-        "sha256": "d537af21c46595f79d1bbb9e615f90cbfa26efda22339f89e58cd9b5cc8c3c9d"
-      },
-      "deferral": "Before further perk-grid readback growth, extract the complete saved-skill/perk row refresh into a focused presentation owner. Preserve inactive resize/artifact ownership, hover/details, learned/locked states and refresh/teardown tests. Exact355-line pre-existing method only. Prior stricter obligations remain recorded in inherited_deferral, where present.",
-      "hybrid_predecessor_review": "IR-LEADERSHIP-1159-INDEPENDENT-20261113-HEAD-SUPPLEMENT",
-      "inherited_deferral": "Owner: ui_developer / gameplay_engineer. Bounded exception for Major System Rework: Leadership attribute restoration, square-root damage scaling, and hero UI panel integration. Hotspots remain subject to ongoing shrinking and modularization policy.",
-      "kind": "exception",
-      "lines": 350,
-      "owner": "ui_developer",
-      "previous_review": "CLAUDE-HERO-CLASS-LEAN-20261123",
-      "proposal_predecessor_review": "PROPOSED-CLIENT225-BOUNDED-20261103",
-      "rationale": "Quartermaster Skill, Supply attribute, Ballista perks and Cart Stores perks; size reviewed at landing. This exact record grants no future growth allowance.",
-      "review": "2026-12-02 Quartermaster landing review",
-      "review_scope": "exact-organization-metadata-only-no-runtime-or-future-growth-approval",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "2c548696777bb87f23e3477829cfcfc1656b8b5d8f2b6efd646a1a51580bdfbb"
-    },
     "client/windows/CHeroWindowLayout.cpp::void CHeroWindow::configureNewHorizonsLayout()#1": {
       "completed_p_predecessor": {
         "kind": "legacy",
