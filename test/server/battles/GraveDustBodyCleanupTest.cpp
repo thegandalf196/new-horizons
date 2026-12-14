@@ -39,7 +39,7 @@ protected:
 		result.attackerID = source->unitId();
 		result.stackAttacked = target->unitId();
 		result.damageAmount = damage;
-		CStack::prepareAttacked(result, gameHandler->getRandomGenerator(), target->acquireState());
+		CStack::prepareAttacked(result, gameHandler->getRandomGenerator(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		return result;
 	}
 	void publish(const std::vector<BattleStackAttacked> & hits)
@@ -131,7 +131,7 @@ TEST_P(GraveDustBodyCleanupTest, InvalidLaterGroupIsRejectedBeforeAnyEarlierRemo
 	sourceHit.attackerID = target->unitId();
 	sourceHit.stackAttacked = source->unitId();
 	sourceHit.damageAmount = source->getAvailableHealth();
-	CStack::prepareAttacked(sourceHit, gameHandler->getRandomGenerator(), source->acquireState());
+	CStack::prepareAttacked(sourceHit, gameHandler->getRandomGenerator(), source->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	ASSERT_TRUE(sourceHit.killed());
 	source->addNewBonus(std::make_shared<Bonus>(newHorizonsGraveDust::records(5000, PlayerColor(1)).back()));
 	EXPECT_THROW(publish({validHit, sourceHit}), std::invalid_argument);

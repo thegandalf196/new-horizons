@@ -543,7 +543,7 @@ TEST_F(NewHorizonsDisintegrateStackTest, LethalDestroyRemainsPreservesOrdinaryCa
 
 	BattleStackAttacked attacked;
 	attacked.damageAmount = unitHealth * 2;
-	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, true);
+	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, true);
 
 	EXPECT_EQ(attacked.killedAmount, 2);
 	EXPECT_FALSE(state->alive());
@@ -566,7 +566,7 @@ TEST_F(NewHorizonsDisintegrateStackTest, LethalDestroyRemainsGhostsWhenEveryCasu
 
 	BattleStackAttacked attacked;
 	attacked.damageAmount = unitHealth * 10;
-	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, true);
+	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, true);
 
 	EXPECT_EQ(attacked.killedAmount, 10);
 	EXPECT_FALSE(state->alive());
@@ -588,7 +588,7 @@ TEST_F(NewHorizonsDisintegrateStackTest, RebirthRestoresOnlyOrdinaryCasualties)
 
 	BattleStackAttacked attacked;
 	attacked.damageAmount = unitHealth * 2;
-	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, true);
+	CStack::prepareAttacked(attacked, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, true);
 
 	EXPECT_EQ(attacked.killedAmount, 2);
 	EXPECT_TRUE(attacked.willRebirth());

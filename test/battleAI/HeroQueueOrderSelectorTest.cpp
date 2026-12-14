@@ -158,7 +158,7 @@ TEST_F(HeroQueueSelectorTest, AttunementDeathAddsNoQueueEntryAndIndependentSummo
 	hit.attackerID = active->unitId();
 	hit.stackAttacked = source->unitId();
 	hit.damageAmount = source->getAvailableHealth();
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), source->acquireState());
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), source->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	gameHandler->sendAndApply(packet);
 	EXPECT_EQ(battle()->battleNextUnitId(), nextId);
 	ASSERT_EQ(battle()->getStack(nextId, false), nullptr);

@@ -99,7 +99,7 @@ TEST_P(StrongholdRewardCompletion, SpoilsPayOnlyRecordedOriginalEnemyKillsAndOnl
 	hit.attackerID = source->unitId();
 	hit.stackAttacked = target->unitId();
 	hit.damageAmount = target->getAvailableHealth();
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState(), false, false);
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState(), battle::DamageKind::UNCLASSIFIED, false, false);
 	StacksInjured injury;
 	injury.battleID = battle()->getBattleID();
 	injury.stacks.push_back(hit);

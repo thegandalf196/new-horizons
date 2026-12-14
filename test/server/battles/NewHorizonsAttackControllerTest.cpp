@@ -199,7 +199,7 @@ TEST_F(NewHorizonsAttackControllerTest, FireballRemembersImpactHexAfterThePrimar
 	const auto health = neighbor->getAvailableHealth();
 	StacksInjured death; death.battleID = BattleID(0);
 	BattleStackAttacked injury; injury.stackAttacked = enemy->unitId(); injury.damageAmount = enemy->getAvailableHealth();
-	CStack::prepareAttacked(injury, gameHandler->getRandomGenerator(), enemy->acquireState());
+	CStack::prepareAttacked(injury, gameHandler->getRandomGenerator(), enemy->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	death.stacks.push_back(injury); gameHandler->sendAndApply(death);
 	ASSERT_FALSE(enemy->alive());
 	battleSpecialtyAttackControllers::apply(*gameHandler, *battle(), plan);

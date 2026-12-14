@@ -9,6 +9,7 @@
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../lib/battle/NewHorizonsPassiveSpecialties.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 
 namespace consecratedArmsAI
 {
@@ -101,7 +102,7 @@ StrikeProjection::Hit StrikeProjection::prepare(const CBattleInfoCallback & worl
 	// reference state; conservatively expose that uncertainty without pruning.
 	result.uncertainControl = attack.attacker && protectedAfflictionTarget(current, *attack.attacker, target);
 	result.count = target.getCount(); result.maximumHP = target.getMaxHealth(); result.owner = current.battleGetOwner(&target);
-	result.damageClass = attack.physicalDamage ? battle::DamageClass::PHYSICAL : battle::DamageClass::MAGICAL;
+	result.damageClass = battle::strikeDamageClass(attack);
 	if(target.mayHaveBonusType(BonusType::NONE)
 		&& consecratedArms::activePrayer(target, consecratedArms::Prayer::UNBROKEN_VOW))
 		result.quota = battle::VowCasualtyQuota::capture(target.unitId(), target.getCount(),

@@ -369,7 +369,7 @@ TEST_F(DungeonSpellSpecialtiesTest, JedditeFourTargetCastPublishesEveryLinkAndEc
 	hit.attackerID = active->unitId();
 	hit.stackAttacked = chainTargets[3]->unitId();
 	hit.damageAmount = damage;
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), chainTargets[3]->acquireState());
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), chainTargets[3]->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	StacksInjured injury;
 	injury.battleID = BattleID(0);
 	injury.stacks.push_back(hit);

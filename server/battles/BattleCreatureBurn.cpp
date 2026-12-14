@@ -10,6 +10,7 @@
 #include "../../lib/battle/UnitShieldState.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 namespace battleCreatureBurn
 {
 bool onActivation(CGameHandler & game, const CBattleInfoCallback & battle, const CStack & target,
@@ -31,7 +32,7 @@ bool onActivation(CGameHandler & game, const CBattleInfoCallback & battle, const
 	const battle::DamageContext damageContext{battle::DamageClass::MAGICAL,
 		battle::DamageOrigin::PERIODIC};
 	CStack::prepareAttacked(hit, game.getRandomGenerator(), target.acquireState(),
-		false, false, battle::DamageProvenance::OTHER, nullptr, &damageContext);
+		battle::damageKind(damageContext), false, false, battle::DamageProvenance::OTHER, nullptr, &damageContext);
 	StacksInjured injury;
 	injury.battleID = battle.getBattle()->getBattleID();
 	injury.stacks.push_back(hit);

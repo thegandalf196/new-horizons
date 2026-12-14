@@ -99,7 +99,7 @@ protected:
 		hit.stackAttacked = unit->unitId();
 		hit.damageAmount = damage;
 		hit.flags = flags;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		gameHandler->sendAndApply(packet);
 	}
 };

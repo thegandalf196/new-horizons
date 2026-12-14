@@ -68,7 +68,7 @@ TEST_F(ConsecratedArmsLastStandTest, VowSurvivalDoesNotSpendLastStand)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	grant(consecratedArms::Prayer::UNBROKEN_VOW);
 	battleConsecratedArms::AttackContext event;
-	const auto context = battleConsecratedArms::damageContext(event, *target, true);
+	const auto context = battleConsecratedArms::damageContext(event, *target, battle::DamageClass::MELEE);
 	BattleStackAttacked hit;
 	std::shared_ptr<battle::CUnitState> state;
 	EXPECT_FALSE(preflight(1000000, context, state, hit));

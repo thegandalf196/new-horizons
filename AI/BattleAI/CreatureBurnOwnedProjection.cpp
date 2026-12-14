@@ -30,7 +30,7 @@ BattleStackAttacked preparedHit(const std::shared_ptr<const battle::OwnedUnitBon
 		hit.flags = BattleStackAttacked::SPELL_EFFECT;
 		hit.spellID = SpellID(SpellID::decode(std::string(newHorizonsSoulChain::SPELL_ID)));
 	}
-	CStack::prepareAttacked(hit, representative, injury, false, false,
+	CStack::prepareAttacked(hit, representative, injury, battle::DamageKind::MAGIC, false, false,
 		echo ? battle::DamageProvenance::SPELL : battle::DamageProvenance::OTHER);
 	return hit;
 }

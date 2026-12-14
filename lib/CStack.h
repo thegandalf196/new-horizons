@@ -20,6 +20,7 @@
 #include "mapObjects/CGHeroInstance.h" // for commander serialization
 
 #include "battle/CUnitState.h"
+#include "battle/resistance/DamageKind.h"
 #include "battle/StackFormSourceIdentity.h"
 #include "battle/UnitQueryTerrain.h"
 #include "battle/NewHorizonsBloodrage.h"
@@ -107,6 +108,7 @@ public:
 	static void prepareAttacked(BattleStackAttacked & bsa,
 								vstd::RNG & rand,
 								const std::shared_ptr<battle::CUnitState> & customState,
+								battle::DamageKind kind, // every producer of damage names what it deals
 								bool destroyRemains = false,
 								bool bypassTemporaryHitPoints = false,
 								battle::DamageProvenance provenance = battle::DamageProvenance::OTHER,

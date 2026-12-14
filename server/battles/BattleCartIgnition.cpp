@@ -16,6 +16,7 @@
 #include "../../lib/mapObjects/army/CArmedInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 
 namespace newHorizonsCartEffects
 {
@@ -104,7 +105,7 @@ void completeIgnitionActivation(CGameHandler & handler, const CBattleInfoCallbac
 	hit.flags = BattleStackAttacked::SPELL_EFFECT;
 	hit.damageAmount = fireDamage;
 	const battle::DamageContext context{battle::DamageClass::MAGICAL, battle::DamageOrigin::PERIODIC};
-	CStack::prepareAttacked(hit, handler.getRandomGenerator(), hitState, false, false,
+	CStack::prepareAttacked(hit, handler.getRandomGenerator(), hitState, battle::damageKind(context), false, false,
 		battle::DamageProvenance::MAGICAL_CREATURE, nullptr, &context);
 	StacksInjured injury;
 	injury.battleID = battle.getBattle()->getBattleID();

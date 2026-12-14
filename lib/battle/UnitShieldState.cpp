@@ -124,7 +124,7 @@ void ArcaneWardShieldState::serializeJson(JsonSerializeFormat & handler)
 }
 bool redemptionCovers(DamageContext damage)
 {
-	return damage.damageClass == DamageClass::PHYSICAL || damage.damageClass == DamageClass::MAGICAL;
+	return damage.damageClass != DamageClass::UNCLASSIFIED && damage.damageClass != DamageClass::HEALTH_COST;
 }
 ShieldSnapshot shieldSnapshot(const Unit & unit)
 {

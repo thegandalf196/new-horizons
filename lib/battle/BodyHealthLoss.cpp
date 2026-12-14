@@ -4,6 +4,7 @@
 #include "BattleAttackInfo.h"
 #include "CUnitState.h"
 #include "IBattleInfoCallback.h"
+#include "resistance/DamageClassification.h"
 #include <algorithm>
 #include <stdexcept>
 namespace battle
@@ -28,7 +29,7 @@ void adjustShieldedCasualtyRange(const BattleAttackInfo & attack, DamageEstimati
 		return;
 
 	const auto provenance = strikeProvenance(attack.attacker, attack.physicalDamage);
-	const DamageContext context{attack.physicalDamage ? DamageClass::PHYSICAL : DamageClass::MAGICAL, DamageOrigin::CREATURE_STRIKE};
+	const DamageContext context{strikeDamageClass(attack), DamageOrigin::CREATURE_STRIKE};
 	const auto casualties = [&](int64_t damage) -> int64_t
 	{
 		// The strike has no shared-action casualty quota here. All shield queries are read-only.

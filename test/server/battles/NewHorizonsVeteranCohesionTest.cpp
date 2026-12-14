@@ -117,7 +117,7 @@ protected:
 		hit.stackAttacked = victim->unitId();
 		hit.damageAmount = victim->getAvailableHealth() - remaining;
 		ASSERT_GE(hit.damageAmount, 0);
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), victim->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), victim->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		gameHandler->sendAndApply(packet);
 		ASSERT_EQ(victim->getAvailableHealth(), remaining);
 	}

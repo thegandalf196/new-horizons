@@ -336,7 +336,7 @@ TEST_F(ConsecratedArmsOrderTest, NativeCasualtiesEarnShieldAfterEventAndRefreshD
 	hit.damageAmount = maximumHP;
 	auto state = recipient->acquireState();
 	const battle::DamageContext context{battle::DamageClass::PHYSICAL, battle::DamageOrigin::CREATURE_STRIKE};
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false,
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, false,
 		battle::DamageProvenance::PHYSICAL_CREATURE, nullptr, &context);
 	ASSERT_EQ(hit.killedAmount, 1);
 	StacksInjured damage;
@@ -365,14 +365,14 @@ TEST_F(ConsecratedArmsOrderTest, PhysicalStrikeAndJudgmentShareOneVowCasualtyQuo
 	grant(*source, Prayer::HEAVENS_JUDGMENT);
 	grant(*recipient, Prayer::UNBROKEN_VOW);
 	battleConsecratedArms::AttackContext attack;
-	const auto context = battleConsecratedArms::damageContext(attack, *recipient, true);
+	const auto context = battleConsecratedArms::damageContext(attack, *recipient, battle::DamageClass::MELEE);
 	ASSERT_NE(context.vow, nullptr);
 	BattleStackAttacked hit;
 	hit.attackerID = source->unitId();
 	hit.stackAttacked = recipient->unitId();
 	hit.damageAmount = 1000000;
 	auto state = recipient->acquireState();
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false,
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, false,
 		battle::DamageProvenance::PHYSICAL_CREATURE, nullptr, &context);
 	ASSERT_EQ(hit.killedAmount, 60);
 	StacksInjured damage;
@@ -417,7 +417,7 @@ TEST_F(ConsecratedArmsOrderTest, EliminatedPrimaryStillPaysSurvivingCommunionAll
 	const int64_t lostMaximumHP = int64_t{primary->getCount()} * primary->getMaxHealth();
 	auto state = primary->acquireState();
 	const battle::DamageContext context{battle::DamageClass::PHYSICAL, battle::DamageOrigin::CREATURE_STRIKE};
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false,
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, false,
 		battle::DamageProvenance::PHYSICAL_CREATURE, nullptr, &context);
 	StacksInjured injuries;
 	injuries.battleID = battle()->getBattleID();
@@ -443,13 +443,13 @@ TEST_F(ConsecratedArmsOrderTest, ShieldEarnedByPhysicalStrikeCannotAbsorbItsJudg
 	const int64_t before = recipient->getAvailableHealth();
 	const int64_t maximumHP = recipient->getMaxHealth();
 	battleConsecratedArms::AttackContext event;
-	const auto context = battleConsecratedArms::damageContext(event, *recipient, true);
+	const auto context = battleConsecratedArms::damageContext(event, *recipient, battle::DamageClass::MELEE);
 	BattleStackAttacked hit;
 	hit.attackerID = source->unitId();
 	hit.stackAttacked = recipient->unitId();
 	hit.damageAmount = maximumHP * 2;
 	auto state = recipient->acquireState();
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false,
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, false,
 		battle::DamageProvenance::PHYSICAL_CREATURE, nullptr, &context);
 	StacksInjured physical;
 	physical.battleID = battle()->getBattleID();

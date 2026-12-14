@@ -1980,7 +1980,7 @@ void CGameHandler::sendAndApply(CPackForClient & pack)
 		const auto primaryCreatureId = primary->creatureId();
 		const int32_t primaryCountBeforeEcho = primary->getCount();
 		CStack::prepareAttacked(hit, getRandomGenerator(), primary->acquireState(),
-			false, false, battle::DamageProvenance::SPELL);
+			battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
 
 		StacksInjured injury;
 		injury.battleID = echo.battleID;

@@ -196,14 +196,15 @@ void CStack::prepareAttacked(BattleStackAttacked & bsa, vstd::RNG & rand, bool d
 	battle::DamageProvenance provenance) const
 {
 	auto newState = acquireState();
-	prepareAttacked(bsa, rand, newState, destroyRemains, false, provenance);
+	prepareAttacked(bsa, rand, newState, battle::DamageKind::UNCLASSIFIED, destroyRemains, false, provenance);
 }
 
 void CStack::prepareAttacked(BattleStackAttacked & bsa, vstd::RNG & rand,
-	const std::shared_ptr<battle::CUnitState> & customState, bool destroyRemains,
+	const std::shared_ptr<battle::CUnitState> & customState, battle::DamageKind kind, bool destroyRemains,
 	const bool bypassTemporaryHitPoints, battle::DamageProvenance provenance, int64_t * postShieldBeforeCasualties,
 	const battle::DamageContext * context)
 {
+	bsa.damageKind = kind;
 	if(postShieldBeforeCasualties)
 		*postShieldBeforeCasualties = 0;
 	auto initialCount = customState->getCount();

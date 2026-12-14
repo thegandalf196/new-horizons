@@ -51,7 +51,7 @@ void publishReprisals(ServerCallback & server, const CBattleInfoCallback & battl
 		hit.damageAmount = amount;
 		hit.flags = BattleStackAttacked::SECONDARY;
 		auto state = target->acquireState();
-		CStack::prepareAttacked(hit, *server.getRNG(), state, false, false, battle::DamageProvenance::SPELL);
+		CStack::prepareAttacked(hit, *server.getRNG(), state, battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
 		StacksInjured injury;
 		injury.battleID = battle.getBattle()->getBattleID();
 		injury.stacks.push_back(std::move(hit));

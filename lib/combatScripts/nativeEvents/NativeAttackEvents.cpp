@@ -74,7 +74,7 @@ void destruction(const Context & context)
 	}
 	if(!context.server.rollHostileCombatAbility(context.battle, actor, *target, chance)) return;
 	animation(context, *target, "C13SPW0", "SLAYER", 1.0, true);
-	const auto result = damage(context, *target, static_cast<int64_t>(kills * target->getMaxHealth()), &actor);
+	const auto result = damage(context, *target, static_cast<int64_t>(kills * target->getMaxHealth()), &actor, false);
 	perish(context, target, result.second);
 }
 

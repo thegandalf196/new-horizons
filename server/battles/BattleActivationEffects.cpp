@@ -22,6 +22,7 @@
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/battle/SupportMachineMarkers.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 namespace battleActivationEffects
 {
 namespace
@@ -148,7 +149,7 @@ void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback &
 		hit.damageAmount = poisonTick;
 		// A Cart or Tent never loses a hit marker to damage over time.
 		const battle::DamageContext tick{battle::DamageClass::PHYSICAL, battle::DamageOrigin::PERIODIC};
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false, battle::DamageProvenance::PHYSICAL_CREATURE,
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::damageKind(tick), false, false, battle::DamageProvenance::PHYSICAL_CREATURE,
 			nullptr, supportMachineMarkers::isMarkerMachine(*creatureStack) ? &tick : nullptr);
 		const int64_t guardianSpiritAbsorbed = std::max<int64_t>(
 			0, guardianSpiritBefore - state->guardianSpiritHitPoints);

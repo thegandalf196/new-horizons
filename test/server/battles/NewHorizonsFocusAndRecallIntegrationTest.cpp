@@ -91,7 +91,7 @@ protected:
 		miss.attackerID = ally->unitId();
 		miss.damageAmount = 0;
 		auto victim = enemy->acquireState();
-		CStack::prepareAttacked(miss, *gameHandler->spellcastEnvironment()->getRNG(), victim,
+		CStack::prepareAttacked(miss, *gameHandler->spellcastEnvironment()->getRNG(), victim, battle::DamageKind::UNCLASSIFIED,
 			false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 		packet.bsa.push_back(miss);
 		battleFocusMagic::capturePresentation(packet, *ally);

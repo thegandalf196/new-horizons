@@ -85,13 +85,13 @@ TEST_F(ConfluxCombatSpecialtyTest, InteusGivesFirebirdsOneNativeRebirthAndImprov
 		first.stackAttacked = source->unitId();
 		first.damageAmount = state->getAvailableHealth();
 		CRandomGenerator rng(42);
-		CStack::prepareAttacked(first, rng, state);
+		CStack::prepareAttacked(first, rng, state, battle::DamageKind::UNCLASSIFIED);
 		EXPECT_TRUE(first.willRebirth());
 		EXPECT_EQ(state->getCount(), source == bird ? 20 : 40);
 		BattleStackAttacked second;
 		second.stackAttacked = source->unitId();
 		second.damageAmount = state->getAvailableHealth();
-		CStack::prepareAttacked(second, rng, state);
+		CStack::prepareAttacked(second, rng, state, battle::DamageKind::UNCLASSIFIED);
 		EXPECT_FALSE(second.willRebirth());
 		EXPECT_FALSE(state->alive());
 	}

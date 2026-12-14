@@ -570,7 +570,7 @@ void BattleFlowProcessor::resolveDivineRetribution(const CBattleInfoCallback & b
 			hit.flags = BattleStackAttacked::SPELL_EFFECT;
 			hit.spellID = spell;
 			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), stack->acquireState(),
-				false, false, battle::DamageProvenance::SPELL);
+				battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
 			if(hit.damageAmount <= 0)
 				continue;
 

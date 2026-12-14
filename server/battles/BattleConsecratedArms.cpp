@@ -19,7 +19,7 @@
 
 namespace battleConsecratedArms
 {
-battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, bool physical)
+battle::DamageContext damageContext(AttackContext & attack, const battle::Unit & target, battle::DamageClass strikeClass)
 {
 	battle::VowCasualtyQuota * quota = nullptr;
 	if(consecratedArms::activePrayer(target, consecratedArms::Prayer::UNBROKEN_VOW))
@@ -29,8 +29,7 @@ battle::DamageContext damageContext(AttackContext & attack, const battle::Unit &
 				consecratedArms::prayerValues(target, consecratedArms::Prayer::UNBROKEN_VOW).casualtyCeilingBP));
 		quota = &entry->second;
 	}
-	return {physical ? battle::DamageClass::PHYSICAL : battle::DamageClass::MAGICAL,
-		battle::DamageOrigin::CREATURE_STRIKE, quota};
+	return {strikeClass, battle::DamageOrigin::CREATURE_STRIKE, quota};
 }
 
 std::vector<Judgment> prepareJudgment(const CBattleInfoCallback & battle,
@@ -82,7 +81,7 @@ void applyJudgment(CGameHandler & handler, const CBattleInfoCallback & battle,
 		auto state = target->acquireState();
 		const battle::DamageContext context{battle::DamageClass::MAGICAL,
 			battle::DamageOrigin::CREATURE_ABILITY, judgment.vow};
-		CStack::prepareAttacked(hit, handler.getRandomGenerator(), state, false, false,
+		CStack::prepareAttacked(hit, handler.getRandomGenerator(), state, battle::damageKind(context), false, false,
 			battle::DamageProvenance::MAGICAL_CREATURE, nullptr, &context);
 		injuries.stacks.push_back(std::move(hit));
 	}

@@ -268,7 +268,7 @@ TEST_F(PrismaticVanguardAITest, NativePreparedDeterministicSameIdRebirthRetainsO
 		ASSERT_TRUE(current->canCast());
 		BattleStackAttacked hit; hit.stackAttacked = current->unitId(); hit.damageAmount = current->getAvailableHealth();
 		// Existing native preparation: integral100% revival has no fractional draw.
-		CStack::prepareAttacked(hit, *branch->getServerCallback()->getRNG(), current->acquireState());
+		CStack::prepareAttacked(hit, *branch->getServerCallback()->getRNG(), current->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		ASSERT_TRUE(hit.killed()); ASSERT_TRUE(hit.willRebirth());
 		StacksInjured packet; packet.battleID = BattleID(0); packet.stacks.push_back(hit);
 		branch->getServerCallback()->apply(packet);

@@ -10,7 +10,9 @@
 #pragma once
 
 #include "BattleHex.h"
+#include "resistance/DamageKind.h"
 #include <cstdint>
+#include <optional>
 
 namespace battle
 {
@@ -39,6 +41,10 @@ struct DLL_LINKAGE BattleAttackInfo
 	/// false by the authoritative attack path so physical-only Orders do not
 	/// reduce magical effects.
 	bool physicalDamage = true;
+	/// Damage kind named by the attack itself; unset derives it from shooting
+	/// and physicalDamage (battle::damageKind in resistance/DamageClassification.h).
+	/// Nothing sets it yet. Ephemeral; not serialized or carried by reverse().
+	std::optional<battle::DamageKind> damageKind;
 	/// Zero-based blow in this accepted ordinary action; new actions/reactions start at zero.
 	int ordinaryAttackIndex = 0;
 	bool equipmentChosenAttack = true;

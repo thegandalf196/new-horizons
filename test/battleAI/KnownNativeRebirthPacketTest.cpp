@@ -98,7 +98,7 @@ protected:
 		{
 			// Exercise native preparation with the existing deterministic forecast RNG,
 			// rather than inventing a KILLED/REBIRTH combination or drawing native RNG.
-			CStack::prepareAttacked(hit, *projected->getServerCallback()->getRNG(), target->acquireState());
+			CStack::prepareAttacked(hit, *projected->getServerCallback()->getRNG(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 			ASSERT_TRUE(hit.killed());
 			ASSERT_EQ(hit.willRebirth(), mode == 1);
 			ASSERT_EQ(hit.cloneKilled(), mode == 3);

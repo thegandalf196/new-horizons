@@ -288,7 +288,7 @@ void completeActivation(const CBattleInfoCallback & battle, ServerCallback & ser
 		hit.flags = BattleStackAttacked::SPELL_EFFECT;
 		hit.spellID = plagueSpellId();
 		const battle::DamageContext tick{battle::DamageClass::MAGICAL, battle::DamageOrigin::PERIODIC};
-		CStack::prepareAttacked(hit, *server.getRNG(), state, false, false, battle::DamageProvenance::SPELL,
+		CStack::prepareAttacked(hit, *server.getRNG(), state, battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL,
 			nullptr, supportMachineMarkers::isMarkerMachine(*stack) ? &tick : nullptr); // never a hit marker
 		actualDamage = hit.damageAmount;
 		StacksInjured injury;

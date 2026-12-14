@@ -36,7 +36,7 @@ protected:
 		hit.stackAttacked = victim.unitId();
 		hit.damageAmount = victim.getAvailableHealth();
 		auto state = victim.acquireState();
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false);
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, false);
 		if(rebirth)
 			ASSERT_TRUE(hit.willRebirth());
 		StacksInjured pack;

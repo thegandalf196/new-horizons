@@ -125,7 +125,7 @@ protected:
 		auto & hit = packet.stacks.emplace_back();
 		hit.stackAttacked = target.unitId();
 		hit.damageAmount = damage;
-		CStack::prepareAttacked(hit, *model.getServerCallback()->getRNG(), target.acquireState());
+		CStack::prepareAttacked(hit, *model.getServerCallback()->getRNG(), target.acquireState(), battle::DamageKind::UNCLASSIFIED);
 		return packet;
 	}
 };

@@ -14,6 +14,7 @@
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/texts/MetaString.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
 #include <algorithm>
 
 namespace tentActions
@@ -128,7 +129,7 @@ void executeFumeDamages(CGameHandler & handler, const Context & context, const M
 		hit.flags = BattleStackAttacked::SPELL_EFFECT;
 		hit.damageAmount = entry.damage;
 		const battle::DamageContext damageCtx{battle::DamageClass::MAGICAL, battle::DamageOrigin::CREATURE_ABILITY};
-		CStack::prepareAttacked(hit, handler.getRandomGenerator(), hitState, false, false,
+		CStack::prepareAttacked(hit, handler.getRandomGenerator(), hitState, battle::damageKind(damageCtx), false, false,
 			battle::DamageProvenance::OTHER, nullptr, &damageCtx);
 		logEntries.emplace_back(unit->unitId(), hit.damageAmount, hit.killedAmount);
 		injury.stacks.push_back(std::move(hit));

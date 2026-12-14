@@ -130,7 +130,7 @@ TEST_F(MetamagicDoubleCastPerkTest, ArcaneWardShieldsEveryFriendlyStackUntilTheN
 	hit.stackAttacked = target->unitId();
 	hit.damageAmount = 60;
 	const battle::DamageContext context{battle::DamageClass::PHYSICAL, battle::DamageOrigin::CREATURE_STRIKE};
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unitState, false, false,
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unitState, battle::DamageKind::UNCLASSIFIED, false, false,
 		battle::DamageProvenance::PHYSICAL_CREATURE, nullptr, &context);
 	EXPECT_EQ(unitState->getArcaneWardHitPoints(), 0);
 	EXPECT_EQ(hit.damageAmount, std::min<int64_t>(10, target->getAvailableHealth()));

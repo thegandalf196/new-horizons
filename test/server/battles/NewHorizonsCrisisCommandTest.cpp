@@ -134,7 +134,7 @@ protected:
 		{
 			auto & hit = pack.stacks.emplace_back();
 			hit.attackerID = source; hit.stackAttacked = unit->unitId(); hit.damageAmount = unit->getAvailableHealth();
-			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState());
+			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		}
 		gameHandler->sendAndApply(pack);
 	}

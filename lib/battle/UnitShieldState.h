@@ -14,7 +14,9 @@ namespace battle
 class Unit;
 class RedemptionEvent;
 enum class ShieldSource : uint8_t { GUARDIAN_SPIRIT, VICARIOUS_REDEMPTION, ARCANE_WARD };
-enum class DamageClass : uint8_t { UNCLASSIFIED, PHYSICAL, MAGICAL, HEALTH_COST };
+/// MELEE and RANGED are a creature's blow and shot. PHYSICAL is physical harm that is neither (poison, a moat, a
+/// physical ability effect): shields treat all three alike, and only the first two answer to a Resistance.
+enum class DamageClass : uint8_t { UNCLASSIFIED, PHYSICAL, MAGICAL, HEALTH_COST, MELEE, RANGED };
 enum class DamageOrigin : uint8_t { OTHER, CREATURE_STRIKE, HERO_SPELL, CREATURE_ABILITY, PERIODIC, CREATURE_SPELL };
 /// Owned once per logical attack/spell and recipient, shared by every damage rider.
 struct DLL_LINKAGE VowCasualtyQuota

@@ -24,6 +24,7 @@
 #include "BattleUnitStateCompatibility.h"
 #include "PacksForClient.h"
 #include "../battle/BattleAction.h"
+#include "../battle/resistance/DamageKind.h"
 #include "../battle/BattleDisplacementCause.h"
 #include "../battle/AdverseCombatRerollState.h"
 #include "../battle/MoraleSuppressionState.h"
@@ -1178,6 +1179,7 @@ struct BattleStackAttacked
 		SPELL_HIT_EFFECT = 128, // Replay the authored impact on this spell's overflow injury.
 	};
 	ui32 flags = 0; //uses EFlags (above)
+	battle::DamageKind damageKind = battle::DamageKind::UNCLASSIFIED; // Server-side only for now: named by the producer, not serialized, so the client and AIs always read UNCLASSIFIED.
 	SpellID spellID = SpellID::NONE; // Used by SPELL_EFFECT and presentation-only SPELL_HIT_EFFECT.
 	BattleSide armorerLastStandSide = BattleSide::NONE;
 	bool armorerLastStandEndsActivation = false;

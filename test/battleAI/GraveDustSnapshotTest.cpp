@@ -154,7 +154,7 @@ TEST_F(GraveDustSnapshotTest, PreparedNativeRebirthCleansDustThroughExistingVisi
 		Bonus(BonusDuration::ONE_BATTLE, BonusType::CASTS, BonusSource::OTHER, 1, BonusSourceID())});
 	ASSERT_TRUE(unit->canCast()); const auto maximum = unit->getAvailableHealth();
 	BattleStackAttacked hit; hit.stackAttacked = unit->unitId(); hit.damageAmount = maximum;
-	CStack::prepareAttacked(hit, *parent->getServerCallback()->getRNG(), unit->acquireState());
+	CStack::prepareAttacked(hit, *parent->getServerCallback()->getRNG(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	ASSERT_TRUE(hit.killed()); ASSERT_TRUE(hit.willRebirth());
 	StacksInjured injury; injury.battleID = BattleID(0); injury.stacks.push_back(hit);
 	parent->getServerCallback()->apply(injury);
@@ -200,7 +200,7 @@ TEST_F(GraveDustSnapshotTest, PreparedIndirectInjuryExpiresIndirectStatusAndExha
 	auto other = sibling->getForUpdate(live->unitId());
 	const auto before = unit->getAvailableHealth();
 	BattleStackAttacked hit; hit.stackAttacked = unit->unitId(); hit.damageAmount = 10;
-	CStack::prepareAttacked(hit, *parent->getServerCallback()->getRNG(), unit->acquireState(),
+	CStack::prepareAttacked(hit, *parent->getServerCallback()->getRNG(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED,
 		false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 	ASSERT_NE(hit.flags & BattleStackAttacked::GUARDIAN_SPIRIT_EXHAUSTED, 0);
 	StacksInjured injury; injury.battleID = BattleID(0); injury.stacks.push_back(hit);

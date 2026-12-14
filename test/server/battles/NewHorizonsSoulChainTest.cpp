@@ -195,7 +195,7 @@ protected:
 		hit.attackerID = source->unitId();
 		hit.stackAttacked = target->unitId();
 		hit.damageAmount = amount;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		StacksInjured injury;
 		injury.battleID = BattleID(0);
 		injury.stacks.push_back(hit);
@@ -376,7 +376,7 @@ TEST_F(NewHorizonsSoulChainTest, BattleAttackPacketsAlsoTriggerTheEcho)
 	hit.attackerID = attacker->unitId();
 	hit.stackAttacked = secondary->unitId();
 	hit.damageAmount = 500;
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), secondary->acquireState());
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), secondary->acquireState(), battle::DamageKind::UNCLASSIFIED);
 	attack.bsa.push_back(hit);
 	gameHandler->sendAndApply(attack);
 

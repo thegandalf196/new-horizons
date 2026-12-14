@@ -133,6 +133,7 @@ set(test_SRCS
 		server/battles/NewHorizonsHellfireBatteryTest.cpp
 		battle/VokialDamagePrecisionTest.cpp
 		battle/ResistanceMathTest.cpp
+		battle/DamageKindTest.cpp
 		nativeDamage/PreciseOutgoingDamageTest.cpp
 		hero/NewHorizonsCommandRulesTest.cpp
 		hero/NewHorizonsCommandStateTest.cpp
@@ -754,6 +755,7 @@ set(test_SRCS
 		server/battles/DamageCalculatorTest.cpp
 		server/battles/AttackDamageParityTableTest.cpp
 		server/battles/CreatureAttackSkillDamageTest.cpp
+		server/battles/DamageKindProducerTest.cpp
 		server/battles/OptionalRegenerationIdentityTest.cpp
 		server/battles/OptionalHydraIdentityTest.cpp
 		server/battles/NewHorizonsMoraleActivationTest.cpp

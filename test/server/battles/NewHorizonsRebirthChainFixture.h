@@ -86,7 +86,7 @@ protected:
 		hit.attackerID = enemy->unitId();
 		hit.stackAttacked = target->unitId();
 		hit.damageAmount = damage;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		StacksInjured pack;
 		pack.battleID = BattleID(0);
 		pack.stacks.push_back(std::move(hit));

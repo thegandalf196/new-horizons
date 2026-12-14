@@ -143,7 +143,7 @@ protected:
 		hit.attackerID = attacker->unitId();
 		hit.stackAttacked = target->unitId();
 		hit.damageAmount = damage;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState());
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		if(expectDeath)
 		{
 			EXPECT_EQ(hit.killed(), *expectDeath);

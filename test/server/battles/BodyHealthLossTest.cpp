@@ -44,7 +44,7 @@ TEST_P(BodyHealthLossNativeTest, PreparedDamageMatchesActualBodyLedgerWithGuardi
 	ASSERT_EQ(temporaryBefore, 6);
 	BattleStackAttacked hit;
 	hit.damageAmount = 20;
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, false, false,
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, false,
 		physical ? battle::DamageProvenance::PHYSICAL_CREATURE : battle::DamageProvenance::SPELL);
 	ASSERT_FALSE(hit.killed());
 	ASSERT_FALSE(hit.willRebirth());
@@ -81,7 +81,7 @@ TEST_F(BodyHealthLossRebirthTest, RecreatedBodyDoesNotEraseTheActualOldBodyLossF
 	const auto temporaryBefore = state->getHealth().getTemporaryHitPoints();
 	BattleStackAttacked hit;
 	hit.damageAmount = 1000;
-	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state);
+	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED);
 	ASSERT_TRUE(hit.killed());
 	ASSERT_TRUE(hit.willRebirth());
 	EXPECT_EQ(state->getHealth().getCreatureHealthAvailable(), bodyBefore);

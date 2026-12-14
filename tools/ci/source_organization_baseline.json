@@ -31,12 +31,12 @@
     },
     ".github/workflows/instruction-portability.yml": {
       "functions": [],
-      "previous_review": "PROPOSED-CLAUDE-HERO-PORTRAIT-KEY-COLOURS-20261202",
-      "rationale": "Complete exact167-line workflow inventory. Twelve literal run blocks33-37,44-52,57-66,77-85,91,97-99,106-108,113-117,128-129,147-154,159-160,165-167 and scalar140 contain external commands/assignments only. Added external bonus-list guard test58 and guard116 define no local callable. Existing shell conditional groups47-49/77-84 and command substitutions48/78/79/98/106 remain invocations. No shell function, inline language/heredoc, lambda or function-like macro. Complete callable inventory stays empty; external sources remain independently measured. Branch-model update: only branch names in push triggers or job gates change (main to beta, or the upstream beta push entry removed); no run body changes. Lua oracle retirement: only the LuaJIT development package is dropped from one apt install list; line count and callable inventory unchanged. Unit-state revision: CUnitState position, ghost, ghostPending and health are private; reads use the inline accessors getPosition, isGhost, isGhostPending and getHealth, writes the revision-bumping mutators setPosition, setGhost, setGhostPending, setHealth and editHealth()->. One-to-one mechanical rewrites, no behaviour change. Callable inventory unchanged apart from line shifts. Faction Skill first: the external unittest test_faction_skill_first.py (line 60) and the external CI/check_faction_skill_first.py guard (line 120) are added as literal commands; no local callable, callable inventory unchanged apart from line shifts. Key-colour guard: the external unittest test_nhart_key_colours.py (line 68) and the external tools/check_nhart_key_colours.py pack check (line 135) are added as literal commands; no local callable, callable inventory unchanged apart from line shifts. Class-key guard: the external unittest test_class_key_mismatches.py (line 60) and the external CI/check_class_key_mismatches.py guard (line 122) are added as literal commands; no local callable, callable inventory unchanged apart from line shifts.",
-      "review": "PROPOSED-CLAUDE-CLASS-KEY-GUARD-20261207",
-      "review_scope": "Exact independent source/organization only; no compilation, runtime, rendering, timing, publication or future-growth acceptance.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INTEGRATOR_REVIEW_NO_NATIVE_ACCEPTANCE",
-      "sha256": "1efc6db16304169cc7b04b73a2885fe24130c8ab5e943d5d45c6a041f1f38d66"
+      "previous_review": "PROPOSED-CLAUDE-CLASS-KEY-GUARD-20261207",
+      "rationale": "Exact 177-line workflow, no callable. Lines 60 and 123 add the damage-producer unit test and check as external Python invocations inside existing run blocks; the 13 run steps start at 32, 43, 56, 81, 95, 101, 110, 117, 136, 150, 156, 168 and 174.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "6c451b28f31953e02c3ba90d1f7e8516d8aa2704634454bf17db896f3f5bc6c7"
     },
     ".github/workflows/new-horizons-windows-launcher-smokes.yml": {
       "functions": [],
@@ -5547,122 +5547,122 @@
     "lib/CStack.h": {
       "functions": [
         {
-          "end": 84,
-          "start": 76,
+          "end": 85,
+          "start": 77,
           "symbol": "CStack::void validateRapidResponseSerialization(Handler & h) const#1"
         },
         {
-          "end": 118,
-          "start": 118,
+          "end": 120,
+          "start": 120,
           "symbol": "CStack::int64_t getBattleStartMaximumAggregateHP() const override#1"
         },
         {
-          "end": 119,
-          "start": 119,
+          "end": 121,
+          "start": 121,
           "symbol": "CStack::int64_t getRebirthOriginalAggregateHP() const override#1"
         },
         {
-          "end": 128,
-          "start": 128,
+          "end": 130,
+          "start": 130,
           "symbol": "CStack::bool doubleWide() const override#1"
         },
         {
-          "end": 131,
-          "start": 131,
+          "end": 133,
+          "start": 133,
           "symbol": "CStack::const BattleInfo * getBattle() const#1"
         },
         {
-          "end": 157,
-          "start": 154,
+          "end": 159,
+          "start": 156,
           "symbol": "CStack::PlayerColor getOwner() const override#1"
         },
         {
-          "end": 164,
-          "start": 160,
+          "end": 166,
+          "start": 162,
           "symbol": "CStack::void validateParalyzingGazeSerialization(Handler & h) const#1"
         },
         {
-          "end": 170,
-          "start": 166,
+          "end": 172,
+          "start": 168,
           "symbol": "CStack::void validateSerpentsEmbraceSerialization(Handler & h) const#1"
         },
         {
-          "end": 177,
-          "start": 172,
+          "end": 179,
+          "start": 174,
           "symbol": "CStack::void validatePetrifyingBloodSerialization(Handler & h) const#1"
         },
         {
-          "end": 187,
-          "start": 178,
+          "end": 189,
+          "start": 180,
           "symbol": "CStack::void validateFrozenSerialization(Handler & h) const#1"
         },
         {
-          "end": 195,
-          "start": 189,
+          "end": 197,
+          "start": 191,
           "symbol": "CStack::void validateMoraleActivationSerialization(Handler & h) const#1"
         },
         {
-          "end": 203,
-          "start": 197,
+          "end": 205,
+          "start": 199,
           "symbol": "CStack::void validateHeroicSpiritSerialization(Handler & h) const#1"
         },
         {
-          "end": 210,
-          "start": 205,
+          "end": 212,
+          "start": 207,
           "symbol": "CStack::void validateSwiftRebirthSerialization(Handler & h) const#1"
         },
         {
-          "end": 218,
-          "start": 214,
+          "end": 220,
+          "start": 216,
           "symbol": "CStack::void validateVeteranCohesionSerialization(Handler & h) const#1"
         },
         {
-          "end": 224,
-          "start": 220,
+          "end": 226,
+          "start": 222,
           "symbol": "CStack::void validatePlagueSerialization(Handler & h) const#1"
         },
         {
-          "end": 235,
-          "start": 225,
+          "end": 237,
+          "start": 227,
           "symbol": "CStack::void validateTrainingSerialization(Handler & h) const#1"
         },
         {
-          "end": 244,
-          "start": 237,
+          "end": 246,
+          "start": 239,
           "symbol": "CStack::void validateOpportunistSerialization(Handler & h) const#1"
         },
         {
-          "end": 259,
-          "start": 246,
+          "end": 261,
+          "start": 248,
           "symbol": "CStack::void validateWaitActionSerialization(const Handler & h) const#1"
         },
         {
-          "end": 276,
-          "start": 261,
+          "end": 278,
+          "start": 263,
           "symbol": "CStack::void serializeOverwatchState(Handler & h)#1"
         },
         {
-          "end": 285,
-          "start": 278,
+          "end": 287,
+          "start": 280,
           "symbol": "CStack::void validateAerialSupremacySerialization(Handler & h) const#1"
         },
         {
-          "end": 364,
-          "start": 287,
+          "end": 366,
+          "start": 289,
           "symbol": "CStack::void validateSerializationPrefix(Handler & h)#1"
         },
         {
-          "end": 525,
-          "start": 366,
+          "end": 527,
+          "start": 368,
           "symbol": "CStack::void serialize(Handler & h)#1"
         }
       ],
-      "previous_review": "IR-SIEGE-MACHINES-C1-20261209",
-      "rationale": "Complete 22-callable parser inventory, spans unchanged: one load-only call and one declaration replaced for review finding D1. Recorded after the review from its prescribed fix; the exact bytes of that fix were not re-read by the reviewer.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "Complete 22-callable inventory, bodies unchanged: one include moves the first span from 76-84 to 77-85 and one parameter line on the static prepareAttacked declaration moves the other 21 spans by two lines.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b194c998235b6f2b3862d331ce720953d10c924a063dee08f995ffd11e00dedf"
+      "sha256": "7ade1e18784660d10719cd08891317fc44ba0e5a0ccd7b8eb704da0eef780d66"
     },
     "lib/Color.h": {
       "functions": [
@@ -16353,11 +16353,12 @@
           "symbol": "TEST_F(NewHorizonsFactionSpellDamageTest, ActualHeroDamageSpellReceivesCurrentPerRecipientFlankingBonus)#1"
         }
       ],
-      "rationale": "Complete 13-callable parser inventory after Elemental Tides.",
-      "review": "IR-ELEMENTAL-TIDES-20261209",
-      "review_scope": "Complete callable measurement proposal only; not compiler, gameplay, native, rendered or publication acceptance.",
-      "review_status": "PROPOSED_AWAITING_INDEPENDENT_REVIEW",
-      "sha256": "503bd56ae58aa52c08da29c7072d6395e37311dacf80563b1e8b2127268494d2"
+      "previous_review": "IR-ELEMENTAL-TIDES-20261209",
+      "rationale": "Complete 13-callable inventory, spans unchanged: line 102 inside injure (94-104) names the damage kind of its hit.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "e41d82aee62e8ef002ac52a23cd353bbc5f01ad6263f9e475c677d83cdff3f93"
     },
     "test/server/battles/NewHorizonsMasteryTest.cpp": {
       "functions": [
@@ -25750,26 +25751,26 @@
     "lib/CStack.cpp": {
       "deferral": "Before further round lifecycle growth, extract the Guardian Spirit first-round/recovery stage into a focused lifecycle helper with identical ordering and bonus ownership. Cap this renewal to the recorded exact size and hash; independent review and relevant runtime validation remain required.",
       "kind": "exception",
-      "lines": 511,
+      "lines": 512,
       "owner": "gameplay_engineer",
-      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "rationale": "Captures the existing battle-start HP basis when an opposing Reliquary can consume it. This record covers the measured current source only.",
-      "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
+      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
+      "rationale": "511 to 512 physical lines. One assignment storing the damage kind on the hit, and the test-only member overload names UNCLASSIFIED. Avoidable only by deleting that overload, used 26 times in 21 test files.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "67aa161c260fb7af423b344a19ee5fdf1089c8ac98b69d3f54fb605a7804d3cb"
+      "sha256": "1f19d4ce76ddb084b62bdd320c10293a35ba7fb40660b39c7934ae316f02eb32"
     },
-    "lib/CStack.cpp::void CStack::prepareAttacked(BattleStackAttacked & bsa, vstd::RNG & rand, const std::shared_ptr<battle::CUnitState> & customState, bool destroyRemains, const bool bypassTemporaryHitPoints, battle::DamageProvenance provenance, int64_t * postShieldBeforeCasualties, const battle::DamageContext * context)#1": {
+    "lib/CStack.cpp::void CStack::prepareAttacked(BattleStackAttacked & bsa, vstd::RNG & rand, const std::shared_ptr<battle::CUnitState> & customState, battle::DamageKind kind, bool destroyRemains, const bool bypassTemporaryHitPoints, battle::DamageProvenance provenance, int64_t * postShieldBeforeCasualties, const battle::DamageContext * context)#1": {
       "deferral": "Before further substantive growth, extract native attacked-state reporting as an explicit CUnitState&, hit&, RNG&, provenance and optional receipt stage; preserve native shield order, LastStand, clone/casualty/rebirth, no double absorption and zero/full absorption behavior. Do not couple a broad lifecycle rewrite to this minimal receipt hook.",
       "kind": "exception",
-      "lines": 90,
+      "lines": 91,
       "owner": "engine_engineer",
-      "previous_review": "IR-NH0921-C14-1164-CODEORG-20261117",
-      "rationale": "Two-line optional ephemeral post-shield output hook in native prepareAttacked; existing absorb/casualty/GuardianSpirit/RNG/state ordering retained.85-line renamed function replaces original83-line signature, no copied damage pipeline.\n\nIndependently reviewed C14 scope (85 to 90 physical lines): The native attacked-state stage forwards a typed damage context and the original battle-start HP producer admits Consecrated recipients. Substantive shield/quota rules remain in focused native state owners; native casualty/Rebirth/RNG order is retained. This bounds only the recorded hash and measured span; all inherited deferrals, ratchets and runtime holds remain binding, with no future growth allowance. Unit-state revision: CUnitState position, ghost, ghostPending and health are private; reads use the inline accessors getPosition, isGhost, isGhostPending and getHealth, writes the revision-bumping mutators setPosition, setGhost, setGhostPending, setHealth and editHealth()->. One-to-one mechanical rewrites, no behaviour change. Exact 90 to 90 lines; no future growth credit.",
-      "review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
-      "review_scope": "Exact recorded source hash, physical span and organization delta only. No future growth, whole-mechanic, compiler, native, rendered, performance, save-resume, publication or promotion acceptance.",
-      "review_status": "PENDING_INDEPENDENT_EXACT_SOURCE_REVIEW",
-      "sha256": "9b9daba5a9cd1bceeda25c8e9976903fe33129e631ede4ee3778d9aba80267db"
+      "previous_review": "PROPOSED-CLAUDE-UNIT-STATE-REVISION-20261125",
+      "rationale": "90 to 91 physical lines. The static prepareAttacked takes a required battle::DamageKind and stores it on the hit; one assignment. Not substantive growth; the attacked-state extraction hold stays.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "4eec02a40e7f0fb0ed451dfd773c458e08ed8bc5ca7019d8223358badbe34cfb"
     },
     "lib/CStack.h": {
       "completed_p_predecessor": {
@@ -25787,16 +25788,16 @@
         "review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
         "sha256": "7ad1fb5d017c0e233fd6e0a4d77db09f748e0664e452c8e90e183e6b6e12168c"
       },
-      "lines": 547,
+      "lines": 549,
       "owner": "engine_engineer",
-      "previous_review": "IR-SIEGE-B2-20261209",
-      "rationale": "547 to 547 physical lines. Same size. Review finding D1: stripLegacyTentHealth becomes normalizeLegacyMachineHealth(hitMarkers, reinforcedMachines), defined in lib/battle/SupportMachineMarkers.cpp. One call and one declaration replaced; no wire change. Recorded after the review from its prescribed fix; the exact bytes of that fix were not re-read by the reviewer.",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "547 to 549 physical lines. One include of the leaf enum header resistance/DamageKind.h and one parameter line on the static prepareAttacked.",
       "reason": "Bounded Siege B2 on-hit Cart effect dispatch or serialization field; new logic extracted to CartIgnition, ForceArrowPush, BattleCartIgnition and BattleCartEffectsPresentation.",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
       "review_category": "component-interface-and-prefix-review",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "b194c998235b6f2b3862d331ce720953d10c924a063dee08f995ffd11e00dedf"
+      "sha256": "7ade1e18784660d10719cd08891317fc44ba0e5a0ccd7b8eb704da0eef780d66"
     },
     "lib/CStack.h::CStack::void serialize(Handler & h)#1": {
       "completed_p_predecessor": {
@@ -26619,12 +26620,12 @@
       },
       "lines": 178,
       "owner": "gameplay_engineer",
-      "previous_review": "IR-NH092-ORG-3E82D142-20261116",
-      "rationale": "177 to 178 physical lines. Slice A1 of the siege machine rework: Ammo Cart and First Aid Tent hit markers through one damage seam, the action ledger, Spare Parts, Salvage Crew, Recovery Teams, the revised Quartermaster table, the faction Cart battlefield unit and its marker display. Line-neutral edits in oversized units; new logic lives in SupportMachineMarkers, SupportMachineSalvage, SupportMachineArt and CreatureAnimationRegistration.",
-      "review": "IR-SIEGE-MACHINES-A1-20261208",
+      "previous_review": "IR-SIEGE-MACHINES-A1-20261208",
+      "rationale": "178 to 178 physical lines. Same size: one argument naming the damage kind.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "fcb30e1575ac997c1ad440dd3a784712b18c5e1f639cdb3a77f802451ada8735"
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "15ca6b2471e0d6db6350f6d458e2f60223a99f7f7c902a810882f5a61670e931"
     },
     "lib/battle/PhysicalAffliction.cpp": {
       "deferral": " ExactF1only: Exact592\u2192599 adds narrow canonical record/parsed-marker/positive-unit-group validation hooks only; removing those hooks and temporary parsed-result binding restores whole old source. Reserved OTHER typed source pair and metadata-kind validation are bidirectional; GroupKey, removal and stamping algorithms unchanged. New focused owner138/max24/header21 counts all new logic. Preserve existing grouping/stamping extraction obligations. Further substantive mutation logic must go into focused operation-aware preflight owner with reject-before-broadcast/commit and precise ADD/UPDATE/removal parity; no ceiling growth or blanket source exception.",
@@ -28914,13 +28915,13 @@
         "sha256": "e735996829530020fd4a9cb0c85d41ebda3474024eecdbe8bda046b2bf0504de"
       },
       "kind": "exception",
-      "lines": 2411,
-      "previous_review": "CLAUDE-BETA12-EQUIPMENT-INTEGRATION-20261130",
-      "rationale": "Exact 2403 to 2411 physical lines. Exact battle-start pre-prefix gate plus bounded developed-repair shape/format guards; actual battle maximum authority stays in battle visitor. No future growth allowance; inherited deferrals remain binding.",
-      "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
-      "review_scope": "Exact source organization and ordered integration boundary only; runtime, rendered and AI-play acceptance remain separate.",
-      "review_status": "INDEPENDENT_EXACT_SOURCE_STRUCTURE_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "74b08e71d239e724830707ef207a9610a5f798e0a4f4c27ee1a214f1549ace68",
+      "lines": 2413,
+      "previous_review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
+      "rationale": "2411 to 2413 physical lines. One include and one ephemeral field, BattleStackAttacked::damageKind, not serialized. The review required its comment to say that only the server sees it; the hash was recomputed for that comment and the decision is unchanged.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_DECISION_REVIEWED_HASH_RECOMPUTED_AFTER_REQUIRED_FIX",
+      "sha256": "27ac40d900cab65755d4377b4a45388a7eb68ad65bd36bc51fdbddcff03b8332",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/networkPacks/PacksForClientBattle.h::BattleAttack::void serialize(Handler & h)#1": {
@@ -30699,7 +30700,7 @@
         "sha256": "3a9c85d873fdfa1c420ef5d730fe50f6cd5117d011ee95c345b4f00ca8c4b08c"
       },
       "owner": "Gameplay engineer",
-      "previous_review": "IR-UNIQUE-BUILDINGS-20261207-V1",
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
       "prior_review": "CLAUDE-RAMPART-0932",
       "publication_predecessor": {
         "kind": "exception",
@@ -30707,11 +30708,11 @@
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "8ad9948a7d3b8bec6ed00d48d9def2454ac48570f37b98fd2bd1b9f4924c5be2"
       },
-      "rationale": "Extract autosave pruning to SavegamePath, use transactional save result/notification handling, reject stale object requests and route owner mutation completion. File shrinks 57 lines. Physical size 5468 to 5411 lines. Review covers the affected responsibility and changed paths.",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "5411 to 5411 physical lines. Same size: one argument naming the damage kind of the Soul Chain echo.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "03df34960ea4ed5fa22c8d36a2ce4d3ee79da76d340c2d909ed326ce08bcd9b8"
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "6169e49edf4bde3d78c990e8f214aee17080fc1c769cc22082d6737f1f95f846"
     },
     "server/CGameHandler.cpp::bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, bool force)#1": {
       "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -30913,12 +30914,12 @@
       "kind": "exception",
       "lines": 303,
       "owner": "Gameplay engineer",
-      "previous_review": "CLAUDE-CASTLE-COMBAT-0931",
-      "rationale": "Spell learning and its resource transition move into cohesive state and authority owners. Central dispatch retains narrow preparation and victory-condition hooks, while Quicksand cleanup preserves its scoped hold marker.",
-      "review": "IR-CONFLUX-20261127",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "previous_review": "IR-CONFLUX-20261127",
+      "rationale": "303 to 303 physical lines. Same size: one argument naming the damage kind of the Soul Chain echo.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "ec5c28a1176f403e910f9e19686dcc2b7c4e4143a815519e49f557829df31f35"
+      "sha256": "a3f5ac081cddd8b37ab22ecebc58e4d78d17979a73dcda8759a35949c84c6b93"
     },
     "server/CGameHandler.cpp::void CGameHandler::useScholarSkill(ObjectInstanceID fromHero, ObjectInstanceID toHero)#1": {
       "kind": "legacy",
@@ -31038,13 +31039,13 @@
         "sha256": "a32a05c4b03b4c3077216df108657bd4cf42dcd76c45dcdb1f69f9e4508c1dcc"
       },
       "lines": 4779,
-      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "rationale": "4779 to 4779 physical lines. No size change: one argument (the shooting flag) passed to supportMachineMarkers::attackMarkers.",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "4779 to 4779 physical lines. Same size: four producers name their damage kind.",
       "reason": "Delegated slice C2 multi-target tent logic into dedicated units, shrinking the hotspot",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "e94075e457f12c80c756abc7380fadb89945a50179564e6f1442ff820e2f22f7",
+      "sha256": "2ec8dc45134b1f99052e091bf8f33f38ae124cb93a7940e96562e49b1591a1fc",
       "turnsweep_scope": "Turn sweep: AI request barrier (AIStatus extracted, AIGateway.cpp shrinks) and BattleAI refused-Hero-Action guard call sites; the refusal message names the action. Call-site hooks only; logic lives in AIStatus.cpp and HeroActionRefusalGuard."
     },
     "server/battles/BattleActionProcessor.cpp::BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBattleInfoCallback & battle, int stack, BattleHex dest, bool voluntary)#1": {
@@ -31080,24 +31081,24 @@
       "lines": 140,
       "next_bounded_extraction": "Gameplay: extract4490-4524 defender post-hit receipt staging into a focused function taking battle, immutable attack facts, hit/health-before and mutable prepared defender state, returning changed status. Keep RNG, casualty preparation, Reprisal and hit append at existing stages. Require exact primary/secondary packet/state/RNG, absorbed/lethal/LastStand and before-defense comparisons. The inherited ordered-primary-aftermath extraction remains independently required.",
       "owner": "Gameplay engineer",
-      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
       "protected_invariants": [
         "One damage roll per target after shared forecast; no reroll for before-defense damage",
         "Post-shield/pre-casualty Reprisal capture and still-live source identity",
         "Shared per-attack LastStand expenditure array, target health provenance and final saved state include all staged markers",
         "SECONDARY exclusions and magical ordinary-primary Divine eligibility; packet target order"
       ],
-      "rationale": "140 to 140 physical lines. No size change: attackMarkers receives the shooting flag.",
+      "rationale": "140 to 140 physical lines. Same size: the attack producer names the kind of its damage context.",
       "responsibility_spans": [
         "4415-4448 target and shared damage request",
         "4450-4489 authoritative roll, shield/casualty and retaliation receipts",
         "4490-4526 defender consumption/history",
         "4529-4542 packet hit and event payload"
       ],
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "cc5ac2e4cb96f30d126bb6d37ce80bc3f3119a18e30da1cacf5def38696a99eb"
+      "sha256": "0939dea31c5c240be7d58d00a009a0e4d700ad4b4ebfae7f9e37442d48c72f98"
     },
     "server/battles/BattleActionProcessor.cpp::bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, const BattleAction & ba, bool allowPursuitContinuation, dreadCavalryAction::Context & dreadCavalry)#1": {
       "deferral": "Gameplay engineer owns extraction of the next cohesive touched Dungeon specialty stage before further substantive growth; preserve current movement/reward rules, all saved captures, native damage and attack sequence order with targeted regression evidence. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.\n\nEngine engineer: before further affected action-finalization growth extract standing-hazard completion with explicit accepted action, original battle identity and reacquired actor; keep filtering in the focused obstacle callback and preserve movement, entry/standing, damage, packet/RNG and rejected-action behavior. All narrower existing obligations remain binding.",
@@ -31325,22 +31326,25 @@
       "kind": "exception",
       "lines": 1112,
       "owner": "Gameplay engineer",
-      "previous_review": "IR-EQUIPMENT-PREVIEW-SCOPED-20261128",
-      "rationale": "Use shared strike provenance for shield/body loss, match suppression lifetime and limit ballista post-spell targeting to damage single-target spells. Existing attack pipeline shrinks two lines. Physical size 1112 to 1112 lines. Review covers the affected responsibility and changed paths.",
+      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "rationale": "1112 to 1112 physical lines. Same size: the Shadow Gift and Bulwark reflection producers name UNCLASSIFIED.",
       "renamed_from": "server/battles/BattleActionProcessor.cpp::void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, const AttackDescriptor & attack, bool * destroyedEnemyOut, RelentlessAssaultActionContext * relentlessAssault, RainOfArrowsAction * rainOfArrows, bool * vanishKillOut, dreadCavalryAction::Context * dreadCavalry, std::optional<uint32_t> * primaryMeleeTarget)#1",
-      "review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "3d094c5cfc3601ad47c821a287afb6147605f18f72b9a4900281ff078710015e"
+      "sha256": "f46b584d95c747aafff6f112eb8f950fdb19f29c8d4f97701626fa36c3aac57b"
     },
     "server/battles/BattleActionProcessor.cpp::void BattleActionProcessor::resolveRainOfArrows(const CBattleInfoCallback & battle, const CStack * attacker, RainOfArrowsAction & action)#1": {
-      "kind": "legacy",
+      "deferral": "Review IR-BETA23-SLICE2-DAMAGE-KIND-20261214: extract Rain of Arrows resolution to a focused owner before any growth.",
+      "kind": "exception",
       "lines": 106,
       "owner": "engine_engineer",
-      "rationale": "Existing function owned for structural review by engine_engineer; unchanged in cf2e62f9f1c56e5ab790dca81a2e745d8e9850bc. Exact no-growth freeze at 106 physical lines. No semantic certification or ceiling exception. Affected-area extraction and a decreasing baseline are required before expansion; urgent correctness work requires a separate bounded reviewed deferral.",
-      "review": "source-size-legacy-freeze-cf2e62f9-v1",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "sha256": "c1cb3846883681a76be90c0d6f0925f6ad98dcbea87dc78d5b2d7eeaccb20eb5"
+      "previous_review": "source-size-legacy-freeze-cf2e62f9-v1",
+      "rationale": "106 to 106 physical lines. Same size: the second-target producer names RANGED. The legacy freeze becomes a reviewed exception with a deferral.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "626dc7ab13258047158ce190b666ae898f26daa8555715488112739ecc8a88c3"
     },
     "server/battles/BattleActionProcessor.cpp::void BattleActionProcessor::rollAttackFlags(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, BattleAttack & bat, bool perfectMoment) const#1": {
       "deferral": "The owning engine or gameplay specialist must extract the next coherent changed responsibility before further substantive growth, preserving captured rules, command validation, mutation order and historical defaults.",
@@ -31395,13 +31399,13 @@
         "sha256": "a2ae8a2be93aaa5a0b444bb32877108dd95f456cbeb2d1c37ecdcb22f216165b"
       },
       "lines": 2314,
-      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
-      "rationale": "2310 to 2314 physical lines. One include and three lines of call-site glue for the stun forfeiture log; the message builder lives in BattleStunActivation.cpp. Bounded exception.",
+      "previous_review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
+      "rationale": "2314 to 2314 physical lines. Same size: one argument naming the damage kind of the Divine Retribution payout; the file-level hold (must shrink before any further addition) is respected.",
       "reason": "Delegated slice C2 multi-target tent logic into dedicated units, shrinking the hotspot",
-      "review": "IR-SYLVAN-MACHINES-AI-DEFAULTS-20261213",
-      "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "daeb3bd66160174f95db1b2cd2dde5e4bcc00ffabfa7bec9de4ad9c61dfbcd0c",
+      "sha256": "49f058704bca5d43837088cf05ab5fc208cbd7a24f69ef6c7778a01555a2b093",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "server/battles/BattleFlowProcessor.cpp::bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & battle, const CStack * next)#1": {
@@ -31526,7 +31530,7 @@
     },
     "server/battles/BattleFlowProcessor.cpp::void BattleFlowProcessor::resolveDivineRetribution(const CBattleInfoCallback & battle)#1": {
       "deferral": "Owner engine_engineer with gameplay_engineer: before any further non-identity change or growth, extract this round-end judgment resolver into a focused authoritative server/battles Divine Retribution lifecycle owner with explicit existing battle callback and handler; outputs remain the existing StacksInjured damage, BattleLogMessage and SetStackEffect cleanup publications through the handler; retain identity and scalar formulas in the existing lib/spells Divine owner. Preserve exact round admission, malformed-marker expiry, payout/defense arithmetic, damage-before-log/cleanup ordering and state reacquisition; do not introduce a broad context object. Acceptance: characterize actual melee-to-round transitions, captured judgments including malformed/dead-recipient cases, live/RNG isolation where applicable, historical/save semantics, all existing Divine numeric/lifecycle regressions and core-only ordinary melee/round regression. No baseline or function-limit increase is authorized. Owning gameplay/engine specialist: before further substantive expansion of this touched rule/transition, extract the next coherent affected policy or ordered stage into a focused owner. Preserve callback visibility, original recipient/caster identity, rejection atomicity and packet/RNG order; characterization must compare exact state and emitted packets. This is no future growth credit.\n\nEngine with Gameplay: move this complete bounded resolver into the paired authoritative Divine Retribution lifecycle owner with the recorder, explicit battle/handler input and existing injury/log/cleanup outputs. Keep formulas in lib/spells and preserve admission, order and reacquisition. Require melee-to-round, dead/malformed markers, exact RNG/state/packets, historical captures and core-only round regressions before subsequent non-identity changes. Protected invariants: Runs before BattleNextRound; malformed/old/dead markers expire without damage; Original caster/MDR/payout identity and wide arithmetic; actual damage uses existing prepareAttacked/RNG path; Damage before log before batch cleanup, no recursive attack events; preserve copied iteration and source lifetime.",
-      "kind": "legacy",
+      "kind": "exception",
       "legacy_freeze_predecessor_kind": "exception",
       "legacy_freeze_predecessor_lines": 101,
       "legacy_freeze_predecessor_rationale": "Exact 100 to 101 physical lines. Demonic Gate arrival leaves this hub for focused198-line staged arrival owner; startNextRound adds one shared round-effects call and Retribution passes typed payout/provenance arguments. Hub shrinks235 lines.",
@@ -31537,23 +31541,23 @@
       "lines": 102,
       "next_bounded_extraction": "Engine with Gameplay: move this complete bounded resolver into the paired authoritative Divine Retribution lifecycle owner with the recorder, explicit battle/handler input and existing injury/log/cleanup outputs. Keep formulas in lib/spells and preserve admission, order and reacquisition. Require melee-to-round, dead/malformed markers, exact RNG/state/packets, historical captures and core-only round regressions before subsequent non-identity changes.",
       "owner": "gameplay_engineer",
-      "previous_review": "ACTUAL-NHOFF-DIVINE-IDENTITY-PRIVATE-20261031",
+      "previous_review": "IR-F86-ENGINE-COMPLETE-LEGACY-FREEZE-20261110",
       "protected_invariants": [
         "Runs before BattleNextRound; malformed/old/dead markers expire without damage",
         "Original caster/MDR/payout identity and wide arithmetic; actual damage uses existing prepareAttacked/RNG path",
         "Damage before log before batch cleanup, no recursive attack events; preserve copied iteration and source lifetime"
       ],
-      "rationale": "Complete102-line round resolver read. Iterates a stable copied stack list and source-bound judgment bonuses; schedules all for cleanup, admits only current-round valid damage/cap/protected IDs on living recipients, applies shared payout and captured MDR/caster facts, publishes spell injury and feedback, then cleanup. Pairing with the attack recorder is the correct responsibility boundary; exact unchanged freeze retains the existing explicit extraction hold.",
+      "rationale": "102 to 102 physical lines. Same size: one argument naming the damage kind of the Divine Retribution payout. Recorded exception against the letter of the inherited hold: the edit is forced by the signature change, changes no line count or logic, and nothing short of the extraction avoids it. The hold is renewed verbatim.",
       "responsibility_spans": [
         "712-721 source/concrete battle and cleanup setup",
         "723-769 judgment decode, expiry and eligibility",
         "770-802 shared payout, injury and log",
         "805-810 accumulated cleanup"
       ],
-      "review": "IR-F86-ENGINE-COMPLETE-LEGACY-FREEZE-20261110",
-      "review_scope": "Complete independent responsibility review of exact unchanged comparison-source files/bodies; numeric legacy-debt freeze only.",
-      "review_status": "INDEPENDENT_COMPLETE_EXACT_SOURCE_ORGANIZATION_REVIEWED_RUNTIME_UNRUN",
-      "sha256": "1f3c90cf93c79c8c3337fde264384e51fa0a29359e376272c0e0f80cf983524e"
+      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
+      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
+      "sha256": "6b234ddacfa675af7af1a6499e84099e5208828d27d7ce2e709c61ce6727362a"
     },
     "server/battles/BattleFlowProcessor.cpp::void BattleFlowProcessor::stackTurnTrigger(const CBattleInfoCallback & battle, const CStack *st)#1": {
       "deferral": "Gameplay engineer owns extraction of the next coherent touched Conflux specialty consumer before further substantive growth; preserve current versus historical captures, capped growth, ordinary protections and saved-state and native forecast consistency. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",

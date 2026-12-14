@@ -615,7 +615,7 @@ static void applyShadowGiftSacrifice(CGameHandler & handler, const CBattleInfoCa
 	hit.damageAmount = currentCost;
 	hit.flags |= BattleStackAttacked::SPELL_EFFECT;
 	hit.spellID = action.spell;
-	CStack::prepareAttacked(hit, handler.getRandomGenerator(), state, false, true);
+	CStack::prepareAttacked(hit, handler.getRandomGenerator(), state, battle::DamageKind::UNCLASSIFIED, false, true); // a health cost
 
 	StacksInjured injury;
 	injury.battleID = battle.getBattle()->getBattleID();
@@ -1579,7 +1579,7 @@ void BattleActionProcessor::resolveRainOfArrows(const CBattleInfoCallback & batt
 			auto secondaryState = secondary->acquireState();
 			const int64_t guardianSpiritBefore = secondaryState->guardianSpiritHitPoints;
 			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), secondaryState,
-				false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
+				battle::DamageKind::RANGED, false, false, battle::DamageProvenance::PHYSICAL_CREATURE); // a shooter's ability beside its target
 			const int64_t guardianSpiritAbsorbed = std::max<int64_t>(
 				0, guardianSpiritBefore - secondaryState->guardianSpiritHitPoints);
 			const int64_t guardianSpiritOverflow = guardianSpiritAbsorbed > 0
@@ -4084,7 +4084,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 					&& reflectedDefenderState->bulwarkToxicSpinesRound != currentRound;
 				const int64_t guardianSpiritBefore = reflectedAttackerState->guardianSpiritHitPoints;
 				CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), reflectedAttackerState,
-					false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
+					battle::DamageKind::UNCLASSIFIED, false, false, battle::DamageProvenance::PHYSICAL_CREATURE); // a share of damage already received
 				const auto guardianSpiritAbsorbed = std::max<int64_t>(
 					0, guardianSpiritBefore - reflectedAttackerState->guardianSpiritHitPoints);
 				DamageEstimation reflectionFeedback;
@@ -4401,7 +4401,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		const auto standSide = battle.playerToSide(battle.battleGetOwner(def));
 		const bool validStandSide = standSide == BattleSide::ATTACKER || standSide == BattleSide::DEFENDER;
 		const auto * targetHero = validStandSide ? battle.battleGetFightingHero(standSide) : nullptr;
-		auto damageContext = battleConsecratedArms::damageContext(consecrated, *def, bai.physicalDamage);
+		auto damageContext = battleConsecratedArms::damageContext(consecrated, *def, battle::strikeDamageClass(bai));
 		damageContext.machineMarkers = static_cast<int8_t>(std::max(1, supportMachineMarkers::attackMarkers(battle, bai.attacker, *def, bai.shooting)));
 		defenderStateChanged = battleLastStandDamage::prepare(battle, bai, bat, bsa,
 			*defenderState, lastStandUsedThisAttack, retaliation, damageContext);
@@ -4409,7 +4409,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 			attackerState.get(), bai.physicalDamage) && battle.battleHasBastionProtection(def);
 		int64_t postShieldBeforeCasualties = 0;
 		CStack::prepareAttacked(bsa, gameHandler->getRandomGenerator(), defenderState,
-			false, false, damageProvenance, &postShieldBeforeCasualties, &damageContext); //calculate casualties
+			battle::damageKind(damageContext), false, false, damageProvenance, &postShieldBeforeCasualties, &damageContext); //calculate casualties
 		// The live target still has its pre-packet identity/effects here, even if its prepared body died.
 		if(const auto reprisal = arcaneInspiration::captureReprisal(battle, bai, postShieldBeforeCasualties))
 			payload.arcaneReprisals.push_back(*reprisal);

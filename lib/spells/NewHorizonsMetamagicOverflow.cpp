@@ -28,6 +28,7 @@
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 #include "../bonuses/Propagators.h"
+#include "../battle/resistance/DamageClassification.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -363,7 +364,7 @@ std::optional<OverflowPreview> completeOverflow(ServerCallback & server, const C
 		hit.damageAmount = share->defendedSecondaryDamage;
 		auto copy = target->acquireState();
 		const auto damageContext = mechanics.spellDamageContext(*target);
-		CStack::prepareAttacked(hit, *server.getRNG(), copy, false, false, battle::DamageProvenance::SPELL, nullptr, &damageContext);
+		CStack::prepareAttacked(hit, *server.getRNG(), copy, battle::damageKind(damageContext), false, false, battle::DamageProvenance::SPELL, nullptr, &damageContext);
 		// Existing injury presentation replays this spell's impact, including
 		// custom Force Lance visuals, without publishing another spell cast.
 		hit.flags |= BattleStackAttacked::SECONDARY | BattleStackAttacked::SPELL_HIT_EFFECT;

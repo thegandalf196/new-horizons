@@ -87,7 +87,7 @@ protected:
 		hit.attackerID = source->unitId();
 		hit.stackAttacked = recipient->unitId();
 		hit.damageAmount = amount;
-		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), recipient->acquireState(),
+		CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), recipient->acquireState(), battle::DamageKind::UNCLASSIFIED,
 			false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 		StacksInjured injury;
 		injury.battleID = battle()->getBattleID();

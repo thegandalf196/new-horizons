@@ -80,7 +80,7 @@ protected:
 		auto target = model->getForUpdate(id);
 		BattleStackAttacked result; result.stackAttacked = id; result.attackerID = enemy->unitId();
 		result.damageAmount = damage;
-		CStack::prepareAttacked(result, *model->getServerCallback()->getRNG(), target->acquireState());
+		CStack::prepareAttacked(result, *model->getServerCallback()->getRNG(), target->acquireState(), battle::DamageKind::UNCLASSIFIED);
 		return result;
 	}
 	void injuryPacket(int captureMode)

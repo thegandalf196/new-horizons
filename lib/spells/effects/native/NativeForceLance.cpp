@@ -11,6 +11,7 @@
 #include "../../../networkPacks/PacksForClientBattle.h"
 #include "../../../networkPacks/SetStackEffect.h"
 #include "../../NewHorizonsMetamagicOverflow.h"
+#include "../../../battle/resistance/DamageClassification.h"
 #include <typeinfo>
 
 namespace spells::effects::native
@@ -71,7 +72,7 @@ public:
 		// typed shared shield stage owns any explicit current defensive eligibility.
 		auto damageContext = mechanics->spellDamageContext(unit);
 		damageContext.bypassMagicalAbsorption = true;
-		CStack::prepareAttacked(hit, *server->getRNG(), state, false, true, battle::DamageProvenance::SPELL, &postShield, &damageContext);
+		CStack::prepareAttacked(hit, *server->getRNG(), state, battle::damageKind(damageContext), false, true, battle::DamageProvenance::SPELL, &postShield, &damageContext);
 		StacksInjured injury;
 		injury.battleID = mechanics->getBattleID();
 		injury.stacks.push_back(hit);

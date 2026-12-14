@@ -132,7 +132,7 @@ void applyHellfire(CGameHandler & game, const CBattleInfoCallback & battle, Batt
 		hit.stackAttacked = enemy->unitId();
 		hit.damageAmount = newHorizonsDemonicGating::hellfireDamage(battle, *enemy, each, temporary);
 		hit.flags |= BattleStackAttacked::SPELL_EFFECT;
-		CStack::prepareAttacked(hit, game.getRandomGenerator(), enemy->acquireState(), false, false, battle::DamageProvenance::SPELL);
+		CStack::prepareAttacked(hit, game.getRandomGenerator(), enemy->acquireState(), battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
 		MetaString line = MetaString::createFromRawString("Hellfire from ");
 		line.appendNumber(gated->getCount());
 		line.appendRawString(" ");

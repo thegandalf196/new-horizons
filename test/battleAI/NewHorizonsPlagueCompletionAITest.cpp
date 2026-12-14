@@ -129,7 +129,7 @@ protected:
 		hit.flags = spellEffect ? BattleStackAttacked::SPELL_EFFECT : 0;
 		hit.damageAmount = amount;
 		CStack::prepareAttacked(hit, *model->getServerCallback()->getRNG(),
-			model->battleGetUnitByID(actor->unitId())->acquireState(), false, false, battle::DamageProvenance::SPELL);
+			model->battleGetUnitByID(actor->unitId())->acquireState(), battle::DamageKind::UNCLASSIFIED, false, false, battle::DamageProvenance::SPELL);
 		StacksInjured injury;
 		injury.battleID = BattleID(0);
 		injury.stacks.push_back(hit);
