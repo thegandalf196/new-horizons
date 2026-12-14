@@ -74,6 +74,7 @@
 #include "../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../lib/entities/hero/NewHorizonsLeadership.h"
 #include "CommandArmyAdmission.h"
+#include "ArmySlotPlans.h"
 #include "HardLeadershipGate.h"
 
 #include "../lib/filesystem/Filesystem.h"
@@ -2580,52 +2581,9 @@ bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destA
 
 	BulkRebalanceStacks bulkRS;
 
-	for (const auto & slot : armySrc->Slots())
-	{
-		auto targetSlot = armyDest->getSlotFor(slot.second->getCreature());
+	armySlotPlans::chooseBulkTargets(armySrc, armyDest, freeSlots, allTroopsMoved, bulkRS);
 
-		if (armyDest->slotEmpty(targetSlot))
-		{
-			if (freeSlots.empty())
-			{
-				allTroopsMoved = false;
-				continue; // no more free slots, but we might still have units that are present in both armies
-			}
-
-			targetSlot = freeSlots.front();
-			freeSlots.erase(freeSlots.begin());
-		}
-
-		RebalanceStacks rs;
-		rs.srcArmy = armySrc->id;
-		rs.dstArmy = armyDest->id;
-		rs.srcSlot = slot.first;
-		rs.dstSlot = targetSlot;
-		rs.count = slot.second->getCount();
-		bulkRS.moves.push_back(rs);
-	}
-
-	// all troops were moved, but we can't leave source hero without troops - undo movement of 1 unit from srcSlot
-	if (allTroopsMoved)
-	{
-		if (armySrc->getStack(srcSlot).getCount() == 1)
-		{
-			// slot only had 1 unit - remove this move completely
-			vstd::erase_if(bulkRS.moves, [srcSlot](const RebalanceStacks & move)
-			{
-				return move.srcSlot == srcSlot;
-			});
-		}
-		else
-		{
-			// slot has multiple units - move all but one
-			for (auto & move : bulkRS.moves)
-			{
-				if (move.srcSlot == srcSlot)
-					move.count -= 1;
-			}
-		}
-	}
+	armySlotPlans::retainLastUnit(armySrc, srcSlot, allTroopsMoved, bulkRS);
 	for(const auto & move : bulkRS.moves)
 	{
 		const auto creature = armySrc->getCreature(move.srcSlot)->getId();
@@ -2686,35 +2644,7 @@ bool CGameHandler::bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID s
 
 	BulkRebalanceStacks bulkSRS;
 
-	// 1) merge all but one creatures back into source slot
-	// single creature needs to be kept, to avoid stack artifact dropping to hero backpack
-	for(auto slot : creatureSlots)
-	{
-		RebalanceStacks rs;
-		rs.srcArmy = army->id;
-		rs.dstArmy = army->id;
-		rs.srcSlot = slot;
-		rs.dstSlot = slotSrc;
-		rs.count = creatureSet.getStackCount(slot) - 1;
-
-		if (rs.count > 0)
-			bulkSRS.moves.push_back(rs);
-	}
-
-	// 2) split off single creature into new slot, if any
-	// strictly speaking, not needed, but more convenient
-	if(freeSlot != SlotID())
-	{
-		RebalanceStacks rs;
-		rs.srcArmy = army->id;
-		rs.dstArmy = army->id;
-		rs.srcSlot = slotSrc;
-		rs.dstSlot = freeSlot;
-		rs.count = 1;
-		bulkSRS.moves.push_back(rs);
-
-		creatureSlots.push_back(freeSlot);
-	}
+	armySlotPlans::gatherForSplit(army, creatureSet, slotSrc, freeSlot, creatureSlots, bulkSRS);
 
 	if(creatureSlots.empty() && complain("No available slots for smart rebalancing"))
 		return false;
@@ -2725,21 +2655,7 @@ bool CGameHandler::bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID s
 	if(!commandArmyAdmission::validateSlot(*this, army, slotSrc, currentCreature->getId(), largestFinalStack, "split"))
 		return false;
 
-	// 3) re-split creatures in a balanced way
-	for(auto slot : creatureSlots)
-	{
-		RebalanceStacks rs;
-
-		rs.srcArmy = army->id;
-		rs.dstArmy = army->id;
-		rs.srcSlot = slotSrc;
-		rs.dstSlot = slot;
-		rs.count = vstd::divideAndCeil(unitsToMove, slotsLeft);
-		bulkSRS.moves.push_back(rs);
-
-		unitsToMove -= rs.count;
-		slotsLeft -= 1;
-	}
+	armySlotPlans::distributeBalance(army, slotSrc, creatureSlots, slotsLeft, unitsToMove, bulkSRS);
 	if(!hardLeadershipGate::admit(*this, bulkSRS))
 		return false;
 
@@ -3382,12 +3298,7 @@ bool CGameHandler::moveArmy(const CArmedInstance *src, const CArmedInstance *dst
 		hero && newHorizonsHeroes::hardLeadership::active(*hero))
 		return hardLeadershipGate::transferAll(*this, *src, *hero);
 	assert(src->canBeMergedWith(*dst, allowMerging));
-	struct ProjectedSlot
-	{
-		CreatureID creature;
-		TQuantity count = 0;
-		bool occupied = false;
-	};
+	using armySlotPlans::ProjectedSlot;
 	std::array<ProjectedSlot, GameConstants::ARMY_SIZE> projected;
 	struct PlannedMove
 	{
@@ -3401,42 +3312,12 @@ bool CGameHandler::moveArmy(const CArmedInstance *src, const CArmedInstance *dst
 	for(const auto & [sourceSlot, sourceStack] : src->Slots())
 	{
 		int target = -1;
-		for(int i = 0; i < GameConstants::ARMY_SIZE; ++i)
-			if(projected[i].occupied && projected[i].creature == sourceStack->getCreatureID())
-			{
-				target = i;
-				break;
-			}
-		if(target < 0)
-			for(int i = 0; i < GameConstants::ARMY_SIZE; ++i)
-				if(!projected[i].occupied)
-				{
-					target = i;
-					break;
-				}
+		armySlotPlans::chooseTransferTarget(projected, sourceStack.get(), target);
 		if(target < 0 && allowMerging)
 		{
 			int mergeSource = -1;
 			int mergeDestination = -1;
-			const int preferred = sourceSlot.getNum();
-			if(sourceSlot.validSlot() && projected[preferred].occupied)
-				for(int j = 0; j < GameConstants::ARMY_SIZE; ++j)
-					if(j != preferred && projected[j].occupied
-						&& projected[j].creature == projected[preferred].creature)
-					{
-						mergeSource = preferred;
-						mergeDestination = j;
-						break;
-					}
-			for(int i = 0; i < GameConstants::ARMY_SIZE && mergeSource < 0; ++i)
-				for(int j = 0; j < GameConstants::ARMY_SIZE; ++j)
-					if(i != j && projected[i].occupied && projected[j].occupied
-						&& projected[i].creature == projected[j].creature)
-					{
-						mergeSource = i;
-						mergeDestination = j;
-						break;
-					}
+			armySlotPlans::chooseMerge(projected, sourceSlot, mergeSource, mergeDestination);
 			if(mergeSource >= 0)
 			{
 				projected[mergeDestination].count += projected[mergeSource].count;

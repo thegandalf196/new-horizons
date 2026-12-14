@@ -30688,7 +30688,7 @@
         "review": "IR-GOVERNOR-NINE-PROJECTS-20261207",
         "sha256": "641866ed426cdd32f16f76dfe636dc7b0adda236496ec93b0bb1d459798fd324"
       },
-      "lines": 5411,
+      "lines": 5292,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 5494,
@@ -30696,7 +30696,7 @@
         "sha256": "3a9c85d873fdfa1c420ef5d730fe50f6cd5117d011ee95c345b4f00ca8c4b08c"
       },
       "owner": "Gameplay engineer",
-      "previous_review": "IR-BETA21-HORIZONS-AUDIT-INTEGRATION-20261212",
+      "previous_review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
       "prior_review": "CLAUDE-RAMPART-0932",
       "publication_predecessor": {
         "kind": "exception",
@@ -30704,11 +30704,11 @@
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "8ad9948a7d3b8bec6ed00d48d9def2454ac48570f37b98fd2bd1b9f4924c5be2"
       },
-      "rationale": "5411 to 5411 physical lines. Same size: one argument naming the damage kind of the Soul Chain echo.",
-      "review": "IR-BETA23-SLICE2-DAMAGE-KIND-20261214",
-      "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
-      "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "6169e49edf4bde3d78c990e8f214aee17080fc1c769cc22082d6737f1f95f846"
+      "rationale": "5411 to 5292 physical lines. Moved the bulk transfer, last-unit, split and merge slot projections to server/ArmySlotPlans.h as contiguous unchanged blocks.",
+      "review": "IR-OFFLOAD2-20261214",
+      "review_scope": "Exact source organization hash/count/span only; no future-growth approval.",
+      "review_status": "INDEPENDENT_EXACT_SOURCE_ORGANIZATION_REVIEWED",
+      "sha256": "e071afe7667053b1493d832bee548eadc583da56db61e8c5c57748768d89de23"
     },
     "server/CGameHandler.cpp::bool CGameHandler::buildStructure(ObjectInstanceID tid, BuildingID requestedID, bool force)#1": {
       "deferral": "Gameplay engineer: the provisional Governor project expansion lives in lib/mapObjects/GovernorProjectExpansion, GovernorEconomicProjects, GovernorWoodlandFishery and GovernorServiceProjects, lib/mapping/GovernorExpansionState, server/GovernorExpansionService, client/windows/GovernorExpansionEffects and OssuaryRitesPreview, and AI/Nullkiller2/GovernorExpansionAI.h; edits here are registrations or single dispatch lines. Before further substantive growth, extract the next coherent touched responsibility into its focused owner. This exact successor grants no further growth allowance.",
@@ -30728,18 +30728,6 @@
       "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
       "sha256": "d76e8b3fcba5e9690de7afffbf0093dc09c121c3305abb315fc55437e9a7267c"
     },
-    "server/CGameHandler.cpp::bool CGameHandler::bulkMoveArmy(ObjectInstanceID srcArmy, ObjectInstanceID destArmy, SlotID srcSlot)#1": {
-      "deferral": "Before further substantive expansion, extract the next touched coherent responsibility into a focused owner while preserving authority, packet/RNG order, lifetime and historical wire behavior. This exact mechanical or bounded routing proposal grants no future growth allowance.",
-      "kind": "exception",
-      "lines": 109,
-      "owner": "gameplay_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "Hard destinations delegate to hardLeadershipGate::bulkMoveArmy; ordinary armies keep the existing path plus one pack admission call.",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "18ec8591c046d72dac367e356131338c9541afc24de780192f8d9ae2be5a6dfa"
-    },
     "server/CGameHandler.cpp::bool CGameHandler::bulkMoveArtifacts(const PlayerColor & player, ObjectInstanceID srcId, ObjectInstanceID dstId, bool swap, bool equipped, bool backpack)#1": {
       "kind": "legacy",
       "lines": 100,
@@ -30749,25 +30737,6 @@
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "2d9f95fa6ad8a0d38f10553549b07de598efa86354d6ea5d92c118b795bd90ae"
     },
-    "server/CGameHandler.cpp::bool CGameHandler::bulkSplitAndRebalanceStack(SlotID slotSrc, ObjectInstanceID srcOwner)#1": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 91,
-        "review": "source-size-legacy-freeze-cf2e62f9-v1",
-        "sha256": "e51050dcfe3e38c34ba9d2e2ddb0b6c2be533d69c6e2c61d75cf1a0a14ef272e"
-      },
-      "deferral": "Engine engineer: a future additional rebalance mode should use a pure typed rebalance plan over a slot snapshot, leaving one validated sendAndApply boundary. Preserve total counts, slot eligibility, artifact count-one intermediate state and overflow refusal. Current99-line transaction is cohesive.",
-      "kind": "exception",
-      "lines": 106,
-      "owner": "engine_engineer",
-      "previous_review": "PROPOSED-0920-EXACT-SOURCE-ORGANIZATION",
-      "rationale": "One Hard admission call on the complete BulkRebalanceStacks pack.",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "review_category": "ordinary-function-review",
-      "review_scope": "Proposed source organization and exact bound only; native/rendered/runtime acceptance remains separate.",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "fe5361dec969de70117ddb34198c8deb2bf044ce4ab03c7fee18d2a028d46f50"
-    },
     "server/CGameHandler.cpp::bool CGameHandler::manageBackpackArtifacts(const PlayerColor & player, const ObjectInstanceID & heroID, const ManageBackpackArtifacts::ManageCmd & sortType)#1": {
       "kind": "legacy",
       "lines": 125,
@@ -30776,25 +30745,6 @@
       "review": "source-size-legacy-freeze-cf2e62f9-v1",
       "review_scope": "numeric-legacy-debt-freeze-only",
       "sha256": "caf324d77307512a8d0597a99c9ccaa181da02a175d5d674ba2e4ed8625b2dc5"
-    },
-    "server/CGameHandler.cpp::bool CGameHandler::moveArmy(const CArmedInstance *src, const CArmedInstance *dst, bool allowMerging)#1": {
-      "completed_p_predecessor": {
-        "kind": "legacy",
-        "lines": 86,
-        "review": "source-size-legacy-freeze-cf2e62f9-v1",
-        "sha256": "f7b8a3631825f14139c6c6eb30c367971fd6f67ca17a94822cf349645b64075a"
-      },
-      "deferral": "Engine engineer: further legacy transfer changes should extract the historical immutable PlannedMove preparation stage while keeping authoritative packet execution ordered. Preserve last-stack rules, complete admission and source/destination slot semantics; no immediate extraction for this two-line router.",
-      "kind": "exception",
-      "lines": 91,
-      "owner": "engine_engineer",
-      "previous_review": "IR-COMMAND-AUTHORITY-EXPANDED-BOUNDARY-20261109",
-      "rationale": "Hard heroes delegate the whole-army transfer to hardLeadershipGate::transferAll (one atomic bulk pack).",
-      "review": "IR-LEADERSHIP-HARD-ADMISSION-20261206",
-      "review_category": "ordinary-function-review",
-      "review_scope": "numeric-legacy-debt-freeze-only",
-      "review_status": "AUTHOR_GENERATED_PENDING_INDEPENDENT_REVIEW",
-      "sha256": "3cf4e56bf81f70699e74c9f77bf6062df99fe1314ced02b575eadc6c847944e1"
     },
     "server/CGameHandler.cpp::bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode movementMode, bool transit, PlayerColor asker, const EPathfindingLayer & layer)#1": {
       "deferral": "Retain every inherited extraction deferral of this unit. Before further substantive growth, move the next coherent touched responsibility into its focused owner; this exact routing gives no future growth allowance.",
