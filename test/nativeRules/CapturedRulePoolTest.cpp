@@ -149,8 +149,9 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1207);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1208);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING), 1207);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RESISTANCE), 1206);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES), 1205);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS), 1204);

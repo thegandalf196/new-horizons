@@ -363,6 +363,8 @@ public:
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_REBIRTH_OUTPUT_ORIGINAL_HP)
 			&& rebirthOriginalAggregateHP != 0)
 			throw std::runtime_error("Cannot discard Rebirth output original HP in an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_CLEAVE_STATE) && cleaveUsedThisActivation)
+			throw std::runtime_error("Cannot discard Cleave use in an older stack descriptor");
 	}
 
 	template <typename Handler> void serialize(Handler & h)
@@ -522,6 +524,8 @@ public:
 		else if(!h.saving) tentRiders.clear();
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ON_HIT_CART_EFFECTS)) h & cartIgnition;
 		else if(!h.saving) cartIgnition.clear();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CLEAVE_STATE)) h & cleaveUsedThisActivation;
+		else if(!h.saving) cleaveUsedThisActivation = false;
 		if(!h.saving) battle::validatePhysicalPoisonSerialization(*this, true);
 		if(!h.saving) normalizeLegacyMachineHealth(h.hasFeature(Handler::Version::NEW_HORIZONS_SUPPORT_MACHINE_MARKERS), h.hasFeature(Handler::Version::NEW_HORIZONS_REINFORCED_MACHINES));
 	}

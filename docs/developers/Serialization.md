@@ -2,8 +2,11 @@
 
 ## Current save boundary
 
-The current writer uses format **1207**, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`.
-It admits the `MAGIC_SHOT` and `SPELL_GROUNDING` bonus types, as format 1206,
+The current writer uses format **1208**, `NEW_HORIZONS_CLEAVE_STATE`. A binary
+stack descriptor carries the unit's Cleave use of its current activation; read
+from an older format it is unused, and an older writer refuses a unit that has
+used Cleave. Format 1207, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`, admitted the
+`MAGIC_SHOT` and `SPELL_GROUNDING` bonus types, as format 1206,
 `NEW_HORIZONS_RESISTANCE`, admitted `RESISTANCE` and `RESISTANCE_PENETRATION`:
 a writer of an older format refuses a bonus of a type its format does not know,
 and in-process owned copies use the matching `magicShotAndGrounding` or

@@ -105,6 +105,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_RESISTANCE: // The two Resistance bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_RESISTANCE;
 		break;
+	case Version::NEW_HORIZONS_CLEAVE_STATE: // Unit Cleave use only; the Magic Shot and Grounding bonus profile.
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;

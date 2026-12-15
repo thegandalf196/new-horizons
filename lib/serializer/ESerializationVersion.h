@@ -377,7 +377,8 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_REINFORCED_MACHINES = 1205, // support-machine policy 2 and Sylvan Tactics policy 6 captures, Fleetfoot wait activation
 	NEW_HORIZONS_RESISTANCE = 1206, // RESISTANCE and RESISTANCE_PENETRATION bonus types, damage kind on BattleStackAttacked
 	NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING = 1207, // MAGIC_SHOT and SPELL_GROUNDING bonus types
-	CURRENT = NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING,
+	NEW_HORIZONS_CLEAVE_STATE = 1208, // per-unit Cleave use of the current activation in binary stack descriptors
+	CURRENT = NEW_HORIZONS_CLEAVE_STATE,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,
@@ -418,6 +419,8 @@ static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS > ES
 	"Town-name specializations must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING > ESerializationVersion::NEW_HORIZONS_RESISTANCE,
 	"Magic Shot and Spell Grounding bonus types must remain append-only");
+static_assert(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE > ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING,
+	"Binary Cleave use must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_RESISTANCE > ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES,
 	"Resistance bonus types must remain append-only");
 static_assert(ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES > ESerializationVersion::NEW_HORIZONS_TOWN_NAME_SPECIALIZATIONS,
