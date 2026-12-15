@@ -32,6 +32,23 @@ bool heroCommands::sameIssuance(const HeroOrderState & previous, const HeroOrder
 		&& previous.warcast == next.warcast;
 }
 
+void HeroOrderState::validateHeroLuckReceipts() const
+{
+	if(heroLuck)
+	{
+		heroLuck->validate();
+		if((heroLuck->procFlags & ~static_cast<uint8_t>(newHorizonsHeroLuck::Proc::LuckyDay)) != 0)
+			throw std::runtime_error("Invalid Order Luck proc flags");
+	}
+	if(heroMorale)
+	{
+		heroMorale->validate();
+		if(heroMoraleActionGrantId == 0
+			|| (heroMorale->procFlags & ~static_cast<uint8_t>(newHorizonsHeroLuck::Proc::HeroicSpirit)) != 0)
+			throw std::runtime_error("Invalid Order Morale proc flags");
+	}
+}
+
 void HeroOrderState::validateShape() const
 {
 	if(battlePlanEfficiencyBonusPercent < 0 || battlePlanEfficiencyBonusPercent > 1000)

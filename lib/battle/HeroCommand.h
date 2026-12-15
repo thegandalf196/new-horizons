@@ -156,19 +156,7 @@ struct DLL_LINKAGE HeroOrderState
 		if(h.saving && (heroLuck || heroMorale || heroMoraleActionGrantId != 0)
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LUCK))
 			throw std::runtime_error("Cannot discard Hero Luck or Morale Order receipt");
-		if(heroLuck)
-		{
-			heroLuck->validate();
-			if((heroLuck->procFlags & ~static_cast<uint8_t>(newHorizonsHeroLuck::Proc::LuckyDay)) != 0)
-				throw std::runtime_error("Invalid Order Luck proc flags");
-		}
-		if(heroMorale)
-		{
-			heroMorale->validate();
-			if(heroMoraleActionGrantId == 0
-				|| (heroMorale->procFlags & ~static_cast<uint8_t>(newHorizonsHeroLuck::Proc::HeroicSpirit)) != 0)
-				throw std::runtime_error("Invalid Order Morale proc flags");
-		}
+		validateHeroLuckReceipts();
 	}
 
 	bool crownAndAltarAppliesTo(uint32_t unitId) const
@@ -277,7 +265,10 @@ struct DLL_LINKAGE HeroOrderState
 
 	void validateShape() const;
 
-	template <typename Handler> void serialize(Handler & h)
+private:
+	void validateHeroLuckReceipts() const;
+
+	template <typename Handler> void validateSerializationPreflight(Handler & h) const
 	{
 		validateHeroLuckSerialization(h);
 		validateRoyalStandardSerialization(h);
@@ -303,11 +294,17 @@ struct DLL_LINKAGE HeroOrderState
 		if(h.saving && heroicSpiritEfficiencyBonusPercent != 0
 			&& !h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
 			throw std::runtime_error("Cannot discard Heroic Spirit issuance efficiency");
+		if(h.saving)
+			validateShape();
+	}
+
+public:
+	template <typename Handler> void serialize(Handler & h)
+	{
+		validateSerializationPreflight(h);
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN))
 			h & heroicSpiritEfficiencyBonusPercent;
 		else if(!h.saving) heroicSpiritEfficiencyBonusPercent = 0;
-		if(h.saving)
-			validateShape();
 		h & command;
 		h & issuedRound;
 		h & primaryTargetUnitId;

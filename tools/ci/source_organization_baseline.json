@@ -25715,14 +25715,14 @@
       "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Engine: extract the issuance-efficiency save-profile preflight/append stage with an explicit feature flag; verify Order byte sequence, nested side rejection-before-prefix and historical zeros.",
       "kind": "exception",
-      "lines": 521,
+      "lines": 518,
       "owner": "Engine engineer",
-      "previous_review": "CLAUDE-WARCAST-20261124",
-      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
-      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Check the entire captured order shape before the first output field. Move the existing Luck and Morale validation out of the serializer, keeping all version gates, read checks and wire fields in their original order. The header and the serializer both shrink. No further size allowance.",
+      "review": "IR-OFFLOAD34-RULES-20261215",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "920d19052c8372d4e586d10eb491f8dd705da10bb730a5ce6a8ba947286e1d6e"
+      "sha256": "e6e62f1e2f3bc1242c83bbd671c1b86642b786b3431ad4e4ee98779e4818e7cf"
     },
     "lib/battle/HeroCommand.h::HeroOrderState::void serialize(Handler & h)#1": {
       "completed_p_predecessor": {
@@ -25735,14 +25735,14 @@
       "deferral": "Engine engineer owns extraction of accepted Order and battle-side specialty state serialization before further substantive growth; preserve validated action/receipt order, old-format refusal, per-combat reset, save/load and no double consumption. Existing narrower obligations remain inherited. This exact successor grants no further growth allowance.",
       "inherited_deferral": "Engine engineer: before another capability family expands this codec, extract non-writing capability admission into the HeroOrder state owner with explicit supported-feature booleans. Preserve the same Handler field sequence, presence bit, reused-object defaults and final validation. Minimum checks: current1156 complete roundtrip, absent optional reset, invalid passive/mixed snapshot rejection before writer prefix, and identical serialized bytes for unchanged states. Current exact Command/Authority scope: Engine: extract the issuance-efficiency save-profile preflight/append stage with an explicit feature flag; verify Order byte sequence, nested side rejection-before-prefix and historical zeros.",
       "kind": "exception",
-      "lines": 146,
+      "lines": 121,
       "owner": "Engine engineer",
-      "previous_review": "CLAUDE-WARCAST-20261124",
-      "rationale": "Staffbreaker uses a captured accepted-Order efficiency term and side-owned stacks. Spoils of Rage keeps a distinct eligible destroyed-unit set. Old writers reject these states, and legacy captures retain inert defaults.",
-      "review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "previous_review": "IR-STRONGHOLD-BETA9-SCOPED-20261127",
+      "rationale": "Check the entire captured order shape before the first output field. Move the existing Luck and Morale validation out of the serializer, keeping all version gates, read checks and wire fields in their original order. The header and the serializer both shrink. No further size allowance.",
+      "review": "IR-OFFLOAD34-RULES-20261215",
       "review_scope": "Exact changed source and responsibility boundaries only. Execution, rendering and publication acceptance are separate.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "da7c631e8b85041f0628b41e22d4a882d51e8a433795b4afc41d354ffe08ffcd"
+      "sha256": "b23e8c1251b512e563519d6635cebf88f587b981e044d4dc6a9ccbf5314854b0"
     },
     "lib/battle/HeroCommandBattleValidation.cpp::void BattleInfo::validateFocusFireStates() const#1": {
       "kind": "review",
