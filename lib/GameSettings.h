@@ -427,6 +427,11 @@ public:
 		if (h.saving)
 		{
 			JsonNode overrides = getAllOverrides();
+			// Loading gives an uncaptured town specialization setting its empty entry
+			// (loadSavedOverrides); write the same entry, so a reloaded world saves the same bytes.
+			if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS)
+				&& !overrides["towns"].Struct().contains(newHorizonsTowns::SPECIALIZATION_SETTING))
+				overrides["towns"][newHorizonsTowns::SPECIALIZATION_SETTING].Struct();
 			validateGovernorOverrides(overrides, h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS),
 				h.hasFeature(Handler::Version::NEW_HORIZONS_TOWN_SPECIALIZATIONS),

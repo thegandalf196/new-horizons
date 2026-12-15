@@ -314,3 +314,45 @@ TEST(GameSettings, MalformedCalibrationAdmissionAndUnsupportedReadLeaveEffective
 	EXPECT_THROW(old.iser & settings, std::runtime_error);
 	EXPECT_EQ(settings.getValue(calibrationOption), before); EXPECT_EQ(serializedCalibrationOverrides(settings), overridesBefore);
 }
+
+TEST(GameSettings, UncapturedTownSpecializationsSaveTheSameEntryAfterReload)
+{
+	// Loading gives an uncaptured specialization setting its empty entry; the
+	// first save must already write it, so a reloaded world saves the same entry.
+	const auto base = baseSettings();
+	const auto writtenOverrides = [](const std::vector<std::byte> & bytes)
+	{
+		CMemorySerializer wire(bytes);
+		JsonNode overrides;
+		wire.iser & overrides;
+		return overrides;
+	};
+	GameSettings fresh;
+	fresh.loadBase(base);
+	CMemorySerializer first;
+	first.oser & fresh;
+	const auto firstBytes = first.extractBuffer();
+	const auto firstOverrides = writtenOverrides(firstBytes);
+	ASSERT_TRUE(firstOverrides["towns"].Struct().contains(newHorizonsTowns::SPECIALIZATION_SETTING));
+	EXPECT_TRUE(firstOverrides["towns"][newHorizonsTowns::SPECIALIZATION_SETTING].Struct().empty());
+
+	CMemorySerializer load(firstBytes);
+	GameSettings reloaded;
+	reloaded.loadBase(base);
+	load.iser & reloaded;
+	CMemorySerializer second;
+	second.oser & reloaded;
+	// Other absent captures are also normalized here, because this world never
+	// ran world initialization; SaveParityTest compares a real world's bytes.
+	const auto secondOverrides = writtenOverrides(second.extractBuffer());
+	EXPECT_EQ(secondOverrides["towns"][newHorizonsTowns::SPECIALIZATION_SETTING],
+		firstOverrides["towns"][newHorizonsTowns::SPECIALIZATION_SETTING]);
+
+	// A format without town specializations still writes no entry.
+	CMemorySerializer older;
+	older.oser.version = older.iser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
+	older.oser & fresh;
+	JsonNode olderOverrides;
+	older.iser & olderOverrides;
+	EXPECT_FALSE(olderOverrides["towns"].Struct().contains(newHorizonsTowns::SPECIALIZATION_SETTING));
+}
