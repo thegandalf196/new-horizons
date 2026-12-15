@@ -43,7 +43,7 @@ int64_t magicHitRaw(const MagicHit & hit)
 
 bool groundsMagicHit(const MagicHit & hit)
 {
-	if(hit.origin != MagicOrigin::HERO_SPELL || hit.spellLevel <= 0 || !hit.target
+	if(hit.passesGrounding || hit.origin != MagicOrigin::HERO_SPELL || hit.spellLevel <= 0 || !hit.target
 		|| !hit.target->mayHaveBonusType(BonusType::SPELL_GROUNDING))
 		return false;
 	// Several sources do not add up: the highest grounded level applies.

@@ -49,6 +49,8 @@ struct MagicHit
 	int64_t penetrationOfTheHitBasisPoints = 0;
 	/// The hit ignores Magic Resistance altogether, whatever the penetration cap.
 	bool bypassesResistance = false;
+	/// Spell Grounding does not stop the hit either: a named full bypass.
+	bool passesGrounding = false;
 	/// Magic Resistance the battlefield adds for this hit: rows computed from the battle.
 	int64_t situationalBasisPoints = 0;
 };
@@ -67,7 +69,8 @@ struct MagicHitRecord
 /// level is not above the target's SPELL_GROUNDING. Of several sources the
 /// largest applies; they never add up. A mirrored hero spell is still a hero
 /// spell of its level. Grounding does not depend on Resistance: a hit that
-/// bypasses Resistance is still grounded.
+/// bypasses Resistance is still grounded, unless it is named to pass Grounding
+/// as well.
 DLL_LINKAGE bool groundsMagicHit(const MagicHit & hit);
 
 /// The Magic Resistance the hit meets: sum, cap, then penetration clamped to

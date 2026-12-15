@@ -130,6 +130,18 @@ std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battl
 	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
 }
 
+std::optional<MagicHitRecord> magicHitForFullBypass(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target)
+{
+	auto hit = magicHitBasisOf(battle, spell, target);
+	if(!hit)
+		return std::nullopt;
+	hit->origin = MagicOrigin::HERO_SPELL;
+	hit->bypassesResistance = true;
+	hit->passesGrounding = true;
+	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
+}
+
 std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target)
 {
 	const auto * state = battle.getBattle();

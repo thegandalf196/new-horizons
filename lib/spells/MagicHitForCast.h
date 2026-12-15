@@ -58,6 +58,12 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForCastRemainder(const CBattle
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battle, const CSpell & spell,
 	const battle::Unit & target);
 
+/// A spell named as a full bypass: Force Lance. Its record meets no Magic
+/// Resistance whatever the penetration cap, and Spell Grounding does not stop
+/// it. Only a spell whose rule says so may ask for this.
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitForFullBypass(const CBattleInfoCallback & battle, const CSpell & spell,
+	const battle::Unit & target);
+
 /// The Magic Resistance that magical damage without a spell meets: a creature's
 /// ability, a burn, an ignition, the fire of a gate. Nobody cast it, so nothing
 /// grounds it and no cast adds penetration; what is stored on the target and

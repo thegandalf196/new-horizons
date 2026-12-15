@@ -138,6 +138,11 @@ TEST(ResistanceMagicTest, OfSeveralGroundingSourcesTheLargestAppliesNeverTheSum)
 	hit.spellLevel = 2;
 	hit.bypassesResistance = true;
 	EXPECT_TRUE(resistance::groundsMagicHit(hit));
+	// Only a hit named to pass Grounding does, and it says nothing about Resistance.
+	hit.passesGrounding = true;
+	EXPECT_FALSE(resistance::groundsMagicHit(hit));
+	hit.bypassesResistance = false;
+	EXPECT_FALSE(resistance::groundsMagicHit(hit));
 }
 
 TEST(ResistanceMagicTest, TheOlderMagicalProtectionsAreBridgedWhenTheyCoverEverySchool)

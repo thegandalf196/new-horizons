@@ -58,7 +58,7 @@ FOLD_CALLS = ("adjustRawDamage", "applyLegacyMagicalDamageReduction", "newHorizo
               "applyMagicalProtectionShred", "targetMdrPenetrations", "capturedMdrPenetrations", "mitigateIncomingDamage")
 ROLL_NAMES = ("wouldResist", "ResistanceSample", "magicResistance", "battleGetMagicResistance", "normalResistanceBasisPoints",
               "applicationChance", "prepareResistanceRolls")
-RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "magicHitForCastRemainder", "magicHitForShare", "leftByHeroCast",
+RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "magicHitForCastRemainder", "magicHitForShare", "magicHitForFullBypass", "leftByHeroCast",
                   "shownMagicResistance", "magicResistanceForAbility", "magicResistanceForAttack",
                   "resolveMagicHit", "applyMagicHit", "applyResolvedMagicHit",
                   "usedForMagicHit", "forMagicHit", "magicSituationalBasisPoints", "storedPenetrationBasisPoints")
@@ -73,7 +73,7 @@ RECORD = "CI/magic_resistance_sources.json"
 HIT_TYPE = re.compile(r"(?<![A-Za-z0-9_])MagicHit(?![A-Za-z0-9_])")
 HIT_HOLDER = re.compile(r"(?<![A-Za-z0-9_])(?:MagicHitRecord|magicHitFor[A-Za-z0-9_]*|resolveMagicHit)(?![A-Za-z0-9_])")
 HIT_FIELDS = ("hit", "usedBasisPoints", "prevented", "grounded", "target", "dealer", "origin", "spell", "spellLevel",
-              "penetrationOfTheHitBasisPoints", "bypassesResistance", "situationalBasisPoints")
+              "penetrationOfTheHitBasisPoints", "bypassesResistance", "passesGrounding", "situationalBasisPoints")
 ASSIGNS = r"\s*(?:(?:[-+*/%|&^]|<<|>>)?=(?!=)|\+\+|--)"
 HIT_REACH = re.compile(
     # into the hit of a record

@@ -375,14 +375,30 @@ TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeOnAG
 	expectForecastCopyAndCastToAgree(0);
 }
 
-TEST_F(ResistanceProducersTest, ForceLanceMeetsMagicResistanceAndIsGrounded)
+TEST_F(ResistanceProducersTest, ForceLanceIsANamedFullBypassOfMagicResistanceAndGrounding)
 {
 	ASSERT_NO_FATAL_FAILURE(arena());
-	const auto mechanics = heroCast(spell(newHorizonsSorcerySpells::FORCE_LANCE));
-	// Without a target it is the number before the target's Magic Resistance.
-	ASSERT_EQ(newHorizonsSorcerySpells::forceLanceDamage(*mechanics), newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target));
-	expectOneReduction([&] { return newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target); }, true);
-	EXPECT_GT(newHorizonsSorcerySpells::forceLanceDamage(*mechanics), 0);
+	const auto * lance = spell(newHorizonsSorcerySpells::FORCE_LANCE);
+	const auto mechanics = heroCast(lance);
+	const auto open = newHorizonsSorcerySpells::forceLanceDamage(*mechanics);
+	ASSERT_GT(open, 0);
+	EXPECT_EQ(newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target), open);
+	// Magic Resistance at its cap, the rows of the battlefield and a Grounding
+	// above every spell level: the whole lance still lands.
+	ASSERT_NO_FATAL_FAILURE(protect());
+	give(target, BonusType::RESISTANCE, 5000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	ASSERT_EQ(resistance::shownMagicResistance(*battle(), *target), std::optional<int32_t>(5000));
+	EXPECT_EQ(newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target), open);
+	ground();
+	EXPECT_EQ(newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target), open);
+	// Its record says so: nothing used, not grounded, nothing kept out.
+	auto record = resistance::magicHitForFullBypass(*battle(), *lance, *target);
+	ASSERT_TRUE(record.has_value());
+	EXPECT_EQ(resistance::applyResolvedMagicHit(*record, 1000), 1000);
+	// Any other hero spell of the same cast is reduced and then grounded.
+	auto ordinary = resistance::magicHitFor(*battle(), *lance, *mechanics, *target);
+	ASSERT_TRUE(ordinary.has_value());
+	EXPECT_EQ(resistance::applyResolvedMagicHit(*ordinary, 1000), 0);
 }
 
 TEST_F(ResistanceProducersTest, TheReadoutsShowTheMagicResistanceAHitMeets)

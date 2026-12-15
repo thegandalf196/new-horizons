@@ -1007,7 +1007,6 @@
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
-				"lib/spells/NewHorizonsSorcerySpells.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
 		},
@@ -1058,7 +1057,7 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 2,
 				"lib/battle/resistance/ResistanceMagic.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 5
+				"lib/spells/MagicHitForCast.cpp": 6
 			}
 		},
 		"applyMagicHit": {
@@ -1127,6 +1126,14 @@
 				"lib/spells/MagicHitForCast.cpp": 1,
 				"lib/spells/MagicHitForCast.h": 1
 			}
+		},
+		"magicHitForFullBypass": {
+			"status": "migrated",
+			"files": {
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1,
+				"lib/spells/NewHorizonsSorcerySpells.cpp": 1
+			}
 		}
 	},
 	"pending": [
@@ -1164,11 +1171,11 @@
 		},
 		{
 			"name": "resolver.orb",
-			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells, for ability damage and for magical creature attacks. Force Lance's named bypass is not set yet."
+			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells, for ability damage and for magical creature attacks. Force Lance is the one named full bypass (magicHitForFullBypass): no Magic Resistance whatever the cap and no Spell Grounding. Its description text changes with the texts."
 		},
 		{
 			"name": "resolver.callers",
-			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath, Pandemonium and the Metamagic overflow (from the mechanics of the cast, so the overflow carries the points of its cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge, and the Soul Chain share. Force Lance applies its record itself (forceLanceDamage with a target); its description still says that it bypasses resistance and changes with the texts. The AI's completion value calls the server's own discharge function, and the AI's Holy Armor value counts the Magic Resistance the cast adds. Not wired: the ability folds and magical creature attacks. Open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). The overflow has no test of its own: its damage function is private to the overflow pipeline and is reached only through a lethal real cast."
+			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath, Pandemonium and the Metamagic overflow (from the mechanics of the cast, so the overflow carries the points of its cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge, and the Soul Chain share. Force Lance applies the record of a named full bypass itself (forceLanceDamage with a target, magicHitForFullBypass): nothing is used and nothing grounds it, also in the overflow of its cast. The AI's completion value calls the server's own discharge function, and the AI's Holy Armor value counts the Magic Resistance the cast adds. The ability folds and magical creature attacks ask their own helpers (see the folds group). Open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). The overflow has no test of its own: its damage function is private to the overflow pipeline and is reached only through a lethal real cast."
 		},
 		{
 			"name": "effects.capture",
