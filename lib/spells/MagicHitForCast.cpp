@@ -144,6 +144,22 @@ std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & bat
 	return usedForMagicHit(state->getMagicRules(), hit);
 }
 
+std::optional<int32_t> magicResistanceForAttack(const CBattleInfoCallback & battle, const battle::Unit * attacker,
+	const battle::Unit & defender, int64_t penetrationOfTheAttackBasisPoints)
+{
+	const auto * state = battle.getBattle();
+	if(!state || !rulesActive(state->getMagicRules()))
+		return std::nullopt;
+	MagicHit hit;
+	hit.target = &defender;
+	hit.dealer = attacker;
+	hit.origin = MagicOrigin::CREATURE_ABILITY;
+	hit.bypassesResistance = defender.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, defender);
+	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(defender) + std::max<int64_t>(0, penetrationOfTheAttackBasisPoints);
+	return usedForMagicHit(state->getMagicRules(), hit);
+}
+
 std::optional<int32_t> shownMagicResistance(const CBattleInfoCallback & battle, const battle::Unit & target)
 {
 	const auto * state = battle.getBattle();

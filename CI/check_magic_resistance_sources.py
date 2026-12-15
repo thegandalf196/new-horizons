@@ -59,7 +59,7 @@ FOLD_CALLS = ("adjustRawDamage", "applyLegacyMagicalDamageReduction", "newHorizo
 ROLL_NAMES = ("wouldResist", "ResistanceSample", "magicResistance", "battleGetMagicResistance", "normalResistanceBasisPoints",
               "applicationChance", "prepareResistanceRolls")
 RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "magicHitForCastRemainder", "magicHitForShare", "leftByHeroCast",
-                  "shownMagicResistance", "magicResistanceForAbility",
+                  "shownMagicResistance", "magicResistanceForAbility", "magicResistanceForAttack",
                   "resolveMagicHit", "applyMagicHit", "applyResolvedMagicHit",
                   "usedForMagicHit", "forMagicHit", "magicSituationalBasisPoints", "storedPenetrationBasisPoints")
 GROUPS = {"bonuses": BONUS_TYPES, "folds": FOLD_CALLS, "rolls": ROLL_NAMES, "resolver": RESOLVER_CALLS}

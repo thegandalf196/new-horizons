@@ -776,8 +776,7 @@
 			}
 		},
 		"applyMagicalAttackReduction": {
-			"status": "notYet",
-			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"status": "migrated",
 			"files": {
 				"lib/battle/CBattleInfoCallback.cpp": 1,
 				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
@@ -818,7 +817,11 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
-				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/MagicalCreatureAttackDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them battle::applyMagicalAttackReduction returns before this line, and the calculator has taken the Magic Resistance that resistance::magicResistanceForAttack resolved."
+				},
 				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": {
 					"count": 2,
 					"status": "outside",
@@ -838,7 +841,11 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
-				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
+				"lib/battle/MagicalCreatureAttackDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them battle::applyMagicalAttackReduction returns before this line, and the calculator has taken the Magic Resistance that resistance::magicResistanceForAttack resolved."
+				},
 				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": {
 					"count": 2,
 					"status": "outside",
@@ -1075,7 +1082,7 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 4,
 				"lib/battle/resistance/ResistanceMagic.h": 2,
-				"lib/spells/MagicHitForCast.cpp": 3
+				"lib/spells/MagicHitForCast.cpp": 4
 			}
 		},
 		"forMagicHit": {
@@ -1091,7 +1098,7 @@
 				"AI/BattleAI/LightSpellProtectionValue.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 3
+				"lib/spells/MagicHitForCast.cpp": 4
 			}
 		},
 		"storedPenetrationBasisPoints": {
@@ -1099,7 +1106,7 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagicPenetration.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicPenetration.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 2
+				"lib/spells/MagicHitForCast.cpp": 3
 			}
 		},
 		"magicResistanceForAbility": {
@@ -1107,6 +1114,15 @@
 			"files": {
 				"AI/BattleAI/CreatureBurnOwnedProjection.cpp": 1,
 				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
+			}
+		},
+		"magicResistanceForAttack": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceAttackPreparation.cpp": 1,
 				"lib/battle/resistance/ResistanceMagic.h": 1,
 				"lib/spells/MagicHitForCast.cpp": 1,
 				"lib/spells/MagicHitForCast.h": 1
@@ -1148,7 +1164,7 @@
 		},
 		{
 			"name": "resolver.orb",
-			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells and for ability damage. Force Lance's named bypass and the magical creature attacks do not set it yet."
+			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells, for ability damage and for magical creature attacks. Force Lance's named bypass is not set yet."
 		},
 		{
 			"name": "resolver.callers",
@@ -1229,6 +1245,10 @@
 		{
 			"name": "ability.origins",
 			"missing": "Ability damage asks only for the Magic Resistance it meets and keeps no record: nothing reports what was prevented, and a burn is not told apart from a judgment (origin PERIODIC is not used yet). The burn tick, the reprisal and the judgment are pinned through the function they call, not through a whole attack."
+		},
+		{
+			"name": "attack.magicBreakdown",
+			"missing": "A magical creature attack carries only the Magic Resistance it met (AttackFacts::magicUsedBasisPoints): resistance::forAttack gives no breakdown for it, the estimate reports no Resistance number, and nothing marks a Magic Shot yet (origin MAGIC_SHOT, the reference Defense). A payload assembled by hand and not prepared meets none."
 		}
 	]
 }

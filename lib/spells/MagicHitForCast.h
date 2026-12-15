@@ -65,6 +65,12 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCall
 /// in; the caller then takes its older reduction.
 DLL_LINKAGE std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target);
 
+/// The Magic Resistance a magical creature attack meets: a shot or a blow that
+/// is not physical, and the magical half of a split shot. The attacker's own
+/// penetration counts, with the points only this attack has.
+DLL_LINKAGE std::optional<int32_t> magicResistanceForAttack(const CBattleInfoCallback & battle, const battle::Unit * attacker,
+	const battle::Unit & defender, int64_t penetrationOfTheAttackBasisPoints);
+
 /// The Magic Resistance a stack shows in battle: what a magical hit without
 /// any penetration meets, the rows of the battlefield included. Empty when
 /// the captured rules do not opt in; the caller then shows the older number.

@@ -15,8 +15,8 @@ class JsonNode;
 ///
 /// Immunities are not read here; the absolute checks stay where they are.
 /// Hero and creature spell damage reaches it through magicHitFor() when the
-/// captured rules opt in, ability damage through magicResistanceForAbility();
-/// magical creature attacks still use their older reduction in every battle.
+/// captured rules opt in, ability damage through magicResistanceForAbility()
+/// and a magical creature attack through magicResistanceForAttack().
 namespace resistance
 {
 /// Who the damage answers to, which is what Spell Grounding asks.

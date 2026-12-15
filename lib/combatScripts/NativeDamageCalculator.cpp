@@ -49,7 +49,10 @@ DamageEstimation calculateAttack(const DamageAttackInfo & info, const Facts & fa
 	const auto [baseMin, baseMax] = baseDamage(info, facts);
 	const auto modifiers = foldDamageModifiers(info, facts, firePermille > 0);
 	const auto final = finalDamageFactors(info, facts);
-	const int resisted = usesResistance(info) ? info.resistanceUsedBasisPoints : 0;
+	// A magical attack meets the Magic Resistance its preparation resolved; a
+	// physical one the Melee or Ranged Resistance of the payload.
+	const int resisted = usesResistance(info) ? info.resistanceUsedBasisPoints
+		: !info.physicalDamage && info.resistanceFacts.prepared ? std::max(0, info.resistanceFacts.magicUsedBasisPoints) : 0;
 	const double protection = usesStage && !usesResistance(info) ? physicalDamageReductionFactor(info, facts.physicalProtection) : 1.0;
 	double cap = std::numeric_limits<double>::infinity();
 	const double capPercent = facts.defender.value(BonusType::DAMAGE_RECEIVED_CAP);

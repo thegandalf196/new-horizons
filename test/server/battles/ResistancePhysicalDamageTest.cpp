@@ -495,6 +495,40 @@ TEST_F(ResistancePhysicalDamageTest, ADealtBlowTheForecastAndTheProjectionOfTheA
 	EXPECT_LT(dealt, unresisted.min);
 }
 
+TEST_F(ResistancePhysicalDamageTest, ADealtMagicalShotTheForecastAndTheProjectionOfTheAIAgree)
+{
+	from = addStack(BattleSide::ATTACKER, creatureByName("core:lich"), BattleHex(leftHex - 5), 20);
+	to = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
+	ASSERT_NE(from, nullptr);
+	ASSERT_NE(to, nullptr);
+	const BattleAttackInfo shot(from, to, 0, true);
+	ASSERT_FALSE(shot.physicalDamage);
+	const auto open = battle()->calculateDmgRange(shot).damage;
+	resist(to, resistance::Kind::MAGIC, 5000);
+	const auto forecast = battle()->calculateDmgRange(shot);
+	EXPECT_EQ(forecast.damage.min, resistance::applyToDamage(open.min, 5000));
+	EXPECT_EQ(forecast.damage.max, resistance::applyToDamage(open.max, 5000));
+
+	ResistanceTestEnvironment environment(gameState());
+	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+	auto projection = std::make_shared<HypotheticBattle>(&environment, callback);
+	const BattleAttackInfo projected(projection->getForUpdate(from->unitId()).get(),
+		projection->getForUpdate(to->unitId()).get(), 0, true);
+	const auto estimateOfTheAI = projection->calculateDmgRange(projected);
+	EXPECT_EQ(estimateOfTheAI.damage.min, forecast.damage.min);
+	EXPECT_EQ(estimateOfTheAI.damage.max, forecast.damage.max);
+
+	beginCombat();
+	const auto health = to->getAvailableHealth();
+	battle()->activeStack = from->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(from->unitSide()),
+		BattleAction::makeShotAttack(from, to)));
+	const auto dealt = health - to->getAvailableHealth();
+	EXPECT_GE(dealt, forecast.damage.min);
+	EXPECT_LE(dealt, forecast.damage.max);
+	EXPECT_LT(dealt, open.min);
+}
+
 TEST_F(ResistancePhysicalDamageTest, ABattleSavedInProgressKeepsTheBlock)
 {
 	stacks("core:angel");
@@ -559,6 +593,32 @@ TEST_F(ResistancePhysicalDamageTest, TheHalvesOfASplitShotAnswerToTheirOwnResist
 	resist(to, resistance::Kind::MELEE, 1000);
 	EXPECT_EQ(battle()->calculateDmgRange(physicalHalf).damage.min, resistance::applyToDamage(physicalBefore, 4000));
 	EXPECT_EQ(battle()->calculateDmgRange(magicalHalf).damage.min, magicalBefore);
+	// The magical half answers to Magic Resistance, and only that half.
+	resist(to, resistance::Kind::MAGIC, 2000);
+	EXPECT_EQ(battle()->calculateDmgRange(physicalHalf).damage.min, resistance::applyToDamage(physicalBefore, 4000));
+	EXPECT_EQ(battle()->calculateDmgRange(magicalHalf).damage.min, resistance::applyToDamage(magicalBefore, 2000));
+}
+
+TEST_F(ResistancePhysicalDamageTest, AMagicalCreatureAttackMeetsMagicResistanceOnceAndNoOther)
+{
+	stacks("core:titan");
+	BattleAttackInfo cloud(from, to, 0, true);
+	cloud.physicalDamage = false;
+	const auto open = battle()->calculateDmgRange(cloud).damage;
+	ASSERT_GT(open.min, 100);
+	resist(to, resistance::Kind::RANGED, 4000);
+	resist(to, resistance::Kind::MELEE, 4000);
+	EXPECT_EQ(battle()->calculateDmgRange(cloud).damage.min, open.min);
+	resist(to, resistance::Kind::MAGIC, 3000);
+	EXPECT_EQ(battle()->calculateDmgRange(cloud).damage.min, resistance::applyToDamage(open.min, 3000));
+	EXPECT_EQ(battle()->calculateDmgRange(cloud).damage.max, resistance::applyToDamage(open.max, 3000));
+	// An older protection against every school is one more source of the same
+	// statistic, not a second reduction: 30 and 20 make 50.
+	grant(to, BonusType::SPELL_DAMAGE_REDUCTION, 20, BonusSubtypeID(SpellSchool::ANY));
+	EXPECT_EQ(battle()->calculateDmgRange(cloud).damage.min, resistance::applyToDamage(open.min, 5000));
+	// The attacker's own penetration counts.
+	grant(from, BonusType::RESISTANCE_PENETRATION, 1000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	EXPECT_EQ(battle()->calculateDmgRange(cloud).damage.min, resistance::applyToDamage(open.min, 4000));
 }
 
 TEST_F(ResistancePhysicalDamageTest, AnAttackThatNamesItsKindKeepsIt)

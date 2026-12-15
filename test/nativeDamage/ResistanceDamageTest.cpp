@@ -56,6 +56,31 @@ TEST(ResistanceDamage, TheMinimumOfOneAndTheCapOnDamageReceivedComeAfterIt)
 	EXPECT_EQ(nativeDamage::calculate(resistanceDamageBlow(5000), capped).damage.min, 500);
 }
 
+TEST(ResistanceDamage, AMagicalAttackMeetsTheMagicResistanceItsPreparationResolved)
+{
+	DamageAttackInfo shot;
+	shot.physicalDamage = false;
+	shot.shooting = true;
+	const auto facts = resistanceDamageFacts(1, 100, 10);
+	const auto open = nativeDamage::calculate(shot, facts).damage.min;
+	ASSERT_GT(open, 10);
+	shot.resistanceFacts.prepared = true;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, open) << "nothing was resolved for it";
+	shot.resistanceFacts.magicUsedBasisPoints = 5000;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, resistance::applyToDamage(open, 5000));
+	// Not the Melee or Ranged number of the payload, and never without the rules.
+	shot.resistanceUsedBasisPoints = 2000;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, resistance::applyToDamage(open, 5000));
+	shot.resistanceFacts.prepared = false;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, open);
+	// A physical blow never reads it.
+	auto blow = resistanceDamageBlow(2000);
+	const auto physical = nativeDamage::calculate(blow, facts).damage.min;
+	blow.resistanceFacts.prepared = true;
+	blow.resistanceFacts.magicUsedBasisPoints = 5000;
+	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, physical);
+}
+
 TEST(ResistanceDamage, TheOlderProtectionOfThePayloadIsNotRead)
 {
 	const auto facts = resistanceDamageFacts(1, 1000, 10);

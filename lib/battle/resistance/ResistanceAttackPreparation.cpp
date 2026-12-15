@@ -4,6 +4,7 @@
 
 #include "ResistanceAttack.h"
 #include "ResistanceSources.h"
+#include "../ArcaneInspiration.h"
 #include "../BattleAttackInfo.h"
 #include "../CBattleInfoCallback.h"
 #include "../CUnitState.h"
@@ -20,6 +21,7 @@
 #include "../../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../spells/MagicHitForCast.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -97,7 +99,13 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 		return;
 	facts.prepared = true;
 	if(!attack.physicalDamage)
+	{
+		// Arcane Supremacy pierces 10 points of Magic Resistance too, as it does
+		// of Melee and Ranged (ResistanceSources.cpp).
+		const int64_t supremacy = arcaneInspiration::attackPlan(battle, attack).protectionIgnorePercent > 0 ? 1000 : 0;
+		facts.magicUsedBasisPoints = magicResistanceForAttack(battle, attack.attacker, *attack.defender, supremacy).value_or(-1);
 		return;
+	}
 	facts.defenderDefending = p.defenderDefended(attack);
 	facts.phantomForm = attack.defender->getPhantomIntegrity() > 0;
 	resistanceOrderFacts(p, facts);

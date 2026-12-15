@@ -9,7 +9,9 @@
 #include "CBattleInfoCallback.h"
 #include "CommandArmyBonuses.h"
 #include "CurrentFireBasis.h"
+#include "IBattleState.h"
 #include "Unit.h"
+#include "resistance/ResistanceAttack.h"
 #include "../spells/MagicalDamageReduction.h"
 
 namespace battle
@@ -25,6 +27,10 @@ void applyMagicalAttackReduction(const CBattleInfoCallback & callback,
 		damage.kills.min = damage.kills.max = 0;
 		return;
 	}
+	// Under the Resistance rules the calculator already took the one Magic
+	// Resistance of this attack, before its minimum and its cap.
+	if(const auto * state = callback.getBattle(); state && resistance::rulesActive(state->getMagicRules()))
+		return;
 	// The attack calculator does not consume SPELL_DAMAGE_REDUCTION bonuses.
 	// Admit these two projected sources here, once, alongside intrinsic/Spellward
 	// so the common aggregate cap and relative penetration cover the whole fold.
