@@ -86,20 +86,20 @@ protected:
 	{
 		BattleTestFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
-		for(auto & perk : rules["skills"][std::string(newHorizonsShroud::SKILL_ID)]["perks"].Vector())
+		// Capture the historical Shroud catalogue while preserving the map's other policies.
+		const JsonNode historical(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		const std::string shroud(newHorizonsShroud::SKILL_ID);
+		const auto & perks = historical["skills"][shroud]["perks"].Vector();
+		const auto found = std::find_if(perks.begin(), perks.end(), [](const JsonNode & entry)
 		{
-			if(perk["id"].String() != newHorizonsShroud::NIGHT_PROWLER_PERK_ID)
-				continue;
-			const auto status = perk["effect"]["status"].String();
-			if(status == "active")
-				return;
-			if(status != "planned")
-				throw std::runtime_error("Night Prowler must be planned or active in canonical content");
-			perk["effect"]["status"].String() = "active";
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(rules));
-			return;
-		}
-		throw std::runtime_error("Missing Night Prowler registry entry");
+			return entry["id"].String() == newHorizonsShroud::NIGHT_PROWLER_PERK_ID;
+		});
+		ASSERT_NE(found, perks.end());
+		ASSERT_EQ((*found)["requires"].String(), "advanced");
+		ASSERT_EQ((*found)["effect"]["status"].String(), "active");
+		rules["skills"][shroud] = historical["skills"][shroud];
+		rules.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(rules));
 	}
 
 	HeroTypeID heroTypeForFaction(FactionID faction) const

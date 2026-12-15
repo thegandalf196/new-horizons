@@ -365,6 +365,7 @@ TEST_F(NewHorizonsSerpentsEmbraceBattleTest, RemovingAlreadyGhostedOriginalStill
 
 TEST_F(NewHorizonsSerpentsEmbraceBattleTest, LegalEnemyPhoenixNativeRebirthRetainsHostilityAndBindsSurvivor)
 {
+	withoutLeadership = true; // The oversized Naga stack must trigger native Phoenix rebirth.
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * phoenix = preparePhoenix(false);
 	ASSERT_NO_FATAL_FAILURE(assertPhoenixMeleeGeometry(phoenix));

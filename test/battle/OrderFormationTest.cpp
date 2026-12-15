@@ -13,12 +13,37 @@ JsonNode rules()
 {
 	return JsonNode(JsonPath::builtin("config/newHorizonsCombat"))["combat"]["heroCommands"];
 }
+
+JsonNode weightedCommandRules()
+{
+	// This prototype predates the removal of the Command term.
+	auto captured = rules();
+	captured["formationRating"]["commandMultiplier"].Integer() = 10;
+	heroCommands::validateRules(captured);
+	return captured;
+}
+}
+
+TEST(OrderFormation, CurrentRatingDoesNotScaleWithArmyCommand)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto captured = rules();
+	ASSERT_EQ(captured["formationRating"]["commandMultiplier"].Integer(), 0);
+	EXPECT_EQ(orderFormation::rating(captured, 101, 100, 6), 100);
+	EXPECT_EQ(orderFormation::rating(captured, -100, 100, 6), 50);
+	EXPECT_EQ(orderFormation::rating(captured, 1, 1, std::numeric_limits<int64_t>::max()), 1);
+	const auto feint = orderFormation::snapshot(captured, HeroCommand::FEINT, 1, 101, 100, 6, 100, 100, 150);
+	EXPECT_EQ(feint.feintReductionPercent, 30);
+	const auto low = orderFormation::snapshot(captured, HeroCommand::VANGUARD, 1, 150, 0, 1, 100, 100, 100);
+	const auto high = orderFormation::snapshot(captured, HeroCommand::VANGUARD, 1, 150, 0, 30, 100, 100, 100);
+	EXPECT_EQ(low.expiresAfterRound, 1);
+	EXPECT_EQ(high.expiresAfterRound, 1);
 }
 
 TEST(OrderFormation, CapturedPrototypeUsesClampedAttackDefenseAndRealCommand)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto captured = rules();
+	const auto captured = weightedCommandRules();
 	ASSERT_NO_THROW(heroCommands::validateRules(captured));
 	EXPECT_EQ(orderFormation::rating(captured, 101, 100, 6), 160);
 	EXPECT_EQ(orderFormation::rating(captured, -100, 100, 6), 110);
@@ -64,7 +89,7 @@ TEST(OrderFormation, VanguardDurationHasOneRoundBaseAndEfficiencyOnDerivedRating
 TEST(OrderFormation, FeintUsesRatingAndExistingFinalCapAfterCombinedArms)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto captured = rules();
+	const auto captured = weightedCommandRules();
 	auto snapshot = orderFormation::snapshot(captured, HeroCommand::FEINT, 1, 101, 100, 6, 100, 100, 150);
 	EXPECT_EQ(snapshot.feintReductionPercent, 39);
 	HeroOrderState order;
@@ -126,7 +151,7 @@ TEST(OrderFormation, FeintRetainsExistingWholePercentRoundingAtHalfBoundary)
 TEST(OrderFormation, VanguardPotencyKeepsMinimumEfficientAttributesWhenCommandChanges)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto captured = rules();
+	const auto captured = weightedCommandRules();
 	const auto low = orderFormation::snapshot(captured, HeroCommand::VANGUARD, 1, 150, 0, 1, 100, 100, 100);
 	const auto high = orderFormation::snapshot(captured, HeroCommand::VANGUARD, 1, 150, 0, 30, 100, 100, 100);
 	EXPECT_EQ(low.vanguardStatBonus, 1);

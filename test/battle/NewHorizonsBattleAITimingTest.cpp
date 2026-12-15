@@ -10,6 +10,9 @@
 #include "../battleAI/HeroActionTimingCapture.h"
 
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalHasteFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/BattleAI/BattleAI.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
@@ -46,6 +49,7 @@
 #include <cstdlib>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -265,6 +269,7 @@ public:
 class NewHorizonsBattleAITimingTest : public HeroCommandFixture
 {
 protected:
+	bool learnedHaste = false;
 	CStack * tent = nullptr;
 	CStack * ordinary = nullptr;
 	CStack * enemy = nullptr;
@@ -275,6 +280,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(learnedHaste)
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
 		// Pair this fixture's Commands-off legacy arithmetic with legacy offers,
 		// as the explicit sibling timing fixtures do; retain all perk definitions.
 		if(!useCommands)
@@ -284,6 +291,7 @@ protected:
 	void prepare(bool spellbook = false, bool adjacentEnemy = false)
 	{
 		useCommands = false;
+		learnedHaste = spellbook;
 		startGame();
 		if(spellbook)
 		{
@@ -819,6 +827,8 @@ protected:
 		// registered generic perk pool for the independent defensive branch.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(!useCommands)
+			captureLegacyPerkOfferPolicy(*loaded);
 	}
 };
 
@@ -1014,6 +1024,7 @@ private:
 class NewHorizonsExchangeReadParityTest : public NewHorizonsBattleAITimingTest
 {
 protected:
+	bool protectRoster = false;
 	bool visibleRosterScenario = false;
 	size_t visibleRosterVinesTargets = 0;
 	void prepareVisibleRoster();
@@ -1027,6 +1038,13 @@ protected:
 		// These two controls exercise current commands, including the dynamic
 		// Focus Fire damage guard, rather than the legacy timing-only profile.
 		useCommands = true;
+		if(protectRoster)
+		{
+			TinyMapGameTest::mapLoaded(loaded);
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+			return;
+		}
 		HeroCommandFixture::mapLoaded(loaded);
 		if(visibleRosterScenario)
 		{
@@ -1974,6 +1992,15 @@ protected:
 		const auto shared = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_SPEED,
 			BonusSource::SPELL_EFFECT, 3, BonusSourceID(SpellID(SpellID::HASTE)));
 		shared->turnsRemain = 2;
+		if(withPenalty)
+		{
+			// Capture before observing raw order. A first lazy capture can relocate
+			// inherited spell rows relative to a local non-spell near miss.
+			auto poison = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::POISON,
+				BonusSource::SPELL_EFFECT, 5, BonusSourceID(SpellID(SpellID::POISON)));
+			poison->turnsRemain = 2;
+			ordinary->addNewBonus(poison);
+		}
 		ordinary->addNewBonus(shared);
 		attackerSideHero->addNewBonus(shared);
 		const auto liveState = ordinary->acquireState()->save();
@@ -2026,6 +2053,11 @@ protected:
 		const auto actor = dedicated->getForUpdate(ordinary->unitId());
 		const auto untouched = sibling->getForUpdate(ordinary->unitId());
 		const auto siblingVersion = untouched->getTreeVersion();
+		if(withPenalty)
+		{
+			ASSERT_TRUE(actor->recipientOverlayView().stackedSnapshot.has_value());
+			ASSERT_TRUE(control->recipientOverlayView().stackedSnapshot.has_value());
+		}
 		const auto retainedStacked = actor->getAllBonuses(all);
 		const auto retainedRaw = actor->getUnstackedBonuses(all);
 		const auto actorBeforeStacked = values(retainedStacked);
@@ -3081,6 +3113,14 @@ TEST_F(NewHorizonsExchangeReadParityTest, CanonicalOrderlessCacheMatchesDirectDa
 	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE));
 	ASSERT_TRUE(battle()->getHeroOrderStates(BattleSide::ATTACKER).empty());
 	ASSERT_TRUE(battle()->getHeroOrderStates(BattleSide::DEFENDER).empty());
+	// Keep both counts fully supported to isolate the original linear damage snapshot.
+	const auto support = battle()->battleLeadershipReadout(ordinary);
+	ASSERT_TRUE(support.active);
+	ASSERT_GT(support.requirement, 0);
+	ASSERT_GT(support.count, 0);
+	ASSERT_LE(support.requirement, std::numeric_limits<int>::max() / support.count);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, static_cast<int>(support.requirement * support.count), BonusSourceID()));
 	auto model = std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
 	auto attacker = model->getForUpdate(ordinary->unitId());
 	auto defender = model->getForUpdate(enemy->unitId());
@@ -3089,21 +3129,31 @@ TEST_F(NewHorizonsExchangeReadParityTest, CanonicalOrderlessCacheMatchesDirectDa
 	DamageCache parent;
 	parent.buildDamageCache(model, BattleSide::ATTACKER);
 	DamageCache child(&parent);
-	const auto check = [&]()
+	ASSERT_GE(model->battleLeadershipReadout(attacker.get()).capacity, attacker->getCount());
+	auto conservative = std::make_shared<ProbeHookCallback>(model);
+	const auto check = [&](uint64_t fills, uint64_t hits, uint64_t dynamic)
 	{
 		const auto attackerBefore = attacker->save();
 		const auto defenderBefore = defender->save();
 		const auto direct = model->battleExpectedLuckDamage(BattleAttackInfo(attacker.get(), defender.get(), 0, false));
-		DamageCacheProbeTiming timing;
+		// A native empty Order state admits the pair until a timed marker is observed.
+		DamageCacheProbeTiming native;
 		EXPECT_EQ(parent.getDamage(attacker.get(), defender.get(), model), direct);
-		EXPECT_EQ(child.getDamage(attacker.get(), defender.get(), model, &timing), direct);
+		EXPECT_EQ(child.getDamage(attacker.get(), defender.get(), model, &native), direct);
+		EXPECT_EQ(native.cacheFillCalls, fills);
+		EXPECT_EQ(native.localChildCacheHits, hits);
+		EXPECT_EQ(native.dynamicBypasses, dynamic);
+		expectProbeCacheClosure(native);
+		// The forwarding callback still requires the conservative capability gate.
+		DamageCacheProbeTiming timing;
+		EXPECT_EQ(child.getDamage(attacker.get(), defender.get(), conservative, &timing), direct);
 		EXPECT_EQ(timing.dynamicBypasses, 1u);
 		EXPECT_EQ(timing.cacheFillCalls, 0u);
 		expectProbeCacheClosure(timing);
 		EXPECT_EQ(attacker->save(), attackerBefore);
 		EXPECT_EQ(defender->save(), defenderBefore);
 	};
-	check();
+	check(1, 0, 0);
 	// Keep the same ID-only maps while changing count. Observe the established
 	// float-normalized original snapshot; do not require it to equal fresh damage.
 	const auto openingDamage = model->battleExpectedLuckDamage(BattleAttackInfo(attacker.get(), defender.get(), 0, false));
@@ -3112,7 +3162,7 @@ TEST_F(NewHorizonsExchangeReadParityTest, CanonicalOrderlessCacheMatchesDirectDa
 	ASSERT_GT(injury, 0);
 	attacker->damage(injury);
 	ASSERT_EQ(attacker->getCount(), 7);
-	check();
+	check(0, 1, 0);
 	const auto normalized = static_cast<float>(openingDamage) / openingCount;
 	EXPECT_EQ(child.getOriginalDamage(attacker.get(), defender.get(), model),
 		static_cast<int64_t>(normalized * attacker->getCount()));
@@ -3120,7 +3170,7 @@ TEST_F(NewHorizonsExchangeReadParityTest, CanonicalOrderlessCacheMatchesDirectDa
 	// Opening round preserves enchantments' full duration. Enter it before
 	// installing a one-round marker, so the next transition actually ages it.
 	model->nextRound();
-	check();
+	check(0, 1, 0);
 	// Timed spell effects participate in the projection's round clock. Generic
 	// OTHER bonuses are outside that lifecycle contract, even with N_TURNS.
 	Bonus temporary(BonusDuration::N_TURNS, BonusType::PERCENTAGE_DAMAGE_BOOST,
@@ -3136,10 +3186,10 @@ TEST_F(NewHorizonsExchangeReadParityTest, CanonicalOrderlessCacheMatchesDirectDa
 	attacker->addUnitBonus({temporary});
 	ASSERT_TRUE(attacker->hasBonus(temporaryMarker));
 	ASSERT_EQ(attacker->getBonus(temporaryMarker)->turnsRemain, 1);
-	check();
+	check(0, 0, 1);
 	model->nextRound();
 	ASSERT_FALSE(attacker->hasBonus(temporaryMarker));
-	check();
+	check(0, 0, 1);
 	EXPECT_EQ(ordinary->acquireState()->save(), liveAttacker);
 	EXPECT_EQ(enemy->acquireState()->save(), liveDefender);
 	// Defend is admitted by the authoritative processor, not a hand-set flag.
@@ -3160,6 +3210,7 @@ TEST_F(NewHorizonsExchangeReadParityTest, CanonicalOrderlessCacheMatchesDirectDa
 
 TEST_F(NewHorizonsExchangeReadParityTest, CurrentCacheResolvesAcceptedProtectAdjacencyAndSpentBudget)
 {
+	protectRoster = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(false, true));
 	auto * protector = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
 	auto * ward = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(71), 100);

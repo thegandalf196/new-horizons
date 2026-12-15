@@ -7,6 +7,8 @@
 #include "BattleTestFixture.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/mapping/CMap.h"
 #include "../../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../../lib/battle/NewHorizonsArchery.h"
 #include "../../../lib/CSkillHandler.h"
@@ -28,6 +30,36 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
+
+	bool historicalArcheryTiers = false;
+
+	void mapLoaded(CMap * map) override
+	{
+		BattleTestFixture::mapLoaded(map);
+		if(!historicalArcheryTiers)
+			return;
+		// Four-offer policy v1 allowed two Advanced selections in the three available slots.
+		auto perks = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+		perks["perkProgressionPolicyVersion"].Integer() = 1;
+		perks.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+	}
+
+	void requireFullDamage(CStack * attacker)
+	{
+		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+		ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(attacker).efficiency, 1.0);
+	}
+
+	void prepareArcheryExpert(CGHeroInstance * hero)
+	{
+		// These volleys have neither a Focus Fire order nor an earlier friendly shooter.
+		setArcheryPerk(hero, newHorizonsArchery::TARGET_CALLER);
+		setArcheryPerk(hero, newHorizonsArchery::CROSSFIRE, MasteryLevel::ADVANCED);
+	}
+
+	void checkDeadeyeCounterfire(bool highArc);
 
 	SecondarySkill skill(const char * identifier) const
 	{
@@ -87,6 +119,7 @@ TEST_F(NewHorizonsCombatSkillsTest, ExpertArmorerReducesOnlyPhysicalCreatureDama
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
+	ASSERT_NO_FATAL_FAILURE(requireFullDamage(attacker));
 	forceMaximumDamage(attacker);
 	BattleAttackInfo physical(attacker, defender, 0, false);
 	BattleAttackInfo nonPhysical(attacker, defender, 0, false);
@@ -99,10 +132,15 @@ TEST_F(NewHorizonsCombatSkillsTest, ExpertArmorerReducesOnlyPhysicalCreatureDama
 TEST_F(NewHorizonsCombatSkillsTest, ExpertArcheryAddsThirtyPercentOnlyToPhysicalShots)
 {
 	startGame();
+	// Keep the four-point creature advantage independent of the starting heroes.
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 0, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:archery"), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 4), 100);
+	ASSERT_EQ(attacker->getAttack(true) - defender->getDefense(true), 4);
+	ASSERT_NO_FATAL_FAILURE(requireFullDamage(attacker));
 	forceMaximumDamage(attacker);
 	BattleAttackInfo physical(attacker, defender, 0, true);
 	BattleAttackInfo nonPhysical(attacker, defender, 0, true);
@@ -224,8 +262,10 @@ TEST_F(NewHorizonsCombatSkillsTest, DefendingStackWithoutThePerkGetsNoPaviseRedu
 TEST_F(NewHorizonsCombatSkillsTest, PointBlankShotRemovesOnlyTheAdjacentRangedPenaltyAndLogsIt)
 {
 	startGame();
+	attackerSideHero->setSecSkillLevel(skill("new-horizons:archery"), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	startBattle();
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(leftHex), 10);
+	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(leftHex), 400);
+	ASSERT_NO_FATAL_FAILURE(requireFullDamage(shooter));
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
 	auto * distantTarget = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 5), 100);
 	forceMaximumDamage(shooter);
@@ -272,12 +312,13 @@ TEST_F(NewHorizonsCombatSkillsTest, SkirmisherMovesOnlyToCanonicalHalfSpeedFirin
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::SKIRMISHER);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(3, 5), 10);
+	auto * pin = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(4, 5), 100);
 	auto * blocker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(6, 5), 100);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(12, 5), 100);
 	BattleUnitsChanged remove;
 	remove.battleID = BattleID(0);
 	for(const auto * unit : battle()->battleGetAllUnits(false))
-		if(unit != shooter && unit != blocker && unit != target)
+		if(unit != shooter && unit != pin && unit != blocker && unit != target)
 			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 	gameHandler->sendAndApply(remove);
 	forceMaximumDamage(shooter);
@@ -516,7 +557,7 @@ TEST_F(NewHorizonsCombatSkillsTest, CounterfireRefusesIncapacitatedAndFrozenShoo
 		gameHandler->sendAndApply(removed);
 		ASSERT_TRUE(newHorizonsArchery::canUseCounterfire(defenderSideHero, counterShooter));
 	};
-	expectNoCounterfire(BonusType::NOT_ACTIVE, BonusSource::SPELL_EFFECT);
+	expectNoCounterfire(BonusType::NOT_ACTIVE, BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::BLIND)));
 	expectNoCounterfire(BonusType::NOT_ACTIVE, BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::STONE_GAZE)));
 	EXPECT_TRUE(shooter->alive());
 
@@ -577,8 +618,8 @@ TEST_F(NewHorizonsCombatSkillsTest, CounterfireAnswersEachDamagedStackInOnePhysi
 	setArcheryPerk(defenderSideHero, newHorizonsArchery::CROSSFIRE, MasteryLevel::ADVANCED);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 10);
-	auto * primary = addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(rightHex + 4), 10);
-	auto * collateral = addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(rightHex + 5), 10);
+	auto * primary = addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(rightHex + 4), 300);
+	auto * collateral = addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(rightHex + 5), 300);
 	auto allAdjacent = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SHOOTS_ALL_ADJACENT,
 		BonusSource::OTHER, 1, BonusSourceID());
 	shooter->addNewBonus(allAdjacent);
@@ -593,6 +634,8 @@ TEST_F(NewHorizonsCombatSkillsTest, CounterfireAnswersEachDamagedStackInOnePhysi
 	server.attacks.clear();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, primary)));
+	ASSERT_TRUE(primary->alive());
+	ASSERT_TRUE(collateral->alive());
 	const auto counterfireAttacks = std::ranges::count_if(server.attacks, [](const BattleAttack & attack)
 		{ return attack.counter(); });
 	EXPECT_EQ(counterfireAttacks, 2)
@@ -605,7 +648,9 @@ TEST_F(NewHorizonsCombatSkillsTest, CounterfireAnswersEachDamagedStackInOnePhysi
 
 TEST_F(NewHorizonsCombatSkillsTest, ArmorPiercingAndHighArcModifyOnlyTheirAuthoredRangedTerms)
 {
+	historicalArcheryTiers = true;
 	startGame();
+	setArcheryPerk(attackerSideHero, newHorizonsArchery::TARGET_CALLER);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:archery"), MasteryLevel::ADVANCED,
 		ChangeValueMode::ABSOLUTE);
 	startBattle();
@@ -642,6 +687,7 @@ TEST_F(NewHorizonsCombatSkillsTest, ArmorPiercingAndHighArcModifyOnlyTheirAuthor
 TEST_F(NewHorizonsCombatSkillsTest, CrossfireRecognizesEarlierPositiveMeleeDamageByAnotherShooter)
 {
 	startGame();
+	setArcheryPerk(attackerSideHero, newHorizonsArchery::TARGET_CALLER);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:archery"), MasteryLevel::ADVANCED,
 		ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL),
@@ -688,12 +734,26 @@ TEST_F(NewHorizonsCombatSkillsTest, CrossfireRecognizesEarlierPositiveMeleeDamag
 
 TEST_F(NewHorizonsCombatSkillsTest, DeadeyeIsSpentByTheFirstRangedStrikeIncludingCounterfire)
 {
+	ASSERT_NO_FATAL_FAILURE(checkDeadeyeCounterfire(false));
+}
+
+TEST_F(NewHorizonsCombatSkillsTest, HighArcDeadeyeCounterfireAlsoConsumesItsFirstStrike)
+{
+	ASSERT_NO_FATAL_FAILURE(checkDeadeyeCounterfire(true));
+}
+
+void NewHorizonsCombatSkillsTest::checkDeadeyeCounterfire(bool highArc)
+{
 	startGame();
+	ASSERT_NO_FATAL_FAILURE(prepareArcheryExpert(attackerSideHero));
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::DEADEYE, MasteryLevel::EXPERT);
+	setArcheryPerk(defenderSideHero, newHorizonsArchery::COUNTERFIRE);
+	setArcheryPerk(defenderSideHero, highArc ? newHorizonsArchery::HIGH_ARC : newHorizonsArchery::ARMOR_PIERCING_SHOT,
+		MasteryLevel::ADVANCED);
 	setArcheryPerk(defenderSideHero, newHorizonsArchery::DEADEYE, MasteryLevel::EXPERT);
-	setArcheryPerk(defenderSideHero, newHorizonsArchery::COUNTERFIRE, MasteryLevel::EXPERT);
-	setArcheryPerk(defenderSideHero, newHorizonsArchery::ARMOR_PIERCING_SHOT, MasteryLevel::EXPERT);
-	setArcheryPerk(defenderSideHero, newHorizonsArchery::HIGH_ARC, MasteryLevel::EXPERT);
+	const auto fourth = highArc ? newHorizonsArchery::ARMOR_PIERCING_SHOT : newHorizonsArchery::HIGH_ARC;
+	EXPECT_THROW(defenderSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL),
+		std::string(fourth)}), std::runtime_error);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 10);
 	auto * counterShooter = addStack(BattleSide::DEFENDER, creatureByName("core:titan"), BattleHex(rightHex + 4), 10);
@@ -714,11 +774,11 @@ TEST_F(NewHorizonsCombatSkillsTest, DeadeyeIsSpentByTheFirstRangedStrikeIncludin
 		newHorizonsArchery::DEADEYE_DEFENSE_IGNORE_PERCENT);
 	const auto counterfireForecast = battle()->calculateDmgRange(BattleAttackInfo(counterShooter, shooter, 0, true));
 	EXPECT_TRUE(counterfireForecast.archeryDeadeye);
-	EXPECT_TRUE(counterfireForecast.archeryHighArc);
+	EXPECT_EQ(counterfireForecast.archeryHighArc, highArc);
 	EXPECT_EQ(counterfireForecast.archeryDefenseIgnorePercent,
-		newHorizonsArchery::ARMOR_PIERCING_DEFENSE_IGNORE_PERCENT
+		(highArc ? 0 : newHorizonsArchery::ARMOR_PIERCING_DEFENSE_IGNORE_PERCENT)
 			+ newHorizonsArchery::DEADEYE_DEFENSE_IGNORE_PERCENT)
-		<< "Armor-Piercing Shot, High Arc, and Deadeye apply to Counterfire under the owning hero";
+		<< "The chosen Advanced perk and Deadeye apply to Counterfire under the owning hero";
 	battle()->activeStack = shooter->unitId();
 	server.attacks.clear();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
@@ -734,19 +794,20 @@ TEST_F(NewHorizonsCombatSkillsTest, DeadeyeIsSpentByTheFirstRangedStrikeIncludin
 	{
 		return line.find("Deadeye rolls maximum creature damage") != std::string::npos;
 	}));
-	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
+	EXPECT_EQ(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
 		return line.find("Armor-Piercing Shot ignores 20%") != std::string::npos;
-	}));
-	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
+	}), !highArc);
+	EXPECT_EQ(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
 		return line.find("High Arc ignores obstacle penalties") != std::string::npos;
-	}));
+	}), highArc);
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, SuppressionTriggersOnFirstPositiveHitOnlyOncePerActivation)
 {
 	startGame();
+	setArcheryPerk(attackerSideHero, newHorizonsArchery::TARGET_CALLER);
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::SUPPRESSION, MasteryLevel::ADVANCED);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 20);
@@ -778,20 +839,22 @@ TEST_F(NewHorizonsCombatSkillsTest, SuppressionTriggersOnFirstPositiveHitOnlyOnc
 	forceMaximumDamage(shooter);
 	beginCombat();
 	battle()->activeStack = shooter->unitId();
+	// Finishing this shot can activate the next stack before the call returns.
+	const auto shotActivation = static_cast<int32_t>(battle()->getBattle()->getActivationSerial());
 	ASSERT_GT(shooter->getTotalAttacks(true), 1);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, target)));
 	const auto speedPenalties = target->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED));
 	ASSERT_TRUE(speedPenalties);
 	EXPECT_EQ(std::ranges::count_if(*speedPenalties, [](const auto & bonus)
-		{ return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::STACK_GETS_TURN && bonus->val == -1; }), 1);
+		{ return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION && bonus->val == -1; }), 1);
 	const auto collateralPenalties = collateral->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED));
 	ASSERT_TRUE(collateralPenalties);
 	EXPECT_FALSE(std::ranges::any_of(*collateralPenalties, [](const auto & bonus)
-		{ return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::STACK_GETS_TURN && bonus->val == -1; }))
+		{ return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION && bonus->val == -1; }))
 		<< "Server processes the primary hit before collateral regardless of unit ID";
 	EXPECT_EQ(shooter->acquireState()->archerySuppressionActivationSerial,
-		static_cast<int32_t>(battle()->getBattle()->getActivationSerial()));
+		shotActivation);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
 		return line.find("Suppression reduces") != std::string::npos;
@@ -801,6 +864,7 @@ TEST_F(NewHorizonsCombatSkillsTest, SuppressionTriggersOnFirstPositiveHitOnlyOnc
 TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsSumsActualMultishotDamageAndChoosesHighestPostHitHealth)
 {
 	startGame();
+	ASSERT_NO_FATAL_FAILURE(prepareArcheryExpert(attackerSideHero));
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::RAIN_OF_ARROWS, MasteryLevel::EXPERT);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 10);
@@ -827,6 +891,8 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsSumsActualMultishotDamageAndChoo
 	const auto lowHealthBefore = lowHealthTarget->getAvailableHealth();
 	const auto friendlyBefore = friendlyTarget->getAvailableHealth();
 	battle()->activeStack = shooter->unitId();
+	// Finishing this shot can activate the next stack before the call returns.
+	const auto shotActivation = static_cast<int32_t>(battle()->getBattle()->getActivationSerial());
 	server.attacks.clear();
 	server.battleLogLines.clear();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
@@ -844,7 +910,7 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsSumsActualMultishotDamageAndChoo
 	EXPECT_EQ(friendlyBefore - friendlyTarget->getAvailableHealth(), 0)
 		<< "Rain of Arrows selects only enemy stacks, even when a friendly has more aggregate HP";
 	EXPECT_EQ(shooter->acquireState()->archeryRainOfArrowsActivationSerial,
-		static_cast<int32_t>(battle()->getBattle()->getActivationSerial()));
+		shotActivation);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
 		return line.find("Rain of Arrows deals") != std::string::npos;
@@ -854,6 +920,7 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsSumsActualMultishotDamageAndChoo
 TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsUsesPrimaryDamageOnlyWhenTheVolleyAlsoHitsCollateral)
 {
 	startGame();
+	ASSERT_NO_FATAL_FAILURE(prepareArcheryExpert(attackerSideHero));
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::RAIN_OF_ARROWS, MasteryLevel::EXPERT);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 10);
@@ -912,6 +979,7 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsUsesPrimaryDamageOnlyWhenTheVoll
 TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsUsesCapturedDoubleWideFootprintAfterPrimaryDies)
 {
 	startGame();
+	ASSERT_NO_FATAL_FAILURE(prepareArcheryExpert(attackerSideHero));
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::RAIN_OF_ARROWS, MasteryLevel::EXPERT);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 100);
@@ -958,6 +1026,7 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsUsesCapturedDoubleWideFootprintA
 TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsBreaksEqualHealthTiesByAscendingOccupiedHex)
 {
 	startGame();
+	ASSERT_NO_FATAL_FAILURE(prepareArcheryExpert(attackerSideHero));
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::RAIN_OF_ARROWS, MasteryLevel::EXPERT);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 10);
@@ -991,6 +1060,7 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsBreaksEqualHealthTiesByAscending
 TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsHasNoSecondaryEffectWithoutAnAdjacentEnemy)
 {
 	startGame();
+	ASSERT_NO_FATAL_FAILURE(prepareArcheryExpert(attackerSideHero));
 	setArcheryPerk(attackerSideHero, newHorizonsArchery::RAIN_OF_ARROWS, MasteryLevel::EXPERT);
 	startBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 10);
@@ -1004,6 +1074,8 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsHasNoSecondaryEffectWithoutAnAdj
 	forceMaximumDamage(shooter);
 	beginCombat();
 	battle()->activeStack = shooter->unitId();
+	// Finishing this shot can activate the next stack before the call returns.
+	const auto shotActivation = static_cast<int32_t>(battle()->getBattle()->getActivationSerial());
 	server.attacks.clear();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, primary)));
@@ -1013,7 +1085,7 @@ TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsHasNoSecondaryEffectWithoutAnAdj
 		return line.find("Rain of Arrows finds no enemy stack adjacent") != std::string::npos;
 	}));
 	EXPECT_EQ(shooter->acquireState()->archeryRainOfArrowsActivationSerial,
-		static_cast<int32_t>(battle()->getBattle()->getActivationSerial()));
+		shotActivation);
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, PaviseIsSuppressedForNonCreatureAttackersAndRespectsTheGlobalCap)
@@ -1070,12 +1142,17 @@ TEST_F(NewHorizonsCombatSkillsTest, PaviseIsSuppressedForNonCreatureAttackersAnd
 TEST_F(NewHorizonsCombatSkillsTest, PaviseUsesTheCurrentlyControllingHeroAndDefendLifecycle)
 {
 	startGame();
+	// Keep the four-point creature advantage independent of the starting heroes.
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 0, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
 	setPavise(defenderSideHero);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:armorer"), MasteryLevel::BASIC,
 		ChangeValueMode::ABSOLUTE);
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:titan"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex + 4), 100);
+	ASSERT_EQ(attacker->getAttack(true) - defender->getDefense(true), 4);
+	ASSERT_NO_FATAL_FAILURE(requireFullDamage(attacker));
 	forceMaximumDamage(attacker);
 	const BattleAttackInfo shot(attacker, defender, 0, true);
 	const auto baseline = battle()->calculateDmgRange(shot).damage.max;

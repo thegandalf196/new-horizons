@@ -7,6 +7,8 @@
 #include "BattleTestFixture.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/filesystem/ResourcePath.h"
@@ -106,7 +108,20 @@ struct BulwarkReductionCase
 	int basisPoints;
 };
 
-class NewHorizonsBulwarkRuntimeTest : public BattleTestFixture,
+class BulwarkDamageFixture : public BattleTestFixture
+{
+protected:
+	bool isolateBulwarkDamage = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// A second percentage applied after Bulwark would change the exact flooring witnesses.
+		if(isolateBulwarkDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+};
+
+class NewHorizonsBulwarkRuntimeTest : public BulwarkDamageFixture,
 	public ::testing::WithParamInterface<BulwarkReductionCase>
 {
 protected:
@@ -152,7 +167,7 @@ protected:
 	}
 };
 
-class NewHorizonsBulwarkPerkRuntimeTest : public BattleTestFixture
+class NewHorizonsBulwarkPerkRuntimeTest : public BulwarkDamageFixture
 {
 protected:
 	void SetUp() override
@@ -216,7 +231,7 @@ protected:
 	}
 };
 
-class NewHorizonsBulwarkMirebornRuntimeTest : public BattleTestFixture,
+class NewHorizonsBulwarkMirebornRuntimeTest : public BulwarkDamageFixture,
 	public ::testing::WithParamInterface<TerrainId>
 {
 protected:
@@ -252,6 +267,7 @@ protected:
 
 TEST_P(NewHorizonsBulwarkRuntimeTest, DefendingPhysicalStackUsesExactRankReduction)
 {
+	isolateBulwarkDamage = true;
 	const auto [before, after] = damageBeforeAndWhileDefending(GetParam().rank);
 	ASSERT_GT(before, 0);
 	EXPECT_EQ(after, before * (10000 - GetParam().basisPoints) / 10000);
@@ -304,13 +320,19 @@ TEST_F(NewHorizonsBulwarkRuntimeTest, FirstMeleeAttackTriggersOneScaledPreemptiv
 
 TEST_F(NewHorizonsBulwarkRuntimeTest, MeleeMagogAttackStillTriggersBulwarkPreemptiveStrike)
 {
+	isolateBulwarkDamage = true;
 	startGame();
+	// Basic Bulwark is exactly 5% at zero hero Defense. Equalize the melee
+	// ratings so the attack curve contributes no fractional damage.
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 13, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	auto * magog = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(80), 100);
 	// Keep the pre-emptive hit nonlethal so the incoming Magog melee attack resolves too.
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1);
 	ASSERT_TRUE(magog->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+	ASSERT_EQ(magog->getAttack(false), defender->getDefense(false));
 	const BattleAttackInfo magogMelee(magog, defender, 0, false);
 	const auto unmitigatedDamage = battle()->calculateDmgRange(magogMelee).damage.max;
 	defender->defending = true;
@@ -908,8 +930,9 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ImmovableAndSwampRenewalIgnoreRangedSp
 {
 	startGame();
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::IMMOVABLE_ID));
+	// Choose the intended Advanced perk before filling the Expert tier.
 	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::SWAMP_RENEWAL_ID));
+	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::IMMOVABLE_ID));
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(70), 10);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(110), 100);
@@ -929,6 +952,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ImmovableAndSwampRenewalIgnoreRangedSp
 
 TEST_F(NewHorizonsBulwarkPerkRuntimeTest, SharedCoverAddsHalfReductionOnlyWhenBothAdjacentStacksDefend)
 {
+	isolateBulwarkDamage = true;
 	startGame();
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::SHARED_COVER_ID));
@@ -954,6 +978,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, SharedCoverAddsHalfReductionOnlyWhenBo
 
 TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ImmovableReducesOnlyTheFirstPhysicalCreatureAttackWhileDefending)
 {
+	isolateBulwarkDamage = true;
 	startGame();
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::IMMOVABLE_ID));
@@ -990,6 +1015,7 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ImmovableReducesOnlyTheFirstPhysicalCr
 
 TEST_P(NewHorizonsBulwarkMirebornRuntimeTest, AddsFivePointsOnlyOnSwampAndRough)
 {
+	isolateBulwarkDamage = true;
 	startGame();
 	gameState()->getMap().getTile(int3(4, 4, 0)).terrainType = GetParam();
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
@@ -1018,6 +1044,7 @@ INSTANTIATE_TEST_SUITE_P(Terrain, NewHorizonsBulwarkMirebornRuntimeTest,
 
 TEST_F(NewHorizonsBulwarkPerkRuntimeTest, BogAmbushStrengthensOnlyItsFirstMeleePreemptiveStrike)
 {
+	isolateBulwarkDamage = true;
 	startGame();
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	if(!selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::BOG_AMBUSH_ID))

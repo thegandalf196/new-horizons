@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/ActivationForfeit.h"
 #include "../../AI/BattleAI/PotentialTargets.h"
 #include "../../AI/BattleAI/SelectedProbeDamage.h"
@@ -24,6 +25,16 @@ class NativeStunProjectionTest : public HeroQueueSelectorTest
 {
 protected:
 	NativeStunProjectionTest() { useRevisedOrders = true; }
+	bool finiteOrders = false;
+	void mapLoaded(CMap * map) override
+	{
+		HeroQueueSelectorTest::mapLoaded(map);
+		if(finiteOrders)
+		{
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*map, file["combat"]["heroCommands"]);
+		}
+	}
 	void prepare()
 	{
 		ASSERT_NO_FATAL_FAILURE(world());
@@ -82,12 +93,15 @@ TEST_F(NativeStunProjectionTest, MoraleAndReducedExtrasSpendOnlyTheirActualForfe
 }
 TEST_F(NativeStunProjectionTest, ConsumedSecondWindClearsActiveFlagAndPaysOnlyIsolatedResources)
 {
+	finiteOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	actor->movedThisRound = true;
 	effect(actor, newHorizonsStun::marker());
 	ASSERT_NO_FATAL_FAILURE(branches());
 	const auto outside = observation();
 	const auto pool = child->getCommandResources(BattleSide::ATTACKER);
+	ASSERT_TRUE(pool.initialized);
+	ASSERT_GT(pool.remaining, 0);
 	const auto allowance = child->prepareHeroOrderAllowance(BattleSide::ATTACKER);
 	ASSERT_TRUE(allowance);
 	const auto effects = child->beginProjectedHeroOrder(BattleSide::ATTACKER, HeroCommand::SECOND_WIND,

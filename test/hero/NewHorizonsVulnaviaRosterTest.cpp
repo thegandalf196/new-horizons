@@ -77,8 +77,13 @@ TEST(VulnaviaRoster, FreshProjectionHasSurgeonAndSeptiennaArmyAndSpell)
 	ASSERT_EQ(view.perks.size(), 1);
 	EXPECT_EQ(view.perks.front().perkId, "new-horizons:quartermaster.swiftOrderlies"); // owner decision 2026-12-08
 	EXPECT_EQ(view.spells, oldView.spells);
-	ASSERT_EQ(view.army.size(), oldView.army.size());
-	for(size_t i = 0; i < view.army.size(); ++i)
+	// The inherited troops precede the guaranteed Quartermaster equipment.
+	ASSERT_EQ(view.army.size(), oldView.army.size() + 1);
+	ASSERT_EQ(view.firstAidTentChance, 100);
+	EXPECT_EQ(view.army.back().creature, CreatureID::FIRST_AID_TENT);
+	EXPECT_EQ(view.army.back().minAmount, 1);
+	EXPECT_EQ(view.army.back().maxAmount, 1);
+	for(size_t i = 0; i < oldView.army.size(); ++i)
 	{
 		EXPECT_EQ(view.army[i].creature, oldView.army[i].creature);
 		EXPECT_EQ(view.army[i].minAmount, oldView.army[i].minAmount);

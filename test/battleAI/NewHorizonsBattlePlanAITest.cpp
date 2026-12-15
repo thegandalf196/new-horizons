@@ -10,6 +10,8 @@
 #include "../PerkTestSetup.h"
 
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/BattleAI.h"
 #include "../../AI/BattleAI/HeroDecisionPressure.h"
@@ -51,6 +53,12 @@ public:
 	std::vector<BattleAction> submitted;
 	std::vector<BattleAction> unitActions;
 	RecordingBattlePlanCallback() : CBattleCallback(PlayerColor(0), nullptr) {}
+	// This recorder has no client. Decline retreat so the real AI must submit a creature action.
+	std::optional<BattleAction> makeSurrenderRetreatDecision(const BattleID &,
+		const BattleStateInfoForRetreat &) override
+	{
+		return std::nullopt;
+	}
 	void battleMakeSpellAction(const BattleID &, const BattleAction & action) override
 	{
 		submitted.push_back(action);
@@ -71,6 +79,12 @@ protected:
 		useRevisedOrders = true;
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
+	}
+
+	void mapLoaded(CMap * map) override
+	{
+		TinyMapGameTest::mapLoaded(map);
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
 	}
 
 	void selectBattlePlan()
@@ -111,7 +125,12 @@ protected:
 	{
 		startGame();
 		ASSERT_NO_FATAL_FAILURE(selectBattlePlan());
+		if(attackerSideHero->hasSpellbook())
+			attackerSideHero->removeArtifact(ArtifactPosition::SPELLBOOK);
+		ASSERT_FALSE(attackerSideHero->hasSpellbook());
 		startBattle();
+		ASSERT_TRUE(battle()->getCommandResources(BattleSide::ATTACKER).initialized);
+		ASSERT_GT(battle()->getCommandResources(BattleSide::ATTACKER).maximum, 0);
 		ASSERT_EQ(battle()->getPreCombatOrderState(BattleSide::ATTACKER).phase, PreCombatOrderState::Phase::NOT_GRANTED);
 		BattleUnitsChanged remove; remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))

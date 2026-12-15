@@ -253,6 +253,7 @@ TEST_F(NewHorizonsBloodrageDeathPerksTest, OlderBattleReadDefaultsReceiptToFalse
 {
 	historicalSerialization = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(false, false));
+	ASSERT_NO_FATAL_FAILURE(historicalBloodrageFixture::capturePreArmyValueSnapshot(*battle()));
 	CMemorySerializer old;
 	old.oser.version = old.iser.version = ESerializationVersion::NEW_HORIZONS_FROZEN;
 	ASSERT_NO_THROW(old.oser & *battle());

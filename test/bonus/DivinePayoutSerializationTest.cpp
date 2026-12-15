@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../serializer/PreCaravanWorldFixture.h"
 #include "../HistoricalFactionPerkRules.h"
 #include "../hero/PinnedStartingPerks.h"
 #include "../server/battles/BattleTestFixture.h"
@@ -47,9 +48,15 @@ std::shared_ptr<BonusParameters> owned(std::shared_ptr<const Bonus> child)
 class DivinePayoutSerializationTest : public BattleTestFixture
 {
 protected:
+	bool plainWorld = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
+		if(plainWorld)
+		{
+			historicalWorldTest::preparePlainWorld(*loaded);
+			return;
+		}
 		const auto perks = historicalFactionPerkRules();
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
@@ -165,6 +172,7 @@ TEST_F(DivinePayoutSerializationTest, HistoricalReadersRejectAnActual1155Receipt
 }
 TEST_F(DivinePayoutSerializationTest, HeroMapWorldAndLobbyRejectBeforeTheirOldPrefixes)
 {
+	plainWorld = true;
 	startGame(true);
 	useHistoricalTavernPrices();
 	CMemorySerializer baseline; baseline.oser.version = historical;

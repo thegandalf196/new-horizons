@@ -20,6 +20,7 @@
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 
@@ -96,6 +97,12 @@ protected:
 		JsonNode badMoraleChances;
 		for(int index = 0; index < 10; ++index)
 			badMoraleChances.Vector().emplace_back(100);
+		// Saved Morale curves take precedence over the legacy combat settings.
+		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		magic["morale"]["badChance"] = badMoraleChances;
+		magic["morale"]["diceSize"].Integer() = 100;
+		magic.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, std::move(badMoraleChances));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
 	}
@@ -364,6 +371,8 @@ TEST_F(NewHorizonsFearlessTest, SuppressedFearLeavesRallyAvailableWithoutCreatin
 	ASSERT_NE(negativeMorale, nullptr);
 	setMorale(negativeMorale, -10);
 	ASSERT_LT(battle()->battleGetMorale(negativeMorale), 0);
+	ASSERT_EQ(newHorizonsMagic::moraleChance(gameState()->getMagicRules(), battle()->battleGetMorale(negativeMorale)), 100);
+	ASSERT_EQ(newHorizonsMagic::moraleDiceSize(gameState()->getMagicRules()), 100);
 	advanceUntilActivationRecorded(negativeMorale);
 
 	EXPECT_TRUE(battle()->getMoraleSuppressionState(BattleSide::ATTACKER).used)
@@ -416,7 +425,10 @@ TEST_F(NewHorizonsFearlessTest, CurrentControllerAndDetachedControlBranchDetermi
 	branch->removeUnitBonus(target->unitId(), {hypnosis});
 	const auto changedBranchTarget = branch->getForUpdate(target->unitId());
 	EXPECT_EQ(branch->battleGetOwner(changedBranchTarget.get()), PlayerColor(0));
-	EXPECT_EQ(branch->battleGetOwnerHero(changedBranchTarget.get()), nullptr)
+	// Rule resolution follows control. The player-facing queries still hide the opposing hero.
+	EXPECT_EQ(branch->battleGetOwnerHero(changedBranchTarget.get()), attackerSideHero);
+	EXPECT_EQ(branch->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+	EXPECT_EQ(branch->battleGetFightingHero(BattleSide::ATTACKER), nullptr)
 		<< "The opposing hero remains hidden under the projection's player context";
 	EXPECT_EQ(branch->battleGetFearChance(changedBranchTarget.get()), 100)
 		<< "Changing control inside one detached candidate branch removes its Fearless protection";

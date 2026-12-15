@@ -52,13 +52,19 @@ QueryResult query(const battle::Unit & unit, bool original)
 	}
 }
 
-void expectFrozen(const battle::Unit & unit, bool expected)
+template<typename Snapshot>
+void expectFrozen(const battle::Unit & unit, bool expected, Snapshot snapshot)
 {
-	const auto state = unit.acquireState()->save();
+	const auto state = snapshot();
 	EXPECT_EQ(query(unit, true), (QueryResult{expected, {}}));
 	EXPECT_EQ(query(unit, false), (QueryResult{expected, {}}));
 	EXPECT_EQ(query(unit, false), query(unit, true)); // Repeat warm queries.
-	EXPECT_EQ(unit.acquireState()->save(), state);
+	EXPECT_EQ(snapshot(), state);
+}
+
+void expectFrozen(const battle::Unit & unit, bool expected)
+{
+	expectFrozen(unit, expected, [&] { return unit.acquireState()->save(); });
 }
 
 class DetachedSubject
@@ -285,21 +291,26 @@ TEST_F(FrozenPredicateCharacterizationTest, PreparedProjectedExportsDoNotShareWa
 	ASSERT_LT(index, parent.size());
 	auto left = parent.fork();
 	auto right = parent.fork();
-	for(const auto * world : {&parent, left.get(), right.get()})
+	// InitialExportWorld binds the environment to canonical roster addresses.
+	const auto check = [&](InitialExportWorld & world, bool expected)
+	{
+		expectFrozen(world.unitAt(index), expected, [&] { return world.snapshotAt(index); });
+	};
+	for(auto * world : {&parent, left.get(), right.get()})
 	{
 		EXPECT_FALSE(world->unitAt(index).hasBonusOfType(BonusType::PHYSICAL_AFFLICTION));
-		expectFrozen(world->unitAt(index), false);
+		check(*world, false);
 	}
 	const auto parentState = parent.snapshotAt(index);
 	const auto siblingState = right->snapshotAt(index);
 	// Prepared export admission is a query-graph operation, not the unsupported
 	// owned-AI status application/refresh route or a native Frozen receipt.
 	const auto handle = left->add(left->sourceAt(index), marker());
-	expectFrozen(left->unitAt(index), true);
-	expectFrozen(parent.unitAt(index), false);
-	expectFrozen(right->unitAt(index), false);
+	check(*left, true);
+	check(parent, false);
+	check(*right, false);
 	left->remove(handle);
-	expectFrozen(left->unitAt(index), false);
+	check(*left, false);
 	EXPECT_FALSE(left->unitAt(index).hasBonusOfType(BonusType::PHYSICAL_AFFLICTION));
 	EXPECT_EQ(parent.snapshotAt(index), parentState);
 	EXPECT_EQ(right->snapshotAt(index), siblingState);

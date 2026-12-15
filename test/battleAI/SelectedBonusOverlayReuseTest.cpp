@@ -184,10 +184,15 @@ TEST_F(SelectedBonusOverlayReuseTest, SelectedAdditionPredicateRunsOnceAndExcept
 TEST_F(SelectedBonusOverlayReuseTest, NestedTimedSnapshotMatchesForcedCopyWhileUncapturedParentChangesStayLive)
 {
 	ASSERT_NO_FATAL_FAILURE(start());
+	// Poison starts a timed magical snapshot when the child is constructed.
+	Bonus poison(BonusDuration::N_TURNS, BonusType::POISON, BonusSource::SPELL_EFFECT,
+		5, BonusSourceID(SpellID(SpellID::POISON)));
+	poison.turnsRemain = 3;
+	add(poison);
 	add(luck());
 	const auto nested = std::make_shared<StackWithBonuses>(child.get(), projected.get());
 	const auto copyParent = std::make_shared<CopySource>(child.get(), braced);
-	copyParent->addUnitBonus({luck()});
+	copyParent->addUnitBonus({poison, luck()});
 	const auto copied = std::make_shared<StackWithBonuses>(child.get(), copyParent.get());
 	nested->addUnitBonus({luck(3)});
 	copied->addUnitBonus({luck(3)});
@@ -204,7 +209,7 @@ TEST_F(SelectedBonusOverlayReuseTest, NestedTimedSnapshotMatchesForcedCopyWhileU
 	marker.turnsRemain = 3;
 	projected->addUnitBonus({marker});
 	copyParent->addUnitBonus({marker});
-	// Timed Fortune caused descendant construction to capture magical effects.
+	// The timed snapshot already holds Poison and Fortune.
 	// A later parent spell must not enter either independent descendant snapshot.
 	EXPECT_NE(values(projected->getBonusesBeforeCreatureAbilitySuppression(selector)), before);
 	EXPECT_NE(values(copyParent->getBonusesBeforeCreatureAbilitySuppression(selector)), before);

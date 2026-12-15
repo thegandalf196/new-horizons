@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "HeroExpectedSpellFixture.h"
+#include "../../AI/BattleAI/HeroActionAdmission.h"
 #include "../../AI/BattleAI/HeroSpellExpectedValueProjection.h"
 #include "../../AI/BattleAI/HeroTargetHeuristicProjection.h"
 #include "../../AI/BattleAI/PossibleSpellcast.h"
@@ -144,14 +145,31 @@ protected:
 		RecordProperty("componentOutsideAfter", after);
 		EXPECT_EQ(after, retained);
 	}
+	void prepareComponentTransition(const std::shared_ptr<HypotheticBattle> & model,
+		std::optional<HypotheticBattle::ProjectedSpellAllowance> & prepared,
+		const PossibleSpellcast & input, bool begin)
+	{
+		if(!begin || input.command != HeroCommand::NONE || input.dest.size() != 1 || !input.dest.front().unitValue)
+		{
+			// Rejection and fallthrough controls must reach the component without prior target evaluation.
+			ASSERT_NO_FATAL_FAILURE(prepareTransition(model, prepared, begin));
+			return;
+		}
+		// Accepted synthetic projections also need a target-priced payment ticket for this action epoch.
+		const auto admission = heroActionProjection::admitCandidate(*model, BattleSide::ATTACKER, input);
+		ASSERT_TRUE(admission.admitted);
+		ASSERT_TRUE(admission.spellAllowance);
+		prepared = admission.spellAllowance;
+	}
+
 	void compare(PossibleSpellcast & input, const float & baseline, bool begin = true,
 		int * flags = nullptr)
 	{
 		auto oldState = detached(), newState = detached();
 		const auto outside = observation();
 		std::optional<HypotheticBattle::ProjectedSpellAllowance> oldPrepared, newPrepared;
-		ASSERT_NO_FATAL_FAILURE(prepareTransition(oldState, oldPrepared, begin));
-		ASSERT_NO_FATAL_FAILURE(prepareTransition(newState, newPrepared, begin));
+		ASSERT_NO_FATAL_FAILURE(prepareComponentTransition(oldState, oldPrepared, input, begin));
+		ASSERT_NO_FATAL_FAILURE(prepareComponentTransition(newState, newPrepared, input, begin));
 		PossibleSpellcast oldCandidate = input, newCandidate = input;
 		uint32_t oldTarget = 0xffffffff, newTarget = 0xffffffff;
 		SavedFloatingEnvironment floating;
@@ -197,8 +215,8 @@ protected:
 		auto oldState = detached(), newState = detached();
 		const auto outside = observation();
 		std::optional<HypotheticBattle::ProjectedSpellAllowance> oldPrepared, newPrepared;
-		ASSERT_NO_FATAL_FAILURE(prepareTransition(oldState, oldPrepared, begin));
-		ASSERT_NO_FATAL_FAILURE(prepareTransition(newState, newPrepared, begin));
+		ASSERT_NO_FATAL_FAILURE(prepareComponentTransition(oldState, oldPrepared, input, begin));
+		ASSERT_NO_FATAL_FAILURE(prepareComponentTransition(newState, newPrepared, input, begin));
 		PossibleSpellcast oldCandidate = input, newCandidate = input;
 		SCOPED_TRACE(blink ? "Blink" : "Hydra");
 		const float & forecast = newCandidate.spellPlacementHeuristicValue;

@@ -121,10 +121,14 @@ TEST_F(PrismaticVanguardAITest, FrozenUsesGenuineForfeitureClock)
 	parent->nextRound();
 	stopped->addUnitBonus({newHorizonsFrozen::marker(BonusSourceID(), parent->getRound())});
 	ASSERT_TRUE(parent->battleBeginsActivation(stopped.get(), BattleUnitTurnReason::TURN_QUEUE));
-	parent->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	// Observe the genuine activation before forfeiture completes and expires its marker.
+	parent->nextTurnPreservingForfeit(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	ASSERT_TRUE(parent->wasCurrentActivationForfeited(actor->unitId()));
+	ASSERT_FALSE(parent->currentForfeitCompleted(actor->unitId()));
 	ASSERT_EQ(markers(*stopped)->size(), 1u); EXPECT_EQ(markers(*stopped)->front()->duration, BonusDuration::STACK_ACTIVATION);
-	// Existing accepted forfeiture/end consumers already own generic activation expiry.
-	stopped->removeUnitBonus(Bonus::UntilActivationEnds);
+	parent->completeForfeitedActivation(actor->unitId());
+	EXPECT_TRUE(parent->currentForfeitCompleted(actor->unitId()));
+	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*stopped));
 	EXPECT_TRUE(markers(*stopped)->empty());
 }
 TEST_F(PrismaticVanguardAITest, FreshValidatedAddArmsBothFormsIncludingPhantomWithoutLocalInitOrUpdateRearm)

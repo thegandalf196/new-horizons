@@ -62,6 +62,13 @@ protected:
 	SpellID plague() const { return SpellID(SpellID::decode(std::string(newHorizonsPlague::SPELL_ID))); }
 	const CSpell * arrow() const { return SpellID(SpellID::MAGIC_ARROW).toSpell(); }
 
+	bool fixedBuffComparison = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(fixedBuffComparison)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
@@ -142,6 +149,7 @@ protected:
 
 	void prepareBeneficial(int casterCount, int allyCount)
 	{
+		fixedBuffComparison = true;
 		ASSERT_NO_FATAL_FAILURE(prepare(false));
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);

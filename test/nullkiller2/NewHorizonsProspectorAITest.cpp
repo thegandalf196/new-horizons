@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "../server/LegacyEstatesCapture.h"
 #include "AI/Nullkiller2/AIUtility.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
 #include "AI/Nullkiller2/Pathfinding/AIPathfinder.h"
@@ -51,8 +52,10 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			savedRegistry ? JsonNode(JsonPath::builtin("config/newHorizonsPerks")) : JsonNode());
-		if(!savedRegistry)
+			savedRegistry ? estatesTest::legacyEstatesPerks() : JsonNode());
+		if(savedRegistry)
+			estatesTest::applyLegacyEstatesHeroes(loaded);
+		else
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode());
 	}
 	void prepare(bool selected = true)

@@ -112,6 +112,7 @@ TEST_F(ForecastHeroActionAdmissionTest, NoFuelMetamagicAndSorceryDoNotForceBlank
 }
 TEST_F(ForecastHeroActionAdmissionTest, ActualEligibleMetamagicFuelRoutesBeforeCandidatePrefix)
 {
+	historicalMetamagic = true;
 	ASSERT_NO_FATAL_FAILURE(prepareHero());
 	auto * hero = findHeroByOwner(PlayerColor(0));
 	ASSERT_NE(hero, nullptr);

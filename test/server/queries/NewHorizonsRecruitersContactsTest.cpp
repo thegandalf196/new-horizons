@@ -11,6 +11,7 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/IGameSettings.h"
+#include "../../../lib/caravan/Caravan.h"
 #include "../../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
@@ -52,6 +53,7 @@ class NewHorizonsRecruitersContactsTest : public TinyMapGameTest
 protected:
 	CGHeroInstance * hero = nullptr;
 	CGDwelling * dwelling = nullptr;
+	bool historicalWriter = false;
 	void SetUp() override
 	{
 		TinyMapGameTest::SetUp();
@@ -64,6 +66,15 @@ protected:
 		// This fixture characterizes its original unscaled growth/context.
 		map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(100));
 		map->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
+		if(historicalWriter)
+		{
+			// Match the pre-caravan world and calibration before testing Final Luck.
+			JsonNode rules;
+			rules["enabled"].Bool() = false;
+			rules["dailyMovement"].Integer() = caravans::DEFAULT_DAILY_MOVEMENT;
+			map->overrideGameSetting(EGameSettings::CARAVANS_RULES, rules);
+			map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION, JsonNode());
+		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
@@ -335,6 +346,7 @@ TEST_F(NewHorizonsRecruitersContactsTest, CurrentStockRoundtripOldOptionalDefaul
 
 TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveGuardsPreserveTheWeeklyReceipt)
 {
+	historicalWriter = true;
 	prepare();
 	LobbyStartGame lobby;
 	lobby.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());

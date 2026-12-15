@@ -10,6 +10,8 @@
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
+#include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -99,9 +101,10 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
+		auto perkRules = historicalFactionPerkRules();
 		if(!activateSacredCommand(perkRules))
 			throw std::runtime_error("Missing Sacred Command from the New Horizons perk registry");
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perkRules));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 	}
 

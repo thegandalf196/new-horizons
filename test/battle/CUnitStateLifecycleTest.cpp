@@ -304,10 +304,17 @@ TEST_F(UnitLifecycleTest, genericProviderDelegatesKeyAndRawModeAndObservesLaterM
 	ASSERT_EQ(raw->size(), 1u);
 	EXPECT_EQ(raw->front(), marker);
 	EXPECT_EQ(provider.unstacked, 1);
+	const auto before = view.getTreeVersion();
+	const auto providerBefore = provider.getTreeVersion();
+	EXPECT_EQ(view.getTreeVersion(), before);
 	provider.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::LUCK, BonusSource::OTHER, 3, BonusSourceID()));
 	EXPECT_EQ(view.valOfBonuses(BonusType::LUCK), 5);
-	EXPECT_EQ(view.getTreeVersion(), provider.getTreeVersion());
+	// The detached key includes provider membership but owns its revision counter.
+	EXPECT_NE(provider.getTreeVersion(), providerBefore);
+	const auto after = view.getTreeVersion();
+	EXPECT_EQ(after, before + 1);
+	EXPECT_EQ(view.getTreeVersion(), after);
 }
 
 TEST_F(UnitLifecycleTest, bothAcquireEntrypointsRetainProviderChainsAndIndependentState)

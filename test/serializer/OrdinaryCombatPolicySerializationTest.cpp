@@ -37,19 +37,27 @@ void install(JsonNode & rules, const CombatPolicy & row, int value)
 
 JsonNode priorRules(bool includeFour = false, bool includeMachine = false)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-	historicalHeroRulesTest::omitPost1152OrdinarySpecialties(rules);
-	for(const auto & entry : combatPolicies) policy(rules).Struct().erase(entry.key);
-	if(!includeMachine)
-		for(const char * key : {"gunneryProfessorInitiativeFlat", "gunneryProfessorFollowUpBonusPoints", "heavyBatterySiegeTermBonusPercent"})
-			policy(rules).Struct().erase(key);
-	if(!includeFour)
-		for(const char * key : {"prismaticScreenReductionPercent", "evasiveFlightReductionPercentPerHex",
-			"ridersExploitDamagePercent", "risingTideCreaturesPerRound"}) policy(rules).Struct().erase(key);
-	// Redesigned fixed-value recipes are covered separately at CURRENT.
-	for(const char * key : {"packPursuitSpeed", "undertowDefensePerAttack", "goblinFrenzyDamagePercent",
-		"evasiveFlightReductionPercentPerHex", "risingTideCreaturesPerRound", "undyingHealingHP"})
-		policy(rules).Struct().erase(key);
+	// Author a 1145 leaf. Today's prepared creature rows and the later
+	// faction captures would reject a historical writer before this check.
+	JsonNode rules;
+	rules["additionalSpecialties"]["version"].Integer() = 1;
+	auto & prior = policy(rules);
+	prior["version"].Integer() = 1;
+	prior["marshSharpshooter"].Integer() = 1;
+	prior["resistanceAuraPoints"].Integer() = 10;
+	// Two 1145 extensions witness the adjacency boundary. Chilling Presence
+	// now requires a later passive recipe, which this writer cannot carry.
+	const JsonNode installed(JsonPath::builtin("config/newHorizonsHeroes"));
+	for(const auto * key : {"retaliationDamagePercent", "maximumHealthPercent",
+		"massedSpearsDamagePercent", "stoneSentinelReductionPercent"})
+		prior[key] = policy(installed)[key];
+	if(includeFour)
+	{
+		prior["prismaticScreenReductionPercent"].Integer() = 15;
+		prior["ridersExploitDamagePercent"] = policy(installed)["ridersExploitDamagePercent"];
+	}
+	if(includeMachine)
+		prior["heavyBatterySiegeTermBonusPercent"] = policy(installed)["heavyBatterySiegeTermBonusPercent"];
 	rules.setOverrideFlag(true);
 	return rules;
 }

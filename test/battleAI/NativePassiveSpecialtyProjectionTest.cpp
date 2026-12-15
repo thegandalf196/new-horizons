@@ -23,7 +23,7 @@ protected:
 		HeroQueueSelectorTest::mapLoaded(map);
 		if(!historicalRows.empty())
 		{
-			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			auto heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
 			for(const auto & key : historicalRows)
 				heroes["revisedSpecialties"].Struct().erase(key);
 			heroes.setOverrideFlag(true);
@@ -130,10 +130,14 @@ TEST_F(NativePassiveSpecialtyProjectionTest, UnknownChillingPresenceFollowsCurre
 	const auto first = child->getForUpdate(wight->unitId());
 	lethal = first->getAvailableHealth(); first->damage(lethal);
 	EXPECT_EQ(recipient->valOfBonuses(BonusType::MORALE), morale + 1);
-	EXPECT_EQ(parent->getForUpdate(victim->unitId())->valOfBonuses(BonusType::MORALE), morale);
-	EXPECT_EQ(sibling->getForUpdate(victim->unitId())->valOfBonuses(BonusType::LUCK), luck);
+	EXPECT_EQ(parent->battleGetUnitByID(victim->unitId())->valOfBonuses(BonusType::MORALE), morale);
+	EXPECT_EQ(sibling->battleGetUnitByID(victim->unitId())->valOfBonuses(BonusType::LUCK), luck);
 	EXPECT_EQ(child->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
 	EXPECT_EQ(observation(), outside);
+	// Materializing a projected recipient changes its serialized bonus representation.
+	// Check the isolation snapshot before this test itself requests those writes.
+	EXPECT_EQ(parent->getForUpdate(victim->unitId())->valOfBonuses(BonusType::MORALE), morale);
+	EXPECT_EQ(sibling->getForUpdate(victim->unitId())->valOfBonuses(BonusType::LUCK), luck);
 }
 /// The AI's adjacency memo keys on roster values, not on mutator calls: a
 /// neighbour moved through a held state, with no branch mutator, still changes

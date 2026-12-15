@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/CCreatureHandler.h"
@@ -38,6 +39,12 @@ StartingHeroContext configured()
 	context.capabilities = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
 	context.perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 	context.magic = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+	return context;
+}
+StartingHeroContext commandPackage()
+{
+	auto context = configured();
+	context.capabilities = historicalCapabilityRulesV5();
 	return context;
 }
 const CHero & prototype(const char * key)
@@ -114,7 +121,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		const auto context = configured();
+		const auto context = commandPackage();
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, context.development);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, context.capabilities);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, context.perks);
@@ -145,7 +152,7 @@ protected:
 	}
 	void expectDefaultArmy()
 	{
-		const auto view = projectStartingHero(*type().toHeroType(), configured());
+		const auto view = projectStartingHero(*type().toHeroType(), commandPackage());
 		ASSERT_NO_FATAL_FAILURE(expectRows(view.army, originalRows, specialist()));
 		ASSERT_EQ(actor()->stacksCount(), originalRows.size());
 		for(size_t index = 0; index < originalRows.size(); ++index)
@@ -219,7 +226,7 @@ TEST_P(CastleStartingPackageTest, AuthoredBaseAndUpgradeTroopsSurviveProjectionR
 	authored = true; // Level nine admits both Elite rows without changing placement policy.
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(loaderOverrides.army);
-	const auto view = projectStartingHero(*type().toHeroType(), configured(), loaderOverrides);
+	const auto view = projectStartingHero(*type().toHeroType(), commandPackage(), loaderOverrides);
 	ASSERT_NO_FATAL_FAILURE(expectRows(view.army, *loaderOverrides.army, true));
 	const std::map<CreatureID, TQuantity> expected{
 		{unit("core:griffin"), 7}, {unit("core:royalGriffin"), 5}, {unit("core:pikeman"), 17}};
@@ -247,7 +254,7 @@ using CastleStartingPackagePolicy = vcmiTestData::OriginalDataTest;
 
 TEST_F(CastleStartingPackagePolicy, CapturedOptInIsStrictAndOlderCapturesRetainOriginalRows)
 {
-	auto context = configured();
+	auto context = commandPackage();
 	const auto & hero = prototype("core:orrin");
 	EXPECT_TRUE(JsonUtils::validate(context.capabilities, "vcmi:newHorizonsCapabilities", "starting package"));
 	const auto resolved = resolveCapabilityRules(context.capabilities, hero.heroClass->getId());
@@ -283,7 +290,7 @@ TEST_F(CastleStartingPackagePolicy, CapturedOptInIsStrictAndOlderCapturesRetainO
 
 TEST_F(CastleStartingPackagePolicy, BaseUpgradeFormsUseResolvedSpecialtyAndPreserveEveryOtherProjectionField)
 {
-	const auto context = configured();
+	const auto context = commandPackage();
 	for(const char * key : {"core:orrin", "core:adela", "core:valeska", "core:edric", "core:pasis"})
 	{
 		SCOPED_TRACE(key);
@@ -468,7 +475,7 @@ void expectPrototypeCommandLegality(const CHero & hero, const StartingHeroContex
 
 TEST_F(CommandStartingPackagePolicy, EveryRegisteredPrototypeDefaultIsLegalAtCapturedLevelOne)
 {
-	const auto context = configured();
+	const auto context = commandPackage();
 	const newHorizonsCreatures::CreatureCategoryRules categories(
 		JsonNode(JsonPath::builtin("config/newHorizonsCreatureCategories")));
 	size_t checked = 0;
@@ -486,6 +493,7 @@ TEST_F(CommandStartingPackagePolicy, EveryRegisteredPrototypeDefaultIsLegalAtCap
 class CommandStartingPackageWorldTest : public TinyMapGameTest
 {
 protected:
+	bool commandWorld = false;
 	Services * gameServices() override { return LIBRARY; }
 	void configureWorldInitialization(StartInfo &, GameRandomizer & rng) const override { rng.setSeed(1337); }
 	void mapLoaded(CMap * loaded) override
@@ -493,7 +501,8 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		const auto context = configured();
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, context.development);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, context.capabilities);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
+			commandWorld ? historicalCapabilityRulesV5() : context.capabilities);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, context.perks);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, context.magic);
 		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombat"));
@@ -514,6 +523,7 @@ protected:
 
 TEST_F(CommandStartingPackageWorldTest, TinyNewGameInitializesUntouchedPoolAndKeepsAuthoredTroops)
 {
+	commandWorld = true;
 	ASSERT_NO_FATAL_FAILURE(prepare()); // Previously throws for core:dracon before the test body.
 	EXPECT_EQ(map()->getHero(prototype("core:ivor").getId())->getStackCount(SlotID(0)), 157);
 	EXPECT_EQ(map()->getHero(prototype("core:solmyr").getId())->getStackCount(SlotID(0)), 163);

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../ElementalAttunementHistoricalRules.h"
+#include "../OverkillRandomPrayerRules.h"
 #include "../../AI/BattleAI/CandidateCompletion.h"
 #include "../../AI/BattleAI/MetamagicCompletionValue.h"
 #include "../../lib/ScopeGuard.h"
@@ -44,6 +45,7 @@ protected:
 	std::shared_ptr<CPlayerBattleCallback> callback;
 	CStack * actor = nullptr;
 	CStack * victim = nullptr;
+	bool historicalMetamagic = false;
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -57,9 +59,9 @@ protected:
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			elementalAttunementHistoricalHeroes());
+			historicalMetamagic ? overkillRandomPrayerHeroes() : elementalAttunementHistoricalHeroes());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			elementalAttunementHistoricalRules());
+			historicalMetamagic ? overkillRandomPrayerRules() : elementalAttunementHistoricalRules());
 	}
 	void select(std::string_view skill, const char * perk, MasteryLevel::Type rank)
 	{
@@ -325,14 +327,21 @@ TEST_F(FactionRevisionProjectionTest, PassiveMetamagicEntryKeepsBothCreationPath
 
 TEST_F(FactionRevisionProjectionTest, TerminalMetamagicCompletionExhaustionDiscardsScoreWithoutEscapingScopeGuard)
 {
+	historicalMetamagic = true; // The removal path belongs to the captured pre-Double Cast policy.
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:metamagic", nullptr));
+	constexpr auto removal = "new-horizons:metamagic.reconstitutingMagic";
+	attackerSideHero->applyPerkSelection({"new-horizons:metamagic", removal});
+	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:metamagic", removal));
+	const auto sanctuary = SpellID(SpellID::decode("new-horizons:sanctuary"));
+	ASSERT_GE(sanctuary.getNum(), 0);
+	attackerSideHero->addSpellToSpellbook(sanctuary);
+	ASSERT_TRUE(attackerSideHero->canCastThisSpell(sanctuary.toSpell()));
 	auto projected = branch();
 	Bonus slow(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT,
 		-1, BonusSourceID(SpellID(SpellID::SLOW)));
+	slow.spellCasterOwner = PlayerColor(1);
 	slow.turnsRemain = 3;
 	projected->addUnitBonus(actor->unitId(), {slow});
-	const auto sanctuary = SpellID(SpellID::decode("new-horizons:sanctuary"));
-	ASSERT_GE(sanctuary.getNum(), 0);
 	spells::BattleCast cast(projected.get(), attackerSideHero, spells::Mode::HERO, sanctuary.toSpell());
 	auto mechanics = sanctuary.toSpell()->battleMechanics(&cast);
 	const spells::Target target{spells::Destination(projected->battleGetUnitByID(actor->unitId()))};

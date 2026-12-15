@@ -18,6 +18,8 @@
 #include "mock/GameHandlerTestServer.h"
 #include "mock/TinyH3MBuilder.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "lib/LeadershipMode.h"
+#include "lib/StartInfo.h"
 
 #include "server/CGameHandler.h"
 
@@ -156,6 +158,12 @@ protected:
 
 	CapabilityRules capabilityRules = CapabilityRules::INHERIT;
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(capabilityRules == CapabilityRules::NEW_HORIZONS)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
@@ -176,7 +184,8 @@ protected:
 	void startNewHorizonsMap(TinyH3M::TinyH3MBuilder builder)
 	{
 		capabilityRules = CapabilityRules::NEW_HORIZONS;
-		startWithMap(std::move(builder));
+		ASSERT_NO_FATAL_FAILURE(startWithMap(std::move(builder)));
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::HARD);
 		capabilityRules = CapabilityRules::INHERIT;
 	}
 

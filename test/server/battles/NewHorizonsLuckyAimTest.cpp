@@ -10,6 +10,8 @@
 #include "StdInc.h"
 
 #include "BattleTestFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -51,12 +53,19 @@ public:
 class NewHorizonsLuckyAimTest : public BattleTestFixture
 {
 protected:
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// These exact products assume the entire synthetic stack contributes.
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
-		startGame();
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 		// Neither Tower nor Castle receives native-terrain bonuses in this numeric control.
 		gameState()->getMap().getTile(int3(4, 4, 0)).terrainType = TerrainId::DIRT;
 		startBattle();

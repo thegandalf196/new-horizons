@@ -8,7 +8,7 @@
  *
  */
 #include "StdInc.h"
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/HeroOrderCandidates.h"
 #include "../../AI/BattleAI/HeroOrderCandidateRules.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
@@ -123,12 +123,25 @@ protected:
 
 	void mapLoaded(CMap * map) override
 	{
-		HeroCommandFixture::mapLoaded(map);
+		if(!legacy && useRevisedOrders)
+		{
+			HeroCommandFixture::mapLoaded(map);
+			return;
+		}
+
+		TinyMapGameTest::mapLoaded(map);
+		const JsonNode file(JsonPath::builtin(legacy ? "config/newHorizonsCombatV2" : "config/newHorizonsCombatV3"));
+		auto rules = file["combat"]["heroCommands"];
 		if(legacy)
 		{
-			const JsonNode oldRules(JsonPath::builtin("config/newHorizonsCombatV2"));
-			map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, oldRules["combat"]["heroCommands"]);
+			// The three-Order v3 branch retains standalone Focus Fire preparation.
+			EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
+			rules["rulesetVersion"].Integer() = heroCommands::ORDERS_ONLY_RULESET_VERSION;
+			for(const auto * key : {"advance", "aggressive", "defensive"})
+				rules["commands"].Struct().erase(key);
+			ASSERT_FALSE(heroCommands::isCanonicalRules(rules));
 		}
+		historicalOrderTest::install(*map, rules);
 	}
 
 	void prepare(bool shooter = true)
@@ -203,7 +216,10 @@ TEST_F(HeroOrderCandidatesTest, AppendsAfterSpellPrefixAndKeepsExactCommandTarge
 	{
 		return choice.first == HeroCommand::FOCUS_FIRE;
 	});
-	EXPECT_EQ(callback.reads - readsBefore, 10u + 2u * targeted + focus);
+	// Resource admission, two roster checks, six side-wide probes, and two
+	// active targeted Orders each reading the visible roster and the options.
+	constexpr size_t fixedReads = 1u + 2u + 6u + 2u * 2u;
+	EXPECT_EQ(callback.reads - readsBefore, fixedReads + 2u * targeted + focus);
 	EXPECT_EQ(result.front().spellOvercharge, 913);
 	for(size_t i = 0; i < expected.size(); ++i)
 	{
@@ -321,6 +337,7 @@ TEST_F(HeroOrderCandidatesTest, RevisedProfileHasOnlyOneTargetlessCandidatePerRe
 
 TEST_F(HeroOrderCandidatesTest, CapturedCanonicalV3KeepsHistoricalTargetedOrders)
 {
+	useRevisedOrders = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(heroCommands::isCanonicalRules(battle()->getBattle()->getHeroCommandRules()));
 	ASSERT_FALSE(heroCommands::isRevisedRules(battle()->getBattle()->getHeroCommandRules()));

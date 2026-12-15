@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "ProjectedTargetHitFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/BattleShroudStrike.h"
 #include "../../AI/BattleAI/BattleExchangeVariant.h"
@@ -44,6 +45,19 @@ class BattleShroudStrikeTest : public ProjectedTargetHitFixture
 {
 protected:
 	using Snapshot = std::map<uint32_t, std::pair<JsonNode, std::vector<JsonNode>>>;
+	bool useAmbusher = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		ProjectedTargetHitFixture::mapLoaded(loaded);
+		if(useAmbusher)
+		{
+			// The historical Shroud roster has Ambusher and supports Protect.
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		}
+	}
+
 	void selectShroud(bool shadow = false)
 	{
 		const std::string skill(newHorizonsShroud::SKILL_ID);
@@ -114,6 +128,7 @@ protected:
 	}
 	void expectAttackPreview(bool shadow)
 	{
+		useAmbusher = !shadow;
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		ASSERT_NO_FATAL_FAILURE(selectShroud(shadow));
 		const auto attack = rear(child);
@@ -186,6 +201,7 @@ TEST_F(BattleShroudStrikeTest, NoPerkAndExcludedModesMatchIndependentThreeQueryO
 
 TEST_F(BattleShroudStrikeTest, SpentMarkersPositionAndSiblingBranchAreRequeried)
 {
+	useAmbusher = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(selectShroud());
 	const auto attack = rear(child);
@@ -228,6 +244,7 @@ TEST_F(BattleShroudStrikeTest, ShadowAssaultTargetSideAndHostileControlStayLive)
 
 TEST_F(BattleShroudStrikeTest, FreshRetaliationAndCleaveQueriesDoNotReuseThePrimaryFacts)
 {
+	useAmbusher = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(selectShroud());
 	const auto attack = rear(child);
@@ -245,6 +262,7 @@ TEST_F(BattleShroudStrikeTest, FreshRetaliationAndCleaveQueriesDoNotReuseThePrim
 
 TEST_F(BattleShroudStrikeTest, RemovedQueryWarmupsKeepAppliedScoreBitsStateAndBothRngs)
 {
+	useAmbusher = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(selectShroud());
 	const auto expected = std::make_shared<HypotheticBattle>(environment.get(), live);
@@ -279,6 +297,7 @@ TEST_F(BattleShroudStrikeTest, RemovedQueryWarmupsKeepAppliedScoreBitsStateAndBo
 
 TEST_F(BattleShroudStrikeTest, FormationNeighborChangeInvalidatesTheNextStrikeFacts)
 {
+	useAmbusher = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(selectShroud());
 	const auto originalAttack = rear(child);
@@ -310,6 +329,7 @@ TEST_F(BattleShroudStrikeTest, FormationNeighborChangeInvalidatesTheNextStrikeFa
 
 TEST_F(BattleShroudStrikeTest, ProtectResolvesTheConcreteTargetBeforeStrikeFacts)
 {
+	useAmbusher = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto * ward = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(94), 20);
 	activate(braced->unitId());

@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL v2.0 or later; see license.txt. */
 #include "StdInc.h"
 #include "../PerkTestSetup.h"
+#include "../hero/HistoricalLevelOfferFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "ProjectedTargetHitFixture.h"
 #include "HeroActionSelectionState.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
@@ -14,6 +17,7 @@
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/LeadershipMode.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/IGameSettings.h"
 #include "../../lib/mapping/CMap.h"
@@ -133,7 +137,7 @@ TEST(HeroOrderShortlistRankingTest, SupportedThirdCandidateCanWinFullScoringAndI
 	// amount of actual gameplay regret. Root reviews observed scenario ledgers.
 }
 
-class HeroOrderShortlistConsumerTest : public HeroCommandFixture
+class HeroOrderShortlistConsumerTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * active = nullptr;
@@ -141,12 +145,17 @@ protected:
 	std::shared_ptr<ShortlistCallback> callback;
 	std::shared_ptr<projectedHitTest::Environment> environment;
 	bool neutralArcheryProfile = false;
+	bool pairedMandate = false;
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		HistoricalOrderFixture::mapLoaded(loaded);
+		if(pairedMandate)
+			historicalOrderTest::install(*loaded, historicalLeadershipOrderRules());
 		if(!neutralArcheryProfile)
 			return;
-		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		// The sparse development capture permits a generic profile fallback.
+		auto heroes = historicalLevelOffer::heroes();
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::perks());
 		auto & profiles = heroes["startingSkills"]["startingDevelopmentProfiles"].Struct();
 		const auto found = profiles.find("core:orrin");
 		ASSERT_NE(found, profiles.end());
@@ -161,6 +170,9 @@ protected:
 	void configureWorldInitialization(StartInfo & info, GameRandomizer & randomizer) const override
 	{
 		info.startTime = 1'700'000'000;
+		// The two-target contact comparison predates per-stack damage efficiency.
+		if(neutralArcheryProfile)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
 		randomizer.setSeed(1337);
 	}
 	void prepare(bool current = true, bool overkill = false)
@@ -246,6 +258,7 @@ protected:
 	{
 		neutralArcheryProfile = true;
 		ASSERT_NO_FATAL_FAILURE(prepare());
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 		for(auto * hero : {attackerSideHero, defenderSideHero})
 			for(const auto attribute : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
 				hero->setPrimarySkill(attribute, 0, ChangeValueMode::ABSOLUTE);
@@ -737,6 +750,7 @@ TEST_F(HeroOrderShortlistConsumerTest, AuthoritativeDoubleCommandPendingBypasses
 
 TEST_F(HeroOrderShortlistConsumerTest, SharedPurposeCompanionRetainsFullForecastInsteadOfZeroEstimate)
 {
+	pairedMandate = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(selectPerk("new-horizons:divineMandate", "new-horizons:divineMandate.sharedPurpose", MasteryLevel::BASIC));
 	ASSERT_TRUE(newHorizonsDivineMandate::hasSharedPurposePerk(attackerSideHero));

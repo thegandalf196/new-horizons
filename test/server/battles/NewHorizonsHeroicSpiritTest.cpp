@@ -4,7 +4,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -44,6 +45,7 @@ protected:
 	bool chanceSucceeds = true;
 	bool selectDoubleCommand = false;
 	bool selectLuckyDay = false;
+	bool finiteOrders = false;
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -54,13 +56,18 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(finiteOrders)
+		{
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		}
 		JsonNode chance;
 		for(int i = 0; i < 10; ++i)
 			chance.Vector().emplace_back(chanceSucceeds ? 100 : 0);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_GOOD_MORALE_CHANCE, chance);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
 		// The live randomizer reads captured New Horizons Morale before legacy settings.
-		auto magic = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		auto magic = selectLuckyDay ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		magic["morale"]["goodChance"] = chance;
 		magic["morale"]["diceSize"].Integer() = 100;
 		magic.setOverrideFlag(true);
@@ -129,6 +136,12 @@ protected:
 			attackerSideHero->initializeSpellPoints(20, 0);
 		}
 		startBattle();
+		if(finiteOrders)
+		{
+			const auto pool = battle()->getCommandResources(BattleSide::ATTACKER);
+			ASSERT_TRUE(pool.initialized);
+			ASSERT_GT(pool.remaining, 0);
+		}
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -162,6 +175,7 @@ protected:
 
 TEST_F(NewHorizonsHeroicSpiritTest, AcceptedOrderSnapshotsMoraleEfficiencyWithoutAnExtraActionOrRandomDraw)
 {
+	finiteOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(4));
 	CMemorySerializer before;
@@ -187,6 +201,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, AcceptedOrderSnapshotsMoraleEfficiencyWithou
 
 TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpentCommandWithoutRetiredGrant)
 {
+	finiteOrders = true;
 	selectLuckyDay = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
@@ -312,6 +327,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpent
 
 TEST_F(NewHorizonsHeroicSpiritTest, MasterCommanderAndHeroicSpiritCannotChainAdditionalOrders)
 {
+	finiteOrders = true;
 	selectDoubleCommand = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(6));
@@ -331,6 +347,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, MasterCommanderAndHeroicSpiritCannotChainAdd
 
 TEST_F(NewHorizonsHeroicSpiritTest, NextRoundRenewsOnlyTheOrdinaryActionWithoutRefillingCommand)
 {
+	finiteOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));

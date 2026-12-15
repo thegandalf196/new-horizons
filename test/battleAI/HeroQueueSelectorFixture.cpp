@@ -7,6 +7,8 @@
 #include "../ElementalAttunementHistoricalRules.h"
 #include "../PerkTestSetup.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "HeroQueueBonusSnapshot.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../lib/GameLibrary.h"
@@ -35,6 +37,8 @@ void HeroQueueSelectorTest::mapLoaded(CMap * map)
 		{EGameSettings::HEROES_NEW_HORIZONS_PERKS, "config/newHorizonsPerks"},
 		{EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, "config/newHorizonsCapabilities"}})
 		map->overrideGameSetting(key, JsonNode(JsonPath::builtin(path)));
+	if(useHistoricalMandate)
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
 	if(useHistoricalElementalAttunement1)
 	{
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());

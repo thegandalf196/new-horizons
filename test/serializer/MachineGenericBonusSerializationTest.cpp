@@ -46,11 +46,21 @@ TEST_F(MachineGenericBonusSerializationTest, BareInitiativeKeepsExistingSemantic
 	for(int value : {0, 2})
 	{
 		auto source = initiative(value);
-		const auto current = bytes(source, Version::CURRENT);
+		const auto original = bytes(source, Version::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES);
+		// The generic initiative prefix stays identical. The current writer also
+		// records the absent ability descriptor and the application chronology.
+		ASSERT_FALSE(source.abilityDescriptor);
+		ASSERT_EQ(source.spellApplicationOrder, 0);
+		CMemorySerializer suffix;
+		suffix.oser & source.abilityDescriptor & source.spellApplicationOrder;
+		const auto appended = suffix.extractBuffer();
+		auto expectedCurrent = original;
+		expectedCurrent.insert(expectedCurrent.end(), appended.begin(), appended.end());
 		for(const auto epoch : epochs)
 		{
-			EXPECT_EQ(bytes(source, epoch), current);
-			CMemorySerializer wire(current);
+			const auto encoded = bytes(source, epoch);
+			EXPECT_EQ(encoded, epoch == Version::CURRENT ? expectedCurrent : original);
+			CMemorySerializer wire(encoded);
 			wire.iser.version = epoch;
 			Bonus restored;
 			ASSERT_NO_THROW(wire.iser & restored);

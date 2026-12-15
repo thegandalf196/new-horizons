@@ -8,11 +8,13 @@
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../lib/entities/hero/HeroStartingProjection.h"
 #include "../../lib/entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/TerrainTile.h"
@@ -69,6 +71,14 @@ protected:
 		ASSERT_TRUE(newHorizonsHeroes::usesNavigationStartReplacement(rules)) << "Requires shipped captured Navigation successor profile";
 		ASSERT_TRUE(rules["startingSkills"]["startingDevelopmentProfiles"].Struct().contains("core:sylvia"));
 		ASSERT_TRUE(rules["startingSkills"]["startingDevelopmentProfiles"].Struct().contains("core:voy"));
+		if(preset || presetLogistics || absent || disabled)
+		{
+			// Prior to the split Basic profiles these starts depended on Navigation.
+			// Preset Advanced Offense did not yet mandate tier selections.
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+			rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		}
 		rules.Struct().erase("defaultCreatureLineReplacements");
 		// These conversion oracles capture absence of the later retirement specialties.
 		if(rules.Struct().contains("revisedSpecialties"))
@@ -82,8 +92,9 @@ protected:
 		if(legacy) rules = JsonNode();
 		rules.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			legacy ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(!preset && !presetLogistics && !absent && !disabled)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				legacy ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		if(legacy) loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
 	}
 	void prepare(const char * name = "core:sylvia")
@@ -326,18 +337,36 @@ TEST_F(NewHorizonsNavigationSuccessorTest, InvalidOrInactiveProfileRejectsBefore
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto selected = actor()->getPerkState().getSelected();
 	auto rules = actor()->getPrimaryGrowthRules();
-	rules["startingSkills"]["startingDevelopmentProfiles"]["core:sylvia"]["startingPerks"].Vector().front()["perk"].String()
-		= "new-horizons:logistics.roadmaster";
-	EXPECT_THROW(newHorizonsHeroes::startingDevelopmentProfile(rules, actor()->getPerkState(),
-		actor()->getHeroTypeID(), actor()->getHeroClass()->getId()), std::runtime_error);
+	auto & perks = rules["startingSkills"]["startingPerkProfiles"]["core:sylvia"].Vector();
+	ASSERT_EQ(perks.size(), 1u);
+	ASSERT_EQ(perks.front()["perk"].String(), navigation);
+	// The split profile resolves Skills first. Validate the actual perk at the
+	// creation boundary on an empty state, before any earned choice can mask it.
+	const auto initialize = [&](const JsonNode & development, newHorizonsHeroes::PerkState & state)
+	{
+		const auto profile = newHorizonsHeroes::startingDevelopmentProfile(development, state,
+			actor()->getHeroTypeID(), actor()->getHeroClass()->getId());
+		ASSERT_TRUE(profile);
+		newHorizonsHeroes::initializeStartingHeroPerks(state, development, actor()->getHeroTypeID(),
+			profile->perks, actor()->getHeroType()->startingPerks,
+			[this](const std::string & skill) { return actor()->getPerkSkillRank(skill); });
+	};
+	auto starting = actor()->getPerkState();
+	starting.replaceSelected({});
+	ASSERT_NO_THROW(initialize(rules, starting));
+	ASSERT_EQ(starting.getSelected(), (std::vector<newHorizonsHeroes::PerkSelection>{{parent, navigation}}));
+	starting.replaceSelected({});
+	perks.front()["perk"].String() = "new-horizons:logistics.roadmaster";
+	EXPECT_THROW(initialize(rules, starting), std::runtime_error);
+	EXPECT_TRUE(starting.getSelected().empty());
 	auto inactive = actor()->getPerkState(); inactive.replaceSelected({});
 	perkStateFixture::editRules(inactive, [&](JsonNode & rules)
 	{
 		for(auto & perk : rules["skills"][parent]["perks"].Vector())
 			if(perk["id"].String() == navigation) perk["effect"]["status"].String() = "planned";
 	});
-	EXPECT_THROW(newHorizonsHeroes::startingDevelopmentProfile(actor()->getPrimaryGrowthRules(), inactive,
-		actor()->getHeroTypeID(), actor()->getHeroClass()->getId()), std::runtime_error);
+	EXPECT_THROW(initialize(actor()->getPrimaryGrowthRules(), inactive), std::runtime_error);
+	EXPECT_TRUE(inactive.getSelected().empty());
 	EXPECT_EQ(actor()->getPerkState().getSelected(), selected);
 }
 

@@ -117,7 +117,7 @@ JsonNode historicalHealingSpecialtyRules()
 	rules["startingSkills"].Struct().erase("startingPerksPolicyVersion");
 	rules["startingSkills"].Struct().erase("startingPerkProfiles");
 	// These scenarios deliberately exercise the earlier spell specialties.
-	for(const auto * replacement : {"livingRemedy", "benedictionOfArms"})
+	for(const auto * replacement : {"livingRemedy", "benedictionOfArms", "plaguebearer", "soulBinder"})
 		rules["revisedSpecialties"].Struct().erase(replacement);
 	// Partial historical spell lists do not admit the later Phantom conversion
 	// or starting replacements that require identities deliberately omitted here.
@@ -151,8 +151,14 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		if(includeBlessSpecialty)
+		{
+			// Both Bless subjects consume authored XP before the first turn.
+			perks.Struct().erase("fourOfferProgressionVersion");
+			perks.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 
 		JsonNode heroRules = historicalHealingSpecialtyRules();
 		if(enableNonDamageSpecialtyRules)

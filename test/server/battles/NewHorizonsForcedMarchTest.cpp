@@ -27,6 +27,7 @@
 #include "../../../lib/pathfinder/PathfinderCache.h"
 #include "../../../lib/pathfinder/PathfinderOptions.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include <stdexcept>
 #include "../../../lib/serializer/ESerializationVersion.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
@@ -356,10 +357,34 @@ TEST_F(NewHorizonsForcedMarchTest, HeroAndTypedStatePreserveCurrentDataAndGuardO
 	oldHeroWire.oser.version = previousVersion;
 	oldHeroWire.iser.version = previousVersion;
 	oldHeroWire.iser.cb = gameState().get();
-	oldHeroWire.oser & attackerSideHero;
+	// Keep modern capability rules out of the old reader control. Verify
+	// this same hero rejects an exhausted state before any bytes are sent.
+	// A world callback would still expose its current Sorcery rules.
+	CGHeroInstance legacy(nullptr);
+	legacy.setHeroType(attackerSideHero->getHeroTypeID());
+	ASSERT_TRUE(legacy.getMagicRules().isNull());
+	ASSERT_TRUE(legacy.getPrimaryGrowthRules().isNull());
+	ASSERT_TRUE(legacy.getPerkState().getRules().isNull());
+	legacy.setNewHorizonsForcedMarchState(17, 17);
+	CMemorySerializer used;
+	used.oser.version = previousVersion;
+	try
+	{
+		used.oser & legacy;
+		FAIL() << "An active March receipt must reject";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "New Horizons Forced March state requires the new save format");
+	}
+	EXPECT_TRUE(used.extractBuffer().empty());
+	legacy.setNewHorizonsForcedMarchState(-1, -1);
+	auto * source = &legacy;
+	ASSERT_NO_THROW(oldHeroWire.oser & source);
 	std::unique_ptr<CGHeroInstance> oldHeroCopy;
 	oldHeroWire.iser & oldHeroCopy;
 	ASSERT_NE(oldHeroCopy, nullptr);
+	EXPECT_EQ(oldHeroCopy->getHeroTypeID(), legacy.getHeroTypeID());
 	EXPECT_EQ(oldHeroCopy->getNewHorizonsForcedMarchLastUseDay(), -1);
 	EXPECT_EQ(oldHeroCopy->getNewHorizonsForcedMarchPenaltyDay(), -1);
 

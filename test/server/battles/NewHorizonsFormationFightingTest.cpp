@@ -10,6 +10,8 @@
 #include "StdInc.h"
 
 #include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
@@ -40,6 +42,7 @@ class FormationFightingTest : public HeroCommandFixture
 {
 protected:
 	int physicalReductionCapPercent = 80;
+	bool legacyFlank = false;
 
 	void SetUp() override
 	{
@@ -53,6 +56,11 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(legacyFlank)
+		{
+			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		}
 		auto magicRules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		magicRules["physicalDamageReductionCapPercent"].Integer() = physicalReductionCapPercent;
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
@@ -196,6 +204,9 @@ TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthori
 	ASSERT_NE(attacker, nullptr);
 	ASSERT_NE(defender, nullptr);
 	ASSERT_NE(friendUnit, nullptr);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(attacker).efficiency, 1.0);
 	forceMaximumDamage(attacker);
 	blockRetaliation(defender);
 	beginCombat();
@@ -224,6 +235,7 @@ TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthori
 	// Use the defending player's view so the projected model can include its own
 	// Armorer perk without depending on hidden opposing-hero information.
 	auto liveCallback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
+	ASSERT_EQ(liveCallback->battleGetFightingHero(BattleSide::ATTACKER), nullptr);
 	HypotheticBattle prediction(&environment, liveCallback);
 	auto predictedAttacker = prediction.getForUpdate(attacker->unitId());
 	auto predictedDefender = prediction.getForUpdate(defender->unitId());
@@ -246,6 +258,7 @@ TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthori
 
 TEST_F(FormationFightingTest, ProtectsRearContactFromShroudAndFlankButPreservesCombinedArmsRangedBonus)
 {
+	legacyFlank = true;
 	startGame();
 	selectArmorerAdvanced(defenderSideHero);
 	selectCommandCombinedArms(attackerSideHero);

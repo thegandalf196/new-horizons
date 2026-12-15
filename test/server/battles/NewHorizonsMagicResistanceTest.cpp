@@ -7,6 +7,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../battle/ResistanceTestRules.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
@@ -80,6 +81,7 @@ class NewHorizonsMagicResistanceTest : public HeroCommandFixture
 {
 protected:
 	bool enableNewHorizonsRules = true;
+	bool historicalHaste = false;
 	virtual bool resistanceRules() const { return false; }
 	CStack * protectedStack = nullptr;
 	CStack * auraStack = nullptr;
@@ -97,13 +99,21 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		if(enableNewHorizonsRules)
 		{
-			JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+			auto rules = historicalHaste ? historicalHasteMagicRules()
+				: JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 			if(resistanceRules())
 				resistanceRulesForTests::optIn(rules);
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 		}
 		else
+		{
+			// Legacy magic has no modern roster for starting-book replacements.
+			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+		}
 	}
 
 	void equipResistanceArtifacts(CGHeroInstance * hero)
@@ -462,6 +472,7 @@ TEST_F(MagicRejectionRollsRetiredTest, APrayingTargetHasNoChanceEither)
 
 TEST_F(NewHorizonsMagicResistanceTest, PositiveSpellRemainsReceptiveToAnArtifactAndAuraProtectedAlly)
 {
+	historicalHaste = true;
 	prepareBattle(BattleSide::ATTACKER, SpellID::HASTE);
 	ASSERT_NE(protectedStack, nullptr);
 	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 70);

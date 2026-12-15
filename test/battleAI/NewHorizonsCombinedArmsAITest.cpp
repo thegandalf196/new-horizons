@@ -81,6 +81,13 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// These fixed-damage exchanges isolate Orders from over-capacity stack penalties.
+		if(isolateToFocusFire || isolateToFeint)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		useRevisedOrders = true;
@@ -192,11 +199,17 @@ protected:
 		ASSERT_TRUE(rawOrder->revision);
 		const auto capacity = attackerSideHero->getLeadershipCapacity();
 		ASSERT_TRUE(capacity);
-		// Accepted current rules: base15 + 0.015*Leadership at Advanced120%,
-		// then Combined Arms +5 percentage points, with a final 60% cap.
-		const int intrinsic = static_cast<int>(std::lround(
-			15 + 0.015 * std::max<int64_t>(0, capacity->capacity) * 1.2));
+		// Current Warfare uses the mean of Attack and Defense, with zero Command weight.
+		// Advanced scales only the derived term. Combined Arms adds five before the cap.
+		const int attack = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
+		const int defense = attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
+		ASSERT_EQ(attack, 100);
+		ASSERT_EQ(defense, 50);
+		const int formation = (attack + defense) / 2;
+		const int intrinsic = static_cast<int>(std::lround(15 + 0.10 * formation * 1.2));
 		const int expected = std::min(60, intrinsic + 5);
+		EXPECT_EQ(intrinsic, 24);
+		EXPECT_EQ(expected, 29);
 		EXPECT_FALSE(rawOrder->revision->potencyFinalized);
 		EXPECT_EQ(rawOrder->revision->feintReductionPercent, intrinsic);
 		EXPECT_EQ(rawOrder->revision->feintCompanionPercent, 5);

@@ -68,6 +68,7 @@ protected:
 	std::shared_ptr<CPlayerBattleCallback> live;
 	std::shared_ptr<HypotheticBattle> parent, child, sibling;
 	bool useHistoricalElementalAttunement1 = false;
+	bool useHistoricalMandate = false;
 
 	void mapLoaded(CMap * map) override;
 	void world();

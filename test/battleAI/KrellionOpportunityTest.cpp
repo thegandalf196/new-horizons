@@ -8,6 +8,11 @@ class KrellionOpportunityTest : public NewHorizonsMachineSpecialtyFixture {};
 TEST_F(KrellionOpportunityTest, UniformRecipientMarginalsDoNotStackRepeatedBuffsOrSpendResources)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:krellion", 0, false));
+	// The default thousand Pikemen can erase a whole Ogre stack, so an
+	// attack buff can increase the opponent's pressure as much as our own.
+	ASSERT_EQ(victim->getCount(), 1000);
+	injure(*victim, 970LL * victim->getMaxHealth());
+	ASSERT_EQ(victim->getCount(), 30);
 	for(const auto * unit : battle()->battleGetAllUnits(false))
 		if(const auto * state = dynamic_cast<const battle::CUnitState *>(unit))
 		{ (void)state->counterAttacks.available(); (void)state->shots.available(); (void)state->casts.available(); }
@@ -20,6 +25,9 @@ TEST_F(KrellionOpportunityTest, UniformRecipientMarginalsDoNotStackRepeatedBuffs
 	const auto * target = child->battleGetUnitByID(victim->unitId());
 	const auto receipt = attackControllerAI::capture(*child, BattleAttackInfo(source, target, 0, false), target->getPosition(), 0);
 	ASSERT_TRUE(receipt.bloodlust);
+	DamageCache baseline;
+	ASSERT_LT(baseline.getDamage(source, target, child), target->getAvailableHealth());
+	ASSERT_LT(baseline.getDamage(target, source, child), source->getAvailableHealth());
 	const auto pool = newHorizonsAttackControllers::bloodlustRecipients(*child, *source);
 	ASSERT_GT(pool.size(), 1u);
 	EXPECT_NE(std::ranges::find(pool, source->unitId()), pool.end());

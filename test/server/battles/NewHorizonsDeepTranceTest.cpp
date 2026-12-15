@@ -64,9 +64,21 @@ protected:
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:rosic")));
 	}
+	void onMapStarted() override
+	{
+		// Verify the actual grant before BattleTestFixture neutralizes both heroes.
+		const auto * rosic = findHeroByOwner(PlayerColor(0));
+		ASSERT_NE(rosic, nullptr);
+		ASSERT_EQ(rosic->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:rosic")));
+		ASSERT_TRUE(rosic->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
+	}
 	void prepare(bool active = true)
 	{
-		startGame();
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		// Reacquire at Basic, then exercise both active and dormant selections.
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
+			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.mysticism"});
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		SetSecSkill rank;

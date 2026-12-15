@@ -7,6 +7,7 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/NewHorizonsOrdinaryStrike.h"
+#include "../../lib/battle/NewHorizonsSpecialtyRoundEffects.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 namespace
@@ -33,12 +34,34 @@ protected:
 		const auto protection = actor->getUnstackedBonuses(CSelector(newHorizonsShieldAndSword::isProtection));
 		EXPECT_EQ(protection->size(), GetParam() == 0 ? 1u : 0u);
 	}
+	// Replay a captured Grip packet. Current Straker hits never produce one.
+	void applyCapturedGrip(bool refresh)
+	{
+		if(GetParam() != 0)
+			return;
+		Bonus effect(BonusDuration::STACK_ACTIVATION, BonusType::STACKS_MOVEMENT_RANGE,
+			BonusSource::HERO_SPECIAL, -1, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:straker"))));
+		effect.stacking = "new-horizons:ordinary-creature-specialty:core:straker:sepulchralGrip";
+		effect.statusIdentity = "sepulchralGrip";
+		effect.statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
+		ASSERT_TRUE(newHorizonsSepulchralGrip::isEffect(&effect));
+		newHorizonsOrdinaryStrike::EffectPlan plan;
+		plan.target = victim->unitId();
+		plan.add.push_back(effect);
+		if(refresh)
+			plan.remove.push_back(effect);
+		battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan);
+	}
 	void expectWorldIdentity(const CGameState & restored)
 	{
 		const auto policy = attackerSideHero->getPrimaryGrowthRules();
 		const auto * hero = restored.getHero(attackerSideHero->id); ASSERT_NE(hero, nullptr);
 		EXPECT_EQ(hero->getPrimaryGrowthRules(), policy);
-		EXPECT_EQ(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(hero), GetParam() != 1);
+		// Explicit zero remains a Sorsha profile. Both historical modes omit Undying.
+		const bool straker = hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:straker"));
+		const bool present = straker ? GetParam() == 0 : GetParam() != 1;
+		EXPECT_EQ(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(attackerSideHero), present);
+		EXPECT_EQ(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(hero), present);
 	}
 };
 }
@@ -80,7 +103,7 @@ TEST_P(NewHorizonsMeleeSpecialtyTest, SorshaRefreshKeepsOneEffectAndPreservesPhy
 	EXPECT_EQ(guarded.damage.min, atCap.damage.min); EXPECT_EQ(guarded.damage.max, atCap.damage.max);
 	const auto effects = actor->getUnstackedBonuses(CSelector(newHorizonsShieldAndSword::isProtection));
 	ASSERT_EQ(effects->size(), GetParam() == 0 ? 1u : 0u);
-	if(!effects->empty()) EXPECT_EQ(effects->front()->val, 20);
+	if(!effects->empty()) EXPECT_EQ(effects->front()->val, 40);
 }
 TEST_P(NewHorizonsMeleeSpecialtyTest, SorshaGuardExpiresAtGenuineActivationNotContinuation)
 {
@@ -119,23 +142,25 @@ TEST_P(NewHorizonsMeleeSpecialtyTest, SorshaCapturedIdentityAndGuardSurviveCurre
 TEST_P(NewHorizonsMeleeSpecialtyTest, StrakerActualPrimaryHitReducesMovementWithoutInitiativeOrBinding)
 {
 	prepare("core:straker");
+	EXPECT_EQ(newHorizonsSpecialtyEvents::needsRoundEffects(*battle(), *actor, 1), GetParam() == 0);
 	const auto movement = victim->getMovementRange(); const auto initiative = victim->getInitiative();
 	beginCombat(); ASSERT_EQ(battle()->battleActiveUnit(), actor);
 	ASSERT_TRUE(attack(actor, victim->getPosition()));
 	ASSERT_TRUE(victim->alive());
-	EXPECT_EQ(victim->getMovementRange(), movement - (GetParam() == 0 ? 1u : 0u));
+	EXPECT_EQ(victim->getMovementRange(), movement);
 	EXPECT_EQ(victim->getInitiative(), initiative);
 	EXPECT_FALSE(victim->hasBonusOfType(BonusType::BIND_EFFECT));
 	EXPECT_FALSE(victim->hasBonusOfType(BonusType::NOT_ACTIVE));
-	EXPECT_EQ(victim->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)), GetParam() == 0);
+	EXPECT_FALSE(victim->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
 }
 TEST_P(NewHorizonsMeleeSpecialtyTest, UpgradedZombieUsesTheSamePrimaryHitRule)
 {
 	prepare("core:straker", true);
 	const BattleAttackInfo hit(actor, victim, 0, false);
 	const auto plan = newHorizonsOrdinaryStrike::plan(*battle(), hit, 1);
-	ASSERT_EQ(plan.add.size(), GetParam() == 0 ? 1u : 0u);
-	if(!plan.add.empty()) EXPECT_EQ(plan.add.front().val, -1);
+	EXPECT_TRUE(plan.add.empty());
+	EXPECT_TRUE(plan.remove.empty());
+	EXPECT_EQ(newHorizonsSpecialtyEvents::needsRoundEffects(*battle(), *actor, 1), GetParam() == 0);
 }
 TEST_P(NewHorizonsMeleeSpecialtyTest, GripRejectsZeroDamageSpellsAndSecondaryHitsButAllowsOrdinaryRetaliation)
 {
@@ -153,7 +178,7 @@ TEST_P(NewHorizonsMeleeSpecialtyTest, GripRejectsZeroDamageSpellsAndSecondaryHit
 		EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(*battle(), invalid, 1).add.empty());
 	}
 	hit.retaliation = true;
-	EXPECT_EQ(newHorizonsOrdinaryStrike::plan(*battle(), hit, 1).add.empty(), GetParam() != 0);
+	EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(*battle(), hit, 1).add.empty());
 }
 TEST_P(NewHorizonsMeleeSpecialtyTest, GripUsesHostilityAndDoesNotAffectFriendlyTargets)
 {
@@ -168,7 +193,10 @@ TEST_P(NewHorizonsMeleeSpecialtyTest, GripPersistsThroughVictimActivationThenExp
 {
 	prepare("core:straker");
 	const auto movement = victim->getMovementRange();
-	beginCombat(); ASSERT_TRUE(attack(actor, victim->getPosition()));
+	beginCombat();
+	ASSERT_FALSE(victim->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
+	ASSERT_NO_FATAL_FAILURE(applyCapturedGrip(false));
+	ASSERT_TRUE(attack(actor, victim->getPosition()));
 	ASSERT_EQ(battle()->battleActiveUnit(), victim);
 	EXPECT_EQ(victim->getMovementRange(), movement - (GetParam() == 0 ? 1u : 0u));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeDefend(victim)));
@@ -179,8 +207,14 @@ TEST_P(NewHorizonsMeleeSpecialtyTest, GripRefreshAndCurrentWorldRoundtripRetainO
 {
 	prepare("core:straker");
 	for(int application = 0; application < 2; ++application)
-		battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(),
-			newHorizonsOrdinaryStrike::plan(*battle(), BattleAttackInfo(actor, victim, 0, false), 1));
+	{
+		const auto plan = newHorizonsOrdinaryStrike::plan(*battle(), BattleAttackInfo(actor, victim, 0, false), 1);
+		EXPECT_TRUE(plan.add.empty());
+		EXPECT_TRUE(plan.remove.empty());
+		battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan);
+		ASSERT_NO_FATAL_FAILURE(applyCapturedGrip(application == 1));
+		ASSERT_EQ(victim->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)), GetParam() == 0);
+	}
 	EXPECT_EQ(victim->getUnstackedBonuses(CSelector(newHorizonsSepulchralGrip::isEffect))->size(), GetParam() == 0 ? 1u : 0u);
 	const auto original = victim->getUnstackedBonuses(CSelector(newHorizonsSepulchralGrip::isEffect))->toJsonNode();
 	CGameState restored; restored.preInit(LIBRARY); restored.loadFromMemory(gameState()->saveToMemory());

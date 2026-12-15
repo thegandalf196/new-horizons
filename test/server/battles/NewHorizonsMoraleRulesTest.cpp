@@ -59,6 +59,14 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		if(!useSavedMoraleRules)
+		{
+			// Starting-book replacements require an active captured spell roster.
+			auto heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			useSavedMoraleRules ? JsonNode(JsonPath::builtin("config/newHorizonsMagic")) : JsonNode());
 	}

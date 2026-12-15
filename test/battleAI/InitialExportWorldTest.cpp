@@ -70,10 +70,10 @@ TEST_F(InitialExportWorldTest, CurrentPositionLimiterAndForkHaveIndependentCanon
 	world->add(origin, metadata);
 	auto sibling = world->fork();
 	EXPECT_EQ(world->unitAt(recipient.occurrence).getAttack(false), before);
-	auto state = world->unitAt(recipient.occurrence).acquireState();
-	state->setPosition(BattleHex(94));
-	const auto moved = state->save();
-	state.reset();
+	const auto moved = scalarUpdate(*world, recipient.occurrence, [](battle::CUnitState & state)
+	{
+		state.setPosition(BattleHex(94));
+	});
 	EXPECT_EQ(world->updateUnit(recipient.unitId, moved, 0), battle::ProjectedBattleWorldArena::UpdateDecision::APPLY);
 	EXPECT_EQ(world->unitAt(recipient.occurrence).getAttack(false), before + 4);
 	EXPECT_EQ(sibling->unitAt(recipient.occurrence).getAttack(false), before);
@@ -199,10 +199,11 @@ TEST_F(InitialExportWorldTest, RecordedResourceSnapshotPrecedesVictimExpiryAcros
 	metadata.val = 1;
 	world->add(origin, metadata);
 	ASSERT_FALSE(world->unitAt(actor.occurrence).counterAttacks.isLimited());
-	auto actorState = world->unitAt(actor.occurrence).acquireState();
-	actorState->afterAttack(false, true, true);
-	const auto afterAttack = actorState->save();
-	actorState.reset();
+	const auto afterAttack = scalarUpdate(*world, actor.occurrence, [](battle::CUnitState & state)
+	{
+		EXPECT_FALSE(state.counterAttacks.isLimited());
+		state.afterAttack(false, true, true);
+	});
 	world->updateUnit(actor.unitId, afterAttack, 0);
 	const auto afterInjury = injured(*world, origin.occurrence, 1);
 	world->updateUnit(origin.unitId, afterInjury, -1);
@@ -318,7 +319,19 @@ TEST_F(InitialExportWorldTest, CurrentHeroGraphQueryKeepsOriginAndRemovalBranchL
 
 TEST_F(InitialExportWorldTest, ConfiguredCohesionAndPainCrossStrictHalfOnlyInCanonicalScratchContinuation)
 {
+	ASSERT_NO_FATAL_FAILURE(checkCohesionAndPain(true));
+}
+
+TEST_F(InitialExportWorldTest, CurrentPainTriggersOnFirstDamageWhileCohesionWaitsForStrictHalf)
+{
+	ASSERT_NO_FATAL_FAILURE(checkCohesionAndPain(false));
+}
+
+void InitialExportWorldTest::checkCohesionAndPain(bool historical)
+{
+	historicalPain = historical;
 	ASSERT_NO_FATAL_FAILURE(preparePositiveDamageProfile());
+	const int increment = (historical ? 1 : 2) * newHorizonsBloodrage::BASIC_INCREMENT;
 	auto world = std::make_unique<InitialExportWorld>(*battle());
 	const auto origin = source(*world, *incoming);
 	auto sibling = world->fork(), continuation = world->fork();
@@ -329,13 +342,13 @@ TEST_F(InitialExportWorldTest, ConfiguredCohesionAndPainCrossStrictHalfOnlyInCan
 	const auto first = continuation->snapshotAfterPhysicalDamage(origin, firstDamage);
 	ASSERT_EQ(firstDamage, half);
 	EXPECT_FALSE(first["state"]["veteranCohesionEarned"].Bool());
-	EXPECT_EQ(first["state"]["personalBloodrageIncrement"].Integer(), 0);
+	EXPECT_EQ(first["state"]["personalBloodrageIncrement"].Integer(), historical ? 0 : increment);
 	continuation->updateUnit(origin.unitId, first, -firstDamage);
 	int64_t secondDamage = 1;
 	const auto second = continuation->snapshotAfterPhysicalDamage(origin, secondDamage);
 	ASSERT_EQ(secondDamage, 1);
 	EXPECT_TRUE(second["state"]["veteranCohesionEarned"].Bool());
-	EXPECT_EQ(second["state"]["personalBloodrageIncrement"].Integer(), newHorizonsBloodrage::BASIC_INCREMENT);
+	EXPECT_EQ(second["state"]["personalBloodrageIncrement"].Integer(), increment);
 	continuation->updateUnit(origin.unitId, second, -secondDamage);
 	EXPECT_EQ(continuation->unitAt(origin.occurrence).getAvailableHealth(), half - 1);
 	EXPECT_EQ(world->snapshotAt(origin.occurrence), original);
@@ -359,7 +372,7 @@ TEST_F(InitialExportWorldTest, ConfiguredCohesionAndPainCrossStrictHalfOnlyInCan
 	native.reset();
 	nativeUpdate(origin.unitId, second, -nativeDamage);
 	EXPECT_TRUE(incoming->veteranCohesionEarned);
-	EXPECT_EQ(incoming->personalBloodrageIncrement, newHorizonsBloodrage::BASIC_INCREMENT);
+	EXPECT_EQ(incoming->personalBloodrageIncrement, increment);
 	ASSERT_NO_FATAL_FAILURE(compareNative(frozen));
 }
 

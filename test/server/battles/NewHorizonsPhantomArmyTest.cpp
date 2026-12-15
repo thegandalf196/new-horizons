@@ -96,6 +96,14 @@ protected:
 	bool startCombatBeforeCast = false;
 	int magicRulesVersion = 0;
 
+	bool withoutLeadership = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(withoutLeadership)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
@@ -151,6 +159,8 @@ protected:
 			const std::string skill = "new-horizons:spellcraft";
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)),
 				MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+			// Meet the Basic prerequisite without altering the friendly spell's power or duration.
+			attackerSideHero->applyPerkSelection({skill, "new-horizons:spellcraft.spellPenetration"});
 			attackerSideHero->applyPerkSelection({skill, "new-horizons:spellcraft.extendSpell"});
 			if(!attackerSideHero->hasActivePerk(skill, "new-horizons:spellcraft.extendSpell"))
 				return false;
@@ -631,6 +641,8 @@ TEST_F(NewHorizonsPhantomArmyTest, IllusionistIntegrityUsesOneExactFloorForNonRo
 
 TEST_F(NewHorizonsPhantomArmyTest, AttackPreviewAndAppliedHitUseThePhysicalDamageSplitOnce)
 {
+	// The oversized stack must deliver a lethal physical hit through the Integrity reduction.
+	withoutLeadership = true;
 	CStack * source = nullptr;
 	CStack * phantom = nullptr;
 	ASSERT_TRUE(startPhantomBattle(source, phantom));

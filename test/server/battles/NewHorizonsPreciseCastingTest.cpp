@@ -6,6 +6,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt file in main folder
  */
 #include "StdInc.h"
+#include "../../../lib/networkPacks/PacksForClient.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
@@ -529,6 +530,8 @@ TEST_F(NewHorizonsPreciseCastingTest, ProtectedCenterIsExcludedBeforeResistanceD
 	bool receiptSeen = false;
 	ON_CALL(server, apply(testing::Matcher<CPackForClient &>(testing::_))).WillByDefault([&](CPackForClient & packet)
 	{
+		if(auto * charge = dynamic_cast<SetMana *>(&packet))
+			gameHandler->sendAndApply(*charge);
 		if(const auto * cast = dynamic_cast<const BattleSpellCast *>(&packet))
 		{
 			receiptSeen = true;
@@ -615,7 +618,8 @@ TEST_F(NewHorizonsPreciseCastingTest, SharedScopeExcludesHostileCenterAndAllNonC
 			*center, center->getPosition(), BattleSide::ATTACKER));
 	EXPECT_FALSE(newHorizonsMagic::isProtectedAreaCenter(*battle(), attackerSideHero, spell->getId(),
 		*enemy, enemy->getPosition(), BattleSide::ATTACKER));
-	for(const auto * key : {"core:armageddon", "core:chainLightning", "core:earthquake", "new-horizons:timeStop", "new-horizons:vengefulVines", "new-horizons:elementalConvergence"})
+	EXPECT_FALSE(battle()->getMagicRules()["spells"].Struct().contains("new-horizons:timeStop"));
+	for(const auto * key : {"core:armageddon", "core:chainLightning", "core:earthquake", "new-horizons:massSlow", "new-horizons:vengefulVines", "new-horizons:elementalConvergence"})
 		EXPECT_FALSE(newHorizonsMagic::isProtectedAreaCenter(*battle(), attackerSideHero, spellNamed(key),
 			*center, center->getPosition(), BattleSide::ATTACKER));
 }
@@ -642,6 +646,11 @@ TEST_F(NewHorizonsPreciseCastingTest, ControlledBlastOnlyKeepsThreeSpellScopeAnd
 	testing::StrictMock<vstd::RNGMock> random;
 	testing::NiceMock<ServerCallbackMock> server;
 	ON_CALL(server, getRNG()).WillByDefault(testing::Return(&random));
+	ON_CALL(server, apply(testing::Matcher<CPackForClient &>(testing::_))).WillByDefault([&](CPackForClient & packet)
+	{
+		if(auto * charge = dynamic_cast<SetMana *>(&packet))
+			gameHandler->sendAndApply(*charge);
+	});
 	EXPECT_CALL(random, nextInt(0, 99)).Times(2).WillRepeatedly(testing::Return(99));
 	mechanics->cast(&server, {spells::Destination(aim)});
 }

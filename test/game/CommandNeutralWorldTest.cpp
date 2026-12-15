@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
@@ -32,8 +33,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		// Retired neutral calibration is disabled by the captured V5 armyCommand block.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV5());
 		loaded->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(percent));
 		loaded->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(37));
 		loaded->overrideGameSetting(EGameSettings::CREATURES_WEEKLY_GROWTH_PERCENT, JsonNode(13));
@@ -67,6 +68,11 @@ TEST_F(CommandNeutralWorldTest, FreshCaptureDisablesOnlyRetiredCalibrationAndKee
 	const auto & settings = map()->getSettings();
 	EXPECT_EQ(settings.getValue(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION),
 		newHorizonsNeutralArmies::calibration::disabledSnapshot());
+	const auto & capabilities = settings.getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES);
+	EXPECT_EQ(capabilities["rulesetVersion"].Integer(), 5);
+	EXPECT_TRUE(capabilities.Struct().contains("armyCommand"));
+	EXPECT_FALSE(capabilities.Struct().contains("leadership"));
+	EXPECT_FALSE(capabilities.Struct().contains("classProfiles"));
 	EXPECT_EQ(newHorizonsNeutralArmies::percentage(settings), 50);
 	EXPECT_EQ(newHorizonsRecruitmentGrowth::percentage(settings), 37);
 	EXPECT_EQ(settings.getInteger(EGameSettings::CREATURES_WEEKLY_GROWTH_PERCENT), 13);
@@ -205,9 +211,11 @@ TEST_F(StockNeutralWorldTest, FreshDefaultsMatchExplicitStockGenerationWithTheSa
 	EXPECT_EQ(settings.getValue(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION),
 		newHorizonsNeutralArmies::calibration::disabledSnapshot());
 	const auto & capabilities = settings.getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES);
-	EXPECT_TRUE(capabilities.Struct().contains("armyCommand"));
-	EXPECT_FALSE(capabilities.Struct().contains("leadership"));
-	EXPECT_FALSE(capabilities.Struct().contains("classProfiles"));
+	EXPECT_EQ(capabilities["rulesetVersion"].Integer(), 7);
+	EXPECT_FALSE(capabilities.Struct().contains("armyCommand"));
+	ASSERT_TRUE(capabilities.Struct().contains("leadership"));
+	EXPECT_TRUE(capabilities["leadership"].Struct().contains("efficiencyPolicy"));
+	EXPECT_TRUE(capabilities.Struct().contains("classProfiles"));
 	EXPECT_FALSE(gameState()->getStartInfo()->extraOptionsInfo.neutralArmySizePercent);
 	const auto monsters = map()->getObjects<CGCreature>();
 	ASSERT_EQ(monsters.size(), 4);

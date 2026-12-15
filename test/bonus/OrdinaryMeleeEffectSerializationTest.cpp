@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "HistoricalOwnedBonusSnapshot.h"
+#include "../serializer/PreCaravanWorldFixture.h"
 #include "../server/battles/BattleTestFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/battle/NewHorizonsRangefinder.h"
@@ -137,8 +139,21 @@ TEST_F(OrdinaryMeleeEffectSerializationTest, LegacyPdrAndMovementBytesRemainIden
 			ASSERT_NO_THROW(old.oser & source);
 			Bonus decoded;
 			ASSERT_NO_THROW(old.iser & decoded);
+			CMemorySerializer introduced;
+			introduced.oser.version = Version::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
+			ASSERT_NO_THROW(introduced.oser & source);
+			auto expected = old.extractBuffer();
+			EXPECT_EQ(expected, introduced.extractBuffer());
+
+			// The current layout appends an absent ability descriptor and zero spell chronology.
+			ASSERT_FALSE(source.abilityDescriptor);
+			ASSERT_EQ(source.spellApplicationOrder, 0);
+			CMemorySerializer suffix;
+			suffix.oser & source.abilityDescriptor & source.spellApplicationOrder;
+			const auto appended = suffix.extractBuffer();
+			expected.insert(expected.end(), appended.begin(), appended.end());
 			ASSERT_NO_THROW(current.oser & source);
-			EXPECT_EQ(old.extractBuffer(), current.extractBuffer());
+			EXPECT_EQ(expected, current.extractBuffer());
 		}
 		for(int bad = 0; bad < 5; ++bad)
 		{
@@ -394,7 +409,14 @@ TEST_F(OrdinaryMeleeEffectSerializationTest, PriorRangefinderAndOgreBulwarkRetai
 
 enum class OwnedLocation { HERO, SLOT, PLAYER, PLAYER_BATTLE, TEAM, GLOBAL, POOL, ARTIFACT };
 class OrdinaryMeleeOwnedWorldSerializationTest : public OrdinaryMeleeEffectSerializationTest,
-	public ::testing::WithParamInterface<std::tuple<OwnedLocation, bool>> {};
+	public ::testing::WithParamInterface<std::tuple<OwnedLocation, bool>>
+{
+	void mapLoaded(CMap * loaded) override
+	{
+		BattleTestFixture::mapLoaded(loaded);
+		historicalWorldTest::preparePlainWorld(*loaded);
+	}
+};
 TEST_P(OrdinaryMeleeOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAndCurrentSaveRetainsIdentity)
 {
 	startGame(true);
@@ -430,6 +452,9 @@ TEST_P(OrdinaryMeleeOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldA
 		ASSERT_NO_THROW(world.oser & *gameState());
 		ASSERT_NO_THROW(mapped.oser & *map());
 	}
+	const auto previousWorld = static_cast<Version>(1150);
+	ASSERT_NO_FATAL_FAILURE(historicalOwnedBonusTest::checkReservedIdentity(*gameState(), target,
+		marker(value), previousWorld, [&](auto read) { expectMarkerRefusal(read); }));
 	// Both produced semantic identities need1151 even though their underlying bonus types are older.
 	if(location == OwnedLocation::PLAYER_BATTLE)
 		gameState()->players.at(PlayerColor(0)).battleBonuses.push_back(marker(value));
@@ -452,13 +477,9 @@ TEST_P(OrdinaryMeleeOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldA
 		oldPrefixRejected(*map());
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & *gameState());
-	CMemorySerializer mislabeled(current.extractBuffer());
-	mislabeled.iser.version = static_cast<Version>(1150);
-	mislabeled.iser.loadingGamestate = true;
-	CGameState failed; // Whole-world decode is not transactional; discard the fresh owner.
-	failed.preInit(LIBRARY);
-	mislabeled.iser.cb = &failed;
-	expectMarkerRefusal([&] { mislabeled.iser & failed; });
+	// A mismatched outer layout must also fail. The specific bonus error
+	// is checked above on an otherwise readable world of the target epoch.
+	EXPECT_THROW(historicalOwnedBonusTest::readWorld(current.extractBuffer(), previousWorld), std::runtime_error);
 }
 INSTANTIATE_TEST_SUITE_P(OwnedPayloads, OrdinaryMeleeOwnedWorldSerializationTest, ::testing::Combine(::testing::Values(
 	OwnedLocation::HERO, OwnedLocation::SLOT, OwnedLocation::PLAYER, OwnedLocation::PLAYER_BATTLE,

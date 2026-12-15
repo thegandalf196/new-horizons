@@ -3,6 +3,7 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/PreDevelopmentProfiles.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
@@ -101,6 +102,11 @@ protected:
 		if(!fortuneChild)
 		{
 			rules.Struct().erase("fortuneChildSpecialty"); // Historical six-successor captured policy.
+			for(const auto * key : {"bloodfire", "ironAndShadow", "practiceMakesPerfect", "spellSculptor",
+				"residualLife", "againstTheOdds"})
+				rules["revisedSpecialties"].Struct().erase(key);
+			// Revision 8 is a complete one-row starting-book group.
+			rules["startingSkills"]["startingBookReplacements"].Struct().erase("core:astral");
 			rules.Struct().erase("arcanePreparationSpecialty");
 		}
 		// Preserve the explicitly isolated pre-Bottomless specialty contexts.
@@ -116,7 +122,7 @@ protected:
 		ASSERT_TRUE(newHorizonsHeroes::usesRemainingSpellSpecialties(rules))
 			<< "Principal gate requires the shipped opt-in, not a fixture activation";
 		if(!fortuneChild)
-			rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+			historicalStarts::removeDevelopmentProfiles(rules);
 		// An original-magic context cannot admit the optional modern starting-book table.
 		if(legacy)
 			rules["startingSkills"].Struct().erase("startingBookReplacements");

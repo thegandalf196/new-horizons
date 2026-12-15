@@ -588,6 +588,20 @@ TEST(HeroActionTimingTest, DamageCacheReductionJoinsContextsAndPreservesNestedCl
 
 namespace
 {
+void expectAggregateSchema(const std::map<std::string, int64_t> & fields, bool cache, int64_t scale)
+{
+	// Each exchange reports both counters even when cache details are disabled.
+	constexpr size_t aggregateFields = 110 + 6;
+	constexpr size_t cacheFields = 111;
+	EXPECT_EQ(fields.size(), aggregateFields + (cache ? cacheFields : 0u));
+	EXPECT_EQ(fields.at("continuation_full_movement_selected_probe_offers"), 2 * scale);
+	EXPECT_EQ(fields.at("continuation_full_movement_selected_probe_uses"), scale);
+	EXPECT_EQ(fields.at("continuation_full_best_target_waited_selected_probe_offers"), 4 * scale);
+	EXPECT_EQ(fields.at("continuation_full_best_target_waited_selected_probe_uses"), 3 * scale);
+	EXPECT_EQ(fields.at("continuation_full_best_target_normal_selected_probe_offers"), 6 * scale);
+	EXPECT_EQ(fields.at("continuation_full_best_target_normal_selected_probe_uses"), 5 * scale);
+}
+
 bool exerciseCall()
 {
 	heroActionTiming::Call call;
@@ -691,8 +705,17 @@ TEST_F(HeroActionDamageCacheCallIntegrationTest, FreshProcessOptInAndCapOne)
 			EXPECT_EQ(slot->fullMovementDetails.findMoveExchangeDetails.collectProbeDamageCache, extra);
 			EXPECT_EQ(slot->fullBestTargetDetails.waitedDetails.collectProbeDamageCache, extra);
 			EXPECT_EQ(slot->fullBestTargetDetails.normalDetails.collectProbeDamageCache, extra);
+			const uint64_t scale = index + 1;
+			auto & movement = slot->fullMovementDetails.findMoveExchangeDetails;
+			auto & best = slot->fullBestTargetDetails;
+			movement.selectedProbeDamageOffers = 2 * scale;
+			movement.selectedProbeDamageUses = scale;
+			best.waitedDetails.selectedProbeDamageOffers = 4 * scale;
+			best.waitedDetails.selectedProbeDamageUses = 3 * scale;
+			best.normalDetails.selectedProbeDamageOffers = 6 * scale;
+			best.normalDetails.selectedProbeDamageUses = 5 * scale;
 			if(extra)
-				fillContinuationCacheTiming(*slot, index + 1);
+				fillContinuationCacheTiming(*slot, scale);
 		}
 	}
 	EXPECT_EQ(clockReads, heroTimingTest::optedIn() ? 2u : 0u);
@@ -708,7 +731,7 @@ TEST_F(HeroActionDamageCacheCallIntegrationTest, FreshProcessOptInAndCapOne)
 	EXPECT_EQ(actual.at("loop_joined"), 1);
 	EXPECT_EQ(actual.at("loop_threw"), 0);
 	EXPECT_EQ(actual.at("candidates"), 2);
-	EXPECT_EQ(actual.size(), extra ? 221u : 110u);
+	expectAggregateSchema(actual, extra, 3);
 	if(extra)
 	{
 		heroActionTiming::Continuation expected;
@@ -755,7 +778,7 @@ void expectEmptyCacheContinuationCall(size_t count)
 	EXPECT_EQ(actual.at("loop_joined"), 1);
 	EXPECT_EQ(actual.at("loop_threw"), 0);
 	EXPECT_EQ(actual.at("candidates"), count);
-	EXPECT_EQ(actual.size(), extra ? 221u : 110u);
+	expectAggregateSchema(actual, extra, 0);
 	size_t cacheFields = 0;
 	for(const auto & [name, value] : actual)
 	{
@@ -886,7 +909,9 @@ void expectTypedRows(const TypeTimingCapture & capture)
 	ASSERT_EQ(rows.size(), 2u);
 	const auto parents = capture.aggregate.records();
 	ASSERT_EQ(parents.size(), 1u);
-	EXPECT_EQ(parents.front().size(), 110u);
+	const bool cache = heroActionTiming::damageCacheTimingRequested(heroTimingTest::optedIn(),
+		std::getenv("NH_HERO_DAMAGE_CACHE_TIMING"));
+	expectAggregateSchema(parents.front(), cache, 0);
 	EXPECT_EQ(parents.front().at("hero_attempt"), 1);
 	EXPECT_EQ(parents.front().at("candidates"), 3);
 	uint64_t evaluations = 0, fullCalls = 0, cachedCalls = 0, fullSum = 0, cachedSum = 0;

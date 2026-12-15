@@ -5,6 +5,7 @@
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../../lib/battle/BattleInfo.h"
+#include "../../../lib/battle/SideInBattle.h"
 
 namespace historicalBloodrageFixture
 {
@@ -28,14 +29,19 @@ inline void captureContext(CMap & map)
 	isolateHistoricalAdventurePolicies(map);
 }
 
-/// Army Value was introduced after the original counter/cap/threshold codecs.
-/// Clear only that later metadata when authoring their absent-field control.
+/// The original counter, cap and threshold formats predate both Army Value and
+/// Leadership composition. Verify the live guard before modeling their absence.
 inline void capturePreArmyValueSnapshot(BattleInfo & battle)
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
-		battle.getSide(side).initialArmyValue.reset();
-		battle.getSide(side).initialArmyIsWandering = false;
+		auto & state = battle.getSide(side);
+		ASSERT_TRUE(state.leadershipComposition.captured);
+		EXPECT_THROW(state.leadershipComposition.validateSerialization(false), std::runtime_error);
+		state.leadershipComposition = {};
+		EXPECT_FALSE(state.leadershipComposition.captured);
+		state.initialArmyValue.reset();
+		state.initialArmyIsWandering = false;
 	}
 }
 }

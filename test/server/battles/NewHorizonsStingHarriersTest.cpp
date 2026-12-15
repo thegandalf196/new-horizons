@@ -5,7 +5,11 @@
 #include "../../../server/battles/BattleProcessor.h"
 #include <utility>
 #include "BattleStartSnapshotFixture.h"
+#include "../../../lib/GameLibrary.h"
+#include "../../../lib/gameState/CGameState.h"
+#include "../../../lib/battle/SideInBattle.h"
 #include "../../../lib/battle/BattleAction.h"
+#include "../../../lib/battle/BattleLayout.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
@@ -126,7 +130,8 @@ protected:
 			for(const char * key : {"toxicStingChancePercent", "gnollHarriersDamagePercent"}) policy.Struct().erase(key);
 		rules.setOverrideFlag(true); map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
-	void prepare(bool drakon = false, bool upgraded = false, bool victimFirst = false)
+	void prepare(bool drakon = false, bool upgraded = false, bool victimFirst = false,
+		std::vector<std::byte> * beforeBattle = nullptr)
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
@@ -140,6 +145,8 @@ protected:
 		attackerSideHero = findHeroByOwner(PlayerColor(0)); defenderSideHero = findHeroByOwner(PlayerColor(1));
 		if(!drakon)
 			ASSERT_EQ(newHorizonsDungeonCreatures::toxicStingChance(attackerSideHero), currentToxicSting ? 20 : -1);
+		if(beforeBattle)
+			*beforeBattle = gameState()->saveToMemory();
 		startBattle();
 		for(const auto & unit : battle()->stacks)
 			if(unit->unitSlot() == SlotID(0)) (unit->unitSide() == BattleSide::ATTACKER ? actor : victim) = unit.get();
@@ -375,26 +382,76 @@ TEST_F(NewHorizonsStingHarriersTest, HarriersRejectsReactionsSpellsAndCollateral
 }
 TEST_F(NewHorizonsStingHarriersTest, MovementHistoryDescriptorRoundtripRetainsExactNeutralShape)
 {
-	prepare(true); commitHistory();
+	std::vector<std::byte> beforeBattle;
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, false, &beforeBattle));
+	commitHistory();
 	const auto before = victim->getUnstackedBonuses(CSelector(harriers::isMovementHistory))->toJsonNode();
+	ASSERT_TRUE(victim->hasBonus(CSelector(harriers::isMovementHistory)));
+	// Retain the live battle for CURRENT. The older descriptor needs the same
+	// stacks and army references without later command, magic or Leadership captures.
+	auto detached = battleStartFixture::snapshot(*battle(), gameState().get());
+	BattleInfo historical(nullptr, battle()->getLayout());
+	historical.cb = gameState().get();
+	historical.battleID = battle()->battleID;
+	historical.tile = battle()->tile;
+	historical.terrainType = battle()->terrainType;
+	historical.battlefieldType = battle()->battlefieldType;
+	historical.replayAllowed = battle()->replayAllowed;
+	historical.stacks = std::move(detached->stacks);
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		const auto & live = battle()->getSide(side);
+		auto & legacy = historical.getSide(side);
+		legacy.cb = gameState().get();
+		legacy.color = live.color;
+		legacy.heroID = live.heroID;
+		legacy.armyObjectID = live.armyObjectID;
+		ASSERT_TRUE(live.leadershipComposition.captured);
+		EXPECT_THROW(live.leadershipComposition.validateSerialization(false), std::runtime_error);
+		ASSERT_FALSE(legacy.leadershipComposition.captured);
+	}
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_ORDINARY_COMBAT_SPECIALTIES;
-	EXPECT_THROW(battleStartFixture::writeDescriptors(*battle(), old), std::runtime_error);
+	try
+	{
+		battleStartFixture::writeDescriptors(historical, old);
+		FAIL() << "Expected the historical movement marker to reject format 1151";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Unsupported extended ordinary specialty bonus format");
+	}
 	EXPECT_TRUE(old.extractBuffer().empty());
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES,
 		ESerializationVersion::CURRENT})
 	{
 		CMemorySerializer wire;
 		wire.oser.version = version;
-		ASSERT_NO_THROW(battleStartFixture::writeDescriptors(*battle(), wire));
-		wire.iser.version = version; wire.iser.cb = gameState().get();
-		auto restored = std::make_unique<BattleInfo>(gameState().get());
+		auto & source = version == ESerializationVersion::CURRENT ? *battle() : historical;
+		ASSERT_NO_THROW(battleStartFixture::writeDescriptors(source, wire));
+		// Bind descriptors to a separate army graph. The reader checks Command
+		// before decoding Magic, so the prior receiver must start without a
+		// modern spell-metadata capture, matching its historical source.
+		auto replica = std::make_shared<CGameState>();
+		replica->preInit(LIBRARY);
+		replica->loadFromMemory(beforeBattle);
+		wire.iser.version = version;
+		wire.iser.cb = replica.get();
+		auto restored = std::make_unique<BattleInfo>(version == ESerializationVersion::CURRENT ? replica.get() : nullptr);
+		restored->cb = replica.get();
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			restored->getSide(side).cb = replica.get();
+		if(version != ESerializationVersion::CURRENT)
+			ASSERT_TRUE(restored->getMagicRules().isNull());
 		ASSERT_NO_THROW(wire.iser & *restored);
+		EXPECT_EQ(restored->getMagicRules(), source.getMagicRules());
 		const auto * loaded = restored->getStack(victim->unitId(), false); ASSERT_NE(loaded, nullptr);
 		BonusList decoded;
 		loaded->getExportedBonusList().getBonuses(decoded, CSelector(harriers::isMovementHistory));
 		EXPECT_EQ(decoded.toJsonNode(), before);
 		ASSERT_NO_THROW(restored->localInit());
+		EXPECT_EQ(attackerSideHero->battle, battle());
+		EXPECT_EQ(defenderSideHero->battle, battle());
 		EXPECT_EQ(loaded->getUnstackedBonuses(CSelector(harriers::isMovementHistory))->toJsonNode(), before);
 	}
 	auto malformed = *victim->getFirstBonus(CSelector(harriers::isMovementHistory)); malformed.val = 2;

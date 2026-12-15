@@ -18,6 +18,7 @@ namespace heroQueueTest
 {
 TEST_F(HeroQueueSelectorTest, GrandMarshalPaidOrderPreservesNormalQueueAndDivineSpellForecast)
 {
+	useHistoricalMandate = true;
 	useRevisedOrders = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:orrin")));
@@ -30,6 +31,8 @@ TEST_F(HeroQueueSelectorTest, GrandMarshalPaidOrderPreservesNormalQueueAndDivine
 	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, "new-horizons:divineMandate",
 		"new-horizons:divineMandate.consecratedCasting", MasteryLevel::BASIC));
 	ASSERT_NO_FATAL_FAILURE(arena());
+	ASSERT_TRUE(heroCommands::isRevisedRules(battle()->getHeroCommandRules()));
+	ASSERT_TRUE(battle()->getCommandResources(BattleSide::ATTACKER).initialized);
 	ASSERT_NO_FATAL_FAILURE(injure(actor, actor->getAvailableHealth() - 100));
 	ASSERT_EQ(actor->getSurvivingMissingHealth(), 100);
 	const auto normalQueue = queue();
@@ -91,6 +94,7 @@ TEST_F(HeroQueueSelectorTest, RapidResponseForecastMovesLatestExistingEqualIniti
 
 TEST_F(HeroQueueSelectorTest, CarriedDivineDisciplineRecipientCompletesOnlyInSelectorForecast)
 {
+	useHistoricalMandate = true;
 	useRevisedOrders = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, "new-horizons:divineMandate",
@@ -99,6 +103,8 @@ TEST_F(HeroQueueSelectorTest, CarriedDivineDisciplineRecipientCompletesOnlyInSel
 		"new-horizons:divineMandate.divineDiscipline", MasteryLevel::ADVANCED));
 	attackerSideHero->addSpellToSpellbook(SpellID::BLESS);
 	ASSERT_NO_FATAL_FAILURE(arena());
+	ASSERT_TRUE(heroCommands::isRevisedRules(battle()->getHeroCommandRules()));
+	ASSERT_TRUE(battle()->getCommandResources(BattleSide::ATTACKER).initialized);
 	ASSERT_TRUE(cast(attackerSideHero, SpellID::BLESS, actor));
 	const auto allowance = battle()->battleGetOrderActionAllowance(BattleSide::ATTACKER);
 	ASSERT_TRUE(allowance);

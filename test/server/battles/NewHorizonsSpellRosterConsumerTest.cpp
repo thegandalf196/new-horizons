@@ -148,6 +148,8 @@ protected:
 		attackerSideHero->removeAllSpells();
 		if(book)
 			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+		else
+			attackerSideHero->removeSpellbook();
 	}
 	void removeNewHorizonsSchoolRanks()
 	{
@@ -464,8 +466,11 @@ TEST_F(NewHorizonsSpellRosterConsumerTest, OrdinaryAcquisitionPolicyRejectsFresh
 	attackerSideHero->removeAllSpells();
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	const auto masterChainLightning = spellNamed("new-horizons:masterChainLightning");
-	EXPECT_FALSE(SpellID(SpellID::decode("new-horizons:counterspell")).hasValue());
 	const auto & rules = gameState()->getMagicRules();
+	const auto removed = "new-horizons:counterspell";
+	EXPECT_THROW(SpellID::decode(removed), IdentifierResolutionException);
+	EXPECT_FALSE(rules["spells"].Struct().contains(removed));
+	EXPECT_FALSE(newHorizonsMagic::spellBelongsToRules(rules, removed, true));
 	const SecondarySkill havoc(SecondarySkill::decode("new-horizons:havocMagic"));
 	const SecondarySkill sorcery(SecondarySkill::decode("new-horizons:sorceryMagic"));
 	attackerSideHero->setSecSkillLevel(havoc, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -553,20 +558,30 @@ TEST_F(NewHorizonsSpellRosterConsumerTest, AdventureSpellsRejectMapTeachersAndRe
 
 TEST_F(NewHorizonsSpellRosterConsumerTest, ScholarGrantUsesSchoolProficiencyBeforeApplyingChangeSpells)
 {
-	prepareHero();
+	prepareHero(true, true); // The other player retains a town after the transfer.
+	gameHandler->setOwner(defenderSideHero, attackerSideHero->getOwner());
+	ASSERT_EQ(defenderSideHero->getOwner(), attackerSideHero->getOwner());
 	defenderSideHero->removeAllSpells();
 	giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 
 	const auto plague = spellNamed("new-horizons:plague");
 	defenderSideHero->addSpellToSpellbook(plague);
-	// New Horizons migrates the legacy Scholar skill to a Learning perk. Inject
-	// the server bonus directly so this still exercises the authoritative,
-	// legacy-compatible exchange path without changing the canonical roster.
+	// A legacy bonus alone cannot authorize an exchange in an active NH world.
 	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::LEARN_MEETING_SPELL_LIMIT, BonusSource::OTHER, MasteryLevel::EXPERT,
 		BonusSourceID()));
 
 	const SecondarySkill shadow(SecondarySkill::decode("new-horizons:shadowMagic"));
+	attackerSideHero->setSecSkillLevel(shadow, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(attackerSideHero->canLearnSpell(plague.toSpell()));
+	gameHandler->useScholarSkill(defenderSideHero->id, attackerSideHero->id);
+	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(plague));
+
+	const auto learning = "new-horizons:learning";
+	const auto scholar = "new-horizons:learning.scholar";
+	defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(learning)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->applyPerkSelection({learning, scholar});
+	ASSERT_TRUE(defenderSideHero->hasActivePerk(learning, scholar));
 	attackerSideHero->setSecSkillLevel(shadow, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	gameHandler->useScholarSkill(defenderSideHero->id, attackerSideHero->id);
 	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(plague));

@@ -108,7 +108,7 @@ TEST_F(ForecastNativeAdapterTest, AcceptedFocusSnapshotImportsThreeToTwoThenFina
 }
 TEST_F(ForecastNativeAdapterTest, AcceptedNativeArcherWithRealCartRetainsNativeAmmoRules)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:archer", true));
+	ASSERT_NO_FATAL_FAILURE(prepareEquippedCart());
 	const battle::Unit * attacker = nullptr, *defender = nullptr, *cart = nullptr;
 	for(const auto * unit : parent->battleGetAllUnits(false))
 		if(unit->isAmmoCart()) cart = unit;

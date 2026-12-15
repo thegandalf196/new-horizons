@@ -225,6 +225,7 @@ TEST_F(LifeDrainScriptTest, AddsOrderedEnemyThenFriendlyCreatureTargets)
 
 TEST_F(LifeDrainScriptTest, LegacyMagicDoesNotExposeAnEffectOrPreview)
 {
+	EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).Times(AtLeast(1)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, adaptProblem(Eq(ESpellCastProblem::NO_APPROPRIATE_TARGET), Ref(problemMock)))
 		.WillOnce(Return(false));
 	EXPECT_FALSE(subject->applicableGeneral(problemMock, &mechanicsMock));

@@ -5,13 +5,38 @@
  */
 #include "StdInc.h"
 #include "BattlecraftFutureBoundaryFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
+#include <limits>
 
-class BattlecraftFutureBoundaryTest : public battlecraftTest::FutureBoundaryFixture {};
+class BattlecraftFutureBoundaryTest : public battlecraftTest::FutureBoundaryFixture
+{
+protected:
+	void matchActorEfficiency()
+	{
+		// The defender sees the incoming stack but not its hero's Leadership.
+		// Keep that perspective and support the entire stack on the server.
+		const auto known = battle()->battleLeadershipReadout(actor);
+		ASSERT_TRUE(known.active);
+		ASSERT_GT(known.requirement, 0);
+		ASSERT_GT(known.count, 0);
+		ASSERT_LE(known.requirement, std::numeric_limits<int>::max() / known.count);
+		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::LEADERSHIP, BonusSource::OTHER, static_cast<int>(known.requirement * known.count), BonusSourceID()));
+		ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(actor).efficiency, 1.0);
+		const auto view = simulation();
+		ASSERT_EQ(view->battleGetMySide(), BattleSide::DEFENDER);
+		const auto hidden = view->battleLeadershipReadout(view->battleGetUnitByID(actor->unitId()));
+		ASSERT_FALSE(hidden.active);
+		ASSERT_DOUBLE_EQ(hidden.efficiency, 1.0);
+	}
+};
 
 TEST_F(BattlecraftFutureBoundaryTest, MovedStandaloneUsesCanonicalThreeHexApproach)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true, true, false, true));
+	ASSERT_NO_FATAL_FAILURE(matchActorEfficiency());
 	ASSERT_EQ(SpellTargetEvaluator::physicalTravelDistance(
 		simulation()->getReachability(actor), from), 3);
 	ASSERT_NE(actor->getPosition(), from);
@@ -20,7 +45,7 @@ TEST_F(BattlecraftFutureBoundaryTest, MovedStandaloneUsesCanonicalThreeHexApproa
 }
 
 enum class BattlecraftFallback { NO_PERK, NOT_DEFENDING, SPENT, RANGED, SUBSEQUENT };
-class BattlecraftFutureFallbackTest : public battlecraftTest::FutureBoundaryFixture,
+class BattlecraftFutureFallbackTest : public BattlecraftFutureBoundaryTest,
 	public ::testing::WithParamInterface<BattlecraftFallback> {};
 
 TEST_P(BattlecraftFutureFallbackTest, IneligibleReactionRetainsSingleHitAndNativeParity)
@@ -28,6 +53,8 @@ TEST_P(BattlecraftFutureFallbackTest, IneligibleReactionRetainsSingleHitAndNativ
 	const auto mode = GetParam();
 	ASSERT_NO_FATAL_FAILURE(prepare(mode != BattlecraftFallback::NO_PERK,
 		mode != BattlecraftFallback::NOT_DEFENDING, mode == BattlecraftFallback::RANGED));
+	if(mode != BattlecraftFallback::RANGED)
+		ASSERT_NO_FATAL_FAILURE(matchActorEfficiency());
 	if(mode == BattlecraftFallback::SPENT || mode == BattlecraftFallback::SUBSEQUENT)
 	{
 		const auto round = battle()->getRound();
@@ -82,6 +109,7 @@ TEST_F(BattlecraftFutureBoundaryTest, SubsequentHitCannotClaimAnUnspentFullActio
 TEST_F(BattlecraftFutureBoundaryTest, FullyAbsorbedPreHitStillConsumesTheAcceptedMarker)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(matchActorEfficiency());
 	Bonus guardian(BonusDuration::N_TURNS, BonusType::GUARDIAN_SPIRIT,
 		BonusSource::SPELL_EFFECT, 1000000, BonusSourceID(SpellID(SpellID::HASTE)));
 	guardian.turnsRemain = 2;
@@ -101,6 +129,7 @@ TEST_F(BattlecraftFutureBoundaryTest, FullyAbsorbedPreHitStillConsumesTheAccepte
 TEST_F(BattlecraftFutureBoundaryTest, MultiplePrimaryBlowsAreOneCompletedFutureAction)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(matchActorEfficiency());
 	ASSERT_NO_FATAL_FAILURE(extraAttack());
 	ASSERT_NO_FATAL_FAILURE(compare(true));
 	ASSERT_EQ(server.attacks.size(), 3u);
@@ -110,7 +139,16 @@ TEST_F(BattlecraftFutureBoundaryTest, MultiplePrimaryBlowsAreOneCompletedFutureA
 }
 
 class BattlecraftFutureProtectTest : public battlecraftTest::FutureBoundaryFixture,
-	public ::testing::WithParamInterface<bool> {};
+	public ::testing::WithParamInterface<bool>
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		battlecraftTest::FutureBoundaryFixture::mapLoaded(map);
+		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+		historicalOrderTest::install(*map, combat["combat"]["heroCommands"]);
+	}
+};
 
 TEST_P(BattlecraftFutureProtectTest, CurrentRecipientAndLaterWardRetainIndependentReadiness)
 {

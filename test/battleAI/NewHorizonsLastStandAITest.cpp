@@ -73,6 +73,14 @@ public:
 class NewHorizonsLastStandAITest : public HeroCommandFixture
 {
 protected:
+	bool withoutLeadership = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(withoutLeadership)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -206,6 +214,8 @@ TEST_F(NewHorizonsLastStandAITest, DetachedLethalAttackForecastAndReplayMatchWit
 
 TEST_F(NewHorizonsLastStandAITest, OwnedLastStandIsVisibleToOrdinaryPlayerProjectionOnLethalRetaliation)
 {
+	// The unaided retaliating stack must be lethal before Last Stand intervenes.
+	withoutLeadership = true;
 	startGame();
 	selectLastStand(attackerSideHero);
 	startBattle();

@@ -15,6 +15,7 @@
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
+#include "../../AI/BattleAI/AttackControllerProjection.h"
 #include "../../AI/BattleAI/AttackPreviewHitContext.h"
 #include "../../lib/GameLibrary.h"
 #include <vcmi/Environment.h>
@@ -288,7 +289,26 @@ TEST_F(NewHorizonsSequenceProtectionTest, ProjectedSelectedMasterGunnerShotReset
 	const auto victim = std::ranges::find_if(projected.affectedUnits,
 		[this](const auto & unit) { return unit->unitId() == target->unitId(); });
 	ASSERT_NE(victim, projected.affectedUnits.end());
-	EXPECT_EQ(health - (*victim)->getAvailableHealth(), expected);
+	// Torosar's Fiery Shot follows the primary hit. Check that hit exactly,
+	// then evaluate the distinct Fireball on a fresh branch after the hit.
+	ASSERT_EQ(projected.fortuneStrikes.size(), 1u);
+	const auto & strike = projected.fortuneStrikes.front();
+	ASSERT_TRUE(strike.attackController.fireball);
+	ASSERT_EQ(strike.attackController.impact, target->getPosition());
+	ASSERT_EQ(strike.resolvedHits.size(), 1u);
+	EXPECT_EQ(strike.resolvedHits.front().first, target->unitId());
+	EXPECT_EQ(strike.resolvedHits.front().second, expected);
+	auto replay = std::make_shared<HypotheticBattle>(&env, authority);
+	const auto copy = replay->getForUpdate(target->unitId());
+	auto shot = expected;
+	copy->damage(shot);
+	ASSERT_EQ(health - copy->getAvailableHealth(), expected);
+	const auto injuries = attackControllerAI::apply(*replay, strike.attackController);
+	const auto injury = std::ranges::find_if(injuries,
+		[this](const auto & hit) { return hit.before->unitId() == target->unitId(); });
+	ASSERT_NE(injury, injuries.end());
+	EXPECT_GT(injury->healthLoss, 0);
+	EXPECT_EQ(health - (*victim)->getAvailableHealth(), expected + injury->healthLoss);
 	EXPECT_EQ(target->getAvailableHealth(), health);
 	EXPECT_TRUE(battle()->battleHasPendingRangedFollowUp(source));
 }

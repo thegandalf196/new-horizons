@@ -7,6 +7,7 @@
  * Full text of license available in license.txt file, in the main folder
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -30,47 +31,6 @@ SpellID holyWrathSpell()
 {
 	return SpellID(SpellID::decode(holyWrathKey));
 }
-
-JsonNode legacyMagicRules(int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		auto & spells = rules["spells"].Struct();
-		for(auto it = spells.begin(); it != spells.end();)
-		{
-			if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-				it = spells.erase(it);
-			else
-				++it;
-		}
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	else
-		rules["spells"].Struct().erase(holyArmorKey);
-	return rules;
-}
 }
 
 class NewHorizonsHolyArmorTest : public HeroCommandFixture
@@ -91,9 +51,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules = magicRulesVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
-			? JsonNode(JsonPath::builtin("config/newHorizonsMagic"))
-			: legacyMagicRules(magicRulesVersion);
+		auto rules = historicalBattleSpells::savedRoster(*loaded, magicRulesVersion);
+		if(magicRulesVersion != newHorizonsMagic::CURRENT_RULESET_VERSION)
+			rules["spells"].Struct().erase(holyArmorKey);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 

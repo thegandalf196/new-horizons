@@ -35,11 +35,17 @@ class NewHorizonsOrdinaryCreatureSpecialtyTest : public HeroCommandFixture,
 protected:
 	bool historical = false;
 	bool zeroCoefficients = false;
+	bool pointBlankStart = false;
 	void mapLoaded(CMap * map) override
 	{
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(pointBlankStart)
+			rules["startingSkills"]["startingPerkProfiles"]["core:valeska"].Vector().front()["perk"].String() =
+				"new-horizons:archery.pointBlankShot";
+		if(historical || zeroCoefficients)
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:clancy");
 		if(historical)
 			rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 		if(zeroCoefficients)
@@ -81,7 +87,11 @@ protected:
 			hero.getCreatureLineSpecialtyTarget(), hero.getMagicRules());
 		EXPECT_EQ(preview.artwork, metadata.artwork);
 		EXPECT_EQ(preview.name, metadata.name);
-		EXPECT_EQ(preview.description, metadata.description);
+		EXPECT_EQ(preview.description, card.description);
+		EXPECT_EQ(preview.details, card.details);
+		EXPECT_EQ(preview.details.empty() ? preview.description : preview.details, metadata.description);
+		if(!metadata.summary.empty())
+			EXPECT_EQ(preview.description, metadata.summary);
 		EXPECT_EQ(preview.animation().getOriginalName(), artwork + "/44");
 		EXPECT_EQ(preview.animation(true).getOriginalName(), artwork + "/32");
 		EXPECT_EQ(preview.frame(), 0u);
@@ -209,6 +219,8 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, CurrentWorldRoundtripPreservesP
 
 TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBonusWithoutGrantingOtherAbilities)
 {
+	// Point Blank Shot is a Basic starting perk in this adjacent shooting control.
+	pointBlankStart = std::string_view(std::get<0>(GetParam())) == "core:valeska";
 	prepare();
 	startBattle();
 	const auto & [hero, base, upgrade, type, value, artwork, historicalArtwork] = GetParam();
@@ -477,6 +489,8 @@ TEST_F(NewHorizonsOrdinaryCreatureSpecialtyPolicy, InvalidAndUnknownCoefficients
 		for(int invalid : {-1, 101})
 		{
 			auto rules = original;
+			// The current prepared Clancy row takes precedence over the old coefficient.
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:clancy");
 			rules["additionalSpecialties"]["ordinaryCreatureSpecialties"][key].Integer() = invalid;
 			EXPECT_THROW(newHorizonsHeroes::validateOrdinaryCreatureSpecialtiesSerialization(rules, true), std::runtime_error);
 		}
@@ -491,7 +505,10 @@ TEST_F(NewHorizonsOrdinaryCreatureSpecialtyPolicy, Independent1144LeafRetainsRou
 	const std::set<std::string> originalFields{"version", "marshSharpshooter", "retaliationDamagePercent", "maximumHealthPercent", "resistanceAuraPoints"};
 	JsonNode leaf; leaf.setOverrideFlag(true);
 	leaf["additionalSpecialties"]["version"].Integer() = 1;
-	for(const auto & key : originalFields) leaf["additionalSpecialties"]["ordinaryCreatureSpecialties"][key] = captured[key];
+	for(const auto & key : originalFields)
+		if(key != "resistanceAuraPoints")
+			leaf["additionalSpecialties"]["ordinaryCreatureSpecialties"][key] = captured[key];
+	leaf["additionalSpecialties"]["ordinaryCreatureSpecialties"]["resistanceAuraPoints"].Integer() = 10;
 	GameSettings settings; settings.addOverride(EGameSettings::HEROES_NEW_HORIZONS, leaf);
 	CMemorySerializer old; old.oser.version = static_cast<ESerializationVersion>(1144);
 	ASSERT_NO_THROW(settings.serialize(old.oser));

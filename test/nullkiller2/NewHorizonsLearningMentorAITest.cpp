@@ -5,7 +5,7 @@
  */
 #include "StdInc.h"
 #include "../PerkStateFixture.h"
-#include "../hero/HistoricalLevelOfferFixture.h"
+#include "../server/LegacyEstatesCapture.h"
 
 #include <chrono>
 #include <future>
@@ -174,10 +174,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			historicalLevelOffer::heroes());
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			historicalLevelOffer::perks());
+		// Use the captured progression that issues separate required-perk queries.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, estatesTest::legacyEstatesHeroes());
+		auto perks = estatesTest::legacyEstatesPerks();
+		ASSERT_TRUE(newHorizonsHeroes::usesUnifiedSkillProgression(perks));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES, JsonNode());
 		// A legal scenario option with no secondary-skill offers isolates the
 		// generic AI fallback that chooses a server-authored perk offer.
@@ -206,6 +207,14 @@ protected:
 		ASSERT_NE(recipient, nullptr);
 		ASSERT_EQ(mentor->getOwner(), AI_PLAYER);
 		ASSERT_EQ(recipient->getOwner(), AI_PLAYER);
+
+		// Isolate Learning before restricting offers. Every starting rank in
+		// this capture otherwise requires its own active perk.
+		const auto startingSkills = mentor->secSkills;
+		const_cast<newHorizonsHeroes::PerkState &>(mentor->getPerkState()).replaceSelected({});
+		for(const auto & skill : startingSkills)
+			mentor->setSecSkillLevel(skill.first, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+		ASSERT_TRUE(mentor->getPerkState().getSelected().empty());
 	}
 
 	struct LevelUpChoice
@@ -263,9 +272,9 @@ protected:
 		ASSERT_TRUE(newHorizonsHeroes::perkDefinition(state.getRules(), LEARNING_SKILL, MENTOR_PERK).has_value());
 		ASSERT_TRUE(newHorizonsHeroes::perkDefinition(state.getRules(), LEARNING_SKILL, FIELD_STUDY_PERK).has_value());
 
-		// The production registry intentionally keeps Field Study planned until
-		// its principal native gate passes. Activate only this saved catalog row
-		// to exercise the real legal Advanced offer and Nullkiller query path.
+		// Preserve the real Basic prerequisite and isolate the active Advanced row.
+		ASSERT_EQ(newHorizonsHeroes::perkDefinition(state.getRules(), LEARNING_SKILL, FIELD_STUDY_PERK)
+			->effect["status"].String(), "active");
 		perkStateFixture::editRules(state, [&](JsonNode & rules)
 		{
 			for(auto & skillEntry : rules["skills"].Struct())
@@ -274,9 +283,7 @@ protected:
 				for(auto & perk : skill["perks"].Vector())
 				{
 					const auto & id = perk["id"].String();
-					if(id == MENTOR_PERK || id == FIELD_STUDY_PERK)
-						perk["effect"]["status"].String() = "active";
-					else
+					if(id != MENTOR_PERK && id != FIELD_STUDY_PERK)
 						perk["effect"]["status"].String() = "planned";
 				}
 			}
@@ -298,8 +305,10 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsMentorAndTheAuthoritati
 
 	const SecondarySkill learning(SecondarySkill::decode(LEARNING_SKILL));
 	ASSERT_GE(learning.getNum(), 0);
-	handler.changeSecSkill(mentor, learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	handler.changeSecSkill(recipient, learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	mentor->setSecSkillLevel(learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	recipient->setSecSkillLevel(learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	// Complete the recipient's tier without opening a competing AI prompt.
+	recipient->applyPerkSelection({LEARNING_SKILL, "new-horizons:learning.historian"});
 	makeMentorTheOnlyActivePerk(mentor);
 
 	const auto initialMentorLevel = mentor->level;
@@ -307,6 +316,7 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsMentorAndTheAuthoritati
 	handler.levelUpHero(mentor);
 	auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(AI_PLAYER));
 	ASSERT_NE(query, nullptr);
+	ASSERT_TRUE(query->hlu.perkOnly);
 	ASSERT_TRUE(query->hlu.skills.empty());
 	ASSERT_EQ(query->hlu.perks.size(), 1u);
 	EXPECT_EQ(query->hlu.perks.front().selection.skillId, LEARNING_SKILL);
@@ -351,9 +361,9 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsTheLegallyOfferedAdvanc
 
 	const SecondarySkill learning(SecondarySkill::decode(LEARNING_SKILL));
 	ASSERT_GE(learning.getNum(), 0);
-	handler.changeSecSkill(mentor, learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	mentor->setSecSkillLevel(learning, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	mentor->applyPerkSelection({LEARNING_SKILL, MENTOR_PERK});
-	handler.changeSecSkill(mentor, learning, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	mentor->setSecSkillLevel(learning, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	makeFieldStudyTheOnlyAdvancedOffer(mentor);
 
 	const auto rankLookup = [this](const std::string & skillId)
@@ -370,6 +380,7 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsTheLegallyOfferedAdvanc
 	handler.levelUpHero(mentor);
 	auto query = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(AI_PLAYER));
 	ASSERT_NE(query, nullptr);
+	ASSERT_TRUE(query->hlu.perkOnly);
 	ASSERT_TRUE(query->hlu.skills.empty());
 	ASSERT_EQ(query->hlu.perks.size(), 1u);
 	EXPECT_EQ(query->hlu.perks.front().selection, legalOffer.front().selection);

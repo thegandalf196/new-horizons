@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "HeroExpectedSpellFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/PotentialTargets.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
@@ -16,6 +17,18 @@
 
 namespace heroExpectedTest
 {
+void HeroExpectedSpellTest::mapLoaded(CMap * map)
+{
+	heroQueueTest::HeroQueueSelectorTest::mapLoaded(map);
+	if(originalOrders)
+	{
+		// The original selector competitions in 37d5d5be09 used all eight
+		// canonical Orders, including Protect and Flank.
+		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+		historicalOrderTest::install(*map, combat["combat"]["heroCommands"]);
+	}
+}
+
 void HeroExpectedSpellTest::prepareExpected(const std::string & key)
 {
 	ASSERT_NO_FATAL_FAILURE(world()); // Canonical captures, fixture seed, one existing book.
@@ -66,6 +79,13 @@ void HeroExpectedSpellTest::prepareExpected(const std::string & key)
 	if(mental)
 	{
 		ASSERT_FALSE(enemy->hasBonusOfType(BonusType::MIND_IMMUNITY));
+	}
+	if(originalOrders)
+	{
+		const auto & rules = battle()->getHeroCommandRules();
+		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
+		ASSERT_TRUE(heroCommands::supportedByRules(rules, HeroCommand::PROTECT));
+		ASSERT_TRUE(heroCommands::supportedByRules(rules, HeroCommand::FLANK));
 	}
 	ASSERT_TRUE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
 	const auto * spell = selectedSpell.toSpell();

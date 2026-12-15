@@ -8,6 +8,7 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 
@@ -195,6 +196,13 @@ TEST_F(NewHorizonsReanimateTest, ReanimatorAddsQuarterOfCasualtyPoolAfterSurvivo
 TEST_F(NewHorizonsReanimateTest, CastHealsFirstSurvivorThenRestoresUsableUndeadAsTemporaryUnits)
 {
 	prepare(0, "core:skeleton");
+	// Re-animate is an attacker hero action during the surviving Skeleton stack's turn.
+	BattleSetActiveStack active;
+	active.battleID = BattleID(0);
+	active.stack = target->unitId();
+	active.reason = BattleUnitTurnReason::TURN_QUEUE;
+	gameHandler->sendAndApply(active);
+	ASSERT_EQ(battle()->battleGetActionController(target), PlayerColor(0));
 	ASSERT_TRUE(target->unitType()->hasBonusOfType(BonusType::UNDEAD));
 	const auto maximumHealth = target->getMaxHealth();
 	damageStack(target, maximumHealth * 40 + maximumHealth / 2);

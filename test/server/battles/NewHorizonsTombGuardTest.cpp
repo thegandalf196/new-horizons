@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "BattleTestFixture.h"
 #include "HistoricalNecromancy087Fixture.h"
+#include "HistoricalNecromancyRecovery.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancy.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../../lib/gameState/CGameState.h"
@@ -51,14 +52,20 @@ protected:
 		TinyMapGameTest::mapLoaded(map);
 		if(legacyMagic)
 			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
-		auto heroes = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Both early cases use the authored 0.87 Skill row. Version zero
+		// removes only its policy, keeping the original Advanced-tier test.
+		if(captureVersion() < 2)
+			necromancyRecoveryTest::install(*map, necromancyRecoveryTest::Capture::V1);
+		auto heroes = captureVersion() < 2 ? map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		// Starting-book replacements require the modern magic roster; their
 		// supported absence preserves all other hero and faction-skill rules.
 		if(legacyMagic)
 			heroes["startingSkills"].Struct().erase("startingBookReplacements");
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-		auto perks = necromancy087Test::rules();
+		auto perks = captureVersion() < 2 ? map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS)
+			: necromancy087Test::rules();
 		if(captureVersion() == 2)
 		{
 			auto & policy = perks[newHorizonsNecromancy::POLICY_KEY];

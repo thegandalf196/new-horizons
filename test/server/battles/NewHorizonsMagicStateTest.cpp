@@ -10,6 +10,8 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../spells/NewHorizonsMagicProfileFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/CPlayerState.h"
@@ -32,6 +34,7 @@
 #include "../../../lib/spells/Problem.h"
 #include "../../../lib/spells/adventure/AdventureSpellEffect.h"
 #include "../../../lib/spells/adventure/DimensionDoorEffect.h"
+#include "../../../lib/spells/adventure/TownPortalEffect.h"
 #include "../../../lib/constants/StringConstants.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/battle/CObstacleInstance.h"
@@ -85,65 +88,18 @@ JsonNode magicRulesForVersion(int version)
 		newHorizonsMagic::validateRules(rules);
 		return rules;
 	}
-	// Project only known historical profiles, never sanitize an unknown version.
-	for(const auto * key : {"protectedAdventureBarriers", "heroLuck", "heroMorale", "creatureAbilities", "morale"})
-		rules.Struct().erase(key);
-	for(const auto * spell : {"core:waterWalk", "core:fly"})
-		rules["adventureSpells"][spell].Struct().erase("requireLegalDayEnd");
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
+	if(version == newHorizonsMagic::RULESET_VERSION)
 	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		for(const auto * key : {"propagationLimit", "implosion", "ignoreInterveningBarriers",
-			"temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers"})
-			spell.Struct().erase(key);
-		if(spell.Struct().contains("variant"))
+		rules = historicalMagicV1Rules();
+		std::erase_if(rules["spells"].Struct(), [](const auto & row)
 		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
-	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
-	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
-	}
-
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	auto & spells = rules["spells"].Struct();
-	for(auto it = spells.begin(); it != spells.end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = spells.erase(it);
-		else
-			++it;
-	}
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-	}
+	else
+		rules = historicalCrusadeRules(std::move(rules), version);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -170,6 +126,7 @@ protected:
 	static constexpr auto SPELL_FAMILIARITY = "new-horizons:wisdom.spellFamiliarity";
 	bool historicalFlyWithoutUnlockPrice = false;
 	bool useMagic = true;
+	bool learnedHaste = false;
 	int magicVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
 	bool captureOldHavocSpellSchools = false;
 	std::unique_ptr<newHorizonsTest::MagicV1Baseline> baseline;
@@ -194,7 +151,7 @@ protected:
 		JsonNode rules;
 		if(useMagic)
 		{
-			rules = magicRulesForVersion(magicVersion);
+			rules = learnedHaste ? historicalHasteMagicRules() : magicRulesForVersion(magicVersion);
 			if(captureOldHavocSpellSchools)
 			{
 				for(const auto * spell : {"core:earthquake", "core:implosion"})
@@ -208,18 +165,18 @@ protected:
 		if(historicalFlyWithoutUnlockPrice)
 			rules["adventureSpells"]["core:fly"].Struct().erase("unlockCost");
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
-		if(useMagic && magicVersion == newHorizonsMagic::RULESET_VERSION)
+		if(useCommands && (!useMagic || magicVersion < newHorizonsMagic::CURRENT_RULESET_VERSION))
 		{
-			// Current starting-book replacements include spells absent from the
-			// captured v1 roster. Isolate the older profile before initialization.
+			// Replacement books require an active, compatible roster.
 			auto heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
 			ASSERT_TRUE(heroes["startingSkills"].Struct().contains("startingBookReplacements"));
 			heroes["startingSkills"].Struct().erase("startingBookReplacements");
 			heroes.setOverrideFlag(true);
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 		}
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		if(useCommands)
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void startGameWithWizard(bool withGuildTown = false)
@@ -815,6 +772,7 @@ TEST_F(NewHorizonsMagicStateTest, LegacyHeaderDoesNotRequireDisablingCuratedModu
 
 TEST_F(NewHorizonsMagicStateTest, ActualSchoolRankCostAndServerCastUseSavedClassification)
 {
+	learnedHaste = true;
 	prepareCommands(true);
 	const auto sorcery = SpellSchool::fromSerializationKey("new-horizons:sorcery");
 	const SecondarySkill skill(SecondarySkill::decode("new-horizons:sorceryMagic"));
@@ -913,6 +871,7 @@ TEST_F(NewHorizonsMagicStateTest, LegacyWorldKeepsOriginalRankAndCannotOfferNewS
 
 TEST_F(NewHorizonsMagicStateTest, ActualGameAndBattlePacketRetainSavedRules)
 {
+	learnedHaste = true;
 	startGame();
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
@@ -966,6 +925,12 @@ TEST_F(NewHorizonsMagicStateTest, HistoricalFixtureProjectionKeepsVersionBoundar
 {
 	const JsonNode current(JsonPath::builtin("config/newHorizonsMagic"));
 	EXPECT_EQ(magicRulesForVersion(newHorizonsMagic::CURRENT_RULESET_VERSION), current);
+	// Today's registry omits Hero Morale. Supply its original valid v3
+	// clause so the v1 and v2 negatives exercise presence, not JSON null.
+	auto clauses = current;
+	ASSERT_FALSE(current.Struct().contains("heroMorale"));
+	clauses["heroMorale"]["heroicSpiritChanceScalePercent"].Integer() = 100;
+	ASSERT_NO_THROW(newHorizonsMagic::validateRules(clauses));
 	for(const int version : {newHorizonsMagic::RULESET_VERSION, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION})
 	{
 		SCOPED_TRACE(version);
@@ -976,7 +941,9 @@ TEST_F(NewHorizonsMagicStateTest, HistoricalFixtureProjectionKeepsVersionBoundar
 		{
 			EXPECT_FALSE(historical.Struct().contains(key));
 			auto contaminated = historical;
-			contaminated[key] = current[key];
+			SCOPED_TRACE(key);
+			ASSERT_FALSE(clauses[key].isNull());
+			contaminated[key] = clauses[key];
 			EXPECT_THROW(newHorizonsMagic::validateRules(contaminated), std::runtime_error);
 		}
 		for(const auto * spell : {"core:waterWalk", "core:fly"})
@@ -1329,11 +1296,17 @@ TEST_F(NewHorizonsMagicStateTest, AcceptedCombatScrollCastRecordsFamiliarityAndP
 	ASSERT_TRUE(attackerSideHero->canLearnSpell(magicArrow.toSpell()));
 
 	startBattle();
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(rightHex), 10);
+	// BattleStart carries familiarity but cannot carry spell casualties.
+	// Land a real hit while leaving the entire targeted stack alive.
+	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 10);
 	ASSERT_NE(target, nullptr);
 	beginCombat();
 	const auto action = heroSpellAction(magicArrow, target);
+	const auto health = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+	ASSERT_LT(target->getAvailableHealth(), health);
+	ASSERT_EQ(target->getCount(), 10);
+	ASSERT_FALSE(battle()->hasCasualtyProvenanceState());
 
 	EXPECT_TRUE(attackerSideHero->hasScroll(magicArrow, false));
 	EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(magicArrow));
@@ -1347,6 +1320,28 @@ TEST_F(NewHorizonsMagicStateTest, AcceptedCombatScrollCastRecordsFamiliarityAndP
 	const auto * restoredHero = restored->getHero(attackerSideHero->id);
 	ASSERT_NE(restoredHero, nullptr);
 	EXPECT_FALSE(restoredHero->spellbookContainsSpell(magicArrow));
+
+	// World snapshots exclude live battles. Reattach the saved combat state
+	// through the same BattleStart packet used by the profile replay cases.
+	ASSERT_EQ(restored->getBattle(BattleID(0)), nullptr);
+	const auto * liveBattle = gameState()->getBattle(BattleID(0));
+	ASSERT_NE(liveBattle, nullptr);
+	ASSERT_EQ(liveBattle->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(magicArrow), 1);
+	BattleStart outgoing;
+	outgoing.battleID = BattleID(0);
+	outgoing.info = CMemorySerializer::deepCopy(*liveBattle, restored.get());
+	CMemorySerializer wire;
+	wire.oser & outgoing;
+	wire.iser.cb = restored.get();
+	BattleStart incoming;
+	wire.iser & incoming;
+	ASSERT_NE(incoming.info, nullptr);
+	EXPECT_EQ(incoming.info->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(magicArrow), 1);
+	RecordingGameServer receiver;
+	receiver.gameState = restored;
+	CGameHandler handler(receiver, restored);
+	handler.sendAndApply(incoming);
+	ASSERT_NE(restored->getBattle(BattleID(0)), nullptr);
 	EXPECT_EQ(restored->getBattle(BattleID(0))->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(magicArrow), 1);
 	EXPECT_FALSE(restoredHero->hasScroll(magicArrow, false));
 }
@@ -1383,6 +1378,7 @@ TEST_F(NewHorizonsMagicStateTest, SpellbookSourceTakesPriorityOverMatchingScroll
 
 TEST_F(NewHorizonsMagicStateTest, EquippedTomeSourceTakesPriorityOverMatchingScroll)
 {
+	learnedHaste = true;
 	prepareWizardWithSpellFamiliarity();
 	const SpellID haste(SpellID::HASTE);
 	ASSERT_TRUE(gameHandler->giveHeroNewArtifact(attackerSideHero,
@@ -1648,6 +1644,8 @@ TEST_F(NewHorizonsMagicStateTest, LegacyDimensionDoorKeepsItsRectangularRangeAnd
 
 TEST_F(NewHorizonsMagicStateTest, TownPortalQueryCancelThenGuildVisitRetainsTheOriginalScroll)
 {
+	// Advanced mastery can select a destination only under the legacy rules.
+	useMagic = false;
 	prepareWizardWithSpellFamiliarity(true);
 	auto * destination = findFirst<CGTownInstance>();
 	ASSERT_NE(destination, nullptr);
@@ -1655,30 +1653,15 @@ TEST_F(NewHorizonsMagicStateTest, TownPortalQueryCancelThenGuildVisitRetainsTheO
 		destination->addBuilding(building);
 
 	const SpellID townPortal(SpellID::TOWN_PORTAL);
-	const auto unlockCost = newHorizonsMagic::adventureSpellUnlockCost(gameState()->getMagicRules(), townPortal);
-	const std::array<GameResID, 7> resources = {
-		GameResID(EGameResID::WOOD), GameResID(EGameResID::MERCURY), GameResID(EGameResID::ORE),
-		GameResID(EGameResID::SULFUR), GameResID(EGameResID::CRYSTAL), GameResID(EGameResID::GEMS),
-		GameResID(EGameResID::GOLD)
-	};
-	const auto currentResources = gameState()->getPlayerState(PlayerColor(0))->resources;
-	for(const auto resource : resources)
-	{
-		const auto deficit = unlockCost[resource] - currentResources[resource];
-		if(deficit > 0)
-			grantResources(PlayerColor(0), resource, static_cast<int>(deficit));
-	}
-	ASSERT_TRUE(gameHandler->unlockNewHorizonsAdventureSpell(destination->id, 3));
-	ASSERT_TRUE(destination->hasNewHorizonsAdventureSpellUnlocked(3));
-
-	// Legacy generic completion compatibility setup: Advanced mastery allows this
-	// destination-query path. This is not canonical NH nearest-town acceptance.
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, MasteryLevel::ADVANCED,
 		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	attackerSideHero->setMovementPoints(1500);
 	ASSERT_TRUE(gameHandler->giveHeroNewScroll(attackerSideHero, townPortal, ArtifactPosition::MISC1));
-	ASSERT_FALSE(attackerSideHero->canLearnSpell(townPortal.toSpell()));
+	const auto * effect = townPortal.toSpell()->getAdventureMechanics().getEffectAs<TownPortalEffect>(attackerSideHero);
+	ASSERT_NE(effect, nullptr);
+	ASSERT_EQ(attackerSideHero->getSpellSchoolLevel(townPortal.toSpell()), MasteryLevel::ADVANCED);
+	ASSERT_TRUE(effect->townSelectionAllowed(attackerSideHero));
 	auto * environment = installCountingSpellEnvironment();
 
 	auto castForTownChoice = [&]()
@@ -1737,6 +1720,64 @@ TEST_F(NewHorizonsMagicStateTest, TownPortalQueryCancelThenGuildVisitRetainsTheO
 
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - attackerSideHero->getSpellCost(townPortal.toSpell()));
 	EXPECT_LT(attackerSideHero->movementPointsRemaining(), movementBefore);
+	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), movementBefore - effect->getMovementPointsTaken(attackerSideHero, movementBefore));
+	EXPECT_FALSE(attackerSideHero->hasNewHorizonsAdventureSpellCastToday());
+	EXPECT_TRUE(attackerSideHero->hasScroll(townPortal, false));
+	ASSERT_EQ(attackerSideHero->getVisitedTown(), destination);
+	EXPECT_EQ(environment->prepared, 2);
+	EXPECT_EQ(environment->completed, 1);
+}
+
+TEST_F(NewHorizonsMagicStateTest, NearestTownPortalTeachesUnlockedSpellAndRetainsTheOriginalScroll)
+{
+	prepareWizardWithSpellFamiliarity(true);
+	auto * destination = findFirst<CGTownInstance>();
+	ASSERT_NE(destination, nullptr);
+	for(const auto building : {BuildingID::MAGES_GUILD_1, BuildingID::MAGES_GUILD_2, BuildingID::MAGES_GUILD_3})
+		destination->addBuilding(building);
+
+	const SpellID townPortal(SpellID::TOWN_PORTAL);
+	const auto unlockCost = newHorizonsMagic::adventureSpellUnlockCost(gameState()->getMagicRules(), townPortal);
+	const std::array<GameResID, 7> resources = {
+		GameResID(EGameResID::WOOD), GameResID(EGameResID::MERCURY), GameResID(EGameResID::ORE),
+		GameResID(EGameResID::SULFUR), GameResID(EGameResID::CRYSTAL), GameResID(EGameResID::GEMS),
+		GameResID(EGameResID::GOLD)
+	};
+	const auto currentResources = gameState()->getPlayerState(PlayerColor(0))->resources;
+	for(const auto resource : resources)
+	{
+		const auto deficit = unlockCost[resource] - currentResources[resource];
+		if(deficit > 0)
+			grantResources(PlayerColor(0), resource, static_cast<int>(deficit));
+	}
+	ASSERT_TRUE(gameHandler->unlockNewHorizonsAdventureSpell(destination->id, 3));
+	ASSERT_TRUE(destination->hasNewHorizonsAdventureSpellUnlocked(3));
+
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, MasteryLevel::ADVANCED,
+		BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
+	attackerSideHero->setMovementPoints(1500);
+	ASSERT_TRUE(gameHandler->giveHeroNewScroll(attackerSideHero, townPortal, ArtifactPosition::MISC1));
+	const auto * effect = townPortal.toSpell()->getAdventureMechanics().getEffectAs<TownPortalEffect>(attackerSideHero);
+	ASSERT_NE(effect, nullptr);
+	ASSERT_FALSE(effect->townSelectionAllowed(attackerSideHero));
+	ASSERT_FALSE(attackerSideHero->canLearnSpell(townPortal.toSpell()));
+	ASSERT_FALSE(attackerSideHero->spellbookContainsSpell(townPortal));
+	auto * environment = installCountingSpellEnvironment();
+	const auto manaBefore = attackerSideHero->getManaAvailable();
+	const auto movementBefore = attackerSideHero->movementPointsRemaining();
+	ASSERT_FALSE(attackerSideHero->hasNewHorizonsAdventureSpellCastToday());
+
+	// A supplied non-town tile cannot override the nearest controlled town.
+	AdventureSpellCastParameters parameters;
+	parameters.caster = attackerSideHero;
+	parameters.pos = int3(0, 0, 0);
+	ASSERT_TRUE(townPortal.toSpell()->adventureCast(environment, parameters));
+	const auto pending = gameHandler->queries->topQuery(PlayerColor(0));
+	EXPECT_TRUE(!pending || pending->getType() != QueryType::Generic);
+	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), 0u);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - attackerSideHero->getSpellCost(townPortal.toSpell()));
+	EXPECT_LT(attackerSideHero->movementPointsRemaining(), movementBefore);
 	EXPECT_TRUE(attackerSideHero->hasNewHorizonsAdventureSpellCastToday());
 	EXPECT_TRUE(attackerSideHero->hasScroll(townPortal, false));
 	// Accepted teleportation visits this already paid/unlocked Guild. The
@@ -1745,6 +1786,6 @@ TEST_F(NewHorizonsMagicStateTest, TownPortalQueryCancelThenGuildVisitRetainsTheO
 	ASSERT_TRUE(destination->hasNewHorizonsAdventureSpellUnlocked(3));
 	EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(townPortal));
 	EXPECT_FALSE(attackerSideHero->canLearnSpell(townPortal.toSpell()));
-	EXPECT_EQ(environment->prepared, 2);
+	EXPECT_EQ(environment->prepared, 1);
 	EXPECT_EQ(environment->completed, 1);
 }

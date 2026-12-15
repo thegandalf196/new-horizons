@@ -60,6 +60,9 @@ TEST_F(NewHorizonsHeroBiographyTest, LoadedHeroTypesUseThe52ReviewedOverridesAnd
 	const auto newHorizonsTexts = registeredTexts.find(GameConstants::NEW_HORIZONS_MOD_SCOPE);
 
 	std::set<std::string> seenHeroKeys;
+	// Keep the original 52/92 partition visible inside the full 144 records.
+	std::set<std::string> laterOverrides{"core:gelare", "core:monere", "core:pasis", "core:theodorus"};
+	size_t originalOverrideCount = 0;
 	size_t overrideCount = 0;
 	size_t inheritanceCount = 0;
 
@@ -95,6 +98,8 @@ TEST_F(NewHorizonsHeroBiographyTest, LoadedHeroTypesUseThe52ReviewedOverridesAnd
 
 			ASSERT_TRUE(decision.isString());
 			++overrideCount;
+			if(laterOverrides.erase(heroKey) == 0)
+				++originalOverrideCount;
 			EXPECT_TRUE(registeredAsNewHorizonsOverride);
 			// This calls the production CHero text accessor, backed by the
 			// loaded CGeneralTextHandler and active module content.
@@ -103,8 +108,10 @@ TEST_F(NewHorizonsHeroBiographyTest, LoadedHeroTypesUseThe52ReviewedOverridesAnd
 	}
 
 	EXPECT_EQ(seenHeroKeys.size(), 144u);
-	EXPECT_EQ(overrideCount, 52u);
-	EXPECT_EQ(inheritanceCount, 92u);
+	EXPECT_TRUE(laterOverrides.empty());
+	EXPECT_EQ(originalOverrideCount, 52u);
+	EXPECT_EQ(overrideCount, 56u);
+	EXPECT_EQ(inheritanceCount, 88u);
 }
 
 TEST_F(NewHorizonsHeroBiographyTest, LiveInstanceCustomBiographyTextTakesPrecedence)

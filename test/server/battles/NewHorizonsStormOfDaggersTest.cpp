@@ -99,9 +99,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		rules["warcasting"] = JsonNode(false);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
+			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
 
 	void prepare(int spellPower = 100, int enemyCount = 6, bool hypnotizedLegs = false)

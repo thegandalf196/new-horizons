@@ -69,7 +69,8 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, NaturesWrathFullResistanceDoesNotRe
 	std::vector<std::byte> expectedRng;
 	for(int seed = 0; seed < 4096 && expectedRng.empty(); ++seed)
 	{
-		GameRandomizer expected(*gameState()); expected.setSeed(seed);
+		GameRandomizer expected(*gameState());
+		seedProbe(expected, seed);
 		if(expected.getDefault().nextInt(0, 99) >= 40) continue;
 		expectedRng = wire(expected); gameHandler->randomizer->setSeed(seed);
 	}
@@ -100,7 +101,8 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, OrdinaryMagicMirrorRetainsItsExisti
 	std::vector<std::byte> expectedRng;
 	for(int seed = 0; seed < 4096 && expectedRng.empty(); ++seed)
 	{
-		GameRandomizer expected(*gameState()); expected.setSeed(seed);
+		GameRandomizer expected(*gameState());
+		seedProbe(expected, seed);
 		bool matched = true;
 		for(int bounce = 0; bounce < 3; ++bounce)
 		{

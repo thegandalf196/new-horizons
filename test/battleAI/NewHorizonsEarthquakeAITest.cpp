@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../spells/HistoricalCrusadeRules.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
@@ -72,23 +73,9 @@ JsonNode currentV3MagicRules()
 
 JsonNode legacyV2MagicRules()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
+	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")),
+		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	rules.setOverrideFlag(true);
 	newHorizonsMagic::validateRules(rules);
 	return rules;
 }
@@ -102,6 +89,7 @@ JsonNode magicRulesForProfile(MagicRulesProfile profile)
 	if(profile == MagicRulesProfile::CURRENT_V3_WITHOUT_EARTHQUAKE_ROW)
 	{
 		rules["spells"][std::string(earthquakeKey)].Struct().erase("earthquake");
+		rules.setOverrideFlag(true);
 		newHorizonsMagic::validateRules(rules);
 	}
 	return rules;

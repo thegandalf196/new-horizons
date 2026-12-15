@@ -49,12 +49,16 @@ protected:
 		// Isolated native mechanics configuration, not canonical activation proof.
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
 		captureLegacyPerkOfferPolicy(*map);
+		// Exercise the core power-scaled Implosion independently of the
+		// later health-based roster while keeping the live Order alternative.
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
 	}
 };
 
 TEST_F(NewHorizonsHeroGrowthAITest, RealEvaluatorExecutesScaledSpellAgainstLegalCommandAlternative)
 {
 	prepareCommands(true);
+	ASSERT_TRUE(battle()->getMagicRules().isNull());
 	auto * active = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 100);
 	BattleSetActiveStack activate;

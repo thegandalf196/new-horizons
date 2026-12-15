@@ -3,6 +3,9 @@
  * License: GNU General Public License v2 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/PreDevelopmentProfiles.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/GameLibrary.h"
@@ -66,10 +69,32 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		rules["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+		const bool previousWriter = !optIn && !legacyMagic;
+		auto magic = legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		if(!legacyMagic)
+		{
+			magic = historicalCrusadeRules(magic);
+			magic.setOverrideFlag(true);
+		}
+		if(previousWriter)
+		{
+			magic.Struct().erase("heroLuck");
+			magic.Struct().erase("heroMorale");
+			magic["spells"]["core:implosion"].Struct().erase("implosion");
+			magic["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
+			magic["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
+			magic["spells"]["core:curse"].Struct().erase("schoolRankDurations");
+			magic["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
+			magic.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+		auto rules = previousWriter
+			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(!previousWriter)
+			for(const char * key : {"sermon"})
+				rules["revisedSpecialties"].Struct().erase(key);
+		historicalStarts::removeDevelopmentProfiles(rules);
 		rules["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
 		rules["startingSkills"].Struct().erase("startingBookReplacements");
 		rules.Struct().erase("remainingSpellSpecialtyReplacements");
@@ -92,9 +117,17 @@ protected:
 		if(explicitFalse)
 			rules["nonDamageSpellSpecialties"]["offensiveStartReplacements"].Bool() = false;
 		rules.setOverrideFlag(true);
+		if(previousWriter)
+		{
+			// This hero predates both accepted Command catalogues. An active
+			// finite-Command capture cannot be written before format 1157.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
+		}
+		else
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		isolateHistoricalAdventurePolicies(*loaded);
 	}
 	void prepare()

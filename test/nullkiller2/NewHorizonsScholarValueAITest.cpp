@@ -60,6 +60,15 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Keep the original exchange roles. Only the third participant can
+		// initiate a Scholar exchange in this three-hero scenario.
+		auto & starts = rules["startingSkills"]["startingPerkProfiles"];
+		ASSERT_EQ(starts["core:geon"].Vector().size(), 1u);
+		ASSERT_EQ(starts["core:vidomina"].Vector().size(), 1u);
+		starts["core:geon"].Vector().front()["perk"].String() = "new-horizons:learning.eagleEye";
+		auto & teacher = starts["core:vidomina"].Vector().front();
+		teacher["skill"].String() = "new-horizons:learning";
+		teacher["perk"].String() = "new-horizons:learning.scholar";
 		rules.setOverrideFlag(true);
 		rules.Struct().erase("learningExchangeSpecialties");
 		if(captured)

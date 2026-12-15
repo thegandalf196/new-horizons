@@ -8,14 +8,42 @@
  *
  */
 #include "StdInc.h"
-#include "FocusFireFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../../lib/battle/NewHorizonsArchery.h"
+#include "../../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../../lib/CSkillHandler.h"
 
-class FocusFireServerTest : public FocusFireFixture {};
+class FocusFireServerTest : public FocusFireFixture
+{
+protected:
+	bool ordinaryArcher = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		// Keep the authored Focus Fire formula on a roster with a round-owned Order.
+		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV2"));
+		const JsonNode canonical(JsonPath::builtin("config/newHorizonsCombatV3"));
+		auto rules = canonical["combat"]["heroCommands"];
+		auto & focus = rules["commands"]["focusFire"];
+		focus = original["combat"]["heroCommands"]["commands"]["focusFire"];
+		focus["effects"]["rangedDamagePercent"]["base"].Integer() = focusBase;
+		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
+		historicalOrderTest::install(*loaded, rules);
+		if(ordinaryArcher)
+		{
+			// Choose the ordinary archer before specialty markers are created.
+			const auto & heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			ASSERT_EQ(heroes["skillSpecialties"]["coreBonusPercent"].Integer(), 20);
+			for(const auto & object : loaded->objects)
+				if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
+					hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:christian")));
+		}
+	}
+};
 
 TEST_F(FocusFireServerTest, InvalidTargetsPreserveBudgetAndPermitLegalRetry)
 {
@@ -188,6 +216,9 @@ TEST_F(FocusFireServerTest, InternalStartActionRejectsForgedSnapshotsBeforeBudge
 	valid.ba = focusAction(target->unitId());
 	valid.focusFire = battle()->battlePrepareFocusFireState(BattleSide::ATTACKER, target->unitId());
 	ASSERT_TRUE(valid.focusFire);
+	valid.orderState = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER,
+		HeroCommand::FOCUS_FIRE, {target->unitId()});
+	ASSERT_TRUE(valid.orderState);
 	std::vector<StartAction> malformed(6, valid);
 	malformed[0].focusFire.reset();
 	malformed[1].focusFire->rangedDamagePercent++;
@@ -216,6 +247,9 @@ TEST_F(FocusFireServerTest, InternalStartActionRejectsForgedSnapshotsBeforeBudge
 		EXPECT_EQ(battle()->getActiveStackID(), shooter->unitId());
 	}
 	ASSERT_TRUE(submit(focusAction(target->unitId())));
+	ASSERT_FALSE(server.startedActions.empty());
+	EXPECT_EQ(server.startedActions.back().orderState, valid.orderState);
+	EXPECT_EQ(server.startedActions.back().focusFire, valid.focusFire);
 	const auto mark = battle()->battleGetFocusFireState(BattleSide::ATTACKER);
 	ASSERT_TRUE(mark);
 	// An unknown/retired ID must not disturb a different live battle's active mark.
@@ -278,13 +312,18 @@ TEST_F(FocusFireServerTest, RealLastShotAndPredictionUseAdditiveArcheryNotFinalM
 
 TEST_F(FocusFireServerTest, TargetCallerAddsFivePointsAndExplainsItsObstacleBenefit)
 {
-	startGame();
+	// Orrin's historical specialty scales the Basic bonus from 10 to 12.
+	ordinaryArcher = true;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	ASSERT_EQ(attackerSideHero->getHeroTypeID(), HeroTypeID(HeroTypeID::decode("core:christian")));
+	ASSERT_EQ(attackerSideHero->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARCHERY)), 0);
 	const int decoded = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
 	ASSERT_GE(decoded, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL),
 		std::string(newHorizonsArchery::TARGET_CALLER)});
 	ASSERT_TRUE(newHorizonsArchery::hasTargetCaller(attackerSideHero));
+	ASSERT_EQ(newHorizonsCombatSkills::archeryDamagePercent(attackerSideHero), 10);
 	prepareFocusBattle();
 	BattleAttackInfo info(shooter, target, 0, true);
 	EXPECT_EQ(battle()->calculateDmgRange(info).damage.max, 160)

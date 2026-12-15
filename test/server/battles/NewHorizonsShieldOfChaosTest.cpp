@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "../../PerkStateFixture.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -55,11 +56,13 @@ protected:
 			GTEST_SKIP() << "Requires separate native curated preset";
 	}
 
+	bool learnedHaste = false;
+
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+			learnedHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
 
 	void prepare(int spellPower = 50, int chaosRank = MasteryLevel::NONE)
@@ -373,6 +376,7 @@ TEST_F(NewHorizonsShieldOfChaosTest, RecastRefreshesOneEffectAndTheBuffExpiresAf
 
 TEST_F(NewHorizonsShieldOfChaosTest, NonDamagingMagicRemainsLegalAndDispelRemovesTheBuff)
 {
+	learnedHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(castShield(friendly));
 	advanceRound();

@@ -1361,6 +1361,10 @@ set(test_HEADERS
 if(ENABLE_BATTLE_AI)
 	file(GLOB_RECURSE BATTLE_AI_TEST_SRCS "../AI/BattleAI/*.cpp")
 	list(FILTER BATTLE_AI_TEST_SRCS EXCLUDE REGEX ".*main\\.cpp$")
+	# vcmitest recompiles these sources outside the BattleAI directory's property scope.
+	if(ENABLE_NH_COMPACT_FORECAST)
+		set_property(SOURCE ../AI/BattleAI/ForecastExchangeIntegration.cpp APPEND PROPERTY COMPILE_DEFINITIONS NH_COMPACT_FORECAST)
+	endif()
 
 	list(APPEND test_SRCS
 		battleAI/FrozenScoringReadViewTest.cpp

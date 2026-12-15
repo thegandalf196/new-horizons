@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
+#include "../../AI/BattleAI/ForecastSpellPayment.h"
 #include "../../AI/BattleAI/HeroActionAdmission.h"
 #include "../../AI/BattleAI/InitialExportBattleSubject.h"
 #include "../../AI/BattleAI/HeroActionSelection.h"
@@ -32,18 +35,29 @@ protected:
 		child = std::make_shared<HypotheticBattle>(environment.get(), parent);
 		sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
 	}
-	void prepare()
+	bool finiteCommand = false;
+
+	void mapLoaded(CMap * map) override
 	{
+		HeroQueueSelectorTest::mapLoaded(map);
+		if(finiteCommand)
+			historicalOrderTest::install(*map, historicalLeadershipOrderRules());
+	}
+
+	void prepare(bool finite = false)
+	{
+		finiteCommand = finite;
 		ASSERT_NO_FATAL_FAILURE(world());
 		ASSERT_NO_FATAL_FAILURE(arena());
 		ASSERT_TRUE(newHorizonsCommand::usesRules(battle()->getHeroCommandRules()));
+		ASSERT_EQ(newHorizonsCommand::usesFiniteResources(battle()->getHeroCommandRules()), finite);
 		ASSERT_NO_FATAL_FAILURE(branches());
 	}
 };
 
 TEST_F(NativeRulesResourceProjectionTest, AcceptedOrderSpendsOnlyChildOnce)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	const auto before = parent->getCommandResources(side);
 	ASSERT_GT(before.remaining, 0);
 	const auto outside = observation();
@@ -65,7 +79,7 @@ TEST_F(NativeRulesResourceProjectionTest, AcceptedOrderSpendsOnlyChildOnce)
 
 TEST_F(NativeRulesResourceProjectionTest, ExhaustedPoolBlocksOrderButKeepsSpellAllowance)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	auto spent = child->getCommandResources(side);
 	spent.remaining = 0;
 	child->setCommandResources(side, spent);
@@ -80,7 +94,7 @@ TEST_F(NativeRulesResourceProjectionTest, ExhaustedPoolBlocksOrderButKeepsSpellA
 
 TEST_F(NativeRulesResourceProjectionTest, PoolChangedAfterPreparationRejectsBeforeOrderEffects)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	const auto allowance = child->prepareHeroOrderAllowance(side);
 	ASSERT_TRUE(allowance);
 	auto changed = child->getCommandResources(side);
@@ -94,7 +108,7 @@ TEST_F(NativeRulesResourceProjectionTest, PoolChangedAfterPreparationRejectsBefo
 
 TEST_F(NativeRulesResourceProjectionTest, ExhaustionStopsCandidateReadsBeforeValuation)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	auto spent = battle()->getCommandResources(side);
 	spent.remaining = 0;
 	battle()->setCommandResources(side, spent);
@@ -237,11 +251,27 @@ TEST_F(NativeRulesResourceProjectionTest, TerminalElementalCastCreditsFirstFamil
 	const auto outside = observation();
 	DamageCache original;
 	original.buildDamageCache(parent, side);
+	// This terminal projection skips castEval, but must still price and pay
+	// the actual wall placement on the child before accepting the cast.
+	PossibleSpellcast candidate;
+	candidate.spell = SpellID(SpellID::FIRE_WALL).toSpell();
+	candidate.dest.emplace_back(BattleHex(11, 5));
+	// Fire Wall requires exactly three distinct, unoccupied hexes.
+	ASSERT_FALSE(forecast::candidateSpellPaymentCost(*child, side, candidate));
+	candidate.dest.emplace_back(BattleHex(12, 5));
+	candidate.dest.emplace_back(BattleHex(13, 5));
+	const auto cost = forecast::candidateSpellPaymentCost(*child, side, candidate);
+	const auto mana = child->getProjectedManaAvailable(side);
+	ASSERT_TRUE(cost);
+	ASSERT_GT(*cost, 0);
+	ASSERT_TRUE(mana);
 	const auto allowance = child->prepareHeroSpellAllowance(side, SpellID::FIRE_WALL);
 	ASSERT_TRUE(allowance);
 	ASSERT_TRUE(child->beginProjectedHeroAction(side, *allowance));
+	ASSERT_TRUE(child->stageProjectedSpellPayment(side, SpellID::FIRE_WALL, *cost));
 	ASSERT_TRUE(child->projectAcceptedHeroSpell(side, SpellID::FIRE_WALL,
 		std::numeric_limits<uint32_t>::max(), *allowance));
+	EXPECT_EQ(child->getProjectedManaAvailable(side), *mana - *cost);
 	ASSERT_EQ(child->getElementalAttunementMask(side), 2);
 	EXPECT_GT(elementalAttunementAI::terminalMarginal(child, side, 0, original), 0.0f);
 	EXPECT_EQ(elementalAttunementAI::terminalMarginal(child, side, 2, original), 0.0f);

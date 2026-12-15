@@ -4,7 +4,12 @@
  */
 #include "StdInc.h"
 #include "BattleTestFixture.h"
-#include "HistoricalNecromancy087Fixture.h"
+#include "HistoricalLeadershipOrderRules.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
+#include "../../hero/HistoricalNecromancyCodec.h"
+#include "../../serializer/PreCaravanWorldFixture.h"
+#include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/StartInfo.h"
 #include "../../../lib/campaign/CampaignState.h"
@@ -82,19 +87,31 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		// Keep later army-size and recruitment policies outside this codec boundary.
-		map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(100));
-		map->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
-		// Both tested writer formats predate the creature-specialist captures.
-		// Keep supported individual/recovery/remaining/Chosen rules unchanged.
-		auto heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
-		for(const auto key : {"manaLeeches", "serpentsEmbrace", "paralyzingGaze", "forestAmbush", "aerialSupremacy"})
-			heroes["additionalSpecialties"].Struct().erase(key);
-		for(const auto key : {"ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty"})
-			heroes.Struct().erase(key);
-		// Genie/Sage and ordinary captures postdate both Necromancy formats.
-		ASSERT_EQ(heroes.Struct().erase("genieSageSpecialties"), 1u);
-		ASSERT_EQ(heroes["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties"), 1u);
+		const auto installed = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		auto magic = map->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+		ASSERT_EQ(installed.Struct().count("genieSageSpecialties"), 1u);
+		ASSERT_EQ(installed["additionalSpecialties"].Struct().count("ordinaryCreatureSpecialties"), 1u);
+		historicalWorldTest::preparePlainWorld(*map);
+		map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, historicalLeadershipOrderRules());
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+
+		// Start with the complete Recovery capture, then restore the remaining
+		// riders and The Chosen that Revised Orders already supported.
+		auto heroes = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_RECOVERY_SPECIALTIES);
+		heroes["chosenSpecialties"] = installed["chosenSpecialties"];
+		heroes["learningExchangeSpecialties"] = installed["learningExchangeSpecialties"];
+		auto & seer = heroes["swampSeerSpecialty"];
+		seer["version"].Integer() = 1;
+		seer["learningPercentPerLevel"].Integer() = 5;
+		seer["learningMaximumPercent"].Integer() = 100;
+		seer["studyExperiencePerMagicPrimaryPoint"].Integer() = 250;
+		auto & reclamation = heroes["reclamationSpecialty"];
+		reclamation["version"].Integer() = 1;
+		reclamation["conversionPercentPerLevel"].Integer() = 5;
+		reclamation["conversionMaximumPercent"].Integer() = 100;
+		ASSERT_FALSE(heroes.Struct().contains("genieSageSpecialties"));
+		ASSERT_FALSE(heroes["additionalSpecialties"].Struct().contains("ordinaryCreatureSpecialties"));
+		ASSERT_FALSE(heroes["additionalSpecialties"].Struct().contains("preparedCreatureSpecialties"));
 		CMemorySerializer oldest;
 		oldest.oser.version = ESerializationVersion::NEW_HORIZONS_REVISED_ORDERS;
 		ASSERT_NO_THROW(newHorizonsHeroes::validateCapturedSpecialtiesSerialization(heroes,
@@ -102,8 +119,7 @@ protected:
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 		// Isolate the Necromancy save boundary from the later Sorcery capture
-		// capability. Preserve every other spell row and captured world rule.
-		auto magic = map->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+		// capability. Preserve every other spell row.
 		for(const auto & [spell, clause] : {std::pair{"new-horizons:focusMagic", "focusMagic"},
 			std::pair{"core:slow", "slow"}, std::pair{"new-horizons:summonLivingArmor", "livingArmor"}})
 			ASSERT_EQ(magic["spells"][spell].Struct().erase(clause), 1u);
@@ -111,11 +127,13 @@ protected:
 		ASSERT_NO_THROW(newHorizonsSorceryRevision::validateSerialization(magic, false));
 		magic.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-		JsonNode absent(JsonPath::builtin("config/newHorizonsPerks"));
-		absent.Struct().erase(newHorizonsNecromancy::POLICY_KEY);
-		// Isolate the campaign Necromancy guard from later world-policy captures.
-		ASSERT_EQ(absent.Struct().erase("sylvanTacticsPolicy"), 1u);
-		absent.setOverrideFlag(true);
+		const JsonNode installedPerks(JsonPath::builtin("config/newHorizonsPerks"));
+		ASSERT_EQ(installedPerks.Struct().count("sylvanTacticsPolicy"), 1u);
+		const auto absent = necromancyCodecTest::admitted(necromancyCodecTest::Epoch::ABSENT);
+		ASSERT_FALSE(absent.Struct().contains("sylvanTacticsPolicy"));
+		ASSERT_FALSE(newHorizonsNecromancy::policy(absent));
+		ASSERT_NO_THROW(newHorizonsHeroes::validatePerkRules(absent));
+		ASSERT_NO_THROW(newHorizonsHeroes::validateWeightedPerkCapture(heroes, absent));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, absent);
 	}
 
@@ -129,11 +147,18 @@ protected:
 	{
 		CampaignState empty;
 		auto hero = empty.crossoverSerialize(attackerSideHero);
-		if(current)
+		// Campaign pools carry raw captures before any hero is realized.
+		using Epoch = necromancyCodecTest::Epoch;
+		auto & rules = hero["perkState"]["rules"];
+		EXPECT_EQ(rules, attackerSideHero->getPerkState().getRules());
+		EXPECT_FALSE(newHorizonsNecromancy::policy(rules));
+		rules = necromancyCodecTest::published(!current ? Epoch::ABSENT : publishedV1 ? Epoch::V1 : Epoch::V2);
+		EXPECT_FALSE(rules.Struct().contains("commandPolicyVersion"));
+		if(publishedV1)
 		{
-			JsonNode installed = publishedV1 ? necromancy087Test::rules()
-				: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
-			hero["perkState"]["rules"] = installed;
+			const auto captured = necromancy087Test::rules();
+			EXPECT_EQ(rules["skills"]["new-horizons:necromancy"], captured["skills"]["new-horizons:necromancy"]);
+			EXPECT_EQ(rules[newHorizonsNecromancy::POLICY_KEY], captured[newHorizonsNecromancy::POLICY_KEY]);
 		}
 		return hero;
 	}
@@ -220,9 +245,10 @@ TEST_F(NewHorizonsNecromancyCampaignCaptureTest, WorldPreflightSeesBothMetadataC
 TEST_F(NewHorizonsNecromancyCampaignCaptureTest, LobbyPacketChecksCurrentWorldWithNullOrHistoricalStartInfo)
 {
 	ASSERT_FALSE(newHorizonsNecromancy::policy(gameState()->getHeroPerkRules()));
-	JsonNode installed(JsonPath::builtin("config/newHorizonsPerks"));
-	ASSERT_TRUE(newHorizonsNecromancy::policy(installed));
-	gameState()->replaceCapturedPerkRules(installed);
+	const auto rules = necromancyCodecTest::admitted(necromancyCodecTest::Epoch::V2);
+	ASSERT_TRUE(newHorizonsNecromancy::policy(rules));
+	ASSERT_EQ(rules[newHorizonsNecromancy::POLICY_KEY]["version"].Integer(), 2);
+	gameState()->replaceCapturedPerkRules(rules);
 	LobbyStartGame packet;
 	packet.initializedGameState = gameState();
 	ASSERT_EQ(packet.initializedStartInfo, nullptr);

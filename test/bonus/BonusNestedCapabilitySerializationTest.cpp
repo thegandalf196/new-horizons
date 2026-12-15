@@ -15,7 +15,9 @@
 
 namespace
 {
-constexpr auto previous = static_cast<ESerializationVersion>(1144);
+constexpr auto previous = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
+constexpr auto introduced = ESerializationVersion::NEW_HORIZONS_ADJACENCY_FILTERS;
+static_assert(static_cast<int>(previous) == 1144 && static_cast<int>(introduced) == 1145);
 Bonus ordinary()
 {
 	return {BonusDuration::PERMANENT, BonusType::STACKS_SPEED, BonusSource::OTHER, 7, BonusSourceID()};
@@ -50,9 +52,12 @@ template<typename T> void roundtrip(T & source, bool supported)
 	ASSERT_NO_THROW(wire.iser & restored);
 	EXPECT_FALSE(wire.extractBuffer().empty());
 }
-template<typename T> void rejectCurrentWireAs1144(T & source)
+template<typename T> void reject1145WireAs1144(T & source)
 {
+	// Later nested Bonus tails shift the next element in a 1144 reader.
+	// Use the adjacent wire layout to isolate the new enum or subtype.
 	CMemorySerializer wire;
+	wire.oser.version = introduced;
 	ASSERT_NO_THROW(wire.oser & source);
 	wire.iser.version = previous;
 	T restored;
@@ -83,8 +88,8 @@ TEST(BonusNestedCapabilitySerialization, ParametersAndOuterBonusRejectNestedEnum
 		EXPECT_EQ(nested.bonus->val, value);
 		EXPECT_TRUE(nested.targetEnemy);
 		roundtrip(*parameters, true);
-		rejectCurrentWireAs1144(source);
-		rejectCurrentWireAs1144(*parameters);
+		reject1145WireAs1144(source);
+		reject1145WireAs1144(*parameters);
 	}
 }
 
@@ -119,11 +124,12 @@ TEST(BonusNestedCapabilitySerialization, OrdinaryNestedPayloadSupportsBothVersio
 	source.parameters = parameters;
 	roundtrip(source, false);
 	roundtrip(source, true);
-	CMemorySerializer current, old;
+	CMemorySerializer adjacent, old;
+	adjacent.oser.version = introduced;
 	old.oser.version = previous;
-	ASSERT_NO_THROW(current.oser & source);
+	ASSERT_NO_THROW(adjacent.oser & source);
 	ASSERT_NO_THROW(old.oser & source);
-	EXPECT_EQ(current.extractBuffer(), old.extractBuffer());
+	EXPECT_EQ(adjacent.extractBuffer(), old.extractBuffer());
 	JsonNode text;
 	text["uninterpreted"].String() = "TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION";
 	source.parameters = std::make_shared<BonusParameters>(text);
@@ -178,16 +184,16 @@ TEST(BonusNestedCapabilitySerialization, DependencyLimiterDirectAggregateAndOute
 		else source.type = BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION;
 		rejectBeforePrefix(source);
 		roundtrip(source, true);
-		rejectCurrentWireAs1144(source);
+		reject1145WireAs1144(source);
 		AllOfLimiter aggregate({std::make_shared<HasAnotherBonusLimiter>(source)});
 		rejectBeforePrefix(aggregate);
 		roundtrip(aggregate, true);
-		rejectCurrentWireAs1144(aggregate);
+		reject1145WireAs1144(aggregate);
 		auto outer = ordinary();
 		outer.limiter = std::make_shared<AllOfLimiter>(aggregate);
 		rejectBeforePrefix(outer);
 		roundtrip(outer, true);
-		rejectCurrentWireAs1144(outer);
+		reject1145WireAs1144(outer);
 		BonusList list;
 		list.push_back(std::make_shared<Bonus>(outer));
 		rejectBeforePrefix(list);
@@ -202,7 +208,7 @@ TEST(BonusNestedCapabilitySerialization, TypedHatesTraitSubtypeRejectsWhileSameC
 	source.subtype = BonusTypeID(BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION);
 	rejectBeforePrefix(source);
 	roundtrip(source, true);
-	rejectCurrentWireAs1144(source);
+	reject1145WireAs1144(source);
 	source.subtype = BonusTypeID(BonusType::UNDEAD);
 	roundtrip(source, false);
 	roundtrip(source, true);

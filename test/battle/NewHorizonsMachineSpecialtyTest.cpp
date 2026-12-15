@@ -93,7 +93,11 @@ TEST_F(NewHorizonsMachineSpecialtyTest, ActualLethalRearHexShotCentersFireballOn
 	const auto primaryId = primary->unitId(), insideId = inside->unitId(), outsideId = outside->unitId();
 	forceActorFirst(); forceMaximumDamage(actor); beginCombat();
 	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	auto shot = BattleAction::makeShotAttack(actor, primary); shot.aimToHex(impact);
+	auto shot = BattleAction::makeShotAttack(actor, primary);
+	shot.setTarget({battle::Destination(impact)});
+	const auto aim = shot.getTarget(battle());
+	ASSERT_EQ(aim.size(), 1u);
+	ASSERT_EQ(aim.front().hexValue, impact);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), shot));
 	const auto casts = server.castsOf(SpellID(SpellID::FIREBALL)); ASSERT_EQ(casts.size(), 1);
 	EXPECT_EQ(casts.front().announcement.tile, impact);

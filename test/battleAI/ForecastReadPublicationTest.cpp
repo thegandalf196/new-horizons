@@ -122,7 +122,7 @@ TEST_F(ForecastNativeAdapterTest, FocusExpiryThenCasualtyPublishesCurrentProgram
 }
 TEST_F(ForecastNativeAdapterTest, CartDeathRefreshesOrderedContextAndNativeShotValuesForAllReaders)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:archer", true));
+	ASSERT_NO_FATAL_FAILURE(prepareEquippedCart());
 	uint32_t archer = 0, cart = 0;
 	for(const auto * unit : parent->battleGetAllUnits(false))
 		if(unit->unitSide() == BattleSide::ATTACKER)

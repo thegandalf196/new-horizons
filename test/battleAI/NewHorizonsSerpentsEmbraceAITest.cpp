@@ -99,6 +99,7 @@ TEST_F(NewHorizonsSerpentsEmbraceAITest, RootAdmissionUsesVisibleMarkersWithoutH
 }
 TEST_F(NewHorizonsSerpentsEmbraceAITest, ChangedAllegianceSourceDeathPublishesLateCompletePreviewAndSelectedCleanup)
 {
+	withoutLeadership = true; // The oversized Pikeman stack must kill the source in one hit.
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	source->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));

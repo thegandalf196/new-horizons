@@ -12,6 +12,7 @@
 #include "HeroActionSelectionState.h"
 #include "../../AI/BattleAI/BattleAI.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
+#include "../../AI/BattleAI/BattleSearchPolicy.h"
 #include "../../AI/BattleAI/CreatureSpellTiming.h"
 #include "../../lib/CRandomGenerator.h"
 #include "../../lib/GameLibrary.h"
@@ -941,7 +942,27 @@ TEST_F(NewHorizonsGenieSupportAITest, SyntheticSevenVsThreeObserverFreeRootState
 	auto retained = syntheticEvaluator(root, cache);
 	const auto projected = completeObserverFreeForecast(retained);
 	EXPECT_EQ(projected, ordinary);
+	EXPECT_EQ(projectedRootWitness(*root), rootBefore);
+
+	// The natural action starts a new decision. A retained root inherits the forecast's spent budget.
+	const auto limits = battleSearch::workLimits();
+	ASSERT_TRUE(limits.has_value());
+	const auto forecastBudget = root->searchBudget();
+	ASSERT_TRUE(forecastBudget);
+	ASSERT_GT(forecastBudget->spent()[static_cast<size_t>(battleSearch::WorkKind::Node)], 0u);
+	SCOPED_TRACE(::testing::Message() << "Prior forecast spent " << ::testing::PrintToString(forecastBudget->spent())
+		<< " and refused " << ::testing::PrintToString(forecastBudget->refusals()));
+	root->setSearchBudget(std::make_shared<battleSearch::SearchBudget>(limits->decision));
+	ASSERT_EQ(root->searchBudget()->available(), limits->decision);
 	EXPECT_EQ(syntheticEvaluator(root, cache).selectStackAction(genie), action);
+
+	// Independently compare the same decision on a pristine projected root and damage cache.
+	const auto pristine = std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
+	const auto pristineBefore = projectedRootWitness(*pristine);
+	DamageCache pristineCache;
+	pristineCache.buildDamageCache(pristine, BattleSide::ATTACKER);
+	EXPECT_EQ(syntheticEvaluator(pristine, pristineCache).selectStackAction(genie), action);
+	EXPECT_EQ(projectedRootWitness(*pristine), pristineBefore);
 	EXPECT_EQ(projectedRootWitness(*root), rootBefore);
 	EXPECT_EQ(projectedRootWitness(*sibling), siblingBefore);
 	EXPECT_EQ(gameState()->saveToMemory(), live);

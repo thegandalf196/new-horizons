@@ -6,7 +6,9 @@
 
 #include "BattleTestFixture.h"
 #include "FullGameSnapshotTypes.h"
-
+#include "NewHorizonsBloodrageLegacyFixture.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../../lib/battle/SideInBattle.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
@@ -15,6 +17,7 @@
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsBulwark.h"
 #include "../../../lib/battle/NewHorizonsOffense.h"
+#include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -164,6 +167,18 @@ class NewHorizonsNoQuarterLifetimeTest : public NewHorizonsNoQuarterTest
 {
 protected:
 	NoQuarterLifetimeRecordingServer lifetimeServer;
+	bool previousRetaliationCodec = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		NewHorizonsNoQuarterTest::mapLoaded(loaded);
+		if(previousRetaliationCodec)
+		{
+			// Preserve the active Offense registry in a pre-Hero Luck battle.
+			historicalBloodrageFixture::captureContext(*loaded);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+		}
+	}
 
 	void TearDown() override
 	{
@@ -277,7 +292,13 @@ TEST_F(NewHorizonsNoQuarterLifetimeTest, AmbiguousLegacyPenaltyValidationRejects
 
 TEST_F(NewHorizonsNoQuarterLifetimeTest, PreviousRetaliationOnlyPayloadRemainsWritableAndResetsReusedLifetime)
 {
-	startBattleWithNoQuarter(BattleSide::ATTACKER);
+	previousRetaliationCodec = true;
+	ASSERT_NO_FATAL_FAILURE(startBattleWithNoQuarter(BattleSide::ATTACKER));
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		ASSERT_FALSE(battle()->getSide(side).leadershipComposition.captured);
+		ASSERT_TRUE(battle()->getSide(side).initialArmyValue.has_value());
+	}
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 10);
 	battle()->addOrUpdateUnitBonus(target, newHorizonsOffense::noQuarterRetaliationBonus(), true);
 	CMemorySerializer oldWire;
@@ -302,6 +323,28 @@ TEST_F(NewHorizonsNoQuarterLifetimeTest, PreviousRetaliationOnlyPayloadRemainsWr
 		static_cast<int>(ESerializationVersion::NEW_HORIZONS_NO_QUARTER) - 1);
 	EXPECT_THROW(unsupportedStart.oser & outgoing, std::runtime_error);
 	EXPECT_TRUE(unsupportedStart.extractBuffer().empty());
+
+	// The pre-No Quarter format also predates Army Value. Remove just that
+	// later snapshot and require the retaliation-specific prefix guard.
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		auto & state = outgoing.info->getSide(side);
+		ASSERT_TRUE(state.initialArmyValue.has_value());
+		state.initialArmyValue.reset();
+		state.initialArmyIsWandering = false;
+	}
+	CMemorySerializer unsupportedRetaliation;
+	unsupportedRetaliation.oser.version = unsupportedStart.oser.version;
+	try
+	{
+		unsupportedRetaliation.oser & outgoing;
+		FAIL() << "No Quarter requires its own BattleStart format";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Cannot discard No Quarter battle start state");
+	}
+	EXPECT_TRUE(unsupportedRetaliation.extractBuffer().empty());
 	restored = std::move(outgoing.info);
 	restored->getStack(target->unitId(), false)->localInit(restored.get());
 	EXPECT_EQ(restored->getStack(target->unitId(), false)->noQuarterMoraleActivationsRemaining, 0);
@@ -759,12 +802,23 @@ TEST_F(NewHorizonsNoQuarterTest, SerializedStateAndEffectPacketsRejectOlderWrite
 	startBattleWithNoQuarter(BattleSide::ATTACKER);
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(92), 1);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 1000);
+	// Capture the authentic hit before the victim's next activation consumes
+	// its Veteran interval. Let the ordinary queue choose the intervening unit.
+	auto * next = addStack(BattleSide::ATTACKER, creatureByName("core:peasant"), BattleHex(111), 1);
+	ASSERT_NE(next, nullptr);
+	for(auto * unit : {attacker, next})
+		unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACKS_INITIATIVE_BASE,
+			BonusSource::OTHER, unit == attacker ? 1000 : 900, BonusSourceID(), BonusSubtypeID(), BonusValueType::BASE_NUMBER));
+	attacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::NO_MORALE, BonusSource::OTHER, 1, BonusSourceID()));
 	forceMaximumDamage(attacker);
-	beginCombat();
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_EQ(battle()->battleActiveUnit(), attacker);
 	const int64_t quarter = target->getTotalHealth() / 4;
 	const int64_t damage = battle()->calculateDmgRange(BattleAttackInfo(attacker, target, 0, false)).damage.max;
 	setAvailableHealth(target, quarter + damage - 1);
 	ASSERT_TRUE(attack(attacker, target->getPosition()));
+	ASSERT_EQ(battle()->battleActiveUnit(), next);
 	ASSERT_TRUE(battle()->hasNoQuarterState());
 	const auto physicalHistory = target->veteranPhysicalDamageSinceActivation;
 	ASSERT_GT(physicalHistory, 0);

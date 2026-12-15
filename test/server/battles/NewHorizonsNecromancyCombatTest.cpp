@@ -5,6 +5,8 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
 #include "HistoricalNecromancy087Fixture.h"
 #include "HistoricalNecromancyFixture.h"
 #include "../../../AI/BattleAI/AttackPossibility.h"
@@ -73,12 +75,19 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
-		auto heroes = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Both captured Necromancy rosters predate Command/Authority and starting perks.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+		auto heroes = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
 		if(legacyMdr)
 			heroes["startingSkills"].Struct().erase("startingBookReplacements");
 		heroes.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-		auto perks = currentPolicy ? necromancy087Test::rules() : necromancyTest::historicalRules();
+		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		perks["commandPolicyVersion"].Integer() = 1;
+		const auto necromancy = currentPolicy ? necromancy087Test::rules() : necromancyTest::historicalRules();
+		perks["skills"][newHorizonsNecromancy::SKILL_ID] = necromancy["skills"][newHorizonsNecromancy::SKILL_ID];
+		if(currentPolicy)
+			perks[newHorizonsNecromancy::POLICY_KEY] = necromancy[newHorizonsNecromancy::POLICY_KEY];
 		const auto captured = newHorizonsNecromancy::policy(perks);
 		ASSERT_EQ(captured.has_value(), currentPolicy);
 		if(captured)

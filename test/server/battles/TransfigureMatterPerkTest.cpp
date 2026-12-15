@@ -6,6 +6,8 @@
 #include "StdInc.h"
 
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/ObstacleHandler.h"
@@ -23,36 +25,17 @@ constexpr auto matterShaperPerk = "new-horizons:sorceryMagic.matterShaper";
 
 JsonNode magicRulesForVersion(int version)
 {
+	// Reuse the complete historical spell profiles used by the schema tests.
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	if(version < newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		rules.Struct().erase("schoolRankPowerCoefficientPercent");
-		rules.Struct().erase("spellcraftEfficiencyPercent");
-	}
 	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("warcasting");
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		for(auto & [name, faction] : rules["factions"].Struct())
-		{
-			(void)name;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
+		rules = historicalMagicV1Rules();
+	else if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
+		rules = historicalCrusadeRules(std::move(rules), version);
+	else if(version != newHorizonsMagic::CURRENT_RULESET_VERSION)
+		throw std::runtime_error("Unsupported Transfigure Matter fixture version");
 	rules.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
+	rules.setOverrideFlag(true);
+	newHorizonsMagic::validateRules(rules);
 	return rules;
 }
 
@@ -100,6 +83,9 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRulesForVersion(magicRulesVersion));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		// The no-Command hero context has no class weights. Retain the active
+		// Matter Shaper definition with the matching unweighted offer policy.
+		captureLegacyPerkOfferPolicy(*loaded);
 	}
 
 	void prepare(bool selectMatterShaper, int spellPower, bool healthArtifact = false, int sorceryRank = 1)
@@ -110,10 +96,12 @@ protected:
 		ASSERT_GE(spell.getNum(), 0);
 		const auto sorcery = SecondarySkill::decode(sorcerySkill);
 		ASSERT_GE(sorcery, 0);
+		ASSERT_EQ(gameState()->getMagicRules()["rulesetVersion"].Integer(), magicRulesVersion);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(sorcery), sorceryRank, ChangeValueMode::ABSOLUTE);
 		if(selectMatterShaper)
 			attackerSideHero->applyPerkSelection({sorcerySkill, matterShaperPerk});
+		ASSERT_EQ(attackerSideHero->hasActivePerk(sorcerySkill, matterShaperPerk), selectMatterShaper);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		if(healthArtifact)
 			giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:ringOfVitality")), ArtifactPosition::MISC1);

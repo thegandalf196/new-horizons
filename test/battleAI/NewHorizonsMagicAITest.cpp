@@ -13,6 +13,8 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/CRandomGenerator.h"
 #include "../PerkTestSetup.h"
+#include "../OverkillRandomPrayerRules.h"
+#include "../spells/HistoricalCrusadeRules.h"
 #include "PurifyRuleFixtures.h"
 #include "../server/battles/HeroCommandFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
@@ -275,76 +277,26 @@ bool activateFixturePerkRows(JsonNode & rules, const std::vector<std::string> & 
 
 JsonNode legacyMagicRules(int version)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	// These captured systems require magic rules v3; they were absent in v1/v2.
-	if(version < newHorizonsMagic::CURRENT_RULESET_VERSION)
+	// Restore the complete earlier captures, including the pre-Sorcery roster.
+	auto rules = version == newHorizonsMagic::RULESET_VERSION
+		? historicalMagicV1Rules() : purifyTest::savedV2MagicRules();
+	if(version == newHorizonsMagic::RULESET_VERSION)
 	{
-		for(const auto * key : {"protectedAdventureBarriers", "heroLuck", "heroMorale", "creatureAbilities", "morale"})
-			rules.Struct().erase(key);
-	}
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		if(version < newHorizonsMagic::CURRENT_RULESET_VERSION)
-		{
-			for(const auto * key : {"heroAccess", "restoration", "implosion", "ignoreInterveningBarriers",
-				"temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers"})
-				spell.Struct().erase(key);
-		}
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version < newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		// Saved v1/v2 Sorrow was a Chaos spell with stock level/cost. Preserve
-		// that roster snapshot rather than deriving it from the new v3 row.
+		// Saved v1 Sorrow was Chaos with stock level and cost. Only v2 stored
+		// module spells, even if they are present in the installed library.
 		auto & sorrow = rules["spells"]["core:sorrow"];
 		sorrow.Struct().erase("level");
 		sorrow.Struct().erase("costs");
 		sorrow["schools"].Vector().clear();
 		sorrow["schools"].Vector().emplace_back(std::string("new-horizons:chaos"));
-	}
-
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
 		auto & spells = rules["spells"].Struct();
-		for(auto it = spells.begin(); it != spells.end();)
+		std::erase_if(spells, [](const auto & row)
 		{
-			if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-				it = spells.erase(it);
-			else
-				++it;
-		}
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 }
@@ -362,8 +314,18 @@ protected:
 	bool useControlledBlast = false;
 	bool useFocusMagic = false;
 	bool historicalSacrifice = false;
+	bool passiveMetamagic = false;
+	bool historicalObstacleAccess = false;
+	bool fixedCurseDuration = false;
+	bool withoutLeadership = false;
 	int savedMagicRulesVersion = 0;
 	std::vector<std::string> fixtureActivePerkIds;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(withoutLeadership)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 
 	void mapLoaded(CMap * loaded) override
 	{
@@ -377,9 +339,32 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, legacyMagicRules(savedMagicRulesVersion));
 		else if(useSavedV3Formula)
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, savedV3FormulaRules());
-		else if(useCurrentMagicRules || useLegacyTemporalField || historicalSacrifice)
+		else if(useCurrentMagicRules || useLegacyTemporalField || historicalSacrifice || historicalObstacleAccess
+			|| fixedCurseDuration)
 		{
 			JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+			if(historicalObstacleAccess)
+			{
+				// As in NewHorizonsHeroSpellAccessTest, restore only the two
+				// obstacle rows from before their retirement for hero casts.
+				for(const char * key : {"core:forceField", "core:removeObstacle"})
+				{
+					ASSERT_TRUE(rules["spells"][key]["heroAccess"].isBool());
+					ASSERT_FALSE(rules["spells"][key]["heroAccess"].Bool());
+					auto & row = rules["spells"][key].Struct();
+					for(const char * field : {"active", "ordinaryAcquisition", "heroAccess"})
+						row.erase(field);
+				}
+				rules.setOverrideFlag(true);
+				newHorizonsMagic::validateRules(rules);
+			}
+			if(fixedCurseDuration)
+			{
+				// Basic Shadow Magic used the same three-round base as every rank.
+				ASSERT_EQ(rules["spells"]["core:curse"].Struct().erase("schoolRankDurations"), 1u);
+				rules.setOverrideFlag(true);
+				newHorizonsMagic::validateRules(rules);
+			}
 			if(useLegacyTemporalField)
 				rules["spells"].Struct().erase("new-horizons:massSlow");
 			if(historicalSacrifice)
@@ -406,9 +391,16 @@ protected:
 			newHorizonsMagic::validateRules(rules);
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 		}
-		if(useSavedPerkRules || useControlledBlast || !fixtureActivePerkIds.empty())
+		if(useSavedPerkRules || passiveMetamagic || useControlledBlast || !fixtureActivePerkIds.empty())
 		{
 			JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+			if(passiveMetamagic)
+			{
+				// Policy 6 predates Double Cast. Pair the perk and hero snapshots.
+				perks = overkillRandomPrayerRules();
+				ASSERT_EQ(perks["metamagicPolicy"]["version"].Integer(), 6);
+				loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, overkillRandomPrayerHeroes());
+			}
 			if(!fixtureActivePerkIds.empty())
 			{
 				ASSERT_TRUE(activateFixturePerkRows(perks, fixtureActivePerkIds));
@@ -568,6 +560,7 @@ TEST_F(NewHorizonsMagicAITest, FocusMagicAIValuesSuccessiveShotsAndSelectsFriend
 {
 	neutralizeCommandEffects = true;
 	useFocusMagic = true;
+	withoutLeadership = true; // Preserve the original large-stack damage comparison.
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	const SpellID spell(SpellID::decode(newHorizonsSorcery::FOCUS_MAGIC_SPELL));
 	ASSERT_NE(spell, SpellID::NONE);
@@ -1154,6 +1147,7 @@ TEST_F(NewHorizonsMagicAITest, CurrentMetamagicAIFirstCastUsesOnlyOrdinaryRoundA
 	neutralizeCommandEffects = true;
 	useCurrentMagicRules = true;
 	useSavedPerkRules = true;
+	passiveMetamagic = true;
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:neela")));
 
@@ -1243,6 +1237,7 @@ TEST_F(NewHorizonsMagicAITest, PassiveMetamagicNeverInventsExtraHeroActions)
 	useCommands = true;
 	useCurrentMagicRules = true;
 	useSavedPerkRules = true;
+	passiveMetamagic = true;
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:neela")));
 
@@ -1359,16 +1354,33 @@ TEST_F(NewHorizonsMagicAITest, PassiveMetamagicNeverInventsExtraHeroActions)
 
 TEST_F(NewHorizonsMagicAITest, ResurrectionCanonicalTargetReacquiresProjectedStateFromLiveAimIdentity)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
+	// An ADD packet uses the summoned slot even with info.summoned == false.
+	// Current Resurrection needs an ordinary army stack with usable remains.
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(1), creatureByName("core:pikeman"), 1));
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 	attackerSideHero->addSpellToSpellbook(SpellID::RESURRECTION);
 	setTestSpellPointTotal(attackerSideHero, 1000);
-	const auto * unit = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(8, 5), 1);
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
+	const auto targets = battle()->battleGetUnitsIf([](const battle::Unit * stack)
+	{
+		return stack->unitSide() == BattleSide::ATTACKER && stack->unitSlot() == SlotID(1);
+	});
+	ASSERT_EQ(targets.size(), 1u);
+	const auto * unit = targets.front();
+	ASSERT_FALSE(unit->isSummoned());
+	ASSERT_EQ(unit->creatureId(), creatureByName("core:pikeman"));
+	ASSERT_EQ(unit->getCount(), 1);
 	const auto health = unit->getAvailableHealth();
 	auto environment = std::make_shared<MagicEnvironment>(gameState());
 	auto callback = std::make_shared<MagicCallback>();
 	callback->onBattleStarted(battle());
 	HypotheticBattle model(environment.get(), callback->getBattle(BattleID(0)));
 	auto projectedUnit = model.getForUpdate(unit->unitId());
+	ASSERT_FALSE(projectedUnit->isSummoned());
 	auto damage = health;
 	projectedUnit->damage(damage);
 	ASSERT_FALSE(projectedUnit->alive());
@@ -1439,6 +1451,7 @@ TEST_F(NewHorizonsMagicAITest, CreatureSpellPreviewUsesCurrentVictimControlAndTr
 
 TEST_F(NewHorizonsMagicAITest, RemoveObstacleEnumeratesNormalizedLocationAndRemovesOnlyInProjectedBattle)
 {
+	historicalObstacleAccess = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 	attackerSideHero->addSpellToSpellbook(SpellID::REMOVE_OBSTACLE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:natureMagic")),
@@ -2725,6 +2738,7 @@ TEST_F(NewHorizonsMagicAITest, QuicksandAIKeepsLegacyNoTargetSelection)
 
 TEST_F(NewHorizonsMagicAITest, ForceFieldCastEvaluationCreatesIsolatedBlockingObstacle)
 {
+	historicalObstacleAccess = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 	attackerSideHero->addSpellToSpellbook(SpellID::FORCE_FIELD);
 	setTestSpellPointTotal(attackerSideHero, 1000);
@@ -3053,6 +3067,7 @@ TEST_F(NewHorizonsMagicAITest, TemporalFieldAIChoosesMassSlowWithoutMutatingLive
 {
 	useCommands = false;
 	useLegacyTemporalField = true;
+	useSavedPerkRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 	const auto knownSpells = attackerSideHero->getSpellsInSpellbook();
 	for(const auto spell : knownSpells)
@@ -3647,6 +3662,7 @@ TEST_F(NewHorizonsMagicAITest, TemporalFieldAIRespectsConsumedBudget)
 {
 	useCommands = false;
 	useLegacyTemporalField = true;
+	useSavedPerkRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 	const auto knownSpells = attackerSideHero->getSpellsInSpellbook();
 	for(const auto spell : knownSpells)
@@ -4215,6 +4231,7 @@ TEST_F(NewHorizonsMagicAITest, ShadowGiftAIEnumeratesSacrificeTiersAndValuesThre
 	useRealHeroScale = true;
 	useCommands = true;
 	neutralizeCommandEffects = true;
+	withoutLeadership = true; // Preserve the original large-stack damage comparison.
 	ASSERT_NO_FATAL_FAILURE(startGame());
 	const auto spell = shadowGiftSpell();
 	ASSERT_NE(spell, SpellID::NONE);
@@ -5230,6 +5247,7 @@ TEST_F(NewHorizonsMagicAITest, MaledictionMakesCurseAIValueItsProjectedExtraRoun
 	useCommands = true;
 	useCurrentMagicRules = true;
 	useSavedPerkRules = true;
+	fixedCurseDuration = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 
 	const SpellID curse(SpellID::CURSE);
@@ -6548,6 +6566,8 @@ TEST_F(NewHorizonsMagicAITest, BudgetedMultiHexDiscoveryPublishesOnlyCompleteLeg
 	neutralizeCommandEffects = true;
 	useCurrentMagicRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
+	for(const auto id : {SpellID::LAND_MINE, SpellID::QUICKSAND})
+		attackerSideHero->addSpellToSpellbook(SpellID(id));
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
 	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 10);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:ogre"), BattleHex(12, 5), 10);
@@ -6598,6 +6618,7 @@ TEST_F(NewHorizonsMagicAITest, AreaDiscoveryExhaustionRetainsCompleteNativeValid
 	neutralizeCommandEffects = true;
 	useCurrentMagicRules = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
+	attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
 	const auto * spell = SpellID(SpellID::FIREBALL).toSpell();
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);
@@ -6625,6 +6646,14 @@ TEST_F(NewHorizonsMagicAITest, NativeSpellGenerationExhaustionKeepsCompleteAimsW
 		-2, BonusSourceID(SpellID(SpellID::SLOW)));
 	slow.turnsRemain = 3;
 	ally->addNewBonus(std::make_shared<Bonus>(slow));
+	// prepareCommands teaches only Haste. Exercise all eligible base spells
+	// without granting mass variants that require a real perk.
+	const auto & rules = battle()->getMagicRules();
+	for(const auto & spell : LIBRARY->spellh->objects)
+		if(spell && spell->isCombat() && spell->isCommonHeroSpell()
+			&& newHorizonsMagic::spellAllowedByHeroRoster(rules, spell->getId())
+			&& newHorizonsMagic::spellVariantBase(rules, spell->getId()) == spell->getId())
+			attackerSideHero->addSpellToSpellbook(spell->getId());
 	const auto snapshot = [](auto & value)
 	{
 		CMemorySerializer serializer;
@@ -6634,6 +6663,18 @@ TEST_F(NewHorizonsMagicAITest, NativeSpellGenerationExhaustionKeepsCompleteAimsW
 	const auto serverRng = snapshot(*gameHandler->randomizer);
 	const auto aiRng = snapshot(CRandomGenerator::getDefault());
 	const auto live = gameState()->saveToMemory();
+	// These effects stay in the saved battle roster but are retired for hero
+	// casts. An empty destination alone cannot establish their legality.
+	for(const SpellID id : {SpellID::DEATH_RIPPLE, SpellID::DESTROY_UNDEAD})
+	{
+		SCOPED_TRACE(id.toSpell()->getJsonKey());
+		ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(rules, id));
+		ASSERT_FALSE(newHorizonsMagic::spellAllowedByHeroRoster(rules, id));
+		EXPECT_FALSE(id.toSpell()->canBeCast(battle(), spells::Mode::HERO, attackerSideHero));
+		spells::BattleCast blocked(battle(), attackerSideHero, spells::Mode::HERO, id.toSpell());
+		EXPECT_FALSE(id.toSpell()->battleMechanics(&blocked)->canBeCastAt(spells::Target{}));
+	}
+	std::set<std::string> requiredFamilies;
 	unsigned usefulSpellFamilies = 0;
 	for(const auto & spell : LIBRARY->spellh->objects)
 	{
@@ -6642,6 +6683,13 @@ TEST_F(NewHorizonsMagicAITest, NativeSpellGenerationExhaustionKeepsCompleteAimsW
 		SCOPED_TRACE(spell->getJsonKey());
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.get());
 		const auto mechanics = spell->battleMechanics(&cast);
+		// BattleEvaluator::collectCastableHeroSpellOptions checks admission
+		// before target discovery, including spells with no destination.
+		if(!spell->canBeCast(battle(), spells::Mode::HERO, attackerSideHero))
+		{
+			EXPECT_FALSE(mechanics->canBeCastAt(spells::Target{}));
+			continue;
+		}
 		battleSearch::SearchBudget reference({65536, 0, 0, 0, 0});
 		const auto complete = SpellTargetEvaluator::getViableTargets(mechanics.get(), &reference);
 		if(spell->getJsonKey() == "new-horizons:purify" || spell->getJsonKey() == "new-horizons:naturesWrath")
@@ -6671,10 +6719,12 @@ TEST_F(NewHorizonsMagicAITest, NativeSpellGenerationExhaustionKeepsCompleteAimsW
 		}
 		if(spell->getJsonKey() == "new-horizons:purify" || spell->getJsonKey() == "new-horizons:naturesWrath")
 		{
+			requiredFamilies.insert(spell->getJsonKey());
 			battleSearch::SearchBudget quick({128, 0, 0, 0, 0});
 			EXPECT_FALSE(SpellTargetEvaluator::getViableTargets(mechanics.get(), &quick).empty());
 		}
 	}
+	EXPECT_EQ(requiredFamilies, (std::set<std::string>{"new-horizons:purify", "new-horizons:naturesWrath"}));
 	EXPECT_GE(usefulSpellFamilies, 10u);
 	EXPECT_EQ(gameState()->saveToMemory(), live);
 	EXPECT_EQ(snapshot(*gameHandler->randomizer), serverRng);

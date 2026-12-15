@@ -8,7 +8,7 @@ TEST_F(NewHorizonsGenieSageTest, ThaneStartsHistorianAndGainsTwoRawRatingsWithou
 {
 	startAs("core:thane");
 	ASSERT_EQ(attackerSideHero->level, 1);
-	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:learning"), 2);
+	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:learning"), MasteryLevel::BASIC);
 	EXPECT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:metamagic"), 1);
 	EXPECT_TRUE(attackerSideHero->hasActivePerk("new-horizons:learning", "new-horizons:learning.historian"));
 	EXPECT_FALSE(attackerSideHero->hasActivePerk("new-horizons:learning", "new-horizons:learning.scholar"));

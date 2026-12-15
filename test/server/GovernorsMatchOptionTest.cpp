@@ -1,6 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "../ElementalAttunementHistoricalRules.h"
+#include "../ReleasedEstatesCaptures.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "battles/FullGameSnapshotTypes.h"
@@ -55,27 +55,29 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		// The installed rule: the shipped configuration enables Governors.
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(installedGovernors));
-		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
-		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 		if(releasedCaptures)
 		{
-			heroes = elementalAttunementHistoricalHeroes(std::move(heroes));
-			heroes["revisedSpecialties"].Struct().erase("graveProfiteer");
-			heroes["revisedSpecialties"]["lordOfTheCrypts"]["skeletonGrowthPerLevel"].Integer() = 1;
-			heroes.setOverrideFlag(true);
-			perks = elementalAttunementHistoricalRules();
-			perks["estatesPolicyVersion"].Integer() = 2;
-			perks.setOverrideFlag(true);
-			auto releasedSpecs = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["specializations"];
-			releasedSpecs.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, std::move(releasedSpecs));
+			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
+			if(!preExpansionRules)
+			{
+				// The released match checks use a real specialization catalogue.
+				auto specs = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["specializations"];
+				specs.setOverrideFlag(true);
+				loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, std::move(specs));
+			}
 		}
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
+		else
+		{
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
+				JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		}
 		if(preExpansionRules)
 		{
 			auto rules = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["governorRules"];
 			std::erase_if(rules.Struct(), [](const auto & rule) { return governors::projectExpansionRule(rule.first); });
+			rules.setOverrideFlag(true);
 			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
 		}
 	}

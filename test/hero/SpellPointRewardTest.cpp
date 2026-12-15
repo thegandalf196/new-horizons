@@ -94,6 +94,14 @@ protected:
 	{
 		BattleTestFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+		// A legacy spell-point world cannot reference a current starting book.
+		auto heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		if(heroes.isStruct() && heroes.Struct().contains("startingSkills")
+			&& heroes["startingSkills"].Struct().erase("startingBookReplacements"))
+		{
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+		}
 	}
 
 	void grant(const Rewardable::Reward & reward)

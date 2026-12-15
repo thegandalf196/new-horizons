@@ -67,7 +67,15 @@ TEST(BonusCapabilitySerialization, OrdinaryPayloadRetainsCurrentAnd1144Bytes)
 	historical.oser.version = previous;
 	ASSERT_NO_THROW(current.oser & source);
 	ASSERT_NO_THROW(historical.oser & source);
-	EXPECT_EQ(current.extractBuffer(), historical.extractBuffer());
+	// A generic Bonus still has the 1144 prefix. Later fields append their defaults.
+	ASSERT_FALSE(source.abilityDescriptor);
+	ASSERT_EQ(source.spellApplicationOrder, 0);
+	CMemorySerializer suffix;
+	suffix.oser & source.abilityDescriptor & source.spellApplicationOrder;
+	const auto appended = suffix.extractBuffer();
+	auto expected = historical.extractBuffer();
+	expected.insert(expected.end(), appended.begin(), appended.end());
+	EXPECT_EQ(current.extractBuffer(), expected);
 }
 
 TEST(BonusCapabilitySerialization, DirectNewTypeIncludesZeroValue)
@@ -115,6 +123,9 @@ TEST(BonusCapabilitySerialization, NodeRejectsBeforeNodeTypeAndReadDoesNotExport
 	source.addNewBonus(std::make_shared<Bonus>(marker()));
 	expectRejectedBeforePrefix(source);
 	CMemorySerializer wire;
+	// The first ordinary entry must have a 1144-compatible layout so the
+	// historical reader reaches the forbidden type in the second entry.
+	wire.oser.version = ESerializationVersion::NEW_HORIZONS_ADJACENCY_FILTERS;
 	wire.oser & source;
 	wire.iser.version = previous;
 	wire.iser.loadingGamestate = true;

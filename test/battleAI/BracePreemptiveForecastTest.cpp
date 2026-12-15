@@ -4,7 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/BracePreemptiveForecast.h"
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
@@ -43,6 +43,7 @@ template<typename T> std::vector<std::byte> serialized(const T & value)
 class BracePreemptiveForecastTest : public HeroCommandFixture
 {
 protected:
+	bool historicalProtect = false;
 	CStack * braced = nullptr;
 	CStack * mover = nullptr;
 	std::unique_ptr<BraceEnvironment> environment;
@@ -59,6 +60,12 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(historicalProtect)
+		{
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+			return;
+		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -333,7 +340,9 @@ TEST_F(BracePreemptiveForecastTest, IndependentDamageRollNeedsProjectionNotNeutr
 
 TEST_F(BracePreemptiveForecastTest, RecursiveProtectRequiresProjectionWithoutSpendingItsAllowance)
 {
+	historicalProtect = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::PROTECT));
 	stage.reset(); // Finish native roster construction before projected capture.
 	auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(75), 50);
 	live = std::shared_ptr<CBattleInfoCallback>(gameState(), battle());

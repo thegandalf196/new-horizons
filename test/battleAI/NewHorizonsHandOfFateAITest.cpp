@@ -4,6 +4,8 @@
  */
 #include "StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../spells/HistoricalCrusadeRules.h"
+#include "PurifyRuleFixtures.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
@@ -95,42 +97,26 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		const JsonNode combatRules(JsonPath::builtin("config/newHorizonsCombat"));
-		JsonNode commandRules = combatRules["combat"]["heroCommands"];
-		// Retain the original isolated forecast fixture; the paid Fate Dealer
-		// scenario separately competes with unchanged production Order heuristics.
-		if(!fullCommandRules)
-		{
-			for(auto & command : commandRules["commands"].Struct())
-				for(auto & effect : command.second["effects"].Struct())
-				{
-					effect.second["base"].Float() = 0;
-					effect.second["attack"].Float() = 0;
-					effect.second["defense"].Float() = 0;
-				}
-		}
+		// Only the paid scenario competes with the unmodified Order formulas.
+		const JsonNode commandRules = fullCommandRules ? combatRules["combat"]["heroCommands"]
+			: purifyTest::neutralSpellCompetitionCommands();
 		heroCommands::validateRules(commandRules);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, commandRules);
 		JsonNode magicRules(JsonPath::builtin("config/newHorizonsMagic"));
 		if(legacyMagicRules)
 		{
-			magicRules["rulesetVersion"].Integer() = 2;
-			magicRules.Struct().erase("schoolRankPowerCoefficientPercent");
-			magicRules.Struct().erase("spellcraftEfficiencyPercent");
-			magicRules.Struct().erase("morale");
-			// Preserve the complete required core roster, while authoring only
-			// saved-v2 fields and the particular NH spell exercised here.
-			auto & spells = magicRules["spells"].Struct();
-			for(auto it = spells.begin(); it != spells.end();)
+			magicRules = historicalCrusadeRules(std::move(magicRules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+			// Keep the complete core roster and the tested spell only.
+			std::erase_if(magicRules["spells"].Struct(), [](const auto & row)
 			{
-				if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':') && it->first != handOfFateKey)
-				{
-					it = spells.erase(it);
-					continue;
-				}
-				for(const auto * field : {"selectedPlacement", "earthquake", "structures", "restoration", "heroAccess", "variant"})
-					it->second.Struct().erase(field);
-				++it;
-			}
+				return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':') && row.first != handOfFateKey;
+			});
+			magicRules.setOverrideFlag(true);
+			// Current starting books require other spells missing from this capture.
+			JsonNode heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
 			newHorizonsMagic::validateRules(magicRules);
 		}
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);

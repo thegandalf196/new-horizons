@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../../lib/entities/hero/NewHorizonsAcademySpecialties.h"
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
@@ -45,7 +46,7 @@ protected:
 		TinyMapGameTest::mapLoaded(map);
 		if(explicitGoldLeadership)
 		{
-			JsonNode policy(JsonPath::builtin("config/newHorizonsCapabilities"));
+			auto policy = historicalCapabilityRulesV4();
 			// A captured map policy exercises the existing admission, without inventing
 			// a default Gold Golem balance requirement absent from the authored table.
 			policy["leadership"]["creatureRequirements"]["core:goldGolem"].Integer() = 400;

@@ -109,7 +109,7 @@ TEST_F(NewHorizonsHalonInitializationTest, FreshHalonUsesSpellweaverWithFormulaR
 		"Halon has one additional Metamagic use per combat: 2 at Basic, 3 at Advanced and 4 at Expert.");
 }
 
-TEST_F(NewHorizonsHalonInitializationTest, FreshBrissaUsesFocusMagicAndSoftLeadershipWithoutSlotLocks)
+TEST_F(NewHorizonsHalonInitializationTest, FreshBrissaUsesLightningBoltAndSoftLeadershipWithoutSlotLocks)
 {
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
@@ -120,20 +120,23 @@ TEST_F(NewHorizonsHalonInitializationTest, FreshBrissaUsesFocusMagicAndSoftLeade
 	ASSERT_NE(brissa, nullptr);
 	const SpellID focusMagic(SpellID::decode("new-horizons:focusMagic"));
 	ASSERT_TRUE(focusMagic.hasValue());
-	EXPECT_TRUE(brissa->spellbookContainsSpell(focusMagic));
+	EXPECT_FALSE(brissa->spellbookContainsSpell(focusMagic));
+	EXPECT_TRUE(brissa->spellbookContainsSpell(SpellID(SpellID::LIGHTNING_BOLT)));
 	EXPECT_FALSE(brissa->spellbookContainsSpell(SpellID(SpellID::HASTE)));
 	EXPECT_FALSE(newHorizonsMagic::spellAllowedByHeroRoster(brissa->getMagicRules(), SpellID(SpellID::HASTE)));
-	EXPECT_EQ(brissa->getNonDamageSpellSpecialtyBonusPercent(focusMagic), 20);
+	EXPECT_EQ(brissa->getNonDamageSpellSpecialtyBonusPercent(focusMagic), 0);
 	const auto specialty = brissa->getSpecialtyPresentation();
-	ASSERT_TRUE(specialty.spell);
-	EXPECT_EQ(*specialty.spell, focusMagic);
-	EXPECT_EQ(specialty.name, focusMagic.toSpell()->getNameTranslated());
+	EXPECT_FALSE(specialty.spell);
+	EXPECT_EQ(specialty.name, "Battle-Tested");
+	EXPECT_NE(specialty.description.find("permanent Spell Power"), std::string::npos);
 	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:elementalRebirth")), MasteryLevel::BASIC);
-	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:natureMagic")), MasteryLevel::BASIC);
+	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:natureMagic")), MasteryLevel::NONE);
+	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:havocMagic")), MasteryLevel::BASIC);
 	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:sorceryMagic")), MasteryLevel::NONE);
 	ASSERT_EQ(brissa->secSkills.size(), 2u);
 	EXPECT_FALSE(brissa->hasActivePerk("new-horizons:natureMagic", "new-horizons:natureMagic.rootcaller"));
-	EXPECT_TRUE(brissa->getPerkState().getSelected().empty());
+	EXPECT_EQ(brissa->getPerkState().getSelected().size(), 1u);
+	EXPECT_TRUE(brissa->hasActivePerk("new-horizons:havocMagic", "new-horizons:havocMagic.stormcaller"));
 	EXPECT_FALSE(brissa->getPerkState().hasPerkForTier("new-horizons:elementalRebirth", 1));
 	EXPECT_EQ(brissa->getSecSkillLevel(SecondarySkill::WISDOM), MasteryLevel::NONE);
 	EXPECT_EQ(brissa->getSecSkillLevel(SecondarySkill::AIR_MAGIC), MasteryLevel::NONE);
@@ -149,7 +152,7 @@ TEST_F(NewHorizonsHalonInitializationTest, FreshBrissaUsesFocusMagicAndSoftLeade
 	}
 }
 
-TEST_F(NewHorizonsHalonInitializationTest, FreshSolmyrUsesMasterChainLightningWithoutStartingPerks)
+TEST_F(NewHorizonsHalonInitializationTest, FreshSolmyrUsesLightningBoltAndStormcaller)
 {
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
@@ -171,20 +174,24 @@ TEST_F(NewHorizonsHalonInitializationTest, FreshSolmyrUsesMasterChainLightningWi
 
 	const SpellID masterChainLightning = SpellID::decode("new-horizons:masterChainLightning");
 	const SpellID regularChainLightning(SpellID::CHAIN_LIGHTNING);
+	const SpellID lightning(SpellID::LIGHTNING_BOLT);
 	ASSERT_TRUE(masterChainLightning.hasValue());
-	EXPECT_TRUE(solmyr->spellbookContainsSpell(masterChainLightning));
+	EXPECT_TRUE(solmyr->spellbookContainsSpell(lightning));
+	EXPECT_FALSE(solmyr->spellbookContainsSpell(masterChainLightning));
 	EXPECT_FALSE(solmyr->spellbookContainsSpell(regularChainLightning));
-	EXPECT_TRUE(solmyr->canCastThisSpell(masterChainLightning.toSpell()));
+	EXPECT_TRUE(solmyr->canCastThisSpell(lightning.toSpell()));
+	EXPECT_FALSE(solmyr->canCastThisSpell(masterChainLightning.toSpell()));
 	EXPECT_FALSE(solmyr->canCastThisSpell(regularChainLightning.toSpell()));
-	EXPECT_TRUE(solmyr->getSourcesForSpell(masterChainLightning).size() > 0);
+	EXPECT_FALSE(solmyr->getSourcesForSpell(lightning).empty());
+	EXPECT_TRUE(solmyr->getSourcesForSpell(masterChainLightning).empty());
 	EXPECT_TRUE(solmyr->getSourcesForSpell(regularChainLightning).empty());
 	EXPECT_FALSE(solmyr->canLearnSpell(regularChainLightning.toSpell(), true));
 
-	EXPECT_FALSE(solmyr->hasActivePerk("new-horizons:havocMagic",
+	EXPECT_TRUE(solmyr->hasActivePerk("new-horizons:havocMagic",
 		"new-horizons:havocMagic.stormcaller"));
 	EXPECT_EQ(solmyr->valOfBonuses(BonusType::SPECIAL_SPELL_SCALING,
 		BonusSubtypeID(masterChainLightning)), 0);
-	EXPECT_TRUE(solmyr->getPerkState().getSelected().empty());
+	EXPECT_EQ(solmyr->getPerkState().getSelected().size(), 1u);
 	EXPECT_FALSE(solmyr->getPerkState().hasPerkForTier("new-horizons:metamagic", 1));
 	EXPECT_EQ(solmyr->getHeroType()->getSpecialtyNameTranslated(), "Master Chain Lightning");
 	EXPECT_EQ(solmyr->getHeroType()->getSpecialtyTooltipTranslated(), "Master Chain Lightning");

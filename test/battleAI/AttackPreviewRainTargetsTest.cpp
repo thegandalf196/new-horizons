@@ -23,6 +23,8 @@ TEST_F(ProjectedTargetHitFixture, RainTargetExtractionPreservesHealthHexAndOwner
 	auto * first = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), neighbors[0], 1);
 	auto * larger = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), neighbors[1], 2);
 	addStack(BattleSide::ATTACKER, creatureByName("core:angel"), neighbors[2], 100);
+	// Admit the entire roster before taking the branch snapshot.
+	resetChild();
 	const auto rng = projectedHitTest::serialized(dynamic_cast<CRandomGenerator &>(*getRNG()));
 	const auto defaults = projectedHitTest::serialized(CRandomGenerator::getDefault());
 	EXPECT_EQ(attackPreview::rainSecondary(*child, child->getForUpdate(braced->unitId()).get(),

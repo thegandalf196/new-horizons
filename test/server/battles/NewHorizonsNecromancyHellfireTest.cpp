@@ -4,7 +4,7 @@
  */
 #include "StdInc.h"
 #include "BattleTestFixture.h"
-#include "HistoricalNecromancyFixture.h"
+#include "HistoricalNecromancyRecovery.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/CSkillHandler.h"
@@ -26,6 +26,7 @@ void resetScenarioHero(CGHeroInstance * hero)
 {
 	for(const auto & bonus : hero->getHeroType()->specialty)
 		hero->removeBonus(bonus);
+	const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState()).replaceSelected({});
 	for(int index = 0; index < LIBRARY->skillh->size(); ++index)
 		hero->setSecSkillLevel(SecondarySkill(index), 0, ChangeValueMode::ABSOLUTE);
 	for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE,
@@ -33,7 +34,7 @@ void resetScenarioHero(CGHeroInstance * hero)
 		hero->setPrimarySkill(skill, 0, ChangeValueMode::ABSOLUTE);
 }
 
-// Current Boneward, current unselected, historical Dark Conversion respectively.
+// V1 Boneward, V1 unselected and pre-policy Dark Conversion respectively.
 class NewHorizonsNecromancyHellfireTest : public BattleTestFixture,
 	public ::testing::WithParamInterface<int>
 {
@@ -61,11 +62,10 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			GetParam() == 2 ? necromancyTest::historicalRules()
-				: JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		// Hellfire must bring the authored reserve, with the original 30% Boneward
+		// protection in the first two cases and no Skeleton policy in the third.
+		necromancyRecoveryTest::install(*map, GetParam() == 2
+			? necromancyRecoveryTest::Capture::UNVERSIONED : necromancyRecoveryTest::Capture::V1);
 	}
 
 	std::pair<BattleHex, BattleHex> adjacentPositions(const battle::Unit * source)
@@ -90,6 +90,8 @@ TEST_P(NewHorizonsNecromancyHellfireTest, AcceptedArrivalAppliesBonewardToRawHun
 {
 	ASSERT_NO_FATAL_FAILURE(startScenario());
 	ASSERT_EQ(newHorizonsNecromancy::policy(defenderSideHero->getPerkState().getRules()).has_value(), GetParam() != 2);
+	if(GetParam() != 2)
+		ASSERT_EQ(newHorizonsNecromancy::policy(defenderSideHero->getPerkState().getRules())->version, 1);
 	const auto imp = creatureByName("core:imp");
 	attackerSideHero->clearSlots();
 	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), imp, 1));
@@ -109,6 +111,8 @@ TEST_P(NewHorizonsNecromancyHellfireTest, AcceptedArrivalAppliesBonewardToRawHun
 		ASSERT_TRUE(defenderSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::DARK_CONVERSION_ID));
 	}
+	ASSERT_EQ(defenderSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
+		newHorizonsNecromancy::DARK_CONVERSION_ID), GetParam() != 1);
 	int reserve = 0;
 	for(int count = 1; count <= 1000; ++count)
 		if(count * imp.toCreature()->getMaxHealth() * 15 / 100 == 100)

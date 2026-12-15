@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
+#include "../../lib/gameState/CGameState.h"
 #include "../../AI/BattleAI/ElementalAttunementTerminalValue.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
 
@@ -10,6 +13,13 @@ class AttunementAllegianceProjectionTest : public HeroQueueSelectorTest
 {
 protected:
 	AttunementAllegianceProjectionTest() { useRevisedOrders = true; }
+	bool isolateMarginal = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The historical target comparison predates stack efficiency.
+		if(isolateMarginal)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 	void prepare()
 	{
 		ASSERT_NO_FATAL_FAILURE(world());
@@ -35,7 +45,11 @@ protected:
 
 TEST_F(AttunementAllegianceProjectionTest, NewlyAttunedOriginalAllyUnderEnemyControlHasNegativeTerminalMarginal)
 {
+	useHistoricalElementalAttunement1 = true;
+	isolateMarginal = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
+	ASSERT_EQ(newHorizonsElementalAttunement::captureProfile(attackerSideHero).rank, MasteryLevel::EXPERT);
 	const auto * fire = addStack(BattleSide::ATTACKER, creatureByName("core:fireElemental"), BattleHex(6, 3), 100);
 	ASSERT_NE(fire, nullptr);
 	ASSERT_NO_FATAL_FAILURE(branches());
@@ -43,7 +57,20 @@ TEST_F(AttunementAllegianceProjectionTest, NewlyAttunedOriginalAllyUnderEnemyCon
 	DamageCache original;
 	original.buildDamageCache(parent, BattleSide::ATTACKER);
 	child->addUnitBonus(fire->unitId(), {control()});
+	const auto * controlled = child->battleGetUnitByID(fire->unitId());
+	const auto * formerAlly = child->battleGetUnitByID(actor->unitId());
+	ASSERT_NE(controlled, nullptr);
+	ASSERT_NE(formerAlly, nullptr);
+	EXPECT_EQ(child->battleGetActionController(controlled), PlayerColor(1));
+	EXPECT_TRUE(child->battleCanAttackUnitAction(controlled, formerAlly));
+	DamageCache probe;
+	const auto ordinary = probe.getDamage(controlled, formerAlly, child);
+	EXPECT_GT(ordinary, 0);
 	child->setElementalAttunementMask(BattleSide::ATTACKER, 2);
+	const auto improved = probe.getDamage(child->battleGetUnitByID(fire->unitId()),
+		child->battleGetUnitByID(actor->unitId()), child);
+	EXPECT_GT(improved, ordinary);
+	EXPECT_LT(improved, actor->getAvailableHealth());
 	EXPECT_EQ(child->battleGetOwner(child->battleGetUnitByID(fire->unitId())), PlayerColor(1));
 	EXPECT_TRUE(child->battleGetUnitByID(fire->unitId())->elementalAttunementPassives().attuned);
 	const auto harm = elementalAttunementAI::terminalMarginal(child, BattleSide::ATTACKER, 0, original);
@@ -55,7 +82,9 @@ TEST_F(AttunementAllegianceProjectionTest, NewlyAttunedOriginalAllyUnderEnemyCon
 
 TEST_F(AttunementAllegianceProjectionTest, ControlledEnemyNeverReceivesOriginalCasterAttunementOrMarginalCredit)
 {
+	useHistoricalElementalAttunement1 = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(newHorizonsElementalAttunement::captureProfile(attackerSideHero).rank, MasteryLevel::EXPERT);
 	const auto * fire = addStack(BattleSide::DEFENDER, creatureByName("core:fireElemental"), BattleHex(10, 3), 100);
 	ASSERT_NE(fire, nullptr);
 	ASSERT_NO_FATAL_FAILURE(branches());

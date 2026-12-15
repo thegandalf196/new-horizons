@@ -6,6 +6,7 @@
 #include "../../PerkTestSetup.h"
 
 #include "BattleTestFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../AI/BattleAI/AttackPossibility.h"
 #include "../../../AI/BattleAI/BattleExchangeVariant.h"
@@ -60,18 +61,15 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsPerks"));
-		for(auto & perk : rules["skills"][std::string(newHorizonsShroud::SKILL_ID)]["perks"].Vector())
+		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+		historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		const auto & rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+		for(const auto & perk : rules["skills"][std::string(newHorizonsShroud::SKILL_ID)]["perks"].Vector())
 		{
 			if(perk["id"].String() != newHorizonsShroud::AMBUSHER_PERK_ID)
 				continue;
-			const auto status = perk["effect"]["status"].String();
-			if(status == "active")
-				return;
-			if(status != "planned")
-				throw std::runtime_error("Ambusher must be planned or active in canonical content");
-			perk["effect"]["status"].String() = "active";
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(rules));
+			ASSERT_EQ(perk["requires"].String(), "basic");
+			ASSERT_EQ(perk["effect"]["status"].String(), "active");
 			return;
 		}
 		throw std::runtime_error("Missing Ambusher registry entry");

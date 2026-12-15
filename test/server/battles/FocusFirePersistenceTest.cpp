@@ -8,7 +8,7 @@
  *
  */
 #include "StdInc.h"
-#include "FocusFireFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/bonuses/BonusParameters.h"
@@ -65,26 +65,51 @@ public:
 };
 }
 
-class FocusFirePersistenceTest : public FocusFireFixture {};
+class FocusFirePersistenceTest : public FocusFireFixture
+{
+protected:
+	bool requireV2 = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		if(requireV2)
+		{
+			FocusFireFixture::mapLoaded(loaded);
+			return;
+		}
+		TinyMapGameTest::mapLoaded(loaded);
+		// Pair the fixture's exact targeted formula with the finite roster
+		// that records a round-long Order and its recipient schedule.
+		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV2"));
+		const JsonNode canonical(JsonPath::builtin("config/newHorizonsCombatV3"));
+		auto rules = canonical["combat"]["heroCommands"];
+		auto & focus = rules["commands"]["focusFire"];
+		focus = original["combat"]["heroCommands"]["commands"]["focusFire"];
+		focus["effects"]["rangedDamagePercent"]["base"].Integer() = focusBase;
+		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
+		historicalOrderTest::install(*loaded, rules);
+	}
+};
 
 class LegacyCommandAllocationTest : public HeroCommandFixture
 {
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		TinyMapGameTest::mapLoaded(loaded);
 		const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV2"));
 		auto rules = config["combat"]["heroCommands"];
 		rules["schemaVersion"].Integer() = 1;
 		rules["rulesetVersion"].Integer() = 1;
 		rules["commands"].Struct().erase("focusFire");
-		heroCommands::validateRules(rules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		historicalOrderTest::install(*loaded, rules);
 	}
 };
 
 TEST_F(LegacyCommandAllocationTest, ExistingSparseAdmissionAndSizePolicyAreNotReinterpreted)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareCommands());
+	ASSERT_FALSE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE));
+	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::CHARGE));
 	const auto count = battle()->stacks.size();
 	battle::UnitInfo info;
 	info.id = static_cast<uint32_t>(count + 1);
@@ -193,6 +218,27 @@ TEST_F(FocusFirePersistenceTest, OldFormatRefusesLossyTargetedWritesAndClearsAbs
 	sideWire.oser.version = ESerializationVersion::NEW_HORIZONS_LOGISTICS_MASTERIES;
 	EXPECT_THROW(sideWire.oser & battle()->getSide(BattleSide::ATTACKER), std::runtime_error);
 	EXPECT_TRUE(sideWire.extractBuffer().empty());
+
+	// Isolate the legacy mark from newer resource and Order fields. The
+	// targeted epoch must preserve the issued cohort in this side record.
+	SideInBattle marked(gameState().get());
+	marked.heroCommandUsed = true;
+	marked.activeOrder = HeroCommand::FOCUS_FIRE;
+	marked.focusFire = mark;
+	CMemorySerializer preTarget;
+	preTarget.oser.version = ESerializationVersion::NEW_HORIZONS_LOGISTICS_MASTERIES;
+	EXPECT_THROW(preTarget.oser & marked, std::runtime_error);
+	EXPECT_TRUE(preTarget.extractBuffer().empty());
+	CMemorySerializer targeted;
+	targeted.oser.version = targeted.iser.version = ESerializationVersion::NEW_HORIZONS_TARGETED_COMMANDS;
+	ASSERT_NO_THROW(targeted.oser & marked);
+	SideInBattle decoded(gameState().get());
+	ASSERT_NO_THROW(targeted.iser & decoded);
+	EXPECT_EQ(decoded.focusFire, mark);
+	EXPECT_EQ(decoded.activeOrder, HeroCommand::FOCUS_FIRE);
+	EXPECT_TRUE(decoded.heroCommandUsed);
+	EXPECT_TRUE(decoded.orderStates.empty());
+
 	CMemorySerializer actionWire;
 	actionWire.oser.version = ESerializationVersion::NEW_HORIZONS_LOGISTICS_MASTERIES;
 	auto action = focusAction(target->unitId());
@@ -387,6 +433,17 @@ TEST_F(FocusFirePersistenceTest, MalformedReaderIsRejectedBeforePostBindingAndPr
 		}
 		catch(const std::runtime_error & error)
 		{
+			EXPECT_STREQ(error.what(), "Null unit in No Quarter lifetime context");
+		}
+		// Restoring activation lifetimes now precedes the targeting validator.
+		// Exercise the original diagnostic on the very same malformed vector.
+		try
+		{
+			incoming.validateFocusFireStates();
+			FAIL() << "Focus Fire accepted a null battle unit";
+		}
+		catch(const std::runtime_error & error)
+		{
 			EXPECT_STREQ(error.what(), "Invalid null battle unit reference");
 		}
 		EXPECT_TRUE(reader.injected); // Actual BattleInfo loading branch reached the unit-vector field.
@@ -400,6 +457,7 @@ TEST_F(FocusFirePersistenceTest, MalformedReaderIsRejectedBeforePostBindingAndPr
 
 TEST_F(FocusFirePersistenceTest, ExpiredMarkDoesNotPermitDiscardingV2BattleRules)
 {
+	requireV2 = true; // A canonical Order cannot stand in for this v2 rules check.
 	ASSERT_NO_FATAL_FAILURE(prepareFocus());
 	ASSERT_TRUE(submit(focusAction(target->unitId())));
 	BattleNextRound next;

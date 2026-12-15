@@ -45,9 +45,12 @@ public:
 class NewHorizonsOpportunistTest : public BattleTestFixture
 {
 protected:
+	bool historicalMachineLuck = false;
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
+		if(historicalMachineLuck)
+			map->overrideGameSetting(EGameSettings::COMBAT_NEW_HORIZONS_FINAL_LUCK, JsonNode(false));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		JsonNode curve;
@@ -178,9 +181,29 @@ TEST_F(NewHorizonsOpportunistTest, InnerDoubleAttackGrantsOneTailNotFourHexes)
 	EXPECT_FALSE(actor->luckyOwnAttackSequence);
 }
 
+TEST_F(NewHorizonsOpportunistTest, CurrentCreatureLuckPolicyExcludesMasterGunnerBallista)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
+	ASSERT_TRUE(battle()->getRawFinalDirectPhysicalLuckPolicy());
+	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
+	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(80), 1);
+	auto * enemy = target();
+	lucky(actor);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_TRUE(actor->isBallista());
+	EXPECT_EQ(battle()->battleGetAttackLuck(actor, enemy, true), 0);
+	ASSERT_TRUE(act(actor, BattleAction::makeShotAttack(actor, enemy)));
+	ASSERT_GT(actor->rangedFollowUpDamagePercent, 0);
+	EXPECT_FALSE(actor->luckyOwnAttackSequence);
+	EXPECT_FALSE(std::ranges::any_of(server.attacks, [actor](const auto & hit)
+		{ return hit.stackAttacking == actor->unitId() && hit.lucky(); }));
+}
+
 TEST_F(NewHorizonsOpportunistTest, MasterGunnerHoldsLuckUntilAcceptedSecondRequest)
 {
-	prepare(true, true);
+	historicalMachineLuck = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
+	ASSERT_FALSE(battle()->getRawFinalDirectPhysicalLuckPolicy());
 	// War machines do not count as surviving armies. Keep this battle live so
 	// completing the follow-up exercises the real next-activation boundary.
 	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
@@ -241,7 +264,9 @@ TEST_F(NewHorizonsOpportunistTest, MasterGunnerHoldsLuckUntilAcceptedSecondReque
 
 TEST_F(NewHorizonsOpportunistTest, MasterGunnerDeclineFinalizesHeldSequenceWithoutAnotherAttack)
 {
-	prepare(true, true);
+	historicalMachineLuck = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(true, true));
+	ASSERT_FALSE(battle()->getRawFinalDirectPhysicalLuckPolicy());
 	// The Ballista alone would already lose, suppressing normal queue advancement.
 	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 3), 10);
 	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(80), 1);

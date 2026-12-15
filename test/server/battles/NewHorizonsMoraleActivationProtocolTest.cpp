@@ -79,22 +79,17 @@ TEST(NewHorizonsMoraleActivationProtocolRulesTest, CurrentPacketRoundTripPreserv
 	auto update = markedUpdate();
 	const auto originalPayload = update.data;
 	ASSERT_EQ(originalPayload["state"].Struct().size(), 2u);
-	// Existing UnitChanges preflights use non-const lookup for these optional
-	// histories, materializing null defaults before h & data. Model exactly that
-	// normalization; full variant equality still detects any added/lost/retagged value.
-	auto expectedPayload = originalPayload;
-	expectedPayload["state"]["veteranPhysicalDamageSinceActivation"] = JsonNode();
-	expectedPayload["state"]["activationMovementBonus"] = JsonNode();
+	// The const serialization preflight must not insert absent history fields.
 	BattleUnitsChanged source; source.battleID = BattleID(0); source.changedStacks.push_back(update);
 	CMemorySerializer wire;
 	ASSERT_NO_THROW(wire.oser & source);
 	EXPECT_EQ(update.data, originalPayload);
-	EXPECT_EQ(source.changedStacks.front().data, expectedPayload);
+	EXPECT_EQ(source.changedStacks.front().data, originalPayload);
 	BattleUnitsChanged restored;
 	ASSERT_NO_THROW(wire.iser & restored);
 	ASSERT_EQ(restored.changedStacks.size(), 1u);
 	const auto & decoded = restored.changedStacks.front();
-	EXPECT_EQ(decoded.data, expectedPayload);
+	EXPECT_EQ(decoded.data, originalPayload);
 	EXPECT_EQ(decoded.id, update.id);
 	EXPECT_EQ(decoded.operation, update.operation);
 	EXPECT_EQ(decoded.healthDelta, update.healthDelta);

@@ -5,9 +5,8 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
-#include "../../HistoricalFactionPerkRules.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -42,7 +41,7 @@ constexpr auto sharedPurposePerk = "new-horizons:divineMandate.sharedPurpose";
 
 }
 
-class NewHorizonsSharedPurposeTest : public HeroCommandFixture
+class NewHorizonsSharedPurposeTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -50,26 +49,25 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		HistoricalOrderFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules = historicalFactionPerkRules();
+		const JsonNode perkRules(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
 		const auto & perks = perkRules["skills"][std::string(divineMandateSkill)]["perks"].Vector();
 		const auto found = std::find_if(perks.begin(), perks.end(), [](const JsonNode & perk)
 		{
 			return perk["id"].String() == sharedPurposePerk;
 		});
 		if(found == perks.end() || (*found)["effect"]["status"].String() != "active")
-			throw std::runtime_error("Shared Purpose must be shipped active for principal tests");
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
+			throw std::runtime_error("Shared Purpose must be active in the historical Order fixture");
 	}
 
 	SecondarySkill divineMandate() const

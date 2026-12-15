@@ -15,6 +15,8 @@
 #include "../../lib/battle/NewHorizonsFrozen.h"
 #include "../../lib/battle/ArcaneInspiration.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/CUnitState.h"
+#include "../../lib/bonuses/Bonus.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
@@ -317,6 +319,38 @@ protected:
 		const auto knownProfile = newHorizonsElementalAttunement::captureProfile(knownConfluxView->battleGetFightingHero(BattleSide::DEFENDER));
 		ASSERT_EQ(knownProfile.rank, MasteryLevel::BASIC);
 	}
+	void prepareInjuredRecipient(const std::string & creature)
+	{
+		// Hold the single-creature capacity and wound fixed across the immunity control.
+		BattleUnitsChanged removed;
+		removed.battleID = BattleID(0);
+		removed.changedStacks.emplace_back(woundedFriend->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(removed);
+		woundedFriend = addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(4, 7), 1);
+		ASSERT_NE(woundedFriend, nullptr);
+		if(woundedFriend->getMaxHealth() < 1000)
+			woundedFriend->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+				BonusType::STACK_HEALTH, BonusSource::OTHER, 1000 - static_cast<int>(woundedFriend->getMaxHealth()), BonusSourceID()));
+		ASSERT_EQ(woundedFriend->getMaxHealth(), 1000);
+		int64_t wound = 800;
+		auto injured = woundedFriend->acquireState();
+		int64_t fill = 1000 - injured->getAvailableHealth();
+		if(fill > 0)
+			injured->heal(fill, EHealLevel::HEAL, EHealPower::PERMANENT);
+		ASSERT_EQ(injured->getAvailableHealth(), 1000);
+		injured->damage(wound);
+		ASSERT_EQ(injured->getAvailableHealth(), 200);
+		UnitChanges change(woundedFriend->unitId(), UnitChanges::EOperation::UPDATE);
+		change.data = injured->save();
+		change.healthDelta = injured->getAvailableHealth() - woundedFriend->getAvailableHealth();
+		BattleUnitsChanged injury;
+		injury.battleID = BattleID(0);
+		injury.changedStacks.push_back(std::move(change));
+		gameHandler->sendAndApply(injury);
+		ASSERT_EQ(woundedFriend->getAvailableHealth(), 200);
+		ASSERT_EQ(woundedFriend->getSurvivingMissingHealth(), 800);
+	}
+
 	void woundConfluxSource()
 	{
 		const auto originalMaximum = enemy->getMaxHealth();
@@ -535,6 +569,39 @@ TEST_F(LifeDrainCandidateValueReuseAITest, LethalConfluxDrainKeepsUntouchedFrien
 	ASSERT_NO_FATAL_FAILURE(compare());
 }
 
+TEST_F(LifeDrainCandidateValueReuseAITest, KnownResponseOwnerCompletesBothLifeDrainEndpoints)
+{
+	completedLedgers = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ASSERT_NO_FATAL_FAILURE(seedCompletedFormula());
+	const auto before = snapshot();
+	auto known = std::make_shared<KnownLifeDrainBattleView>(battle());
+	ASSERT_EQ(known->battleGetMySide(), BattleSide::ALL_KNOWING);
+	ASSERT_EQ(known->battleGetFightingHero(BattleSide::DEFENDER), defenderSideHero);
+	ASSERT_EQ(callback->getBattle(BattleID(0))->battleGetFightingHero(BattleSide::DEFENDER), nullptr);
+	HypotheticBattle first(environment.get(), known);
+	HypotheticBattle second(environment.get(), known);
+	for(auto * branch : {&first, &second})
+	{
+		const auto result = project(branch == &first ? active : fullFriend, *branch);
+		ASSERT_TRUE(result.accepted);
+		EXPECT_FALSE(result.lifeDrain);
+		EXPECT_TRUE(branch->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
+		EXPECT_EQ(branch->getCrossSchoolFormulaState(BattleSide::ATTACKER).spell, lifeDrainId());
+		EXPECT_TRUE(branch->getSpellResponseState(BattleSide::DEFENDER).isReadyAt(branch->getRound()));
+		for(const auto * source : {active, fullFriend})
+		{
+			const auto * after = branch->battleGetUnitByID(source->unitId());
+			ASSERT_NE(after, nullptr);
+			EXPECT_EQ(after->getAvailableHealth(), source->getAvailableHealth());
+			EXPECT_GT(arcaneInspiration::activeProfile(*after, PlayerColor(0)).corePercent, 0);
+		}
+	}
+	EXPECT_EQ(heroSelectionTest::snapshot(first, *gameHandler->randomizer, dynamic_cast<CRandomGenerator &>(*getRNG())),
+		heroSelectionTest::snapshot(second, *gameHandler->randomizer, dynamic_cast<CRandomGenerator &>(*getRNG())));
+	EXPECT_EQ(snapshot(), before);
+}
+
 TEST_F(LifeDrainCandidateValueReuseAITest, CompletedFormulaResponseAndInspirationEffectsMatchForFullFriends)
 {
 	completedLedgers = true;
@@ -636,26 +703,32 @@ TEST_F(LifeDrainCandidateValueReuseAITest, PassiveMetamagicKeepsFrozenPositiveHi
 	ASSERT_NO_FATAL_FAILURE(compare()); // Every score bit, original pair, action, state and both RNGs; positive hits.
 }
 
+TEST_F(LifeDrainCandidateValueReuseAITest, LevelImmuneRecipientCannotAdmitLifeDrain)
+{
+	passiveMetamagicFixture = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ASSERT_NO_FATAL_FAILURE(prepareInjuredRecipient("core:azureDragon"));
+	const auto before = snapshot();
+	HypotheticBattle child(environment.get(), callback->getBattle(BattleID(0)));
+	PossibleSpellcast cast;
+	cast.spell = lifeDrainId().toSpell();
+	cast.dest = {spells::Destination(enemy), spells::Destination(woundedFriend)};
+	spells::BattleCast spell(&child, attackerSideHero, spells::Mode::HERO, cast.spell);
+	const auto * ally = child.battleGetUnitByID(woundedFriend->unitId());
+	ASSERT_NE(ally, nullptr);
+	const auto mechanics = spell.mechanicsForTarget({spells::Destination(child.battleGetUnitByID(enemy->unitId())),
+		spells::Destination(ally)});
+	ASSERT_TRUE(mechanics);
+	ASSERT_FALSE(mechanics->isReceptive(ally));
+	EXPECT_FALSE(heroActionProjection::admitCandidate(child, BattleSide::ATTACKER, cast).admitted);
+	EXPECT_EQ(snapshot(), before);
+}
+
 TEST_F(LifeDrainCandidateValueReuseAITest, PassiveMetamagicLeavesLifeDrainHealingAtItsOrdinaryMagnitude)
 {
 	passiveMetamagicFixture = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
-	BattleUnitsChanged removed;
-	removed.battleID = BattleID(0);
-	removed.changedStacks.emplace_back(woundedFriend->unitId(), UnitChanges::EOperation::REMOVE);
-	gameHandler->sendAndApply(removed);
-	woundedFriend = addStack(BattleSide::ATTACKER, creatureByName("core:azureDragon"), BattleHex(4, 7), 1);
-	ASSERT_NE(woundedFriend, nullptr);
-	int64_t wound = 800;
-	auto injured = woundedFriend->acquireState();
-	injured->damage(wound);
-	UnitChanges change(woundedFriend->unitId(), UnitChanges::EOperation::UPDATE);
-	change.data = injured->save();
-	change.healthDelta = -wound;
-	BattleUnitsChanged injury;
-	injury.battleID = BattleID(0);
-	injury.changedStacks.push_back(std::move(change));
-	gameHandler->sendAndApply(injury);
+	ASSERT_NO_FATAL_FAILURE(prepareInjuredRecipient("core:pikeman"));
 	const auto before = snapshot();
 	HypotheticBattle child(environment.get(), callback->getBattle(BattleID(0)));
 	const auto result = project(woundedFriend, child);

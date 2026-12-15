@@ -13,6 +13,7 @@
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CUnitState.h"
+#include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -56,6 +57,7 @@ protected:
 	const CStack * target = nullptr;
 	const CStack * tent = nullptr;
 	CreatureID targetCreature;
+	bool ordinaryTent = false;
 
 	void SetUp() override
 	{
@@ -66,6 +68,14 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
+		if(ordinaryTent)
+		{
+			// The ordinary First Aid Tent predates shared Quartermaster treatment.
+			useCommands = false;
+			HeroCommandFixture::mapLoaded(loaded);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
+			return;
+		}
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
@@ -123,6 +133,11 @@ protected:
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank(skillId), MasteryLevel::ADVANCED);
 		ASSERT_NO_FATAL_FAILURE(acceptPerk(medic ? medicId : "new-horizons:quartermaster.forager"));
 		EXPECT_EQ(attackerSideHero->hasActivePerk(skillId, medicId), medic);
+		ASSERT_NO_FATAL_FAILURE(startTentBattle(creature));
+	}
+
+	void startTentBattle(const std::string & creature)
+	{
 		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 		attackerSideHero->clearSlots();
 		defenderSideHero->clearSlots();
@@ -205,17 +220,39 @@ protected:
 
 TEST_F(NewHorizonsBattlefieldMedicTest, NoPerkHealsSurvivorsButCannotRestoreOrTargetCasualtyOnlyStack)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ordinaryTent = true;
+	ASSERT_NO_FATAL_FAILURE(startGame());
+	attackerSideHero->setSecSkillLevel(SecondarySkill::FIRST_AID, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_FALSE(attackerSideHero->hasActivePerk(skillId, medicId));
+	ASSERT_NO_FATAL_FAILURE(startTentBattle("core:pikeman"));
+	ASSERT_FALSE(newHorizonsEquipment::usesSharedTentTreatment(attackerSideHero));
 	const auto hp = target->getMaxHealth();
 	ASSERT_NO_FATAL_FAILURE(injure(40 * hp));
 	EXPECT_FALSE(battle()->battleCanHealWithFirstAidTent(tent, target));
 	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, target).totalHealedHP(), 0);
 	ASSERT_NO_FATAL_FAILURE(injure(3));
+	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, target));
+	EXPECT_EQ(battle()->battleGetFirstAidHealingPreview(tent, target).totalHealedHP(), 3);
 	const auto count = target->getCount();
 	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
 	ASSERT_NO_FATAL_FAILURE(healAndCheckPreview());
 	EXPECT_EQ(target->getCount(), count);
 	ASSERT_NO_FATAL_FAILURE(finishAndCheckArmy(count));
+}
+
+TEST_F(NewHorizonsBattlefieldMedicTest, SharedTreatmentCanRestoreCasualtiesWithoutMedic)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(false));
+	ASSERT_TRUE(newHorizonsEquipment::usesSharedTentTreatment(attackerSideHero));
+	const auto hp = target->getMaxHealth();
+	ASSERT_NO_FATAL_FAILURE(injure(40 * hp));
+	ASSERT_TRUE(battle()->battleCanHealWithFirstAidTent(tent, target));
+	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
+	const auto preview = battle()->battleGetFirstAidHealingPreview(tent, target);
+	EXPECT_EQ(preview.survivorHealedHP, 0);
+	EXPECT_GT(preview.restoredHP, 0);
+	EXPECT_GT(preview.restoredCount, 0);
+	EXPECT_EQ(preview.totalHealedHP(), preview.restoredHP);
 }
 
 // Battlefield Medic is retired (owner decision 2026-12-08); its identifier now holds

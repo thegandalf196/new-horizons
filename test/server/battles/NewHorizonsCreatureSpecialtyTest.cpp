@@ -12,6 +12,8 @@
 #include "../../OriginalDataRequirement.h"
 #include "HistoricalNecromancyFixture.h"
 #include "../../hero/HistoricalHeroEpochFixture.h"
+#include "../../hero/PreDevelopmentProfiles.h"
+#include "../../../lib/entities/hero/LegacyPerkPresentation.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../client/windows/HeroSpecialtyPresentation.h"
 
@@ -55,11 +57,10 @@ constexpr std::string_view AUTHORED_SPECIALTY_MARKER = "fixture:authored-creatur
 
 JsonNode previousWispPerkRules()
 {
-	// Retain the complete pre-Skeleton Necromancy definition, not its modern meanings.
-	auto rules = necromancyTest::historicalRules();
-	for(const char * key : {"offerWeightPolicyVersion", "perkOfferNormalization",
-		"perkProgressionPolicyVersion", "sylvanTacticsPolicy"})
-		rules.Struct().erase(key);
+	// Pair the frozen 31-Skill roster with its hero capture. The current legacy
+	// reader requires an explicit Order identity, as in NewHorizonsSkeletonLeadershipTest.
+	JsonNode rules(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+	rules["commandPolicyVersion"].Integer() = 1;
 	rules.setOverrideFlag(true);
 	return rules;
 }
@@ -105,8 +106,18 @@ void applyLevelUp(CGameState & state, CGHeroInstance & hero)
 {
 	HeroLevelUp pack;
 	pack.heroId = hero.id;
+	pack.player = hero.getOwner();
+	pack.reachedLevel = hero.level + 1;
 	GameStatePackVisitor visitor(state);
 	pack.visit(visitor);
+	if(hero.hasPendingCommandLevelEvent())
+	{
+		HeroCommandProgression event;
+		event.hero = hero.id;
+		event.level = hero.level;
+		event.authorityRank = hero.getPerkSkillRank("new-horizons:authority");
+		event.visit(visitor);
+	}
 }
 
 void expectStackDelta(const CStackInstance * specialized, const CStackInstance * control,
@@ -140,6 +151,10 @@ protected:
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		// These fixtures characterize the captured generic-line policy before individual replacements.
 		rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+		rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
+		// Keep the captured Archery, Fireball and Logistics aliases for the live/preview pairs.
+		for(const char * key : {"volleyCommand", "bloodfire", "forcedMarch"})
+			rules["revisedSpecialties"].Struct().erase(key);
 		// Retain Fiur's fixed native package before the captured Living Inferno replacement.
 		rules.Struct().erase("livingInfernoSpecialty");
 		// Accepted UP304 fixtures intentionally retain the historical Psychic target.
@@ -657,6 +672,8 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, MageLineRefreshesAtCanonicalThresholdsA
 TEST_F(NewHorizonsCreatureSpecialtyTest, ApprovedSpellAndNavigationPresentationUsesExplicitTargets)
 {
 	JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+	// Exercise the generic spell and Navigation successors before the faction revisions.
+	development.Struct().erase("revisedSpecialties");
 	development.Struct().erase("fortuneChildSpecialty"); // Earlier captured Haste-successor presentation.
 	JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 	magic["spells"]["core:haste"].Struct().erase("heroAccess");
@@ -720,7 +737,9 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, ApprovedSpellAndNavigationPresentationU
 		fallback.artwork.reset();
 		const auto card = heroSpecialtyPresentation(*hero, fallback);
 		EXPECT_EQ(card.name, metadata.name);
-		EXPECT_EQ(card.description, metadata.description);
+		EXPECT_FALSE(metadata.summary.empty());
+		EXPECT_EQ(card.description, metadata.summary);
+		EXPECT_EQ(card.details, metadata.description);
 		EXPECT_EQ(card.frame(), spell.toSpell()->getIconIndex());
 		EXPECT_EQ(card.animation().getOriginalName(), "SPELLSCR");
 		EXPECT_EQ(card.animation(true).getOriginalName(), "SPELLSCR");
@@ -847,7 +866,10 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, SharedLiveAndPreviewPresentationUsesMar
 		EXPECT_EQ(live.skill, preview.skill);
 		EXPECT_EQ(live.spell, preview.spell);
 		EXPECT_EQ(hero->getSpecialtyDescriptionTranslated(), live.description);
-		EXPECT_EQ(heroSpecialtyPresentation(*hero).description, live.description);
+		const auto card = heroSpecialtyPresentation(*hero);
+		EXPECT_FALSE(live.summary.empty());
+		EXPECT_EQ(card.description, live.summary);
+		EXPECT_EQ(card.details, live.description);
 		EXPECT_EQ(std::vector<std::shared_ptr<Bonus>>(hero->getExportedBonusList().begin(),
 			hero->getExportedBonusList().end()), beforeBonuses);
 		EXPECT_EQ(hero->getExportedBonusList().toJsonNode(), beforeBonusState);
@@ -948,6 +970,7 @@ protected:
 	bool legacy = false;
 	bool preset = false;
 	bool previousSerializationContext = false;
+	bool finiteCommand = false;
 	bool currentOrdinaryPolicy = false;
 	void mapLoaded(CMap * loaded) override
 	{
@@ -957,15 +980,22 @@ protected:
 		JsonNode rules = previousSerializationContext
 			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
 			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		// Preserve this suite's generic Wisp capture before individual Prismatic Screen.
-		if(!currentOrdinaryPolicy && !previousSerializationContext)
+		// The mixed capture has Pasis's Prismatic Screen but predates Monere's Prismatic Vanguard.
+		if(currentOrdinaryPolicy)
+			rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase("prismaticVanguardPhysicalDamagePercent");
+		else if(!previousSerializationContext)
+		{
 			rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
+		}
 		ASSERT_EQ(rules["defaultCreatureLineReplacements"]["core:pasis"].String(), "new-horizons:wisp");
 		ASSERT_EQ(rules["defaultCreatureLineReplacements"]["core:monere"].String(), "new-horizons:wisp");
 		if(absent) rules.Struct().erase("defaultCreatureLineReplacements");
 		if(legacy) rules = JsonNode();
 		if(previousSerializationContext)
 			rules.Struct().erase("defaultCreatureLineReplacements"); // The sole post-1105 field in that capture.
+		if(previousSerializationContext && !finiteCommand)
+			historicalStarts::removeDevelopmentProfiles(rules); // No starting selections without a catalogue.
 		rules.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		if(previousSerializationContext)
@@ -983,7 +1013,8 @@ protected:
 			magic["adventureSpells"]["core:fly"].Struct().erase("requireLegalDayEnd");
 			magic.setOverrideFlag(true);
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-			auto perks = previousWispPerkRules();
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			auto perks = finiteCommand ? previousWispPerkRules() : JsonNode();
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		}
 		if(legacy)
@@ -1068,7 +1099,8 @@ TEST_F(NewHorizonsWispSpecialtyTest, CurrentOrdinaryPasisReplacesGenericWispWhil
 	EXPECT_EQ(*presentation.artwork, "newHorizons/heroSpecialties/PasisPrismaticScreen");
 	EXPECT_EQ(presentation.animation().getOriginalName(), "newHorizons/heroSpecialties/PasisPrismaticScreen/44");
 	EXPECT_EQ(presentation.animation(true).getOriginalName(), "newHorizons/heroSpecialties/PasisPrismaticScreen/32");
-	EXPECT_EQ(presentation.description, pasis()->getSpecialtyDescriptionTranslated());
+	EXPECT_EQ(presentation.description, pasis()->getSpecialtyPresentation().summary);
+	EXPECT_EQ(presentation.details, pasis()->getSpecialtyDescriptionTranslated());
 }
 
 TEST_F(NewHorizonsWispSpecialtyTest, FreshDefaultsBothEnrollRealWispAndUpgradeNotPsychicAliases)
@@ -1173,6 +1205,7 @@ TEST_F(NewHorizonsWispSpecialtyTest, WorldReplayAndRepeatedInitRetainTargetWitho
 		EXPECT_EQ(loadedPresentation.creature, originalPresentation.creature);
 		EXPECT_EQ(loadedPresentation.frame(), originalPresentation.frame());
 		EXPECT_EQ(loadedPresentation.description, originalPresentation.description);
+		EXPECT_EQ(loadedPresentation.details, originalPresentation.details);
 		expectLine(*loaded, *reference, true);
 	}
 }
@@ -1208,12 +1241,14 @@ TEST_F(NewHorizonsWispSpecialtyTest, CurrentDefaultSpecialtyPresentationUsesSele
 		EXPECT_EQ(presentation.animation().getOriginalName(), artwork + "/44");
 		EXPECT_EQ(presentation.animation(true).getOriginalName(), artwork + "/32");
 		EXPECT_EQ(presentation.name, wisp.toCreature()->getNamePluralTranslated());
-		EXPECT_EQ(presentation.description, hero->getSpecialtyDescriptionTranslated());
+		EXPECT_EQ(presentation.description, hero->getSpecialtyPresentation().summary);
+		EXPECT_EQ(presentation.details, hero->getSpecialtyDescriptionTranslated());
 		const auto prototype = heroSpecialtyPresentation(*hero->getHeroType(), hero->getPrimaryGrowthRules(),
 			newHorizonsHeroes::defaultCreatureLineTarget(hero->getPrimaryGrowthRules(), hero->getHeroTypeID()));
 		EXPECT_EQ(prototype.creature, presentation.creature);
 		EXPECT_EQ(prototype.name, presentation.name);
 		EXPECT_EQ(prototype.description, presentation.description);
+		EXPECT_EQ(prototype.details, presentation.details);
 	}
 }
 
@@ -1229,7 +1264,8 @@ TEST_F(NewHorizonsWispSpecialtyTest, ExplicitMapAndAbsentLegacyPresentationKeepO
 		EXPECT_EQ(presentation.animation().getOriginalName(), "UN44");
 		EXPECT_EQ(presentation.animation(true).getOriginalName(), "UN32");
 		EXPECT_EQ(presentation.name, hero->getHeroType()->getSpecialtyNameTranslated());
-		EXPECT_EQ(presentation.description, hero->getSpecialtyDescriptionTranslated());
+		EXPECT_EQ(presentation.description, hero->getSpecialtyPresentation().summary);
+		EXPECT_EQ(presentation.details, hero->getSpecialtyDescriptionTranslated());
 		const auto legacy = heroSpecialtyPresentation(*hero->getHeroType(), JsonNode(), std::nullopt);
 		EXPECT_FALSE(legacy.creature.has_value());
 		EXPECT_EQ(legacy.frame(), presentation.frame());
@@ -1297,13 +1333,8 @@ TEST_F(NewHorizonsWispSpecialtyTest, RawOldReaderRejectsPresenceAndAbsentPreviou
 	ASSERT_NO_THROW(currentRaw.oser & authored);
 	JsonNode emitted;
 	ASSERT_NO_THROW(currentRaw.iser & emitted);
-	// The ordinary writer materializes these absent null guard branches in its
-	// local override copy; compare their exact wire shape, not an invented rule.
-	JsonNode expected = raw;
-	expected["heroes"]["newHorizonsCapabilities"] = JsonNode();
-	expected["heroes"]["newHorizonsPerks"] = JsonNode();
-	expected["magic"]["newHorizons"] = JsonNode();
-	EXPECT_EQ(emitted, expected);
+	// Read-only validation preserves absent overrides, including absence of Magic.
+	EXPECT_EQ(emitted, raw);
 	CMemorySerializer oldWriter;
 	oldWriter.oser.version = previous;
 	EXPECT_THROW(oldWriter.oser & authored, std::runtime_error);
@@ -1328,17 +1359,38 @@ TEST_F(NewHorizonsWispSpecialtyTest, RawOldReaderRejectsPresenceAndAbsentPreviou
 		"druidSpecialties", "fortuneChildSpecialty", "arcanePreparationSpecialty",
 		"bottomlessMindSpecialty", "masterSpellwardSpecialty"})
 		EXPECT_FALSE(pasis()->getPrimaryGrowthRules().Struct().contains(key));
-	JsonNode expectedPerks(JsonPath::builtin("config/newHorizonsPerks"));
-	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(expectedPerks));
-	expectedPerks = previousWispPerkRules();
-	for(const char * key : {"offerWeightPolicyVersion", "perkOfferNormalization", "perkProgressionPolicyVersion"})
-		expectedPerks.Struct().erase(key);
-	EXPECT_EQ(pasis()->getPerkState().getRules(), expectedPerks);
+	// Neither admitted active catalogue predates format 1157.
+	EXPECT_TRUE(pasis()->getPerkState().getRules().isNull());
+	EXPECT_TRUE(pasis()->getPerkState().getSelected().empty());
 	EXPECT_EQ(pasis()->getCreatureLineSpecialtyTarget(), creature("core:psychicElemental"));
 	CMemorySerializer old;
 	old.oser.version = previous;
 	ASSERT_NO_THROW(old.oser & *pasis());
 	EXPECT_FALSE(old.extractBuffer().empty());
+}
+
+TEST_F(NewHorizonsWispSpecialtyTest, FiniteCommandRetainsHistoricalCatalogueButCannotWriteEarlierHero)
+{
+	absent = true;
+	previousSerializationContext = true;
+	finiteCommand = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	JsonNode expectedPerks(JsonPath::builtin("config/newHorizonsPerks"));
+	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(expectedPerks));
+	expectedPerks = previousWispPerkRules();
+	ASSERT_EQ(expectedPerks["skills"]["new-horizons:necromancy"],
+		necromancyTest::historicalRules()["skills"]["new-horizons:necromancy"]);
+	for(const char * key : {"offerWeightPolicyVersion", "perkOfferNormalization", "perkProgressionPolicyVersion"})
+		expectedPerks.Struct().erase(key);
+	const auto original = expectedPerks;
+	newHorizonsHeroes::normalizeLegacyHeroProcText(expectedPerks);
+	EXPECT_NE(original, expectedPerks);
+	EXPECT_EQ(original["skills"]["new-horizons:necromancy"], expectedPerks["skills"]["new-horizons:necromancy"]);
+	EXPECT_EQ(pasis()->getPerkState().getRules(), expectedPerks);
+	EXPECT_EQ(pasis()->getCreatureLineSpecialtyTarget(), creature("core:psychicElemental"));
+	CMemorySerializer old;
+	old.oser.version = ESerializationVersion::NEW_HORIZONS_PROTECTED_ADVENTURE_BARRIERS;
+	EXPECT_THROW(old.oser & *pasis(), std::runtime_error);
 }
 
 TEST_F(NewHorizonsWispSpecialtyTest, PublicCrossoverReplayPreservesCapturedTargetAndAcceptedAbsentTarget)

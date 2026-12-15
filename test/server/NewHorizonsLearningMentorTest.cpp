@@ -10,6 +10,8 @@
 #include <gtest/gtest.h>
 
 #include "../HeroLevelUpTestReplies.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "../hero/HistoricalLevelOfferFixture.h"
 
 #include "../../lib/GameConstants.h"
 #include "../../lib/GameLibrary.h"
@@ -60,6 +62,7 @@ public:
 class NewHorizonsLearningMentorTest : public TinyMapGameTest
 {
 protected:
+	bool historicalExchange = false;
 	void SetUp() override
 	{
 		TinyMapGameTest::SetUp();
@@ -70,12 +73,14 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		// Persistent progression defers earned levels until the exchange closes.
+		// The stacked-dialog and per-slot transfer contracts predate that policy.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalExchange
+			? historicalLevelOffer::heroes() : JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalExchange
+			? historicalCapabilityRulesV4() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalExchange
+			? historicalLevelOffer::perks() : JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void startGame()
@@ -200,6 +205,7 @@ protected:
 
 TEST_F(NewHorizonsLearningMentorTest, FieldMeetingAwardsOncePerWeekAndLevelUpSitsAboveExchange)
 {
+	historicalExchange = true;
 	startGame();
 	auto * mentor = alliedHeroes[0];
 	auto * firstRecipient = alliedHeroes[1];
@@ -256,6 +262,7 @@ TEST_F(NewHorizonsLearningMentorTest, FieldMeetingAwardsOncePerWeekAndLevelUpSit
 
 TEST_F(NewHorizonsLearningMentorTest, EarnedLevelUpThenSameExchangeUsesCurrentPerSlotCapacity)
 {
+	historicalExchange = true;
 	startGame();
 	const PlayerColor player(0);
 	const CreatureID pikeman(CreatureID::decode("core:pikeman"));
@@ -373,12 +380,31 @@ TEST_F(NewHorizonsLearningMentorTest, OnlyActiveBasicMentorAndStrictlyHigherAlli
 		if(perk["id"].String() == MENTOR_PERK)
 			perk["effect"]["status"].String() = "planned";
 	}
+	// Strict saves reject an inactive selection before publishing its rules.
+	const auto originalRules = perkState.getRules();
+	const auto selected = perkState.getSelected();
+	try
+	{
+		perkState.replaceRules(plannedRules);
+		FAIL() << "Strict progression accepted a selected planned perk";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Invalid saved strict New Horizons perk progression");
+	}
+	EXPECT_EQ(perkState.getRules(), originalRules);
+	EXPECT_EQ(perkState.getSelected(), selected);
+	ASSERT_TRUE(mentor->hasActivePerk(LEARNING_SKILL, MENTOR_PERK));
+
+	// A pre-strict capture can retain the selection without activating it.
+	plannedRules.Struct().erase("fourOfferProgressionVersion");
+	plannedRules.Struct().erase("perkProgressionPolicyVersion");
 	perkState.replaceRules(std::move(plannedRules));
 	EXPECT_FALSE(mentor->hasActivePerk(LEARNING_SKILL, MENTOR_PERK));
 	gameHandler.heroExchange(mentor->id, recipient->id);
 	EXPECT_EQ(recipient->exp, recipientStart);
 	EXPECT_EQ(mentor->getNewHorizonsLearningMentorLastWeek(), -1);
-	perkState.replaceRules(JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	perkState.replaceRules(originalRules);
 
 	gameHandler.heroExchange(mentor->id, mentor->id);
 	gameHandler.heroExchange(mentor->id, enemyHero->id);

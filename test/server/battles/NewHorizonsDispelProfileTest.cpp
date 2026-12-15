@@ -8,6 +8,8 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -25,43 +27,19 @@ JsonNode magicRulesForVersion(int version)
 	if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
 		return rules;
 
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
 	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
+		rules = historicalCrusadeRules(std::move(rules), version);
+	else
 	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
-	}
-
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	auto & spells = rules["spells"].Struct();
-	for(auto it = spells.begin(); it != spells.end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = spells.erase(it);
-		else
-			++it;
-	}
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
+		rules = historicalMagicV1Rules();
+		// The original roster includes only core spells.
+		std::erase_if(rules["spells"].Struct(), [](const auto & row)
+		{
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 }
@@ -85,6 +63,12 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRulesForVersion(magicVersion));
+		if(magicVersion != newHorizonsMagic::CURRENT_RULESET_VERSION)
+		{
+			// Modern starting books require the current roster.
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
+			captureLegacyPerkOfferPolicy(*map);
+		}
 	}
 
 	void prepare()

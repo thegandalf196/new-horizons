@@ -153,11 +153,27 @@ protected:
 		ASSERT_TRUE(newHorizonsArchery::hasSkirmisher(attackerSideHero));
 	}
 
+	void selectBasicArchery(CGHeroInstance * hero, std::string_view perk)
+	{
+		const auto skill = std::string(newHorizonsArchery::SKILL);
+		const auto decoded = SecondarySkill::decode(skill);
+		ASSERT_GE(decoded, 0);
+		hero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		const auto id = std::string(perk);
+		if(!hero->hasActivePerk(skill, id))
+		{
+			ASSERT_TRUE(hero->getPerkState().canAcquirePerk(skill, id, MasteryLevel::BASIC));
+			hero->applyPerkSelection({skill, id});
+		}
+		ASSERT_TRUE(hero->hasActivePerk(skill, id));
+	}
+
 	void selectFixtureExpertPerk(std::string_view desired)
 	{
 		const auto skill = std::string(newHorizonsArchery::SKILL);
 		const int decoded = SecondarySkill::decode(skill);
 		ASSERT_GE(decoded, 0);
+		ASSERT_NO_FATAL_FAILURE(selectBasicArchery(attackerSideHero, newHorizonsArchery::TARGET_CALLER));
 		attackerSideHero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::EXPERT,
 			ChangeValueMode::ABSOLUTE);
 		const auto & perks = attackerSideHero->getPerkState();
@@ -176,8 +192,7 @@ protected:
 	{
 		startGame();
 		ASSERT_NO_FATAL_FAILURE(selectFixtureSkirmisher());
-		defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(newHorizonsArchery::SKILL))),
-			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		ASSERT_NO_FATAL_FAILURE(selectBasicArchery(defenderSideHero, newHorizonsArchery::POINT_BLANK_SHOT));
 		ASSERT_TRUE(newHorizonsArchery::hasPointBlankShot(defenderSideHero));
 		const std::string skill = "new-horizons:battlecraft";
 		const std::string perk = "new-horizons:battlecraft.overwatch";
@@ -582,6 +597,7 @@ TEST_F(NewHorizonsArcheryAITest, NullkillerProjectsSuppressionAndRainDamageIntoT
 	startGame();
 	const int archery = SecondarySkill::decode(std::string(newHorizonsArchery::SKILL));
 	ASSERT_GE(archery, 0);
+	ASSERT_NO_FATAL_FAILURE(selectBasicArchery(attackerSideHero, newHorizonsArchery::TARGET_CALLER));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(archery), MasteryLevel::EXPERT,
 		ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsArchery::SKILL),
@@ -630,19 +646,23 @@ TEST_F(NewHorizonsArcheryAITest, NullkillerProjectsSuppressionAndRainDamageIntoT
 	const auto projectedTarget = possibility.effectPreview->getForUpdate(target->unitId());
 	const auto speedPenalties = projectedTarget->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED));
 	ASSERT_TRUE(speedPenalties);
-	EXPECT_TRUE(std::ranges::any_of(*speedPenalties, [](const auto & bonus)
+	const auto suppression = [](const auto & bonus)
 	{
-		return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::STACK_GETS_TURN
-			&& bonus->val == -1;
-	}));
+		return bonus->source == BonusSource::OTHER && bonus->val == -1
+			&& bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION;
+	};
+	const auto oldClock = [](const auto & bonus)
+	{
+		return bonus->source == BonusSource::OTHER && bonus->val == -1
+			&& bonus->duration == BonusDuration::STACK_GETS_TURN;
+	};
+	EXPECT_EQ(std::ranges::count_if(*speedPenalties, suppression), 1);
+	EXPECT_FALSE(std::ranges::any_of(*speedPenalties, oldClock));
 	const auto collateralSpeedPenalties = possibility.effectPreview->getForUpdate(secondary->unitId())
 		->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED));
 	ASSERT_TRUE(collateralSpeedPenalties);
-	EXPECT_FALSE(std::ranges::any_of(*collateralSpeedPenalties, [](const auto & bonus)
-	{
-		return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::STACK_GETS_TURN
-			&& bonus->val == -1;
-	})) << "The AI projects Suppression onto the server's primary hit, not lower-ID collateral";
+	EXPECT_FALSE(std::ranges::any_of(*collateralSpeedPenalties, suppression));
+	EXPECT_FALSE(std::ranges::any_of(*collateralSpeedPenalties, oldClock));
 	int64_t projectedPrimaryDamage = 0;
 	int64_t projectedCollateralDamage = 0;
 	for(const auto & strike : possibility.fortuneStrikes)

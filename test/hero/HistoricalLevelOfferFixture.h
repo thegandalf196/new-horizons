@@ -13,6 +13,13 @@ inline JsonNode perks()
 	rules.setOverrideFlag(true);
 	return rules;
 }
+// Direct index validation predates the optional reroll prompt and level token.
+inline JsonNode beforeRerolls()
+{
+	auto rules = perks();
+	rules.Struct().erase("connoisseurPolicy");
+	return rules;
+}
 inline JsonNode heroes()
 {
 	auto rules = estatesTest::legacyEstatesHeroes();

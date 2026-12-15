@@ -39,7 +39,6 @@ protected:
 		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 		perks.Struct().erase("bloodragePolicy");
 		perks.setOverrideFlag(true);
-		ASSERT_TRUE(newHorizonsCrisisCommand::activeProfile(perks));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 	void select(CGHeroInstance * hero)
@@ -48,11 +47,20 @@ protected:
 		hero->setSecSkillLevel(command, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 		hero->applyPerkSelection({newHorizonsCrisisCommand::SKILL, "new-horizons:command.aggressiveCommander"});
 		hero->applyPerkSelection({newHorizonsCrisisCommand::SKILL, newHorizonsCrisisCommand::PERK});
-		ASSERT_TRUE(newHorizonsCrisisCommand::eligible(hero));
+		ASSERT_TRUE(hero->hasActivePerk(newHorizonsCrisisCommand::SKILL, newHorizonsCrisisCommand::PERK));
 		const SecondarySkill rage(SecondarySkill::decode("new-horizons:bloodrage"));
 		hero->setSecSkillLevel(rage, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		hero->applyPerkSelection({"new-horizons:bloodrage", "new-horizons:bloodrage.firstBlood"});
 		ASSERT_TRUE(newHorizonsBloodrage::hasFirstBlood(hero));
+	}
+	// Only the historical positive Crisis oracles require this entitlement.
+	// Keep their unmet precondition explicit without blocking unrelated packets.
+	void requireCrisisReceipts()
+	{
+		const auto & perks = attackerSideHero->getPerkState().getRules();
+		ASSERT_TRUE(newHorizonsCrisisCommand::activeProfile(perks));
+		for(const auto * hero : {attackerSideHero, defenderSideHero})
+			ASSERT_TRUE(newHorizonsCrisisCommand::eligible(hero));
 	}
 	void SetUp() override
 	{
@@ -137,6 +145,26 @@ protected:
 	}
 };
 
+TEST_F(ProjectedUnitPacketSidecarsTest, RetiredCrisisStateRejectsMeaningfulReceipts)
+{
+	for(const auto * hero : {attackerSideHero, defenderSideHero})
+	{
+		EXPECT_FALSE(newHorizonsCrisisCommand::activeProfile(hero->getPerkState().getRules()));
+		EXPECT_FALSE(newHorizonsCrisisCommand::eligible(hero));
+	}
+	newHorizonsCrisisCommand::State retired;
+	retired.used[0] = true;
+	try
+	{
+		retired.validateShape();
+		FAIL() << "Retired Crisis Command receipt unexpectedly accepted";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Crisis Command is retired in the current rules");
+	}
+}
+
 TEST_F(ProjectedUnitPacketSidecarsTest, EmptyEntryListStillUsesOriginalCrisisValidation)
 {
 	scalarParity({});
@@ -144,6 +172,7 @@ TEST_F(ProjectedUnitPacketSidecarsTest, EmptyEntryListStillUsesOriginalCrisisVal
 
 TEST_F(ProjectedUnitPacketSidecarsTest, NegativeUpdateDeathCapturesCrisisButNotRemoveOnlyBloodrage)
 {
+	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
 	const auto killed = death(*first);
 	capture();
 	arena->applyUnitChanges({killed});
@@ -160,6 +189,7 @@ TEST_F(ProjectedUnitPacketSidecarsTest, LethalUpdateSidecarsAndWholeValuesMatchA
 
 TEST_F(ProjectedUnitPacketSidecarsTest, AllCandidatesComeFromPrepacketStateBeforeEarlierDeath)
 {
+	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
 	const auto killed = death(*first);
 	capture();
 	arena->applyUnitChanges({killed, UnitChanges(first->unitId(), Operation::REMOVE)});
@@ -206,6 +236,7 @@ TEST_F(ProjectedUnitPacketSidecarsTest, RemoveThenResurrectWholePacketMatchesSca
 
 TEST_F(ProjectedUnitPacketSidecarsTest, FinalLivingStateSuppressesPrecapturedCrisisDestruction)
 {
+	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
 	const auto living = first->save();
 	const auto killed = death(*first);
 	capture();
@@ -218,6 +249,7 @@ TEST_F(ProjectedUnitPacketSidecarsTest, FinalLivingStateSuppressesPrecapturedCri
 
 TEST_F(ProjectedUnitPacketSidecarsTest, CrisisReceiptOrderingFollowsEntriesNotIdSorting)
 {
+	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
 	const auto one = death(*first), two = death(*second);
 	capture();
 	arena->applyUnitChanges({two, one, two});
@@ -228,6 +260,7 @@ TEST_F(ProjectedUnitPacketSidecarsTest, CrisisReceiptOrderingFollowsEntriesNotId
 
 TEST_F(ProjectedUnitPacketSidecarsTest, PuppetControllerIsCapturedBeforeLethalSpellCleanup)
 {
+	ASSERT_NO_FATAL_FAILURE(requireCrisisReceipts());
 	const SpellID spell(SpellID::decode(std::string(newHorizonsPuppetMaster::SPELL_ID)));
 	ASSERT_TRUE(spell.hasValue());
 	first->addNewBonus(std::make_shared<Bonus>(newHorizonsPuppetMaster::controlMarker(spell, PlayerColor(1))));

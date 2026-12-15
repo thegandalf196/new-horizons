@@ -97,6 +97,7 @@ TEST_F(SaveFormatHeaderTest, PriorFormatIsRejectedBeforeReadingPayloadWithoutCha
 {
 	TemporarySave save;
 	const auto unsupported = static_cast<int32_t>(ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS);
+	ASSERT_LT(unsupported, static_cast<int32_t>(ESerializationVersion::MINIMAL));
 	{
 		std::ofstream output(save.path.string(), std::ios::binary);
 		output.write("VCMI", 4);
@@ -111,7 +112,7 @@ TEST_F(SaveFormatHeaderTest, PriorFormatIsRejectedBeforeReadingPayloadWithoutCha
 	}
 	catch(const std::runtime_error & error)
 	{
-		EXPECT_NE(std::string(error.what()).find("too old file format"), std::string::npos);
+		EXPECT_NE(std::string(error.what()).find("this save predates the current New Horizons rules"), std::string::npos);
 	}
 	EXPECT_EQ(save.contents(), original);
 }

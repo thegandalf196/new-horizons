@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "NewHorizonsElementalTerrainFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/spells/CSpellHandler.h"
@@ -38,6 +39,13 @@ public:
 class NewHorizonsCrossSchoolFormulaTest : public NewHorizonsElementalTerrainFixture
 {
 protected:
+	bool useHistoricalHaste = false;
+	void mapLoaded(CMap * loaded) override
+	{
+		NewHorizonsElementalTerrainFixture::mapLoaded(loaded);
+		if(useHistoricalHaste)
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
 	CStack * ally = nullptr;
 	CStack * enemy = nullptr;
 	void prepare(bool selected = true)
@@ -127,6 +135,7 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, PaidOwnHeroCastArmsAndDifferentSchoolS
 
 TEST_F(NewHorizonsCrossSchoolFormulaTest, SameSchoolRefreshesAndWindowExpiresAfterNextRound)
 {
+	useHistoricalHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(paid(spell("core:haste"), ally));
 	EXPECT_EQ(mechanics(spell("core:magicArrow"))->getCastSpellPowerComponentBonusPercent(), 0);

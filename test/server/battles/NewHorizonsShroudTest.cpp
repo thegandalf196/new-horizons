@@ -7,6 +7,8 @@
 #include "BattleTestFixture.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/battle/NewHorizonsShroud.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -16,6 +18,21 @@ namespace
 class NewHorizonsShroudTest : public BattleTestFixture
 {
 protected:
+	bool isolateDamage = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(isolateDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
+	void startDamageComparison()
+	{
+		// Compare the flanking factors without a separately rounded stack penalty.
+		isolateDamage = true;
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
+	}
+
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
@@ -44,7 +61,7 @@ TEST(NewHorizonsShroudRulesTest, RankTableMatchesCanonicalPercentages)
 
 TEST_F(NewHorizonsShroudTest, RankDamagePremiumAppliesOnlyFromRear)
 {
-	startGame();
+	ASSERT_NO_FATAL_FAILURE(startDamageComparison());
 	attackerSideHero->setSecSkillLevel(shroud(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 100);
@@ -65,7 +82,7 @@ TEST_F(NewHorizonsShroudTest, RankDamagePremiumAppliesOnlyFromRear)
 
 TEST_F(NewHorizonsShroudTest, BackstabAddsFifteenPercentOnlyToRearFlankingAttacks)
 {
-	startGame();
+	ASSERT_NO_FATAL_FAILURE(startDamageComparison());
 	attackerSideHero->setSecSkillLevel(shroud(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsShroud::SKILL_ID),
 		std::string(newHorizonsShroud::BACKSTAB_PERK_ID)});
@@ -90,7 +107,7 @@ TEST_F(NewHorizonsShroudTest, BackstabAddsFifteenPercentOnlyToRearFlankingAttack
 
 TEST_F(NewHorizonsShroudTest, BasicBackstabAddsFifteenPointsToTheRankBonus)
 {
-	startGame();
+	ASSERT_NO_FATAL_FAILURE(startDamageComparison());
 	attackerSideHero->setSecSkillLevel(shroud(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsShroud::SKILL_ID),
 		std::string(newHorizonsShroud::BACKSTAB_PERK_ID)});

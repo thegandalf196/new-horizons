@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "HeroCommandFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../AI/BattleAI/BattleEvaluator.h"
@@ -87,6 +88,14 @@ protected:
 			magic["spells"][CONFUSION]["active"].Bool() = privateActive;
 		newHorizonsMagic::validateRules(magic);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
+		if(!useShippedRegistration && !privateActive)
+		{
+			// Ayden and Terek's replacement books require the active Confusion roster.
+			JsonNode heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 		if(confounder && !useShippedRegistration)
 		{
@@ -100,6 +109,8 @@ protected:
 			if(!found) throw std::runtime_error("Confounder registry entry missing");
 		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perks));
+		if(!useCommands)
+			captureLegacyPerkOfferPolicy(*map); // The final local override replaced the legacy offer policy.
 		JsonNode badChance;
 		for(int i = 0; i < 10; ++i) badChance.Vector().emplace_back(100);
 		map->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, badChance);
@@ -200,6 +211,9 @@ TEST_F(NewHorizonsConfusionApplicationTest, ExplicitInactiveProfileRejectsBefore
 {
 	privateActive = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto & active = attackerSideHero->getMagicRules()["spells"][CONFUSION]["active"];
+	ASSERT_TRUE(active.isBool());
+	ASSERT_FALSE(active.Bool());
 	const auto mana = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(cast(confusion(), target));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);

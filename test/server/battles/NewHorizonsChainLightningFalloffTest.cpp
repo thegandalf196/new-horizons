@@ -10,6 +10,7 @@
 
 #include "HeroCommandFixture.h"
 #include "../../SpellPointTestUtils.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/GameConstants.h"
@@ -45,64 +46,27 @@ constexpr std::array<int64_t, 5> v3DamageFrom90 = {90, 63, 45, 31, 22};
 
 JsonNode magicRulesForVersion(const int version, const int64_t initialDamage)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["spells"][chainLightningKey]["directDamage"]["base"].Integer() = initialDamage;
-	rules["spells"][chainLightningKey]["directDamage"]["powerCoefficient"].Integer() = 0;
-	if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
-		return rules;
-
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [spellId, spell] : rules["spells"].Struct())
+	JsonNode rules;
+	if(version == newHorizonsMagic::RULESET_VERSION)
 	{
-		(void)spellId;
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
+		rules = historicalMagicV1Rules();
+		// Version one predates New Horizons common spells and saved direct damage.
+		std::erase_if(rules["spells"].Struct(), [](const auto & row)
 		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
-	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
+	else
 	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
+		rules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		rules["spells"][chainLightningKey]["directDamage"]["base"].Integer() = initialDamage;
+		rules["spells"][chainLightningKey]["directDamage"]["powerCoefficient"].Integer() = 0;
+		if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
+			return rules;
+		rules = historicalCrusadeRules(std::move(rules), version);
 	}
-
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [spellId, spell] : rules["spells"].Struct())
-	{
-		(void)spellId;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
-	rules.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -149,6 +113,16 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
+		if(magicVersion == newHorizonsMagic::RULESET_VERSION)
+		{
+			// Version one has no New Horizons common spells for book migration.
+			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+			ASSERT_FALSE(map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)
+				["startingSkills"].Struct().contains("startingBookReplacements"));
+		}
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			magicRulesForVersion(magicVersion, initialDamage));
 	}

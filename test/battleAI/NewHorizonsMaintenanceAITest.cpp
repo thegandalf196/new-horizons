@@ -9,6 +9,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsMaintenanceSpecialties.h"
 #include "ProjectedTargetHitFixture.h"
+#include <stdexcept>
 
 namespace
 {
@@ -27,6 +28,10 @@ class NewHorizonsMaintenanceAITest : public NewHorizonsMaintenanceFixture
 {
 protected:
 	std::shared_ptr<MaintenanceEnvironment> environment;
+	const JsonNode & ordinarySpecialties() const
+	{
+		return attackerSideHero->getPrimaryGrowthRules()["additionalSpecialties"]["ordinaryCreatureSpecialties"];
+	}
 	std::vector<std::byte> rngSnapshot()
 	{
 		auto bytes = projectedHitTest::serialized(*gameHandler->randomizer);
@@ -43,6 +48,7 @@ protected:
 	void expectRepairFallback(int mode, EActionType expected)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare("core:josephine", mode));
+		ASSERT_EQ(ordinarySpecialties().Struct().contains("goldStandardUpgrade"), mode == 0);
 		int64_t damageAmount = actor->getAvailableHealth() - actor->getMaxHealth() + 14;
 		actor->damage(damageAmount);
 		for(auto * unit : {actor, victim})
@@ -64,16 +70,19 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsMaintenanceAITest, JosephineRepairForecastUsesTopWoundAndKeepsParentAndLiveState)
+TEST_F(NewHorizonsMaintenanceAITest, JosephineDefendLeavesTopWoundAndKeepsParentAndLiveState)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:josephine"));
+	ASSERT_EQ(ordinarySpecialties()["goldStandardUpgrade"].Integer(), 1);
 	auto parent = model();
 	auto wounded = parent->getForUpdate(actor->unitId());
 	int64_t damageAmount = 14;
 	wounded->damage(damageAmount);
 	const auto health = wounded->getAvailableHealth();
+	ASSERT_GT(health, 0);
+	ASSERT_LT(health, actor->getAvailableHealth());
 	const auto count = wounded->getCount();
-	ASSERT_TRUE(defendEvaluation::capabilities(*parent, *wounded).maintenance);
+	ASSERT_FALSE(defendEvaluation::capabilities(*parent, *wounded).maintenance);
 	const auto live = gameState()->saveToMemory();
 	const auto rng = rngSnapshot();
 	auto preview = std::make_shared<HypotheticBattle>(environment.get(), parent);
@@ -81,7 +90,7 @@ TEST_F(NewHorizonsMaintenanceAITest, JosephineRepairForecastUsesTopWoundAndKeeps
 	target->defending = true;
 	const auto expected = newHorizonsMaintenanceSpecialties::woundHealing(*preview, *target,
 		newHorizonsMaintenanceSpecialties::Trigger::VOLUNTARY_DEFEND);
-	ASSERT_GT(expected, 0);
+	ASSERT_EQ(expected, 0);
 	EXPECT_EQ(defendEvaluation::projectWoundHealing(*preview, *target), expected);
 	EXPECT_EQ(target->getAvailableHealth(), health + expected);
 	EXPECT_EQ(target->getCount(), count);
@@ -90,14 +99,18 @@ TEST_F(NewHorizonsMaintenanceAITest, JosephineRepairForecastUsesTopWoundAndKeeps
 	EXPECT_EQ(rngSnapshot(), rng);
 }
 
-TEST_F(NewHorizonsMaintenanceAITest, GerwulfActivationRepairDoesNotHealRejectedOrDeferredWaitWindows)
+TEST_F(NewHorizonsMaintenanceAITest, GerwulfNeverRepairsOnActivationRejectionOrDeferredWait)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:gerwulf"));
+	ASSERT_EQ(ordinarySpecialties()["cripplingBoltSpeedReduction"].Integer(), 3);
+	ASSERT_EQ(ordinarySpecialties()["cripplingBoltDuration"].Integer(), 3);
 	auto parent = model();
 	auto wounded = parent->getForUpdate(actor->unitId());
 	int64_t damageAmount = 20;
 	wounded->damage(damageAmount);
 	const auto health = wounded->getAvailableHealth();
+	ASSERT_GT(health, 0);
+	ASSERT_LT(health, actor->getAvailableHealth());
 	const auto count = wounded->getCount();
 	auto rejected = std::make_shared<HypotheticBattle>(environment.get(), parent);
 	rejected->nextTurn(actor->unitId(), BattleUnitTurnReason::ACTION_REJECTED);
@@ -113,30 +126,34 @@ TEST_F(NewHorizonsMaintenanceAITest, GerwulfActivationRepairDoesNotHealRejectedO
 	auto active = std::make_shared<HypotheticBattle>(environment.get(), parent);
 	const auto expected = newHorizonsMaintenanceSpecialties::activationHealing(*active,
 		*active->battleGetUnitByID(actor->unitId()), BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_GT(expected, 0);
+	ASSERT_EQ(expected, 0);
 	active->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_EQ(active->battleGetUnitByID(actor->unitId())->getAvailableHealth(), health + expected);
 	EXPECT_EQ(active->battleGetUnitByID(actor->unitId())->getCount(), count);
 	EXPECT_EQ(parent->battleGetUnitByID(actor->unitId())->getAvailableHealth(), health);
 }
 
-TEST_F(NewHorizonsMaintenanceAITest, KrellionOnlyValuesAdditionalLegalAdjacentCounterCapacity)
+TEST_F(NewHorizonsMaintenanceAITest, KrellionDefendAddsNoCounterCapacityAgainstALegalAdjacentThreat)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:krellion"));
+	ASSERT_EQ(ordinarySpecialties()["ogreBloodlustPolicyVersion"].Integer(), 1);
 	auto parent = model();
 	auto ogre = parent->getForUpdate(actor->unitId());
 	auto enemy = parent->getForUpdate(victim->unitId());
 	int64_t damageAmount = enemy->getAvailableHealth() - enemy->getMaxHealth();
 	enemy->damage(damageAmount);
 	enemy->setPosition(BattleHex(4, 5));
+	ASSERT_TRUE(parent->isMeleeAttackPossible(enemy.get(), ogre.get()));
+	ASSERT_EQ(ogre->counterAttacks.available(), 1);
 	ogre->counterAttacks.use(1);
 	ASSERT_EQ(ogre->counterAttacks.available(), 0);
-	ASSERT_TRUE(defendEvaluation::capabilities(*parent, *ogre).maintenance);
+	ASSERT_FALSE(defendEvaluation::capabilities(*parent, *ogre).maintenance);
 	auto preview = std::make_shared<HypotheticBattle>(environment.get(), parent);
 	auto projected = preview->getForUpdate(actor->unitId());
 	projected->defending = true;
-	ASSERT_GT(projected->counterAttacks.available(), 0);
-	EXPECT_GT(defendEvaluation::extraRetaliationValue(*parent, preview, *ogre), 0.0f);
+	ASSERT_EQ(projected->counterAttacks.available(), 0);
+	EXPECT_EQ(newHorizonsMaintenanceSpecialties::defendRetaliations(*projected), 0);
+	EXPECT_FLOAT_EQ(defendEvaluation::extraRetaliationValue(*parent, preview, *ogre), 0.0f);
 	projected->defending = false;
 	EXPECT_FLOAT_EQ(defendEvaluation::extraRetaliationValue(*parent, preview, *ogre), 0.0f);
 	projected->defending = true;
@@ -161,9 +178,9 @@ TEST_F(NewHorizonsMaintenanceAITest, MissingCapturedRepairKeyKeepsLegacyProjecti
 	EXPECT_EQ(target->getAvailableHealth(), health);
 }
 
-TEST_F(NewHorizonsMaintenanceAITest, JosephineMayChooseUsefulRepairInsteadOfWaiting)
+TEST_F(NewHorizonsMaintenanceAITest, JosephineGoldStandardKeepsOrdinaryWaitChoice)
 {
-	ASSERT_NO_FATAL_FAILURE(expectRepairFallback(0, EActionType::DEFEND));
+	ASSERT_NO_FATAL_FAILURE(expectRepairFallback(0, EActionType::WAIT));
 }
 
 TEST_F(NewHorizonsMaintenanceAITest, MissingRepairCaptureKeepsOrdinaryWaitChoice)
@@ -171,7 +188,16 @@ TEST_F(NewHorizonsMaintenanceAITest, MissingRepairCaptureKeepsOrdinaryWaitChoice
 	ASSERT_NO_FATAL_FAILURE(expectRepairFallback(1, EActionType::WAIT));
 }
 
-TEST_F(NewHorizonsMaintenanceAITest, ZeroRepairBudgetKeepsOrdinaryWaitChoice)
+TEST_F(NewHorizonsMaintenanceAITest, ExplicitZeroGoldStandardIsRejectedBeforeAISelection)
 {
-	ASSERT_NO_FATAL_FAILURE(expectRepairFallback(2, EActionType::WAIT));
+	// Mode two authors a zero in Gold Standard, now a fixed version marker.
+	try
+	{
+		prepare("core:josephine", 2);
+		FAIL() << "Accepted an invalid zero Gold Standard version";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Invalid New Horizons hero rules: Native passive specialty fixed scalar");
+	}
 }

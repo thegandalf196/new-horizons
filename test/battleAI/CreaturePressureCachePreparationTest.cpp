@@ -5,6 +5,9 @@
  */
 #include "StdInc.h"
 #include "ProjectedTargetHitFixture.h"
+#include "ScopedDamageCalculatorRegistry.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../SpellPointTestUtils.h"
 #include "../../AI/BattleAI/ArrowContinuationReuse.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
@@ -21,11 +24,8 @@
 #include <sstream>
 #include "../../lib/GameLibrary.h"
 #include "../../lib/CRandomGenerator.h"
-#include "../../lib/ScopeGuard.h"
 #include "../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../lib/combatScripts/NativeDamageCalculator.h"
-#include "../../lib/modding/IdentifierStorage.h"
-#include "../../lib/scripting/ScriptHandler.h"
 #include <functional>
 
 namespace
@@ -102,58 +102,7 @@ public:
 	}
 };
 
-class CalculatorFactory final : public IScriptFactory
-{
-	std::shared_ptr<IDamageCalculatorScript> calculator;
-public:
-	explicit CalculatorFactory(std::shared_ptr<IDamageCalculatorScript> calculator)
-		: calculator(std::move(calculator)) {}
-	void initialize(const ScriptTypeDescription &) override {}
-	std::shared_ptr<IDamageCalculatorScript> createDamageCalculatorScript(const std::string &) const override { return calculator; }
-	std::shared_ptr<ICombatEventScript> createCombatEventScript(const std::string &) const override { return nullptr; }
-	std::shared_ptr<spells::effects::Effect> createSpellEffect(const std::string &) const override { return nullptr; }
-};
-
-// Serial fixture only. Queries use an exact identifier clone. Mock registration
-// uses fresh LOADING storage, then restores the clone before any damage query.
-// Exact original owners survive until restored, including on assertion/throw.
-class ScopedCalculatorRegistry
-{
-	GameLibrary * library = LIBRARY;
-	std::unique_ptr<CIdentifierStorage> identifiers;
-	std::unique_ptr<ScriptHandler> scripts;
-public:
-	ScopedCalculatorRegistry()
-	{
-		auto isolatedIdentifiers = std::make_unique<CIdentifierStorage>(*library->identifiersHandler);
-		auto isolatedScripts = std::make_unique<ScriptHandler>();
-		identifiers = std::move(library->identifiersHandler);
-		scripts = std::move(library->scriptTypeHandler);
-		library->identifiersHandler = std::move(isolatedIdentifiers);
-		library->scriptTypeHandler = std::move(isolatedScripts);
-	}
-	~ScopedCalculatorRegistry()
-	{
-		library->scriptTypeHandler = std::move(scripts);
-		library->identifiersHandler = std::move(identifiers);
-	}
-	ScopedCalculatorRegistry(const ScopedCalculatorRegistry &) = delete;
-	ScopedCalculatorRegistry & operator=(const ScopedCalculatorRegistry &) = delete;
-	const IDamageCalculatorScript * ordinary() const { return scripts->getDamageCalculator(); }
-	void install(const std::shared_ptr<RecordingCalculator> & calculator)
-	{
-		library->scriptTypeHandler->registerFactory(std::make_shared<CalculatorFactory>(calculator));
-		auto registrationIdentifiers = std::make_unique<CIdentifierStorage>();
-		auto queryIdentifiers = std::move(library->identifiersHandler);
-		auto restore = vstd::makeScopeGuard([&]() { library->identifiersHandler = std::move(queryIdentifiers); });
-		library->identifiersHandler = std::move(registrationIdentifiers);
-		JsonNode descriptor;
-		descriptor["script"].String() = "fixtureTerminalPressureCalculator";
-		descriptor["implements"].String() = "damageCalculator";
-		descriptor["priority"].Integer() = 0;
-		library->scriptTypeHandler->loadObject("core", "fixtureTerminalPressureCalculator", descriptor);
-	}
-};
+using damageCalculatorTest::ScopedCalculatorRegistry;
 
 Sample measure(const std::function<void()> & prepare)
 {
@@ -237,6 +186,7 @@ class CreaturePressureCachePreparationTest : public HeroCommandFixture
 {
 protected:
 	bool legacyCommandRules = false;
+	bool knownArrow = false;
 	bool selectedPreemptive = false;
 	std::shared_ptr<projectedHitTest::Environment> environment;
 	std::shared_ptr<HypotheticBattle> model;
@@ -244,17 +194,25 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
-		if(!legacyCommandRules)
+		if(useRevisedOrders && !legacyCommandRules)
+		{
+			HeroCommandFixture::mapLoaded(loaded);
 			return;
-		// Historical commands without Focus Fire; retain current hero/perk capture.
-		const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV2"));
+		}
+		TinyMapGameTest::mapLoaded(loaded);
+		const JsonNode config(JsonPath::builtin(legacyCommandRules
+			? "config/newHorizonsCombatV2" : "config/newHorizonsCombatV3"));
 		auto rules = config["combat"]["heroCommands"];
-		rules["schemaVersion"].Integer() = 1;
-		rules["rulesetVersion"].Integer() = 1;
-		rules["commands"].Struct().erase("focusFire");
-		heroCommands::validateRules(rules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		if(legacyCommandRules)
+		{
+			rules["schemaVersion"].Integer() = 1;
+			rules["rulesetVersion"].Integer() = 1;
+			ASSERT_EQ(rules["commands"].Struct().erase("focusFire"), 1u);
+		}
+		historicalOrderTest::install(*loaded, rules);
+		const auto & captured = loaded->getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS);
+		ASSERT_EQ(captured["rulesetVersion"].Integer(), legacyCommandRules ? 1 : 3);
+		ASSERT_EQ(heroCommands::supportedByRules(captured, HeroCommand::PROTECT), !legacyCommandRules);
 	}
 
 	void SetUp() override
@@ -266,6 +224,15 @@ protected:
 	void prepare()
 	{
 		startGame();
+		if(knownArrow)
+		{
+			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+			attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+			const SecondarySkill school(SecondarySkill::decode("new-horizons:sorceryMagic"));
+			ASSERT_TRUE(school.hasValue());
+			attackerSideHero->setSecSkillLevel(school, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+			setTestSpellPointTotal(attackerSideHero, 100);
+		}
 		if(selectedPreemptive)
 		{
 			const std::string skill = "new-horizons:battlecraft";
@@ -1076,6 +1043,7 @@ TEST_F(CreaturePressureCachePreparationTest, ArrowOptionalCapabilityFailurePrese
 
 TEST_F(CreaturePressureCachePreparationTest, ArrowOptionalEffectCapabilityFailureRetainsOrdinaryCast)
 {
+	knownArrow = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
 	spells::BattleCast cast(model.get(), attackerSideHero, spells::Mode::HERO, arrow);
@@ -1090,6 +1058,7 @@ TEST_F(CreaturePressureCachePreparationTest, ArrowOptionalEffectCapabilityFailur
 	EXPECT_EQ(throwing.queries, 1u);
 	// The query decorator never replaces the real cast's implementation.
 	const auto target = spells::Target{spells::Destination(model->battleGetUnitByID(ids[2]))};
+	ASSERT_TRUE(mechanics->canBeCastAt(target));
 	ASSERT_NO_THROW(mechanics->castEval(model->getServerCallback(), target));
 }
 

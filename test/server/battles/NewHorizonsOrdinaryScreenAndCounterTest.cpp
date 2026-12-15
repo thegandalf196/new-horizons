@@ -38,6 +38,9 @@ protected:
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Old scalar and absent profiles both predate the prepared Pasis operation.
+		if(historical || zero)
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
 		for(const char * key : {"prismaticScreenReductionPercent", "evasiveFlightReductionPercentPerHex", "ridersExploitDamagePercent"})
 			if(historical)
 				rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(key);
@@ -246,11 +249,14 @@ TEST_F(NewHorizonsOrdinaryScreenAndCounterTest, EachOptionalPolicyRejectsUnsuppo
 		wire.oser.version = version;
 		return newHorizonsHeroes::SpecialtySerializationContext::fromHandler(wire.oser);
 	};
-	JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+	// Build the 1144 leaf independently of later native operations and hero policies.
+	JsonNode development;
+	development["additionalSpecialties"]["version"].Integer() = 1;
 	auto & policy = development["additionalSpecialties"]["ordinaryCreatureSpecialties"];
-	const std::set<std::string> legacy{"version", "closeQuartersDrill", "marshSharpshooter",
-		"retaliationDamagePercent", "defendDefense", "maximumHealthPercent", "resistanceAuraPoints"};
-	std::erase_if(policy.Struct(), [&](const auto & row) { return !legacy.contains(row.first); });
+	policy["version"].Integer() = 1;
+	policy["marshSharpshooter"].Integer() = 1;
+	for(const auto * key : {"retaliationDamagePercent", "maximumHealthPercent", "resistanceAuraPoints"})
+		policy[key].Integer() = 0;
 	EXPECT_NO_THROW(newHorizonsHeroes::validateCapturedSpecialtiesSerialization(development, context(ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES)));
 	for(const char * key : {"prismaticScreenReductionPercent", "evasiveFlightReductionPercentPerHex", "ridersExploitDamagePercent"})
 	{

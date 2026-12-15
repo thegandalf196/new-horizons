@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "HistoricalOwnedBonusSnapshot.h"
+#include "../serializer/PreCaravanWorldFixture.h"
 #include "../server/battles/BattleTestFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/battle/NewHorizonsRangefinder.h"
@@ -63,9 +65,15 @@ template<class T> void oldPrefixRejected(T & source)
 class RangefinderMarkerSerializationTest : public BattleTestFixture
 {
 protected:
+	bool plainWorld = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
+		if(plainWorld)
+		{
+			historicalWorldTest::preparePlainWorld(*loaded);
+			return;
+		}
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		// Isolate the actual owned bonus guard from captured specialty admission.
 		rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
@@ -118,7 +126,15 @@ TEST_F(RangefinderMarkerSerializationTest, LegacyLimitedBytesRemainIdenticalAndR
 		Bonus decoded;
 		ASSERT_NO_THROW(old.iser & decoded);
 		ASSERT_NO_THROW(current.oser & source);
-		EXPECT_EQ(old.extractBuffer(), current.extractBuffer());
+		// Preserve every historical byte. Only the two later trailing fields differ.
+		ASSERT_FALSE(source.abilityDescriptor);
+		ASSERT_EQ(source.spellApplicationOrder, 0);
+		CMemorySerializer suffix;
+		suffix.oser & source.abilityDescriptor & source.spellApplicationOrder;
+		const auto appended = suffix.extractBuffer();
+		auto expected = old.extractBuffer();
+		expected.insert(expected.end(), appended.begin(), appended.end());
+		EXPECT_EQ(expected, current.extractBuffer());
 	}
 	for(const int bad : {0, 1, 2})
 	{
@@ -321,6 +337,7 @@ class RangefinderOwnedWorldSerializationTest : public RangefinderMarkerSerializa
 	public ::testing::WithParamInterface<OwnedLocation> {};
 TEST_P(RangefinderOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAndCurrentSaveRetainsIdentity)
 {
+	plainWorld = true;
 	startGame(true);
 	const auto location = GetParam();
 	CBonusSystemNode * target = nullptr;
@@ -353,6 +370,9 @@ TEST_P(RangefinderOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAnd
 		ASSERT_NO_THROW(world.oser & *gameState());
 		ASSERT_NO_THROW(mapped.oser & *map());
 	}
+	const auto previousWorld = static_cast<Version>(1147);
+	ASSERT_NO_FATAL_FAILURE(historicalOwnedBonusTest::checkReservedIdentity(*gameState(), target,
+		marker(0), previousWorld, [&](auto read) { expectMarkerRefusal(read); }));
 	// The explicit-zero policy produces threshold10, but keeps the new exclusion identity.
 	if(location == OwnedLocation::PLAYER_BATTLE)
 		gameState()->players.at(PlayerColor(0)).battleBonuses.push_back(marker(0));
@@ -375,13 +395,9 @@ TEST_P(RangefinderOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAnd
 		oldPrefixRejected(*map());
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & *gameState());
-	CMemorySerializer mislabeled(current.extractBuffer());
-	mislabeled.iser.version = static_cast<Version>(1147);
-	mislabeled.iser.loadingGamestate = true;
-	CGameState failed; // Whole-world decode is not transactional; discard the fresh owner.
-	failed.preInit(LIBRARY);
-	mislabeled.iser.cb = &failed;
-	expectMarkerRefusal([&] { mislabeled.iser & failed; });
+	// A mismatched outer layout must also fail. The specific bonus error
+	// is checked above on an otherwise readable world of the target epoch.
+	EXPECT_THROW(historicalOwnedBonusTest::readWorld(current.extractBuffer(), previousWorld), std::runtime_error);
 }
 INSTANTIATE_TEST_SUITE_P(OwnedPayloads, RangefinderOwnedWorldSerializationTest, ::testing::Values(
 	OwnedLocation::HERO, OwnedLocation::SLOT, OwnedLocation::PLAYER, OwnedLocation::PLAYER_BATTLE,

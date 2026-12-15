@@ -70,8 +70,16 @@ TEST(NewHorizonsPassiveFactionPolicy, PresentMalformedPoliciesRejectWithoutMutat
 			auto rules = passiveRules(); rules[key] = malformed;
 			const auto before = rules;
 			EXPECT_THROW(newHorizonsHeroes::validatePerkRules(rules), std::runtime_error) << key;
-			newHorizonsHeroes::PerkState state; state.replaceRules(rules);
-			EXPECT_THROW(state.validate(), std::runtime_error) << key;
+			// Admission compiles and validates before publishing the replacement.
+			newHorizonsHeroes::PerkState state;
+			const auto valid = passiveRules();
+			ASSERT_NO_THROW(state.replaceRules(valid));
+			const auto owner = state.capturedOwner();
+			ASSERT_NE(owner, nullptr);
+			EXPECT_THROW(state.replaceRules(rules), std::runtime_error) << key;
+			EXPECT_EQ(state.capturedOwner(), owner);
+			EXPECT_EQ(state.getRules(), valid);
+			EXPECT_NO_THROW(state.validate());
 			EXPECT_EQ(rules, before);
 		}
 }

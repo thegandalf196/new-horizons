@@ -183,7 +183,14 @@ protected:
 	{
 		TinyMapGameTest::mapLoaded(loaded);
 		if(authoredLegacy)
+		{
 			loaded->overrideGameSettings(scalarConfig(false, 100));
+			// This format also predates reduced weekly recruitment. Keep this
+			// settings writer independent of the installed growth multiplier.
+			loaded->overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT, JsonNode(100));
+			// This earlier format predates optional construction prerequisites.
+			loaded->overrideGameSetting(EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES, JsonNode(false));
+		}
 	}
 	void prepare()
 	{

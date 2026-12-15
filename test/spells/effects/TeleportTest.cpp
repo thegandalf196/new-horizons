@@ -35,6 +35,8 @@ protected:
 	void SetUp() override
 	{
 		EffectFixture::setUp();
+		EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(SpellID(SpellID::TELEPORT)));
+		EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).WillRepeatedly(Return(false));
 		setupEffect(JsonNode());
 	}
 };
@@ -145,6 +147,7 @@ TEST_F(TeleportTest, ApplicableTarget_OccupiedDestHex_Rejected)
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).WillRepeatedly(Return(true));
 	EXPECT_CALL(unit, alive()).WillRepeatedly(Return(true));
 
+	EXPECT_CALL(blocker, unitSide()).WillRepeatedly(Return(BattleSide::DEFENDER));
 	EXPECT_CALL(blocker, getPosition()).WillRepeatedly(Return(destHex));
 	EXPECT_CALL(blocker, doubleWide()).WillRepeatedly(Return(false));
 	EXPECT_CALL(blocker, alive()).WillRepeatedly(Return(true));

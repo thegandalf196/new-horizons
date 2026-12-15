@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -35,25 +36,11 @@ SpellID frailtySpell()
 
 JsonNode savedV2RulesBeforeFrailty()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
+	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")),
+		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	rules["spells"].Struct().erase(frailtyKey);
 	rules["spells"]["core:weakness"].Struct().erase("active");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
+	rules.setOverrideFlag(true);
 	newHorizonsMagic::validateRules(rules);
 	return rules;
 }
@@ -250,11 +237,14 @@ TEST_F(NewHorizonsFrailtyTest, CastUsesSavedShadowCoefficientAndIntrinsicBaseDef
 	const auto mechanics = frailtySpell().toSpell()->battleMechanics(&spellCast);
 	EXPECT_TRUE(mechanics->isReceptive(target)) << "Effect filtering must not discard a receptive target";
 	EXPECT_TRUE(mechanics->canBeCastAt(spells::Target{spells::Destination(target)}));
+	// The defender's existing army bonuses are external to the intrinsic base.
+	const int beforeExtra = target->getDefense(false);
+	ASSERT_GE(beforeExtra, baseDefense);
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::PRIMARY_SKILL, BonusSource::OTHER, 7, BonusSourceID(),
 		BonusSubtypeID(PrimarySkill::DEFENSE)));
 	const int defenseBefore = target->getDefense(false);
-	EXPECT_EQ(defenseBefore, baseDefense + 7);
+	EXPECT_EQ(defenseBefore, beforeExtra + 7);
 
 	const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		battle()->getMagicRules(), attackerSideHero, frailtySpell());

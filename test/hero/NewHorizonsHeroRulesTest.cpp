@@ -225,9 +225,23 @@ TEST(NewHorizonsHeroRulesTest, FreshWeightedPerkCaptureRequiresWholeClassTableBu
 	legacyPerks.Struct().erase("offerWeightPolicyVersion");
 	legacyPerks.Struct().erase("perkOfferNormalization");
 	legacyPerks.Struct().erase("perkProgressionPolicyVersion");
+	EXPECT_THROW(validateWeightedPerkCapture(missing, legacyPerks), std::runtime_error);
+	legacyPerks.Struct().erase("fourOfferProgressionVersion");
+	legacyPerks.Struct().erase("unifiedSkillProgressionVersion");
+	ASSERT_FALSE(usesWeightedPerkOffers(legacyPerks));
 	const auto before = missing;
 	EXPECT_NO_THROW(validateWeightedPerkCapture(missing, legacyPerks));
-	EXPECT_NO_THROW(validateHeroRules(missing, true));
+	// The split offer layout and Authority independently require a table.
+	EXPECT_THROW(validateHeroRules(missing, true), std::runtime_error);
+	auto noLayout = missing;
+	noLayout.Struct().erase("skillOfferLayoutVersion");
+	EXPECT_THROW(validateHeroRules(noLayout, true), std::runtime_error);
+	auto legacyHero = testHeroRules();
+	legacyHero["skillOfferWeights"] = JsonNode();
+	const auto legacyBefore = legacyHero;
+	EXPECT_NO_THROW(validateHeroRules(legacyHero, true));
+	EXPECT_NO_THROW(validateWeightedPerkCapture(legacyHero, legacyPerks));
+	EXPECT_EQ(legacyHero, legacyBefore);
 	EXPECT_NO_THROW(validateWeightedPerkCapture(testHeroRules(), legacyPerks));
 	EXPECT_EQ(missing, before);
 }

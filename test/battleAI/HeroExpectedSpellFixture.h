@@ -5,6 +5,8 @@
  */
 #pragma once
 #include "HeroQueueSelectorFixture.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 
 namespace heroExpectedTest
 {
@@ -12,6 +14,14 @@ class HeroExpectedSpellTest : public heroQueueTest::HeroQueueSelectorTest
 {
 protected:
 	SpellID selectedSpell;
+	bool originalOrders = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The three eight-Order competitions predate per-stack Leadership efficiency.
+		if(originalOrders)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+	void mapLoaded(CMap * map) override;
 	void prepareExpected(const std::string & key);
 	void expectMentalPressure(bool confusion);
 	void expectSelectedSpell();

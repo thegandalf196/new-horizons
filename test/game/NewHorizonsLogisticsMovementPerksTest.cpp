@@ -78,10 +78,13 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		if(!includeSkillSpecialtyRules)
+		if(historicalKyrre)
 		{
 			auto heroRules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-			heroRules.Struct().erase("skillSpecialties");
+			// The original Logistics specialty predates Elusive.
+			heroRules["revisedSpecialties"].Struct().erase("elusive");
+			if(!includeSkillSpecialtyRules)
+				heroRules.Struct().erase("skillSpecialties");
 			// Preserve an older exact hero-rules snapshot; do not inherit the
 			// installed module's optional core-specialty conversion.
 			heroRules.setOverrideFlag(true);
@@ -113,6 +116,7 @@ protected:
 
 	void startGame(const HeroTypeID selectedHeroType = HeroTypeID(16))
 	{
+		historicalKyrre = selectedHeroType == heroType("core:kyrre");
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("NewHorizonsLogisticsMovementPerks")
 			.playerActive(PlayerColor(0))
@@ -216,10 +220,23 @@ protected:
 		setPerkStatus(legacyPerkRules, RAPID_EMBARKATION_PERK, "planned");
 		auto savedState = hero->getPerkState().toJson();
 		savedState["rules"] = legacyPerkRules;
+		try
+		{
+			(void)newHorizonsHeroes::PerkState::fromJson(savedState);
+			FAIL() << "Strict progression accepted a selected planned perk";
+		}
+		catch(const std::runtime_error & error)
+		{
+			EXPECT_STREQ(error.what(), "Invalid saved strict New Horizons perk progression");
+		}
+		savedState["rules"].Struct().erase("fourOfferProgressionVersion");
+		savedState["rules"].Struct().erase("perkProgressionPolicyVersion");
 		auto restoredState = newHorizonsHeroes::PerkState::fromJson(savedState);
+		ASSERT_EQ(restoredState.getSelected(), hero->getPerkState().getSelected());
 		const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState()) = std::move(restoredState);
 	}
 
+	bool historicalKyrre = false;
 	bool includeSkillSpecialtyRules = true;
 	JsonNode legacyPerkRules;
 	CGHeroInstance * hero = nullptr;
@@ -518,9 +535,11 @@ TEST_F(NewHorizonsLogisticsMovementPerksTest, CurrentDailyMovementBreakdownMatch
 TEST_F(NewHorizonsLogisticsMovementPerksTest, CurrentDailyMovementBreakdownIncludesCoreLogisticsSpecialtyAndNavigation)
 {
 	startGame(heroType("core:kyrre"));
-	// TinyMap hero placement does not apply Kyrre's authored starting skills;
-	// install her Basic New Horizons Logistics through the game handler, as in
-	// the dedicated skill-specialty fixture.
+	// Reopen the Basic tier for the actual Navigation offer.
+	ASSERT_TRUE(hero->hasActivePerk(LOGISTICS_SKILL, PATHFINDING_PERK));
+	auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
+	ASSERT_EQ(state.getSelected().size(), 1u);
+	state.replaceSelected({});
 	handler->changeSecSkill(hero, logisticsSkill(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	const SecondarySkill coreLogistics(SecondarySkill::LOGISTICS);
 	EXPECT_EQ(hero->getSkillSpecialtyCoreBonusPercent(coreLogistics), 20);

@@ -9,7 +9,8 @@
 #include "../../lib/spells/BattleSpellMechanics.h"
 
 #include "../SpellPointTestUtils.h"
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../lib/GameConstants.h"
 #include "../../lib/GameLibrary.h"
@@ -74,6 +75,24 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(selectedOrder == HeroCommand::SECOND_WIND)
+		{
+			// The Veteran Commander percentage belongs to finite Orders before Warfare.
+			auto rules = historicalLeadershipOrderRules();
+			const auto neutral = purifyTest::neutralSpellCompetitionCommands();
+			for(auto & [key, command] : rules["commands"].Struct())
+			{
+				if(key == "secondWind")
+					continue;
+				command["effects"] = neutral["commands"][key]["effects"];
+			}
+			auto & feint = rules["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"];
+			feint.Struct().erase("formationRating");
+			feint["leadership"].Float() = 0;
+			rules.setOverrideFlag(true);
+			historicalOrderTest::install(*loaded, rules);
+			return;
+		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 
@@ -284,7 +303,9 @@ TEST_F(NewHorizonsCommandEfficiencyAITest, VeteranCommanderAISecondWindProjectio
 	// The ordinary zero-Overcharge cast therefore retains exactly the base.
 	const auto & arrowFormula = battle()->getMagicRules()["spells"]["core:magicArrow"]["directDamage"];
 	ASSERT_EQ(arrowFormula["base"].Integer(), 20);
-	ASSERT_EQ(arrowFormula["powerCoefficient"].Integer(), 20);
+	ASSERT_EQ(arrowFormula["powerCoefficient"].Integer(), 10);
+	ASSERT_EQ(battle()->getMagicRules()["spells"]["core:magicArrow"]["magicArrow"]["version"].Integer(), 1);
+	ASSERT_EQ(battle()->getHeroCommandRules()["commandResourcePolicyVersion"].Integer(), 1);
 	ASSERT_EQ(arrowMechanics->getEffectPower(), 0);
 	ASSERT_EQ(arrowMechanics->getOvercharge(), 0);
 	constexpr int64_t expectedArrowDamage = 20;

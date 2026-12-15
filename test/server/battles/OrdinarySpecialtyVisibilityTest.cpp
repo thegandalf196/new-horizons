@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/NewHorizonsOrdinaryStrike.h"
@@ -41,6 +43,13 @@ constexpr std::array<SpecialtyCase, 15> cases{{
 class OrdinarySpecialtyVisibilityFixture : public HeroCommandFixture
 {
 protected:
+	bool compareRawDamage = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(compareRawDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	const SpecialtyCase * selected = nullptr;
 	int mode = 0; // positive captured, explicit zero, historical conversion absent
 	CStack * actor = nullptr;
@@ -50,6 +59,9 @@ protected:
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Fiona's fixed speed and its absence must be tested without a second prepared source.
+		if(selected->kind == Kind::SPEED)
+			rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:fiona");
 		if(mode == 2) rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
 		else rules["additionalSpecialties"]["ordinaryCreatureSpecialties"][selected->key].Integer() = mode == 1 ? 0 : selected->value;
 		rules.setOverrideFlag(true);
@@ -302,6 +314,8 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, AlreadyPublishedCrippleStaysObservabl
 }
 TEST_F(OrdinarySpecialtyVisibilityFixture, ActualNativeDamagePreviewKeepsAuthorityPremiumButDoesNotReadHiddenDacePolicy)
 {
+	// The two views share a damage baseline without a private over-cap factor.
+	compareRawDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(cases.front()));
 	const auto before = worldAndRng();
 	CPlayerBattleCallback known(battle(), PlayerColor(0)), hidden(battle(), PlayerColor(1));

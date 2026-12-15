@@ -6,6 +6,8 @@
 #include "../../AI/BattleAI/HeroActionUtility.h"
 #include "../../lib/battle/NewHorizonsOrdinaryStrike.h"
 #include "../../lib/bonuses/BonusSelector.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 
@@ -27,12 +29,22 @@ class OrdinaryStrikeEvaluatorIntegrationTest : public heroQueueTest::HeroQueueSe
 {
 protected:
 	int wingbeatPercent = 15;
+	bool isolateQueueDamage = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(isolateQueueDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 
 	void mapLoaded(CMap * map) override
 	{
 		HeroQueueSelectorTest::mapLoaded(map);
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-		rules["additionalSpecialties"]["ordinaryCreatureSpecialties"]["wingbeatInitiativePercent"].Integer() = wingbeatPercent;
+		// Absence is the zero-rider control. The historical positive case
+		// still requires its original initiative modifier.
+		if(wingbeatPercent > 0)
+			rules["additionalSpecialties"]["ordinaryCreatureSpecialties"]["wingbeatInitiativePercent"].Integer() = wingbeatPercent;
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
@@ -170,6 +182,7 @@ protected:
 
 	void characterizeVolley(int mdr)
 	{
+		wingbeatPercent = 0;
 		ASSERT_NO_FATAL_FAILURE(prepare(true, mdr));
 		const auto outside = observation();
 		DamageCache cache;
@@ -309,7 +322,7 @@ public:
 
 class MagicArrowContinuationEquivalenceTest : public OrdinaryStrikeEvaluatorIntegrationTest
 {
-	std::string completedArrowState(const HypotheticBattle & view)
+	std::string completedArrowState(const HypotheticBattle & view, int additionalCost = 0)
 	{
 		// Existing fixture captures full per-unit CUnitState and all bonus values,
 		// Orders, allowances, round, active actor, initiative and cast counts.
@@ -323,7 +336,13 @@ class MagicArrowContinuationEquivalenceTest : public OrdinaryStrikeEvaluatorInte
 			result += heroQueueTest::wire(view.getSpellResponseState(side));
 			result += heroQueueTest::wire(view.getOverwhelmingFormulaState(side));
 			result += heroQueueTest::wire(view.getExtendSpellLastRound(side));
-			result += heroQueueTest::wire(view.getProjectedMana(side));
+			auto mana = view.getProjectedMana(side);
+			if(side == BattleSide::ATTACKER && additionalCost != 0)
+			{
+				EXPECT_GT(additionalCost, 0);
+				EXPECT_TRUE(mana && mana->spend(additionalCost));
+			}
+			result += heroQueueTest::wire(mana);
 		}
 		return result;
 	}
@@ -427,7 +446,10 @@ protected:
 		DamageCache original;
 		original.buildDamageCache(parent, BattleSide::ATTACKER);
 		const auto originalBefore = original.captureSnapshot();
-		std::string expectedInjury, expectedPost, expectedNativeInjuries;
+		std::string expectedInjury, expectedNativeInjuries;
+		std::shared_ptr<HypotheticBattle> firstCast;
+		const auto initialMana = parent->getProjectedMana(BattleSide::ATTACKER);
+		ASSERT_TRUE(initialMana);
 		uint32_t expectedContinuation = 0;
 		int costs[2]{};
 		int64_t raw[2]{};
@@ -475,6 +497,10 @@ protected:
 			EXPECT_EQ(targetId, enemy->unitId());
 			EXPECT_FALSE(projected->battleGetUnitByID(enemy->unitId())->alive());
 			EXPECT_TRUE(projected->battleGetUnitByID(reserve->unitId())->alive());
+			auto paid = initialMana;
+			ASSERT_TRUE(paid->spend(costs[charge]));
+			EXPECT_EQ(heroQueueTest::wire(projected->getProjectedMana(BattleSide::ATTACKER)), heroQueueTest::wire(paid));
+			EXPECT_EQ(heroQueueTest::wire(parent->getProjectedMana(BattleSide::ATTACKER)), heroQueueTest::wire(initialMana));
 			const auto post = completedArrowState(*projected);
 			const auto injuryBytes = heroQueueTest::wire(recorder.injuries);
 			DamageCache safeCopy(original), cache(&safeCopy);
@@ -499,7 +525,7 @@ protected:
 				std::to_string(std::bit_cast<uint32_t>(candidate.value)));
 			if(charge == 0)
 			{
-				expectedInjury = injuryBytes; expectedPost = post; expectedContinuation = bits;
+				expectedInjury = injuryBytes; firstCast = direct; expectedContinuation = bits;
 				// Native cast() additionally sends an empty animation-completion event.
 				auto nativePackets = recorder.injuries;
 				StacksInjured completion;
@@ -510,7 +536,11 @@ protected:
 			else
 			{
 				EXPECT_EQ(injuryBytes, expectedInjury); // ALL serialized injury fields, not HP alone.
-				EXPECT_EQ(post, expectedPost); // This witness also keeps forecast Mana equal.
+				// Every other field must match the first cast byte for byte. The forecast
+				// now pays each charge's exact cost, including the additional Mana here.
+				ASSERT_TRUE(firstCast);
+				const auto expectedPost = completedArrowState(*firstCast, costs[1] - costs[0]);
+				EXPECT_EQ(post, expectedPost);
 				EXPECT_EQ(bits, expectedContinuation);
 			}
 			RecordProperty("Charge" + std::to_string(charge) + "ContinuationBits", std::to_string(bits));
@@ -571,6 +601,8 @@ TEST_F(OrdinaryStrikeEvaluatorIntegrationTest, AerisRealHeroQueueFinishesBeforeN
 
 TEST_F(OrdinaryStrikeEvaluatorIntegrationTest, ZeroRiderRealSelectorStillScoresCandidatesAndPreservesFirstMaximum)
 {
+	// The fixed 1,000 Archangels must still defeat the original target in one hit.
+	isolateQueueDamage = true;
 	wingbeatPercent = 0;
 	ASSERT_NO_FATAL_FAILURE(characterizePublicQueue(false));
 }

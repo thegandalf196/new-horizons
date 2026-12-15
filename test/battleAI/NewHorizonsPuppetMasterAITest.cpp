@@ -195,15 +195,23 @@ TEST_F(NewHorizonsPuppetMasterAITest, ExhaustedSelectorPreservesPuppetController
 	auto view = callback->getBattle(BattleID(0));
 	const auto incumbent = battleSearch::visibleIncumbent(environment.get(), view, controlled);
 	EXPECT_EQ(incumbent.actionType, EActionType::DEFEND);
-	// Deliberately create an exact standalone fixture first, then attach the
-	// exhausted decision owner; the production constructor has its own owner.
+	// PotentialTargets consumes work during evaluator construction. Exhaust that
+	// same decision owner immediately before selecting the controlled action.
 	auto branch = std::make_shared<HypotheticBattle>(environment.get(), view);
-	auto work = std::make_shared<battleSearch::SearchBudget>(battleSearch::WorkAmounts{});
+	auto work = std::make_shared<battleSearch::SearchBudget>(battleSearch::SearchLimits::full().decision);
 	branch->setSearchBudget(work);
 	DamageCache damage;
 	const auto live = gameState()->saveToMemory();
 	BattleEvaluator evaluator(environment, callback, branch, damage, controlled,
 		PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
+	ASSERT_EQ(branch->searchBudget(), work);
+	const auto available = work->available();
+	for(size_t i = 0; i < available.size(); ++i)
+	{
+		ASSERT_EQ(work->refusals()[i], 0u);
+		ASSERT_TRUE(work->consume(static_cast<battleSearch::WorkKind>(i), available[i]));
+	}
+	ASSERT_EQ(work->available(), battleSearch::WorkAmounts{});
 	const auto selected = evaluator.selectStackAction(controlled);
 	EXPECT_EQ(selected.actionType, EActionType::DEFEND);
 	EXPECT_EQ(gameState()->saveToMemory(), live);

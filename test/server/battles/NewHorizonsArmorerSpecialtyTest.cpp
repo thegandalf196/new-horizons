@@ -5,6 +5,10 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/HistoricalLevelOfferFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
+#include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../serializer/CapturedSpecialtySnapshotFixture.h"
 
 #include "../../../lib/GameConstants.h"
@@ -122,7 +126,15 @@ class NewHorizonsArmorerSpecialtyTest : public HeroCommandFixture
 {
 protected:
 	bool omitSkillSpecialtyRules = false;
-	bool paviseStartingProfile = false;
+	bool automaticStartingExperience = false;
+	std::string paviseHero;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// Measure just Armorer on the two 100-Angel stacks.
+		if(!paviseHero.empty())
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 
 	void SetUp() override
 	{
@@ -135,20 +147,22 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(paviseStartingProfile)
+		auto rules = automaticStartingExperience ? historicalLevelOffer::heroes()
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		if(automaticStartingExperience)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::perks());
+		if(!paviseHero.empty())
 		{
-			// Only this synthetic rank comparison starts Neela with Pavise;
-			// author her sole Basic perk before init, never replace a live selection.
-			auto & starts = rules["startingSkills"]["startingDevelopmentProfiles"]["core:neela"]["startingPerks"].Vector();
+			// Give each alias the same single Basic perk before initialization.
+			auto & starts = rules["startingSkills"]["startingPerkProfiles"][paviseHero].Vector();
 			ASSERT_EQ(starts.size(), 1u);
 			ASSERT_EQ(starts.front()["skill"].String(), "new-horizons:armorer");
-			ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:armorer.ironDiscipline");
+			ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:armorer.shieldMaster");
 			starts.front()["perk"] = JsonNode("new-horizons:armorer.pavise");
 		}
-		// These scenarios pin Mephala's historical Armorer skill specialty; her revised
-		// 0.93.2 row (Use the Ground) retires it.
-		rules["revisedSpecialties"].Struct().erase("useTheGround");
+		// Each later personal specialty retires that hero's original Armorer alias.
+		for(const auto * key : {"useTheGround", "holdout", "hardened"})
+			rules["revisedSpecialties"].Struct().erase(key);
 		rules.setOverrideFlag(true);
 		if(omitSkillSpecialtyRules)
 		{
@@ -201,7 +215,7 @@ protected:
 
 	void runAliasRankChecks(const char * specialtyId, bool acceptedAttack)
 	{
-		paviseStartingProfile = std::string_view(specialtyId) == "core:neela";
+		paviseHero = specialtyId;
 		startSpecialtyMap(specialtyId);
 		auto * specialist = defenderSideHero;
 		auto * control = attackerSideHero;
@@ -307,8 +321,7 @@ protected:
 
 			if(ranks[index] == MasteryLevel::BASIC)
 			{
-				// All aliases already own their sole Basic Pavise (Neela only
-				// in this authored scenario); the control acquires its first.
+				// The control acquires its first Basic perk here.
 				control->applyPerkSelection({"new-horizons:armorer", "new-horizons:armorer.pavise"});
 				ASSERT_TRUE(specialist->hasActivePerk("new-horizons:armorer", "new-horizons:armorer.pavise"));
 				ASSERT_TRUE(control->hasActivePerk("new-horizons:armorer", "new-horizons:armorer.pavise"));
@@ -398,7 +411,9 @@ TEST_F(NewHorizonsArmorerSpecialtyTest, NeelaUsesTheCanonicalSpecialtyAtEveryRan
 
 TEST_F(NewHorizonsArmorerSpecialtyTest, InitialExperienceRollSeesTheSavedSpecialtyBeforeItSamplesDefense)
 {
-	startSpecialtyMap("core:mephala");
+	automaticStartingExperience = true;
+	ASSERT_NO_FATAL_FAILURE(startSpecialtyMap("core:mephala"));
+	ASSERT_FALSE(newHorizonsHeroes::usesPersistentHeroProgression(gameState()->getHeroPerkRules()));
 	auto * alias = defenderSideHero->getHeroType();
 	ASSERT_TRUE(alias->secondarySkillSpecialtyAlias);
 

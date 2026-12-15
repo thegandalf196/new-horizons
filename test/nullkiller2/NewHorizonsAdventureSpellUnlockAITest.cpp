@@ -67,7 +67,14 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 				JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 		else
+		{
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+			// Starting-book replacements require a current magic roster.
+			JsonNode heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+		}
 	}
 
 	void startGame()

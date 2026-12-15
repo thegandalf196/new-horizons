@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../ElementalAttunementHistoricalRules.h"
 #include "../server/battles/RunicReflectionFixture.h"
 #include "../../AI/BattleAI/RunicReflectionValue.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
@@ -8,11 +9,37 @@
 #include "../../lib/spells/effects/native/Timed.h"
 #include "../../lib/spells/NewHorizonsShadowMagnitudes.h"
 #include "../../lib/GameSettings.h"
+#include "../../lib/battle/NewHorizonsSoulChain.h"
 class RunicReflectionValueTest : public NewHorizonsRunicReflectionCombatTest
 {
 protected:
 	std::shared_ptr<heroQueueTest::QueueEnvironment> environment;
 	std::shared_ptr<HypotheticBattle> parent, child, sibling;
+	bool uncappedResistance = false;
+	bool historicalHypnotize = false;
+
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsRunicReflectionCombatTest::mapLoaded(map);
+		if(uncappedResistance)
+		{
+			// Starting-book replacements require the newer magic roster.
+			auto heroes = elementalAttunementHistoricalHeroes();
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
+		}
+		if(historicalHypnotize)
+		{
+			// Permit the already learned spell in a pre-retirement capture only.
+			JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+			magic["spells"]["core:hypnotize"].Struct().erase("heroAccess");
+			magic.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+		}
+	}
+
 	void branches()
 	{
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -61,11 +88,24 @@ TEST_F(RunicReflectionValueTest, SingleArrowPricesNativePortionWithoutChoosingRa
 	EXPECT_EQ(child->getElementalAttunementMask(BattleSide::ATTACKER), mask);
 	EXPECT_EQ(outside(), original);
 }
+TEST_F(RunicReflectionValueTest, LegacyCompleteResistanceSuppressesNativeArrowReflection)
+{
+	uncappedResistance = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(60));
+	ASSERT_EQ(dwarf->magicResistance(), 100);
+	ASSERT_NO_FATAL_FAILURE(branches());
+	ASSERT_EQ(child->battleGetMagicResistance(child->battleGetUnitByID(dwarf->unitId())), 100);
+	EXPECT_EQ(estimate(SpellID::MAGIC_ARROW, {spells::Destination(dwarf)}).value, 0);
+}
 TEST_F(RunicReflectionValueTest, CompleteResistanceAndUnsupportedPairedEffectDoNotInventAReflectedCast)
 {
+	// Under the capped rules a single Arrow reflects, while neither Soul Chain order may do so.
 	ASSERT_NO_FATAL_FAILURE(prepare(60));
+	ASSERT_EQ(dwarf->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
+	ASSERT_EQ(dwarf->magicResistance(), 75);
+	ASSERT_TRUE(newHorizonsSoulChain::isEnabled(battle()->getMagicRules()));
 	ASSERT_NO_FATAL_FAILURE(branches());
-	EXPECT_EQ(estimate(SpellID::MAGIC_ARROW, {spells::Destination(dwarf)}).value, 0);
+	EXPECT_NEAR(estimate(SpellID::MAGIC_ARROW, {spells::Destination(dwarf)}).value, -8, 1e-5);
 	const SpellID chain(SpellID::decode("new-horizons:soulChain"));
 	for(const auto aim : {spells::Target{spells::Destination(dwarf), spells::Destination(casterArmy)},
 		spells::Target{spells::Destination(casterArmy), spells::Destination(dwarf)}})
@@ -78,9 +118,14 @@ TEST_F(RunicReflectionValueTest, CompleteResistanceAndUnsupportedPairedEffectDoN
 TEST_F(RunicReflectionValueTest, ExistingDefenderRerollWeightsTheAcceptedNativeSamplePartition)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, false, false, true));
+	// New battles no longer start with a reroll. Retain the legacy receipt explicitly.
+	ASSERT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).available());
+	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, {true, false});
 	ASSERT_TRUE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).available());
 	ASSERT_NO_FATAL_FAILURE(branches());
+	ASSERT_TRUE(child->getAdverseCombatRerollState(BattleSide::DEFENDER).available());
 	EXPECT_NEAR(estimate(SpellID::MAGIC_ARROW, {spells::Destination(dwarf)}).value, -12.8f, 1e-4);
+	EXPECT_TRUE(child->getAdverseCombatRerollState(BattleSide::DEFENDER).available());
 }
 TEST_F(RunicReflectionValueTest, ElementalConduitIsCapturedOnceInReflectedDamage)
 {
@@ -166,6 +211,7 @@ TEST_F(RunicReflectionValueTest, SorrowAndSlowReuseBoundedMoraleAndInitiativeKer
 	const auto before = outside();
 	for(const auto spell : {SpellID(SpellID::SORROW), SpellID(SpellID::SLOW)})
 	{
+		SCOPED_TRACE(spell.getNum());
 		const auto result = estimate(spell, {spells::Destination(dwarf)});
 		EXPECT_FALSE(result.partial);
 		EXPECT_LT(result.value, 0);
@@ -221,7 +267,9 @@ TEST_F(RunicReflectionValueTest, ReflectedFrailtyPricesIncomingDamageWithoutChan
 }
 TEST_F(RunicReflectionValueTest, UnsupportedReflectedHypnotizeIsRejectedWhileNonRunicTargetRemainsSelectable)
 {
+	historicalHypnotize = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
+	attackerSideHero->addSpellToSpellbook(SpellID::HYPNOTIZE);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100000, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:chaosMagic")), 3, ChangeValueMode::ABSOLUTE);
 	auto * ordinary = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(73), 1);

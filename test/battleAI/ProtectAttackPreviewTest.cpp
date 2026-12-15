@@ -5,14 +5,17 @@
  */
 #include "StdInc.h"
 #include "ProjectedTargetHitFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/HeroActionContinuation.h"
+#include "../../AI/BattleAI/ForecastSideState.h"
+#include "../../lib/battle/HeroActionAllowanceState.h"
 
 #include <array>
 #include <cmath>
 
-class ProtectAttackPreviewTest : public HeroCommandFixture
+class ProtectAttackPreviewTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * actor = nullptr;
@@ -74,7 +77,27 @@ protected:
 		environment = std::make_shared<projectedHitTest::Environment>(gameState());
 	}
 
-	std::string branchState(const CBattleInfoCallback & model) const
+	void checkNativeAllowances()
+	{
+		ASSERT_EQ(battle()->getRound(), 1);
+		HeroActionAllowanceState expected;
+		expected.resetForRound(1);
+		ASSERT_EQ(battle()->getHeroActionAllowances(BattleSide::DEFENDER), expected);
+		ASSERT_TRUE(expected.consumeAllowance(1, HeroActionAllowanceState::ActionKind::ORDER, 1));
+		ASSERT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), expected);
+	}
+
+	void checkHiddenAttacker(const HypotheticBattle & model)
+	{
+		const auto side = BattleSide::ATTACKER;
+		ASSERT_EQ(model.forecastSide(side)->knowledge, VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+		ASSERT_FALSE(model.forecastSide(side)->ledger);
+		ASSERT_EQ(model.getHeroActionAllowances(side), HeroActionAllowanceState{});
+	}
+
+	enum class Perspective { AS_STORED, DEFENDER };
+
+	std::string branchState(const CBattleInfoCallback & model, Perspective perspective = Perspective::AS_STORED) const
 	{
 		std::string result;
 		for(const auto * unit : {actor, ward, protector})
@@ -82,7 +105,11 @@ protected:
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
 			const auto orders = projectedHitTest::serialized(model.getBattle()->getHeroOrderStates(side));
-			const auto ledger = projectedHitTest::serialized(model.getBattle()->getHeroActionAllowances(side));
+			// Only the opponent's private allowance is absent from a defender
+			// forecast. Keep both sides' public Orders and every unit byte.
+			const auto ledger = perspective == Perspective::DEFENDER && side == BattleSide::ATTACKER
+				? projectedHitTest::serialized(HeroActionAllowanceState{})
+				: projectedHitTest::serialized(model.getBattle()->getHeroActionAllowances(side));
 			result.append(reinterpret_cast<const char *>(orders.data()), orders.size());
 			result.append(reinterpret_cast<const char *>(ledger.data()), ledger.size());
 		}
@@ -113,7 +140,9 @@ protected:
 	void compareNative(bool splash, bool academyPair = false)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(splash, academyPair));
+		ASSERT_NO_FATAL_FAILURE(checkNativeAllowances());
 		const auto untouched = branchState(*battle());
+		const auto visible = branchState(*battle(), Perspective::DEFENDER);
 		const auto rngOrdersLedger = nativeState();
 		const auto traffic = packetCounts();
 		std::array<int64_t, 3> health{};
@@ -124,6 +153,12 @@ protected:
 			auto parent = std::make_shared<HypotheticBattle>(environment.get(), player);
 			auto candidate = std::make_shared<HypotheticBattle>(environment.get(), parent);
 			auto sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
+			ASSERT_EQ(player->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+			for(const auto & branch : {parent, candidate, sibling})
+			{
+				ASSERT_NO_FATAL_FAILURE(checkHiddenAttacker(*branch));
+				ASSERT_EQ(branchState(*branch), visible);
+			}
 			const auto parentBefore = branchState(*parent);
 			const auto siblingBefore = branchState(*sibling);
 			DamageCache cache;
@@ -146,8 +181,11 @@ protected:
 			EXPECT_EQ(receipts.back().resolvedHits.front().first, actor->unitId());
 			EXPECT_EQ(branchState(*parent), parentBefore);
 			EXPECT_EQ(branchState(*sibling), siblingBefore);
-			EXPECT_EQ(branchState(*candidate), untouched);
+			EXPECT_EQ(branchState(*candidate), visible);
+			for(const auto & branch : {parent, candidate, sibling})
+				ASSERT_NO_FATAL_FAILURE(checkHiddenAttacker(*branch));
 		}
+		ASSERT_NO_FATAL_FAILURE(checkNativeAllowances());
 		EXPECT_EQ(branchState(*battle()), untouched);
 		EXPECT_EQ(nativeState(), rngOrdersLedger);
 		EXPECT_EQ(packetCounts(), traffic);
@@ -186,7 +224,15 @@ protected:
 		auto parent = std::make_shared<HypotheticBattle>(environment.get(), player);
 		auto candidate = std::make_shared<HypotheticBattle>(environment.get(), parent);
 		auto sibling = std::make_shared<HypotheticBattle>(environment.get(), parent);
+		ASSERT_NO_FATAL_FAILURE(checkNativeAllowances());
 		const auto before = branchState(*battle());
+		const auto visible = branchState(*battle(), Perspective::DEFENDER);
+		ASSERT_EQ(player->battleGetVisibleHeroPolicy(BattleSide::ATTACKER).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+		for(const auto & branch : {parent, candidate, sibling})
+		{
+			ASSERT_NO_FATAL_FAILURE(checkHiddenAttacker(*branch));
+			ASSERT_EQ(branchState(*branch), visible);
+		}
 		const auto rngOrdersLedger = nativeState();
 		const auto traffic = packetCounts();
 		DamageCache cache;
@@ -197,8 +243,11 @@ protected:
 			candidate->getForUpdate(actor->unitId()), true, CachedAttack{}, cache,
 			candidate, environment, 1.0f, 2, evaluator, nullptr));
 		EXPECT_TRUE(std::isfinite(utility.value));
-		EXPECT_EQ(branchState(*parent), before);
-		EXPECT_EQ(branchState(*sibling), before);
+		for(const auto & branch : {parent, candidate, sibling})
+			ASSERT_NO_FATAL_FAILURE(checkHiddenAttacker(*branch));
+		EXPECT_EQ(branchState(*parent), visible);
+		EXPECT_EQ(branchState(*sibling), visible);
+		ASSERT_NO_FATAL_FAILURE(checkNativeAllowances());
 		EXPECT_EQ(branchState(*battle()), before);
 		EXPECT_EQ(nativeState(), rngOrdersLedger);
 		EXPECT_EQ(packetCounts(), traffic);

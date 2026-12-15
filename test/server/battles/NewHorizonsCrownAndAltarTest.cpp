@@ -7,7 +7,7 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpell.h"
@@ -42,7 +42,7 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsCrownAndAltarTest : public HeroCommandFixture
+class NewHorizonsCrownAndAltarTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -52,7 +52,7 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}
@@ -80,9 +80,16 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		HistoricalOrderFixture::mapLoaded(loaded);
 		if(!fixtureHero)
 			return;
+		// Both controls need the same Field Physician policy, introduced after Hero Luck.
+		const auto recovery = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_RECOVERY_SPECIALTIES);
+		auto rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		rules["additionalSpecialties"]["version"].Integer() = 1;
+		rules["additionalSpecialties"]["fieldPhysician"] = recovery["additionalSpecialties"]["fieldPhysician"];
+		rules.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		for(const auto & object : loaded->objects)
 		{
 			auto * hero = dynamic_cast<CGHeroInstance *>(object.get());

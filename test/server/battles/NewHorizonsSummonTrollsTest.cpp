@@ -6,8 +6,11 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HistoricalHasteFixture.h"
 
 #include "BattleTestFixture.h"
+#include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../SpellPointTestUtils.h"
 #include "../../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../../lib/GameConstants.h"
@@ -39,45 +42,6 @@ constexpr auto beastcallerPerk = "new-horizons:natureMagic.beastcaller";
 SpellID summonTrollsSpell()
 {
 	return SpellID(SpellID::decode(summonTrollsKey));
-}
-
-JsonNode magicRulesAtVersion(const int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	if(version < newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		rules.Struct().erase("schoolRankPowerCoefficientPercent");
-		rules.Struct().erase("spellcraftEfficiencyPercent");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("selectedPlacement");
-			spell.Struct().erase("rawSpellPowerPerPatch");
-			spell.Struct().erase("earthquake");
-			spell.Struct().erase("structures");
-			if(spell.Struct().contains("variant"))
-			{
-				spell.Struct().erase("variant");
-				spell["active"].Bool() = false;
-			}
-		}
-	}
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	return rules;
 }
 
 int64_t expectedPool(const int spellPower, const int coefficientBasisPoints,
@@ -116,13 +80,25 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
+	bool learnedHaste = false;
 	void mapLoaded(CMap * map) override
 	{
 		BattleTestFixture::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			magicRulesAtVersion(magicRulesVersion));
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		auto magic = learnedHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
+		if(magicRulesVersion == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
+		{
+			magic = historicalCrusadeRules(std::move(magic), magicRulesVersion);
+			magic.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
+			captureLegacyPerkOfferPolicy(*map);
+		}
+		else
+		{
+			ASSERT_EQ(magicRulesVersion, newHorizonsMagic::CURRENT_RULESET_VERSION);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		}
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}
 
 	void prepare(const int spellPower = 21,
@@ -395,6 +371,7 @@ TEST_F(NewHorizonsSummonTrollsTest, PercentToBaseHeroHealthBonusMatchesPreviewCo
 
 TEST_F(NewHorizonsSummonTrollsTest, OccupiedSelectedHexRejectsBeforeManaOrHeroAction)
 {
+	learnedHaste = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(castAt(friendly->occupiedHex()));

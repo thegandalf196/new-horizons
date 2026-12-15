@@ -8,7 +8,7 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
@@ -42,7 +42,7 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsIronWillTest : public HeroCommandFixture
+class NewHorizonsIronWillTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -52,7 +52,9 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		// Keep the installed roster except in the two historical interactions.
+		useRevisedOrders = true;
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}
@@ -229,6 +231,7 @@ TEST_F(NewHorizonsIronWillTest, ActualSpentChargeDoesNotReviveAfterRoundBoundary
 
 TEST_F(NewHorizonsIronWillTest, ActualSeparatedProtectStaysBrokenAfterRoundBoundary)
 {
+	useRevisedOrders = false;
 	prepare();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
@@ -303,6 +306,7 @@ TEST_F(NewHorizonsIronWillTest, DetachedTurnAndGenuineCompletionIsolateParentSib
 
 TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLedger)
 {
+	useRevisedOrders = false;
 	prepare();
 	select("new-horizons:divineMandate", "new-horizons:divineMandate.consecratedCasting", MasteryLevel::BASIC);
 	select("new-horizons:divineMandate", "new-horizons:divineMandate.divineDiscipline", MasteryLevel::ADVANCED);

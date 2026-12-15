@@ -7,6 +7,7 @@
 
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -50,22 +51,8 @@ JsonNode magicRulesForFixture(const bool savedV2, const bool removeEarthquakeRow
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	if(savedV2)
 	{
-		rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-		rules.Struct().erase("schoolRankPowerCoefficientPercent");
-		rules.Struct().erase("spellcraftEfficiencyPercent");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("earthquake");
-			spell.Struct().erase("structures");
-			spell.Struct().erase("selectedPlacement");
-			spell.Struct().erase("rawSpellPowerPerPatch");
-			if(spell.Struct().contains("variant"))
-			{
-				spell.Struct().erase("variant");
-				spell["active"].Bool() = false;
-			}
-		}
+		rules = historicalCrusadeRules(std::move(rules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+		rules.setOverrideFlag(true);
 		newHorizonsMagic::validateRules(rules);
 	}
 	else if(removeEarthquakeRow)

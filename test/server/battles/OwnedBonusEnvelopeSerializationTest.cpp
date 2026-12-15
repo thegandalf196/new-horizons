@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "../../serializer/PreCaravanWorldFixture.h"
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "FullGameSnapshotTypes.h"
@@ -39,9 +40,15 @@ template<typename T> void expectOldPrefixRejected(T & value)
 class OwnedBonusEnvelopeTest : public BattleTestFixture
 {
 protected:
+	bool plainWorld = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
+		if(plainWorld)
+		{
+			historicalWorldTest::preparePlainWorld(*loaded);
+			return;
+		}
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		// Keep real first-six/core captures, but remove the unrelated1145 policy.
 		rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
@@ -91,6 +98,7 @@ TEST_F(OwnedBonusEnvelopeTest, DetachedBattleStackRejectsBeforeNodePayload)
 
 TEST_F(OwnedBonusEnvelopeTest, RuntimeBattleNodeAndRetainedDeadStackProtectBattleAndStart)
 {
+	plainWorld = true;
 	startGame();
 	startBattle();
 	// Descriptors preserve real captured rules without serializing attached live units.
@@ -148,7 +156,9 @@ protected:
 
 TEST_P(OwnedWorldEnvelopeTest, RealWorldAndMapRejectBeforeOuterPayloadAndCurrentRoundtripSurvives)
 {
+	plainWorld = true;
 	startGame(true);
+	useHistoricalTavernPrices();
 	CBonusSystemNode * target = nullptr;
 	const auto owner = GetParam();
 	HeroTypeID pooledHeroType;
@@ -228,7 +238,9 @@ std::shared_ptr<Bonus> nestedCapability(int kind)
 
 TEST_F(OwnedBonusEnvelopeTest, NestedTypedParametersProtectRealMapAndWorld)
 {
+	plainWorld = true;
 	startGame();
+	useHistoricalTavernPrices();
 	for(int kind = 0; kind < 3; ++kind)
 	{
 		expectOldWritable(*gameState());
@@ -247,7 +259,9 @@ TEST_F(OwnedBonusEnvelopeTest, NestedTypedParametersProtectRealMapAndWorld)
 
 TEST_F(OwnedBonusEnvelopeTest, ActualBankRewardConfigurationProtectsMapAndWorld)
 {
+	plainWorld = true;
 	startGame();
+	useHistoricalTavernPrices();
 	auto bank = std::make_shared<CRewardableObject>(gameState().get());
 	bank->ID = Obj::CREATURE_BANK;
 	bank->subID = MapObjectSubID(0);
@@ -283,7 +297,9 @@ TEST_F(OwnedBonusEnvelopeTest, ActualBankRewardConfigurationProtectsMapAndWorld)
 
 TEST_F(OwnedBonusEnvelopeTest, ActualTownRewardableBuildingProtectsTownMapAndWorld)
 {
+	plainWorld = true;
 	startGame(true);
+	useHistoricalTavernPrices();
 	auto * town = findFirst<CGTownInstance>();
 	ASSERT_NE(town, nullptr);
 	ASSERT_FALSE(town->rewardableBuildings.empty());

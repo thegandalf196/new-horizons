@@ -7,6 +7,7 @@
 #include <bit>
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
 #include "OriginalMeleeSequenceFixture.h"
+#include "NativeMeleeParityFixture.h"
 #include "../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../AI/BattleAI/PreemptiveAttackRequest.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
@@ -14,10 +15,11 @@
 class FutureAttackReactionTest : public OriginalMeleeSequenceTest
 {
 protected:
-	std::shared_ptr<HypotheticBattle> model()
+	std::shared_ptr<HypotheticBattle> model(bool compareNativeHealth = false)
 	{
-		auto player = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto result = std::make_shared<HypotheticBattle>(environment.get(), player);
+		auto source = compareNativeHealth ? nativeMeleeParitySource(gameState(), battle(), incoming)
+			: std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+		auto result = std::make_shared<HypotheticBattle>(environment.get(), source);
 		result->nextTurn(incoming->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 		return result;
 	}
@@ -102,7 +104,7 @@ protected:
 	void compareExtraHitOwnership(bool brace)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepareFuture(brace, 1));
-		auto branch = model();
+		auto branch = model(true);
 		ASSERT_EQ(AttackPossibility::getAttackCount(*incoming, false, *branch), 2);
 		DamageCache cache;
 		cache.buildDamageCache(branch, BattleSide::ATTACKER);
@@ -422,7 +424,7 @@ TEST_F(FutureAttackReactionTest, RealExchangeFutureActorReplaysWholeBraceActionO
 	const auto liveBefore = state(*battle());
 	int64_t actorHealth = 0, targetHealth = 0;
 	{
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+		auto callback = nativeMeleeParitySource(gameState(), battle(), incoming);
 		auto env = std::make_shared<projectedHitTest::Environment>(gameState());
 		auto parent = std::make_shared<HypotheticBattle>(env.get(), callback);
 		DamageCache cache;

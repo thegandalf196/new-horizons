@@ -126,7 +126,8 @@ protected:
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::MAGIC_ARROW));
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::IMPLOSION));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2500, ChangeValueMode::ABSOLUTE);
+		// Keep both the first and later Implosions below their 30% health cap.
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 35, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -191,6 +192,17 @@ TEST_F(NewHorizonsGrandFormulaAITest, EvaluatorUsesLevelFourFormulaAndDetachedFo
 	const auto liveRngBeforeForecast = serializedRandomState(*liveRng);
 	const auto liveMana = attackerSideHero->getManaAvailable();
 	const auto enemyHealth = enemy->getAvailableHealth();
+	// Fixed 12%, ten basis points per raw power, then one floor after Spellcraft and Empower.
+	const auto uncappedDamage = [](int64_t health, int coefficient)
+	{
+		constexpr int64_t scale = 1'000'000;
+		const int64_t scaled = 1'200 * scale + 35LL * 10 * coefficient * 125;
+		return health * scaled / (10'000 * scale);
+	};
+	const auto firstDamage = uncappedDamage(enemyHealth, 33'930);
+	ASSERT_LT(firstDamage * 100, enemyHealth * 30);
+	ASSERT_GT(firstDamage, uncappedDamage(enemyHealth, 18'850));
+	EXPECT_EQ(liveMechanics->adjustEffectValue(enemy), firstDamage);
 	const auto activeHealth = active->getAvailableHealth();
 	const auto liveCompletedLevels = battle()->getSide(BattleSide::ATTACKER).completedHeroSpellLevels;
 
@@ -215,6 +227,10 @@ TEST_F(NewHorizonsGrandFormulaAITest, EvaluatorUsesLevelFourFormulaAndDetachedFo
 	EXPECT_EQ(laterMechanics->getCastSpellPowerComponentBonusPercent(), 0)
 		<< "A detached accepted Level 4 forecast consumes the shared Level 4/5 gate in that model";
 	EXPECT_EQ(laterMechanics->getSpellPowerCoefficientBasisPoints(), normalCoefficient);
+	const auto * remaining = projection.battleGetUnitByID(enemy->unitId());
+	ASSERT_NE(remaining, nullptr);
+	EXPECT_EQ(remaining->getAvailableHealth(), enemyHealth - firstDamage);
+	EXPECT_EQ(laterMechanics->adjustEffectValue(remaining), uncappedDamage(remaining->getAvailableHealth(), 18'850));
 
 	EXPECT_EQ(serializedGameState(*gameState()), liveStateBeforeForecast);
 	EXPECT_EQ(serializedRandomState(*liveRng), liveRngBeforeForecast);

@@ -23,11 +23,13 @@ class NormalLevelConditionTest : public TargetConditionItemTest, public WithPara
 public:
 	bool isMagicalEffect;
 
-	void setDefaultExpectations()
+	void setDefaultExpectations(bool ability = false)
 	{
 		isMagicalEffect = GetParam();
 		EXPECT_CALL(mechanicsMock, isMagicalEffect()).WillRepeatedly(Return(isMagicalEffect));
-		if(isMagicalEffect)
+		if(ability)
+			EXPECT_CALL(unitMock, getAllBonuses(_, _)).Times(0);
+		else if(isMagicalEffect)
 			EXPECT_CALL(unitMock, getAllBonuses(_, _)).Times(AtLeast(1));
 		EXPECT_CALL(unitMock, getTreeVersion()).Times(AtLeast(0));
 	}
@@ -43,7 +45,7 @@ public:
 TEST_P(NormalLevelConditionTest, DefaultForAbility)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	setDefaultExpectations();
+	setDefaultExpectations(true);
 	EXPECT_CALL(mechanicsMock, getSpellLevel()).WillRepeatedly(Return(0));
 	EXPECT_TRUE(subject->isReceptive(&mechanicsMock, &unitMock));
 }
@@ -68,7 +70,7 @@ TEST_P(NormalLevelConditionTest, ReceptiveNormal)
 TEST_P(NormalLevelConditionTest, ReceptiveAbility)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	setDefaultExpectations();
+	setDefaultExpectations(true);
 	unitBonuses.addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::LEVEL_SPELL_IMMUNITY, BonusSource::OTHER, 5, BonusSourceID()));
 	if(isMagicalEffect)
 		EXPECT_CALL(mechanicsMock, getSpellLevel()).Times(AtLeast(1)).WillRepeatedly(Return(0));

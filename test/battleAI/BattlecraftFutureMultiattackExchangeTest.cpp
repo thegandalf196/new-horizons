@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "BattlecraftFutureBoundaryFixture.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
 
 class BattlecraftFutureMultiattackExchangeTest : public battlecraftTest::FutureBoundaryFixture {};
 
@@ -12,6 +13,12 @@ TEST_F(BattlecraftFutureMultiattackExchangeTest, ProductionOuterLoopDoesNotRepea
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true, true, false, false, true));
 	ASSERT_NO_FATAL_FAILURE(extraAttack());
+	// The defender cannot see enemy Leadership. Give the incoming stack full
+	// efficiency on the server too, leaving the defender's actual penalty intact.
+	ASSERT_LT(battle()->battleLeadershipReadout(actor).efficiency, 1.0);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(actor).efficiency, 1.0);
 	const auto liveBefore = snapshot(*battle());
 	Result expected;
 	{
@@ -22,6 +29,8 @@ TEST_F(BattlecraftFutureMultiattackExchangeTest, ProductionOuterLoopDoesNotRepea
 		cache.buildDamageCache(parent, BattleSide::DEFENDER);
 		const auto * shooter = parent->battleGetUnitByID(opening->unitId());
 		const auto * incoming = parent->battleGetUnitByID(actor->unitId());
+		ASSERT_FALSE(parent->battleLeadershipReadout(incoming).active);
+		ASSERT_DOUBLE_EQ(parent->battleLeadershipReadout(incoming).efficiency, 1.0);
 		ASSERT_TRUE(parent->battleCanShootAction(shooter, incoming->getPosition()));
 		const auto openingAttack = AttackPossibility::evaluate(
 			BattleAttackInfo(shooter, incoming, 0, true), shooter->getPosition(), cache, parent);

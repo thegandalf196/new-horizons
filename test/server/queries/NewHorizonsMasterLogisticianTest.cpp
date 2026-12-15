@@ -155,7 +155,8 @@ TEST_F(NewHorizonsMasterLogisticianTest, CarriesUnusedMovementForLandAndSeaAndPa
 		.hero({5, 5, 0}, HeroTypeID(0), PLAYER).heroGarrison({{pikeman, 1}})
 		.hero({10, 5, 0}, HeroTypeID(1), PLAYER).heroGarrison({{pikeman, 1}})
 		.hero({15, 5, 0}, HeroTypeID(2), PLAYER).heroGarrison({{pikeman, 1}})
-		.hero({21, 5, 0}, HeroTypeID(3), PLAYER).heroGarrison({{pikeman, 1}});
+		// Sylvia already owns Navigation. Start with an open Basic Logistics tier.
+		.hero({21, 5, 0}, HeroTypeID(HeroTypeID::decode("core:sorsha")), PLAYER).heroGarrison({{pikeman, 1}});
 	startWithMap(std::move(builder));
 	makeClearLand();
 	revealMap(PLAYER);
@@ -178,6 +179,7 @@ TEST_F(NewHorizonsMasterLogisticianTest, CarriesUnusedMovementForLandAndSeaAndPa
 	CGameHandler handler(server, gameState());
 	grantMasterLogistician(handler, land100);
 	grantMasterLogistician(handler, pathfinder);
+	ASSERT_FALSE(sailor->getPerkState().hasPerkForTier(LOGISTICS_SKILL, MasteryLevel::BASIC));
 	grantMasterLogistician(handler, sailor);
 	const auto skill = logisticsSkill();
 	handler.changeSecSkill(noPerk, skill, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);

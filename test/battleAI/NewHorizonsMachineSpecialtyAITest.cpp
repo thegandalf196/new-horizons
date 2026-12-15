@@ -16,7 +16,9 @@
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../AI/BattleAI/SelectedAttackReceipt.h"
 #include "../../lib/CRandomGenerator.h"
+#include "../../lib/bonuses/Bonus.h"
 #include "../../lib/bonuses/BonusSelector.h"
+#include "../../lib/bonuses/Limiters.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/callback/CBattleCallback.h"
@@ -24,8 +26,10 @@
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/spells/NewHorizonsSorcery.h"
+#include "../../server/battles/BattleRangedFollowup.h"
 #include <algorithm>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 
 namespace
@@ -107,7 +111,8 @@ protected:
 	}
 
 	void assertForecastReadOnly(const std::shared_ptr<HypotheticBattle> & pending,
-		DamageCache & cache, int expectedPercent, int64_t & projectedDamage)
+		DamageCache & cache, int expectedPercent, bool fieryShot,
+		int64_t & projectedDamage, int64_t & projectedFireball)
 	{
 		auto sibling = std::make_shared<HypotheticBattle>(environment.get(), pending);
 		auto copiedActor = pending->getForUpdate(actor->unitId());
@@ -124,6 +129,11 @@ protected:
 		EXPECT_EQ(pending->battleGetRangedFollowUpDamagePercent(copiedActor.get()), expectedPercent);
 		EXPECT_EQ(cache.getDamage(copiedActor.get(), copiedTarget.get(), pending),
 			pending->battleExpectedLuckDamage(input));
+		DamageCacheProbeTiming timing;
+		EXPECT_EQ(cache.getDamage(copiedActor.get(), copiedTarget.get(), pending, &timing),
+			pending->battleExpectedLuckDamage(input));
+		EXPECT_EQ(timing.dynamicBypasses, 1u);
+		EXPECT_EQ(timing.cacheFillCalls, 0u);
 		const auto preview = AttackPossibility::evaluate(input, BattleHex::INVALID, cache, pending);
 		EXPECT_EQ(AttackPossibility::getAttackCount(*copiedActor, true, *pending), 1);
 		ASSERT_NE(preview.attackerState, nullptr);
@@ -132,6 +142,17 @@ protected:
 			if(id == victim->unitId())
 				projectedDamage += amount;
 		EXPECT_EQ(projectedDamage, forecast.min);
+		const auto & controller = preview.fortuneStrikes.front().attackController;
+		EXPECT_EQ(controller.fireball, fieryShot);
+		if(fieryShot)
+		{
+			ASSERT_EQ(controller.impact, victim->getPosition());
+			ASSERT_NE(preview.effectPreview, nullptr);
+			const auto * after = preview.effectPreview->battleGetUnitByID(victim->unitId());
+			ASSERT_NE(after, nullptr);
+			projectedFireball = copiedTarget->getAvailableHealth() - after->getAvailableHealth() - projectedDamage;
+			EXPECT_GT(projectedFireball, 0);
+		}
 		EXPECT_EQ(copiedActor->save(), actorBefore);
 		EXPECT_EQ(copiedTarget->save(), targetBefore);
 		EXPECT_EQ(sibling->getForUpdate(actor->unitId())->save(), siblingBefore);
@@ -146,7 +167,7 @@ protected:
 		EXPECT_EQ(copiedActor->rangedFollowUpDamagePercent, expectedPercent);
 	}
 
-	void assertPendingParity(int mode, int expectedPercent)
+	void assertPendingParity(int mode, int expectedPercent, bool useHistoricalPercent = false)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare("core:torosar", mode));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:warMachines",
@@ -165,16 +186,34 @@ protected:
 			source->battleGetUnitByID(victim->unitId()), source);
 		const auto serial = battle()->getActivationSerial();
 		const auto firstAmmo = actor->acquireState()->shots.available();
+		const auto mana = attackerSideHero->getManaAvailable();
+		const bool fieryShot = mode == 0;
 		ASSERT_TRUE(actor->acquireState()->shots.isLimited());
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 			BattleAction::makeShotAttack(actor, victim)));
 		ASSERT_TRUE(battle()->battleHasPendingRangedFollowUp(actor));
+		ASSERT_EQ(battle()->battleGetRangedFollowUpDamagePercent(actor), 60);
+		ASSERT_EQ(server.castsOf(SpellID(SpellID::FIREBALL)).size(), fieryShot ? 1u : 0u);
+		if(useHistoricalPercent)
+		{
+			// Exercise the saved percentage independently of the retired grant formula.
+			ASSERT_FALSE(fieryShot);
+			const auto ordinary = battle()->calculateDmgRange(BattleAttackInfo(actor, victim, 0, true)).damage;
+			battleRangedFollowup::publish(*battle(), *gameHandler, actor, 80);
+			const auto captured = battle()->calculateDmgRange(BattleAttackInfo(actor, victim, 0, true)).damage;
+			ASSERT_GT(captured.min, ordinary.max);
+			const auto saved = actor->acquireState()->save();
+			ASSERT_EQ(saved["state"]["rangedFollowUpDamagePercent"].Integer(), 80);
+		}
+		ASSERT_TRUE(battle()->battleCanTakeRangedFollowUp(actor));
 		ASSERT_EQ(battle()->battleGetRangedFollowUpDamagePercent(actor), expectedPercent);
 		EXPECT_EQ(battle()->getActivationSerial(), serial);
 		EXPECT_EQ(actor->acquireState()->shots.available(), firstAmmo - 1);
 		auto pending = std::make_shared<HypotheticBattle>(environment.get(), callback);
 		int64_t projectedDamage = 0;
-		ASSERT_NO_FATAL_FAILURE(assertForecastReadOnly(pending, cache, expectedPercent, projectedDamage));
+		int64_t projectedFireball = 0;
+		ASSERT_NO_FATAL_FAILURE(assertForecastReadOnly(pending, cache, expectedPercent, fieryShot,
+			projectedDamage, projectedFireball));
 		const auto liveBefore = gameState()->saveToMemory();
 		const auto serverRng = rngBytes(*gameHandler->randomizer);
 		const auto recorded = choosePendingShot();
@@ -193,7 +232,27 @@ protected:
 		EXPECT_EQ(rngBytes(*gameHandler->randomizer), serverRng);
 		const auto health = victim->getAvailableHealth();
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-		EXPECT_EQ(health - victim->getAvailableHealth(), projectedDamage);
+		ASSERT_FALSE(server.attacks.empty());
+		const auto & followUp = server.attacks.back();
+		ASSERT_EQ(followUp.stackAttacking, actor->unitId());
+		ASSERT_TRUE(followUp.shot());
+		ASSERT_EQ(followUp.bsa.size(), 1u);
+		EXPECT_EQ(followUp.bsa.front().stackAttacked, victim->unitId());
+		EXPECT_EQ(followUp.bsa.front().damageAmount, projectedDamage);
+		const auto casts = server.castsOf(SpellID(SpellID::FIREBALL));
+		ASSERT_EQ(casts.size(), fieryShot ? 2u : 0u);
+		if(fieryShot)
+		{
+			EXPECT_EQ(casts.back().damage, projectedFireball);
+			for(const auto & cast : casts)
+			{
+				EXPECT_FALSE(cast.announcement.castByHero);
+				EXPECT_FALSE(cast.announcement.activeCast);
+				EXPECT_EQ(cast.announcement.tile, victim->getPosition());
+			}
+		}
+		EXPECT_EQ(health - victim->getAvailableHealth(), projectedDamage + projectedFireball);
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 		EXPECT_EQ(actor->acquireState()->shots.available(), firstAmmo - 2);
 		EXPECT_EQ(actor->acquireState()->rangedFollowUpDamagePercent, 0);
 		EXPECT_FALSE(battle()->battleHasPendingRangedFollowUp(actor));
@@ -205,7 +264,12 @@ protected:
 
 TEST_F(NewHorizonsMachineSpecialtyAITest, CapturedTorosarPendingEightyUsesDynamicCacheAndAuthority)
 {
-	ASSERT_NO_FATAL_FAILURE(assertPendingParity(0, 80));
+	ASSERT_NO_FATAL_FAILURE(assertPendingParity(1, 80, true));
+}
+
+TEST_F(NewHorizonsMachineSpecialtyAITest, FieryShotRetainsSixtyPercentAIAndAuthority)
+{
+	ASSERT_NO_FATAL_FAILURE(assertPendingParity(0, 60));
 }
 
 TEST_F(NewHorizonsMachineSpecialtyAITest, MissingTorosarPolicyRetainsSixtyPercentAIAndAuthority)
@@ -213,15 +277,34 @@ TEST_F(NewHorizonsMachineSpecialtyAITest, MissingTorosarPolicyRetainsSixtyPercen
 	ASSERT_NO_FATAL_FAILURE(assertPendingParity(1, 60));
 }
 
-TEST_F(NewHorizonsMachineSpecialtyAITest, ZeroTorosarPolicyRetainsSixtyPercentAIAndAuthority)
+TEST_F(NewHorizonsMachineSpecialtyAITest, ZeroTorosarVersionRejectedAtAdmission)
 {
-	ASSERT_NO_FATAL_FAILURE(assertPendingParity(2, 60));
+	try
+	{
+		prepare("core:torosar", 2);
+		FAIL() << "Fiery Shot version zero was accepted";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Invalid New Horizons hero rules: Native passive specialty fixed scalar");
+	}
 }
 
 TEST_F(NewHorizonsMachineSpecialtyAITest, CapturedInitiativeUsesSameNativeAndHypotheticalQueue)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:torosar"));
 	ASSERT_NE(upgraded, nullptr);
+	ASSERT_EQ(actor->valOfBonuses(BonusType::STACKS_INITIATIVE_FLAT), 0);
+	ASSERT_EQ(upgraded->valOfBonuses(BonusType::STACKS_INITIATIVE_FLAT), 0);
+	// The generic captured bonus remains valid even though Fiery Shot no longer grants it.
+	ASSERT_TRUE(actor->isBallista());
+	ASSERT_NE(actor->unitType(), nullptr);
+	auto initiative = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_INITIATIVE_FLAT,
+		BonusSource::HERO_SPECIAL, 2, BonusSourceID(attackerSideHero->getHeroTypeID()));
+	initiative->valType = BonusValueType::BASE_NUMBER;
+	initiative->stacking = "new-horizons:ordinary-creature-specialty:core:torosar";
+	initiative->limiter = std::make_shared<CCreatureTypeLimiter>(*actor->unitType(), true);
+	attackerSideHero->addNewBonus(initiative);
 	ASSERT_EQ(actor->valOfBonuses(BonusType::STACKS_INITIATIVE_FLAT), 2);
 	ASSERT_EQ(upgraded->valOfBonuses(BonusType::STACKS_INITIATIVE_FLAT), 0);
 	// Put an ordinary same-phase unit between the two Ballista initiatives.
@@ -298,8 +381,11 @@ TEST_F(NewHorizonsMachineSpecialtyAITest, TorosarWithoutLearnedMasterGunnerCreat
 	ASSERT_NE(preview.attackerState, nullptr);
 	EXPECT_EQ(AttackPossibility::getAttackCount(*projectedActor, true, *branch), 1);
 	EXPECT_EQ(preview.attackerState->rangedFollowUpDamagePercent, 0);
+	ASSERT_EQ(preview.fortuneStrikes.size(), 1u);
+	EXPECT_TRUE(preview.fortuneStrikes.front().attackController.fireball);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(actor, victim)));
+	EXPECT_EQ(server.castsOf(SpellID(SpellID::FIREBALL)).size(), 1u);
 	EXPECT_FALSE(battle()->battleHasPendingRangedFollowUp(actor));
 	EXPECT_EQ(actor->acquireState()->rangedFollowUpDamagePercent, 0);
 }

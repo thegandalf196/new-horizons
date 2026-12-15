@@ -12,6 +12,7 @@
 #include "../PerkTestSetup.h"
 
 #include "../server/battles/HeroCommandFixture.h"
+#include "PurifyRuleFixtures.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
@@ -20,6 +21,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/entities/hero/NewHorizonsPerkState.h"
 #include "../../lib/battle/NewHorizonsBerserk.h"
+#include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/CBattleCallback.h"
@@ -102,18 +104,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 
 		// Keep this fixture focused on the spell's projected activation value.
-		const JsonNode combatRules(JsonPath::builtin("config/newHorizonsCombat"));
-		JsonNode commandRules = combatRules["combat"]["heroCommands"];
-		for(auto & commandEntry : commandRules["commands"].Struct())
-			for(auto & effectEntry : commandEntry.second["effects"].Struct())
-			{
-				auto & formula = effectEntry.second;
-				formula["base"].Float() = 0;
-				formula["attack"].Float() = 0;
-				formula["defense"].Float() = 0;
-			}
-		heroCommands::validateRules(commandRules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, commandRules);
+		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, purifyTest::neutralSpellCompetitionCommands());
 	}
 
 	void SetUp() override
@@ -218,6 +209,18 @@ protected:
 		removeCaster.battleID = BattleID(0);
 		removeCaster.changedStacks.emplace_back(castingStack->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(removeCaster);
+	}
+
+	// The evaluator prepares its legal actions before optional selection starts.
+	void exhaustSelection(battleSearch::SearchBudget & work)
+	{
+		const auto available = work.available();
+		for(size_t i = 0; i < available.size(); ++i)
+		{
+			ASSERT_EQ(work.refusals()[i], 0u);
+			ASSERT_TRUE(work.consume(static_cast<battleSearch::WorkKind>(i), available[i]));
+		}
+		ASSERT_EQ(work.available(), battleSearch::WorkAmounts{});
 	}
 
 	std::shared_ptr<HypotheticBattle> makeForecast()
@@ -593,8 +596,54 @@ TEST_F(NewHorizonsBerserkAITest, ExhaustedOptionalSearchRetainsAnAuthoritatively
 	BattleEvaluator evaluator(environment, callback, branch, damage, actor, PlayerColor(0),
 		BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
 	const auto chosen = evaluator.selectStackAction(actor);
-	EXPECT_EQ(chosen.actionType, EActionType::WALK_AND_ATTACK);
-	EXPECT_EQ(chosen.getTarget(battle()).front().hexValue, forced.front().target->getPosition());
+	ASSERT_EQ(chosen.actionType, EActionType::WALK_AND_ATTACK);
+	const auto destinations = chosen.getTarget(battle());
+	ASSERT_FALSE(destinations.empty());
+	ASSERT_NE(forced.front().target, nullptr);
+	EXPECT_EQ(destinations.front().hexValue, forced.front().target->getPosition());
+	EXPECT_EQ(actor->getAvailableHealth(), actorHealth);
+	EXPECT_EQ(enemy->getAvailableHealth(), enemyHealth);
+	EXPECT_EQ(serializedState(*gameHandler->randomizer), serverRandom);
+	EXPECT_EQ(serializedState(CRandomGenerator::getDefault()), defaultRandom);
+	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), chosen));
+}
+
+TEST_F(NewHorizonsBerserkAITest, ExhaustingSelectionAfterPreparationRetainsTheForcedAttack)
+{
+	ASSERT_NO_FATAL_FAILURE(startEmptyBattle());
+	auto * actor = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(8, 5), 5);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:ogre"), BattleHex(9, 5), 5);
+	ASSERT_NE(actor, nullptr);
+	ASSERT_NE(enemy, nullptr);
+	addBerserkBonus(actor);
+	BattleSetActiveStack activate;
+	activate.battleID = BattleID(0);
+	activate.stack = actor->unitId();
+	activate.reason = BattleUnitTurnReason::TURN_QUEUE;
+	gameHandler->sendAndApply(activate);
+	const auto forced = battle()->getBerserkForcedActions(actor);
+	ASSERT_FALSE(forced.empty());
+	ASSERT_EQ(forced.front().type, EActionType::WALK_AND_ATTACK);
+	auto callback = std::make_shared<BerserkCallback>();
+	callback->onBattleStarted(battle());
+	auto environment = std::make_shared<BerserkEnvironment>(gameState());
+	auto branch = std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
+	auto work = std::make_shared<battleSearch::SearchBudget>(battleSearch::SearchLimits::full().decision);
+	branch->setSearchBudget(work);
+	DamageCache damage;
+	const auto serverRandom = serializedState(*gameHandler->randomizer);
+	const auto defaultRandom = serializedState(CRandomGenerator::getDefault());
+	const auto actorHealth = actor->getAvailableHealth(), enemyHealth = enemy->getAvailableHealth();
+	BattleEvaluator evaluator(environment, callback, branch, damage, actor, PlayerColor(0),
+		BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
+	ASSERT_EQ(branch->searchBudget(), work);
+	ASSERT_NO_FATAL_FAILURE(exhaustSelection(*work));
+	const auto chosen = evaluator.selectStackAction(actor);
+	ASSERT_EQ(chosen.actionType, EActionType::WALK_AND_ATTACK);
+	const auto destinations = chosen.getTarget(battle());
+	ASSERT_FALSE(destinations.empty());
+	ASSERT_NE(forced.front().target, nullptr);
+	EXPECT_EQ(destinations.front().hexValue, forced.front().target->getPosition());
 	EXPECT_EQ(actor->getAvailableHealth(), actorHealth);
 	EXPECT_EQ(enemy->getAvailableHealth(), enemyHealth);
 	EXPECT_EQ(serializedState(*gameHandler->randomizer), serverRandom);
@@ -631,6 +680,14 @@ TEST_F(NewHorizonsBerserkAITest, ExhaustionAfterACompletedForcedAttackAlwaysRemo
 	}
 	ASSERT_NE(tiedTarget, nullptr);
 	auto branch = makeForecast();
+	// An ordinary attack can omit its effect preview. Keep a real projected
+	// charge on the archer so this forced melee must carry a child world.
+	const auto focus = SpellID(SpellID::decode(newHorizonsFocusMagic::SPELL));
+	ASSERT_TRUE(focus.hasValue());
+	const auto subject = branch->getForUpdate(actor->unitId());
+	ASSERT_NE(subject, nullptr);
+	subject->addUnitBonus(newHorizonsFocusMagic::enchantment(*subject, focus));
+	ASSERT_TRUE(newHorizonsFocusMagic::active(*subject));
 	const auto speed = branch->battleGetUnitByID(actor->unitId())->getMovementRange();
 	auto budget = std::make_shared<battleSearch::SearchBudget>(battleSearch::WorkAmounts{1, 0, 0, 100000, 10000});
 	branch->setSearchBudget(budget);
@@ -698,12 +755,14 @@ TEST_F(NewHorizonsBerserkAITest, ZeroMovementForcedContinuationUsesAuthoritative
 	auto environment = std::make_shared<BerserkEnvironment>(gameState());
 	auto view = callback->getBattle(BattleID(0));
 	auto branch = std::make_shared<HypotheticBattle>(environment.get(), view);
-	auto work = std::make_shared<battleSearch::SearchBudget>(battleSearch::WorkAmounts{});
+	auto work = std::make_shared<battleSearch::SearchBudget>(battleSearch::SearchLimits::full().decision);
 	branch->setSearchBudget(work);
 	DamageCache damage;
 	const auto live = gameState()->saveToMemory();
 	BattleEvaluator evaluator(environment, callback, branch, damage, actor, PlayerColor(0),
 		BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
+	ASSERT_EQ(branch->searchBudget(), work);
+	ASSERT_NO_FATAL_FAILURE(exhaustSelection(*work));
 	const auto selected = evaluator.selectStackAction(actor);
 	EXPECT_EQ(selected.actionType, EActionType::NO_ACTION);
 	EXPECT_EQ(battleSearch::visibleIncumbent(environment.get(), view, actor).actionType, EActionType::NO_ACTION);

@@ -8,7 +8,8 @@
  *
  */
 #include "StdInc.h"
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../../lib/entities/hero/NewHorizonsCastleSpecialties.h"
 #include "../../AI/BattleAI/CanonicalOrderValue.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/HeroActionAdmission.h"
@@ -50,7 +51,7 @@ TEST(BattleDamageValueTest, KeepsIntegerMidpointBeforeFloatConversionAndNonnegat
 		std::bit_cast<uint32_t>(static_cast<float>(int64_t(16777217))));
 }
 
-class CanonicalOrderValueTest : public HeroCommandFixture
+class CanonicalOrderValueTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * shooter = nullptr;
@@ -78,6 +79,7 @@ TEST_F(CanonicalOrderValueTest, FocusFireRetainsSnapshotCoefficientAndRawDamageD
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_FALSE(heroCommands::hasCombinedArms(attackerSideHero));
+	ASSERT_EQ(newHorizonsHeroes::volleyCommandDamagePercent(attackerSideHero), 0);
 	const std::vector<uint32_t> ids{target->unitId()};
 	heroOrderValue::CanonicalOrderValue value(*battle(), BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, ids);
 	float expected = 0.0f;
@@ -135,7 +137,7 @@ TEST_F(CanonicalOrderValueTest, AllDirectRoutesLeaveLedgerOrdersRngAndTrafficExa
 // This oracle restores the removed eager prefix with real public damage queries.
 // It deliberately does not intercept or replace the global calculator service.
 // Its 7x7 traversal is source characterization, not a runtime call counter.
-class LazyChargeValueTest : public HeroCommandFixture
+class LazyChargeValueTest : public HistoricalOrderFixture
 {
 protected:
 	using Value = heroOrderValue::DirectOrderValue;
@@ -539,6 +541,8 @@ TEST_F(RevisedArmyOrderValueTest, VanguardValuesEveryComponentAndExcludesUndeadR
 
 TEST_F(RevisedArmyOrderValueTest, VanguardIdenticalRefreshHasZeroValueAndShorterGrantHasOnlyAddedLifetime)
 {
+	// The same finite v4 capture prices Vanguard at one round per 750 Leadership.
+	useHistoricalMandate = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto first = project(live, HeroCommand::VANGUARD);
 	ASSERT_TRUE(first);

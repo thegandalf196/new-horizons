@@ -45,15 +45,26 @@ void rejectsBeforePrefix(T & source, Version version)
 TEST(CommandArmyBonusSerialization, Current1158ClonesOwnProjectionWithAliasesAndNoNativeFallback)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	ASSERT_EQ(Version::CURRENT, Version::NEW_HORIZONS_COMMAND_AUTHORITY);
-	const auto codec = OwnedBonusCaptureCodec::current();
+	const auto codec = OwnedBonusCaptureCodec::fromSourceEpoch(Version::NEW_HORIZONS_COMMAND_AUTHORITY,
+		capabilities(Version::NEW_HORIZONS_COMMAND_AUTHORITY));
 	ASSERT_EQ(codec.version(), Version::NEW_HORIZONS_COMMAND_AUTHORITY);
+	ASSERT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
 	const auto bonuses = projected();
 	ASSERT_EQ(bonuses.size(), 5u);
 	for(const auto & bonus : bonuses)
 	{
 		ASSERT_TRUE(commandArmyBonuses::isProjectedBonus(bonus));
 		auto source = std::make_shared<Bonus>(bonus);
+		const auto legacy = ownedBonusPayloads::copy({source, source}, codec);
+		ASSERT_EQ(legacy->roots().size(), 2u);
+		EXPECT_EQ(legacy->roots()[0], legacy->roots()[1]);
+		EXPECT_NE(legacy->roots()[0], source);
+		ASSERT_TRUE(legacy->roots()[0]);
+		EXPECT_EQ(legacy->roots()[0]->stacking, bonus.stacking);
+		EXPECT_EQ(legacy->roots()[0]->val, bonus.val);
+		EXPECT_EQ(legacy->roots()[0]->type, bonus.type);
+		EXPECT_EQ(legacy->roots()[0]->valType, bonus.valType);
+		EXPECT_TRUE(commandArmyBonuses::isProjectedBonus(*legacy->roots()[0]));
 		const auto copied = ownedBonusPayloads::copy({source, source});
 		ASSERT_EQ(copied->roots().size(), 2u);
 		EXPECT_EQ(copied->roots()[0], copied->roots()[1]);

@@ -57,7 +57,7 @@ protected:
 	{
 		BattleTestFixture::SetUp();
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
-		builder.size(36, false).name("BasicBoneAndSteel")
+		builder.size(36, false).name("AdvancedBoneAndSteel")
 			.playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
 			.hero({5, 5, 0}, HeroTypeID(72), PlayerColor(0)).heroGarrison({{CreatureID(0), 1}})
 			.hero({7, 7, 0}, HeroTypeID(1), PlayerColor(1)).heroGarrison({{CreatureID(0), 1}});
@@ -109,7 +109,7 @@ protected:
 };
 }
 
-TEST_P(NewHorizonsBoneAndSteelTest, BasicPerkRequiresAnActuallyOwnedBuiltUpgradeForRaisedForm)
+TEST_P(NewHorizonsBoneAndSteelTest, AdvancedPerkRequiresAnActuallyOwnedBuiltUpgradeForRaisedForm)
 {
 	const auto skill = SecondarySkill(SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID));
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -120,13 +120,18 @@ TEST_P(NewHorizonsBoneAndSteelTest, BasicPerkRequiresAnActuallyOwnedBuiltUpgrade
 		{ return perk["id"].String() == newHorizonsNecromancy::MASTER_OF_BONES_ID; });
 	ASSERT_NE(row, perks.end());
 	EXPECT_EQ((*row)["name"].String(), "Bone and Steel");
-	EXPECT_EQ((*row)["requires"].String(), "basic");
-	ASSERT_TRUE(attackerSideHero->getPerkState().canAcquirePerk(newHorizonsNecromancy::SKILL_ID,
+	EXPECT_EQ((*row)["requires"].String(), "advanced");
+	ASSERT_FALSE(attackerSideHero->getPerkState().canAcquirePerk(newHorizonsNecromancy::SKILL_ID,
 		newHorizonsNecromancy::MASTER_OF_BONES_ID, MasteryLevel::BASIC));
+	// No Skeletons are lost here, so the Basic recovery perk cannot change this payout.
+	attackerSideHero->applyPerkSelection({newHorizonsNecromancy::SKILL_ID, newHorizonsNecromancy::GRAVE_KNOWLEDGE_ID});
+	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	ASSERT_TRUE(attackerSideHero->getPerkState().canAcquirePerk(newHorizonsNecromancy::SKILL_ID,
+		newHorizonsNecromancy::MASTER_OF_BONES_ID, MasteryLevel::ADVANCED));
 	attackerSideHero->applyPerkSelection({newHorizonsNecromancy::SKILL_ID, newHorizonsNecromancy::MASTER_OF_BONES_ID});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 		newHorizonsNecromancy::MASTER_OF_BONES_ID));
-	ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), MasteryLevel::BASIC);
+	ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), MasteryLevel::ADVANCED);
 	const auto base = creatureByName("core:skeleton");
 	const auto upgraded = creatureByName("core:skeletonWarrior");
 	attackerSideHero->clearSlots();
@@ -147,7 +152,7 @@ TEST_P(NewHorizonsBoneAndSteelTest, BasicPerkRequiresAnActuallyOwnedBuiltUpgrade
 	EXPECT_EQ(count(base), GetParam() == 2 ? 1 : 2);
 	EXPECT_EQ(count(upgraded), GetParam() == 2 ? 1 : 0);
 	RecordProperty("dwellingScenario", std::to_string(GetParam()));
-	RecordProperty("skillRank", "basic");
+	RecordProperty("skillRank", "advanced");
 	RecordProperty("policy", "current");
 }
 

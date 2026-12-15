@@ -113,6 +113,25 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+		// These artwork pairs predate the heroes' revised personal specialties.
+		for(const auto * key : {"hardened", "runningStart", "mending", "quickStudy",
+			"mindtap", "diligentStudent", "soulHarvest"})
+			development["revisedSpecialties"].Struct().erase(key);
+		development.Struct().erase("ghostSpecialty");
+		auto & herbal = development["recoverySpecialties"]["herbalSurgeon"];
+		herbal["tentPercentPerLevel"].Integer() = 5;
+		herbal["tentMaximumPercent"].Integer() = 100;
+		herbal["regenerationPercentPerLevel"].Integer() = 5;
+		herbal["regenerationMaximumPercent"].Integer() = 100;
+		auto & seer = development["swampSeerSpecialty"];
+		seer["version"].Integer() = 1;
+		seer["learningPercentPerLevel"].Integer() = 5;
+		seer["learningMaximumPercent"].Integer() = 100;
+		seer["studyExperiencePerMagicPrimaryPoint"].Integer() = 250;
+		auto & reclaimer = development["reclamationSpecialty"];
+		reclaimer["version"].Integer() = 1;
+		reclaimer["conversionPercentPerLevel"].Integer() = 5;
+		reclaimer["conversionMaximumPercent"].Integer() = 100;
 		if(historical)
 			removeSelectedPolicy(development, selectedArtCases.at(GetParam()));
 		development.setOverrideFlag(true);

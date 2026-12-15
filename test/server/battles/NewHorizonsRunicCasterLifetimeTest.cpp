@@ -21,7 +21,8 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, RegisteredDeadCreatureCasterPaysIts
 	std::vector<std::byte> expectedRng;
 	for(int seed = 0; seed < 4096 && !found; ++seed)
 	{
-		GameRandomizer probe(*gameState()); probe.setSeed(seed);
+		GameRandomizer probe(*gameState());
+		seedProbe(probe, seed);
 		int nativeSample = 99;
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 		{

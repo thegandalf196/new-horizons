@@ -53,6 +53,13 @@ public:
 class NewHorizonsHexSnapshotAITest : public HeroCommandFixture
 {
 protected:
+	bool fixedCleave = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(fixedCleave)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * map) override
 	{
 		useRevisedOrders = true;
@@ -425,6 +432,7 @@ protected:
 
 	void checkNativeRebirthCleave(bool ready)
 	{
+		fixedCleave = true;
 		ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 		startGame();
 		const SecondarySkill offense(SecondarySkill::decode(newHorizonsOffense::SKILL));

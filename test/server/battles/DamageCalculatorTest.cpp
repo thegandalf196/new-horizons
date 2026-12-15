@@ -16,6 +16,8 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -80,25 +82,49 @@ constexpr int expert = 3;
 /// directly, so that a failure points at the calculator rather than at whatever produced the bonus.
 class DamageCalculatorTestBase : public BattleTestFixture
 {
+	LeadershipMode damageLeadership = leadershipModes::DEFAULT;
+
 public:
 	// two free hexes in the middle of the field, and the hex on the far side of the defender, for
 	// the scenarios that need the attacker to stand behind its target
 	static constexpr int attackerHex = leftHex;
 	static constexpr int defenderHex = rightHex;
 	static constexpr int behindHex = rightHex + 1;
+	static constexpr int ordinaryShotHex = attackerHex + 3;
 
 	// opposite edges of the same row, far enough apart for a shot to be penalised
 	static constexpr int nearEdgeHex = 5 * GameConstants::BFIELD_WIDTH + 1;
 	static constexpr int farEdgeHex = 5 * GameConstants::BFIELD_WIDTH + 15;
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(damageLeadership != leadershipModes::DEFAULT)
+			info.extraOptionsInfo.leadershipMode = damageLeadership;
+	}
+
+	void startDamageBattle(LeadershipMode mode)
+	{
+		damageLeadership = mode;
+		// Existing factor cases intentionally retain historical additive Luck.
+		overrideSettingBeforeInit(EGameSettings::COMBAT_NEW_HORIZONS_FINAL_LUCK, finalLuckPolicy());
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		ASSERT_EQ(gameState()->leadershipMode, mode);
+		startBattle();
+	}
+
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
-		// Existing factor cases intentionally retain historical additive Luck.
-		overrideSettingBeforeInit(EGameSettings::COMBAT_NEW_HORIZONS_FINAL_LUCK, finalLuckPolicy());
-		startGame();
-		startBattle();
+		// The damage factors below assume every creature contributes its whole roll.
+		startDamageBattle(LeadershipMode::NO);
 	}
+
+	void assertOrdinaryShot(const CStack * source, const CStack * target) const
+	{
+		ASSERT_FALSE(source->getSurroundingHexes().contains(target->getPosition()));
+		ASSERT_FALSE(battle()->battleHasDistancePenalty(source, source->getPosition(), target->getPosition()));
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
@@ -172,6 +198,9 @@ protected:
 class NewHorizonsFinalLuckDamageTest : public DamageCalculatorTestBase
 {
 public:
+	// Choose the world in each case. The old-writer and relative comparisons
+	// retain the installed default, while fixed damage totals need full stacks.
+	void SetUp() override { BattleTestFixture::SetUp(); }
 	bool finalLuckPolicy() const override { return true; }
 };
 
@@ -191,6 +220,7 @@ protected:
 
 TEST_F(NewHorizonsFinalLuckActualTest, AcceptedPhysicalAttackUsesFinalMultiplierWithoutChangingTarget)
 {
+	ASSERT_NO_FATAL_FAILURE(startDamageBattle(LeadershipMode::NO));
 	auto * from = attacker(angel);
 	auto * to = defender(angel, 1000);
 	grant(from, BonusType::LUCK, 1);
@@ -209,6 +239,7 @@ TEST_F(NewHorizonsFinalLuckActualTest, AcceptedPhysicalAttackUsesFinalMultiplier
 
 TEST_F(NewHorizonsFinalLuckDamageTest, PositiveLuckDoublesFinalRaisedPhysicalDamageAndExpectedValue)
 {
+	ASSERT_NO_FATAL_FAILURE(startDamageBattle(LeadershipMode::NO));
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	grant(from, BonusType::PERCENTAGE_DAMAGE_BOOST, 50,
@@ -225,6 +256,7 @@ TEST_F(NewHorizonsFinalLuckDamageTest, PositiveLuckDoublesFinalRaisedPhysicalDam
 
 TEST_F(NewHorizonsFinalLuckDamageTest, SylvanFactorsMultiplyTheWholeRaisedDamage)
 {
+	ASSERT_NO_FATAL_FAILURE(startDamageBattle(LeadershipMode::NO));
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	grant(from, BonusType::PERCENTAGE_DAMAGE_BOOST, 50,
@@ -241,6 +273,7 @@ TEST_F(NewHorizonsFinalLuckDamageTest, SylvanFactorsMultiplyTheWholeRaisedDamage
 
 TEST_F(NewHorizonsFinalLuckDamageTest, NegativeLuckAndRetaliationKeepTheirAuthoritativePhysicalSemantics)
 {
+	ASSERT_NO_FATAL_FAILURE(startDamageBattle(LeadershipMode::NO));
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	grant(from, BonusType::PERCENTAGE_DAMAGE_BOOST, 50,
@@ -268,6 +301,7 @@ TEST_F(DamageCalculatorTest, HistoricalProfileKeepsAdditiveLuckyRaising)
 
 TEST_F(NewHorizonsFinalLuckDamageTest, MagicalDamageAndWarMachinesDoNotGainLuck)
 {
+	ASSERT_NO_FATAL_FAILURE(startDamageBattle(leadershipModes::DEFAULT));
 	auto * from = attacker(angel);
 	auto * to = defender(angel);
 	grant(from, BonusType::LUCK, 10);
@@ -289,6 +323,7 @@ TEST_F(NewHorizonsFinalLuckDamageTest, MagicalDamageAndWarMachinesDoNotGainLuck)
 
 TEST_F(NewHorizonsFinalLuckDamageTest, SavedPolicyRoundTripsAndOldWriterRejectsBeforePrefix)
 {
+	ASSERT_NO_FATAL_FAILURE(startDamageBattle(leadershipModes::DEFAULT));
 	const auto previous = static_cast<ESerializationVersion>(
 		static_cast<int>(ESerializationVersion::NEW_HORIZONS_FINAL_LUCK) - 1);
 	const auto rules = battle()->getBattle()->getLuckRollRules();
@@ -614,6 +649,7 @@ TEST_F(DamageCalculatorTest, EnemyAttackReductionLowersEffectiveAttack)
 /// attacker the whole point rather than half of one.
 TEST_F(DamageCalculatorTest, EnemyAttackReductionRoundsTheRemainingAttackDown)
 {
+	ASSERT_NO_FATAL_FAILURE(isolateIntrinsicCreatureStats());
 	auto * target = defender(angel);
 	grant(target, BonusType::ENEMY_ATTACK_REDUCTION, 57); // 43% of 20 attack is 8.6, leaving 8
 
@@ -649,7 +685,13 @@ TEST_P(SecondarySkillDamageTest, scalesDamageByItsMastery)
 
 	setSkill(scenario.onDefender ? defenderSideHero : attackerSideHero, scenario.skill, scenario.mastery);
 
-	auto result = estimate(attacker(scenario.unit), defender(scenario.unit), 0, scenario.shooting);
+	const auto * source = attacker(scenario.unit);
+	const auto * target = defender(scenario.unit, stackSize, BattleHex(scenario.shooting ? ordinaryShotHex : defenderHex));
+	if(scenario.shooting)
+	{
+		ASSERT_NO_FATAL_FAILURE(assertOrdinaryShot(source, target));
+	}
+	auto result = estimate(source, target, 0, scenario.shooting);
 
 	EXPECT_EQ(result.damage.min, scenario.expectedMin) << scenario.name;
 	EXPECT_EQ(result.damage.max, scenario.expectedMax) << scenario.name;
@@ -662,18 +704,18 @@ INSTANTIATE_TEST_SUITE_P(Scenarios, SecondarySkillDamageTest, ::testing::Values(
 	SkillCase{"offenceExpert",    "offence", expert,   false, angel, false, 6500, 6500},
 
 	// and take 5000 before the armorer of the defending hero cuts it down
-	SkillCase{"armorerBasic",     "armorer", basic,    true,  angel, false, 4750, 4750},
-	SkillCase{"armorerAdvanced",  "armorer", advanced, true,  angel, false, 4500, 4500},
-	SkillCase{"armorerExpert",    "armorer", expert,   true,  angel, false, 4250, 4250},
+	SkillCase{"armorerBasic",     "core:armorer", basic,    true,  angel, false, 4750, 4750},
+	SkillCase{"armorerAdvanced",  "core:armorer", advanced, true,  angel, false, 4500, 4500},
+	SkillCase{"armorerExpert",    "core:armorer", expert,   true,  angel, false, 4250, 4250},
 
 	// 100 titans shoot for 4000..6000, and archery is worth more than offence at every mastery
-	SkillCase{"archeryBasic",     "archery", basic,    false, titan, true,  4400, 6600},
-	SkillCase{"archeryAdvanced",  "archery", advanced, false, titan, true,  5000, 7500},
-	SkillCase{"archeryExpert",    "archery", expert,   false, titan, true,  6000, 9000},
+	SkillCase{"archeryBasic",     "core:archery", basic,    false, titan, true,  4400, 6600},
+	SkillCase{"archeryAdvanced",  "core:archery", advanced, false, titan, true,  5000, 7500},
+	SkillCase{"archeryExpert",    "core:archery", expert,   false, titan, true,  6000, 9000},
 
 	// each of the three only applies to the kind of attack it belongs to
 	SkillCase{"offenceIgnoredWhenShooting", "offence", expert, false, titan, true,  4000, 6000},
-	SkillCase{"archeryIgnoredInMelee",      "archery", expert, false, titan, false, 4000, 6000}
+	SkillCase{"archeryIgnoredInMelee",      "core:archery", expert, false, titan, false, 4000, 6000}
 ),
 	[](const ::testing::TestParamInfo<SkillCase> & info) { return info.param.name; });
 
@@ -950,7 +992,7 @@ struct ReductionCase
 
 }
 
-class DamageReductionTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<ReductionCase>
+class DamageReductionTest : public HistoricalSpellDamageTest, public ::testing::WithParamInterface<ReductionCase>
 {
 };
 
@@ -959,12 +1001,17 @@ TEST_P(DamageReductionTest, reducesDamageOfTheMatchingAttack)
 	const auto & scenario = GetParam();
 
 	// titans shoot and ignore the melee penalty, so the same pair works for both kinds of attack
-	const auto * target = defender(titan);
+	const auto * target = defender(titan, stackSize, BattleHex(scenario.shooting ? ordinaryShotHex : defenderHex));
 
 	// both spells are for the caster's own side, so the shielded stack is shielded by its own hero
 	cast(defenderSideHero, scenario.spell, target, scenario.mastery);
 
-	EXPECT_EQ(estimate(attacker(titan), target, 0, scenario.shooting).damage.min, scenario.expected) << scenario.name;
+	const auto * source = attacker(titan);
+	if(scenario.shooting)
+	{
+		ASSERT_NO_FATAL_FAILURE(assertOrdinaryShot(source, target));
+	}
+	EXPECT_EQ(estimate(source, target, 0, scenario.shooting).damage.min, scenario.expected) << scenario.name;
 }
 
 INSTANTIATE_TEST_SUITE_P(Scenarios, DamageReductionTest, ::testing::Values(
@@ -1105,8 +1152,21 @@ TEST_P(RangePenaltyDamageTest, halvesPenalisedAttacks)
 {
 	const auto & scenario = GetParam();
 
+	// Grass would grant the Crusader extra Defense against the neutral Sharpshooter.
+	battle()->terrainType = TerrainId(ETerrainId::DIRT);
+	battle()->nodeHasChanged();
 	const auto * source = attacker(scenario.shooter, stackSize, BattleHex(scenario.distant ? nearEdgeHex : attackerHex));
-	const auto * target = defender(scenario.target, stackSize, BattleHex(scenario.distant ? farEdgeHex : defenderHex));
+	auto * target = defender(scenario.target, stackSize, BattleHex(scenario.distant ? farEdgeHex : defenderHex));
+	if(scenario.shooting && !scenario.distant)
+	{
+		// Check the adjacent shot first, then the same pair at ordinary range.
+		ASSERT_TRUE(source->getSurroundingHexes().contains(target->getPosition()));
+		const auto adjacent = estimate(source, target, 0, true);
+		EXPECT_EQ(adjacent.damage.min, scenario.expectedMin / 2);
+		EXPECT_EQ(adjacent.damage.max, scenario.expectedMax / 2);
+		target->setPosition(BattleHex(ordinaryShotHex));
+		ASSERT_NO_FATAL_FAILURE(assertOrdinaryShot(source, target));
+	}
 
 	auto result = estimate(source, target, 0, scenario.shooting);
 
@@ -1426,7 +1486,7 @@ struct SlayerCase
 
 }
 
-class SlayerDamageTest : public DamageCalculatorTestBase, public ::testing::WithParamInterface<SlayerCase>
+class SlayerDamageTest : public HistoricalSpellDamageTest, public ::testing::WithParamInterface<SlayerCase>
 {
 };
 

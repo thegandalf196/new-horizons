@@ -66,6 +66,9 @@ protected:
 			currentRules ? JsonNode(JsonPath::builtin("config/newHorizonsMagic")) : JsonNode());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			currentRules ? JsonNode(JsonPath::builtin("config/newHorizonsPerks")) : JsonNode());
+		// Authored starting perks and books both require their active registries.
+		if(!currentRules)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, JsonNode());
 	}
 	void prepare()
 	{

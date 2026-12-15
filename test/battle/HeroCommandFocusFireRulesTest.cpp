@@ -22,6 +22,7 @@ JsonNode legacyRules()
 	// the v1 fixture instead of silently testing whichever profile was mounted.
 	rules["schemaVersion"].Integer() = 1;
 	rules["rulesetVersion"].Integer() = 1;
+	rules["commandResourcePolicyVersion"].Integer() = 1;
 	rules["commands"].Struct().erase("focusFire");
 	return rules;
 }
@@ -29,12 +30,16 @@ JsonNode legacyRules()
 JsonNode ordersOnlyRules()
 {
 	const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV3"));
-	return config["combat"]["heroCommands"];
+	auto rules = config["combat"]["heroCommands"];
+	rules["commandResourcePolicyVersion"].Integer() = 1;
+	return rules;
 }
 
 JsonNode targetedRules()
 {
 	auto rules = legacyRules();
+	// The exact v2 schema permits no additional root fields.
+	rules.Struct().erase("commandResourcePolicyVersion");
 	rules["rulesetVersion"].Integer() = heroCommands::TARGETED_RULESET_VERSION;
 	auto & focus = rules["commands"]["focusFire"];
 	focus["kind"].String() = "order";

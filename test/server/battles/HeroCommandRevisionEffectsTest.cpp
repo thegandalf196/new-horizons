@@ -4,7 +4,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
 #include "../../../lib/battle/HeroOrderEffects.h"
 #include "../../../lib/battle/HeroCommandRoyalStandard.h"
 #include "../../../lib/battle/HeroCommandRevision.h"
@@ -14,6 +15,14 @@
 class HeroCommandRevisionEffectsTest : public HeroCommandFixture
 {
 protected:
+	bool finiteEfficiency = false;
+	void mapLoaded(CMap * map) override
+	{
+		if(!finiteEfficiency)
+			return HeroCommandFixture::mapLoaded(map);
+		TinyMapGameTest::mapLoaded(map);
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
+	}
 	void prepare()
 	{
 		useRevisedOrders = true;
@@ -139,7 +148,7 @@ TEST_F(HeroCommandRevisionEffectsTest, RetainedNativeVanguardStillEnablesCommand
 
 TEST_F(HeroCommandRevisionEffectsTest, LeadershipEfficiencyRetainsCommandDivineAndVeteran)
 {
-	useRevisedOrders = true;
+	finiteEfficiency = true;
 	startGame();
 	const auto skill = SecondarySkill(SecondarySkill::decode("new-horizons:command"));
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -224,9 +233,22 @@ protected:
 		return {targetHealth - target->getAvailableHealth(), sourceHealth - source->getAvailableHealth()};
 	}
 
+	bool leadershipDuration = false;
+
+	void mapLoaded(CMap * map) override
+	{
+		if(!leadershipDuration)
+		{
+			HeroCommandFixture::mapLoaded(map);
+			return;
+		}
+		TinyMapGameTest::mapLoaded(map);
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
+	}
+
 	void prepareNativeVanguard(int rounds)
 	{
-		useRevisedOrders = true;
+		leadershipDuration = true;
 		startGame();
 		const auto capacity = attackerSideHero->getLeadershipCapacity();
 		ASSERT_TRUE(capacity);
@@ -410,6 +432,50 @@ TEST_F(HeroCommandVanguardRoyalStandardTest, RoyalEntitlementSurvivesRefreshElse
 	heroCommands::applyIssuedOrderGrants(*battle(),
 		heroCommands::prepareIssuedOrderGrants(*battle(), BattleSide::ATTACKER, refresh));
 	battle()->setHeroOrderStates(BattleSide::ATTACKER, {refresh});
+	advanceRound();
+	EXPECT_FALSE(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::VANGUARD));
+	ASSERT_TRUE(heroCommands::activeVanguardBonuses(recipient));
+	EXPECT_EQ(heroCommands::activeVanguardBonuses(recipient)->roundsRemaining, 2);
+	EXPECT_EQ(battle()->battleGetMorale(recipient), 0);
+	EXPECT_FALSE(heroCommands::activeVanguardBonuses(other));
+	for(int round = 0; round < 1; ++round)
+	{
+		advanceRound();
+		EXPECT_TRUE(heroCommands::hasVanguardRoyalStandardEntitlement(recipient, BattleSide::ATTACKER));
+		EXPECT_EQ(battle()->battleGetMorale(recipient), 0);
+	}
+	advanceRound();
+	EXPECT_FALSE(heroCommands::hasVanguardRoyalStandardEntitlement(recipient, BattleSide::ATTACKER));
+	EXPECT_FALSE(heroCommands::activeVanguardBonuses(recipient));
+	EXPECT_LT(battle()->battleGetMorale(recipient), 0);
+}
+
+TEST_F(HeroCommandVanguardRoyalStandardTest, DisjointRefreshRetainsRoyalEntitlementUnderTemporaryEnemyControl)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareEntitlement());
+	auto refresh = snapshot({other->unitId()}, 1, 1);
+	refresh.revision->potencyFinalized = true;
+	// A refresh of this same recipient must first replace all five old grants.
+	auto same = snapshot({recipient->unitId()}, 1, 1);
+	same.revision->potencyFinalized = true;
+	const auto owned = heroCommands::prepareIssuedOrderGrants(*battle(), BattleSide::ATTACKER, same);
+	ASSERT_EQ(owned.removals.size(), 1u);
+	ASSERT_EQ(owned.removals.front().size(), 1u);
+	EXPECT_EQ(owned.removals.front().front().first, recipient->unitId());
+	EXPECT_EQ(owned.removals.front().front().second.size(), 5u);
+
+	// A unit temporarily under enemy control is outside this refresh.
+	auto control = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
+	recipient->addNewBonus(control);
+	ASSERT_EQ(battle()->battleGetOwnerHero(recipient), defenderSideHero);
+	const auto elsewhere = heroCommands::prepareIssuedOrderGrants(*battle(), BattleSide::ATTACKER, refresh);
+	ASSERT_TRUE(elsewhere.removals.empty());
+	heroCommands::applyIssuedOrderGrants(*battle(), elsewhere);
+	battle()->setHeroOrderStates(BattleSide::ATTACKER, {refresh});
+	ASSERT_TRUE(heroCommands::activeVanguardBonuses(other));
+	recipient->removeBonus(control);
+	ASSERT_EQ(battle()->battleGetOwnerHero(recipient), attackerSideHero);
 	advanceRound();
 	EXPECT_FALSE(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::VANGUARD));
 	ASSERT_TRUE(heroCommands::activeVanguardBonuses(recipient));

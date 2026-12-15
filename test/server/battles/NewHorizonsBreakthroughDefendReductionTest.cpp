@@ -53,13 +53,14 @@ protected:
 
 	void startGameWithFortressDefender()
 	{
+		// Wystan starts with an Archery perk, leaving the Basic Bulwark choice open.
 		const CreatureID token(0);
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false)
 			.playerActive(PlayerColor(0))
 			.playerActive(PlayerColor(1))
 			.hero({5, 5, 0}, heroTypeForFaction(FactionID::CASTLE), PlayerColor(0)).heroGarrison({{token, 1}})
-			.hero({7, 7, 0}, heroTypeForFaction(FactionID::FORTRESS), PlayerColor(1)).heroGarrison({{token, 1}});
+			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:wystan")), PlayerColor(1)).heroGarrison({{token, 1}});
 		startWithMap(std::move(builder));
 
 		server.gameState = gameState();
@@ -246,7 +247,9 @@ TEST_F(NewHorizonsBreakthroughDefendReductionTest, BreakthroughHalvesCombinedFra
 	acceptPerk(defenderSideHero, BATTLECRAFT, "new-horizons:battlecraft.entrench");
 	const auto bulwark = SecondarySkill(SecondarySkill::decode(BULWARK));
 	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.mireborn");
+	ASSERT_TRUE(defenderSideHero->getPerkState().canAcquirePerk(std::string(BULWARK),
+		"new-horizons:bulwarkOfTheMire.mireborn", MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.mireborn"));
 	defenderSideHero->setSecSkillLevel(bulwark, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	acceptPerk(defenderSideHero, BULWARK, "new-horizons:bulwarkOfTheMire.sharedCover");
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 37, ChangeValueMode::ABSOLUTE);

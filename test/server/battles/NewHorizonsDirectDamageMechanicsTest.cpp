@@ -12,6 +12,7 @@
 #include "../../PerkStateFixture.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../AI/BattleAI/BattleExchangeVariant.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -89,17 +90,9 @@ void activateFixturePerks(JsonNode & rules, const std::vector<std::string> & per
 }
 JsonNode savedFormula(int base = 20, int coefficient = 20)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = 2;
-	rules["spells"][arrowKey].Struct().erase("magicArrow");
-	for(auto & [id, row] : rules["spells"].Struct())
-	{
-		(void)id;
-		row.Struct().erase("elementalTag");
-		row.Struct().erase("elementalAreaDamage");
-	}
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
+	// Rebuild the entire v2 policy before supplying the experiment's Arrow terms.
+	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), 2);
+	rules.setOverrideFlag(true);
 	rules["spells"][arrowKey]["directDamage"]["base"].Integer() = base;
 	rules["spells"][arrowKey]["directDamage"]["powerCoefficient"].Integer() = coefficient;
 	return rules;
@@ -115,66 +108,22 @@ JsonNode savedV3Formula()
 
 JsonNode magicRulesForVersion(int version)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	if(version == newHorizonsMagic::CURRENT_RULESET_VERSION)
-		return rules;
+		return JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [spellId, spell] : rules["spells"].Struct())
+	// Slow captures testHeroRules(), which already has no modern starting books.
+	auto rules = version == newHorizonsMagic::RULESET_VERSION
+		? historicalMagicV1Rules()
+		: historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), version);
+	if(version == newHorizonsMagic::RULESET_VERSION)
 	{
-		(void)spellId;
-		spell.Struct().erase("magicArrow");
-		spell.Struct().erase("elementalTag");
-		spell.Struct().erase("elementalAreaDamage");
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
+		std::erase_if(rules["spells"].Struct(), [](const auto & row)
 		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
+			return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+		});
 	}
-	if(version == newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION)
-	{
-		newHorizonsMagic::validateRules(rules);
-		return rules;
-	}
-
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("warcasting");
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [spellId, spell] : rules["spells"].Struct())
-	{
-		(void)spellId;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-		spell.Struct().erase("magicArrow");
-		spell.Struct().erase("elementalTag");
-		spell.Struct().erase("elementalAreaDamage");
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
-	rules.setModScope(GameConstants::NEW_HORIZONS_MOD_SCOPE);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -191,44 +140,6 @@ struct SlowLegacyCase
 	int version;
 	const char * name;
 };
-
-JsonNode savedV1MagicRules()
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::RULESET_VERSION;
-	rules.Struct().erase("spellPoints");
-	rules.Struct().erase("mageGuildGeneration");
-	rules.Struct().erase("physicalDamageReductionCapPercent");
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	rules.Struct().erase("warcasting");
-	for(auto & [factionId, faction] : rules["factions"].Struct())
-	{
-		(void)factionId;
-		faction["major"] = faction["preferredA"];
-		faction["minor"] = faction["preferredB"];
-		faction.Struct().erase("preferredA");
-		faction.Struct().erase("preferredB");
-	}
-	for(auto & [spellId, spell] : rules["spells"].Struct())
-	{
-		(void)spellId;
-		spell.Struct().erase("active");
-		spell.Struct().erase("directDamage");
-		spell.Struct().erase("cureAfflictions");
-		spell.Struct().erase("magicArrow");
-		spell.Struct().erase("elementalTag");
-		spell.Struct().erase("elementalAreaDamage");
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
-	return rules;
-}
 
 class ControlledCaster final : public spells::ProxyCaster
 {
@@ -429,6 +340,13 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		if(forceRealHeroScale)
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
+		else if(!savedEnabled)
+		{
+			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		if(usePerks)
 		{
 			JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
@@ -505,6 +423,12 @@ protected:
 		forceRealHeroScale = true;
 		usePerks = true;
 		authoredRules = magicRulesForVersion(magicVersion);
+		// Capture initiative-only v3 Slow before the Sorcery revision.
+		if(magicVersion == newHorizonsMagic::CURRENT_RULESET_VERSION)
+		{
+			authoredRules = historicalCrusadeRules(std::move(authoredRules));
+			authoredRules.setOverrideFlag(true);
+		}
 		selectedSpellKey = slowKey;
 		prepare();
 		ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), magicVersion);
@@ -1102,8 +1026,9 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellAppliesAtWisdomAdjusted
 TEST_F(NewHorizonsDirectDamageMechanicsTest, OldV3SnapshotWithoutSpellcraftFieldKeepsSchoolOnlyCoefficient)
 {
 	forceRealHeroScale = true;
-	authoredRules = savedV3Formula();
+	authoredRules = historicalCrusadeRules(savedV3Formula());
 	authoredRules.Struct().erase("spellcraftEfficiencyPercent");
+	authoredRules.setOverrideFlag(true);
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
@@ -1132,9 +1057,12 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, GenericDamageFormulaUsesTheSameRank
 	forceRealHeroScale = true;
 	authoredRules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 	selectedSpellKey = "core:implosion";
+	// Exercise the generic damage path with the spell's captured Sorcery school.
+	authoredRules["spells"][selectedSpellKey].Struct().erase("implosion");
+	authoredRules.setOverrideFlag(true);
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:havocMagic")),
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(spell->isDamage());
 	EXPECT_FALSE(newHorizonsMagic::spellDirectDamage(battle()->getMagicRules(), selectedSpellKey));
@@ -1188,7 +1116,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V2SavedDamageFormulaIgnoresInstalle
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, V1IceBoltRetainsLegacySlowInAuthoritativeCastAndAiPreview)
 {
-	authoredRules = savedV1MagicRules();
+	authoredRules = magicRulesForVersion(newHorizonsMagic::RULESET_VERSION);
 	verifyIceBoltSavedProfile(true, newHorizonsMagic::RULESET_VERSION);
 }
 
@@ -2773,7 +2701,11 @@ TEST_F(HeroLuckSpellTest, PaidRefundRetainsTemporaryBufferProvenance)
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 8);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 8);
 	EXPECT_EQ(battle()->getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 8);
-	EXPECT_EQ(proxy.getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 8);
+	// Each forecast branch owns its captured pools. Only a fresh branch
+	// sees the refund that just occurred on the live battle.
+	HypotheticBattle afterCast(&environment, callback);
+	EXPECT_EQ(afterCast.getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 8);
+	EXPECT_EQ(proxy.getBattle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), 10);
 }
 
 TEST_F(HeroLuckSpellTest, PaidRefundRestoresPermanentBufferBeforeTemporaryBuffer)

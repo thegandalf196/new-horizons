@@ -8,6 +8,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
 
@@ -20,6 +22,7 @@
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancy.h"
+#include "../../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -72,12 +75,17 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		// Corpse Preservation and Death Lord use their casualty effects only before
+		// the Skeleton policy. Pair their original roster with its hero defaults.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
+		JsonNode perkRules(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		perkRules["commandPolicyVersion"].Integer() = 1;
+		perkRules.setOverrideFlag(true);
 		auto & perks = perkRules["skills"][std::string(newHorizonsNecromancy::SKILL_ID)]["perks"].Vector();
 		const auto corpsePreservation = std::find_if(perks.begin(), perks.end(), [](const JsonNode & perk)
 		{
@@ -118,6 +126,7 @@ protected:
 		std::string_view advancedPerkId = {})
 	{
 		startGame();
+		ASSERT_FALSE(newHorizonsNecromancy::policy(attackerSideHero->getPerkState().getRules()));
 		// Keep the real Necromancer faction/rank check while reusing the compact
 		// two-hero test map's stable object setup.
 		attackerSideHero->setHeroType(HeroTypeID(72)); // Septienna.

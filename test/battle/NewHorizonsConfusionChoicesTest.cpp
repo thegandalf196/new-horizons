@@ -454,6 +454,12 @@ TEST_F(NewHorizonsConfusionChoicesTest, SkirmisherMovedShotsCarryExplicitMetadat
 	startWithMap(std::move(builder));
 	auto * hero = findHeroAt({5, 5, 0});
 	ASSERT_NE(hero, nullptr);
+	// Orrin starts with Target Caller. Reopen the same Basic tier before
+	// acquiring Skirmisher through the real hero API.
+	ASSERT_TRUE(hero->hasActivePerk("new-horizons:archery", "new-horizons:archery.targetCaller"));
+	auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
+	ASSERT_EQ(state.getSelected().size(), 1u);
+	state.replaceSelected({});
 	const auto archery = SecondarySkill(SecondarySkill::decode("new-horizons:archery"));
 	hero->setSecSkillLevel(archery, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	hero->applyPerkSelection({"new-horizons:archery", "new-horizons:archery.skirmisher"});

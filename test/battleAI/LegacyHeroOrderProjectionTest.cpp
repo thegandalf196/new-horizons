@@ -5,11 +5,15 @@
  */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "HeroQueueBonusSnapshot.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/bonuses/BonusCustomTypes.h"
 #include "../../AI/BattleAI/HeroActionAdmission.h"
+#include "../../AI/BattleAI/ForecastSideState.h"
+#include "../../lib/battle/HeroActionAllowanceState.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include <sstream>
 
 class LegacyHeroOrderProjectionTest : public heroQueueTest::HeroQueueSelectorTest
 {
@@ -22,10 +26,19 @@ protected:
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsCombatV2"))["combat"]["heroCommands"];
 		rules["rulesetVersion"].Integer() = version();
 		if(version() == 1)
+		{
 			rules["commands"].Struct().erase("focusFire");
+			historicalOrderTest::install(*map, rules);
+			return;
+		}
 		if(version() == 3)
+		{
 			for(const auto * name : {"advance", "aggressive", "defensive"})
 				rules["commands"].Struct().erase(name);
+			ASSERT_FALSE(heroCommands::isCanonicalRules(rules));
+			historicalOrderTest::install(*map, rules);
+			return;
+		}
 		heroCommands::validateRules(rules);
 		map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
 	}
@@ -58,6 +71,27 @@ protected:
 	void captureLegacyOracle(const CBattleInfoCallback & view, HeroCommand command, std::string & result)
 	{
 		result = state(view);
+		if(&view == child.get())
+		{
+			// A player-scoped projection cannot observe the enemy's allowance.
+			// Verify the full hidden receipt before substituting the independently
+			// checked, unspent native grant in the typed defender suffix of state().
+			const auto side = BattleSide::DEFENDER;
+			ASSERT_EQ(child->forecastSide(side)->knowledge, VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+			ASSERT_FALSE(child->forecastSide(side)->ledger);
+			const auto & hidden = child->getHeroActionAllowances(side);
+			ASSERT_EQ(hidden, HeroActionAllowanceState{});
+			const auto encoded = heroQueueTest::wire(hidden);
+			std::ostringstream suffix;
+			suffix << encoded << heroQueueTest::wire(child->getHeroOrderStates(side))
+				<< heroQueueTest::wire(child->getRapidResponseState(side)) << child->getCastSpells(side);
+			const auto tail = suffix.str();
+			ASSERT_TRUE(result.ends_with(tail));
+			HeroActionAllowanceState expected;
+			expected.resetForRound(1);
+			ASSERT_EQ(battle()->getHeroActionAllowances(side), expected);
+			result.replace(result.size() - tail.size(), encoded.size(), heroQueueTest::wire(expected));
+		}
 		if(command == HeroCommand::FOCUS_FIRE)
 			return;
 		const auto grants = heroCommands::bonuses(view.getBattle()->getHeroCommandRules(), command,
@@ -110,6 +144,15 @@ protected:
 	void projectAndCompare(HeroCommand command)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(command == HeroCommand::FOCUS_FIRE));
+		const auto defender = BattleSide::DEFENDER;
+		ASSERT_EQ(battle()->getRound(), 1);
+		HeroActionAllowanceState unspent;
+		unspent.resetForRound(1);
+		ASSERT_EQ(battle()->getHeroActionAllowances(defender), unspent);
+		ASSERT_EQ(live->battleGetVisibleHeroPolicy(defender).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+		ASSERT_EQ(child->forecastSide(defender)->knowledge, VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+		ASSERT_FALSE(child->forecastSide(defender)->ledger);
+		ASSERT_EQ(child->getHeroActionAllowances(defender), HeroActionAllowanceState{});
 		PossibleSpellcast candidate;
 		candidate.command = command;
 		if(command == HeroCommand::FOCUS_FIRE)
@@ -144,6 +187,8 @@ protected:
 		for(const auto id : candidate.commandTargets)
 			action.target.push_back({static_cast<int32_t>(id), BattleHex::INVALID});
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+		ASSERT_EQ(battle()->getHeroActionAllowances(defender), unspent);
+		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), admission.orderAllowance->allowancesAfter);
 		std::string nativeOracle;
 		ASSERT_NO_FATAL_FAILURE(captureLegacyOracle(*battle(), command, nativeOracle));
 		EXPECT_EQ(nativeOracle, projectedOracle);

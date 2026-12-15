@@ -7,6 +7,7 @@
 #include "../../lib/battle/HeroCommand.h"
 #include "../../lib/battle/SideInBattle.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
 #include "../../lib/battle/HeroOrderEffects.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/serializer/ESerializationVersion.h"
@@ -24,7 +25,7 @@ HeroOrderState vanguard(int round, int attack, int defense, int64_t leadership)
 	order.command = HeroCommand::VANGUARD;
 	order.issuedRound = round;
 	order.revision = heroCommands::nominalRevisedOrderSnapshot(order.command, round,
-		attack, defense, leadership, revisedRules()["commands"]["vanguard"]);
+		attack, defense, leadership, historicalLeadershipOrderRules()["commands"]["vanguard"]);
 	order.revision->recipientUnitIds = {1, 4};
 	return order;
 }
@@ -80,7 +81,7 @@ TEST(HeroCommandRevision, NominalDurationIncludesIssuingRoundAndClampsAtThree)
 TEST(HeroCommandRevision, NominalFeintCapsAtSixtyAndLastsOneRound)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto definition = revisedRules()["commands"]["feint"];
+	const auto definition = historicalLeadershipOrderRules()["commands"]["feint"];
 	EXPECT_EQ(heroCommands::nominalRevisedOrderSnapshot(HeroCommand::FEINT, 3, 0, 0, 0, definition).feintReductionPercent, 15);
 	EXPECT_EQ(heroCommands::nominalRevisedOrderSnapshot(HeroCommand::FEINT, 3, 0, 0, 1000, definition).feintReductionPercent, 30);
 	EXPECT_EQ(heroCommands::nominalRevisedOrderSnapshot(HeroCommand::FEINT, 3, 0, 0, 3000, definition).feintReductionPercent, 60);
@@ -149,7 +150,7 @@ TEST(HeroCommandRevision, ProfileGateAndMalformedSnapshotFailClosed)
 TEST(HeroCommandRevision, EfficiencyAffectsDerivedTermsAndUsesMinimumAfterIndividualAdjustment)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto rules = revisedRules();
+	const auto rules = historicalLeadershipOrderRules();
 	const auto & definition = rules["commands"]["vanguard"];
 	const auto base = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 70, 100, 1500, definition, 100, 100, 100);
 	const auto command = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 70, 100, 1500, definition, 110, 100, 100);
@@ -172,7 +173,7 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 	order.command = HeroCommand::FEINT;
 	order.issuedRound = 4;
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 1000,
-		revisedRules()["commands"]["feint"], 100, 100, 130);
+		historicalLeadershipOrderRules()["commands"]["feint"], 100, 100, 130);
 	order.heroLuck.emplace();
 	order.heroLuck->heroValue = 1;
 	order.heroLuck->diceSize = 100;
@@ -185,7 +186,7 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 	EXPECT_EQ(order.revision->feintReductionPercent, 60);
 	EXPECT_TRUE(order.revision->potencyFinalized);
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 0,
-		revisedRules()["commands"]["feint"], 100, 100, 100);
+		historicalLeadershipOrderRules()["commands"]["feint"], 100, 100, 100);
 	order.revision->feintCompanionPercent = 5;
 	heroCommands::finalizeRevisedOrderSnapshot(order, magic);
 	EXPECT_EQ(order.revision->feintReductionPercent, 35);
@@ -193,7 +194,7 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 	EXPECT_EQ(order.revision->feintReductionPercent, 35);
 	order.command = HeroCommand::VANGUARD;
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 300, 300, 1500,
-		revisedRules()["commands"]["vanguard"], 100, 100, 250);
+		historicalLeadershipOrderRules()["commands"]["vanguard"], 100, 100, 250);
 	order.revision->recipientUnitIds = {1};
 	EXPECT_EQ(order.revision->vanguardStatBonus, 5); // No early cap before Luck.
 	magic["heroLuck"]["orderMultiplierPercent"].Integer() = 50;
@@ -209,7 +210,7 @@ TEST(HeroCommandRevision, CrownVariantSnapshotRoundTripsAndRejectsMissingProvena
 	HeroOrderState order;
 	order.command = HeroCommand::FEINT;
 	order.issuedRound = 4;
-	const auto definition = revisedRules()["commands"]["feint"];
+	const auto definition = historicalLeadershipOrderRules()["commands"]["feint"];
 	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 1000,
 		definition, 100, 100, 100);
 	const auto crown = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 0, 0, 1000,
@@ -234,7 +235,7 @@ TEST(HeroCommandRevision, CrownVariantSnapshotRoundTripsAndRejectsMissingProvena
 
 TEST(HeroCommandRevision, CrownVanguardOnlyBoostsDerivedTermsAndKeepsDuration)
 {
-	const auto definition = revisedRules()["commands"]["vanguard"];
+	const auto definition = historicalLeadershipOrderRules()["commands"]["vanguard"];
 	const auto crownDefinition = heroCommands::crownRevisedOrderDefinition(definition, HeroCommand::VANGUARD);
 	const auto baseline = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 140, 140, 1500, definition, 100, 100, 100);
 	const auto crowned = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 140, 140, 1500, crownDefinition, 100, 100, 100);

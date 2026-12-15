@@ -11,6 +11,7 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include <stdexcept>
 #include "../../../server/queries/BattleQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
@@ -287,9 +288,33 @@ TEST_F(NewHorizonsPursuitMarchTest, CurrentSaveAndPacketPersistUseAndGuardOlderF
 	previous.oser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
 	previous.iser.version = ESerializationVersion::NEW_HORIZONS_OVERWATCH;
 	previous.iser.cb = gameState().get();
-	previous.oser & attackerSideHero;
+	// A modern capability capture is independently refused by this writer.
+	// Isolate the daily-use boundary with an uncaptured hero of the same type.
+	// A world callback would still expose its current Sorcery rules.
+	CGHeroInstance legacy(nullptr);
+	legacy.setHeroType(attackerSideHero->getHeroTypeID());
+	ASSERT_TRUE(legacy.getMagicRules().isNull());
+	ASSERT_TRUE(legacy.getPrimaryGrowthRules().isNull());
+	ASSERT_TRUE(legacy.getPerkState().getRules().isNull());
+	legacy.setNewHorizonsPursuitMarchLastUseDay(19);
+	CMemorySerializer used;
+	used.oser.version = previous.oser.version;
+	try
+	{
+		used.oser & legacy;
+		FAIL() << "An active March receipt must reject";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "New Horizons Pursuit March use requires the new save format");
+	}
+	EXPECT_TRUE(used.extractBuffer().empty());
+	legacy.setNewHorizonsPursuitMarchLastUseDay(-1);
+	auto * source = &legacy;
+	ASSERT_NO_THROW(previous.oser & source);
 	std::unique_ptr<CGHeroInstance> previousHero;
 	previous.iser & previousHero;
 	ASSERT_NE(previousHero, nullptr);
+	EXPECT_EQ(previousHero->getHeroTypeID(), legacy.getHeroTypeID());
 	EXPECT_EQ(previousHero->getNewHorizonsPursuitMarchLastUseDay(), -1);
 }

@@ -58,6 +58,9 @@ public:
 	void SetUp() override
 	{
 		mechMock.casterSide = casterSide;
+		// The generic shape tests still consult the battle roster. Supply a
+		// registered ordinary spell, independent of the synthetic target list.
+		ON_CALL(mechMock, getSpellId()).WillByDefault(Return(SpellID(SpellID::CURSE)));
 		ON_CALL(mechMock, battle()).WillByDefault(Return(&battleMock));
 		ON_CALL(mechMock, getCasterColor()).WillByDefault(Return(PlayerColor(0)));
 		ON_CALL(battleMock, getBattle()).WillByDefault(Return(&battleState));

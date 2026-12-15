@@ -83,6 +83,8 @@ protected:
 				rules.Struct().erase("glyphsOfFearAura");
 			rules.setOverrideFlag(true);
 		}
+		if(original)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, rules);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			original ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));

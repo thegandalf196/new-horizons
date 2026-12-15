@@ -66,6 +66,8 @@ protected:
 		PossibleSpellcast candidate;
 		candidate.command = order ? HeroCommand::CHARGE : HeroCommand::NONE;
 		candidate.spell = order ? nullptr : selectedSpell.toSpell();
+		if(!order)
+			candidate.dest = {spells::Destination(enemy)}; // Hand of Fate needs a real target for its Mana quote.
 		candidate.value = 123.0f;
 		const auto oldResult = originalAdmission(*before, BattleSide::ATTACKER, candidate);
 		const auto result = heroActionProjection::admitCandidate(*after, BattleSide::ATTACKER, candidate);

@@ -10,6 +10,8 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/CPlayerState.h"
 #include "../../../lib/GameLibrary.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/mapObjects/CRewardableObject.h"
 #include "../../../lib/networkPacks/StackLocation.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
@@ -31,6 +33,13 @@ class NewHorizonsBankCreatureRewardTest : public HeroCommandFixture
 {
 protected:
 	bool useLeadershipRules = true;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// These exchanges exercise the current per-slot limit as an admission rule.
+		if(useLeadershipRules)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
 
 	void mapLoaded(CMap * map) override
 	{
@@ -89,6 +98,7 @@ TEST_F(NewHorizonsBankCreatureRewardTest, FourWyvernsAutomaticallyUseTwoLegalSlo
 {
 	startGame();
 	const auto wyvern = creatureByName("core:wyvern");
+	ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::HARD);
 	const auto capacity = attackerSideHero->getLeadershipSlotCapacity(wyvern);
 	ASSERT_TRUE(capacity);
 	ASSERT_EQ(capacity->requirement, 430);

@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../hero/HistoricalLevelOfferFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsMasteryEffects.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/building/TownFortifications.h"
@@ -49,11 +50,20 @@ class NewHorizonsMasteryTest : public HeroCommandFixture
 {
 protected:
 	bool enabled = true;
+	bool weightedOffers = false;
+
 	void mapLoaded(CMap * map) override
 	{
-		useCommands = false;
+		// Only the deferred perk offers require a complete class weight table.
+		useCommands = weightedOffers;
 		HeroCommandFixture::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
+		if(weightedOffers)
+		{
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, historicalLevelOffer::heroes());
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::beforeRerolls());
+		}
+		else
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_MASTERIES,
 			enabled ? JsonNode(JsonPath::builtin("config/newHorizonsMasteries")) : JsonNode());
 	}
@@ -310,6 +320,7 @@ TEST_F(NewHorizonsMasteryTest, AlreadyPromptedChoicesKeepTheirIndicesOnReExposur
 
 TEST_F(NewHorizonsMasteryTest, DeferredPerkOfferRebuildsFromCurrentTierOccupancyAndSavedSeed)
 {
+	weightedOffers = true;
 	startGame();
 	const std::string offenseId = "new-horizons:offense";
 	const int decodedOffense = SecondarySkill::decode(offenseId);
@@ -324,7 +335,7 @@ TEST_F(NewHorizonsMasteryTest, DeferredPerkOfferRebuildsFromCurrentTierOccupancy
 
 	auto & state = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
 	state.replaceSelected({});
-	state.replaceRules(JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(state.getRules()));
 	state.validate();
 	constexpr uint64_t offerSeed = 42;
 	const auto rankLookup = [this](const std::string & skillId)
@@ -370,6 +381,7 @@ TEST_F(NewHorizonsMasteryTest, DeferredPerkOfferRebuildsFromCurrentTierOccupancy
 
 TEST_F(NewHorizonsMasteryTest, DeferredEmptyPerkOfferCanBecomeEligibleBeforePrompt)
 {
+	weightedOffers = true;
 	startGame();
 	const std::string offenseId = "new-horizons:offense";
 	const int decodedOffense = SecondarySkill::decode(offenseId);
@@ -382,7 +394,7 @@ TEST_F(NewHorizonsMasteryTest, DeferredEmptyPerkOfferCanBecomeEligibleBeforeProm
 
 	auto & state = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
 	state.replaceSelected({});
-	state.replaceRules(JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	ASSERT_TRUE(newHorizonsHeroes::usesStrictPerkProgression(state.getRules()));
 	state.validate();
 	for(const auto & skillEntry : state.getRules()["skills"].Struct())
 	{

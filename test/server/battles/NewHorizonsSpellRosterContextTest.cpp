@@ -61,6 +61,13 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			legacyMagic ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+		if(legacyMagic)
+		{
+			auto heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 	}
 };
 
@@ -115,12 +122,16 @@ TEST_F(NewHorizonsSpellRosterContextTest, FocusMagicIsAvailableInNewWorldsWithou
 	EXPECT_FALSE(newHorizonsMagic::spellAllowedByWorldRoster(baseWorld, focus));
 }
 
-TEST_F(NewHorizonsSpellRosterContextTest, ArcaneBreachIsANegativeStatusNotALearnableSpell)
+TEST_F(NewHorizonsSpellRosterContextTest, RetiredArcaneBreachIsAbsentAndTurnOfFateIsANonlearnableNegativeStatus)
 {
 	startGame();
-	const SpellID breach(SpellID::decode("new-horizons:arcaneBreach"));
-	ASSERT_NE(breach, SpellID::NONE);
-	const auto * effect = breach.toSpell();
+	EXPECT_FALSE(std::ranges::any_of(LIBRARY->spellh->objects, [](const auto & spell)
+	{
+		return spell && spell->getJsonKey() == "new-horizons:arcaneBreach";
+	}));
+	const SpellID status(SpellID::decode("new-horizons:turnOfFate"));
+	ASSERT_NE(status, SpellID::NONE);
+	const auto * effect = status.toSpell();
 	ASSERT_NE(effect, nullptr);
 	EXPECT_TRUE(effect->isNegative());
 	EXPECT_FALSE(effect->isPositive());
@@ -129,6 +140,7 @@ TEST_F(NewHorizonsSpellRosterContextTest, ArcaneBreachIsANegativeStatusNotALearn
 	EXPECT_FALSE(effect->isAdventure());
 	EXPECT_FALSE(effect->isPersistent());
 	EXPECT_EQ(gameState()->getMagicRules()["spells"].Struct().count("new-horizons:arcaneBreach"), 0);
+	EXPECT_EQ(gameState()->getMagicRules()["spells"].Struct().count("new-horizons:turnOfFate"), 0);
 	EXPECT_FALSE(attackerSideHero->canLearnSpell(effect));
 }
 

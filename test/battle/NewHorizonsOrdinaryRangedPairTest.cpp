@@ -36,6 +36,10 @@ protected:
 		useRevisedOrders = true;
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		auto & starts = rules["startingSkills"]["startingPerkProfiles"]["core:christian"].Vector();
+		ASSERT_EQ(starts.size(), 1u);
+		ASSERT_EQ(starts.front()["skill"].String(), "new-horizons:warMachines");
+		starts.front()["perk"].String() = "new-horizons:warMachines.masterGunner";
 		auto & policy = rules["additionalSpecialties"]["ordinaryCreatureSpecialties"];
 		for(const char * key : {"furyOfTheHordeAttack", "furyOfTheHordeDefense", "furyOfTheHordeDamage",
 			"orcRageMaximumDamagePercent", "pointBlankShotDamageBonusPercent"})
@@ -78,7 +82,8 @@ protected:
 		EXPECT_EQ(view.animation(true).getOriginalName(), artwork + "/32");
 		EXPECT_EQ(view.frame(), 0u);
 		EXPECT_EQ(view.name, metadata.name);
-		EXPECT_EQ(view.description, metadata.description);
+		EXPECT_EQ(view.description, metadata.summary.empty() ? metadata.description : metadata.summary);
+		EXPECT_EQ(view.details, metadata.summary.empty() ? "" : metadata.description);
 		EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules(), rules);
 		EXPECT_EQ(attackerSideHero->getExportedBonusList().toJsonNode(), bonuses);
 	}

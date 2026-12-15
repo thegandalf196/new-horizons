@@ -96,12 +96,12 @@ TEST_F(ForecastNativeAdapterTest, FocusNativeArcherFinalChargeThenCasualtyRefres
 
 TEST_F(ForecastNativeAdapterTest, FocusRealAmmoCartKeepsNativeAmmoUnlimitedUntilCartDies)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:archer", true));
+	ASSERT_NO_FATAL_FAILURE(prepareEquippedCart());
 	std::shared_ptr<StackWithBonuses> root, cart;
 	for(const auto * unit : parent->battleGetAllUnits(false))
 		if(unit->unitSide() == BattleSide::ATTACKER)
 		{
-			if(unit->unitSlot() == SlotID(1) && unit->isAmmoCart()) cart = parent->getForUpdate(unit->unitId());
+			if(unit->unitSlot() == SlotID::WAR_MACHINES_SLOT && unit->isAmmoCart()) cart = parent->getForUpdate(unit->unitId());
 			else if(unit->unitSlot() == SlotID(0)) root = parent->getForUpdate(unit->unitId());
 		}
 	ASSERT_TRUE(root); ASSERT_TRUE(cart);

@@ -11,6 +11,7 @@
 #include "../../lib/battle/NewHorizonsDivineMandate.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/bonuses/PrimarySkillPolicy.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include <limits>
 
 namespace
@@ -129,6 +130,18 @@ TEST_F(HeroCommandCoefficientInputsTest, RawPlayerDamageAuthorityAndHiddenProxyR
 	CPlayerBattleCallback raw(battle(), PlayerColor(1));
 	ASSERT_TRUE(raw.battleGetOwnerHero(braced));
 	ASSERT_FALSE(raw.battleGetFightingHero(BattleSide::ATTACKER));
+	EXPECT_TRUE(raw.battleGetHeroBonuses(BattleSide::ATTACKER, Selector::all)->empty());
+	// A hidden attacker gets neutral Leadership efficiency. Give the actual
+	// stack full capacity too, keeping the player's hidden inputs hidden.
+	const auto visible = battle()->battleLeadershipReadout(braced);
+	ASSERT_TRUE(visible.active);
+	ASSERT_GT(visible.requirement, 0);
+	ASSERT_GT(visible.count, 0);
+	ASSERT_LE(visible.requirement, std::numeric_limits<int>::max() / visible.count);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, static_cast<int>(visible.requirement * visible.count), BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(braced).efficiency, 1.0);
+	ASSERT_FALSE(raw.battleLeadershipReadout(braced).active);
 	EXPECT_TRUE(raw.battleGetHeroBonuses(BattleSide::ATTACKER, Selector::all)->empty());
 	const auto native = battle()->calculateDmgRange(braceStrike(*battle()));
 	const auto player = raw.calculateDmgRange(braceStrike(raw));

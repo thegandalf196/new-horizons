@@ -30,6 +30,8 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <stdexcept>
 #include <sstream>
 #include <typeinfo>
 
@@ -43,6 +45,14 @@ public:
 	const Services * services() const override { return LIBRARY; }
 	const BattleCb * battle(const BattleID & id) const override { return state->getBattle(id); }
 	const GameCb * game() const override { return state.get(); }
+};
+
+class KnownSpellRouteView final : public CPlayerBattleCallback
+{
+public:
+	explicit KnownSpellRouteView(const IBattleInfo * battle)
+		: CPlayerBattleCallback(battle, PlayerColor(0)) {}
+	std::optional<PlayerColor> getPlayerID() const override { return std::nullopt; }
 };
 
 struct RouteMessages
@@ -534,6 +544,63 @@ TEST_F(HypotheticSpellServerRouteTest, TypedCatapultUsesAbsoluteDamageOnlyInChil
 	EXPECT_EQ(child->getWallStructuralHP(EWallPart::BOTTOM_WALL), health - 50);
 	EXPECT_TRUE(child->hasWallChanges());
 	record("typed-catapult-absolute50-not-legacy1");
+}
+
+TEST_F(HypotheticSpellServerRouteTest, KnownOwnersAcceptReceiptsWithoutChangingHiddenBranches)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, PlayerColor(1)));
+	ScopedRouteLogs logs;
+	const auto before = viewState(*child);
+	const auto worldBefore = gameState()->saveToMemory();
+	ASSERT_EQ(child->battleGetFightingHero(BattleSide::ATTACKER), nullptr);
+	EXPECT_THROW(child->getServerCallback()->recordCompletedHeroSpellCast(BattleSide::ATTACKER, 1),
+		std::invalid_argument);
+	EXPECT_EQ(viewState(*child), before);
+	const auto known = std::make_shared<KnownSpellRouteView>(battle());
+	ASSERT_EQ(known->battleGetMySide(), BattleSide::ALL_KNOWING);
+	HypotheticBattle branch(environment.get(), known);
+	ASSERT_EQ(branch.battleGetFightingHero(BattleSide::ATTACKER), attackerSideHero);
+	ASSERT_EQ(branch.battleGetFightingHero(BattleSide::DEFENDER), defenderSideHero);
+	auto * callback = branch.getServerCallback();
+	callback->recordCompletedHeroSpellCast(BattleSide::ATTACKER, 1);
+	ASSERT_TRUE(branch.hasCompletedHeroSpellCast(BattleSide::ATTACKER));
+	SetSpellResponseState response;
+	response.battleID = BattleID(0);
+	response.side = BattleSide::DEFENDER;
+	response.state.armedInRound = branch.getRound();
+	HypotheticBattle concealed(environment.get(), std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
+	const auto concealedBefore = viewState(concealed);
+	ASSERT_EQ(concealed.battleGetFightingHero(BattleSide::DEFENDER), nullptr);
+	EXPECT_THROW(concealed.getServerCallback()->apply(static_cast<CPackForClient &>(response)), std::invalid_argument);
+	EXPECT_EQ(viewState(concealed), concealedBefore);
+	auto missing = response;
+	missing.side = BattleSide::ATTACKER;
+	const auto prior = viewState(branch);
+	expectError([&] { callback->apply(static_cast<CPackForClient &>(missing)); },
+		"Hypothetical Spell Response state requires Counterpressure");
+	EXPECT_EQ(viewState(branch), prior);
+	callback->apply(static_cast<CPackForClient &>(response));
+	EXPECT_EQ(branch.getSpellResponseState(BattleSide::DEFENDER).armedInRound, branch.getRound());
+	SetOverwhelmingFormulaState formula;
+	formula.battleID = BattleID(0);
+	formula.side = BattleSide::ATTACKER;
+	formula.state.lastCandidateCastToken = 1;
+	callback->apply(static_cast<CPackForClient &>(formula));
+	EXPECT_EQ(branch.getOverwhelmingFormulaState(BattleSide::ATTACKER).lastCandidateCastToken, 1u);
+	EXPECT_EQ(branch.getOverwhelmingFormulaState(BattleSide::ATTACKER).winningCastToken, 0u);
+	const auto accepted = viewState(branch);
+	response.state.armedInRound = branch.getRound() + 2;
+	expectError([&] { callback->apply(static_cast<CPackForClient &>(response)); },
+		"Spell Response state can only be armed in the current round");
+	EXPECT_EQ(viewState(branch), accepted);
+	formula.state.lastCandidateCastToken = 3;
+	expectError([&] { callback->apply(static_cast<CPackForClient &>(formula)); },
+		"Invalid Overwhelming Formula state transition");
+	EXPECT_EQ(viewState(branch), accepted);
+	EXPECT_EQ(viewState(*child), before);
+	EXPECT_EQ(gameState()->saveToMemory(), worldBefore);
+	EXPECT_TRUE(logs.rows().empty());
+	record("known-owner-receipts-isolate-hidden-branches");
 }
 
 TEST_F(HypotheticSpellServerRouteTest, GenericAllowlistAppliesCurrentStatesAndPropagatesInvalidReceiptThrows)

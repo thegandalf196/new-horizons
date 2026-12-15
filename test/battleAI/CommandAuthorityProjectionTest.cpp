@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalAuthorityFixture.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "../../AI/BattleAI/CanonicalOrderValue.h"
 #include "../../AI/BattleAI/BattleDamageValue.h"
@@ -24,6 +26,15 @@ class CommandAuthorityProjectionTest : public HeroCommandFixture
 {
 protected:
 	CommandAuthorityProjectionTest() { useRevisedOrders = true; }
+	bool historicalSlots = false;
+	void mapLoaded(CMap * map) override
+	{
+		HeroCommandFixture::mapLoaded(map);
+		if(!historicalSlots)
+			return;
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV5());
+		ASSERT_NO_FATAL_FAILURE(installHistoricalOffensiveDrills(map));
+	}
 	void veteran()
 	{
 		const auto skill = SecondarySkill(SecondarySkill::decode("new-horizons:command"));
@@ -212,10 +223,13 @@ TEST_F(CommandAuthorityProjectionTest, CanonicalVanguardUsesSamePreparedRevision
 
 TEST_F(CommandAuthorityProjectionTest, NativeSlotEnhancementAndAuthorityStatsAreNotRepeatedByDescendants)
 {
+	historicalSlots = true;
 	startGame();
+	ASSERT_TRUE(attackerSideHero->getArmyCommand());
 	const SecondarySkill authority(SecondarySkill::decode("new-horizons:authority"));
 	attackerSideHero->setSecSkillLevel(authority, 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:authority", "new-horizons:authority.offensiveDrills"});
+	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:authority", "new-horizons:authority.offensiveDrills"));
 	attackerSideHero->level = 16;
 	attackerSideHero->captureCommandProgression();
 	ASSERT_TRUE(attackerSideHero->getCommandState().nextPending());

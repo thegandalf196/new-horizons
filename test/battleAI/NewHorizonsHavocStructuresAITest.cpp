@@ -7,6 +7,7 @@
  * Full text of the license is available in license.txt file, in the main folder
  */
 #include "StdInc.h"
+#include "PurifyRuleFixtures.h"
 #include "../server/battles/HeroCommandFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
@@ -191,20 +192,7 @@ protected:
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		if(neutralizeCommandUtility)
-		{
-			const JsonNode combatRules(JsonPath::builtin("config/newHorizonsCombat"));
-			JsonNode commandRules = combatRules["combat"]["heroCommands"];
-			for(auto & commandEntry : commandRules["commands"].Struct())
-				for(auto & effectEntry : commandEntry.second["effects"].Struct())
-				{
-					auto & formula = effectEntry.second;
-					formula["base"].Float() = 0;
-					formula["attack"].Float() = 0;
-					formula["defense"].Float() = 0;
-				}
-			heroCommands::validateRules(commandRules);
-			map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, commandRules);
-		}
+			map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, purifyTest::neutralSpellCompetitionCommands());
 		captureLegacyPerkOfferPolicy(*map);
 	}
 

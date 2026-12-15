@@ -5,6 +5,7 @@
 #include "../../../lib/battle/PhysicalAffliction.h"
 #include "../../../lib/spells/CurePhysicalAffliction.h"
 #include "../../../server/battles/BattleSpecialtyAttackControllers.h"
+#include <string_view>
 namespace
 {
 class NewHorizonsAttackControllerTest : public NewHorizonsSpecialtyProcFixture
@@ -12,7 +13,19 @@ class NewHorizonsAttackControllerTest : public NewHorizonsSpecialtyProcFixture
 protected:
 	void shooting(const char * hero, const char * creature, int count = 20)
 	{
-		prepare(hero, creature, count);
+		// The tiny map rejects a Ballista in an ordinary army slot. Keep a
+		// legal troop and install the requested machine through a battle ADD.
+		const bool machine = std::string_view(creature) == "core:ballista";
+		ASSERT_NO_FATAL_FAILURE(prepare(hero, machine ? "core:pikeman" : creature, count));
+		if(machine)
+		{
+			const auto from = actor->getPosition();
+			actor->setPosition(BattleHex(3, 2));
+			actor = addStack(BattleSide::ATTACKER, creatureByName(creature), from, count);
+			ASSERT_NE(actor, nullptr);
+			ASSERT_TRUE(actor->isBallista());
+			ASSERT_EQ(battle()->battleGetOwnerHero(actor), attackerSideHero);
+		}
 		enemy->setPosition(BattleHex(10, 5));
 		noMorale(*actor); noMorale(*enemy);
 		forceMaximumDamage(actor);
@@ -256,15 +269,26 @@ TEST_F(NewHorizonsAttackControllerTest, ForgedCurrentCrippleRejectsBeforeDirectA
 	auto plan = newHorizonsAttackControllers::captureStrike(*battle(), BattleAttackInfo(actor, enemy, 0, true), 1);
 	ASSERT_EQ(plan.cripple.add.size(), 2);
 	auto forged = plan.cripple.add.front();
-	forged.val = -4;
-	CMemorySerializer direct;
-	EXPECT_THROW(direct.oser & forged, std::runtime_error);
-	EXPECT_TRUE(direct.extractBuffer().empty());
-	SetStackEffect packet; packet.battleID = BattleID(0);
-	packet.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{forged});
-	CMemorySerializer enclosing;
-	EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
-	EXPECT_TRUE(enclosing.extractBuffer().empty());
+	// Gerwulf's level scaling admits -3 through -5 inclusive. The codec
+	// receives no hero level, so forge values beyond both valid endpoints.
+	for(const int supported : {-3, -4, -5})
+	{
+		forged.val = supported;
+		ASSERT_TRUE(newHorizonsAttackControllers::isCripple(&forged));
+	}
+	for(const int invalid : {-2, -6})
+	{
+		SCOPED_TRACE(invalid);
+		forged.val = invalid;
+		CMemorySerializer direct;
+		EXPECT_THROW(direct.oser & forged, std::runtime_error);
+		EXPECT_TRUE(direct.extractBuffer().empty());
+		SetStackEffect packet; packet.battleID = BattleID(0);
+		packet.toAdd.emplace_back(enemy->unitId(), std::vector<Bonus>{forged});
+		CMemorySerializer enclosing;
+		EXPECT_THROW(packet.serialize(enclosing.oser), std::runtime_error);
+		EXPECT_TRUE(enclosing.extractBuffer().empty());
+	}
 }
 TEST_F(NewHorizonsAttackControllerTest, PreemptiveCollateralAndSpellLikeShotsDoNotCreateMachineSpellReceipts)
 {

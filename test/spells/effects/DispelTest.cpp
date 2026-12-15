@@ -12,6 +12,7 @@
 
 #include "EffectFixture.h"
 #include "../../../lib/json/JsonNode.h"
+#include "../../../lib/spells/CSpell.h"
 
 namespace test
 {
@@ -26,16 +27,11 @@ public:
 	// Real game spell IDs so SpellID::encode() round-trips through LIBRARY correctly.
 	const SpellID positiveID  = SpellID::BLESS;
 	const SpellID negativeID  = SpellID::CURSE;
-	const SpellID neutralID   = SpellID::BLIND;
-	const SpellID persistentID = SpellID::HASTE;
-	const SpellID adventureID = SpellID::SLOW;
+	const SpellID neutralID   = SpellID::REMOVE_OBSTACLE;
+	const SpellID persistentID = SpellID::DISRUPTING_RAY;
+	const SpellID adventureID = SpellID(SpellID::decode("core:townPortal"));
 	const SpellID currentID   = SpellID::DISPEL;
 
-	StrictMock<SpellMock> positiveSpell;
-	StrictMock<SpellMock> negativeSpell;
-	StrictMock<SpellMock> neutralSpell;
-	StrictMock<SpellMock> persistentSpell;
-	StrictMock<SpellMock> adventureSpell;
 	StrictMock<SpellMock> currentSpell;
 
 	DispelFixture()
@@ -43,46 +39,20 @@ public:
 	{
 	}
 
-	// Called by every test that has at least one SPELL_EFFECT bonus on a unit,
-	// so the Lua filter's LIBRARY:getSpellByName() calls are satisfied.
-	void setDefaultExpectations()
-	{
-		EXPECT_CALL(spellServiceMock, getByName(Eq(SpellID::encode(positiveID.getNum())))).WillRepeatedly(Return(&positiveSpell));
-		EXPECT_CALL(positiveSpell, isPersistent()).WillRepeatedly(Return(false));
-		EXPECT_CALL(positiveSpell, isAdventure()).WillRepeatedly(Return(false));
-		EXPECT_CALL(positiveSpell, isPositive()).WillRepeatedly(Return(true));
-		EXPECT_CALL(positiveSpell, isNegative()).WillRepeatedly(Return(false));
-		EXPECT_CALL(positiveSpell, isNeutral()).WillRepeatedly(Return(false));
-
-		EXPECT_CALL(spellServiceMock, getByName(Eq(SpellID::encode(negativeID.getNum())))).WillRepeatedly(Return(&negativeSpell));
-		EXPECT_CALL(negativeSpell, isPersistent()).WillRepeatedly(Return(false));
-		EXPECT_CALL(negativeSpell, isAdventure()).WillRepeatedly(Return(false));
-		EXPECT_CALL(negativeSpell, isPositive()).WillRepeatedly(Return(false));
-		EXPECT_CALL(negativeSpell, isNegative()).WillRepeatedly(Return(true));
-		EXPECT_CALL(negativeSpell, isNeutral()).WillRepeatedly(Return(false));
-
-		EXPECT_CALL(spellServiceMock, getByName(Eq(SpellID::encode(neutralID.getNum())))).WillRepeatedly(Return(&neutralSpell));
-		EXPECT_CALL(neutralSpell, isPersistent()).WillRepeatedly(Return(false));
-		EXPECT_CALL(neutralSpell, isAdventure()).WillRepeatedly(Return(false));
-		EXPECT_CALL(neutralSpell, isPositive()).WillRepeatedly(Return(false));
-		EXPECT_CALL(neutralSpell, isNegative()).WillRepeatedly(Return(false));
-		EXPECT_CALL(neutralSpell, isNeutral()).WillRepeatedly(Return(true));
-
-		EXPECT_CALL(spellServiceMock, getByName(Eq(SpellID::encode(persistentID.getNum())))).WillRepeatedly(Return(&persistentSpell));
-		EXPECT_CALL(persistentSpell, isPersistent()).WillRepeatedly(Return(true));
-
-		EXPECT_CALL(spellServiceMock, getByName(Eq(SpellID::encode(adventureID.getNum())))).WillRepeatedly(Return(&adventureSpell));
-		EXPECT_CALL(adventureSpell, isPersistent()).WillRepeatedly(Return(false));
-		EXPECT_CALL(adventureSpell, isAdventure()).WillRepeatedly(Return(true));
-	}
-
 protected:
 	void SetUp() override
 	{
 		EffectFixture::setUp();
-		// getDispelableBonuses() always reads the current spell key, even when the
+		// The native filter looks up the source spell in the installed registry.
+		// The current cast still comes from the mechanics mock.
+		ASSERT_NE(positiveID.toSpell(), nullptr);
+		ASSERT_TRUE(positiveID.toSpell()->isPositive());
+		ASSERT_NE(negativeID.toSpell(), nullptr);
+		ASSERT_TRUE(negativeID.toSpell()->isNegative());
+		// The native filter always reads the current spell key, even when the
 		// bonus list is empty, so set this up once for all tests in the fixture.
 		EXPECT_CALL(mechanicsMock, getSpell()).Times(AnyNumber()).WillRepeatedly(Return(&currentSpell));
+		EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(currentID));
 		EXPECT_CALL(currentSpell, getJsonKey()).Times(AnyNumber())
 			.WillRepeatedly(Return(SpellID::encode(currentID.getNum())));
 		EXPECT_CALL(mechanicsMock, isSelectiveDispel()).Times(AnyNumber()).WillRepeatedly(Return(false));
@@ -91,6 +61,14 @@ protected:
 
 class DispelTest : public DispelFixture
 {
+protected:
+	void SetUp() override
+	{
+		DispelFixture::SetUp();
+		// The nonselective cases use allied units. Preserve their explicit
+		// one-argument expectations for target selection independently.
+		EXPECT_CALL(mechanicsMock, ownerMatches(_, Eq(true))).WillRepeatedly(Return(true));
+	}
 };
 
 TEST_F(DispelTest, ApplicableToAliveUnitWithTimedEffect)
@@ -107,7 +85,6 @@ TEST_F(DispelTest, ApplicableToAliveUnitWithTimedEffect)
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).WillOnce(Return(true));
 	EXPECT_CALL(mechanicsMock, isSmart()).WillOnce(Return(false));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -151,13 +128,14 @@ TEST_F(DispelTest, IgnoresPersistentEffects)
 		EffectFixture::setupEffect(config);
 	}
 	auto & unit = unitsFake.add(BattleSide::ATTACKER);
+	ASSERT_NE(persistentID.toSpell(), nullptr);
+	ASSERT_TRUE(persistentID.toSpell()->isPersistent());
 	unit.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 1, BonusSourceID(persistentID)));
 
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).Times(AtMost(1)).WillRepeatedly(Return(true));
 	EXPECT_CALL(mechanicsMock, isSmart()).Times(AtMost(1)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&unit))).Times(AtMost(1)).WillRepeatedly(Return(true));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -210,13 +188,14 @@ TEST_F(DispelTest, IgnoresAdventureSpellEffects)
 		EffectFixture::setupEffect(config);
 	}
 	auto & unit = unitsFake.add(BattleSide::ATTACKER);
+	ASSERT_NE(adventureID.toSpell(), nullptr);
+	ASSERT_TRUE(adventureID.toSpell()->isAdventure());
 	unit.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 1, BonusSourceID(adventureID)));
 
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).Times(AtMost(1)).WillRepeatedly(Return(true));
 	EXPECT_CALL(mechanicsMock, isSmart()).Times(AtMost(1)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&unit))).Times(AtMost(1)).WillRepeatedly(Return(true));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -263,7 +242,6 @@ TEST_F(DispelTest, ApplicableToUnitWithPositiveEffect)
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).WillOnce(Return(true));
 	EXPECT_CALL(mechanicsMock, isSmart()).WillOnce(Return(false));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -281,12 +259,13 @@ TEST_F(DispelTest, ApplicableToUnitWithNeutralEffect)
 	}
 
 	auto & unit = unitsFake.add(BattleSide::ATTACKER);
+	ASSERT_NE(neutralID.toSpell(), nullptr);
+	ASSERT_TRUE(neutralID.toSpell()->isNeutral());
 	unit.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 1, BonusSourceID(neutralID)));
 
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).WillOnce(Return(true));
 	EXPECT_CALL(mechanicsMock, isSmart()).WillOnce(Return(false));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -310,7 +289,6 @@ TEST_F(DispelTest, NotApplicableWhenDispelNegativeAndOnlyPositiveEffect)
 	EXPECT_CALL(mechanicsMock, isSmart()).Times(AtMost(1)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&unit))).Times(AtMost(1)).WillRepeatedly(Return(true));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -334,7 +312,6 @@ TEST_F(DispelTest, NotApplicableWhenDispelPositiveAndOnlyNegativeEffect)
 	EXPECT_CALL(mechanicsMock, isSmart()).Times(AtMost(1)).WillRepeatedly(Return(false));
 	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&unit))).Times(AtMost(1)).WillRepeatedly(Return(true));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 
 	Target target;
@@ -395,11 +372,12 @@ TEST_F(DispelApplyTest, RemovesEffects)
 	EXPECT_CALL(*battleFake, removeUnitBonus(Eq(unitIds[0]),_)).WillOnce(SaveArg<1>(&actualBonus[0]));
 	EXPECT_CALL(*battleFake, removeUnitBonus(Eq(unitIds[1]),_)).WillOnce(SaveArg<1>(&actualBonus[1]));
 
-	// Lua script sends one SetStackEffect per unit (unlike the batched C++ version).
+	// Friendly targets cannot trigger the opposing Sylvan preservation check.
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&unit0), Eq(true))).WillRepeatedly(Return(true));
+	EXPECT_CALL(mechanicsMock, ownerMatches(Eq(&unit1), Eq(true))).WillRepeatedly(Return(true));
 	EXPECT_CALL(serverMock, apply(Matcher<SetStackEffect &>(_))).Times(2);
 	EXPECT_CALL(serverMock, describeChanges()).Times(AnyNumber()).WillRepeatedly(Return(false));
 
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 	setupDefaultRNG();
 
@@ -438,7 +416,6 @@ TEST_F(DispelApplyTest, SelectiveFriendlyDispelRemovesOnlyHostileEffects)
 	EXPECT_CALL(*battleFake, removeUnitBonus(Eq(unitId), _)).WillOnce(SaveArg<1>(&removed));
 	EXPECT_CALL(serverMock, apply(Matcher<SetStackEffect &>(_))).Times(1);
 	EXPECT_CALL(serverMock, describeChanges()).Times(AnyNumber()).WillRepeatedly(Return(false));
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 	setupDefaultRNG();
 
@@ -460,6 +437,11 @@ TEST_F(DispelApplyTest, SelectiveEnemyDispelRemovesOnlyBeneficialEffects)
 
 	constexpr uint32_t unitId = 765;
 	auto & unit = unitsFake.add(BattleSide::DEFENDER);
+	EXPECT_CALL(unit, unitSide()).WillRepeatedly(Return(BattleSide::DEFENDER));
+	EXPECT_CALL(unit, getPosition()).WillRepeatedly(Return(BattleHex(10, 4)));
+	EXPECT_CALL(unit, alive()).WillRepeatedly(Return(true));
+	EXPECT_CALL(unit, doubleWide()).WillRepeatedly(Return(false));
+	EXPECT_CALL(*battleFake, getUnitsIf(_)).Times(AnyNumber());
 	EXPECT_CALL(unit, unitId()).Times(AtLeast(1)).WillRepeatedly(Return(unitId));
 	EXPECT_CALL(unit, isValidTarget(Eq(false))).WillRepeatedly(Return(true));
 	const auto positive = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_SPEED,
@@ -475,7 +457,6 @@ TEST_F(DispelApplyTest, SelectiveEnemyDispelRemovesOnlyBeneficialEffects)
 	EXPECT_CALL(*battleFake, removeUnitBonus(Eq(unitId), _)).WillOnce(SaveArg<1>(&removed));
 	EXPECT_CALL(serverMock, apply(Matcher<SetStackEffect &>(_))).Times(1);
 	EXPECT_CALL(serverMock, describeChanges()).Times(AnyNumber()).WillRepeatedly(Return(false));
-	setDefaultExpectations();
 	unitsFake.setDefaultBonusExpectations();
 	setupDefaultRNG();
 

@@ -220,9 +220,14 @@ TEST_F(IndividualRiderDamageIntegrationTest, DetachedOriginalCastKeepsCapturedCo
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const SpellID spell(SpellID::MAGIC_ARROW);
-	// No Sorcery rank: 20 fixed + floor(20*200/10 * 1.39 Spellcraft).
-	const int64_t expected = 20 + 20LL * 200 * 139 / (10 * 100);
-	ASSERT_EQ(expected, 576);
+	const auto & arrow = attackerSideHero->getMagicRules()["spells"]["core:magicArrow"];
+	ASSERT_EQ(arrow["magicArrow"]["version"].Integer(), 1);
+	ASSERT_EQ(arrow["directDamage"]["base"].Integer(), 20);
+	ASSERT_EQ(arrow["directDamage"]["powerCoefficient"].Integer(), 10);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 200);
+	// With no Sorcery rank or overcharge, only raw power receives the 1.39 Spellcraft factor.
+	const int64_t expected = 20 + 200LL * 139 / 100;
+	ASSERT_EQ(expected, 298);
 	const auto originalHealth = target->getAvailableHealth();
 	const auto policyBefore = attackerSideHero->getPrimaryGrowthRules();
 	const auto magicBefore = attackerSideHero->getMagicRules();
@@ -240,6 +245,7 @@ TEST_F(IndividualRiderDamageIntegrationTest, DetachedOriginalCastKeepsCapturedCo
 		PossibleSpellcast candidate;
 		candidate.spell = spell.toSpell();
 		candidate.dest = {spells::Destination(target)};
+		ASSERT_EQ(candidate.spellOvercharge, 0);
 		spells::BattleCast preview(first.get(), attackerSideHero, spells::Mode::HERO, candidate.spell);
 		const auto mechanics = candidate.spell->battleMechanics(&preview);
 		EXPECT_EQ(mechanics->getHeroCaster()->getPrimaryGrowthRules(), policyBefore);

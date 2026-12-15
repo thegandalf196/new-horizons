@@ -32,6 +32,7 @@ protected:
 	bool captured = true;
 	bool legacyMagic = false;
 	bool herbalPolicy = false;
+	bool historicalGemPolicy = false;
 	CStack * patient = nullptr;
 	const CStack * tent = nullptr;
 	void mapLoaded(CMap * loaded) override
@@ -47,8 +48,12 @@ protected:
 			rules["additionalSpecialties"]["fieldPhysician"]["healingMaximumPercent"].Integer() = 100;
 		}
 
+		if(historicalGemPolicy)
+			rules["revisedSpecialties"].Struct().erase("sorceressOfEnroth");
 		if(herbalPolicy)
 		{
+			if(legacyMagic)
+				rules["revisedSpecialties"].Struct().erase("mending");
 			auto & table = rules["recoverySpecialties"];
 			table["version"].Integer() = 1;
 			for(const auto key : {"tentPercentPerLevel", "regenerationPercentPerLevel"})
@@ -181,6 +186,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidHealerCureKeepsScaledFixedAndPowerFloo
 }
 TEST_F(NewHorizonsFieldPhysicianTest, GemHealerCureKeepsItsOldPowerOnlySpecialty)
 {
+	historicalGemPolicy = true;
 	ASSERT_NO_FATAL_FAILURE(prepare("core:gem", 10, true));
 	ASSERT_NO_FATAL_FAILURE(castAndExpect(25 + 40));
 }

@@ -105,6 +105,13 @@ protected:
 			|| !setPerkActive(perkRules, luckSkillId, twistOfFatePerkId))
 			throw std::runtime_error("Missing Unbreakable, Rally, or Twist of Fate from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
+		// The game randomizer reads captured Morale before legacy combat settings.
+		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		magic["morale"]["badChance"] = moraleChance(badMoraleChancePercent);
+		magic["morale"]["goodChance"] = moraleChance(goodMoraleChancePercent);
+		magic["morale"]["diceSize"].Integer() = 100;
+		magic.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, moraleChance(badMoraleChancePercent));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_GOOD_MORALE_CHANCE, moraleChance(goodMoraleChancePercent));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
@@ -183,6 +190,10 @@ protected:
 		badMoraleChancePercent = badChance;
 		goodMoraleChancePercent = goodChance;
 		startGame();
+		const auto & morale = gameState()->getMagicRules()["morale"];
+		ASSERT_EQ(morale["badChance"], moraleChance(badChance));
+		ASSERT_EQ(morale["goodChance"], moraleChance(goodChance));
+		ASSERT_EQ(morale["diceSize"].Integer(), 100);
 		auto * skillHero = skillSide == BattleSide::ATTACKER ? attackerSideHero : defenderSideHero;
 		selectUnbreakable(skillHero, alsoRally);
 		if(withTwist)

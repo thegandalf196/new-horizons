@@ -133,9 +133,15 @@ TEST_P(GraveDustCurrentShotTest, SeparateHeroSpellDoesNotBecomeAnOrdinaryPrimary
 TEST_P(GraveDustCurrentShotTest, ActualRainOfArrowsInjuryDoesNotDepositDustOnItsSecondary)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(GetParam()));
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(newHorizonsArchery::SKILL))), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	// Keep Moandor's authored Basic choice; both prerequisites are inert in this shot.
+	// Moandor begins with Basic Archery and a Necromancy perk. Complete the
+	// original Archery progression without replacing that authored choice.
+	const std::string archery(newHorizonsArchery::SKILL);
+	const std::string targetCaller(newHorizonsArchery::TARGET_CALLER);
+	ASSERT_EQ(attackerSideHero->getPerkSkillRank(archery), MasteryLevel::BASIC);
+	ASSERT_TRUE(attackerSideHero->getPerkState().canAcquirePerk(archery, targetCaller, MasteryLevel::BASIC));
+	attackerSideHero->applyPerkSelection({archery, targetCaller});
 	ASSERT_TRUE(newHorizonsArchery::hasTargetCaller(attackerSideHero));
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(archery)), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	for(const auto perk : {newHorizonsArchery::CROSSFIRE, newHorizonsArchery::RAIN_OF_ARROWS})
 	{
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAcquirePerk(std::string(newHorizonsArchery::SKILL),

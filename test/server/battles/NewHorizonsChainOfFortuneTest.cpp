@@ -418,9 +418,12 @@ TEST_F(NewHorizonsChainOfFortuneTest, HypnotizedReactionUsesItsCurrentController
 	startGame();
 	selectChainOfFortune(defenderSideHero);
 	startBattle();
-	auto * initiator = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
+	// Attack legality compares the acting controller with the target's deployment side.
+	auto * initiator = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
 	auto * hypnotized = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
 	auto * noLuckAttacker = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(leftHex + GameConstants::BFIELD_WIDTH), 100);
+	auto * followUpTarget = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"),
+		BattleHex(rightHex + GameConstants::BFIELD_WIDTH), 100);
 	blockRetaliation(noLuckAttacker);
 	const auto hypnotize = std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
@@ -429,7 +432,10 @@ TEST_F(NewHorizonsChainOfFortuneTest, HypnotizedReactionUsesItsCurrentController
 	addNoLuck(noLuckAttacker);
 	beginCombat();
 
+	ASSERT_EQ(hypnotized->unitSide(), BattleSide::ATTACKER);
 	ASSERT_EQ(battle()->battleGetOwner(hypnotized), PlayerColor(1));
+	ASSERT_TRUE(battle()->battleCanAttackUnitAction(initiator, hypnotized));
+	ASSERT_EQ(battle()->battleGetAttackLuck(initiator, hypnotized, false), 0);
 	ASSERT_TRUE(hypnotized->ableToRetaliate());
 	ASSERT_TRUE(melee(initiator, hypnotized));
 	ASSERT_GE(server.attacks.size(), 2u);
@@ -447,11 +453,12 @@ TEST_F(NewHorizonsChainOfFortuneTest, HypnotizedReactionUsesItsCurrentController
 
 	auto defenderState = battle()->getSylvanLuckState(BattleSide::DEFENDER);
 	ASSERT_TRUE(defenderState.chainFortuneAvailable(noLuckAttacker->unitId()));
-	EXPECT_EQ(battle()->battleGetAttackLuck(noLuckAttacker, initiator, false), 0)
+	ASSERT_TRUE(battle()->battleCanAttackUnitAction(noLuckAttacker, followUpTarget));
+	EXPECT_EQ(battle()->battleGetAttackLuck(noLuckAttacker, followUpTarget, false), 0)
 		<< "No Luck keeps its normal immunity even while the chain token is pending";
 
 	server.attacks.clear();
-	ASSERT_TRUE(melee(noLuckAttacker, initiator));
+	ASSERT_TRUE(melee(noLuckAttacker, followUpTarget));
 	ASSERT_FALSE(server.attacks.empty());
 	EXPECT_FALSE(server.attacks.front().lucky());
 	ASSERT_TRUE(server.attacks.front().fortuneState);

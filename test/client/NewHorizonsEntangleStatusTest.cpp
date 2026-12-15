@@ -90,7 +90,7 @@ TEST_F(NewHorizonsEntangleStatusTest, HelpExplainsRootingWithoutStoppingTheStack
 
 	EXPECT_NE(tooltip.find("2 rounds remaining"), std::string::npos);
 	EXPECT_NE(tooltip.find("Initiative and activation timing are unchanged"), std::string::npos);
-	EXPECT_NE(tooltip.find("Unlike Time Stop"), std::string::npos);
+	EXPECT_NE(tooltip.find("Entangle - Rooted. Voluntary movement is unavailable"), std::string::npos);
 	EXPECT_NE(tooltip.find("attack adjacent enemies, retaliate, shoot, Wait, Defend"), std::string::npos);
 	EXPECT_NE(tooltip.find("do not require movement"), std::string::npos);
 	EXPECT_NE(tooltip.find("Forced displacement or teleportation removes the roots"), std::string::npos);

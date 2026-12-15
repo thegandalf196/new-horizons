@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "OwnedExportMeleeFixture.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../../lib/battle/CommandArmyBonuses.h"
 #include "../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../lib/bonuses/BonusList.h"
@@ -18,6 +19,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		OwnedExportMeleeTest::mapLoaded(loaded);
+		// Courage is a V5 army Command enhancement. V6 restored numerical Leadership.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV5());
 		if(glyphsScenario)
 		{
 			// Author the Fortress before world initialization and town bonuses.
@@ -54,6 +57,7 @@ protected:
 		}
 		ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:discipline", perks.back()));
 		attackerSideHero->level = 16;
+		ASSERT_TRUE(attackerSideHero->getArmyCommand());
 		attackerSideHero->captureCommandProgression();
 		attackerSideHero->selectCommandEnhancement(6, newHorizonsHeroes::CommandEnhancement::COURAGE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);

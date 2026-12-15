@@ -15,6 +15,8 @@
 #include "../../lib/battle/CUnitState.h"
 #include "../../lib/battle/UnitStateValueExchange.h"
 #include "../../lib/battle/UnitStateValueSnapshot.h"
+#include "../../lib/battle/UnitStateValueFields.h"
+#include "../../lib/bonuses/ProjectedBonusView.h"
 #include "../../lib/battle/StackInitializationReceipts.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
@@ -172,7 +174,80 @@ TEST_F(UnitStateValueExchangeTest, DetachedFormValuesExchangeWithoutPretendingGr
 	EXPECT_EQ(second.save(), beforeSecond);
 }
 
+namespace
+{
+// A projected graph owns its already evaluated sources. Keep the original
+// units alive and untouched while their detached values change form.
+class ExchangeFormView final : public ProjectedBonusView
+{
+	const battle::CUnitStateDetached & source;
+public:
+	battle::CUnitStateDetached observed;
+
+	ExchangeFormView(const battle::CUnitStateDetached & source, const battle::IUnitInfo & identity)
+		: source(source), observed(&identity, this)
+	{
+		battle::UnitStateValueFields::copy(observed, source);
+	}
+	const battle::Unit * evaluatedUnit() const override { return &observed; }
+	void onBattleFormChanged(const battle::CUnitState &) const override
+	{
+		ADD_FAILURE() << "Exchanging prepared values must not invoke the graph owner's form hook";
+	}
+	TConstBonusListPtr getAllBonuses(const CSelector & selector, const std::string & cacheKey) const override
+	{
+		return source.getAllBonuses(selector, cacheKey);
+	}
+	TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override
+	{
+		return source.getUnstackedBonuses(selector);
+	}
+	int32_t getTreeVersion() const override { return source.getTreeVersion(); }
+};
+}
+
 TEST_F(UnitStateValueExchangeTest, DifferentFormExchangeLeavesWarmCachesUntilGraphOwnerCommits)
+{
+	first.beginBattleForm(CreatureID(1), 3);
+	first.deferBattleFormRestoration();
+	ExchangeFormView firstView(first, firstInfo), secondView(second, secondInfo);
+	auto & left = firstView.observed;
+	auto & right = secondView.observed;
+	ASSERT_EQ(left.save(), first.save());
+	ASSERT_EQ(right.save(), second.save());
+	const auto beforeFirst = left.save(), beforeSecond = right.save();
+	const auto firstMaximum = left.getMaxHealth(), secondMaximum = right.getMaxHealth();
+	ASSERT_NE(firstMaximum, secondMaximum);
+	const auto firstVersion = left.getTreeVersion(), secondVersion = right.getTreeVersion();
+	const auto firstRevision = left.getBattleFormViewRevision();
+	const auto secondRevision = right.getBattleFormViewRevision();
+	battle::exchangePreparedUnitStateValues(left, right);
+	EXPECT_FALSE(left.hasBattleForm());
+	EXPECT_TRUE(right.hasBattleForm());
+	EXPECT_EQ(right.getBattleFormRoundsRemaining(), 1);
+	EXPECT_TRUE(right.isBattleFormRestorationPending());
+	EXPECT_EQ(left.getTreeVersion(), firstVersion);
+	EXPECT_EQ(right.getTreeVersion(), secondVersion);
+	EXPECT_EQ(left.getBattleFormViewRevision(), firstRevision);
+	EXPECT_EQ(right.getBattleFormViewRevision(), secondRevision);
+	EXPECT_EQ(left.getMaxHealth(), firstMaximum);
+	EXPECT_EQ(right.getMaxHealth(), secondMaximum);
+	// This API is the value phase, not a completed form/graph transaction.
+	try
+	{
+		right.save();
+		FAIL() << "A different-form value phase must not masquerade as a completed graph commit";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Invalid active battle-form health state");
+	}
+	battle::exchangePreparedUnitStateValues(left, right);
+	EXPECT_EQ(left.save(), beforeFirst);
+	EXPECT_EQ(right.save(), beforeSecond);
+}
+
+TEST_F(UnitStateValueExchangeTest, NativeDetachedQueryKeyTracksExchangedFormWithoutRunningGraphHooks)
 {
 	first.beginBattleForm(CreatureID(1), 3);
 	first.deferBattleFormRestoration();
@@ -180,29 +255,17 @@ TEST_F(UnitStateValueExchangeTest, DifferentFormExchangeLeavesWarmCachesUntilGra
 	const auto firstMaximum = first.getMaxHealth(), secondMaximum = second.getMaxHealth();
 	ASSERT_NE(firstMaximum, secondMaximum);
 	const auto firstVersion = first.getTreeVersion(), secondVersion = second.getTreeVersion();
-	const auto firstRevision = first.getBattleFormViewRevision();
-	const auto secondRevision = second.getBattleFormViewRevision();
+	const auto firstRevision = first.getBattleFormViewRevision(), secondRevision = second.getBattleFormViewRevision();
 	battle::exchangePreparedUnitStateValues(first, second);
-	EXPECT_FALSE(first.hasBattleForm());
-	EXPECT_TRUE(second.hasBattleForm());
-	EXPECT_EQ(second.getBattleFormRoundsRemaining(), 1);
-	EXPECT_TRUE(second.isBattleFormRestorationPending());
-	EXPECT_EQ(first.getTreeVersion(), firstVersion);
-	EXPECT_EQ(second.getTreeVersion(), secondVersion);
 	EXPECT_EQ(first.getBattleFormViewRevision(), firstRevision);
 	EXPECT_EQ(second.getBattleFormViewRevision(), secondRevision);
-	EXPECT_EQ(first.getMaxHealth(), firstMaximum);
-	EXPECT_EQ(second.getMaxHealth(), secondMaximum);
-	// This API is the value phase, not a completed form/graph transaction.
-	try
-	{
-		second.save();
-		FAIL() << "A different-form value phase must not masquerade as a completed graph commit";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Invalid active battle-form health state");
-	}
+	// Native detached reads compare their count and form keys lazily.
+	EXPECT_EQ(first.getTreeVersion(), firstVersion + 1);
+	EXPECT_EQ(second.getTreeVersion(), secondVersion + 1);
+	EXPECT_EQ(first.getMaxHealth(), secondMaximum);
+	EXPECT_EQ(second.getMaxHealth(), firstMaximum);
+	EXPECT_EQ(first.save(), beforeSecond);
+	EXPECT_EQ(second.save(), beforeFirst);
 	battle::exchangePreparedUnitStateValues(first, second);
 	EXPECT_EQ(first.save(), beforeFirst);
 	EXPECT_EQ(second.save(), beforeSecond);
@@ -234,6 +297,7 @@ TEST_F(UnitStateValueExchangeTest, PassiveFactionReceiptsSurviveNativeRebindingA
 	second.load(saved);
 	EXPECT_TRUE(second.hasOpenedDemonicGate());
 	auto invalid = saved;
+	invalid["state"]["physicalPoisonSpellSide"].Integer() = 2;
 	const auto before = second.save();
 	EXPECT_THROW(second.load(invalid), std::runtime_error);
 	EXPECT_EQ(second.save(), before);
@@ -303,11 +367,11 @@ TEST_F(UnitStateValueExchangeTest, UnsupportedPassiveUnitReadersRejectBeforeGame
 		UnitChanges incoming(2, UnitChanges::EOperation::UPDATE);
 		incoming.data = before;
 		if(receipt == 1) incoming.data["state"]["demonicGateOpened"].Bool() = true;
-		if(receipt == 2)
+		if(receipt == 0 || receipt == 2)
 		{
 			incoming.data["state"]["physicalPoisonBaseDamage"].Integer() = 10;
 			incoming.data["state"]["physicalPoisonActivationsRemaining"].Integer() = 2;
-			incoming.data["state"]["physicalPoisonSpellSide"].Integer() = 1;
+			incoming.data["state"]["physicalPoisonSpellSide"].Integer() = receipt == 0 ? 0 : 1;
 		}
 		CMemorySerializer direct;
 		direct.oser.version = ESerializationVersion::NEW_HORIZONS_PASSIVE_FACTION_SKILLS;

@@ -55,6 +55,8 @@ protected:
 		startGame();
 		const auto skill = teleporterSkillId();
 		attackerSideHero->setSecSkillLevel(skill, 2, ChangeValueMode::ABSOLUTE);
+		// Dispel is independent of Teleport. Both controls occupy the Basic tier.
+		attackerSideHero->applyPerkSelection({teleporterSkill, "new-horizons:sorceryMagic.selectiveDispel"});
 		if(selectPerk)
 			attackerSideHero->applyPerkSelection({teleporterSkill, teleporterPerk});
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);

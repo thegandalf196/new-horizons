@@ -7,6 +7,7 @@
  * Full text of license available in license.txt file, in main folder
  *
  */
+#include "HistoricalHasteFixture.h"
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
 #include "FullGameSnapshotTypes.h"
@@ -65,10 +66,12 @@ protected:
 			for(const char * key : {"arcanePreparationSpecialty", "fortuneChildSpecialty", "druidSpecialties",
 				"bottomlessMindSpecialty", "masterSpellwardSpecialty"})
 				development.Struct().erase(key);
+		if(historical)
+			development["revisedSpecialties"].Struct().erase("sorceressOfEnroth"); // Reuses Gem's original stem.
 		development.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, development);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+			historical ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 	}
 
 	void prepare()
@@ -159,7 +162,9 @@ TEST_F(NewHorizonsSpecialtyCapturedPresentationTest, LiveCapturedAndDetachedPrev
 		EXPECT_EQ(preview.skill, live.skill);
 		// Detached preview omits live "Current" readback; descriptions need not equal.
 		EXPECT_EQ(liveHero->getSpecialtyDescriptionTranslated(), live.description);
-		EXPECT_EQ(heroSpecialtyPresentation(*liveHero).description, live.description);
+		const auto view = heroSpecialtyPresentation(*liveHero);
+		EXPECT_EQ(view.description, live.summary.empty() ? live.description : live.summary);
+		EXPECT_EQ(view.details, live.summary.empty() ? "" : live.description);
 		EXPECT_EQ(liveHero->getExportedBonusList().toJsonNode(), localBefore);
 		EXPECT_EQ(prototype->specialty.toJsonNode(), prototypeBefore);
 		EXPECT_EQ((std::vector<std::shared_ptr<Bonus>>(liveHero->getExportedBonusList().begin(),
@@ -243,6 +248,8 @@ TEST_F(NewHorizonsSpecialtyCapturedPresentationTest, SavedPolicyAbsenceDoesNotRe
 	}
 	for(size_t i = 0; i < cases.size(); ++i)
 		EXPECT_FALSE(hero(i)->getSpecialtyPresentation().artwork);
+	ASSERT_TRUE(installed["revisedSpecialties"]["sorceressOfEnroth"].isStruct());
+	EXPECT_FALSE(hero(1)->getPrimaryGrowthRules()["revisedSpecialties"].Struct().contains("sorceressOfEnroth"));
 	const auto oldDaremyth = hero(2)->getSpecialtyPresentation();
 	EXPECT_EQ(oldDaremyth.spell, SpellID(SpellID::HASTE));
 	EXPECT_EQ(heroSpecialtyPresentation(*hero(2)).animation().getOriginalName(), "SPELLSCR");

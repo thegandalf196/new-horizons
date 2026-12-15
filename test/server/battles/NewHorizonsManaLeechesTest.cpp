@@ -80,6 +80,9 @@ protected:
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		const auto skill = SecondarySkill(SecondarySkill::decode("new-horizons:battlecraft"));
+		// Strict progression needs the Basic selection before the Advanced one.
+		attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.reserve"});
 		attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({"new-horizons:battlecraft", "new-horizons:battlecraft.preEmptiveStrike"});
 		ASSERT_TRUE(newHorizonsBattlecraft::hasPreemptiveStrike(attackerSideHero));
@@ -634,9 +637,13 @@ TEST_F(NewHorizonsManaLeechesTest, TemporaryProvenanceOnlyChangeRejectsStaleSele
 	const auto preview = AttackPossibility::evaluate(BattleAttackInfo(leech, target, 0, false),
 		leech->getPosition(), cache, parent);
 	ASSERT_NE(preview.effectPreview, nullptr);
-	auto selected = std::make_shared<HypotheticBattle>(&environment, parent);
-	const auto before = selected->getForUpdate(target->unitId())->save();
+	ASSERT_EQ(parent->getTemporaryBufferRemaining(BattleSide::DEFENDER), 2);
 	battle()->getSide(BattleSide::DEFENDER).temporaryBufferRemaining = 1;
+	// Detached branches retain the provenance they observed at construction.
+	auto selected = environment.model(battle());
+	ASSERT_EQ(parent->getTemporaryBufferRemaining(BattleSide::DEFENDER), 2);
+	ASSERT_EQ(selected->getTemporaryBufferRemaining(BattleSide::DEFENDER), 1);
+	const auto before = selected->getForUpdate(target->unitId())->save();
 	BattleExchangeVariant replay;
 	EXPECT_FALSE(selected->prepareManaLeechReplay(*preview.effectPreview).has_value());
 	EXPECT_EQ(replay.trackAttack(preview, selected, cache), 0);

@@ -97,6 +97,12 @@ protected:
 			|| !setPerkStatus(perkRules, luckSkillId, twistOfFateId))
 			throw std::runtime_error("Missing Rally or Twist of Fate from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
+		// Saved Morale curves take precedence over the legacy combat settings.
+		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		magic["morale"]["badChance"] = badMoraleChance(badMoraleChancePercent);
+		magic["morale"]["diceSize"].Integer() = 100;
+		magic.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_BAD_MORALE_CHANCE, badMoraleChance(badMoraleChancePercent));
 		loaded->overrideGameSetting(EGameSettings::COMBAT_MORALE_DICE_SIZE, JsonNode(100));
 	}
@@ -166,6 +172,8 @@ protected:
 	{
 		badMoraleChancePercent = badChance;
 		startGame();
+		ASSERT_EQ(gameState()->getMagicRules()["morale"]["badChance"], badMoraleChance(badChance));
+		ASSERT_EQ(gameState()->getMagicRules()["morale"]["diceSize"].Integer(), 100);
 		if(attackerHasRally)
 			selectRally(attackerSideHero);
 		if(defenderHasRally)

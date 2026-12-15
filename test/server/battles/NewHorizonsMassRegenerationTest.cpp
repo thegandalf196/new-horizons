@@ -256,10 +256,8 @@ protected:
 
 	void addResistance(CStack * unit)
 	{
-		Bonus lock(BonusDuration::N_TURNS, BonusType::MAGIC_RESISTANCE,
-			BonusSource::OTHER, 100, BonusSourceID());
-		lock.turnsRemain = 1;
-		unit->addNewBonus(std::make_shared<Bonus>(lock));
+		unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
 	}
 
 	void applyState(CStack * unit, std::shared_ptr<battle::CUnitState> state)
@@ -529,14 +527,18 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 	spells::BattleCast variantCast(battle(), attackerSideHero, spells::Mode::HERO, variantDefinition);
 	const auto variantMechanics = variantDefinition->battleMechanics(&variantCast);
 	ASSERT_TRUE(variantMechanics->isMassive());
-	const std::set<uint32_t> eligible{firstFriendly->unitId(), secondFriendly->unitId()};
+	// Ordinary resistance allows positive spells. Both explicit immunities still block.
+	ASSERT_EQ(resistantFriendly->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
+	ASSERT_EQ(resistantFriendly->magicResistance(), 75);
+	ASSERT_TRUE(variantMechanics->isReceptive(resistantFriendly));
+	const std::set<uint32_t> eligible{firstFriendly->unitId(), secondFriendly->unitId(), resistantFriendly->unitId()};
 	EXPECT_EQ(affectedIds(*variantMechanics, massAim()), eligible)
-		<< "Mass Regeneration excludes undead, non-living, mechanical, Spell Locked, immune, clone, phantom, siege and enemy stacks";
+		<< "Mass Regeneration excludes undead, non-living, mechanical, immune, clone, phantom, siege and enemy stacks";
 
 	const int manaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castSpell(variant));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - expectedManaCost);
-	for(const CStack * unit : {firstFriendly, secondFriendly})
+	for(const CStack * unit : {firstFriendly, secondFriendly, resistantFriendly})
 	{
 		ASSERT_NE(regenerationEffect(unit), nullptr);
 		EXPECT_EQ(regenerationEffectCount(unit), 1u);
@@ -545,7 +547,7 @@ TEST_F(NewHorizonsMassRegenerationTest, AcceptedMassCastUsesThreeTimesTheListedC
 		EXPECT_EQ(unit->regenerationPendingMicroHealth, 0);
 	}
 	for(const CStack * unit : {undeadFriendly, nonLivingFriendly, mechanicalFriendly,
-		resistantFriendly, baseImmuneFriendly, massImmuneFriendly, cloneFriendly,
+		baseImmuneFriendly, massImmuneFriendly, cloneFriendly,
 		phantomFriendly, siegeFriendly, enemy})
 	{
 		EXPECT_EQ(regenerationEffect(unit), nullptr);

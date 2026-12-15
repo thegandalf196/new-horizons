@@ -103,6 +103,18 @@ protected:
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 		if(useOlderRowsWithoutHeroAccess)
 		{
+			// Labetha still started with Stone Skin when this roster was captured.
+			JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+			auto & books = heroes["startingSkills"]["startingBookReplacements"];
+			ASSERT_EQ(books["core:labetha"]["from"].String(), "core:stoneSkin");
+			ASSERT_EQ(books.Struct().erase("core:labetha"), 1u);
+			ASSERT_EQ(books["core:piquedram"]["from"].String(), "core:shield");
+			// The whole replacement table postdates these two authored starts.
+			// Removing just Labetha would leave an incomplete Conflux revision.
+			ASSERT_EQ(heroes["startingSkills"].Struct().erase("startingBookReplacements"), 1u);
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+
 			for(const auto identifier : HERO_RESTRICTED_SPELLS)
 			{
 				auto & row = rules["spells"][std::string(identifier)].Struct();
@@ -392,7 +404,8 @@ TEST_F(NewHorizonsHeroSpellAccessTest, RejectedHeroActionDoesNotSpendManaOrActio
 TEST_F(NewHorizonsHeroSpellAccessTest, OlderSavedRowsWithoutNewMarkersRetainKnownSpellAndRoundTrip)
 {
 	useOlderRowsWithoutHeroAccess = true;
-	startRosterGame();
+	ASSERT_NO_FATAL_FAILURE(startRosterGame());
+	ASSERT_FALSE(gameState()->getHeroDevelopmentRules()["startingSkills"].Struct().contains("startingBookReplacements"));
 	auto * hero = heroNamed("core:labetha");
 	ASSERT_NE(hero, nullptr);
 	const auto stoneSkin = spellNamed("core:stoneSkin");
@@ -421,6 +434,7 @@ TEST_F(NewHorizonsHeroSpellAccessTest, OlderSavedRowsWithoutNewMarkersRetainKnow
 	restored.loadFromMemory(saved);
 	auto * restoredHero = restored.getHero(hero->id);
 	ASSERT_NE(restoredHero, nullptr);
+	EXPECT_FALSE(restored.getHeroDevelopmentRules()["startingSkills"].Struct().contains("startingBookReplacements"));
 	EXPECT_TRUE(restoredHero->getMagicRules()["spells"]["core:stoneSkin"]["heroAccess"].isNull());
 	EXPECT_TRUE(restoredHero->spellbookContainsSpell(stoneSkin));
 	EXPECT_TRUE(newHorizonsMagic::spellAllowedByHeroRoster(restoredHero->getMagicRules(), stoneSkin));

@@ -6,6 +6,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
@@ -34,46 +35,6 @@ SpellID vengefulVinesSpell()
 	return SpellID(SpellID::decode(std::string(newHorizonsVengefulVines::SPELL_KEY)));
 }
 
-JsonNode magicRulesAtVersion(const int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	if(version >= newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-		return rules;
-
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		spell.Struct().erase("heroAccess");
-		spell.Struct().erase("restoration");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	return rules;
-}
 }
 
 class NewHorizonsVengefulVinesTest : public BattleTestFixture
@@ -105,7 +66,7 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		BattleTestFixture::mapLoaded(map);
-		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRulesAtVersion(magicRulesVersion));
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalBattleSpells::savedRoster(*map, magicRulesVersion));
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}

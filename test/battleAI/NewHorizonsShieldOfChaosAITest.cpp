@@ -5,6 +5,7 @@
 #include "StdInc.h"
 
 #include "../server/battles/HeroCommandFixture.h"
+#include "../spells/HistoricalCrusadeRules.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../lib/CStack.h"
@@ -34,32 +35,9 @@ SpellID shieldOfChaosSpell()
 
 JsonNode savedV2MagicRulesWithCurrentSpellRoster()
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION
-		< newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		auto & sorrow = rules["spells"]["core:sorrow"];
-		sorrow.Struct().erase("level");
-		sorrow.Struct().erase("costs");
-		sorrow["schools"].Vector().clear();
-		sorrow["schools"].Vector().emplace_back(std::string("new-horizons:chaos"));
-	}
+	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")),
+		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	rules.setOverrideFlag(true);
 	newHorizonsMagic::validateRules(rules);
 	return rules;
 }
@@ -175,7 +153,9 @@ protected:
 			active->addNewBonus(std::make_shared<Bonus>(cappedPhysicalProtection));
 			enemyTarget = addStack(BattleSide::DEFENDER, titan, BattleHex(12, 5), 1);
 			ASSERT_NE(enemyTarget, nullptr);
-			enemyTarget->addNewBonus(std::make_shared<Bonus>(permanentBonus(BonusType::MORALE, 3)));
+			// The intended total is three, including the existing army morale.
+			ASSERT_EQ(enemyTarget->moraleVal(), 1);
+			enemyTarget->addNewBonus(std::make_shared<Bonus>(permanentBonus(BonusType::MORALE, 2)));
 			enemyTarget->addNewBonus(std::make_shared<Bonus>(permanentBonus(BonusType::LUCK, 3)));
 			ASSERT_TRUE(battle()->battleCanShoot(enemyTarget, active->getPosition()));
 		}

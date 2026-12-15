@@ -60,10 +60,10 @@ protected:
 		if(overwatchCounterfire)
 		{
 			// Author the defender's one Basic Archery choice before hero capture.
-			auto & starts = rules["startingSkills"]["startingDevelopmentProfiles"]["core:valeska"]["startingPerks"].Vector();
+			auto & starts = rules["startingSkills"]["startingPerkProfiles"]["core:valeska"].Vector();
 			ASSERT_EQ(starts.size(), 1u);
 			ASSERT_EQ(starts.front()["skill"].String(), "new-horizons:archery");
-			ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:archery.pointBlankShot");
+			ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:archery.skirmisher");
 			starts.front()["perk"] = JsonNode("new-horizons:archery.counterfire");
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
@@ -100,6 +100,9 @@ protected:
 			ASSERT_TRUE(newHorizonsBattlecraft::hasOverwatch(attackerSideHero));
 			const auto archery = SecondarySkill(SecondarySkill::decode("new-horizons:archery"));
 			defenderSideHero->setSecSkillLevel(archery, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+			// The map can supply the rank without selecting a perk on a placed hero.
+			if(defenderSideHero->getPerkState().getSelected().empty())
+				defenderSideHero->applyPerkSelection({"new-horizons:archery", "new-horizons:archery.counterfire"});
 			ASSERT_TRUE(newHorizonsArchery::hasCounterfire(defenderSideHero));
 		}
 		attackerSideHero->clearSlots();

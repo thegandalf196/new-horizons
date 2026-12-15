@@ -277,7 +277,15 @@ TEST_F(NewHorizonsWisdomDecisionAITest, InvalidTargetHeroCastEvalDoesNotAcquireF
 	spells::BattleCast cast(&model, attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);
 	EXPECT_FALSE(mechanics->canBeCastAt(invalidTarget));
-	mechanics->castEval(model.getServerCallback(), invalidTarget);
+	try
+	{
+		mechanics->castEval(model.getServerCallback(), invalidTarget);
+		FAIL() << "An invalid aim must reject spell-evaluation admission";
+	}
+	catch(const std::invalid_argument & error)
+	{
+		EXPECT_STREQ(error.what(), "Rejected spell-evaluation admission");
+	}
 
 	EXPECT_FALSE(model.hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_FALSE(model.hasCompletedHeroSpellLevel(BattleSide::ATTACKER, 1));
@@ -340,7 +348,8 @@ TEST_F(NewHorizonsWisdomDecisionAITest, EvaluatorSubmitsAHeroSpellWithoutConsumi
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto targetHealth = enemy->getAvailableHealth();
 	const auto randomBefore = nativeRandomState();
-	const auto firstCastCost = battle()->battleGetSpellCost(spell, attackerSideHero);
+	const auto ordinaryCost = battle()->battleGetSpellCost(spell, attackerSideHero);
+	ASSERT_EQ(ordinaryCost, 4);
 	const auto wisdomCost = newHorizonsMagic::wisdomAdjustedCost(
 		attackerSideHero->getListedSpellCost(spell), 1, MasteryLevel::BASIC);
 
@@ -353,6 +362,10 @@ TEST_F(NewHorizonsWisdomDecisionAITest, EvaluatorSubmitsAHeroSpellWithoutConsumi
 	const auto action = callback->submitted.front();
 	ASSERT_EQ(action.actionType, EActionType::HERO_SPELL);
 	EXPECT_EQ(action.spell, SpellID(SpellID::MAGIC_ARROW));
+	// The first charge adds eight points to the ordinary cost. Familiarity
+	// continues to apply to the listed cost of the next ordinary cast.
+	ASSERT_EQ(action.spellOvercharge, 1);
+	const auto firstCastCost = ordinaryCost + 8;
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_EQ(enemy->getAvailableHealth(), targetHealth);
@@ -454,7 +467,9 @@ TEST_F(NewHorizonsWisdomDecisionAITest, EvaluatorForecastsAndSubmitsAcceptedLeve
 {
 	// One allied Angel keeps legal Order candidates available at modest value;
 	// the 100 enemy Angels preserve a clear target for Level 4 Implosion.
-	prepareArchmage(2500, 1);
+	// Implosion now caps at 30% of the target's health. At 2,500 power a
+	// charged Arrow wins outright. Keep every charge legal with lower power.
+	prepareArchmage(200, 1);
 	const auto * spell = SpellID(SpellID::IMPLOSION).toSpell();
 	const auto * magicArrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
 	const auto * levelFiveSpell = SpellID(SpellID::ARMAGEDDON).toSpell();
@@ -490,6 +505,17 @@ TEST_F(NewHorizonsWisdomDecisionAITest, EvaluatorForecastsAndSubmitsAcceptedLeve
 		{spells::Destination(forecast.battleGetUnitByID(enemy->unitId()))});
 	const auto projectedDamage = targetHealth - forecast.battleGetUnitByID(enemy->unitId())->getAvailableHealth();
 	ASSERT_GT(projectedDamage, 0);
+
+	HypotheticBattle alternative(environment.get(), live);
+	spells::BattleCast chargedArrow(&alternative, attackerSideHero, spells::Mode::HERO, magicArrow);
+	chargedArrow.setOvercharge(5);
+	const auto arrowMechanics = magicArrow->battleMechanics(&chargedArrow);
+	const spells::Target arrowAim{spells::Destination(alternative.battleGetUnitByID(enemy->unitId()))};
+	ASSERT_TRUE(arrowMechanics->canBeCastAt(arrowAim));
+	arrowMechanics->castEval(alternative.getServerCallback(), arrowAim);
+	const auto arrowDamage = targetHealth - alternative.battleGetUnitByID(enemy->unitId())->getAvailableHealth();
+	ASSERT_GT(arrowDamage, 0);
+	ASSERT_GT(projectedDamage, arrowDamage);
 
 	BattleEvaluator evaluator(environment, callback, active, PlayerColor(0), BattleID(0),
 		BattleSide::ATTACKER, 1.0f, 2);

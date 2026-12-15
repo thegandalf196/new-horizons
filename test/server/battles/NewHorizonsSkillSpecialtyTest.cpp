@@ -62,10 +62,10 @@ protected:
 		{
 			// Synthetic specialty arithmetic scenario, not Kyrre's canonical
 			// Scouting start or a second Basic selection under strict progression.
-			auto & selections = heroRules["startingSkills"]["startingDevelopmentProfiles"]["core:kyrre"]["startingPerks"].Vector();
+			auto & selections = heroRules["startingSkills"]["startingPerkProfiles"]["core:kyrre"].Vector();
 			ASSERT_EQ(selections.size(), 1u);
 			ASSERT_EQ(selections.front()["skill"].String(), LOGISTICS_SKILL);
-			ASSERT_EQ(selections.front()["perk"].String(), "new-horizons:logistics.scouting");
+			ASSERT_EQ(selections.front()["perk"].String(), "new-horizons:logistics.pathfinding");
 			selections.front()["perk"].String() = NAVIGATION_PERK;
 		}
 		if(!currentGunnarSpecialty)

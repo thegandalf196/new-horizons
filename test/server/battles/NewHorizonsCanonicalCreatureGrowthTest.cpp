@@ -78,7 +78,7 @@ TEST_F(NewHorizonsCanonicalCreatureGrowthTest, LoadedBaseGrowthMatchesEveryCanon
 		{"core:roc", 3}, {"core:cyclop", 2}, {"core:behemoth", 1},
 		{"core:gnoll", 14}, {"core:lizardman", 9}, {"core:serpentFly", 8}, {"core:basilisk", 4},
 		{"core:gorgon", 3}, {"core:wyvern", 2}, {"core:hydra", 1},
-		{"core:pixie", 14}, {"core:sprite", 10}, {"core:airElemental", 5}, {"core:waterElemental", 5},
+		{"core:pixie", 14}, {"core:sprite", 14}, {"core:airElemental", 4}, {"core:waterElemental", 4},
 		{"core:fireElemental", 4}, {"core:earthElemental", 4}, {"core:magicElemental", 3}, {"core:phoenix", 1}
 	}};
 
@@ -121,7 +121,7 @@ TEST_F(NewHorizonsCanonicalCreatureGrowthTest, CurrentAndLegacyCategorySnapshots
 	newHorizonsCreatures::CreatureCategoryRules restoredCurrent;
 	currentWire.iser & restoredCurrent;
 	EXPECT_EQ(restoredCurrent.getRules(), current.getRules());
-	EXPECT_EQ(restoredCurrent.weeklyBaseGrowth("core:airElemental"), 5);
+	EXPECT_EQ(restoredCurrent.weeklyBaseGrowth("core:airElemental"), 4);
 
 	// Existing v2 saves capture their own rows; a new installed row must not
 	// silently be merged into a historical snapshot that omitted it.

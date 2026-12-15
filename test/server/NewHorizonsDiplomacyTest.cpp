@@ -45,6 +45,9 @@
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyH3MBuilder.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "../../lib/StartInfo.h"
+#include "../../lib/LeadershipMode.h"
 
 namespace
 {
@@ -101,6 +104,11 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons module";
 	}
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
@@ -109,14 +117,12 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT, JsonNode(100));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 
 		// Force a narrow Leadership ceiling so an accepted whole-stack offer
 		// exercises the existing partial-transfer admission path deterministically.
-		auto capabilities = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		auto capabilities = historicalCapabilityRulesV4();
 		capabilities["leadership"]["creatureRequirements"]["core:pikeman"] = JsonNode(60);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
 	}

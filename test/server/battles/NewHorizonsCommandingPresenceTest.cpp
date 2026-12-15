@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -50,10 +51,26 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
+	bool originalOrders = false;
+
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		JsonNode perks;
+		if(originalOrders)
+		{
+			// Protect and Flank belong to the original eight-Order roster.
+			TinyMapGameTest::mapLoaded(loaded);
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			const auto & rules = file["combat"]["heroCommands"];
+			historicalOrderTest::install(*loaded, rules);
+			perks = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+			perks.setOverrideFlag(true);
+		}
+		else
+		{
+			HeroCommandFixture::mapLoaded(loaded);
+			perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		}
 		bool found = false;
 		for(auto & perk : perks["skills"][commandSkill]["perks"].Vector())
 		{
@@ -156,8 +173,11 @@ protected:
 
 	int expectedNegativeMorale() const
 	{
-		return -static_cast<int>(LIBRARY->engineSettings()->getVector(
-			EGameSettings::COMBAT_BAD_MORALE_CHANCE).size());
+		// The active battle carries the morale limits for this capture.
+		const auto & morale = battle()->getMagicRules()["morale"];
+		EXPECT_TRUE(morale["minimum"].isNumber());
+		EXPECT_LT(morale["minimum"].Integer(), 0);
+		return static_cast<int>(morale["minimum"].Integer());
 	}
 
 	bool issue(HeroCommand command)
@@ -370,7 +390,10 @@ TEST_F(NewHorizonsCommandingPresenceTest, HoldOnlyProtectsAnchoredStacksAndEndsW
 
 TEST_F(NewHorizonsCommandingPresenceTest, ProtectIsPairScopedAndEndsOnSeparationOrExhaustion)
 {
-	preparePresenceBattle();
+	originalOrders = true;
+	ASSERT_NO_FATAL_FAILURE(preparePresenceBattle());
+	ASSERT_FALSE(heroCommands::isRevisedRules(battle()->getHeroCommandRules()));
+	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::PROTECT));
 	auto * firstProtector = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
 	auto * firstWard = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(71), 100);
 	auto * firstEnemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(72), 100);
@@ -413,7 +436,10 @@ TEST_F(NewHorizonsCommandingPresenceTest, ProtectIsPairScopedAndEndsOnSeparation
 
 TEST_F(NewHorizonsCommandingPresenceTest, FlankCoversMeleeCapableStacksAndRequiresAHostileTarget)
 {
-	preparePresenceBattle();
+	originalOrders = true;
+	ASSERT_NO_FATAL_FAILURE(preparePresenceBattle());
+	ASSERT_FALSE(heroCommands::isRevisedRules(battle()->getHeroCommandRules()));
+	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::FLANK));
 	auto * melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 100);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);

@@ -6,6 +6,8 @@
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
 #include "../../HeroLevelUpTestReplies.h"
+#include "../../hero/HistoricalCapabilityRules.h"
+#include "../../hero/HistoricalHeroEpochFixture.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "BattleTestFixture.h"
@@ -14,6 +16,7 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/queries/BattleQueries.h"
+#include "../../../server/queries/HeroLevelUpOffer.h"
 #include "../../../server/queries/QueriesProcessor.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/CPlayerState.h"
@@ -604,10 +607,17 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
+		// These offers and capacity checks predate authored starting perks and Authority.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			necromancyTest::historicalRules());
+			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
+		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		const auto necromancy = necromancyTest::historicalRules();
+		perks["skills"][newHorizonsNecromancy::SKILL_ID] = necromancy["skills"][newHorizonsNecromancy::SKILL_ID];
+		perks["commandPolicyVersion"].Integer() = 1;
+		ASSERT_FALSE(perks.Struct().contains("necromancyPolicy"));
+		perks.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 
 	void configurePlayer(PlayerSettings & settings) const override
@@ -653,13 +663,6 @@ protected:
 	CGTownInstance * skeletonDwellingTown = nullptr;
 	CGTownInstance * ossuaryNearTown = nullptr;
 	CGTownInstance * ossuaryFarTown = nullptr;
-
-	void mapLoaded(CMap * loaded) override
-	{
-		NewHorizonsNecromancyAITest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES,
-			JsonNode(JsonPath::builtin("config/newHorizonsCapabilities")));
-	}
 
 	void SetUp() override
 	{
@@ -868,7 +871,7 @@ protected:
 
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero, basicPerkId, MasteryLevel::BASIC));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID, basicPerkId));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero, perkId, MasteryLevel::ADVANCED));
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection(newHorizonsNecromancy::SKILL_ID, perkId));
@@ -889,7 +892,7 @@ protected:
 		const SecondarySkill necromancy(necromancyIndex);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::DARK_CONVERSION_ID, MasteryLevel::BASIC));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		EXPECT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::DEATH_LORD_ID));
@@ -927,6 +930,27 @@ protected:
 		resolveLevelUpDialogs();
 		EXPECT_EQ(gameHandler->queries->topQuery(PlayerColor(0)), nullptr);
 		EXPECT_EQ(gameState()->getBattle(PlayerColor(0)), nullptr);
+	}
+
+	// A complete computer level-up automatically chooses the first available perk.
+	// Stage only the admitted historical rank here. The fixture then exercises the
+	// real offer and answer, or deliberately leaves this tier unselected as a control.
+	void advanceForNecromancyOffer(SecondarySkill skill, int rank)
+	{
+		const std::string skillId = newHorizonsNecromancy::SKILL_ID;
+		ASSERT_EQ(SecondarySkill::encode(skill.getNum()), skillId);
+		ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill) + 1, rank);
+		ASSERT_TRUE(attackerSideHero->getPerkState().canAdvanceSkillNormally(skillId, rank - 1));
+		ASSERT_TRUE(newHorizonsLevelUp::admitExternalSkillRank(*attackerSideHero, skill, rank));
+		ASSERT_FALSE(attackerSideHero->getPerkState().hasPerkForTier(skillId, rank));
+		SetSecSkill increase;
+		increase.id = attackerSideHero->id;
+		increase.which = skill;
+		increase.val = 1;
+		increase.mode = ChangeValueMode::RELATIVE;
+		gameHandler->sendAndApply(increase);
+		ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), rank);
+		ASSERT_FALSE(attackerSideHero->getPerkState().hasPerkForTier(skillId, rank));
 	}
 
 	bool selectPerkThroughNormalOffer(CGHeroInstance * hero, const std::string & perkId, int requiredRank)
@@ -1132,7 +1156,7 @@ protected:
 			newHorizonsNecromancy::DARK_CONVERSION_ID));
 
 		// Advancing through CGameHandler exercises the ordinary preceding-tier gate.
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::SOUL_HARVESTER_ID, MasteryLevel::ADVANCED));
@@ -1240,13 +1264,13 @@ protected:
 			newHorizonsNecromancy::CORPSE_PRESERVATION_ID, MasteryLevel::BASIC));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::CORPSE_PRESERVATION_ID));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::SOUL_HARVESTER_ID, MasteryLevel::ADVANCED));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::SOUL_HARVESTER_ID));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::EXPERT));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::EXPERT);
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 			newHorizonsNecromancy::MASTER_OF_BONES_ID, MasteryLevel::EXPERT));
@@ -1381,7 +1405,7 @@ protected:
 			newHorizonsNecromancy::BLACK_HARVEST_ID, MasteryLevel::BASIC));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::BLACK_HARVEST_ID));
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 		EXPECT_FALSE(attackerSideHero->getPerkState().hasSelection(newHorizonsNecromancy::SKILL_ID,
 			newHorizonsNecromancy::OSSUARY_ID));
@@ -1499,7 +1523,7 @@ protected:
 		const int necromancyIndex = SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID);
 		ASSERT_GE(necromancyIndex, 0);
 		const SecondarySkill necromancy(necromancyIndex);
-		gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+		ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::EXPERT));
 		ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::EXPERT);
 		assertLordOfTheDeadRegistryRow();
 		ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
@@ -2157,7 +2181,7 @@ TEST_F(NewHorizonsNecromancyAdmissionAITest, EliteCasualtiesStaySkeletonsWithout
 	const SecondarySkill necromancy(necromancyIndex);
 	ASSERT_TRUE(selectPerkThroughNormalOffer(attackerSideHero,
 		newHorizonsNecromancy::CORPSE_PRESERVATION_ID, MasteryLevel::BASIC));
-	gameHandler->levelUpHero(attackerSideHero, necromancy, false);
+	ASSERT_NO_FATAL_FAILURE(advanceForNecromancyOffer(necromancy, MasteryLevel::ADVANCED));
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(necromancy), MasteryLevel::ADVANCED);
 	const auto & registeredPerks = attackerSideHero->getPerkState().getRules()
 		["skills"][newHorizonsNecromancy::SKILL_ID]["perks"].Vector();

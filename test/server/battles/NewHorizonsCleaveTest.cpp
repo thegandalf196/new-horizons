@@ -384,9 +384,10 @@ TEST_F(NewHorizonsCleaveTest, CollateralCloneDestroyedBySubAggregateHitCanEnable
 	blockRetaliation(attacker);
 	forceMaximumDamage(attacker);
 	giveGuaranteedRebirth(clone);
-	markAsClone(clone);
 	beginCombat();
-
+	// Synthetic clones have no spell marker and expire at the round boundary.
+	markAsClone(clone);
+	ASSERT_TRUE(clone->alive());
 	ASSERT_TRUE(clone->isClone());
 	BattleAttackInfo cloneCollateralAttack(attacker, clone, 0, false);
 	cloneCollateralAttack.secondaryAttack = true;
@@ -548,9 +549,10 @@ TEST_F(NewHorizonsCleaveTest, BulwarkPreemptiveKillDoesNotTriggerCleave)
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(92), 1);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 100);
 	auto * cleaveCandidate = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(75), 100);
-	defender->defending = true;
 	forceMaximumDamage(defender);
 	beginCombat();
+	defender->defending = true; // The first round resets ordinary action flags.
+	ASSERT_TRUE(defender->defended());
 
 	server.attacks.clear();
 	ASSERT_TRUE(attack(attacker, defender->getPosition()));

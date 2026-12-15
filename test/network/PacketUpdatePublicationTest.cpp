@@ -731,10 +731,12 @@ TEST_F(PacketUpdatePublicationTest, ActualServerFactoryCommitsWorldThenOneFrameA
 		EXPECT_EQ(authorityWorld.second->save(), secondExpected);
 		for(size_t index = 0; index < requested.changedStacks.size(); ++index)
 		{
-			auto projected = index == 0 ? firstExpected : secondExpected;
-			projected["state"]["activationMovementBonus"] = JsonNode();
-			projected["state"]["veteranPhysicalDamageSinceActivation"] = JsonNode();
-			EXPECT_EQ(requested.changedStacks[index].data, projected);
+			// Prefix validation uses const JSON lookup. Absent keys stay absent.
+			const auto & expected = index == 0 ? firstExpected : secondExpected;
+			ASSERT_TRUE(expected["state"].isStruct());
+			EXPECT_EQ(expected["state"].Struct().count("activationMovementBonus"), 0u);
+			EXPECT_EQ(expected["state"].Struct().count("veteranPhysicalDamageSinceActivation"), 0u);
+			EXPECT_EQ(requested.changedStacks[index].data, expected);
 		}
 	});
 	drain();

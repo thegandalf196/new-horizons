@@ -91,7 +91,7 @@ TEST(ConfluxSpecialtyUiPresentation, ArtworkCreaturePrimarySpellSkillAndPrototyp
 	EXPECT_EQ(ui.frame(), 41u);
 }
 
-TEST(ConfluxSpecialtyUiPresentation, BattleTestedUsesSpellPowerAndHistoricalFocusRetainsItsArtwork)
+TEST(ConfluxSpecialtyUiPresentation, BattleTestedUsesSpellPowerAndHistoricalFocusUsesTheSpellIcon)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
@@ -109,11 +109,15 @@ TEST(ConfluxSpecialtyUiPresentation, BattleTestedUsesSpellPowerAndHistoricalFocu
 	const auto historical = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, rules, magic, std::nullopt);
 	EXPECT_EQ(historical.name, "Focus Magic");
 	EXPECT_FALSE(historical.primarySkill);
-	ASSERT_TRUE(historical.artwork);
+	// Brissa's selected artwork belongs to Haste, not its Focus Magic successor.
+	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
+	ASSERT_TRUE(focus.hasValue());
+	ASSERT_EQ(historical.spell, focus);
+	EXPECT_FALSE(historical.artwork);
 	const auto historicalUi = heroSpecialtyPresentation(*hero, historical);
-	EXPECT_EQ(historicalUi.animation().getOriginalName(), *historical.artwork + "/44");
-	EXPECT_EQ(historicalUi.animation(true).getOriginalName(), *historical.artwork + "/32");
-	EXPECT_EQ(historicalUi.frame(), 0u);
+	EXPECT_EQ(historicalUi.animation().getOriginalName(), "SPELLSCR");
+	EXPECT_EQ(historicalUi.animation(true).getOriginalName(), "SPELLSCR");
+	EXPECT_EQ(historicalUi.frame(), focus.toSpell()->getIconIndex());
 }
 
 TEST(ConfluxSpecialtyUiPresentation, AllRetainedConfluxEffectsKeepTheirSelectedNativePairs)

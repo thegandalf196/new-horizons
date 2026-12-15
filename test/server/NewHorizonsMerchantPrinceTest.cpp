@@ -102,11 +102,17 @@ class NewHorizonsMerchantPrinceTest : public TinyMapGameTest
 {
 protected:
 	bool legacyPerks = false;
+	bool residentOnly = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			legacyPerks ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		auto perks = legacyPerks ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		if(residentOnly)
+		{
+			ASSERT_EQ(perks.Struct().erase("estatesPolicyVersion"), 1u);
+			perks.setOverrideFlag(true);
+		}
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 	void acquireMerchantPrince(CGHeroInstance * hero)
 	{
@@ -205,6 +211,7 @@ TEST_F(NewHorizonsMerchantPrinceTest, SelectedGarrisonResidentQualifies)
 
 TEST_F(NewHorizonsMerchantPrinceTest, TwoResidentHoldersApplyOnceAndDoNotImproveAnotherTown)
 {
+	residentOnly = true;
 	startGame();
 	const int ordinary = marketTown->getMarketEfficiency();
 	const int remoteOrdinary = remoteTown->getMarketEfficiency();
@@ -218,6 +225,7 @@ TEST_F(NewHorizonsMerchantPrinceTest, TwoResidentHoldersApplyOnceAndDoNotImprove
 
 TEST_F(NewHorizonsMerchantPrinceTest, DepartureAndUnselectedResidentKeepOrdinaryOffers)
 {
+	residentOnly = true;
 	startGame();
 	const int ordinary = marketTown->getMarketEfficiency();
 	ASSERT_NO_FATAL_FAILURE(acquireMerchantPrince(firstHero));
@@ -228,6 +236,21 @@ TEST_F(NewHorizonsMerchantPrinceTest, DepartureAndUnselectedResidentKeepOrdinary
 	marketTown->setVisitingHero(unskilledHero);
 	EXPECT_FALSE(unskilledHero->hasActivePerk(ESTATES_SKILL, MERCHANT_PRINCE));
 	EXPECT_EQ(marketTown->getMarketEfficiency(), ordinary);
+}
+
+TEST_F(NewHorizonsMerchantPrinceTest, RevisedEstatesAppliesOnceAcrossOwnedMarketsAfterDeparture)
+{
+	startGame();
+	const int local = marketTown->getMarketEfficiency();
+	const int remote = remoteTown->getMarketEfficiency();
+	ASSERT_NO_FATAL_FAILURE(acquireMerchantPrince(firstHero));
+	marketTown->setVisitingHero(firstHero);
+	EXPECT_EQ(marketTown->getMarketEfficiency(), local + 2);
+	EXPECT_EQ(remoteTown->getMarketEfficiency(), remote + 2);
+	marketTown->setVisitingHero(nullptr);
+	ASSERT_NO_FATAL_FAILURE(acquireMerchantPrince(secondHero));
+	EXPECT_EQ(marketTown->getMarketEfficiency(), local + 2);
+	EXPECT_EQ(remoteTown->getMarketEfficiency(), remote + 2);
 }
 
 TEST_F(NewHorizonsMerchantPrinceTest, AbsentSavedPerkRegistryDoesNotUseInstalledActiveDefaults)

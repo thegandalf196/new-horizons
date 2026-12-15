@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
@@ -347,7 +348,10 @@ TEST_F(NewHorizonsManaRegenerationArtifactTest, RawSettingsRejectUnsupportedPres
 	const auto previous = static_cast<ESerializationVersion>(
 		static_cast<int>(ESerializationVersion::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION) - 1);
 	JsonNode current;
-	current["heroes"]["newHorizonsCapabilities"] = tierRules();
+	// Isolate the tier boundary from later Leadership and faction equipment.
+	auto capabilities = historicalCapabilityRulesV4();
+	capabilities["artifactManaRegeneration"] = tierRules()["artifactManaRegeneration"];
+	current["heroes"]["newHorizonsCapabilities"] = capabilities;
 	GameSettings settings;
 	settings.loadOverrides(current);
 	PrefixProbe writer;

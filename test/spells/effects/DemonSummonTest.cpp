@@ -13,6 +13,7 @@
 #include "EffectFixture.h"
 
 #include "../../../lib/json/JsonNode.h"
+#include "../../../lib/CCreatureHandler.h"
 
 namespace test
 {
@@ -42,9 +43,7 @@ class DemonSummonTest : public Test, public EffectFixture
 {
 public:
 	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
-	StrictMock<CreatureMock> demonType;
 	const std::string demonId = "core:airElemental";
-	const int32_t demonMaxHealth = 100;
 
 	DemonSummonTest()
 		: EffectFixture("core:demonSummon")
@@ -52,8 +51,10 @@ public:
 
 	void setCreatureExpectations()
 	{
-		EXPECT_CALL(creatureServiceMock, getByName(demonId)).WillRepeatedly(Return(&demonType));
-		EXPECT_CALL(demonType, getMaxHealth()).WillRepeatedly(Return(demonMaxHealth));
+		EXPECT_CALL(creatureServiceMock, getByName(demonId)).Times(0);
+		const CreatureID summoned = CreatureID::AIR_ELEMENTAL;
+		ASSERT_EQ(summoned.toCreature()->getJsonKey(), demonId);
+		ASSERT_GT(summoned.toCreature()->getMaxHealth(), 0);
 	}
 
 protected:
@@ -132,7 +133,7 @@ TEST_F(DemonSummonTest, PhantomCorpse_CannotBeSelected)
 TEST_F(DemonSummonTest, PhantomCorpse_HasNoConversionPreview)
 {
 	PhantomUnitFake phantom;
-	EXPECT_CALL(creatureServiceMock, getByName(demonId)).WillOnce(Return(&demonType));
+	EXPECT_CALL(creatureServiceMock, getByName(demonId)).Times(0);
 	Target target;
 	target.emplace_back(&phantom, BattleHex());
 
@@ -170,14 +171,11 @@ class DemonSummonApplyTest : public TestWithParam<bool>, public EffectFixture
 {
 public:
 	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
-	StrictMock<CreatureMock> demonType;
 	const std::string demonId = "core:airElemental";
 	const uint32_t newUnitId = 42;
 	const uint32_t corpseId = 4242;
-	const int32_t demonMaxHealth = 200;
 	const int32_t corpseBaseAmount = 10;
 	const int64_t corpseTotalHealth = 1000;
-	const int64_t effectValue = 400;
 	const BattleHex corpsePosition = BattleHex(5, 5);
 	const int32_t expectedAmount = 2;
 
@@ -229,11 +227,16 @@ TEST_P(DemonSummonApplyTest, SpawnsNewUnitAndRemovesCorpse)
 	EXPECT_CALL(corpse, getTotalHealth()).WillRepeatedly(Return(corpseTotalHealth));
 	EXPECT_CALL(corpse, unitId()).WillRepeatedly(Return(corpseId));
 
-	EXPECT_CALL(creatureServiceMock, getByName(demonId)).WillRepeatedly(Return(&demonType));
-	EXPECT_CALL(demonType, getId()).WillRepeatedly(Return(CreatureID::AIR_ELEMENTAL));
-	EXPECT_CALL(demonType, getMaxHealth()).WillRepeatedly(Return(demonMaxHealth));
-	EXPECT_CALL(demonType, getJsonKey()).WillRepeatedly(Return(demonId));
-	EXPECT_CALL(demonType, isDoubleWide()).WillRepeatedly(Return(false));
+	// The native effect resolves the registered type, bypassing the service mock.
+	EXPECT_CALL(creatureServiceMock, getByName(demonId)).Times(0);
+	const CreatureID summoned = CreatureID::AIR_ELEMENTAL;
+	const auto * type = summoned.toCreature();
+	ASSERT_EQ(type->getJsonKey(), demonId);
+	ASSERT_FALSE(type->isDoubleWide());
+	ASSERT_GT(type->getMaxHealth(), 0);
+	const int64_t effectValue = int64_t{2} * type->getMaxHealth();
+	ASSERT_GT(corpseTotalHealth, effectValue);
+	ASSERT_GT(corpseBaseAmount, expectedAmount);
 
 	EXPECT_CALL(mechanicsMock, getEffectValue()).WillRepeatedly(Return(effectValue));
 	EXPECT_CALL(mechanicsMock, applySpellBonus(Eq(effectValue), Eq(&corpse))).WillRepeatedly(Return(effectValue));
@@ -250,6 +253,7 @@ TEST_P(DemonSummonApplyTest, SpawnsNewUnitAndRemovesCorpse)
 
 	subject->apply(&serverMock, &mechanicsMock, target);
 
+	EXPECT_EQ(unitAddInfo->type, summoned);
 	EXPECT_EQ(unitAddInfo->count, expectedAmount);
 	EXPECT_EQ(unitAddInfo->side, mechanicsMock.casterSide);
 	EXPECT_EQ(unitAddInfo->position, corpsePosition);
@@ -259,7 +263,7 @@ TEST_P(DemonSummonApplyTest, SpawnsNewUnitAndRemovesCorpse)
 TEST_P(DemonSummonApplyTest, DoesNotConvertPhantomEvenWhenPermanent)
 {
 	PhantomUnitFake phantom;
-	EXPECT_CALL(creatureServiceMock, getByName(demonId)).WillOnce(Return(&demonType));
+	EXPECT_CALL(creatureServiceMock, getByName(demonId)).Times(0);
 	battleFake->setupEmptyBattlefield();
 	Target target;
 	target.emplace_back(&phantom, BattleHex());

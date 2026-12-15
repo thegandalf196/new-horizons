@@ -50,9 +50,20 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, FailedOrdinaryResistanceAppliesTheS
 	EXPECT_EQ(wire(*gameHandler->randomizer), expectedRng);
 }
 
+TEST_F(NewHorizonsRunicReflectionCombatTest, OrdinaryUncappedMagicAllowsTheSameArrowBelowFullResistance)
+{
+	useUncappedMagic = true;
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(dwarf->magicResistance(), 40);
+	ASSERT_TRUE(castArrow());
+	EXPECT_EQ(server.castsOf(SpellID::MAGIC_ARROW).size(), 1u);
+}
+
 TEST_F(NewHorizonsRunicReflectionCombatTest, OrdinaryFullResistanceStillRejectsTheTargetWithoutPaymentOrRandomDraw)
 {
+	useUncappedMagic = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(60));
+	ASSERT_EQ(dwarf->magicResistance(), 100);
 	const auto before = wire(*gameHandler->randomizer);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto allowance = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
@@ -272,12 +283,16 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, NativeCasterSnapshotRejectsForeignO
 TEST_F(NewHorizonsRunicReflectionCombatTest, OrdinaryResistanceRerollPartitionsItsFinalAcceptedSampleRatherThanTheFirstDraw)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, false, false, true));
+	// Modern Twist of Fate affects hero spells. Supply a saved creature reroll explicitly.
+	ASSERT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).available());
+	battle()->setAdverseCombatRerollState(BattleSide::DEFENDER, {true, false});
 	ASSERT_TRUE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).available());
 	std::vector<std::byte> expectedRng;
 	bool found = false;
 	for(int seed = 0; seed != 4096 && !found; ++seed)
 	{
-		GameRandomizer expected(*gameState()); expected.setSeed(seed);
+		GameRandomizer expected(*gameState());
+		seedProbe(expected, seed);
 		int first = -1;
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 		{
@@ -374,7 +389,8 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, PandemoniumUsesRedirectedPrecastDeb
 	gameHandler->sendAndApply(statuses);
 	ASSERT_EQ(newHorizonsDebuffStatuses::snapshot(*dwarf).count(), 1u);
 	ASSERT_EQ(newHorizonsDebuffStatuses::snapshot(*casterArmy).count(), 2u);
-	ASSERT_TRUE(casterArmy->isFrozen());
+	ASSERT_FALSE(casterArmy->isFrozen()); // Stone Gaze is a separate effect.
+	ASSERT_TRUE(casterArmy->isNewHorizonsFrozen());
 	spells::BattleCast prediction(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	auto mechanics = spell.toSpell()->battleMechanics(&prediction);
 	auto reflected = mechanics->runicReflectionView();
@@ -384,8 +400,12 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, PandemoniumUsesRedirectedPrecastDeb
 	const auto nativeHealth = dwarf->getAvailableHealth(), ownHealth = casterArmy->getAvailableHealth();
 	BattleAction action; action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER; action.spell = spell;
+	// Pandemonium is a global cast. Supply the same no-target destination
+	// as the dedicated spell fixture before the server validates the action.
+	action.aimToHex(BattleHex::INVALID);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(dwarf->getAvailableHealth(), nativeHealth);
+	EXPECT_FALSE(casterArmy->isNewHorizonsFrozen());
 	EXPECT_FALSE(casterArmy->isFrozen());
 	EXPECT_EQ(newHorizonsDebuffStatuses::snapshot(*casterArmy).count(), 1u);
 	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - 2 * expectedDamage);
@@ -436,7 +456,8 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, HandOfFateRedirectsOnlyItsResolvedS
 	std::vector<std::byte> expectedRng;
 	for(int seed = 0; seed != 4096 && expectedRng.empty(); ++seed)
 	{
-		GameRandomizer expected(*gameState()); expected.setSeed(seed);
+		GameRandomizer expected(*gameState());
+		seedProbe(expected, seed);
 		int resistance = -1;
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 		{

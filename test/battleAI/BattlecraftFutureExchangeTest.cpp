@@ -6,6 +6,8 @@
 #include "BattlecraftPreemptiveAIFixture.h"
 #include "ProjectedTargetHitFixture.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
+#include "../../lib/entities/hero/NewHorizonsLeadership.h"
+#include <limits>
 
 class BattlecraftFutureExchangeTest : public battlecraftTest::PreemptiveFixture
 {
@@ -49,6 +51,24 @@ protected:
 		active.stack = unit->unitId();
 		active.reason = BattleUnitTurnReason::TURN_QUEUE;
 		gameHandler->sendAndApply(active);
+	}
+	void matchActorEfficiency()
+	{
+		// The defender sees the incoming stack but not its hero's Leadership.
+		// Keep that perspective and support the entire stack on the server.
+		const auto known = battle()->battleLeadershipReadout(incoming);
+		ASSERT_TRUE(known.active);
+		ASSERT_GT(known.requirement, 0);
+		ASSERT_GT(known.count, 0);
+		ASSERT_LE(known.requirement, std::numeric_limits<int>::max() / known.count);
+		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::LEADERSHIP, BonusSource::OTHER, static_cast<int>(known.requirement * known.count), BonusSourceID()));
+		ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(incoming).efficiency, 1.0);
+		const auto view = simulation();
+		ASSERT_EQ(view->battleGetMySide(), BattleSide::DEFENDER);
+		const auto hidden = view->battleLeadershipReadout(view->battleGetUnitByID(incoming->unitId()));
+		ASSERT_FALSE(hidden.active);
+		ASSERT_DOUBLE_EQ(hidden.efficiency, 1.0);
 	}
 	void prepareFuture(bool withOpening)
 	{
@@ -99,6 +119,7 @@ protected:
 			ASSERT_EQ(nativeQueue.front()[2]->unitId(), reserve->unitId());
 		}
 		initializeAI(PlayerColor(1));
+		ASSERT_NO_FATAL_FAILURE(matchActorEfficiency());
 		ASSERT_EQ(newHorizonsBattlecraft::preemptiveStrikeDamagePercent(
 			battle()->battleGetOwnerHero(defended), defended, battle()->getRound()), 50);
 		ASSERT_EQ(defended->battlecraftPreemptiveStrikeRound, -1);

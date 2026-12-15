@@ -109,6 +109,9 @@ protected:
 	{
 		for(const auto & bonus : hero->getHeroType()->specialty)
 			hero->removeBonus(bonus);
+		// Match BattleTestFixture::makeNeutral before a new Basic perk is offered.
+		const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState()).replaceSelected({});
+		ASSERT_TRUE(hero->getPerkState().getSelected().empty());
 		for(int i = 0; i < LIBRARY->skillh->size(); ++i)
 			hero->setSecSkillLevel(SecondarySkill(i), 0, ChangeValueMode::ABSOLUTE);
 		for(auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE, PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE})

@@ -32,6 +32,13 @@ protected:
 		const int decodedOffense = SecondarySkill::decode(newHorizonsOffense::SKILL);
 		ASSERT_GE(decodedOffense, 0);
 		const SecondarySkill offense(decodedOffense);
+		// Neither Charge nor Riposte is issued during these ordinary attacks.
+		attackerSideHero->setSecSkillLevel(offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({newHorizonsOffense::SKILL, "new-horizons:offense.encirclement"});
+		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsOffense::SKILL, "new-horizons:offense.encirclement"));
+		attackerSideHero->setSecSkillLevel(offense, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->applyPerkSelection({newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE});
+		ASSERT_TRUE(attackerSideHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE));
 		attackerSideHero->setSecSkillLevel(offense, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({newHorizonsOffense::SKILL, newHorizonsOffense::RELENTLESS_ASSAULT});
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(
@@ -63,7 +70,7 @@ TEST_F(NewHorizonsRelentlessAssaultTest, SameTargetGetsTenPercentOnNextAlliedAct
 	ASSERT_NO_FATAL_FAILURE(startBattleWithRelentlessAssault());
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
-	BattleTestFixture::blockRetaliation(target);
+	BattleTestFixture::blockRetaliation(attacker);
 	BattleTestFixture::forceMaximumDamage(attacker);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 
@@ -99,7 +106,7 @@ TEST_F(NewHorizonsRelentlessAssaultTest, BattleAndAttackPacketsRoundTripAndRejec
 	ASSERT_NO_FATAL_FAILURE(startBattleWithRelentlessAssault());
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 10);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 10);
-	BattleTestFixture::blockRetaliation(target);
+	BattleTestFixture::blockRetaliation(attacker);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 
 	server.attacks.clear();

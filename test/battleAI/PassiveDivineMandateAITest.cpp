@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../PerkStateFixture.h"
+#include "../server/battles/HistoricalPassiveDivineRules.h"
 #include "../server/battles/HeroCommandFixture.h"
 #include "../../AI/BattleAI/PassiveDivineMandateProjection.h"
 #include "../../AI/BattleAI/FixedActionValue.h"
@@ -51,7 +52,7 @@ protected:
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate")),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		auto & perks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-		perkStateFixture::editRules(perks, [&](JsonNode & rules) { rules["divineMandatePolicy"]["version"].Integer() = 2; });
+		perkStateFixture::editRules(perks, captureHistoricalPassiveDivineRules);
 		perks.replaceSelected({});
 		setTestSpellPointTotal(attackerSideHero, 0);
 		startBattle();

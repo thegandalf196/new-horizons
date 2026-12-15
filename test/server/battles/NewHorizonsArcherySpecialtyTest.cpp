@@ -109,6 +109,12 @@ protected:
 			GTEST_SKIP() << "Requires the activated New Horizons preset";
 	}
 
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// Isolate Archery damage from the Leadership penalty on Solmyr's two Angels.
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
@@ -123,6 +129,8 @@ protected:
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, std::move(magic));
 		}
 		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Both captured Archery allowlists predate Orrin's Volley Command.
+		rules["revisedSpecialties"].Struct().erase("volleyCommand");
 		if(useOlderSupportedSpecialtyList)
 		{
 			auto & skills = rules["skillSpecialties"]["skills"].Vector();

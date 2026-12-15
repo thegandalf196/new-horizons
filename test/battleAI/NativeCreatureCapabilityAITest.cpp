@@ -5,6 +5,7 @@
 #include "../../AI/BattleAI/CreatureSpellTiming.h"
 #include "../../lib/battle/NewHorizonsCreatureSpecialtyCapabilities.h"
 #include "../../lib/battle/NewHorizonsCreatureAbilitySuppression.h"
+#include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/nativeRules/NativeRulePilots.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
@@ -17,6 +18,8 @@ protected:
 	{
 		ASSERT_NO_FATAL_FAILURE(world());
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode(hero)));
+		// Changing the prototype alone does not install its creature bonuses.
+		attackerSideHero->initHero(*gameHandler->randomizer);
 		ASSERT_NO_FATAL_FAILURE(arena());
 	}
 	void branches()

@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/entities/hero/NewHorizonsSpecialtyArtwork.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
@@ -43,6 +44,8 @@ JsonNode historicalCreatureLineRules()
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
+	rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:pasis");
+	rules["revisedSpecialties"].Struct().erase("confluxLevelScaling");
 	return rules;
 }
 
@@ -93,7 +96,8 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, ExplicitPoliciesBindSevenDistinctNati
 		EXPECT_EQ(view.animation(true).getOriginalName(), std::string(row.artwork) + "/32");
 		EXPECT_EQ(view.frame(), 0u);
 		EXPECT_EQ(view.name, metadata.name);
-		EXPECT_EQ(view.description, metadata.description);
+		EXPECT_EQ(view.description, metadata.summary.empty() ? metadata.description : metadata.summary);
+		EXPECT_EQ(view.details, metadata.summary.empty() ? "" : metadata.description);
 		EXPECT_EQ(view.skill, metadata.skill);
 		EXPECT_EQ(view.spell, metadata.spell);
 	}
@@ -115,7 +119,8 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, ExplicitArtOutranksBothSkillAndSpellA
 		EXPECT_EQ(view.animation(true).getOriginalName(), std::string(row.artwork) + "/32");
 		EXPECT_EQ(view.frame(), 0u);
 		EXPECT_EQ(view.name, metadata.name);
-		EXPECT_EQ(view.description, metadata.description);
+		EXPECT_EQ(view.description, metadata.summary.empty() ? metadata.description : metadata.summary);
+		EXPECT_EQ(view.details, metadata.summary.empty() ? "" : metadata.description);
 		EXPECT_EQ(view.skill, metadata.skill);
 		EXPECT_EQ(view.spell, metadata.spell);
 	}
@@ -157,7 +162,7 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, HistoricalDaremythKeepsHasteSuccessor
 {
 	JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
 	development.Struct().erase("fortuneChildSpecialty");
-	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	const auto magic = historicalHasteMagicRules();
 	const auto metadata = newHorizonsHeroes::resolveSpecialtyPresentation(
 		prototype("core:daremyth"), development, magic, std::nullopt);
 	EXPECT_FALSE(metadata.artwork);
@@ -481,6 +486,101 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, ResolvedArtworkLookupRequiresExactHer
 	}
 }
 
+namespace
+{
+const char * hasteReplacement(std::string_view key)
+{
+	if(key == "core:terek") return "strongman";
+	if(key == "core:brissa") return "battleTested";
+	if(key == "core:cyra") return "focusMagicSpecialty";
+	return nullptr;
+}
+
+// Represent the unmodified core spellFixedAdditive producer without registering
+// a second hero or replacing any translated strings in the running library.
+class HistoricalHastePrototype final : public CHero
+{
+	const CHero & source;
+
+public:
+	explicit HistoricalHastePrototype(const CHero & original) : source(original)
+	{
+		imageIndex = source.imageIndex;
+		heroClass = source.heroClass;
+		const SpellID spell(SpellID::HASTE);
+		spells.insert(spell);
+		auto bonus = std::make_shared<Bonus>();
+		bonus->type = BonusType::SPECIAL_PECULIAR_ENCHANT;
+		bonus->subtype = BonusSubtypeID(spell);
+		bonus->duration = BonusDuration::PERMANENT;
+		bonus->source = BonusSource::HERO_SPECIAL;
+		bonus->sid = BonusSourceID(source.getId());
+		specialty.push_back(bonus);
+		nonDamageSpellSpecialtyProducers.push_back({spell, bonus, true});
+	}
+	std::string getJsonKey() const override { return source.getJsonKey(); }
+	HeroTypeID getId() const override { return source.getId(); }
+	std::string getSpecialtyNameTranslated() const override { return source.getSpecialtyNameTranslated(); }
+	std::string getSpecialtyDescriptionTranslated() const override { return source.getSpecialtyDescriptionTranslated(); }
+};
+
+void expectHistoricalHaste(const CGHeroInstance & live, const ResolvedArtCase & row, const char * replacement)
+{
+	const std::string key = row.hero;
+	const JsonNode core(JsonPath::builtin(key == "core:terek" ? "config/heroes/stronghold"
+		: key == "core:cyra" ? "config/heroes/tower" : "config/heroes/conflux"));
+	const auto & original = core[key.substr(5)]["specialty"];
+	ASSERT_EQ(original["spellFixedAdditive"].String(), "haste");
+	ASSERT_TRUE(original["spellFixedValues"].isNull());
+	const HistoricalHastePrototype hero(*live.getHeroType());
+	auto rules = live.getPrimaryGrowthRules();
+	ASSERT_EQ(rules["revisedSpecialties"].Struct().erase(replacement), 1u);
+	const auto preview = newHorizonsHeroes::resolveSpecialtyPresentation(hero, rules, live.getMagicRules(), std::nullopt);
+	expectResolvedArt(hero, preview, row);
+	rules.Struct().erase("nonDamageSpellSpecialties");
+	rules.Struct().erase("remainingSpellSpecialtyReplacements");
+	EXPECT_FALSE(newHorizonsHeroes::resolveSpecialtyPresentation(hero, rules, live.getMagicRules(), std::nullopt).artwork);
+}
+
+void expectHasteSuccessor(const CHero & hero, const newHorizonsHeroes::SpecialtyPresentation & metadata)
+{
+	const auto view = heroSpecialtyPresentation(hero, metadata);
+	const auto id = hero.getJsonKey();
+	if(id == "core:brissa")
+	{
+		EXPECT_EQ(metadata.name, "Battle-Tested");
+		EXPECT_FALSE(metadata.artwork);
+		EXPECT_FALSE(metadata.spell);
+		ASSERT_TRUE(metadata.primarySkill);
+		EXPECT_EQ(*metadata.primarySkill, PrimarySkill::SPELL_POWER);
+		EXPECT_EQ(view.animation().getOriginalName(), "PSKIL42");
+		EXPECT_EQ(view.animation(true).getOriginalName(), "PSKIL32");
+		EXPECT_EQ(view.frame(), static_cast<size_t>(metadata.primarySkill->getNum()));
+		return;
+	}
+	const bool cyra = id == "core:cyra";
+	if(cyra)
+	{
+		EXPECT_EQ(metadata.name, "Focus Magic");
+		ASSERT_TRUE(metadata.spell);
+		EXPECT_EQ(metadata.spell->toSpell()->getJsonKey(), "new-horizons:focusMagic");
+	}
+	else
+	{
+		ASSERT_EQ(id, "core:terek");
+		EXPECT_EQ(metadata.name, "Mens Sana in Corpore Sano");
+		EXPECT_FALSE(metadata.spell);
+	}
+	const std::string artwork = cyra ? "newHorizons/heroSpecialties/CyraHaste"
+		: "newHorizons/heroSpecialties/TerekMensSanaInCorporeSano";
+	ASSERT_TRUE(metadata.artwork);
+	EXPECT_EQ(*metadata.artwork, artwork);
+	EXPECT_EQ(view.animation().getOriginalName(), artwork + "/44");
+	EXPECT_EQ(view.animation(true).getOriginalName(), artwork + "/32");
+	EXPECT_EQ(view.frame(), 0u);
+}
+}
+
 class ResolvedSpecialtyArtTest : public NewHorizonsSpecialtyArtBindingTest,
 	public testing::WithParamInterface<size_t>
 {
@@ -505,15 +605,24 @@ protected:
 		})";
 		auto revised = JsonNode(historicalRevised, sizeof(historicalRevised) - 1, "HistoricalSpecialtyArtworkRules");
 		revised.setModScope(development["revisedSpecialties"].getModScope());
+		if(const auto * key = hasteReplacement(resolvedArtCases.at(GetParam()).hero); key && !historical)
+			revised[key] = development["revisedSpecialties"][key];
 		development["revisedSpecialties"] = std::move(revised);
+		// Pin both sides of the artwork comparison before later personal replacements.
+		for(const auto * key : {"petrifyingBloodSpecialty", "livingInfernoSpecialty",
+			"dreadCavalrySpecialty", "chosenSpecialties"})
+			development.Struct().erase(key);
+		auto & additional = development["additionalSpecialties"];
+		for(const auto * key : {"manaLeeches", "aerialSupremacy", "forestAmbush", "paralyzingGaze", "serpentsEmbrace"})
+			additional.Struct().erase(key);
+		auto & ordinary = additional["ordinaryCreatureSpecialties"];
+		ordinary["ironHideReductionPercent"].Integer() = 30;
+		ordinary["featheredFeintPhysicalReductionIgnorePercent"].Integer() = 20;
 		if(historical)
 		{
 			const std::string_view policy = resolvedArtCases.at(GetParam()).policy;
 			if(std::string_view(currentExpectedArt(resolvedArtCases.at(GetParam())).policy) == "ordinaryCreatureSpecialties")
 				development["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
-			// Mana Leeches now presents Ignatius with its own icon; a historical context lacks it too.
-			if(std::string_view(resolvedArtCases.at(GetParam()).hero) == "core:ignatius")
-				development["additionalSpecialties"].Struct().erase("manaLeeches");
 			development.Struct().erase(std::string(policy));
 			// Revised Castle adventure specialties replace the skill specialty they retire.
 			for(const auto * revised : {"forcedMarch", "wellConnected", "almsOfTheFaithful"})
@@ -527,9 +636,11 @@ protected:
 		development.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, development);
 		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
-		// Preserve selected Haste artwork coverage for its captured historical target.
-		if(std::string_view(resolvedArtCases.at(GetParam()).target) == "core:haste")
-			magic["spells"]["core:haste"].Struct().erase("heroAccess");
+		// The selected targets were Crusade and hero-cast Haste in this capture.
+		magic["spells"].Struct().erase("new-horizons:theChosen");
+		magic["spells"]["new-horizons:crusade"].Struct().erase("active");
+		magic["spells"]["core:haste"].Struct().erase("heroAccess");
+		magic.setOverrideFlag(true);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}
 
@@ -553,12 +664,27 @@ TEST_P(ResolvedSpecialtyArtTest, CapturedMechanicAndStartingProjectionUseSameArt
 	const auto beforeRules = hero->getPrimaryGrowthRules();
 	const auto beforeBonuses = hero->getExportedBonusList().toJsonNode();
 	const auto metadata = hero->getSpecialtyPresentation();
-	expectResolvedArt(*hero->getHeroType(), metadata, row);
 	const auto preview = newHorizonsHeroes::resolveSpecialtyPresentation(*hero->getHeroType(),
 		hero->getPrimaryGrowthRules(), hero->getMagicRules(), metadata.creature);
-	expectResolvedArt(*hero->getHeroType(), preview, row);
+	if(const auto * successor = hasteReplacement(row.hero))
+	{
+		expectHistoricalHaste(*hero, row, successor);
+		expectHasteSuccessor(*hero->getHeroType(), metadata);
+		expectHasteSuccessor(*hero->getHeroType(), preview);
+	}
+	else
+	{
+		expectResolvedArt(*hero->getHeroType(), metadata, row);
+		expectResolvedArt(*hero->getHeroType(), preview, row);
+	}
 	EXPECT_EQ(metadata.name, preview.name);
-	EXPECT_EQ(metadata.description, preview.description);
+	if(std::string_view(row.hero) == "core:brissa")
+	{
+		ASSERT_EQ(hero->getBattleTestedSpellPower(), 0);
+		EXPECT_EQ(metadata.description, preview.description + " Spell Power earned through Battle-Tested so far is 0.");
+	}
+	else
+		EXPECT_EQ(metadata.description, preview.description);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), beforeRules);
 	EXPECT_EQ(hero->getExportedBonusList().toJsonNode(), beforeBonuses);
 }
@@ -581,7 +707,12 @@ INSTANTIATE_TEST_SUITE_P(SelectedCurrentMechanics, ResolvedSpecialtyArtTest,
 
 TEST_F(NewHorizonsSpecialtyArtBindingTest, SelectedCreatureArtworkRejectsResolvedWrongLine)
 {
-	const JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+	// Isolate the generic creature line. Later named providers resolve their
+	// own creature before the caller-supplied line target is consulted.
+	auto development = historicalCreatureLineRules();
+	for(const auto * key : {"revisedSpecialties", "additionalSpecialties", "petrifyingBloodSpecialty",
+		"livingInfernoSpecialty", "dreadCavalrySpecialty", "ghostSpecialty"})
+		development.Struct().erase(key);
 	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
 	const CreatureID other(CreatureID::decode("core:pikeman"));
 	for(const auto & row : resolvedArtCases)
@@ -655,7 +786,8 @@ TEST_F(NewHorizonsSpecialtyArtBindingTest, SyntheticArmorerIdentityRetainsGeneri
 	EXPECT_EQ(view.animation(true).getOriginalName(), "SECSK32");
 	EXPECT_EQ(view.frame(), alias.skill.toEntity(LIBRARY)->getIconIndex());
 	EXPECT_EQ(view.name, metadata.name);
-	EXPECT_EQ(view.description, metadata.description);
+	EXPECT_EQ(view.description, metadata.summary.empty() ? metadata.description : metadata.summary);
+	EXPECT_EQ(view.details, metadata.summary.empty() ? "" : metadata.description);
 	EXPECT_EQ(hero.specialty.toJsonNode(), before);
 }
 

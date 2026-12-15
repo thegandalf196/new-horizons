@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <string_view>
+#include <type_traits>
 namespace
 {
 using Version = ESerializationVersion;
@@ -89,6 +90,49 @@ template<class T> T decode(std::vector<std::byte> bytes, Version version)
 	result.serialize(wire.iser);
 	return result;
 }
+template<class Operation> void expectRefusal(Operation operation, const char * reason)
+{
+	try
+	{
+		operation();
+		FAIL() << "Expected the precise selector or retired-state refusal";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), reason);
+	}
+}
+constexpr auto retired = "Crisis Command is retired in the current rules";
+
+// Build reader inputs in the historical field order. The live State writer
+// rejects a meaningful suspension before visiting its nested return frame.
+template<class T> std::vector<std::byte> historicalCrisisBytes(T & source, Version version)
+{
+	CMemorySerializer wire;
+	wire.oser.version = version;
+	const auto fields = [&](newHorizonsCrisisCommand::State & state)
+	{
+		wire.oser & state.used & state.pending & state.returns;
+	};
+	if constexpr(std::is_same_v<T, BattleCrisisCommandChanged>)
+	{
+		wire.oser & source.battleID;
+		fields(source.state);
+		wire.oser & source.allowanceSide & source.allowances;
+	}
+	else
+		fields(source);
+	return wire.extractBuffer();
+}
+template<class T> void expectRetiredOwner(T & source, Version version)
+{
+	CMemorySerializer wire;
+	wire.oser.version = version;
+	expectRefusal([&] { source.serialize(wire.oser); }, retired);
+	EXPECT_TRUE(wire.extractBuffer().empty());
+	const auto bytes = historicalCrisisBytes(source, version);
+	expectRefusal([&] { (void)decode<T>(bytes, version); }, retired);
+}
 template<class T> void rejectedHistoricalRead(T & owner)
 {
 	const auto bytes = encode(owner, successor);
@@ -109,8 +153,8 @@ TEST(CurePhysicalSelectorSerialization, GraveDustRejectsDirectAndEverySupportedA
 	auto returned = frame("graveDust");
 	auto state = suspension("graveDust");
 	auto update = transition("graveDust");
-	ASSERT_NO_THROW(state.validateShape());
-	ASSERT_NO_THROW(update.validateShape());
+	expectRefusal([&] { state.validateShape(); }, retired);
+	expectRefusal([&] { update.validateShape(); }, retired);
 	for(const auto version : {beforeFrozen(), Version::NEW_HORIZONS_FROZEN,
 		Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES,
 		Version::NEW_HORIZONS_ORDINARY_MACHINE_SPECIALTIES, oldCurrent})
@@ -118,6 +162,10 @@ TEST(CurePhysicalSelectorSerialization, GraveDustRejectsDirectAndEverySupportedA
 		SCOPED_TRACE(static_cast<int>(version));
 		rejectPrefix(direct, version); rejectPrefix(server, version); rejectPrefix(client, version);
 		rejectPrefix(returned, version); rejectPrefix(state, version); rejectPrefix(update, version);
+		CMemorySerializer selector;
+		selector.oser.version = version;
+		EXPECT_THROW(state.validatePhysicalCureSerialization(selector.oser), std::runtime_error);
+		EXPECT_THROW(update.state.validatePhysicalCureSerialization(selector.oser), std::runtime_error);
 	}
 	EXPECT_EQ(direct.spellCurePhysicalAffliction, "graveDust");
 	EXPECT_EQ(server.ba, direct);
@@ -154,7 +202,17 @@ TEST(CurePhysicalSelectorSerialization, HistoricalFieldBearingReadersRefuseGrave
 	auto direct = action("graveDust"); auto server = request("graveDust"); auto client = announcement("graveDust");
 	auto returned = frame("graveDust"); auto state = suspension("graveDust"); auto update = transition("graveDust");
 	rejectedHistoricalRead(direct); rejectedHistoricalRead(server); rejectedHistoricalRead(client);
-	rejectedHistoricalRead(returned); rejectedHistoricalRead(state); rejectedHistoricalRead(update);
+	rejectedHistoricalRead(returned);
+	const auto stateBytes = historicalCrisisBytes(state, successor);
+	const auto updateBytes = historicalCrisisBytes(update, successor);
+	for(const auto version : {Version::NEW_HORIZONS_ORDINARY_MAINTENANCE_SPECIALTIES,
+		Version::NEW_HORIZONS_ORDINARY_MACHINE_SPECIALTIES, oldCurrent})
+	{
+		SCOPED_TRACE(static_cast<int>(version));
+		const auto reason = "Grave Dust Cure selection requires format1153";
+		expectRefusal([&] { (void)decode<decltype(state)>(stateBytes, version); }, reason);
+		expectRefusal([&] { (void)decode<decltype(update)>(updateBytes, version); }, reason);
+	}
 }
 TEST(CurePhysicalSelectorSerialization, OnlyExactFrozenAndGraveDustNamesAreAdmitted)
 {
@@ -220,6 +278,15 @@ TEST(CurePhysicalSelectorSerialization, EmptyAndFrozen1151BytesStayIdenticalAt11
 		EXPECT_EQ(encode(server, oldCurrent), encode(server, successor));
 		EXPECT_EQ(encode(client, oldCurrent), encode(client, successor));
 		EXPECT_EQ(encode(returned, oldCurrent), encode(returned, successor));
+		EXPECT_EQ(historicalCrisisBytes(state, oldCurrent), historicalCrisisBytes(state, successor));
+		EXPECT_EQ(historicalCrisisBytes(update, oldCurrent), historicalCrisisBytes(update, successor));
+		for(const auto version : {oldCurrent, successor})
+		{
+			expectRetiredOwner(state, version);
+			expectRetiredOwner(update, version);
+		}
+		state = {};
+		update.state = {};
 		EXPECT_EQ(encode(state, oldCurrent), encode(state, successor));
 		EXPECT_EQ(encode(update, oldCurrent), encode(update, successor));
 	}
@@ -227,13 +294,40 @@ TEST(CurePhysicalSelectorSerialization, EmptyAndFrozen1151BytesStayIdenticalAt11
 TEST(CurePhysicalSelectorSerialization, CrisisOwnedActionShapeIsRetainedAndCurrentResaveIsExact)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	for(const std::string kind : {"", "frozen", "graveDust"})
+	{
+		SCOPED_TRACE(kind);
+		auto state = suspension(kind);
+		auto update = transition(kind);
+		for(const auto version : {successor, Version::CURRENT})
+		{
+			CMemorySerializer selector;
+			selector.oser.version = version;
+			ASSERT_NO_THROW(state.validatePhysicalCureSerialization(selector.oser));
+			ASSERT_NO_THROW(update.state.validatePhysicalCureSerialization(selector.oser));
+			auto & actionFrame = state.returns.front();
+			const auto bytes = encode(actionFrame, version);
+			auto restoredFrame = decode<newHorizonsCrisisCommand::ReturnFrame>(bytes, version);
+			EXPECT_EQ(restoredFrame, actionFrame);
+			EXPECT_EQ(encode(restoredFrame, version), bytes);
+			expectRetiredOwner(state, version);
+			expectRetiredOwner(update, version);
+
+			newHorizonsCrisisCommand::State empty;
+			const auto emptyBytes = encode(empty, version);
+			auto restored = decode<newHorizonsCrisisCommand::State>(emptyBytes, version);
+			EXPECT_EQ(restored.returns, empty.returns);
+			EXPECT_EQ(restored.used, empty.used);
+			EXPECT_EQ(encode(restored, version), emptyBytes);
+			BattleCrisisCommandChanged clear;
+			clear.battleID = BattleID(0);
+			const auto packetBytes = encode(clear, version);
+			auto reread = decode<BattleCrisisCommandChanged>(packetBytes, version);
+			EXPECT_FALSE(reread.state.meaningful());
+			EXPECT_EQ(encode(reread, version), packetBytes);
+		}
+	}
 	auto source = suspension("graveDust");
-	ASSERT_NO_THROW(source.validateShape()); // Existing shape already permits completed HERO_SPELL actions.
-	const auto bytes = encode(source, successor);
-	auto restored = decode<newHorizonsCrisisCommand::State>(bytes, successor);
-	EXPECT_EQ(restored.returns, source.returns);
-	EXPECT_EQ(restored.used, source.used);
-	EXPECT_EQ(encode(restored, successor), bytes);
 	source.returns.front().action.actionType = EActionType::RETREAT;
 	EXPECT_THROW(source.validateShape(), std::runtime_error); // No new gameplay or shape legality.
 }

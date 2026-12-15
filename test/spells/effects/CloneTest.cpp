@@ -210,6 +210,8 @@ public:
 		EXPECT_CALL(serverMock, apply(Matcher<SetStackEffect &>(_))).Times(1);
 
 		EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(&spellStub));
+		EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(SpellID(SpellID::CLONE)));
+		EXPECT_CALL(spellStub, getId()).WillRepeatedly(Return(SpellID(SpellID::CLONE)));
 		EXPECT_CALL(spellStub, getJsonKey()).WillRepeatedly(Return("core:clone"));
 
 		EXPECT_CALL(mechanicsMock, getEffectDuration()).WillOnce(Return(effectDuration));

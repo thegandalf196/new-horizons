@@ -234,7 +234,11 @@ TEST(OrderTransitionCharacterizationTest, SourcePaymentMatrixKeepsCrisisOnlyAndM
 							}
 							else EXPECT_EQ(next, before);
 							auto expectedNext = before;
-							if(paid) expectedNext.grants.clear();
+							if(paid)
+							{
+								expectedNext.grants.clear();
+								expectedNext.orderIssuedThisCombat = true;
+							}
 							EXPECT_EQ(next, expectedNext);
 							JsonNode row;
 							row["source"] = JsonNode(static_cast<int>(source)); row["allowance"] = JsonNode(static_cast<int>(allowance));

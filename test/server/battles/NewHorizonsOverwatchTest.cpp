@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../hero/PreDevelopmentProfiles.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
@@ -104,14 +105,14 @@ protected:
 			{
 				// A pre-perk captured context cannot retain profiles that require
 				// registered starting perks. Keep its other hero/command rules.
-				heroes["startingSkills"].Struct().erase("startingDevelopmentProfiles");
+				historicalStarts::removeDevelopmentProfiles(heroes);
 				heroes.setOverrideFlag(true); // Replace, so installed defaults cannot restore the omitted profiles.
 			}
 			else
 			{
 				// Orrin ordinarily starts with Basic Target Caller. Author this
 				// scenario's sole Basic perk before init, never add a second tier.
-				auto & starts = heroes["startingSkills"]["startingDevelopmentProfiles"]["core:orrin"]["startingPerks"].Vector();
+				auto & starts = heroes["startingSkills"]["startingPerkProfiles"]["core:orrin"].Vector();
 				ASSERT_EQ(starts.size(), 1u);
 				ASSERT_EQ(starts.front()["skill"].String(), "new-horizons:archery");
 				ASSERT_EQ(starts.front()["perk"].String(), "new-horizons:archery.targetCaller");
@@ -199,6 +200,8 @@ protected:
 			const SecondarySkill archery(SecondarySkill::decode("new-horizons:archery"));
 			ASSERT_GE(archery.getNum(), 0);
 			attackerSideHero->setSecSkillLevel(archery, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+			// makeNeutral clears the starting identities before the fixture trains its own ranks.
+			attackerSideHero->applyPerkSelection({"new-horizons:archery", "new-horizons:archery.counterfire"});
 			ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:archery", "new-horizons:archery.counterfire"));
 			ASSERT_FALSE(attackerSideHero->hasActivePerk("new-horizons:archery", "new-horizons:archery.targetCaller"));
 		}

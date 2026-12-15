@@ -6,15 +6,14 @@
  * License: GNU General Public License v2.0 or later; see license.txt file in main folder
  */
 #include "StdInc.h"
-#include "HeroCommandFixture.h"
-#include "FocusFireFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
 
-class HeroOrderTargetRejectionTest : public HeroCommandFixture
+class HeroOrderTargetRejectionTest : public HistoricalOrderFixture
 {
 protected:
 	using Reason = heroCommands::TargetRejection;
@@ -111,6 +110,7 @@ TEST_F(HeroOrderTargetRejectionTest, OrdinaryLivingOwnershipAndStaleProtectorAre
 
 TEST_F(HeroOrderTargetRejectionTest, SecondWindUsesExistingMovedDefendAndWaitRules)
 {
+	useRevisedOrders = true;
 	prepareTargets();
 	expectReason(HeroCommand::SECOND_WIND, {enemy->unitId()}, Reason::FRIENDLY_REQUIRED);
 	expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::ACTIVATION_UNSPENT);
@@ -164,15 +164,25 @@ TEST_F(HeroOrderTargetRejectionTest, UnsupportedRulesCannotOfferAnOrderReasonOfN
 
 TEST_F(HeroOrderTargetRejectionTest, FocusFireDistinguishesLivingUnavailableFromDeadTargets)
 {
+	useRevisedOrders = true;
 	prepareTargets();
 	addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(120), 10);
 	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
-	const Bonus stopped(BonusDuration::ONE_BATTLE,
-		BonusType::INVINCIBLE, BonusSource::OTHER, 1, BonusSourceID());
-	enemy->addNewBonus(std::make_shared<Bonus>(stopped));
+	// A living stack without a battlefield hex is unavailable for targeting.
+	const auto position = enemy->getPosition();
+	enemy->setPosition(BattleHex::INVALID);
 	ASSERT_TRUE(enemy->alive());
 	ASSERT_FALSE(enemy->isValidTarget());
 	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::TARGET_UNAVAILABLE);
+	EXPECT_FALSE(battle()->battleCanConfirmHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemy->unitId()));
+	enemy->setPosition(position);
+
+	const Bonus stopped(BonusDuration::ONE_BATTLE,
+		BonusType::INVINCIBLE, BonusSource::OTHER, 1, BonusSourceID());
+	enemy->addNewBonus(std::make_shared<Bonus>(stopped));
+	ASSERT_TRUE(enemy->isValidTarget());
+	ASSERT_TRUE(enemy->isInvincible());
+	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::INVULNERABLE);
 	EXPECT_FALSE(battle()->battleCanConfirmHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemy->unitId()));
 	// Remove the invincibility fixture through the
 	// normal effect-removal packet before constructing the separate dead target.
@@ -181,6 +191,8 @@ TEST_F(HeroOrderTargetRejectionTest, FocusFireDistinguishesLivingUnavailableFrom
 	unstopped.toRemove.emplace_back(enemy->unitId(), std::vector<Bonus>{stopped});
 	gameHandler->sendAndApply(unstopped);
 	ASSERT_TRUE(enemy->isValidTarget());
+	ASSERT_FALSE(enemy->isInvincible());
+	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
 	auto dead = enemy->acquireState();
 	int64_t damage = dead->getAvailableHealth();
 	dead->damage(damage);
@@ -197,6 +209,7 @@ TEST_F(HeroOrderTargetRejectionTest, FocusFireDistinguishesLivingUnavailableFrom
 
 TEST_F(HeroOrderTargetRejectionTest, RegisteredRejectionTextsMatchStatusBarKeys)
 {
+	useRevisedOrders = true;
 	startGame();
 	const std::pair<const char *, const char *> texts[] = {
 		{"unavailable", "This Order is no longer available."},
@@ -252,7 +265,7 @@ TEST_F(HeroOrderTargetRejectionTest, RepeatedQueriesDoNotChangeUnitsAllowancesMa
 	EXPECT_EQ(server.orderStateUpdates.size(), orders);
 }
 
-class LegacyHeroOrderTargetRejectionTest : public FocusFireFixture
+class LegacyHeroOrderTargetRejectionTest : public HistoricalFocusPreparationFixture
 {
 };
 

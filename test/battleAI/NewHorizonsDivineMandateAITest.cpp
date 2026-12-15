@@ -8,7 +8,7 @@
  */
 #include "StdInc.h"
 
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/GameConstants.h"
@@ -87,7 +87,7 @@ void applyAcceptedOrder(Ledger & ledger, uint32_t grantId, int32_t round, uint8_
 }
 }
 
-class NewHorizonsDivineMandateAITest : public HeroCommandFixture
+class NewHorizonsDivineMandateAITest : public HistoricalOrderFixture
 {
 protected:
 	CStack * active = nullptr;
@@ -97,15 +97,17 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		// These paired Order and spell allowances predate passive Divine Mandate.
+		HistoricalOrderFixture::mapLoaded(loaded);
+		auto perks = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+		perks.setOverrideFlag(true);
 		for(const auto * rank : {"basic", "advanced", "expert"})
 			perks["skills"][divineMandateSkill]["ranks"][rank]["effect"]["status"].String() = "active";
 		bool foundChaplainReserve = false;
@@ -172,6 +174,9 @@ protected:
 		}
 		if(selectMandateOfHeaven)
 		{
+			// Four pairs and the final standalone Charge require five paid Orders.
+			// The historical Command pool reaches five at level 20.
+			attackerSideHero->level = 20;
 			ASSERT_EQ(rank, MasteryLevel::EXPERT)
 				<< "Mandate of Heaven requires Expert Divine Mandate";
 			attackerSideHero->applyPerkSelection({divineMandateSkill, sacredCommandPerk});
@@ -320,6 +325,7 @@ TEST_F(NewHorizonsDivineMandateAITest, CreatureActionDoesNotCancelAnUnusedFollow
 TEST_F(NewHorizonsDivineMandateAITest, MandateOfHeavenAllowsTheFourthPairThroughDetachedAIProjection)
 {
 	prepareBattle(MasteryLevel::EXPERT, false, true);
+	ASSERT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, 5);
 
 	for(uint8_t completedPairs = 0; completedPairs < 3; ++completedPairs)
 	{
@@ -382,6 +388,7 @@ TEST_F(NewHorizonsDivineMandateAITest, MandateOfHeavenAllowsTheFourthPairThrough
 	EXPECT_EQ(status.maximumPairs, 4);
 	EXPECT_EQ(status.completedPairs, 4);
 	EXPECT_FALSE(status.pendingFollowup) << "No fifth pair follows after the free fourth pair";
+	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, 0);
 	EXPECT_FALSE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, SpellID(SpellID::BLESS)));
 }
 

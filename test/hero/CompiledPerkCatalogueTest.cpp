@@ -246,6 +246,21 @@ class CompiledPerkHeroTest : public TinyMapGameTest
 {
 protected:
 	Services * gameServices() override { return LIBRARY; }
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		// The acquisition sequence starts with the two-Skill, zero-perk capture.
+		JsonNode development(JsonPath::builtin("config/newHorizonsHeroes"));
+		auto & starts = development["startingSkills"];
+		starts["startingPerksPolicyVersion"].Integer() = 3;
+		starts.Struct().erase("startingPerkProfiles");
+		auto & cuthbert = starts["startingDevelopmentProfiles"]["core:cuthbert"]["skills"].Vector();
+		ASSERT_EQ(cuthbert.size(), 3u);
+		cuthbert.pop_back();
+		cuthbert.back()["skill"].String() = "new-horizons:spellcraft";
+		development.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(development));
+	}
 };
 }
 

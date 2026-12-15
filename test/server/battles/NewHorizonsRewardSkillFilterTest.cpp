@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/GameConstants.h"
@@ -58,6 +59,22 @@ JsonNode authoredLibraryDiplomacy(int rank)
 class NewHorizonsRewardSkillFilterTest : public HeroCommandFixture
 {
 protected:
+	bool usePreQuartermasterRoster = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		if(!usePreQuartermasterRoster)
+		{
+			HeroCommandFixture::mapLoaded(loaded);
+			return;
+		}
+
+		TinyMapGameTest::mapLoaded(loaded);
+		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+		historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		loaded->allowedAbilities.insert(canonical("new-horizons:quartermaster"));
+	}
+
 	void startNewHorizons()
 	{
 		startGame();
@@ -253,26 +270,50 @@ TEST_F(NewHorizonsRewardSkillFilterTest, NegativeSkillAdjustmentKeepsTeacherRewa
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(discipline), MasteryLevel::NONE);
 }
 
+TEST_F(NewHorizonsRewardSkillFilterTest, IncompleteCurrentClassWeightsAreRejectedBeforePublication)
+{
+	ASSERT_NO_FATAL_FAILURE(startNewHorizonsAsAlchemist());
+	const auto lightMagic = canonical("new-horizons:lightMagic");
+	const auto original = attackerSideHero->getPrimaryGrowthRules();
+	auto rules = original;
+	ASSERT_EQ(rules["skillOfferWeights"].Struct().erase(SecondarySkill::encode(lightMagic.getNum())), 1u);
+	ASSERT_FALSE(newHorizonsHeroes::skillOfferWeight(rules, lightMagic));
+	try
+	{
+		attackerSideHero->replaceCapturedPrimaryGrowthRules(rules);
+		FAIL() << "Current captures require a complete skill offer table";
+	}
+	catch(const std::runtime_error & error)
+	{
+		EXPECT_STREQ(error.what(), "Invalid New Horizons perk rules: complete policy-specific skill offer table required");
+	}
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules(), original);
+}
+
 TEST_F(NewHorizonsRewardSkillFilterTest, MissingClassWeightCannotBeLearnedFromPureTeacherReward)
 {
-	startNewHorizonsAsAlchemist();
-	const auto lightMagic = canonical("new-horizons:lightMagic");
-	auto rules = attackerSideHero->getPrimaryGrowthRules();
-	rules["skillOfferWeights"].Struct().erase(SecondarySkill::encode(lightMagic.getNum()));
-	attackerSideHero->replaceCapturedPrimaryGrowthRules(rules);
-	ASSERT_FALSE(newHorizonsHeroes::skillOfferWeight(attackerSideHero->getPrimaryGrowthRules(), lightMagic));
+	// An admitted older table has no Quartermaster row, even when the map allows this skill.
+	usePreQuartermasterRoster = true;
+	ASSERT_NO_FATAL_FAILURE(startNewHorizonsAsAlchemist());
+	const auto quartermaster = canonical("new-horizons:quartermaster");
+	const auto & rules = attackerSideHero->getPrimaryGrowthRules();
+	ASSERT_EQ(rules["skillOfferWeights"].Struct().size(), 31u);
+	ASSERT_TRUE(gameState()->isAllowed(quartermaster));
+	ASSERT_EQ(attackerSideHero->getSecSkillLevel(quartermaster), MasteryLevel::NONE);
+	ASSERT_FALSE(newHorizonsHeroes::isExcludedSkill(rules, quartermaster));
+	ASSERT_FALSE(newHorizonsHeroes::skillOfferWeight(attackerSideHero->getPrimaryGrowthRules(), quartermaster));
 	ASSERT_TRUE(attackerSideHero->canLearnSkill());
-	EXPECT_FALSE(attackerSideHero->canLearnSkill(lightMagic));
+	EXPECT_FALSE(attackerSideHero->canLearnSkill(quartermaster));
 
 	SkillRewardObject object(gameState().get());
 	Rewardable::VisitInfo teacherReward;
 	teacherReward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
-	teacherReward.reward.secondary[lightMagic] = 1;
+	teacherReward.reward.secondary[quartermaster] = 1;
 	object.configuration.info.push_back(teacherReward);
 
 	EXPECT_TRUE(object.getAvailableRewards(attackerSideHero, Rewardable::EEventType::EVENT_FIRST_VISIT).empty());
 	object.grantRewardBeforeLevelup(*gameHandler, teacherReward, attackerSideHero);
-	EXPECT_EQ(attackerSideHero->getSecSkillLevel(lightMagic), MasteryLevel::NONE);
+	EXPECT_EQ(attackerSideHero->getSecSkillLevel(quartermaster), MasteryLevel::NONE);
 }
 
 TEST_F(NewHorizonsRewardSkillFilterTest, ExistingZeroWeightSkillCannotBeAdvancedByTeacher)

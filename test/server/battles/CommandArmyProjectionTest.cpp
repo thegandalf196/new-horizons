@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalAuthorityFixture.h"
+#include "../../ElementalAttunementHistoricalRules.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/LeadershipMode.h"
 #include "../../../lib/StartInfo.h"
@@ -18,12 +21,48 @@ namespace
 class CommandArmyProjectionTest : public HeroCommandFixture
 {
 protected:
-	CommandArmyProjectionTest() { useRevisedOrders = true; }
+	enum class Capture { CURRENT_RULES, COMMAND, OFFENSIVE_DRILLS, PRIMORDIAL_HOST };
+	Capture capture = Capture::CURRENT_RULES;
+	void mapLoaded(CMap * map) override
+	{
+		HeroCommandFixture::mapLoaded(map);
+		if(capture == Capture::CURRENT_RULES)
+			return;
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV5());
+		if(capture == Capture::OFFENSIVE_DRILLS)
+			ASSERT_NO_FATAL_FAILURE(installHistoricalOffensiveDrills(map));
+		if(capture == Capture::PRIMORDIAL_HOST)
+		{
+			auto perks = elementalAttunementHistoricalRules();
+			auto heroes = elementalAttunementHistoricalHeroes(JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+			perks.setOverrideFlag(true);
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
+	}
 	std::optional<LeadershipMode> leadershipMode;
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
 	{
 		if(leadershipMode)
 			info.extraOptionsInfo.leadershipMode = *leadershipMode;
+	}
+	void expectLobbyRefusal(const char * message)
+	{
+		LobbyStartGame lobby;
+		lobby.initializedGameState = gameState();
+		CMemorySerializer memory;
+		memory.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
+		try
+		{
+			lobby.serialize(memory.oser);
+			FAIL() << "Expected current-world refusal before the lobby envelope";
+		}
+		catch(const std::runtime_error & error)
+		{
+			EXPECT_STREQ(error.what(), message);
+		}
+		EXPECT_TRUE(memory.extractBuffer().empty());
 	}
 	void select(const char * skill, std::initializer_list<const char *> perks)
 	{
@@ -79,7 +118,9 @@ protected:
 
 TEST_F(CommandArmyProjectionTest, RealOriginReceivesOnePackageWhileNumericSlotAndSummonDoNot)
 {
+	capture = Capture::OFFENSIVE_DRILLS;
 	startGame();
+	ASSERT_TRUE(attackerSideHero->getArmyCommand());
 	ASSERT_NO_FATAL_FAILURE(select("new-horizons:authority", {"offensiveDrills"}));
 	startBattle();
 	auto * original = slot(BattleSide::ATTACKER, 0);
@@ -212,25 +253,22 @@ TEST_F(CommandArmyProjectionTest, ActualSpellLikeCreatureShotUsesCommandMdrWitho
 TEST_F(CommandArmyProjectionTest, OlderLobbyWriterRejectsCurrentCommandWorldBeforeEnvelopePrefix)
 {
 	startGame();
-	LobbyStartGame lobby;
-	lobby.initializedGameState = gameState();
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_NATIVE_RULES_REDESIGN;
-	try
-	{
-		lobby.serialize(memory.oser);
-		FAIL() << "Expected current-world refusal before the lobby envelope";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_STREQ(error.what(), "Army Command requires a new game/save format");
-	}
-	EXPECT_TRUE(memory.extractBuffer().empty());
+	expectLobbyRefusal("Leadership Efficiency requires format1159");
+}
+
+TEST_F(CommandArmyProjectionTest, OlderLobbyWriterRejectsArmyCommandBeforeEnvelopePrefix)
+{
+	capture = Capture::COMMAND;
+	startGame();
+	ASSERT_TRUE(attackerSideHero->getArmyCommand());
+	expectLobbyRefusal("Army Command requires a new game/save format");
 }
 
 TEST_F(CommandArmyProjectionTest, PrimordialHostCoversDirectAttackModesWithoutAnyAttunementFlag)
 {
+	capture = Capture::PRIMORDIAL_HOST;
 	startGame();
+	ASSERT_TRUE(attackerSideHero->getArmyCommand());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));
 	ASSERT_NO_FATAL_FAILURE(select("new-horizons:elementalRebirth", {"elementalAttunement", "rebirthChain", "phoenixSpark"}));
 	startBattle();

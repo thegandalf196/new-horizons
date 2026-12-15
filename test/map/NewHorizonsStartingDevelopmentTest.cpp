@@ -17,6 +17,7 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/gameState/QuestInfo.h"
 #include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/creature/NewHorizonsAssimilation.h"
@@ -1437,13 +1438,27 @@ TEST_F(NewHorizonsStartingArmyTest, All144DefaultArmiesRetainCompositionAndUnres
 			EXPECT_LE(initialized->getStackCount(SlotID(0)), initialized->getHeroType()->initialArmy.front().maxAmount);
 		}
 		int ordinarySlot = 0;
+		int factionTents = 0;
 		for(const auto & original : initialized->getHeroType()->initialArmy)
 		{
 			const auto * creature = original.creature.toCreature();
 			ASSERT_NE(creature, nullptr);
 			if(creature->warMachine != ArtifactID::NONE)
 			{
-				EXPECT_TRUE(initialized->hasArt(creature->warMachine));
+				if(creature->warMachine == ArtifactID::FIRST_AID_TENT
+					&& (std::string_view(hero) == "core:rion" || std::string_view(hero) == "core:gem"))
+				{
+					++factionTents;
+					const ArtifactID expected(ArtifactID::decode(std::string_view(hero) == "core:rion"
+						? "new-horizons:hospitallerPavilion" : "new-horizons:groveSanctuary"));
+					const auto * equipped = initialized->getArt(ArtifactPosition::MACH3);
+					ASSERT_NE(equipped, nullptr);
+					EXPECT_EQ(equipped->getTypeId(), expected);
+					EXPECT_TRUE(initialized->hasArt(expected));
+					EXPECT_FALSE(initialized->hasArt(creature->warMachine));
+				}
+				else
+					EXPECT_TRUE(initialized->hasArt(creature->warMachine));
 				continue;
 			}
 			// The accepted Castle package changes generated forms, never prototype rows or count rolls.
@@ -1473,6 +1488,7 @@ TEST_F(NewHorizonsStartingArmyTest, All144DefaultArmiesRetainCompositionAndUnres
 			EXPECT_LE(initialized->getStackCount(slot),
 				original.maxAmount);
 		}
+		EXPECT_EQ(factionTents, (std::string_view(hero) == "core:rion" || std::string_view(hero) == "core:gem") ? 1 : 0);
 		EXPECT_EQ(initialized->stacksCount(), ordinarySlot);
 	}
 }

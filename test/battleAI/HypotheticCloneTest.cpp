@@ -16,6 +16,8 @@
 #include "../../lib/bonuses/BonusSelector.h"
 #include <vcmi/Environment.h>
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/CommittedBonusOperations.h"
+#include "../../lib/battle/LiveUnitEnvironmentContext.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../AI/BattleAI/HypotheticBattle.h"
@@ -23,6 +25,7 @@
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <set>
+#include <stdexcept>
 
 namespace
 {
@@ -314,7 +317,33 @@ TEST_F(HypotheticCloneTest, OrdinaryEnumerationPreservesDuplicateProviderOverlay
 	ASSERT_NE(repeated, nullptr);
 	roster.push_back(repeated);
 	roster.insert(roster.begin(), repeated);
-	auto provider = std::make_shared<ObservedRoster>(battle(), PlayerColor(0), std::move(roster));
+	// Native operation capture requires unique occurrences, even for the same pointer.
+	const ObservedRoster native(battle(), PlayerColor(0), roster);
+	const battle::LiveUnitEnvironmentContext liveContext(native);
+	EXPECT_THROW(liveContext.committedBonusOperations(), std::invalid_argument);
+
+	// Keep exactly the repeated pointers and their order on an ordinary projected provider.
+	auto projection = std::make_shared<HypotheticBattle>(environment.get(), callback);
+	// Root capture may already own the active stack. Keep all three
+	// occurrences bound to the same stack in the provider's own world.
+	const auto * captured = projection->battleGetUnitByID(originalId);
+	ASSERT_NE(captured, nullptr);
+	ASSERT_EQ(captured->unitId(), repeated->unitId());
+	ASSERT_EQ(captured->acquireState()->save(), repeated->acquireState()->save());
+	ASSERT_EQ(std::count(roster.begin(), roster.end(), repeated), 3);
+	for(auto & entry : roster)
+	{
+		const auto * bound = projection->battleGetUnitByID(entry->unitId());
+		ASSERT_NE(bound, nullptr);
+		ASSERT_EQ(bound->unitId(), entry->unitId());
+		entry = bound;
+	}
+	ASSERT_EQ(roster.front(), captured);
+	ASSERT_EQ(roster.back(), captured);
+	ASSERT_EQ(std::count(roster.begin(), roster.end(), captured), 3);
+	auto provider = std::make_shared<ObservedRoster>(projection.get(), PlayerColor(0), std::move(roster));
+	const battle::LiveUnitEnvironmentContext projectedContext(*provider);
+	ASSERT_EQ(projectedContext.committedBonusOperations(), nullptr);
 	auto parent = std::make_shared<HypotheticBattle>(environment.get(), provider);
 	ASSERT_FALSE(parent->initialExportSubject());
 	expectOrderedEnumeration(*provider, *parent, *provider, [](const battle::Unit *) { return true; });

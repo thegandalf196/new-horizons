@@ -121,6 +121,31 @@ protected:
 		startWithMap(std::move(builder));
 	}
 
+	void finishOrdinarySkill(CGameHandler & handler, CGHeroInstance * hero, SecondarySkill reserved)
+	{
+		const auto owner = hero->getOwner();
+		auto pending = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(owner));
+		ASSERT_NE(pending, nullptr);
+		const auto & cards = pending->hlu.skills;
+		const auto selected = std::find_if(cards.begin(), cards.end(), [reserved](SecondarySkill card)
+		{
+			return card != reserved;
+		});
+		ASSERT_NE(selected, cards.end());
+		const auto other = *selected;
+		const auto level = hero->level;
+		ASSERT_TRUE(handler.queryReply(pending->queryID, static_cast<int>(std::distance(cards.begin(), selected)), owner));
+		pending = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(handler.queries->topQuery(owner));
+		ASSERT_NE(pending, nullptr);
+		ASSERT_TRUE(pending->hlu.skills.empty());
+		ASSERT_FALSE(pending->hlu.perks.empty());
+		ASSERT_EQ(pending->hlu.perks, hero->getPerkState().candidatesForSkillTier(
+			SecondarySkill::encode(other.getNum()), hero->getSecSkillLevel(other)));
+		ASSERT_TRUE(handler.queryReply(pending->queryID, 0, owner));
+		ASSERT_FALSE(handler.queries->topQuery(owner));
+		ASSERT_EQ(hero->level, level);
+	}
+
 	static SecondarySkill skill(const char * id)
 	{
 		const int decoded = SecondarySkill::decode(id);
@@ -297,9 +322,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 		return hero->getPerkSkillRank(skillId);
 	};
 
-	// On its first level-up this hero consumes a per-hero skill RNG seed before
-	// the server-authored offer seed. That per-hero stream remains initialized,
-	// so later level-ups consume only the offer seed from the reset global RNG.
+	// Check independent sampler eligibility at each rank. The server queues
+	// the full rank pool before the separate earned skill choice.
 	auto findRootSeedForOffer = [&](const char * perkId, bool heroSkillSeedInitialized)
 	{
 		for(int candidateSeed = 1; candidateSeed < 10000; ++candidateSeed)
@@ -325,6 +349,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	auto firstQuery = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
 		gameHandler.queries->topQuery(hero->getOwner()));
 	ASSERT_NE(firstQuery, nullptr);
+	ASSERT_EQ(firstQuery->hlu.perks, hero->getPerkState().candidatesForSkillTier(havocMagicId, MasteryLevel::BASIC));
 	EXPECT_TRUE(std::none_of(firstQuery->hlu.perks.begin(), firstQuery->hlu.perks.end(), [](const auto & candidate)
 	{
 		return candidate.selection.perkId == controlledBlastId;
@@ -341,6 +366,8 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	EXPECT_TRUE(hero->getPerkState().hasSelection(havocMagicId, stormcallerId));
 	EXPECT_TRUE(hero->hasActivePerk(havocMagicId, stormcallerId));
 	EXPECT_TRUE(hero->getPerkState().canAdvanceSkillNormally(havocMagicId, MasteryLevel::BASIC));
+	ASSERT_EQ(hero->level, firstLevel + 1);
+	ASSERT_NO_FATAL_FAILURE(finishOrdinarySkill(gameHandler, hero, havoc));
 
 	// Exercise the normal server-validated rank advancement after Stormcaller,
 	// rather than manufacturing an Advanced rank in the saved hero.
@@ -356,6 +383,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	auto secondQuery = std::dynamic_pointer_cast<CHeroLevelUpDialogQuery>(
 		gameHandler.queries->topQuery(hero->getOwner()));
 	ASSERT_NE(secondQuery, nullptr);
+	ASSERT_EQ(secondQuery->hlu.perks, hero->getPerkState().candidatesForSkillTier(havocMagicId, MasteryLevel::ADVANCED));
 	const auto controlledBlast = std::find_if(secondQuery->hlu.perks.begin(), secondQuery->hlu.perks.end(), [](const auto & candidate)
 	{
 		return candidate.selection.perkId == controlledBlastId;
@@ -367,6 +395,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ControlledBlastIsAcceptedThroughAdvance
 	ASSERT_TRUE(gameHandler.queryReply(secondQuery->queryID, controlledBlastChoice, hero->getOwner()));
 
 	EXPECT_EQ(hero->level, secondLevel + 1);
+	ASSERT_NO_FATAL_FAILURE(finishOrdinarySkill(gameHandler, hero, havoc));
 	EXPECT_TRUE(hero->getPerkState().hasSelection(havocMagicId, controlledBlastId));
 	EXPECT_TRUE(hero->hasActivePerk(havocMagicId, controlledBlastId));
 	const auto definition = newHorizonsHeroes::perkDefinition(hero->getPerkState().getRules(),

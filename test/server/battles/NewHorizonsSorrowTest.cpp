@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "HeroCommandFixture.h"
 
 #include "../../../lib/bonuses/Bonus.h"
@@ -18,69 +19,6 @@
 namespace
 {
 constexpr auto shadowMagic = "new-horizons:shadowMagic";
-
-JsonNode legacyMagicRules(int version)
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version < newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		// v1/v2 saved Sorrow was a Chaos spell with stock level/cost. Do not
-		// derive legacy compatibility from the new v3 canonical row.
-		auto & sorrow = rules["spells"]["core:sorrow"];
-		sorrow.Struct().erase("level");
-		sorrow.Struct().erase("costs");
-		sorrow["schools"].Vector().clear();
-		sorrow["schools"].Vector().emplace_back(std::string("new-horizons:chaos"));
-	}
-
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		auto & spells = rules["spells"].Struct();
-		for(auto it = spells.begin(); it != spells.end();)
-		{
-			if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-				it = spells.erase(it);
-			else
-				++it;
-		}
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
-	return rules;
-}
 
 class NewHorizonsSorrowTest : public HeroCommandFixture
 {
@@ -102,8 +40,15 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
-		const JsonNode rules = magicVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
-			? JsonNode(JsonPath::builtin("config/newHorizonsMagic")) : legacyMagicRules(magicVersion);
+		auto rules = historicalBattleSpells::savedRoster(*map, magicVersion);
+		if(magicVersion == newHorizonsMagic::RULESET_VERSION)
+		{
+			auto & sorrow = rules["spells"]["core:sorrow"];
+			sorrow.Struct().erase("level");
+			sorrow.Struct().erase("costs");
+			sorrow["schools"].Vector().clear();
+			sorrow["schools"].Vector().emplace_back(std::string("new-horizons:chaos"));
+		}
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 

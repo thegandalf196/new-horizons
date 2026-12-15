@@ -4,6 +4,8 @@
  */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../server/battles/HistoricalLeadershipOrderRules.h"
 #include "HeroActionTimingCapture.h"
 #include "../../AI/BattleAI/HeroActionSelection.h"
 #include "../../AI/BattleAI/HeroOrderCandidateRules.h"
@@ -134,9 +136,21 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires separate native curated preset";
 	}
+
+	void mapLoaded(CMap * map) override
+	{
+		HeroQueueSelectorTest::mapLoaded(map);
+		// Compare only the two Order rosters. Both sides use the same finite
+		// Command policy, hero, perk and capability captures.
+		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV3"));
+		auto rules = GetParam().revised ? historicalLeadershipOrderRules() : original["combat"]["heroCommands"];
+		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
+		ASSERT_EQ(heroCommands::isRevisedRules(rules), GetParam().revised);
+		historicalOrderTest::install(*map, rules);
+	}
+
 	void prepareHeroes()
 	{
-		useRevisedOrders = GetParam().revised; // Capture before creating either world or battle.
 		dynamic_cast<CRandomGenerator &>(*getRNG()).setSeed(seed);
 		ASSERT_NO_FATAL_FAILURE(startGame());
 		for(auto * hero : {attackerSideHero, defenderSideHero})

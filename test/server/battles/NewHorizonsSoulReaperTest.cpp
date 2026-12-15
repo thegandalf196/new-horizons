@@ -7,6 +7,7 @@
  * Full text of license available in license.txt file, in the main folder
  */
 #include "StdInc.h"
+#include "HistoricalBattleSpellRoster.h"
 #include "HeroCommandFixture.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
@@ -71,26 +72,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-		if(savedV2SnapshotWithSoulReaper)
-		{
-			rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-			rules.Struct().erase("schoolRankPowerCoefficientPercent");
-			rules.Struct().erase("spellcraftEfficiencyPercent");
-			for(auto & [spellId, spellRow] : rules["spells"].Struct())
-			{
-				(void)spellId;
-				spellRow.Struct().erase("selectedPlacement");
-				spellRow.Struct().erase("rawSpellPowerPerPatch");
-				spellRow.Struct().erase("earthquake");
-				spellRow.Struct().erase("structures");
-				if(spellRow.Struct().contains("variant"))
-				{
-					spellRow.Struct().erase("variant");
-					spellRow["active"].Bool() = false;
-				}
-			}
-		}
+		const auto version = savedV2SnapshotWithSoulReaper
+			? newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION : newHorizonsMagic::CURRENT_RULESET_VERSION;
+		const auto rules = historicalBattleSpells::savedRoster(*loaded, version);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));

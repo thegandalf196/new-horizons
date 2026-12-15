@@ -195,7 +195,12 @@ TEST(OrdinaryPolicyExtensionsSerialization, MapSettingsOnlyPreflightUsesTheNamed
 		auto rules = captured();
 		policy(rules)[key].Integer() = value;
 		CMap map(nullptr);
+		// This historical leaf owns its coefficients. Merging current prepared
+		// creature rows would give the same specialties a second owner.
+		rules.setOverrideFlag(true);
 		map.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
+		EXPECT_EQ(map.getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS), rules);
+		EXPECT_NO_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::NEW_HORIZONS_ORDINARY_CREATURE_POLICY_EXTENSIONS)));
 		EXPECT_NO_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::CURRENT)));
 		EXPECT_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::NEW_HORIZONS_ADJACENCY_FILTERS)), std::runtime_error);
 	}

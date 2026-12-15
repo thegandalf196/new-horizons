@@ -7,7 +7,7 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
@@ -37,7 +37,7 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsDivineDisciplineTest : public HeroCommandFixture
+class NewHorizonsDivineDisciplineTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -47,7 +47,7 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}

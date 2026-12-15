@@ -2,13 +2,11 @@
 #include "StdInc.h"
 #include "ProjectedTargetHitFixture.h"
 #include "HeroQueueBonusSnapshot.h"
+#include "ScopedDamageCalculatorRegistry.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../AI/BattleAI/RegenerationForecast.h"
-#include "../../lib/ScopeGuard.h"
 #include "../../lib/CStack.h"
 #include "../../lib/combatScripts/IDamageCalculatorScript.h"
-#include "../../lib/modding/IdentifierStorage.h"
-#include "../../lib/scripting/ScriptHandler.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include <bit>
 namespace
@@ -47,58 +45,7 @@ public:
 	}
 };
 
-class CalculatorFactory final : public IScriptFactory
-{
-	std::shared_ptr<IDamageCalculatorScript> calculator;
-public:
-	explicit CalculatorFactory(std::shared_ptr<IDamageCalculatorScript> calculator)
-		: calculator(std::move(calculator)) {}
-	void initialize(const ScriptTypeDescription &) override {}
-	std::shared_ptr<IDamageCalculatorScript> createDamageCalculatorScript(const std::string &) const override { return calculator; }
-	std::shared_ptr<ICombatEventScript> createCombatEventScript(const std::string &) const override { return nullptr; }
-	std::shared_ptr<spells::effects::Effect> createSpellEffect(const std::string &) const override { return nullptr; }
-};
-
-// Serial fixture only. Queries use an exact identifier clone. Mock registration
-// uses fresh LOADING storage, then restores the clone before any damage query.
-// Exact original owners survive until restored, including on assertion/throw.
-class ScopedCalculatorRegistry
-{
-	GameLibrary * library = LIBRARY;
-	std::unique_ptr<CIdentifierStorage> identifiers;
-	std::unique_ptr<ScriptHandler> scripts;
-public:
-	ScopedCalculatorRegistry()
-	{
-		auto isolatedIdentifiers = std::make_unique<CIdentifierStorage>(*library->identifiersHandler);
-		auto isolatedScripts = std::make_unique<ScriptHandler>();
-		identifiers = std::move(library->identifiersHandler);
-		scripts = std::move(library->scriptTypeHandler);
-		library->identifiersHandler = std::move(isolatedIdentifiers);
-		library->scriptTypeHandler = std::move(isolatedScripts);
-	}
-	~ScopedCalculatorRegistry()
-	{
-		library->scriptTypeHandler = std::move(scripts);
-		library->identifiersHandler = std::move(identifiers);
-	}
-	ScopedCalculatorRegistry(const ScopedCalculatorRegistry &) = delete;
-	ScopedCalculatorRegistry & operator=(const ScopedCalculatorRegistry &) = delete;
-	const IDamageCalculatorScript * ordinary() const { return scripts->getDamageCalculator(); }
-	void install(const std::shared_ptr<RecordingCalculator> & calculator)
-	{
-		library->scriptTypeHandler->registerFactory(std::make_shared<CalculatorFactory>(calculator));
-		auto registrationIdentifiers = std::make_unique<CIdentifierStorage>();
-		auto queryIdentifiers = std::move(library->identifiersHandler);
-		auto restore = vstd::makeScopeGuard([&]() { library->identifiersHandler = std::move(queryIdentifiers); });
-		library->identifiersHandler = std::move(registrationIdentifiers);
-		JsonNode descriptor;
-		descriptor["script"].String() = "fixtureTerminalPressureCalculator";
-		descriptor["implements"].String() = "damageCalculator";
-		descriptor["priority"].Integer() = 0;
-		library->scriptTypeHandler->loadObject("core", "fixtureTerminalPressureCalculator", descriptor);
-	}
-};
+using damageCalculatorTest::ScopedCalculatorRegistry;
 
 }
 
@@ -267,7 +214,11 @@ TEST_F(RegenerationBaselineReuseTest, ExistingBaselineMarksKeepExactSubtraction)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto original = marked(first);
 	before = original;
+	// The turn queue borrows units from base. Rebuild it with the marked branch.
+	queue.clear();
 	base = std::make_shared<HypotheticBattle>(environment.get(), before);
+	base->battleGetTurnOrder(queue, 0, 4);
+	ASSERT_EQ(queue.size(), 4u);
 	damage = DamageCache();
 	damage.buildDamageCache(base, BattleSide::ATTACKER);
 	RegenerationBaselineReuse::TestControl off{false}, on;

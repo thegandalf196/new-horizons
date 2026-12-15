@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../OverkillRandomPrayerRules.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 #include "../../battle/ResistanceTestRules.h"
 #include "../../../lib/battle/resistance/ResistanceMath.h"
 #include "HeroCommandFixture.h"
@@ -20,6 +21,7 @@
 #include "../../../lib/nativeRules/CompiledMetamagicRules.h"
 #include "../../../lib/nativeRules/CapturedRuleExecutionAudit.h"
 #include "../../../lib/battle/CUnitState.h"
+#include "../../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../../lib/battle/NewHorizonsFocusMagic.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/bonuses/BonusSelector.h"
@@ -36,6 +38,7 @@ protected:
 	CStack * primary = nullptr;
 	CStack * second = nullptr;
 	CStack * third = nullptr;
+	bool historicalAmmoCart = false;
 	void SetUp() override
 	{
 		useRevisedOrders = true;
@@ -50,6 +53,14 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
+		if(historicalAmmoCart)
+		{
+			// An ordinary equipped Cart granted unlimited supply through capability v3.
+			auto capabilities = historicalCapabilityRulesV4();
+			capabilities["rulesetVersion"].Integer() = 3;
+			capabilities.Struct().erase("warMachineShop");
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
+		}
 		auto perks = overkillRandomPrayerRules(); // captured policy 6
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, overkillRandomPrayerHeroes());
@@ -73,6 +84,12 @@ protected:
 			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), pikeman, 10));
 			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(1), pikeman, 100));
 			ASSERT_TRUE(defenderSideHero->setCreature(SlotID(2), pikeman, 100));
+		}
+		if(historicalAmmoCart)
+		{
+			ASSERT_EQ(defenderSideHero->getCapabilityRules()["rulesetVersion"].Integer(), 3);
+			giveArtifact(defenderSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
+			ASSERT_TRUE(battle::heroHasAmmoCartArtifact(defenderSideHero));
 		}
 		startBattle();
 		if(originalDefenders)
@@ -303,9 +320,8 @@ TEST_F(MetamagicV2, CoreFriendlyDamageReductionKeepsEnemyDamageAndSculptingRepla
 }
 TEST_F(MetamagicV2, DisruptedStackLosesCartExemptionWhileOtherStacksKeepUnlimitedSupply)
 {
+	historicalAmmoCart = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	// Unlimited ordinary ammunition follows the defender's equipped Cart item.
-	giveArtifact(defenderSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
 	for(auto * target : {second, third})
 	{
 		bonus(*target, BonusType::SHOOTER, 1);

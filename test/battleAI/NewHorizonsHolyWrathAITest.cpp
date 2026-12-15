@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "PurifyRuleFixtures.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
@@ -58,17 +59,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		const JsonNode combatRules(JsonPath::builtin("config/newHorizonsCombat"));
-		JsonNode commandRules = combatRules["combat"]["heroCommands"];
-		for(auto & command : commandRules["commands"].Struct())
-			for(auto & effect : command.second["effects"].Struct())
-			{
-				effect.second["base"].Float() = 0;
-				effect.second["attack"].Float() = 0;
-				effect.second["defense"].Float() = 0;
-			}
-		heroCommands::validateRules(commandRules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, commandRules);
+		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, purifyTest::neutralSpellCompetitionCommands());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, testHeroRules());
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));

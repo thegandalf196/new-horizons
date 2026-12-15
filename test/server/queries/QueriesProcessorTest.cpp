@@ -179,6 +179,19 @@ protected:
 	}
 };
 
+// Authority needs a positive captured weight even in an isolated offer pool.
+constexpr auto AUTHORITY_SKILL = "new-horizons:authority";
+
+void excludeAuthorityFromMap(CGameState & game, CGHeroInstance * hero)
+{
+	const SecondarySkill authority(SecondarySkill::decode(AUTHORITY_SKILL));
+	ASSERT_GE(authority.getNum(), 0);
+	ASSERT_GT(newHorizonsHeroes::skillOfferWeight(hero->getPrimaryGrowthRules(), authority).value_or(0), 0);
+	ASSERT_EQ(hero->getSecSkillLevel(authority), MasteryLevel::NONE);
+	game.getMap().allowedAbilities.erase(authority);
+	ASSERT_FALSE(hero->canLearnSkill(authority));
+}
+
 class NewHorizonsFactionSkillQueryTest : public TinyMapGameTest
 {
 protected:
@@ -194,6 +207,20 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
+	}
+
+	void prepareBasicUpgrade(CGHeroInstance * hero, SecondarySkill skill)
+	{
+		auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
+		state.replaceRules(historicalLevelOffer::beforeRerolls());
+		const auto id = SecondarySkill::encode(skill.getNum());
+		if(!state.hasPerkForTier(id, 1))
+		{
+			const auto choices = state.candidatesForSkillTier(id, 1);
+			ASSERT_FALSE(choices.empty());
+			hero->applyPerkSelection(choices.front().selection);
+		}
+		ASSERT_TRUE(state.canAdvanceSkillNormally(id, MasteryLevel::BASIC));
 	}
 
 	void startGame(HeroTypeID heroType = HeroTypeID(16))
@@ -253,8 +280,10 @@ protected:
 		// registry and every key in the captured parent-weight reference table.
 		auto growth = hero->getPrimaryGrowthRules();
 		for(auto & [skillId, weight] : growth["skillOfferWeights"].Struct())
-			weight.Integer() = 0;
+			if(skillId != AUTHORITY_SKILL)
+				weight.Integer() = 0;
 		hero->replaceCapturedPrimaryGrowthRules(growth);
+		ASSERT_NO_FATAL_FAILURE(excludeAuthorityFromMap(*gameState(), hero));
 	}
 
 	std::tuple<int, bool, std::string> answerPerkQuery(CGameHandler & handler,
@@ -654,6 +683,13 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpRejectsForgedChoiceIndicesBefo
 	levelUp.player = PlayerColor(0);
 	levelUp.heroId = hero->id;
 	levelUp.skills = {SecondarySkill::ARCHERY, SecondarySkill::LOGISTICS};
+	if(newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules()))
+	{
+		auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
+		state.replaceRules(historicalLevelOffer::beforeRerolls());
+		levelUp.skills = {SecondarySkill(SecondarySkill::decode("new-horizons:archery")),
+			SecondarySkill(SecondarySkill::decode("new-horizons:logistics"))};
+	}
 	CHeroLevelUpDialogQuery query(&gh, levelUp, hero);
 
 	EXPECT_FALSE(query.isValidReply(std::nullopt));
@@ -662,11 +698,13 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpRejectsForgedChoiceIndicesBefo
 	EXPECT_TRUE(query.isValidReply(1));
 	EXPECT_FALSE(query.isValidReply(2));
 	const int archeryBefore = hero->getSecSkillLevel(SecondarySkill::ARCHERY);
+	const int offeredBefore = hero->getSecSkillLevel(levelUp.skills.front());
 	auto liveQuery = std::make_shared<CHeroLevelUpDialogQuery>(&gh, levelUp, hero);
 	gh.queries->addQuery(liveQuery);
 	EXPECT_FALSE(gh.queryReply(liveQuery->queryID, 2, PlayerColor(0)));
 	EXPECT_EQ(gh.queries->topQuery(PlayerColor(0)), liveQuery);
 	EXPECT_EQ(hero->getSecSkillLevel(SecondarySkill::ARCHERY), archeryBefore);
+	EXPECT_EQ(hero->getSecSkillLevel(levelUp.skills.front()), offeredBefore);
 
 	levelUp.skills.clear();
 	CHeroLevelUpDialogQuery emptyQuery(&gh, levelUp, hero);
@@ -696,6 +734,7 @@ TEST_F(NewHorizonsFactionSkillQueryTest, factionSkillRankUpIsAuthoritativeAndExc
 		hero->setSecSkillLevel(SecondarySkill(index), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(*ownFactionSkill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(*foreignFactionSkill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(prepareBasicUpgrade(hero, *ownFactionSkill));
 	(void)gameHandler.randomizer->rollPrimarySkillForLevelup(hero); // seed the hero-specific RNG
 	const auto choices = gameHandler.randomizer->rollSecondarySkills(hero);
 	ASSERT_LE(choices.size(), 2u);
@@ -763,13 +802,16 @@ TEST_F(NewHorizonsFactionSkillQueryTest, canonicalSkillOfferWeightsDriveSelectio
 	// cannot repeat the first one.
 	auto rules = hero->getPrimaryGrowthRules();
 	for(auto & [skill, weight] : rules["skillOfferWeights"].Struct())
-		weight.Integer() = 0;
+		if(skill != AUTHORITY_SKILL)
+			weight.Integer() = 0;
 	rules["skillOfferWeights"][SecondarySkill::encode(offense.getNum())].Integer() = 4;
 	rules["skillOfferWeights"][SecondarySkill::encode(spellcraft.getNum())].Integer() = 3;
 	hero->replaceCapturedPrimaryGrowthRules(rules);
 	for(int index = 0; index < LIBRARY->skillh->size(); ++index)
 		hero->setSecSkillLevel(SecondarySkill(index), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(offense, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(excludeAuthorityFromMap(*gameState(), hero));
+	ASSERT_NO_FATAL_FAILURE(prepareBasicUpgrade(hero, offense));
 	(void)randomizer.rollPrimarySkillForLevelup(hero); // seed the hero-specific RNG
 	const auto combined = randomizer.rollSecondarySkills(hero);
 	ASSERT_EQ(combined.size(), 2u);
@@ -817,6 +859,7 @@ TEST_F(NewHorizonsFactionSkillQueryTest, duplicateLegacyAliasUsesFirstSavedFacti
 		hero->setSecSkillLevel(SecondarySkill(index), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(*canonical, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	hero->setSecSkillLevel(SecondarySkill::NECROMANCY, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_NO_FATAL_FAILURE(prepareBasicUpgrade(hero, *canonical));
 	(void)gameHandler.randomizer->rollPrimarySkillForLevelup(hero);
 	const auto choices = gameHandler.randomizer->rollSecondarySkills(hero);
 	ASSERT_EQ(std::count(choices.begin(), choices.end(), *canonical), 1);
@@ -849,13 +892,16 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpValidatesAndAppliesOnlyTheStor
 	gh.changeSecSkill(hero, skill, 1, ChangeValueMode::ABSOLUTE);
 	auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
 	state.replaceSelected({});
-	state.replaceRules(historicalLevelOffer::perks());
+	state.replaceRules(historicalLevelOffer::beforeRerolls());
 	state.validate();
 
 	HeroLevelUp levelUp;
 	levelUp.player = PlayerColor(0);
 	levelUp.heroId = hero->id;
-	levelUp.skills = {SecondarySkill::ARCHERY};
+	const SecondarySkill archery(SecondarySkill::decode("new-horizons:archery"));
+	ASSERT_GE(archery.getNum(), 0);
+	gh.changeSecSkill(hero, archery, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+	levelUp.skills = {archery};
 	levelUp.perkOfferSeed = 42;
 	levelUp.perks = state.prepareOffer([hero](const std::string & id)
 	{
@@ -904,7 +950,7 @@ TEST_F(NeutralDwellingBattleQueryTest, heroLevelUpReplicatesPerkChoiceBeforeReso
 	gh.changeSecSkill(hero, skill, 1, ChangeValueMode::ABSOLUTE);
 	auto & state = const_cast<newHorizonsHeroes::PerkState &>(hero->getPerkState());
 	state.replaceSelected({});
-	state.replaceRules(historicalLevelOffer::perks());
+	state.replaceRules(historicalLevelOffer::beforeRerolls());
 	state.validate();
 
 	HeroLevelUp levelUp;
@@ -1062,9 +1108,10 @@ TEST_F(NewHorizonsPerkAITest, rampartAIChoosesActiveFactionPerkThenFactionSkillR
 	const auto sylvanLuckId = SecondarySkill::encode(sylvanLuck.getNum());
 	ASSERT_GT(newHorizonsHeroes::skillOfferWeight(hero->getPrimaryGrowthRules(), sylvanLuck).value_or(0), 0);
 	for(auto & [skillId, weight] : skillOfferRules["skillOfferWeights"].Struct())
-		if(skillId != sylvanLuckId)
+		if(skillId != sylvanLuckId && skillId != AUTHORITY_SKILL)
 			weight.Integer() = 0;
 	hero->replaceCapturedPrimaryGrowthRules(skillOfferRules);
+	ASSERT_NO_FATAL_FAILURE(excludeAuthorityFromMap(*gameState(), hero));
 
 	// R2 still offers unselected Basic perks alongside the faction Skill rank-up.
 	// The AI must choose the rank rather than fill another Basic slot.

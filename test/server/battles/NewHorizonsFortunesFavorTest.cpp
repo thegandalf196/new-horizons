@@ -11,6 +11,8 @@
 #include "../../PerkTestSetup.h"
 
 #include "BattleTestFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -56,12 +58,19 @@ public:
 class NewHorizonsFortunesFavorTest : public BattleTestFixture
 {
 protected:
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// These Luck endpoints assume full damage from every member of the stack.
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
-		startGame();
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 		startBattle();
 	}
 

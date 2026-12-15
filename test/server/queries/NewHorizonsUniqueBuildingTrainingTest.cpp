@@ -856,18 +856,18 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, MageGuildsUseFixedPreferredAndDist
 TEST_F(NewHorizonsUniqueBuildingTrainingTest, FreshMageGuildsExcludeSpecialtyOnlyAndRemovedSpellsFromAllPools)
 {
 	const SpellID masterChainLightning(SpellID::decode("new-horizons:masterChainLightning"));
-	const SpellID counterspell(SpellID::decode("new-horizons:counterspell"));
+	const SpellID animateDead(SpellID::decode("core:animateDead"));
 	ASSERT_TRUE(masterChainLightning.hasValue());
-	ASSERT_TRUE(counterspell.hasValue());
+	ASSERT_TRUE(animateDead.hasValue());
 	const JsonNode freshRules(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(freshRules, masterChainLightning));
-	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(freshRules, counterspell));
+	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(freshRules, animateDead));
 
-	allowedSpellsOverride = std::set<SpellID>{masterChainLightning, counterspell};
-	obligatoryTownSpells = {masterChainLightning, counterspell};
+	allowedSpellsOverride = std::set<SpellID>{masterChainLightning, animateDead};
+	obligatoryTownSpells = {masterChainLightning, animateDead}; // Dungeon guarantees Havoc and Shadow slots.
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
-		.town({12, 12, 0}, FactionID::TOWER, PlayerColor(0));
+		.town({12, 12, 0}, FactionID::DUNGEON, PlayerColor(0));
 	startWithMap(std::move(builder));
 
 	const auto towns = findAll<CGTownInstance>();
@@ -883,33 +883,34 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, FreshMageGuildsExcludeSpecialtyOnl
 TEST_F(NewHorizonsUniqueBuildingTrainingTest, HistoricalMageGuildSnapshotWithoutOrdinaryMarkerRetainsSavedSpells)
 {
 	const SpellID masterChainLightning(SpellID::decode("new-horizons:masterChainLightning"));
-	const SpellID counterspell(SpellID::decode("new-horizons:counterspell"));
+	const SpellID animateDead(SpellID::decode("core:animateDead"));
 	ASSERT_TRUE(masterChainLightning.hasValue());
-	ASSERT_TRUE(counterspell.hasValue());
+	ASSERT_TRUE(animateDead.hasValue());
 
 	magicRulesOverride = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 	auto & savedSpells = (*magicRulesOverride)["spells"];
 	savedSpells["new-horizons:masterChainLightning"].Struct().erase("ordinaryAcquisition");
-	savedSpells["new-horizons:counterspell"].Struct().erase("ordinaryAcquisition");
+	ASSERT_TRUE(savedSpells["core:animateDead"]["active"].isBool());
+	ASSERT_FALSE(savedSpells["core:animateDead"]["active"].Bool());
 	// Before the fresh-roster correction this row had no active marker, which
 	// means old saved rules retain the spell even though new games disable it.
-	savedSpells["new-horizons:counterspell"].Struct().erase("active");
+	savedSpells["core:animateDead"].Struct().erase("active");
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(*magicRulesOverride, masterChainLightning));
-	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(*magicRulesOverride, counterspell));
+	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(*magicRulesOverride, animateDead));
 	ASSERT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(*magicRulesOverride, masterChainLightning));
-	ASSERT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(*magicRulesOverride, counterspell));
+	ASSERT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(*magicRulesOverride, animateDead));
 
-	allowedSpellsOverride = std::set<SpellID>{masterChainLightning, counterspell};
-	obligatoryTownSpells = {masterChainLightning, counterspell};
+	allowedSpellsOverride = std::set<SpellID>{masterChainLightning, animateDead};
+	obligatoryTownSpells = {masterChainLightning, animateDead}; // Dungeon guarantees Havoc and Shadow slots.
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
-		.town({12, 12, 0}, FactionID::TOWER, PlayerColor(0));
+		.town({12, 12, 0}, FactionID::DUNGEON, PlayerColor(0));
 	startWithMap(std::move(builder));
 
 	const auto towns = findAll<CGTownInstance>();
 	ASSERT_EQ(towns.size(), 1u);
 	const auto * town = towns.front();
-	EXPECT_TRUE(vstd::contains(town->spells.at(2), counterspell));
+	EXPECT_TRUE(vstd::contains(town->spells.at(2), animateDead));
 	EXPECT_TRUE(vstd::contains(town->spells.at(3), masterChainLightning));
 }
 
@@ -917,9 +918,9 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, HouseOfWisdomScrollGenerationExclu
 {
 	useCurrentStartingBooks = false;
 	const SpellID masterChainLightning(SpellID::decode("new-horizons:masterChainLightning"));
-	const SpellID counterspell(SpellID::decode("new-horizons:counterspell"));
+	const SpellID animateDead(SpellID::decode("core:animateDead"));
 	ASSERT_TRUE(masterChainLightning.hasValue());
-	ASSERT_TRUE(counterspell.hasValue());
+	ASSERT_TRUE(animateDead.hasValue());
 
 	magicRulesOverride = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 	for(auto & [identity, definition] : (*magicRulesOverride)["spells"].Struct())
@@ -930,7 +931,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, HouseOfWisdomScrollGenerationExclu
 	(*magicRulesOverride)["spells"]["new-horizons:masterChainLightning"]["active"].Bool() = true;
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(*magicRulesOverride, masterChainLightning));
 	ASSERT_FALSE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(*magicRulesOverride, masterChainLightning));
-	ASSERT_FALSE(newHorizonsMagic::spellAllowedBySavedRoster(*magicRulesOverride, counterspell));
+	ASSERT_FALSE(newHorizonsMagic::spellAllowedBySavedRoster(*magicRulesOverride, animateDead));
 
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 	builder.size(36, false).playerActive(PlayerColor(0))
@@ -971,7 +972,10 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, MageGuildConstrainedMultiSchoolPoo
 TEST_F(NewHorizonsUniqueBuildingTrainingTest, EmptyRequiredSchoolSlotDoesNotSubstituteAnOffSchoolAuthoredSpell)
 {
 	const SpellID havocOnly(SpellID::decode("new-horizons:disintegrate"));
-	const SpellID wrongSchool(SpellID::decode("new-horizons:timeStop"));
+	const SpellID wrongSchool(SpellID::decode("new-horizons:forcedRecall"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	ASSERT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(magic, wrongSchool));
+	ASSERT_EQ(magic["spells"]["new-horizons:forcedRecall"]["level"].Integer(), 5);
 	allowedSpellsOverride = std::set<SpellID>{havocOnly, wrongSchool};
 	obligatoryTownSpells = {wrongSchool, wrongSchool};
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -1177,7 +1181,10 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, MageGuildVisibleSlotsDefaultForOld
 
 TEST_F(NewHorizonsUniqueBuildingTrainingTest, MapBannedAuthoredSpellCannotBypassFixedSchoolEligibility)
 {
-	const SpellID authored(SpellID::decode("new-horizons:timeStop"));
+	const SpellID authored(SpellID::decode("new-horizons:forcedRecall"));
+	const JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+	ASSERT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(magic, authored));
+	ASSERT_EQ(magic["spells"]["new-horizons:forcedRecall"]["level"].Integer(), 5);
 	allowedSpellsOverride = std::set<SpellID>{};
 	obligatoryTownSpells = {authored, authored};
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);

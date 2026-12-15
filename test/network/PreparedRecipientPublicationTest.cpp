@@ -13,6 +13,8 @@
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
+#include "../../lib/networkPacks/CaravanPacks.h"
+#include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/gameState/CGameState.h"
 #include <future>
 #include <thread>
@@ -51,6 +53,28 @@ BattleUnitsChanged packetWithText(const std::string & text = "repeated dictionar
 	change.data["state"]["diagnosticText"] = JsonNode(text);
 	packet.changedStacks.push_back(std::move(change));
 	return packet;
+}
+
+// Phoenix Spark predates the oldest negotiable protocol. Use the last
+// supported version before CaravanUpdate to reach the second writer.
+constexpr auto preCaravanPeer = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
+void checkPeerVersions(CaravanUpdate & packet)
+{
+	BattleUnitsChanged spark;
+	spark.battleID = BattleID(0);
+	spark.phoenixSparkConsumption = newHorizonsElementalRebirth::PhoenixSparkConsumption{BattleSide::ATTACKER, 1};
+	CMemorySerializer beforeSpark, today;
+	beforeSpark.oser.version = static_cast<ESerializationVersion>(
+		static_cast<int>(ESerializationVersion::NEW_HORIZONS_PHOENIX_SPARK) - 1);
+	ASSERT_FALSE(isSupportedNewHorizonsVersion(beforeSpark.oser.version));
+	ASSERT_NO_THROW(today.oser & spark);
+	EXPECT_THROW(beforeSpark.oser & spark, std::runtime_error);
+
+	CMemorySerializer current, earlier;
+	earlier.oser.version = preCaravanPeer;
+	ASSERT_NO_THROW(current.oser & packet);
+	EXPECT_FALSE(current.extractBuffer().empty());
+	EXPECT_THROW(earlier.oser & packet, std::runtime_error);
 }
 
 class PreparedRecipientPublicationTest : public ::testing::Test
@@ -163,12 +187,10 @@ TEST_F(PreparedRecipientPublicationTest, LaterRecipientVersionRefusalPublishesNo
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto old = std::make_shared<GameConnection>(sender);
-	old->setSerializationVersion(static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_PHOENIX_SPARK) - 1));
+	ASSERT_NO_THROW(old->setSerializationVersion(preCaravanPeer));
 	recipients.push_back(old);
-	BattleUnitsChanged packet;
-	packet.battleID = BattleID(0);
-	packet.phoenixSparkConsumption = newHorizonsElementalRebirth::PhoenixSparkConsumption{BattleSide::ATTACKER, 1};
+	CaravanUpdate packet;
+	ASSERT_NO_FATAL_FAILURE(checkPeerVersions(packet));
 	boost::asio::post(context, [&]
 	{
 		EXPECT_THROW((void)PreparedGameConnectionBatch(context, recipients, packet), std::runtime_error);
@@ -535,12 +557,10 @@ TEST_F(PreparedTcpPublicationTest, LaterInternalVersionRefusalCannotPublishEarli
 	internalSender->connectTo(internalReceiver);
 	internalReceiver->connectTo(internalSender);
 	auto old = std::make_shared<GameConnection>(internalSender);
-	old->setSerializationVersion(static_cast<ESerializationVersion>(
-		static_cast<int>(ESerializationVersion::NEW_HORIZONS_PHOENIX_SPARK) - 1));
+	ASSERT_NO_THROW(old->setSerializationVersion(preCaravanPeer));
 	std::vector<std::shared_ptr<GameConnection>> recipients{std::make_shared<GameConnection>(endpoint), old};
-	BattleUnitsChanged packet;
-	packet.battleID = BattleID(0);
-	packet.phoenixSparkConsumption = newHorizonsElementalRebirth::PhoenixSparkConsumption{BattleSide::ATTACKER, 1};
+	CaravanUpdate packet;
+	ASSERT_NO_FATAL_FAILURE(checkPeerVersions(packet));
 	boost::asio::post(context, [&]
 	{
 		EXPECT_THROW((void)PreparedGameConnectionBatch(context, recipients, packet), std::runtime_error);

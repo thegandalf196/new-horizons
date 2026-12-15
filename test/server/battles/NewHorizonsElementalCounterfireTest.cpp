@@ -40,11 +40,8 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		BattleTestFixture::mapLoaded(map);
-		// This fixture grants Counterfire through normal selection after loading.
-		// Default Valeska now authors Point Blank Shot in that same Basic tier;
-		// opt only this fixture hero out of default development before initialization.
+		// makeNeutral clears Valeska's starting perks before this fixture selects Counterfire.
 		JsonNode heroRules(JsonPath::builtin("config/newHorizonsHeroes"));
-		heroRules["startingSkills"]["startingDevelopmentProfiles"].Struct().erase("core:valeska");
 		if(absentCapturedPolicy)
 		{
 			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());

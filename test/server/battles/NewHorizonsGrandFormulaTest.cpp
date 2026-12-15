@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "BattleStartSnapshotFixture.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
@@ -166,6 +167,10 @@ TEST_F(NewHorizonsGrandFormulaTest, FirstLevelFourFormulaStacksWithArcaneFocusAn
 	attackerSideHero->applyPerkSelection({SPELLCRAFT_SKILL, GRAND_FORMULA_PERK});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(SPELLCRAFT_SKILL, GRAND_FORMULA_PERK));
 	startFormulaBattle(true);
+	// Battle-start descriptors carry cast history but cannot represent spell casualties.
+	// Shield every possible bounce recipient while exercising the real casts and mana costs.
+	for(auto * unit : {friendly, enemy, creatureCaster})
+		unit->editHealth()->addTemporaryHitPoints(100'000);
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 
 	// Rejected hero commands and an accepted creature-mode cast do not take either
@@ -247,7 +252,8 @@ TEST_F(NewHorizonsGrandFormulaTest, FirstLevelFourFormulaStacksWithArcaneFocusAn
 	EXPECT_EQ(afterHighCast->getCastSpellPowerComponentBonusPercent(), 0)
 		<< "Round rollover does not renew Grand Formula";
 
-	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
+	ASSERT_FALSE(battle()->hasCasualtyProvenanceState());
+	const auto restored = battleStartFixture::snapshot(*battle(), gameState().get());
 	ASSERT_NE(restored, nullptr);
 	EXPECT_TRUE(restored->hasCompletedHeroSpellLevel(BattleSide::ATTACKER, 4));
 	EXPECT_FALSE(restored->hasCompletedHeroSpellLevel(BattleSide::ATTACKER, 5));

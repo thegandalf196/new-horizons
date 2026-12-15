@@ -190,7 +190,9 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, StrongholdBlacksmithUsesSavedOffersAn
 	EXPECT_EQ(hero->getSiegeCapabilities()->siegeRating, siegeBeforeVisit + 20);
 }
 
-TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAllowsOversizedDuplicateMerges)
+namespace
+{
+TinyH3M::TinyH3MBuilder fullArmyDuplicateJoinMap()
 {
     const CreatureID pikeman(CreatureID::decode("core:pikeman"));
     const CreatureID archer(CreatureID::decode("core:archer"));
@@ -203,18 +205,26 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAll
 
     TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
     builder.size(48, false).playerActive(PlayerColor(0))
-        .town({12, 12, 0}, faction("core:castle"), PlayerColor(0))
+        .town({12, 12, 0}, FactionID::CASTLE, PlayerColor(0))
         // Duplicate incoming types are legal in an armed source.  The archer
         // is deliberately absent from the full destination army, exercising
         // the manual garrison fallback as well.
         .townGarrison({{pikeman, 3}, {pikeman, 4}, {archer, 2}})
-        .hero({5, 5, 0}, heroType("core:christian"), PlayerColor(0))
+        .hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:christian")), PlayerColor(0))
         .heroGarrison({
             {pikeman, 1}, {swordsman, 1}, {griffin, 1}, {monk, 1},
             {cavalier, 1}, {angel, 1}, {centaur, 1}
         }).playerActive(PlayerColor(1))
-        .town({35, 35, 0}, faction("core:castle"), PlayerColor(1));
-    startWithMap(std::move(builder));
+        .town({35, 35, 0}, FactionID::CASTLE, PlayerColor(1));
+    return builder;
+}
+}
+
+TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAllowsOversizedDuplicateMerges)
+{
+    const CreatureID pikeman(CreatureID::decode("core:pikeman"));
+    const CreatureID archer(CreatureID::decode("core:archer"));
+    startWithMap(fullArmyDuplicateJoinMap());
 
     auto * hero = findHeroByOwner(PlayerColor(0));
     auto * source = findFirst<CGTownInstance>();
@@ -232,8 +242,8 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAll
     CGameHandler gameHandler(server, gameState());
     gameState()->actingPlayers.insert(PlayerColor(0));
     // Seven occupied slots cannot accept an unmatched eighth creature type.
-    // The dialog remains real; Leadership cannot prohibit matching merges.
-    gameHandler.tryJoiningArmy(source, hero, false, true);
+    // Disable automatic merging so both real manual requests still have a source.
+    gameHandler.tryJoiningArmy(source, hero, false, false);
     EXPECT_EQ(hero->getStackCount(SlotID(0)), pikemanCapacity->capacity - 1);
     EXPECT_EQ(source->stacksCount(), 3);
     ASSERT_EQ(server.garrisonDialogs, 1);
@@ -248,6 +258,40 @@ TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinKeepsUnmatchedTypesAndAll
     }
     EXPECT_EQ(hero->getStackCount(SlotID(0)), pikemanCapacity->capacity + 6);
     EXPECT_EQ(source->stacksCount(), 1);
+    ASSERT_NE(source->getCreature(SlotID(2)), nullptr);
+    EXPECT_EQ(source->getCreature(SlotID(2))->getId(), archer);
+    EXPECT_EQ(source->getStackCount(SlotID(2)), 2);
+    EXPECT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);
+    expectOversizedEfficiency(*hero, SlotID(0));
+}
+
+TEST_F(NewHorizonsLeadershipAdmissionTest, FullArmyJoinAutomaticallyMergesMatchingStacksBeforeOpeningTheDialog)
+{
+    const CreatureID pikeman(CreatureID::decode("core:pikeman"));
+    const CreatureID archer(CreatureID::decode("core:archer"));
+    startWithMap(fullArmyDuplicateJoinMap());
+
+    auto * hero = findHeroByOwner(PlayerColor(0));
+    auto * source = findFirst<CGTownInstance>();
+    ASSERT_NE(hero, nullptr);
+    ASSERT_NE(source, nullptr);
+
+    const auto pikemanCapacity = coordination(*hero, pikeman);
+    ASSERT_TRUE(pikemanCapacity);
+    ASSERT_GT(pikemanCapacity->capacity, 1);
+    hero->setStackCount(SlotID(0), pikemanCapacity->capacity - 1);
+    ASSERT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);
+    ASSERT_EQ(source->stacksCount(), 3);
+
+    LeadershipRecordingServer server(gameState());
+    CGameHandler gameHandler(server, gameState());
+    gameState()->actingPlayers.insert(PlayerColor(0));
+    // With merging enabled both matching stacks move before the archers need a dialog.
+    gameHandler.tryJoiningArmy(source, hero, false, true);
+    ASSERT_EQ(server.garrisonDialogs, 1);
+    EXPECT_EQ(hero->getStackCount(SlotID(0)), pikemanCapacity->capacity + 6);
+    EXPECT_EQ(source->stacksCount(), 1);
+    ASSERT_NE(source->getCreature(SlotID(2)), nullptr);
     EXPECT_EQ(source->getCreature(SlotID(2))->getId(), archer);
     EXPECT_EQ(source->getStackCount(SlotID(2)), 2);
     EXPECT_EQ(hero->stacksCount(), GameConstants::ARMY_SIZE);

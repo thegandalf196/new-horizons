@@ -8,7 +8,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "HistoricalLeadershipOrderRules.h"
 
 #include "BattleStartSnapshotFixture.h"
 
@@ -39,9 +40,14 @@ protected:
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
-		useRevisedOrders = true;
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
+	}
+
+	void mapLoaded(CMap * map) override
+	{
+		TinyMapGameTest::mapLoaded(map);
+		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
 	}
 
 	bool offerContains(CGHeroInstance * hero, std::string_view perkId)

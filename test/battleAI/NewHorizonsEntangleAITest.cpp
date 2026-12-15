@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalBattleSpellRoster.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
@@ -28,38 +29,6 @@ constexpr auto entangleKey = "new-horizons:entangle";
 SpellID entangleSpell()
 {
 	return SpellID(SpellID::decode(entangleKey));
-}
-
-JsonNode savedV2MagicRulesWithCurrentSpellRoster()
-{
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
-	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION
-		< newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-	{
-		auto & sorrow = rules["spells"]["core:sorrow"];
-		sorrow.Struct().erase("level");
-		sorrow.Struct().erase("costs");
-		sorrow["schools"].Vector().clear();
-		sorrow["schools"].Vector().emplace_back(std::string("new-horizons:chaos"));
-	}
-	newHorizonsMagic::validateRules(rules);
-	return rules;
 }
 
 class EntangleEnvironment final : public Environment
@@ -132,9 +101,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, useSavedV2Rules
-			? savedV2MagicRulesWithCurrentSpellRoster()
-			: JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+		auto magic = historicalBattleSpells::savedRoster(*loaded, useSavedV2Rules
+			? newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION : newHorizonsMagic::CURRENT_RULESET_VERSION);
+		if(useSavedV2Rules)
+			newHorizonsMagic::validateRules(magic);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}
 
 	void SetUp() override
@@ -280,6 +251,7 @@ TEST_F(NewHorizonsEntangleAITest, DoesNotOfferEntangleToSavedVersionTwoBattles)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	const auto spell = entangleSpell();
+	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	EXPECT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(battle()->getMagicRules(), spell))
 		<< "The v2 fixture deliberately keeps the current roster entry so the version gate is tested";
 	BattleEvaluator evaluator(environment, callback, active, PlayerColor(0), BattleID(0),

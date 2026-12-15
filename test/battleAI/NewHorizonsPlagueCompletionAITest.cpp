@@ -370,10 +370,23 @@ TEST_F(NewHorizonsPlagueCompletionAITest, LethalFrozenTickCannotEnableNativeRebi
 	EXPECT_FALSE(newHorizonsPlague::hasPlague(current.get()));
 	EXPECT_EQ(actor->getAvailableHealth(), health);
 	EXPECT_TRUE(actor->alive());
-	// Ordinary two-argument nextTurn still thaws: this negative branch exposes
-	// why thaw-before-tick incorrectly makes a native Rebirth eligible.
+	// The ordinary lifecycle now completes Plague before a surviving unit thaws.
+	auto ordinary = projection();
+	ordinary->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	const auto * original = ordinary->battleGetUnitByID(actor->unitId());
+	ASSERT_NE(original, nullptr);
+	EXPECT_FALSE(original->alive());
+	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*original));
+
+	// Deliberately remove Frozen before the tick in the counterfactual branch.
+	// This must make native Rebirth eligible even though the real path did not.
 	auto earlyThaw = projection();
-	earlyThaw->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	earlyThaw->nextTurnPreservingFrozenForfeit(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
+	ASSERT_NO_FATAL_FAILURE(expireCompletedBonuses(earlyThaw));
+	auto thawed = earlyThaw->getForUpdate(actor->unitId());
+	const auto frozen = newHorizonsFrozen::removalPlan(*thawed);
+	ASSERT_FALSE(frozen.empty());
+	thawed->removeUnitBonus(frozen);
 	ASSERT_FALSE(newHorizonsFrozen::isFrozen(*earlyThaw->battleGetUnitByID(actor->unitId())));
 	ASSERT_TRUE(earlyThaw->battleGetUnitByID(actor->unitId())->canCast());
 	newHorizonsPlague::completeActivation(*earlyThaw, *earlyThaw->getServerCallback(), actor->unitId());

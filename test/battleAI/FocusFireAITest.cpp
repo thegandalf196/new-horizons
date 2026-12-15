@@ -9,13 +9,14 @@
  */
 #include "StdInc.h"
 #include "../SpellPointTestUtils.h"
-#include "../server/battles/FocusFireFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../AI/BattleAI/AttackPossibility.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/UnitEnvironmentQueries.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../AI/BattleAI/HypotheticBattle.h"
 
@@ -50,11 +51,50 @@ public:
 };
 }
 
-class FocusFireAITest : public FocusFireFixture
+class FocusFireAITest : public HistoricalFocusPreparationFixture
 {
 protected:
 	std::shared_ptr<FocusEnvironment> environment;
 	std::shared_ptr<FocusCallback> callback;
+
+	bool useGenericBonuses = false;
+	bool useEquippedCart = false;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		if(useGenericBonuses)
+		{
+			// Only the three-Order capture emits generic Charge and Hold bonuses.
+			HistoricalFocusPreparationFixture::mapLoaded(loaded);
+			return;
+		}
+		TinyMapGameTest::mapLoaded(loaded);
+		const JsonNode canonical(JsonPath::builtin("config/newHorizonsCombatV3"));
+		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV2"));
+		auto rules = canonical["combat"]["heroCommands"];
+		auto & focus = rules["commands"]["focusFire"];
+		focus = original["combat"]["heroCommands"]["commands"]["focusFire"];
+		focus["effects"]["rangedDamagePercent"]["base"].Integer() = focusBase;
+		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
+		historicalOrderTest::install(*loaded, rules);
+		if(useEquippedCart)
+		{
+			// The first matching battlefield Cart supplied ammunition through capability v3.
+			auto capabilities = historicalCapabilityRulesV4();
+			capabilities["rulesetVersion"].Integer() = 3;
+			capabilities.Struct().erase("warMachineShop");
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
+		}
+	}
+
+	void equipCart()
+	{
+		ASSERT_EQ(shooter->shots.available(), 0);
+		ASSERT_FALSE(battle::heroHasAmmoCartArtifact(attackerSideHero));
+		ASSERT_FALSE(shooter->canShoot());
+		giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
+		ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
+	}
 
 	void prepareAI()
 	{
@@ -80,6 +120,10 @@ TEST_F(FocusFireAITest, CurrentCacheRecomputesMarkControllerAndExpiryButKeepsOri
 	EXPECT_EQ(current.getDamage(shooter, target, state), 150);
 	const auto mark = battle()->battlePrepareFocusFireState(BattleSide::ATTACKER, target->unitId());
 	ASSERT_TRUE(mark);
+	// A canonical mark also needs its round and recipient schedule.
+	const auto order = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, {target->unitId()});
+	ASSERT_TRUE(order);
+	state->setHeroOrderState(BattleSide::ATTACKER, order);
 	state->setFocusFireState(BattleSide::ATTACKER, *mark);
 	EXPECT_EQ(current.getDamage(shooter, target, state), 180);
 	EXPECT_EQ(current.getOriginalDamage(shooter, target, state), 150);
@@ -107,6 +151,9 @@ TEST_F(FocusFireAITest, CurrentCacheRecomputesMarkControllerAndExpiryButKeepsOri
 	const auto renewed = state->battlePrepareFocusFireState(BattleSide::ATTACKER, target->unitId());
 	ASSERT_TRUE(renewed);
 	EXPECT_EQ(renewed->issuedRound, state->battleGetRound());
+	const auto nextOrder = state->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, {target->unitId()});
+	ASSERT_TRUE(nextOrder);
+	state->setHeroOrderState(BattleSide::ATTACKER, nextOrder);
 	state->setFocusFireState(BattleSide::ATTACKER, *renewed);
 	EXPECT_EQ(current.getDamage(shooter, target, state), 180);
 	HypotheticBattle child(environment.get(), state);
@@ -118,6 +165,7 @@ TEST_F(FocusFireAITest, CurrentCacheRecomputesMarkControllerAndExpiryButKeepsOri
 
 TEST_F(FocusFireAITest, LiveAndCandidateRoundOrdersExpireIncludingNestedProjection)
 {
+	useGenericBonuses = true;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	const auto metrics = [&](const std::shared_ptr<HypotheticBattle> & state)
 	{
@@ -161,6 +209,7 @@ TEST_F(FocusFireAITest, LiveAndCandidateRoundOrdersExpireIncludingNestedProjecti
 
 TEST_F(FocusFireAITest, DeadRecipientsAgeOrdersAndSpellDurationPolicy)
 {
+	useGenericBonuses = true;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	auto state = model();
 	const auto order = heroCommands::bonuses(battle()->getHeroCommandRules(), HeroCommand::HOLD_THE_LINE,
@@ -197,6 +246,7 @@ TEST_F(FocusFireAITest, DeadRecipientsAgeOrdersAndSpellDurationPolicy)
 
 TEST_F(FocusFireAITest, ActualExchangeDistinguishesRoundOrderFromPersistentControlOnlyAfterRoundBoundary)
 {
+	useGenericBonuses = true;
 	shooterCount = 100;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	shooter->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
@@ -247,11 +297,13 @@ TEST_F(FocusFireAITest, ActualExchangeDistinguishesRoundOrderFromPersistentContr
 
 TEST_F(FocusFireAITest, HypotheticalAmmoCartUsesCurrentCartStateAndDoesNotInventAmmunition)
 {
+	useEquippedCart = true;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	shooter->shots.use(1);
 	ASSERT_FALSE(shooter->canShoot());
 	auto * cart = addStack(BattleSide::ATTACKER, creatureByName("core:ammoCart"),
 		BattleHex(leftHex + 2 * GameConstants::BFIELD_WIDTH), 1);
+	ASSERT_NO_FATAL_FAILURE(equipCart());
 	ASSERT_TRUE(shooter->canShoot());
 	auto state = model();
 	auto projected = state->getForUpdate(shooter->unitId());
@@ -265,12 +317,14 @@ TEST_F(FocusFireAITest, HypotheticalAmmoCartUsesCurrentCartStateAndDoesNotInvent
 
 TEST_F(FocusFireAITest, ProjectedCartReplacementKeepsRealFirstMatchingOrder)
 {
+	useEquippedCart = true;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	shooter->shots.use(1);
 	auto * first = addStack(BattleSide::ATTACKER, creatureByName("core:ammoCart"),
 		BattleHex(leftHex + 2 * GameConstants::BFIELD_WIDTH), 1);
 	auto * second = addStack(BattleSide::ATTACKER, creatureByName("core:ammoCart"),
 		BattleHex(leftHex - 2 * GameConstants::BFIELD_WIDTH), 1);
+	ASSERT_NO_FATAL_FAILURE(equipCart());
 	auto state = model();
 	auto projected = state->getForUpdate(shooter->unitId());
 	ASSERT_TRUE(projected->canShoot());
@@ -282,10 +336,12 @@ TEST_F(FocusFireAITest, ProjectedCartReplacementKeepsRealFirstMatchingOrder)
 
 TEST_F(FocusFireAITest, CopiedShotCacheTracksDestinationShooterAbility)
 {
+	useEquippedCart = true;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	shooter->shots.use(1);
 	addStack(BattleSide::ATTACKER, creatureByName("core:ammoCart"),
 		BattleHex(leftHex + 2 * GameConstants::BFIELD_WIDTH), 1);
+	ASSERT_NO_FATAL_FAILURE(equipCart());
 	auto state = model();
 	auto projected = state->getForUpdate(shooter->unitId());
 	ASSERT_TRUE(projected->canShoot());
@@ -334,10 +390,12 @@ TEST_F(FocusFireAITest, CopiedRetaliationCachesUseDestinationBonusesAndRememberR
 
 TEST_F(FocusFireAITest, StateConstructorWarmCachesSelfCopyAndDetachedCopiesKeepOwnEnvironment)
 {
+	useEquippedCart = true;
 	ASSERT_NO_FATAL_FAILURE(prepareAI());
 	shooter->shots.use(1);
 	auto * cart = addStack(BattleSide::ATTACKER, creatureByName("core:ammoCart"),
 		BattleHex(leftHex + 2 * GameConstants::BFIELD_WIDTH), 1);
+	ASSERT_NO_FATAL_FAILURE(equipCart());
 	ASSERT_TRUE(shooter->canShoot()); // Warm the source caches before copying.
 	auto state = model();
 	auto copy = std::make_shared<StackWithBonuses>(state.get(), static_cast<const battle::CUnitState *>(shooter));

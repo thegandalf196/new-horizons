@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include <stdexcept>
 #include "../mock/mock_spells_Mechanics.h"
 #include "../mock/mock_ServerCallback.h"
 #include "../mock/mock_battle_Unit.h"
@@ -325,7 +326,10 @@ TEST_F(NewHorizonsVinesProjectionIntegration, ConcentrationChildReceiptSurvivesA
 	ASSERT_EQ(receipt->effects[0].destinations.size(), 1u);
 	EXPECT_EQ(receipt->effects[0].destinations[0].unitId, first->unitId());
 	EXPECT_EQ(state->getExtendSpellLastRound(BattleSide::ATTACKER), state->battleGetRound());
-	mechanics->castEval(state->getServerCallback(), target({firstHex, firstHex, firstHex}));
+	const auto duplicate = target({firstHex, firstHex, firstHex});
+	ASSERT_FALSE(mechanics->canBeCastAt(duplicate));
+	ASSERT_TRUE(mechanics->vengefulVinesProjectionReceipt());
+	EXPECT_THROW(mechanics->castEval(state->getServerCallback(), duplicate), std::invalid_argument);
 	EXPECT_FALSE(mechanics->vengefulVinesProjectionReceipt());
 }
 

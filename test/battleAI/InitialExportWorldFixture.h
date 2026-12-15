@@ -12,6 +12,7 @@
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/battle/NewHorizonsBloodrage.h"
 #include "../../lib/battle/NewHorizonsDiscipline.h"
+#include "../../lib/battle/UnitStateValueFields.h"
 
 class InitialExportWorldTest : public ProjectedTargetHitFixture
 {
@@ -35,9 +36,26 @@ protected:
 		live.reset();
 		environment.reset(); // No unused legacy provider can outlive its source lease.
 	}
+	bool historicalPain = false;
+
+	void mapLoaded(CMap * map) override
+	{
+		ProjectedTargetHitFixture::mapLoaded(map);
+		if(!historicalPain)
+			return;
+		// Historical absence retains the strict half-health trigger. Version 1 is not a valid policy.
+		auto perks = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+		perks.Struct().erase("bloodragePolicy");
+		perks.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+	}
+
+	void checkCohesionAndPain(bool historical);
+
 	void preparePositiveDamageProfile()
 	{
 		startGame();
+		ASSERT_EQ(newHorizonsBloodrage::revisedPerks(attackerSideHero), !historicalPain);
 		const SecondarySkill discipline(SecondarySkill::decode(newHorizonsDiscipline::SKILL));
 		const SecondarySkill bloodrage(SecondarySkill::decode("new-horizons:bloodrage"));
 		ASSERT_GE(discipline.getNum(), 0);
@@ -68,7 +86,8 @@ protected:
 		beginCombat();
 		ASSERT_EQ(incoming->getBattleStartMaximumAggregateHP(), incoming->getAvailableHealth());
 		ASSERT_EQ(battle()->getBloodrageRank(BattleSide::ATTACKER), MasteryLevel::BASIC);
-		ASSERT_EQ(battle()->getBloodragePainIncrement(BattleSide::ATTACKER), newHorizonsBloodrage::BASIC_INCREMENT);
+		ASSERT_EQ(battle()->getBloodragePainIncrement(BattleSide::ATTACKER),
+			(historicalPain ? 1 : 2) * newHorizonsBloodrage::BASIC_INCREMENT);
 	}
 	Bonus record(BonusDuration::Type duration = BonusDuration::ONE_BATTLE,
 		BonusNodeType attachment = BonusNodeType::BATTLE_WIDE)
@@ -143,6 +162,19 @@ protected:
 		packet.changedStacks.push_back(std::move(change));
 		gameHandler->sendAndApply(packet);
 	}
+	// Scalar position and resource updates borrow the canonical bonus queries,
+	// without assigning the roster-only environment to a different unit address.
+	template<typename Update>
+	JsonNode scalarUpdate(InitialExportWorld & world, size_t occurrence, Update update)
+	{
+		const auto & canonical = world.unitAt(occurrence);
+		battle::CUnitStateDetached state(&canonical, &canonical);
+		battle::UnitStateValueFields::copy(state, canonical);
+		EXPECT_EQ(state.save(), world.snapshotAt(occurrence));
+		update(state);
+		return state.save();
+	}
+
 	JsonNode injured(InitialExportWorld & world, size_t occurrence, int64_t damage)
 	{
 		return world.snapshotAfterPhysicalDamage(world.sourceAt(occurrence), damage);

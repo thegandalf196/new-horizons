@@ -1,5 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "HistoricalOwnedBonusSnapshot.h"
+#include "../serializer/PreCaravanWorldFixture.h"
 #include "../../lib/battle/PassiveDivineMandateVanguard.h"
 #include "../server/battles/BattleTestFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
@@ -71,9 +73,15 @@ template<class T> void oldPrefixRejected(T & source)
 class OgreBulwarkMarkerSerializationTest : public BattleTestFixture
 {
 protected:
+	bool plainWorld = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
+		if(plainWorld)
+		{
+			historicalWorldTest::preparePlainWorld(*loaded);
+			return;
+		}
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		// Isolate the actual owned bonus guard from captured specialty admission.
 		rules["additionalSpecialties"].Struct().erase("ordinaryCreatureSpecialties");
@@ -126,7 +134,15 @@ TEST_F(OgreBulwarkMarkerSerializationTest, LegacyAdditionalRetaliationBytesRemai
 		Bonus decoded;
 		ASSERT_NO_THROW(old.iser & decoded);
 		ASSERT_NO_THROW(current.oser & source);
-		EXPECT_EQ(old.extractBuffer(), current.extractBuffer());
+		// The two later fields are appended after the preserved ordinary prefix.
+		ASSERT_FALSE(source.abilityDescriptor);
+		ASSERT_EQ(source.spellApplicationOrder, 0);
+		CMemorySerializer suffix;
+		suffix.oser & source.abilityDescriptor & source.spellApplicationOrder;
+		const auto appended = suffix.extractBuffer();
+		auto expected = old.extractBuffer();
+		expected.insert(expected.end(), appended.begin(), appended.end());
+		EXPECT_EQ(expected, current.extractBuffer());
 	}
 	for(const int bad : {0, 1, 2})
 	{
@@ -372,6 +388,7 @@ class OgreBulwarkOwnedWorldSerializationTest : public OgreBulwarkMarkerSerializa
 	public ::testing::WithParamInterface<OwnedLocation> {};
 TEST_P(OgreBulwarkOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAndCurrentSaveRetainsIdentity)
 {
+	plainWorld = true;
 	startGame(true);
 	const auto location = GetParam();
 	CBonusSystemNode * target = nullptr;
@@ -404,6 +421,9 @@ TEST_P(OgreBulwarkOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAnd
 		ASSERT_NO_THROW(world.oser & *gameState());
 		ASSERT_NO_THROW(mapped.oser & *map());
 	}
+	const auto previousWorld = static_cast<Version>(1148);
+	ASSERT_NO_FATAL_FAILURE(historicalOwnedBonusTest::checkReservedIdentity(*gameState(), target,
+		marker(0), previousWorld, [&](auto read) { expectMarkerRefusal(read); }));
 	// Explicit zero keeps the reserved Defend-only identity and future admission.
 	if(location == OwnedLocation::PLAYER_BATTLE)
 		gameState()->players.at(PlayerColor(0)).battleBonuses.push_back(marker(0));
@@ -426,13 +446,9 @@ TEST_P(OgreBulwarkOwnedWorldSerializationTest, RealOwnedBonusProtectsMapWorldAnd
 		oldPrefixRejected(*map());
 	CMemorySerializer current;
 	ASSERT_NO_THROW(current.oser & *gameState());
-	CMemorySerializer mislabeled(current.extractBuffer());
-	mislabeled.iser.version = static_cast<Version>(1148);
-	mislabeled.iser.loadingGamestate = true;
-	CGameState failed; // Whole-world decode is not transactional; discard the fresh owner.
-	failed.preInit(LIBRARY);
-	mislabeled.iser.cb = &failed;
-	expectMarkerRefusal([&] { mislabeled.iser & failed; });
+	// A mismatched outer layout must also fail. The specific bonus error
+	// is checked above on an otherwise readable world of the target epoch.
+	EXPECT_THROW(historicalOwnedBonusTest::readWorld(current.extractBuffer(), previousWorld), std::runtime_error);
 }
 INSTANTIATE_TEST_SUITE_P(OwnedPayloads, OgreBulwarkOwnedWorldSerializationTest, ::testing::Values(
 	OwnedLocation::HERO, OwnedLocation::SLOT, OwnedLocation::PLAYER, OwnedLocation::PLAYER_BATTLE,
@@ -485,10 +501,14 @@ TEST_F(OgreBulwarkMarkerSerializationTest, PassiveVanguardMarkerRetainsSmallMask
 }
 TEST_F(OgreBulwarkMarkerSerializationTest, PassiveVanguardSurvivesMissingSideSnapshotAndProtectsOlderBattlePrefix)
 {
+	plainWorld = true;
 	startGame();
 	startBattle();
 	battle()->getSide(BattleSide::ATTACKER).orderStates.clear();
 	battle()->getSide(BattleSide::DEFENDER).orderStates.clear();
+	// Format 1153 predates captured Leadership composition on either side.
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+		battle()->getSide(side).leadershipComposition = {};
 	ASSERT_FALSE(battle()->stacks.empty());
 	battle()->stacks.front()->addNewBonus(std::make_shared<Bonus>(passiveVanguardRider(1)));
 	CMemorySerializer old;

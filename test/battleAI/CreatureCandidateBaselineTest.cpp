@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
 #include "BattlecraftPreemptiveAIFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "ProjectedTargetHitFixture.h"
 #include "../../AI/BattleAI/EnemyBypassReachability.h"
 #include "../../lib/GameLibrary.h"
@@ -34,6 +35,7 @@ class CreatureCandidateBaselineTest : public battlecraftTest::PreemptiveFixture
 protected:
 	struct ForecastRow { size_t ordinal; bool waited; float score; };
 	std::vector<ForecastRow> forecastRows;
+	std::string nativeProfile;
 	bool historicalOrders = false;
 	bool historicalHeroCapture = false;
 	bool revisedCoefficientCapture = false;
@@ -45,12 +47,26 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		BattleTestFixture::mapLoaded(map);
+		if(!nativeProfile.empty())
+		{
+			// These two authored matchups exercise specific Basic perks through native initialization.
+			auto heroes = LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			auto & choices = heroes["startingSkills"]["startingPerkProfiles"][nativeProfile].Vector();
+			ASSERT_EQ(choices.size(), 1u);
+			const bool edric = nativeProfile == "core:edric";
+			choices.front()["skill"].String() = edric ? "new-horizons:armorer" : "new-horizons:offense";
+			choices.front()["perk"].String() = edric ? "new-horizons:armorer.countercharge" : "new-horizons:offense.executioner";
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		if(historicalHeroCapture)
 		{
 			// Valid predecessor absence, captured by native initialization rather
 			// than injected into a live Hero or substituted after loading.
 			auto perks = LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-			perks.Struct().erase("quickStudyPolicy");
+			// Quick Study is already absent. Use an optional captured policy that still exists.
+			ASSERT_FALSE(perks.Struct().contains("quickStudyPolicy"));
+			ASSERT_EQ(perks.Struct().erase("supportMachinePolicy"), 1u);
 			perks.setOverrideFlag(true);
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 			auto growth = LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS);
@@ -64,7 +80,8 @@ protected:
 			// Same revised representation, different valid native formula.
 			auto & feint = commands["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"];
 			feint["base"].Integer() = 4;
-			feint["leadership"].Integer() = 0;
+			ASSERT_TRUE(feint.Struct().contains("formationRating"));
+			feint["formationRating"].Float() = 0;
 			feint["cap"].Integer() = 4;
 			commands.setOverrideFlag(true);
 			map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, commands);
@@ -72,7 +89,7 @@ protected:
 		if(historicalOrders)
 		{
 			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-			map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
+			historicalOrderTest::install(*map, file["combat"]["heroCommands"]);
 		}
 	}
 
@@ -109,6 +126,7 @@ protected:
 
 	void prepareNativeEdric()
 	{
+		nativeProfile = "core:edric";
 		// Build real authored level-one heroes directly. BattleTestFixture::startGame
 		// neutralizes heroes, so it is deliberately not used in this scenario.
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -713,6 +731,9 @@ TEST_F(CreatureCandidateBaselineTest, NonzeroScalarSkillsAndStartingPerksCompare
 		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:armorer")),
 		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	// prepare() neutralizes both starting perk sets before this scenario restores their skills.
+	attackerSideHero->applyPerkSelection({"new-horizons:archery", "new-horizons:archery.targetCaller"});
+	defenderSideHero->applyPerkSelection({"new-horizons:archery", "new-horizons:archery.pointBlankShot"});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:archery", "new-horizons:archery.targetCaller"));
 	ASSERT_TRUE(defenderSideHero->hasActivePerk("new-horizons:archery", "new-horizons:archery.pointBlankShot"));
 	const auto before = worldAndRng();
@@ -1124,6 +1145,7 @@ TEST_F(CreatureCandidateBaselineTest, NativeClaviusDeathKnightGroundUndeadMatche
 
 TEST_F(CreatureCandidateBaselineTest, NativeSorshaActiveExecutionerMatchesFullReferenceWithOmissions)
 {
+	nativeProfile = "core:sorsha";
 	ASSERT_NO_FATAL_FAILURE(prepareNativeProfile("core:sorsha", "core:pikeman"));
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate"))), MasteryLevel::BASIC);
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:offense"))), MasteryLevel::BASIC);
@@ -1167,6 +1189,7 @@ TEST_F(CreatureCandidateBaselineTest, HistoricalNativeCaptureAbsenceRoundTripMat
 	for(const auto * hero : {attackerSideHero, defenderSideHero})
 	{
 		EXPECT_FALSE(hero->getPerkState().getRules().Struct().contains("quickStudyPolicy"));
+		EXPECT_FALSE(hero->getPerkState().getRules().Struct().contains("supportMachinePolicy"));
 		EXPECT_FALSE(hero->getPrimaryGrowthRules().Struct().contains("additionalSpecialties"));
 		EXPECT_NE(hero->getPerkState().getRules(),
 			LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS));

@@ -11,6 +11,8 @@
 #include "../../../lib/battle/MagicalCreatureAttackDamage.h"
 #include "HeroCommandFixture.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../hero/HistoricalLevelOfferFixture.h"
+#include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -444,7 +446,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		JsonNode rules = historicalR2Progression ? historicalLevelOffer::heroes()
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(!captureMasterSpellward())
 			for(const auto key : {"masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties",
 				"additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty"})
@@ -458,18 +461,21 @@ protected:
 			magic.setOverrideFlag(true);
 		}
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		JsonNode perks = historicalR2Progression ? historicalLevelOffer::perks()
+			: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		if(!captureMasterSpellward())
 		{
 			// Preserve this preceding-epoch world's actual weighted policy1.
 			perks["offerWeightPolicyVersion"].Integer() = 1;
 			perks.Struct().erase("perkOfferNormalization");
+			perks.Struct().erase("fourOfferProgressionVersion");
 			perks.Struct().erase("perkProgressionPolicyVersion");
 			perks.setOverrideFlag(true);
 		}
 		if(historicalR2Progression)
 		{
 			// The original R2 epoch predates the separate strict progression policy.
+			perks.Struct().erase("fourOfferProgressionVersion");
 			perks.Struct().erase("perkProgressionPolicyVersion");
 			perks.setOverrideFlag(true);
 		}
@@ -482,7 +488,7 @@ protected:
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("Master Spellward")
 			.playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:straker")), PlayerColor(0))
+			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:fafner")), PlayerColor(0))
 			.hero({7, 7, 0}, HeroTypeID(HeroTypeID::decode("core:thorgrim")), PlayerColor(1));
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
@@ -491,8 +497,9 @@ protected:
 		defenderSideHero = findHeroByOwner(PlayerColor(1));
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
+		ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:fafner");
 		ASSERT_EQ(defenderSideHero->getHeroType()->getJsonKey(), "core:thorgrim");
-		ASSERT_EQ(defenderSideHero->getSecSkillLevel(warcasting()), MasteryLevel::ADVANCED);
+		ASSERT_EQ(defenderSideHero->getSecSkillLevel(warcasting()), MasteryLevel::BASIC);
 		ASSERT_TRUE(defenderSideHero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
 		ASSERT_TRUE(newHorizonsHeroes::usesSkillOfferWeights(defenderSideHero->getPrimaryGrowthRules()));
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
@@ -661,6 +668,11 @@ TEST_F(MasterSpellwardTest, R2CapturedPolicyRejectsPreviousEnclosingWritersAndCu
 	ASSERT_EQ(heroPerks["offerWeightPolicyVersion"].Integer(), 2);
 	ASSERT_EQ(heroPerks, globalPerks);
 	ASSERT_TRUE(globalPerks["perkOfferNormalization"].isStruct());
+	// Isolate the R2 gate even if another supported setting independently
+	// disallows the complete older world.
+	ASSERT_NO_THROW(newHorizonsHeroes::validateWeightedPerkSerialization(globalPerks, true, true, false, true, true));
+	EXPECT_THROW(newHorizonsHeroes::validateWeightedPerkSerialization(globalPerks, true, false, false, true, true),
+		std::runtime_error);
 	ASSERT_EQ(gameState()->getMap().getSettings().getValue(
 		EGameSettings::HEROES_NEW_HORIZONS_PERKS), globalPerks);
 	const auto selected = defenderSideHero->getPerkState().getSelected();
@@ -771,7 +783,7 @@ TEST_F(MasterSpellwardAbsentTest, OlderWorldAbsenceRemainsOrdinarySpellwardWitho
 	ASSERT_NE(hero, nullptr);
 	ASSERT_EQ(hero->getHeroType()->getJsonKey(), "core:thorgrim");
 	ASSERT_EQ(hero->level, 20);
-	ASSERT_EQ(hero->getSecSkillLevel(warcasting()), MasteryLevel::ADVANCED);
+	ASSERT_EQ(hero->getSecSkillLevel(warcasting()), MasteryLevel::BASIC);
 	ASSERT_TRUE(hero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
 	ASSERT_FALSE(hero->getPrimaryGrowthRules().Struct().contains("masterSpellwardSpecialty"));
 	EXPECT_EQ(restored.getHeroDevelopmentRules(), gameState()->getHeroDevelopmentRules());
@@ -781,7 +793,7 @@ TEST_F(MasterSpellwardAbsentTest, OlderWorldAbsenceRemainsOrdinarySpellwardWitho
 	EXPECT_EQ(hero->getMasterSpellwardExtraBasisPoints(1000), 0);
 	const auto * restoredAttacker = restored.getHero(attackerSideHero->id);
 	ASSERT_NE(restoredAttacker, nullptr);
-	ASSERT_EQ(restoredAttacker->getHeroType()->getJsonKey(), "core:straker");
+	ASSERT_EQ(restoredAttacker->getHeroType()->getJsonKey(), "core:fafner");
 	// Start an actual battle in the restored world with its restored DEFAULT
 	// armies. Do not query the original fixture's callback as a load oracle.
 	const int3 tile(4, 4, 0);

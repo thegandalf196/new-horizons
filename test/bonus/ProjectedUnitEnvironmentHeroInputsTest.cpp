@@ -7,6 +7,7 @@
 #include "StdInc.h"
 #include "ProjectedUnitEnvironmentFixture.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../hero/HistoricalCapabilityRules.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/NewHorizonsDiscipline.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
@@ -20,6 +21,7 @@ using namespace environmentFixture;
 class ProjectedUnitEnvironmentHeroInputsTest : public HeroCommandFixture
 {
 protected:
+	bool historicalAmmoCart = false;
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -29,8 +31,24 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(historicalAmmoCart)
+		{
+			// Ordinary equipped Carts supplied ammunition through capability v3.
+			auto rules = historicalCapabilityRulesV4();
+			rules["rulesetVersion"].Integer() = 3;
+			rules.Struct().erase("warMachineShop");
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, rules);
+		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	}
+	void equipCart()
+	{
+		historicalAmmoCart = true;
+		startGame();
+		ASSERT_EQ(attackerSideHero->getCapabilityRules()["rulesetVersion"].Integer(), 3);
+		giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
+		ASSERT_TRUE(battle::heroHasAmmoCartArtifact(attackerSideHero));
 	}
 	void veteran()
 	{
@@ -70,8 +88,7 @@ TEST_F(ProjectedUnitEnvironmentHeroInputsTest, RealSelectedVeteranCapabilityFoll
 TEST_F(ProjectedUnitEnvironmentHeroInputsTest, EquippedCartSuppliesAmmunitionUntilItsCartUnitFalls)
 {
 	// The equipped Cart supplies ammunition until its battlefield unit is destroyed (2026-12-08).
-	startGame();
-	giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
+	ASSERT_NO_FATAL_FAILURE(equipCart());
 	Projection projected;
 	projected.source.sides.at(BattleSide::ATTACKER).hero = attackerSideHero;
 	projected.initialize();
@@ -85,8 +102,7 @@ TEST_F(ProjectedUnitEnvironmentHeroInputsTest, EquippedCartSuppliesAmmunitionUnt
 
 TEST_F(ProjectedUnitEnvironmentHeroInputsTest, ArtifactFallbackAfterSequentialCartFormsUsesCurrentAllegiance)
 {
-	startGame();
-	giveArtifact(attackerSideHero, ArtifactID::AMMO_CART, ArtifactPosition::MACH2);
+	ASSERT_NO_FATAL_FAILURE(equipCart());
 	Projection projected;
 	projected.source.sides.at(BattleSide::ATTACKER).hero = attackerSideHero;
 	projected.source.sides.at(BattleSide::DEFENDER).hero = defenderSideHero;

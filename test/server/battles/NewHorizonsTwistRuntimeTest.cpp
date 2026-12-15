@@ -523,13 +523,14 @@ TEST_F(NewHorizonsTwistHandOfFateRuntimeTest, DruidicLuckKeepsFirstCollateralRes
 
 	EXPECT_EQ(primaryBefore - primary->getAvailableHealth(), 320)
 		<< "The primary spell damage remains intact on the ordinary first draw";
-	EXPECT_EQ(selectedBefore - friendly->getAvailableHealth(), 320)
+	// Hand of Fate spills half of the actual primary hit before recipient defenses.
+	EXPECT_EQ(selectedBefore - friendly->getAvailableHealth(), 160)
 		<< "The selected stack keeps its first resistance miss without a Druidic redraw";
 	EXPECT_EQ(otherCandidateBefore - enemyCollateral->getAvailableHealth(), 0)
 		<< "Removing the retired redraw must not change the selected collateral stack";
 	EXPECT_EQ(escortBefore - castingEscort->getAvailableHealth(), 0);
 	ASSERT_EQ(server.castsOf(spell).size(), 1u);
-	EXPECT_EQ(server.castsOf(spell).front().damage, 640);
+	EXPECT_EQ(server.castsOf(spell).front().damage, 320 + 160);
 	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).used)
 		<< "The current controller has no retired allowance from Druidic Luck";
 	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).available())

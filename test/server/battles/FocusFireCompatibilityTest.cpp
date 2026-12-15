@@ -4,7 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
-#include "FocusFireFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "../../../AI/BattleAI/HypotheticBattle.h"
 #include "../../../lib/GameLibrary.h"
@@ -24,28 +24,31 @@ public:
 };
 }
 
-class FocusFireCompatibilityTest : public FocusFireFixture
+class FocusFireCompatibilityTest : public HistoricalFocusPreparationFixture
 {
 protected:
 	bool canonical = false;
 	bool unsupported = false;
+	bool untargeted = false;
 	std::shared_ptr<FocusCompatibilityEnvironment> environment;
 	std::shared_ptr<CPlayerBattleCallback> live;
 
 	void mapLoaded(CMap * map) override
 	{
-		if(canonical)
-			HeroCommandFixture::mapLoaded(map);
-		else
-			FocusFireFixture::mapLoaded(map);
 		if(unsupported)
 		{
+			TinyMapGameTest::mapLoaded(map);
 			auto rules = JsonNode(JsonPath::builtin("config/newHorizonsCombatV2"))["combat"]["heroCommands"];
 			rules["rulesetVersion"].Integer() = heroCommands::RULESET_VERSION;
 			rules["commands"].Struct().erase("focusFire");
-			heroCommands::validateRules(rules);
-			map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+			historicalOrderTest::install(*map, rules);
 		}
+		else if(canonical)
+			HeroCommandFixture::mapLoaded(map);
+		else if(untargeted)
+			HistoricalFocusPreparationFixture::mapLoaded(map);
+		else
+			FocusFireFixture::mapLoaded(map); // Standalone mark compatibility requires the original V2 contract.
 	}
 
 	void prepare()
@@ -302,6 +305,7 @@ TEST_F(FocusFireCompatibilityTest, LegacyValidationReasonsAreCheckedFromAnAccept
 
 TEST_F(FocusFireCompatibilityTest, AcceptedLegacyChargeKeepsItsMarkerWithoutInventingCanonicalOrders)
 {
+	untargeted = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE)));
 	EXPECT_EQ(battle()->getActiveOrder(BattleSide::ATTACKER), HeroCommand::CHARGE);
@@ -313,6 +317,7 @@ TEST_F(FocusFireCompatibilityTest, AcceptedLegacyChargeKeepsItsMarkerWithoutInve
 
 TEST_F(FocusFireCompatibilityTest, AcceptedLegacyHoldTheLineKeepsItsMarkerWithoutInventingCanonicalOrders)
 {
+	untargeted = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE)));
 	EXPECT_EQ(battle()->getActiveOrder(BattleSide::ATTACKER), HeroCommand::HOLD_THE_LINE);

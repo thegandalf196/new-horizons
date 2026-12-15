@@ -3,6 +3,8 @@
 #include "ProjectedTargetHitFixture.h"
 #include "../../AI/BattleAI/InitialExportBattleSubject.h"
 #include "../../AI/BattleAI/ArrowContinuationReuse.h"
+#include "../../AI/BattleAI/ForecastSpellPayment.h"
+#include "../../AI/BattleAI/PossibleSpellcast.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
@@ -16,6 +18,23 @@ const SpellID SPELL(SpellID::BLESS);
 class NewHorizonsWisdomAITest : public ProjectedTargetHitFixture
 {
 protected:
+	// Precomputed outcomes skip native spell evaluation, including payment.
+	// Use the same live target as the real cast-evaluation control.
+	std::optional<int32_t> blessCost()
+	{
+		PossibleSpellcast spell;
+		spell.command = HeroCommand::NONE;
+		spell.spell = SPELL.toSpell();
+		const auto * active = battle()->battleActiveUnit();
+		if(!active)
+			return std::nullopt;
+		const auto * target = child->battleGetUnitByID(active->unitId());
+		if(!target)
+			return std::nullopt;
+		spell.dest.emplace_back(target);
+		return forecast::candidateSpellPaymentCost(*child, SIDE, spell);
+	}
+
 	void prepareWisdom(const char * basic = nullptr, const char * advanced = nullptr, const char * expert = nullptr)
 	{
 		startGame();
@@ -118,7 +137,11 @@ TEST_F(NewHorizonsWisdomAITest, BegunManualEpochRecordsSkippedEffectsOnceAndSepa
 	ASSERT_NO_FATAL_FAILURE(prepareWisdom());
 	const auto prepared = child->prepareHeroSpellAllowance(SIDE, SPELL);
 	ASSERT_TRUE(prepared);
+	const auto cost = blessCost();
+	ASSERT_TRUE(cost);
+	ASSERT_GT(*cost, 0);
 	ASSERT_TRUE(child->beginProjectedHeroAction(SIDE, *prepared));
+	ASSERT_TRUE(child->stageProjectedSpellPayment(SIDE, SPELL, *cost));
 	// An automatic cast of the same spell must not satisfy the manual receipt.
 	child->getServerCallback()->recordCompletedWisdomSpellCast(SIDE, SPELL, child->getRound(), true);
 	ASSERT_TRUE(child->projectAcceptedHeroSpell(SIDE, SPELL, 0, *prepared));
@@ -132,7 +155,11 @@ TEST_F(NewHorizonsWisdomAITest, NormalCallbackAndAcceptedActionDoNotRecordTheSam
 	ASSERT_NO_FATAL_FAILURE(prepareWisdom());
 	const auto prepared = child->prepareHeroSpellAllowance(SIDE, SPELL);
 	ASSERT_TRUE(prepared);
+	const auto cost = blessCost();
+	ASSERT_TRUE(cost);
+	ASSERT_GT(*cost, 0);
 	ASSERT_TRUE(child->beginProjectedHeroAction(SIDE, *prepared));
+	ASSERT_TRUE(child->stageProjectedSpellPayment(SIDE, SPELL, *cost));
 	child->getServerCallback()->recordCompletedWisdomSpellCast(SIDE, SPELL, child->getRound(), false);
 	ASSERT_TRUE(child->projectAcceptedHeroSpell(SIDE, SPELL, 0, *prepared));
 	EXPECT_EQ(child->getWisdomCombatState(SIDE).priorCasts(SPELL), 1u);
@@ -210,7 +237,11 @@ TEST_F(NewHorizonsWisdomAITest, DuplicateManualCallbackCannotMutateHistoryAndNex
 	ASSERT_NO_FATAL_FAILURE(prepareWisdom());
 	const auto prepared = child->prepareHeroSpellAllowance(SIDE, SPELL);
 	ASSERT_TRUE(prepared);
+	const auto cost = blessCost();
+	ASSERT_TRUE(cost);
+	ASSERT_GT(*cost, 0);
 	ASSERT_TRUE(child->beginProjectedHeroAction(SIDE, *prepared));
+	ASSERT_TRUE(child->stageProjectedSpellPayment(SIDE, SPELL, *cost));
 	auto * server = child->getServerCallback();
 	server->recordCompletedWisdomSpellCast(SIDE, SPELL, child->getRound(), false);
 	const auto once = projectedHitTest::serialized(child->getWisdomCombatState(SIDE));
@@ -224,7 +255,11 @@ TEST_F(NewHorizonsWisdomAITest, DuplicateManualCallbackCannotMutateHistoryAndNex
 	const auto next = child->prepareHeroSpellAllowance(SIDE, SPELL);
 	ASSERT_TRUE(next);
 	ASSERT_NE(next->action.epoch, prepared->action.epoch);
+	const auto nextCost = blessCost();
+	ASSERT_TRUE(nextCost);
+	ASSERT_GT(*nextCost, 0);
 	ASSERT_TRUE(child->beginProjectedHeroAction(SIDE, *next));
+	ASSERT_TRUE(child->stageProjectedSpellPayment(SIDE, SPELL, *nextCost));
 	server->recordCompletedWisdomSpellCast(SIDE, SPELL, child->getRound(), false);
 	ASSERT_TRUE(child->projectAcceptedHeroSpell(SIDE, SPELL, 0, *next));
 	EXPECT_EQ(child->getWisdomCombatState(SIDE).priorCasts(SPELL), 3u);

@@ -169,12 +169,14 @@ public:
 		EXPECT_CALL(mechanicsMock, getEffectLevel()).WillRepeatedly(Return(2));
 		EXPECT_CALL(mechanicsMock, getSpell()).WillRepeatedly(Return(&spellStub));
 		EXPECT_CALL(spellStub, getId()).WillRepeatedly(Return(SpellID(13)));
+		EXPECT_CALL(mechanicsMock, getSpellId()).WillRepeatedly(Return(SpellID(13)));
 	}
 
 protected:
 	void SetUp() override
 	{
 		EffectFixture::setUp();
+		EXPECT_CALL(mechanicsMock, usesNewHorizonsMagicV3()).WillRepeatedly(Return(false));
 	}
 };
 
@@ -238,6 +240,7 @@ TEST_F(ObstacleApplyTest, SavedV3QuicksandUsesCanonicalPowerAndSchoolRankPatchCo
 	CGHeroInstance hero(nullptr);
 
 	StrictMock<NewHorizonsMagicMechanicsMock> mechanics;
+	EXPECT_CALL(mechanics, getBattleID()).WillRepeatedly(Return(BattleID(0)));
 	EXPECT_CALL(mechanics, battle()).Times(AnyNumber()).WillRepeatedly(Return(savedBattle.get()));
 	EXPECT_CALL(mechanics, getHeroCaster()).Times(AnyNumber()).WillRepeatedly(Return(&hero));
 	EXPECT_CALL(mechanics, getSpellId()).Times(AnyNumber()).WillRepeatedly(Return(quicksand));
@@ -304,6 +307,7 @@ TEST_F(ObstacleApplyTest, SelectedV3QuicksandPassesOrderedTargetsAndNeverRandomi
 	const SpellID quicksand(SpellID::QUICKSAND);
 	CGHeroInstance hero(nullptr);
 	StrictMock<NewHorizonsMagicMechanicsMock> mechanics;
+	EXPECT_CALL(mechanics, getBattleID()).WillRepeatedly(Return(BattleID(0)));
 	EXPECT_CALL(mechanics, battle()).Times(AnyNumber()).WillRepeatedly(Return(savedBattle.get()));
 	EXPECT_CALL(mechanics, getHeroCaster()).Times(AnyNumber()).WillRepeatedly(Return(&hero));
 	EXPECT_CALL(mechanics, getSpellId()).Times(AnyNumber()).WillRepeatedly(Return(quicksand));

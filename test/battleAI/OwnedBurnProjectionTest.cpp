@@ -43,6 +43,10 @@ protected:
 	std::shared_ptr<BurnOwnedEnvironment> environment;
 	std::shared_ptr<HypotheticBattle> branch, sibling;
 	std::shared_ptr<Bonus> rebirth, casts;
+	std::shared_ptr<CPlayerBattleCallback> observer(BattleSide side) const
+	{
+		return std::make_shared<CPlayerBattleCallback>(battle(), battle()->getSidePlayer(side));
+	}
 	void prepare(int revival = 0, bool countUpdater = false, int anyReduction = 0, bool echoCaster = false, bool invincible = false)
 	{
 		startGame(); startBattle();
@@ -66,7 +70,8 @@ protected:
 			ASSERT_NE(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 3), nullptr);
 		}
 		environment = std::make_shared<BurnOwnedEnvironment>(gameState());
-		auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+		// Use the echo caster's view so its Overwhelming Formula ledger is visible.
+		auto callback = observer(echoCaster ? BattleSide::DEFENDER : BattleSide::ATTACKER);
 		branch = std::make_shared<HypotheticBattle>(environment.get(), callback);
 		sibling = std::make_shared<HypotheticBattle>(environment.get(), callback);
 	}
@@ -277,6 +282,28 @@ TEST_F(OwnedBurnProjectionTest, DefaultCloneRetainsCurrentCodecRefusalForRealBur
 	EXPECT_NO_THROW(frame(true));
 }
 
+TEST_F(OwnedBurnProjectionTest, HiddenEchoCasterRejectsFormulaUpdateWithoutChangingEitherView)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(0, false, 50, true));
+	constexpr auto caster = BattleSide::DEFENDER;
+	auto hidden = std::make_shared<HypotheticBattle>(environment.get(), observer(BattleSide::ATTACKER));
+	ASSERT_EQ(hidden->battleGetVisibleHeroPolicy(caster).kind(), VisibleHeroPolicy::Knowledge::HIDDEN_UNKNOWN);
+	ASSERT_EQ(branch->battleGetVisibleHeroPolicy(caster).kind(), VisibleHeroPolicy::Knowledge::VISIBLE_HERO);
+	const auto hiddenBefore = hidden->forecastSide(caster);
+	const auto visibleBefore = branch->forecastSide(caster);
+	SetOverwhelmingFormulaState pending;
+	pending.battleID = battle()->getBattleID();
+	pending.side = caster;
+	pending.state.lastCandidateCastToken = 1;
+	EXPECT_THROW(hidden->getServerCallback()->apply(pending), std::invalid_argument);
+	EXPECT_EQ(hidden->forecastSide(caster), hiddenBefore);
+	EXPECT_EQ(branch->forecastSide(caster), visibleBefore);
+	ASSERT_NO_THROW(branch->getServerCallback()->apply(pending));
+	EXPECT_EQ(branch->getOverwhelmingFormulaState(caster), pending.state);
+	EXPECT_FALSE(hidden->getOverwhelmingFormulaState(caster).hasState());
+	EXPECT_FALSE(battle()->getOverwhelmingFormulaState(caster).hasState());
+}
+
 TEST_F(OwnedBurnProjectionTest, ActualFormulaEchoClaimsBeforeInjuryAndPreventsLaterTokenReusingPenetration)
 {
 	const auto echo = configureEcho(); const auto owned = frame(true, 50); const auto original = owned->save();
@@ -338,7 +365,7 @@ TEST_F(OwnedBurnProjectionTest, StaleEchoFrameForeignBranchAndChangedFormulaReje
 	const auto echo = configureEcho();
 	for(int change = 0; change < 4; ++change)
 	{
-		branch = std::make_shared<HypotheticBattle>(environment.get(), std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
+		branch = std::make_shared<HypotheticBattle>(environment.get(), observer(BattleSide::DEFENDER));
 		SetOverwhelmingFormulaState pending; pending.battleID = BattleID(0); pending.side = BattleSide::DEFENDER;
 		pending.state.lastCandidateCastToken = 1; branch->getServerCallback()->apply(pending);
 		pending.state.lastCandidateCastToken = 2; branch->getServerCallback()->apply(pending);

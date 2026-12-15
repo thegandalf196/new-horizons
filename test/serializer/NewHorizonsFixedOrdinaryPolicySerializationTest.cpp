@@ -7,6 +7,8 @@
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/CMap.h"
+#include "../../lib/entities/hero/CHeroClass.h"
+#include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <array>
@@ -34,6 +36,17 @@ class FixedOrdinaryPolicySerializationTest : public HeroCommandFixture,
 {
 protected:
 	const FixedPolicy & entry() const { return fixedPolicies.at(GetParam()); }
+	void mapLoaded(CMap * loaded) override
+	{
+		HeroCommandFixture::mapLoaded(loaded);
+		auto rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+		// Recreate the fixed Pack Pursuit recipe before its prepared replacement.
+		rules["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:fiona");
+		policy(rules)["packPursuitSpeed"].Integer() = fixedPolicies.front().value;
+		rules.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
+	}
+
 	void prepare()
 	{
 		useRevisedOrders = true;
@@ -73,11 +86,15 @@ TEST_P(FixedOrdinaryPolicySerializationTest, CurrentWorldHeroPoolAndSettingsKeep
 	ASSERT_NE(pooled, nullptr);
 	EXPECT_EQ(policy(pooled->getPrimaryGrowthRules())[entry().key].Integer(), entry().value);
 }
-TEST_P(FixedOrdinaryPolicySerializationTest, ExplicitZeroRejectsAtAdmissionReadAndWriterBeforePrefix)
+TEST_P(FixedOrdinaryPolicySerializationTest, ExplicitZeroRejectsAtAdmissionReadAndBeforePublication)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto & captured = attackerSideHero->getPrimaryGrowthRules();
 	const auto original = captured;
+	// The world contains every class. An individual hero holds its resolved row.
+	const auto worldBefore = gameState()->getHeroDevelopmentRules();
+	ASSERT_EQ(policy(worldBefore)[entry().key].Integer(), entry().value);
+	ASSERT_EQ(original, newHorizonsHeroes::resolveHeroRules(worldBefore, attackerSideHero->getHeroClass()->getId()));
 	auto invalid = captured;
 	policy(invalid)[entry().key].Integer() = 0;
 	GameSettings settings;
@@ -99,14 +116,22 @@ TEST_P(FixedOrdinaryPolicySerializationTest, ExplicitZeroRejectsAtAdmissionReadA
 	EXPECT_THROW(rejected->serialize(reader.iser), std::runtime_error);
 	EXPECT_EQ(captured, original);
 
-	// Test-only corrupted owner: ordinary APIs cannot install this state.
-	auto & corrupted = const_cast<JsonNode &>(captured);
-	corrupted = invalid;
-	CMemorySerializer writer;
-	EXPECT_THROW(attackerSideHero->serialize(writer.oser), std::runtime_error);
-	EXPECT_TRUE(writer.extractBuffer().empty());
-	corrupted = original;
-	EXPECT_EQ(captured, original);
+	// The document may be shared with the world and is immutable. Validate
+	// before publication and check that the next write is byte-identical.
+	const auto writeHero = [&]()
+	{
+		CMemorySerializer writer;
+		attackerSideHero->serialize(writer.oser);
+		return writer.extractBuffer();
+	};
+	const auto expected = writeHero();
+	ASSERT_FALSE(expected.empty());
+	EXPECT_THROW(attackerSideHero->replaceCapturedPrimaryGrowthRules(invalid), std::runtime_error);
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules(), original);
+	EXPECT_EQ(writeHero(), expected);
+	EXPECT_EQ(gameState()->getHeroDevelopmentRules(), worldBefore);
+	EXPECT_EQ(newHorizonsHeroes::resolveHeroRules(gameState()->getHeroDevelopmentRules(),
+		attackerSideHero->getHeroClass()->getId()), original);
 }
 INSTANTIATE_TEST_SUITE_P(SixCurrentFixedRecipes, FixedOrdinaryPolicySerializationTest, ::testing::Range(0, 6));
 }

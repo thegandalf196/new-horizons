@@ -8,6 +8,7 @@
 #include "../../AI/BattleAI/StackWithBonuses.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsShroud.h"
+#include "../../lib/battle/NewHorizonsSpecialtyRoundEffects.h"
 #include "../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/callback/GameRandomizer.h"
@@ -118,10 +119,13 @@ TEST_P(NewHorizonsMeleeSpecialtyAITest, StrakerPreviewAndSelectedReplayUseMoveme
 	ASSERT_NE(affected, preview.affectedUnits.end());
 	const auto * projected = preview.effectPreview ? preview.effectPreview->battleGetUnitByID(victim->unitId()) : affected->get();
 	ASSERT_NE(projected, nullptr);
-	EXPECT_EQ(projected->getMovementRange(), movement - (GetParam() == 0 ? 1u : 0u));
+	// Undying is a round event. Neither a preview nor replay may create the retired Grip.
+	EXPECT_FALSE(projected->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
+	EXPECT_EQ(projected->getMovementRange(), movement);
 	EXPECT_EQ(projected->getInitiative(), initiative);
 	auto selected = simulation(); BattleExchangeVariant exchange; exchange.trackAttack(preview, selected, cache);
 	const auto * replayed = selected->battleGetUnitByID(victim->unitId()); ASSERT_NE(replayed, nullptr);
+	EXPECT_FALSE(replayed->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
 	EXPECT_EQ(replayed->getMovementRange(), projected->getMovementRange());
 	EXPECT_EQ(replayed->getInitiative(), initiative);
 	EXPECT_EQ(victim->getMovementRange(), movement);
@@ -133,11 +137,26 @@ TEST_P(NewHorizonsMeleeSpecialtyAITest, StrakerEndActionExpiryCannotLeakFromMate
 	AttackPreviewHitContext::applyOrdinaryStrike(*parent,
 		BattleAttackInfo(parent->battleGetUnitByID(actor->unitId()), parent->battleGetUnitByID(victim->unitId()), 0, false), 1);
 	const auto original = parent->getForUpdate(victim->unitId());
+	ASSERT_FALSE(original->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
+	if(GetParam() == 0)
+	{
+		// A materialized legacy marker still expires on the victim's accepted action.
+		Bonus grip(BonusDuration::STACK_ACTIVATION, BonusType::STACKS_MOVEMENT_RANGE,
+			BonusSource::HERO_SPECIAL, -1, BonusSourceID(HeroTypeID(HeroTypeID::decode("core:straker"))));
+		grip.stacking = "new-horizons:ordinary-creature-specialty:core:straker:sepulchralGrip";
+		grip.statusIdentity = "sepulchralGrip";
+		grip.statusTags = {BonusStatusTag::DEBUFF, BonusStatusTag::NON_TRANSFERABLE};
+		ASSERT_TRUE(newHorizonsSepulchralGrip::isEffect(&grip));
+		original->addUnitBonus({grip});
+	}
+	ASSERT_EQ(original->getMovementRange(), victim->getMovementRange() - (GetParam() == 0 ? 1u : 0u));
 	auto child = std::make_shared<HypotheticBattle>(env.get(), parent);
 	const auto copied = child->getForUpdate(victim->unitId());
 	original->removeUnitBonus(CSelector(Bonus::UntilActivationEnds));
 	EXPECT_FALSE(original->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
 	EXPECT_EQ(copied->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)), GetParam() == 0);
+	EXPECT_EQ(original->getMovementRange(), victim->getMovementRange());
+	EXPECT_EQ(copied->getMovementRange(), victim->getMovementRange() - (GetParam() == 0 ? 1u : 0u));
 	EXPECT_EQ(copied->getInitiative(), victim->getInitiative());
 	EXPECT_FALSE(victim->hasBonus(CSelector(newHorizonsSepulchralGrip::isEffect)));
 }
@@ -158,11 +177,18 @@ TEST_P(NewHorizonsMeleeSpecialtyAITest, NativeAndProjectedStrakerLookupAgreeForK
 	CPlayerBattleCallback known(battle(), PlayerColor(0)), hidden(battle(), PlayerColor(1));
 	auto projectedKnown = simulation(PlayerColor(0)), projectedHidden = simulation(PlayerColor(1));
 	const BattleAttackInfo hit(actor, victim, 0, false);
-	EXPECT_EQ(newHorizonsOrdinaryStrike::plan(*battle(), hit, 1).add.empty(), GetParam() != 0);
-	EXPECT_EQ(newHorizonsOrdinaryStrike::plan(known, hit, 1).add.empty(), GetParam() != 0);
+	EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(*battle(), hit, 1).add.empty());
+	EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(known, hit, 1).add.empty());
 	EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(hidden, hit, 1).add.empty());
-	EXPECT_EQ(newHorizonsOrdinaryStrike::plan(*projectedKnown, hit, 1).add.empty(), GetParam() != 0);
+	EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(*projectedKnown, hit, 1).add.empty());
 	EXPECT_TRUE(newHorizonsOrdinaryStrike::plan(*projectedHidden, hit, 1).add.empty());
+	const auto knownActor = projectedKnown->getForUpdate(actor->unitId());
+	const auto hiddenActor = projectedHidden->getForUpdate(actor->unitId());
+	EXPECT_EQ(newHorizonsSpecialtyEvents::needsRoundEffects(*battle(), *actor, 1), GetParam() == 0);
+	EXPECT_EQ(newHorizonsSpecialtyEvents::needsRoundEffects(known, *actor, 1), GetParam() == 0);
+	EXPECT_FALSE(newHorizonsSpecialtyEvents::needsRoundEffects(hidden, *actor, 1));
+	EXPECT_EQ(newHorizonsSpecialtyEvents::needsRoundEffects(*projectedKnown, *knownActor, 1), GetParam() == 0);
+	EXPECT_FALSE(newHorizonsSpecialtyEvents::needsRoundEffects(*projectedHidden, *hiddenActor, 1));
 }
 TEST_P(NewHorizonsMeleeSpecialtyAITest, ObservableGuardCacheHistorySurvivesExpiryWithoutKnowingEnemyHeroPolicy)
 {

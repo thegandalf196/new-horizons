@@ -5,7 +5,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -42,7 +42,7 @@ bool activateChaplainReserve(JsonNode & rules)
 }
 }
 
-class NewHorizonsChaplainReserveTest : public HeroCommandFixture
+class NewHorizonsChaplainReserveTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -50,18 +50,20 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		HistoricalOrderFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
+		// The paired Mandate registry carries Chaplain's Reserve and its follow-up.
+		auto perkRules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
+		perkRules.setOverrideFlag(true);
 		if(!activateChaplainReserve(perkRules))
 			throw std::runtime_error("Missing Chaplain's Reserve from the New Horizons perk registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));

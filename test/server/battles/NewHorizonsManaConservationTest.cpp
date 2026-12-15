@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "HistoricalHasteFixture.h"
 #include "../../OriginalDataRequirement.h"
 
 #include "HeroCommandFixture.h"
@@ -39,10 +40,11 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
+	bool learnedHaste = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		JsonNode magicRules(JsonPath::builtin("config/newHorizonsMagic"));
+		auto magicRules = learnedHaste ? historicalHasteMagicRules() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
@@ -137,6 +139,7 @@ protected:
 
 TEST_F(NewHorizonsManaConservationTest, AcceptedHeroCostsAreCountedButRejectedAndCreatureCastsAreNot)
 {
+	learnedHaste = true;
 	prepare();
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(wisdomSkill, manaConservationPerk));
 	const auto manaBefore = attackerSideHero->getManaAvailable();

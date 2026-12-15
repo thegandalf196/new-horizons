@@ -63,6 +63,10 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+		// The original fixed Holy Wrath specialty predates Giant Slayer.
+		// Retain every other specialty and the authored starting book.
+		ASSERT_TRUE(rules["revisedSpecialties"].Struct().contains("giantSlayer"));
+		rules["revisedSpecialties"].Struct().erase("giantSlayer");
 		if(absent)
 		{
 			rules["damageSpellSpecialties"].Struct().erase("coroniusHolyWrathReplacement");
@@ -89,14 +93,10 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 		if(historicalSaveContext)
 		{
-			captureLegacyPerkOfferPolicy(*loaded);
-			auto perks = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-			// Match the maintained Legendary Reputation pre-Crisis registry control.
-			for(auto & perk : perks["skills"]["new-horizons:command"]["perks"].Vector())
-				if(perk["id"].String() == "new-horizons:command.crisisCommand")
-					perk["effect"]["status"].String() = "planned";
-			perks.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+			// The positive pre-Coronius hero writer predates both Leadership
+			// Efficiency and every currently admissible Command perk capture.
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
 		}
 		if(absent)
 			isolateHistoricalAdventurePolicies(*loaded);

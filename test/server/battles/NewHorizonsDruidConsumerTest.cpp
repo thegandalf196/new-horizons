@@ -28,6 +28,8 @@ protected:
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		rules.setOverrideFlag(true);
 		ASSERT_TRUE(newHorizonsHeroes::usesSkillOfferWeights(rules));
+		// The Restorative Sorceress capture predates Gem's replacement specialty.
+		rules["revisedSpecialties"].Struct().erase("sorceressOfEnroth");
 		rules.Struct().erase("druidSpecialties");
 		if(capturedPolicy)
 		{

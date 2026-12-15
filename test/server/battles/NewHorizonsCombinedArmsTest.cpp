@@ -4,7 +4,7 @@
  */
 #include "StdInc.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
@@ -22,6 +22,7 @@ class NewHorizonsCombinedArmsTest : public HeroCommandFixture
 {
 protected:
 	bool useLegacyRules = false;
+	bool useFlankRules = false;
 
 	void SetUp() override
 	{
@@ -35,11 +36,21 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
-		if(useLegacyRules)
+		if(useFlankRules)
 		{
-			const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV2"));
-			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS,
-				config["combat"]["heroCommands"]);
+			// The eight-Order roster includes Flank and its historical attack coefficient.
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		}
+		else if(useLegacyRules)
+		{
+			// The three-Order roster keeps the shooter-only admission contract.
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV2"));
+			auto rules = file["combat"]["heroCommands"];
+			rules["rulesetVersion"].Integer() = heroCommands::ORDERS_ONLY_RULESET_VERSION;
+			for(const auto * key : {"advance", "aggressive", "defensive"})
+				rules["commands"].Struct().erase(key);
+			historicalOrderTest::install(*loaded, rules);
 		}
 	}
 
@@ -147,6 +158,7 @@ TEST_F(NewHorizonsCombinedArmsTest, MeleeOnlyFocusFireUsesHalfOfTheOddFrozenBonu
 
 TEST_F(NewHorizonsCombinedArmsTest, FlankRangedDamageUsesOnlyHalfTheAttackTermAndNeverRecordsSides)
 {
+	useFlankRules = true;
 	prepareCombinedHero();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 100);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 4), 100);

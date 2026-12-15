@@ -10,12 +10,27 @@
 #include "StdInc.h"
 
 #include "BattleTestFixture.h"
+#include "../../hero/PreDevelopmentProfiles.h"
+#include "../../../lib/battle/FirstAidTreatment.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/mapping/CMap.h"
 
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 
-class WarMachineControlTest : public BattleTestFixture, public ::testing::WithParamInterface<int>
+class LegacyMachineRoutingFixture : public BattleTestFixture
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		BattleTestFixture::mapLoaded(map);
+		// Siege capabilities supersede the Artillery and First Aid skill rolls.
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, JsonNode());
+	}
+};
+
+class WarMachineControlTest : public LegacyMachineRoutingFixture, public ::testing::WithParamInterface<int>
 {
 };
 
@@ -25,6 +40,7 @@ TEST_P(WarMachineControlTest, BallistaArtilleryControlsAuthoritativeTurnRouting)
 	const int artilleryRank = GetParam();
 	startGame(); // Keeps the fixture's seed 1337 and the production randomizer unchanged.
 	attackerSideHero->setSecSkillLevel(SecondarySkill::ARTILLERY, artilleryRank, ChangeValueMode::ABSOLUTE);
+	ASSERT_FALSE(attackerSideHero->getSiegeCapabilities());
 	giveArtifact(attackerSideHero, ArtifactID::BALLISTA, ArtifactPosition::MACH1);
 	startBattle();
 
@@ -92,15 +108,28 @@ TEST_P(WarMachineControlTest, BallistaArtilleryControlsAuthoritativeTurnRouting)
 
 INSTANTIATE_TEST_SUITE_P(ArtilleryRanks, WarMachineControlTest, ::testing::Values(0, 1, 2, 3));
 
-class FirstAidTentControlTest : public BattleTestFixture, public ::testing::WithParamInterface<int>
+class FirstAidTentControlTest : public LegacyMachineRoutingFixture, public ::testing::WithParamInterface<int>
 {
 protected:
+	void mapLoaded(CMap * map) override
+	{
+		LegacyMachineRoutingFixture::mapLoaded(map);
+		// The shared treatment catalogue also overrides the pre-Siege automatic heal.
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		historicalStarts::removeDevelopmentProfiles(heroes);
+		heroes.setOverrideFlag(true);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
+	}
+
 	void checkRouting(bool woundTarget)
 	{
 		const int firstAidRank = GetParam();
 		startGame(); // Retains seed 1337 and all production randomizer calls.
 		attackerSideHero->setSecSkillLevel(SecondarySkill::FIRST_AID, firstAidRank, ChangeValueMode::ABSOLUTE);
+		ASSERT_FALSE(attackerSideHero->getSiegeCapabilities());
 		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
+		ASSERT_FALSE(newHorizonsEquipment::usesSharedTentTreatment(attackerSideHero));
 		startBattle();
 
 		const auto machines = battle()->battleGetStacksIf([](const CStack * stack)

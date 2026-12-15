@@ -7,6 +7,8 @@
 #include "BattleTestFixture.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/NewHorizonsBattlecraft.h"
 #include "../../../lib/callback/GameRandomizer.h"
@@ -30,6 +32,15 @@ template<typename T> std::vector<std::byte> damageQuerySnapshot(const T & value)
 class NewHorizonsBattlecraftTest : public BattleTestFixture
 {
 protected:
+	bool fixedDamage = false;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// Keep the 100-angel damage basis integral before applying Battlecraft.
+		if(fixedDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void SetUp() override
 	{
 		BattleTestFixture::SetUp();
@@ -66,6 +77,7 @@ protected:
 
 	std::pair<int64_t, int64_t> defendedDamage(bool entrench)
 	{
+		fixedDamage = true;
 		startGame();
 		defenderSideHero->setSecSkillLevel(battlecraft(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		if(entrench)
@@ -108,6 +120,7 @@ TEST_F(NewHorizonsBattlecraftTest, EntrenchAddsFivePercentagePoints)
 
 TEST_F(NewHorizonsBattlecraftTest, DefendReductionUsesBasicAdvancedAndExpertRanks)
 {
+	fixedDamage = true;
 	startGame();
 	startBattle();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
@@ -155,6 +168,7 @@ TEST_F(NewHorizonsBattlecraftTest, DefendReductionEndsAtTheStackNextActivation)
 
 TEST_F(NewHorizonsBattlecraftTest, DamagePayloadRequeriesDefendFlagAndBonusAcrossInvocations)
 {
+	fixedDamage = true;
 	startGame();
 	setBattlecraftRank(defenderSideHero, MasteryLevel::EXPERT);
 	startBattle();
@@ -212,6 +226,7 @@ TEST_F(NewHorizonsBattlecraftTest, DamagePayloadRequeriesDefendFlagAndBonusAcros
 
 TEST_F(NewHorizonsBattlecraftTest, WaitAddsRankedDamageToOnePhysicalAttackOnly)
 {
+	fixedDamage = true;
 	startGame();
 	setBattlecraftRank(attackerSideHero, MasteryLevel::ADVANCED);
 	startBattle();
@@ -275,6 +290,7 @@ TEST_F(NewHorizonsBattlecraftTest, WaitBonusAppliesToAPhysicalRetaliation)
 
 TEST_F(NewHorizonsBattlecraftTest, WaitBonusDoesNotModifyNonPhysicalDamage)
 {
+	fixedDamage = true;
 	startGame();
 	setBattlecraftRank(attackerSideHero, MasteryLevel::EXPERT);
 	startBattle();

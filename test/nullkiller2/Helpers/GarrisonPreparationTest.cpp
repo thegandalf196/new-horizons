@@ -1,6 +1,10 @@
 /* GarrisonPreparationTest.cpp, part of VCMI engine; GPL v2.0 or later. */
 #include "StdInc.h"
 #include "nullkiller2/NullkillerTest.h"
+#include "hero/HistoricalCapabilityRules.h"
+#include "hero/HistoricalHeroEpochFixture.h"
+#include "lib/LeadershipMode.h"
+#include "lib/StartInfo.h"
 #include "mock/GameHandlerTestServer.h"
 #include "AI/Nullkiller2/Analyzers/ArmyManager.h"
 #include "AI/Nullkiller2/Engine/Nullkiller.h"
@@ -130,14 +134,22 @@ protected:
 	{
 		settings.bonus = PlayerStartingBonus::GOLD;
 	}
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		for(const auto & [setting, path] : std::vector<std::pair<EGameSettings, std::string>>{
-			{EGameSettings::HEROES_NEW_HORIZONS, "config/newHorizonsHeroes"},
-			{EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, "config/newHorizonsCapabilities"},
-			{EGameSettings::HEROES_NEW_HORIZONS_PERKS, "config/newHorizonsPerks"}})
-			loaded->overrideGameSetting(setting, JsonNode(JsonPath::builtin(path)));
+		// Use the original slot ceilings and pre-interactive authored XP progression.
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
+			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
+		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
+		perks["commandPolicyVersion"].Integer() = 1;
+		perks.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 	void prepare(const std::string & heroName, int level,
 		std::vector<std::pair<CreatureID, uint16_t>> heroArmy,

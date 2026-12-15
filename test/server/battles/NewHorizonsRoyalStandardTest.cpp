@@ -8,7 +8,7 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameConstants.h"
@@ -38,7 +38,8 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-class NewHorizonsRoyalStandardTest : public HeroCommandFixture
+// The paired Mandate and Protect cases use the original finite eight-Order roster.
+class NewHorizonsRoyalStandardTest : public HistoricalOrderFixture
 {
 protected:
 	CStack * friendly = nullptr;
@@ -48,7 +49,7 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
 	}

@@ -84,7 +84,11 @@ TEST_F(DamageReductionControlTest, ImplicitDamageMeasurementUsesAnOpponentOfTheC
 	control->duration = BonusDuration::ONE_BATTLE;
 	subject->addNewBonus(control);
 	ASSERT_EQ(model->battleGetOwner(subject), PlayerColor(1));
-	EXPECT_FLOAT_EQ(measure(nullptr), againstOwn);
+	// Take both reference measurements under the changed controller. The
+	// damage calculation itself also observes the controller's army.
+	const auto controlledOwn = measure(own);
+	ASSERT_NE(controlledOwn, measure(other));
+	EXPECT_FLOAT_EQ(measure(nullptr), controlledOwn);
 	subject->removeBonus(control);
 	ASSERT_EQ(model->battleGetOwner(subject), PlayerColor(0));
 	EXPECT_FLOAT_EQ(measure(nullptr), againstOther);

@@ -6,6 +6,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -57,38 +58,14 @@ SpellID massSorrowSpell()
 JsonNode olderMagicSnapshotWithoutMassVariants()
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(const auto * key : {"protectedAdventureBarriers", "creatureAbilities", "morale"})
-		rules.Struct().erase(key);
-	rules["spells"]["core:curse"].Struct().erase("schoolRankDurations");
-	rules["spells"]["core:implosion"].Struct().erase("implosion");
-	rules["spells"]["core:teleport"].Struct().erase("ignoreInterveningBarriers");
-	rules["spells"]["core:dispel"].Struct().erase("temporaryMagicalEffectsOnly");
-	rules["spells"]["core:fireWall"].Struct().erase("burnGroundedFlyers");
-	for(auto & [identity, row] : rules["spells"].Struct())
+	// The old capture predates all variants, including disabled spell rows.
+	std::erase_if(rules["spells"].Struct(), [](const auto & row)
 	{
-		(void)identity;
-		if(row.isStruct())
-		{
-			row.Struct().erase("selectedPlacement");
-			row.Struct().erase("rawSpellPowerPerPatch");
-			row.Struct().erase("earthquake");
-			row.Struct().erase("structures");
-			row.Struct().erase("heroAccess");
-			row.Struct().erase("restoration");
-			row.Struct().erase("propagationLimit");
-		}
-	}
-	for(auto it = rules["spells"].Struct().begin(); it != rules["spells"].Struct().end();)
-	{
-		if(it->second.Struct().contains("variant"))
-			it = rules["spells"].Struct().erase(it);
-		else
-			++it;
-	}
+		return row.second.Struct().contains("variant");
+	});
+	rules = historicalCrusadeRules(std::move(rules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -150,6 +127,13 @@ protected:
 		else
 			magicRules["spells"]["core:curse"].Struct().erase("schoolRankDurations");
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
+		if(oldSnapshot)
+		{
+			auto heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 
 		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
 		for(auto & perk : perkRules["skills"][shadowSkillKey]["perks"].Vector())

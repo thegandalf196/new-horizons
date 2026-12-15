@@ -11,6 +11,7 @@
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../AI/BattleAI/ForecastSpellPayment.h"
 #include "../../AI/BattleAI/HeroSpellExpectedValueProjection.h"
 #include "../../AI/BattleAI/PossibleSpellcast.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
@@ -25,6 +26,13 @@ class ArcaneInspirationAITest : public ProjectedTargetHitFixture
 {
 protected:
 	uint32_t actor = 0, victim = 0;
+	bool fixedDamage = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// Assert integer multipliers before the independent stack efficiency penalty.
+		if(fixedDamage)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 	void prepareInspiration(const char * basic = nullptr)
 	{
 		startGame();
@@ -109,21 +117,35 @@ TEST_F(ArcaneInspirationAITest, SkippedEffectCompletionPublishesOneReversibleAur
 {
 	ASSERT_NO_FATAL_FAILURE(prepareInspiration("arcaneValor"));
 	const auto spell = SpellID(SpellID::MAGIC_ARROW);
+	// A precomputed outcome skips castEval but still pays the target-aware charge.
+	PossibleSpellcast candidate;
+	candidate.spell = spell.toSpell();
+	candidate.dest.emplace_back(child->battleGetUnitByID(victim));
+	const auto cost = forecast::candidateSpellPaymentCost(*child, SIDE, candidate);
+	const auto mana = child->getProjectedManaAvailable(SIDE);
+	ASSERT_TRUE(cost);
+	ASSERT_GT(*cost, 0);
+	ASSERT_TRUE(mana);
 	const auto prepared = child->prepareHeroSpellAllowance(SIDE, spell);
 	ASSERT_TRUE(prepared); ASSERT_TRUE(child->beginProjectedHeroAction(SIDE, *prepared));
+	ASSERT_TRUE(child->stageProjectedSpellPayment(SIDE, spell, *cost));
 	ASSERT_TRUE(child->projectAcceptedHeroSpell(SIDE, spell, victim, *prepared));
+	EXPECT_EQ(child->getProjectedManaAvailable(SIDE), *mana - *cost);
 	ASSERT_EQ(child->getArcaneInspirationEffects().size(), 1u);
 	EXPECT_TRUE(child->battleGetUnitByID(actor)->hasBonus(CSelector(arcaneInspiration::isActive)));
 	EXPECT_FALSE(child->battleGetUnitByID(victim)->hasBonus(CSelector(arcaneInspiration::isSpellshock)));
 	const auto count = child->battleGetUnitByID(actor)->getBonuses(CSelector(arcaneInspiration::isActive))->size();
 	EXPECT_FALSE(child->projectAcceptedHeroSpell(SIDE, spell, victim, *prepared));
+	EXPECT_EQ(child->getProjectedManaAvailable(SIDE), *mana - *cost);
 	EXPECT_EQ(child->battleGetUnitByID(actor)->getBonuses(CSelector(arcaneInspiration::isActive))->size(), count);
 }
 
 TEST_F(ArcaneInspirationAITest, CoreIsMultiplicativeAndRetaliationFocusAddsFifteenPoints)
 {
+	fixedDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepareInspiration());
 	const auto base = damage(*child);
+	ASSERT_EQ(base, 5000); // 100 Angels at 50 damage each.
 	install(*child, actor, 15, arcaneInspiration::FOCUS);
 	EXPECT_EQ(damage(*child), base * 115 / 100);
 	EXPECT_EQ(damage(*child, true), base * 130 / 100);
@@ -134,8 +156,10 @@ TEST_F(ArcaneInspirationAITest, CoreIsMultiplicativeAndRetaliationFocusAddsFifte
 
 TEST_F(ArcaneInspirationAITest, FirstRetaliationSpendsLingeringWhileActiveAndRoundExpiryDoesNotRearmIt)
 {
+	fixedDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepareInspiration());
 	const auto base = damage(*child);
+	ASSERT_EQ(base, 5000); // 100 Angels at 50 damage each.
 	install(*child, actor, 15, arcaneInspiration::FOCUS | arcaneInspiration::LINGERING);
 	EXPECT_EQ(damage(*child, true), base * 130 / 100);
 	strike(*child, actor, victim, 1, true);
@@ -149,8 +173,10 @@ TEST_F(ArcaneInspirationAITest, FirstRetaliationSpendsLingeringWhileActiveAndRou
 
 TEST_F(ArcaneInspirationAITest, UnspentLingeringSurvivesExpiryWithCoreOnlyThenExpiresOnOneStrike)
 {
+	fixedDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepareInspiration());
 	const auto base = damage(*child);
+	ASSERT_EQ(base, 5000); // 100 Angels at 50 damage each.
 	install(*child, actor, 15, arcaneInspiration::FOCUS | arcaneInspiration::WEAPONS | arcaneInspiration::LINGERING);
 	child->nextRound();
 	EXPECT_FALSE(child->battleGetUnitByID(actor)->hasBonus(CSelector(arcaneInspiration::isActive)));

@@ -12,6 +12,8 @@
 #include "HeroActionTimingCapture.h"
 #include "../../AI/BattleAI/HeroActionSelection.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../hero/HistoricalLevelOfferFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/BattleAI.h"
@@ -33,6 +35,7 @@
 #include <stdexcept>
 #include "../../AI/BattleAI/HypotheticBattle.h"
 #include "OriginalMeleeSequenceFixture.h"
+#include "NativeMeleeParityFixture.h"
 #include "LegacyOrderOracleChecks.h"
 #include "../../AI/BattleAI/SpellTargetsEvaluator.h"
 #include <tuple>
@@ -108,9 +111,11 @@ protected:
 	{
 	}
 
-	void prepareEvaluation(bool book)
+	void prepareEvaluation(bool book, bool requireBookless = false)
 	{
 		startGame();
+		if(requireBookless && attackerSideHero->hasSpellbook())
+			attackerSideHero->removeArtifact(ArtifactPosition::SPELLBOOK);
 		if(book)
 		{
 			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -235,7 +240,7 @@ protected:
 		if(selectedCommand == HeroCommand::NONE)
 			return;
 
-		// Retain the historical eight-Order policy selected by HeroCommandFixture.
+		// This comparison needs the eight-Order roster and its matching finite policy.
 		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
 		auto rules = file["combat"]["heroCommands"];
 		const auto commands = {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE,
@@ -294,8 +299,7 @@ protected:
 						JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 			}
 		}
-		heroCommands::validateRules(rules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		historicalOrderTest::install(*loaded, rules);
 	}
 
 	void configureHeroBeforeBattle() override
@@ -376,7 +380,7 @@ protected:
 TEST_F(HeroCommandAITest, BooklessHeroChoosesBeneficialCommandAndServerAccepts)
 {
 	heroTimingTest::Capture capture;
-	prepareEvaluation(false);
+	prepareEvaluation(false, true);
 	ASSERT_FALSE(attackerSideHero->hasSpellbook());
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(choose());
@@ -1029,8 +1033,8 @@ protected:
 	}
 	void forecast(bool selectedPreview, bool brace, Forecast & result)
 	{
-		auto player = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-		auto branch = std::make_shared<HypotheticBattle>(environment.get(), player);
+		auto source = nativeMeleeParitySource(gameState(), battle(), incoming);
+		auto branch = std::make_shared<HypotheticBattle>(environment.get(), source);
 		// This is the same genuine future-actor activation used by calculateExchange,
 		// not the already-active first chosen AP's activation-skipping path.
 		branch->nextTurn(incoming->unitId(), BattleUnitTurnReason::TURN_QUEUE);
@@ -1374,7 +1378,10 @@ protected:
 		HeroCommandAITest::mapLoaded(loaded);
 		if(!contactProfile)
 			return;
-		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		// The sparse development policy allows an omitted generic profile.
+		// Current single-perk profiles must name every registered hero.
+		auto heroes = historicalLevelOffer::heroes();
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, historicalLevelOffer::perks());
 		auto & profiles = heroes["startingSkills"]["startingDevelopmentProfiles"].Struct();
 		const auto found = profiles.find("core:orrin");
 		ASSERT_NE(found, profiles.end());

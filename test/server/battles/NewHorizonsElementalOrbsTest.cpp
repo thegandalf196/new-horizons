@@ -289,7 +289,14 @@ TEST_F(NewHorizonsElementalOrbControlTest, EarthOrbDoesNotBoostEarthSchoolImplos
 	beginCombat();
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, implosion);
 	auto mechanics = implosion->battleMechanics(&cast);
-	const auto rawDamage = mechanics->getEffectValue();
+	ASSERT_GT(mechanics->getEffectValue(), 0);
+	// Implosion uses recipient health. Check its unmodified school formula
+	// independently of the Earth artifact and of the target-free tooltip value.
+	const auto & formula = gameState()->getMagicRules()["spells"]["core:implosion"]["implosion"];
+	const auto rate = formula["baseBasisPoints"].Integer() + 23 * formula["powerBasisPointsPerSpellPower"].Integer();
+	ASSERT_GT(rate, 0);
+	ASSERT_LT(rate, formula["maximumBasisPoints"].Integer());
+	const int64_t rawDamage = static_cast<int64_t>(target->getAvailableHealth()) * rate / 10000;
 	ASSERT_GT(rawDamage, 0);
 	EXPECT_EQ(mechanics->adjustEffectValue(target), rawDamage)
 		<< "An Earth school spell remains untagged unless its authored damage element is Earth";

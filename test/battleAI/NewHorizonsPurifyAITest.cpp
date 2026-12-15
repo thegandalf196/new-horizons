@@ -6,10 +6,11 @@
 #include "StdInc.h"
 #include "../PerkTestSetup.h"
 
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "PurifyRuleFixtures.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/HeroPurifyProjection.h"
+#include "../../AI/BattleAI/ForecastSpellPayment.h"
 #include "../../AI/BattleAI/PossibleSpellcast.h"
 
 #include <limits>
@@ -121,12 +122,20 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		if(neutralizeOptionalOrders)
+		{
 			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, purifyTest::neutralSpellCompetitionCommands());
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
+				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+		}
+		else
+		{
+			// Sacred Command and Purifying Mandate belong to the historical paired-action roster.
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+		}
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			useSavedV2Rules ? purifyTest::savedV2MagicRules()
 				: JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void SetUp() override
@@ -174,7 +183,7 @@ protected:
 
 	void prepareCaster(bool purifier, bool savedV2, bool withPurifyingMandate)
 	{
-		useCommands = true; // current weighted perks require current Hero development/commands
+		useCommands = true;
 		neutralizeOptionalOrders = !withPurifyingMandate;
 		useSavedV2Rules = savedV2;
 		ASSERT_NO_FATAL_FAILURE(startGame());
@@ -271,18 +280,26 @@ TEST_F(NewHorizonsPurifyAITest, SelectedProjectionAcceptsAndKeepsLiveSourceIsola
 		const auto allowance = detached->prepareHeroSpellAllowance(BattleSide::ATTACKER, purifySpell());
 		ASSERT_TRUE(allowance);
 		ASSERT_TRUE(allowance->action.typedLedger);
-		ASSERT_TRUE(detached->beginProjectedHeroAction(BattleSide::ATTACKER, *allowance));
-		const auto before = detached->getHeroActionAllowances(BattleSide::ATTACKER);
 		PossibleSpellcast candidate;
 		candidate.spell = purifySpell().toSpell();
+		candidate.dest = {spells::Destination(afflicted->getPosition())};
 		candidate.spellPurifyChoices = {{static_cast<int32_t>(afflicted->unitId()), SpellID::SLOW}};
 		candidate.spellPurifyHeuristicValue = 7.0f;
+		const auto cost = forecast::candidateSpellPaymentCost(*detached, BattleSide::ATTACKER, candidate);
+		ASSERT_TRUE(cost);
+		const auto mana = detached->getProjectedManaAvailable(BattleSide::ATTACKER);
+		ASSERT_TRUE(mana);
+		ASSERT_GE(*mana, *cost);
+		ASSERT_TRUE(detached->beginProjectedHeroAction(BattleSide::ATTACKER, *allowance));
+		ASSERT_TRUE(detached->stageProjectedSpellPayment(BattleSide::ATTACKER, purifySpell(), *cost));
+		const auto before = detached->getHeroActionAllowances(BattleSide::ATTACKER);
 		const float baseline = 31.0f;
 		heroSpellProjection::projectPurifySelection(candidate, *detached, attackerSideHero,
 			BattleSide::ATTACKER, baseline, allowance, {},
 			std::numeric_limits<uint32_t>::max());
 		EXPECT_NE(detached->getHeroActionAllowances(BattleSide::ATTACKER), before);
 		EXPECT_EQ(candidate.value, 38.0f);
+		EXPECT_EQ(detached->getProjectedManaAvailable(BattleSide::ATTACKER), *mana - *cost);
 		EXPECT_FALSE(hasSpellEffect(detached->battleGetUnitByID(afflicted->unitId()), SpellID::SLOW));
 		EXPECT_TRUE(hasSpellEffect(afflicted, SpellID::SLOW));
 	}

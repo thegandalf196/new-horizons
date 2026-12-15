@@ -7,6 +7,9 @@
 #include "../OriginalDataRequirement.h"
 #include "../PerkTestSetup.h"
 #include "../NewHorizonsHistoricalAdventurePolicyTestUtils.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "../hero/HistoricalHeroEpochFixture.h"
+#include "../spells/HistoricalCrusadeRules.h"
 #include <gtest/gtest.h>
 
 #include "../../lib/CPlayerState.h"
@@ -70,6 +73,7 @@ public:
 class NewHorizonsLegendaryReputationTest : public TinyMapGameTest
 {
 protected:
+	bool historicalIntake = false;
 	bool oldFormatSpecialtyIsolation = false;
 	CGHeroInstance * hero = nullptr;
 	CGCreature * neutral = nullptr;
@@ -86,7 +90,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		TinyMapGameTest::mapLoaded(loaded);
-		auto heroes = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Per-slot admission and the pre-receipt writer use the same historical hero and perk tables.
+		const bool legacy = historicalIntake || oldFormatSpecialtyIsolation;
+		auto heroes = legacy
+			? historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK)
+			: JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(oldFormatSpecialtyIsolation)
 		{
 			// This positive pre-specialty save control isolates the monthly receipt.
@@ -106,21 +114,33 @@ protected:
 			heroes.setOverrideFlag(true); // Preserve the authored absence through current base-settings merge.
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		auto perks = legacy
+			? JsonNode(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"))
+			: JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
+		if(legacy)
+		{
+			perks["commandPolicyVersion"].Integer() = 1;
+			perks.setOverrideFlag(true);
+		}
 		// The positive old-hero control captures the historical profile, not later Crisis metadata.
 		if(oldFormatSpecialtyIsolation)
 		{
 			for(auto & perk : perks["skills"]["new-horizons:command"]["perks"].Vector())
 				if(perk["id"].String() == "new-horizons:command.crisisCommand")
 					perk["effect"]["status"].String() = "planned";
-			perks.setOverrideFlag(true);
 		}
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
-		auto capabilities = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		auto capabilities = legacy ? historicalCapabilityRulesV4() : JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
 		capabilities["leadership"]["creatureRequirements"]["core:pikeman"] = JsonNode(60);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
 		if(oldFormatSpecialtyIsolation)
+		{
+			// Keep later combat clauses out of the positive old-writer control.
+			auto magic = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), 2);
+			magic.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 			isolateHistoricalAdventurePolicies(*loaded);
+		}
 	}
 
 	void start(CGCreature::Character character = CGCreature::Character::HOSTILE, bool selectLegendary = true, bool selectPact = false)
@@ -243,6 +263,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, ActualAcceptedVisitWaivesGoldAndCommi
 
 TEST_F(NewHorizonsLegendaryReputationTest, AcceptedPactQualifiedWaiverKeepsOriginalThresholdAfterPactConsumption)
 {
+	historicalIntake = true;
 	start(CGCreature::Character::HOSTILE, true, true);
 	neutral->setStackCount(SlotID(0), 8);
 	ASSERT_FALSE(neutral->getNewHorizonsDiplomacyForecast(*hero).willing);
@@ -265,6 +286,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, AcceptedPactQualifiedWaiverKeepsOrigi
 
 TEST_F(NewHorizonsLegendaryReputationTest, PartialLeadershipIntakeSpendsOnceBeforeOrdinaryRemainderDialog)
 {
+	historicalIntake = true;
 	start();
 	const auto capacity = hero->getLeadershipSlotCapacity(neutral->getCreatureID());
 	ASSERT_TRUE(capacity);
@@ -284,6 +306,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, PartialLeadershipIntakeSpendsOnceBefo
 
 TEST_F(NewHorizonsLegendaryReputationTest, ZeroAdmissionAndCancelledRemainderDoNotSpendMonth)
 {
+	historicalIntake = true;
 	start();
 	const auto capacity = hero->getLeadershipSlotCapacity(neutral->getCreatureID());
 	ASSERT_TRUE(capacity);
@@ -481,7 +504,7 @@ TEST_F(NewHorizonsLegendaryReputationTest, HeroMapWorldAndLobbyRejectOldPrefixAn
 	EXPECT_FALSE(hero->getPrimaryGrowthRules()["damageSpellSpecialties"].Struct().contains("coroniusHolyWrathReplacement"));
 	CMemorySerializer unusedOld;
 	unusedOld.oser.version = unusedOld.iser.version = PREVIOUS;
-	EXPECT_NO_THROW(unusedOld.oser & *hero);
+	ASSERT_NO_THROW(unusedOld.oser & *hero);
 	hero->markNewHorizonsLegendaryReputationUsed(gameState()->getCalendar().getMonth());
 	CMemorySerializer current; current.iser.cb = gameState().get();
 	current.oser & *hero;
@@ -580,8 +603,9 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointLaterBulkCohortFailurePreservesE
 
 TEST_F(NewHorizonsLegendaryReputationTest, JointRejectedSenderBulkPreservesBothAcceptedQueryCursorsAndBudget)
 {
+	historicalIntake = true;
 	start();
-	retainAcceptedOffer();
+	ASSERT_NO_FATAL_FAILURE(retainAcceptedOffer());
 	auto * visit = acceptedVisit();
 	const auto remaining = visit->acceptedNeutralRemaining;
 	const auto month = hero->getNewHorizonsLegendaryReputationLastMonth();
@@ -608,8 +632,9 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointRejectedSenderBulkPreservesBothA
 
 TEST_F(NewHorizonsLegendaryReputationTest, JointSequentialBulkRelocationAndPartialIntakesCommitMonthOnce)
 {
+	historicalIntake = true;
 	start();
-	retainAcceptedOffer();
+	ASSERT_NO_FATAL_FAILURE(retainAcceptedOffer());
 	auto * visit = acceptedVisit();
 	BulkRebalanceStacks bulk;
 	RebalanceStacks relocate;
@@ -625,6 +650,8 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointSequentialBulkRelocationAndParti
 	ASSERT_EQ(neutral->getStackPtr(SlotID(0)), nullptr);
 	ASSERT_EQ(neutral->getStackCount(SlotID(2)), 1);
 	ASSERT_EQ(hero->getStackCount(SlotID(6)), 1);
+	ASSERT_NE(hero->getStackPtr(SlotID(6)), nullptr);
+	ASSERT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.size(), 1u);
 	EXPECT_TRUE(hero->getStackPtr(SlotID(6))->getTrainingReceipt().recruitedBy(hero->id, true));
 	EXPECT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.front().combatsRemaining, 3);
 	EXPECT_TRUE(neutral->getStackPtr(SlotID(2))->getTrainingReceipt().mercenaryOrigins.empty());
@@ -639,14 +666,15 @@ TEST_F(NewHorizonsLegendaryReputationTest, JointSequentialBulkRelocationAndParti
 	EXPECT_EQ(visit->acceptedNeutralRemaining, 0);
 	EXPECT_EQ(server->receipts.size(), 1u);
 	EXPECT_EQ(gold(), beforeGold);
-	EXPECT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.size(), 1u);
+	ASSERT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.size(), 1u);
 	EXPECT_EQ(hero->getStackPtr(SlotID(6))->getTrainingReceipt().mercenaryOrigins.front().combatsRemaining, 3);
 }
 
 TEST_F(NewHorizonsLegendaryReputationTest, JointPublicReturnedUnofferedSlotBindsNeitherReceipt)
 {
+	historicalIntake = true;
 	start();
-	retainAcceptedOffer();
+	ASSERT_NO_FATAL_FAILURE(retainAcceptedOffer());
 	auto * visit = acceptedVisit();
 	ASSERT_TRUE(handler->arrangeStacks(hero->id, neutral->id, 3, SlotID(0), SlotID(1), 1, PLAYER));
 	ASSERT_TRUE(handler->arrangeStacks(neutral->id, hero->id, 1, SlotID(1), SlotID(6), 0, PLAYER));

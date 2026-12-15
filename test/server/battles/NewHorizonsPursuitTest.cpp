@@ -8,6 +8,7 @@
 #include "../../SpellPointTestUtils.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/CBattleInfoCallback.h"
 #include "../../../lib/battle/PossiblePlayerBattleAction.h"
@@ -163,6 +164,12 @@ TEST_F(NewHorizonsPursuitTest, IndependentHeroSpellRemainsUsableBeforePursuitMov
 	auto * spellTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(100), 100);
 	forceMaximumDamage(attacker);
 	blockRetaliation(attacker);
+	// Enter a real first round so the independent hero action exists before the kill.
+	attacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACKS_INITIATIVE_BASE,
+		BonusSource::OTHER, 1000, BonusSourceID(), BonusSubtypeID(), BonusValueType::BASE_NUMBER));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_EQ(battle()->battleActiveUnit(), attacker);
+	ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, SpellID::MAGIC_ARROW));
 	ASSERT_TRUE(act(attacker,
 		BattleAction::makeMeleeAttack(attacker, victim->getPosition(), attacker->getPosition())));
 	const int allowance = attacker->pursuitMovementRemaining;
@@ -173,8 +180,11 @@ TEST_F(NewHorizonsPursuitTest, IndependentHeroSpellRemainsUsableBeforePursuitMov
 	spell.side = BattleSide::ATTACKER;
 	spell.spell = SpellID::MAGIC_ARROW;
 	spell.aimToUnit(spellTarget);
+	const auto health = spellTarget->getAvailableHealth();
+	ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, SpellID::MAGIC_ARROW));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), battle()->battleGetOwner(attacker), spell));
+	EXPECT_LT(spellTarget->getAvailableHealth(), health);
 	EXPECT_EQ(attacker->pursuitMovementRemaining, allowance);
 	EXPECT_EQ(battle()->getActiveStackID(), attacker->unitId());
 

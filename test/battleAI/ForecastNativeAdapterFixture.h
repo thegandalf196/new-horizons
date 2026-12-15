@@ -1,6 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #pragma once
 #include "ProjectedTargetHitFixture.h"
+#include "../OverkillRandomPrayerRules.h"
+#include "../hero/HistoricalCapabilityRules.h"
+#include "../../lib/battle/UnitEnvironmentQueries.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/ScopeGuard.h"
 #include <cstdlib>
 #include "../../AI/BattleAI/ForecastNativeAdapter.h"
@@ -27,6 +31,8 @@ protected:
 	std::shared_ptr<CBattleInfoCallback> visible;
 	std::shared_ptr<HypotheticBattle> parent;
 	bool historicalTazarSkillSpecialty = false;
+	bool historicalMetamagic = false;
+	bool historicalAmmoCart = false;
 	Services * gameServices() override { return LIBRARY; }
 	// Keep random starting artifacts out of these controlled battle rosters.
 	void configurePlayer(PlayerSettings & settings) const override { settings.bonus = PlayerStartingBonus::GOLD; }
@@ -35,7 +41,18 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		// Native forecast characterizations author their own perk sets below.
 		// Keep their zero-perk startup capture independent of current defaults.
-		auto development = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+		// Only the selected-perk and removal cases use the pre-Double Cast roster.
+		if(historicalMetamagic)
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, overkillRandomPrayerRules());
+		if(historicalAmmoCart)
+		{
+			// The ordinary equipped Cart supplied ammunition through capability v3.
+			auto capabilities = historicalCapabilityRulesV4();
+			capabilities["rulesetVersion"].Integer() = 3;
+			capabilities.Struct().erase("warMachineShop");
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);
+		}
+		auto development = historicalMetamagic ? overkillRandomPrayerHeroes() : JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
 		development["startingSkills"]["startingPerksPolicyVersion"].Integer() = 3;
 		development["startingSkills"].Struct().erase("startingPerkProfiles");
 		// Captures of this policy predate Cuthbert's three-Skill start.
@@ -72,6 +89,35 @@ protected:
 		value->attachToBonusSystem(*gameState());
 		return value;
 	}
+	void equipCart(CGHeroInstance * hero, const char * creature)
+	{
+		ASSERT_NE(hero, nullptr);
+		hero->clearSlots();
+		ASSERT_TRUE(hero->setCreature(SlotID(0), CreatureID(CreatureID::decode(creature)), 100));
+		NewArtifact cart;
+		cart.artHolder = hero->id;
+		cart.artId = ArtifactID::AMMO_CART;
+		cart.pos = ArtifactPosition::MACH2;
+		handler->sendAndApply(cart);
+		ASSERT_TRUE(battle::heroHasAmmoCartArtifact(hero));
+	}
+	void prepareEquippedCart()
+	{
+		historicalAmmoCart = true;
+		ASSERT_NO_FATAL_FAILURE(prepare(false, false, false, "core:archer", false, false, "core:orrin"));
+		const auto carts = parent->battleGetUnitsIf([](const battle::Unit * unit) { return unit->isAmmoCart(); });
+		ASSERT_EQ(carts.size(), 1u);
+		auto cart = parent->getForUpdate(carts.front()->unitId());
+		ASSERT_EQ(cart->unitSlot(), SlotID::WAR_MACHINES_SLOT);
+		// Each native hit removes one marker. The case exercises the final hit.
+		for(auto remaining = cart->getAvailableHealth(); remaining > 1; --remaining)
+		{
+			int64_t hit = 1;
+			cart->damage(hit);
+			ASSERT_EQ(cart->getAvailableHealth(), remaining - 1);
+		}
+		ASSERT_EQ(cart->getAvailableHealth(), 1);
+	}
 	void prepare(bool conflux = false, bool oversized = false, bool selectedStatic = false,
 		const char * ordinaryAttacker = "core:pikeman", bool ammoCart = false, bool commandHero = false, const char * heroOverride = nullptr, bool splitEnemy = false, bool neutralDefender = false)
 	{
@@ -86,11 +132,14 @@ protected:
 				{CreatureID(CreatureID::decode(oversized ? "core:gremlin" : "core:pikeman")), static_cast<uint16_t>(oversized ? 1000 : 14)},
 				{CreatureID(CreatureID::decode("core:airElemental")), 2},
 				{CreatureID(CreatureID::decode("core:waterElemental")), 2}});
+		if(selectedStatic) historicalMetamagic = true;
 		ASSERT_NO_FATAL_FAILURE(startWithMap(std::move(builder), EMapDifficulty::NORMAL));
 		server.gameState = gameState();
 		handler = std::make_shared<CGameHandler>(server, gameState());
 		auto * hero = withHero ? findHeroByOwner(PlayerColor(0)) : nullptr;
 		if(withHero) { ASSERT_NE(hero, nullptr); ASSERT_TRUE(hero->getPerkState().getSelected().empty()); }
+		if(historicalAmmoCart)
+			ASSERT_NO_FATAL_FAILURE(equipCart(hero, ordinaryAttacker));
 		if(conflux)
 		{
 			// SOD encodes only its original creature range. Runtime mod bodies
@@ -126,6 +175,8 @@ protected:
 		auto right = army(defenderOwner, "compactRight", conflux ? "core:gnoll" : "core:pikeman", conflux ? 24 : 100);
 		if(splitEnemy) right->setCreature(SlotID(1), CreatureID(CreatureID::decode("core:pikeman")), 1000);
 		BattleLayout layout;
+		if(historicalAmmoCart)
+			layout.warMachines[BattleSide::ATTACKER][1] = BattleHex(6, 3);
 		layout.units[BattleSide::ATTACKER][0] = BattleHex(oversized ? 2 : 6, 5);
 		layout.units[BattleSide::ATTACKER][1] = BattleHex(6, 3);
 		layout.units[BattleSide::ATTACKER][2] = BattleHex(6, 7);

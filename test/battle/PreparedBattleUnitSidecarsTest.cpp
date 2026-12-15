@@ -5,7 +5,8 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
-#include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
+#include "../../lib/IGameSettings.h"
 #include "../server/battles/NewHorizonsRebirthChainFixture.h"
 #include "../../lib/battle/PreparedBattleUnitSidecars.h"
 #include "../../lib/battle/ProjectedBattleWorldArena.h"
@@ -26,7 +27,7 @@ static_assert(noexcept(std::declval<Plan &>().commit()));
 static_assert(noexcept(std::declval<const Plan &>().readyToCommit()));
 static_assert(!std::is_copy_constructible_v<Plan> && !std::is_move_constructible_v<Plan>);
 
-class PreparedBattleUnitSidecarsTest : public HeroCommandFixture
+class PreparedBattleUnitSidecarsTest : public HistoricalOrderFixture
 {
 protected:
 	std::unique_ptr<Arena> arena;
@@ -34,11 +35,11 @@ protected:
 	CStack * second = nullptr;
 	void mapLoaded(CMap * map) override
 	{
-		HeroCommandFixture::mapLoaded(map);
-		const JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		// Finite Command keeps a real pool whose sidecar must survive publication.
+		HistoricalOrderFixture::mapLoaded(map);
+		const auto & perks = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
 		ASSERT_TRUE(newHorizonsCommand::usesPerkRules(perks));
 		ASSERT_FALSE(newHorizonsCrisisCommand::activeProfile(perks));
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
 	}
 	void select(CGHeroInstance * hero)
 	{
@@ -50,7 +51,6 @@ protected:
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
-		useRevisedOrders = true; // Current finite Command rules, not the historical V3 snapshot.
 		startGame();
 		ASSERT_NO_FATAL_FAILURE(select(attackerSideHero));
 		ASSERT_NO_FATAL_FAILURE(select(defenderSideHero));

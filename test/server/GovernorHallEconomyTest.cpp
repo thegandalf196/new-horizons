@@ -4,6 +4,7 @@
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTownHandler.h"
 #include "../../lib/mapObjects/GovernorHallEconomy.h"
+#include "../../lib/mapObjects/TownSpecialization.h"
 
 namespace
 {
@@ -20,6 +21,9 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 		loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNORS, JsonNode(true));
+		// The assertions compare hall production with total town income. A
+		// randomly assigned Trade Charter adds independent income to the total.
+		loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, JsonNode(JsonMap{}));
 		JsonNode rules;
 		rules.Struct();
 		if(halfHalls)
@@ -36,6 +40,7 @@ protected:
 		for(const auto id : {BuildingID::TOWN_HALL, BuildingID::CITY_HALL, BuildingID::CAPITOL})
 			town->removeBuilding(id);
 		town->addBuilding(BuildingID::VILLAGE_HALL);
+		EXPECT_FALSE(newHorizonsTowns::specialization(*town));
 	}
 };
 

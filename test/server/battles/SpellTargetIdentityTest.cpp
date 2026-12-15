@@ -23,6 +23,38 @@ protected:
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 
+	void prepareCorpseTargets(CStack * & first, CStack * & selected)
+	{
+		// addStack uses a summoned slot even for a non-summoned UnitInfo.
+		// Current Resurrection only admits real, permanent battle casualties.
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		attackerSideHero->clearSlots();
+		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName("core:archangel"), 1));
+		for(int slot : {1, 2})
+			ASSERT_TRUE(attackerSideHero->setCreature(SlotID(slot), creatureByName("core:pikeman"), 1));
+		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+		attackerSideHero->addSpellToSpellbook(SpellID::RESURRECTION);
+		setTestSpellPointTotal(attackerSideHero, 1000);
+		ASSERT_NO_FATAL_FAILURE(startBattle());
+		ASSERT_NO_FATAL_FAILURE(beginCombat());
+		ASSERT_NE(battle()->battleActiveUnit(), nullptr);
+		ASSERT_EQ(battle()->battleActiveUnit()->unitSide(), BattleSide::ATTACKER);
+		for(const auto & unit : battle()->stacks)
+			if(unit->unitSide() == BattleSide::ATTACKER)
+			{
+				if(unit->unitSlot() == SlotID(1)) first = unit.get();
+				if(unit->unitSlot() == SlotID(2)) selected = unit.get();
+			}
+		ASSERT_NE(first, nullptr);
+		ASSERT_NE(selected, nullptr);
+		ASSERT_FALSE(first->isSummoned());
+		ASSERT_FALSE(selected->isSummoned());
+		first->setPosition(BattleHex(8, 5));
+		ASSERT_NO_FATAL_FAILURE(kill(first));
+		selected->setPosition(first->getPosition());
+		ASSERT_EQ(selected->getPosition(), first->getPosition());
+	}
+
 	void kill(CStack * unit)
 	{
 		auto state = unit->acquireState();
@@ -74,10 +106,9 @@ TEST_F(SpellTargetIdentityTest, CanonicalCreatureIdentityDoesNotChangeHexOnlyOrA
 
 TEST_F(SpellTargetIdentityTest, ResurrectionRevivesTheSelectedSecondCorpseNotTheFirstOnItsHex)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareSpell());
-	auto * first = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(8, 5), 1);
-	ASSERT_NO_FATAL_FAILURE(kill(first));
-	auto * selected = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), first->getPosition(), 1);
+	CStack * first = nullptr;
+	CStack * selected = nullptr;
+	ASSERT_NO_FATAL_FAILURE(prepareCorpseTargets(first, selected));
 	ASSERT_NO_FATAL_FAILURE(kill(selected));
 	const auto * spell = SpellID(SpellID::RESURRECTION).toSpell();
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
@@ -92,10 +123,9 @@ TEST_F(SpellTargetIdentityTest, ResurrectionRevivesTheSelectedSecondCorpseNotThe
 
 TEST_F(SpellTargetIdentityTest, RejectedExplicitGhostNeverFallsBackToAnotherCorpse)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareSpell());
-	auto * corpse = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(8, 5), 1);
-	ASSERT_NO_FATAL_FAILURE(kill(corpse));
-	auto * selected = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), corpse->getPosition(), 1);
+	CStack * corpse = nullptr;
+	CStack * selected = nullptr;
+	ASSERT_NO_FATAL_FAILURE(prepareCorpseTargets(corpse, selected));
 	BattleUnitsChanged remove;
 	remove.battleID = BattleID(0);
 	remove.changedStacks.emplace_back(selected->unitId(), UnitChanges::EOperation::REMOVE);

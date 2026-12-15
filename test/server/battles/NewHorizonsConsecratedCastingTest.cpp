@@ -5,7 +5,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -38,19 +38,6 @@ namespace
 constexpr auto divineMandateSkill = "new-horizons:divineMandate";
 constexpr auto consecratedCastingPerk = "new-horizons:divineMandate.consecratedCasting";
 
-bool activateConsecratedCasting(JsonNode & rules)
-{
-	auto & perks = rules["skills"][std::string(divineMandateSkill)]["perks"].Vector();
-	const auto found = std::find_if(perks.begin(), perks.end(), [](const JsonNode & perk)
-	{
-		return perk["id"].String() == consecratedCastingPerk;
-	});
-	if(found == perks.end())
-		return false;
-	(*found)["effect"]["status"].String() = "active";
-	return true;
-}
-
 int appliedBlessDuration(const battle::Unit * unit)
 {
 	const auto bonuses = unit->getAllBonuses(Selector::source(
@@ -76,7 +63,7 @@ public:
 };
 }
 
-class NewHorizonsConsecratedCastingTest : public HeroCommandFixture
+class NewHorizonsConsecratedCastingTest : public HistoricalOrderFixture
 {
 protected:
 	const CSpell * bless = nullptr;
@@ -89,21 +76,17 @@ protected:
 
 	void SetUp() override
 	{
-		HeroCommandFixture::SetUp();
+		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
 	void mapLoaded(CMap * loaded) override
 	{
-		HeroCommandFixture::mapLoaded(loaded);
+		// The finite-Order capture includes the active Consecrated Casting perk.
+		HistoricalOrderFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!activateConsecratedCasting(perkRules))
-			throw std::runtime_error("Missing Consecrated Casting from the New Horizons perk registry");
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 	}
 
 	SecondarySkill divineMandate() const

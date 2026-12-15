@@ -4,6 +4,8 @@
 	*/
 #include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/CStack.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -29,6 +31,12 @@ protected:
 	int percent = 75;
 	CStack * actor = nullptr;
 	CStack * target = nullptr;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// These exact products assume the entire synthetic stack contributes.
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
+
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
@@ -48,7 +56,9 @@ protected:
 	}
 	void prepare(const std::string & actorCreature = "core:griffin", BattleHex targetPosition = BattleHex(rightHex))
 	{
-		startGame(); startBattle();
+		ASSERT_NO_FATAL_FAILURE(startGame());
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
+		startBattle();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -56,6 +66,15 @@ protected:
 		gameHandler->sendAndApply(remove);
 		actor = addStack(BattleSide::ATTACKER, creatureByName(actorCreature), BattleHex(leftHex), 100);
 		target = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), targetPosition, 10000);
+		// Keep the original arithmetic inputs independent of the active creature table.
+		if(actorCreature == "core:griffin")
+			for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
+			{
+				actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::PRIMARY_SKILL,
+					BonusSource::OTHER, 9, BonusSourceID(), BonusSubtypeID(PrimarySkill::ATTACK), bound));
+				actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::CREATURE_DAMAGE,
+					BonusSource::OTHER, 7, BonusSourceID(), BonusCustomSubtype::creatureDamageMax, bound));
+			}
 		forceMaximumDamage(actor);
 		blockRetaliation(actor); blockRetaliation(target);
 		actor->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
@@ -114,6 +133,10 @@ TEST_F(NewHorizonsMoraleActivationTest, NormalActivationClearsOriginButNotRoundH
 {
 	prepare(); activate(BattleUnitTurnReason::MORALE);
 	ASSERT_TRUE(actor->hadMorale);
+	// An unspent Morale action resumes after an interrupt. Only a spent one resets.
+	activate(BattleUnitTurnReason::TURN_QUEUE);
+	ASSERT_TRUE(actor->moraleExtraActivation);
+	actor->movedThisRound = true;
 	activate(BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_FALSE(actor->moraleExtraActivation);
 	EXPECT_TRUE(actor->hadMorale);
@@ -263,6 +286,7 @@ TEST_F(NewHorizonsMoraleActivationTest, DetachedBranchesRetainCapturedOriginAndI
 	auto parent = std::make_shared<HypotheticBattle>(&environment, callback);
 	auto child = std::make_shared<HypotheticBattle>(&environment, parent);
 	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
+	parent->getForUpdate(actor->unitId())->movedThisRound = true;
 	parent->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	auto childActor = child->getForUpdate(actor->unitId());
 	auto childTarget = child->getForUpdate(target->unitId());
@@ -271,6 +295,7 @@ TEST_F(NewHorizonsMoraleActivationTest, DetachedBranchesRetainCapturedOriginAndI
 	EXPECT_TRUE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);
 	EXPECT_TRUE(actor->moraleExtraActivation);
 	EXPECT_FALSE(parent->getForUpdate(actor->unitId())->moraleExtraActivation);
+	childActor->movedThisRound = true;
 	child->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_FALSE(childActor->moraleExtraActivation);
 	EXPECT_TRUE(sibling->getForUpdate(actor->unitId())->moraleExtraActivation);

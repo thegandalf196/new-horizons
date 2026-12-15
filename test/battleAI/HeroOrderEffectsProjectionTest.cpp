@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "HeroQueueSelectorFixture.h"
+#include "../server/battles/HistoricalOrderFixture.h"
 #include "../../lib/battle/HeroOrderEffects.h"
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/battle/NewHorizonsDiscipline.h"
@@ -22,6 +23,16 @@ protected:
 	std::optional<heroCommands::PreparedOrderEffects> effects;
 	std::optional<HypotheticBattle::ProjectedOrderAllowance> allowance;
 	static constexpr auto side = BattleSide::ATTACKER;
+	bool pairedRoster = false;
+	void mapLoaded(CMap * map) override
+	{
+		HeroQueueSelectorTest::mapLoaded(map);
+		if(pairedRoster)
+		{
+			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
+			historicalOrderTest::install(*map, combat["combat"]["heroCommands"]);
+		}
+	}
 
 	void perk(const char * skill, const char * id, MasteryLevel::Type rank)
 	{
@@ -232,11 +243,14 @@ TEST_F(HeroOrderEffectsProjectionTest, ImmediateSecondWindUsesExistingActivation
 TEST_F(HeroOrderEffectsProjectionTest, MasterCommanderUsesCurrentActorHorizonWithoutAnotherHeroChoice)
 {
 	useRevisedOrders = true;
+	useHistoricalMandate = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:orrin")));
 	ASSERT_NO_FATAL_FAILURE(perk("new-horizons:command", "new-horizons:command.doubleCommand", MasteryLevel::EXPERT));
 	ASSERT_NO_FATAL_FAILURE(arena());
 	const auto resources = battle()->getCommandResources(side);
+	ASSERT_TRUE(resources.initialized);
+	ASSERT_GT(resources.remaining, 0);
 	ASSERT_NO_FATAL_FAILURE(project(HeroCommand::CHARGE));
 	const auto outside = observation();
 	const auto result = child->projectOrderContinuation(side, *allowance, *effects);
@@ -252,6 +266,7 @@ TEST_F(HeroOrderEffectsProjectionTest, MasterCommanderUsesCurrentActorHorizonWit
 
 TEST_F(HeroOrderEffectsProjectionTest, CrownAndSharedPurposeKeepOriginalPairRecipientIntersection)
 {
+	useHistoricalMandate = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	ASSERT_NO_FATAL_FAILURE(perk("new-horizons:divineMandate", "new-horizons:divineMandate.crownAndAltar", MasteryLevel::EXPERT));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::BLESS, "new-horizons:lightMagic"));
@@ -268,6 +283,7 @@ TEST_F(HeroOrderEffectsProjectionTest, CrownAndSharedPurposeKeepOriginalPairReci
 
 TEST_F(HeroOrderEffectsProjectionTest, ProtectInstallsOrderedPairWithoutASecondPayment)
 {
+	pairedRoster = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	ASSERT_NO_FATAL_FAILURE(arena());
 	const auto * ward = addStack(side, creatureByName("core:pikeman"), BattleHex(2, 5), 10);
@@ -279,6 +295,7 @@ TEST_F(HeroOrderEffectsProjectionTest, ProtectInstallsOrderedPairWithoutASecondP
 
 TEST_F(HeroOrderEffectsProjectionTest, FlankInstallsInitialSideLedger)
 {
+	pairedRoster = true;
 	ASSERT_NO_FATAL_FAILURE(world());
 	ASSERT_NO_FATAL_FAILURE(arena());
 	ASSERT_NO_FATAL_FAILURE(project(HeroCommand::FLANK, {enemy->unitId()}));

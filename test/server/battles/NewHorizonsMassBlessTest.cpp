@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/GameConstants.h"
@@ -46,26 +47,14 @@ SpellID massBlessSpell()
 JsonNode olderMagicSnapshotWithoutMassBless()
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	auto & spells = rules["spells"].Struct();
-	for(auto it = spells.begin(); it != spells.end();)
+	// This capture predates variant rows entirely. Remove them before conversion.
+	std::erase_if(rules["spells"].Struct(), [](const auto & row)
 	{
-		if(it->second.isStruct())
-		{
-			it->second.Struct().erase("selectedPlacement");
-			it->second.Struct().erase("rawSpellPowerPerPatch");
-			it->second.Struct().erase("earthquake");
-			it->second.Struct().erase("structures");
-			if(it->second.Struct().contains("variant"))
-			{
-				it = spells.erase(it);
-				continue;
-			}
-		}
-		++it;
-	}
+		return row.second.isStruct() && row.second.Struct().contains("variant");
+	});
+	rules = historicalCrusadeRules(std::move(rules), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	newHorizonsMagic::validateRules(rules);
+	rules.setOverrideFlag(true);
 	return rules;
 }
 
@@ -485,6 +474,7 @@ TEST_F(NewHorizonsMassBlessTest, OlderSavedRosterWithoutMassBlessCannotResolveOr
 	const auto variant = massBlessSpell();
 	const auto & rules = attackerSideHero->getMagicRules();
 	EXPECT_EQ(rules["rulesetVersion"].Integer(), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
+	ASSERT_FALSE(rules["spells"].Struct().contains(massBlessKey));
 	EXPECT_EQ(newHorizonsMagic::spellVariantBase(rules, variant), variant);
 	EXPECT_FALSE(newHorizonsMagic::spellAllowedBySavedRoster(rules, variant));
 	EXPECT_FALSE(newHorizonsMagic::variantGrantAvailable(rules, attackerSideHero, variant));

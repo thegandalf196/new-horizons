@@ -97,9 +97,12 @@ protected:
 		ASSERT_TRUE(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		const CreatureID token(0);
+		// Bron already owns Thick Hide. Drakon can still learn Mireborn at Basic.
+		const auto trainee = useDeep ? HeroTypeID(HeroTypeID::decode("core:drakon")) : fortressHero();
 		builder.size(36, false).playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.hero({5, 5, 0}, fortressHero(), PlayerColor(0)).heroGarrison({{token, 1}})
-			.hero({7, 7, 0}, fortressHero(), PlayerColor(1)).heroGarrison({{token, 1}});
+			.hero({5, 5, 0}, ownAttacker ? trainee : fortressHero(), PlayerColor(0)).heroGarrison({{token, 1}})
+			.hero({7, 7, 0}, ownAttacker ? fortressHero() : trainee, PlayerColor(1))
+			.heroGarrison({{token, 1}});
 		startWithMap(std::move(builder));
 		server.gameState = gameState();
 		gameHandler = std::make_shared<CGameHandler>(server, gameState());
@@ -110,6 +113,8 @@ protected:
 		ASSERT_NE(defenderSideHero, nullptr);
 		auto * hero = ownAttacker ? attackerSideHero : defenderSideHero;
 		const std::string skill = useDeep ? bulwark : armorer;
+		if(useDeep)
+			ASSERT_FALSE(hero->getPerkState().hasPerkForTier(skill, MasteryLevel::BASIC));
 		hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		if(selectPerk)
 		{

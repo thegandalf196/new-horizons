@@ -188,29 +188,40 @@ TEST_F(GraveDustSnapshotTest, PreparedIndirectInjuryExpiresIndirectStatusAndExha
 	auto * live = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 2);
 	ASSERT_NE(live, nullptr); beginCombat();
 	GraveDustEnvironment environment(gameState());
-	auto parent = std::make_shared<HypotheticBattle>(&environment, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
-	auto unit = parent->getForUpdate(live->unitId());
+	auto origin = std::make_shared<HypotheticBattle>(&environment, std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)));
+	auto initial = origin->getForUpdate(live->unitId());
 	Bonus guardian(BonusDuration::N_TURNS, BonusType::GUARDIAN_SPIRIT, BonusSource::SPELL_EFFECT, 5, BonusSourceID(SpellID(SpellID::SHIELD)));
 	guardian.turnsRemain = 2;
-	unit->addUnitBonus({guardian, Bonus(BonusDuration::UNTIL_TAKING_INDIRECT_DAMAGE,
+	initial->addUnitBonus({guardian, Bonus(BonusDuration::UNTIL_TAKING_INDIRECT_DAMAGE,
 		BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, 9, BonusSourceID(SpellID(SpellID::SHIELD)),
 		BonusSubtypeID(PrimarySkill::DEFENSE))});
-	ASSERT_EQ(unit->guardianSpiritHitPoints, 5);
-	auto sibling = std::make_shared<HypotheticBattle>(&environment, parent);
+	// Fork both candidates from the same, unchanged source. A child can
+	// still consult its parent for ordinary bonuses it has not modified.
+	ASSERT_EQ(initial->guardianSpiritHitPoints, 5);
+	ASSERT_FALSE(initial->getUnstackedBonuses(Bonus::UntilTakingIndirectDamage)->empty());
+	auto injured = std::make_shared<HypotheticBattle>(&environment, origin);
+	auto sibling = std::make_shared<HypotheticBattle>(&environment, origin);
+	auto unit = injured->getForUpdate(live->unitId());
 	auto other = sibling->getForUpdate(live->unitId());
+	ASSERT_EQ(unit->guardianSpiritHitPoints, 5);
+	ASSERT_FALSE(unit->getUnstackedBonuses(Bonus::UntilTakingIndirectDamage)->empty());
+	ASSERT_FALSE(other->getUnstackedBonuses(Bonus::UntilTakingIndirectDamage)->empty());
 	const auto before = unit->getAvailableHealth();
 	BattleStackAttacked hit; hit.stackAttacked = unit->unitId(); hit.damageAmount = 10;
-	CStack::prepareAttacked(hit, *parent->getServerCallback()->getRNG(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED,
+	CStack::prepareAttacked(hit, *injured->getServerCallback()->getRNG(), unit->acquireState(), battle::DamageKind::UNCLASSIFIED,
 		false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 	ASSERT_NE(hit.flags & BattleStackAttacked::GUARDIAN_SPIRIT_EXHAUSTED, 0);
 	StacksInjured injury; injury.battleID = BattleID(0); injury.stacks.push_back(hit);
-	parent->getServerCallback()->apply(injury);
+	injured->getServerCallback()->apply(injury);
 	EXPECT_EQ(unit->getAvailableHealth(), before - 5);
 	EXPECT_EQ(unit->guardianSpiritHitPoints, 0); EXPECT_EQ(unit->guardianSpiritRoundsRemaining, 0);
 	EXPECT_TRUE(unit->getUnstackedBonuses(Selector::type()(BonusType::GUARDIAN_SPIRIT))->empty());
 	EXPECT_TRUE(unit->getUnstackedBonuses(Bonus::UntilTakingIndirectDamage)->empty());
 	EXPECT_EQ(other->getAvailableHealth(), before); EXPECT_EQ(other->guardianSpiritHitPoints, 5);
 	EXPECT_FALSE(other->getUnstackedBonuses(Bonus::UntilTakingIndirectDamage)->empty());
+	EXPECT_EQ(initial->getAvailableHealth(), before);
+	EXPECT_EQ(initial->guardianSpiritHitPoints, 5);
+	EXPECT_FALSE(initial->getUnstackedBonuses(Bonus::UntilTakingIndirectDamage)->empty());
 	EXPECT_EQ(live->getAvailableHealth(), before); EXPECT_EQ(live->guardianSpiritHitPoints, 0);
 }
 

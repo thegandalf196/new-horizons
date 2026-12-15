@@ -11,6 +11,8 @@
 #include "AI/Nullkiller2/Helpers/ArmyExchangeExecution.h"
 #include "AI/Nullkiller2/Helpers/ArmyFormation.h"
 #include "lib/CPlayerState.h"
+#include "lib/LeadershipMode.h"
+#include "lib/StartInfo.h"
 #include "lib/callback/CCallback.h"
 #include "lib/callback/IClient.h"
 #include "lib/mapObjects/CGTownInstance.h"
@@ -72,6 +74,12 @@ protected:
 	CreatureID pikeman;
 	CreatureID archer;
 	CreatureID guard;
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		// The executor cases require an actual per-slot limit before issuing a transfer.
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::HARD;
+	}
 
 	void mapLoaded(CMap * loaded) override
 	{

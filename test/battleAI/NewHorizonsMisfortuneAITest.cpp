@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "PurifyRuleFixtures.h"
 #include "../server/battles/HeroCommandFixture.h"
 #include "../../AI/BattleAI/BattleEvaluator.h"
 #include "../../AI/BattleAI/StackWithBonuses.h"
@@ -66,18 +67,8 @@ protected:
 
 		// Remove unrelated Order incentives so the focused legal-cast fixture
 		// measures Misfortune's target value rather than command coefficients.
-		const JsonNode combatRules(JsonPath::builtin("config/newHorizonsCombat"));
-		JsonNode commandRules = combatRules["combat"]["heroCommands"];
-		for(auto & commandEntry : commandRules["commands"].Struct())
-			for(auto & effectEntry : commandEntry.second["effects"].Struct())
-			{
-				auto & formula = effectEntry.second;
-				formula["base"].Float() = 0;
-				formula["attack"].Float() = 0;
-				formula["defense"].Float() = 0;
-			}
-		heroCommands::validateRules(commandRules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, commandRules);
+		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS,
+			purifyTest::neutralSpellCompetitionCommands());
 	}
 
 	void SetUp() override

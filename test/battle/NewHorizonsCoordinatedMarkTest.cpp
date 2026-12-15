@@ -7,6 +7,8 @@
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameSettings.h"
+#include "../../lib/LeadershipMode.h"
+#include "../../lib/StartInfo.h"
 #include "../../lib/IGameSettings.h"
 #include <cmath>
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -26,6 +28,12 @@ class NewHorizonsCoordinatedMarkTest : public NewHorizonsCoordinatedMarkFixture,
 {
 protected:
 	bool uncappedProtection = false;
+	bool isolateDefense = false;
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		if(isolateDefense)
+			info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 	void mapLoaded(CMap * map) override
 	{
 		NewHorizonsCoordinatedMarkFixture::mapLoaded(map);
@@ -52,7 +60,10 @@ protected:
 	}
 	void controlledDefenseConsumer(bool frenzy)
 	{
+		// This exact 10 × 10 defense control excludes the separate army efficiency curve.
+		isolateDefense = true;
 		prepare("core:ingham"); auto * friendUnit = ally();
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 		const int defense = frenzy ? 29 : 19;
 		for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
 		{

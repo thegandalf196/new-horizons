@@ -11,6 +11,9 @@
 
 #include "QuestScenarios.h"
 #include "QuestTest.h"
+#include "../HeroLevelUpTestReplies.h"
+#include "../mock/GameHandlerTestServer.h"
+#include "../../server/queries/QueriesProcessor.h"
 
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/gameState/QuestInfo.h"
@@ -81,6 +84,23 @@ TEST_F(QuestMarkerTest, Level_marksQualifyingHeroOnly)
 	auto * hero = findHeroAt(s.heroPos);
 	ASSERT_NE(hero, nullptr);
 
+	// Owned heroes can defer their starting XP until map readiness.
+	if(hero->gainsLevel())
+	{
+		const auto player = hero->getOwner();
+		GameHandlerTestServer server(gameState(), player);
+		CGameHandler handler(server, gameState());
+		handler.onAdvInterfaceReady(player);
+		for(int answered = 0; answered < 32 && handler.queries->topQuery(player); ++answered)
+		{
+			const auto query = handler.queries->topQuery(player);
+			ASSERT_TRUE(answerOrdinaryLevelUp(handler, query, *gameState(), player));
+		}
+		ASSERT_FALSE(handler.queries->topQuery(player));
+	}
+	ASSERT_FALSE(hero->gainsLevel());
+	ASSERT_GE(hero->level, 3u);
+	ASSERT_LT(hero->level, 10u);
 	auto easyTiles = QuestInfo(easySeer->id).getMarkerTiles(gameState().get());
 	auto hardTiles = QuestInfo(hardSeer->id).getMarkerTiles(gameState().get());
 

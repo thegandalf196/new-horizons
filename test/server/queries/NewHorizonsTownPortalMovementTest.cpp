@@ -40,6 +40,14 @@ protected:
 		TinyMapGameTest::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			useNewHorizonsRules ? JsonNode(JsonPath::builtin("config/newHorizonsMagic")) : JsonNode());
+		if(!useNewHorizonsRules)
+		{
+			// Legacy portals have no current starting-book roster.
+			JsonNode heroes = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+		}
 	}
 
 	void startGame(bool useNewHorizons, bool includeTown, bool includeSecondTown = false, PlayerColor secondOwner = PlayerColor(0))

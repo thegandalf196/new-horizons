@@ -10,6 +10,7 @@
 #include "StdInc.h"
 
 #include "BattleTestFixture.h"
+#include "../../hero/HistoricalCapabilityRules.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
@@ -59,9 +60,9 @@ protected:
 			return;
 		}
 
-		auto rules = JsonNode(JsonPath::builtin("config/newHorizonsCapabilities"));
+		auto rules = historicalCapabilityRulesV4();
 		rules["rulesetVersion"].Integer() = 3;
-		rules["warMachineShop"] = JsonNode();
+		rules.Struct().erase("warMachineShop");
 		rules["siege"]["outputs"]["defensiveTowerDamage"]["base"].Integer() = towerBaseDamage;
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, std::move(rules));
 	}

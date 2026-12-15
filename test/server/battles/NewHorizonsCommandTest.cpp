@@ -4,7 +4,7 @@
  */
 #include "StdInc.h"
 
-#include "HeroCommandFixture.h"
+#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
@@ -20,7 +20,7 @@ struct CommandRankCase
 	int focusFirePercent;
 };
 
-class NewHorizonsCommandTest : public HeroCommandFixture,
+class NewHorizonsCommandTest : public HistoricalOrderFixture,
 	public ::testing::WithParamInterface<CommandRankCase>
 {
 protected:
@@ -29,13 +29,6 @@ protected:
 		HeroCommandFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
-	}
-
-	void mapLoaded(CMap * loaded) override
-	{
-		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	SecondarySkill command() const
@@ -53,6 +46,8 @@ protected:
 		ASSERT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:command"), rank);
 		startBattle();
 		beginCombat();
+		// Only count lines from the accepted Order or rejected click below.
+		server.battleLogLines.clear();
 	}
 };
 }

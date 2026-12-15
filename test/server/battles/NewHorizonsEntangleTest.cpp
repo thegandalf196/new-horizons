@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "BattleTestFixture.h"
 #include "../../SpellPointTestUtils.h"
+#include "../../spells/HistoricalCrusadeRules.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -37,53 +38,15 @@ SpellID entangleSpell()
 
 JsonNode legacyMagicRules(const int version)
 {
-	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
-	rules["rulesetVersion"].Integer() = version;
-	rules.Struct().erase("schoolRankPowerCoefficientPercent");
-	rules.Struct().erase("spellcraftEfficiencyPercent");
-	for(auto & [name, spell] : rules["spells"].Struct())
+	if(version != newHorizonsMagic::RULESET_VERSION)
+		return historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), version);
+
+	// Only v1 predates all NH common spells. The v2 negative case needs its Entangle row.
+	auto rules = historicalMagicV1Rules();
+	std::erase_if(rules["spells"].Struct(), [](const auto & row)
 	{
-		(void)name;
-		spell.Struct().erase("selectedPlacement");
-		spell.Struct().erase("rawSpellPowerPerPatch");
-		spell.Struct().erase("earthquake");
-		spell.Struct().erase("structures");
-		if(spell.Struct().contains("variant"))
-		{
-			spell.Struct().erase("variant");
-			spell["active"].Bool() = false;
-		}
-	}
-	if(version == newHorizonsMagic::RULESET_VERSION)
-	{
-		rules.Struct().erase("spellPoints");
-		rules.Struct().erase("mageGuildGeneration");
-		rules.Struct().erase("physicalDamageReductionCapPercent");
-		rules.Struct().erase("warcasting");
-		auto & spells = rules["spells"].Struct();
-		for(auto it = spells.begin(); it != spells.end();)
-		{
-			if(it->first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':'))
-				it = spells.erase(it);
-			else
-				++it;
-		}
-		for(auto & [factionId, faction] : rules["factions"].Struct())
-		{
-			(void)factionId;
-			faction["major"] = faction["preferredA"];
-			faction["minor"] = faction["preferredB"];
-			faction.Struct().erase("preferredA");
-			faction.Struct().erase("preferredB");
-		}
-		for(auto & [name, spell] : rules["spells"].Struct())
-		{
-			(void)name;
-			spell.Struct().erase("active");
-			spell.Struct().erase("directDamage");
-			spell.Struct().erase("cureAfflictions");
-		}
-	}
+		return row.first.starts_with(GameConstants::NEW_HORIZONS_MOD_SCOPE + ':');
+	});
 	return rules;
 }
 }
@@ -111,6 +74,14 @@ protected:
 			? JsonNode(JsonPath::builtin("config/newHorizonsMagic"))
 			: legacyMagicRules(magicRulesVersion);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+		if(magicRulesVersion == newHorizonsMagic::RULESET_VERSION)
+		{
+			// The replacement books require spells absent from the v1 roster.
+			JsonNode heroes = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
+			heroes["startingSkills"].Struct().erase("startingBookReplacements");
+			heroes.setOverrideFlag(true);
+			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
+		}
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
@@ -239,7 +210,6 @@ TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsFourAndOnlyRootsAnEnemyGro
 	const auto healthBefore = rooted->getAvailableHealth();
 	ASSERT_TRUE(castEntangle());
 	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 4);
-	ASSERT_TRUE(castEntangle(rooted));
 	ASSERT_EQ(entangleBonuses(rooted)->size(), 1u);
 	EXPECT_EQ(entangleBonuses(rooted)->front()->turnsRemain, 1);
 	EXPECT_EQ(rooted->getMovementRange(), 0);
@@ -269,6 +239,7 @@ TEST_F(NewHorizonsEntangleTest, RootcallerAddsOneAfterTheBaseCap)
 	attackerSideHero->applyPerkSelection({natureMagicSkill, rootcallerPerk});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(natureMagicSkill, rootcallerPerk));
 
+	ASSERT_TRUE(castEntangle(rooted));
 	ASSERT_EQ(entangleBonuses(rooted)->size(), 1u);
 	EXPECT_EQ(entangleBonuses(rooted)->front()->turnsRemain, 3)
 		<< "The ordinary base cap remains 2 and Rootcaller raises it to 3";
@@ -295,6 +266,9 @@ TEST_F(NewHorizonsEntangleTest, BoundStackStillShootsCanRetaliateAndCanUseNonmov
 	rooted->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SPELLCASTER, BonusSource::CREATURE_ABILITY, 1, BonusSourceID(),
 		BonusSubtypeID(SpellID(SpellID::MAGIC_ARROW))));
+	rooted->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::CASTS, BonusSource::CREATURE_ABILITY, 1, BonusSourceID()));
+	ASSERT_TRUE(rooted->canCast());
 	spells::Target target{battle::Destination(farFriendly)};
 	EXPECT_TRUE(submit(rooted, BattleAction::makeCreatureSpellcast(rooted, target, SpellID::MAGIC_ARROW)));
 	EXPECT_FALSE(entangleBonuses(rooted)->empty());

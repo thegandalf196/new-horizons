@@ -16,18 +16,21 @@ TEST_F(HeroExpectedSpellTest, HandOfFateRealSelectorCompetesWithCanonicalOrders)
 
 TEST_F(HeroExpectedSpellTest, BattleFormRealSelectorCompetesWithCanonicalOrders)
 {
+	originalOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepareExpected("new-horizons:polymorph"));
 	ASSERT_NO_FATAL_FAILURE(expectSelectedSpell());
 }
 
 TEST_F(HeroExpectedSpellTest, ConfusionRealSelectorCompetesWithCanonicalOrders)
 {
+	originalOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepareExpected("new-horizons:confusion"));
 	ASSERT_NO_FATAL_FAILURE(expectSelectedSpell());
 }
 
 TEST_F(HeroExpectedSpellTest, PuppetMasterRealSelectorCompetesWithCanonicalOrders)
 {
+	originalOrders = true;
 	ASSERT_NO_FATAL_FAILURE(prepareExpected("new-horizons:puppetMaster"));
 	ASSERT_NO_FATAL_FAILURE(expectSelectedSpell());
 }

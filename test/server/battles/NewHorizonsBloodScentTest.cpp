@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../PerkTestSetup.h"
 #include "BattleTestFixture.h"
 #include "NewHorizonsBloodrageLegacyFixture.h"
@@ -156,7 +157,6 @@ protected:
 class NewHorizonsBloodScentLegacySerializationTest : public NewHorizonsBloodScentTest
 {
 protected:
-	bool revisedBloodrage = false;
 	void mapLoaded(CMap * loaded) override
 	{
 		NewHorizonsBloodScentTest::mapLoaded(loaded);
@@ -303,6 +303,9 @@ TEST_F(NewHorizonsBloodScentTest, HypnotizedAttackerUsesSavedIncrementWithoutRev
 	hypnotized->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
 	ASSERT_EQ(battle()->battleGetOwnerHero(hypnotized), defenderSideHero);
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(hypnotized).efficiency, 1.0);
 	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(hypnotized, friendlyTarget), 5)
 		<< "After control changes, the saved increment belongs to the current controller";
 	const BattleAttackInfo liveAttack(hypnotized, friendlyTarget, 0, false);
@@ -375,17 +378,12 @@ TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIn
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 5);
 	EXPECT_EQ(restored->getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
 
-	// Actual battles now unconditionally capture the later Army Value metadata.
-	// An old-format control must explicitly represent its historical absence,
-	// without dropping the selected Blood Scent receipt under test.
+	// This format predates Army Value and Leadership composition.
+	// Verify both captures, then remove them only from the historical copy.
 	auto historicalContext = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(historicalContext, nullptr);
 	ASSERT_TRUE(historicalContext->hasInitialArmyValueState());
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		historicalContext->getSide(side).initialArmyValue.reset();
-		historicalContext->getSide(side).initialArmyIsWandering = false;
-	}
+	ASSERT_NO_FATAL_FAILURE(historicalBloodrageFixture::capturePreArmyValueSnapshot(*historicalContext));
 	ASSERT_FALSE(historicalContext->hasInitialArmyValueState());
 	ASSERT_EQ(historicalContext->getBloodrageLowHealthIncrement(BattleSide::ATTACKER), 5);
 

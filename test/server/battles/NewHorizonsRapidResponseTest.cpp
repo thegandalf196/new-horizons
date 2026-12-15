@@ -104,7 +104,11 @@ protected:
 		{
 			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.aggressiveCommander", MasteryLevel::BASIC);
 			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.veteranCommander", MasteryLevel::ADVANCED);
-			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.seizeInitiative", MasteryLevel::EXPERT);
+			// Current Expert Command no longer offers Seize Initiative.
+			const auto & state = attackerSideHero->getPerkState();
+			ASSERT_FALSE(state.canAcquirePerk("new-horizons:command", "new-horizons:command.seizeInitiative", MasteryLevel::EXPERT));
+			ASSERT_TRUE(state.canAcquirePerk("new-horizons:command", "new-horizons:command.decisiveOrders", MasteryLevel::EXPERT));
+			selectJointPerk(attackerSideHero, "new-horizons:command", "new-horizons:command.decisiveOrders", MasteryLevel::EXPERT);
 			selectJointPerk(defenderSideHero, newHorizonsHeroicSpirit::SKILL, "new-horizons:discipline.steadfast", MasteryLevel::BASIC);
 			selectJointPerk(defenderSideHero, newHorizonsHeroicSpirit::SKILL, "new-horizons:discipline.holdFast", MasteryLevel::ADVANCED);
 			selectJointPerk(defenderSideHero, newHorizonsHeroicSpirit::SKILL, newHorizonsHeroicSpirit::PERK, MasteryLevel::EXPERT);
@@ -450,7 +454,7 @@ TEST_F(NewHorizonsRapidResponseTest, CompletedIncapacitatedActorTriggersOnlyItsO
 
 TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithoutRearmingCompletedNormalSlot)
 {
-	prepare(true, false, true);
+	ASSERT_NO_FATAL_FAILURE(prepare(true, false, true));
 	waitBoth();
 	const auto * latest = newHorizonsRapidResponse::latestWaiter(*battle(), BattleSide::ATTACKER);
 	ASSERT_NE(latest, nullptr);
@@ -467,6 +471,7 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 				return hex;
 		return BattleHex(BattleHex::INVALID);
 	};
+	const auto serial = battle()->getActivationSerial();
 	const auto firstEndpoint = movementEndpoint();
 	ASSERT_TRUE(firstEndpoint.isAvailable());
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
@@ -482,7 +487,19 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 	ASSERT_TRUE(pending.pending());
 	EXPECT_EQ(pending.pendingUnitId, latestId);
 	EXPECT_EQ(pending.lastUsedRound, -1);
-	ASSERT_TRUE(battle()->getSeizeInitiativeState().completed(enemy->unitId()));
+	ASSERT_EQ(battle()->getActivationSerial(), serial + 1);
+	// The old receipt can track completion in isolation. It must never be
+	// admitted by a running battle, even with a valid completed normal slot.
+	SeizeInitiativeState historical;
+	historical.sides[0].enabled = true;
+	historical.nextRound(battle()->getRound());
+	historical.begin(enemy->unitId(), true);
+	ASSERT_TRUE(historical.activeNormal);
+	historical.complete(enemy->unitId());
+	ASSERT_TRUE(historical.completed(enemy->unitId()));
+	ASSERT_NO_THROW(historical.validateShape());
+	EXPECT_THROW(battle()->setSeizeInitiativeState(historical), std::runtime_error);
+	ASSERT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 	EXPECT_FALSE(battle()->getSeizeInitiativeState().activeNormal);
 	std::vector<battle::Units> full, one;
 	battle()->battleGetTurnOrder(full, 0, 1);
@@ -504,7 +521,14 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), latestId);
 	EXPECT_FALSE(battle()->getRapidResponseState(BattleSide::ATTACKER).pending());
 	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, battle()->getRound());
-	EXPECT_TRUE(battle()->getSeizeInitiativeState().completed(enemy->unitId()));
+	EXPECT_EQ(battle()->getActivationSerial(), serial + 2);
+	EXPECT_TRUE(enemy->moved(0));
+	EXPECT_FALSE(enemy->willMove(0));
+	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
+	std::vector<battle::Units> afterMorale;
+	battle()->battleGetTurnOrder(afterMorale, 0, 1);
+	ASSERT_FALSE(afterMorale.empty());
+	EXPECT_EQ(std::count(afterMorale.front().begin(), afterMorale.front().end(), enemy), 0);
 	EXPECT_FALSE(enemy->heroicSpiritRetaliation);
 	// A separate genuine extra start must still leave the completed ordinary
 	// slot and Rapid Response receipt intact, without reviving retired state.
@@ -516,7 +540,17 @@ TEST_F(NewHorizonsRapidResponseTest, JointEarnedHeroicMoralePrecedesRapidWithout
 	EXPECT_FALSE(enemy->heroicSpiritRetaliation);
 	EXPECT_FALSE(enemy->heroicSpiritMoralePending);
 	EXPECT_EQ(enemy->counterAttacks.total(), 1);
-	EXPECT_TRUE(battle()->getSeizeInitiativeState().completed(enemy->unitId()));
+	ASSERT_EQ(battle()->battleActiveUnit(), enemy);
+	EXPECT_EQ(battle()->getActivationSerial(), serial + 3);
+	EXPECT_TRUE(enemy->hadMorale);
+	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 	EXPECT_FALSE(battle()->getSeizeInitiativeState().activeNormal);
+	historical.begin(enemy->unitId(), true);
+	EXPECT_FALSE(historical.activeNormal);
+	EXPECT_TRUE(historical.completed(enemy->unitId()));
+	std::vector<battle::Units> afterExtra;
+	battle()->battleGetTurnOrder(afterExtra, 0, 1);
+	ASSERT_FALSE(afterExtra.empty());
+	EXPECT_EQ(std::count(afterExtra.front().begin(), afterExtra.front().end(), enemy), 1);
 	EXPECT_EQ(battle()->getRapidResponseState(BattleSide::ATTACKER).lastUsedRound, battle()->getRound());
 }

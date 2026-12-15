@@ -1,6 +1,7 @@
 /* NewHorizonsSpellcraftTargetDurationTest.cpp, part of VCMI; GPL v2.0 or later. */
 #include "StdInc.h"
 #include "NewHorizonsElementalTerrainFixture.h"
+#include "HistoricalHasteFixture.h"
 #include "../../../lib/CSkillHandler.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/spells/CSpellHandler.h"
@@ -50,6 +51,13 @@ class NewHorizonsSpellcraftTargetDurationTest : public NewHorizonsElementalTerra
 protected:
 	CStack * ally = nullptr;
 	CStack * enemy = nullptr;
+	void mapLoaded(CMap * loaded) override
+	{
+		NewHorizonsElementalTerrainFixture::mapLoaded(loaded);
+		// These paid casts exercise an already learned Haste.
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
+
 	void prepare(bool concentration = true, bool extend = true)
 	{
 		startGame();
@@ -66,7 +74,7 @@ protected:
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
-		for(const auto * key : {"core:magicArrow", "core:haste", "core:fireball", "new-horizons:timeStop", "new-horizons:phantomArmy"})
+		for(const auto * key : {"core:magicArrow", "core:haste", "core:fireball", "new-horizons:forceLance", "new-horizons:phantomArmy"})
 			attackerSideHero->addSpellToSpellbook(spell(key));
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
@@ -193,7 +201,11 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ActionBoundAndPermanentEffectsAr
 	EXPECT_TRUE(newHorizonsSpellcraft::roundTemporary(*haste, attackerSideHero->getEffectLevel(haste)));
 	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("core:frenzy").toSpell(), 3));
 	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("core:disruptingRay").toSpell(), 3));
-	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:timeStop").toSpell(), 3));
+	// Time Stop left the roster. Its replacement and charge enchantments do not gain rounds.
+	EXPECT_FALSE(LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "spell", "new-horizons:timeStop", true));
+	EXPECT_FALSE(battle()->getMagicRules()["spells"].Struct().contains("new-horizons:timeStop"));
+	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:forceLance").toSpell(), 3));
+	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:focusMagic").toSpell(), 3));
 	EXPECT_FALSE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:elementalConvergence").toSpell(), 3));
 	EXPECT_TRUE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:phantomArmy").toSpell(), 3));
 	EXPECT_TRUE(newHorizonsSpellcraft::roundTemporary(*spell("new-horizons:polymorph").toSpell(), 3));

@@ -9,6 +9,9 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../../lib/battle/SideInBattle.h"
+#include "../../serializer/PreCaravanWorldFixture.h"
+#include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../AI/BattleAI/StackWithBonuses.h"
@@ -45,7 +48,11 @@ JsonNode contextFixture()
 	// Partial synthetic assignment table, NOT an activated or approved roster.
 	JsonNode rules;
 	rules["schemaVersion"].Integer() = 1;
-	rules["rulesetVersion"].Integer() = CREATURE_CATEGORY_RULESET_VERSION;
+	// The synthetic roster predates growth lines. Never merge an installed roster into it.
+	rules["rulesetVersion"].Integer() = 1;
+	// The v1 reader materializes a null growthLines entry during validation.
+	rules["growthLines"] = JsonNode();
+	rules.setOverrideFlag(true);
 	rules["sourceRulesetId"].String() = "new-horizons:creatureCategories";
 	for(const std::string name : {"core", "elite", "champion"})
 	{
@@ -95,6 +102,15 @@ public:
 	~InstalledCategoryOverride() { LIBRARY->settingsHandler = std::move(previous); }
 };
 
+// BattleStart's post-read localInit binds both armies to the incoming
+// battle. Restore the original links once that temporary battle is gone.
+struct CategoryArmyBinding
+{
+	CGHeroInstance & hero;
+	BattleInfo * original;
+	~CategoryArmyBinding() { hero.battle = original; }
+};
+
 class CategoryEnvironment final : public Environment
 {
 	std::shared_ptr<CGameState> state;
@@ -115,26 +131,33 @@ protected:
 	bool legacyBattleFormat = false;
 	bool legacyWholeWorldSave = false;
 	JsonNode authoredRules = contextFixture();
+
+	void startPreCategoryBattle()
+	{
+		ASSERT_NO_FATAL_FAILURE(startBattle());
+		// This world has no Leadership efficiency capture. A fresh battle
+		// still records Army Value, which the pre-category codec predates.
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+		{
+			auto & state = battle()->getSide(side);
+			ASSERT_FALSE(state.leadershipComposition.captured);
+			ASSERT_FALSE(state.initialArmyIsWandering);
+			ASSERT_TRUE(state.initialArmyValue.has_value());
+			state.initialArmyValue.reset();
+		}
+	}
+
 	void mapLoaded(CMap * map) override
 	{
 		useCommands = false;
 		HeroCommandFixture::mapLoaded(map);
+		if(legacyBattleFormat || legacyWholeWorldSave)
+			historicalWorldTest::preparePlainWorld(*map);
 		map->overrideGameSetting(EGameSettings::CREATURES_NEW_HORIZONS_CATEGORIES,
 			enabled ? authoredRules : JsonNode());
-		if(legacyBattleFormat)
-		{
-			auto magicRules = LIBRARY->settingsHandler->getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-			magicRules["warcasting"] = JsonNode(false);
-			map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
-		}
 		if(legacyWholeWorldSave)
 		{
 			// Keep this pre-pool world snapshot independent of newer installed defaults.
-			map->overrideGameSetting(EGameSettings::CREATURES_NEUTRAL_LEADERSHIP_CALIBRATION, JsonNode());
-			auto perkRules = map->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-			perkRules.Struct().erase("quickStudyPolicy");
-			perkRules.setOverrideFlag(true);
-			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
 			JsonNode emptyArtifactPool;
 			emptyArtifactPool.Vector();
 			map->overrideGameSetting(EGameSettings::ARTIFACTS_RANDOM_POOL_EXCLUSIONS, emptyArtifactPool);
@@ -278,7 +301,7 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, OldBattleAndResavedAbsenceCannotFal
 {
 	legacyBattleFormat = true;
 	startGame();
-	startBattle();
+	ASSERT_NO_FATAL_FAILURE(startPreCategoryBattle());
 	ASSERT_TRUE(gameState()->getCreatureCategory(pixie()));
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
@@ -298,7 +321,7 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, RealAiHypotheticProxyUsesBattleSnap
 {
 	legacyBattleFormat = true;
 	startGame();
-	startBattle();
+	ASSERT_NO_FATAL_FAILURE(startPreCategoryBattle());
 	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
 	CategoryEnvironment environment(gameState());
 	HypotheticBattle predicted(&environment, callback);
@@ -308,8 +331,11 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, RealAiHypotheticProxyUsesBattleSnap
 	old.iser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
 	old.oser & *battle();
 	old.iser.cb = gameState().get();
+	CategoryArmyBinding restoreAttacker{*attackerSideHero, attackerSideHero->battle};
+	CategoryArmyBinding restoreDefender{*defenderSideHero, defenderSideHero->battle};
 	BattleInfo absent(gameState().get());
 	old.iser & absent;
+	ASSERT_NO_THROW(absent.localInit());
 	auto absentCallback = std::make_shared<CPlayerBattleCallback>(&absent, PlayerColor(0));
 	HypotheticBattle absentPrediction(&environment, absentCallback);
 	EXPECT_TRUE(gameState()->getCreatureCategory(pixie()));
@@ -335,9 +361,12 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, RealBattleAndAiKeepDifferentMapping
 	CMemorySerializer wire;
 	wire.oser & *battle();
 	wire.iser.cb = &otherWorld;
+	CategoryArmyBinding restoreAttacker{*attackerSideHero, attackerSideHero->battle};
+	CategoryArmyBinding restoreDefender{*defenderSideHero, defenderSideHero->battle};
 	BattleInfo incoming(&otherWorld);
 	ASSERT_EQ(incoming.battleGetCreatureCategory(pixie())->category, CreatureCategory::CHAMPION);
 	wire.iser & incoming;
+	ASSERT_NO_THROW(incoming.localInit());
 	auto callback = std::make_shared<CPlayerBattleCallback>(&incoming, PlayerColor(0));
 	CategoryEnvironment environment(gameState(), &otherWorld);
 	HypotheticBattle predicted(&environment, callback);

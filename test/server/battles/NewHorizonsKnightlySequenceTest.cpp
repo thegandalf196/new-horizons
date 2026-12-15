@@ -7,6 +7,8 @@
  * Full text of license available in license.txt file, in main folder
  */
 #include "StdInc.h"
+#include "../../HistoricalFactionPerkRules.h"
+#include "../../hero/PinnedStartingPerks.h"
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
@@ -46,17 +48,14 @@ constexpr auto sacredCommandPerk = "new-horizons:divineMandate.sacredCommand";
 constexpr auto consecratedCastingPerk = "new-horizons:divineMandate.consecratedCasting";
 constexpr auto wisdomSkill = "new-horizons:wisdom";
 
-bool activatePerk(JsonNode & rules, const std::string & perkId)
+bool hasActiveDefinition(const JsonNode & rules, const std::string & perkId)
 {
 	auto & perks = rules["skills"][std::string(divineMandateSkill)]["perks"].Vector();
 	const auto found = std::find_if(perks.begin(), perks.end(), [&perkId](const JsonNode & perk)
 	{
 		return perk["id"].String() == perkId;
 	});
-	if(found == perks.end())
-		return false;
-	(*found)["effect"]["status"].String() = "active";
-	return true;
+	return found != perks.end() && (*found)["effect"]["status"].String() == "active";
 }
 
 class KnightlySequencePredictionEnvironment final : public Environment
@@ -94,10 +93,12 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
 			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
 
-		JsonNode perkRules(JsonPath::builtin("config/newHorizonsPerks"));
-		if(!activatePerk(perkRules, knightlySequencePerk)
-			|| !activatePerk(perkRules, sacredCommandPerk)
-			|| !activatePerk(perkRules, consecratedCastingPerk))
+		// Knightly Sequence belongs to the original paired Order and Light Spell rules.
+		auto perkRules = historicalFactionPerkRules();
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perkRules));
+		if(!hasActiveDefinition(perkRules, knightlySequencePerk)
+			|| !hasActiveDefinition(perkRules, sacredCommandPerk)
+			|| !hasActiveDefinition(perkRules, consecratedCastingPerk))
 			throw std::runtime_error("Missing Knightly Sequence or Basic Divine Mandate perk in the registry");
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, std::move(perkRules));
 	}

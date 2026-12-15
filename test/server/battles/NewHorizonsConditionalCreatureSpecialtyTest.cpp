@@ -6,6 +6,7 @@
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/entities/hero/CHero.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/NewHorizonsPassiveSpecialties.h"
 #include "../../../lib/battle/NewHorizonsSpecialtyEvents.h"
 #include "../../../lib/battle/NewHorizonsSpecialtyProcs.h"
 #include "../../../lib/CCreatureHandler.h"
@@ -27,9 +28,14 @@ protected:
 		HeroCommandFixture::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 		if(historical)
-			for(const char * key : {"massedSpearsDamagePercent", "packPursuitSpeed", "bloodScentDamagePercent",
+		{
+			rules["revisedSpecialties"].Struct().erase("bloodScent");
+			auto & specialties = rules["additionalSpecialties"];
+			specialties["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:fiona");
+			for(const char * key : {"massedSpearsDamagePercent", "packPursuitSpeed", "bloodScentMaximumDamagePercent",
 				"undertowDefensePerAttack", "wyvernVenomPolicyVersion", "goblinFrenzyDamagePercent"})
-				rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct().erase(key);
+				specialties["ordinaryCreatureSpecialties"].Struct().erase(key);
+		}
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
@@ -128,6 +134,10 @@ TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, SettingsRejectMalformedMerge
 	prepare();
 	JsonNode input;
 	input["heroes"]["newHorizons"] = JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+	// Isolate the fixed legacy coefficient from Fiona's mutually exclusive prepared form.
+	auto & specialties = input["heroes"]["newHorizons"]["additionalSpecialties"];
+	specialties["preparedCreatureSpecialties"]["heroes"].Struct().erase("core:fiona");
+	specialties["ordinaryCreatureSpecialties"]["packPursuitSpeed"].Integer() = 5;
 	GameSettings settings;
 	settings.loadBase(input);
 	const auto original = settings.getValue(EGameSettings::HEROES_NEW_HORIZONS);
@@ -164,10 +174,36 @@ TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, FamilyPrimaryMeleeAndTypedRe
 {
 	const auto [actor, victim] = combat();
 	BattleAttackInfo attack(actor, victim, 0, false);
+	const bool vokial = std::string(std::get<0>(GetParam())) == "core:vokial";
+	if(vokial)
+	{
+		// The replacement Blood Scent scales with living casualties. Keep a wounded top.
+		auto * living = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11, 2), 100);
+		int64_t loss = 20LL * living->getMaxHealth() + 1;
+		living->editHealth()->damage(loss);
+		ASSERT_EQ(living->getCurrentOriginalCreatureCount(), 80);
+		ASSERT_LT(living->getFirstHPleft(), living->getMaxHealth());
+		attack.defender = living;
+	}
+	const auto primaryPercent = [&](const BattleAttackInfo & hit)
+	{
+		return vokial ? newHorizonsPassiveSpecialties::casualtyDamagePercent(hit)
+			: newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, hit);
+	};
 	const int expectedDamage = std::string(std::get<0>(GetParam())) == "core:fiona" ? 0 : 20;
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), expectedDamage);
+	EXPECT_EQ(primaryPercent(attack), expectedDamage);
+	if(vokial)
+	{
+		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 0);
+		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureDamageMultiplier(*battle(), attack), 120);
+	}
 	attack.retaliation = true;
-	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), expectedDamage);
+	EXPECT_EQ(primaryPercent(attack), expectedDamage);
+	if(vokial)
+	{
+		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 0);
+		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureDamageMultiplier(*battle(), attack), 120);
+	}
 	for(int exclusion = 0; exclusion < 5; ++exclusion)
 	{
 		auto excluded = attack;
@@ -177,11 +213,15 @@ TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, FamilyPrimaryMeleeAndTypedRe
 		if(exclusion == 3) excluded.preemptiveDamagePercent = 50;
 		if(exclusion == 4) excluded.physicalDamage = false;
 		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, excluded), 0);
+		if(vokial)
+			EXPECT_EQ(primaryPercent(excluded), 0);
 	}
 	auto * unrelated = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex - 3), 100);
 	attack.attacker = unrelated;
 	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 0);
 	EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(defenderSideHero, attack), 0);
+	if(vokial)
+		EXPECT_EQ(primaryPercent(attack), 0);
 }
 TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, LivePredicateUsesCurrentCountPositionOrRealTopWound)
 {
@@ -217,22 +257,47 @@ TEST_P(NewHorizonsConditionalCreatureSpecialtyTest, LivePredicateUsesCurrentCoun
 	}
 	else
 	{
-		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 20);
+		ASSERT_LT(victim->getFirstHPleft(), victim->getMaxHealth());
+		EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePercent(attack), 0);
 		int64_t finishWoundedTop = victim->getFirstHPleft();
 		victim->editHealth()->damage(finishWoundedTop);
 		EXPECT_LT(victim->getCount(), 9);
 		EXPECT_EQ(victim->getFirstHPleft(), victim->getMaxHealth());
 		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 0)
 			<< "Casualties with a full next top creature must not impersonate a top wound";
+		ASSERT_EQ(victim->getCurrentOriginalCreatureCount(), 8);
+		EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePercent(attack), 11);
+		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureDamageMultiplier(*battle(), attack), 111);
+
+		ASSERT_EQ(attackerSideHero->level, 1);
+		auto * living = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11, 2), 100);
+		attack.defender = living;
+		for(const int lost : {49, 50, 51})
+		{
+			int64_t loss = (lost == 49 ? 49LL : 1LL) * living->getMaxHealth();
+			living->editHealth()->damage(loss);
+			ASSERT_EQ(living->getCurrentOriginalCreatureCount(), 100 - lost);
+			EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePermille(attack), lost == 49 ? 490 : 500);
+		}
 		auto * undead = addStack(BattleSide::DEFENDER, creatureByName("core:skeleton"), BattleHex(rightHex + 5), 10);
 		int64_t wound = 1;
 		undead->editHealth()->damage(wound);
 		attack.defender = undead;
+		EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePercent(attack), 0);
+		wound = undead->getMaxHealth();
+		undead->editHealth()->damage(wound);
+		ASSERT_EQ(undead->getCurrentOriginalCreatureCount(), 9);
+		EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePercent(attack), 0);
 		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 0);
 		auto * construct = addStack(BattleSide::DEFENDER, creatureByName("core:ironGolem"), BattleHex(rightHex + 7), 10);
 		wound = 1;
 		construct->editHealth()->damage(wound);
 		attack.defender = construct;
+		EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePercent(attack), 0);
+		wound = construct->getMaxHealth();
+		construct->editHealth()->damage(wound);
+		ASSERT_EQ(construct->getCurrentOriginalCreatureCount(), 9);
+		EXPECT_EQ(newHorizonsPassiveSpecialties::casualtyDamagePercent(attack), 0);
 		EXPECT_EQ(newHorizonsHeroes::ordinaryCreatureAttackPercent(attackerSideHero, attack), 0);
 	}
 }

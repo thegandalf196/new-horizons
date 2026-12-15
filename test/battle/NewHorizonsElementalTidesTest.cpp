@@ -305,7 +305,11 @@ TEST(ElementalTidesPolicyTest, TidesCapturesRoundTripAndRefuseOlderFormats)
 
 	// A policy-1 capture still writes to older formats and keeps Attunement.
 	nativeRules::CapturedRulePool legacy;
-	const auto legacyId = legacy.intern(nativeRules::CapturedRuleKind::Perks, elementalAttunementHistoricalRules());
+	// Format 1197 predates the reinforced machine and Sylvan Tactics 6 captures.
+	auto previous = elementalAttunementHistoricalRules();
+	previous.Struct().erase("supportMachinePolicy");
+	previous["sylvanTacticsPolicy"].Integer() = 5;
+	const auto legacyId = legacy.intern(nativeRules::CapturedRuleKind::Perks, previous);
 	CMemorySerializer nexus;
 	nexus.oser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;
 	nexus.iser.version = ESerializationVersion::NEW_HORIZONS_GOVERNOR_ONLY_STEWARDS;

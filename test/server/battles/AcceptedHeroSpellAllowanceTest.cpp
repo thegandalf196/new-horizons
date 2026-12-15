@@ -1,6 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalPassiveDivineRules.h"
+#include "../../hero/PinnedStartingPerks.h"
+#include "../../../lib/battle/PassiveDivineMandate.h"
+#include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/gameState/AcceptedHeroSpellAllowance.h"
@@ -14,6 +18,20 @@ namespace
 class AcceptedHeroSpellAllowanceTest : public HeroCommandFixture
 {
 protected:
+	bool passiveMandate = false;
+
+	void mapLoaded(CMap * map) override
+	{
+		HeroCommandFixture::mapLoaded(map);
+		if(!passiveMandate)
+			return;
+		JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
+		perks.Struct().erase("fourOfferProgressionVersion");
+		perks["unifiedSkillProgressionVersion"].Integer() = 1;
+		captureHistoricalPassiveDivineRules(perks);
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroesForPinnedPerks(perks));
+		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
+	}
 
 	void SetUp() override
 	{
@@ -101,8 +119,23 @@ TEST_F(AcceptedHeroSpellAllowanceTest, AutomaticProvenanceRejectsBeforeCapacityO
 
 TEST_F(AcceptedHeroSpellAllowanceTest, StaleDivineMandateReceiptCannotSpendPerCombatBudget)
 {
+	passiveMandate = true;
 	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
 	auto cast = packet();
 	cast.automaticHeroCast = {spells::AutomaticHeroCastKind::DIVINE_MANDATE, 1};
+	expectRejected(cast, "Invalid automatic Divine Mandate activation ordinal");
+
+	// A structurally valid receipt must still identify the active issuing Order.
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate")),
+		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(newHorizonsPassiveDivineMandate::capturePolicy(attackerSideHero).rank, 1);
+	cast.spellID = SpellID::CURE;
+	ASSERT_TRUE(newHorizonsMagic::spellAllowedByBattleRoster(*battle(), cast.spellID));
+	cast.automaticHeroCast.issuingOrder = HeroCommand::CHARGE;
+	cast.automaticHeroCast.issuingRound = battle()->getRound();
+	ASSERT_NO_THROW(cast.automaticHeroCast.validateShape());
+	advanceRound();
+	ASSERT_LT(cast.automaticHeroCast.issuingRound, battle()->getRound());
+	ASSERT_FALSE(battle()->getHeroOrderState(cast.side, cast.automaticHeroCast.issuingOrder));
 	expectRejected(cast, "Invalid or stale automatic hero spell receipt");
 }

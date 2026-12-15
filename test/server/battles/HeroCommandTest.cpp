@@ -10,6 +10,10 @@
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
 #include "HeroCommandFixture.h"
+#include "HistoricalHasteFixture.h"
+#include "HistoricalOrderFixture.h"
+#include "../../../lib/LeadershipMode.h"
+#include "../../../lib/StartInfo.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -23,11 +27,19 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
-class HeroCommandTest : public HeroCommandFixture {};
+class HeroCommandTest : public HistoricalOrderFixture
+{
+protected:
+	HeroCommandTest() { useRevisedOrders = true; }
+};
 
 class ShockAssaultTest : public HeroCommandFixture
 {
 protected:
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.leadershipMode = LeadershipMode::NO;
+	}
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -45,6 +57,7 @@ protected:
 	void prepareShockAssault(bool selectPerk)
 	{
 		prepareCommands();
+		ASSERT_EQ(gameState()->leadershipMode, LeadershipMode::NO);
 		const auto decoded = SecondarySkill::decode("new-horizons:offense");
 		ASSERT_GE(decoded, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -60,6 +73,7 @@ class CounterchargeTest : public HeroCommandFixture
 {
 protected:
 
+	bool priorHaste = false;
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -70,12 +84,15 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(priorHaste)
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void prepareCountercharge(bool selectPerk, bool withPriorSpell = false)
 	{
+		priorHaste = withPriorSpell;
 		if(withPriorSpell)
 		{
 			startGame();
@@ -99,7 +116,7 @@ protected:
 	}
 };
 
-class EncirclementTest : public HeroCommandFixture
+class EncirclementTest : public HistoricalOrderFixture
 {
 protected:
 	void SetUp() override
@@ -107,13 +124,6 @@ protected:
 		HeroCommandFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module";
-	}
-
-	void mapLoaded(CMap * loaded) override
-	{
-		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void prepareEncirclement()
@@ -129,7 +139,7 @@ protected:
 	}
 };
 
-class ShieldMasterTest : public HeroCommandFixture
+class ShieldMasterTest : public HistoricalOrderFixture
 {
 protected:
 	void SetUp() override
@@ -137,13 +147,6 @@ protected:
 		HeroCommandFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons module";
-	}
-
-	void mapLoaded(CMap * loaded) override
-	{
-		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void prepareShieldMaster(bool selectPerk = true)
@@ -182,15 +185,20 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons module";
 	}
 
+	bool learnedHaste = false;
+
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
+		if(learnedHaste)
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
 	void prepareIronDiscipline(bool selectPerk = true, bool withPriorSpell = false)
 	{
+		learnedHaste = withPriorSpell;
 		startGame();
 		const int armorer = SecondarySkill::decode(newHorizonsIronDiscipline::SKILL);
 		ASSERT_GE(armorer, 0);
@@ -1185,11 +1193,13 @@ TEST_F(CounterchargeTest, AuthoritativeBraceTriggerUsesCounterchargeDamage)
 {
 	prepareCountercharge(true);
 	auto * braced = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(93), 100);
-	auto * mover = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(89), 100);
+	auto * mover = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(89), 1000);
 	forceMaximumDamage(braced);
 	blockRetaliation(braced);
 	blockRetaliation(mover);
 	const auto normalDamage = battle()->calculateDmgRange(BattleAttackInfo(braced, mover, 0, false)).damage.max;
+	// Actual HP loss cannot witness an uncapped percentage on a lethal hit.
+	ASSERT_GT(mover->getAvailableHealth(), normalDamage);
 	ASSERT_TRUE(issue(HeroCommand::BRACE));
 	server.attacks.clear();
 
@@ -1371,6 +1381,7 @@ TEST_F(HeroCommandTest, BraceTriggerLogsResolvedDamageAndCasualties)
 
 TEST_F(HeroCommandTest, ProtectRedirectsOneAdjacentWardAttack)
 {
+	useRevisedOrders = false;
 	prepareCommands();
 	auto * protector = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * ward = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(71), 100);
@@ -1521,6 +1532,7 @@ TEST_F(ShieldMasterTest, DeadProtectorBreaksPairWithoutSpendingAUseAndNewRoundRe
 
 TEST_F(HeroCommandTest, ProtectReductionIsScopedToTheInterceptedBlowAndStateIsReplicated)
 {
+	useRevisedOrders = false;
 	prepareCommands();
 	auto * protector = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * ward = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(71), 100);
@@ -1563,6 +1575,7 @@ TEST_F(HeroCommandTest, ProtectReductionIsScopedToTheInterceptedBlowAndStateIsRe
 
 TEST_F(HeroCommandTest, ProtectExpiresPermanentlyAfterFullFootprintSeparation)
 {
+	useRevisedOrders = false;
 	prepareCommands();
 	auto * protector = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * ward = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(71), 100);
@@ -1585,6 +1598,7 @@ TEST_F(HeroCommandTest, ProtectExpiresPermanentlyAfterFullFootprintSeparation)
 
 TEST_F(HeroCommandTest, FlankRaisesTheFirstDistinctSideAttack)
 {
+	useRevisedOrders = false;
 	prepareCommands();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * secondAttacker = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(54), 100);
@@ -1718,7 +1732,15 @@ TEST_F(HeroCommandTest, WrongSideTargetsAndInvalidIdentifierAreRejectedBeforeSta
 	EXPECT_TRUE(issue(HeroCommand::CHARGE));
 }
 
-class HeroActionBudgetTest : public HeroCommandFixture, public ::testing::WithParamInterface<std::tuple<int, int>> {};
+class HeroActionBudgetTest : public HeroCommandFixture, public ::testing::WithParamInterface<std::tuple<int, int>>
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		HeroCommandFixture::mapLoaded(map);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, historicalHasteMagicRules());
+	}
+};
 
 TEST_P(HeroActionBudgetTest, EverySecondSpellOrderCombinationIsRejected)
 {
@@ -1778,6 +1800,11 @@ TEST_F(HeroCommandTest, LegacyAdvanceIdentitySurvivesSideDecodeUntilBattleNormal
 	// This fixture represents a pre-ledger side, not a lossy downgrade of an
 	// active modern battle. Modern allowance downgrade rejection is tested separately.
 	source.heroActionAllowances = {};
+	ASSERT_TRUE(source.leadershipComposition.captured);
+	EXPECT_THROW(source.leadershipComposition.validateSerialization(false), std::runtime_error);
+	source.leadershipComposition = {};
+	source.initialArmyValue.reset();
+	source.initialArmyIsWandering = false;
 
 	CMemorySerializer memory;
 	memory.oser.version = ESerializationVersion::HERO_COMMANDS;
@@ -1793,6 +1820,7 @@ TEST_F(HeroCommandTest, LegacyAdvanceIdentitySurvivesSideDecodeUntilBattleNormal
 
 TEST_F(HeroCommandTest, PerGameRulesSnapshotRoundTripsAndRefuseLossyLegacyWrites)
 {
+	useRevisedOrders = false;
 	startGame();
 	ASSERT_EQ(gameState()->getHeroCommandRules()["rulesetVersion"].Integer(), heroCommands::ORDERS_ONLY_RULESET_VERSION);
 	CMemorySerializer current;
@@ -1816,7 +1844,7 @@ TEST(HeroCommandRulesTest, NamedSettingsArrayLoadsRealContent)
 	files.setModScope(ModScope::scopeBuiltin());
 	settings.loadBase(files);
 	const auto & rules = settings.getValue(EGameSettings::COMBAT_HERO_COMMANDS);
-	EXPECT_EQ(rules["rulesetVersion"].Integer(), heroCommands::ORDERS_ONLY_RULESET_VERSION);
+	EXPECT_EQ(rules["rulesetVersion"].Integer(), heroCommands::REVISED_ORDERS_RULESET_VERSION);
 	EXPECT_NO_THROW(heroCommands::validateRules(rules));
 }
 
