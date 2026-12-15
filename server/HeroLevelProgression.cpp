@@ -231,7 +231,7 @@ void CGameHandler::levelUpHero(const CGHeroInstance * hero)
 	}
 	else
 	{
-		auto levelUpQuery = std::make_shared<CHeroLevelUpDialogQuery>(this, hlu, hero);
+		auto levelUpQuery = std::make_shared<CHeroLevelUpDialogQuery>(this, hlu, hero, true);
 		queries->addQuery(levelUpQuery);
 		//level up will be called on query reply
 	}
