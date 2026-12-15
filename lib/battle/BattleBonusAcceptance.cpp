@@ -9,6 +9,9 @@
 #include "NewHorizonsSylvanTactics.h"
 #include "BattleInfo.h"
 #include "../CStack.h"
+#include "../GameLibrary.h"
+#include "../modding/IdentifierStorage.h"
+#include "../modding/ModScope.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <optional>
 #include <stdexcept>
@@ -46,7 +49,13 @@ struct LiveMetadata
 		if(!resolved) { cachedHero = supplied ? *supplied : original.getMyHero(); resolved = true; }
 		return cachedHero;
 	}
-	SecondarySkill sylvanSkill() const { return SecondarySkill(SecondarySkill::decode("new-horizons:sylvanLuck")); }
+	SecondarySkill sylvanSkill() const
+	{
+		// A stock skill bonus can reach this filter without the optional roster.
+		const auto id = LIBRARY->identifiers()->getIdentifier(
+			ModScope::scopeGame(), SecondarySkill::entityType(), "new-horizons:sylvanLuck", true);
+		return id ? SecondarySkill(*id) : SecondarySkill(SecondarySkill::NONE);
+	}
 	bool tacticsEnabled() const { return newHorizonsSylvanTactics::enabled(hero()); }
 	bool heroPresent() const { return hero() != nullptr; }
 	bool wildChance() const
@@ -83,7 +92,7 @@ bool accepts(const State & state, const Bonus & bonus, const Metadata & metadata
 	// Identifier resolution depends on VLC and therefore must never run during
 	// namespace-scope initialization (notably in the standalone test binary).
 	const auto sylvanLuckSkill = metadata.sylvanSkill();
-	if(bonus.sid.as<SecondarySkill>() != sylvanLuckSkill)
+	if(!sylvanLuckSkill.hasValue() || bonus.sid.as<SecondarySkill>() != sylvanLuckSkill)
 		return true;
 
 	if(metadata.tacticsEnabled())

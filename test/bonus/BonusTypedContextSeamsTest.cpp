@@ -94,6 +94,25 @@ TEST(BonusTypedContextSeamsTest, NativeUnrelatedSourceAcceptanceDoesNotResolveHe
 	WithoutLibrary absent;
 	EXPECT_TRUE(battle::acceptsBattleBonus(native, native, bonus));
 }
+TEST(BonusTypedContextSeamsTest, StockSecondarySkillAcceptedWithAndWithoutSylvanRules)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	CStackBasicDescriptor descriptor(CreatureID(0), 8);
+	CStack native(&descriptor, PlayerColor(0), 17, BattleSide::ATTACKER);
+	Bonus bonus = value(BonusSource::SECONDARY_SKILL);
+	bonus.sid = BonusSourceID(SecondarySkill(SecondarySkill::ARCHERY));
+	EXPECT_TRUE(battle::acceptsBattleBonus(native, native, bonus));
+
+	battle::BonusAcceptanceFacts::Static metadata;
+	metadata.sylvanSkill = SecondarySkill(SecondarySkill::NONE);
+	battle::BonusAcceptanceFacts::State state;
+	state.summoned = true;
+	EXPECT_TRUE(battle::acceptsBattleBonus(bonus, metadata, state));
+	// An explicitly present matching identity still follows the summon restriction.
+	metadata.sylvanSkill = SecondarySkill(123);
+	bonus.sid = BonusSourceID(SecondarySkill(123));
+	EXPECT_FALSE(battle::acceptsBattleBonus(bonus, metadata, state));
+}
 TEST(BonusTypedContextSeamsTest, CopiedAcceptanceUsesNumericSkillAndLazyFormSourceRules)
 {
 	battle::BonusAcceptanceFacts::Static metadata;
