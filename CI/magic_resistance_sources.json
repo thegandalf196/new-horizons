@@ -1297,6 +1297,318 @@
 			}
 		}
 	},
+	"magicShotGates": {
+		"SPELL_LIKE_ATTACK": {
+			"status": "migrated",
+			"files": {
+				"AI/BattleAI/AttackPossibility.cpp": {
+					"count": 7,
+					"status": "outside",
+					"reason": "The current forecast distinguishes area attacks, Focus Magic conversion and creature-shot effects. The AI step revises the latter admissions."
+				},
+				"AI/BattleAI/AttackPreviewHitContext.cpp": {
+					"count": 4,
+					"status": "outside",
+					"reason": "Last Stand also checks the attack's physical classification. Its physical-only eligibility stays separate from creature-shot benefits."
+				},
+				"AI/BattleAI/BattleEvaluator.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "The defensive-stance estimate still infers physical damage from the area bonus. The AI step switches it to the shared predicate."
+				},
+				"AI/BattleAI/BattleExchangeAftermath.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The current Relentless Assault projection excludes area attackers until the corresponding AI change."
+				},
+				"AI/BattleAI/HeroDecisionPressure.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Area attacks bypass the direct-only shortcut and need the full forecast."
+				},
+				"AI/BattleAI/TacticsHandler.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Deployment checks Fireball and Death Cloud splash hazards."
+				},
+				"client/battle/BattleActionDispatch.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Resolve the spell used for an empty target hex. This area-targeting query makes no physical damage decision."
+				},
+				"client/battle/BattleActionsController.cpp": {
+					"count": 5,
+					"status": "outside",
+					"reason": "Area targeting and spell display are presentation concerns. The client step separately corrects the Pavise message."
+				},
+				"client/battle/BattleFieldController.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The highlighting comment documents the area spell's shooting mode."
+				},
+				"client/battle/BattlePointBlankPresentation.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "This cursor and status apply to ballista shots only."
+				},
+				"client/battle/BattleStacksController.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The hover selection comment describes an area attack in spellcasting mode."
+				},
+				"include/vcmi/spells/Magic.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Declares the public spell cast mode used by existing area attacks."
+				},
+				"lib/CBonusTypeHandler.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The bonus maps to a spell graphic."
+				},
+				"lib/battle/BattleLuckQueries.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Luck and Serendipity delegate to the shared creature Luck predicate, which admits active Magic Shot bearers."
+				},
+				"lib/battle/CBattleInfoCallback.cpp": {
+					"count": 9,
+					"status": "migrated",
+					"decision": "Preserve area targeting. Admit bearers for Luck, Relentless Assault, Deep Flank and the Point-Blank exemption."
+				},
+				"lib/battle/CBattleInfoCallback.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The declaration comment describes empty-hex targeting for area spells."
+				},
+				"lib/battle/DamageOrderPayload.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Combined Arms permits an area-spell bearer in melee. The shot remains magical."
+				},
+				"lib/battle/DamagePayloadPreparation.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Admit Magic Shots for Bloodrage alongside the existing elemental exception. Keep defended-target physical reductions separate."
+				},
+				"lib/battle/HeroCommandPreparation.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Ordinary shooters already qualify through battleIsFocusFireRecipient. The extra clause concerns Combined Arms melee recipients."
+				},
+				"lib/battle/HeroCommandWarcastCapture.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Focus Fire captures ordinary shooters first. The area exclusion belongs to the extra melee path."
+				},
+				"lib/battle/HeroOrderBenefitQueries.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The shooter branch covers native bearers before the Combined Arms melee fallback."
+				},
+				"lib/battle/NewHorizonsArchery.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Allow ordinary Magic Shot bearers to use Archery and shooter Orders while preserving other area exclusions."
+				},
+				"lib/battle/NewHorizonsCombatSkills.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The shared predicate rejects Magic Shots as physical damage and preserves the original area and conversion rules for other attacks."
+				},
+				"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The Storm Herald preview excludes area attacks when preparing its own chained shots."
+				},
+				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Suppress both the area bonus and Magic Shot under the existing base-ability suppression policy."
+				},
+				"lib/battle/NewHorizonsForestAmbush.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The special first-shot Luck bonus concerns the Forest Ambush unit family."
+				},
+				"lib/battle/NewHorizonsIronWill.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Focus Fire already admits shooters. The additional branch selects Combined Arms melee recipients."
+				},
+				"lib/bonuses/BonusCustomTypes.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Selects the entity type for a spell-valued bonus subtype."
+				},
+				"lib/bonuses/BonusEnum.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Declares the existing area-attack bonus."
+				},
+				"lib/gameState/GameStatePackVisitor.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "State validation still uses local area checks for Serendipity and Last Stand until the state visitor step."
+				},
+				"lib/networkPacks/PacksForClientBattle.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Documents the existing area-attack packet flag."
+				},
+				"lib/spells/ISpellMechanics.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The spell cast mode determines whether its primary target always gets hit."
+				},
+				"server/battles/BattleActionProcessor.cpp": {
+					"count": 8,
+					"status": "migrated",
+					"decision": "Keep the area spell and Storm Herald exclusions. Apply Relentless Assault to bearers and use the shared predicate for physical riders."
+				},
+				"server/battles/BattleRangedAttack.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "Restricts ballista targeting and its follow-up. Ballistas are outside the bearer roster."
+				}
+			}
+		},
+		"magicShot": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/BattleAttackInfo.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Classify the shot once and pass that same result to the physical-damage predicate."
+				},
+				"lib/battle/BattleAttackInfo.h": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Carry the shot classification independently of the packet's area-spell flag."
+				},
+				"lib/battle/CBattleInfoCallback.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Include ordinary Magic Shots in Deep Flank without extending the benefit to other magical attacks."
+				},
+				"lib/battle/DamageOrderPayload.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Magic Shots to the ranged Flank benefit with Combined Arms."
+				},
+				"lib/battle/DamagePayloadPreparation.cpp": {
+					"count": 6,
+					"status": "migrated",
+					"decision": "Admit shooting geometry, Target Caller, Archery and Bloodrage. Leave physical-only modifiers outside that path."
+				},
+				"lib/battle/NewHorizonsCombatSkills.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Use the precomputed shot result to exclude a magical shot from physical attack damage."
+				},
+				"lib/battle/NewHorizonsCombatSkills.h": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Expose the precomputed form so callers can avoid repeating a bonus query."
+				},
+				"lib/battle/NewHorizonsCoordinatedMarks.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Magic Shots for the primary strike that places the Consecrated Target mark."
+				},
+				"lib/battle/NewHorizonsSylvanAmbush.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Apply Startle to a bearer's Counterfire retaliation."
+				},
+				"lib/battle/NewHorizonsSylvanTactics.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Perfect Moment and leave other physical Sylvan adjustments off for magical shots."
+				},
+				"lib/battle/resistance/ResistanceAttackFacts.h": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Carry the shot marker into the captured Resistance inputs."
+				},
+				"lib/battle/resistance/ResistanceAttackPreparation.cpp": {
+					"count": 5,
+					"status": "migrated",
+					"decision": "Propagate the shot origin and capture reference Defense and immunity negation for the magical hit."
+				},
+				"lib/combatScripts/NativeDamageFactors.cpp": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Use reference Defense and honor negated natural immunity when computing the shot multiplier."
+				},
+				"lib/spells/MagicHitForCast.cpp": {
+					"count": 6,
+					"status": "migrated",
+					"decision": "Resolve the attack with Magic Shot origin for both Resistance and its breakdown."
+				},
+				"lib/spells/MagicHitForCast.h": {
+					"count": 2,
+					"status": "migrated",
+					"decision": "Accept the same shot flag at both attack Resistance entry points."
+				},
+				"server/battles/BattleActionProcessor.cpp": {
+					"count": 5,
+					"status": "migrated",
+					"decision": "Distinguish a magical creature shot from the ordinary physical shot for the Rain of Arrows secondary hit."
+				}
+			}
+		},
+		"spellLike()": {
+			"status": "migrated",
+			"files": {
+				"lib/gameState/GameStatePackVisitor.cpp": {
+					"count": 3,
+					"status": "outside",
+					"reason": "The visitor checks accepted packet flags. Its local physical-damage classification is addressed in the state visitor step."
+				},
+				"lib/networkPacks/PacksForClientBattle.h": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Admit a lucky bearer packet for Perfect Fortune. Retain the accessor and the ranged-chain and aerial-counter shape guards."
+				},
+				"server/battles/BattleActionProcessor.cpp": {
+					"count": 16,
+					"status": "migrated",
+					"decision": "Distinguish creature-shot benefits from physical riders. Preserve cloud targeting, Counterfire's area exclusion and melee-only follow-ups."
+				},
+				"server/battles/BattleLastStandDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Last Stand requires a physical attack and separately excludes an area spell."
+				},
+				"server/battles/BattlePetrifyingBlood.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "This melee-only reaction already rejects every shot."
+				},
+				"server/battles/BattlePrimaryAftermathPublication.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The Dread Cavalry publication handles an ordinary melee event."
+				},
+				"server/battles/BattlePrimaryStrikeMetadata.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Narrow the existing physical classification with the packet flag so a magical shot cannot regain physical riders."
+				},
+				"server/battles/BattleSylvanStrikeAftermath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Preserve physical-only resources and allow ordinary Magic Shot bearers to record Crossfire."
+				},
+				"server/battles/FrozenAttackResolution.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "The packet flag narrows the existing attack classification for the frozen hit."
+				}
+			}
+		}
+	},
 	"pending": [
 		{
 			"name": "accessors",

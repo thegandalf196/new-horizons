@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "CI"))
 
-from check_damage_producers import ATTACK, CALLER, MAGIC, SPELL, UNCLASSIFIED, file_issues, main
+from check_damage_producers import ATTACK, CALLER, MAGIC, PRODUCERS, RANGED, SPELL, UNCLASSIFIED, file_issues, main
 import check_magic_resistance_sources
 import check_resistance_sources
 
@@ -28,6 +28,15 @@ def issues(source, producers=None, callers=None, direct=None, path=PATH):
 class DamageProducerTest(unittest.TestCase):
     def test_accepts_a_listed_literal_past_nested_calls_and_line_breaks(self):
         self.assertEqual(issues(HIT % LITERAL % MAGIC, [(MAGIC, WHY)]), [])
+
+    def test_rain_records_magic_then_ranged_in_source_order(self):
+        path = "server/battles/BattleActionProcessor.cpp"
+        rain = [pair for pair in PRODUCERS[path] if pair[1].startswith("Rain of Arrows")]
+        self.assertEqual([kind for kind, _ in rain], [MAGIC, RANGED])
+        magic, ranged = HIT % LITERAL % MAGIC, HIT % LITERAL % RANGED
+        self.assertEqual(issues(magic + ranged, rain, path=path), [])
+        for wrong in (ranged + magic, ranged + ranged, magic, ranged):
+            self.assertTrue(issues(wrong, rain, path=path))
 
     def test_a_new_producer_must_be_listed(self):
         found = issues(HIT % LITERAL % MAGIC)
@@ -471,6 +480,47 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         texts["lib/spells/Elsewhere.cpp"] = "breakdown.usedBasisPoints = 0; damage.prevented += 5;"
         issues = check_magic_resistance_sources.hand_filled_hits(texts)
         self.assertEqual([issue.split(":")[0] for issue in issues], sorted(f"lib/spells/{name}.cpp" for name in refused))
+
+    def test_magic_shot_gates_count_only_whole_code_names(self):
+        gate = "BonusType::SPELL_LIKE_ATTACK; attack.magicShot || copy.magicShot"
+        paths = {"AI/BattleAI/A.cpp": gate, "lib/B.h": "magicShotValue my_magicShot SPELL_LIKE_ATTACKER",
+                 "config/data.json": gate, "client/C.cpp": "physicalDamage"}
+        found = check_magic_resistance_sources.scan(paths)["magicShotGates"]
+        self.assertEqual(found, {"SPELL_LIKE_ATTACK": {"AI/BattleAI/A.cpp": 1},
+                                 "magicShot": {"AI/BattleAI/A.cpp": 2}, "spellLike()": {}})
+
+    def test_public_magic_mode_is_counted_only_for_shot_gates(self):
+        path = "include/vcmi/spells/Magic.h"
+        found = check_magic_resistance_sources.scan({path: "SPELL_LIKE_ATTACK, MAGIC_MIRROR, magicResistance"})
+        self.assertEqual(found["magicShotGates"]["SPELL_LIKE_ATTACK"], {path: 1})
+        self.assertFalse(found["bonuses"]["MAGIC_MIRROR"])
+        self.assertFalse(found["rolls"]["magicResistance"])
+
+    def test_spell_like_requires_the_packet_scope_and_an_empty_argument_list(self):
+        inside = ("server/battles/A.cpp", "lib/gameState/B.cpp", "lib/networkPacks/C.h")
+        outside = ("AI/BattleAI/A.cpp", "client/battle/C.cpp", "server/battlesOther/D.cpp", "lib/gameState/I.json")
+        source = "bool spellLike() const; a->spellLike \n( ); spellLike; _spellLike(); spellLike(1); spellLikeFlag()"
+        found = check_magic_resistance_sources.scan({p: source for p in inside + outside})
+        self.assertEqual(found["magicShotGates"]["spellLike()"], {p: 2 for p in inside})
+
+    def test_each_shot_gate_file_needs_a_count_and_an_explicit_decision(self):
+        path = "lib/Battle.cpp"
+        checker = check_magic_resistance_sources
+        found = checker.scan({path: "info.magicShot"})
+        record = {group: {name: {"status": "migrated"} for name in names}
+                  for group, names in checker.GROUPS.items()}
+
+        def report(row):
+            record["magicShotGates"]["magicShot"]["files"] = {path: row}
+            return checker.compare(found, record)[0]
+
+        self.assertFalse(report({"count": 1, "status": "migrated", "decision": "Classify the attack"}))
+        self.assertFalse(report({"count": 1, "status": "outside", "reason": "Declaration"}))
+        for bad in (1, {"count": 2, "status": "outside", "reason": "Stale"},
+                    {"count": 1, "status": "notYet", "missing": "later"},
+                    {"count": 1, "status": "migrated", "decision": " "}, {"count": 1, "status": "outside"}):
+            with self.subTest(row=bad):
+                self.assertTrue(report(bad))
 
     def test_a_name_without_a_record_and_a_pending_entry_without_text_fail(self):
         record = {group: {name: {"status": "outside", "reason": "test"} for name in names}

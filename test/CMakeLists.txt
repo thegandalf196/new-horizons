@@ -770,6 +770,9 @@ set(test_SRCS
 		server/battles/ResistanceMagicRowsTest.cpp
 		server/battles/ResistanceAbilityDamageTest.cpp
 		server/battles/ResistanceMagicShotTest.cpp
+		server/battles/MagicShotRainTest.cpp
+		server/battles/MagicShotStrikeTest.cpp
+		server/battles/MagicShotWaitTest.cpp
 		server/battles/MagicShotPayloadTest.cpp
 		server/battles/MagicShotRiderTest.cpp
 		server/battles/MagicShotSuppressionTest.cpp
@@ -1333,6 +1336,9 @@ set(test_HEADERS
 		spells/targetConditions/TargetConditionItemFixture.h
 
 		server/battles/BattleTestFixture.h
+		server/battles/MagicShotRainFixture.h
+		server/battles/MagicShotStrikeFixture.h
+		server/battles/MagicShotStrikeProjection.h
 		server/battles/MagicShotPayloadFixture.h
 		server/battles/MagicShotBattleFixture.h
 		server/battles/NewHorizonsPetrifyingBloodFixture.h

@@ -18,7 +18,7 @@ namespace battleSylvanStrikeAftermath
 bool recordDamageResources(const CBattleInfoCallback & battle, const battle::Unit * attacker,
 	const battle::Unit * victim, battle::CUnitState & preparedVictim, bool ranged, bool spellLike, int64_t recordedDamage, int64_t actualDamage)
 {
-	if(spellLike) return false;
+	if(spellLike && !newHorizonsCombatSkills::isMagicShot(attacker, ranged)) return false;
 	bool changed = false;
 	if(recordedDamage > 0 && newHorizonsArchery::isOrdinaryPhysicalShooter(attacker))
 	{

@@ -66,6 +66,7 @@
 #include "../../lib/battle/NewHorizonsBattlecraft.h"
 #include "../../lib/battle/NewHorizonsBulwark.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
+#include "../../lib/battle/resistance/ResistanceAttackPreparation.h"
 #include "../../lib/battle/NewHorizonsDiscipline.h"
 #include "../../lib/battle/NewHorizonsCreatureAbilitySuppression.h"
 #include "../../lib/battle/NewHorizonsDivineMandate.h"
@@ -1541,8 +1542,7 @@ void BattleActionProcessor::resolveRainOfArrows(const CBattleInfoCallback & batt
 		return result;
 	};
 	const battle::Unit * secondary = nullptr;
-	for(const auto * candidate : battle.battleGetUnitsIf([](const battle::Unit * unit)
-		{ return unit->alive(); }))
+	for(const auto * candidate : battle.battleGetUnitsIf([](const battle::Unit * unit) { return unit->alive(); }))
 	{
 		if(candidate->unitId() == action.primaryTargetUnitId
 			|| battle.battleMatchOwner(attacker, candidate, true)
@@ -1554,22 +1554,22 @@ void BattleActionProcessor::resolveRainOfArrows(const CBattleInfoCallback & batt
 					< std::pair{lowestOccupiedHex(secondary), secondary->unitId()}))
 			secondary = candidate;
 	}
-
 	BattleLogMessage message;
 	message.battleID = battle.getBattle()->getBattleID();
 	MetaString line;
 	if(action.actualPrimaryDamage <= 0)
-		line = MetaString::createFromRawString(
-			"Rain of Arrows deals no secondary damage because the primary target took no actual damage.");
+		line = MetaString::createFromRawString("Rain of Arrows deals no secondary damage because the primary target took no actual damage.");
 	else if(!secondary)
 		line = MetaString::createFromRawString(
 			"Rain of Arrows finds no enemy stack adjacent to the primary target; no secondary damage is dealt.");
 	else
 	{
-		const int64_t proposedDamage = action.actualPrimaryDamage * newHorizonsArchery::RAIN_OF_ARROWS_DAMAGE_PERCENT / 100;
+		const auto share = action.actualPrimaryDamage * newHorizonsArchery::RAIN_OF_ARROWS_DAMAGE_PERCENT / 100;
+		const bool magicShot = newHorizonsCombatSkills::bearsMagicShot(attacker);
+		const auto proposedDamage = magicShot ? resistance::magicShotShareDamage(*secondary, share) : share;
 		if(proposedDamage <= 0)
-			line = MetaString::createFromRawString(
-				"Rain of Arrows deals no secondary damage: 35% of the primary damage rounds down to zero.");
+			line = MetaString::createFromRawString(magicShot ? "Rain of Arrows deals no magical damage to the secondary target."
+				: "Rain of Arrows deals no secondary damage: 35% of the primary damage rounds down to zero.");
 		else
 		{
 			BattleStackAttacked hit;
@@ -1578,20 +1578,19 @@ void BattleActionProcessor::resolveRainOfArrows(const CBattleInfoCallback & batt
 			hit.damageAmount = proposedDamage;
 			auto secondaryState = secondary->acquireState();
 			const int64_t guardianSpiritBefore = secondaryState->guardianSpiritHitPoints;
-			CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), secondaryState,
-				battle::DamageKind::RANGED, false, false, battle::DamageProvenance::PHYSICAL_CREATURE); // a shooter's ability beside its target
-			const int64_t guardianSpiritAbsorbed = std::max<int64_t>(
-				0, guardianSpiritBefore - secondaryState->guardianSpiritHitPoints);
-			const int64_t guardianSpiritOverflow = guardianSpiritAbsorbed > 0
-				? std::max<int64_t>(0, proposedDamage - guardianSpiritAbsorbed) : 0;
+			if(magicShot)
+				CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), secondaryState,
+					battle::DamageKind::MAGIC, false, false, battle::DamageProvenance::SPELL);
+			else
+				CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), secondaryState,
+					battle::DamageKind::RANGED, false, false, battle::DamageProvenance::PHYSICAL_CREATURE);
 			StacksInjured injury;
 			injury.battleID = battle.getBattle()->getBattleID();
 			injury.stacks.push_back(hit);
 			gameHandler->sendAndApply(injury);
-
 			line.appendRawString("Rain of Arrows deals ");
 			line.appendNumber(hit.damageAmount);
-			line.appendRawString(" damage to %s (based on ");
+			line.appendRawString(magicShot ? " magical damage to %s (based on " : " damage to %s (based on ");
 			secondary->addNameReplacement(line, secondary->getCount());
 			line.appendNumber(action.actualPrimaryDamage);
 			line.appendRawString(" actual damage to the primary target).");
@@ -1601,8 +1600,10 @@ void BattleActionProcessor::resolveRainOfArrows(const CBattleInfoCallback & batt
 				line.appendNumber(hit.killedAmount);
 				line.appendRawString(hit.killedAmount == 1 ? " creature perishes." : " creatures perish.");
 			}
+			const auto guardianSpiritAbsorbed = guardianSpiritBefore - secondaryState->guardianSpiritHitPoints;
 			if(guardianSpiritAbsorbed > 0)
 			{
+				const auto guardianSpiritOverflow = proposedDamage - guardianSpiritAbsorbed;
 				line.appendRawString(" Guardian Spirit absorbs ");
 				line.appendNumber(guardianSpiritAbsorbed);
 				line.appendRawString(" physical damage");
@@ -3376,7 +3377,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	std::vector<MetaString> combatFeedbackLogLines;
 	const auto appendArcheryFeedback = [&](const DamageEstimation & estimation, const battle::Unit * target)
 	{
-		if(!target || !attack.ranged || bat.spellLike())
+		if(!target || !attack.ranged || (bat.spellLike() && !newHorizonsCombatSkills::bearsMagicShot(attacker)))
 			return;
 		if(estimation.archeryDeadeye)
 		{
@@ -3472,7 +3473,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		&& attack.preemptiveDamagePercent <= 0 && !attacker->isGhost() && !attacker->isTurret()
 		&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-		&& !attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+		&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(attacker))
 		&& !defender->isGhost() && !defender->isTurret()
 		&& !defender->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		&& defender->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
@@ -3628,21 +3629,21 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	const auto currentActivationSerial = battle.getBattle()->getActivationSerial();
 	const int currentRound = battle.battleGetRound();
 	const auto * attackerHero = battle.battleGetOwnerHero(attacker);
-	if(bat.lucky() && !bat.spellLike() && !attack.counter && !attack.retaliation
+	const bool creatureStrike = !bat.spellLike() || newHorizonsCombatSkills::isMagicShot(attacker, attack.ranged);
+	if(bat.lucky() && creatureStrike && !attack.counter && !attack.retaliation
 		&& !attack.archeryCounterfire && !attack.battlecraftOverwatch && !attack.brace
 		&& !attack.bulwarkPreemptive && battle.battleActiveUnit() == attacker
 		&& newHorizonsOpportunist::hasPerk(battle, attacker))
 		attackerState->luckyOwnAttackSequence = true;
-	const bool ordinaryPhysicalShot = attack.ranged && !attack.brace
-		&& !attack.cleaveFollowup && !bat.spellLike()
+	const bool ordinaryArcheryShot = attack.ranged && !attack.brace && !attack.cleaveFollowup && creatureStrike
 		&& newHorizonsArchery::isOrdinaryPhysicalShooter(attacker);
-	if(ordinaryPhysicalShot && attackerHero && newHorizonsArchery::hasDeadeye(attackerHero)
+	if(ordinaryArcheryShot && attackerHero && newHorizonsArchery::hasDeadeye(attackerHero)
 		&& attackerState->archeryDeadeyeRound != currentRound)
 		attackerState->archeryDeadeyeRound = currentRound;
-	if(ordinaryPhysicalShot && !attack.counter && rainOfArrows && rainOfArrows->enabled
+	if(ordinaryArcheryShot && !attack.counter && rainOfArrows && rainOfArrows->enabled
 		&& attackerState->archeryRainOfArrowsActivationSerial != currentActivationSerial)
 		attackerState->archeryRainOfArrowsActivationSerial = currentActivationSerial;
-	if(ordinaryPhysicalShot && !attack.counter && rainOfArrows && rainOfArrows->enabled
+	if(ordinaryArcheryShot && !attack.counter && rainOfArrows && rainOfArrows->enabled
 		&& rainOfArrows->primaryTargetUnitId == (defender ? defender->unitId() : 0))
 	{
 		for(const auto & hit : bat.bsa)
@@ -3665,7 +3666,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	if(mireGripTriggered)
 		attackerState->bulwarkMireGripApplied = true;
 	std::optional<uint32_t> suppressedTargetId;
-	if(ordinaryPhysicalShot && !attack.counter && attackerHero && newHorizonsArchery::hasSuppression(attackerHero)
+	if(ordinaryArcheryShot && !attack.counter && attackerHero && newHorizonsArchery::hasSuppression(attackerHero)
 		&& attackerState->archerySuppressionActivationSerial != currentActivationSerial)
 	{
 		const auto firstDamaged = std::ranges::find_if(bat.bsa, [](const BattleStackAttacked & hit)
@@ -3683,12 +3684,10 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	battleSylvanStrikeAftermath::finish(*gameHandler, battle, attacker, defender, bat,
 		payload, *attackerState, attack.ranged);
 
-	// The one-shot Battlecraft Wait bonus is consumed only by a physical blow;
-	// spell-like attacks still spend ordinary attack resources but do not spend
-	// this physical-damage state.  Retaliations use this same path, so their
-	// consumption is authoritative and is included in attackerChanges below.
+	// Battlecraft's Wait bonus survives every magical shot, including return fire.
+	const bool physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, attack.ranged, bat.spellLike());
 	const bool soulHarvestGrowth = battleCreatureKillRewards::finishStrike(
-		battle, *attackerState, bat.bsa, attack.ranged, normalCounter, !bat.spellLike());
+		battle, *attackerState, bat.bsa, attack.ranged, normalCounter, physicalDamage);
 	if(attack.aerialExcursion && attackerState->creatureId() == CreatureID(CreatureID::decode("core:griffin")))
 		attackerState->aerialRetaliationRound = battle.battleGetRound();
 
@@ -3778,7 +3777,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				continue;
 			auto line = orderDamageLogLine(battle, attacker, target, *hit, cause.attacker, cause.defender);
 			const auto * hero = battle.battleGetOwnerHero(attacker);
-			if(vstd::contains(cause.attacker, HeroCommand::FOCUS_FIRE) && attack.ranged && !bat.spellLike()
+			if(vstd::contains(cause.attacker, HeroCommand::FOCUS_FIRE) && attack.ranged && creatureStrike
 				&& newHorizonsArchery::hasTargetCaller(hero))
 				line.appendRawString(" Target Caller adds +5 percentage points and ignores all obstacle penalties.");
 			orderDamageLogLines.push_back(std::move(line));
@@ -3786,7 +3785,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	}
 	battleCreatureKillRewards::recordPredictedEnemyDestruction(battle, attacker, bat.bsa, destroyedEnemyOut);
 	std::vector<const battle::Unit *> immovableTriggered;
-	if(!bat.spellLike() && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker))
+	const bool physicalCreatureStrike = newHorizonsCombatSkills::isPhysicalCreatureAttack(attacker, physicalDamage);
+	if(physicalCreatureStrike)
 	{
 		for(const auto & hit : bat.bsa)
 		{
@@ -3802,10 +3802,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				immovableTriggered.push_back(target);
 		}
 	}
-	const bool physicalDamage = !bat.spellLike()
-		&& !(attack.ranged && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
 	std::vector<const battle::Unit *> armorerBastionTriggered;
-	if(newHorizonsCombatSkills::isPhysicalCreatureAttack(attacker, physicalDamage))
+	if(physicalCreatureStrike)
 	{
 		for(const auto & hit : bat.bsa)
 		{
@@ -3863,7 +3861,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		attack.manaLeechSequenceSpent && *attack.manaLeechSequenceSpent);
 	const auto primaryEffects = preparePrimaryStrikeAftermath(battle, attacker, defender, attack, bat);
 	const auto judgment = battleConsecratedArms::prepareJudgment(battle, *attacker,
-		!bat.spellLike() && !attack.brace && attack.preemptiveDamagePercent <= 0, bat.bsa, consecrated);
+		creatureStrike && !attack.brace && attack.preemptiveDamagePercent <= 0, bat.bsa, consecrated);
 	battleCreatureKillRewards::recordHostileKills(battle, *attacker, bat.bsa, attack.hostileCreatureKills);
 	battleFocusMagic::capturePresentation(bat, *attacker);
 	consecrated.redemption.record(battle, bat.bsa);
@@ -4050,13 +4048,13 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	noQuarterAttack.bracePreemptive = attack.brace;
 	noQuarterAttack.preemptiveDamagePercent = attack.preemptiveDamagePercent;
 	noQuarterAttack.cleaveDamagePercent = attack.cleaveDamagePercent;
-	noQuarterAttack.physicalDamage = !bat.spellLike();
+	noQuarterAttack.physicalDamage = noQuarterAttack.physicalDamage && !bat.spellLike();
 	noQuarterAftermath::apply(*gameHandler, battle, noQuarterAttack, bat.bsa);
 
 	// Bulwark reflects a share of the physical health loss that actually landed,
 	// after all reductions. It is direct retaliation damage, not another attack,
 	// so it cannot recursively trigger attack reactions or consume retaliation.
-	if(bulwarkReflectionBasisPoints > 0 && !bat.spellLike() && attacker->alive() && defender)
+	if(bulwarkReflectionBasisPoints > 0 && physicalCreatureStrike && attacker->alive() && defender)
 	{
 		const auto reflectedFrom = std::find_if(payload.targets.begin(), payload.targets.end(), [&](const auto & target)
 		{
@@ -4175,7 +4173,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				line.appendRawString("Skirmisher lets the shooter move and fire at 75% normal damage.");
 				blm.lines.push_back(std::move(line));
 			}
-			if(attack.ranged && !bat.spellLike() && defender
+			if(attack.ranged && creatureStrike && defender
 				&& newHorizonsArchery::hasPointBlankShot(battle.battleGetOwnerHero(attacker)))
 			{
 				const auto adjacent = battle.battleAdjacentUnits(attacker);
@@ -4423,7 +4421,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 			recordDivineRetributionDamage(battle, *gameHandler, attackerState.get(), def, bsa.damageAmount);
 		range.recordGuardianSpiritAbsorption(guardianSpiritBefore,
 			defenderState->guardianSpiritHitPoints, incomingDamage);
-		const bool ordinaryPhysicalCreatureAttack = !bat.spellLike()
+		const bool ordinaryPhysicalCreatureAttack = bai.physicalDamage
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attackerState.get());
 		if(ordinaryPhysicalCreatureAttack && def->defended()
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(def)
@@ -4438,7 +4436,7 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 			defenderState->armorerBastionRound = battle.battleGetRound();
 			defenderStateChanged = true;
 		}
-		if(bsa.damageAmount > 0 && !bat.spellLike() && def->defended()
+		if(bsa.damageAmount > 0 && bai.physicalDamage && def->defended()
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(def)
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attackerState.get())
 			&& newHorizonsBulwark::hasSwampRenewal(targetHero))

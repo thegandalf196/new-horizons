@@ -24,6 +24,10 @@ What is enumerated:
   * resolver: every use of the functions that resolve or apply a magical hit
     and of the two that add up its sources and its stored penetration
     (RESOLVER_CALLS), so a new caller is seen;
+  * magicShotGates: every SPELL_LIKE_ATTACK and magicShot identifier in code
+    including public headers, plus zero-argument spellLike() packet flags in
+    the server battle and library state and network-pack directories. Each file
+    needs its own decision;
   * a hit filled by hand: outside the four files named in HIT_FILES nothing
     names resistance::MagicHit, and a file that names the record type or
     calls a helper that returns one (so also a file that holds the record
@@ -88,8 +92,11 @@ RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "magicHitForCastRemainder
                   "shownMagicResistance", "magicResistanceForAbility", "magicResistanceForAttack", "magicBreakdownForAttack",
                   "resolveMagicHit", "applyMagicHit", "applyResolvedMagicHit",
                   "usedForMagicHit", "forMagicHit", "magicSituationalBasisPoints", "storedPenetrationBasisPoints")
-GROUPS = {"bonuses": BONUS_TYPES, "folds": FOLD_CALLS, "rolls": ROLL_NAMES, "resolver": RESOLVER_CALLS}
-CODE_ROOTS = ("lib", "server", "client", "AI", "scripts")
+SHOT_GATES = ("SPELL_LIKE_ATTACK", "magicShot", "spellLike()")
+SPELL_LIKE_FLAG_ROOTS = ("server/battles/", "lib/gameState/", "lib/networkPacks/")
+GROUPS = {"bonuses": BONUS_TYPES, "folds": FOLD_CALLS, "rolls": ROLL_NAMES,
+          "resolver": RESOLVER_CALLS, "magicShotGates": SHOT_GATES}
+CODE_ROOTS = ("lib", "server", "client", "AI", "scripts", "include")
 DATA_ROOTS = ("config", "Mods")
 CODE_SUFFIXES = (".cpp", ".h", ".inl", ".lua")
 STATUSES = {"migrated": None, "outside": "reason", "notYet": "missing"}
@@ -128,6 +135,8 @@ HIT_FILES = ("lib/battle/resistance/ResistanceMagic.h", "lib/battle/resistance/R
 def pattern(name: str) -> re.Pattern:
     """A whole identifier; wouldResist also names wouldResistSpell and its kin.
     A qualified name also matches when its namespace is opened or aliased."""
+    if name == "spellLike()":
+        return re.compile(r"(?<![A-Za-z0-9_])spellLike\s*\(\s*\)")
     if "::" in name:
         space, function = name.split("::")
         return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(space) + r"\s*::\s*" + re.escape(function) + r"(?![A-Za-z0-9_])")
@@ -141,9 +150,13 @@ def scan(texts: dict[str, str]) -> dict[str, dict[str, dict[str, int]]]:
     for path, text in texts.items():
         code = path.endswith(CODE_SUFFIXES)
         for group, names in GROUPS.items():
+            if path.startswith("include/") and group != "magicShotGates":
+                continue
             if not code and group != "bonuses":
                 continue
             for name in names:
+                if name == "spellLike()" and not path.startswith(SPELL_LIKE_FLAG_ROOTS):
+                    continue
                 count = len(pattern(name).findall(text))
                 if count:
                     found[group][name][path] = count
@@ -213,6 +226,18 @@ def status_issue(where: str, entry) -> str | None:
     return None
 
 
+def shot_gate_issue(name: str, path: str, entry) -> str | None:
+    where = f"magicShotGates.{name} in {path}"
+    if not isinstance(entry, dict) or entry.get("status") not in ("migrated", "outside"):
+        return f"{where}: each file needs its own migrated or outside classification"
+    if type(entry.get("count")) is not int or entry["count"] <= 0:
+        return f"{where}: a positive use count is required"
+    field = "decision" if entry["status"] == "migrated" else "reason"
+    if not isinstance(entry.get(field), str) or not entry[field].strip():
+        return f"{where}: a non-empty {field} is required"
+    return None
+
+
 def compare(found: dict, record: dict) -> tuple[list[str], int]:
     """Issues, and the number of records still not migrated."""
     issues: list[str] = []
@@ -238,6 +263,11 @@ def compare(found: dict, record: dict) -> tuple[list[str], int]:
                 want = own.get("count") if isinstance(own, dict) else own
                 if want != have:
                     issues.append(f"{group}.{name}: {path} holds {have} use(s), recorded {want}; classify the change in {RECORD}")
+                    continue
+                if group == "magicShotGates":
+                    issue = shot_gate_issue(name, path, own)
+                    if issue:
+                        issues.append(issue)
                     continue
                 effective = entry
                 if isinstance(own, dict) and "status" in own:

@@ -69,7 +69,8 @@ PRODUCERS = {
     "server/CGameHandler.cpp": [(MAGIC, "Soul Chain echo")],
     "server/battles/BattleActionProcessor.cpp": [
         (UNCLASSIFIED, "Shadow Gift: a health cost, not a hit"),
-        (RANGED, "Rain of Arrows on the second target"),
+        (MAGIC, "Rain of Arrows on the second target after a Magic Shot"),
+        (RANGED, "Rain of Arrows on the second target after a physical shot"),
         (UNCLASSIFIED, "Bulwark reflection: a share of damage that was already resolved"),
         (ATTACK, "every attack, retaliation, war machine and tower shot"),
     ],
