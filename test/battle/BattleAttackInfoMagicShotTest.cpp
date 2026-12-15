@@ -5,6 +5,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/FocusMagicValueState.h"
+#include "../../lib/battle/NewHorizonsArchery.h"
 #include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -132,4 +133,19 @@ TEST(PerfectFortuneMarkerTest, ALichsConsumedPerfectFortunePacketValidates)
 	packet.perfectFortuneState->used = true;
 	packet.flags |= BattleAttack::UNLUCKY;
 	EXPECT_THROW(packet.validatePerfectFortuneMarker(), std::runtime_error);
+}
+
+TEST(MagicShotPredicateTest, OnlyABearerAddsArcheryToASpellLikeShot)
+{
+	testing::NiceMock<MagicShotUnit> unit;
+	unit.grant(BonusType::SPELL_LIKE_ATTACK);
+	EXPECT_FALSE(newHorizonsCombatSkills::bearsMagicShot(&unit));
+	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&unit, false));
+	EXPECT_FALSE(newHorizonsArchery::isOrdinaryPhysicalShooter(&unit));
+	unit.grant(BonusType::MAGIC_SHOT);
+	EXPECT_TRUE(newHorizonsArchery::isOrdinaryPhysicalShooter(&unit));
+	ON_CALL(unit, unitSlot()).WillByDefault(testing::Return(SlotID(SlotID::WAR_MACHINES_SLOT)));
+	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&unit, false));
+	ON_CALL(unit, unitSlot()).WillByDefault(testing::Return(SlotID(SlotID::COMMANDER_SLOT_PLACEHOLDER)));
+	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&unit, false));
 }

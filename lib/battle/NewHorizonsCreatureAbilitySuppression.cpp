@@ -60,6 +60,7 @@ bool isBaseSuppressedType(const BonusType type)
 		case BonusType::HP_REGENERATION:
 		case BonusType::LONG_WEAPON:
 		case BonusType::MAGIC_MIRROR:
+		case BonusType::MAGIC_SHOT:
 		case BonusType::MANA_CHANNELING:
 		case BonusType::MANA_DRAIN:
 		case BonusType::MULTIHEX_ENEMY_ATTACK:

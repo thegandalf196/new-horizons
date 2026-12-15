@@ -70,7 +70,8 @@ bool hasRainOfArrows(const CGHeroInstance * hero)
 bool isOrdinaryPhysicalShooter(const battle::Unit * shooter)
 {
 	return newHorizonsCombatSkills::isOrdinaryCreatureAttacker(shooter)
-		&& shooter->isShooter() && !shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK);
+		&& shooter->isShooter() && (!shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+			|| newHorizonsCombatSkills::bearsMagicShot(shooter));
 }
 
 bool canUseSkirmisher(const CGHeroInstance * hero, const battle::Unit * shooter)
