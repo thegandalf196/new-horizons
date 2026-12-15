@@ -8,6 +8,7 @@
  */
 #include "StdInc.h"
 #include "BattleTestFixture.h"
+#include "../../battle/ResistanceTestRules.h"
 #include "../../SpellPointTestUtils.h"
 
 #include "../../../lib/GameConstants.h"
@@ -504,4 +505,36 @@ TEST_F(NewHorizonsMarkedDivineRetributionTest, ScriptPayoutProducerPreservesAbse
 	ASSERT_NO_THROW(newHorizonsDivineRetribution::canonicalizeScriptPayoutRatio(unrelated));
 	EXPECT_EQ(unrelated.parameters, original);
 	EXPECT_EQ(unrelated.parameters->toJsonNode(), parameters);
+}
+
+class DivineRetributionUnderResistanceRulesTest : public NewHorizonsDivineRetributionTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsDivineRetributionTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+
+// The judgment carries what the protection of a real cast recorded: the payout
+// is the hero's delayed spell damage, and Spell Grounding stops it.
+TEST_F(DivineRetributionUnderResistanceRulesTest, TheJudgmentOfARealHeroCastIsAHeroSpellForSpellGrounding)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(4));
+	ASSERT_TRUE(castRetribution());
+	ASSERT_TRUE(attack(enemyAttacker, protectedStack->getPosition()));
+	ASSERT_EQ(judgmentBonuses()->size(), 1u);
+	auto before = enemyAttacker->getAvailableHealth();
+	endRound();
+	EXPECT_GT(before - enemyAttacker->getAvailableHealth(), 0);
+
+	ASSERT_TRUE(attack(enemyAttacker, protectedStack->getPosition()));
+	ASSERT_EQ(judgmentBonuses()->size(), 1u);
+	enemyAttacker->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL_GROUNDING, BonusSource::OTHER, 5, BonusSourceID()));
+	before = enemyAttacker->getAvailableHealth();
+	endRound();
+	EXPECT_EQ(before - enemyAttacker->getAvailableHealth(), 0);
 }

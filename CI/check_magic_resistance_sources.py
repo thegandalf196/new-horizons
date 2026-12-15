@@ -25,8 +25,10 @@ What is enumerated:
     calls a helper that returns one (so also a file that holds the record
     through `auto`) neither reaches into its hit (`.hit`), nor writes a field
     of the record or of the hit (plain, compound, increment or designated),
-    nor builds a record from values by position. A caller takes the resolved
-    record from the helper and passes it on. The rule reads names, not types:
+    nor makes a record of its own, empty or from values (an empty record
+    would switch the older reduction off and apply nothing; the seam also
+    ignores one). A caller takes the resolved record from the helper and
+    passes it on. The rule reads names, not types:
     in such a file an unrelated member called like a field of the hit (for
     example `.target =`) is refused too; give the record its own function.
 A file may override the status of its name with its own record in `files`.
@@ -57,6 +59,7 @@ FOLD_CALLS = ("adjustRawDamage", "applyLegacyMagicalDamageReduction", "newHorizo
 ROLL_NAMES = ("wouldResist", "ResistanceSample", "magicResistance", "battleGetMagicResistance", "normalResistanceBasisPoints",
               "applicationChance", "prepareResistanceRolls")
 RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "magicHitForCastRemainder", "magicHitForShare", "leftByHeroCast",
+                  "shownMagicResistance",
                   "resolveMagicHit", "applyMagicHit", "applyResolvedMagicHit",
                   "usedForMagicHit", "forMagicHit", "magicSituationalBasisPoints", "storedPenetrationBasisPoints")
 GROUPS = {"bonuses": BONUS_TYPES, "folds": FOLD_CALLS, "rolls": ROLL_NAMES, "resolver": RESOLVER_CALLS}
@@ -79,8 +82,8 @@ HIT_REACH = re.compile(
     r"|(?:\.|->)[ \t]*(?:" + "|".join(HIT_FIELDS[1:]) + r")(?![A-Za-z0-9_])" + ASSIGNS +
     r"|(?:\+\+|--)\s*[A-Za-z0-9_.>()*-]*(?:\.|->)[ \t]*(?:" + "|".join(HIT_FIELDS[1:]) + r")(?![A-Za-z0-9_])"
     r"|(?<![A-Za-z0-9_])usedBasisPoints" + ASSIGNS +
-    # a record built from values by position
-    r"|(?<![A-Za-z0-9_])MagicHitRecord(?:\s*>)?(?:\s+[A-Za-z_][A-Za-z0-9_]*)?\s*(?:=\s*)?[{(]\s*[^})\s]")
+    # a record made here, empty or from values: a pointer or a reference to one is the only use
+    r"|(?<![A-Za-z0-9_])MagicHitRecord(?:\s*>)?(?:\s+[A-Za-z_][A-Za-z0-9_]*\s*[;{=(]|\s*[{(])")
 HIT_FILES = ("lib/battle/resistance/ResistanceMagic.h", "lib/battle/resistance/ResistanceMagic.cpp",
              "lib/spells/MagicHitForCast.h", "lib/spells/MagicHitForCast.cpp")
 

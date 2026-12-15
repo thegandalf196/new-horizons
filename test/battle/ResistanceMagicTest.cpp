@@ -6,6 +6,7 @@
 #include "../../lib/battle/resistance/ResistanceMagic.h"
 #include "../../lib/battle/resistance/ResistanceMagicBridge.h"
 #include "../../lib/battle/resistance/ResistanceMath.h"
+#include "../../lib/spells/MagicHitForCast.h"
 
 // The resolver of a magical hit under the Resistance rules, on plain bonus
 // bearers: sum, cap, penetration and its cap, bypass, Spell Grounding and the
@@ -302,4 +303,54 @@ TEST(ResistanceMagicTest, AResolvedRecordIsAppliedAsItStandsAndAddsUpWhatItKeptO
 	heroSpell.spellLevel = 3;
 	auto open = resistance::resolveMagicHit(rules, heroSpell);
 	EXPECT_EQ(resistance::applyResolvedMagicHit(*open, 500), 500);
+}
+
+TEST(ResistanceMagicTest, OnlyAHeroSpellIsGroundedWhateverElseReturnsOrPassesOnDamage)
+{
+	BonusBearerMock target;
+	target.addNewBonus(magicTestBonus(BonusType::SPELL_GROUNDING, 5));
+	auto hit = magicTestHit(target);
+	hit.spellLevel = 2;
+	for(const auto origin : {resistance::MagicOrigin::CREATURE_SPELL, resistance::MagicOrigin::CREATURE_ABILITY, resistance::MagicOrigin::MAGIC_SHOT,
+		resistance::MagicOrigin::PERIODIC, resistance::MagicOrigin::REFLECTED, resistance::MagicOrigin::TRANSFERRED})
+	{
+		hit.origin = origin;
+		EXPECT_FALSE(resistance::groundsMagicHit(hit)) << static_cast<int>(origin);
+	}
+	hit.origin = resistance::MagicOrigin::HERO_SPELL;
+	EXPECT_TRUE(resistance::groundsMagicHit(hit));
+}
+
+TEST(ResistanceMagicTest, DelayedDamageIsAHeroSpellOnlyWhenItsEffectRecordedAHeroCast)
+{
+	JsonNode byHero;
+	byHero["sourceHeroCasterId"].Integer() = 7;
+	JsonNode byScript;
+	byScript["sourceHeroCasterId"].Float() = 7;
+	JsonNode byNobody;
+	byNobody["penetrations"].Vector().emplace_back(20);
+	JsonNode malformed;
+	malformed["sourceHeroCasterId"].String() = "7";
+	EXPECT_TRUE(resistance::leftByHeroCast(&byHero));
+	EXPECT_TRUE(resistance::leftByHeroCast(&byScript));
+	EXPECT_FALSE(resistance::leftByHeroCast(&byNobody));
+	EXPECT_FALSE(resistance::leftByHeroCast(&malformed));
+	const JsonNode empty;
+	EXPECT_FALSE(resistance::leftByHeroCast(&empty));
+	EXPECT_FALSE(resistance::leftByHeroCast(nullptr));
+}
+
+TEST(ResistanceMagicTest, TheShownMagicResistanceIsWhatAHitWithoutPenetrationMeets)
+{
+	JsonNode rules;
+	rules["rulesetVersion"].Integer() = 3;
+	resistanceRulesForTests::optIn(rules);
+	BonusBearerMock target;
+	target.addNewBonus(magicTestResistance(3000));
+	EXPECT_FALSE(resistance::shownMagicResistance(JsonNode(), target).has_value());
+	if(!resistance::rulesActive(rules))
+		GTEST_SKIP() << "the minimal rules document is not an active ruleset here";
+	EXPECT_EQ(resistance::shownMagicResistance(rules, target), std::optional<int32_t>(3000));
+	EXPECT_EQ(resistance::shownMagicResistance(rules, target, 1000), std::optional<int32_t>(4000));
+	EXPECT_EQ(resistance::shownMagicResistance(rules, target, 9000), std::optional<int32_t>(5000));
 }

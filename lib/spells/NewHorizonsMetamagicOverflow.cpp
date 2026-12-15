@@ -148,7 +148,8 @@ std::optional<int64_t> defendedDamage(const CBattleInfoCallback & callback, cons
 		// does not call the original spell's special Force Lance admission bypass.
 		if(!native->isOverflowRecipientReceptive(&target)) return 0;
 	}
-	auto hit = resistance::magicHitForCastRemainder(callback, *spell, target);
+	// The spill is the same cast: its origin and the points of the cast with it.
+	auto hit = resistance::magicHitFor(callback, *spell, mechanics, target);
 	const auto damage = spell->adjustRawDamage(nullptr, &target, raw, 0,
 		callback.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		mechanics.usesNewHorizonsMultiplicativeMDR(), mechanics.usesNewHorizonsMagicV3(), false,
@@ -312,7 +313,7 @@ std::optional<OverflowPreview> previewOverflow(const spells::Mechanics & mechani
 	const bool bypass = forceLance(mechanics);
 	if(primary->isInvincible() || (!bypass && ((!empoweredDamage(mechanics) && mechanics.battle()->battleGetMagicResistanceBasisPoints(primary) >= 10000)
 		|| damage->filterTarget(&mechanics, {spells::Destination(primary)}).empty()))) return {};
-	auto amount = bypass ? newHorizonsSorcerySpells::forceLanceDamage(mechanics) : damage->damageForTarget(0, &mechanics, primary);
+	auto amount = bypass ? newHorizonsSorcerySpells::forceLanceDamage(mechanics, primary) : damage->damageForTarget(0, &mechanics, primary);
 	auto copy = primary->acquireState();
 	const auto before = bypass ? primary->getShadowGiftCurrentHealth() : primary->getAvailableHealth();
 	int64_t postShield = amount;

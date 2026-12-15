@@ -348,10 +348,13 @@ class MagicResistanceSourcesTests(unittest.TestCase):
                    "Designated": "resistance::MagicHitRecord record{.usedBasisPoints = 0};",
                    "Positional": "resistance::MagicHitRecord record{{}, 0};",
                    "Temporary": "use(resistance::MagicHitRecord{{}, 0, 0, false});",
-                   "Optional": "std::optional<resistance::MagicHitRecord> record{{{}, 0}};"}
+                   "Optional": "std::optional<resistance::MagicHitRecord> record{{{}, 0}};",
+                   "Empty": "resistance::MagicHitRecord record{};", "Plain": "resistance::MagicHitRecord record;",
+                   "Unset": "std::optional<resistance::MagicHitRecord> record;"}
         allowed = {"Passed": "return hit ? &*hit : nullptr;", "Asked": "if(hit.has_value() && unit.spellLevel == 3) return;",
                    "Other": "packet.attack.flags |= 1; if(other.grounded == true) return;",
-                   "Sentence": "// Ends the cast.\n\thit.reset();", "Empty": "resistance::MagicHitRecord record{}; int grounded = 0;"}
+                   "Sentence": "// Ends the cast.\n\thit.reset();", "Passing": "void f(resistance::MagicHitRecord * hit = nullptr); int grounded = 0;",
+                   "Taking": "int64_t g(resistance::MagicHitRecord & record, std::vector<int> & all) { all.emplace_back(1); return 0; }"}
         texts = {f"lib/spells/{name}.cpp": (text if "MagicHit" in text or "magicHit" in text else held + text)
                  for name, text in (refused | allowed).items()}
         texts["lib/spells/Elsewhere.cpp"] = "breakdown.usedBasisPoints = 0; damage.prevented += 5;"

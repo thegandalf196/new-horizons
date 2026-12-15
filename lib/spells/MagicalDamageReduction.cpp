@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "../battle/NewHorizonsWarcast.h"
 #include "MagicalDamageReduction.h"
+#include "MagicHitForCast.h"
 #include "../json/JsonNode.h"
 #include "../battle/IBattleState.h"
 #include "CSpell.h"
@@ -340,6 +341,10 @@ void appendSpellOnlyProtection(std::vector<int> & sources, const IBonusBearer & 
 std::optional<int> armyProtection(const CStackInstance & armyStack, const CGHeroInstance * controllerHero,
 	const JsonNode & magicRules, bool includeSpellOnly)
 {
+	// Under the Resistance rules a stack has one Magic Resistance for spells
+	// and abilities alike; outside a battle the battlefield adds nothing.
+	if(const auto shown = resistance::shownMagicResistance(magicRules, armyStack))
+		return *shown;
 	if(!newHorizonsMagicalAbilityDamage::usesMultiplicativeMDR(magicRules))
 		return std::nullopt;
 	std::vector<int> sources;
@@ -359,6 +364,8 @@ std::optional<int> armyProtection(const CStackInstance & armyStack, const CGHero
 std::optional<int> battleProtection(const CBattleInfoCallback & battle, const battle::Unit & target,
 	bool includeSpellOnly)
 {
+	if(const auto shown = resistance::shownMagicResistance(battle, target))
+		return *shown;
 	if(!battle.battleUsesNewHorizonsMultiplicativeMDR())
 		return std::nullopt;
 	// Same sources and order as ordinary magical attacks. Arbitrary ANY-school

@@ -3,11 +3,16 @@
 #include "../../battle/ResistanceTestRules.h"
 
 #include "HeroCommandFixture.h"
+#include "../../SpellPointTestUtils.h"
 
+#include "../../../AI/BattleAI/AttackPossibility.h"
 #include "../../../AI/BattleAI/HypotheticBattle.h"
+#include "../../../AI/BattleAI/LightSpellProtectionValue.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/HeroCommand.h"
+#include "../../../lib/battle/NewHorizonsFrostMantle.h"
+#include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
 #include "../../../lib/battle/NewHorizonsSoulChain.h"
@@ -21,10 +26,12 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/MagicHitForCast.h"
+#include "../../../lib/spells/MagicalDamageReduction.h"
 #include "../../../lib/spells/NewHorizonsDivineRetribution.h"
 #include "../../../lib/spells/NewHorizonsMetamagicCompletion.h"
 #include "../../../lib/spells/NewHorizonsNaturesWrath.h"
 #include "../../../lib/spells/NewHorizonsPandemonium.h"
+#include "../../../lib/spells/NewHorizonsSorcerySpells.h"
 
 #include <vcmi/Environment.h>
 
@@ -89,6 +96,11 @@ protected:
 		startGame();
 		ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, "new-horizons:command",
 			{"new-horizons:command.aggressiveCommander", "new-horizons:command.crisisCommand"}));
+		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
@@ -141,6 +153,34 @@ protected:
 	JsonNode leftByTheHero(const CSpell * cast) const
 	{
 		return heroCast(cast)->getCapturedMdrPenetration();
+	}
+
+	/// Health the target loses to a real cast of the hero through the server.
+	int64_t castAtTheTarget(SpellID cast)
+	{
+		const auto before = target->getAvailableHealth();
+		BattleAction action;
+		action.actionType = EActionType::HERO_SPELL;
+		action.side = BattleSide::ATTACKER;
+		action.spell = cast;
+		action.aimToUnit(target);
+		EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
+		return before - target->getAvailableHealth();
+	}
+
+	/// The forecast on the battle, the same on the AI's copy of it, and the cast.
+	void expectForecastCopyAndCastToAgree(int64_t expected)
+	{
+		const auto * arrow = spell("core:magicArrow");
+		EXPECT_EQ(heroCast(arrow)->adjustEffectValue(target), expected);
+		const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
+		ProducerSeamEnvironment environment(gameState());
+		const HypotheticBattle predicted(&environment, callback);
+		const auto * projected = predicted.battleGetUnitByID(target->unitId());
+		ASSERT_NE(projected, nullptr);
+		spells::BattleCast prediction(&predicted, attackerSideHero, spells::Mode::HERO, arrow);
+		EXPECT_EQ(arrow->battleMechanics(&prediction)->adjustEffectValue(projected), expected);
+		EXPECT_EQ(castAtTheTarget(arrow->getId()), expected);
 	}
 
 	/// The producer before and after the protection: 40 percent less, and
@@ -315,4 +355,102 @@ TEST_F(ResistanceProducersTest, ARunicShareIsReturnedDamageAndMeetsOnlyMagicResi
 	EXPECT_EQ(share->adjustRecipientDamage(ours, 1000), resistance::applyToDamage(open, 4000));
 	// The hero's own cast at the same stack is grounded: the share is not that cast.
 	EXPECT_TRUE(resistance::magicHitFor(*battle(), *arrow, *own, *ours)->grounded);
+}
+
+TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeBehindMagicResistance)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto open = heroCast(spell("core:magicArrow"))->adjustEffectValue(target);
+	ASSERT_GT(open, 0);
+	ASSERT_LT(open, target->getAvailableHealth());
+	give(target, BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	expectForecastCopyAndCastToAgree(resistance::applyToDamage(open, 3000));
+}
+
+TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeOnAGroundedTarget)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	ASSERT_GT(heroCast(spell("core:magicArrow"))->adjustEffectValue(target), 0);
+	ground();
+	expectForecastCopyAndCastToAgree(0);
+}
+
+TEST_F(ResistanceProducersTest, ForceLanceMeetsMagicResistanceAndIsGrounded)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto mechanics = heroCast(spell(newHorizonsSorcerySpells::FORCE_LANCE));
+	// Without a target it is the number before the target's Magic Resistance.
+	ASSERT_EQ(newHorizonsSorcerySpells::forceLanceDamage(*mechanics), newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target));
+	expectOneReduction([&] { return newHorizonsSorcerySpells::forceLanceDamage(*mechanics, target); }, true);
+	EXPECT_GT(newHorizonsSorcerySpells::forceLanceDamage(*mechanics), 0);
+}
+
+TEST_F(ResistanceProducersTest, TheReadoutsShowTheMagicResistanceAHitMeets)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto & rules = battle()->getBattle()->getMagicRules();
+	EXPECT_EQ(spells::spellMagicalProtectionBasisPoints(*battle(), *target), std::optional<int>(0));
+	ASSERT_NO_FATAL_FAILURE(protect());
+	// One number for spells and abilities, the rows of the battlefield included.
+	EXPECT_EQ(spells::spellMagicalProtectionBasisPoints(*battle(), *target), std::optional<int>(4000));
+	EXPECT_EQ(spells::commonMagicalProtectionBasisPoints(*battle(), *target), std::optional<int>(4000));
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *target), std::optional<int32_t>(4000));
+	// Outside a battle the battlefield adds nothing.
+	EXPECT_EQ(resistance::shownMagicResistance(rules, *target), std::optional<int32_t>(3000));
+	give(target, BonusType::RESISTANCE, 9000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	EXPECT_EQ(spells::spellMagicalProtectionBasisPoints(*battle(), *target), std::optional<int>(5000));
+}
+
+TEST_F(ResistanceProducersTest, TheAIValuesHolyArmorByTheMagicResistanceItAdds)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const SpellID armor(SpellID::decode("new-horizons:holyArmor"));
+	ASSERT_TRUE(armor.hasValue());
+	const auto value = [&]
+	{
+		const auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(1));
+		ProducerSeamEnvironment environment(gameState());
+		const auto projected = std::make_shared<HypotheticBattle>(&environment, callback);
+		Bonus cover(BonusDuration::N_TURNS, BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::SPELL_EFFECT, 30,
+			BonusSourceID(armor), BonusSubtypeID(SpellSchool::ANY));
+		cover.turnsRemain = 2;
+		projected->addUnitBonus(target->unitId(), {cover});
+		DamageCache cache;
+		return holyArmorMitigationValue(BattleSide::DEFENDER, target, projected->battleGetUnitByID(target->unitId()), armor,
+			target->getAvailableHealth(), 5000.0f, cache, projected);
+	};
+	const auto open = value();
+	ASSERT_GT(open, 0.0f);
+	// Twenty of the thirty points fit under the cap, then none.
+	give(target, BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	const auto partly = value();
+	EXPECT_GT(partly, 0.0f);
+	EXPECT_LT(partly, open);
+	give(target, BonusType::RESISTANCE, 2000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	EXPECT_EQ(value(), 0.0f);
+}
+
+TEST_F(ResistanceProducersTest, ARunicShareOnTheMainPathIsReturnedDamageToo)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	// The path a Life Drain share takes: the effect asks the mechanics for its value.
+	const auto share = heroCast(spell("core:magicArrow"))->runicReflectionView();
+	ASSERT_NE(share, nullptr);
+	const auto open = share->adjustEffectValue(ours);
+	ASSERT_GT(open, 0);
+	give(ours, BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	give(ours, BonusType::SPELL_GROUNDING, 5);
+	EXPECT_EQ(share->adjustEffectValue(ours), resistance::applyToDamage(open, 4000));
+}
+
+TEST_F(ResistanceProducersTest, TheFrostMantleCloakRecordsTheHeroWhoseCastLeftIt)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:adelaide")));
+	const auto cloak = newHorizonsFrostMantle::cloak(attackerSideHero);
+	if(!cloak)
+		GTEST_SKIP() << "the hero rules in use give no Frost Mantle";
+	ASSERT_NE(cloak->parameters, nullptr);
+	const auto recorded = cloak->parameters->toCustom<JsonNode>();
+	EXPECT_TRUE(resistance::leftByHeroCast(&recorded["mdrPenetration"]));
 }

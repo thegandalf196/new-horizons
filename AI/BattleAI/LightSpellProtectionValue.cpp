@@ -7,7 +7,11 @@
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/bonuses/BonusParameters.h"
+#include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../lib/battle/resistance/ResistanceMagicSources.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/MagicHitForCast.h"
 #include "../../lib/spells/NewHorizonsDivineRetribution.h"
 #include <cmath>
 using battleDamageValue::averageOrderDamage;
@@ -413,9 +417,20 @@ float holyArmorMitigationValue(BattleSide side,
 
 	const auto before = holyArmorProtection(liveTarget, spell);
 	const auto after = holyArmorProtection(projectedTarget, spell);
-	const int addedExposure = after.exposurePercentRounds() - before.exposurePercentRounds();
+	int addedExposure = after.exposurePercentRounds() - before.exposurePercentRounds();
 	if(addedExposure <= 0)
 		return 0.0f;
+	// Under the Resistance rules the armor is one source of a capped Magic
+	// Resistance: only what the stack gains by the cast is worth anything.
+	if(const auto * state = projectedBattle ? projectedBattle->getBattle() : nullptr; state && resistance::rulesActive(state->getMagicRules()))
+	{
+		const auto rows = resistance::magicSituationalBasisPoints(*projectedBattle, *projectedTarget);
+		const auto had = resistance::shownMagicResistance(state->getMagicRules(), *liveTarget, rows);
+		const auto has = resistance::shownMagicResistance(state->getMagicRules(), *projectedTarget, rows);
+		addedExposure = std::max(0, has.value_or(0) - had.value_or(0)) / 100 * after.rounds;
+		if(addedExposure <= 0)
+			return 0.0f;
+	}
 
 	// Spread the visible creature-caster volley across allied health as a bounded
 	// target-priority estimate. The detached cast supplies the actual Holy Armor

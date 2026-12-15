@@ -45,7 +45,7 @@ public:
 		auto copy = unit.acquireState();
 		const auto before = copy->getAvailableHealth();
 		const auto count = copy->getCount();
-		auto damage = newHorizonsSorcerySpells::forceLanceDamage(*mechanics);
+		auto damage = newHorizonsSorcerySpells::forceLanceDamage(*mechanics, &unit);
 		std::optional<battle::VowCasualtyQuota> quota;
 		auto damageContext = previewSpellDamageContext(*mechanics, unit, quota);
 		damageContext.bypassMagicalAbsorption = true;
@@ -60,7 +60,7 @@ public:
 		const auto & unit = *target.front().unitValue;
 		const auto id = unit.unitId();
 		BattleStackAttacked hit;
-		hit.damageAmount = newHorizonsSorcerySpells::forceLanceDamage(*mechanics);
+		hit.damageAmount = newHorizonsSorcerySpells::forceLanceDamage(*mechanics, &unit);
 		int64_t postShield = hit.damageAmount;
 		const auto healthBefore = unit.getShadowGiftCurrentHealth();
 		hit.stackAttacked = unit.unitId();

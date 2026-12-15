@@ -1,7 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsSorcerySpells.h"
+#include "CSpell.h"
 #include "ISpellMechanics.h"
+#include "MagicHitForCast.h"
 #include "../CStack.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/AccessibilityInfo.h"
@@ -25,10 +27,15 @@ std::optional<BattleHex> forcedRecallDestination(const CBattleInfoCallback & bat
 	return original ? forcedRecallDestination(battle, unit, original->initialPosition) : std::nullopt;
 }
 
-int64_t forceLanceDamage(const spells::Mechanics & mechanics)
+int64_t forceLanceDamage(const spells::Mechanics & mechanics, const battle::Unit * target)
 {
-	return mechanics.scaleHeroLuckDamage(std::max<int64_t>(0,
+	const auto damage = mechanics.scaleHeroLuckDamage(std::max<int64_t>(0,
 		mechanics.applySpellBonus(mechanics.getEffectValue(), nullptr)));
+	// The lance passes the older reductions; under the Resistance rules it
+	// meets Magic Resistance and Spell Grounding like any other spell.
+	const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
+	auto met = target && spell && mechanics.battle() ? resistance::magicHitFor(*mechanics.battle(), *spell, mechanics, *target) : std::nullopt;
+	return met ? resistance::applyResolvedMagicHit(*met, damage) : damage;
 }
 
 Bonus forceLancePin(SpellID spell)

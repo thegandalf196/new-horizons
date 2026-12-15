@@ -1,7 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsFrostMantle.h"
+#include "../bonuses/BonusParameters.h"
 #include "../entities/hero/NewHorizonsCastleSpecialties.h"
+#include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/CSpell.h"
 #include "../spells/ISpellMechanics.h"
@@ -23,6 +25,11 @@ std::optional<Bonus> cloak(const CGHeroInstance * hero)
 	result.stacking = CLOAK_STACKING;
 	result.customIconPath = ImagePath::builtin(CLOAK_ICON);
 	result.description.appendRawString("Frost Mantle");
+	// Left by the hero's own Frost Ring cast: the returned damage is that
+	// hero's delayed spell damage, as for every effect a hero's cast leaves.
+	JsonNode creator;
+	creator["mdrPenetration"]["sourceHeroCasterId"].Integer() = hero->id.getNum();
+	result.parameters = std::make_shared<BonusParameters>(creator);
 	return result;
 }
 

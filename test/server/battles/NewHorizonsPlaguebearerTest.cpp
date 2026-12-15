@@ -6,6 +6,7 @@
 #include "../../PerkTestSetup.h"
 
 #include "HeroCommandFixture.h"
+#include "../../battle/ResistanceTestRules.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
@@ -580,4 +581,32 @@ TEST_F(NewHorizonsPlaguebearerTest, RawRuleReaderRejectsOldPresenceAndMalformedC
 	ASSERT_NO_THROW(decoded.serialize(absent.iser));
 	ASSERT_TRUE(decoded.getMagicOverride().has_value());
 	EXPECT_FALSE((*decoded.getMagicOverride())["spells"][std::string(PLAGUE_KEY)].Struct().contains("propagationLimit"));
+}
+
+class PlagueUnderResistanceRulesTest : public NewHorizonsPlaguebearerTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		NewHorizonsPlaguebearerTest::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
+
+// The marker a real cast installs carries what the tick reads to know whose
+// damage it is: the tick of a hero's Plague is stopped by Spell Grounding.
+TEST_F(PlagueUnderResistanceRulesTest, TheTickOfARealHeroCastIsAHeroSpellForSpellGrounding)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(advancedShadow(false));
+	ASSERT_TRUE(castOn(attackerSideHero, plagueSpell(), afflicted));
+	auto first = server.injuries.size();
+	ASSERT_TRUE(finishTargetTurn(afflicted));
+	EXPECT_GT(damageTo(afflicted->unitId(), first), 0);
+	afflicted->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL_GROUNDING, BonusSource::OTHER, 5, BonusSourceID()));
+	first = server.injuries.size();
+	ASSERT_TRUE(finishTargetTurn(afflicted));
+	EXPECT_EQ(damageTo(afflicted->unitId(), first), 0);
 }

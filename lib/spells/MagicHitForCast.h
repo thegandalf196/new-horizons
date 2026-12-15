@@ -9,6 +9,7 @@ VCMI_LIB_NAMESPACE_BEGIN
 
 class CBattleInfoCallback;
 class CSpell;
+class IBonusBearer;
 class JsonNode;
 namespace battle { class Unit; }
 namespace spells { class Caster; class Mechanics; }
@@ -56,6 +57,16 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForCastRemainder(const CBattle
 /// Resistance: the Soul Chain link. It is not reduced or grounded again.
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battle, const CSpell & spell,
 	const battle::Unit & target);
+
+/// The Magic Resistance a stack shows in battle: what a magical hit without
+/// any penetration meets, the rows of the battlefield included. Empty when
+/// the captured rules do not opt in; the caller then shows the older number.
+DLL_LINKAGE std::optional<int32_t> shownMagicResistance(const CBattleInfoCallback & battle, const battle::Unit & target);
+
+/// The same for any bearer, with the share of the battlefield given by the
+/// caller: none outside a battle.
+DLL_LINKAGE std::optional<int32_t> shownMagicResistance(const JsonNode & magicRules, const IBonusBearer & bearer,
+	int64_t situationalBasisPoints = 0);
 }
 
 VCMI_LIB_NAMESPACE_END

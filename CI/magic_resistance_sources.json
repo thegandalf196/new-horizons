@@ -977,8 +977,10 @@
 				"lib/battle/resistance/ResistanceMagic.h": 1,
 				"lib/spells/MagicHitForCast.cpp": 3,
 				"lib/spells/MagicHitForCast.h": 2,
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/NewHorizonsSorcerySpells.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
 		},
@@ -997,8 +999,7 @@
 			"files": {
 				"lib/spells/MagicHitForCast.cpp": 1,
 				"lib/spells/MagicHitForCast.h": 1,
-				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
-				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1
 			}
 		},
 		"magicHitForShare": {
@@ -1014,6 +1015,15 @@
 			"files": {
 				"lib/spells/MagicHitForCast.cpp": 2,
 				"lib/spells/MagicHitForCast.h": 2
+			}
+		},
+		"shownMagicResistance": {
+			"status": "migrated",
+			"files": {
+				"AI/BattleAI/LightSpellProtectionValue.cpp": 2,
+				"lib/spells/MagicHitForCast.cpp": 2,
+				"lib/spells/MagicHitForCast.h": 2,
+				"lib/spells/MagicalDamageReduction.cpp": 2
 			}
 		},
 		"resolveMagicHit": {
@@ -1036,14 +1046,16 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 2,
 				"lib/battle/resistance/ResistanceMagic.h": 1,
-				"lib/spells/CSpell.cpp": 1
+				"lib/spells/CSpell.cpp": 1,
+				"lib/spells/NewHorizonsSorcerySpells.cpp": 1
 			}
 		},
 		"usedForMagicHit": {
 			"status": "migrated",
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 4,
-				"lib/battle/resistance/ResistanceMagic.h": 2
+				"lib/battle/resistance/ResistanceMagic.h": 2,
+				"lib/spells/MagicHitForCast.cpp": 2
 			}
 		},
 		"forMagicHit": {
@@ -1056,9 +1068,10 @@
 		"magicSituationalBasisPoints": {
 			"status": "migrated",
 			"files": {
+				"AI/BattleAI/LightSpellProtectionValue.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 1
+				"lib/spells/MagicHitForCast.cpp": 2
 			}
 		},
 		"storedPenetrationBasisPoints": {
@@ -1109,7 +1122,7 @@
 		},
 		{
 			"name": "resolver.callers",
-			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath and Pandemonium (from the mechanics of the cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge and overflow, and the Soul Chain share. The AI's completion value calls the server's own discharge function. Not wired: Force Lance (forceLanceDamage has no target), the AI's Light protection value, the ability folds and magical creature attacks. Wired to a decided rule but with open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). Nobody decided whether the overflow carries the points of its cast; it carries none. The forecast = HypotheticBattle = dealt test through a real server cast is still missing."
+			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath, Pandemonium and the Metamagic overflow (from the mechanics of the cast, so the overflow carries the points of its cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge, and the Soul Chain share. Force Lance applies its record itself (forceLanceDamage with a target); its description still says that it bypasses resistance and changes with the texts. The AI's completion value calls the server's own discharge function, and the AI's Holy Armor value counts the Magic Resistance the cast adds. Not wired: the ability folds and magical creature attacks. Open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). The overflow has no test of its own: its damage function is private to the overflow pipeline and is reached only through a lethal real cast."
 		},
 		{
 			"name": "effects.capture",
@@ -1153,7 +1166,7 @@
 		},
 		{
 			"name": "seam.unbrokenRanksElsewhere",
-			"missing": "Unbroken Ranks and the Warfare reduction are a Magic Resistance source only for a hit the seam resolved (newHorizonsMetamagic::spellDamage skips mitigateIncomingDamage for it). Every other caller keeps the older fifth off after its older fold. The two readouts (client/windows/CreatureSupplementalStats.cpp and spells::spellMagicalProtectionBasisPoints in lib/spells/MagicalDamageReduction.cpp) still show the older factor under the Resistance rules; they move with the creature window slice, which shows the Resistance breakdown."
+			"missing": "Unbroken Ranks and the Warfare reduction are a Magic Resistance source only for a hit a helper resolved. Every other caller keeps the older fifth off after its older fold. The magical readouts (spells::commonMagicalProtectionBasisPoints and spellMagicalProtectionBasisPoints, shown by client/windows/CreatureSupplementalStats.cpp) show resistance::shownMagicResistance under the Resistance rules. Outside a battle that number has no rows of the battlefield, so the hero's Spellward and Boneward are missing from it; the old chance-to-resist line of the creature window is unchanged. Both move with the creature window slice, which shows the breakdown."
 		},
 		{
 			"name": "seam.preventedNotFinal",
@@ -1161,7 +1174,7 @@
 		},
 		{
 			"name": "seam.delayedOrigin",
-			"missing": "Decided 2026-12-14: delayed damage is a hero spell exactly when a hero's cast created the effect, read by resistance::leftByHeroCast from the effect's captured node (sourceHeroCasterId, written only by a hero's own cast). Gaps until the captured-penetration step gives effects a recorded creator: an effect a Magic Mirror copy of a hero spell created records no hero and is read as a creature cast (decision 7 would make it a hero spell); Adelaide's Frost Mantle is granted by a specialty, not a cast, and is read as a creature cast; an effect saved before the node existed is read as a creature cast."
+			"missing": "Decided 2026-12-14: delayed damage is a hero spell exactly when a hero's cast created the effect, read by resistance::leftByHeroCast from the effect's captured node (sourceHeroCasterId, written only by a hero's own cast; the Frost Mantle cloak records it when the hero's Frost Ring installs it). Gaps until the captured-penetration step: an effect a Magic Mirror copy of a hero spell created records no hero and is read as a creature cast (a mirrored spell would be a hero spell); an effect saved before its node existed is read as a creature cast."
 		},
 		{
 			"name": "seam.noCasterReturns",
@@ -1173,7 +1186,11 @@
 		},
 		{
 			"name": "seam.shareOrigins",
-			"missing": "Decided 2026-12-14 and implemented in MagicHitForCast: a Runic share is MagicOrigin::REFLECTED (not grounded, no perks, no penetration, the receiver's Magic Resistance only) and a Soul Chain share is MagicOrigin::TRANSFERRED (not reduced or grounded again). The Life Drain share still goes through the main hero path and is read as the hero spell it came from; nobody decided it. M10 replaces the Runic return itself."
+			"missing": "Decided 2026-12-14 and implemented in MagicHitForCast: every Runic share, the Life Drain share included, is MagicOrigin::REFLECTED (not grounded, no perks, no penetration, the receiver's Magic Resistance only) and a Soul Chain share is MagicOrigin::TRANSFERRED (not reduced or grounded again). The later step that replaces the Runic return itself is still to come."
+		},
+		{
+			"name": "seam.unresolvedRecord",
+			"missing": "CSpell::adjustRawDamage skips the older reduction for any record it is handed, also one nobody resolved (usedBasisPoints below 0), which then applies nothing. No caller makes a record: the check refuses a record made outside the four files. Treat an unresolved record as no record in adjustRawDamage; the one-line change waits for a reviewed successor of the file's exact organization record."
 		}
 	]
 }

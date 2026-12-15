@@ -116,7 +116,7 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 	}
 	if(cb && target && getUnitCaster() && !isGenuineHeroCast())
 		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*cb, *getUnitCaster(), *target, rawDamage);
-	auto hit = cb && target ? resistance::magicHitFor(*cb, *owner, caster, mode, *target) : std::nullopt;
+	auto hit = cb && target ? resistance::magicHitFor(*cb, *owner, *this, *target) : std::nullopt;
 	int64_t adjustedDamage = owner->adjustRawDamage(caster, target, newHorizonsMetamagic::retainedFriendlyDamage(
 		scaleHeroLuckDamage(rawDamage), newHorizonsMetamagic::recipientDamagePercent(*this, target)),
 		useIndependentMagicalDamageReduction ? 0 : legacyIgnoreReduction,

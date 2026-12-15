@@ -129,6 +129,26 @@ std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battl
 	hit->bypassesResistance = true;
 	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
 }
+
+std::optional<int32_t> shownMagicResistance(const CBattleInfoCallback & battle, const battle::Unit & target)
+{
+	const auto * state = battle.getBattle();
+	if(!state || !rulesActive(state->getMagicRules()))
+		return std::nullopt;
+	MagicHit hit;
+	hit.target = &target;
+	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
+	return usedForMagicHit(state->getMagicRules(), hit);
+}
+
+std::optional<int32_t> shownMagicResistance(const JsonNode & magicRules, const IBonusBearer & bearer, int64_t situationalBasisPoints)
+{
+	MagicHit hit;
+	hit.target = &bearer;
+	hit.situationalBasisPoints = situationalBasisPoints;
+	return usedForMagicHit(magicRules, hit);
+}
 }
 
 VCMI_LIB_NAMESPACE_END
