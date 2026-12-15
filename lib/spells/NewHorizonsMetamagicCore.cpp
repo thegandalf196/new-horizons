@@ -11,6 +11,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/ConsecratedArms.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
 namespace newHorizonsMetamagic
@@ -140,6 +141,10 @@ int halvedResistanceBasisPoints(int resistanceBP)
 int normalResistanceBasisPoints(const spells::Mechanics & mechanics, const battle::Unit * recipient)
 {
 	if(!recipient || !mechanics.battle() || explicitlyIrresistible(mechanics)) return 0;
+	// Under the Resistance rules nothing is rejected by chance, so the prayers
+	// that add to the chance add to nothing either.
+	if(const auto * state = mechanics.battle()->getBattle(); state && resistance::rulesActive(state->getMagicRules()))
+		return 0;
 	const int combined = combinedResistanceBasisPoints(mechanics, recipient);
 	return halvedByPreciseCasting(mechanics, *recipient) ? halvedResistanceBasisPoints(combined) : combined;
 }

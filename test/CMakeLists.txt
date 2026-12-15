@@ -136,6 +136,7 @@ set(test_SRCS
 		battle/VokialDamagePrecisionTest.cpp
 		battle/ResistanceMathTest.cpp
 		battle/ResistanceMagicTest.cpp
+		battle/UnitMagicResistanceQueryRulesTest.cpp
 		battle/ResistanceAbilityFireTest.cpp
 		battle/ResistanceRulesBlockTest.cpp
 		battle/DamageKindTest.cpp

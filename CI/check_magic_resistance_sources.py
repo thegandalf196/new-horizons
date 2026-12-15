@@ -15,8 +15,10 @@ What is enumerated:
     protection, resistance and reflection bonus types (BONUS_TYPES);
   * folds: every caller of the functions that reduce magical damage or shred
     a magical protection (FOLD_CALLS);
-  * rolls: every use of the functions and types that roll whether a spell is
-    resisted (ROLL_NAMES);
+  * rolls: every use of the functions, types and values that roll, compute
+    or show whether a spell is resisted, turned by a mirror or warded by a
+    prayer (ROLL_NAMES); the reflection bonus itself is counted under
+    bonuses (MAGIC_MIRROR);
   * resolver: every use of the functions that resolve or apply a magical hit
     and of the two that add up its sources and its stored penetration
     (RESOLVER_CALLS), so a new caller is seen;
@@ -57,7 +59,9 @@ FOLD_CALLS = ("adjustRawDamage", "applyLegacyMagicalDamageReduction", "newHorizo
               "applyMagicalAttackReduction", "adjustUnmitigatedMagicalDamage", "adjustFireDamage",
               "applyMagicalProtectionShred", "targetMdrPenetrations", "capturedMdrPenetrations", "mitigateIncomingDamage")
 ROLL_NAMES = ("wouldResist", "ResistanceSample", "magicResistance", "battleGetMagicResistance", "normalResistanceBasisPoints",
-              "applicationChance", "prepareResistanceRolls")
+              "applicationChance", "prepareResistanceRolls", "isReflected", "unshakableResistanceBP", "resistanceBP",
+              "debuffRetryChance", "effectiveResistanceFailureProbability", "combinedMagicResistance",
+              "uncertainResistanceReroll", "ResistanceCondition")
 RESOLVER_CALLS = ("magicHitFor", "magicHitForDelayed", "magicHitForCastRemainder", "magicHitForShare", "magicHitForFullBypass", "leftByHeroCast",
                   "shownMagicResistance", "magicResistanceForAbility", "magicResistanceForAttack", "magicBreakdownForAttack",
                   "resolveMagicHit", "applyMagicHit", "applyResolvedMagicHit",

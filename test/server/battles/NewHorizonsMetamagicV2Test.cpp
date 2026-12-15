@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../OverkillRandomPrayerRules.h"
+#include "../../battle/ResistanceTestRules.h"
+#include "../../../lib/battle/resistance/ResistanceMath.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/spells/NewHorizonsMetamagicCore.h"
 #include "../../../lib/spells/NewHorizonsMetamagicOverflow.h"
@@ -657,4 +659,98 @@ TEST_F(MetamagicV2, AutomaticHeroDamageKeepsFriendlySafetyWithoutASecondOverflow
 	arrow.setAutomaticHeroCast(automatic);
 	auto automaticArrow = arrow.getSpell()->battleMechanics(&arrow);
 	EXPECT_FALSE(newHorizonsMetamagic::previewOverflow(*automaticArrow, {spells::Destination(primary)}));
+}
+namespace
+{
+/// The same battles under the Resistance rules: no chance rejects anything and
+/// nothing is drawn for it.
+class MetamagicV2UnderResistanceRules : public MetamagicV2
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		MetamagicV2::mapLoaded(map);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+	void prayWithUnshakableFaith(CStack & unit)
+	{
+		const consecratedArms::Policy policy{3, static_cast<uint16_t>(consecratedArms::Perk::UNSHAKABLE_FAITH)};
+		for(const auto & bonus : consecratedArms::prayerBonuses(consecratedArms::Prayer::STEADFAST_SOUL, 200, policy, 3, 1))
+			unit.addNewBonus(std::make_shared<Bonus>(bonus));
+	}
+};
+}
+TEST_F(MetamagicV2UnderResistanceRules, AResistedSlowWithARetryLandsWithoutADraw)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
+	bonus(*primary, BonusType::MAGIC_RESISTANCE, 50);
+	prayWithUnshakableFaith(*primary);
+	attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
+	auto event = cast(SpellID::SLOW);
+	auto mechanics = event.getSpell()->battleMechanics(&event);
+	ASSERT_EQ(newHorizonsMetamagic::debuffRetryChance(*mechanics), 60);
+	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, primary), 0);
+	EXPECT_CALL(random, nextInt(testing::_, testing::_)).Times(0);
+	const auto mana = attackerSideHero->getManaAvailable();
+	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(primary)});
+	mechanics->cast(&authority, {spells::Destination(primary)});
+	EXPECT_LT(primary->valOfBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))
+		.And(Selector::type()(BonusType::STACKS_INITIATIVE))), 0);
+	EXPECT_EQ(server.casts.size(), 1u);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), cost) << "a cast that lands refunds nothing";
+	EXPECT_FALSE(mechanics->wouldResist(primary));
+}
+TEST_F(MetamagicV2UnderResistanceRules, TheOverflowSpillIsNotResistedAndDrawsNothing)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula", "widenSpells", "arcaneCascade"));
+	bonus(*second, BonusType::MAGIC_RESISTANCE, 50);
+	bonus(*third, BonusType::MAGIC_RESISTANCE, 50);
+	auto event = cast();
+	auto mechanics = event.getSpell()->battleMechanics(&event);
+	const spells::Target aim{spells::Destination(primary)};
+	const auto preview = newHorizonsMetamagic::previewOverflow(*mechanics, aim);
+	ASSERT_TRUE(preview);
+	ASSERT_EQ(preview->additionalRecipients.size(), 1u);
+	ASSERT_EQ(preview->rawSpill, 120);
+	EXPECT_CALL(random, nextInt(testing::_, testing::_)).Times(0);
+	const auto hp2 = second->getAvailableHealth(), hp3 = third->getAvailableHealth();
+	mechanics->cast(&authority, aim);
+	EXPECT_FALSE(primary->alive());
+	// Not resisted, so not zero: the spill meets the older chance bridged as Magic Resistance, once.
+	EXPECT_EQ(hp2 - second->getAvailableHealth(), resistance::applyToDamage(120, 5000));
+	EXPECT_EQ(hp3 - third->getAvailableHealth(), resistance::applyToDamage(120, 5000));
+}
+TEST_F(MetamagicV2UnderResistanceRules, CreatureSpellsLandOnAResistantPrayingStackWithoutADraw)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	bonus(*second, BonusType::MAGIC_RESISTANCE, 50);
+	prayWithUnshakableFaith(*primary);
+	prayWithUnshakableFaith(*second);
+	const battle::Unit * casterUnit = nullptr;
+	for(const auto * unit : battle()->battleGetAllUnits(false))
+		if(battle()->battleGetOwner(unit) == PlayerColor(0)) { casterUnit = unit; break; }
+	ASSERT_NE(casterUnit, nullptr);
+	spells::AbilityCaster caster(casterUnit, 0);
+	EXPECT_CALL(random, nextInt(testing::_, testing::_)).Times(0);
+	// An affliction Unshakable Faith used to resist, and a spell the ordinary chance used to resist.
+	const auto ordinary = creatureAbility::PREVENTABLE | creatureAbility::NORMAL_RESISTIBLE | creatureAbility::REMOVABLE;
+	const auto unshakableOnly = creatureAbility::PREVENTABLE | creatureAbility::REMOVABLE;
+	for(const auto [id, interactions, target] : {std::tuple{SpellID::STONE_GAZE, unshakableOnly, primary},
+		std::tuple{SpellID::CURSE, ordinary, second}})
+	{
+		SCOPED_TRACE(id);
+		const auto spell = SpellID(id);
+		spells::BattleCast event(battle(), &caster, spells::Mode::PASSIVE, spell.toSpell());
+		event.setSpellLevel(0); event.setEffectDuration(2);
+		event.setCreatureAbilityDescriptor(creatureAbility::spellEffect(spell, creatureAbility::Family::CREATURE_ABILITY,
+			creatureAbility::HOSTILE_AFFLICTION, interactions, PlayerColor(0)));
+		auto mechanics = spell.toSpell()->battleMechanics(&event);
+		EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, target), 0);
+		mechanics->cast(&authority, {spells::Destination(target)});
+		EXPECT_TRUE(target->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))));
+	}
 }

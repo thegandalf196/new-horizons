@@ -15,6 +15,7 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/battle/BattleAction.h"
 #include "../../../lib/battle/BattleHexArray.h"
+#include "../../../lib/battle/ConsecratedArms.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
@@ -27,6 +28,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/spells/NewHorizonsMetamagicCore.h"
 #include "../../../lib/spells/Problem.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
@@ -38,6 +40,7 @@
 #include <string>
 #include <vector>
 #include "../../../AI/BattleAI/HypotheticBattle.h"
+#include "../../../AI/BattleAI/SpellTargetsEvaluator.h"
 
 namespace
 {
@@ -80,6 +83,7 @@ protected:
 	virtual bool resistanceRules() const { return false; }
 	CStack * protectedStack = nullptr;
 	CStack * auraStack = nullptr;
+	CStack * hostileStack = nullptr;
 
 	void SetUp() override
 	{
@@ -164,6 +168,7 @@ protected:
 			? BattleSide::DEFENDER : BattleSide::ATTACKER, creatureByName("core:pikeman"), enemyHex, 1000);
 		ASSERT_NE(protectedStack, nullptr);
 		ASSERT_NE(hostile, nullptr);
+		hostileStack = hostile;
 
 		const auto auraHex = freeAdjacentHex(protectedStack, protectedSide);
 		ASSERT_TRUE(auraHex.isAvailable()) << "The controlled Battle Dwarf needs an adjacent Unicorn aura";
@@ -389,6 +394,69 @@ TEST_F(MagicRejectionRollsRetiredTest, TheChanceIsNoneAndAHostileCastLandsWithou
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	ASSERT_TRUE(castHeroSpell(SpellID::MAGIC_ARROW, protectedStack));
 	EXPECT_LT(protectedStack->getAvailableHealth(), healthBefore);
+	EXPECT_EQ(randomizerBytes(), untouched) << "the cast drew nothing";
+}
+
+namespace
+{
+/// Steadfast Soul on the given stack: its prayer adds to the older chance to
+/// resist a hostile non-damaging spell.
+int prayForSteadfastSoul(CStack & stack)
+{
+	consecratedArms::Policy policy;
+	policy.rank = 1;
+	for(const auto & bonus : consecratedArms::prayerBonuses(consecratedArms::Prayer::STEADFAST_SOUL, 200, policy, 3, 1))
+		stack.addNewBonus(std::make_shared<Bonus>(bonus));
+	return consecratedArms::prayerValues(stack, consecratedArms::Prayer::STEADFAST_SOUL).resistanceBP;
+}
+}
+
+TEST_F(NewHorizonsMagicResistanceTest, APrayingTargetKeepsItsPrayerChanceWithoutTheResistanceRules)
+{
+	prepareBattle(BattleSide::ATTACKER, SpellID::SLOW);
+	ASSERT_NE(hostileStack, nullptr);
+	ASSERT_NE(battle()->battleGetOwner(hostileStack), attackerSideHero->getOwner());
+	const int base = battle()->battleGetMagicResistanceBasisPoints(hostileStack);
+	const int prayer = prayForSteadfastSoul(*hostileStack);
+	ASSERT_GT(prayer, 0);
+	ASSERT_LT(base + prayer, 7500);
+	const auto * slow = SpellID(SpellID::SLOW).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, slow);
+	const auto mechanics = slow->battleMechanics(&cast);
+	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, hostileStack), base + prayer);
+	EXPECT_LT(SpellTargetEvaluator::applicationChance(mechanics.get(), hostileStack), 1.0f);
+}
+
+TEST_F(MagicRejectionRollsRetiredTest, APrayingTargetHasNoChanceEither)
+{
+	prepareBattle(BattleSide::ATTACKER, SpellID::SLOW);
+	ASSERT_NE(hostileStack, nullptr);
+	ASSERT_NE(battle()->battleGetOwner(hostileStack), attackerSideHero->getOwner());
+	// The prayer still names its value; nothing reads it as a chance.
+	ASSERT_GT(prayForSteadfastSoul(*hostileStack), 0);
+	const auto * slow = SpellID(SpellID::SLOW).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, slow);
+	const auto mechanics = slow->battleMechanics(&cast);
+	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*mechanics, hostileStack), 0);
+	EXPECT_EQ(newHorizonsMetamagic::effectiveResistanceFailureProbability(*mechanics, hostileStack), 0.0);
+	EXPECT_EQ(SpellTargetEvaluator::applicationChance(mechanics.get(), hostileStack), 1.0f);
+
+	// The AI's copy of the battle reads the same.
+	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
+	MagicResistancePredictionEnvironment environment(gameState());
+	HypotheticBattle projected(&environment, callback);
+	spells::BattleCast forecast(&projected, attackerSideHero, spells::Mode::HERO, slow);
+	const auto forecastMechanics = slow->battleMechanics(&forecast);
+	const auto projectedTarget = projected.getForUpdate(hostileStack->unitId());
+	ASSERT_NE(projectedTarget, nullptr);
+	EXPECT_EQ(newHorizonsMetamagic::normalResistanceBasisPoints(*forecastMechanics, projectedTarget.get()), 0);
+	EXPECT_EQ(SpellTargetEvaluator::applicationChance(forecastMechanics.get(), projectedTarget.get()), 1.0f);
+
+	// The hostile non-damaging spell lands on the praying stack without a draw.
+	ASSERT_TRUE(activateHeroActionSide(BattleSide::ATTACKER));
+	const auto untouched = randomizerBytes();
+	ASSERT_TRUE(castHeroSpell(SpellID::SLOW, hostileStack));
+	EXPECT_TRUE(hostileStack->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))));
 	EXPECT_EQ(randomizerBytes(), untouched) << "the cast drew nothing";
 }
 

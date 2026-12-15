@@ -307,6 +307,26 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         self.assertEqual(found["folds"]["adjustRawDamage"], {})
         self.assertEqual(found["rolls"]["wouldResist"], {"lib/A.cpp": 1})
 
+    def test_the_mirror_the_ward_and_the_chance_arithmetic_are_enumerated_whole(self):
+        names = ("isReflected", "unshakableResistanceBP", "resistanceBP", "debuffRetryChance",
+                 "effectiveResistanceFailureProbability", "combinedMagicResistance", "uncertainResistanceReroll",
+                 "ResistanceCondition")
+        for name in names:
+            self.assertIn(name, check_magic_resistance_sources.ROLL_NAMES)
+        self.assertIn("MAGIC_MIRROR", check_magic_resistance_sources.BONUS_TYPES)
+        found = check_magic_resistance_sources.scan({
+            "lib/Mirror.cpp": "if(isReflected(server, unit, rng)) {} isReflectedTwice(); "
+                              "creatureAbility::unshakableResistanceBP(effect, target); value.resistanceBP; "
+                              "class ResistanceConditionItem; battle::combinedMagicResistance(a, b, c, d);",
+            "config/a.json": "isReflected debuffRetryChance"})
+        self.assertEqual(found["rolls"]["isReflected"], {"lib/Mirror.cpp": 1})
+        self.assertEqual(found["rolls"]["unshakableResistanceBP"], {"lib/Mirror.cpp": 1})
+        self.assertEqual(found["rolls"]["resistanceBP"], {"lib/Mirror.cpp": 1})
+        self.assertEqual(found["rolls"]["ResistanceCondition"], {})
+        self.assertEqual(found["rolls"]["combinedMagicResistance"], {"lib/Mirror.cpp": 1})
+        self.assertEqual(found["rolls"]["magicResistance"], {})
+        self.assertEqual(found["rolls"]["debuffRetryChance"], {})
+
     def test_a_file_may_resolve_its_own_use_and_a_status_needs_its_text(self):
         resolved = dict(self.NAME, files={"lib/Ward.cpp": {"count": 2, "status": "migrated"}})
         self.assertEqual(self.issues({"lib/Ward.cpp": "MAGIC_RESISTANCE MAGIC_RESISTANCE"}, {"MAGIC_RESISTANCE": resolved}), ([], 0))

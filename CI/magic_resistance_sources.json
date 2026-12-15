@@ -662,34 +662,86 @@
 					"status": "outside",
 					"reason": "Text shown to players; it names no rule."
 				},
-				"client/battle/BattleConstants.h": 1,
-				"client/battle/BattleInterface.cpp": 1,
+				"client/battle/BattleConstants.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The identifier of the reflection animation, not the bonus."
+				},
+				"client/battle/BattleInterface.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Plays the reflection animation for a spell the server turned."
+				},
 				"config/bonuses.json": {
 					"count": 1,
 					"status": "outside",
 					"reason": "Description of the bonus type; it stays while the type exists."
 				},
-				"config/creatures/neutral.json": 1,
-				"config/spells/timed.json": 1,
-				"lib/battle/CBattleInfoCallback.cpp": 2,
-				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": 1,
+				"config/creatures/neutral.json": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Grants the bonus. It turns spells by a roll also under the Resistance rules (rolls.isReflected) until the mirror has its form without a roll."
+				},
+				"config/spells/timed.json": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Grants the bonus. It turns spells by a roll also under the Resistance rules (rolls.isReflected) until the mirror has its form without a roll."
+				},
+				"lib/battle/CBattleInfoCallback.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "The spell identifier SpellID::MAGIC_MIRROR in the list of beneficial spells a creature may cast, not the bonus."
+				},
+				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Names the bonus among the creature abilities a suppression removes; it reads no chance."
+				},
 				"lib/bonuses/BonusEnum.h": {
 					"count": 1,
 					"status": "outside",
 					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
 				},
-				"lib/constants/EntityIdentifiers.h": 1,
-				"lib/spells/BattleSpellMechanics.cpp": 6,
-				"lib/spells/BattleSpellMirror.cpp": 6,
-				"lib/spells/BattleSpellRunicReflection.cpp": 7,
-				"lib/spells/ISpellMechanics.cpp": 1,
+				"lib/constants/EntityIdentifiers.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The spell identifier SpellID::MAGIC_MIRROR, not the bonus."
+				},
+				"lib/spells/BattleSpellMechanics.cpp": {
+					"count": 6,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
+				},
+				"lib/spells/BattleSpellMirror.cpp": {
+					"count": 6,
+					"status": "notYet",
+					"missing": "Reads the bonus as the chance to turn a hostile spell and draws it (isReflected, and the Life Drain path), also under the Resistance rules."
+				},
+				"lib/spells/BattleSpellRunicReflection.cpp": {
+					"count": 7,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
+				},
+				"lib/spells/ISpellMechanics.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of a turned or reflected spell, not the bonus; the roll is recorded under rolls.isReflected."
+				},
 				"lib/spells/MagicHitForCast.cpp": {
 					"count": 2,
 					"status": "outside",
 					"reason": "The cast mode spells::Mode::MAGIC_MIRROR, not the bonus type."
 				},
-				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1,
-				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Classes the bonus's value (the chance to turn a spell) as an effect magnitude Metamagic may scale; it follows the mirror's form without a roll."
+				},
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "The overflow is withheld from a primary that bears the bonus because the roll may turn the spell; decided with the mirror's form without a roll."
+				}
 			}
 		},
 		"NATIVE_RESISTANCE_REFLECTION": {
@@ -960,7 +1012,7 @@
 		},
 		"normalResistanceBasisPoints": {
 			"status": "notYet",
-			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/BattleAI/RunicReflectionValue.cpp": 1,
 				"AI/BattleAI/SpellApplicationChance.cpp": 1,
@@ -992,6 +1044,106 @@
 				"lib/spells/BattleSpellMechanics.cpp": 1,
 				"lib/spells/BattleSpellMechanics.h": 1,
 				"lib/spells/BattleSpellMirror.cpp": 1
+			}
+		},
+		"isReflected": {
+			"status": "notYet",
+			"missing": "The Magic Mirror spell and Mirror Scales (MAGIC_MIRROR) still turn a hostile single-target spell by a roll under the Resistance rules: BattleSpellMechanics::isReflected draws the bonus's chance and may spend the adverse reroll, and the turned spell goes to a randomly drawn unit. The Life Drain path (prepareCompoundMirror) also draws a random recipient and one resistance sample. The mirror needs its form without a roll before the rules ship.",
+			"files": {
+				"lib/spells/BattleSpellMechanics.cpp": 1,
+				"lib/spells/BattleSpellMechanics.h": 1,
+				"lib/spells/BattleSpellMirror.cpp": 2
+			}
+		},
+		"unshakableResistanceBP": {
+			"status": "notYet",
+			"missing": "The Unshakable Faith ward is still a chance to resist a creature affliction. Under the Resistance rules nothing draws it; it becomes the ward of its new form.",
+			"files": {
+				"AI/BattleAI/ConsecratedStrikeProjection.cpp": {
+					"count": 2,
+					"status": "notYet",
+					"missing": "The battle AI still discounts an affliction on a stack praying with Unshakable Faith by the ward's chance, although under the Resistance rules nothing rejects it."
+				},
+				"lib/battle/CreatureAbility.cpp": 1,
+				"lib/battle/CreatureAbility.h": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": {
+					"count": 1,
+					"status": "migrated"
+				},
+				"server/battles/CreatureAbilityApplication.cpp": {
+					"count": 1,
+					"status": "migrated"
+				}
+			}
+		},
+		"resistanceBP": {
+			"status": "notYet",
+			"missing": "Steadfast Soul's chance to resist (consecratedArms::Values::resistanceBP) and the older chance arithmetic that carries it. Under the Resistance rules no roll reads it; remove it with the older chance or give the prayer its new value.",
+			"files": {
+				"AI/BattleAI/ConsecratedArmsValue.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "The battle AI values casting Steadfast Soul for the chance to resist that the prayer no longer gives under the Resistance rules."
+				},
+				"client/battle/CurrentFactionSkillPresentation.h": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "The prayer's text promises additional resistance through the normal resistance check; under the Resistance rules it must say what the prayer gives."
+				},
+				"lib/battle/ConsecratedArms.cpp": 1,
+				"lib/battle/ConsecratedArms.h": 1,
+				"lib/battle/CreatureAbility.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 13,
+				"lib/spells/NewHorizonsMetamagicCore.h": 3
+			}
+		},
+		"debuffRetryChance": {
+			"status": "notYet",
+			"missing": "The Metamagic retry of a resisted hostile spell. Under the Resistance rules nothing is resisted, so nothing is retried or drawn; the readers that value it multiply it by a chance of none. Remove it with the older chance.",
+			"files": {
+				"AI/BattleAI/SpellApplicationChance.cpp": 1,
+				"lib/spells/BattleSpellMirror.cpp": {
+					"count": 1,
+					"status": "migrated"
+				},
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 2,
+				"lib/spells/NewHorizonsMetamagicCore.h": 1
+			}
+		},
+		"effectiveResistanceFailureProbability": {
+			"status": "notYet",
+			"missing": "Under the Resistance rules the chance is none: the query answers 0 in every environment and newHorizonsMetamagic::normalResistanceBasisPoints answers 0 before any prayer adds to it, so this reader says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
+			"files": {
+				"AI/BattleAI/SpellApplicationChance.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.cpp": 1,
+				"lib/spells/NewHorizonsMetamagicCore.h": 1
+			}
+		},
+		"combinedMagicResistance": {
+			"status": "notYet",
+			"missing": "The older composition of the chance to resist (sources, intrinsic, aura, cap). Under the Resistance rules the live and projected queries answer 0 before it.",
+			"files": {
+				"client/windows/CreatureSupplementalStats.cpp": {
+					"count": 1,
+					"status": "notYet",
+					"missing": "Outside a battle the creature window still shows the older chance from this composition; it must show Magic Resistance."
+				},
+				"lib/battle/UnitMagicResistanceQuery.cpp": 2,
+				"lib/battle/UnitMagicResistanceQuery.h": 1
+			}
+		},
+		"uncertainResistanceReroll": {
+			"status": "notYet",
+			"missing": "The Metamagic overflow is withheld when a recipient could spend the adverse reroll on a rejection. Under the Resistance rules the chance it reads is none, so it withholds nothing; remove it with the older chance.",
+			"files": {
+				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 3
+			}
+		},
+		"ResistanceCondition": {
+			"status": "notYet",
+			"missing": "A raw chance of 100 refused a hostile target. Under the Resistance rules the chance reads 0, so it refuses nothing; whether each such source becomes an immunity is decided with the content.",
+			"files": {
+				"lib/spells/TargetCondition.cpp": 3
 			}
 		}
 	},
@@ -1218,7 +1370,7 @@
 		},
 		{
 			"name": "rolls.unshakableFaith",
-			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll the check does not enumerate. Under the Resistance rules it draws nothing and rejects nothing (see rolls.offSwitch); it becomes the once-per-prayer ward of the plan."
+			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll; its chance is enumerated as rolls.unshakableResistanceBP. Under the Resistance rules it draws nothing and rejects nothing (see rolls.offSwitch); it becomes the once-per-prayer ward of the plan."
 		},
 		{
 			"name": "seam.unbrokenRanksElsewhere",
@@ -1270,7 +1422,15 @@
 		},
 		{
 			"name": "rolls.offSwitch",
-			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). Without the rules every draw is made as before. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast, the Runic return of prevented damage, Mirror Scales, Precise Casting and the Insistent Formula floor. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. Magnitude and duration do not shrink with Magic Resistance yet (effect kinds), so under the rules a status lands at full strength."
+			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). The chance that newHorizonsMetamagic::normalResistanceBasisPoints reports is none, prayers included, so the battle AI, the Runic reflection and the overflow read that a spell lands. Without the rules every draw is made as before. Still rolling under the rules: the Magic Mirror and Mirror Scales (rolls.isReflected, BattleSpellMechanics::isReflected in lib/spells/BattleSpellMirror.cpp, called from lib/spells/BattleSpellMechanics.cpp and from the Life Drain path of BattleSpellMirror.cpp, which also draws a random recipient and one resistance sample whose result is ignored): a turned spell still goes to a randomly drawn unit until the mirror has its form without a roll. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast, the Runic return of prevented damage, Precise Casting and the Insistent Formula floor. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. Magnitude and duration do not shrink with Magic Resistance yet (effect kinds), so under the rules a status lands at full strength."
+		},
+		{
+			"name": "rolls.overflowAuraGate",
+			"missing": "lib/spells/NewHorizonsMetamagicOverflow.cpp marks the overflow Unsupported when the primary bears SPELL_RESISTANCE_AURA, also under the Resistance rules, where the aura changes no chance; decide whether the overflow is supported there."
+		},
+		{
+			"name": "rolls.nullEnvironment",
+			"missing": "CUnitState::magicResistance() falls back to the raw bonus when the state has no environment or the environment answers nothing, so under the Resistance rules such a state would still show and use the older chance. No production path with a null environment was found; not pinned by a test."
 		}
 	]
 }
