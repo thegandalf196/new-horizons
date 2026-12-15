@@ -770,6 +770,7 @@ set(test_SRCS
 		server/battles/ResistanceMagicRowsTest.cpp
 		server/battles/ResistanceAbilityDamageTest.cpp
 		server/battles/ResistanceMagicShotTest.cpp
+		server/battles/MagicShotLastStandTest.cpp
 		server/battles/MagicShotRainTest.cpp
 		server/battles/MagicShotStrikeTest.cpp
 		server/battles/MagicShotWaitTest.cpp

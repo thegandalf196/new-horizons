@@ -1446,11 +1446,6 @@
 					"status": "outside",
 					"reason": "Declares the existing area-attack bonus."
 				},
-				"lib/gameState/GameStatePackVisitor.cpp": {
-					"count": 2,
-					"status": "outside",
-					"reason": "State validation still uses local area checks for Serendipity and Last Stand until the state visitor step."
-				},
 				"lib/networkPacks/PacksForClientBattle.h": {
 					"count": 1,
 					"status": "outside",
@@ -1563,8 +1558,8 @@
 			"files": {
 				"lib/gameState/GameStatePackVisitor.cpp": {
 					"count": 3,
-					"status": "outside",
-					"reason": "The visitor checks accepted packet flags. Its local physical-damage classification is addressed in the state visitor step."
+					"status": "migrated",
+					"decision": "Pass the packet flag into the shared damage classification for Serendipity and Last Stand. Last Stand also retains its physical-only eligibility check."
 				},
 				"lib/networkPacks/PacksForClientBattle.h": {
 					"count": 3,
