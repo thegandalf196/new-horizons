@@ -118,6 +118,30 @@ TEST(ResistanceDamage, AMagicShotIsStruckAgainstTheReferenceDefenseWhateverTheTa
 	EXPECT_EQ(against(15, 30), resistance::applyToDamage(1150, 2500));
 }
 
+TEST(ResistanceDamage, BattleWideNegationLiftsOnlyTheMagicShotImmunityHalf)
+{
+	DamageAttackInfo shot;
+	shot.physicalDamage = false;
+	shot.shooting = true;
+	shot.resistanceFacts.prepared = true;
+	shot.resistanceFacts.magicShot = true;
+	shot.resistanceFacts.magicShotReferenceDefense = 12;
+	auto facts = resistanceDamageFacts(1, 1000, 10);
+	facts.attacker.attack = 12;
+	facts.defender.values[static_cast<size_t>(BonusType::LEVEL_SPELL_IMMUNITY)] = 5;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, 500);
+	shot.resistanceFacts.magicShotImmunityNegated = true;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, 1000);
+	shot.resistanceFacts.magicShot = false;
+	facts.defender.defense = 12;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, 1000);
+	shot.shooting = false;
+	facts.attacker.creatureKey = "core:magicElemental";
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, 500);
+	shot.resistanceFacts.magicShotImmunityNegated = false;
+	EXPECT_EQ(nativeDamage::calculate(shot, facts).damage.min, 500);
+}
+
 TEST(ResistanceDamage, AMagicalAttackMeetsMagicResistanceAloneAndNoProtectionOfThePhysicalClass)
 {
 	DamageAttackInfo shot;

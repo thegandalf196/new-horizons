@@ -29,12 +29,16 @@ bool family(const battle::Unit & unit, const char * key)
 	const auto base = CreatureID(CreatureID::decode(key));
 	return unit.unitType() && (unit.creatureId() == base || base.toCreature()->isMyDirectOrIndirectUpgrade(unit.unitType()));
 }
-bool primaryPhysical(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+bool primaryStrike(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	return attack.attacker && attack.defender && attack.physicalDamage && !attack.secondaryAttack
+	return attack.attacker && attack.defender && (attack.physicalDamage || attack.magicShot) && !attack.secondaryAttack
 		&& !attack.bracePreemptive && attack.preemptiveDamagePercent == 0 && attack.cleaveDamagePercent == 0
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
 		&& battle.battleGetOwner(attack.attacker) != battle.battleGetOwner(attack.defender);
+}
+bool primaryPhysical(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	return attack.physicalDamage && primaryStrike(battle, attack);
 }
 int coefficient(const CBattleInfoCallback & battle, const battle::Unit & actor, bool shot)
 {
@@ -172,7 +176,7 @@ std::vector<Bonus> consumed(const CBattleInfoCallback & battle, const BattleAtta
 }
 std::shared_ptr<Bonus> consecratingShot(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	if(!primaryPhysical(battle, attack) || !attack.shooting || attack.retaliation
+	if(!primaryStrike(battle, attack) || !attack.shooting || attack.retaliation
 		|| !family(*attack.attacker, "core:monk"))
 		return nullptr;
 	return marker(battle, *attack.attacker, true);
@@ -185,11 +189,15 @@ bool canMarkReturn(const CBattleInfoCallback & battle, const battle::Unit & acto
 }
 bool needsProjection(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	if(!primaryPhysical(battle, attack))
+	if(!primaryStrike(battle, attack))
 		return false;
-	return hasMark(*attack.defender) || (!attack.shooting && hasMark(*attack.attacker)) || (attack.shooting && !attack.retaliation
-		&& family(*attack.attacker, "core:monk") && coefficient(battle, *attack.attacker, true) > 0)
-		|| (!attack.shooting && !attack.retaliation && canMarkReturn(battle, *attack.attacker));
+	if(attack.physicalDamage && (hasMark(*attack.defender) || (!attack.shooting && hasMark(*attack.attacker))))
+		return true;
+	if(attack.retaliation)
+		return false;
+	if(attack.shooting)
+		return family(*attack.attacker, "core:monk") && coefficient(battle, *attack.attacker, true) > 0;
+	return attack.physicalDamage && canMarkReturn(battle, *attack.attacker);
 }
 newHorizonsOrdinaryStrike::EffectPlan prepareReturn(const CBattleInfoCallback & battle,
 	const battle::Unit & actor, const battle::Unit & victim)

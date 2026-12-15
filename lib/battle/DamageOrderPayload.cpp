@@ -94,7 +94,7 @@ void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & i
 		{
 		case HeroCommand::FOCUS_FIRE:
 			if(eligibleDamageOrderUnit(info.attacker) && info.attacker->isMeleeAttacker()
-				&& !info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+				&& (!info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(info.attacker))
 				&& info.physicalDamage && !info.shooting && !info.secondaryAttack
 				&& info.defender->alive() && p.readAttackerOwner(*this, info) != p.readDefenderOwner(*this, info)
 				&& attackerState.primaryTargetUnitId == info.defender->unitId()
@@ -173,7 +173,7 @@ void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & i
 					if(orderDamagePercent > 0)
 						recordAttackerCause(HeroCommand::FLANK);
 				}
-				else if(info.shooting && info.physicalDamage && info.defender->alive()
+				else if(info.shooting && (info.physicalDamage || info.magicShot) && info.defender->alive()
 					&& p.readAttackerOwner(*this, info) != p.readDefenderOwner(*this, info)
 					&& newHorizonsArchery::isOrdinaryPhysicalShooter(info.attacker)
 					&& attackerState.flankFor(info.defender->unitId()))

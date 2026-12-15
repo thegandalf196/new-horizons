@@ -16,6 +16,7 @@
 #include "../NewHorizonsBattlecraft.h"
 #include "../NewHorizonsBulwark.h"
 #include "../NewHorizonsElementalTides.h"
+#include "../NewHorizonsPassiveSpecialties.h"
 #include "../NewHorizonsSpecialtyEvents.h"
 #include "../Unit.h"
 #include "../../entities/hero/NewHorizonsFortressSpecialties.h"
@@ -30,6 +31,11 @@ namespace resistance
 {
 namespace
 {
+bool magicShotImmunityNegated(const battle::Unit & target)
+{
+	return target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+}
+
 int16_t resistanceFactValue(double value)
 {
 	return static_cast<int16_t>(std::clamp(std::lround(value), 0L, 10000L));
@@ -96,6 +102,15 @@ void resistanceBulwarkFacts(const CBattleInfoCallback & battle, const CGHeroInst
 
 }
 
+int64_t magicShotShareDamage(const battle::Unit & target, int64_t share)
+{
+	if(share <= 0 || newHorizonsPassiveSpecialties::magicalDamageImmune(target))
+		return 0;
+	if(target.valOfBonuses(BonusType::LEVEL_SPELL_IMMUNITY) >= 5 && !magicShotImmunityNegated(target))
+		return share / 2;
+	return share;
+}
+
 std::optional<Breakdown> forMagicalAttack(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
 	if(attack.physicalDamage || !attack.defender)
@@ -122,7 +137,10 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 			spells::incomingMagicalDamagePercent(*attack.defender), 0, std::numeric_limits<int32_t>::max()));
 		facts.magicShot = attack.magicShot;
 		if(facts.magicShot)
+		{
+			facts.magicShotImmunityNegated = magicShotImmunityNegated(*attack.defender);
 			facts.magicShotReferenceDefense = static_cast<int16_t>(state->getMagicRules()["resistance"]["magicShotReferenceDefense"].Integer());
+		}
 		return;
 	}
 	facts.defenderDefending = p.defenderDefended(attack);

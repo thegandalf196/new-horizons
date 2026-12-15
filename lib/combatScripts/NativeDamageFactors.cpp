@@ -225,9 +225,10 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	// Under the Resistance rules a statue's protection is a Resistance source.
 	result[18] = defender.has(BonusType::GENERAL_DAMAGE_REDUCTION) && !usesResistance(info) && !meetsMagicResistanceAlone(info)
 		? -facts.petrification / 100 : 0;
-	// A stack immune to all magic takes half from a magical creature's blow and from a Magic Shot.
+	// Only Magic Shot checks for the Orb here. Keep the Magic Elemental's own rule.
 	if(defender.value(BonusType::LEVEL_SPELL_IMMUNITY) >= 5
-		&& (attacker.creatureKey == "core:magicElemental" || info.resistanceFacts.magicShot))
+		&& (info.resistanceFacts.magicShot ? !info.resistanceFacts.magicShotImmunityNegated
+			: attacker.creatureKey == "core:magicElemental"))
 		result[19] = -0.5;
 	if(defender.has(BonusType::MIND_IMMUNITY) && attacker.creatureKey == "core:psychicElemental")
 		result[20] = -0.5;

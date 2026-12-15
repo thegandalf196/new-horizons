@@ -115,7 +115,8 @@ bool ambushStrike(const CBattleInfoCallback & battle, const BattleAttackInfo & a
 }
 bool startled(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	if(!attack.retaliation || !attack.physicalDamage || attack.secondaryAttack || !attack.attacker || !attack.defender)
+	if(!attack.retaliation || (!attack.physicalDamage && !attack.magicShot) || attack.secondaryAttack
+		|| !attack.attacker || !attack.defender)
 		return false;
 	const auto * victim = stateOf(attack.attacker);
 	const auto * hunter = stateOf(attack.defender);

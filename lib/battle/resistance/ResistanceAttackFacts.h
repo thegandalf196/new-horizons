@@ -84,6 +84,8 @@ struct AttackFacts
 	/// The attack is a Magic Shot: the calculator strikes it against the
 	/// captured reference Defense below and never reads the target's own.
 	bool magicShot = false;
+	/// Battle-wide negation removes the half damage of an all-magic immunity for this shot.
+	bool magicShotImmunityNegated = false;
 	int16_t magicShotReferenceDefense = 0;
 	/// The all-magical vulnerability of the defender to a magical attack, in
 	/// percent; the calculator raises the damage by it before the Resistance.

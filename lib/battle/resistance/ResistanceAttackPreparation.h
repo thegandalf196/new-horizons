@@ -8,10 +8,15 @@ VCMI_LIB_NAMESPACE_BEGIN
 class CBattleInfoCallback;
 struct BattleAttackInfo;
 struct DamagePayloadPreparation;
+namespace battle { class Unit; }
 
 namespace resistance
 {
 struct AttackFacts;
+
+/// A transferred share already passed through Resistance on the primary target.
+/// Only the recipient's immunity to magical damage or to all magic can reduce it.
+DLL_LINKAGE int64_t magicShotShareDamage(const battle::Unit & target, int64_t share);
 
 /// Fills the payload's resistance::AttackFacts in a battle whose captured rules
 /// use Resistance, and does nothing in any other battle. Called once, after the

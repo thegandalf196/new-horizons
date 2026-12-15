@@ -105,14 +105,17 @@ void finalizeDamage(const CBattleInfoCallback & battle, const BattleAttackInfo &
 {
 	newHorizonsSylvanTacticsV2::finalizeDamage(battle, info, payload);
 	newHorizonsSylvanAmbush::finalizeDamage(battle, info, payload);
-	if(!info.physicalDamage || !ordinary(info.attacker) || !info.defender) return;
+	if((!info.physicalDamage && !info.magicShot) || !ordinary(info.attacker) || !info.defender) return;
 	const auto side = battle.playerToSide(battle.battleGetOwner(info.attacker));
 	const auto targetSide = battle.playerToSide(battle.battleGetOwner(info.defender));
 	if(side == BattleSide::NONE || targetSide == BattleSide::NONE) return;
 	const auto tactics = battle.getBattle()->getSylvanLuckState(side).tactics;
+	if(tactics.enabled && tactics.perfectMoment && info.luckyStrike)
+		payload.sylvanLuckyStrikeTotalPercent = PERFECT_MOMENT_TOTAL_PERCENT;
+	if(!info.physicalDamage)
+		return;
 	if(tactics.enabled)
 	{
-		if(tactics.perfectMoment && info.luckyStrike) payload.sylvanLuckyStrikeTotalPercent = PERFECT_MOMENT_TOTAL_PERCENT;
 		// Policy 5 Ambush strikes raise Patient Hunter and add Apex Predator.
 		if(const int waited = newHorizonsSylvanAmbush::waitStrikePercent(battle, info,
 			tactics.patientHunter, PATIENT_HUNTER_PERCENT))
