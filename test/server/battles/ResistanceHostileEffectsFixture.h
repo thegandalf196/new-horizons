@@ -98,13 +98,13 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
-	void prepare(SpellID spell, int32_t resistantPercent, std::string_view school = {})
+	void prepare(SpellID spell, int32_t resistantPercent, const char * school = nullptr)
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		if(!school.empty())
-			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(school))),
+		if(school)
+			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(school)),
 				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		if(equipCaster)
 			equipCaster(*attackerSideHero);

@@ -43,7 +43,7 @@ protected:
 		for(const auto * stack : {plain, resistant})
 		{
 			std::vector<Bonus> held;
-			for(const auto & bonus : *stack->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))))
+			for(const auto bonuses = stack->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))); const auto & bonus : *bonuses)
 				held.push_back(*bonus);
 			removal.toRemove.emplace_back(stack->unitId(), std::move(held));
 		}
