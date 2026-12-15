@@ -974,19 +974,15 @@ void CGameState::initTowns(vstd::RNG & randomGenerator)
 		for(ui32 z=0; z<vti->obligatorySpells.size();z++)
 		{
 			const auto spellID = vti->obligatorySpells[z];
-			const auto * spell = spellID.toSpell();
-			// Fixed-school generation treats map bans as an ordinary eligibility
-			// constraint and admits only ordinary combat spells. Legacy generation
-			// retains the historical authored override.
-			if(!spell)
-				continue;
-			if(fixedMageGuildGeneration && (!spell->isCommonHeroSpell() || spell->isAdventure()))
-				continue;
+			// The saved roster rejects invalid indices and missing spell definitions before lookup.
 			if(!newHorizonsMagic::spellAllowedBySavedRoster(magicRules, spellID))
 				continue;
 			if(!newHorizonsMagic::spellAvailableForOrdinaryAcquisition(magicRules, spellID))
 				continue;
-			if(fixedMageGuildGeneration && !isAllowed(spellID))
+			// Fixed-school generation treats map bans as an ordinary eligibility
+			// constraint and admits only ordinary combat spells. Legacy generation
+			// retains the historical authored override.
+			if(fixedMageGuildGeneration && (spellID.toSpell()->isAdventure() || !isAllowed(spellID)))
 				continue;
 			const auto level = getSpellLevel(spellID);
 			if(level < 1 || level > GameConstants::SPELL_LEVELS)
