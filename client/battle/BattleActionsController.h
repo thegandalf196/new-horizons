@@ -11,7 +11,7 @@
 
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
-#include "../../lib/battle/NewHorizonsSoulChain.h"
+#include "BattleActionPreviews.h"
 #include "MagicArrowOverchargeWindow.h"
 #include "SelectiveDispelWindow.h"
 #include "ShadowGiftWindow.h"
@@ -37,77 +37,6 @@ enum class Mode;
 class BattleInterface;
 class BattleTentTargeting;
 class PrayerRecipientTargeting;
-
-struct StormOfDaggersTargetPreview
-{
-	uint32_t unitId = 0;
-	std::string name;
-	std::optional<int64_t> projectedDamage;
-};
-
-struct TeleportPreviewCasterIdentity
-{
-	const spells::Caster * caster = nullptr;
-	PlayerColor actionController = PlayerColor::CANNOT_DETERMINE;
-	int32_t treeVersion = -1;
-};
-
-struct StormOfDaggersSelectionPreview
-{
-	int32_t selectedTargetCount = 0;
-	int32_t maximumTargetCount = 5;
-	int64_t totalDamagePool = 0;
-	int64_t rawDamagePerTarget = 0;
-	bool poolAvailable = false;
-	bool canConfirm = false;
-	std::string status;
-	std::vector<StormOfDaggersTargetPreview> targets;
-};
-
-struct SoulChainTargetPreview
-{
-	uint32_t unitId = 0;
-	std::string name;
-};
-
-struct SoulChainSelectionPreview
-{
-	int32_t selectedTargetCount = 0;
-	int32_t maximumTargetCount = newHorizonsSoulChain::MAX_TARGETS;
-	bool canConfirm = false;
-	std::string status;
-	std::vector<SoulChainTargetPreview> targets;
-};
-
-struct ChainLightningRecipientPreview
-{
-	int32_t hopNumber = 0;
-	uint32_t unitId = 0;
-	BattleHex position = BattleHex::INVALID;
-	BattleHex occupiedHex = BattleHex::INVALID;
-	int64_t cumulativeDamage = 0;
-	int64_t projectedDamage = 0;
-	int64_t projectedHealing = 0;
-	bool friendly = false;
-	int64_t estimatedKills = 0;
-};
-
-struct ChainLightningPreview
-{
-	bool active = false;
-	bool assumesNoResistance = false;
-	BattleHex aimedHex = BattleHex::INVALID;
-	SpellID spell = SpellID::NONE;
-	uint64_t castingSession = 0;
-	std::vector<ChainLightningRecipientPreview> recipients;
-	std::string consoleText;
-};
-
-struct PhantomArmyPlacementPreview
-{
-	BattleHex landingHex = BattleHex::INVALID;
-	BattleHexArray footprint;
-};
 
 using MagicArrowOverchargeFactory = std::function<std::optional<MagicArrowOverchargeContext>(
 	const BattleAction &, const BattleHex &, const CStack *)>;
@@ -295,6 +224,24 @@ class BattleActionsController
 	std::string actionGetStatusMessageBlocked(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
 
 	void actionRealize(PossiblePlayerBattleAction action, const BattleHex & hoveredHex);
+
+	uint8_t spellActionPriority(const PossiblePlayerBattleAction & item,
+		const CStack * stack, const CStack * targetStack);
+	bool shotIsLegal(const BattleHex & targetHex, const CStack * targetStack);
+	std::string shotStatusMessage(const BattleHex & targetHex, const CStack * targetStack);
+	std::string aimedSpellStatusMessage(const PossiblePlayerBattleAction & action,
+		const BattleHex & targetHex, const CStack * targetStack);
+	std::string catapultStatusMessage(const BattleHex & targetHex);
+	void realizeSkirmisher(const BattleHex & targetHex);
+	void realizeTargetedSpell(const PossiblePlayerBattleAction & action,
+		const BattleHex & targetHex, const CStack * targetStack);
+
+	static std::string meleeAttackStatusMessage(BattleInterface & owner, PossiblePlayerBattleAction action,
+		const BattleHex & targetHex, const CStack * targetStack);
+	static std::string prepareSpellEffectText(int gnrlTextID, const spells::effects::SpellEffectValue & value,
+		const std::string & spellName, const std::string & targetName);
+	static std::string prepareTransfigureMatterText(const CSpell * spell, const spells::effects::SpellEffectValue & value);
+	static std::string prepareSummonTrollsText(const CSpell * spell, const spells::effects::SpellEffectValue & value);
 
 	PossiblePlayerBattleAction selectAction(const BattleHex & myNumber);
 

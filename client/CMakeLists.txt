@@ -426,6 +426,7 @@ set(vcmiclientcommon_SRCS
 	ServerRunner.cpp
 	UIHelper.cpp
 	NewHorizonsNecromancyText.cpp
+	battle/BattleActionDispatch.cpp
 )
 
 set(vcmiclientcommon_HEADERS
@@ -451,6 +452,7 @@ set(vcmiclientcommon_HEADERS
 	battle/TentRiderPresentation.h
 	battle/LifeDrainPresentation.h
 	battle/BattleActionsController.h
+	battle/BattleActionPreviews.h
 	battle/BattlePointBlankPresentation.h
 	battle/BattleMovementPreview.h
 	battle/BattleAnimationClasses.h
