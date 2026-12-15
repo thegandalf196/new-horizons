@@ -1333,8 +1333,8 @@
 				},
 				"client/battle/BattleActionsController.cpp": {
 					"count": 5,
-					"status": "outside",
-					"reason": "Area targeting and spell display are presentation concerns. The client step separately corrects the Pavise message."
+					"status": "migrated",
+					"decision": "The Pavise line excludes both spell-like shots and Magic Shot bearers. Other uses identify the area spell or its attack presentation."
 				},
 				"client/battle/BattleFieldController.cpp": {
 					"count": 1,
