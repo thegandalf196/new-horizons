@@ -1190,11 +1190,11 @@
 		},
 		{
 			"name": "bonus.magicShot",
-			"missing": "MAGIC_SHOT is a save-format type that nothing grants or reads."
+			"missing": "MAGIC_SHOT is read by newHorizonsCombatSkills::isMagicShot: the shot of a bearer is magical (BattleAttackInfo::magicShot), and under the Resistance rules it is struck against the reference Defense and meets Magic Resistance. Open: the classification also acts without the Resistance rules today (a bearer shoots as a magical shooter there); it must act under the rules only, so that a game whose captured rules do not opt in keeps the physical shot. Nothing shipped grants the bonus; a test creature does."
 		},
 		{
 			"name": "bonus.spellGrounding",
-			"missing": "SPELL_GROUNDING is read only by the resolver, which has no caller; nothing shipped grants it."
+			"missing": "SPELL_GROUNDING is read only by the resolver (resistance::groundsMagicHit), which the spell helpers of lib/spells/MagicHitForCast call for a hero's spell. Nothing shipped grants it; a test creature does."
 		},
 		{
 			"name": "bridge.finalValues",
@@ -1258,7 +1258,7 @@
 		},
 		{
 			"name": "attack.magicBreakdown",
-			"missing": "resistance::forMagicalAttack gives the Magic Resistance of a magical creature attack with its sources, but no window or log asks it yet, the battlefield rows arrive as one unnamed source, and the estimate itself carries no number (its struct holds a size record). A payload assembled by hand and not prepared meets none."
+			"missing": "resistance::forMagicalAttack gives the Magic Resistance of a magical creature attack with its sources, and the estimate of a magical attack reports the number it met (resistanceUsedBasisPoints). Open: no window or log asks for the breakdown yet, the battlefield rows arrive as one unnamed source, and a payload assembled by hand and not prepared meets none."
 		},
 		{
 			"name": "magicShot.gates",
