@@ -765,6 +765,7 @@ set(test_SRCS
 		server/battles/MagicShotGroundingBonusTest.cpp
 		server/battles/ResistanceMagicRowsTest.cpp
 		server/battles/ResistanceAbilityDamageTest.cpp
+		server/battles/ResistanceMagicShotTest.cpp
 		server/battles/ResistanceProducersTest.cpp
 		server/battles/ResistanceSpellSeamTest.cpp
 		server/battles/ResistanceCollectTest.cpp

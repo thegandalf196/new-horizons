@@ -88,7 +88,11 @@ double attackDefenseFactor(const DamageAttackInfo & info, const Facts & facts)
 			- attacker.attack;
 	const double attack = attacker.attack + frenzy + slayer + ignoredAttack;
 	double defense = 0;
-	if(!defender.has(BonusType::IN_FRENZY))
+	// A Magic Shot is struck against the captured reference Defense: the
+	// target's Defense, its stance and everything that ignores Defense are not read.
+	if(info.resistanceFacts.magicShot)
+		defense = info.resistanceFacts.magicShotReferenceDefense;
+	else if(!defender.has(BonusType::IN_FRENZY))
 	{
 		defense = defender.defense;
 		// The Resistance rules turn the doubled Defend of Battlefield Mastery into Defense.
@@ -179,6 +183,13 @@ std::pair<double, double> baseDamage(const DamageAttackInfo & info, const Facts 
 	return {low, high};
 }
 
+/// A magical attack prepared under the Resistance rules: a magical creature's
+/// shot or blow, a Magic Shot.
+static bool meetsMagicResistanceAlone(const DamageAttackInfo & info)
+{
+	return !info.physicalDamage && info.resistanceFacts.prepared;
+}
+
 std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & facts)
 {
 	const auto & attacker = facts.attacker;
@@ -200,7 +211,10 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	result[6] = info.doubleDamage ? facts.doubleDamageBonus / 100 : 0;
 	result[7] = attacker.has(BonusType::HATE) ? facts.hatedCreature / 100 : 0;
 	const auto protections = legacyPhysicalProtectionFactors(info, facts.physicalProtection);
-	std::copy(protections.begin(), protections.end(), result.begin() + 8);
+	// Under the Resistance rules a magical attack meets Magic Resistance alone:
+	// no protection of the physical class lowers it.
+	if(!meetsMagicResistanceAlone(info))
+		std::copy(protections.begin(), protections.end(), result.begin() + 8);
 	result[13] = rangeFactor(info, facts);
 	if(info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc && facts.wallPenalty)
 		result[14] = info.targetedRangedCommand ? -0.25 : -0.5;
@@ -209,8 +223,11 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	if(info.shooting && attacker.has(BonusType::FORGETFULL))
 		result[17] = -std::min(attacker.value(BonusType::FORGETFULL), 100.0) / 100;
 	// Under the Resistance rules a statue's protection is a Resistance source.
-	result[18] = defender.has(BonusType::GENERAL_DAMAGE_REDUCTION) && !usesResistance(info) ? -facts.petrification / 100 : 0;
-	if(defender.value(BonusType::LEVEL_SPELL_IMMUNITY) >= 5 && attacker.creatureKey == "core:magicElemental")
+	result[18] = defender.has(BonusType::GENERAL_DAMAGE_REDUCTION) && !usesResistance(info) && !meetsMagicResistanceAlone(info)
+		? -facts.petrification / 100 : 0;
+	// A stack immune to all magic takes half from a magical creature's blow and from a Magic Shot.
+	if(defender.value(BonusType::LEVEL_SPELL_IMMUNITY) >= 5
+		&& (attacker.creatureKey == "core:magicElemental" || info.resistanceFacts.magicShot))
 		result[19] = -0.5;
 	if(defender.has(BonusType::MIND_IMMUNITY) && attacker.creatureKey == "core:psychicElemental")
 		result[20] = -0.5;
@@ -310,6 +327,15 @@ FinalDamageFactors finalDamageFactors(const DamageAttackInfo & info, const Facts
 		* (100.0 - info.spellshockOutputPenaltyPercent) / 100;
 	if(usesResistance(info))
 		applyResistanceRulesToFinalFactors(info, result);
+	else if(meetsMagicResistanceAlone(info))
+	{
+		// Ranged cover, Crisis Command, Immovable and Bastion are protections of
+		// the physical class. A Phantom still takes double from magic.
+		result.sylvanDefense = 1.0;
+		result.immovable = 1.0;
+		result.bastion = 1.0;
+		result.weakenedRetaliation = (10000.0 - resistance::weakenedRetaliationBasisPoints(info)) / 10000;
+	}
 	else if(info.physicalDamage && info.resistanceFacts.prepared)
 		applyPreparedProtectionWithoutResistance(info, result);
 	return result;

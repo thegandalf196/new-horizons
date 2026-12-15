@@ -26,6 +26,7 @@ BattleAttackInfo::BattleAttackInfo(const battle::Unit * Attacker, const battle::
 	// magical attacks even when AI and preview callers construct the attack
 	// directly rather than going through the authoritative packet path.
 	physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting);
+	magicShot = newHorizonsCombatSkills::isMagicShot(attacker, shooting);
 }
 
 BattleAttackInfo BattleAttackInfo::reverse() const

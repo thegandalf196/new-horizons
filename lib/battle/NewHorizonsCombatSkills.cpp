@@ -102,8 +102,16 @@ bool isOrdinaryCreatureAttacker(const battle::Unit * attacker)
 		&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
 }
 
+bool isMagicShot(const battle::Unit * attacker, bool shooting)
+{
+	return shooting && attacker && attacker->mayHaveBonusType(BonusType::MAGIC_SHOT)
+		&& attacker->hasBonusOfType(BonusType::MAGIC_SHOT);
+}
+
 bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike)
 {
+	if(isMagicShot(attacker, shooting))
+		return false;
 	if(shooting && attacker && newHorizonsFocusMagic::converted(*attacker))
 		return true;
 	return !spellLike && !(shooting && attacker && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));

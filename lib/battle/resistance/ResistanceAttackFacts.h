@@ -81,6 +81,13 @@ struct AttackFacts
 	/// payload is prepared, where the battle can be asked; -1 for every other
 	/// attack. The calculator takes it once, before the minimum and the cap.
 	int32_t magicUsedBasisPoints = -1;
+	/// The attack is a Magic Shot: the calculator strikes it against the
+	/// captured reference Defense below and never reads the target's own.
+	bool magicShot = false;
+	int16_t magicShotReferenceDefense = 0;
+	/// The all-magical vulnerability of the defender to a magical attack, in
+	/// percent; the calculator raises the damage by it before the Resistance.
+	int32_t magicVulnerabilityPercent = 0;
 };
 }
 

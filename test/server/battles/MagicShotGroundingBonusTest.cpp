@@ -78,16 +78,18 @@ TEST_P(MagicShotGroundingBonusTest, JsonAbilitiesGrantBothTypes)
 	EXPECT_EQ(plain->valOfBonuses(BonusType::SPELL_GROUNDING), 0);
 }
 
-TEST_P(MagicShotGroundingBonusTest, NothingReadsEitherTypeYet)
+TEST_P(MagicShotGroundingBonusTest, TheShotOfABearerIsMagicalAndTheBareDamageSeamReadsNoGrounding)
 {
-	const auto shotBefore = shot(plainShooter, plain);
 	const auto meleeBefore = battle()->calculateDmgRange(BattleAttackInfo(plainShooter, plain, 0, false)).damage;
+	ASSERT_TRUE(BattleAttackInfo(plainShooter, plain, 0, true).physicalDamage);
 	plainShooter->addNewBonus(marker(BonusType::MAGIC_SHOT, 0));
 	ASSERT_TRUE(plainShooter->hasBonusOfType(BonusType::MAGIC_SHOT));
-	EXPECT_EQ(shot(plainShooter, plain).min, shotBefore.min);
-	EXPECT_EQ(shot(plainShooter, plain).max, shotBefore.max);
+	// With or without the Resistance rules the shot is magical and the blow is not.
+	EXPECT_FALSE(BattleAttackInfo(plainShooter, plain, 0, true).physicalDamage);
+	EXPECT_TRUE(BattleAttackInfo(plainShooter, plain, 0, true).magicShot);
+	EXPECT_TRUE(BattleAttackInfo(shooter, plain, 0, true).magicShot);
+	EXPECT_TRUE(BattleAttackInfo(plainShooter, plain, 0, false).physicalDamage);
 	EXPECT_EQ(battle()->calculateDmgRange(BattleAttackInfo(plainShooter, plain, 0, false)).damage.max, meleeBefore.max);
-	EXPECT_EQ(BattleAttackInfo(plainShooter, plain, 0, true).damageKind, BattleAttackInfo(shooter, plain, 0, true).damageKind);
 
 	for(const auto spell : {SpellID(SpellID::MAGIC_ARROW), SpellID(SpellID::LIGHTNING_BOLT), SpellID(SpellID::IMPLOSION)})
 	{

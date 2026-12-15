@@ -4,7 +4,9 @@
 #include "BattleAttackInfo.h"
 #include "CBattleInfoCallback.h"
 #include "NewHorizonsSerpentsEmbrace.h"
+#include "IBattleState.h"
 #include "Unit.h"
+#include "resistance/ResistanceAttack.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
@@ -61,6 +63,11 @@ double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAt
 	if(!attack.attacker || !attack.defender)
 		return 1.0;
 	double result = 1.0;
+	// Under the Resistance rules Hardened is Melee and Ranged Resistance: a
+	// magical attack meets Magic Resistance alone.
+	const auto * state = battle.getBattle();
+	if(!attack.physicalDamage && state && resistance::rulesActive(state->getMagicRules()))
+		hardenedMultiplies = false;
 	if(const int hardened = hardenedMultiplies ? hardenedPermille(*attack.defender) : 0)
 		result *= 1.0 - hardened / 1000.0;
 	if(const int bound = serpentsEmbraceBoundPercent(battle, attack))

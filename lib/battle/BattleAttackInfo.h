@@ -45,6 +45,9 @@ struct DLL_LINKAGE BattleAttackInfo
 	/// and physicalDamage (battle::damageKind in resistance/DamageClassification.h).
 	/// Nothing sets it yet. Ephemeral; not serialized or carried by reverse().
 	std::optional<battle::DamageKind> damageKind;
+	/// The shot of a MAGIC_SHOT bearer: magical, and under the Resistance rules
+	/// struck against the reference Defense. Set with physicalDamage; ephemeral.
+	bool magicShot = false;
 	/// Zero-based blow in this accepted ordinary action; new actions/reactions start at zero.
 	int ordinaryAttackIndex = 0;
 	bool equipmentChosenAttack = true;

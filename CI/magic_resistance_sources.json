@@ -1088,7 +1088,8 @@
 			"status": "migrated",
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 1,
-				"lib/battle/resistance/ResistanceMagic.h": 1
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1
 			}
 		},
 		"magicSituationalBasisPoints": {
@@ -1133,6 +1134,14 @@
 				"lib/spells/MagicHitForCast.cpp": 1,
 				"lib/spells/MagicHitForCast.h": 1,
 				"lib/spells/NewHorizonsSorcerySpells.cpp": 1
+			}
+		},
+		"magicBreakdownForAttack": {
+			"status": "migrated",
+			"files": {
+				"lib/battle/resistance/ResistanceAttackPreparation.cpp": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
 			}
 		}
 	},
@@ -1255,7 +1264,15 @@
 		},
 		{
 			"name": "attack.magicBreakdown",
-			"missing": "A magical creature attack carries only the Magic Resistance it met (AttackFacts::magicUsedBasisPoints): resistance::forAttack gives no breakdown for it, the estimate reports no Resistance number, and nothing marks a Magic Shot yet (origin MAGIC_SHOT, the reference Defense). A payload assembled by hand and not prepared meets none."
+			"missing": "resistance::forMagicalAttack gives the Magic Resistance of a magical creature attack with its sources, but no window or log asks it yet, the battlefield rows arrive as one unnamed source, and the estimate itself carries no number (its struct holds a size record). A payload assembled by hand and not prepared meets none."
+		},
+		{
+			"name": "magicShot.gates",
+			"missing": "A Magic Shot is magical, struck against the reference Defense, halved by an immunity to all magic and reduced by Magic Resistance. The rules that are about being a creature's shot and sit behind a physical test are not opened to it yet: Luck (isPhysicalCreatureLuckAttack and its callers in the server and the AI), Archery's percentage and the shot context of the payload preparation, and the sites the design note lists one by one. Each needs its classification here, and the preparation functions hold size records."
+		},
+		{
+			"name": "magicShot.content",
+			"missing": "Nothing grants MAGIC_SHOT in the shipped content; the six creatures get it at the content flip, where a spell-like shooter without it becomes Ranged. The half damage of a stack immune to all magic does not ask whether the Orb negates that immunity (the older rule for the magical creature's blow does not either). A bearer under Focus Magic is not converted to physical, with or without the rules."
 		}
 	]
 }

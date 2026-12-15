@@ -74,8 +74,13 @@ DLL_LINKAGE std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCa
 /// The Magic Resistance a magical creature attack meets: a shot or a blow that
 /// is not physical, and the magical half of a split shot. The attacker's own
 /// penetration counts, with the points only this attack has.
+/// A Magic Shot says so; it is not a spell and nothing grounds it.
 DLL_LINKAGE std::optional<int32_t> magicResistanceForAttack(const CBattleInfoCallback & battle, const battle::Unit * attacker,
-	const battle::Unit & defender, int64_t penetrationOfTheAttackBasisPoints);
+	const battle::Unit & defender, int64_t penetrationOfTheAttackBasisPoints, bool magicShot = false);
+
+/// The same resolution with its named sources, for the interface and the log.
+DLL_LINKAGE std::optional<Breakdown> magicBreakdownForAttack(const CBattleInfoCallback & battle, const battle::Unit * attacker,
+	const battle::Unit & defender, int64_t penetrationOfTheAttackBasisPoints, bool magicShot = false);
 
 /// The Magic Resistance a stack shows in battle: what a magical hit without
 /// any penetration meets, the rows of the battlefield included. Empty when

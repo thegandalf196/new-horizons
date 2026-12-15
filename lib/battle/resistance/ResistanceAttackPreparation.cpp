@@ -21,6 +21,7 @@
 #include "../../entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../spells/IncomingMagicalDamage.h"
 #include "../../spells/MagicHitForCast.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -59,6 +60,14 @@ void resistanceOrderFacts(const DamagePayloadPreparation & p, AttackFacts & fact
 	}
 }
 
+/// Arcane Supremacy pierces 10 points of Magic Resistance too, as it does of
+/// Melee and Ranged (ResistanceSources.cpp). The hero's spell perks are not
+/// read: a creature's attack is not his spell.
+int64_t magicPenetrationOfTheAttack(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	return arcaneInspiration::attackPlan(battle, attack).protectionIgnorePercent > 0 ? 1000 : 0;
+}
+
 /// Bulwark of the Mire with its final values: the rank formula under its
 /// ceiling of 10 / 15 / 20, Mireborn +5, Tazar's Holdout as flat points
 /// (5, +1 per 4 hero levels, at most 10) and Shared Cover as half of the
@@ -87,6 +96,13 @@ void resistanceBulwarkFacts(const CBattleInfoCallback & battle, const CGHeroInst
 
 }
 
+std::optional<Breakdown> forMagicalAttack(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	if(attack.physicalDamage || !attack.defender)
+		return std::nullopt;
+	return magicBreakdownForAttack(battle, attack.attacker, *attack.defender, magicPenetrationOfTheAttack(battle, attack), attack.magicShot);
+}
+
 void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, DamagePayloadPreparation & p)
 {
 	const auto * state = battle.getBattle();
@@ -100,10 +116,13 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 	facts.prepared = true;
 	if(!attack.physicalDamage)
 	{
-		// Arcane Supremacy pierces 10 points of Magic Resistance too, as it does
-		// of Melee and Ranged (ResistanceSources.cpp).
-		const int64_t supremacy = arcaneInspiration::attackPlan(battle, attack).protectionIgnorePercent > 0 ? 1000 : 0;
-		facts.magicUsedBasisPoints = magicResistanceForAttack(battle, attack.attacker, *attack.defender, supremacy).value_or(-1);
+		facts.magicUsedBasisPoints = magicResistanceForAttack(battle, attack.attacker, *attack.defender,
+			magicPenetrationOfTheAttack(battle, attack), attack.magicShot).value_or(-1);
+		facts.magicVulnerabilityPercent = static_cast<int32_t>(std::clamp<int64_t>(
+			spells::incomingMagicalDamagePercent(*attack.defender), 0, std::numeric_limits<int32_t>::max()));
+		facts.magicShot = attack.magicShot;
+		if(facts.magicShot)
+			facts.magicShotReferenceDefense = static_cast<int16_t>(state->getMagicRules()["resistance"]["magicShotReferenceDefense"].Integer());
 		return;
 	}
 	facts.defenderDefending = p.defenderDefended(attack);
@@ -153,10 +172,13 @@ double intrinsicProtectionPercent(const CBattleInfoCallback & battle, const Batt
 
 void finishAttackFacts(const BattleAttackInfo & attack, AttackFacts & facts)
 {
-	if(!facts.prepared || !attack.physicalDamage || !attack.defender)
+	if(!facts.prepared || !attack.defender)
+		return;
+	// A weakened retaliation is the attacker's output, magical or not.
+	facts.dauntlessBasisPoints = resistanceFactValue(consecratedArms::retaliationReductionBasisPoints(attack));
+	if(!attack.physicalDamage)
 		return;
 	facts.hardenedPermille = resistanceFactValue(newHorizonsAcademy::hardenedPermille(*attack.defender));
-	facts.dauntlessBasisPoints = resistanceFactValue(consecratedArms::retaliationReductionBasisPoints(attack));
 }
 
 void recordRangedCover(AttackFacts & facts, bool coveringFire, int olderPercent)

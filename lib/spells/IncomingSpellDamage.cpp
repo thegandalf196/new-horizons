@@ -91,6 +91,11 @@ int64_t spells::incomingMagicalDamagePercent(const battle::Unit & target)
 	return std::max<int64_t>(0, totalIncomingPercent(*bonuses));
 }
 
+int64_t spells::scaleIncomingMagicalDamage(int64_t damage, int64_t percent)
+{
+	return damage <= 0 || percent == 0 ? damage : scaleIncomingDamage(damage, percent);
+}
+
 int64_t spells::applyIncomingMagicalDamageModifier(const battle::Unit & target, int64_t damage)
 {
 	if(damage <= 0) return damage;
@@ -124,6 +129,9 @@ static void recalculateMagicalDamageCasualties(const battle::Unit & target, Dama
 void spells::applyIncomingMagicalCreatureDamage(const BattleAttackInfo & attack, DamageEstimation & damage)
 {
 	if(attack.physicalDamage || !attack.defender) return;
+	// A magical attack that met its Magic Resistance in the calculator took the
+	// vulnerability there, before the Resistance, the minimum and the cap.
+	if(damage.resistanceUsedBasisPoints >= 0) return;
 	const auto percent = incomingMagicalDamagePercent(*attack.defender);
 	if(percent == 0) return;
 	// The existing Lua stage already capped this shot. For a nonnegative

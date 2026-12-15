@@ -589,6 +589,8 @@ TEST_F(ResistancePhysicalDamageTest, TheHalvesOfASplitShotAnswerToTheirOwnResist
 	magicalHalf.physicalDamage = false;
 	const auto physicalBefore = battle()->calculateDmgRange(physicalHalf).damage.min;
 	const auto magicalBefore = battle()->calculateDmgRange(magicalHalf).damage.min;
+	const auto physicalBeforeMax = battle()->calculateDmgRange(physicalHalf).damage.max;
+	const auto magicalBeforeMax = battle()->calculateDmgRange(magicalHalf).damage.max;
 	resist(to, resistance::Kind::RANGED, 4000);
 	resist(to, resistance::Kind::MELEE, 1000);
 	EXPECT_EQ(battle()->calculateDmgRange(physicalHalf).damage.min, resistance::applyToDamage(physicalBefore, 4000));
@@ -597,6 +599,8 @@ TEST_F(ResistancePhysicalDamageTest, TheHalvesOfASplitShotAnswerToTheirOwnResist
 	resist(to, resistance::Kind::MAGIC, 2000);
 	EXPECT_EQ(battle()->calculateDmgRange(physicalHalf).damage.min, resistance::applyToDamage(physicalBefore, 4000));
 	EXPECT_EQ(battle()->calculateDmgRange(magicalHalf).damage.min, resistance::applyToDamage(magicalBefore, 2000));
+	EXPECT_EQ(battle()->calculateDmgRange(physicalHalf).damage.max, resistance::applyToDamage(physicalBeforeMax, 4000));
+	EXPECT_EQ(battle()->calculateDmgRange(magicalHalf).damage.max, resistance::applyToDamage(magicalBeforeMax, 2000));
 }
 
 TEST_F(ResistancePhysicalDamageTest, AMagicalCreatureAttackMeetsMagicResistanceOnceAndNoOther)

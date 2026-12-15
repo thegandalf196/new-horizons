@@ -78,10 +78,9 @@ int64_t adjustDamage(const CBattleInfoCallback & battle, const battle::Unit & ta
 }
 int64_t adjustIntrinsicOnlyDamage(const CBattleInfoCallback & battle, const battle::Unit & target, int64_t rawDamage)
 {
-	if(rawDamage <= 0)
-		return 0;
 	if(const auto resisted = resistance::magicResistanceForAbility(battle, target))
-		return resistance::applyToDamage(spells::applyIncomingMagicalDamageModifier(target, rawDamage), *resisted);
+		return rawDamage <= 0 ? 0 : resistance::applyToDamage(spells::applyIncomingMagicalDamageModifier(target, rawDamage), *resisted);
+	// Without the Resistance rules the older call answers, whatever the amount.
 	return spells::adjustUnmitigatedMagicalDamage(target, rawDamage);
 }
 bool fireImmune(const battle::Unit & target)

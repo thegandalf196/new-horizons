@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 
+#include "ResistanceTypes.h"
+
 VCMI_LIB_NAMESPACE_BEGIN
 
 class CBattleInfoCallback;
@@ -17,6 +19,11 @@ struct AttackFacts;
 /// still at hand.
 DLL_LINKAGE void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackInfo & attack,
 	DamagePayloadPreparation & preparation);
+
+/// The Magic Resistance a magical creature attack meets, with its named
+/// sources: what prepareAttackFacts resolves for the calculator. Empty for a
+/// physical attack and in a battle without the Resistance rules.
+DLL_LINKAGE std::optional<Breakdown> forMagicalAttack(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
 
 /// The older "intrinsic" protection of the defender in percent, as payload
 /// finalisation always summed it: Graveplate, Stone Sentinel, Evasive Flight

@@ -22,6 +22,9 @@ constexpr std::string_view LUCK_SKILL_ID = "new-horizons:luck";
 constexpr std::string_view GAMBLER_PERK_ID = "new-horizons:luck.gambler";
 constexpr std::string_view LUCKY_RECOVERY_PERK_ID = "new-horizons:luck.luckyRecovery";
 /// A ranged SPELL_LIKE_ATTACK is magical even without a configured spell subtype.
+/// A shot of a creature that bears MAGIC_SHOT: magical damage, never converted
+/// to physical. Its blow in melee is an ordinary physical attack.
+DLL_LINKAGE bool isMagicShot(const battle::Unit * attacker, bool shooting);
 DLL_LINKAGE bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike = false);
 DLL_LINKAGE bool hasLuckyRecovery(const CGHeroInstance * hero);
 /// Independent generic/Sylvan 10% contributions, floored once after summing.

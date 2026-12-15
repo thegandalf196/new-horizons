@@ -8,6 +8,7 @@
 #include "../battle/DamageInteger.h"
 #include "../battle/IBattleState.h"
 #include "../battle/resistance/ResistanceAttack.h"
+#include "../spells/IncomingMagicalDamage.h"
 
 #include <cmath>
 
@@ -15,13 +16,14 @@ namespace nativeDamage
 {
 namespace
 {
-double apply(double base, double factor, double cap, bool stabilize = false, int resisted = 0)
+double apply(double base, double factor, double cap, bool stabilize = false, int resisted = 0, int vulnerablePercent = 0)
 {
 	// Resistance removes its share from the whole damage number, in integers,
-	// before the minimum of one and the cap on damage received.
-	if(resisted > 0)
-		return std::min(cap, std::max(1.0, static_cast<double>(resistance::applyToDamage(
-			damageInteger::boundedNonnegative(std::floor(base * factor)), resisted))));
+	// before the minimum of one and the cap on damage received. What a magical
+	// attack gains from the target's vulnerability it gains before that.
+	if(resisted > 0 || vulnerablePercent > 0)
+		return std::min(cap, std::max(1.0, static_cast<double>(resistance::applyToDamage(spells::scaleIncomingMagicalDamage(
+			damageInteger::boundedNonnegative(std::floor(base * factor)), vulnerablePercent), resisted))));
 	double damage = base * factor;
 	if(stabilize)
 	{
@@ -53,6 +55,8 @@ DamageEstimation calculateAttack(const DamageAttackInfo & info, const Facts & fa
 	// physical one the Melee or Ranged Resistance of the payload.
 	const int resisted = usesResistance(info) ? info.resistanceUsedBasisPoints
 		: !info.physicalDamage && info.resistanceFacts.prepared ? std::max(0, info.resistanceFacts.magicUsedBasisPoints) : 0;
+	const bool magical = !info.physicalDamage && info.resistanceFacts.prepared;
+	const int vulnerable = magical ? std::max(0, info.resistanceFacts.magicVulnerabilityPercent) : 0;
 	const double protection = usesStage && !usesResistance(info) ? physicalDamageReductionFactor(info, facts.physicalProtection) : 1.0;
 	double cap = std::numeric_limits<double>::infinity();
 	const double capPercent = facts.defender.value(BonusType::DAMAGE_RECEIVED_CAP);
@@ -65,8 +69,8 @@ DamageEstimation calculateAttack(const DamageAttackInfo & info, const Facts & fa
 	if(callback && firePermille > 0)
 		return hellfireBattery::calculate(*callback, info, facts, damageFactor, beforeDefense, firePermille,
 			commonDamageFactor(final, modifiers), resisted);
-	const double low = apply(baseMin, damageFactor, cap, stabilize, resisted);
-	const double high = apply(baseMax, damageFactor, cap, stabilize, resisted);
+	const double low = apply(baseMin, damageFactor, cap, stabilize, resisted, vulnerable);
+	const double high = apply(baseMax, damageFactor, cap, stabilize, resisted, vulnerable);
 	return DamageEstimation{
 		{damageInteger::boundedNonnegative(low), damageInteger::boundedNonnegative(high)},
 		{damageInteger::boundedNonnegative(casualties(facts.defender, low)), damageInteger::boundedNonnegative(casualties(facts.defender, high))},
@@ -94,5 +98,9 @@ DamageEstimation NativeDamageCalculator::calculate(const CBattleInfoCallback & b
 	// Under the Resistance rules a weakened retaliation is one factor of the
 	// calculation above; the number tells later steps not to weaken it again.
 	result.resistanceUsedBasisPoints = info.resistanceUsedBasisPoints;
+	// A magical attack reports the Magic Resistance it met the same way: its
+	// vulnerability and its weakened retaliation were taken above as well.
+	if(!info.physicalDamage && info.resistanceFacts.prepared)
+		result.resistanceUsedBasisPoints = std::max(0, info.resistanceFacts.magicUsedBasisPoints);
 	return result;
 }
