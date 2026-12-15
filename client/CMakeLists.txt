@@ -314,6 +314,7 @@ set(vcmiclientcommon_SRCS
 	windows/TentStatusPresentation.cpp
 	windows/CreatureOrderStatusPresentation.cpp
 	windows/GUIClasses.cpp
+	windows/CTavernWindow.cpp
 	windows/CRecruitmentWindow.cpp
 	windows/CLevelWindow.cpp
 	windows/CFourOfferLevelWindow.cpp
