@@ -1401,7 +1401,7 @@ struct DLL_LINKAGE BattleAttack : public CPackForClient
 		if(perfectFortuneState)
 		{
 			perfectFortuneState->validate();
-			if(!perfectFortuneState->enabled || !perfectFortuneState->used || !lucky() || unlucky() || spellLike() || bsa.empty())
+			if(!perfectFortuneState->enabled || !perfectFortuneState->used || !lucky() || unlucky() || bsa.empty())
 				throw std::runtime_error("Invalid Perfect Fortune consumed strike snapshot");
 		}
 	}

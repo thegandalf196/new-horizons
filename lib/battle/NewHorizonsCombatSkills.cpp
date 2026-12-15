@@ -108,9 +108,19 @@ bool isMagicShot(const battle::Unit * attacker, bool shooting)
 		&& attacker->hasBonusOfType(BonusType::MAGIC_SHOT);
 }
 
+bool bearsMagicShot(const battle::Unit * unit)
+{
+	return isMagicShot(unit, true);
+}
+
 bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike)
 {
-	if(isMagicShot(attacker, shooting))
+	return isPhysicalAttackDamage(attacker, shooting, spellLike, isMagicShot(attacker, shooting));
+}
+
+bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike, bool magicShot)
+{
+	if(magicShot)
 		return false;
 	if(shooting && attacker && newHorizonsFocusMagic::converted(*attacker))
 		return true;
@@ -125,7 +135,8 @@ bool isPhysicalCreatureAttack(const battle::Unit * attacker, bool physicalDamage
 
 bool isPhysicalCreatureLuckAttack(const battle::Unit * attacker, bool physicalDamage)
 {
-	return isPhysicalCreatureAttack(attacker, physicalDamage);
+	return (physicalDamage || bearsMagicShot(attacker)) && isOrdinaryCreatureAttacker(attacker)
+		&& attacker->unitSlot() != SlotID::WAR_MACHINES_SLOT;
 }
 
 int paviseReductionPercent(const CGHeroInstance * hero)

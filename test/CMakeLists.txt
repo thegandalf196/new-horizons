@@ -136,6 +136,7 @@ set(test_SRCS
 		battle/VokialDamagePrecisionTest.cpp
 		battle/ResistanceMathTest.cpp
 		battle/ResistanceMagicTest.cpp
+		battle/BattleAttackInfoMagicShotTest.cpp
 		battle/UnitMagicResistanceQueryRulesTest.cpp
 		battle/ResistAppliedEffectsTest.cpp
 		battle/ResistanceEffectsTest.cpp
@@ -769,6 +770,7 @@ set(test_SRCS
 		server/battles/ResistanceMagicRowsTest.cpp
 		server/battles/ResistanceAbilityDamageTest.cpp
 		server/battles/ResistanceMagicShotTest.cpp
+		server/battles/MagicShotLuckTest.cpp
 		server/battles/ResistanceProducersTest.cpp
 		server/battles/ResistanceSpellSeamTest.cpp
 		server/battles/ResistanceCollectTest.cpp
@@ -1328,6 +1330,7 @@ set(test_HEADERS
 		spells/targetConditions/TargetConditionItemFixture.h
 
 		server/battles/BattleTestFixture.h
+		server/battles/MagicShotBattleFixture.h
 		server/battles/NewHorizonsPetrifyingBloodFixture.h
 		server/battles/VerdantPrisonScriptErrorCapture.h
 		server/battles/FrozenAttackStageFixture.h

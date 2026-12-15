@@ -1336,7 +1336,7 @@
 		},
 		{
 			"name": "bonus.magicShot",
-			"missing": "MAGIC_SHOT is read by newHorizonsCombatSkills::isMagicShot: the shot of a bearer is magical (BattleAttackInfo::magicShot), and under the Resistance rules it is struck against the reference Defense and meets Magic Resistance. Open: the classification also acts without the Resistance rules today (a bearer shoots as a magical shooter there); it must act under the rules only, so that a game whose captured rules do not opt in keeps the physical shot. Nothing shipped grants the bonus; a test creature does."
+			"missing": "MAGIC_SHOT makes a bearer's shot magical in every game. CI requires the shipped resistance object whenever shipped content grants the bonus. The no-block attack parity table differs from the older reference in four vcmi-test:testMagicShooter rows (mirror shot 50 -> 100). The accepted reference is 56e2bf6af7adbf57. Close this entry at the content flip."
 		},
 		{
 			"name": "bonus.spellGrounding",

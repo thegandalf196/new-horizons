@@ -11,6 +11,8 @@ it is, or `notYet` with what is missing. The cutover is complete when the
 check prints zero not yet migrated.
 
 What is enumerated:
+  * shipped MAGIC_SHOT grants: a bonus object or a legacy bonus vector
+    requires the resistance object in the shipped module's magic rules;
   * bonuses: the C++ names and the data grants of the older magical
     protection, resistance and reflection bonus types (BONUS_TYPES);
   * folds: every caller of the functions that reduce magical damage or shred
@@ -146,6 +148,47 @@ def scan(texts: dict[str, str]) -> dict[str, dict[str, dict[str, int]]]:
                 if count:
                     found[group][name][path] = count
     return found
+
+
+MODULE = "Mods/new-horizons/mod.json"
+JSON_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\r\n]*|/\*.*?\*/|\S', re.DOTALL)
+SHOT_BONUS = re.compile(r"(?:(?i:core):)?(?:bonus\.)?MAGIC_SHOT")
+
+
+def magic_shot_grant_lines(text: str):
+    """Keep offsets in the original JSONC. Declarations and prose do not grant bonuses."""
+    if "MAGIC_SHOT" not in text and "\\u" not in text:
+        return
+    tokens = [m for m in JSON_TOKEN.finditer(text) if not m[0].startswith("/")]
+    for i, token in enumerate(tokens):
+        if not token[0].startswith('"') or not SHOT_BONUS.fullmatch(json.loads(token[0])):
+            continue
+        # JsonUtils::parseBonus reads "type" or the first entry of a legacy
+        # [type, value, subtype, additionalInfo] vector with a numeric value.
+        field = (i >= 2 and tokens[i - 1][0] == ":" and json.loads(tokens[i - 2][0]) == "type")
+        vector = (0 < i < len(tokens) - 2 and tokens[i - 1][0] == "[" and tokens[i + 1][0] == ","
+                  and tokens[i + 2][0][0] in "-0123456789")
+        if field or vector:
+            yield 1 + text.count("\n", 0, token.start())
+
+
+def magic_shot_issues(texts: dict[str, str]) -> list[str]:
+    """GameSettings replaces the entire magic context, including an explicit null."""
+    grants = [(path, line) for path, text in sorted(texts.items())
+              if path.startswith(("config/", "Mods/new-horizons/")) and path.endswith(".json")
+              for line in magic_shot_grant_lines(text)]
+    if not grants:
+        return []
+    import jstyleson  # only needed once a grant is found; the plain interpreter lacks it
+
+    try:
+        shipped = jstyleson.loads(texts[MODULE])["settings"]["magic"]["newHorizons"]["resistance"]
+    except (KeyError, TypeError, ValueError, IndexError):
+        shipped = None
+    if isinstance(shipped, dict):
+        return []
+    return [f"{path}:{line}: MAGIC_SHOT requires a settings.magic.newHorizons.resistance object in {MODULE}"
+            for path, line in grants]
 
 
 def hand_filled_hits(texts: dict[str, str]) -> list[str]:
@@ -361,6 +404,7 @@ def main(argv: list[str] | None = None) -> int:
     timed_issues, timed_pending = hostile_timed_issues(texts, record)
     issues += timed_issues
     pending += timed_pending
+    issues += magic_shot_issues(texts)
     for issue in issues:
         print(issue, file=sys.stderr)
     uses = sum(sum(files.values()) for names in found.values() for files in names.values())

@@ -283,6 +283,39 @@ class MagicResistanceSourcesTests(unittest.TestCase):
     def test_the_repository_matches_its_record(self):
         self.assertEqual(check_magic_resistance_sources.main(), 0)
 
+    def test_magic_shot_grants_require_the_shipped_resistance_object(self):
+        module = check_magic_resistance_sources.MODULE
+        texts = {
+            "config/commanders.json": '[\n ["core:bonus.MAGIC_SHOT", 1, 0, 0]]',
+            "Mods/new-horizons/Content/config/creatures.json":
+                '{// "type":"MAGIC_SHOT"\n "abilities":{"shot":{"type": /* bearer */\n"MAGIC_SHOT"}}}',
+            "config/newHorizonsMagic.json": '{"resistance":{}}',
+            "config/gameConfig.json": '{"settings":{"magic":{"newHorizons":{"resistance":{}}}}}',
+        }
+        for rules in (None, '{}', '{"resistance":false}', '{"resistance":[]}', '{"resistance":null}', 'null'):
+            with self.subTest(rules=rules):
+                if rules is not None:
+                    texts[module] = '{"settings":{"magic":{"newHorizons":' + rules + '}}}'
+                issues = check_magic_resistance_sources.magic_shot_issues(texts)
+                self.assertEqual(len(issues), 2)
+                self.assertIn("Mods/new-horizons/Content/config/creatures.json:3:", issues[0])
+                self.assertIn("config/commanders.json:2:", issues[1])
+                self.assertIn("settings.magic.newHorizons.resistance", issues[0])
+
+    def test_magic_shot_grant_with_shipped_resistance_passes(self):
+        texts = {"config/creatures.json": '{"shot":{"type":"MAGIC_SHOT"}}'}
+        self.assertEqual(len(check_magic_resistance_sources.magic_shot_issues(texts)), 1)
+        texts[check_magic_resistance_sources.MODULE] = '{"settings":{"magic":{"newHorizons":{"resistance":{}}}}}'
+        self.assertEqual(check_magic_resistance_sources.magic_shot_issues(texts), [])
+
+    def test_magic_shot_testdata_and_declarations_are_exempt(self):
+        texts = {"test/testdata/vcmi-test/content/config/creatures.json": '{"type":"MAGIC_SHOT"}',
+                 "Mods/another/mod.json": '{"type":"MAGIC_SHOT"}',
+                 "config/bonuses.json": '{"MAGIC_SHOT":{"description":"Magic Shot"}}',
+                 "config/example.json": r'{"text":"\"type\":\"MAGIC_SHOT\"", "enum":["MAGIC_SHOT","OTHER"],'
+                                        r'"type":"MAGIC_SHOT_EXTRA" /* "type":"MAGIC_SHOT" */}'}
+        self.assertEqual(check_magic_resistance_sources.magic_shot_issues(texts), [])
+
     def test_a_recorded_use_passes_and_counts_as_not_yet_migrated(self):
         text = "a(BonusType::MAGIC_RESISTANCE); b(BonusType::MAGIC_RESISTANCE);"
         self.assertEqual(self.issues({"lib/Ward.cpp": text}, {"MAGIC_RESISTANCE": self.NAME}), ([], 1))

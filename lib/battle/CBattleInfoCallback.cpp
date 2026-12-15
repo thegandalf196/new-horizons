@@ -644,7 +644,7 @@ bool CBattleInfoCallback::battleCanUsePerfectFortune(const battle::Unit * attack
 
 bool CBattleInfoCallback::battleCanTriggerPerfectFortune(const BattleAttackInfo & attack) const
 {
-	return attack.physicalDamage && !attack.secondaryAttack
+	return newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(attack.attacker, attack.physicalDamage) && !attack.secondaryAttack
 		&& battleCanUsePerfectFortune(attack.attacker, attack.defender, attack.shooting);
 }
 

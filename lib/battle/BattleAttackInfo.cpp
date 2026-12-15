@@ -25,8 +25,8 @@ BattleAttackInfo::BattleAttackInfo(const battle::Unit * Attacker, const battle::
 	// Spell-like creature shots (Liches, Magogs, and modded equivalents) are
 	// magical attacks even when AI and preview callers construct the attack
 	// directly rather than going through the authoritative packet path.
-	physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting);
 	magicShot = newHorizonsCombatSkills::isMagicShot(attacker, shooting);
+	physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting, false, magicShot);
 }
 
 BattleAttackInfo BattleAttackInfo::reverse() const

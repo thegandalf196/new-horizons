@@ -21,11 +21,12 @@ namespace newHorizonsCombatSkills
 constexpr std::string_view LUCK_SKILL_ID = "new-horizons:luck";
 constexpr std::string_view GAMBLER_PERK_ID = "new-horizons:luck.gambler";
 constexpr std::string_view LUCKY_RECOVERY_PERK_ID = "new-horizons:luck.luckyRecovery";
-/// A ranged SPELL_LIKE_ATTACK is magical even without a configured spell subtype.
-/// A shot of a creature that bears MAGIC_SHOT: magical damage, never converted
-/// to physical. Its blow in melee is an ordinary physical attack.
+/// A bearer shoots magically in every game, even under Focus Magic. Its melee stays physical.
 DLL_LINKAGE bool isMagicShot(const battle::Unit * attacker, bool shooting);
+DLL_LINKAGE bool bearsMagicShot(const battle::Unit * unit);
 DLL_LINKAGE bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike = false);
+/// Reuse the Magic Shot classification already computed for this attack.
+DLL_LINKAGE bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike, bool magicShot);
 DLL_LINKAGE bool hasLuckyRecovery(const CGHeroInstance * hero);
 /// Independent generic/Sylvan 10% contributions, floored once after summing.
 DLL_LINKAGE int64_t luckyRecoveryAmount(int64_t actualDamage, bool genericRecovery, bool sylvanRecovery);
@@ -53,7 +54,7 @@ DLL_LINKAGE int formationFightingReductionPercent(const CGHeroInstance * hero);
 DLL_LINKAGE bool isOrdinaryCreatureAttacker(const battle::Unit * attacker);
 /// Whether an attack is physical damage from an ordinary creature stack (not a war machine).
 DLL_LINKAGE bool isPhysicalCreatureAttack(const battle::Unit * attacker, bool physicalDamage);
-/// Whether an attack can trigger creature Luck perks that require a physical creature attack.
+/// Ordinary creature strikes and Magic Shots qualify for Luck. War machines remain excluded.
 DLL_LINKAGE bool isPhysicalCreatureLuckAttack(const battle::Unit * attacker, bool physicalDamage);
 /// Independent ranged-physical reduction while the target is Defending.
 DLL_LINKAGE int paviseReductionPercent(const CGHeroInstance * hero);
