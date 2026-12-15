@@ -49,6 +49,14 @@ public:
 	bool append(std::size_t index, const Point & position, Widgets widgets) const;
 
 private:
+	void collectSpellEntries(const std::vector<SpellID> & spells,
+		std::vector<newHorizonsBattleStatus::StackStatusIconKind> & statusKinds,
+		std::size_t & hiddenReanimateSpellEffects, std::size_t & hiddenJudgedSpellEffects,
+		std::size_t & hiddenConfusionSpellEffects);
+	bool appendRecoveryStatus(const Entry & entry, int slotX, int slotY, Widgets & widgets,
+		const newHorizonsBattleStatus::TemporaryCreatureStatus & temporaryCreatures,
+		const newHorizonsBattleStatus::DivineRetributionJudgedStatus & retributionJudged) const;
+
 	const CStack * stack;
 	const newHorizonsBattleStatus::StackInfoStatusSnapshot & status;
 	arcaneInspirationPresentation::Readout inspiration;

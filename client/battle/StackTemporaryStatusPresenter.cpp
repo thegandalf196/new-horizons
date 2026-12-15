@@ -77,16 +77,11 @@ void appendAttunement(const elementalAttunementPresentation::Readout & attunemen
 }
 }
 
-StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stack,
-	const newHorizonsBattleStatus::StackInfoStatusSnapshot & status, const CBattleInfoCallback * battle)
-	: stack(stack), status(status), inspiration(arcaneInspirationPresentation::forStack(*stack, battle)),
-	attunement(elementalAttunementPresentation::forUnit(*stack))
+void StackTemporaryStatusPresenter::collectSpellEntries(const std::vector<SpellID> & spells,
+	std::vector<newHorizonsBattleStatus::StackStatusIconKind> & statusKinds,
+	std::size_t & hiddenReanimateSpellEffects, std::size_t & hiddenJudgedSpellEffects,
+	std::size_t & hiddenConfusionSpellEffects)
 {
-	const auto spells = stack->activeSpells();
-	std::vector<newHorizonsBattleStatus::StackStatusIconKind> statusKinds;
-	std::size_t hiddenReanimateSpellEffects = 0;
-	std::size_t hiddenJudgedSpellEffects = 0;
-	std::size_t hiddenConfusionSpellEffects = 0;
 	for(const auto effect : spells)
 	{
 		//not all effects have graphics (for eg. Acid Breath)
@@ -120,6 +115,20 @@ StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stac
 		entries.push_back({kind, effect});
 		statusKinds.push_back(kind);
 	}
+}
+
+StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stack,
+	const newHorizonsBattleStatus::StackInfoStatusSnapshot & status, const CBattleInfoCallback * battle)
+	: stack(stack), status(status), inspiration(arcaneInspirationPresentation::forStack(*stack, battle)),
+	attunement(elementalAttunementPresentation::forUnit(*stack))
+{
+	const auto spells = stack->activeSpells();
+	std::vector<newHorizonsBattleStatus::StackStatusIconKind> statusKinds;
+	std::size_t hiddenReanimateSpellEffects = 0;
+	std::size_t hiddenJudgedSpellEffects = 0;
+	std::size_t hiddenConfusionSpellEffects = 0;
+	collectSpellEntries(spells, statusKinds, hiddenReanimateSpellEffects, hiddenJudgedSpellEffects,
+		hiddenConfusionSpellEffects);
 
 	const auto physicalPoison = status.physicalPoison;
 	if(status.frozen)
@@ -183,6 +192,42 @@ StackTemporaryStatusPresenter::StackTemporaryStatusPresenter(const CStack * stac
 bool StackTemporaryStatusPresenter::hasPriorityStatus() const
 {
 	return status.physicalPoison.active() || status.frozen;
+}
+
+bool StackTemporaryStatusPresenter::appendRecoveryStatus(const Entry & entry, int slotX, int slotY, Widgets & widgets,
+	const newHorizonsBattleStatus::TemporaryCreatureStatus & temporaryCreatures,
+	const newHorizonsBattleStatus::DivineRetributionJudgedStatus & retributionJudged) const
+{
+	if(entry.kind == newHorizonsBattleStatus::StackStatusIconKind::TEMPORARY_CREATURES)
+	{
+		// Use the authored Re-animate art at its 30px battle-status size, centered
+		// in the existing SpellInt slot. The count and generic label explain the
+		// shared one-battle resurrection state without inventing a new frame.
+		widgets.temporaryCreatureIcons.push_back(std::make_shared<CPicture>(
+			ImagePath::builtin("NH_spell_reanimate_30.png"), Point(slotX + 9, slotY + 3)));
+		widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
+			ETextAlignment::BOTTOMRIGHT, Colors::WHITE,
+			TextOperations::formatMetric(temporaryCreatures.remainingCount, 4)));
+		const auto tooltip = newHorizonsBattleStatus::temporaryCreatureTooltip(
+			temporaryCreatures.remainingCount);
+		widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
+		return true;
+	}
+	if(entry.kind == newHorizonsBattleStatus::StackStatusIconKind::DIVINE_RETRIBUTION_JUDGED)
+	{
+		const SpellID divineRetributionId = SpellID::decode(
+			std::string(newHorizonsBattleStatus::DIVINE_RETRIBUTION_SPELL_KEY));
+		const auto divineRetributionFrame = divineRetributionId.getNum() + 1;
+		widgets.icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("SpellInt"),
+			divineRetributionFrame, 0, slotX, slotY));
+		widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
+			ETextAlignment::BOTTOMRIGHT, Colors::YELLOW,
+			TextOperations::formatMetric(retributionJudged.pendingHolyDamage, 4)));
+		const auto tooltip = newHorizonsBattleStatus::divineRetributionJudgedTooltip(retributionJudged);
+		widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
+		return true;
+	}
+	return false;
 }
 
 bool StackTemporaryStatusPresenter::append(std::size_t index, const Point & position, Widgets widgets) const
@@ -256,34 +301,5 @@ bool StackTemporaryStatusPresenter::append(std::size_t index, const Point & posi
 		widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
 		return true;
 	}
-	if(entry.kind == newHorizonsBattleStatus::StackStatusIconKind::TEMPORARY_CREATURES)
-	{
-		// Use the authored Re-animate art at its 30px battle-status size, centered
-		// in the existing SpellInt slot. The count and generic label explain the
-		// shared one-battle resurrection state without inventing a new frame.
-		widgets.temporaryCreatureIcons.push_back(std::make_shared<CPicture>(
-			ImagePath::builtin("NH_spell_reanimate_30.png"), Point(slotX + 9, slotY + 3)));
-		widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
-			ETextAlignment::BOTTOMRIGHT, Colors::WHITE,
-			TextOperations::formatMetric(temporaryCreatures.remainingCount, 4)));
-		const auto tooltip = newHorizonsBattleStatus::temporaryCreatureTooltip(
-			temporaryCreatures.remainingCount);
-		widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
-		return true;
-	}
-	if(entry.kind == newHorizonsBattleStatus::StackStatusIconKind::DIVINE_RETRIBUTION_JUDGED)
-	{
-		const SpellID divineRetributionId = SpellID::decode(
-			std::string(newHorizonsBattleStatus::DIVINE_RETRIBUTION_SPELL_KEY));
-		const auto divineRetributionFrame = divineRetributionId.getNum() + 1;
-		widgets.icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("SpellInt"),
-			divineRetributionFrame, 0, slotX, slotY));
-		widgets.labels.push_back(std::make_shared<CLabel>(slotX + 46, slotY + 36, EFonts::FONT_TINY,
-			ETextAlignment::BOTTOMRIGHT, Colors::YELLOW,
-			TextOperations::formatMetric(retributionJudged.pendingHolyDamage, 4)));
-		const auto tooltip = newHorizonsBattleStatus::divineRetributionJudgedTooltip(retributionJudged);
-		widgets.statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(slotX, slotY, 48, 36), tooltip, tooltip));
-		return true;
-	}
-	return false;
+	return appendRecoveryStatus(entry, slotX, slotY, widgets, temporaryCreatures, retributionJudged);
 }
