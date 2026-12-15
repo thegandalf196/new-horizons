@@ -2,6 +2,7 @@
 #pragma once
 
 #include "ResistanceTypes.h"
+#include "../../bonuses/BonusEnum.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -63,6 +64,21 @@ DLL_LINKAGE std::optional<EffectRow> effectRow(const JsonNode & magicRules, cons
 /// Copies the rows of the installed table into the block's `effects`. A row
 /// the block already has is kept, so a game's own rows win.
 DLL_LINKAGE void mergeInstalledEffects(JsonNode & block, const JsonNode & installedEffects);
+
+/// True when a numeric row names the bonus type as its magnitude.
+DLL_LINKAGE bool rowScales(const EffectRow & row, BonusType type);
+
+/// Refuses an effect table that leaves one of the required keys (the hostile
+/// timed spells of the game) without a row, or holds a `status:` row with no
+/// runtime binding (ResistanceEffects.h). Names every key at fault. Rules
+/// without the block are not read.
+DLL_LINKAGE void refuseIncompleteEffects(const JsonNode & magicRules, const std::vector<std::string> & requiredKeys);
+
+/// At the start of a game whose rules hold the block: merges the installed
+/// table into the block, then refuses as above. Rules without the block are
+/// left as they are.
+DLL_LINKAGE void completeCapturedEffects(JsonNode & magicRules, const JsonNode & installedEffects,
+	const std::vector<std::string> & requiredKeys);
 }
 
 VCMI_LIB_NAMESPACE_END

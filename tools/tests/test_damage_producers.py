@@ -327,6 +327,35 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         self.assertEqual(found["rolls"]["magicResistance"], {})
         self.assertEqual(found["rolls"]["debuffRetryChance"], {})
 
+    def test_a_recorder_that_stamps_without_resisting_and_an_unclassed_timed_site_are_refused(self):
+        table = '{"effects": {"core:slow": {"kind": "onOff"}}} // comment'
+        stamp_home = "void stampSpellEffectOrigins(a) { resistAppliedEffects(a); }"
+        texts = {"config/newHorizonsResistanceEffects.json": table, "lib/spells/SpellBonusProvenance.cpp": stamp_home,
+                 "lib/spells/NewRecorder.cpp": "stampSpellEffectOrigins(m, b, c, d, e, pack);",
+                 "lib/battle/Hex.cpp": "bonus.turnsRemain = 2; bonus.statusTags = {BonusStatusTag::DEBUFF};"}
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, {})
+        self.assertTrue(any("NewRecorder.cpp stamps a cast's effects without resistAppliedEffects" in i for i in issues), issues)
+        self.assertTrue(any("lib/battle/Hex.cpp holds 2 site(s)" in i for i in issues), issues)
+        record = {"hostileTimedEffects": {
+            "sites": {"lib/battle/Hex.cpp": {"count": 2, "status": "migrated", "rows": ["core:slow"]}},
+            "recorders": {"lib/spells/NewRecorder.cpp": {"status": "outside", "reason": "the stamp resists"}}}}
+        self.assertEqual(check_magic_resistance_sources.hostile_timed_issues(texts, record), ([], 0))
+        texts["lib/spells/SpellBonusProvenance.cpp"] = "void stampSpellEffectOrigins(a) {}"
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, record)
+        self.assertTrue(any("no longer resists" in i for i in issues), issues)
+        record["hostileTimedEffects"]["sites"]["lib/battle/Hex.cpp"]["rows"] = ["core:blind"]
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, record)
+        self.assertTrue(any("the row core:blind is not in" in i for i in issues), issues)
+
+    def test_a_negative_timed_spell_or_a_producer_spell_without_a_row_is_refused(self):
+        texts = {"config/newHorizonsResistanceEffects.json": '{"effects": {}}',
+                 "config/spells/timed.json": '{"slow": {"flags": {"negative": true}, // the spell\n'
+                                             ' "levels": {"base": {"effects": {"x": {"duration": "N_TURNS",}}}}}}',
+                 "lib/battle/NewHorizonsDebuffStatuses.cpp": 'ProducerComponent{"new-horizons:doom", BonusType::MORALE},'}
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, {})
+        self.assertTrue(any("negative timed spell core:slow has no row" in i for i in issues), issues)
+        self.assertTrue(any("producer component spell new-horizons:doom has no row" in i for i in issues), issues)
+
     def test_a_file_may_resolve_its_own_use_and_a_status_needs_its_text(self):
         resolved = dict(self.NAME, files={"lib/Ward.cpp": {"count": 2, "status": "migrated"}})
         self.assertEqual(self.issues({"lib/Ward.cpp": "MAGIC_RESISTANCE MAGIC_RESISTANCE"}, {"MAGIC_RESISTANCE": resolved}), ([], 0))

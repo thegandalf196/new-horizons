@@ -205,13 +205,15 @@ int wardedRanksBasisPoints(const CBattleInfoCallback & battle, const battle::Uni
 	return riderActive(battle, unit, HeroOrderState::WARCAST_WARDED) ? WARDED_REDUCTION_BASIS_POINTS : 0;
 }
 
-Bonus exposedMarker(BattleSide side)
+Bonus exposedMarker(BattleSide side, int percent)
 {
-	Bonus marker(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::SECONDARY_SKILL,
-		OPENING_SPELL_DAMAGE_PERCENT, skillSource());
+	if(percent < 1 || percent > OPENING_SPELL_DAMAGE_PERCENT)
+		throw std::invalid_argument("Invalid Exposed percentage");
+	Bonus marker(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::SECONDARY_SKILL, percent, skillSource());
 	marker.turnsRemain = 2;
 	marker.stacking = std::string(exposedKey(side));
-	marker.description.appendRawString("Exposed: +20% damage from the opposing Warcasting hero's spells until the end of the next round");
+	marker.description.appendRawString("Exposed: +" + std::to_string(percent)
+		+ "% damage from the opposing Warcasting hero's spells until the end of the next round");
 	return marker;
 }
 
@@ -224,7 +226,7 @@ bool isExposedMarker(const Bonus * bonus, BattleSide side)
 bool isExposedMarker(const Bonus * bonus)
 {
 	return bonus && bonus->type == BonusType::NONE && bonus->source == BonusSource::SECONDARY_SKILL
-		&& bonus->duration == BonusDuration::N_TURNS && bonus->val == OPENING_SPELL_DAMAGE_PERCENT
+		&& bonus->duration == BonusDuration::N_TURNS && bonus->val >= 1 && bonus->val <= OPENING_SPELL_DAMAGE_PERCENT
 		&& (bonus->stacking == EXPOSED_ATTACKER || bonus->stacking == EXPOSED_DEFENDER) && !bonus->parameters;
 }
 
@@ -236,8 +238,8 @@ int openingSpellDamagePercent(const CBattleInfoCallback & battle, const CGHeroIn
 	const auto side = battle.playerToSide(hero->getOwner());
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		return 0;
-	return recipient->hasBonus(CSelector([side](const Bonus * bonus) { return isExposedMarker(bonus, side); }))
-		? OPENING_SPELL_DAMAGE_PERCENT : 0;
+	const auto exposed = recipient->getBonus(CSelector([side](const Bonus * bonus) { return isExposedMarker(bonus, side); }));
+	return exposed ? exposed->val : 0;
 }
 
 int32_t fieldEnchanterCost(const spells::Mechanics & mechanics, const battle::Unit * target, int32_t cost)

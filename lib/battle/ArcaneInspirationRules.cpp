@@ -87,8 +87,9 @@ AttackPlan attackPlan(const CBattleInfoCallback & battle, const BattleAttackInfo
 			if(policy.riders & SUPREMACY)
 				result.protectionIgnorePercent = 20;
 		}
-		if(attack.attacker->hasBonus(CSelector(isSpellshock)))
-			result.outputPenaltyPercent = 10;
+		// The mark holds its percentage: 10, or less once Magic Resistance shrank it.
+		if(const auto shock = attack.attacker->getBonus(CSelector(isSpellshock)))
+			result.outputPenaltyPercent = shock->val;
 	}
 	if(attack.physicalDamage)
 		result.physicalReductionPercent = physicalReductionPercent(*attack.defender, battle.battleGetOwner(attack.defender));

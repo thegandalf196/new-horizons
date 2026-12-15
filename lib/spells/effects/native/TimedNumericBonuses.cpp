@@ -171,6 +171,9 @@ std::optional<std::vector<Bonus>> Timed::preparedRecipientBonuses(const Mechanic
 	newHorizonsMetamagic::adjustAppliedBonuses(mechanics->getMetamagicCastProfile(), *mechanics->battle(),
 		mechanics->getSpellId(), spell, {unit->unitId()}, numeric);
 	newHorizonsSylvanTacticsV2::adjustAppliedBonuses(*mechanics, numeric);
+	// The packet recorder shrinks hostile effects with Magic Resistance next; so do the copies.
+	resistAppliedEffects(*mechanics, *mechanics->battle(), mechanics->battle()->sideToPlayer(side),
+		mechanics->getSpellId(), spell, numeric);
 	result = std::move(numeric.toAdd.front().second);
 	for(auto & bonus : result)
 		stampSpellBonusProvenance(bonus, mechanics->getSpellId(), spell,

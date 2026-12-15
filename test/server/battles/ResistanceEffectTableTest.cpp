@@ -22,6 +22,10 @@ namespace
 /// Numeric rows that are not checked by a hero's cast, each with the reason.
 const std::map<std::string, std::string> effectTableUncastRows = {
 	{"status:frostMantleChill", "built by NewHorizonsFrostMantle.cpp when a cloaked unit is struck; no spell of its own"},
+	{"status:spellshock", "a mark whose percent shrinks where it is built; checked in ResistanceHostileEffectsTest"},
+	{"status:exposedWeakness", "a mark whose percent shrinks where it is built; checked in ResistanceHostileEffectsTest"},
+	{"status:warcastOpening", "a mark whose percent shrinks where it is built; checked in ResistanceHostileEffectsTest"},
+	{"status:shadowHex", "a percent shrunk where it is read; checked in ResistanceHostileEffectsTest"},
 };
 
 /// Bonus types of a checked row that neither the cast here nor the spell data shows, each with the reason.

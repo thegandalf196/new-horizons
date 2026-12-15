@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../battle/NewHorizonsSylvanTacticsV2.h"
 #include "RecipientTimedSpellEffectPreview.h"
+#include "SpellBonusProvenance.h"
 #include "NewHorizonsTimedStatusPlan.h"
 #include "NewHorizonsMetamagicEffects.h"
 #include "NewHorizonsSpellAvailability.h"
@@ -34,6 +35,8 @@ RecipientSpellEffectPreview transformedPreview(const spells::Mechanics & m, cons
 	newHorizonsMetamagic::adjustAppliedBonuses(m.getMetamagicCastProfile(), *m.battle(),
 		m.getSpellId(), family, {recipient.unitId()}, packet);
 	newHorizonsSylvanTacticsV2::adjustAppliedBonuses(m, packet);
+	// What Magic Resistance leaves, exactly as the cast's packet will be finished.
+	spells::resistAppliedEffects(m, *m.battle(), m.getCasterColor(), m.getSpellId(), family, packet);
 	const auto & adjusted = packet.toAdd.front().second.front();
 	const auto duration = refreshedTimedStatusDuration(m, recipient, adjusted, adjusted.turnsRemain);
 	RecipientSpellEffectPreview result;

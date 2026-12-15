@@ -7,6 +7,9 @@
 #include "../entities/hero/NewHorizonsQuartermasterMigration.h"
 #include "../IGameSettings.h"
 #include "../entities/hero/LeadershipModeContent.h"
+#include "../battle/NewHorizonsDebuffStatuses.h"
+#include "../battle/resistance/ResistanceRulesBlock.h"
+#include "../json/JsonNode.h"
 
 nativeRules::CapturedRulePool * IGameInfoCallback::getCapturedRulePoolForAdmission() const
 {
@@ -28,7 +31,14 @@ void CGameState::captureFreshWorldRules()
 	const auto developmentPrerequisites = EGameSettings::TOWNS_DEVELOPMENT_PREREQUISITES;
 	map->overrideGameSetting(developmentPrerequisites, JsonNode(getSettings().getBoolean(developmentPrerequisites)));
 	heroCommands::validateRules(heroCommandRules);
-	magicRules = getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	auto capturedMagicRules = getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	// Rules with the Resistance block take the installed effect table here, once;
+	// a hostile timed spell without a row refuses the game before it starts.
+	if(capturedMagicRules.isStruct() && capturedMagicRules.Struct().contains("resistance"))
+		resistance::completeCapturedEffects(capturedMagicRules,
+			JsonNode(JsonPath::builtin("config/newHorizonsResistanceEffects"))["effects"],
+			newHorizonsDebuffStatuses::hostileTimedSpellKeys());
+	magicRules = std::move(capturedMagicRules);
 	newHorizonsMagic::validateRules(magicRules);
 	auto capturedHeroDevelopmentRules = getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
 	newHorizonsHeroes::validateHeroRules(capturedHeroDevelopmentRules, true);

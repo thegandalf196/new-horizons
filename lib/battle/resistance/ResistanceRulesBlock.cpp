@@ -3,6 +3,7 @@
 #include "ResistanceRulesBlock.h"
 
 #include "ResistanceAttack.h"
+#include "ResistanceEffects.h"
 #include "../../bonuses/BonusEnum.h"
 #include "../../json/JsonNode.h"
 #include "../../spells/NewHorizonsMagic.h"
@@ -145,6 +146,44 @@ void mergeInstalledEffects(JsonNode & block, const JsonNode & installedEffects)
 	for(const auto & [key, node] : installedEffects.Struct())
 		if(!block["effects"].isStruct() || !block["effects"].Struct().contains(key))
 			block["effects"][key] = node;
+}
+
+bool rowScales(const EffectRow & row, BonusType type)
+{
+	const auto index = static_cast<size_t>(type);
+	return row.kind == EffectKind::NUMERIC && index < resistanceBlockBonusNames.size()
+		&& vstd::contains(row.magnitude, std::string(resistanceBlockBonusNames[index]));
+}
+
+void refuseIncompleteEffects(const JsonNode & magicRules, const std::vector<std::string> & requiredKeys)
+{
+	const auto & block = magicRules["resistance"];
+	if(!block.isStruct())
+		return;
+	const auto & effects = block["effects"];
+	std::vector<std::string> faults;
+	for(const auto & key : requiredKeys)
+		if(!effects.isStruct() || !effects.Struct().contains(key))
+			faults.push_back(key + " has no row");
+	if(effects.isStruct())
+		for(const auto & [key, row] : effects.Struct())
+			if(std::string_view(key).starts_with(STATUS_ROW_PREFIX)
+				&& !statusNameBound(std::string_view(key).substr(STATUS_ROW_PREFIX.size())))
+				faults.push_back(key + " is bound to no effect");
+	if(faults.empty())
+		return;
+	std::string message = "Resistance rules refused: the effect table is incomplete:";
+	for(const auto & fault : faults)
+		message += " " + fault + ";";
+	throw std::runtime_error(message);
+}
+
+void completeCapturedEffects(JsonNode & magicRules, const JsonNode & installedEffects, const std::vector<std::string> & requiredKeys)
+{
+	if(!magicRules.isStruct() || !magicRules.Struct().contains("resistance") || !magicRules.Struct().at("resistance").isStruct())
+		return;
+	mergeInstalledEffects(magicRules["resistance"], installedEffects);
+	refuseIncompleteEffects(magicRules, requiredKeys);
 }
 
 void validateRules(const JsonNode & magicRules)

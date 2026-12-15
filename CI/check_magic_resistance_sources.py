@@ -35,11 +35,23 @@ What is enumerated:
     example `.target =`) is refused too; give the record its own function.
 A file may override the status of its name with its own record in `files`.
 
+Hostile timed effects (record key `hostileTimedEffects`):
+  * sites: every code file under lib/battle, lib/spells and server/battles
+    that sets the DEBUFF status tag or assigns `turnsRemain` (TIMED_SITE),
+    with its count; `migrated` names the effect row the site's effects meet
+    (`row`), `outside` gives the reason, `notYet` what is missing;
+  * every spell of the runtime producer components and every negative
+    magical spell whose data holds a timed effect (config/spells and the
+    mod's spell files) has a row in config/newHorizonsResistanceEffects.json;
+  * recorders: a file that calls stampSpellEffectOrigins also calls
+    resistAppliedEffects, or is recorded `outside` with the reason, and the
+    stamp itself calls it, so a new effect recorder cannot skip Magic
+    Resistance.
+
 Recorded but not enumerated yet (the `pending` list; each counts as not yet
 migrated until the slice that builds it replaces the entry with a check):
   * the non-bonus accessors of magical protection;
   * the rows of the Magic table and of the bridge;
-  * the producers of hostile timed effects and their effect rows;
   * a producer that grants Magic Resistance beside an older magical bonus.
 
 Not caught, because a text check cannot see it:
@@ -72,6 +84,14 @@ DATA_ROOTS = ("config", "Mods")
 CODE_SUFFIXES = (".cpp", ".h", ".inl", ".lua")
 STATUSES = {"migrated": None, "outside": "reason", "notYet": "missing"}
 RECORD = "CI/magic_resistance_sources.json"
+TIMED_ROOTS = ("lib/battle/", "lib/spells/", "server/battles/")
+TIMED_SITE = re.compile(r"turnsRemain\s*(?:=(?!=)|\+=|-=)|BonusStatusTag::DEBUFF")
+EFFECT_TABLE = "config/newHorizonsResistanceEffects.json"
+PRODUCERS = "lib/battle/NewHorizonsDebuffStatuses.cpp"
+PRODUCER_SPELL = re.compile(r'ProducerComponent\{"([^"]+)"')
+STAMP = re.compile(r"(?<![A-Za-z0-9_])stampSpellEffectOrigins\s*\(")
+RESIST = re.compile(r"(?<![A-Za-z0-9_])resistAppliedEffects\s*\(")
+STAMP_HOME = "lib/spells/SpellBonusProvenance.cpp"
 # A magical hit is described by resistance::magicHitFor alone, so that no
 # caller adds up the sources or the penetration itself.
 HIT_TYPE = re.compile(r"(?<![A-Za-z0-9_])MagicHit(?![A-Za-z0-9_])")
@@ -196,6 +216,117 @@ def tracked_texts(root: Path) -> dict[str, str]:
     return texts
 
 
+def without_comments(text: str) -> str:
+    """JSON with // and /* */ comments, as the game reads it, made plain JSON."""
+    out, i, quoted = [], 0, False
+    while i < len(text):
+        c = text[i]
+        if quoted:
+            out.append(c)
+            if c == "\\":
+                out.append(text[i + 1])
+                i += 1
+            elif c == '"':
+                quoted = False
+        elif c == '"':
+            quoted = True
+            out.append(c)
+        elif text.startswith("//", i):
+            while i < len(text) and text[i] != "\n":
+                i += 1
+            continue
+        elif text.startswith("/*", i):
+            i = text.index("*/", i) + 2
+            continue
+        else:
+            out.append(c)
+        i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+
+def declares_timed(node) -> bool:
+    if isinstance(node, dict):
+        kind, duration = node.get("type"), node.get("duration")
+        if kind in ("timed", "core:timed") or duration == "N_TURNS" or (isinstance(duration, list) and "N_TURNS" in duration):
+            return True
+        return any(declares_timed(child) for child in node.values())
+    if isinstance(node, list):
+        return any(declares_timed(child) for child in node)
+    return False
+
+
+def merged_spells(texts: dict[str, str]) -> dict[str, dict]:
+    """Spell key -> merged definition from config/spells and the mod's spell files."""
+    def merge(into: dict, other: dict):
+        for key, value in other.items():
+            if isinstance(value, dict) and isinstance(into.get(key), dict):
+                merge(into[key], value)
+            else:
+                into[key] = value
+    spells: dict[str, dict] = {}
+    files = [(path, "core:") for path in sorted(texts) if path.startswith("config/spells/") and path.endswith(".json")]
+    mod = texts.get("Mods/new-horizons/mod.json")
+    if mod:
+        for relative in json.loads(without_comments(mod)).get("spells", []):
+            files.append(("Mods/new-horizons/Content/" + relative, "new-horizons:"))
+    for path, scope in files:
+        if path not in texts:
+            continue
+        for key, definition in json.loads(without_comments(texts[path])).items():
+            if isinstance(definition, dict):
+                merge(spells.setdefault(key if ":" in key else scope + key, {}), definition)
+    return spells
+
+
+def hostile_timed_issues(texts: dict[str, str], record: dict) -> tuple[list[str], int]:
+    """Issues, and the number of sites not yet migrated."""
+    issues: list[str] = []
+    pending = 0
+    entry = record.get("hostileTimedEffects", {})
+    rows = json.loads(without_comments(texts.get(EFFECT_TABLE, "{}"))).get("effects", {})
+    found = {path: len(TIMED_SITE.findall(text)) for path, text in texts.items()
+             if path.startswith(TIMED_ROOTS) and path.endswith(CODE_SUFFIXES) and TIMED_SITE.search(text)}
+    sites = entry.get("sites", {})
+    for path in sorted(found.keys() | sites.keys()):
+        own = sites.get(path)
+        if not isinstance(own, dict) or own.get("count") != found.get(path, 0):
+            issues.append(f"hostileTimedEffects.sites: {path} holds {found.get(path, 0)} site(s), recorded "
+                          f"{own.get('count') if isinstance(own, dict) else None}; classify it in {RECORD}")
+            continue
+        issue = status_issue(f"hostileTimedEffects.sites in {path}", own)
+        if issue:
+            issues.append(issue)
+            continue
+        if own["status"] == "migrated":
+            for row in own.get("rows", []):
+                if row not in rows:
+                    issues.append(f"hostileTimedEffects.sites in {path}: the row {row} is not in {EFFECT_TABLE}")
+            if not own.get("rows"):
+                issues.append(f"hostileTimedEffects.sites in {path}: a migrated site names its rows")
+        pending += own["status"] == "notYet"
+    for spell in PRODUCER_SPELL.findall(texts.get(PRODUCERS, "")):
+        if spell not in rows:
+            issues.append(f"hostileTimedEffects: the producer component spell {spell} has no row in {EFFECT_TABLE}")
+    for key, spell in sorted(merged_spells(texts).items()):
+        flags = spell.get("flags", {}) if isinstance(spell.get("flags"), dict) else {}
+        if flags.get("negative") and not flags.get("nonMagical") and declares_timed(spell.get("levels", {})) and key not in rows:
+            issues.append(f"hostileTimedEffects: the negative timed spell {key} has no row in {EFFECT_TABLE}")
+    recorders = entry.get("recorders", {})
+    stamping = {path for path, text in texts.items() if path.endswith(CODE_SUFFIXES) and STAMP.search(text)}
+    for path in sorted(stamping | recorders.keys()):
+        own = recorders.get(path)
+        if path not in stamping:
+            issues.append(f"hostileTimedEffects.recorders: {path} is recorded but calls no stampSpellEffectOrigins")
+        elif RESIST.search(texts[path]):
+            if own is not None:
+                issues.append(f"hostileTimedEffects.recorders: {path} resists itself; drop its record")
+        elif not isinstance(own, dict) or own.get("status") != "outside" or not str(own.get("reason", "")).strip():
+            issues.append(f"hostileTimedEffects.recorders: {path} stamps a cast's effects without resistAppliedEffects")
+    if STAMP_HOME in texts and not RESIST.search(texts[STAMP_HOME]):
+        issues.append(f"hostileTimedEffects: {STAMP_HOME} no longer resists the effects it stamps")
+    return issues, pending
+
+
 def main(argv: list[str] | None = None) -> int:
     root = Path(__file__).resolve().parents[1]
     record = json.loads((root / RECORD).read_text(encoding="utf-8"))
@@ -203,6 +334,9 @@ def main(argv: list[str] | None = None) -> int:
     found = scan(texts)
     issues, pending = compare(found, record)
     issues += hand_filled_hits(texts)
+    timed_issues, timed_pending = hostile_timed_issues(texts, record)
+    issues += timed_issues
+    pending += timed_pending
     for issue in issues:
         print(issue, file=sys.stderr)
     uses = sum(sum(files.values()) for names in found.values() for files in names.values())

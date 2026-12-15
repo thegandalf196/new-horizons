@@ -137,6 +137,8 @@ set(test_SRCS
 		battle/ResistanceMathTest.cpp
 		battle/ResistanceMagicTest.cpp
 		battle/UnitMagicResistanceQueryRulesTest.cpp
+		battle/ResistAppliedEffectsTest.cpp
+		battle/ResistanceEffectsTest.cpp
 		battle/ResistanceAbilityFireTest.cpp
 		battle/ResistanceRulesBlockTest.cpp
 		battle/DamageKindTest.cpp
@@ -771,6 +773,7 @@ set(test_SRCS
 		server/battles/ResistanceSpellSeamTest.cpp
 		server/battles/ResistanceCollectTest.cpp
 		server/battles/ResistanceEffectTableTest.cpp
+		server/battles/ResistanceHostileEffectsTest.cpp
 		server/battles/ResistanceHeroSourcesTest.cpp
 		server/battles/ResistanceMigratedSourcesTest.cpp
 		server/battles/ResistancePhysicalDamageTest.cpp

@@ -1200,7 +1200,8 @@
 				"AI/BattleAI/LightSpellProtectionValue.cpp": 2,
 				"lib/spells/MagicHitForCast.cpp": 2,
 				"lib/spells/MagicHitForCast.h": 2,
-				"lib/spells/MagicalDamageReduction.cpp": 2
+				"lib/spells/MagicalDamageReduction.cpp": 2,
+				"lib/spells/SpellBonusProvenance.cpp": 2
 			}
 		},
 		"resolveMagicHit": {
@@ -1302,10 +1303,6 @@
 			"missing": "Enumerate the callers of the non-bonus accessors of magical protection (hero perks and battle state read outside the bonus system)."
 		},
 		{
-			"name": "hostileTimedEffects",
-			"missing": "Enumerate every producer of a hostile timed effect (debuff status tags, turnsRemain assignments, producer components, negative timed spells in data); each must name its row in the effect table or be outside."
-		},
-		{
 			"name": "doubleGrant",
 			"missing": "Detect a producer that grants Magic Resistance beside an older magical protection bonus."
 		},
@@ -1338,10 +1335,6 @@
 			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath, Pandemonium and the Metamagic overflow (from the mechanics of the cast, so the overflow carries the points of its cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge, and the Soul Chain share. Force Lance applies the record of a named full bypass itself (forceLanceDamage with a target, magicHitForFullBypass): nothing is used and nothing grounds it, also in the overflow of its cast. The AI's completion value calls the server's own discharge function, and the AI's Holy Armor value counts the Magic Resistance the cast adds. The ability folds and magical creature attacks ask their own helpers (see the folds group). Open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). The overflow has no test of its own: its damage function is private to the overflow pipeline and is reached only through a lethal real cast."
 		},
 		{
-			"name": "effects.capture",
-			"missing": "config/newHorizonsResistanceEffects.json is validated and can be merged (resistance::mergeInstalledEffects) but no capture merges it, and no rule yet refuses a negative timed spell without a row."
-		},
-		{
 			"name": "bonus.magicShot",
 			"missing": "MAGIC_SHOT is read by newHorizonsCombatSkills::isMagicShot: the shot of a bearer is magical (BattleAttackInfo::magicShot), and under the Resistance rules it is struck against the reference Defense and meets Magic Resistance. Open: the classification also acts without the Resistance rules today (a bearer shoots as a magical shooter there); it must act under the rules only, so that a game whose captured rules do not opt in keeps the physical shot. Nothing shipped grants the bonus; a test creature does."
 		},
@@ -1356,14 +1349,6 @@
 		{
 			"name": "bridge.tableDoubleCount",
 			"missing": "A row computed from the battle beside the same source's bridged older bonus would count twice (Perfect Mount, Hold the Line, Water Veil). Each such row must take its source out of the bridge."
-		},
-		{
-			"name": "effects.markerRows",
-			"missing": "Spellshock, Exposed Weakness, Warcast Opening and Shadow Hex are numeric on the sheet but are marker bonuses (type NONE) whose percentage lives in the reader, so the table has no row for them. Give the marker its value or scale at the reader."
-		},
-		{
-			"name": "effects.statusKeys",
-			"missing": "The `status:` keys of the effect table are names from the sheet. The slice that applies the table binds each to the runtime identity of the effect and makes capture refuse an unbound one."
 		},
 		{
 			"name": "effects.iceBoltRider",
@@ -1429,5 +1414,322 @@
 			"name": "rolls.nullEnvironment",
 			"missing": "CUnitState::magicResistance() falls back to the raw bonus when the state has no environment or the environment answers nothing, so under the Resistance rules such a state would still show and use the older chance. No production path with a null environment was found; not pinned by a test."
 		}
-	]
+	],
+	"hostileTimedEffects": {
+		"note": "Producers of hostile timed effects. A migrated site names the effect rows its effects meet; spells reach them through resistAppliedEffects in the recorder's stamp, the marks at their producers (resistedMarkPercent), unaffected rows need nothing.",
+		"sites": {
+			"lib/battle/ArcaneInspirationEffects.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:spellshock"
+				]
+			},
+			"lib/battle/BattleForm.cpp": {
+				"count": 4,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:polymorph"
+				]
+			},
+			"lib/battle/ConsecratedArmsEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/DemonicGateArrival.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/HeroCommand.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/HeroCommandVanguardEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/HeroOrderEffects.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsAttackControllers.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"status:cripple",
+					"status:cripplingBolt"
+				]
+			},
+			"lib/battle/NewHorizonsConfusionControl.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:confusion"
+				]
+			},
+			"lib/battle/NewHorizonsCoordinatedMarks.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"status:coordinatedMarks"
+				]
+			},
+			"lib/battle/NewHorizonsCreatureBurn.cpp": {
+				"count": 2,
+				"status": "notYet",
+				"missing": "damage over time: the burn's ticks meet Magic Resistance with the other ticks (row status:ordinaryCreatureBurn)"
+			},
+			"lib/battle/NewHorizonsDebuffStatuses.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "status metadata of the runtime producers and the debuff count; every producer spell must have a row when a game with the rules starts (hostileTimedSpellKeys)"
+			},
+			"lib/battle/NewHorizonsEarthsinger.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"status:earthsingerHold"
+				]
+			},
+			"lib/battle/NewHorizonsElementalRebirth.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsElementalTides.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"status:waterTideSlow"
+				]
+			},
+			"lib/battle/NewHorizonsFrostMantle.cpp": {
+				"count": 2,
+				"status": "notYet",
+				"missing": "Frost Mantle's chill is built when a cloaked unit is struck, outside a cast's packet, so its Initiative does not shrink yet (row status:frostMantleChill); the cloak itself is the hero's own"
+			},
+			"lib/battle/NewHorizonsFrozen.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:frozen"
+				]
+			},
+			"lib/battle/NewHorizonsGraveDust.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:graveDust"
+				]
+			},
+			"lib/battle/NewHorizonsInfernoStrikeDebuffs.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "Scorching Impact and Cruel Overseer follow a creature's physical strike; they are not magical and meet no Magic Resistance"
+			},
+			"lib/battle/NewHorizonsIronAndShadow.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"status:ironAndShadowMark"
+				]
+			},
+			"lib/battle/NewHorizonsOffense.h": {
+				"count": 3,
+				"status": "outside",
+				"reason": "No Quarter follows a physical strike; it is not magical"
+			},
+			"lib/battle/NewHorizonsParalyzingGaze.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "a marker until the next retaliation, with no duration and no value; until-activation effects are unaffected"
+			},
+			"lib/battle/NewHorizonsPlague.cpp": {
+				"count": 2,
+				"status": "notYet",
+				"missing": "damage over time: Plague's ticks and spread meet Magic Resistance with the other ticks (row new-horizons:plague)"
+			},
+			"lib/battle/NewHorizonsPoisonRefresh.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/battle/NewHorizonsPuppetMaster.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:puppetMaster"
+				]
+			},
+			"lib/battle/NewHorizonsRampartSpecialties.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsReactiveDefense.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsRunningStart.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/NewHorizonsSepulchralGrip.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "Sepulchral Grip is a hostile hero specialty status without a row; its kind is not decided"
+			},
+			"lib/battle/NewHorizonsSerpentsEmbrace.cpp": {
+				"count": 2,
+				"status": "notYet",
+				"missing": "Serpent's Embrace is a hostile hero specialty status without a row; its kind is not decided"
+			},
+			"lib/battle/NewHorizonsStun.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:stun"
+				]
+			},
+			"lib/battle/NewHorizonsVendetta.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "Vendetta is a hostile hero specialty status without a row; its kind is not decided"
+			},
+			"lib/battle/NewHorizonsWarcast.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"status:warcastOpening"
+				]
+			},
+			"lib/battle/PassiveDivineMandateInspiration.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/PhysicalAffliction.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/battle/StackEffectRecordRules.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/battle/StackEffectRefresh.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
+			},
+			"lib/spells/CSpell.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"core:blind",
+					"core:slow",
+					"core:curse"
+				]
+			},
+			"lib/spells/MetamagicDoubleCastCompletion.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "a double cast adds rounds to effects already applied; the added rounds of a hostile effect meet no Magic Resistance yet"
+			},
+			"lib/spells/NewHorizonsInfernoSpecialties.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "the caster's Metamagic scaling of a cast's own magnitude and rounds, before Magic Resistance is applied to the result"
+			},
+			"lib/spells/NewHorizonsSorcerySpells.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:forceLance"
+				]
+			},
+			"lib/spells/NewHorizonsTimedStatusPlan.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "reads the configured value and the refresh of a timed status for a preview; the preview is resisted in RecipientTimedSpellEffectPreview.cpp"
+			},
+			"lib/spells/NewHorizonsTimedUtility.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "prospective beneficial Light protections; routed through resistAppliedEffects, which leaves beneficial spells whole"
+			},
+			"lib/spells/RecipientTimedSpellEffectPreview.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"core:forgetfulness",
+					"core:misfortune",
+					"new-horizons:entangle",
+					"new-horizons:shieldOfChaos"
+				]
+			},
+			"lib/spells/SpellBonusProvenance.cpp": {
+				"count": 1,
+				"status": "migrated",
+				"rows": [
+					"core:blind",
+					"core:slow"
+				]
+			},
+			"lib/spells/SylvanTacticsSpellRules.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "the caster's Sylvan Tactics duration rules, applied before Magic Resistance in the recorder and in the previews"
+			},
+			"lib/spells/effects/Effects.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"core:curse",
+					"core:sorrow"
+				]
+			},
+			"lib/spells/effects/native/NativeRelocation.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/effects/native/NativeTimedSummons.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/effects/native/TimedNumericBonuses.cpp": {
+				"count": 2,
+				"status": "migrated",
+				"rows": [
+					"core:slow"
+				]
+			},
+			"server/battles/BattleActionProcessor.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "a one-round Divine Retribution judgment marker; its damage is delayed damage, not an effect magnitude or duration"
+			}
+		},
+		"recorders": {
+			"lib/spells/BattleSpellMechanics.cpp": {
+				"status": "outside",
+				"reason": "the recorder calls stampSpellEffectOrigins, which resists the packet (SpellBonusProvenance.cpp); the recorder is frozen"
+			}
+		}
+	}
 }

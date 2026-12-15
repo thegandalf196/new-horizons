@@ -9,6 +9,7 @@
 #include "../../lib/battle/NewHorizonsReactiveDefense.h"
 #include "../../lib/battle/NewHorizonsChargeSpecialties.h"
 #include "../../lib/battle/NewHorizonsCoordinatedMarks.h"
+#include "../../lib/spells/SpellBonusProvenance.h"
 #include "../../lib/battle/NewHorizonsGraveDustStrike.h"
 #include "../../lib/battle/NewHorizonsFactionSpellDamage.h"
 #include "../../lib/battle/NewHorizonsSylvanTacticsRevision.h"
@@ -62,7 +63,8 @@ newHorizonsOrdinaryStrike::EffectPlan warcastOpening(const CBattleInfoCallback &
 	for(const auto & bonus : *existing)
 		if(newHorizonsWarcast::isExposedMarker(bonus.get(), side))
 			result.remove.push_back(*bonus);
-	result.add.push_back(newHorizonsWarcast::exposedMarker(side));
+	result.add.push_back(newHorizonsWarcast::exposedMarker(side, spells::resistedMarkPercent(battle, *attack.defender,
+		battle.sideToPlayer(side), "warcastOpening", newHorizonsWarcast::OPENING_SPELL_DAMAGE_PERCENT)));
 	return result;
 }
 }

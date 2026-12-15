@@ -74,7 +74,9 @@ DLL_LINKAGE bool carryAuthorized(const HeroOrderState & order, const CGHeroInsta
 DLL_LINKAGE int wardedRanksBasisPoints(const CBattleInfoCallback & battle, const battle::Unit * unit);
 
 /// Opening's Exposed marker on an enemy of `side`, until the end of the next round.
-DLL_LINKAGE Bonus exposedMarker(BattleSide side);
+/// The mark holds its percentage: 20, or what Magic Resistance leaves of it
+/// under the Resistance rules.
+DLL_LINKAGE Bonus exposedMarker(BattleSide side, int percent = OPENING_SPELL_DAMAGE_PERCENT);
 DLL_LINKAGE bool isExposedMarker(const Bonus * bonus, BattleSide side);
 DLL_LINKAGE bool isExposedMarker(const Bonus * bonus);
 /// Extra hero-spell damage percent against an Exposed enemy for an Opening hero.

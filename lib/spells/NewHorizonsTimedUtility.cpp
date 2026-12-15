@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "../battle/NewHorizonsSylvanTacticsV2.h"
 #include "NewHorizonsTimedUtility.h"
+#include "SpellBonusProvenance.h"
 #include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "NewHorizonsMagic.h"
@@ -104,6 +105,7 @@ std::optional<Bonus> prospectiveProtection(const spells::Mechanics & m, const ba
 	newHorizonsMetamagic::adjustAppliedBonuses(m.getMetamagicCastProfile(), *m.battle(),
 		m.getSpellId(), family->getId(), {unit.unitId()}, packet);
 	newHorizonsSylvanTacticsV2::adjustAppliedBonuses(m, packet);
+	spells::resistAppliedEffects(m, *m.battle(), m.getCasterColor(), m.getSpellId(), family->getId(), packet);
 	return packet.toUpdate.front().second.front();
 }
 
