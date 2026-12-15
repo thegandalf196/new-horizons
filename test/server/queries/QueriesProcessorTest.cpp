@@ -153,6 +153,12 @@ protected:
 	GameHandlerTestServer server;
 	CGameHandler gh{server};
 	QueriesProcessor & queries = *gh.queries;
+
+	void SetUp() override
+	{
+		// This query-only fixture has no game state for the turn-start scheduler.
+		queries.setListener(nullptr);
+	}
 };
 
 class NeutralDwellingBattleQueryTest : public TinyMapGameTest
