@@ -25,6 +25,7 @@ class DLL_LINKAGE ProjectedUnitMagicResistance final : public UnitMagicResistanc
 	void requireSubject(const Unit & unit) const override;
 	Units adjacentUnits(const Unit & unit) const override;
 	bool newHorizonsRulesActive() const override;
+	bool resistanceRulesActive() const override;
 public:
 	ProjectedUnitMagicResistance(const ProjectedBonusRoster & roster, const JsonNode & magicRules);
 };

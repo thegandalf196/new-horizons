@@ -85,6 +85,7 @@ public:
 	protected:
 		battle::Units adjacentUnits(const battle::Unit &) const override;
 		bool newHorizonsRulesActive() const override;
+		bool resistanceRulesActive() const override;
 	};
 	class Receiver
 	{

@@ -1,6 +1,9 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../battle/ResistanceTestRules.h"
+#include "../../../lib/IGameSettings.h"
+#include "../../../lib/mapping/CMap.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/battle/CreatureAbility.h"
 #include "../../../lib/battle/ConsecratedArmsOrder.h"
@@ -49,6 +52,18 @@ protected:
 		return memory.extractBuffer();
 	}
 };
+
+class CreatureAbilityRejectionRollsRetiredTest : public CreatureAbilityApplicationTest
+{
+protected:
+	void mapLoaded(CMap * loaded) override
+	{
+		CreatureAbilityApplicationTest::mapLoaded(loaded);
+		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+		resistanceRulesForTests::optIn(rules);
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+	}
+};
 }
 
 TEST_F(CreatureAbilityApplicationTest, DirectThreeComponentAfflictionConsumesExactlyOneResistanceDraw)
@@ -95,6 +110,26 @@ TEST_F(CreatureAbilityApplicationTest, PrayerWithoutUnshakableDoesNotChangePhysi
 	gameHandler->sendAndApply(packet);
 	EXPECT_EQ(rngBytes(actual), before);
 	EXPECT_FALSE(packet.toAdd.empty());
+}
+
+TEST_F(CreatureAbilityRejectionRollsRetiredTest, UnderTheResistanceRulesNothingIsDrawnAndTheAfflictionLands)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto creature = nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0));
+	// The prayer still names its protection; no roll asks for it.
+	ASSERT_EQ(unshakableResistanceBP(*creature, *recipient), 4000);
+	auto & actual = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
+	// Seed 400 rejects this affliction without the rules (see the draw test above).
+	actual.setSeed(400);
+	const auto before = rngBytes(actual);
+	auto packet = group(creature);
+	gameHandler->sendAndApply(packet);
+	EXPECT_EQ(rngBytes(actual), before);
+	const auto applied = recipient->getBonuses(CSelector([](const Bonus * bonus)
+	{
+		return bonus->statusIdentity == "creatureAbilityApplicationTest";
+	}));
+	EXPECT_EQ(applied->size(), 3);
 }
 
 TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageClassificationWinOverProtection)

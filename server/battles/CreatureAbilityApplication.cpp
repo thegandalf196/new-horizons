@@ -7,6 +7,7 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/Unit.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include <algorithm>
@@ -18,6 +19,9 @@ bool resisted(CGameHandler & game, const CBattleInfoCallback & battle,
 {
 	if(!descriptor || descriptor->sourceOwner == PlayerColor::CANNOT_DETERMINE
 		|| descriptor->sourceOwner == battle.battleGetOwner(&target))
+		return false;
+	// Under the Resistance rules nothing is rejected by chance and nothing is drawn.
+	if(const auto * state = battle.getBattle(); state && resistance::rulesActive(state->getMagicRules()))
 		return false;
 	const int chance = creatureAbility::unshakableResistanceBP(*descriptor, target);
 	if(chance == 0 || game.getRandomGenerator().nextInt(9999) >= chance)

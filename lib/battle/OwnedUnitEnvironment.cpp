@@ -7,6 +7,7 @@
 #include "UnitOwnershipQuery.h"
 #include "UnitMagicResistanceQuery.h"
 #include "CUnitState.h"
+#include "resistance/ResistanceAttack.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../bonuses/ProjectedBonusRoster.h"
@@ -40,6 +41,7 @@ class OwnedUnitEnvironment::Data final : public UnitEnvironmentContext, public U
 			return OwnedUnitEnvironment::adjacentInRoster(data.roster, unit);
 		}
 		bool newHorizonsRulesActive() const override { return newHorizonsMagic::rulesActive(data.magicRules()); }
+		bool resistanceRulesActive() const override { return resistance::rulesActive(data.magicRules()); }
 	};
 	// Retire queries/context BEFORE their captured metadata/roster/unit owners.
 	std::vector<std::shared_ptr<const Unit>> units;

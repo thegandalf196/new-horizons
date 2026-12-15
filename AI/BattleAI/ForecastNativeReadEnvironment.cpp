@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "ForecastNativeReadViewInternal.h"
 #include "../../lib/battle/UnitAdjacency.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../lib/nativeRules/CapturedRuleSet.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -80,6 +81,7 @@ battle::Units NativeReadView::Group::Context::adjacentUnits(const battle::Unit &
 	return unitsIf([&](const battle::Unit * candidate) { return battle::isAdjacentLivingUnit(hexes, *candidate); });
 }
 bool NativeReadView::Group::Context::newHorizonsRulesActive() const { return newHorizonsMagic::rulesActive(magicRules()); }
+bool NativeReadView::Group::Context::resistanceRulesActive() const { return resistance::rulesActive(magicRules()); }
 bool NativeReadView::Group::Context::unitHasAmmoCart(const battle::Unit * unit) const { return queries.unitHasAmmoCart(unit); }
 PlayerColor NativeReadView::Group::Context::unitEffectiveOwner(const battle::Unit * unit) const { return queries.unitEffectiveOwner(unit); }
 std::optional<int> NativeReadView::Group::Context::unitMagicResistance(const battle::Unit * unit) const

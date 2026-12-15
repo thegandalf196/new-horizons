@@ -7,6 +7,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommandFixture.h"
+#include "../../battle/ResistanceTestRules.h"
 
 #include "../../../AI/BattleAI/StackWithBonuses.h"
 #include "../../../lib/CRandomGenerator.h"
@@ -22,6 +23,7 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
+#include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
@@ -75,6 +77,7 @@ class NewHorizonsMagicResistanceTest : public HeroCommandFixture
 {
 protected:
 	bool enableNewHorizonsRules = true;
+	virtual bool resistanceRules() const { return false; }
 	CStack * protectedStack = nullptr;
 	CStack * auraStack = nullptr;
 
@@ -89,8 +92,12 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		if(enableNewHorizonsRules)
-			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-				JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+		{
+			JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
+			if(resistanceRules())
+				resistanceRulesForTests::optIn(rules);
+			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
+		}
 		else
 			loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode());
 	}
@@ -332,6 +339,57 @@ TEST_F(NewHorizonsMagicResistanceTest, CappedHostileCastUsesEquippedResistanceAu
 	EXPECT_FALSE(immuneMechanics->isReceptive(protectedStack));
 	spells::detail::ProblemImpl immunityProblem;
 	EXPECT_FALSE(immuneMechanics->canBeCastAt(liveAim, immunityProblem));
+}
+
+/// The same battle under the Resistance rules: nothing is rejected by chance.
+class MagicRejectionRollsRetiredTest : public NewHorizonsMagicResistanceTest
+{
+protected:
+	bool resistanceRules() const override { return true; }
+
+	std::vector<std::byte> randomizerBytes()
+	{
+		CMemorySerializer memory;
+		memory.oser & *gameHandler->randomizer;
+		return memory.extractBuffer();
+	}
+};
+
+TEST_F(MagicRejectionRollsRetiredTest, TheChanceIsNoneAndAHostileCastLandsWithoutADraw)
+{
+	prepareBattle(BattleSide::DEFENDER, SpellID::MAGIC_ARROW);
+	ASSERT_NE(protectedStack, nullptr);
+	ASSERT_NE(auraStack, nullptr);
+	// The sources are still there; the chance they made is not.
+	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 70);
+	ASSERT_EQ(auraStack->valOfBonuses(BonusType::SPELL_RESISTANCE_AURA), 20);
+	EXPECT_EQ(protectedStack->magicResistance(), 0);
+	EXPECT_EQ(battle()->battleGetMagicResistance(protectedStack), 0);
+	EXPECT_EQ(battle()->battleGetMagicResistanceBasisPoints(protectedStack), 0);
+
+	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
+	MagicResistancePredictionEnvironment environment(gameState());
+	HypotheticBattle projected(&environment, callback);
+	auto projectedTarget = projected.getForUpdate(protectedStack->unitId());
+	ASSERT_NE(projectedTarget, nullptr);
+	EXPECT_EQ(projectedTarget->magicResistance(), 0);
+
+	// A raw 100 no longer refuses the target either.
+	protectedStack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
+		BonusSource::OTHER, 30, BonusSourceID()));
+	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
+	EXPECT_EQ(protectedStack->magicResistance(), 0);
+
+	// The seed whose first draws made the older rules reject the arrow.
+	ASSERT_TRUE(activateHeroActionSide(BattleSide::ATTACKER));
+	const auto resistSeed = seedForResistanceDraw(protectedStack, 0);
+	ASSERT_TRUE(resistSeed.has_value());
+	gameHandler->randomizer->setSeed(*resistSeed);
+	const auto untouched = randomizerBytes();
+	const auto healthBefore = protectedStack->getAvailableHealth();
+	ASSERT_TRUE(castHeroSpell(SpellID::MAGIC_ARROW, protectedStack));
+	EXPECT_LT(protectedStack->getAvailableHealth(), healthBefore);
+	EXPECT_EQ(randomizerBytes(), untouched) << "the cast drew nothing";
 }
 
 TEST_F(NewHorizonsMagicResistanceTest, PositiveSpellRemainsReceptiveToAnArtifactAndAuraProtectedAlly)

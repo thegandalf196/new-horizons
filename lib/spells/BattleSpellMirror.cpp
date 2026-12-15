@@ -22,6 +22,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "../networkPacks/PacksForClientBattle.h"
 
 #include <algorithm>
@@ -30,9 +31,18 @@
 namespace spells
 {
 
+/// Under the Resistance rules no spell is rejected by chance: nothing is drawn
+/// for a rejection and nobody resists. Magic Resistance shrinks what lands.
+static bool rejectionRollsRetired(const BattleSpellMechanics & mechanics)
+{
+	const auto * state = mechanics.battle() ? mechanics.battle()->getBattle() : nullptr;
+	return state && resistance::rulesActive(state->getMagicRules());
+}
+
 bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 {
 	if(getSpell()->getJsonKey() == "new-horizons:forceLance") return false;
+	if(rejectionRollsRetired(*this)) return false;
 	if(newHorizonsMetamagic::empoweredDamage(*this) || newHorizonsMetamagic::explicitlyIrresistible(*this)) return false;
 	const bool ordinary = wouldResistOrdinary(unit);
 	if(!unit || !activeResistanceRng || !activeResistanceServer) return ordinary;
@@ -53,6 +63,7 @@ bool BattleSpellMechanics::wouldResist(const battle::Unit * unit) const
 bool BattleSpellMechanics::wouldResistOverflow(const battle::Unit * unit) const
 {
 	if(!unit || !activeResistanceServer || !activeResistanceRng) return false; // Projection never rolls.
+	if(rejectionRollsRetired(*this)) return false;
 	const auto probability = std::clamp(battle()->battleGetMagicResistanceBasisPoints(unit), 0, 10000);
 	const auto cached = std::ranges::find(resistanceRolls, unit->unitId(), &ResistanceRoll::unitId);
 	if(cached == resistanceRolls.end())
@@ -135,6 +146,7 @@ void BattleSpellMechanics::prepareResistanceRolls(vstd::RNG & rng, const Target 
 {
 	resistanceRolls.clear();
 	resistantUnitIds.clear();
+	if(rejectionRollsRetired(*this)) return;
 	if(newHorizonsMetamagic::explicitlyIrresistible(*this)) return;
 	const bool ordinaryRolls = (isNegativeSpell() || naturesWrath || realityWarp) && isMagicalEffect();
 	if(ordinaryRolls || newHorizonsMetamagic::hasResistibleCreatureAffliction(*this))

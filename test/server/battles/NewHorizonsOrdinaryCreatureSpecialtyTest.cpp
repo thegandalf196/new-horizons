@@ -311,6 +311,7 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 			const battle::Unit * source;
 			battle::Units adjacentUnits(const battle::Unit &) const override { return {source, source}; }
 			bool newHorizonsRulesActive() const override { return true; }
+			bool resistanceRulesActive() const override { return false; }
 		public:
 			explicit AuraQuery(const battle::Unit * unit) : source(unit) {}
 		} query(unit);

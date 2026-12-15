@@ -6,6 +6,7 @@
  */
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
+#include "../battle/ResistanceTestRules.h"
 #include "../mock/mock_battle_IBattleState.h"
 #include "../mock/mock_battle_Unit.h"
 #include "../../lib/CStack.h"
@@ -217,6 +218,21 @@ TEST_F(ProjectedUnitMagicResistanceTest, CapturedMagicRulesKeepModernCapAndLegac
 	const JsonNode legacyRules;
 	battle::ProjectedUnitMagicResistance legacy(*roster, legacyRules);
 	EXPECT_EQ(legacy.query(units[0].get()), 100);
+}
+
+TEST_F(ProjectedUnitMagicResistanceTest, UnderTheResistanceRulesTheChanceIsNoneLiveAndProjected)
+{
+	subject.addNewBonus(resistanceValue(BonusType::MAGIC_RESISTANCE, 80));
+	battleState.magicRules["rulesetVersion"].Integer() = 3;
+	const JsonNode withoutTheBlock = battleState.magicRules;
+	resistanceRulesForTests::optIn(battleState.magicRules);
+	initialize();
+	EXPECT_EQ(live.battleGetMagicResistance(&subject), 0);
+	EXPECT_EQ(live.battleGetMagicResistanceBasisPoints(&subject), 0);
+	EXPECT_EQ(units[0]->magicResistance(), 0);
+	// The same roster asked with rules that do not opt in still has its chance.
+	battle::ProjectedUnitMagicResistance older(*roster, withoutTheBlock);
+	EXPECT_EQ(older.query(units[0].get()), 75);
 }
 
 TEST_F(ProjectedUnitMagicResistanceTest, HypnotizedEnemyAuraStillUsesRawOwnerAsLegacyRuleRequires)

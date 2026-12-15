@@ -22,6 +22,9 @@ protected:
 	virtual void requireSubject(const Unit &) const {}
 	virtual Units adjacentUnits(const Unit & unit) const = 0;
 	virtual bool newHorizonsRulesActive() const = 0;
+	/// The captured rules opt in to the Resistance rules: no spell is rejected
+	/// by chance, so the chance this query answers is none.
+	virtual bool resistanceRulesActive() const = 0;
 public:
 	virtual ~UnitMagicResistanceQuery() = default;
 	int query(const Unit * unit) const;

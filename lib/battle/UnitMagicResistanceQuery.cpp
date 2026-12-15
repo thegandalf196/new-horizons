@@ -10,6 +10,7 @@
 #include "IBattleState.h"
 #include "Unit.h"
 #include "NewHorizonsNecromancyCombat.h"
+#include "resistance/ResistanceAttack.h"
 #include "../spells/NewHorizonsMagic.h"
 #include <algorithm>
 
@@ -31,6 +32,11 @@ protected:
 	{
 		const auto * battleState = callback.getBattle();
 		return battleState && newHorizonsMagic::rulesActive(battleState->getMagicRules());
+	}
+	bool resistanceRulesActive() const override
+	{
+		const auto * battleState = callback.getBattle();
+		return battleState && resistance::rulesActive(battleState->getMagicRules());
 	}
 };
 }
@@ -56,6 +62,9 @@ int battle::UnitMagicResistanceQuery::queryBasisPoints(const Unit * unit) const
 	if(!unit)
 		return 0;
 	requireSubject(*unit);
+	// Under the Resistance rules Magic Resistance shrinks what lands; nothing rolls.
+	if(resistanceRulesActive())
+		return 0;
 	const int resistance = unit->valOfBonuses(BonusType::MAGIC_RESISTANCE);
 	const int intrinsic = unit->necromancyCombatPassives().magicResistancePercent;
 	int auraResistance = 0;

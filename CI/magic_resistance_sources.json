@@ -890,8 +890,7 @@
 	},
 	"rolls": {
 		"wouldResist": {
-			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"status": "migrated",
 			"files": {
 				"lib/spells/BattleSpellMechanics.cpp": 3,
 				"lib/spells/BattleSpellMechanics.h": 3,
@@ -906,7 +905,7 @@
 		},
 		"ResistanceSample": {
 			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"lib/spells/BattleSpellMechanics.h": 2,
 				"lib/spells/BattleSpellMirror.cpp": 9,
@@ -916,7 +915,7 @@
 		},
 		"magicResistance": {
 			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/BattleAI/BattleEvaluator.cpp": 4,
 				"AI/BattleAI/ForecastNativeReadEnvironment.cpp": 1,
@@ -946,7 +945,7 @@
 		},
 		"battleGetMagicResistance": {
 			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/BattleAI/HypotheticBattle.cpp": 1,
 				"AI/HorizonsBattleAI/HeroActions.cpp": 1,
@@ -961,7 +960,7 @@
 		},
 		"normalResistanceBasisPoints": {
 			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/BattleAI/RunicReflectionValue.cpp": 1,
 				"AI/BattleAI/SpellApplicationChance.cpp": 1,
@@ -974,7 +973,7 @@
 		},
 		"applicationChance": {
 			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"missing": "Under the Resistance rules the chance is none: UnitMagicResistanceQuery::queryBasisPoints answers 0 in the live, projected, owned and forecast environments, no rejection is drawn and nobody resists (see rolls.offSwitch). This reader then says that the spell lands. Remaining until the flip: remove the dead chance arithmetic and show Magic Resistance instead where it is displayed.",
 			"files": {
 				"AI/BattleAI/BattleEvaluator.cpp": 10,
 				"AI/BattleAI/HandOfFateExpectedValue.cpp": 3,
@@ -988,8 +987,7 @@
 			}
 		},
 		"prepareResistanceRolls": {
-			"status": "notYet",
-			"missing": "Magical cutover: this decides whether a spell is resisted by chance; under the Resistance rules nothing rolls and Magic Resistance shrinks the effect instead.",
+			"status": "migrated",
 			"files": {
 				"lib/spells/BattleSpellMechanics.cpp": 1,
 				"lib/spells/BattleSpellMechanics.h": 1,
@@ -1220,11 +1218,7 @@
 		},
 		{
 			"name": "rolls.unshakableFaith",
-			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll the check does not enumerate; it becomes the once-per-prayer ward of the plan."
-		},
-		{
-			"name": "rolls.besideResistance",
-			"missing": "Until the roll off-switch slice a wired spell meets Magic Resistance and the older resistance roll: a Dwarf has 20 points and still rolls 20%, a Boneward Skeleton has 30 and still rolls 50%, a Unicorn's neighbour has 15 and still rolls."
+			"missing": "creatureAbilityApplication::resisted (the Unshakable Faith ward) is a roll the check does not enumerate. Under the Resistance rules it draws nothing and rejects nothing (see rolls.offSwitch); it becomes the once-per-prayer ward of the plan."
 		},
 		{
 			"name": "seam.unbrokenRanksElsewhere",
@@ -1273,6 +1267,10 @@
 		{
 			"name": "magicShot.content",
 			"missing": "Nothing grants MAGIC_SHOT in the shipped content; the six creatures get it at the content flip, where a spell-like shooter without it becomes Ranged. The half damage of a stack immune to all magic does not ask whether the Orb negates that immunity (the older rule for the magical creature's blow does not either). A bearer under Focus Magic is not converted to physical, with or without the rules."
+		},
+		{
+			"name": "rolls.offSwitch",
+			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). Without the rules every draw is made as before. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast, the Runic return of prevented damage, Mirror Scales, Precise Casting and the Insistent Formula floor. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. Magnitude and duration do not shrink with Magic Resistance yet (effect kinds), so under the rules a status lands at full strength."
 		}
 	]
 }

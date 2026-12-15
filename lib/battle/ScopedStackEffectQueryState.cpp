@@ -8,6 +8,7 @@
 #include "../spells/NewHorizonsMagic.h"
 #include "StackFormSourceIdentity.h"
 #include "IBattleState.h"
+#include "resistance/ResistanceAttack.h"
 #include "../CStack.h"
 #include <algorithm>
 #include <stdexcept>
@@ -58,6 +59,7 @@ struct ScopedStackEffectQueries::Data::Context final : UnitEnvironmentContext
 				return ScopedStackEffectQueries::adjacentGeometry(*context.data.roster, subject);
 			}
 			bool newHorizonsRulesActive() const override { return newHorizonsMagic::rulesActive(context.magicRules()); }
+			bool resistanceRulesActive() const override { return resistance::rulesActive(context.magicRules()); }
 		};
 		return Query(*this).query(unit);
 	}
