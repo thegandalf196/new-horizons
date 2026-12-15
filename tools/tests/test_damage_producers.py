@@ -347,6 +347,23 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, record)
         self.assertTrue(any("the row core:blind is not in" in i for i in issues), issues)
 
+    def test_every_file_naming_the_effect_packet_is_classified(self):
+        texts = {"server/battles/NewChill.cpp": "SetStackEffect sse; sse.toAdd.push_back(chill);",
+                 "client/battle/Show.cpp": "void visitSetStackEffect(const SetStackEffect & pack);",
+                 "lib/battle/Other.cpp": "struct MySetStackEffectHelper {};"}
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, {})
+        self.assertEqual([i for i in issues if "packets" in i],
+                         ["hostileTimedEffects.packets: server/battles/NewChill.cpp names SetStackEffect; classify it in "
+                          "CI/magic_resistance_sources.json: status must be migrated, outside or notYet"])
+        record = {"hostileTimedEffects": {"packets": {"server/battles/NewChill.cpp": {"status": "outside"}}}}
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, record)
+        self.assertTrue(any("status outside needs a non-empty 'reason'" in i for i in issues), issues)
+        record["hostileTimedEffects"]["packets"]["server/battles/NewChill.cpp"] = {"status": "notYet", "missing": "a row"}
+        record["hostileTimedEffects"]["packets"]["lib/battle/Gone.cpp"] = {"status": "outside", "reason": "removed"}
+        issues, pending = check_magic_resistance_sources.hostile_timed_issues(texts, record)
+        self.assertEqual(issues, ["hostileTimedEffects.packets: lib/battle/Gone.cpp is recorded but names no SetStackEffect"])
+        self.assertEqual(pending, 1)
+
     def test_statuses_built_from_descriptors_and_native_event_bonuses_are_sites(self):
         texts = {"config/newHorizonsResistanceEffects.json": '{"effects": {}}',
                  "lib/spells/effects/native/Status.cpp": 'record["duration"].String() = "N_TURNS"; tags.push_back("DEBUFF");',

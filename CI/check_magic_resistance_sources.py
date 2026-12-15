@@ -48,7 +48,13 @@ Hostile timed effects (record key `hostileTimedEffects`):
   * recorders: a file that calls stampSpellEffectOrigins also calls
     resistAppliedEffects, or is recorded `outside` with the reason, and the
     stamp itself calls it, so a new effect recorder cannot skip Magic
-    Resistance.
+    Resistance;
+  * packets: every code file under lib and server that names the
+    SetStackEffect packet is classified (`migrated`: its effects meet Magic
+    Resistance, `outside` with the reason, `notYet` with what is missing), so
+    a new producer of unit effects must be classified. The packet name alone
+    misses helpers that build effects without naming it; the sites above
+    catch those.
 
 Recorded but not enumerated yet (the `pending` list; each counts as not yet
 migrated until the slice that builds it replaces the entry with a check):
@@ -95,6 +101,8 @@ PRODUCER_SPELL = re.compile(r'ProducerComponent\{"([^"]+)"')
 STAMP = re.compile(r"(?<![A-Za-z0-9_])stampSpellEffectOrigins\s*\(")
 RESIST = re.compile(r"(?<![A-Za-z0-9_])resistAppliedEffects\s*\(")
 STAMP_HOME = "lib/spells/SpellBonusProvenance.cpp"
+PACKET_ROOTS = ("lib/", "server/")
+PACKET = re.compile(r"(?<![A-Za-z0-9_])SetStackEffect(?![A-Za-z0-9_])")
 # A magical hit is described by resistance::magicHitFor alone, so that no
 # caller adds up the sources or the penetration itself.
 HIT_TYPE = re.compile(r"(?<![A-Za-z0-9_])MagicHit(?![A-Za-z0-9_])")
@@ -327,6 +335,19 @@ def hostile_timed_issues(texts: dict[str, str], record: dict) -> tuple[list[str]
             issues.append(f"hostileTimedEffects.recorders: {path} stamps a cast's effects without resistAppliedEffects")
     if STAMP_HOME in texts and not RESIST.search(texts[STAMP_HOME]):
         issues.append(f"hostileTimedEffects: {STAMP_HOME} no longer resists the effects it stamps")
+    packets = entry.get("packets", {})
+    naming = {path for path, text in texts.items()
+              if path.startswith(PACKET_ROOTS) and path.endswith(CODE_SUFFIXES) and PACKET.search(text)}
+    for path in sorted(naming | packets.keys()):
+        if path not in naming:
+            issues.append(f"hostileTimedEffects.packets: {path} is recorded but names no SetStackEffect")
+            continue
+        issue = status_issue(f"hostileTimedEffects.packets: {path} names SetStackEffect; classify it in {RECORD}",
+                             packets.get(path))
+        if issue:
+            issues.append(issue)
+            continue
+        pending += packets[path]["status"] == "notYet"
     return issues, pending
 
 

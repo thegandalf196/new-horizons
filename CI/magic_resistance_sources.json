@@ -1783,6 +1783,404 @@
 				"status": "outside",
 				"reason": "the recorder calls stampSpellEffectOrigins, which resists the packet (SpellBonusProvenance.cpp); the recorder is frozen"
 			}
+		},
+		"packets": {
+			"lib/battle/ConsecratedArmsOrder.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/ConsecratedArmsOrder.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/battle/GraveDustBodyCleanup.cpp": {
+				"status": "outside",
+				"reason": "physical afflictions (poison, disease, bleeding, Grave Dust): removals or physical ticks"
+			},
+			"lib/battle/GraveDustEffectChanges.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustEffectChanges.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustNativePreflight.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustNativePreflight.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/GraveDustOrderedPreflight.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/NewHorizonsEarthsinger.cpp": {
+				"status": "migrated",
+				"note": "marks bound to unaffected status rows (P04)"
+			},
+			"lib/battle/NewHorizonsIronAndShadow.cpp": {
+				"status": "migrated",
+				"note": "marks bound to unaffected status rows (P04)"
+			},
+			"lib/battle/NewHorizonsParalyzingGaze.cpp": {
+				"status": "outside",
+				"reason": "Paralyzing Gaze is a mark until the next retaliation, with no duration and no value"
+			},
+			"lib/battle/NewHorizonsPlague.cpp": {
+				"status": "notYet",
+				"missing": "the no-caster tick and the captured penetration of Plague ticks (P05)"
+			},
+			"lib/battle/NewHorizonsSwiftRebirth.h": {
+				"status": "outside",
+				"reason": "an own-side marker (classified by its declaration only)"
+			},
+			"lib/battle/NewHorizonsSylvanTacticsV2.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/battle/PassiveDivineMandateInspiration.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/battle/PassiveDivineMandateInspiration.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/battle/PhysicalAffliction.h": {
+				"status": "outside",
+				"reason": "marker metadata of physical afflictions, which are outside magic"
+			},
+			"lib/battle/SpellGroupChronology.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/SpellGroupChronology.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/UnitShieldEffects.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/battle/UnitShieldState.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/callback/CAdventureAI.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/callback/CAdventureAI.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/callback/IBattleEventsReceiver.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/combatScripts/nativeEvents/NativeEventPackets.cpp": {
+				"status": "outside",
+				"reason": "the native event helper that sends a bonus packet; during a cast it reaches the stamp, outside a cast its callers are classified as sites"
+			},
+			"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": {
+				"status": "notYet",
+				"missing": "the Frost Mantle chill of a struck cloak meets Magic Resistance at apply, no perks (P05)"
+			},
+			"lib/gameState/BattleEffectPackVisitor.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/gameState/GameStatePackVisitor.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/gameState/GameStatePackVisitor.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/networkPacks/NetPackVisitor.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/networkPacks/NetPacksLib.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/networkPacks/SetStackEffect.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/serializer/RegisterTypes.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"lib/spells/ArcaneInspirationCompletion.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/ArcaneSpellDamage.cpp": {
+				"status": "migrated",
+				"note": "marks shrink at their producers (resistedMarkPercent, P04)"
+			},
+			"lib/spells/BattleSpellMechanics.cpp": {
+				"status": "migrated",
+				"note": "the recorder: its stamp resists the packet"
+			},
+			"lib/spells/CurePhysicalAffliction.cpp": {
+				"status": "outside",
+				"reason": "physical afflictions (poison, disease, bleeding, Grave Dust): removals or physical ticks"
+			},
+			"lib/spells/MetamagicDoubleCastCompletion.cpp": {
+				"status": "notYet",
+				"missing": "the added rounds of a hostile effect meet Magic Resistance (P05 or P07)"
+			},
+			"lib/spells/MetamagicDoubleCastCompletion.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsInfernoSpecialties.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsInfernoSpecialties.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMagicalMemory.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMagicalMemory.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMetamagicAmmunition.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicCompletion.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicEffects.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/NewHorizonsMetamagicEffects.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMetamagicEnchantments.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/NewHorizonsMetamagicEnchantments.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsMetamagicRefresh.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/NewHorizonsMetamagicRefresh.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/NewHorizonsTimedUtility.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/RecipientTimedSpellEffectPreview.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/SpellBonusProvenance.cpp": {
+				"status": "migrated",
+				"note": "the walker itself (resistAppliedEffects)"
+			},
+			"lib/spells/SpellBonusProvenance.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"lib/spells/SylvanTacticsSpellRules.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/BattleForm.cpp": {
+				"status": "migrated",
+				"note": "Polymorph's form rounds meet Magic Resistance at the producer (resistedCastRounds); its AI projection is pending for P08"
+			},
+			"lib/spells/effects/Effects.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/RealityWarp.cpp": {
+				"status": "outside",
+				"reason": "exchanges the effects a pair already holds; nothing new lands"
+			},
+			"lib/spells/effects/native/NativeFocusEnchantment.cpp": {
+				"status": "outside",
+				"reason": "an enchantment of the caster's own side (Focus Magic)"
+			},
+			"lib/spells/effects/native/NativeForceLance.cpp": {
+				"status": "outside",
+				"reason": "the Force Lance pin is a named full bypass of Magic Resistance"
+			},
+			"lib/spells/effects/native/NativeForcedRecall.cpp": {
+				"status": "outside",
+				"reason": "keeps the Bind roots of a recalled unit; an existing effect, nothing new lands"
+			},
+			"lib/spells/effects/native/TimedNumericBonuses.cpp": {
+				"status": "migrated",
+				"note": "a cast packet: its hostile effects meet Magic Resistance in the recorder's stamp (resistAppliedEffects, P04)"
+			},
+			"lib/spells/effects/native/UtilityEffects.cpp": {
+				"status": "outside",
+				"reason": "a utility spell's removal or beneficial bonuses (classified by its function names)"
+			},
+			"server/CGameHandler.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/CGameHandler.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/ServerSpellCastEnvironment.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/ServerSpellCastEnvironment.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/BattleAcademySpecialties.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleActionProcessor.cpp": {
+				"status": "outside",
+				"reason": "own-side protections, morale and removals; its hostile marks (judgment marker, No Escape, Mire Grip, Suppression, the combat-event bonus on the enemy) follow a physical strike"
+			},
+			"server/battles/BattleActivationEffects.cpp": {
+				"status": "outside",
+				"reason": "physical afflictions (poison, disease, bleeding, Grave Dust): removals or physical ticks"
+			},
+			"server/battles/BattleCartIgnition.cpp": {
+				"status": "notYet",
+				"missing": "burn and ignition ticks return a record with origin PERIODIC (P05); the Force Arrow stun is outside"
+			},
+			"server/battles/BattleCastleSpecialtyCasts.cpp": {
+				"status": "notYet",
+				"missing": "the Frost Mantle chill sent at the centre of the hero's Frost Ring meets Magic Resistance at apply with that hero's perks (P05); the rest is own-side"
+			},
+			"server/battles/BattleCreatureBurn.cpp": {
+				"status": "notYet",
+				"missing": "burn and ignition ticks return a record with origin PERIODIC (P05); the Force Arrow stun is outside"
+			},
+			"server/battles/BattleDefendAction.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleDemonicGatingArrival.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleElementalTides.cpp": {
+				"status": "outside",
+				"reason": "attack-triggered skill effects: the Water Tide slow (row unaffected) and Ember Wake (an unaffected row is due in P05)"
+			},
+			"server/battles/BattleFlowProcessor.cpp": {
+				"status": "outside",
+				"reason": "Stun consumed or thawed, effect expiry and cleanup: removals"
+			},
+			"server/battles/BattleFocusMagic.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleOrderIssuance.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattlePassiveDivineMandate.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattlePrimaryStrikeAftermath.cpp": {
+				"status": "migrated",
+				"note": "marks shrink at their producers (resistedMarkPercent, P04)"
+			},
+			"server/battles/BattleProcessor.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattlePurifyAction.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/BattleRampartSpecialtyCasts.cpp": {
+				"status": "notYet",
+				"missing": "Alagar's Brittle: a numeric row, the permille shrinks with the hero's perks, and its AI value (P05)"
+			},
+			"server/battles/BattleSpecialtyProcs.cpp": {
+				"status": "outside",
+				"reason": "Stun is a physical condition (row status:stun unaffected)"
+			},
+			"server/battles/BattleStunActivation.cpp": {
+				"status": "outside",
+				"reason": "Stun is a physical condition (row status:stun unaffected)"
+			},
+			"server/battles/BattleVoluntaryMovementHistory.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/CreatureAbilityApplication.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/CreatureAbilityApplication.h": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/FirstAidTentTreatment.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/battles/FrozenAttackResolution.cpp": {
+				"status": "outside",
+				"reason": "Frozen follows a melee blow (row status:frozen unaffected)"
+			},
+			"server/battles/FrozenAttackResolution.h": {
+				"status": "outside",
+				"reason": "declares producers classified with their source files"
+			},
+			"server/battles/NewHorizonsParalyzingGaze.cpp": {
+				"status": "outside",
+				"reason": "Paralyzing Gaze is a mark until the next retaliation, with no duration and no value"
+			},
+			"server/battles/NewHorizonsSerpentsEmbrace.cpp": {
+				"status": "outside",
+				"reason": "Serpent's Embrace is a physical restraint (an unaffected row is due in P05)"
+			},
+			"server/battles/NoQuarterAftermath.cpp": {
+				"status": "outside",
+				"reason": "an offense effect of a physical melee hit"
+			},
+			"server/battles/PhysicalAfflictionEffectPreparation.cpp": {
+				"status": "outside",
+				"reason": "carries, forwards, registers or checks the packet; builds no effect"
+			},
+			"server/battles/SupportMachineSalvage.cpp": {
+				"status": "outside",
+				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
+			},
+			"server/tests/CureFixture.cpp": {
+				"status": "outside",
+				"reason": "a test fixture"
+			}
 		}
 	}
 }
