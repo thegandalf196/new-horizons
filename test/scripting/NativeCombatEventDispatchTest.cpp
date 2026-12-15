@@ -24,7 +24,7 @@ TEST_F(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredE
 		std::vector<Event> events;
 		Forecast forecast = Forecast::UNKNOWN;
 	};
-	// The pinned combat Lua declarations, including the inert base/status scripts.
+	// The shipped combat events, including the inert base and status scripts.
 	const Identity identities[] = {
 		{"combat/deathStare", {Event::AFTER_ATTACK}},
 		{"combat/destruction", {Event::AFTER_ATTACK}},
@@ -33,13 +33,12 @@ TEST_F(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredE
 		{"combat/soulSteal", {Event::AFTER_ATTACK}},
 		{"combat/vampirism", {Event::AFTER_ATTACK}},
 		{"combat/fireShield", {Event::AFTER_ATTACKED}},
+		{"combat/frostMantle", {Event::AFTER_ATTACKED}},
 		{"combat/hexOfPain", {Event::AFTER_ATTACK}, Forecast::CANONICAL_HEX_OF_PAIN},
 		{"combat/shadowGift", {Event::AFTER_ATTACK}},
 		{"combat/enchanted", {Event::BATTLE_START, Event::ROUND_START}},
 		{"combat/arrowTowerDamage", {Event::BATTLE_SETUP}},
 		{"combat/summonGuardians", {Event::BATTLE_START}},
-		{"combat/focusMagic", {Event::AFTER_ATTACK}, Forecast::CANONICAL_FOCUS_MAGIC},
-		{"combat/arcaneBreach", {}},
 		{"combat/plagueStatus", {}},
 		{"combat/soulChainStatus", {}},
 		{"combat/combatScript", {}}};
@@ -64,6 +63,9 @@ TEST_F(NativeCombatEventDispatchTest, EveryShippedIdentityHasExactlyItsDeclaredE
 			}
 		}
 	}
+	// The retired Sorcery events must no longer resolve through the factory.
+	EXPECT_EQ(nativeEvents::create("combat/focusMagic"), nullptr);
+	EXPECT_EQ(nativeEvents::create("combat/arcaneBreach"), nullptr);
 	// The commander script is a patch of deathStare, never a standalone identity.
 	EXPECT_EQ(nativeEvents::create("combat/deathStareCommander"), nullptr);
 	EXPECT_EQ(nativeEvents::create("combat/unknown"), nullptr);
