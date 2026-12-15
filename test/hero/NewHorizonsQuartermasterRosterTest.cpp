@@ -8,6 +8,10 @@
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermasterMigration.h"
 #include "../../lib/json/JsonNode.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/modding/CModHandler.h"
+#include "../../lib/constants/StringConstants.h"
 
 namespace
 {
@@ -52,6 +56,25 @@ TEST(NewHorizonsQuartermasterRoster, SupplyFollowsRank)
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(2), 40);
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(3), 60);
 	EXPECT_EQ(newHorizonsQuartermaster::supplyForRank(7), 60);
+}
+
+TEST(NewHorizonsQuartermasterRoster, StockPrototypesNeedNoOptionalSkillAndOlderRostersStillMerge)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const CGHeroInstance hero(nullptr);
+	using Skills = std::vector<std::pair<SecondarySkill, ui8>>;
+	const Skills stock{{SecondarySkill(SecondarySkill::PATHFINDING), 1}, {SecondarySkill(SecondarySkill::ARCHERY), 2}};
+	EXPECT_EQ(newHorizonsQuartermaster::prototypeSkillsForRoster(hero, stock), stock);
+
+	if(vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+	{
+		const SecondarySkill quartermaster(SecondarySkill::decode(QM_ROSTER_QUARTERMASTER));
+		const SecondarySkill machines(SecondarySkill::decode(QM_ROSTER_WAR_MACHINES));
+		ASSERT_NE(quartermaster, machines);
+		const Skills both{{machines, 1}, {quartermaster, 2}};
+		const Skills expected{{machines, 2}};
+		EXPECT_EQ(newHorizonsQuartermaster::prototypeSkillsForRoster(hero, both), expected);
+	}
 }
 
 TEST(NewHorizonsQuartermasterRoster, MachineDurabilityIsAnExplicitCapturedRule)

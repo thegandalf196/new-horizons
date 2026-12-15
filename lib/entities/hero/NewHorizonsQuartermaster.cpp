@@ -6,7 +6,10 @@
 #include "NewHorizonsPerkRules.h"
 #include "NewHorizonsPerkState.h"
 #include "../artifact/CArtifact.h"
+#include "../../GameLibrary.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../modding/IdentifierStorage.h"
+#include "../../modding/ModScope.h"
 #include <algorithm>
 
 namespace newHorizonsQuartermaster
@@ -115,7 +118,12 @@ std::vector<std::pair<SecondarySkill, ui8>> prototypeSkillsForRoster(const CGHer
 {
 	if(usesSupply(&hero))
 		return skills;
-	const SecondarySkill quartermaster(SecondarySkill::decode(QUARTERMASTER_SKILL_ID));
+	// Stock hero prototypes have no Quartermaster identity to migrate.
+	const auto id = LIBRARY->identifiers()->getIdentifier(
+		ModScope::scopeGame(), SecondarySkill::entityType(), QUARTERMASTER_SKILL_ID, true);
+	if(!id)
+		return skills;
+	const SecondarySkill quartermaster(*id);
 	const SecondarySkill warMachines(SecondarySkill::decode(QUARTERMASTER_LEGACY_SKILL_ID));
 	std::vector<std::pair<SecondarySkill, ui8>> result;
 	for(auto [skill, rank] : skills)
