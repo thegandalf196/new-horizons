@@ -347,6 +347,18 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, record)
         self.assertTrue(any("the row core:blind is not in" in i for i in issues), issues)
 
+    def test_statuses_built_from_descriptors_and_native_event_bonuses_are_sites(self):
+        texts = {"config/newHorizonsResistanceEffects.json": '{"effects": {}}',
+                 "lib/spells/effects/native/Status.cpp": 'record["duration"].String() = "N_TURNS"; tags.push_back("DEBUFF");',
+                 "lib/combatScripts/nativeEvents/Chill.cpp": "nativeEvents::addBonus(context, unit, chill); addBonus(context, unit, b);",
+                 "lib/combatScripts/nativeEvents/Other.cpp": "unit.addBonusLater(b); x->addBonus(b); a::b::addBonus(c);",
+                 "server/Elsewhere.cpp": 'record["duration"].String() = "N_TURNS";'}
+        issues, _ = check_magic_resistance_sources.hostile_timed_issues(texts, {})
+        self.assertTrue(any("lib/spells/effects/native/Status.cpp holds 2 site(s)" in i for i in issues), issues)
+        self.assertTrue(any("lib/combatScripts/nativeEvents/Chill.cpp holds 2 site(s)" in i for i in issues), issues)
+        self.assertFalse(any("Other.cpp" in i for i in issues), issues)
+        self.assertFalse(any("Elsewhere.cpp" in i for i in issues), issues)
+
     def test_a_negative_timed_spell_or_a_producer_spell_without_a_row_is_refused(self):
         texts = {"config/newHorizonsResistanceEffects.json": '{"effects": {}}',
                  "config/spells/timed.json": '{"slow": {"flags": {"negative": true}, // the spell\n'

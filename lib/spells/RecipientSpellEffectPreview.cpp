@@ -17,6 +17,7 @@
 #include "../battle/Unit.h"
 #include "../battle/NewHorizonsFocusMagic.h"
 #include "NewHorizonsSorceryRevision.h"
+#include "SpellBonusProvenance.h"
 
 namespace newHorizonsMagic
 {
@@ -105,8 +106,8 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 					incoming.valType = BonusValueType::INDEPENDENT_MAX;
 					result->durationRounds = refreshedTimedStatusDuration(mechanics, *recipient, incoming, rounds);
 				}
-				else
-					result->durationRounds = rounds; // Hex and Soul explicitly remove old local status first.
+				else // Hex and Soul explicitly remove old local status first; Soul's rounds meet Magic Resistance.
+					result->durationRounds = spells::resistedCastRounds(mechanics, *mechanics.battle(), *recipient, key, rounds);
 			}
 		}
 	return result ? result : recipientTimedSpellEffectPreview(mechanics, *recipient);

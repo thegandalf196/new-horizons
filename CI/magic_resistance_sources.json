@@ -1201,7 +1201,7 @@
 				"lib/spells/MagicHitForCast.cpp": 2,
 				"lib/spells/MagicHitForCast.h": 2,
 				"lib/spells/MagicalDamageReduction.cpp": 2,
-				"lib/spells/SpellBonusProvenance.cpp": 2
+				"lib/spells/SpellBonusProvenance.cpp": 4
 			}
 		},
 		"resolveMagicHit": {
@@ -1404,7 +1404,7 @@
 		},
 		{
 			"name": "rolls.offSwitch",
-			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). The chance that newHorizonsMetamagic::normalResistanceBasisPoints reports is none, prayers included, so the battle AI, the Runic reflection and the overflow read that a spell lands. Without the rules every draw is made as before. Still rolling under the rules: the Magic Mirror and Mirror Scales (rolls.isReflected, BattleSpellMechanics::isReflected in lib/spells/BattleSpellMirror.cpp, called from lib/spells/BattleSpellMechanics.cpp and from the Life Drain path of BattleSpellMirror.cpp, which also draws a random recipient and one resistance sample whose result is ignored): a turned spell still goes to a randomly drawn unit until the mirror has its form without a roll. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast, the Runic return of prevented damage, Precise Casting and the Insistent Formula floor. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. Magnitude and duration do not shrink with Magic Resistance yet (effect kinds), so under the rules a status lands at full strength."
+			"missing": "Under the Resistance rules no rejection roll is made. Draws that no longer happen: one per candidate unit of a hostile magical cast (prepareResistanceRolls), the Metamagic retry and the adverse reroll of a rejection (wouldResist, wouldResistOrdinary: nothing is cached for them), one per uncached spill target of an overflow (wouldResistOverflow), the draws of a Runic reflection (it starts from a rejected roll, so it never starts) and the Unshakable Faith draw of a creature affliction (creatureAbilityApplication::resisted). The chance that newHorizonsMetamagic::normalResistanceBasisPoints reports is none, prayers included, so the battle AI, the Runic reflection and the overflow read that a spell lands. Without the rules every draw is made as before. Still rolling under the rules: the Magic Mirror and Mirror Scales (rolls.isReflected, BattleSpellMechanics::isReflected in lib/spells/BattleSpellMirror.cpp, called from lib/spells/BattleSpellMechanics.cpp and from the Life Drain path of BattleSpellMirror.cpp, which also draws a random recipient and one resistance sample whose result is ignored): a turned spell still goes to a randomly drawn unit until the mirror has its form without a roll. Not replaced yet, so under the rules these do nothing: the ward of Unshakable Faith, the refund of a resisted cast and the Runic return of prevented damage. Precise Casting and the Insistent Formula floor now act on how far a hostile effect shrinks (spells::effectCastFor), not on a roll. A raw chance of 100 no longer refuses a target (TargetCondition reads the chance as 0); whether such a stack becomes immune is decided with the content. A hostile effect's magnitude or duration shrinks with the target's Magic Resistance as its effect row says (hostileTimedEffects); the sites recorded notYet there still land whole."
 		},
 		{
 			"name": "rolls.overflowAuraGate",
@@ -1430,7 +1430,8 @@
 				"status": "migrated",
 				"rows": [
 					"new-horizons:polymorph"
-				]
+				],
+				"note": "the battle-long marker; the form's rounds live in the unit and meet Magic Resistance in lib/spells/effects/BattleForm.cpp (spells::resistedCastRounds)"
 			},
 			"lib/battle/ConsecratedArmsEffects.cpp": {
 				"count": 1,
@@ -1485,7 +1486,7 @@
 				"missing": "damage over time: the burn's ticks meet Magic Resistance with the other ticks (row status:ordinaryCreatureBurn)"
 			},
 			"lib/battle/NewHorizonsDebuffStatuses.cpp": {
-				"count": 2,
+				"count": 4,
 				"status": "outside",
 				"reason": "status metadata of the runtime producers and the debuff count; every producer spell must have a row when a game with the rules starts (hostileTimedSpellKeys)"
 			},
@@ -1630,6 +1631,26 @@
 				"status": "outside",
 				"reason": "refresh of an effect already applied: the larger duration is kept, the reduced one was decided when it was applied"
 			},
+			"lib/combatScripts/nativeEvents/NativeEventCommon.h": {
+				"count": 1,
+				"status": "outside",
+				"reason": "declares the native event helper that adds a bonus; a cast's packets it sends reach the recorder's stamp"
+			},
+			"lib/combatScripts/nativeEvents/NativeEventPackets.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "the native event helper that sends a bonus packet; during a cast its server is the packet recorder, whose stamp resists the packet"
+			},
+			"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": {
+				"count": 1,
+				"status": "notYet",
+				"missing": "Frost Mantle's chill is added by a combat event when a cloaked unit is struck, outside a cast, so it does not meet Magic Resistance yet (row status:frostMantleChill)"
+			},
+			"lib/combatScripts/nativeEvents/NativeSetupEvents.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "battle setup values of a town's towers; no effect of a cast"
+			},
 			"lib/spells/CSpell.cpp": {
 				"count": 1,
 				"status": "migrated",
@@ -1661,8 +1682,13 @@
 					"new-horizons:forceLance"
 				]
 			},
+			"lib/spells/NewHorizonsSpellcraft.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "reads whether a spell's data declares a timed effect; builds nothing"
+			},
 			"lib/spells/NewHorizonsTimedStatusPlan.cpp": {
-				"count": 2,
+				"count": 3,
 				"status": "outside",
 				"reason": "reads the configured value and the refresh of a timed status for a preview; the preview is resisted in RecipientTimedSpellEffectPreview.cpp"
 			},
@@ -1703,17 +1729,44 @@
 				]
 			},
 			"lib/spells/effects/native/NativeRelocation.cpp": {
-				"count": 1,
+				"count": 3,
 				"status": "outside",
 				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
 			},
 			"lib/spells/effects/native/NativeTimedSummons.cpp": {
-				"count": 1,
+				"count": 3,
 				"status": "outside",
 				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
 			},
+			"lib/spells/effects/native/StatusHelpers.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"new-horizons:soulChain",
+					"new-horizons:hexOfPain",
+					"new-horizons:plague",
+					"new-horizons:frailty"
+				]
+			},
+			"lib/spells/effects/native/TimedApplication.cpp": {
+				"count": 4,
+				"status": "migrated",
+				"rows": [
+					"core:slow",
+					"core:blind",
+					"core:curse"
+				]
+			},
+			"lib/spells/effects/native/TimedConversion.cpp": {
+				"count": 3,
+				"status": "migrated",
+				"rows": [
+					"core:slow",
+					"new-horizons:massSlow"
+				]
+			},
 			"lib/spells/effects/native/TimedNumericBonuses.cpp": {
-				"count": 2,
+				"count": 4,
 				"status": "migrated",
 				"rows": [
 					"core:slow"

@@ -26,6 +26,7 @@
 #include "../../networkPacks/PacksForClientBattle.h"
 #include "../../networkPacks/SetStackEffect.h"
 #include "../../json/JsonNode.h"
+#include "../SpellBonusProvenance.h"
 
 #include <vstd/RNG.h>
 
@@ -375,9 +376,14 @@ void BattleFormEffect::apply(ServerCallback * server, const Mechanics * mechanic
 			continue;
 		}
 
+		// The form's rounds live in the unit, not in a bonus: they meet Magic Resistance here, once.
+		const auto * spell = mechanics->getSpell();
+		const auto rounds = spell ? spells::resistedCastRounds(*mechanics, *mechanics->battle(), *unit, spell->getJsonKey(),
+			durationWithExtend(duration, mechanics->getExtendSpellBonusRounds()))
+			: durationWithExtend(duration, mechanics->getExtendSpellBonusRounds());
 		try
 		{
-			state->beginBattleForm(selectedCandidate.creature, durationWithExtend(duration, mechanics->getExtendSpellBonusRounds()));
+			state->beginBattleForm(selectedCandidate.creature, rounds);
 			state->setPosition(selectedCandidate.landing);
 		}
 		catch(const std::exception & error)
@@ -394,7 +400,6 @@ void BattleFormEffect::apply(ServerCallback * server, const Mechanics * mechanic
 		server->apply(changed);
 		// The marker is battle-long; typed form lifetime owns removal, including
 		// blocked expiry. Generic N_TURNS aging must never orphan a held form.
-		const auto * spell = mechanics->getSpell();
 		if(spell && spell->getJsonKey() == "new-horizons:polymorph")
 		{
 			SetStackEffect marker;

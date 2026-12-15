@@ -27,6 +27,32 @@ constexpr int32_t effectBasisPoints(int32_t shownBasisPoints, int32_t penetratio
 	return used;
 }
 
+/// The Insistent floor is a floor: after rounding, the kept magnitude is never
+/// below floorPercent of the original; at that edge it rounds toward the caster.
+constexpr int64_t flooredMagnitude(int64_t original, int64_t kept, int32_t floorPercent)
+{
+	if(floorPercent <= 0)
+		return kept;
+	const int64_t size = original < 0 ? -original : original;
+	const int64_t minimum = (size * std::min(floorPercent, 100) + 99) / 100;
+	if((kept < 0 ? -kept : kept) >= minimum)
+		return kept;
+	return original < 0 ? -minimum : minimum;
+}
+
+/// Rows whose magnitude the producer resolves itself before the effect is
+/// built, so the walker leaves the built bonus as it is: Frailty accumulates a
+/// stored total, and only each cast's addition meets Magic Resistance.
+inline constexpr std::array PRODUCER_RESOLVED_ROWS{std::string_view("new-horizons:frailty")};
+
+constexpr bool producerResolvesRow(std::string_view key)
+{
+	for(const auto row : PRODUCER_RESOLVED_ROWS)
+		if(row == key)
+			return true;
+	return false;
+}
+
 /// A `status:<name>` row of the effect table and the runtime identity of the
 /// bonus it classes: the bonus's statusIdentity or, for a marker without one,
 /// its stacking key. Capture refuses a `status:` row that is not listed here.

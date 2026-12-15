@@ -29,6 +29,7 @@
 #include "../bonuses/BonusParameters.h"
 #include "../networkPacks/PacksForClientBattle.h"
 #include <vcmi/ServerCallback.h>
+#include "SpellBonusProvenance.h"
 #include <algorithm>
 #include <limits>
 #include <set>
@@ -244,6 +245,11 @@ newHorizonsMagic::FrailtyAccumulation Mechanics::getRecipientFrailtyPlan(const b
  if(isGenuineHeroCast() && fortress && fortress->witheringHex)
   magnitude = magnitude * (100 + fortress->witheringHex->at(hero->level)) / 100;
  magnitude = magnitude * getFrailtyRecipientMultiplierBasisPoints(recipient) / 10000;
+	// Under the Resistance rules each cast's addition meets Magic Resistance
+	// here, once; the stored total and the bonus built from it are not shrunk again.
+	if(battle())
+		magnitude = spells::resistedCastMagnitude(*this, *battle(), *recipient,
+			std::string(newHorizonsMagic::SHADOW_FRAILTY_SPELL), magnitude);
  return newHorizonsMagic::frailtyAccumulation(baseDefense, total, magnitude);
 }
 

@@ -36,10 +36,12 @@ What is enumerated:
 A file may override the status of its name with its own record in `files`.
 
 Hostile timed effects (record key `hostileTimedEffects`):
-  * sites: every code file under lib/battle, lib/spells and server/battles
-    that sets the DEBUFF status tag or assigns `turnsRemain` (TIMED_SITE),
-    with its count; `migrated` names the effect row the site's effects meet
-    (`row`), `outside` gives the reason, `notYet` what is missing;
+  * sites: every code file under lib/battle, lib/spells, server/battles and
+    lib/combatScripts that sets the DEBUFF status tag or assigns `turnsRemain`,
+    builds a status from a descriptor (the "N_TURNS" or "DEBUFF" strings) or
+    adds a bonus through the native event helper (TIMED_SITE), with its count;
+    `migrated` names the effect row the site's effects meet (`row`), `outside`
+    gives the reason, `notYet` what is missing;
   * every spell of the runtime producer components and every negative
     magical spell whose data holds a timed effect (config/spells and the
     mod's spell files) has a row in config/newHorizonsResistanceEffects.json;
@@ -84,8 +86,9 @@ DATA_ROOTS = ("config", "Mods")
 CODE_SUFFIXES = (".cpp", ".h", ".inl", ".lua")
 STATUSES = {"migrated": None, "outside": "reason", "notYet": "missing"}
 RECORD = "CI/magic_resistance_sources.json"
-TIMED_ROOTS = ("lib/battle/", "lib/spells/", "server/battles/")
-TIMED_SITE = re.compile(r"turnsRemain\s*(?:=(?!=)|\+=|-=)|BonusStatusTag::DEBUFF")
+TIMED_ROOTS = ("lib/battle/", "lib/spells/", "server/battles/", "lib/combatScripts/")
+TIMED_SITE = re.compile(r'turnsRemain\s*(?:=(?!=)|\+=|-=)|BonusStatusTag::DEBUFF|"N_TURNS"|"DEBUFF"'
+                        r'|(?:nativeEvents::|(?<![\w:>.]))addBonus\(')
 EFFECT_TABLE = "config/newHorizonsResistanceEffects.json"
 PRODUCERS = "lib/battle/NewHorizonsDebuffStatuses.cpp"
 PRODUCER_SPELL = re.compile(r'ProducerComponent\{"([^"]+)"')

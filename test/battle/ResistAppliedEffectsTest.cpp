@@ -151,18 +151,24 @@ TEST_F(ResistAppliedEffectsTest, TheOrbLeavesStrengthAndDurationWhole)
 	EXPECT_EQ(blind.toAdd[0].second[0].turnsRemain, 3);
 }
 
-TEST_F(ResistAppliedEffectsTest, AMissingRowLeavesTheEffectWholeAndLogsOnce)
+TEST_F(ResistAppliedEffectsTest, AnEffectWithoutARowShortensLikeAnOnOffOne)
 {
 	battle.magicRules["resistance"]["effects"].Struct().erase("core:slow");
 	auto second = &add(BattleSide::DEFENDER, 3);
+	auto battleLong = resistEffectsSlow(30, 0);
+	battleLong.duration = BonusDuration::ONE_BATTLE;
 	SetStackEffect packet;
-	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 2)});
-	packet.toAdd.emplace_back(second->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 2)});
+	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 3)});
+	packet.toAdd.emplace_back(second->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 3), battleLong});
 	const auto report = spells::resistAppliedEffects(battle, cast, packet);
-	EXPECT_EQ(report.reduced, 0);
+	EXPECT_EQ(report.reduced, 2);
 	EXPECT_EQ(report.missingRows, std::vector<std::string>{"core:slow"});
+	// Three rounds at Magic Resistance 50 keep two, minimum one; the value is kept.
+	EXPECT_EQ(packet.toAdd[0].second[0].turnsRemain, 2);
 	EXPECT_EQ(packet.toAdd[0].second[0].val, -30);
-	EXPECT_EQ(packet.toAdd[1].second[0].val, -30);
+	EXPECT_EQ(packet.toAdd[1].second[0].turnsRemain, 2);
+	// Nothing to shorten in an effect without rounds.
+	EXPECT_EQ(packet.toAdd[1].second[1].val, -30);
 }
 
 TEST_F(ResistAppliedEffectsTest, WithoutTheBlockThePacketIsUntouched)
@@ -211,7 +217,7 @@ TEST_F(ResistAppliedEffectsTest, AStatusRowClassesABonusByItsRuntimeIdentity)
 	battle.magicRules["resistance"]["effects"]["status:frostMantleChill"] = resistEffectsNumericRow({"STACKS_INITIATIVE"}, "nearest");
 	auto chill = resistEffectsSlow(20, 1);
 	chill.source = BonusSource::SPELL_EFFECT;
-	chill.sid = BonusSourceID(SpellID(RESIST_EFFECTS_BLIND));
+	chill.sid = BonusSourceID(SpellID(RESIST_EFFECTS_SLOW));
 	chill.stacking = "new-horizons:frostMantle.chill";
 	SetStackEffect packet;
 	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{chill});
@@ -251,4 +257,110 @@ TEST_F(ResistAppliedEffectsTest, AMarkMeetsTheTargetsMagicResistanceOnceAndOnlyA
 	EXPECT_EQ(spells::resistedMarkPercent(battle, *hostile, PlayerColor(0), "warcastOpening", 20), 20);
 	battle.magicRules.Struct().erase("resistance");
 	EXPECT_EQ(spells::resistedMarkPercent(battle, *hostile, PlayerColor(0), "spellshock", 10), 10);
+}
+
+TEST_F(ResistAppliedEffectsTest, AStoredEffectAPacketCarriesAgainIsNotShrunkAgain)
+{
+	// The unit holds the Slow that landed at 15; a packet publishing it again
+	// leaves it, a fresh Slow 30 meets Magic Resistance once.
+	hostile->addNewBonus(std::make_shared<Bonus>(resistEffectsSlow(15, 2)));
+	SetStackEffect packet;
+	packet.toUpdate.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsSlow(15, 2)});
+	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 2)});
+	EXPECT_EQ(spells::resistAppliedEffects(battle, cast, packet).reduced, 1);
+	EXPECT_EQ(packet.toUpdate[0].second[0].val, -15);
+	EXPECT_EQ(packet.toAdd[0].second[0].val, -15);
+}
+
+TEST_F(ResistAppliedEffectsTest, AnEffectOfAnotherSpellInThePacketIsLeftAlone)
+{
+	// A Blind cast whose packet also carries a Slow the unit holds from another cast.
+	useBlind();
+	SetStackEffect packet;
+	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsBlind(3), resistEffectsSlow(30, 2)});
+	EXPECT_EQ(spells::resistAppliedEffects(battle, cast, packet).reduced, 1);
+	EXPECT_EQ(packet.toAdd[0].second[0].turnsRemain, 2);
+	EXPECT_EQ(packet.toAdd[0].second[1].val, -30);
+	EXPECT_EQ(packet.toAdd[0].second[1].turnsRemain, 2);
+}
+
+TEST_F(ResistAppliedEffectsTest, ACasterThatCannotBeNamedMeetsMagicResistanceWithoutPerks)
+{
+	cast.casterOwner = PlayerColor::CANNOT_DETERMINE;
+	SetStackEffect packet;
+	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 2)});
+	packet.toAdd.emplace_back(friendly->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 2)});
+	spells::resistAppliedEffects(battle, cast, packet);
+	EXPECT_EQ(packet.toAdd[0].second[0].val, -15);
+	EXPECT_EQ(packet.toAdd[1].second[0].val, -15);
+	// Through the stamp: nothing is stamped, the effect still shrinks, no perks.
+	testing::NiceMock<spells::SpellMock> slow;
+	ON_CALL(slow, getJsonKey()).WillByDefault(testing::Return("core:slow"));
+	ON_CALL(slow, isMagical()).WillByDefault(testing::Return(true));
+	testing::NiceMock<spells::MechanicsMock> mechanics;
+	ON_CALL(mechanics, getSpellId()).WillByDefault(testing::Return(SpellID(RESIST_EFFECTS_SLOW)));
+	ON_CALL(mechanics, getSpell()).WillByDefault(testing::Return(&slow));
+	const auto terms = spells::effectCastFor(mechanics, battle, PlayerColor::CANNOT_DETERMINE,
+		SpellID(RESIST_EFFECTS_SLOW), SpellID(RESIST_EFFECTS_SLOW));
+	EXPECT_EQ(terms.penetrationBasisPoints, 0);
+	EXPECT_EQ(terms.floorPercent, 0);
+	SetStackEffect stamped;
+	stamped.toAdd.emplace_back(friendly->unitId(), std::vector<Bonus>{resistEffectsSlow(30, 2)});
+	spells::stampSpellEffectOrigins(mechanics, battle, PlayerColor::CANNOT_DETERMINE, SpellID(RESIST_EFFECTS_SLOW),
+		SpellID(RESIST_EFFECTS_SLOW), stamped);
+	EXPECT_EQ(stamped.toAdd[0].second[0].val, -15);
+	EXPECT_EQ(stamped.toAdd[0].second[0].spellCasterOwner, PlayerColor::CANNOT_DETERMINE);
+}
+
+TEST_F(ResistAppliedEffectsTest, TheInsistentFloorHoldsAfterRounding)
+{
+	// Floor 85 at Magic Resistance 50: Slow 25 keeps 21.25, which rounds to 21,
+	// below the floor; the kept share rounds toward the caster, to 22.
+	EXPECT_EQ(resistance::flooredMagnitude(-25, -21, 85), -22);
+	EXPECT_EQ(resistance::flooredMagnitude(-30, -26, 85), -26);
+	EXPECT_EQ(resistance::flooredMagnitude(-25, -13, 0), -13);
+	cast.floorPercent = 85;
+	SetStackEffect packet;
+	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{resistEffectsSlow(25, 2)});
+	spells::resistAppliedEffects(battle, cast, packet);
+	EXPECT_EQ(packet.toAdd[0].second[0].val, -22);
+}
+
+TEST_F(ResistAppliedEffectsTest, FrailtysBonusIsLeftToItsProducer)
+{
+	// Frailty's addition meets Magic Resistance where its total is accumulated;
+	// the bonus built from the total is not shrunk a second time.
+	EXPECT_TRUE(resistance::producerResolvesRow("new-horizons:frailty"));
+	battle.magicRules["resistance"]["effects"]["new-horizons:frailty"] = resistEffectsNumericRow({"PRIMARY_SKILL"}, "nearest");
+	cast.castKey = cast.effectKey = "new-horizons:frailty";
+	Bonus frailty(BonusDuration::ONE_BATTLE, BonusType::PRIMARY_SKILL, BonusSource::SPELL_EFFECT, -6,
+		BonusSourceID(SpellID(RESIST_EFFECTS_SLOW)), BonusSubtypeID(PrimarySkill::DEFENSE));
+	SetStackEffect packet;
+	packet.toAdd.emplace_back(hostile->unitId(), std::vector<Bonus>{frailty});
+	EXPECT_EQ(spells::resistAppliedEffects(battle, cast, packet).reduced, 0);
+	EXPECT_EQ(packet.toAdd[0].second[0].val, -6);
+}
+
+TEST_F(ResistAppliedEffectsTest, AProducerResolvesRoundsAndMagnitudesLikeTheWalker)
+{
+	testing::NiceMock<spells::SpellMock> blind;
+	ON_CALL(blind, getJsonKey()).WillByDefault(testing::Return("core:blind"));
+	ON_CALL(blind, isMagical()).WillByDefault(testing::Return(true));
+	testing::NiceMock<spells::MechanicsMock> mechanics;
+	ON_CALL(mechanics, getSpellId()).WillByDefault(testing::Return(SpellID(RESIST_EFFECTS_BLIND)));
+	ON_CALL(mechanics, getSpell()).WillByDefault(testing::Return(&blind));
+	ON_CALL(mechanics, getCasterColor()).WillByDefault(testing::Return(PlayerColor(0)));
+	EXPECT_EQ(spells::resistedCastRounds(mechanics, battle, *hostile, "core:blind", 3), 2);
+	EXPECT_EQ(spells::resistedCastRounds(mechanics, battle, *friendly, "core:blind", 3), 3);
+	// A numeric row scales a magnitude and keeps rounds; a row of the other kind does nothing.
+	EXPECT_EQ(spells::resistedCastMagnitude(mechanics, battle, *hostile, "core:slow", 30), 15);
+	EXPECT_EQ(spells::resistedCastRounds(mechanics, battle, *hostile, "core:slow", 3), 3);
+	EXPECT_EQ(spells::resistedCastMagnitude(mechanics, battle, *hostile, "core:blind", 30), 30);
+	// No row: the rounds shorten as an on/off effect.
+	EXPECT_EQ(spells::resistedCastRounds(mechanics, battle, *hostile, "resistEffects:unclassed", 3), 2);
+	ON_CALL(blind, isPositive()).WillByDefault(testing::Return(true));
+	EXPECT_EQ(spells::resistedCastRounds(mechanics, battle, *hostile, "core:blind", 3), 3);
+	battle.magicRules.Struct().erase("resistance");
+	ON_CALL(blind, isPositive()).WillByDefault(testing::Return(false));
+	EXPECT_EQ(spells::resistedCastRounds(mechanics, battle, *hostile, "core:blind", 3), 3);
 }

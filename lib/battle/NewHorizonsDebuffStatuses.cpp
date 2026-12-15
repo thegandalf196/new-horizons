@@ -221,6 +221,9 @@ std::vector<std::string> hostileTimedSpellKeys()
 		const auto * spell = dynamic_cast<const CSpell *>(entity);
 		if(!spell || !spell->isNegative() || !spell->isMagical())
 			return;
+		const auto & key = spell->getJsonKey();
+		if(!key.starts_with("core:") && !key.starts_with("new-horizons:"))
+			return;
 		for(int rank = 0; rank < GameConstants::SPELL_SCHOOL_LEVELS; ++rank)
 		{
 			const auto & level = spell->getLevelInfo(rank);

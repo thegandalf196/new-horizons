@@ -774,6 +774,8 @@ set(test_SRCS
 		server/battles/ResistanceCollectTest.cpp
 		server/battles/ResistanceEffectTableTest.cpp
 		server/battles/ResistanceHostileEffectsTest.cpp
+		server/battles/ResistanceHostileEffectsFixture.h
+		server/battles/ResistanceEffectCastsTest.cpp
 		server/battles/ResistanceHeroSourcesTest.cpp
 		server/battles/ResistanceMigratedSourcesTest.cpp
 		server/battles/ResistancePhysicalDamageTest.cpp
