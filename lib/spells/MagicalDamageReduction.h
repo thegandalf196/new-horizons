@@ -103,4 +103,11 @@ DLL_LINKAGE int64_t applyIndependentSpellReduction(const CSpell & spell, const b
 DLL_LINKAGE int64_t applyLegacyMagicalDamageReduction(const CSpell & spell, const battle::Unit * target,
 	const IBonusBearer * bearer, int64_t raw, int ignoreSpellDamageReductionPercent, int magicalDamageReductionBasisPoints);
 
+/// Selects the older reduction for damage that Magic Resistance did not resolve.
+int64_t applyOlderSpellReduction(const CSpell & spell, const battle::Unit * target,
+	const IBonusBearer * bearer, int64_t raw, int ignoreSpellDamageReductionPercent,
+	int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints,
+	bool useIndependentMagicalDamageReduction, bool useFractionalMagicalDamageReduction,
+	const std::vector<int> & independentPenetrationsPercent);
+
 }

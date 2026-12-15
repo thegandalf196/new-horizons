@@ -196,6 +196,27 @@ protected:
 	}
 };
 
+TEST_F(ResistanceProducersTest, ARecordNobodyResolvedLeavesTheOlderReductionInPlace)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto * arrow = spell("core:magicArrow");
+	ASSERT_NE(arrow, nullptr);
+	give(target, BonusType::SPELL_DAMAGE_REDUCTION, 40, BonusSubtypeID(SpellSchool::ANY));
+
+	constexpr int64_t raw = 1000;
+	for(const bool independent : {false, true})
+	{
+		resistance::MagicHitRecord unresolved;
+		const auto withoutRecord = arrow->adjustRawDamage(nullptr, target, raw, 0, 0, 100,
+			independent, independent, false);
+		const auto withRecord = arrow->adjustRawDamage(nullptr, target, raw, 0, 0, 100,
+			independent, independent, false, 0, {}, &unresolved);
+		EXPECT_GT(withoutRecord, 0);
+		EXPECT_LT(withoutRecord, raw);
+		EXPECT_EQ(withRecord, withoutRecord);
+	}
+}
+
 TEST_F(ResistanceProducersTest, ThePlagueTickOfAHeroIsAHeroSpell)
 {
 	ASSERT_NO_FATAL_FAILURE(arena());

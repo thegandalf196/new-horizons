@@ -28797,7 +28797,7 @@
     "lib/spells/CSpell.cpp": {
       "deferral": "Gameplay owner must extract a cohesive damage-component evaluation boundary before further substantive expansion of this file, preserving fixed/power separation, hero and indirect modes, saved context, modifiers and preview/AI/native agreement. Exact805-line no-growth exception only. This independently reviewed exception covers only the exact captured-Necromancy source hash and size; it grants no future growth. Gameplay/AI owners: retain focused passive snapshot and damage adjustment owners; before further caller growth extract the affected coherent query/damage stage, preserving current-controller ownership, hypothetical isolation, damage taxonomy, attack order and historical absence. This exact mixed-capture correction grants no future growth. Gameplay engineer: before further affected expansion, extract the legacy recipient magical-reduction stage with explicit magical classification and penetration inputs; require native legacy/current rounding and floor parity tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split. Retain obligations transferred from the removed exact117-line adjustRawDamage record: no future growth allowance; preserve explicit magical classification, recipient bearer and penetration provenance, current/legacy query/source/reduction/floor/increase/cap ordering and rejection/lifecycle boundaries. Gameplay engineer must establish native legacy/current rounding and floor parity for the extracted shared-MDR stage and keep later decision logic in its cohesive domain owner. No generic context or textual Part-file split. The source extraction is fulfilled by this change; its native characterization remains pending. Before further substantive expansion, engine/gameplay owner must extract the next touched coherent formula-family, typed validation or presentation/registry group with a narrow interface and exact unchanged state/packet/RNG ordering. This approval permits only the exact deletion/signature/text migration; no future growth credit.",
       "kind": "legacy",
-      "lines": 651,
+      "lines": 649,
       "organization_acceptance": "Legacy/current MDR staged rounding/floors, independent penetration, invincible/Phantom/capped targets and fixed/power preview/AI/native parity. Prior superseded adjustRawDamage obligations remain as received; no save/native result is supplied.",
       "organization_interface": "Const spell/caster/recipient query inputs and raw damage with explicit independent/fractional/caster-bonus flags; return adjusted value with no action, resource, packet or RNG side effects.",
       "organization_invariants": [
@@ -28805,7 +28805,7 @@
         "Preserve current order: specialty immunity, independent or legacy MDR, spell-specific incoming increase, invincibility, optional caster bonus, Phantom magical adjustment, final multiplier, outgoing/incoming elemental/magical factors and per-creature cap; with a resolved hit record the older reduction is skipped and Magic Resistance is applied once, after the incoming factors and before the per-creature cap.",
         "Magical taxonomy and penetration/recipient provenance remain explicit; alternative availability modes retain independent Problems and no mutation or hidden-state bypass."
       ],
-      "organization_next_extraction": "Before further damage growth, extract the remaining recipient-adjustment orchestration (482-556) behind explicit spell/caster/recipient and captured reduction/penetration inputs, continuing to use the existing shared MDR owner rather than duplicating it.",
+      "organization_next_extraction": "Before further damage growth, extract the remaining recipient-adjustment orchestration (478-529) behind explicit spell/caster/recipient and captured reduction/penetration inputs, continuing to use the existing shared MDR owner rather than duplicating it.",
       "owner": "gameplay_engineer",
       "pre_legacy_freeze_kind": "exception",
       "pre_legacy_freeze_lines": 671,
@@ -28815,13 +28815,13 @@
       "pre_legacy_freeze_review_scope": "Exact source organization only; conditional on exact frozen afterimage. The original two bounded review findings are resolved in this exact successor. No native/rendered acceptance or source adoption/publication authorization.",
       "pre_legacy_freeze_review_status": "INDEPENDENT_ORGANIZATION_ONLY_NATIVE_RENDERED_UNRUN",
       "pre_legacy_freeze_sha256": "d197ae7328fdc5087a55ca9007e5f1715ef209e342e4672f579f7a243897603e",
-      "previous_review": "IR-SIEGE-MACHINES-B1-20261208",
-      "rationale": "657to651: the independent magical-reduction stage of adjustRawDamage moves to spells::applyIndependentSpellReduction in MagicalDamageReduction.cpp; adjustRawDamage takes a trailing resistance::MagicHitRecord pointer, skips the older stage when one is given and applies it before the per-creature cap. adjustRawDamage 75to68 lines.",
+      "previous_review": "IR-BETA23-MAGIC-M3-20261214",
+      "rationale": "651to649: the choice between the two older magical reductions moves to spells::applyOlderSpellReduction in MagicalDamageReduction.cpp, and a hit record nobody resolved (usedBasisPoints below 0) takes it like no record. adjustRawDamage 465-532 (68 lines) to 465-530 (66).",
       "responsibleSourcePhase": "GP_FROZEN_C7C191B0_AND_REQUIRED_CD088EB5_PARTITION",
-      "review": "IR-BETA23-MAGIC-M3-20261214",
+      "review": "IR-OFFLOAD3-20261215",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "9d893a315e37f75849bd417c62574ef4f3da15327e4f3f3cc9c666b29c7f5ed6",
+      "sha256": "6ea8678e6b2578cff0e855977efb4933816dc35cf55c1524f3a22812e1ed9c02",
       "superseded_function_review": {
         "original_obligation": " This exact mixed-capture correction grants no future growth. Gameplay engineer: before further affected expansion, extract the legacy recipient magical-reduction stage with explicit magical classification and penetration inputs; require native legacy/current rounding and floor parity tests. Bounded exception limited to reviewed compatibility/query/presentation routing. Before further substantive growth, extract cohesive non-serialization decision logic into its domain owner with exact rejection/order/lifecycle characterization. Preserve contiguous serialization field order and prefix guards; no generic context or Part-file split.",
         "previous_review": "IR-SORCERY-LIVINGARMOR-EXACT-METADATA-20261027",

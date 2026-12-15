@@ -479,13 +479,11 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	{
 		const auto * bearer = affectedCreature->getBonusBearer();
 		// A hit that Magic Resistance resolves takes that one reduction, further down.
-		if(!hit || !isMagical())
-			ret = useIndependentMagicalDamageReduction && isMagical()
-				? spells::applyIndependentSpellReduction(*this, affectedCreature, ret, ignoreSpellDamageReductionPercent,
-					magicalDamageReductionBasisPoints, perkMagicalDamageReductionBasisPoints,
-					useFractionalMagicalDamageReduction, independentPenetrationsPercent)
-				: spells::applyLegacyMagicalDamageReduction(*this, affectedCreature, bearer, ret,
-					ignoreSpellDamageReductionPercent, magicalDamageReductionBasisPoints);
+		if(!hit || hit->usedBasisPoints < 0 || !isMagical())
+			ret = spells::applyOlderSpellReduction(*this, affectedCreature, bearer, ret,
+				ignoreSpellDamageReductionPercent, magicalDamageReductionBasisPoints,
+				perkMagicalDamageReductionBasisPoints, useIndependentMagicalDamageReduction,
+				useFractionalMagicalDamageReduction, independentPenetrationsPercent);
 
 		//dmg increasing
 		if(id != SpellID::NONE && bearer->hasBonusOfType(BonusType::MORE_DAMAGE_FROM_SPELL, BonusSubtypeID(id)))

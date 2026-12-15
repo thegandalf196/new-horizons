@@ -815,8 +815,7 @@
 			"status": "notYet",
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
-				"lib/spells/CSpell.cpp": 1,
-				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/MagicalDamageReduction.cpp": 2,
 				"lib/spells/MagicalDamageReduction.h": 1
 			}
 		},
@@ -1397,10 +1396,6 @@
 		{
 			"name": "seam.shareOrigins",
 			"missing": "Decided 2026-12-14 and implemented in MagicHitForCast: every Runic share, the Life Drain share included, is MagicOrigin::REFLECTED (not grounded, no perks, no penetration, the receiver's Magic Resistance only) and a Soul Chain share is MagicOrigin::TRANSFERRED (not reduced or grounded again). The later step that replaces the Runic return itself is still to come."
-		},
-		{
-			"name": "seam.unresolvedRecord",
-			"missing": "CSpell::adjustRawDamage skips the older reduction for any record it is handed, also one nobody resolved (usedBasisPoints below 0), which then applies nothing. No caller makes a record: the check refuses a record made outside the four files. Treat an unresolved record as no record in adjustRawDamage; the one-line change waits for a reviewed successor of the file's exact organization record."
 		},
 		{
 			"name": "ability.reserveGate",
