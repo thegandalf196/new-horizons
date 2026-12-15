@@ -274,6 +274,7 @@ set(vcmiclientcommon_SRCS
 	windows/NewHorizonsPerkBrowser.cpp
 	windows/HeroMasteryWindow.cpp
 	windows/CKingdomInterface.cpp
+	windows/KingdomHeroInfo.cpp
 	windows/CMapOverview.cpp
 	windows/CMarketWindow.cpp
 	windows/CMessage.cpp
