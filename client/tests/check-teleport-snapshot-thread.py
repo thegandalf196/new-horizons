@@ -46,7 +46,7 @@ assert 'throw GameShutdownException();' in capture
 cache = body(read('client/mapView/MapViewCache.cpp'), 'void MapViewCache::createTransitionSnapshot')
 assert cache.index('assert(ENGINE->amIGuiThread())') < cache.index('update(context)')
 
-client = body(read('client/Client.cpp'), 'void CClient::handlePack')
+client = body(read('client/ClientPacketApply.cpp'), 'void CClient::applyClientPacket')
 assert client.index('pack.visit(beforeVisitor)') < client.index('gameState().apply(pack)')
 for backend, event in (('clientsdl2', 'SDL_USEREVENT'), ('clientsdl3', 'SDL_EVENT_USER')):
     source = read(backend + '/events/InputHandler.cpp')
