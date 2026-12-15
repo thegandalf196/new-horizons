@@ -21,6 +21,13 @@ protected:
 	CGHeroInstance * governor = nullptr;
 	bool inferno = false;
 
+	void SetUp() override
+	{
+		caravanTest::CaravanTest::SetUp();
+		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+			GTEST_SKIP() << "Requires New Horizons content";
+	}
+
 	void mapLoaded(CMap * loaded) override
 	{
 		caravanTest::CaravanTest::mapLoaded(loaded);
@@ -32,8 +39,6 @@ protected:
 
 	void prepareSupported()
 	{
-		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
-			GTEST_SKIP() << "Requires New Horizons content";
 		if(inferno)
 		{
 			TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
