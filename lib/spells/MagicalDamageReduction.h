@@ -9,13 +9,13 @@
 
 #include "../../Global.h"
 #include "../battle/BattleSide.h"
+#include "MagicalPenetrationReaders.h"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 class JsonNode;
-class IBattleInfo;
 
 class CSpell;
 class IBonusBearer;
@@ -36,12 +36,7 @@ struct DLL_LINKAGE CapturedOverwhelmingFormula
 /// Both metadata fields must be valid. Tokens use canonical decimal strings
 /// so Lua's floating-point number representation cannot lose cast identity.
 DLL_LINKAGE std::optional<CapturedOverwhelmingFormula> capturedOverwhelmingFormula(const JsonNode & captured);
-/// Formula contributes 50% dynamically only when the battle admits its saved
-/// token. Missing context retains the historical captured-array behavior.
-/// Malformed ordinary contributors retain their fail-closed behavior; invalid
-/// Formula metadata contributes no 50% while valid ordinary sources remain.
-DLL_LINKAGE std::vector<int> capturedMdrPenetrations(const JsonNode & captured, uint32_t targetUnitId,
-	const IBattleInfo * battle = nullptr);
+
 struct DLL_LINKAGE MagicalDamageReductionResult
 {
 	int64_t damageWithoutPenetration = 0;
@@ -95,8 +90,6 @@ DLL_LINKAGE std::optional<int> spellMagicalProtectionBasisPoints(const CBattleIn
 /// Pure extraction of the prior spell-school source collection; query order is preserved.
 DLL_LINKAGE std::vector<int> collectMagicalDamageReductionSources(const CSpell & spell, const battle::Unit * target,
 	int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints, bool fractional);
-/// Generic target-side relative penetration. No source/hero identity dispatch.
-DLL_LINKAGE std::vector<int> targetMdrPenetrations(const battle::Unit & target);
 DLL_LINKAGE int64_t applyTargetMdrPenetration(const battle::Unit & target, int64_t raw, int64_t mitigated);
 /// Arcane Capacitor: lowers the reduction the target actually received by its shred, in
 /// percentage points of the raw damage, down to no reduction. Never adds vulnerability.

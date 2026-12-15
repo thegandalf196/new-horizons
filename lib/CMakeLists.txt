@@ -1315,6 +1315,7 @@ set(lib_MAIN_SRCS
 	battle/resistance/ResistanceSources.cpp
 	battle/resistance/ResistanceBonusBridge.cpp
 	battle/resistance/ResistanceAttackPreparation.cpp
+	spells/MagicalPenetrationReaders.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2314,6 +2315,7 @@ set(lib_MAIN_HEADERS
 	spells/OrientedSpellPattern.h
 	spells/MagicHitForCast.h
 	spells/MagicalDamageReduction.h
+	spells/MagicalPenetrationReaders.h
 	spells/IncomingMagicalDamage.h
 	spells/NewHorizonsSorceryRevision.h
 	spells/NewHorizonsMetamagicResolution.h

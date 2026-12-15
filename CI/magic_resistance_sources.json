@@ -782,7 +782,8 @@
 					"reason": "The declaration of the bonus type; it stays until the type is deleted with the older rules."
 				},
 				"lib/bonuses/LimiterSerialization.cpp": 2,
-				"lib/spells/MagicalDamageReduction.cpp": 2
+				"lib/spells/MagicalDamageReduction.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.cpp": 1
 			}
 		}
 	},
@@ -909,8 +910,9 @@
 					"status": "outside",
 					"reason": "Inside spells::adjustUnmitigatedMagicalDamage, which is reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before it is called."
 				},
-				"lib/spells/MagicalDamageReduction.cpp": 4,
-				"lib/spells/MagicalDamageReduction.h": 1
+				"lib/spells/MagicalDamageReduction.cpp": 3,
+				"lib/spells/MagicalPenetrationReaders.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.h": 1
 			}
 		},
 		"capturedMdrPenetrations": {
@@ -919,8 +921,8 @@
 			"files": {
 				"lib/battle/NewHorizonsPlague.cpp": 1,
 				"lib/battle/NewHorizonsSoulChain.cpp": 1,
-				"lib/spells/MagicalDamageReduction.cpp": 1,
-				"lib/spells/MagicalDamageReduction.h": 1,
+				"lib/spells/MagicalPenetrationReaders.cpp": 1,
+				"lib/spells/MagicalPenetrationReaders.h": 1,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2

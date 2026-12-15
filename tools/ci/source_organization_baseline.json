@@ -24909,7 +24909,7 @@
         "review": "IR-SIEGE-STORES-REMOVAL-20261208",
         "sha256": "cff0943c41e6b43323f794b8891b2488d6f33dd38c42db365b3fb6a0cf4a33f4"
       },
-      "lines": 2504,
+      "lines": 2506,
       "nine_projects_predecessor": {
         "kind": "exception",
         "lines": 2445,
@@ -24917,19 +24917,19 @@
         "sha256": "2f8660ccc3afebd349140860c88afcb0dc59d2e9203e51fc79e0425af58b6bde"
       },
       "owner": "Engine engineer",
-      "previous_review": "IR-BETA23-MAGIC-M0M2-20261214",
+      "previous_review": "IR-BETA23-MAGIC-M3-20261214",
       "publication_predecessor": {
         "kind": "exception",
         "lines": 2408,
         "review": "IR-GOVERNORS-BETA14-EXACT-STRUCTURE-20261203-V1",
         "sha256": "0a4ba9e4d3719719b568cdc73d8c05b8495b80b8df13a1728f1932f4a39413ab"
       },
-      "rationale": "2498to2504: three sources and three headers appended to the existing lists (battle/resistance/ResistanceMagicPenetration, battle/resistance/ResistanceMagicSources, spells/MagicHitForCast).",
+      "rationale": "2504to2506: one source and one header appended to the existing lists (spells/MagicalPenetrationReaders): the two penetration readers move out of spells/MagicalDamageReduction unchanged.",
       "reason": "Register slice C2 multi-target tent sources",
-      "review": "IR-BETA23-MAGIC-M3-20261214",
+      "review": "IR-OFFLOAD3-20261215",
       "review_scope": "Exact source organization hash/count/span only; no runtime or future-growth approval.",
       "review_status": "INDEPENDENT_SCOPED_SOURCE_REVIEW_RUNTIME_SEPARATE",
-      "sha256": "0be62790c42a6a1fa8730aafc6978a2c4bfee005d9c6b6a8378dc0f5fb38c86a",
+      "sha256": "b6a90a5cb0ef02adefe39777c1103176f3ad63f2e5058ec1b70fb8258bd015bd",
       "stalemate_scope": "Battle stalemate round limit: one saved state field and its replication pack, a version entry and type registration, the full-round boundary call in BattleFlowProcessor and two pack visitors. The rule lives in BattleStalemate.cpp and BattleStalemateRule.cpp."
     },
     "lib/CSkillHandler.cpp::std::shared_ptr<CSkill> CSkillHandler::loadFromJson(const std::string & scope, const JsonNode & json, const std::string & identifier, size_t index)#1": {
