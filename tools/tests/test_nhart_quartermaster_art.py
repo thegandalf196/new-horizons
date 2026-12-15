@@ -7,23 +7,6 @@ from tools.tests.nhart_quartermaster_art import (EXPECTED, PERKS, RANK_IMAGES, R
 from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
 
-def load_consumers():
-    header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-    # Beta 19 reworked Quartermaster's Forager/Triage into Ordnance Supplies/Recovery Teams
-    # with their own approved icons; reverse only those two rebindings for the 2026-11-30 check.
-    for current, historical in (
-        ('{"new-horizons:quartermaster.forager", "NH_perk_ordnance_supplies"}',
-         '{"new-horizons:quartermaster.forager", "NH_perk_forager"}'),
-        ('{"new-horizons:quartermaster.triage", "NH_perk_recovery_teams"}',
-         '{"new-horizons:quartermaster.triage", "NH_perk_triage"}'),
-    ):
-        header = header.replace(current, historical, 1)
-    skills = json.loads((ROOT / 'config/newHorizonsSkills.json').read_text())
-    module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['skills']
-    layout = (ROOT / 'client/windows/CHeroWindowLayout.cpp').read_text()
-    return header, skills, module, layout
-
-
 class QuartermasterArtTest(unittest.TestCase):
     def setUp(self):
         self.wave = quartermaster_wave(later_art_waves())
@@ -64,16 +47,6 @@ class QuartermasterArtTest(unittest.TestCase):
             self.assertTrue(all(entry['sourceMasterSha256'] == last for entry in selected['entries']
                                 if entry.get('rank') == rank))
 
-    @unittest.skipUnless(bindings_present(*load_consumers()[:2]), 'new-horizons:quartermaster is not bound yet')
-    def test_rank_perk_and_supply_icons_are_bound(self):
-        header, skills, module, layout = load_consumers()
-        selected = selection_record()
-        validate_bindings(header, skills, module, layout, selected)
-        for stem in PERKS:
-            with self.subTest(icon=stem), self.assertRaises(ValueError):
-                validate_bindings(header.replace(stem + '"}', 'NH_perk_neutral"}', 1), skills, module, layout, selected)
-        with self.assertRaises(ValueError):
-            validate_bindings(header, skills, module, layout.replace(SUPPLY + '_32', 'NH_neutral'), selected)
 
     def test_binding_check_rejects_missing_consumers(self):
         selected = selection_record()

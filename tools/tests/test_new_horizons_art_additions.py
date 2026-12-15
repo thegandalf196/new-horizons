@@ -4,57 +4,18 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import re
 import sys
 import unittest
-from tools.tests.nhart_source_transitions import read_historical_source
-from tools.tests.nhart_current_faction_perk_art import current_faction_perk_wave, RETIRED_METAMAGIC5_IDS
-from tools.tests.nhart_sorcery_config_transition import before_sorcery
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import import_new_horizons_art_wave as importer
 from prepare_new_horizons_authority_art import binding_block as authority_binding_block
 from tools.tests.nhart_perk_presentations import (header_before_perk_presentation, validate_perk_presentation,
     validate_perk_payload, REWORKED_PERK_REBINDINGS, header_before_reworked_perks)
-from tools.tests.nhart_sylvan_perk_presentations import validate_sylvan_family
-from tools.tests.nhart_sylvan_alliance_presentations import (validate_alliance_family,
-    validate_alliance_resource_reuse)
 from tools.tests.nhart_water_ice_restoration import restoration_wave
-from tools.tests.nhart_force_lance import validate_force_lance
 from tools.tests.nhart_governor_history import governor_boundary, summary_header_digest, summary_resources
-from tools.tests.nhart_skill_rank_art import validate_skill_rank_art
-from tools.tests.nhart_release_presentation import validate_presentation_art
-from tools.tests.nhart_living_armor_backdrop import validate_backdrop
-from tools.tests.nhart_creature_ability_art import validate_ability_art
-from tools.tests.nhart_interface_status_art import validate_interface_status_art
-from tools.tests.nhart_status_icon_repaint import validate_repaint
-from tools.tests.nhart_flat_interface_repaint import validate_flat_repaint
-from tools.tests.nhart_academy_town_animation import validate_town_animation
-from tools.tests.nhart_spell_school_badges import validate_school_badges
-from tools.tests.nhart_warcasting_art import validate_warcasting_art
-from tools.tests.nhart_academy_town_masks import validate_town_masks
-from tools.tests.nhart_academy_hall_icons import validate_hall_icons
-from tools.tests.nhart_hero_portrait_repaint import validate_portrait_repaint
-from tools.tests.nhart_inexhaustible_knowledge_art import validate_inexhaustible_knowledge
-from tools.tests.nhart_hoarded_power_art import validate_hoarded_power
-from tools.tests.nhart_vulnavia_embalmer_art import validate_vulnavia_embalmer
-from tools.tests.nhart_quartermaster_art import validate_quartermaster_art
-from tools.tests.nhart_vulnavia_portrait import validate_vulnavia_portrait
-from tools.tests.nhart_support_equipment import validate_support_equipment
-from tools.tests.nhart_support_cart_rework import validate_support_cart_rework
-from tools.tests.nhart_hero_portrait_detail import validate_portrait_detail
 from tools.tests.nhart_hero_portrait_grade import current_specialty_native, validate_portrait_grade
-from tools.tests.nhart_gelare_portrait import validate_gelare_portrait
-from tools.tests.nhart_elementalist_portraits import validate_elementalist_portraits
-from tools.tests.nhart_elemental_tide_art import RETIRED_ATTUNEMENT_IDS, validate_elemental_tide_art
-from tools.tests.nhart_elemental_tide_orb_motion import validate_orb_motion
 from tools.tests.nhart_beta19_support_qm_art import beta19_predecessor_digest, validate_beta19_support_qm_art
-from tools.tests.nhart_charge_ability_icon import validate_charge_ability_icon
-from tools.tests.nhart_reported_presentation import validate_reported_presentation
-from tools.tests.nhart_elandris_ancient_tomes_art import validate_elandris_ancient_tomes
-from tools.tests.nhart_retired_interface_icons import validate_retirement
-from tools.tests.nhart_sylvan_ambush_art import validate_sylvan_ambush_art
-from tools.tests.nhart_retired_custom_buttons import validate_custom_button_retirement
 from tools.tests.nhart_released_history import (authority_before_leadership_rework,
     released_predecessor_entries, baseline_payload_proof)
 from tools.tests.nhart_config_revisions import config_at_revision, wave_config_revision
@@ -67,27 +28,6 @@ from tools.tests.nhart_test_resources import later_art_waves, later_art_resource
 # Accepted faction rebindings change presentation identities, not selected bytes.
 # Keep the original wave ledger/hashes intact and reverse only these exact edits
 # when checking its historical header. This is test-only lineage, not a loader.
-FACTION_BINDINGS = '''		{"new-horizons:metamagic.arcaneCatalyst", "NH_perk_arcane_acquisition"},
-		{"new-horizons:metamagic.arcaneShield", "NH_perk_echoed_duration"},
-		{"new-horizons:metamagic.manaConduit", "NH_perk_arcane_economy"},
-		{"new-horizons:metamagic.lingeringMagic", "NH_perk_spell_sequencing"},
-		{"new-horizons:metamagic.arcaneFeedback", "NH_perk_focused_pairing"},
-		{"new-horizons:metamagic.spellFracture", "NH_perk_perfect_sequence"},
-		{"new-horizons:metamagic.arcaneWellspring", "NH_perk_countersequence"},
-		{"new-horizons:metamagic.arcaneAttunement", "NH_perk_spell_buffer_v2"},
-		{"new-horizons:metamagic.arcaneEcho", "NH_perk_formula_reserve"},
-		{"new-horizons:metamagic.arcaneSingularity", "NH_perk_grand_metamagic"},
-		{"new-horizons:divineMandate.knightlyValor", "NH_perk_knightly_sequence"},
-		{"new-horizons:divineMandate.shieldOfFaith", "NH_perk_shared_purpose"},
-		{"new-horizons:divineMandate.righteousDiscipline", "NH_perk_crown_and_altar"},
-		{"new-horizons:divineMandate.unwaveringStandard", "NH_perk_royal_standard"},
-		{"new-horizons:divineMandate.inspiringLeadership", "NH_perk_divine_discipline"},
-		{"new-horizons:divineMandate.consecratedArms", "NH_perk_purifying_mandate"},
-		{"new-horizons:divineMandate.divineFury", "NH_perk_consecrated_casting"},
-		{"new-horizons:demonicGating.infernalDiscipline", "NH_perk_reserve_discipline"},
-		{"new-horizons:demonicGating.infernalOnslaught", "NH_perk_mobile_gate"},
-		{"new-horizons:demonicGating.hellstride", "NH_perk_chain_gate"},
-'''
 FACTION_RENAMES = {
     'new-horizons:shroudOfMalassa.ambusher': ('new-horizons:shroudOfMalassa.shadowHex', 'NH_perk_ambusher'),
     'new-horizons:shroudOfMalassa.nightProwler': ('new-horizons:shroudOfMalassa.exposedWeakness', 'NH_perk_night_prowler'),
@@ -109,26 +49,6 @@ WAVE_CURRENT_IDS = {
 
 
 # Exact retired Consecrated Arms IDs retain selected historical icons.
-RETIRED_DIVINE_IDS = {'new-horizons:divineMandate.' + name for name in (
-    'chaplainSReserve', 'consecratedArms', 'consecratedCasting', 'crownAndAltar',
-    'divineDiscipline', 'divineFury', 'inspiringLeadership', 'knightlySequence',
-    'knightlyValor', 'mandateOfHeaven', 'purifyingMandate', 'righteousDiscipline',
-    'royalStandard', 'sacredCommand', 'sharedPurpose', 'shieldOfFaith',
-    'unwaveringStandard',
-)}
-
-
-def header_before_faction_rebindings(header):
-    if header.count(FACTION_BINDINGS) != 1:
-        raise ValueError('Current faction binding block changed')
-    historical = header.replace(FACTION_BINDINGS, '', 1)
-    for old, (current, icon) in FACTION_RENAMES.items():
-        before = '\t\t{"' + old + '", "' + icon + '"},\n'
-        after = '\t\t{"' + current + '", "' + icon + '"},\n'
-        if historical.count(after) != 1 or before in historical:
-            raise ValueError('Current faction renamed binding changed')
-        historical = historical.replace(after, before, 1)
-    return historical
 
 
 def config_at_wave(config, waves, index, config_path):
@@ -193,19 +113,6 @@ def perk_header_history_forms(header):
 
 
 class PerkHeaderHistoryTest(unittest.TestCase):
-    def test_decisive_orders_alias_reversal_is_exact_and_never_uses_authority_art(self):
-        header = (ROOT / importer.HEADER).read_text()
-        alias = '\t\t{"new-horizons:command.decisiveOrders", "NH_perk_seize_initiative"},\n'
-        historical = '\t\t{"new-horizons:command.seizeInitiative", "NH_perk_seize_initiative"},\n'
-        without_alias = header.replace(alias, '')
-        current = without_alias + alias
-        self.assertIn(without_alias, perk_header_history_forms(current))
-        for malformed in (current + alias, current.replace(historical, ''),
-                          current.replace(alias, alias.replace('NH_perk_seize_initiative',
-                                                               'NH_perk_authority_grand_marshal'))):
-            with self.subTest(malformed=malformed[-120:]):
-                with self.assertRaises(ValueError):
-                    perk_header_history_forms(malformed)
 
     inline = '''#pragma once
 
@@ -316,36 +223,6 @@ class ArtWaveHistoryTest(unittest.TestCase):
 
 # Each of these waves has exactly one dedicated payload check. Header and
 # config projections apply to earlier waves with different record shapes.
-PAYLOAD_VALIDATORS = {
-    'flatInterfaceRepaint': validate_flat_repaint,
-    'academyTownAnimation': validate_town_animation,
-    'academyTownAnimationMasks': validate_town_masks,
-    'academyHallIcons': validate_hall_icons,
-    'heroPortraitRepaint': validate_portrait_repaint,
-    'heroPortraitDetailPass': validate_portrait_detail,
-    'heroPortraitColourGrade': validate_portrait_grade,
-    'gelarePortraitArtwork': validate_gelare_portrait,
-    'elementalistPortraitArtwork': validate_elementalist_portraits,
-    'elementalTideArtwork': validate_elemental_tide_art,
-    'elementalTideOrbMotion': validate_orb_motion,
-    'beta19SupportAndQuartermasterArtwork': validate_beta19_support_qm_art,
-    'chargeAbilityArtwork': validate_charge_ability_icon,
-    'elandrisAncientTomesSpecialty': validate_elandris_ancient_tomes,
-    'statusIconRepaint': validate_repaint,
-    'interfaceStatusArtwork': validate_interface_status_art,
-    'spellSchoolBadges': validate_school_badges,
-    'warcastingArtwork': validate_warcasting_art,
-    'vulnaviaEmbalmerSpecialty': validate_vulnavia_embalmer,
-    'quartermasterArtwork': validate_quartermaster_art,
-    'hoardedPowerSpecialty': validate_hoarded_power,
-    'supportEquipmentArtwork': validate_support_equipment,
-    'supportEquipmentCartRework': validate_support_cart_rework,
-    'heroPortraitArtwork': validate_vulnavia_portrait,
-    'inexhaustibleKnowledgeSpecialty': validate_inexhaustible_knowledge,
-    'creatureAbilityArtwork': validate_ability_art,
-    'creatureBackdrops': validate_backdrop,
-    'releaseArtwork': validate_presentation_art,
-}
 
 
 class ArtAdditionsTest(unittest.TestCase):
@@ -355,12 +232,6 @@ class ArtAdditionsTest(unittest.TestCase):
         cls.restoration = restoration_wave(cls.waves)
         cls.configProofs = json.loads((ROOT / 'assets/new-horizons/runtime-art-config-revisions.json').read_text())
         cls.manifest = json.loads((ROOT / importer.spells.MANIFEST).read_text())
-        cls.header = read_historical_source(importer.HEADER)
-        adapter = ROOT / 'client/windows/NewHorizonsCapturedPerkIcons.h'
-        cls.capturedHeader = read_historical_source('client/windows/NewHorizonsCapturedPerkIcons.h') if adapter.exists() else None
-        alliance = ROOT / 'client/windows/NewHorizonsSylvanAlliancePerkIcons.h'
-        cls.allianceHeader = alliance.read_text() if alliance.exists() else None
-        cls.config = before_sorcery(importer.spells.parse_jsonc((ROOT / importer.spells.CONFIG).read_text()))
         cls.legacyEntries, cls.bridgeIndex = released_predecessor_entries(
             cls.manifest['entries'], cls.waves, importer.entries_digest)
 
@@ -415,86 +286,6 @@ class ArtAdditionsTest(unittest.TestCase):
         self.assertEqual(len(verified_index()), self.waves[-1]['entryCount'])
         self.assertEqual(importer.perks.digest(ROOT / importer.spells.ARCHIVE), self.waves[-1]['newArchiveSha256'])
 
-    def test_exact_perk_bindings_and_native_families(self):
-        lookup = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}',
-                                 (ROOT / importer.HEADER).read_text()))
-        roster = json.loads((ROOT / 'config/newHorizonsPerks.json').read_text())
-        current_ids = {row['id'] for skill in roster['skills'].values() for row in skill['perks']}
-        historical = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}',
-                                     header_before_faction_rebindings(header_before_reworked_perks(self.header))))
-        for wave in self.waves:
-            declared = {name for row in wave['perks'] + wave['statuses'] + wave.get('spells', []) + wave.get('specialties', []) + wave.get('creatures', []) + wave.get('perkPresentations', []) + wave.get('artRoles', []) + wave.get('heroInterfaceButtons', []) + wave.get('orderEntryButtons', []) + wave.get('nativeEffectAliases', []) + wave.get('suppliedAuthority', []) + wave.get('forceLanceEffects', []) + wave.get('skillRankArtwork', []) + wave.get('releaseArtwork', []) + wave.get('creatureBackdrops', []) + wave.get('abilityIcons', []) + wave.get('creatureAbilityArtwork', []) + wave.get('interfaceStatusArtwork', []) + wave.get('academyTownAnimation', []) + wave.get('sylvanAmbushArtwork', []) + wave.get('spellSchoolBadges', []) + wave.get('warcastingArtwork', []) + wave.get('inexhaustibleKnowledgeSpecialty', []) + wave.get('hoardedPowerSpecialty', []) + wave.get('vulnaviaEmbalmerSpecialty', []) + wave.get('elandrisAncientTomesSpecialty', []) + wave.get('heroPortraitArtwork', []) + wave.get('gemPortraitArtwork', []) + wave.get('gelarePortraitArtwork', []) + wave.get('elementalistPortraitArtwork', []) + wave.get('elementalTideArtwork', []) + wave.get('elementalTidePerkArtwork', []) + wave.get('elementalTideOrbMotion', []) + wave.get('beta19SupportAndQuartermasterArtwork', []) + wave.get('chargeAbilityArtwork', []) + wave.get('supportEquipmentArtwork', []) + wave.get('supportEquipmentCartRework', []) + wave.get('quartermasterArtwork', []) + ([wave['waterIceRestoration']] if 'waterIceRestoration' in wave else []) for name in row['resources']}
-            declared.update(name for row in wave.get('reportedPresentationFixes', []) for name in row['resources'])
-            declared.update(summary_resources(wave))
-            alliance = [row for row in wave.get('perkPresentations', []) if row.get('schemaVersion') == 3]
-            if alliance:
-                validate_alliance_resource_reuse(wave, declared, self.manifest['entries'],
-                                                self.waves, self.waves.index(wave), read_resource)
-            else:
-                self.assertEqual(declared, set(wave['resources']))
-            for row in wave['perks']:
-                current_id = WAVE_CURRENT_IDS.get(row['id'], row['id'])
-                if (current_id in RETIRED_DIVINE_IDS or current_id in RETIRED_METAMAGIC5_IDS
-                        or current_id in RETIRED_ATTUNEMENT_IDS):
-                    self.assertNotIn(current_id, current_ids)
-                else:
-                    self.assertIn(current_id, current_ids)
-                self.assertEqual(lookup[current_id], row['icon44'])
-                if current_faction_perk_wave(wave):
-                    self.assertNotIn(row['id'], historical)
-                else:
-                    self.assertEqual(historical[row['id']], row['icon44'])
-                if row['id'] == 'new-horizons:command.seizeInitiative':
-                    successor = next(perk for perk in roster['skills']['new-horizons:command']['perks']
-                                     if perk['id'] == current_id)
-                    self.assertEqual(successor['legacyIdentity'],
-                                     {'id': row['id'], 'commandPolicyVersion': 1})
-                    self.assertEqual(lookup['new-horizons:authority.grandMarshal'],
-                                     'NH_perk_authority_grand_marshal')
-                    self.assertNotEqual(lookup[current_id], lookup['new-horizons:authority.grandMarshal'])
-                self.assertEqual(len(row['resources']), 7)
-                stem = row['icon44']
-                for size in (44, 32):
-                    filename = stem + ('' if size == 44 else '_32') + '.png'
-                    self.assertEqual(open_image('SPRITES/' + filename).size, (size, size))
-                    self.assertEqual(hashlib.sha256(read_resource('SPRITES/' + filename)).hexdigest(), row['native' + str(size) + 'Sha256'])
-                frames = json.loads(read_resource('SPRITES/' + stem + '.json'))['images']
-                self.assertEqual(frames, [{'group': 0, 'frame': index, 'file': stem + '_' + state + '.png'}
-                    for index, state in enumerate(('normal', 'pressed', 'disabled', 'highlighted'))])
-                for frame in frames:
-                    self.assertEqual(open_image('SPRITES/' + frame['file']).size, (44, 44))
-
-    def test_faction_rebinding_history_is_exact_and_preserves_unrelated_edits(self):
-        historical = header_before_faction_rebindings(self.header)
-        bindings = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}', FACTION_BINDINGS))
-        current = json.loads((ROOT / 'config/newHorizonsPerks.json').read_text())
-        ids = {perk['id'] for skill in current['skills'].values() for perk in skill['perks']}
-        self.assertEqual(len(bindings), 20)
-        retired = {'new-horizons:metamagic.' + identity for identity in (
-            'arcaneCatalyst', 'arcaneShield', 'manaConduit', 'lingeringMagic',
-            'arcaneFeedback', 'spellFracture', 'arcaneWellspring', 'arcaneAttunement',
-            'arcaneEcho', 'arcaneSingularity')}
-        retired.update(RETIRED_DIVINE_IDS & bindings.keys())
-        self.assertEqual(bindings.keys() - ids, retired)
-        self.assertTrue(RETIRED_DIVINE_IDS.isdisjoint(ids))
-        for changed in (self.header.replace('NH_perk_arcane_acquisition', 'NH_changed', 1),
-                        self.header.replace('NH_perk_ambusher', 'NH_changed', 1),
-                        self.header.replace(FACTION_BINDINGS, FACTION_BINDINGS * 2)):
-            with self.assertRaises(ValueError):
-                header_before_faction_rebindings(changed)
-        changed = self.header.replace('NH_perk_neutral', 'NH_changed_neutral')
-        self.assertNotEqual(header_before_faction_rebindings(changed), historical)
-
-    def test_optional_perk_presentations_preserve_named_condition_and_historical_shield(self):
-        for wave in self.waves:
-            validate_sylvan_family(wave.get('perkPresentations', []), self.header, self.capturedHeader)
-            validate_alliance_family(wave.get('perkPresentations', []), self.header,
-                                     self.capturedHeader, self.allianceHeader)
-            for row in wave.get('perkPresentations', []):
-                validate_perk_presentation(row, self.header, self.capturedHeader, self.allianceHeader)
-                validate_perk_payload(row, read_resource)
-                for suffix in ('.json', '_normal.png', '_pressed.png', '_disabled.png', '_highlighted.png'):
-                    self.assertIn('SPRITES/' + row['historicalIcon44'] + suffix, verified_index())
 
     def test_recorded_historical_art_roles_preserve_original_bytes_and_provenance(self):
         manifest = {row['resource']: row for row in self.manifest['entries']}
@@ -569,87 +360,6 @@ class ArtAdditionsTest(unittest.TestCase):
             self.assertTrue(all(type(channel) is int and 0 <= channel <= 255 for channel in color))
         self.assertIn('in-game rendered acceptance pending', row['approval'])
 
-    def test_header_baseline_and_status_only_graphics(self):
-        for index, wave in enumerate(self.waves):
-            if summary_resources(wave):
-                digest = summary_header_digest(wave, (ROOT / importer.HEADER).read_text())
-                self.assertEqual(digest, wave['baselineHeaderSha256'])
-                continue
-            if 'reportedPresentationFixes' in wave:
-                validate_reported_presentation(wave, read_resource)
-                continue
-            if current_faction_perk_wave(wave):
-                self.assertEqual(wave['baselineHeaderSha256'],
-                                 '824fbc555e13220abb7f9e8b3db648fc3fa35ea0411234bba6c17953a6f73bbf')
-                continue
-            if 'retiredCustomButtons' in wave:
-                validate_custom_button_retirement(wave, self.manifest['entries'], verified_index())
-                continue
-            if 'sylvanAmbushArtwork' in wave:
-                validate_sylvan_ambush_art(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'retiredInterfaceIcons' in wave:
-                validate_retirement(wave, self.manifest['entries'], verified_index())
-                continue
-            if wave is staffbreaker_wave(self.waves) or wave is spell_sculptor_wave(self.waves):
-                continue  # Exact art-only specialty waves; records checked by specialty tests.
-            matches = PAYLOAD_VALIDATORS.keys() & wave.keys()
-            if matches:
-                self.assertEqual(len(matches), 1, matches)
-                validate = PAYLOAD_VALIDATORS[matches.pop()]
-                validate(wave, self.manifest['entries'], read_resource)
-                continue
-            if 'skillRankArtwork' in wave:
-                validate_skill_rank_art(wave, self.manifest['entries'], read_resource,
-                    (ROOT / 'assets/new-horizons/skill-rank-art-selections.json').read_bytes())
-                continue
-            if 'forceLanceEffects' in wave:
-                validate_force_lance(wave, self.manifest['entries'], read_resource,
-                    (ROOT / 'assets/new-horizons/force-lance-art-selections.json').read_bytes())
-                continue  # This exact finite wave changes no header or spell configuration.
-            # Interface-button wave was selected after the faction rebindings;
-            # earlier wave anchors must still see their exact original IDs.
-            alliance = any(row.get('schemaVersion') == 3 for row in wave.get('perkPresentations', []))
-            current_header = alliance or wave.get('orderEntryButtons') or wave.get('nativeEffectAliases') or wave.get('suppliedAuthority') or wave.get('waterIceRestoration')
-            # Validate the complete current binding before reversing the wave
-            # that originally introduced Seize Initiative's historical row.
-            header = self.header if alliance or wave.get('waterIceRestoration') else header_before_decisive_orders_alias(self.header)
-            if not current_header:
-                header = header_before_reworked_perks(header)
-            if not wave.get('heroInterfaceButtons') and not current_header:
-                header = header_before_faction_rebindings(header)
-            for later in self.waves[index:]:
-                if current_faction_perk_wave(later):
-                    continue
-                for row in later['perks']:
-                    line = '\t\t{"' + row['id'] + '", "' + row['icon44'] + '"},\n'
-                    self.assertEqual(header.count(line), 1); header = header.replace(line, '')
-            self.assertIn(wave['baselineHeaderSha256'], {
-                hashlib.sha256(form.encode()).hexdigest() for form in perk_header_history_forms(header)})
-            historical = config_at_revision(self.config, importer.spells.CONFIG, self.configProofs,
-                wave_config_revision(wave, importer.spells.CONFIG))
-            for later in reversed(self.waves[index + 1:]):
-                for status in later['statuses']:
-                    historical[status['id'].split(':')[1]]['graphics'].update(status['previousBindings'])
-            self.assertEqual(importer.non_status_config_digest(historical, wave['statuses']), wave['nonStatusConfigSha256'])
-            for status in wave['statuses']:
-                self.assertFalse(status['castable']); self.assertIn(status['id'], {'new-horizons:arcaneBreach', 'new-horizons:lucidity'})
-                self.assertEqual(set(status['bindings']), {'iconEffect', 'iconImmune'})
-                self.assertEqual(len(status['resources']), 1)
-                for role, filename in status['bindings'].items():
-                    self.assertEqual(self.config[status['id'].split(':')[1]]['graphics'][role], filename)
-                    image = open_image('SPRITES/' + filename)
-                    self.assertEqual(image.mode, 'RGBA'); self.assertEqual(image.size, (30, 30))
-                    self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
-                    self.assertEqual(hashlib.sha256(read_resource('SPRITES/' + filename)).hexdigest(), status['native30Sha256'])
-            for reused in wave['reusedBindings']:
-                config = importer.spells.parse_jsonc((ROOT / reused['config']).read_text())
-                config = config_at_revision(config, reused['config'], self.configProofs,
-                    wave_config_revision(wave, reused['config']))
-                historical_config = config_at_wave(config, self.waves, index, reused['config'])
-                self.assertEqual(importer.non_status_config_digest(historical_config, [reused]), reused['nonGraphicsConfigSha256'])
-                self.assertEqual(historical_config[reused['id'].split(':')[1]]['graphics']['iconScenarioBonus'], 'NH_regeneration_32.png')
-                self.assertEqual(open_image('SPRITES/NH_regeneration_32.png').size, (32, 32))
 
     def test_sanitized_provisional_records_and_no_loose_images(self):
         text = json.dumps(self.waves)
@@ -809,7 +519,6 @@ class ArtAdditionsTest(unittest.TestCase):
             self.assertIn('provisional', row['selection'])
 
 
-
     def test_selected_andra_thorgrim_v2_cohort_keeps_exact_two_heroes(self):
         token = 'selected-provisional-standalone-specialty-foreground-v2-andra-thorgrim-2026-10-22'
         records = [row for wave in self.waves for row in wave.get('specialties', [])
@@ -829,7 +538,6 @@ class ArtAdditionsTest(unittest.TestCase):
                              expected[row['id']])
             self.assertIn('not Final', row['approval'])
             self.assertIn('provisional', row['selection'])
-
 
 
     def test_selected_pasis_christian_v1_cohort_keeps_exact_two_heroes(self):

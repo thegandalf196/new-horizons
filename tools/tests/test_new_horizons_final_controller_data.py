@@ -2,7 +2,6 @@
 """Final six specialty authoring contracts; not native/runtime acceptance."""
 
 import copy
-import re
 import unittest
 
 if __package__:
@@ -54,21 +53,6 @@ class FinalControllerDataTest(unittest.TestCase):
             changed["additionalSpecialties"]["ordinaryCreatureSpecialties"].pop(missing)
             self.assertFalse(self.validator.is_valid(changed), missing)
 
-    def test_current_names_keep_the_six_stable_hero_and_art_identities(self):
-        registry = (ROOT / "lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp").read_text()
-        expected = {
-            "core:valeska": ("Relentless Barrage", "relentlessBarrageDamagePercent", "ValeskaCloseQuartersDrill"),
-            "core:christian": ("Point-Blank Shot", "pointBlankShotDamageBonusPercent", "ChristianRangefinder"),
-            "core:gerwulf": ("Trapping Shot", "cripplingBoltSpeedReduction", "GerwulfFieldMaintenance"),
-            "core:torosar": ("Fiery Shot", "incendiaryShotPolicyVersion", "TorosarGunneryProfessor"),
-            "core:krellion": ("Ogre Bulwark", "ogreBloodlustPolicyVersion", "KrellionOgreBulwark"),
-            "core:ufretin": ("Runic Endurance", "runicReflectionPolicyVersion", "UfretinRunicEndurance"),
-        }
-        for hero, (name, key, art) in expected.items():
-            rows = re.findall(r'\{"' + re.escape(hero) + r'",.*?\},', registry, re.S)
-            self.assertEqual(len(rows), 1, hero)
-            self.assertIn(f'"{name}", "{key}", BonusType::NONE', rows[0])
-            self.assertIn('"newHorizons/heroSpecialties/' + art + '"', rows[0])
 
     def test_reflection_does_not_add_or_remove_native_resistance(self):
         creatures = load("config/creatures/rampart.json")

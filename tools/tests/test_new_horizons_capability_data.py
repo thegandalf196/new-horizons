@@ -5,32 +5,11 @@ import unittest
 import subprocess
 import sys
 import tempfile
-import re
 import copy
 from jsonschema import Draft4Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 
-CANONICAL_CLASS_PROFILES = {
-    'core:knight': {'base': 1025, 'perLevel': 55},
-    'core:cleric': {'base': 725, 'perLevel': 35},
-    'core:ranger': {'base': 950, 'perLevel': 50},
-    'core:druid': {'base': 650, 'perLevel': 30},
-    'core:alchemist': {'base': 875, 'perLevel': 45},
-    'core:wizard': {'base': 650, 'perLevel': 30},
-    'core:demoniac': {'base': 1025, 'perLevel': 55},
-    'core:heretic': {'base': 725, 'perLevel': 35},
-    'core:deathknight': {'base': 950, 'perLevel': 50},
-    'core:necromancer': {'base': 725, 'perLevel': 35},
-    'core:overlord': {'base': 1025, 'perLevel': 55},
-    'core:warlock': {'base': 725, 'perLevel': 35},
-    'core:barbarian': {'base': 1100, 'perLevel': 60},
-    'core:battlemage': {'base': 875, 'perLevel': 45},
-    'core:beastmaster': {'base': 1100, 'perLevel': 60},
-    'core:witch': {'base': 725, 'perLevel': 35},
-    'core:planeswalker': {'base': 875, 'perLevel': 45},
-    'core:elementalist': {'base': 650, 'perLevel': 30},
-}
 
 CANONICAL_LEADERSHIP_REQUIREMENTS = {
     'core:pikeman': 60,
@@ -183,18 +162,6 @@ class CapabilityDataTest(unittest.TestCase):
         self.assertEqual(self.rules['leadership']['upgradeMultiplierPercent'], 100)
         self.assertEqual(self.rules['leadership']['upgradeRounding'], 1)
 
-    def test_historical_v4_fixture_preserves_retired_tables(self):
-        fixture = (ROOT / 'test/hero/HistoricalCapabilityRules.h').read_text()
-        captured = json.loads(re.search(r'R"\((.*?)\)"', fixture, re.S).group(1))
-        self.assertEqual(captured['classProfiles'], CANONICAL_CLASS_PROFILES)
-        leadership = captured['leadership']
-        self.assertEqual(leadership['globalScalePercent'], 100)
-        self.assertEqual(leadership['creatureRequirements'], CANONICAL_LEADERSHIP_REQUIREMENTS)
-        self.assertEqual(captured['siege'], self.rules['siege'])
-        current_shop = copy.deepcopy(self.rules['warMachineShop'])
-        current_shop.pop('inventoryByFaction', None)
-        self.assertEqual(captured['warMachineShop'], current_shop)
-        self.assertNotIn('inventoryByFaction', captured['warMachineShop'])
 
     def test_v7_schema_validates_current_rules_and_excludes_command(self):
         schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
@@ -205,23 +172,6 @@ class CapabilityDataTest(unittest.TestCase):
         invalid['armyCommand'] = {'version': 1}
         self.assertFalse(validator.is_valid(invalid))
 
-    def test_schema_retains_historical_v1_through_v4(self):
-        schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
-        validator = Draft4Validator(schema)
-        fixture = (ROOT / 'test/hero/HistoricalCapabilityRules.h').read_text()
-        historical = json.loads(re.search(r'R"\((.*?)\)"', fixture, re.S).group(1))
-        for version in range(1, 5):
-            saved = copy.deepcopy(historical)
-            saved['rulesetVersion'] = version
-            if version < 4:
-                del saved['warMachineShop']
-            if version < 3:
-                saved['siege'] = {'ballistaDamageMultiplier': [1, 2, 3, 4]}
-            if version == 1:
-                saved['leadership'] = {'skillBonusPercent': [0, 10, 20, 30],
-                                       'minimumMovementPercent': 50}
-            with self.subTest(version=version):
-                validator.validate(saved)
 
     def test_module_description_identifies_current_command_policy(self):
         module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())

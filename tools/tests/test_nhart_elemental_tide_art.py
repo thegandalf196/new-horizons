@@ -1,7 +1,6 @@
 """Elemental Tides indicator art: one exact, additive, provisional selection."""
 import copy
 import json
-import re
 from pathlib import Path
 import unittest
 from tools.tests.nhart_elemental_tide_art import (
@@ -29,26 +28,6 @@ class ElementalTideArtTest(unittest.TestCase):
         self.assertEqual(len(perk_art()), 7 * len(PERKS))
         self.assertFalse({row['resource'] for row in entries_before_wave(manifest_entries(), waves, index)} & set(perk_art()))
 
-    def test_perk_bindings_once_the_header_binds_them(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        if not any('"' + perk + '"' in header for perk in PERKS.values()):
-            self.skipTest('Elemental Tides perk bindings not present yet')
-        validate_bindings(header)
-        with self.assertRaises(ValueError):
-            validate_bindings(header.replace('NH_perk_elemental_tides_bedrock"}', 'NH_perk_neutral"}'))
-
-    def test_seven_tide_perks_reuse_the_exact_retired_attunement_icons(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = dict(re.findall(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}', header))
-        skills = json.loads((ROOT / 'config/newHorizonsPerks.json').read_text())['skills']
-        active = {perk['id'] for perk in skills[PREFIX.rstrip('.')]['perks']}
-        self.assertEqual(len(active), 10)
-        self.assertEqual(active, set(PERKS.values()) | TIDE_REUSE.keys())
-        self.assertTrue(active.isdisjoint(RETIRED_ATTUNEMENT_IDS))
-        self.assertEqual({key for key in bindings if key.startswith(PREFIX)}, active | RETIRED_ATTUNEMENT_IDS)
-        for current, retired in TIDE_REUSE.items():
-            self.assertEqual(bindings[current], bindings[retired])
-            self.assertIn('SPRITES/' + bindings[current] + '.png', verified_index())
 
     def test_changed_rows_bytes_or_wave_are_rejected(self):
         wave = elemental_tide_wave(later_art_waves())

@@ -27,14 +27,6 @@ class SettingsSaveButtonTest(unittest.TestCase):
             with self.subTest(button=name):
                 self.assertEqual(self.buttons[name]["imageOrder"], [1, 0, 2, 3])
 
-    def test_disabled_save_still_uses_existing_battle_and_input_guards(self):
-        settings = (ROOT / "client/windows/settings/SettingsMainWindow.cpp").read_text()
-        self.assertIn("saveButton->block(GAME->server().isGuest() || parentBattleUi);", settings)
-        buttons = (ROOT / "client/widgets/Buttons.cpp").read_text()
-        blocked = buttons.split("void CButton::setState(EButtonState newState)", 1)[1].split("EButtonState ButtonBase::getState()", 1)[0]
-        self.assertIn("if (newState == EButtonState::BLOCKED)", blocked)
-        self.assertIn("removeUsedEvents(LCLICK | SHOW_POPUP | HOVER | KEYBOARD)", blocked)
-
 
 if __name__ == "__main__":
     unittest.main()

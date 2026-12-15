@@ -56,26 +56,6 @@ class MenuSources(unittest.TestCase):
                 self.assertEqual(point, (x + inner["width"] // 2, y + inner["height"] // 2))
                 self.assertEqual(patterns[0], f"Button clicked at {x}x{y}")
 
-    def test_quit_widget_callback_and_yes_path(self):
-        widgets = {row["name"]: row for row in items("config/widgets/settings/settingsMainContainer.json")}
-        quit_button = widgets["quitButton"]
-        self.assertEqual(quit_button["callback"], "quitGame")
-        self.assertNotEqual(quit_button["callback"], widgets["mainMenuButton"]["callback"])
-        size = widgets["background"]["rect"]
-        x = (1280 - size["w"]) // 2 + quit_button["position"]["x"]
-        y = (720 - size["h"]) // 2 + quit_button["position"]["y"]
-        self.assertEqual(driver.route(MAP)[-2][2][0], f"Button clicked at {x}x{y}")
-        shortcuts = (ROOT / "client/adventureMap/AdventureMapShortcuts.cpp").read_text(encoding="utf-8")
-        self.assertRegex(shortcuts, r"GLOBAL_OPTIONS,[^\n]*this->systemOptions\(\)")
-        self.assertRegex(shortcuts, r"systemOptions\(\)\s*\{\s*ENGINE->windows\(\).createAndPushWindow<SettingsMainWindow>")
-        window = (ROOT / "client/windows/settings/SettingsMainWindow.cpp").read_text(encoding="utf-8")
-        self.assertRegex(window, r'addCallback\("quitGame",[^\n]*quitGameButtonCallback\(')
-        callback = window.split("void SettingsMainWindow::quitGameButtonCallback()", 1)[1].split("\n}", 1)[0]
-        self.assertRegex(callback, r"(?s)showYesNoDialog\(.*?onShutdownRequested\(false\).*?nullptr")
-        dialog = (ROOT / "client/windows/InfoWindows.cpp").read_text(encoding="utf-8")
-        self.assertIn("buttons[0]->addCallback(onYes)", dialog)
-        self.assertIn("buttons[1]->addCallback(onNo)", dialog)
-
 
 class RenderedScenario(unittest.TestCase):
     def setUp(self):

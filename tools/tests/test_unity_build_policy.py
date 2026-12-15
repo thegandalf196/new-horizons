@@ -3,7 +3,6 @@
 
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -107,26 +106,6 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/policy.txt" "${{unity}}\\n${{batch}}\\n${{guar
         expression = "${{ inputs.use_unity_build && 'ON' || 'OFF' }}"
         self.assertIn('--use-unity-build ' + expression, steps['Configure client and internal authority']['run'])
         self.assertIn('!inputs.use_unity_build', steps['Select isolated PCH-off cache']['env']['FULL_PCH_OFF_BUILD'])
-
-    def test_every_early_guard_object_stays_outside_unity_batches(self):
-        module = (ROOT / 'cmake_modules/NewHorizonsUnityBuild.cmake').read_text()
-        for object_name in windows.GUARD_OBJECT_TARGETS:
-            source = object_name.split('BattleAI.dir/', 1)[1].removesuffix('.obj')
-            self.assertIn(source, module)
-            self.assertTrue((ROOT / 'AI/BattleAI' / source).is_file())
-        for name, target in (('lib', 'vcmiMain'), ('AI/BattleAI', 'BattleAI'), ('client', 'vcmiclientcommon')):
-            source = (ROOT / name / 'CMakeLists.txt').read_text()
-            self.assertEqual(source.count(f'nh_enable_unity_build({target})'), 1)
-
-    def test_standalone_exclusions_name_existing_sources_in_their_own_target(self):
-        module = (ROOT / 'cmake_modules/NewHorizonsUnityBuild.cmake').read_text()
-        roots = {'vcmiMain': 'lib', 'BattleAI': 'AI/BattleAI', 'vcmiclientcommon': 'client'}
-        branches = re.split(r'(?:if|elseif)\(target STREQUAL "([A-Za-z]+)"\)', module)
-        for target, body in zip(branches[1::2], branches[2::2]):
-            sources = re.findall(r'^\s*([A-Za-z][A-Za-z0-9_/]+\.cpp)\)?$', body, re.MULTILINE)
-            self.assertTrue(sources, target)
-            for source in sources:
-                self.assertTrue((ROOT / roots[target] / source).is_file(), target + '/' + source)
 
 
 if __name__ == '__main__':

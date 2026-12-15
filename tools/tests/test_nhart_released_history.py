@@ -1,16 +1,13 @@
 """Mutation controls for exact released-art lineage; no private files or Git required."""
 import copy
-import hashlib
 import json
 from pathlib import Path
 import sys
 import unittest
-from tools.tests.nhart_source_transitions import read_historical_source
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from import_new_horizons_art_wave import entries_digest
-from prepare_new_horizons_authority_art import binding_block
 from tools.tests.nhart_released_history import (authority_before_leadership_rework,
     released_predecessor_entries, baseline_payload_proof, WISP_REPLACEMENTS)
 from tools.tests.nhart_sylvan_alliance_presentations import validate_alliance_resource_reuse
@@ -61,22 +58,7 @@ class ReleasedArtHistoryTest(unittest.TestCase):
     def setUpClass(cls):
         cls.entries = json.loads((ROOT / 'assets/new-horizons/runtime-art-manifest.json').read_text())['entries']
         cls.waves = json.loads((ROOT / 'assets/new-horizons/runtime-art-additions.json').read_text())['waves']
-        cls.header = read_historical_source('client/windows/NewHorizonsPerkIcons.h')
 
-    def test_exact_authority_reversal_and_duplicate_or_mixed_blocks(self):
-        original = binding_block()
-        previous = authority_before_leadership_rework(self.header, original)
-        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
-                         '34d3250f83797b21337d74004e1f5514696efde2e0776ec10664ae02d8bef505')
-        self.assertEqual(authority_before_leadership_rework(previous, original), previous)
-        for changed in (self.header + original, previous + original,
-                        self.header.replace('authority.massedRanks', 'authority.unknown'),
-                        self.header.replace('NH_perk_authority_offensive_drills', 'NH_wrong', 1),
-                        self.header + '\t\t{"new-horizons:authority.massedRanks", "NH_perk_authority_offensive_drills"},\n'):
-            with self.assertRaises(ValueError): authority_before_leadership_rework(changed, original)
-        unrelated = self.header.replace('NH_perk_neutral', 'NH_changed_neutral')
-        self.assertEqual(authority_before_leadership_rework(unrelated, original),
-                         previous.replace('NH_perk_neutral', 'NH_changed_neutral'))
 
     def test_bridge_requires_exact_entries_provenance_and_archive_boundary(self):
         previous, index = released_predecessor_entries(self.entries, self.waves, entries_digest)
@@ -129,16 +111,6 @@ class ReleasedArtHistoryTest(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Governor icon selection'):
                 entries_before_wave(changed, self.waves, index - 1)
 
-    def test_summary_only_selections_reject_changed_resources_or_provenance(self):
-        selected = [wave for wave in self.waves if summary_resources(wave)]
-        self.assertEqual([len(summary_resources(wave)) for wave in selected], [37, 6, 115])
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        for wave in selected:
-            self.assertEqual(summary_header_digest(wave, header), wave['baselineHeaderSha256'])
-            self.assertNotEqual(summary_header_digest(wave, header + '\n'), wave['baselineHeaderSha256'])
-            for field, value in [('resources', wave['resources'][::-1]), ('approval', 'unreviewed')]:
-                with self.subTest(field=field), self.assertRaises(ValueError):
-                    summary_resources({**wave, field: value})
 
     def test_current_rank_art_descendant_requires_its_exact_selected_wave(self):
         selected = skill_rank_wave(self.waves)

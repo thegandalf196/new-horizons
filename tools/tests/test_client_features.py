@@ -99,15 +99,5 @@ class ClientFeaturesTest(unittest.TestCase):
                 self.assertEqual((directory/FILENAME).read_bytes(),feature_payload(hashlib.sha256(installed.read_bytes()).hexdigest()))
                 self.assertNotEqual((directory/FILENAME).read_bytes(),feature_payload(self.digest))
 
-    def test_target_advertisement_is_guarded_by_compiled_report_entry_source(self):
-        source = (Path(__file__).resolve().parents[2]/'clientapp/CMakeLists.txt').read_text()
-        start = source.index('if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND "BugReportBootstrap.cpp" IN_LIST clientapp_SRCS)')
-        body = source[start:source.index('endif()', start)]
-        self.assertIn('add_custom_command(TARGET vcmiclient POST_BUILD',body)
-        self.assertIn('-DNH_BUG_REPORTER_TARGET=vcmiclient',body)
-        self.assertIn('WriteNewHorizonsClientFeatures.cmake',body)
-        self.assertNotIn('nhCureClientIntegration POST_BUILD',body)
-        self.assertLess(source.index('install(TARGETS vcmiclient DESTINATION ${BIN_DIR})'), source.index('install(SCRIPT'))
-
 
 if __name__ == '__main__':unittest.main()

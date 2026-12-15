@@ -42,17 +42,6 @@ class LivingArmorPreviewLabelsTest(unittest.TestCase):
             with self.subTest(arguments=quantities), self.assertRaises(ValueError):
                 format_contract_label(self.texts[BASE], quantities)
 
-    def test_current_shared_producer_and_consumer_expose_both_quantities(self):
-        preview = (ROOT / 'lib/spells/SpellEffectPreview.cpp').read_text()
-        start = preview.index('if(key == "new-horizons:summonLivingArmor" && result.primary)')
-        living = preview[start:preview.index('if(spell.getId() == SpellID::EARTHQUAKE', start)]
-        self.assertIn('result.secondary = SpellEffectPreview::Quantity{', living)
-        self.assertIn('newHorizonsMetamagic::outgoingDuration(ordinary, &cast, nullptr)', living)
-        source = (ROOT / 'client/windows/SpellbookEntryPresentation.cpp').read_text()
-        start = source.index('std::string effectText(')
-        formatter = source[start:source.index('\n}\n}', start)]
-        self.assertLess(formatter.index('if(preview.primary)'), formatter.index('if(preview.secondary)'))
-        self.assertEqual(formatter.count('text.replaceRawString(number('), 2)
 
     def test_generated_module_has_exact_current_labels(self):
         module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())

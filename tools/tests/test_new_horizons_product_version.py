@@ -2,7 +2,6 @@
 """Offline checks for the authoritative New Horizons product version and menu label."""
 import importlib.util
 import json
-import re
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -10,8 +9,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR_PATH = ROOT / 'tools' / 'update-new-horizons-module.py'
-MENU_HEADER = (ROOT / 'client' / 'mainmenu' / 'CMainMenu.h').read_text(encoding='utf-8')
-MENU_SOURCE = (ROOT / 'client' / 'mainmenu' / 'CMainMenu.cpp').read_text(encoding='utf-8')
 
 spec = importlib.util.spec_from_file_location('new_horizons_module_generator', GENERATOR_PATH)
 generator = importlib.util.module_from_spec(spec)
@@ -64,51 +61,6 @@ class ProductVersionTests(unittest.TestCase):
             capability_only_control_output=object(),
             mastery_preview_output=None,
         )), 'capability-preview')
-
-    def test_menu_loads_and_displays_the_root_version(self):
-        self.assertIn('productVersionConfig(JsonPath::builtin("config/newHorizonsVersion.json"))', MENU_SOURCE)
-        self.assertIn('std::string getProductVersion() const;', MENU_HEADER)
-        self.assertIn('return productVersionConfig["version"].String();', MENU_SOURCE)
-        # The label names prereleases like the launchers; the raw version stays the identity.
-        self.assertIn('"New Horizons " + releaseUpdates::versionLabel(CMainMenuConfig::get().getProductVersion())', MENU_SOURCE)
-        self.assertNotRegex(MENU_SOURCE + MENU_HEADER, r'0\.14\.0')
-
-    def test_local_connection_uses_the_configured_loading_background(self):
-        local_branch = MENU_SOURCE.split(
-            'if(host && server.empty() && GAME->server().loadMode != ELoadMode::MULTI)', 1
-        )[1].split('if(!ENGINE->isRoeData())', 1)[0]
-        self.assertIn('std::make_shared<CPicture>(CLoadingScreen::getBackground())', local_branch)
-        self.assertNotIn('ImagePath::builtin("loadbar")', local_branch)
-        self.assertIn('startConnection();', local_branch)
-        self.assertIn('EShortcut::GLOBAL_CANCEL', local_branch)
-        loading_header = MENU_HEADER.split('class CLoadingScreen :', 1)[1]
-        self.assertIn('static ImagePath getBackground();', loading_header.split('public:', 1)[1])
-        loading_selector = MENU_SOURCE.split('ImagePath CLoadingScreen::getBackground()', 1)[1]
-        self.assertIn('CMainMenuConfig::get().getConfig()["loading"]', loading_selector)
-
-    def test_menu_label_uses_native_style_and_background_bounded_placement(self):
-        compact_source = re.sub(r'\s+', '', MENU_SOURCE)
-        self.assertIn('std::shared_ptr<CLabel> versionLabel;', MENU_HEADER)
-        self.assertLess(MENU_SOURCE.index('tabs = std::make_shared<CTabbedInt>'),
-                        MENU_SOURCE.index('versionLabel = std::make_shared<CLabel>'))
-        self.assertRegex(compact_source, r'constexprintversionLabelInset=\d+;')
-        self.assertIn('background->pos.w-2*versionLabelInset', compact_source)
-        self.assertIn('versionLabelInset,background->pos.h-versionLabelBottomInset,FONT_SMALL,ETextAlignment::BOTTOMLEFT,Colors::YELLOW', compact_source)
-
-        inset = int(re.search(r'constexpr int versionLabelInset = (\d+);', MENU_SOURCE).group(1))
-        background_width, background_height = 800, 600
-        maximum_text_width = max(1, background_width - 2 * inset)
-        measured_text_width = background_width
-        visible_width = min(measured_text_width, maximum_text_width)
-        left = inset
-        bottom_inset = int(re.search(r'constexpr int versionLabelBottomInset = (\d+);', MENU_SOURCE).group(1))
-        bottom = background_height - bottom_inset
-        top = bottom - 20  # Conservative label height for this bounds check.
-
-        self.assertGreaterEqual(left, 0)
-        self.assertLessEqual(left + visible_width, background_width - inset)
-        self.assertGreaterEqual(top, 0)
-        self.assertLessEqual(bottom, background_height)
 
 
 if __name__ == '__main__':

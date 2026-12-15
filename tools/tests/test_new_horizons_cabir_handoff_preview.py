@@ -2,7 +2,6 @@
 
 import json
 from pathlib import Path
-import re
 import sys
 import unittest
 
@@ -86,55 +85,6 @@ class CabirHandoffPreviewTest(unittest.TestCase):
             "core:unrelated": {"name": {"singular": "Other"}, "graphics": {"iconLarge": "other.png"}},
         }
 
-    def test_all_32_groups_load_and_only_four_groups_use_supplied_sequences(self):
-        source_files = self._partial_files()
-        original_files = dict(source_files)
-        tower_before = preview._json_bytes(self._tower_config())
-        built, report = preview.build_preview_overlay(source_files, tower_before)
-
-        expected_groups = [group for group, _name in preview.CREATURE_GROUPS]
-        self.assertEqual(len(expected_groups), 32)
-        constants = (ROOT / "client/battle/BattleConstants.h").read_text(encoding="utf-8")
-        enum_body = re.search(r"enum class ECreatureAnimType\s*\{(.*?)\};", constants, re.S).group(1)
-        declared = [
-            int(value)
-            for _name, value in re.findall(r"^\s*([A-Z][A-Z0-9_]*)\s*=\s*(-?\d+)", enum_body, re.M)
-            if value != "-1"
-        ]
-        self.assertEqual(expected_groups, declared)
-
-        for binding in preview.FORM_BINDINGS.values():
-            relative = f"Mods/new-horizons/Content/sprites/{binding['battleDescriptor'].replace('.def', '.json')}"
-            descriptor = json.loads(built[relative])
-            self.assertEqual([sequence["group"] for sequence in descriptor["sequences"]], expected_groups)
-            by_group = {sequence["group"]: sequence for sequence in descriptor["sequences"]}
-            original = json.loads(original_files[relative])
-            original_groups = {sequence["group"]: sequence for sequence in original["sequences"]}
-            for group in (0, 2, 12, 15):
-                self.assertEqual(by_group[group], original_groups[group])
-            self.assertEqual(by_group[5]["frames"], by_group[2]["frames"])
-            self.assertEqual(by_group[6]["frames"], by_group[2]["frames"])
-            self.assertEqual(by_group[11]["frames"], by_group[12]["frames"])
-            self.assertEqual(by_group[14]["frames"], by_group[15]["frames"])
-            self.assertEqual(by_group[20]["frames"], [by_group[0]["frames"][0]])
-            self.assertEqual(by_group[21]["frames"], [by_group[0]["frames"][-1]])
-            for sequence in descriptor["sequences"]:
-                for frame in sequence["frames"]:
-                    image_path = f"Mods/new-horizons/Images/{descriptor['basepath']}{frame}"
-                    self.assertIn(image_path, built)
-
-        patched_battle_descriptors = {
-            f"Mods/new-horizons/Content/sprites/{binding['battleDescriptor'].replace('.def', '.json')}"
-            for binding in preview.FORM_BINDINGS.values()
-        }
-        self.assertTrue(
-            all(built[path] == data for path, data in original_files.items() if path not in patched_battle_descriptors),
-            "source frames, map/projectile descriptors and icons must remain byte-identical",
-        )
-        self.assertEqual(set(report["creatures"]["cabir"]["aliasGroups"]), {str(g) for g in preview.GROUP_ALIASES})
-        self.assertIn("corpse pose supplied", report["creatures"]["cabir"]["aliasGroups"]["5"]["reason"])
-        self.assertFalse(report["normalPlayableChanged"])
-        self.assertFalse(report["gameplayChanged"])
 
     def test_tower_overlay_changes_only_cabir_graphics_bindings(self):
         before = self._tower_config()

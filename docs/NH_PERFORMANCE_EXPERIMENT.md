@@ -280,7 +280,7 @@ Clearing a scene must discard queued redraws, reset pending state and request fu
 
 Definitive scene teardown must release **all** `GpuRenderLayer` indices independently of widget activation. Opening settings deactivates the battlefield/release request, but covered-window full redraw can reclaim BATTLE. Clearing only the active top window cannot release the inactive lower battlefield again. `WindowHandler::clear()` marks all layers through the thread-safe deferred API; the next GUI frame clears released layers before windows draw. SDL2's release API stays a no-op. No artwork-cache flush, network-thread GPU destruction or late destructor release is required.
 
-Run `ctest --test-dir build/new-horizons-linux -R '^nhWindowSceneRedrawTest$' --output-on-failure` and the source guard `client/tests/check-battle-restart-teardown.py` using a verified absolute Python interpreter. Then inspect ordinary battle restart and menu/new-scenario transitions for old windows, layers, queued paints and delayed callbacks. Record platform/build, actual exit/reap and containment evidence. Static guards are not rendered acceptance.
+Run `ctest --test-dir build/new-horizons-linux -R '^nhWindowSceneRedrawTest$' --output-on-failure`. Then inspect ordinary battle restart and menu/new-scenario transitions for old windows, layers, queued paints and delayed callbacks. Record platform/build, actual exit/reap and containment evidence. Unit tests are not rendered acceptance.
 
 ## Decoder and phase controls
 

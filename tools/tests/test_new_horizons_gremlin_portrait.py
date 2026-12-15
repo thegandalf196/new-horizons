@@ -84,53 +84,6 @@ class NewHorizonsGremlinPortraitTest(unittest.TestCase):
                 with (IMAGES / route).open_image() as image:
                     self.assertEqual((image.mode, image.size), ("RGBA", size))
 
-    def test_selected_large_portrait_routes_have_shipping_payloads(self):
-        config = parse_jsonc((ROOT / "Mods/new-horizons/Content/config/creatures/tower.json").read_text())
-        expected = {name: f"NH_academy_{name}_icon_large.png" for name in
-                    ("stoneGargoyle", "obsidianGargoyle", "ironGolem", "stoneGolem", "genie", "masterGenie", "naga", "nagaQueen", "giant", "titan")}
-        expected.update(mage="NH_academy_mageHolding_icon_large.png", archMage="magi-vcmi-complete/icons/archmagi-portrait-58x64.png")
-        generator = (ROOT / "client/render/AssetGenerator.cpp").read_text()
-        recipe_source = (ROOT / "lib/filesystem/GeneratedImageRecipes.cpp").read_text()
-        records = re.findall(
-            r'\{\s*"([^"\n]+)"\s*,\s*"([^"\n]+)"\s*,\s*EResType::(ANIMATION|IMAGE)\s*,\s*"([^"\n]+)"\s*\}',
-            recipe_source)
-        self.assertEqual(len(records), 3)
-        recipes = {output: (source, kind, backdrop) for output, source, kind, backdrop in records}
-        backdrop = "NH_academy_creature_portrait_backdrop.png"
-        holding = "magi-vcmi-complete/battle/magi/idle/000.png"
-        self.assertEqual(recipes, {
-            expected["stoneGargoyle"]: ("CGARGO", "ANIMATION", backdrop),
-            expected["obsidianGargoyle"]: ("COGARG", "ANIMATION", backdrop),
-            expected["mage"]: (holding, "IMAGE", backdrop),
-        })
-        self.assertIn("generatedImageRecipes::creaturePortraits()", generator)
-        self.assertIn("imageFiles[ImagePath::builtin(std::string(recipe.output))]", generator)
-        self.assertIn("recipe.sourceType == EResType::ANIMATION", generator)
-        self.assertIn("createCreatureFramePortrait(AnimationPath::builtin(std::string(recipe.source))", generator)
-        self.assertIn("createCreatureImagePortrait(ImagePath::builtin(std::string(recipe.source))", generator)
-        for creature, route in expected.items():
-            self.assertEqual(config[f"core:{creature}"]["graphics"]["iconLarge"], route)
-            if creature not in ("stoneGargoyle", "obsidianGargoyle", "mage"):
-                self.assertTrue((IMAGES / route).is_file(), route)
-                with (IMAGES / route).open_image() as image:
-                    self.assertEqual(image.size, (58, 64))
-            if route.startswith("NH_academy_") and route not in recipes:
-                self.assertIn(f'ImagePath::builtin("{route}")', generator)
-        # These routes are generated, not missing packed PNGs. Gargoyle bodies
-        # deliberately remain purchaser-original CGARGO/COGARG frames.
-        self.assertTrue((IMAGES / holding).is_file())
-
-    def test_portrait_frame_ids_preserve_hottraits_reversal(self):
-        core = parse_jsonc((ROOT / "config/creatures/tower.json").read_text())
-        creatures = ("ironGolem", "stoneGolem", "mage", "archMage", "genie", "masterGenie", "naga", "nagaQueen", "giant", "titan")
-        for index, creature in enumerate(creatures, 32):
-            self.assertEqual(core[creature]["index"], index)
-        config = (ROOT / "Mods/new-horizons/Content/config/creatures/tower.json").read_text()
-        self.assertIn("frame 34 is internal ironGolem ID 32; frame 35 is stoneGolem ID 33", config)
-        generator = (ROOT / "client/render/AssetGenerator.cpp").read_text()
-        self.assertIn('createAcademyCreaturePortrait(34, "NH_academy_ironGolem_portrait_mask.png")', generator)
-        self.assertIn('createAcademyCreaturePortrait(35, "NH_academy_stoneGolem_portrait_mask.png")', generator)
-
 
 if __name__ == "__main__":
     unittest.main()

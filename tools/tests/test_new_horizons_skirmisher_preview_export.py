@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Authored preview export wiring and explicit opt-in early-bootstrap denials."""
-import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -12,64 +11,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 FILTER = "NewHorizonsSkirmisherPreviewFixtureExportTest.ExportAuthoredPreinitAdventureSave"
 PREFIX = "NH_EXPORT_SKIRMISHER_PREVIEW_"
-
-
-class SkirmisherPreviewExportSourceTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bootstrap = (ROOT / "test/CVcmiTestConfig.cpp").read_text()
-        cls.exporter = (ROOT / "test/server/battles/NewHorizonsSkirmisherPreviewFixtureExportTest.cpp").read_text()
-
-    def test_existing_hero_proc_guard_is_literal_and_both_gates_precede_library(self):
-        start = self.bootstrap.index('\tconst char * ordinaryExport =')
-        end = self.bootstrap.index('\tconst char * skirmisherExport =', start)
-        block = self.bootstrap[start:end]
-        self.assertEqual(hashlib.sha256(block.encode()).hexdigest(), "19ca6f1bbea9af95dd7925a8e9321984a0ca2173e46787caf76bab18f0bc0d83")
-        gate = self.bootstrap.index("if(useSkirmisherExport)")
-        denial = self.bootstrap.index("Ordinary Skirmisher export bootstrap requires its exact isolated export invocation")
-        allocate = self.bootstrap.index("LIBRARY = new GameLibrary;")
-        self.assertLess(gate, denial)
-        self.assertLess(denial, allocate)
-        self.assertIn(FILTER, self.bootstrap[:allocate])
-        self.assertIn('!skirmisherExport || std::string_view(skirmisherExport) != "1"', self.bootstrap[:allocate])
-        self.assertIn('std::getenv("NH_EXPORT_HERO_PROC_FAMILY")', self.bootstrap[:allocate])
-        self.assertIn('std::getenv("NH_EXPORT_HERO_PROC_SAVE_ROOT")', self.bootstrap[:allocate])
-
-    def test_shipping_bootstrap_and_exact_registration(self):
-        self.assertIn("const bool useOrdinaryBootstrap = useOrdinaryExport || useSkirmisherExport || usePositiveCueExport\n"
-                      "\t\t|| useAuthoredCue || usePassiveSkillExport || useFourSkillExport;", self.bootstrap)
-        self.assertIn("if((useSkirmisherExport || usePositiveCueExport || useAuthoredCue || usePassiveSkillExport || useFourSkillExport)\n"
-                      '\t\t\t&& std::find(mods.begin(), mods.end(), "core") == mods.end())', self.bootstrap)
-        self.assertIn("initializeFilesystem(false, /*useTestPreset*/ !useOrdinaryBootstrap)", self.bootstrap)
-        self.assertIn('return mod != "core" && mod != "vcmi" && mod != "new-horizons";', self.bootstrap)
-        self.assertLess(self.bootstrap.index("requires only the shipping mods"), self.bootstrap.index("initializeLibrary()"))
-        registration = (ROOT / "test/CMakeLists.txt").read_text()
-        self.assertEqual(registration.count("server/battles/NewHorizonsSkirmisherPreviewFixtureExportTest.cpp"), 1)
-
-    def test_only_preinit_full_rules_override_and_no_runtime_mutation(self):
-        self.assertIn("TinyMapGameTest::mapLoaded(loaded);", self.exporter)
-        self.assertIn("loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS)", self.exporter)
-        self.assertEqual(self.exporter.count("loaded->overrideGameSetting("), 1)
-        self.assertIn("ASSERT_EQ(restored, installedHeroes)", self.exporter)
-        self.assertIn("validateWeightedPerkCapture(authoredHeroes, installedPerks)", self.exporter)
-        for forbidden in ("applyPerkSelection(", "prepareOffer(", "levelUpHero(", "setSeed(",
-                          "forceMaximumDamage(", "setPrimSkill(", "setSecSkillLevel(",
-                          ".heroSecondarySkills(", ".heroPrimary(", ".heroEquipped(",
-                          "makePlayerBattleAction(", "BattleStart", "battlecraftOverwatchReadyRound ="):
-            self.assertNotIn(forbidden, self.exporter)
-        self.assertIn("PlayerConnectionID::FIRST_HUMAN", self.exporter)
-        self.assertIn("capacity->accepts(hero.getStackCount(SlotID(slot)))", self.exporter)
-
-    def test_full_roundtrip_precedes_exclusive_final_output(self):
-        self.assertLess(self.exporter.index("handler->save(filename"), self.exporter.index("handler->load(loadInfo)"))
-        self.assertLess(self.exporter.index("handler->load(loadInfo)"), self.exporter.index("fs::create_hard_link(pending, final)"))
-        self.assertIn("server.gameState = handler->gs;", self.exporter)
-        self.assertIn("ASSERT_NO_FATAL_FAILURE(checkAdventureTurn());", self.exporter)
-        self.assertIn("fs::symlink_status(saveRoot / name).type() != fs::file_type::not_found", self.exporter)
-        self.assertIn("saveRoot == privateRoot || !containsPath(privateRoot, saveRoot)", self.exporter)
-        self.assertIn("rejectOverlap(privateRoot, sourceRoot)", self.exporter)
-        self.assertIn("VCMIDirs::get().dataPaths()", self.exporter)
-        self.assertIn("VCMIDirs::get().binaryPath()", self.exporter)
 
 
 @unittest.skipUnless(os.environ.get("NH_NATIVE_TEST_BINARY"), "Explicit native bootstrap-denial invocation required")

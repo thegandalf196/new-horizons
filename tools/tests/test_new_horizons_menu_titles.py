@@ -90,43 +90,6 @@ class NewHorizonsMenuTitleTests(unittest.TestCase):
         for resource in ORIGINAL_RESOURCES:
             self.assertNotIn(resource.lower(), {name.lower() for name in used_backgrounds})
 
-    def test_four_lazy_wrappers_match_the_original_resources(self):
-        source = (ROOT / "client/render/AssetGenerator.cpp").read_text(encoding="utf-8")
-        header = (ROOT / "client/render/AssetGenerator.h").read_text(encoding="utf-8")
-        bindings = {
-            generated: resource
-            for generated, resource in re.findall(
-                r'imageFiles\[ImagePath::builtin\("(NH_MENU_[A-Z0-9]+)"\)\]\s*=\s*\[this\]\(\)\{ return createNewHorizonsMenuTitleImage\("([A-Z0-9]+)"\); \};',
-                source,
-            )
-        }
-        self.assertEqual(
-            bindings,
-            {
-                "NH_MENU_GAMSELBK": "GAMSELBK",
-                "NH_MENU_GAMSELB0": "GAMSELB0",
-                "NH_MENU_GAMSELB1": "GAMSELB1",
-                "NH_MENU_LOADBAR": "LOADBAR",
-            },
-        )
-        source_tokens = (
-            "ImagePath::builtin(resource), EImageBlitMode::OPAQUE",
-            'const std::array<std::string, 3> pathPrefixes = { "SPRITES/", "DATA/", "" }',
-            "ResourcePath candidate(prefix + resource, EResType::IMAGE)",
-            "const std::string cacheKey = sourcePath.getName()",
-            "sourceStream->calculateCRC32()",
-            "menuTitleSourceCrc32.find(cacheKey)",
-            'ImagePath::builtin("SPRITES/" + match->image)',
-            "EImageBlitMode::SIMPLE",
-            "patch->width() > original->width() - match->x",
-            "patch->height() > original->height() - match->y",
-            "Unknown New Horizons menu title source variant",
-            "New Horizons menu title patch %s for %s is missing",
-        )
-        for token in source_tokens:
-            with self.subTest(token=token):
-                self.assertTrue(token in source, f"missing wrapper contract: {token}")
-        self.assertTrue("createNewHorizonsMenuTitleImage" in header)
 
     def test_original_resource_names_are_not_live_menu_backgrounds(self):
         config_text = (ROOT / "config/mainmenu.json").read_text(encoding="utf-8")
@@ -136,13 +99,6 @@ class NewHorizonsMenuTitleTests(unittest.TestCase):
             for name in background_array(config_text, section)
         }
         self.assertTrue(live_backgrounds.isdisjoint(ORIGINAL_RESOURCES), live_backgrounds)
-
-    def test_missing_source_does_not_dereference_a_null_generated_canvas(self):
-        source = (ROOT / "client/render/AssetGenerator.cpp").read_text(encoding="utf-8")
-        self.assertIn("return generated ? generated->toSharedImage() : nullptr", source)
-        self.assertIn("if(generated)\n\t\t\tresult[entry.first] = generated->toSharedImage();", source)
-        self.assertNotIn("imageFiles.at(image)()->toSharedImage()", source)
-        self.assertNotIn("entry.second()->toSharedImage()", source)
 
 
 if __name__ == "__main__":

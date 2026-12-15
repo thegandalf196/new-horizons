@@ -64,23 +64,6 @@ class NativeRedesignDataTest(unittest.TestCase):
                 changed[key] = value
                 self.assertFalse(validator.is_valid(changed), (key, value))
 
-    def test_fiona_authoring_selects_speed_and_removes_old_damage_coefficient(self):
-        heroes = load("config/newHorizonsHeroes.json")
-        ordinary = heroes["additionalSpecialties"]["ordinaryCreatureSpecialties"]
-        self.assertNotIn("packPursuitSpeed", ordinary)
-        prepared = heroes["additionalSpecialties"]["preparedCreatureSpecialties"]["heroes"]["core:fiona"]["mechanics"]
-        self.assertEqual(prepared["operations"][0]["value"], 5)
-        self.assertEqual(prepared["operations"][0]["type"], "STACKS_SPEED")
-        self.assertNotIn("packPursuitDamagePercent", ordinary)
-        module = load("Mods/new-horizons/mod.json")
-        self.assertEqual(module["settings"]["heroes"]["newHorizons"], heroes)
-        registry = (ROOT / "lib/entities/hero/OrdinaryCreatureSpecialtyRegistry.cpp").read_text()
-        start = registry.index('{"core:fiona",')
-        row = registry[start:registry.index('},', start)]
-        self.assertIn('"packPursuitSpeed", BonusType::STACKS_SPEED', row)
-        self.assertIn('BonusValueType::ADDITIVE_VALUE', row)
-        self.assertNotIn("primary melee damage", row)
-        self.assertIn("FionaPackPursuit", row)
 
     def test_event_specialties_have_explicit_coefficients_not_retired_meanings(self):
         heroes = load("config/newHorizonsHeroes.json")

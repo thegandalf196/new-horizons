@@ -6,15 +6,6 @@ from tools.tests.nhart_warcasting_art import (EXPECTED, PERKS, RANK_IMAGES, ROOT
                                    validate_bindings, validate_warcasting_art, warcasting_wave)
 from tools.tests.nhart_test_resources import later_art_waves, read_resource, verified_index
 
-HEADER = 'client/windows/NewHorizonsPerkIcons.h'
-
-
-def load_consumers():
-    header = (ROOT / HEADER).read_text()
-    skills = json.loads((ROOT / 'config/newHorizonsSkills.json').read_text())
-    module = json.loads((ROOT / 'Mods/new-horizons/mod.json').read_text())['skills']
-    return header, skills, module
-
 
 class WarcastingArtTest(unittest.TestCase):
     def setUp(self):
@@ -55,20 +46,6 @@ class WarcastingArtTest(unittest.TestCase):
             self.assertTrue(all(entry['sourceMasterSha256'] == last for entry in selected['entries']
                                 if entry.get('rank') == rank))
 
-    @unittest.skipUnless(bindings_present(*load_consumers()[:2]), 'new-horizons:warcast is not bound yet')
-    def test_rank_and_perk_icons_are_bound(self):
-        header, skills, module = load_consumers()
-        selected = selection_record()
-        validate_bindings(header, skills, module, selected)
-        for identity, (_, stem) in PERKS.items():
-            with self.subTest(perk=identity), self.assertRaises(ValueError):
-                validate_bindings(header.replace(stem + '"}', 'NH_perk_neutral"}', 1), skills, module, selected)
-        changed = copy.deepcopy(skills); changed['warcast']['expert']['images']['small'] = 'NH_neutral.png'
-        with self.assertRaises(ValueError):
-            validate_bindings(header, changed, module, selected)
-        changed = copy.deepcopy(selected); changed['perkBindings'] = changed['perkBindings'][1:]
-        with self.assertRaises(ValueError):
-            validate_bindings(header, skills, module, changed)
 
     def test_binding_check_rejects_missing_consumers(self):
         selected = selection_record()

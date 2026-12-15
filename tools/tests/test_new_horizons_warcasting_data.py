@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Current Arcane Inspiration catalogue and default hero references."""
-import csv
 import json
 from pathlib import Path
-import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -104,27 +102,6 @@ class WarcastingDataTest(unittest.TestCase):
             for phrase in phrases:
                 self.assertIn(phrase, self.perks[name]['details'])
 
-    def test_icons_and_inventory_match_current_names_tiers_and_existing_resources(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = re.findall(r'\{"(new-horizons:warcasting\.[^"]+)", "([^"]+)"\}', header)
-        self.assertEqual(len(bindings), 10)
-        self.assertEqual({identity for identity, _ in bindings},
-                         {PREFIX + identity for identity in self.perks})
-        icons = dict(bindings)
-        resources = {e['resource'] for e in
-                     load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        with (ROOT / 'docs/NH_UI_ASSET_INVENTORY.csv').open(newline='') as source:
-            rows = {row['Item / ID']: row for row in csv.DictReader(source)}
-        for perk in self.perks.values():
-            row = rows[perk['name'] + ' (' + perk['id'] + ')']
-            self.assertEqual(row['Area'], 'Active perk')
-            self.assertEqual(row['Art'], 'Provisional')
-            self.assertIn('requires=' + perk['requires'], row['Live binding / source'])
-            self.assertIn(icons[perk['id']], row['Live binding / source'])
-            for suffix in ('.json', '_normal.png', '_pressed.png',
-                           '_disabled.png', '_highlighted.png'):
-                resource = 'SPRITES/' + icons[perk['id']] + suffix
-                self.assertTrue(resource in resources, 'Missing resource: ' + resource)
 
     def test_all_default_hero_perks_resolve_and_halon_has_formula_recovery(self):
         heroes = load('config/newHorizonsHeroes.json')

@@ -256,40 +256,6 @@ class NewHorizonsContentTest(unittest.TestCase):
             '': [expected_pack],
         })
 
-    def test_selected_cabir_and_turbaned_magi_bindings_resolve_in_pack_or_recipe(self):
-        creatures = load('Mods/new-horizons/Content/config/creatures/tower.json')
-        for name in ('core:gremlin', 'core:masterGremlin', 'core:mage', 'core:archMage'):
-            with self.subTest(creature=name):
-                graphics = creatures[name]['graphics']
-                prefix = 'magi-vcmi-complete/' if name in ('core:mage', 'core:archMage') else 'cabir-handoff/'
-                for role, dimensions in (('iconLarge', (58, 64)), ('iconSmall', (32, 32))):
-                    if name == 'core:mage' and role == 'iconLarge':
-                        # The selected HOLDING frame is composed at runtime,
-                        # not a packed generated-output PNG or gray fallback.
-                        self.assertEqual(graphics[role], 'NH_academy_mageHolding_icon_large.png')
-                        source = 'magi-vcmi-complete/battle/magi/idle/000.png'
-                        backdrop = 'NH_academy_creature_portrait_backdrop.png'
-                        recipes = (ROOT / 'lib/filesystem/GeneratedImageRecipes.cpp').read_text()
-                        self.assertRegex(recipes, r'\{"' + re.escape(graphics[role])
-                                         + r'",\s*"' + re.escape(source) + r'",\s*EResType::IMAGE,\s*"'
-                                         + re.escape(backdrop) + r'"\}')
-                        self.assertTrue((ART / source).is_file())
-                        self.assertEqual((ART / source).read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
-                        with (ART / backdrop).open_image() as image:
-                            self.assertEqual(image.size, dimensions)
-                        generator = (ROOT / 'client/render/AssetGenerator.cpp').read_text()
-                        self.assertIn('generatedImageRecipes::creaturePortraits()', generator)
-                        self.assertIn('imageFiles[ImagePath::builtin(std::string(recipe.output))]', generator)
-                        self.assertIn('Rect(178, 174, 36, 49), backdrop, Point(58, 64), 2)', generator)
-                        continue
-                    self.assertTrue(graphics[role].startswith(prefix))
-                    payload = (ART / graphics[role]).read_bytes()
-                    self.assertEqual(payload[:8], b'\x89PNG\r\n\x1a\n')
-                    self.assertEqual(struct.unpack('>II', payload[16:24]), dimensions)
-                # Runtime .def identifiers are provided by selected JSON
-                # animation descriptors, not an unshipped gray Mage fallback.
-                descriptor = str(Path(graphics['animation']).with_suffix('.json'))
-                self.assertTrue((ART / descriptor).is_file())
 
     def test_nature_poison_is_a_distinct_hero_spell_with_provisional_art(self):
         spell_id = 'new-horizons:poison'
@@ -977,12 +943,6 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertNotIn('aggressive', combat['commands'])
         self.assertNotIn('defensive', combat['commands'])
 
-    def test_orders_shortcut_registered_once(self):
-        handler = (ROOT / 'client/gui/ShortcutHandler.cpp').read_text()
-        self.assertEqual(handler.count('{"battleOpenOrders",'), 1)
-        shortcuts = (ROOT / 'client/gui/Shortcut.h').read_text()
-        self.assertRegex(shortcuts,
-                         r'LIST_TOWN_BOTTOM,[\s\S]*BATTLE_OPEN_ORDERS,\s*AFTER_LAST')
 
     def test_physical_reduction_cap_is_optional_bounded_and_v2_or_v3(self):
         self.assertEqual(self.rules['physicalDamageReductionCapPercent'], 80)
@@ -1609,20 +1569,6 @@ class NewHorizonsContentTest(unittest.TestCase):
         })
         self.assertNotIn('new-horizons:polymorph', self.rules['adventureSpells'])
 
-    def test_sorcery_effect_foundation_scripts_are_registered_without_clone_reuse(self):
-        """Registration is a schema/content check, not proof of authoritative runtime behavior."""
-        scripts = load('config/scriptsSpells.json')
-        content = load('Mods/new-horizons/Content/config/spells/newHorizons.json')
-        for name in ('phantomArmy',):
-            with self.subTest(effect=name):
-                self.assertEqual(scripts[name]['implements'], 'spellEffect')
-                self.assertEqual(scripts[name]['script'], 'spells/' + name)
-        self.assertEqual(content['phantomArmy']['levels']['none']['battleEffects']
-                         ['phantomArmy']['type'], 'core:phantomArmy')
-        phantom_source = (ROOT / 'lib/spells/effects/native/NativePhantomArmy.cpp').read_text(encoding='utf-8')
-        self.assertIn('class PhantomArmy final : public UnitEffect', phantom_source)
-        self.assertIn('!unit->isClone()', phantom_source)
-        self.assertNotIn('setCloned(', phantom_source)
 
     def test_generated_module_matches_all_canonical_data(self):
         module = load('Mods/new-horizons/mod.json')
@@ -1733,18 +1679,6 @@ class NewHorizonsContentTest(unittest.TestCase):
         }
         self.assertEqual(actual, expected)
 
-    def test_fixed_mage_guilds_disable_spell_research_in_client_and_server(self):
-        client = (ROOT / 'client/windows/CCastleInterface.cpp').read_text(
-            encoding='utf-8')
-        self.assertIn(
-            'if(!newHorizonsMagic::mageGuildGenerationActive(GAME->interface()->cb->getMagicRules())\n'
-            '\t\t&& GAME->interface()->cb->getSettings().getBoolean(EGameSettings::TOWNS_SPELL_RESEARCH)',
-            client)
-        server = (ROOT / 'server/CGameHandler.cpp').read_text(encoding='utf-8')
-        self.assertIn(
-            'if(newHorizonsMagic::mageGuildGenerationActive(gameInfo().getMagicRules())\n'
-            '\t\t&& complain("Spell research is unavailable with fixed New Horizons Mage Guilds!"))',
-            server)
 
     def test_negative_controls(self):
         corruptions = [

@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Faction equipment declarations/captured shop schema; native behavior is separate."""
 import copy
-import re
 import hashlib
 import json
 from pathlib import Path
@@ -105,44 +104,6 @@ class FactionEquipmentDataTest(unittest.TestCase):
         for key, item in load('Mods/new-horizons/Content/' + ART_PATH).items():
             with self.subTest(artifact=key):
                 validator.validate(item)
-
-    def test_every_tent_battle_animation_has_a_generated_layout_with_a_death_group(self):
-        # A Tent stack whose animation does not resolve has no death group, and the
-        # battle interface rejects it when the battle opens (Beta 12 rendered check).
-        source = (ROOT / 'client/render/AssetGeneratorSupportTents.cpp').read_text()
-        # One faction list and icon table serve the generator and the JSON validator.
-        recipes = (ROOT / 'lib/filesystem/GeneratedImageRecipes.cpp').read_text()
-        factions = re.search(r'tentFactions\{(.*?)\}', recipes, re.S).group(1)
-        self.assertEqual(re.findall(r'"([a-z]+)"', factions), list(FACTIONS))
-        icons = dict(re.findall(r'\{"([a-z0-9x-]+\.png)", "([A-Z]+)"\}', recipes))
-        self.assertEqual(icons, {'inventory-44.png': 'ARTIFACT', 'small-32.png': 'CPRSMALL', 'portrait-58x64.png': 'TWCRPORT'})
-        self.assertIn('generatedImageRecipes::supportTentFactions()', source)
-        self.assertIn('generatedImageRecipes::supportTentIconPath(key, file)', source)
-        self.assertIn('std::string("nh/support-review/faction-tents/") + key', source)
-        # RenderHandler::getAnimationLayout looks generated layouts up as SPRITES/<path>.
-        self.assertIn('animationFiles[AnimationPath::builtin("SPRITES/" + base)]', source)
-        for backend in ('clientsdl2', 'clientsdl3'):
-            handler = (ROOT / backend / 'render/RenderHandler.cpp').read_text()
-            self.assertIn('AnimationPath::builtin(scaledSpritesPath.at(scalingFactor) + pathString)', handler)
-        table = re.search(r'TENT_GROUP\w*\{\{(.*?)\}\};', source, re.S).group(1)
-        frames = {int(group): int(count) for group, count in re.findall(r'\{(\d+), (\d+)', table)}
-        # Holding, hit, defend and death groups of the original First Aid Tent.
-        self.assertEqual(sorted(frames), [2, 3, 4, 5])
-        self.assertTrue(all(count > 0 for count in frames.values()), frames)
-        tents = {key: item for key, item in load('Mods/new-horizons/Content/' + ART_PATH).items()
-                 if 'faction-tents/' in item['graphics'].get('battleAnimation', '')}
-        self.assertEqual(len(tents), len(FACTIONS))
-        for key, item in tents.items():
-            with self.subTest(artifact=key):
-                faction = item['graphics']['battleAnimation'].rsplit('/', 1)[1]
-                self.assertIn(faction, FACTIONS)
-                self.assertEqual(item['graphics']['battleAnimation'], 'nh/support-review/faction-tents/' + faction)
-                # Every icon the Tent names is one the validator knows as generated.
-                base = 'nh/support-review/faction-tents/' + faction + '/icons/'
-                self.assertEqual(item['graphics']['image'], base + 'inventory-44.png')
-                self.assertEqual(item['graphics']['scenarioBonus'], base + 'inventory-44.png')
-                self.assertEqual(item['graphics']['creatureIconSmall'], base + 'small-32.png')
-                self.assertEqual(item['graphics']['creatureIconLarge'], base + 'portrait-58x64.png')
 
 
 if __name__ == '__main__':

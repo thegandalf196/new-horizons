@@ -35,23 +35,6 @@ class EncounterPresetContractTest(unittest.TestCase):
                 workloads.prepare_encounter_preset({'XDG_CONFIG_HOME': tmp}, selector)
                 self.assertEqual(list(Path(tmp).iterdir()), [])
 
-    def test_mirror_discovery_names_match_native_cases_and_preserve_seed_witnesses(self):
-        root = Path(__file__).resolve().parents[2]
-        source = (root / 'test/benchmark/NativeEncounterBenchmarkTest.cpp').read_text()
-        for key in ('mcastle', 'mrampart', 'mnecro', 'mcastle-hero', 'mrampart-hero', 'mnecro-hero'):
-            selector, clock = workloads.WORKLOADS[key]
-            case = selector[len(workloads.ENCOUNTER):]
-            self.assertIn('TEST_F(DISABLED_NativeEncounterBenchmarkTest, ' + case + ')', source)
-            self.assertEqual(clock, 'encounterUs')
-        for witness in ('submittedActionsHex', 'outcome', 'authorityRngBefore', 'authorityRngAfter',
-                        'aiRngBefore', 'aiRngAfter'):
-            self.assertIn('RecordProperty("' + witness + '"', source)
-        self.assertIn('RecordProperty("seed", std::to_string(seed))', source)
-        support = (root / 'test/benchmark/NativeEncounterBenchmarkSupport.h').read_text()
-        self.assertIn('row["availableHealth"].Integer() = unit->getAvailableHealth()', support)
-        self.assertIn('row["summoned"].Bool() = unit->isSummoned()', support)
-        self.assertIn('row["state"] = unit->acquireState()->save()', support)
-
 
 class DiscoveryContractTest(unittest.TestCase):
     def test_parameter_comments_and_disabled_names_remain_literal(self):

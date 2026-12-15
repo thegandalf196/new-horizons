@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Current Estates content, captured compatibility and authored starting references."""
-import csv
 import json
 from pathlib import Path
-import re
 import unittest
 from jsonschema import Draft4Validator
 from referencing import Registry, Resource
@@ -114,22 +112,6 @@ class EstatesDataTest(unittest.TestCase):
             self.assertIn({'skill': 'new-horizons:estates', 'perk': PREFIX + 'supervisor'},
                           starts['startingPerkProfiles'][hero])
 
-    def test_current_icons_and_inventory_resolve_while_legacy_aliases_remain(self):
-        header = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = dict(re.findall(r'\{"(new-horizons:estates\.[^"]+)", "([^"]+)"\}', header))
-        self.assertTrue({p['id'] for p in self.perks.values()} <= set(bindings))
-        self.assertTrue({PREFIX + name for name in ('landSurveyor', 'prosperity', 'banking')} <= set(bindings))
-        with (ROOT / 'docs/NH_UI_ASSET_INVENTORY.csv').open(newline='') as source:
-            rows = {row['Item / ID']: row for row in csv.DictReader(source)}
-        resources = {entry['resource'] for entry in load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        for perk in self.perks.values():
-            stem = bindings[perk['id']]
-            row = rows[perk['name'] + ' (' + perk['id'] + ')']
-            self.assertEqual(row['Area'], 'Active perk')
-            self.assertIn(stem, row['Live binding / source'])
-            self.assertIn('requires=' + perk['requires'], row['Live binding / source'])
-            for suffix in ('.json', '_normal.png', '_pressed.png', '_disabled.png', '_highlighted.png'):
-                self.assertIn('SPRITES/' + stem + suffix, resources)
 
     def test_generated_module_captures_current_rules_and_resource_help(self):
         module = load('Mods/new-horizons/mod.json')

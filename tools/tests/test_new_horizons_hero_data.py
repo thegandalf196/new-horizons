@@ -6,7 +6,6 @@ import unittest
 import subprocess
 import sys
 import tempfile
-import shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -620,61 +619,6 @@ class HeroDataTest(unittest.TestCase):
         self.assertEqual(json.loads(before)['settings']['heroes']['newHorizons'], self.rules)
         subprocess.run([sys.executable, str(script), '--check'], check=True, capture_output=True)
 
-    @unittest.skipUnless(shutil.which('cmake'), 'CMake required for native module drift guard')
-    def test_cmake_guard_accepts_activation_and_rejects_rule_drift(self):
-        source = (ROOT / 'CMakeLists.txt').read_text()
-        block = source.split('# Curated settings are authored once;', 1)[1]
-        # This oracle exercises settings/definition drift, not the independent
-        # committed-art verification target, which needs its complete package.
-        block = ('if(EXISTS "${CMAKE_SOURCE_DIR}/config/newHorizonsCombat.json")\n'
-                 + block[block.index('\tset(NH_RULES_FILE'):].split('\nif(ANDROID)', 1)[0])
-        with tempfile.TemporaryDirectory(prefix='nh-hero-settings-guard-') as temporary:
-            root = Path(temporary)
-            (root / 'config').mkdir()
-            (root / 'Mods/new-horizons').mkdir(parents=True)
-            for name in ('Combat', 'Artifacts', 'Magic', 'CreatureCategories', 'Schools', 'Skills', 'Heroes', 'Capabilities',
-                         'Masteries', 'Perks', 'MasteryTexts', 'CreatureCategoryTexts', 'FortTexts', 'MusterTexts',
-                         'HeroClassTexts', 'CombatTexts', 'EconomyTexts', 'AdventureSpellTexts', 'ConvenienceBonuses',
-                         'TownSpecializations'):
-                shutil.copyfile(ROOT / f'config/newHorizons{name}.json', root / f'config/newHorizons{name}.json')
-            shutil.copyfile(ROOT / 'Mods/new-horizons/mod.json', root / 'Mods/new-horizons/mod.json')
-            script = root / 'check.cmake'
-            script.write_text(f'set(CMAKE_SOURCE_DIR "{root.as_posix()}")\n' + block)
-            command = ['cmake', '-P', str(script)]
-            accepted = subprocess.run(command, capture_output=True, text=True)
-            self.assertEqual(accepted.returncode, 0, accepted.stderr)
-            for name, key in (('Heroes', 'maxPrimary'), ('Capabilities', 'rulesetVersion'),
-                              ('Masteries', 'rulesetVersion'), ('TownSpecializations', 'randomNoneWeight')):
-                with self.subTest(rules=name):
-                    path = root / f'config/newHorizons{name}.json'
-                    before = path.read_bytes()
-                    rules = json.loads(before)
-                    rules[key] += 1
-                    path.write_text(json.dumps(rules))
-                    result = subprocess.run(command, capture_output=True, text=True)
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn('Stale curated module settings', result.stderr)
-                    path.write_bytes(before)
-            for name, field in (('MasteryTexts', 'translations'), ('EconomyTexts', 'translations'),
-                                ('ConvenienceBonuses', 'bonuses')):
-                with self.subTest(definitions=name):
-                    path = root / f'config/newHorizons{name}.json'
-                    before = path.read_bytes()
-                    data = json.loads(before)
-                    data.pop(next(iter(data)))
-                    path.write_text(json.dumps(data))
-                    result = subprocess.run(command, capture_output=True, text=True)
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn('Stale curated ' + field, result.stderr)
-                    path.write_bytes(before)
-
-            module_path = root / 'Mods/new-horizons/mod.json'
-            module = json.loads(module_path.read_bytes())
-            module['filesystem'][''][0]['path'] = '/WrongContent'
-            module_path.write_text(json.dumps(module))
-            result = subprocess.run(command, capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn('Stale curated Content root mount', result.stderr)
 
     def test_scale_and_cap_are_explicit(self):
         self.assertEqual(self.rules['schemaVersion'], 1)

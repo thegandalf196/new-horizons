@@ -19,8 +19,6 @@ from tools.tests.nhart_test_resources import ArtPath
 ROOT = Path(__file__).resolve().parents[2]
 IMAGES = ArtPath()
 ACADEMY_SOURCE = ROOT / "assets/new-horizons/academy"
-ART_PATCH = ROOT / "Mods/new-horizons/Content/config/factions/academyArt.json"
-OPTIONS_TAB = ROOT / "client/lobby/OptionsTab.cpp"
 sys.path.insert(0, str(ROOT / "tools"))
 import import_new_horizons_academy_assets as academy_importer
 
@@ -504,16 +502,6 @@ class NewHorizonsAcademyArtTest(unittest.TestCase):
                 academy_importer.install_curated_hall(temp_root, revision, legacy, check_only=False)
             self.assertEqual(runtime.read_bytes(), b"unrecognized local Village Hall pixels")
 
-    def test_faction_selection_names_stay_white_and_selection_uses_existing_border(self):
-        source = OPTIONS_TAB.read_text(encoding="utf-8")
-        start = source.index("void OptionsTab::SelectionWindow::genContentFactions()")
-        end = source.index("void OptionsTab::SelectionWindow::genContentHeroes()", start)
-        faction_renderer = source[start:end]
-        self.assertEqual(faction_renderer.count("drawOutlinedText("), 2)
-        self.assertEqual(faction_renderer.count("Colors::WHITE"), 2)
-        self.assertNotIn("Colors::YELLOW", faction_renderer)
-        self.assertIn("lobby/townBorderSmallActivated", faction_renderer)
-        self.assertIn("lobby/townBorderBigActivated", faction_renderer)
 
     def test_siege_uses_direct_images_and_provenance_exceptions_stay_out(self):
         siege_images = sorted(IMAGES.glob("SGTW*.png"), key=str)

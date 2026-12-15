@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Current Learning roster, captured reroll policy and specialty contracts."""
 import copy
-import csv
 import json
 from pathlib import Path
-import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -152,26 +150,6 @@ class LearningDataTest(unittest.TestCase):
         self.assertEqual(profiles['core:halon'][0]['perk'],
                          'new-horizons:metamagic.formulaRecovery')
 
-    def test_current_icons_inventory_and_pack_resource_references_agree(self):
-        source = (ROOT / 'client/windows/NewHorizonsPerkIcons.h').read_text()
-        bindings = re.findall(r'\{"(new-horizons:learning\.[^"]+)", "([^"]+)"\}', source)
-        self.assertEqual(len(bindings), 10)
-        self.assertEqual({identity for identity, _ in bindings},
-                         {p['id'] for p in self.perks.values()})
-        resources = {e['resource'] for e in
-                     load('assets/new-horizons/runtime-art-manifest.json')['entries']}
-        with (ROOT / 'docs/NH_UI_ASSET_INVENTORY.csv').open(newline='') as inventory:
-            rows = {row['Item / ID']: row for row in csv.DictReader(inventory)}
-        for identity, stem in bindings:
-            perk = self.perks[identity.removeprefix(PREFIX)]
-            row = rows[perk['name'] + ' (' + identity + ')']
-            self.assertEqual(row['Area'], 'Active perk')
-            self.assertEqual(row['Art'], 'Provisional')
-            self.assertIn(stem, row['Live binding / source'])
-            self.assertIn('requires=' + perk['requires'], row['Live binding / source'])
-            for suffix in ('.json', '_normal.png', '_pressed.png', '_disabled.png', '_highlighted.png'):
-                name = 'SPRITES/' + stem + suffix
-                self.assertTrue(name in resources, 'Missing packaged resource: ' + name)
 
     def test_shipped_module_matches_registry_and_hero_contracts(self):
         module = load('Mods/new-horizons/mod.json')

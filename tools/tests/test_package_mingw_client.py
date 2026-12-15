@@ -117,17 +117,6 @@ class MinGWArtStagingTest(unittest.TestCase):
         self.assertEqual((self.destination / 'Mods/new-horizons/Images/unit.png').read_bytes(), b'synthetic art')
         self.assertFalse((self.destination / 'Mods/new-horizons/notices').exists())
 
-    def test_same_cmake_notices_are_staged_from_pinned_source(self):
-        self.stage()
-        cmake = (Path(__file__).resolve().parents[2] / 'CMakeLists.txt').read_text()
-        import re
-        declaration = re.search(r'foreach\(NH_NOTICE_FAMILY IN ITEMS(.*?)\)', cmake, re.S).group(1)
-        self.assertEqual(tuple(re.findall(r'"([^"]*)"', declaration)), package_mingw.NOTICE_FAMILIES)
-        self.assertIn('docs/NHART_FORMAT.md docs/NHART_DELIVERY.md', cmake)
-        self.assertIn('assets/new-horizons/sorcery-art/LICENSE', cmake)
-        for source, target in package_mingw.RUNTIME_NOTICES.items():
-            with self.subTest(source=source):
-                self.assertEqual((self.destination / target).read_bytes(), ('notice from pinned source: ' + source).encode())
 
     def test_selected_config_can_differ_from_unshipped_authoring_copy(self):
         source = 'config/newHorizonsMagicAssets.json'

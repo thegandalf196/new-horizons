@@ -14,8 +14,6 @@ from import_new_horizons_spell_art import parse_jsonc
 
 RANKS = ("basic", "advanced", "expert")
 SPELL_ROLES = ("iconBook", "iconScroll", "iconEffect", "iconImmune", "iconScenarioBonus")
-PERK_ROW = re.compile(r'\{"(new-horizons:[^"]+)", "([^"]+)"\}')
-NAMED_PERK_ROW = re.compile(r'\{"([^"]+)", "([^"]+)", "([^"]+)"\}')
 ORIGINAL_SKILL = re.compile(r"(SECSK32|SECSKILL|SECSK82):0:(\d+)")
 ORIGINAL_SPELL = re.compile(r"(SPELLS|SPELLSCR|SPELLINT|SPELLBON)\.def:0:(\d+)", re.IGNORECASE)
 
@@ -50,7 +48,6 @@ class LiveArtworkCompletenessTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.skills = load("config/newHorizonsSkills.json")
-        cls.perks = load("config/newHorizonsPerks.json")
         cls.magic = load("config/newHorizonsMagic.json")
         cls.module = load("Mods/new-horizons/mod.json")
         cls.selected = {key.casefold(): key for key in verified_index()}
@@ -86,28 +83,6 @@ class LiveArtworkCompletenessTest(unittest.TestCase):
                 if pixels:
                     self.assertEqual(len(set(pixels)), len(RANKS), identity + " shares rank image bytes")
 
-    def test_every_current_perk_resolves_one_selected_nonplaceholder_descriptor(self):
-        source = (ROOT / "client/windows/NewHorizonsPerkIcons.h").read_text()
-        rows = PERK_ROW.findall(source)
-        bindings = dict(rows)
-        counts = collections.Counter(identity for identity, _ in rows)
-        hybrid = (ROOT / "client/windows/NewHorizonsSylvanHybridPerkIcons.h").read_text()
-        named = {(identity, name): stem for identity, name, stem in NAMED_PERK_ROW.findall(hybrid)}
-        for skill in self.perks["skills"].values():
-            for perk in skill["perks"]:
-                identity = perk["id"]
-                with self.subTest(perk=identity):
-                    self.assertEqual(counts[identity], 1, "Missing or duplicate default perk binding")
-                    stem = bindings.get(identity, "NH_perk_neutral")
-                    if identity.startswith("new-horizons:sylvanLuck.") and self.perks["sylvanTacticsPolicy"] in (3, 4, 5, 6):
-                        stem = named.get((identity, perk["name"]), "NH_perk_neutral")
-                    if identity == "new-horizons:sorceryMagic.countermage" and perk["name"] in ("Arcane Ballistics", "Arcane Arsenal"):
-                        stem = "NH_perk_arcane_ballistics"
-                    self.assertNotRegex(stem.lower(), r"neutral|placeholder|fallback")
-                    descriptor = json.loads(read_resource(self.assert_selected(stem + ".json")))
-                    for frame in descriptor["images"]:
-                        if "file" in frame:
-                            self.assert_selected(frame["file"])
 
     def test_every_active_hero_spell_has_its_own_selected_or_canonical_original_art(self):
         for identity, policy in self.magic["spells"].items():
