@@ -253,6 +253,7 @@ set(vcmiclientcommon_SRCS
 	windows/TownGrowthPresentation.cpp
 	windows/TownStructureStateFrames.cpp
 	windows/CCreatureWindow.cpp
+	windows/CreatureWindowLifecycle.cpp
 	windows/StackAbilityCards.cpp
 	windows/CreatureUpgradeConfirmation.cpp
 	windows/CStackExperienceDetailsWindow.cpp

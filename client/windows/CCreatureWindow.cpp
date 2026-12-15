@@ -75,58 +75,6 @@
 #include "CreatureUnitView.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 
-CCommanderSkillIcon::CCommanderSkillIcon(std::shared_ptr<CIntObject> object_, bool isMasterAbility_, std::function<void()> callback)
-	: object(),
-	  isMasterAbility(isMasterAbility_),
-	  isSelected(false),
-	  callback(callback)
-{
-	pos = object_->pos;
-	this->isMasterAbility = isMasterAbility_;
-	setObject(object_);
-}
-
-void CCommanderSkillIcon::setObject(std::shared_ptr<CIntObject> newObject)
-{
-	if(object)
-		removeChild(object.get());
-	object = newObject;
-	addChild(object.get());
-	object->moveTo(pos.topLeft());
-	redraw();
-}
-
-void CCommanderSkillIcon::clickPressed(const Point & cursorPosition)
-{
-	callback();
-	select();
-}
-
-void CCommanderSkillIcon::select()
-{
-	isSelected = true;
-	redraw();
-}
-
-void CCommanderSkillIcon::deselect()
-{
-	isSelected = false;
-	redraw();
-}
-
-bool CCommanderSkillIcon::getIsMasterAbility()
-{
-	return isMasterAbility;
-}
-
-void CCommanderSkillIcon::show(Canvas &to)
-{
-	CIntObject::show(to);
-
-	if(isMasterAbility && isSelected)
-		to.drawBorder(pos, Colors::YELLOW, 2);
-}
-
 static ImagePath skillToFile(int skill, int level, bool selected)
 {
 	// FIXME: is this a correct handling?
@@ -167,21 +115,6 @@ static ImagePath skillToFile(int skill, int level, bool selected)
 
 	return ImagePath::builtin(file + suffix + ".bmp");
 }
-
-CStackWindow::CWindowSection::CWindowSection(CStackWindow * parent, const ImagePath & backgroundPath, int yOffset)
-	: parent(parent)
-{
-	pos.y += yOffset;
-	OBJECT_CONSTRUCTION;
-	if(!backgroundPath.empty())
-	{
-		background = std::make_shared<CPicture>(backgroundPath);
-		pos.w = background->pos.w;
-		pos.h = background->pos.h;
-	}
-}
-
-
 
 CStackWindow::TrainingSection::TrainingSection(CStackWindow * owner, int yOffset)
 	: CWindowSection(owner, {}, yOffset)
@@ -551,13 +484,8 @@ CStackWindow::CommanderMainSection::CommanderMainSection(CStackWindow * owner, i
 	}
 }
 
-CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
-	bool showLeadershipRows)
-	: CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset),
-	  showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)
+void CStackWindow::MainSection::initializePortrait()
 {
-	OBJECT_CONSTRUCTION;
-	initializeStatMetadata();
 	const auto * stack = parent->info->stack;
 	const auto * variant = stack ? newHorizonsEquipment::deployedMachineVariant(parent->info->owner, *stack) : nullptr;
 	animation = std::make_shared<CCreaturePic>(5, 41, parent->info->creature, true, true, Point(),
@@ -592,6 +520,57 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 	name = std::make_shared<CLabel>(215, 13, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW,
 		parent->info->getName() + (parent->info->commander && !parent->info->commander->alive ? (" {red|(" + LIBRARY->generaltexth->translate("vcmi.battleWindow.killed") + ")}") : "")
 	);
+}
+
+void CStackWindow::MainSection::initializeExperience(bool showExp, bool showArt)
+{
+	if(showExp)
+	{
+		const CStackInstance * stack = parent->info->stackNode;
+		Point pos = showArt ? Point(321, 111) : Point(349, 111);
+		if(parent->info->commander)
+		{
+			const CCommanderInstance * commander = parent->info->commander;
+			expRankIcon = std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 4, 0, pos.x, pos.y);
+
+			auto area = std::make_shared<LRClickableAreaWTextComp>(Rect(pos.x, pos.y, 44, 44), ComponentType::EXPERIENCE);
+			expArea = area;
+			MetaString expText;
+			expText.appendTextID("core.genrltxt.2");
+			expText.replaceNumber(commander->getExpRank());
+			expText.replaceNumber(LIBRARY->heroh->reqExp(commander->getExpRank() + 1));
+			expText.replaceNumber(commander->getAverageExperience());
+
+			area->text = expText.toString(&GAME->translator());
+			area->component.value = commander->getExpRank();
+		}
+		else
+		{
+			expRankIcon = std::make_shared<CAnimImage>(AnimationPath::builtin("stackWindow/levels"), stack->getExpRank(), 0, pos.x - 1, pos.y - 2);
+			expArea = std::make_shared<LRClickableArea>(Rect(pos.x - 1, pos.y, 44, 44),
+				[this]()
+				{
+					parent->showStackExperienceDetailsWindow();
+				},
+				[this]()
+				{
+					parent->showStackExperienceDetailsWindow();
+				});
+		}
+		expLabel = std::make_shared<CLabel>(
+				pos.x + 20, pos.y + 55, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE,
+				TextOperations::formatMetric(stack->getAverageExperience(), 6));
+	}
+}
+
+CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
+	bool showLeadershipRows)
+	: CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset),
+	  showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)
+{
+	OBJECT_CONSTRUCTION;
+	initializeStatMetadata();
+	initializePortrait();
 
 	const CStack* battleStack = parent->info->stack;
 
@@ -634,43 +613,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 			"{" + nameText + "}\n\n" + description);
 	}
 
-	if(showExp)
-	{
-		const CStackInstance * stack = parent->info->stackNode;
-		Point pos = showArt ? Point(321, 111) : Point(349, 111);
-		if(parent->info->commander)
-		{
-			const CCommanderInstance * commander = parent->info->commander;
-			expRankIcon = std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), 4, 0, pos.x, pos.y);
-
-			auto area = std::make_shared<LRClickableAreaWTextComp>(Rect(pos.x, pos.y, 44, 44), ComponentType::EXPERIENCE);
-			expArea = area;
-			MetaString expText;
-			expText.appendTextID("core.genrltxt.2");
-			expText.replaceNumber(commander->getExpRank());
-			expText.replaceNumber(LIBRARY->heroh->reqExp(commander->getExpRank() + 1));
-			expText.replaceNumber(commander->getAverageExperience());
-
-			area->text = expText.toString(&GAME->translator());
-			area->component.value = commander->getExpRank();
-		}
-		else
-		{
-			expRankIcon = std::make_shared<CAnimImage>(AnimationPath::builtin("stackWindow/levels"), stack->getExpRank(), 0, pos.x - 1, pos.y - 2);
-			expArea = std::make_shared<LRClickableArea>(Rect(pos.x - 1, pos.y, 44, 44),
-				[this]()
-				{
-					parent->showStackExperienceDetailsWindow();
-				},
-				[this]()
-				{
-					parent->showStackExperienceDetailsWindow();
-				});
-		}
-		expLabel = std::make_shared<CLabel>(
-				pos.x + 20, pos.y + 55, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE,
-				TextOperations::formatMetric(stack->getAverageExperience(), 6));
-	}
+	initializeExperience(showExp, showArt);
 
 	if(showArt)
 	{
@@ -714,22 +657,6 @@ ImagePath CStackWindow::MainSection::getBackgroundName(bool showExp, bool showAr
 		return ImagePath::builtin(rankPrefix + "0");
 }
 
-CStackWindow::CStackWindow(const CStack * stack, bool popup)
-	: CWindowObject(BORDERED | (popup ? RCLICK_POPUP : 0)),
-	info(std::make_unique<UnitView>())
-{
-	info->stack = stack;
-	info->stackNode = stack->base;
-	info->commander = dynamic_cast<const CCommanderInstance*>(stack->base);
-	info->creature = stack->unitType();
-	info->creatureCount = stack->getCount();
-	info->popupWindow = popup;
-	if(const auto * battle = stack->getBattle())
-		info->owner = battle->battleGetOwnerHero(stack);
-	info->machineName = newHorizonsEquipment::deployedMachineName(info->owner, *stack);
-	init();
-}
-
 CStackWindow::CStackWindow(const CCreature * creature, bool popup, const IGameInfoCallback * categoryContext)
 	: CWindowObject(BORDERED | (popup ? RCLICK_POPUP : 0)),
 	info(std::make_unique<UnitView>())
@@ -738,147 +665,6 @@ CStackWindow::CStackWindow(const CCreature * creature, bool popup, const IGameIn
 	info->popupWindow = popup;
 	info->categoryContext = categoryContext;
 	init();
-}
-
-CStackWindow::CStackWindow(const CStackInstance * stack, bool popup)
-	: CWindowObject(BORDERED | (popup ? RCLICK_POPUP : 0)),
-	info(std::make_unique<UnitView>())
-{
-	info->stackNode = stack;
-	info->creature = stack->getCreature();
-	info->creatureCount = stack->getCount();
-	info->popupWindow = popup;
-	info->owner = dynamic_cast<const CGHeroInstance *> (stack->getArmy());
-	init();
-}
-
-CStackWindow::CStackWindow(const CStackInstance * stack, std::function<void()> dismiss, const UpgradeInfo & upgradeInfo, std::function<void(CreatureID)> callback)
-	: CWindowObject(BORDERED),
-	info(std::make_unique<UnitView>())
-{
-	info->stackNode = stack;
-	info->creature = stack->getCreature();
-	info->creatureCount = stack->getCount();
-
-	if(upgradeInfo.canUpgrade())
-	{
-		info->upgradeInfo = std::make_optional(UnitView::StackUpgradeInfo(upgradeInfo));
-		info->upgradeInfo->callback = callback;
-	}
-
-	info->dismissInfo = std::make_optional(UnitView::StackDismissInfo());
-	info->dismissInfo->callback = dismiss;
-	info->owner = dynamic_cast<const CGHeroInstance *> (stack->getArmy());
-	init();
-}
-
-CStackWindow::CStackWindow(const CCommanderInstance * commander, bool popup)
-	: CWindowObject(BORDERED | (popup ? RCLICK_POPUP : 0)),
-	info(std::make_unique<UnitView>())
-{
-	info->stackNode = commander;
-	info->creature = commander->getCreature();
-	info->commander = commander;
-	info->creatureCount = 1;
-	info->popupWindow = popup;
-	info->owner = dynamic_cast<const CGHeroInstance *> (commander->getArmy());
-	init();
-}
-
-CStackWindow::CStackWindow(const CCommanderInstance * commander, std::vector<ui32> &skills, std::function<void(ui32)> callback)
-	: CWindowObject(BORDERED),
-	info(std::make_unique<UnitView>())
-{
-	initCommanderLevelUpData(commander, skills, callback);
-	init();
-}
-
-CStackWindow::~CStackWindow() = default;
-
-void CStackWindow::initCommanderLevelUpData(const CCommanderInstance * commander, const std::vector<ui32> & skills, const std::function<void(ui32)> & callback)
-{
-	GAME->interface()->showingDialog->setBusy();
-	selectionSubmitted = false;
-
-	info->stackNode = commander;
-	info->creature = commander->getCreature();
-	info->commander = commander;
-	info->creatureCount = 1;
-	info->levelupInfo = std::make_optional(UnitView::CommanderLevelInfo());
-	info->levelupInfo->skills = skills;
-	info->levelupInfo->callback = callback;
-	info->owner = dynamic_cast<const CGHeroInstance *> (commander->getArmy());
-}
-
-void CStackWindow::updateCommanderLevelUpData(const CCommanderInstance * commander, std::vector<ui32> & skills, const std::function<void(ui32)> & callback)
-{
-	OBJECT_CONSTRUCTION;
-
-	initCommanderLevelUpData(commander, skills, callback);
-
-	if(!background)
-	{
-		init();
-		return;
-	}
-
-	resolveCategory();
-	fakeNode.reset();
-	activeBonuses.clear();
-
-	switchButtons.clear();
-	mainSection.reset();
-	activeSpellsSection.reset();
-	commanderMainSection.reset();
-	commanderBonusesSection.reset();
-	bonusesSection.reset();
-	buttonsSection.reset();
-	commanderTab.reset();
-
-	selectedIcon = nullptr;
-	selectedSkill = skills.empty() ? -1 : skills.front();
-	activeTab = 0;
-
-	pos = Rect();
-	initBonusesList();
-	initSections();
-	background->pos = pos;
-
-	setRedrawParent(true);
-	redraw();
-}
-
-bool CStackWindow::isCommanderLevelUpDialog() const
-{
-	return info && info->commander && info->levelupInfo.has_value();
-}
-
-void CStackWindow::submitSelection()
-{
-	if(!selectionSubmitted)
-	{
-		if(info->levelupInfo)
-		{
-			if(info->levelupInfo->skills.empty())
-				info->levelupInfo->callback(0);
-			else
-				info->levelupInfo->callback(vstd::find_pos(info->levelupInfo->skills, selectedSkill));
-		}
-
-		selectionSubmitted = true;
-		GAME->interface()->showingDialog->setFree();
-	}
-
-	if(closeOnSelection)
-		close();
-}
-
-void CStackWindow::close()
-{
-	if(!selectionSubmitted && info->levelupInfo && !info->levelupInfo->skills.empty())
-		return;
-
-	CWindowObject::close();
 }
 
 void CStackWindow::resolveCategory()
@@ -942,54 +728,9 @@ void CStackWindow::keyPressed(EShortcut key)
 			WikiEntryKey{WikiCategory::CREATURE, info->creature->getJsonKey()});
 }
 
-void CStackWindow::initBonusesList()
+static BonusList selectCreatureWindowBonuses(BonusList & receivedBonuses, BonusList & abilities,
+	const auto & bonusSortingPredicate)
 {
-	appendInnateAbilityCards(info->stack, info->stackNode, info->creature);
-
-	const IBonusBearer * bonusSource = info->stack
-	? static_cast<const IBonusBearer*>(info->stack)  // Use CStack in battle
-	: static_cast<const IBonusBearer*>(info->stackNode);  // Use CStackInstance outside of battle
-
-	const auto confusionMarkers = bonusSource->getBonuses(Selector::type()(BonusType::CONFUSION_PENDING));
-	const auto confusion = info->stack
-		? newHorizonsBattleStatus::confusionStatus(*confusionMarkers, info->stack->confusionState)
-		: newHorizonsBattleStatus::ConfusionStatus{};
-	auto bonusToString = [bonusSource, battleStack = info->stack, confusion](const std::shared_ptr<Bonus> & bonus) -> std::string
-	{
-		if(bonus->type == BonusType::CONFUSION_PENDING)
-			return newHorizonsBattleStatus::confusionTooltip({}, confusion);
-		if(creatureBonusStatusPresentation::isHydrasVitality(*bonus))
-			return creatureBonusStatusPresentation::hydrasVitalityText(battleStack, *bonus);
-
-		if(!bonus->description.empty())
-			return bonus->description.toString(&GAME->translator());
-		else
-			return LIBRARY->getBth()->bonusToString(bonus, bonusSource);
-	};
-
-	BonusList receivedBonuses = *bonusSource->getBonuses(Selector::all);
-	BonusList abilities = info->creature->getExportedBonusList();
-
-	// remove all bonuses that are not propagated away
-	// such bonuses should be present in received bonuses, and if not - this means that they are behind inactive limiter, such as inactive stack experience bonuses
-	abilities.remove_if([](const Bonus* b){ return b->propagator == nullptr;});
-
-	const auto & bonusSortingPredicate = [bonusToString](const std::shared_ptr<Bonus> & v1, const std::shared_ptr<Bonus> & v2){
-		if (v1->source != v2->source)
-		{
-			int priorityV1 = v1->source == BonusSource::CREATURE_ABILITY ? -1 : static_cast<int>(v1->source);
-			int priorityV2 = v2->source == BonusSource::CREATURE_ABILITY ? -1 : static_cast<int>(v2->source);
-			return priorityV1 < priorityV2;
-		}
-		else
-			return bonusToString(v1) < bonusToString(v2);
-	};
-
-	receivedBonuses.remove_if([](const Bonus* b)
-	{
-		return !LIBRARY->bth->shouldPropagateDescription(b->type);
-	});
-
 	std::vector<BonusList> groupedBonuses;
 	while (!receivedBonuses.empty())
 	{
@@ -1044,6 +785,58 @@ void CStackWindow::initBonusesList()
 		if (!usedGroup.empty())
 			visibleBonuses.push_back(usedGroup.front());
 	}
+	return visibleBonuses;
+}
+
+void CStackWindow::initBonusesList()
+{
+	appendInnateAbilityCards(info->stack, info->stackNode, info->creature);
+
+	const IBonusBearer * bonusSource = info->stack
+	? static_cast<const IBonusBearer*>(info->stack)  // Use CStack in battle
+	: static_cast<const IBonusBearer*>(info->stackNode);  // Use CStackInstance outside of battle
+
+	const auto confusionMarkers = bonusSource->getBonuses(Selector::type()(BonusType::CONFUSION_PENDING));
+	const auto confusion = info->stack
+		? newHorizonsBattleStatus::confusionStatus(*confusionMarkers, info->stack->confusionState)
+		: newHorizonsBattleStatus::ConfusionStatus{};
+	auto bonusToString = [bonusSource, battleStack = info->stack, confusion](const std::shared_ptr<Bonus> & bonus) -> std::string
+	{
+		if(bonus->type == BonusType::CONFUSION_PENDING)
+			return newHorizonsBattleStatus::confusionTooltip({}, confusion);
+		if(creatureBonusStatusPresentation::isHydrasVitality(*bonus))
+			return creatureBonusStatusPresentation::hydrasVitalityText(battleStack, *bonus);
+
+		if(!bonus->description.empty())
+			return bonus->description.toString(&GAME->translator());
+		else
+			return LIBRARY->getBth()->bonusToString(bonus, bonusSource);
+	};
+
+	BonusList receivedBonuses = *bonusSource->getBonuses(Selector::all);
+	BonusList abilities = info->creature->getExportedBonusList();
+
+	// remove all bonuses that are not propagated away
+	// such bonuses should be present in received bonuses, and if not - this means that they are behind inactive limiter, such as inactive stack experience bonuses
+	abilities.remove_if([](const Bonus* b){ return b->propagator == nullptr;});
+
+	const auto & bonusSortingPredicate = [bonusToString](const std::shared_ptr<Bonus> & v1, const std::shared_ptr<Bonus> & v2){
+		if (v1->source != v2->source)
+		{
+			int priorityV1 = v1->source == BonusSource::CREATURE_ABILITY ? -1 : static_cast<int>(v1->source);
+			int priorityV2 = v2->source == BonusSource::CREATURE_ABILITY ? -1 : static_cast<int>(v2->source);
+			return priorityV1 < priorityV2;
+		}
+		else
+			return bonusToString(v1) < bonusToString(v2);
+	};
+
+	receivedBonuses.remove_if([](const Bonus* b)
+	{
+		return !LIBRARY->bth->shouldPropagateDescription(b->type);
+	});
+
+	BonusList visibleBonuses = selectCreatureWindowBonuses(receivedBonuses, abilities, bonusSortingPredicate);
 
 	auto * callback = GAME->interface() ? GAME->interface()->cb.get() : nullptr;
 	for(auto & status : creatureBonusStatusPresentation::supplementalRows(
@@ -1151,32 +944,6 @@ void CStackWindow::initBonusesSection()
 	pos.h += bonusesSection->pos.h;
 }
 
-void CStackWindow::showStackExperienceDetailsWindow()
-{
-	// Requires a real stack and an active interface/callback for preview calculations.
-	if(!info->stackNode || !GAME->interface())
-		return;
-
-	auto detailsWindow = std::make_shared<StackExperienceDetailsWindow>(info->stackNode, info->creature);
-	ENGINE->windows().pushWindow(std::static_pointer_cast<IShowActivatable>(detailsWindow));
-}
-
-std::string CStackWindow::getCommanderSkillDescription(int skillIndex, int skillLevel)
-{
-	constexpr std::array skillNames = {
-		"attack",
-		"defence",
-		"health",
-		"damage",
-		"speed",
-		"magic"
-	};
-
-	std::string textID = TextIdentifier("vcmi", "commander", "skill", skillNames.at(skillIndex), skillLevel).get();
-
-	return LIBRARY->generaltexth->translate(textID);
-}
-
 void CStackWindow::setSelection(si32 newSkill, std::shared_ptr<CCommanderSkillIcon> newIcon)
 {
 	auto getSkillDescription = [this](int skillIndex, bool selected) -> std::string
@@ -1219,52 +986,4 @@ void CStackWindow::setSelection(si32 newSkill, std::shared_ptr<CCommanderSkillIc
 		}
 	}
 	newIcon->select();
-}
-
-std::shared_ptr<CIntObject> CStackWindow::switchTab(size_t index)
-{
-	std::shared_ptr<CIntObject> ret;
-	switch(index)
-	{
-	case 0:
-		{
-			activeTab = 0;
-			ret = commanderMainSection;
-		}
-		break;
-	case 1:
-		{
-			activeTab = 1;
-			ret = commanderBonusesSection;
-		}
-		break;
-	default:
-		break;
-	}
-
-	return ret;
-}
-
-void CStackWindow::removeStackArtifact(ArtifactPosition pos)
-{
-	auto art = info->stackNode->getArt(ArtifactPosition::CREATURE_SLOT);
-	if(!art)
-	{
-		logGlobal->error("Attempt to remove missing artifact");
-		return;
-	}
-	const auto slot = ArtifactUtils::getArtBackpackPosition(info->owner, art->getTypeId());
-	if(slot != ArtifactPosition::PRE_FIRST)
-	{
-		auto artLoc = ArtifactLocation(info->owner->id, pos);
-		artLoc.creature = info->stackNode->getArmy()->findStack(info->stackNode);
-		GAME->interface()->cb->swapArtifacts(artLoc, ArtifactLocation(info->owner->id, slot));
-		stackArtifactButton.reset();
-		stackArtifact.reset();
-		redraw();
-	}
-}
-void CStackWindow::setCloseOnSelection(bool value)
-{
-	closeOnSelection = value;
 }

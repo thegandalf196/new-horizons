@@ -190,6 +190,8 @@ class CStackWindow : public CWindowObject
 		void drawLeadershipBadge(Canvas & canvas);
 		size_t statRow(EStat index) const;
 
+		void initializePortrait();
+		void initializeExperience(bool showExp, bool showArt);
 		static ImagePath getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
 			bool showLeadershipRows);
 
