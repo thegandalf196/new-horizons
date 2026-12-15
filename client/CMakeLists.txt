@@ -176,6 +176,7 @@ set(vcmiclientcommon_SRCS
 	replay/ReplaySelectionWindow.cpp
 
 	render/AssetGenerator.cpp
+	render/AssetGeneratorAdventureMap.cpp
 	render/AssetGeneratorCreaturePanel.cpp
 	render/AssetGeneratorSupportTents.cpp
 	render/SupportTentArt.cpp

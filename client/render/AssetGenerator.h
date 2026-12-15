@@ -132,6 +132,11 @@ private:
 	CanvasPtr createChroniclesCampaignImages(int chronicle) const;
 	CanvasPtr createPaletteShiftedImage(const AnimationPath & source, const std::vector<PaletteAnimation> & animation, int frameIndex, int paletteShiftCounter) const;
 	CanvasPtr createAdventureMapButtonClear(const PlayerColor & player, bool small) const;
+	void registerAcademyTownIcons();
+	void registerAcademyCreaturePortraits();
+	void registerAcademyMapLayers();
+	void registerWindowAssets();
+	void registerDialogAssets();
 	void registerCreaturePanelAssets();
 	void registerSupportTentAssets();
 	CanvasPtr createOriginalDefFrameImage(const AnimationPath & animation, int group, int frame) const;

@@ -38,27 +38,8 @@
 #include <cmath>
 #include <limits>
 
-void AssetGenerator::initialize()
+void AssetGenerator::registerAcademyTownIcons()
 {
-	// clear to avoid non updated sprites after mod change (if base imnages are used)
-	if(boost::filesystem::is_directory(VCMIDirs::get().userDataPath() / "Generated"))
-		boost::filesystem::remove_all(VCMIDirs::get().userDataPath() / "Generated");
-	{
-		std::lock_guard<std::mutex> lock(menuTitleArtMutex);
-		menuTitleArtMetadataLoaded = false;
-		menuTitleArtReplacements.clear();
-		menuTitleSourcePaths.clear();
-		menuTitleSourceCrc32.clear();
-	}
-
-	imageFiles[ImagePath::builtin("NH_pointBlankShoot.png")] = [this](){ return createPointBlankCursor(false); };
-	imageFiles[ImagePath::builtin("NH_pointBlankShootPenalty.png")] = [this](){ return createPointBlankCursor(true); };
-
-	imageFiles[ImagePath::builtin("NH_MENU_GAMSELBK")] = [this](){ return createNewHorizonsMenuTitleImage("GAMSELBK"); };
-	imageFiles[ImagePath::builtin("NH_MENU_GAMSELB0")] = [this](){ return createNewHorizonsMenuTitleImage("GAMSELB0"); };
-	imageFiles[ImagePath::builtin("NH_MENU_GAMSELB1")] = [this](){ return createNewHorizonsMenuTitleImage("GAMSELB1"); };
-	imageFiles[ImagePath::builtin("NH_MENU_LOADBAR")] = [this](){ return createNewHorizonsMenuTitleImage("LOADBAR"); };
-
 	imageFiles[ImagePath::builtin("NH_academy_fort_large_built.png")] = [this]()
 	{
 		return createAcademyTownIconBuiltToday("NH_academy_fort_large_normal.png", AnimationPath::builtin("ITPT"), 4, 5);
@@ -75,6 +56,10 @@ void AssetGenerator::initialize()
 	{
 		return createAcademyTownIconBuiltToday("NH_academy_village_small_normal.png", AnimationPath::builtin("ITPA"), 24, 25);
 	};
+}
+
+void AssetGenerator::registerAcademyCreaturePortraits()
+{
 	imageFiles[ImagePath::builtin("NH_academy_gremlin_icon_large.png")] = [this]()
 	{
 		return createAcademyCreaturePortrait(30, "NH_academy_gremlin_portrait_mask.png");
@@ -137,7 +122,10 @@ void AssetGenerator::initialize()
 	{
 		return createAcademyCreaturePortrait(43, "NH_academy_titan_portrait_mask.png");
 	};
+}
 
+void AssetGenerator::registerAcademyMapLayers()
+{
 	auto addAcademyMapLayers = [this](const std::string & image, const AnimationPath & originalAnimation)
 	{
 		imageFiles[ImagePath::builtin(image + "-SHADOW.png")] = [this, originalAnimation]()
@@ -152,7 +140,10 @@ void AssetGenerator::initialize()
 	addAcademyMapLayers("NH_ACADEMY_VILLAGE_BODY", AnimationPath::builtin("AVCTOWR0"));
 	addAcademyMapLayers("NH_ACADEMY_FORT_BODY", AnimationPath::builtin("AVCTOWX0"));
 	addAcademyMapLayers("NH_ACADEMY_CAPITOL_BODY", AnimationPath::builtin("AVCTOWZ0"));
+}
 
+void AssetGenerator::registerWindowAssets()
+{
 	imageFiles[ImagePath::builtin("AdventureOptionsBackgroundClear.png")] = [this](){ return createAdventureOptionsCleanBackground();};
 	imageFiles[ImagePath::builtin("SpellBookLarge.png")] = [this](){ return createBigSpellBook();};
 	imageFiles[ImagePath::builtin("MuPopUpCustom.png")] = [this](){ return createMuPopUpCustom();};
@@ -190,7 +181,10 @@ void AssetGenerator::initialize()
 			addResWindow("TPMRKPTS", CreateResourceWindowType::TRANSFER_RESOURCES);
 		}
 	}
+}
 
+void AssetGenerator::registerDialogAssets()
+{
 	registerCreaturePanelAssets();
 	registerSupportTentAssets();
 	addRecruitmentBackground("TPRCRT4", Point(484, 394));
@@ -241,6 +235,109 @@ void AssetGenerator::initialize()
 	imageFiles[ImagePath::builtin("stackExperienceIconShots.png")] = [this](){ return createStackExperienceIcon("shots"); };
 	imageFiles[ImagePath::builtin("stackExperienceIconCasts.png")] = [this](){ return createStackExperienceIcon("casts"); };
 	imageFiles[ImagePath::builtin("stackExperienceIconInactiveOverlay.png")] = [this](){ return createStackExperienceInactiveOverlay(); };
+}
+
+static void drawAssetGeneratorHeroBorders(Canvas & canvas, bool leadership)
+{
+	const ColorRGBA edge(128, 100, 75);
+	const auto recessed = [&canvas](const Rect & rect, bool section)
+	{
+		const ColorRGBA shade(45, 31, 20);
+		const ColorRGBA light = section ? ColorRGBA(174, 139, 82) : ColorRGBA(128, 100, 75);
+		const Point topLeft(rect.x, rect.y);
+		const Point topRight(rect.x + rect.w - 1, rect.y);
+		const Point bottomLeft(rect.x, rect.y + rect.h - 1);
+		const Point bottomRight(rect.x + rect.w - 1, rect.y + rect.h - 1);
+		canvas.drawLine(topLeft, topRight, shade, shade);
+		canvas.drawLine(topLeft, bottomLeft, shade, shade);
+		canvas.drawLine(bottomLeft, bottomRight, light, light);
+		canvas.drawLine(topRight, bottomRight, light, light);
+		if(section)
+			canvas.drawBorder(Rect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2), ColorRGBA(99, 72, 43));
+	};
+	const int skillRows = heroStatRow::SKILLS_TOP + 18;
+	for(int row = 0; row < 8; ++row)
+	{
+		recessed(Rect(12, skillRows + row * 38, 126, 36), false);
+		for(int ability = 0; ability < 3; ++ability)
+		{
+			recessed(Rect(138 + ability * 98, skillRows + row * 38, 98, 36), false);
+			const Rect placeholder(140 + ability * 98, skillRows + 2 + row * 38, 32, 32);
+			canvas.drawColorBlended(placeholder, ColorRGBA(0, 0, 0, 36));
+			canvas.drawBorder(placeholder, edge);
+		}
+		const Rect portrait(739, 82 + row * 54, 48, 32);
+		canvas.drawColorBlended(portrait, ColorRGBA(0, 0, 0, 28));
+		recessed(portrait, false);
+	}
+	for(int slot = 0; slot < 7; ++slot)
+	{
+		const Rect army(12 + slot * 66, 544, 58, 64);
+		canvas.drawColorBlended(army, ColorRGBA(0, 0, 0, 36));
+		recessed(army, false);
+	}
+	for(std::size_t column = 0; column < 4; ++column)
+		recessed(Rect(heroHeaderRow::primaryLeft(column), heroHeaderRow::TOP, heroHeaderRow::PRIMARY_WIDTH, heroHeaderRow::HEIGHT), false);
+	for(int cell = 0; cell < heroHeaderRow::CELL_COUNT; ++cell)
+		recessed(Rect(heroHeaderRow::cellLeft(static_cast<heroHeaderRow::Cell>(cell)), heroHeaderRow::TOP,
+			heroHeaderRow::CELL_WIDTH, heroHeaderRow::HEIGHT), false);
+
+	// Line 1: Specialty (left) and Experience (right)
+	recessed(Rect(12, 88, 136, 44), false);
+	recessed(Rect(154, 88, 278, 44), false);
+
+	// Line 2: one stat row (Leadership | Mana | Regen | Movement | Vision)
+	recessed(Rect(heroStatRow::LEFT, heroStatRow::TOP, heroStatRow::WIDTH, heroStatRow::HEIGHT), true);
+	const int dividerBottom = heroStatRow::TOP + heroStatRow::HEIGHT - 3;
+	for(std::size_t cell = 1; cell < heroStatRow::COUNT; ++cell)
+	{
+		const int x = heroStatRow::cells(leadership)[cell].x;
+		if(x <= heroStatRow::LEFT)
+			continue; // The first visible cell starts at the row edge.
+		canvas.drawLine(Point(x, heroStatRow::TOP + 2), Point(x, dividerBottom), ColorRGBA(45, 31, 20), ColorRGBA(45, 31, 20));
+		canvas.drawLine(Point(x + 1, heroStatRow::TOP + 2), Point(x + 1, dividerBottom), ColorRGBA(128, 100, 75), ColorRGBA(128, 100, 75));
+	}
+
+	recessed(Rect(12, 12, 216, 76), false);
+	// Major boundaries are stronger than cell edges. Keep decoration outside
+	// the native equipment/tray controls; all consumer coordinates stay unchanged.
+	recessed(Rect(434, 89, 296, 430), true);
+	recessed(Rect(440, 426, 286, 53), true);
+	recessed(Rect(10, heroStatRow::SKILLS_TOP, 424, 540 - heroStatRow::SKILLS_TOP), true);
+	recessed(Rect(10, 542, 724, 66), true);
+	recessed(Rect(734, 12, 58, 596), true);
+	canvas.drawBorder(Rect(0, 608, 800, 16), edge);
+}
+
+void AssetGenerator::initialize()
+{
+	// clear to avoid non updated sprites after mod change (if base imnages are used)
+	if(boost::filesystem::is_directory(VCMIDirs::get().userDataPath() / "Generated"))
+		boost::filesystem::remove_all(VCMIDirs::get().userDataPath() / "Generated");
+	{
+		std::lock_guard<std::mutex> lock(menuTitleArtMutex);
+		menuTitleArtMetadataLoaded = false;
+		menuTitleArtReplacements.clear();
+		menuTitleSourcePaths.clear();
+		menuTitleSourceCrc32.clear();
+	}
+
+	imageFiles[ImagePath::builtin("NH_pointBlankShoot.png")] = [this](){ return createPointBlankCursor(false); };
+	imageFiles[ImagePath::builtin("NH_pointBlankShootPenalty.png")] = [this](){ return createPointBlankCursor(true); };
+
+	imageFiles[ImagePath::builtin("NH_MENU_GAMSELBK")] = [this](){ return createNewHorizonsMenuTitleImage("GAMSELBK"); };
+	imageFiles[ImagePath::builtin("NH_MENU_GAMSELB0")] = [this](){ return createNewHorizonsMenuTitleImage("GAMSELB0"); };
+	imageFiles[ImagePath::builtin("NH_MENU_GAMSELB1")] = [this](){ return createNewHorizonsMenuTitleImage("GAMSELB1"); };
+	imageFiles[ImagePath::builtin("NH_MENU_LOADBAR")] = [this](){ return createNewHorizonsMenuTitleImage("LOADBAR"); };
+
+	registerAcademyTownIcons();
+	registerAcademyCreaturePortraits();
+
+	registerAcademyMapLayers();
+
+	registerWindowAssets();
+
+	registerDialogAssets();
 
 	for (PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 		imageFiles[ImagePath::builtin("DialogBoxBackground_" + color.toString())] = [this, color](){ return createPlayerColoredBackground(color);};
@@ -1228,209 +1325,6 @@ AssetGenerator::CanvasPtr AssetGenerator::createChroniclesCampaignImages(int chr
 	return image;
 }
 
-void AssetGenerator::createPaletteShiftedSprites()
-{
-	for(auto entity : LIBRARY->terrainTypeHandler->objects)
-	{
-		if(entity->paletteAnimation.empty())
-			continue;
-
-		std::vector<PaletteAnimation> paletteShifts;
-		for(auto & animEntity : entity->paletteAnimation)
-			paletteShifts.push_back({animEntity.start, animEntity.length});
-
-		generatePaletteShiftedAnimation(entity->tilesFilename, paletteShifts);
-
-	}
-	for(auto entity : LIBRARY->riverTypeHandler->objects)
-	{
-		if(entity->paletteAnimation.empty())
-			continue;
-
-		std::vector<PaletteAnimation> paletteShifts;
-		for(auto & animEntity : entity->paletteAnimation)
-			paletteShifts.push_back({animEntity.start, animEntity.length});
-
-		generatePaletteShiftedAnimation(entity->tilesFilename, paletteShifts);
-	}
-}
-
-void AssetGenerator::generatePaletteShiftedAnimation(const AnimationPath & sprite, const std::vector<PaletteAnimation> & paletteAnimations)
-{
-	AnimationLayoutMap layout;
-
-	auto animation = ENGINE->renderHandler().loadAnimation(sprite, EImageBlitMode::COLORKEY);
-
-	int paletteTransformLength = 1;
-	for (const auto & transform : paletteAnimations)
-		paletteTransformLength = std::lcm(paletteTransformLength, transform.length);
-
-	for(int tileIndex = 0; tileIndex < animation->size(); tileIndex++)
-	{
-		for(int paletteIndex = 0; paletteIndex < paletteTransformLength; paletteIndex++)
-		{
-			ImagePath spriteName = ImagePath::builtin(sprite.getName() + boost::str(boost::format("%02d") % tileIndex) + "_" + std::to_string(paletteIndex) + ".png");
-			layout[paletteIndex].push_back(ImageLocator(spriteName, EImageBlitMode::SIMPLE));
-
-			imageFiles[spriteName] = [this, sprite, paletteAnimations, tileIndex, paletteIndex](){
-				return createPaletteShiftedImage(sprite, paletteAnimations, tileIndex, paletteIndex);
-			};
-		}
-	}
-
-	AnimationPath shiftedPath = AnimationPath::builtin("SPRITES/" + sprite.getName() + "_SHIFTED");
-	animationFiles[shiftedPath] = layout;
-}
-
-AssetGenerator::CanvasPtr AssetGenerator::createPaletteShiftedImage(const AnimationPath & source, const std::vector<PaletteAnimation> & palette, int frameIndex, int paletteShiftCounter) const
-{
-	auto animation = ENGINE->renderHandler().loadAnimation(source, EImageBlitMode::COLORKEY);
-
-	auto imgLoc = animation->getImageLocator(frameIndex, 0);
-	auto img = ENGINE->renderHandler().loadImage(imgLoc);
-
-	for(const auto & element : palette)
-		img->shiftPalette(element.start, element.length, paletteShiftCounter % element.length);
-
-	auto image = ENGINE->renderHandler().createImage(Point(32, 32), CanvasScalingPolicy::IGNORE);
-	Canvas canvas = image->getCanvas();
-	canvas.draw(img, Point((32 - img->dimensions().x) / 2, (32 - img->dimensions().y) / 2));
-
-	return image;
-}
-
-void meanImage(AssetGenerator::CanvasPtr dst, std::vector<Canvas> & images)
-{
-	auto image = dst->getCanvas();
-
-	for(int x = 0; x < dst->width(); x++)
-		for(int y = 0; y < dst->height(); y++)
-		{
-			int sumR = 0;
-			int sumG = 0;
-			int sumB = 0;
-			int sumA = 0;
-			for(auto & img : images)
-			{
-				auto color = img.getPixel(Point(x, y));
-				sumR += color.r;
-				sumG += color.g;
-				sumB += color.b;
-				sumA += color.a;
-			}
-			int ct = images.size();
-			image.drawPoint(Point(x, y), ColorRGBA(sumR / ct, sumG / ct, sumB / ct, sumA / ct));
-		}
-}
-
-AssetGenerator::CanvasPtr AssetGenerator::createAdventureMapButtonClear(const PlayerColor & player, bool small) const
-{
-	CanvasPtr dst = nullptr;
-	if(small)
-	{
-		auto imageNames = { "iam002", "iam003", "iam004", "iam005", "iam006", "iam007", "iam008", "iam009", "iam010", "iam011" };
-		std::vector<Canvas> images;
-
-		for(auto & imageName : imageNames)
-		{
-			auto animation = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin(imageName), EImageBlitMode::COLORKEY);
-			animation->playerColored(player);
-			auto image = ENGINE->renderHandler().createImage(animation->getImage(2)->dimensions(), CanvasScalingPolicy::IGNORE);
-			if(!dst)
-				dst = ENGINE->renderHandler().createImage(animation->getImage(2)->dimensions(), CanvasScalingPolicy::IGNORE);
-			Canvas canvas = image->getCanvas();	
-			canvas.draw(animation->getImage(2), Point(0, 0));
-			images.push_back(image->getCanvas());
-		}
-
-		meanImage(dst, images);
-	}
-	else
-	{
-		auto animation = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("iam001"), EImageBlitMode::COLORKEY);
-		animation->playerColored(player);
-		auto image = animation->getImage(2);
-
-		dst = ENGINE->renderHandler().createImage(image->dimensions(), CanvasScalingPolicy::IGNORE);
-		Canvas canvas = dst->getCanvas();	
-		canvas.draw(image, Point(0, 0));
-
-		auto tmp = ENGINE->renderHandler().createImage(Point(5, 22), CanvasScalingPolicy::IGNORE);
-		std::vector<Canvas> meanImages;
-		auto tmpLeft = ENGINE->renderHandler().createImage(Point(5, 22), CanvasScalingPolicy::IGNORE);
-		tmpLeft->getCanvas().draw(image, Point(0, 0), Rect(18, 6, 5, 22));
-		meanImages.push_back(tmpLeft->getCanvas());
-		auto tmpRight = ENGINE->renderHandler().createImage(Point(5, 22), CanvasScalingPolicy::IGNORE);
-		tmpRight->getCanvas().draw(image, Point(0, 0), Rect(42, 6, 5, 22));
-		meanImages.push_back(tmpRight->getCanvas());
-		meanImage(tmp, meanImages);
-
-		for(int i = 0; i < 4; i++)
-			canvas.draw(tmp, Point(23 + i * 5, 6));
-	}
-
-	return dst;
-}
-
-AssetGenerator::AnimationLayoutMap AssetGenerator::createAdventureMapButton(const ImagePath & overlay, bool small)
-{
-	std::shared_ptr<IImage> overlayImg = ENGINE->renderHandler().loadImage(ImageLocator(overlay, EImageBlitMode::OPAQUE));
-	auto overlayCanvasImg = ENGINE->renderHandler().createImage(overlayImg->dimensions(), CanvasScalingPolicy::IGNORE);
-	Canvas overlayCanvas = overlayCanvasImg->getCanvas();
-	overlayCanvas.draw(overlayImg, Point(0, 0));
-
-	AnimationLayoutMap layout;
-	for (PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
-	{
-		int offs = small ? 0 : 16;
-		auto clearButtonImg = createAdventureMapButtonClear(color, small);
-		for(int i = 0; i < 4; i++)
-		{
-			std::string baseName = overlay.getOriginalName() + "Btn" + (small ? "Small" : "Big") + std::to_string(i);
-			ImagePath spriteName = ImagePath::builtin(baseName + ".png");
-			ImagePath spriteNameColor = ImagePath::builtin(baseName + "-" + color.toString() + ".png");
-
-			imageFiles[spriteNameColor] = [overlayCanvasImg, clearButtonImg, i, offs](){
-				auto newImg = ENGINE->renderHandler().createImage(clearButtonImg->dimensions(), CanvasScalingPolicy::IGNORE);
-				auto canvas = newImg->getCanvas();
-				canvas.draw(clearButtonImg, Point(0, 0));
-				switch (i)
-				{
-				case 0:
-					canvas.draw(overlayCanvasImg, Point(offs, 0));
-					return newImg;
-				case 1:
-					canvas.draw(clearButtonImg, Point(1, 1));
-					canvas.draw(overlayCanvasImg, Point(offs + 1, 1));
-					canvas.drawLine(Point(0, 0), Point(newImg->width() - 1, 0), ColorRGBA(0, 0, 0), ColorRGBA(0, 0, 0));
-					canvas.drawLine(Point(0, 0), Point(0, newImg->height() - 1), ColorRGBA(0, 0, 0), ColorRGBA(0, 0, 0));
-					canvas.drawColorBlended(Rect(0, 0, newImg->width(), 4), ColorRGBA(0, 0, 0, 160));
-					canvas.drawColorBlended(Rect(0, 0, 4, newImg->height()), ColorRGBA(0, 0, 0, 160));
-					return newImg;
-				case 2:
-					canvas.drawTransparent(overlayCanvasImg->getCanvas(), Point(offs, 0), 0.25);
-					return newImg;
-				default:
-					canvas.draw(overlayCanvasImg, Point(offs, 0));
-					canvas.drawLine(Point(0, 0), Point(newImg->width() - 1, 0), ColorRGBA(255, 255, 255), ColorRGBA(255, 255, 255));
-					canvas.drawLine(Point(newImg->width() - 1, 0), Point(newImg->width() - 1, newImg->height() - 1), ColorRGBA(255, 255, 255), ColorRGBA(255, 255, 255));
-					canvas.drawLine(Point(newImg->width() - 1, newImg->height() - 1), Point(0, newImg->height() - 1), ColorRGBA(255, 255, 255), ColorRGBA(255, 255, 255));
-					canvas.drawLine(Point(0, newImg->height() - 1), Point(0, 0), ColorRGBA(255, 255, 255), ColorRGBA(255, 255, 255));
-					return newImg;
-				}
-			};
-
-			if(color == PlayerColor(0))
-			{
-				layout[0].push_back(ImageLocator(spriteName, EImageBlitMode::SIMPLE));
-				imageFiles[spriteName] = imageFiles[spriteNameColor];
-			}
-		}
-	}
-
-	return layout;
-}
-
 AssetGenerator::AnimationLayoutMap AssetGenerator::createSliderBar(bool brown, bool horizontal, int length)
 {
 	AnimationLayoutMap layout;
@@ -2222,74 +2116,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool l
 	equipment->playerColored(PlayerColor(1));
 	canvas.draw(equipment, Point(434, 89), Rect(304, 15, 296, 390));
 
-	const ColorRGBA edge(128, 100, 75);
-	const auto recessed = [&canvas](const Rect & rect, bool section)
-	{
-		const ColorRGBA shade(45, 31, 20);
-		const ColorRGBA light = section ? ColorRGBA(174, 139, 82) : ColorRGBA(128, 100, 75);
-		const Point topLeft(rect.x, rect.y);
-		const Point topRight(rect.x + rect.w - 1, rect.y);
-		const Point bottomLeft(rect.x, rect.y + rect.h - 1);
-		const Point bottomRight(rect.x + rect.w - 1, rect.y + rect.h - 1);
-		canvas.drawLine(topLeft, topRight, shade, shade);
-		canvas.drawLine(topLeft, bottomLeft, shade, shade);
-		canvas.drawLine(bottomLeft, bottomRight, light, light);
-		canvas.drawLine(topRight, bottomRight, light, light);
-		if(section)
-			canvas.drawBorder(Rect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2), ColorRGBA(99, 72, 43));
-	};
-	const int skillRows = heroStatRow::SKILLS_TOP + 18;
-	for(int row = 0; row < 8; ++row)
-	{
-		recessed(Rect(12, skillRows + row * 38, 126, 36), false);
-		for(int ability = 0; ability < 3; ++ability)
-		{
-			recessed(Rect(138 + ability * 98, skillRows + row * 38, 98, 36), false);
-			const Rect placeholder(140 + ability * 98, skillRows + 2 + row * 38, 32, 32);
-			canvas.drawColorBlended(placeholder, ColorRGBA(0, 0, 0, 36));
-			canvas.drawBorder(placeholder, edge);
-		}
-		const Rect portrait(739, 82 + row * 54, 48, 32);
-		canvas.drawColorBlended(portrait, ColorRGBA(0, 0, 0, 28));
-		recessed(portrait, false);
-	}
-	for(int slot = 0; slot < 7; ++slot)
-	{
-		const Rect army(12 + slot * 66, 544, 58, 64);
-		canvas.drawColorBlended(army, ColorRGBA(0, 0, 0, 36));
-		recessed(army, false);
-	}
-	for(std::size_t column = 0; column < 4; ++column)
-		recessed(Rect(heroHeaderRow::primaryLeft(column), heroHeaderRow::TOP, heroHeaderRow::PRIMARY_WIDTH, heroHeaderRow::HEIGHT), false);
-	for(int cell = 0; cell < heroHeaderRow::CELL_COUNT; ++cell)
-		recessed(Rect(heroHeaderRow::cellLeft(static_cast<heroHeaderRow::Cell>(cell)), heroHeaderRow::TOP,
-			heroHeaderRow::CELL_WIDTH, heroHeaderRow::HEIGHT), false);
-
-	// Line 1: Specialty (left) and Experience (right)
-	recessed(Rect(12, 88, 136, 44), false);
-	recessed(Rect(154, 88, 278, 44), false);
-
-	// Line 2: one stat row (Leadership | Mana | Regen | Movement | Vision)
-	recessed(Rect(heroStatRow::LEFT, heroStatRow::TOP, heroStatRow::WIDTH, heroStatRow::HEIGHT), true);
-	const int dividerBottom = heroStatRow::TOP + heroStatRow::HEIGHT - 3;
-	for(std::size_t cell = 1; cell < heroStatRow::COUNT; ++cell)
-	{
-		const int x = heroStatRow::cells(leadership)[cell].x;
-		if(x <= heroStatRow::LEFT)
-			continue; // The first visible cell starts at the row edge.
-		canvas.drawLine(Point(x, heroStatRow::TOP + 2), Point(x, dividerBottom), ColorRGBA(45, 31, 20), ColorRGBA(45, 31, 20));
-		canvas.drawLine(Point(x + 1, heroStatRow::TOP + 2), Point(x + 1, dividerBottom), ColorRGBA(128, 100, 75), ColorRGBA(128, 100, 75));
-	}
-
-	recessed(Rect(12, 12, 216, 76), false);
-	// Major boundaries are stronger than cell edges. Keep decoration outside
-	// the native equipment/tray controls; all consumer coordinates stay unchanged.
-	recessed(Rect(434, 89, 296, 430), true);
-	recessed(Rect(440, 426, 286, 53), true);
-	recessed(Rect(10, heroStatRow::SKILLS_TOP, 424, 540 - heroStatRow::SKILLS_TOP), true);
-	recessed(Rect(10, 542, 724, 66), true);
-	recessed(Rect(734, 12, 58, 596), true);
-	canvas.drawBorder(Rect(0, 608, 800, 16), edge);
+	drawAssetGeneratorHeroBorders(canvas, leadership);
 	return image;
 }
 
