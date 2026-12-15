@@ -12,6 +12,7 @@
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/bonuses/RecipientBonusOverlay.h"
 #include "../../../lib/spells/IncomingMagicalDamage.h"
+#include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../server/battles/BattleCreatureBurn.h"
 #if ENABLE_BATTLE_AI
 #include "../../../AI/BattleAI/HypotheticBattle.h"
@@ -372,6 +373,10 @@ public:
 	int perkReductionBasisPoints(const battle::Unit & unit) const override
 	{
 		calls.push_back("perk"); return callback.battleGetPerkMagicalReductionBasisPoints(&unit);
+	}
+	std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
+	{
+		return resistance::magicResistanceForAbility(callback, unit);
 	}
 };
 }

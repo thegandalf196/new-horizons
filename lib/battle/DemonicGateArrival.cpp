@@ -6,7 +6,6 @@
 #include "CBattleInfoCallback.h"
 #include "Unit.h"
 #include "../mapObjects/CGHeroInstance.h"
-#include "../spells/IncomingMagicalDamage.h"
 namespace newHorizonsDemonicGating
 {
 ArrivalPerks arrivalPerks(const CGHeroInstance * hero)
@@ -86,6 +85,6 @@ std::vector<const battle::Unit *> hellfireTargets(const CBattleInfoCallback & ba
 int64_t hellfireDamage(const CBattleInfoCallback & battle, const battle::Unit & enemy, int64_t each, bool temporary)
 {
 	return temporary ? newHorizonsMagicalAbilityDamage::adjustFireDamage(battle, enemy, each)
-		: spells::adjustUnmitigatedMagicalDamage(enemy, each);
+		: newHorizonsMagicalAbilityDamage::adjustIntrinsicOnlyDamage(battle, enemy, each);
 }
 }

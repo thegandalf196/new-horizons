@@ -136,6 +136,7 @@ set(test_SRCS
 		battle/VokialDamagePrecisionTest.cpp
 		battle/ResistanceMathTest.cpp
 		battle/ResistanceMagicTest.cpp
+		battle/ResistanceAbilityFireTest.cpp
 		battle/ResistanceRulesBlockTest.cpp
 		battle/DamageKindTest.cpp
 		nativeDamage/PreciseOutgoingDamageTest.cpp
@@ -763,6 +764,7 @@ set(test_SRCS
 		server/battles/DataDefinedBonusTypeTest.cpp
 		server/battles/MagicShotGroundingBonusTest.cpp
 		server/battles/ResistanceMagicRowsTest.cpp
+		server/battles/ResistanceAbilityDamageTest.cpp
 		server/battles/ResistanceProducersTest.cpp
 		server/battles/ResistanceSpellSeamTest.cpp
 		server/battles/ResistanceCollectTest.cpp

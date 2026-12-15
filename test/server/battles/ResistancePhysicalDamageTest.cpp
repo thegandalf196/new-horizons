@@ -537,6 +537,10 @@ TEST_F(ResistancePhysicalDamageTest, OnlyThePhysicalPartOfAHellfireBatteryShotMe
 	const auto halfResisted = split(500, 4000);
 	EXPECT_LT(halfResisted, half);
 	EXPECT_GT(halfResisted, resistance::applyToDamage(half, 4000));
+	// The Fire part answers to Magic Resistance, and the shot part does not.
+	resist(to, resistance::Kind::MAGIC, 3000);
+	EXPECT_EQ(split(1000, 4000), resistance::applyToDamage(allFire, 3000));
+	EXPECT_EQ(split(0, 4000), resistance::applyToDamage(allPhysical, 4000));
 }
 
 TEST_F(ResistancePhysicalDamageTest, TheHalvesOfASplitShotAnswerToTheirOwnResistance)

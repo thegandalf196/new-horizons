@@ -34,6 +34,7 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include <vcmi/Environment.h>
@@ -838,6 +839,10 @@ public:
 	{
 		calls.push_back("perk"); recipients.push_back(&target);
 		return callback.battleGetPerkMagicalReductionBasisPoints(&target);
+	}
+	std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
+	{
+		return resistance::magicResistanceForAbility(callback, unit);
 	}
 	void clear() const { calls.clear(); recipients.clear(); }
 };

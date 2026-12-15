@@ -670,8 +670,7 @@
 			"name": "hellfireBattery.firePart",
 			"file": "lib/combatScripts/NativeHellfireBatteryDamage.cpp",
 			"token": "adjustFireDamage(battle, target, budget.fire)",
-			"status": "notYet",
-			"missing": "Magical cutover: the Fire part of a Hellfire Battery shot has no ranged cover and no Crisis Command under the Resistance rules; it meets Magic Resistance when spells do."
+			"status": "migrated"
 		},
 		{
 			"name": "spell.shieldOfChaos.paradoxShield.magic",

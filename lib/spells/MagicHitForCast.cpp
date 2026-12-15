@@ -130,6 +130,20 @@ std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battl
 	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
 }
 
+std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target)
+{
+	const auto * state = battle.getBattle();
+	if(!state || !rulesActive(state->getMagicRules()))
+		return std::nullopt;
+	MagicHit hit;
+	hit.target = &target;
+	hit.origin = MagicOrigin::CREATURE_ABILITY;
+	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
+	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(target);
+	return usedForMagicHit(state->getMagicRules(), hit);
+}
+
 std::optional<int32_t> shownMagicResistance(const CBattleInfoCallback & battle, const battle::Unit & target)
 {
 	const auto * state = battle.getBattle();

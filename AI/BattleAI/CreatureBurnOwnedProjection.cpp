@@ -10,6 +10,7 @@
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/spells/NewHorizonsOverwhelmingFormula.h"
+#include "../../lib/spells/MagicHitForCast.h"
 #include <array>
 #include <vcmi/ServerCallback.h>
 #include <stdexcept>
@@ -46,17 +47,18 @@ struct CapturedTick::Data
 	std::shared_ptr<const battle::OwnedUnitBonusFrame> original, basis;
 	newHorizonsCreatureBurn::IdentityFacts identities;
 	newHorizonsCreatureBurn::Tick tick;
-	std::array<int, 3> fireBasis;
+	std::array<int, 4> fireBasis;
 	size_t marker = 0;
 };
 namespace
 {
-std::array<int, 3> fireBasis(const CBattleInfoCallback & battle, const battle::Unit & target)
+std::array<int, 4> fireBasis(const CBattleInfoCallback & battle, const battle::Unit & target)
 {
 	// These are exactly the callback inputs in canonical adjustFireDamage; unit inputs live in Frame.
 	return {battle.battleUsesNewHorizonsMultiplicativeMDR(),
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target),
-		battle.battleGetPerkMagicalReductionBasisPoints(&target)};
+		battle.battleGetPerkMagicalReductionBasisPoints(&target),
+		resistance::magicResistanceForAbility(battle, target).value_or(-1)};
 }
 void validateFrame(const std::shared_ptr<const battle::OwnedUnitBonusFrame> & current,
 	const std::shared_ptr<const battle::OwnedUnitBonusFrame> & original,
@@ -143,7 +145,7 @@ struct OwnedEcho::Data
 	PendingEcho echo;
 	BattleStackAttacked hit;
 	OverwhelmingFormulaState attackerFormula, defenderFormula;
-	std::array<int, 3> fireBasis;
+	std::array<int, 4> fireBasis;
 	int64_t adjustedDamage = 0;
 };
 const BattleStackAttacked & OwnedEcho::injury() const

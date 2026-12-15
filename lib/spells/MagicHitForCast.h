@@ -58,6 +58,13 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForCastRemainder(const CBattle
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitForShare(const CBattleInfoCallback & battle, const CSpell & spell,
 	const battle::Unit & target);
 
+/// The Magic Resistance that magical damage without a spell meets: a creature's
+/// ability, a burn, an ignition, the fire of a gate. Nobody cast it, so nothing
+/// grounds it and no cast adds penetration; what is stored on the target and
+/// the rows of the battlefield count. Empty when the captured rules do not opt
+/// in; the caller then takes its older reduction.
+DLL_LINKAGE std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target);
+
 /// The Magic Resistance a stack shows in battle: what a magical hit without
 /// any penetration meets, the rows of the battlefield included. Empty when
 /// the captured rules do not opt in; the caller then shows the older number.

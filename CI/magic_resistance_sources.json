@@ -768,8 +768,7 @@
 			}
 		},
 		"newHorizonsMagicalAbilityDamage::adjustDamage": {
-			"status": "notYet",
-			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"status": "migrated",
 			"files": {
 				"AI/BattleAI/ConsecratedStrikeProjection.cpp": 1,
 				"lib/battle/ArcaneReprisal.cpp": 1,
@@ -786,20 +785,25 @@
 			}
 		},
 		"adjustUnmitigatedMagicalDamage": {
-			"status": "notYet",
-			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"status": "migrated",
 			"files": {
-				"lib/battle/DemonicGateArrival.cpp": 1,
-				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 1,
-				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
-				"lib/battle/NewHorizonsNecromancyCombat.h": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
+				"lib/battle/NewHorizonsNecromancyCombat.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "A second function of this name that nothing in the game calls; only its own test does."
+				},
+				"lib/battle/NewHorizonsNecromancyCombat.h": {
+					"count": 1,
+					"status": "outside",
+					"reason": "A second function of this name that nothing in the game calls; only its own test does."
+				},
 				"lib/spells/IncomingMagicalDamage.h": 1,
 				"lib/spells/IncomingSpellDamage.cpp": 1
 			}
 		},
 		"adjustFireDamage": {
-			"status": "notYet",
-			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
+			"status": "migrated",
 			"files": {
 				"AI/BattleAI/CreatureBurnOwnedProjection.cpp": 1,
 				"lib/battle/DemonicGateArrival.cpp": 1,
@@ -815,9 +819,17 @@
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
 				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
-				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before this line."
+				},
 				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
-				"lib/spells/IncomingSpellDamage.cpp": 1,
+				"lib/spells/IncomingSpellDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Inside spells::adjustUnmitigatedMagicalDamage, which is reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before it is called."
+				},
 				"lib/spells/MagicalDamageReduction.cpp": 4,
 				"lib/spells/MagicalDamageReduction.h": 1
 			}
@@ -827,9 +839,17 @@
 			"missing": "Magical cutover: this fold reduces magical damage on its own; under the Resistance rules its callers go through the one Magic Resistance resolver.",
 			"files": {
 				"lib/battle/MagicalCreatureAttackDamage.cpp": 1,
-				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 2,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": {
+					"count": 2,
+					"status": "outside",
+					"reason": "Reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before this line."
+				},
 				"lib/battle/NewHorizonsNecromancyCombat.cpp": 1,
-				"lib/spells/IncomingSpellDamage.cpp": 1,
+				"lib/spells/IncomingSpellDamage.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "Inside spells::adjustUnmitigatedMagicalDamage, which is reached only in a battle without the Resistance rules: under them the caller returns through resistance::magicResistanceForAbility before it is called."
+				},
 				"lib/spells/MagicalDamageReduction.cpp": 4,
 				"lib/spells/MagicalDamageReduction.h": 1
 			}
@@ -1055,7 +1075,7 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagic.cpp": 4,
 				"lib/battle/resistance/ResistanceMagic.h": 2,
-				"lib/spells/MagicHitForCast.cpp": 2
+				"lib/spells/MagicHitForCast.cpp": 3
 			}
 		},
 		"forMagicHit": {
@@ -1071,7 +1091,7 @@
 				"AI/BattleAI/LightSpellProtectionValue.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicSources.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 2
+				"lib/spells/MagicHitForCast.cpp": 3
 			}
 		},
 		"storedPenetrationBasisPoints": {
@@ -1079,7 +1099,17 @@
 			"files": {
 				"lib/battle/resistance/ResistanceMagicPenetration.cpp": 1,
 				"lib/battle/resistance/ResistanceMagicPenetration.h": 1,
-				"lib/spells/MagicHitForCast.cpp": 1
+				"lib/spells/MagicHitForCast.cpp": 2
+			}
+		},
+		"magicResistanceForAbility": {
+			"status": "migrated",
+			"files": {
+				"AI/BattleAI/CreatureBurnOwnedProjection.cpp": 1,
+				"lib/battle/NewHorizonsMagicalAbilityDamage.cpp": 3,
+				"lib/battle/resistance/ResistanceMagic.h": 1,
+				"lib/spells/MagicHitForCast.cpp": 1,
+				"lib/spells/MagicHitForCast.h": 1
 			}
 		}
 	},
@@ -1106,7 +1136,7 @@
 		},
 		{
 			"name": "bridge.schoolRows",
-			"missing": "A reduction limited to one school is not bridged. Decide each such row from the migration sheet: Magic Resistance, an immunity, or outside."
+			"missing": "A reduction limited to one school is not bridged. Decide each such row from the migration sheet: Magic Resistance, an immunity, or outside. Until then a reduction limited to Fire below 100% does nothing against a burn, an ignition or the fire of a gate under the Resistance rules, as it does nothing against a Fire spell; at 100% it is still read as Fire immunity."
 		},
 		{
 			"name": "bridge.fullReduction",
@@ -1118,7 +1148,7 @@
 		},
 		{
 			"name": "resolver.orb",
-			"missing": "magicHitFor sets the bypass from the Orb's battle-wide row for spells. Force Lance's named bypass and the ability and attack callers do not set it yet."
+			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells and for ability damage. Force Lance's named bypass and the magical creature attacks do not set it yet."
 		},
 		{
 			"name": "resolver.callers",
@@ -1191,6 +1221,14 @@
 		{
 			"name": "seam.unresolvedRecord",
 			"missing": "CSpell::adjustRawDamage skips the older reduction for any record it is handed, also one nobody resolved (usedBasisPoints below 0), which then applies nothing. No caller makes a record: the check refuses a record made outside the four files. Treat an unresolved record as no record in adjustRawDamage; the one-line change waits for a reviewed successor of the file's exact organization record."
+		},
+		{
+			"name": "ability.reserveGate",
+			"missing": "The fire of a Reserve gate was answered only by the target's own reduction. Under the Resistance rules there is one Magic Resistance and it applies in full (newHorizonsMagicalAbilityDamage::adjustIntrinsicOnlyDamage); provisional, to be confirmed by the owner."
+		},
+		{
+			"name": "ability.origins",
+			"missing": "Ability damage asks only for the Magic Resistance it meets and keeps no record: nothing reports what was prevented, and a burn is not told apart from a judgment (origin PERIODIC is not used yet). The burn tick, the reprisal and the judgment are pinned through the function they call, not through a whole attack."
 		}
 	]
 }
