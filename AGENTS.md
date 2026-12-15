@@ -207,13 +207,9 @@ Follow `docs/developers/Coding_Guidelines.md` and C++20 conventions. Preserve
 are registered through `AIFactory`, not dynamically loaded libraries.
 
 Read `docs/developers/Code_Organization.md` before implementation and review.
-Keeping source files and functions focused is a standing requirement for all
-future changes. Review starts above 500 file lines or 80 function lines; new or
-expanded handwritten production units default to ceilings of 1,000 and 150.
-Existing oversized files require bounded extraction and a shrinking baseline,
-with narrowly justified exceptions under that policy. Every code handoff reports
-before/after size, responsibility changes and verification; a file move alone
-does not satisfy the rule.
+Keep new files and functions focused. Do not add to the largest functions (the
+attack resolution and the AI's attack evaluation) when a rule can be data or a
+small separate unit; the planned consolidation will shrink them.
 
 For bonus changes, read `docs/developers/Bonus_System.md`. Preserve serialization
 and save compatibility for state changes; read `docs/developers/Serialization.md`.

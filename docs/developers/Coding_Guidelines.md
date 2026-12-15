@@ -1,8 +1,7 @@
 # Coding Guidelines
 
-For source size, responsibility boundaries and incremental decomposition, follow
-[Code Organization](Code_Organization.md). It is a standing requirement for new
-work and changes to existing code, in addition to the style rules below.
+For responsibility boundaries and where new rules go, follow
+[Code Organization](Code_Organization.md), in addition to the style rules below.
 
 ## C++ Standard
 
@@ -888,7 +887,7 @@ size_t getHeroesCount(); //gets count of heroes (surprise?)
 Group classes by a coherent responsibility and explicit interface, following
 [Code Organization](Code_Organization.md). Related small value types may share a
 file; a central file is not the default home for unrelated new mechanics. Review
-the existing unit's responsibilities and size before expanding it.
+the existing unit's responsibilities before expanding it.
 
 ### Functions and interfaces
 

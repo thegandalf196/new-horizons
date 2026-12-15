@@ -1,5 +1,5 @@
 # Reviewed Linux x86_64 parsers: CPython 3.15 source core plus ABI3 grammars.
-# Bootstrap pinned build tools first; see Code_Organization.md for install flags.
+# Bootstrap pinned build tools first; the Repository contracts workflow shows the install flags.
 # Core hashes allow the source archive and the retained CPython 3.14 wheel.
 # Other platforms/interpreters require their own reviewed artifact hashes.
 tree-sitter==0.25.2 --hash=sha256:260586381b23be33b6191a07cea3d44ecbd6c01aa4c6b027a0439145fcbc3358 --hash=sha256:fe43c158555da46723b28b52e058ad444195afd1db3ca7720c59a254544e9c20
