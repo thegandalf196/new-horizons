@@ -1303,23 +1303,18 @@
 			"files": {
 				"AI/BattleAI/AttackPossibility.cpp": {
 					"count": 7,
-					"status": "outside",
-					"reason": "The current forecast distinguishes area attacks, Focus Magic conversion and creature-shot effects. The AI step revises the latter admissions."
+					"status": "migrated",
+					"decision": "Admit bearers for attack benefits while keeping area targeting and the spell-like Counterfire restriction consistent with the server."
 				},
 				"AI/BattleAI/AttackPreviewHitContext.cpp": {
 					"count": 4,
 					"status": "outside",
 					"reason": "Last Stand also checks the attack's physical classification. Its physical-only eligibility stays separate from creature-shot benefits."
 				},
-				"AI/BattleAI/BattleEvaluator.cpp": {
-					"count": 2,
-					"status": "outside",
-					"reason": "The defensive-stance estimate still infers physical damage from the area bonus. The AI step switches it to the shared predicate."
-				},
 				"AI/BattleAI/BattleExchangeAftermath.cpp": {
 					"count": 1,
-					"status": "outside",
-					"reason": "The current Relentless Assault projection excludes area attackers until the corresponding AI change."
+					"status": "migrated",
+					"decision": "Include Magic Shot bearers in the projected primary hit for Relentless Assault."
 				},
 				"AI/BattleAI/HeroDecisionPressure.cpp": {
 					"count": 1,
@@ -1471,6 +1466,36 @@
 		"magicShot": {
 			"status": "migrated",
 			"files": {
+				"AI/BattleAI/AttackPossibility.cpp": {
+					"count": 6,
+					"status": "migrated",
+					"decision": "Apply the creature-shot admissions for Relentless Assault, Opportunist and Crossfire to primary and returning attacks."
+				},
+				"AI/BattleAI/AttackPreviewArcheryAdmission.cpp": {
+					"count": 3,
+					"status": "migrated",
+					"decision": "Admit Deadeye, Suppression and Rain of Arrows for Magic Shots in the attack preview."
+				},
+				"AI/BattleAI/AttackPreviewTargets.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Project Rain of Arrows as a share of resolved magical damage with the secondary target's immunity rule."
+				},
+				"AI/BattleAI/BattleExchangeAftermath.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Treat the magical shot as a creature attack for Relentless Assault."
+				},
+				"AI/BattleAI/ConsecratedStrikeProjection.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Permit a bearer's eligible strike to project the Consecrated Target mark."
+				},
+				"AI/BattleAI/PassiveDivineFuryValue.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"decision": "Admit Magic Shots alongside ordinary creature attacks to the Divine Fury forecast."
+				},
 				"lib/battle/BattleAttackInfo.cpp": {
 					"count": 2,
 					"status": "migrated",
@@ -1702,12 +1727,8 @@
 			"missing": "resistance::forMagicalAttack gives the Magic Resistance of a magical creature attack with its sources, and the estimate of a magical attack reports the number it met (resistanceUsedBasisPoints). Open: no window or log asks for the breakdown yet, the battlefield rows arrive as one unnamed source, and a payload assembled by hand and not prepared meets none."
 		},
 		{
-			"name": "magicShot.gates",
-			"missing": "A Magic Shot is magical, struck against the reference Defense, halved by an immunity to all magic and reduced by Magic Resistance. The rules that are about being a creature's shot and sit behind a physical test are not opened to it yet: Luck (isPhysicalCreatureLuckAttack and its callers in the server and the AI), Archery's percentage and the shot context of the payload preparation, and the sites the design note lists one by one. Each needs its classification here, and the preparation functions hold size records."
-		},
-		{
 			"name": "magicShot.content",
-			"missing": "Nothing grants MAGIC_SHOT in the shipped content; the six creatures get it at the content flip, where a spell-like shooter without it becomes Ranged. The half damage of a stack immune to all magic does not ask whether the Orb negates that immunity (the older rule for the magical creature's blow does not either). A bearer under Focus Magic is not converted to physical, with or without the rules."
+			"missing": "Nothing grants MAGIC_SHOT in the shipped content; the six creatures get it at the content flip, where a spell-like shooter without it becomes Ranged. A Magic Shot deals half damage against immunity to all magic unless the Orb negates that natural immunity. A bearer under Focus Magic is not converted to physical, with or without the rules."
 		},
 		{
 			"name": "rolls.offSwitch",

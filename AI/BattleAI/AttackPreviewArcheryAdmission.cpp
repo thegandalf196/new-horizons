@@ -24,14 +24,14 @@ ArcheryReceiptAdmission archeryReceiptAdmission(const BattleAttackInfo & attack,
 		return initialState.get();
 	};
 	ArcheryReceiptAdmission result;
-	result.deadeye = attack.shooting && attack.physicalDamage && !attack.retaliation
+	result.deadeye = attack.shooting && (attack.physicalDamage || attack.magicShot) && !attack.retaliation
 		&& ordinaryShooter && hero && newHorizonsArchery::hasDeadeye(hero)
 		&& snapshot()->archeryDeadeyeRound != round;
 	result.crossfire = ordinaryShooter && hero && newHorizonsArchery::hasCrossfire(hero);
-	result.suppression = attack.shooting && attack.physicalDamage && !attack.retaliation
+	result.suppression = attack.shooting && (attack.physicalDamage || attack.magicShot) && !attack.retaliation
 		&& ordinaryShooter && hero && newHorizonsArchery::hasSuppression(hero)
 		&& snapshot()->archerySuppressionActivationSerial != activationSerial;
-	result.rainOfArrows = attack.shooting && attack.physicalDamage && !attack.retaliation
+	result.rainOfArrows = attack.shooting && (attack.physicalDamage || attack.magicShot) && !attack.retaliation
 		&& ordinaryShooter && hero && newHorizonsArchery::hasRainOfArrows(hero)
 		&& snapshot()->archeryRainOfArrowsActivationSerial != activationSerial;
 	return result;

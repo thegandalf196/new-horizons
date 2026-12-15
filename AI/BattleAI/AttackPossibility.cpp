@@ -225,13 +225,12 @@ AttackPossibility AttackPossibility::evaluate(
 		const bool ordinaryArcheryShooter = newHorizonsArchery::isOrdinaryPhysicalShooter(attacker);
 		const auto currentRound = state->battleGetRound();
 		const auto & frozenRules = state->getBattle()->getMagicRules();
-		const bool elementalPrimaryCounterfire = attackInfo.shooting
-			&& !attackInfo.secondaryAttack && !attackInfo.bracePreemptive
-			&& attackInfo.preemptiveDamagePercent <= 0
-			&& attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*attacker)
-			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-			&& newHorizonsMagic::rulesActive(frozenRules)
-			&& frozenRules["rulesetVersion"].Integer() >= 3;
+		const bool spellLikeShot = attackInfo.shooting && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
+			&& !newHorizonsFocusMagic::converted(*attacker);
+		const bool elementalPrimaryCounterfire = spellLikeShot && !attackInfo.secondaryAttack && !attackInfo.bracePreemptive
+			&& attackInfo.preemptiveDamagePercent <= 0 && newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
+			&& newHorizonsMagic::rulesActive(frozenRules) && frozenRules["rulesetVersion"].Integer() >= 3;
+		const bool allowsCounterfire = !spellLikeShot || elementalPrimaryCounterfire;
 		const bool projectsFrozen = newHorizonsFrozen::enabled(frozenRules)
 			&& (newHorizonsFrozen::isFreezingTouchAttacker(*attacker, frozenRules)
 				|| newHorizonsFrozen::isFreezingTouchAttacker(*defender, frozenRules)
@@ -256,11 +255,12 @@ AttackPossibility AttackPossibility::evaluate(
 			&& raHero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::RELENTLESS_ASSAULT)
 			&& !attackInfo.retaliation && !attackInfo.secondaryAttack && !attackInfo.bracePreemptive
 			&& attackInfo.preemptiveDamagePercent <= 0 && attackInfo.cleaveDamagePercent <= 0
-			&& attackInfo.physicalDamage && attacker->alive() && raPrimaryTarget && raPrimaryTarget->alive()
+			&& (attackInfo.physicalDamage || attackInfo.magicShot) && attacker->alive() && raPrimaryTarget && raPrimaryTarget->alive()
 			&& !attacker->isGhost() && !attacker->isTurret()
 			&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
 			&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-			&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsFocusMagic::converted(*attacker))
+			&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsFocusMagic::converted(*attacker)
+				|| newHorizonsCombatSkills::bearsMagicShot(attacker))
 			&& !raPrimaryTarget->isGhost() && !raPrimaryTarget->isTurret()
 			&& !raPrimaryTarget->hasBonusOfType(BonusType::SIEGE_WEAPON)
 			&& raPrimaryTarget->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
@@ -351,8 +351,8 @@ AttackPossibility AttackPossibility::evaluate(
 			potentialRetaliation.shooting && defender->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*defender));
 		const bool projectsBastionOnRetaliation = physicalCreatureRetaliation
 			&& hasBastionTarget(retaliatedUnits);
-		const bool projectsBastionOnCounterfire = attackInfo.shooting
-			&& (physicalCreatureAttack || elementalPrimaryCounterfire)
+		const bool projectsBastionOnCounterfire = attackInfo.shooting && allowsCounterfire
+			&& (physicalCreatureAttack || attackInfo.magicShot || elementalPrimaryCounterfire)
 			&& state->battleHasBastionProtection(attacker)
 			&& std::ranges::any_of(defenderUnits, [&state, attacker, defender, currentRound, elementalPrimaryCounterfire](const battle::Unit * counterShooter)
 			{
@@ -417,7 +417,7 @@ AttackPossibility AttackPossibility::evaluate(
 			&& state->getBattle()->getHeroOrderState(state->playerToSide(state->battleGetOwner(defender)), HeroCommand::BRACE).has_value();
 		const bool projectsStormHerald = attackInfo.shooting && !attackInfo.retaliation && !attackInfo.secondaryAttack
 			&& newHorizonsConfluxCombat::stormHeraldJumps(*state, *attacker) > 0;
-		const bool projectsOpportunist = ap.attack.physicalDamage && !ap.attack.retaliation
+		const bool projectsOpportunist = (ap.attack.physicalDamage || ap.attack.magicShot) && !ap.attack.retaliation
 			&& newHorizonsOpportunist::hasPerk(*state, attacker);
 		// Elemental Tides on-hit debuffs (Water slow, Ember Wake) and Riptide.
 		const auto tideHit = newHorizonsElementalTides::attackerHitEffects(*state, *attacker, *defender);
@@ -967,7 +967,7 @@ AttackPossibility AttackPossibility::evaluate(
 				if(friendlyToActionController)
 					ap.collateralDamageReduce += defenderDamageReduce;
 
-				if(damageDealt > 0 && attackInfo.physicalDamage
+				if(damageDealt > 0 && (attackInfo.physicalDamage || attackInfo.magicShot)
 					&& newHorizonsArchery::isOrdinaryPhysicalShooter(ap.attackerState.get()))
 				{
 					const auto shooterSide = state->playerToSide(state->battleGetOwner(ap.attackerState.get()));
@@ -1142,11 +1142,9 @@ AttackPossibility AttackPossibility::evaluate(
 				fortunePreview->projectManaLeech(strikeManaLeech,
 					hit == strike.resolvedHits.end() ? 0 : hit->second, manaLeechSequenceSpent);
 			}
-			// Counterfire answers physical shots and current ordinary elemental primary
-			// ranged damage. Include it in the exchange value so the AI does not price
-			// a shot as if the marked shooter could not return fire.
-			if(attackInfo.shooting && (attackInfo.physicalDamage || elementalPrimaryCounterfire) && !attackInfo.retaliation
-				&& ap.attackerState->alive())
+			// Counterfire answers direct shots, including Magic Shots. For a cloud
+			// only its primary target can answer, under the elemental rules above.
+			if(attackInfo.shooting && allowsCounterfire && !attackInfo.retaliation && ap.attackerState->alive())
 			{
 				for(const auto & [hitUnitId, damageDealt] : strike.resolvedHits)
 				{
@@ -1221,7 +1219,7 @@ AttackPossibility AttackPossibility::evaluate(
 					}
 					projectVampirismHealing(counterShooter.get(), counterfireDamage,
 						ap.vampirismHealingByUnit);
-					if(counterfireDamage > 0 && counterfire.physicalDamage
+					if(counterfireDamage > 0 && (counterfire.physicalDamage || counterfire.magicShot)
 						&& newHorizonsArchery::isOrdinaryPhysicalShooter(counterShooter.get()))
 					{
 						const auto shooterSide = state->playerToSide(state->battleGetOwner(counterShooter.get()));
@@ -1739,7 +1737,7 @@ AttackPossibility AttackPossibility::evaluate(
 		}
 		// Only resolved own strikes can earn the movement tail. Forecasting does
 		// not roll live RNG or treat an expected damage multiplier as a trigger.
-		if(ap.attack.physicalDamage && !ap.attack.retaliation && newHorizonsOpportunist::hasPerk(*state, attacker)
+		if((ap.attack.physicalDamage || ap.attack.magicShot) && !ap.attack.retaliation && newHorizonsOpportunist::hasPerk(*state, attacker)
 			&& (ap.attackerState->luckyOwnAttackSequence || std::ranges::any_of(ap.fortuneStrikes, [attacker](const auto & strike)
 			{
 				return strike.attackerId == attacker->unitId() && !strike.retaliation

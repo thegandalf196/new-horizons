@@ -110,7 +110,7 @@ StrikeProjection::Hit StrikeProjection::prepare(const CBattleInfoCallback & worl
 	const auto context = result.context();
 	const auto preview = battle::previewShieldDamage(target, amount, provenance, &context);
 	if(!preview) throw std::logic_error("Uncertified Consecrated Arms damage cohort");
-	if(attack.physicalDamage && !attack.bracePreemptive && attack.preemptiveDamagePercent <= 0
+	if((attack.physicalDamage || attack.magicShot) && !attack.bracePreemptive && attack.preemptiveDamagePercent <= 0
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
 		&& current.battleGetOwner(attack.attacker) != result.owner)
 	{

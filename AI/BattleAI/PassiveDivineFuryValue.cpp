@@ -15,7 +15,7 @@ namespace passiveDivineFuryAI
 {
 bool admitted(const CBattleInfoCallback & state, const BattleAttackInfo & attack)
 {
-	return attack.physicalDamage && !attack.secondaryAttack && !attack.bracePreemptive
+	return (attack.physicalDamage || attack.magicShot) && !attack.secondaryAttack && !attack.bracePreemptive
 		&& attack.preemptiveDamagePercent == 0 && attack.cleaveDamagePercent == 0
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
 		&& newHorizonsPassiveDivineMandate::activeOrderRiders(state, attack.attacker).fury;

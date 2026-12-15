@@ -9,6 +9,7 @@
 #include "PhysicalStrikeProjection.h"
 #include "SerpentBindingDeathPreview.h"
 #include "../../lib/battle/NewHorizonsArchery.h"
+#include "../../lib/battle/resistance/ResistanceAttackPreparation.h"
 #include "../../lib/battle/NewHorizonsForestAmbush.h"
 #include "HypotheticBattle.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
@@ -43,9 +44,11 @@ void completeRainCollateral(AttackPossibility & ap,
 	};
 	const auto * secondary = attackPreview::rainSecondary(*fortunePreview,
 		ap.attackerState.get(), input.primary, input.primaryFootprint);
-	const int64_t proposedDamage = input.primaryDamage
-		* newHorizonsArchery::RAIN_OF_ARROWS_DAMAGE_PERCENT / 100;
-	if(secondary && proposedDamage > 0)
+	if(!secondary)
+		return;
+	const auto share = input.primaryDamage * newHorizonsArchery::RAIN_OF_ARROWS_DAMAGE_PERCENT / 100;
+	const auto proposedDamage = ap.attack.magicShot ? resistance::magicShotShareDamage(*secondary, share) : share;
+	if(proposedDamage > 0)
 	{
 		auto secondaryState = fortunePreview->getForUpdate(secondary->unitId());
 		int64_t actualDamage = proposedDamage;

@@ -11,6 +11,7 @@
 #include "ForecastNativeAdapter.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "FocusMagicProjection.h"
+#include "AttackPossibility.h"
 #include "../../lib/battle/NewHorizonsFocusMagic.h"
 #include "PrismaticVanguardProjection.h"
 #include "GnollHarriersProjection.h"
@@ -167,12 +168,12 @@ std::vector<ProjectedOverwatchHit> HypotheticBattle::projectVoluntaryMovement(ui
 			int64_t damage = battleExpectedLuckDamage(attack);
 			shooter->battlecraftOverwatchReadyRound = -1;
 			shooter->battlecraftOverwatchUsedRound = getRound();
-			focusMagicAI::afterAttack(*shooter, true, false, true);
+			focusMagicAI::afterAttack(*shooter, true, false, attack.physicalDamage);
 			shooter->removeUnitBonus(Bonus::UntilAttack);
 			shooter->removeUnitBonus(Bonus::UntilOwnAttack);
 			const auto healthBefore = mover->getAvailableHealth();
 			PhysicalStrikeProjection tactics(this);
-			tactics.damage(*this, attack, *mover, damage, battle::DamageProvenance::PHYSICAL_CREATURE);
+			tactics.damage(*this, attack, *mover, damage, battleAIDamageProvenance(shooter.get(), attack.physicalDamage));
 			tactics.finish(shooterId);
 			if(!mover->alive())
 				releaseSerpentBindingsForDeath(*mover);

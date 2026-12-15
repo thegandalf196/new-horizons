@@ -2139,7 +2139,7 @@ bool defensiveStanceMakesDefendWorthwhile(const Environment * environment,
 			if(count <= 0)
 				continue;
 			IncomingThreat candidate{enemy, shooting,
-				!shooting || !enemy->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK), count,
+				newHorizonsCombatSkills::isPhysicalAttackDamage(enemy, shooting), count,
 				before, after, after, std::nullopt, std::nullopt, false};
 			const auto * projectedEnemy = defendedPreview->battleGetUnitByID(enemy->unitId());
 			const BattleAttackInfo bastionAttack(projectedEnemy, projectedTarget.get(), 0, shooting);
@@ -2213,7 +2213,7 @@ bool defensiveStanceMakesDefendWorthwhile(const Environment * environment,
 					continue;
 				const float after = averageOrderDamage(defendedPreview->battleEstimateDamage(afterAttack));
 				IncomingThreat candidate{enemy, shooting,
-					!shooting || !enemy->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK), count,
+					newHorizonsCombatSkills::isPhysicalAttackDamage(enemy, shooting), count,
 					averageOrderDamage(battle->battleEstimateDamage(beforeAttack)),
 					after, after, std::nullopt, std::nullopt, false};
 				candidate.bastionPhysicalDamage = newHorizonsCombatSkills::isPhysicalCreatureAttack(

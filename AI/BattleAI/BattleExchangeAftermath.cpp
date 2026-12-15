@@ -12,6 +12,7 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/battle/NewHorizonsFrozen.h"
+#include "../../lib/battle/NewHorizonsCombatSkills.h"
 #include "../../lib/battle/NewHorizonsOffense.h"
 #include "BattleExchangeVariant.h"
 #include "AttackPossibility.h"
@@ -110,9 +111,10 @@ std::optional<uint32_t> relentlessAssaultPrimaryTargetId(const CBattleInfoCallba
 {
 	const auto * attacker = attack.attacker;
 	const auto * defender = attack.defender;
-	if(!attacker || !defender || !attack.physicalDamage || attack.retaliation
+	if(!attacker || !defender || (!attack.physicalDamage && !attack.magicShot) || attack.retaliation
 		|| attack.secondaryAttack || attack.bracePreemptive || attack.preemptiveDamagePercent > 0
-		|| attack.cleaveDamagePercent > 0 || attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
+		|| attack.cleaveDamagePercent > 0
+		|| (attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsCombatSkills::bearsMagicShot(attacker)))
 		return {};
 	const auto side = attacker->unitSide();
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
