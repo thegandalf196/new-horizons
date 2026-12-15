@@ -24,7 +24,7 @@ struct StartInfo;
 /// NewHorizonsLobbyDefaults so "Use as default" remembers it.
 class NewHorizonsOptionsTab : public OptionsTabBase
 {
-	static constexpr int FIRST_ROW_Y = 74;
+	static constexpr int FIRST_ROW_Y = 92;
 	int nextRowY = FIRST_ROW_Y;
 	std::vector<std::shared_ptr<NewHorizonsOptionsRow>> rows;
 	/// "Use as default" checkbox; shown only where the options can be changed.

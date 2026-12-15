@@ -189,7 +189,7 @@ void NewHorizonsOptionsTab::addNeutralArmyRow()
 	NewHorizonsSliderRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.neutralArmySize.title";
 	row.positions = 100;
-	row.helpHeight = 64;
+	row.helpHeight = 52;
 	row.position = [installedPercent](const StartInfo & start)
 	{
 		return start.extraOptionsInfo.neutralArmySizePercent.value_or(installedPercent()) - 1;
