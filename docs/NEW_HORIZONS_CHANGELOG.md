@@ -7,7 +7,13 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
-## 0.94.0-beta.24 — Unreleased
+## 0.94.0-beta.24
+
+Released 2026-12-16.
+
+**Beta 23 saves load.** Beta 24 writes and reads save format 1209, like
+Beta 23. Saves from Beta 22 and earlier still cannot be loaded. The code that
+only served those older formats is removed.
 
 - **Efreets join the Fire family.** Efreets and Efreet Sultans are immune to
   Fire damage only, like Fire Elementals, Firebirds and Phoenixes, and hold 15

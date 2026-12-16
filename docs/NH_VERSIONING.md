@@ -2,14 +2,14 @@
 
 The single product/module authoring value is [config/newHorizonsVersion.json](../config/newHorizonsVersion.json). Menu and generated module read it; development versions may be ahead of the published releases. The version alone does not establish release publication or playable acceptance.
 
-Current source metadata targets **0.94.0-beta.23**. Each release tag
+Current source metadata targets **0.94.0-beta.24**. Each release tag
 identifies its own source revision.
 
 The current writer is **1209**, which is also the minimum accepted save format: Beta 23
 turns the Resistance rules on and cannot continue a game saved by an earlier beta.
 Earlier save formats are rejected without conversion or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
-[changelog](NEW_HORIZONS_CHANGELOG.md#0940-beta23).
+[changelog](NEW_HORIZONS_CHANGELOG.md#0940-beta24).
 
 Product version, VCMI engine revision, save-schema version and Git commit are separate identities. Save epochs change only for actual compatibility boundaries. Source-matched Windows/Linux packages must record the same full source revision; selected playable promotion is a separate validated operation.
 
