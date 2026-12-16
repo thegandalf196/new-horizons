@@ -63,6 +63,11 @@
 
 	"RESISTANCE":
 	{
+		"graphics": {"subtypeIcons": {
+			"bonusSubtype.resistanceMelee": "NH_perk_shield_master_normal.png",
+			"bonusSubtype.resistanceRanged": "NH_perk_shield_master_normal.png",
+			"bonusSubtype.resistanceMagic": "NH_status_resistance_50.png"
+		}},
 		"description" : "Resistance ${val.signedBasisPoints}",
 		"subtypeDescriptions" : {
 			"bonusSubtype.resistanceMelee" : "Melee Resistance ${val.signedBasisPoints}",
@@ -83,11 +88,13 @@
 
 	"MAGIC_SHOT":
 	{
+		"graphics": {"icon": "NH_ability_magic_shot.png"},
 		"description" : "Magic Shot"
 	},
 
 	"SPELL_GROUNDING":
 	{
+		"graphics": {"icon": "NH_ability_spell_grounding.png"},
 		"description" : "Spell Grounding ${val}"
 	},
 
@@ -834,6 +841,7 @@
 		"description" : "{Melee and Ranged Resistance}\n${val.basisPoints} Melee and Ranged Resistance."
 	},
 	"MAGICAL_DAMAGE_IMMUNITY": {
+		"graphics": {"icon": "NH_ability_spell_immunity.png"},
 		"description": "{Magical Damage Immunity}\nThis unit is immune to magical damage. Non-damaging magical effects remain applicable unless another ability prevents them."
 	},
 	"CANNOT_SHOOT": {
@@ -853,6 +861,7 @@
 		"description": "{Physical Defense}\nThis unit gains ${val} Creature Defense against physical attacks. This bonus does not reduce magical damage."
 	},
 	"NATIVE_RESISTANCE_REFLECTION": {
+		"graphics": {"icon": "NH_ability_magic_mirror.png"},
 		"description": "{Runic Endurance}\nHostile spell damage this stack's Magic Resistance keeps out is returned to the nearest enemy stack as magical damage, which that stack's Magic Resistance reduces. A returned hit is never returned again."
 	}
 }

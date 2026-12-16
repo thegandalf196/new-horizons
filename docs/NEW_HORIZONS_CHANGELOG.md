@@ -69,6 +69,14 @@ battle uses.
   growth of 50, 75 or 100 percent; a map's own rule applies when no choice is
   made.
 - The Rampart Might class is named Warden.
+- **Ability cards.** Magic Shot and Spell Grounding have their own icons, an
+  arcane arrow wreathed in lightning and a bolt through a standing stone.
+  Resistance abilities such as Tempered Shell and Flame Body, Magical Damage
+  Immunity and Runic Endurance show fitting existing icons instead of an empty
+  box. The Mirror Scales text fits its card.
+- A fresh Steadfast Soul prayer restores only a spent Unshakable Faith ward.
+  It no longer gives Faerie Dragons a second Mirror Scales turn in the same
+  battle or gives a disrupted shooter its Ammo Cart supply back.
 
 ## 0.94.0-beta.22
 

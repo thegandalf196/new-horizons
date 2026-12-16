@@ -39,7 +39,7 @@ LATER_ADDITIONS = {
     'supportEquipmentCartRework': (180,), 'gemPortraitArtwork': (2,), 'gelarePortraitArtwork': (2,),
     'elementalistPortraitArtwork': (8,), 'chargeAbilityArtwork': (1,), 'elandrisAncientTomesSpecialty': (4,),
     'elementalTideArtwork': (29,), 'beta19SupportAndQuartermasterArtwork': (60,),
-    'reportedPresentationFixes': (6,), 'elementalTideOrbMotion': (4,),
+    'reportedPresentationFixes': (6,), 'elementalTideOrbMotion': (4,), 'resistanceAbilityArtwork': (2,),
 }
 
 

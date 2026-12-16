@@ -32,8 +32,10 @@ bool ready(const CBattleInfoCallback & battle, const CreatureAbilityDescriptor &
 
 Bonus spentMarker()
 {
-	// Nonmagical OTHER metadata: no dispel or cleanse gives the ward back.
-	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, 1, BonusSourceID());
+	// Nonmagical OTHER metadata: no dispel or cleanse gives the ward back. The value 3
+	// sets it apart from the Disrupted Supply (1) and Mirror Scales (2) markers:
+	// effect removal does not compare `stacking`, so a fresh prayer must not clear them.
+	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, 3, BonusSourceID());
 	marker.stacking = SPENT_MARKER;
 	return marker;
 }

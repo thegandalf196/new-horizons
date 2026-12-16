@@ -299,7 +299,8 @@ int32_t refundCast(ServerCallback & server, const CBattleInfoCallback & battle, 
 	const bool conserved = perk(hero, MetamagicPerk::ConservedFormula);
 	int32_t amount = policy.conservedRefund(conserved, paid, refunded, room, singleTarget != nullptr, completelyResisted);
 	// Under the Resistance rules no cast is resisted whole: the Magic Resistance it met pays back.
-	if(singleTarget && resistance::rulesActive(battle.getBattle()->getMagicRules()))
+	// Without Conserved Formula the cap below is 0, so the Resistance query is skipped.
+	if(conserved && singleTarget && resistance::rulesActive(battle.getBattle()->getMagicRules()))
 		amount = std::min(policy.conservedRefund(conserved, paid, refunded, room, true, true),
 			resistanceManaRefund::refund(battle, mechanics, *singleTarget, paid));
 	amount += policy.recyclingRefund(perk(hero, MetamagicPerk::ManaRecycling),

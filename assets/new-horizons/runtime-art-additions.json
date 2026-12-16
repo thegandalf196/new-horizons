@@ -27623,6 +27623,41 @@
         "SPRITES/NH_battle_elemental_tide_orb_earth_swirl.png"
       ],
       "statuses": []
+    },
+    {
+      "approval": "Owner-selected 2026-12-14 (\"B for both\"); violet toned to the stock lightning as the selection asked; rendered check recorded separately",
+      "baselineArchiveSha256": "d3cf554c1f0c46c1763de43fb5de3be499d835e415c43eb9d8a1c979498221d4",
+      "baselineCount": 7364,
+      "baselineEntriesSha256": "d1afe654f3d055ba07b8a3b76752d46d186f986bedcdec29322c108ee277060d",
+      "baselineHeaderSha256": "cb470ac85bafada9e251f251320e10af63181ee30ba6287821f00241aec16ee9",
+      "baselineManifestSha256": "8b06bcdfcd5b4fc06ea064366a5453cf1ea4434d691dfad188940b7de1edb3df",
+      "entryCount": 7366,
+      "newArchiveSha256": "ea2f13774fae6adb721dd56ba0ea4d90704c8b13a2bf0bdd262dd179dc0e5d49",
+      "perks": [],
+      "replacedEntries": [],
+      "resistanceAbilityArtwork": [
+        {
+          "id": "MAGIC_SHOT",
+          "resources": [
+            "SPRITES/NH_ability_magic_shot.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "de9d4e4d03b7ccf6453399056ee6dfbac3a37901b8fd25a2cf23e3b280ba8646"
+        },
+        {
+          "id": "SPELL_GROUNDING",
+          "resources": [
+            "SPRITES/NH_ability_spell_grounding.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "de9d4e4d03b7ccf6453399056ee6dfbac3a37901b8fd25a2cf23e3b280ba8646"
+        }
+      ],
+      "resources": [
+        "SPRITES/NH_ability_magic_shot.png",
+        "SPRITES/NH_ability_spell_grounding.png"
+      ],
+      "statuses": []
     }
   ]
 }

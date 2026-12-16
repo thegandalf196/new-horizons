@@ -37,9 +37,20 @@ class CreatureAbilityArtTest(unittest.TestCase):
         for kind, stem in {"CHARGE_IMMUNITY": "jousting_immunity", "PASS_THROUGH": "pass_through",
                            "LONG_REACH": "long_reach", "ELEMENTAL_SPELL_DAMAGE_RECEIVED": "elemental_affinity",
                            "SPELL_DAMAGE_REDUCTION_BASIS_POINTS": "magical_protection",
-                           "JOUSTING": "charge"}.items():
+                           "JOUSTING": "charge", "MAGIC_SHOT": "magic_shot",
+                           "SPELL_GROUNDING": "spell_grounding", "MAGICAL_DAMAGE_IMMUNITY": "spell_immunity",
+                           "NATIVE_RESISTANCE_REFLECTION": "magic_mirror"}.items():
             self.assertEqual(self.bonuses[kind]["graphics"]["icon"], "NH_ability_" + stem + ".png")
 
+
+    def test_resistance_cards_reuse_shipping_icons(self):
+        from tools.tests.nhart_test_resources import verified_index
+        index = {name.casefold() for name in verified_index()}
+        icons = self.bonuses["RESISTANCE"]["graphics"]["subtypeIcons"]
+        self.assertEqual(icons["bonusSubtype.resistanceMagic"], "NH_status_resistance_50.png")
+        self.assertEqual(icons["bonusSubtype.resistanceMelee"], icons["bonusSubtype.resistanceRanged"])
+        for icon in icons.values():
+            self.assertIn(("SPRITES/" + icon).casefold(), index, icon)
 
     def test_existing_reuses_are_selected_shipping_resources(self):
         from tools.tests.nhart_test_resources import verified_index

@@ -8,9 +8,13 @@
 #include "../../../lib/battle/CreatureAbility.h"
 #include "../../../lib/battle/UnshakableFaithWard.h"
 #include "../../../lib/battle/ConsecratedArmsOrder.h"
+#include "../../../lib/battle/CUnitAmmo.h"
+#include "../../../lib/spells/MirrorScales.h"
+#include "../../../lib/spells/NewHorizonsMetamagicAmmunition.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../mock/mock_ServerCallback.h"
 
 namespace
 {
@@ -122,6 +126,47 @@ TEST_F(CreatureAbilityRejectionRollsRetiredTest, TheWardNegatesExactlyOneAfflict
 	gameHandler->sendAndApply(second);
 	EXPECT_EQ(rngBytes(actual), before);
 	EXPECT_EQ(applied(), 3);
+}
+
+TEST_F(CreatureAbilityRejectionRollsRetiredTest, AFreshPrayerReturnsTheWardButLeavesOtherBattleLongMarkersSpent)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto creature = nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0));
+	auto affliction = group(creature);
+	gameHandler->sendAndApply(affliction);
+	ASSERT_FALSE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	recipient->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_MIRROR,
+		BonusSource::OTHER, 1, BonusSourceID()));
+	ASSERT_TRUE(newHorizonsMirrorScales::ready(*recipient));
+	// The Mirror Scales and Disrupted Supply markers come from their own producers.
+	testing::NiceMock<ServerCallbackMock> server;
+	std::vector<SetStackEffect> written;
+	ON_CALL(server, apply(testing::An<SetStackEffect &>())).WillByDefault([&written](SetStackEffect & pack)
+	{
+		written.push_back(pack);
+	});
+	newHorizonsMirrorScales::spend(server, *battle(), *recipient);
+	newHorizonsMetamagic::destroyShots(server, *battle(), *recipient);
+	ASSERT_EQ(written.size(), 2);
+	for(auto & pack : written)
+		gameHandler->sendAndApply(pack);
+	const auto disrupted = [this]()
+	{
+		return recipient->hasBonus(CSelector([](const Bonus * bonus)
+		{
+			return bonus->stacking == battle::CShots::DISRUPTED_SUPPLY;
+		}));
+	};
+	ASSERT_FALSE(newHorizonsMirrorScales::ready(*recipient));
+	ASSERT_TRUE(disrupted());
+	// A fresh Steadfast Soul prayer clears only the spent ward.
+	consecratedArms::Policy policy{1, static_cast<uint16_t>(consecratedArms::Perk::UNSHAKABLE_FAITH)};
+	auto prayer = consecratedArms::orderEffects(*battle(), BattleSide::DEFENDER,
+		{recipient->unitId()}, {consecratedArms::Prayer::STEADFAST_SOUL}, policy, 600);
+	gameHandler->sendAndApply(prayer);
+	EXPECT_TRUE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	EXPECT_FALSE(newHorizonsMirrorScales::ready(*recipient));
+	EXPECT_TRUE(disrupted());
 }
 
 TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageClassificationWinOverProtection)

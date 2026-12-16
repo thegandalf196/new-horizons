@@ -1931,6 +1931,16 @@
       "source": "Mods/new-horizons/Images/NH_ability_magic_mirror.png"
     },
     {
+      "approval": "Owner-selected 2026-12-14 (\"B for both\"); violet toned to the stock lightning as the selection asked; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Artist role concept sheet (two render calls, candidate B), local reduction to a transparent 44x44 RGBA emblem, then a measured saturation/value tone of the violet pixels only toward the stock lightning violet; no key colours",
+      "resource": "SPRITES/NH_ability_magic_shot.png",
+      "selection": "Magic Shot (MAGIC_SHOT) creature-ability icon, candidate B (an arcane arrow wreathed in lightning), owner selection 2026-12-14",
+      "sha256": "96e12913c989f7096f41e804499309a74c39e67c7476fdfbc3659dad06c03538",
+      "size": 3622,
+      "source": "Mods/new-horizons/Images/NH_ability_magic_shot.png"
+    },
+    {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "Original built-in generated creature ability symbol",
@@ -2039,6 +2049,16 @@
       "sha256": "04a88f040ca24df5665646f668e2581c2000549f8dbfebeb9791fa68c048c4a8",
       "size": 3779,
       "source": "Mods/new-horizons/Images/NH_ability_slayer_vulnerability.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-14 (\"B for both\"); violet toned to the stock lightning as the selection asked; rendered check recorded separately",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "Artist role concept sheet (two render calls, candidate B), local reduction to a transparent 44x44 RGBA emblem, then a measured saturation/value tone of the violet pixels only toward the stock lightning violet; no key colours",
+      "resource": "SPRITES/NH_ability_spell_grounding.png",
+      "selection": "Spell Grounding (SPELL_GROUNDING) creature-ability icon, candidate B (a bolt running through a standing stone into the earth), owner selection 2026-12-14",
+      "sha256": "4e216809ebe0e36c0b000dbc8d669a2067d6bb1595c76e3e03bb19b311dce5af",
+      "size": 2939,
+      "source": "Mods/new-horizons/Images/NH_ability_spell_grounding.png"
     },
     {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
@@ -73679,7 +73699,7 @@
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
-    "builtin-skills-perks-orders-and-ui": 4015,
+    "builtin-skills-perks-orders-and-ui": 4017,
     "cabir-and-master": 218,
     "casting-glows": 864,
     "conflux-faerie-and-elemental-nexus": 115,

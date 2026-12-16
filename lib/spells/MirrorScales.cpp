@@ -59,8 +59,10 @@ const battle::Unit * turnedTo(const spells::Mechanics & cast, const battle::Unit
 
 void spend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & bearer)
 {
-	// Nonmagical OTHER metadata: no dispel or cleanse removes it.
-	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, 1, BonusSourceID());
+	// Nonmagical OTHER metadata: no dispel or cleanse removes it. The value 2 sets it
+	// apart from the Disrupted Supply (1) and Unshakable Faith (3) markers, because
+	// effect removal does not compare `stacking`.
+	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, 2, BonusSourceID());
 	marker.stacking = SPENT_MARKER;
 	SetStackEffect spent;
 	spent.battleID = battle.getBattle()->getBattleID();
