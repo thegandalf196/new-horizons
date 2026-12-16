@@ -57,5 +57,5 @@ DLL_LINKAGE CompletionReceipt completeCast(ServerCallback &, const CBattleInfoCa
 /// Call only after actual Mana payment and previously awarded refund accounting.
 DLL_LINKAGE int32_t refundCast(ServerCallback &, const CBattleInfoCallback &, const spells::Mechanics &,
 	const CompletionReceipt &, const ManaPayment & actualPaid, const ManaPayment & alreadyRefunded,
-	bool validSingleTarget, bool completelyResisted);
+	const battle::Unit * singleTarget, bool completelyResisted);
 }

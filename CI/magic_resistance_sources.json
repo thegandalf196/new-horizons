@@ -1092,16 +1092,20 @@
 			}
 		},
 		"unshakableResistanceBP": {
-			"status": "notYet",
-			"missing": "The Unshakable Faith ward is still a chance to resist a creature affliction. Under the Resistance rules nothing draws it; it becomes the ward of its new form.",
+			"status": "migrated",
 			"files": {
 				"AI/BattleAI/ConsecratedStrikeProjection.cpp": {
-					"count": 2,
-					"status": "notYet",
-					"missing": "The battle AI still discounts an affliction on a stack praying with Unshakable Faith by the ward's chance, although under the Resistance rules nothing rejects it."
+					"count": 1,
+					"status": "migrated",
+					"note": "Under the Resistance rules the battle AI counts an unspent ward as a certain negation and a spent one as none; the chance is read only without the rules."
 				},
 				"lib/battle/CreatureAbility.cpp": 1,
 				"lib/battle/CreatureAbility.h": 1,
+				"lib/battle/UnshakableFaithWard.cpp": {
+					"count": 1,
+					"status": "migrated",
+					"note": "The ward is ready only when the prayer's protection covers the affliction; the value is a gate, not a chance."
+				},
 				"lib/spells/NewHorizonsMetamagicCore.cpp": {
 					"count": 1,
 					"status": "migrated"
@@ -1198,6 +1202,7 @@
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
+				"lib/spells/ResistanceManaRefund.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
 		},
@@ -1243,6 +1248,7 @@
 				"lib/spells/MagicHitForCast.h": 2,
 				"lib/spells/MagicalDamageReduction.cpp": 2,
 				"lib/spells/NewHorizonsOverwhelmingFormula.cpp": 1,
+				"lib/spells/ResistanceManaRefund.cpp": 1,
 				"lib/spells/SpellBonusProvenance.cpp": 4
 			}
 		},

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../../lib/spells/NewHorizonsMetamagicResolution.h"
+#include "../../lib/spells/ResistanceManaRefund.h"
 
 namespace
 {
@@ -159,6 +160,13 @@ TEST(NewHorizonsMetamagicResolution, RefundUsesGlobalEnergyAndActualPaymentWithC
 	EXPECT_EQ(conservedFormulaRefund(12, 0, 3, true, true), 3);
 	EXPECT_EQ(conservedFormulaRefund(12, 0, 100, false, true), 0);
 	EXPECT_EQ(conservedFormulaRefund(12, 0, 100, true, false), 0);
+	// Under the Resistance rules: floor(paid x Magic Resistance / 200).
+	EXPECT_EQ(resistanceManaRefund::share(12, 5000, 200), 3);
+	EXPECT_EQ(resistanceManaRefund::share(13, 5000, 200), 3);
+	EXPECT_EQ(resistanceManaRefund::share(12, 0, 200), 0);
+	EXPECT_EQ(resistanceManaRefund::share(20, 2500, 200), 2);
+	EXPECT_EQ(resistanceManaRefund::share(-4, 5000, 200), 0);
+	EXPECT_EQ(resistanceManaRefund::share(12, 5000, 0), 0);
 	EXPECT_EQ(recyclingRefund(-1, -1, -1, -1), 0);
 }
 

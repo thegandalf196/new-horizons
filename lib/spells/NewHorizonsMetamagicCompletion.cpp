@@ -7,6 +7,8 @@
 #include "ISpellMechanics.h"
 #include "CSpell.h"
 #include "MagicHitForCast.h"
+#include "ResistanceManaRefund.h"
+#include "../battle/resistance/ResistanceAttack.h"
 #include "CurePhysicalAffliction.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -275,7 +277,7 @@ void applyGuaranteedCompletion(ServerCallback & server, const CBattleInfoCallbac
 
 int32_t refundCast(ServerCallback & server, const CBattleInfoCallback & battle, const spells::Mechanics & mechanics,
 	const CompletionReceipt & receipt, const ManaPayment & actualPaid, const ManaPayment & alreadyRefunded,
-	bool validSingleTarget, bool completelyResisted)
+	const battle::Unit * singleTarget, bool completelyResisted)
 {
 	const auto * hero = mechanics.getHeroCaster();
 	if(!mechanics.isGenuineHeroCast() || !hero || !battle.getBattle() || nativeRules::metamagicSkillRank(hero) <= 0
@@ -294,8 +296,12 @@ int32_t refundCast(ServerCallback & server, const CBattleInfoCallback & battle, 
 	const auto paid = static_cast<int32_t>(actualPaid.total());
 	const auto refunded = static_cast<int32_t>(alreadyRefunded.total());
 	const auto & policy = *nativeRules::metamagicRules(hero);
-	int32_t amount = policy.conservedRefund(perk(hero, MetamagicPerk::ConservedFormula),
-		paid, refunded, room, validSingleTarget, completelyResisted);
+	const bool conserved = perk(hero, MetamagicPerk::ConservedFormula);
+	int32_t amount = policy.conservedRefund(conserved, paid, refunded, room, singleTarget != nullptr, completelyResisted);
+	// Under the Resistance rules no cast is resisted whole: the Magic Resistance it met pays back.
+	if(singleTarget && resistance::rulesActive(battle.getBattle()->getMagicRules()))
+		amount = std::min(policy.conservedRefund(conserved, paid, refunded, room, true, true),
+			resistanceManaRefund::refund(battle, mechanics, *singleTarget, paid));
 	amount += policy.recyclingRefund(perk(hero, MetamagicPerk::ManaRecycling),
 		receipt.removedMana, paid, refunded + amount, room - amount);
 	if(amount > 0)

@@ -2126,7 +2126,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 				&& sc.resistedCres.contains(target.front().unitValue->unitId())
 				&& effectRecorder.resolvedSpellRecipientIds().empty();
 			newHorizonsMetamagic::refundCast(*server, *battle(), *this, metamagicReceipt,
-				actualPayment, alreadyRefunded, soleTarget, fullyResisted);
+				actualPayment, alreadyRefunded, soleTarget ? target.front().unitValue : nullptr, fullyResisted);
 		}
 		const auto divineMandatePairsAfterSpell = mode == Mode::HERO && casterHero && validHeroSide
 			? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : divineMandatePairsBeforeSpell;

@@ -4,6 +4,7 @@
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "Unit.h"
+#include "UnshakableFaithWard.h"
 #include "../bonuses/BonusList.h"
 #include "../networkPacks/SetStackEffect.h"
 #include <algorithm>
@@ -42,6 +43,9 @@ void appendRecipient(SetStackEffect & result, const battle::Unit & unit,
 		count += prayers[index].has_value();
 	}
 	std::vector<Bonus> removals;
+	// A fresh Steadfast Soul brings a fresh Unshakable Faith ward.
+	if(std::ranges::find(selected, Prayer::STEADFAST_SOUL) != selected.end())
+		removals = unshakableFaithWard::spentMarkers(unit);
 	std::vector<Bonus> additions;
 	for(size_t index = 0; index < prayers.size(); ++index)
 	{

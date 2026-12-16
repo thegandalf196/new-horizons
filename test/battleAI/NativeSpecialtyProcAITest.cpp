@@ -26,7 +26,7 @@ protected:
 		return {child->battleGetUnitByID(actor->unitId()), child->battleGetUnitByID(enemy->unitId()), 0, shooting};
 	}
 };
-TEST_F(NativeSpecialtyProcAITest, UnshakablePreventionWeightsOneYogStunWithoutChangingProcOrNativeRng)
+TEST_F(NativeSpecialtyProcAITest, UnshakableWardNegatesOneYogStunWithoutChangingProcOrNativeRng)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:yog", "core:cyclop"));
 	ASSERT_NO_FATAL_FAILURE(branches());
@@ -40,15 +40,16 @@ TEST_F(NativeSpecialtyProcAITest, UnshakablePreventionWeightsOneYogStunWithoutCh
 	const auto context = hit();
 	const auto info = attackAbilityPrefix::query(*child, *context.attacker, *context.defender, false);
 	ASSERT_EQ(info.stunChancePercent, 25);
-	ASSERT_EQ(info.stunResistanceBasisPoints, 2000);
-	EXPECT_NEAR(info.stunSuccess, 0.2, 1e-12);
+	// Under the Resistance rules the unspent ward negates the stun for certain.
+	ASSERT_EQ(info.stunResistanceBasisPoints, 10000);
+	EXPECT_NEAR(info.stunSuccess, 0.0, 1e-12);
 	const auto pressure = creatureActivationValue::expectedTargetActivationValue(context.defender, cache, child, true);
 	ASSERT_GT(pressure, 0);
 	specialtyProcAI::Opportunities opportunities;
 	opportunities.observe(child, context);
 	AttackPossibility preview(context.attacker->getPosition(), context.defender->getPosition(), context);
 	opportunities.complete(preview, child, cache);
-	EXPECT_NEAR(preview.defenderDamageReduce, pressure * 0.2, 0.001);
+	EXPECT_NEAR(preview.defenderDamageReduce, 0.0, 0.001);
 	EXPECT_FALSE(newHorizonsStun::isStunned(*child->battleGetUnitByID(enemy->unitId())));
 	EXPECT_EQ(gameState()->saveToMemory(), before);
 	EXPECT_EQ(randomBytes(*gameHandler->randomizer), rng);

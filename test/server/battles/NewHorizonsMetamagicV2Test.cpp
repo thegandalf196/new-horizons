@@ -14,6 +14,7 @@
 #include "../../../lib/spells/ObstacleCasterProxy.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ResistanceManaRefund.h"
 #include "../../../lib/spells/NewHorizonsSorcerySpells.h"
 #include "../../../lib/battle/ConsecratedArms.h"
 #include "../../../lib/combatScripts/nativeEvents/NativeEventCommon.h"
@@ -506,6 +507,53 @@ TEST_F(MetamagicV2, ConservedFormulaRefundsOnlyAfterFinalResistanceAndKeepsTheHe
 	EXPECT_FALSE(mechanics->wouldResist(primary));
 	EXPECT_EQ(draws, finalDraws);
 }
+// Under the Resistance rules Conserved Formula pays back by the Magic
+// Resistance a single-target cast met: a quarter at the cap of 50.
+TEST_F(MetamagicV2, TheRefundIsAQuarterAtTheCapAndNothingAtZero)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
+	bonus(*second, BonusType::MAGIC_RESISTANCE, 50);
+	auto event = cast(SpellID::MAGIC_ARROW);
+	auto mechanics = event.getSpell()->battleMechanics(&event);
+	ASSERT_EQ(resistanceManaRefund::metBasisPoints(*battle(), *mechanics, *second), 5000);
+	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(second)});
+	ASSERT_GE(cost, 4);
+	const auto mana = attackerSideHero->getManaAvailable();
+	mechanics->cast(&authority, {spells::Destination(second)});
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost + cost / 4);
+}
+
+// A non-damaging spell refunds by the Magic Resistance its effect met, which
+// the caster's Insistent floor (85% kept at Expert Metamagic) lowers to 15.
+TEST_F(MetamagicV2, ANonDamagingSpellRefundsByTheResistanceItsEffectMet)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
+	bonus(*primary, BonusType::MAGIC_RESISTANCE, 50);
+	attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
+	auto event = cast(SpellID::SLOW);
+	auto mechanics = event.getSpell()->battleMechanics(&event);
+	ASSERT_EQ(resistanceManaRefund::metBasisPoints(*battle(), *mechanics, *primary), 1500);
+	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(primary)});
+	const auto mana = attackerSideHero->getManaAvailable();
+	mechanics->cast(&authority, {spells::Destination(primary)});
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost + resistanceManaRefund::share(cost, 1500, 200));
+}
+
+TEST_F(MetamagicV2, NoRefundWhenTheCastMetNoMagicResistance)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
+	auto event = cast(SpellID::MAGIC_ARROW);
+	auto mechanics = event.getSpell()->battleMechanics(&event);
+	ASSERT_EQ(resistanceManaRefund::metBasisPoints(*battle(), *mechanics, *second), 0);
+	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(second)});
+	const auto mana = attackerSideHero->getManaAvailable();
+	mechanics->cast(&authority, {spells::Destination(second)});
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
+}
+
 TEST_F(MetamagicV2, CreatureBindAndIndifferentStoneGazeAddNoResistanceDrawWithoutUnshakable)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

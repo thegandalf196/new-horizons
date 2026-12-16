@@ -460,7 +460,8 @@ TEST_F(ConsecratedDamageProjectionTest, UnshakableUsesCapturedAfflictionFamilyAn
 	policy.rank = 1; policy.perks = static_cast<uint16_t>(consecratedArms::Perk::UNSHAKABLE_FAITH);
 	target->addUnitBonus(consecratedArms::prayerBonuses(consecratedArms::Prayer::STEADFAST_SOUL, 250, policy, 3, 1));
 	const auto before = target->save();
-	const int expected = consecratedArms::prayerValues(*target, consecratedArms::Prayer::STEADFAST_SOUL).resistanceBP;
+	// Under the Resistance rules the unspent ward negates the affliction for certain.
+	const int expected = 10000;
 	EXPECT_EQ(consecratedArmsAI::afflictionResistanceBP(*parent, *source, *target, creatureAbility::Native::PHYSICAL_POISON), expected);
 	EXPECT_EQ(consecratedArmsAI::afflictionResistanceBP(*parent, *target, *target, creatureAbility::Native::PHYSICAL_POISON), 0);
 	EXPECT_EQ(consecratedArmsAI::afflictionResistanceBP(*parent, *source, *target, *SpellID(SpellID::BLESS).toSpell()), 0);

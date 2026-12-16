@@ -8,6 +8,7 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../lib/battle/UnshakableFaithWard.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include <algorithm>
@@ -20,16 +21,28 @@ bool resisted(CGameHandler & game, const CBattleInfoCallback & battle,
 	if(!descriptor || descriptor->sourceOwner == PlayerColor::CANNOT_DETERMINE
 		|| descriptor->sourceOwner == battle.battleGetOwner(&target))
 		return false;
-	// Under the Resistance rules nothing is rejected by chance and nothing is drawn.
-	if(const auto * state = battle.getBattle(); state && resistance::rulesActive(state->getMagicRules()))
-		return false;
-	const int chance = creatureAbility::unshakableResistanceBP(*descriptor, target);
-	if(chance == 0 || game.getRandomGenerator().nextInt(9999) >= chance)
-		return false;
+	// Under the Resistance rules nothing is rejected by chance and nothing is
+	// drawn: the prayer's one ward negates the affliction, once.
+	const bool ward = battle.getBattle() && resistance::rulesActive(battle.getBattle()->getMagicRules());
+	if(ward)
+	{
+		if(!unshakableFaithWard::ready(battle, *descriptor, target))
+			return false;
+		SetStackEffect spent;
+		spent.battleID = battle.getBattle()->getBattleID();
+		spent.toAdd.emplace_back(target.unitId(), std::vector<Bonus>{unshakableFaithWard::spentMarker()});
+		game.sendAndApply(spent);
+	}
+	else
+	{
+		const int chance = creatureAbility::unshakableResistanceBP(*descriptor, target);
+		if(chance == 0 || game.getRandomGenerator().nextInt(9999) >= chance)
+			return false;
+	}
 	BattleLogMessage message;
 	message.battleID = battle.getBattle()->getBattleID();
 	MetaString line;
-	line.appendRawString("Unshakable Faith resists ");
+	line.appendRawString(ward ? "Unshakable Faith wards off " : "Unshakable Faith resists ");
 	line.appendRawString(descriptor->logicalIdentity());
 	line.appendRawString(" on ");
 	line.appendRawString(target.getDescription());

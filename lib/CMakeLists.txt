@@ -249,6 +249,7 @@ set(lib_MAIN_SRCS
 	battle/ConsecratedArmsCombat.cpp
 	battle/ConsecratedArmsEffects.cpp
 	battle/ConsecratedArmsOrder.cpp
+	battle/UnshakableFaithWard.cpp
 	battle/CastleSpecialtyPrayers.cpp
 	battle/QuickStudySpecialty.cpp
 	battle/ConsecratedArmsChoice.cpp
@@ -1211,6 +1212,7 @@ set(lib_MAIN_SRCS
 	spells/BattleSpellProjectionTargets.cpp
 	spells/OrientedSpellPattern.cpp
 	spells/MagicHitForCast.cpp
+	spells/ResistanceManaRefund.cpp
 	spells/MagicalDamageReduction.cpp
 	spells/NewHorizonsSorceryRevision.cpp
 	spells/NewHorizonsMetamagicResolution.cpp
@@ -1635,6 +1637,7 @@ set(lib_MAIN_HEADERS
 	battle/ConsecratedArms.h
 	battle/ConsecratedArmsCombat.h
 	battle/ConsecratedArmsOrder.h
+	battle/UnshakableFaithWard.h
 	battle/CastleSpecialtyPrayers.h
 	battle/QuickStudySpecialty.h
 	battle/ConsecratedArmsChoice.h
@@ -2316,6 +2319,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsLifeDrainProjection.h
 	spells/OrientedSpellPattern.h
 	spells/MagicHitForCast.h
+	spells/ResistanceManaRefund.h
 	spells/MagicalDamageReduction.h
 	spells/MagicalPenetrationReaders.h
 	spells/IncomingMagicalDamage.h

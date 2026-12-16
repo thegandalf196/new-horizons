@@ -465,7 +465,7 @@ TEST_F(NewHorizonsMetamagicCompletionTest, RecyclingPreservesTemporaryBufferProv
 	const auto mechanics = cast.getSpell()->battleMechanics(&cast);
 	CompletionReceipt receipt;
 	receipt.removedMana = 100;
-	EXPECT_EQ(refundCast(authority, *battle(), *mechanics, receipt, {0, 0, 4}, {0, 0, 3}, false, false), 1);
+	EXPECT_EQ(refundCast(authority, *battle(), *mechanics, receipt, {0, 0, 4}, {0, 0, 3}, nullptr, false), 1);
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), normal);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), buffer + 1);
 	EXPECT_EQ(battle()->getTemporaryBufferRemaining(BattleSide::ATTACKER), temporary + 1);

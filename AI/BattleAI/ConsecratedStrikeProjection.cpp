@@ -10,6 +10,10 @@
 #include "../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
 #include "../../lib/battle/NewHorizonsPassiveSpecialties.h"
 #include "../../lib/battle/resistance/DamageClassification.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../lib/battle/CreatureAbility.h"
+#include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/UnshakableFaithWard.h"
 
 namespace consecratedArmsAI
 {
@@ -28,19 +32,30 @@ bool protectedAfflictionTarget(const CBattleInfoCallback & world, const battle::
 	return prayer && prayer->policy.has(consecratedArms::Perk::UNSHAKABLE_FAITH);
 }
 }
+namespace
+{
+/// Under the Resistance rules an unspent ward negates the affliction for certain.
+int wardOrChance(const CBattleInfoCallback & world, const CreatureAbilityDescriptor & effect,
+	const battle::Unit & target)
+{
+	if(world.getBattle() && resistance::rulesActive(world.getBattle()->getMagicRules()))
+		return unshakableFaithWard::ready(world, effect, target) ? 10000 : 0;
+	return creatureAbility::unshakableResistanceBP(effect, target);
+}
+}
 int afflictionResistanceBP(const CBattleInfoCallback & world, const battle::Unit & source,
 	const battle::Unit & target, creatureAbility::Native identity)
 {
 	if(!protectedAfflictionTarget(world, source, target)) return 0;
 	const auto descriptor = creatureAbility::nativeAffliction(identity, creatureAbility::Family::CREATURE_ABILITY,
 		world.battleGetOwner(&source));
-	return creatureAbility::unshakableResistanceBP(*descriptor, target);
+	return wardOrChance(world, *descriptor, target);
 }
 int afflictionResistanceBP(const CBattleInfoCallback & world, const battle::Unit & source,
 	const battle::Unit & target, const CSpell & spell)
 {
 	if(!protectedAfflictionTarget(world, source, target)) return 0;
-	return creatureAbility::unshakableResistanceBP(*creatureAbility::onHitSpell(spell, world.battleGetOwner(&source)), target);
+	return wardOrChance(world, *creatureAbility::onHitSpell(spell, world.battleGetOwner(&source)), target);
 }
 bool needsStrikeProjection(const CBattleInfoCallback & world, const battle::Unit * actor, const battle::Unit * target)
 {

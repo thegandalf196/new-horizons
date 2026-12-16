@@ -11093,12 +11093,12 @@
 								"id": "new-horizons:divineMandate.unshakableFaith",
 								"name": "Unshakable Faith",
 								"requires": "basic",
-								"description": "Steadfast Soul resistance also protects against hostile Creature Ability afflictions, including Poison, Stun, Petrification and Treant Bind.",
+								"description": "Each Steadfast Soul prayer wards off the first hostile Creature Ability affliction on the stack, such as Poison, Stun, Petrification or Treant Bind.",
 								"effect": {
 									"status": "active",
-									"description": "Steadfast Soul resistance also protects against hostile Creature Ability afflictions, including Poison, Stun, Petrification and Treant Bind."
+									"description": "Each Steadfast Soul prayer wards off the first hostile Creature Ability affliction on the stack, such as Poison, Stun, Petrification or Treant Bind."
 								},
-								"details": "Check each logical affliction once, not each component. Explicitly irresistible effects remain irresistible; Force Lance's hero-spell pin is unchanged."
+								"details": "The ward negates one logical affliction, not one component, and is spent by it; a new Steadfast Soul prayer restores it. Nothing is rolled. Explicitly irresistible effects remain irresistible; Force Lance's hero-spell pin is unchanged."
 							},
 							{
 								"id": "new-horizons:divineMandate.communionOfSaints",

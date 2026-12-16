@@ -6,6 +6,7 @@
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/CRandomGenerator.h"
 #include "../../../lib/battle/CreatureAbility.h"
+#include "../../../lib/battle/UnshakableFaithWard.h"
 #include "../../../lib/battle/ConsecratedArmsOrder.h"
 #include "../../../lib/bonuses/BonusList.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
@@ -112,24 +113,32 @@ TEST_F(CreatureAbilityApplicationTest, PrayerWithoutUnshakableDoesNotChangePhysi
 	EXPECT_FALSE(packet.toAdd.empty());
 }
 
-TEST_F(CreatureAbilityRejectionRollsRetiredTest, UnderTheResistanceRulesNothingIsDrawnAndTheAfflictionLands)
+TEST_F(CreatureAbilityRejectionRollsRetiredTest, TheWardNegatesExactlyOneAfflictionAndDrawsNothing)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto creature = nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0));
-	// The prayer still names its protection; no roll asks for it.
-	ASSERT_EQ(unshakableResistanceBP(*creature, *recipient), 4000);
+	ASSERT_TRUE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
 	auto & actual = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
-	// Seed 400 rejects this affliction without the rules (see the draw test above).
 	actual.setSeed(400);
 	const auto before = rngBytes(actual);
-	auto packet = group(creature);
-	gameHandler->sendAndApply(packet);
-	EXPECT_EQ(rngBytes(actual), before);
-	const auto applied = recipient->getBonuses(CSelector([](const Bonus * bonus)
+	const auto applied = [this]()
 	{
-		return bonus->statusIdentity == "creatureAbilityApplicationTest";
-	}));
-	EXPECT_EQ(applied->size(), 3);
+		return recipient->getBonuses(CSelector([](const Bonus * bonus)
+		{
+			return bonus->statusIdentity == "creatureAbilityApplicationTest";
+		}))->size();
+	};
+	// The prayer's one ward negates the first affliction without a draw.
+	auto first = group(creature);
+	gameHandler->sendAndApply(first);
+	EXPECT_EQ(rngBytes(actual), before);
+	EXPECT_EQ(applied(), 0);
+	EXPECT_FALSE(unshakableFaithWard::ready(*battle(), *creature, *recipient));
+	// The ward is spent: the next affliction lands whole.
+	auto second = group(creature);
+	gameHandler->sendAndApply(second);
+	EXPECT_EQ(rngBytes(actual), before);
+	EXPECT_EQ(applied(), 3);
 }
 
 TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageClassificationWinOverProtection)
@@ -138,7 +147,7 @@ TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageCl
 	const auto creature = nativeAffliction(Native::PHYSICAL_POISON, Family::CREATURE_ABILITY, PlayerColor(0));
 	const auto hero = nativeAffliction(Native::PHYSICAL_POISON, Family::HERO_SPELL, PlayerColor(0));
 	const auto skill = nativeAffliction(Native::PHYSICAL_POISON, Family::SKILL, PlayerColor(0));
-	EXPECT_EQ(unshakableResistanceBP(*creature, *recipient), 4000);
+	EXPECT_EQ(unshakableResistanceBP(*creature, *recipient), 2500);
 	EXPECT_EQ(unshakableResistanceBP(*hero, *recipient), 0);
 	EXPECT_EQ(unshakableResistanceBP(*skill, *recipient), 0);
 	auto irresistible = *creature;
@@ -146,7 +155,7 @@ TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageCl
 	EXPECT_EQ(unshakableResistanceBP(irresistible, *recipient), 0);
 	auto damage = *creature;
 	damage.categories |= DAMAGE;
-	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 4000);
+	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 2500);
 	damage.resolution = Resolution::SPELL_CAST;
 	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 0);
 }
