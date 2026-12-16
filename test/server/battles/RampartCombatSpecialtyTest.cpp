@@ -250,17 +250,18 @@ TEST_F(RampartCombatSpecialtyTest, PerfectMountReducesMagicalDamageUntilImmunity
 	ASSERT_TRUE(active && pegasi && centaurs && place(DEFENDER, "core:pikeman", BattleHex(12, 5), 5, 400));
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	EXPECT_FALSE(pegasi->hasBonusOfType(BonusType::MAGICAL_DAMAGE_IMMUNITY));
-	EXPECT_EQ(newHorizonsRampart::perfectMountReductionPercent(*pegasi), 43);
+	EXPECT_EQ(newHorizonsRampart::perfectMountReductionPercent(*pegasi), 21);
 	EXPECT_EQ(newHorizonsRampart::perfectMountReductionPercent(*centaurs), 0);
 	ASSERT_NO_FATAL_FAILURE(activate(active));
 	const auto pegasus = spellDamage(SpellID::ICE_BOLT, pegasi);
 	const auto centaur = spellDamage(SpellID::ICE_BOLT, centaurs);
 	ASSERT_GT(centaur, 0);
-	EXPECT_NEAR(static_cast<double>(pegasus) / centaur, 0.57, 0.02) << "43% less magical damage at level 1";
+	EXPECT_NEAR(static_cast<double>(pegasus) / centaur, 0.79, 0.02) << "21% Magic Resistance at level 1";
 	attackerSideHero->level = 20;
 	newHorizonsHeroes::refreshLevelScaledSpecialtyBonus(*attackerSideHero);
 	EXPECT_TRUE(pegasi->hasBonusOfType(BonusType::MAGICAL_DAMAGE_IMMUNITY)) << "Immune from level 20";
-	EXPECT_EQ(newHorizonsRampart::perfectMountReductionPercent(*pegasi), 0) << "The reduction is replaced";
+	EXPECT_EQ(newHorizonsRampart::perfectMountReductionPercent(*pegasi), 40) << "Magic Resistance stays at its ceiling";
+	EXPECT_EQ(pegasi->valOfBonuses(BonusType::SPELL_GROUNDING), 3);
 	EXPECT_EQ(spellDamage(SpellID::ICE_BOLT, pegasi), 0);
 }
 
@@ -275,8 +276,8 @@ TEST_F(RampartCombatSpecialtyTest, TreantmootDendroidsTakeLessPhysicalDamage)
 	const auto before = battle()->battleEstimateDamage(BattleAttackInfo(enemyDwarves, dendroids, 0, false));
 	ASSERT_NO_FATAL_FAILURE(installPassives());
 	const auto after = battle()->battleEstimateDamage(BattleAttackInfo(enemyDwarves, dendroids, 0, false));
-	EXPECT_EQ(dendroids->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 2000) << "10% +1% per further level";
-	EXPECT_NEAR(static_cast<double>(after.damage.max) / before.damage.max, 0.8, 0.02);
+	EXPECT_EQ(dendroids->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1550) << "10 + 0.5 per hero level";
+	EXPECT_NEAR(static_cast<double>(after.damage.max) / before.damage.max, 0.845, 0.02);
 }
 
 TEST_F(RampartCombatSpecialtyTest, ForestAmbushShotFromHidingGainsTwoPercentPerLevel)

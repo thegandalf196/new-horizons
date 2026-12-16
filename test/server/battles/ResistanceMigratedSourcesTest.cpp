@@ -342,7 +342,8 @@ TEST_F(ResistanceMigratedSourcesTest, TheCombinationsOfTheSheetThatBonusesAndSki
 		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::STONE_GAZE)));
 	const auto sorsha = older(BonusType::GENERAL_DAMAGE_REDUCTION, 40,
 		"new-horizons:ordinary-creature-specialty:core:sorsha:shieldAndSword", BonusValueType::BASE_NUMBER);
-	const auto treantmoot = older(basis, 3000, "new-horizons:ordinary-passive:core:ryland:dendroidProtection");
+	// Treantmoot carries its final value: 20 at hero level 20 or more.
+	const auto treantmoot = older(basis, 2000, "new-horizons:ordinary-passive:core:ryland:dendroidProtection");
 	// Without a hero's Armorer first: the specialty at the hero's level 1 is its base value.
 	defenderSideHero->level = 1;
 	expectMet("Sorsha at level 1", {sorsha}, 1000);

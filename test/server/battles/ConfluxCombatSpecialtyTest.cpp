@@ -34,7 +34,9 @@ TEST_F(ConfluxCombatSpecialtyTest, AvleesGiftProtectsOnlyPixieLineAndKeepsPrecis
 	auto * air = place(BattleSide::ATTACKER, "core:airElemental", BattleHex(4, 5), 20, 800);
 	auto * enemy = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 200, 100);
 	ASSERT_TRUE(sprite && air && enemy);
-	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 2000);
+	// 10 + 0.5 per hero level, at most 20, against everything.
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1550);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS), 1550);
 	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 2);
 	EXPECT_NEAR(newHorizonsConfluxCombat::damageMultiplier(*battle(), BattleAttackInfo(sprite, enemy, 0, false)), 1.195, 1e-12);
 	EXPECT_DOUBLE_EQ(newHorizonsConfluxCombat::damageMultiplier(*battle(), BattleAttackInfo(air, enemy, 0, false)), 1.0);
@@ -46,14 +48,14 @@ TEST_F(ConfluxCombatSpecialtyTest, ActualLevelUpRefreshesOneCurrentConfluxFamily
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * sprite = place(BattleSide::ATTACKER, "core:sprite", BattleHex(3, 5), 50, 1000);
 	ASSERT_NE(sprite, nullptr);
-	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1800);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1450);
 	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 1);
 	attackerSideHero->levelUp({0, 0, 0, 0});
 	EXPECT_EQ(attackerSideHero->level, 10);
-	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1900);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1500);
 	EXPECT_EQ(sprite->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 2);
 	attackerSideHero->levelUp({0, 0, 0, 0});
-	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 2000);
+	EXPECT_EQ(sprite->valOfBonuses(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS), 1550);
 }
 TEST_F(ConfluxCombatSpecialtyTest, HistoricalLevelUpDoesNotCreateTheCurrentConfluxFamily)
 {
@@ -487,5 +489,6 @@ TEST_P(FreshConfluxPassiveTest, HistoricalDefaultsDoNotInstallTheNewFamily)
 	EXPECT_EQ(attackerSideHero->getStackPtr(SlotID(0))->valOfBonuses(GetParam().type), 0);
 }
 INSTANTIATE_TEST_SUITE_P(CieleAndInteus, FreshConfluxPassiveTest, testing::Values(
-	FreshConfluxCase{"core:ciele", "core:sprite", "avleesGift", BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, 1000, 4},
+	// Avlee's Gift at hero level 1: 10 + 0.5.
+	FreshConfluxCase{"core:ciele", "core:sprite", "avleesGift", BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, 1050, 4},
 	FreshConfluxCase{"core:inteus", "core:firebird", "childOfFlame", BonusType::REBIRTH, 20, 3}));
