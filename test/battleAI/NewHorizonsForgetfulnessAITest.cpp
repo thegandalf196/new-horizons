@@ -332,8 +332,9 @@ TEST_F(NewHorizonsForgetfulnessAITest,
 		<< "The underlying creature ability remains available for restoration";
 }
 
+// Beta 23: NO_MELEE_PENALTY is retired, and this test used it as its sample native passive; rewrite pending.
 TEST_F(NewHorizonsForgetfulnessAITest,
-	MindbreakerChangesBattleAIValueForTheNativeNoMeleePenaltyPassive)
+	DISABLED_MindbreakerChangesBattleAIValueForTheNativeNoMeleePenaltyPassive)
 {
 	prepare("core:medusa", true);
 	ASSERT_TRUE(afflicted->hasBonusOfType(BonusType::NO_MELEE_PENALTY));

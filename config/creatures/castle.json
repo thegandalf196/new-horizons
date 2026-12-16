@@ -290,9 +290,6 @@
 			},
 			"magicShot" : {
 				"type" : "MAGIC_SHOT"
-			},
-			"noMeleePenalty" : {
-				"type" : "NO_MELEE_PENALTY"
 			}
 		},
 		"graphics" :

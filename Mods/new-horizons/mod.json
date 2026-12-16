@@ -13226,7 +13226,8 @@
 		"config/creatures/ghost.json",
 		"config/creatures/mummies.json",
 		"config/creatures/conflux.json",
-		"config/creatures/experimentalValues.json"
+		"config/creatures/experimentalValues.json",
+		"config/creatures/attackSkills.json"
 	],
 	"heroClasses": [
 		"config/heroClasses/names.json"

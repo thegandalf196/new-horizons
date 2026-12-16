@@ -106,7 +106,7 @@ TEST_F(MagicShotDefendAITest, ASpellLikeAndAConvertedShooterKeepTheirPhysicalStr
 	auto * magog = addStack(BattleSide::DEFENDER, creatureByName("core:magog"), BattleHex(12, 5), 300);
 	ASSERT_TRUE(magog->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
 	ASSERT_FALSE(magog->hasBonusOfType(BonusType::MAGIC_SHOT));
-	ASSERT_NO_FATAL_FAILURE(checkReflectionDecision(magog, false));
+	ASSERT_NO_FATAL_FAILURE(checkReflectionDecision(magog, true));
 
 	auto * converted = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 6), 1000);
 	ASSERT_NO_FATAL_FAILURE(convertWithFocusMagic(converted));

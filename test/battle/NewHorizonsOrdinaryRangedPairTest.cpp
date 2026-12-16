@@ -331,8 +331,12 @@ TEST_P(NewHorizonsOrdinaryRangedPairTest, JabarkasBothOrcFormsAreMeleeWithFixedS
 	{
 		auto * source = unit(BattleSide::ATTACKER, slot); ASSERT_NE(source, nullptr);
 		EXPECT_EQ(source->isShooter(), GetParam() == 1);
+		// The Orcs fight in melee with their Ranged Attack: a melee-only bonus closes the gap.
+		const int gap = source->unitType()->getBaseRangedAttack() - source->unitType()->getBaseMeleeAttack();
 		EXPECT_EQ(source->valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL, PrimarySkill::ATTACK)
-			.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), GetParam() == 0 ? 2 : 0);
+			.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), GetParam() == 0 ? 2 + gap : 0);
+		if(GetParam() == 0)
+			EXPECT_EQ(source->getAttack(false), source->getAttack(true));
 		EXPECT_EQ(source->valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL, PrimarySkill::DEFENSE)
 			.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), GetParam() == 0 ? 2 : 0);
 		EXPECT_EQ(source->valOfBonuses(Selector::typeSubtype(BonusType::CREATURE_DAMAGE, BonusCustomSubtype::creatureDamageBoth)

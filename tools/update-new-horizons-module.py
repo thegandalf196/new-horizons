@@ -162,6 +162,7 @@ def content_patch_files():
         'config/creatures/mummies.json',
         'config/creatures/conflux.json',
         'config/creatures/experimentalValues.json',
+        'config/creatures/attackSkills.json',
     ]
     hero_class_patch_files = [
         'config/heroClasses/names.json',

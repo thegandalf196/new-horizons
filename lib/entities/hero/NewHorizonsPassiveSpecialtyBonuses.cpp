@@ -123,6 +123,20 @@ Bundle furyOfTheHorde(const Builder & builder)
 	damage->subtype = BonusSubtypeID(BonusCustomSubtype(0));
 	result.push_back(std::move(damage));
 	result.push_back(builder.familyBonus(BonusType::CANNOT_SHOOT, 1, "meleeCreature"));
+	// The Orcs fight in melee with their Ranged Attack (the +2 above adds to it).
+	for(const char * key : {"core:orc", "core:orcChieftain"})
+	{
+		const auto * creature = CreatureID(CreatureID::decode(key)).toCreature();
+		const int gap = creature ? creature->getBaseRangedAttack() - creature->getBaseMeleeAttack() : 0;
+		if(gap <= 0)
+			continue;
+		auto melee = builder.familyBonus(BonusType::PRIMARY_SKILL, gap,
+			std::string(key) == "core:orc" ? "meleeAttackOrc" : "meleeAttackChieftain");
+		melee->subtype = BonusSubtypeID(PrimarySkill::ATTACK);
+		melee->effectRange = BonusLimitEffect::ONLY_MELEE_FIGHT;
+		melee->limiter = std::make_shared<CCreatureTypeLimiter>(*creature, false);
+		result.push_back(std::move(melee));
+	}
 	auto rage = builder.familyBonus(BonusType::CASUALTY_DAMAGE_PERCENTAGE, 100, "ownCasualties");
 	rage->subtype = BonusSubtypeID(BonusCustomSubtype(0));
 	result.push_back(std::move(rage));

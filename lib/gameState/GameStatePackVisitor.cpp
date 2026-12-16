@@ -2149,7 +2149,7 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 		if(!source || battle->playerToSide(battle->battleGetActionController(source)) != pack.luckSerendipitySide)
 			throw std::runtime_error("Invalid Luck Serendipity strike controller");
 		auto expected = battle->getLuckSerendipityState(pack.luckSerendipitySide);
-		const bool physical = newHorizonsCombatSkills::isPhysicalAttackDamage(source, pack.shot(), pack.spellLike());
+		const bool physical = newHorizonsCombatSkills::isPhysicalAttackDamage(source, pack.shot());
 		expected.recordStrike(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(source, physical), pack.lucky());
 		if(expected != *pack.luckSerendipityState)
 			throw std::runtime_error("Invalid Luck Serendipity accepted-strike history");
@@ -2192,12 +2192,12 @@ void GameStatePackVisitor::visitBattleAttack(BattleAttack & pack)
 		const auto * strikeSource = battle->getStack(hit.attackerID, false);
 		const auto * hero = battle->battleGetFightingHero(hit.armorerLastStandSide);
 		const bool physicalDamage = strikeSource
-			&& newHorizonsCombatSkills::isPhysicalAttackDamage(strikeSource, pack.shot(), pack.spellLike());
+			&& newHorizonsCombatSkills::isPhysicalAttackDamage(strikeSource, pack.shot());
 		if(lastStandSidesToConsume[sideIndex] || battle->armorerLastStandUsed(hit.armorerLastStandSide)
 			|| !target || !target->alive() || hit.damageAmount < 0 || hit.killed() || hit.willRebirth()
 			|| hit.cloneKilled() || !passiveDefend
 			|| hit.attackerID != pack.stackAttacking || !strikeSource
-			|| !newHorizonsArmorer::isEligiblePhysicalAttack(strikeSource, physicalDamage, pack.spellLike())
+			|| !newHorizonsArmorer::isEligiblePhysicalAttack(strikeSource, physicalDamage)
 			|| battle->playerToSide(battle->battleGetOwner(target)) != hit.armorerLastStandSide
 			|| !newHorizonsArmorer::canTriggerLastStand(hero, target))
 			throw std::runtime_error("Invalid Last Stand attack trigger");

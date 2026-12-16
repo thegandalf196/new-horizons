@@ -37,7 +37,6 @@ FrozenAttackResolution prepareFrozenAttack(const FrozenAttackContext & context, 
 		if(!target)
 			continue;
 		BattleAttackInfo frozenHit(attacker, target, distance, ranged);
-		frozenHit.physicalDamage = frozenHit.physicalDamage && !bat.spellLike();
 		frozenHit.secondaryAttack = hit.isSecondary();
 		frozenHit.retaliation = counterAttack;
 		if(newHorizonsFrozen::qualifiesForShatter(frozenHit, battle.getBattle()->getMagicRules()))

@@ -16,9 +16,9 @@ VCMI_LIB_NAMESPACE_BEGIN
 /// until the Resistance cutover reads these kinds.
 namespace battle
 {
-/// Class of a creature's attack. A spell-like shot is still magical here,
-/// because the class also decides which shields absorb the hit; reclassifying
-/// such shots as ranged belongs to the cutover and changes behaviour.
+/// Class of a creature's attack: a Magic Shot is magical, every other shot is
+/// ranged and every other blow is melee. A spell-like area on a shot does not
+/// change its class.
 constexpr DamageClass strikeDamageClass(bool physicalDamage, bool shooting)
 {
 	if(!physicalDamage)

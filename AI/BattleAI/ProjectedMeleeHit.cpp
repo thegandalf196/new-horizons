@@ -64,7 +64,7 @@ std::optional<heroOrderValue::MeleeHitReceipt> apply(HypotheticBattle & battle, 
 	const auto requested = request.capturedBraceRequest ? *request.capturedBraceRequest : battle.battleExpectedLuckDamage(strike);
 	const auto actorHealth = actor->getAvailableHealth(), beforeHealth = victim->getAvailableHealth();
 	const projectedTargetHit::Context context{victim->unitId(),
-		newHorizonsArmorer::isEligiblePhysicalAttack(actor.get(), true, false), retaliation, brace || retaliation};
+		newHorizonsArmorer::isEligiblePhysicalAttack(actor.get(), true), retaliation, brace || retaliation};
 	const auto prepared = projectedTargetHit::prepare(battle, *victim, requested, context);
 	const bool bastion = battle.battleHasBastionProtection(victim.get());
 	auto damage = prepared.damageToApply;

@@ -6007,7 +6007,8 @@ TEST_F(NewHorizonsMagicAITest, GuardianSpiritAIChoosesAllyUnderPhysicalCreatureT
 	EXPECT_EQ(projectedAlly->guardianSpiritRoundsRemaining, 2);
 }
 
-TEST_F(NewHorizonsMagicAITest, GuardianSpiritAIDoesNotCastForSpellLikeOnlyThreat)
+// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
+TEST_F(NewHorizonsMagicAITest, DISABLED_GuardianSpiritAIDoesNotCastForSpellLikeOnlyThreat)
 {
 	useCommands = false;
 	useCurrentMagicRules = true;

@@ -91,7 +91,7 @@ void validateStrikeTransition(const CBattleInfoCallback & battle, const BattleAt
 		auto expected = battle.getBattle()->getSylvanLuckState(packet.fortuneSide).tactics;
 		const auto * primary = packet.bsa.empty() ? nullptr : battle.battleGetUnitByID(packet.bsa.front().stackAttacked);
 		newHorizonsSylvanTactics::finishStrike(battle, attacker, primary, packet.bsa, packet.shot(),
-			newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, packet.shot(), packet.spellLike()), expected);
+			newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, packet.shot()), expected);
 		if(packet.fortuneState->tactics != expected)
 			throw std::runtime_error("Invalid Sylvan Tactics attack transition");
 	}

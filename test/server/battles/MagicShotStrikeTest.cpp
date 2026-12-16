@@ -39,8 +39,8 @@ protected:
 		EXPECT_EQ(packet.spellLike(), spellLike);
 		EXPECT_EQ(packet.focusMagicConverted, converted);
 		ASSERT_TRUE(packet.luckSerendipityState);
-		EXPECT_EQ(packet.luckSerendipityState->firstAttackUsed, !spellLike);
-		EXPECT_EQ(battle()->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed, !spellLike);
+		EXPECT_TRUE(packet.luckSerendipityState->firstAttackUsed);
+		EXPECT_TRUE(battle()->getLuckSerendipityState(BattleSide::ATTACKER).firstAttackUsed);
 
 		const auto & hit = packet.bsa.front();
 		// Read the accepted strike before a following activation can cash in Swamp Renewal.
@@ -87,7 +87,7 @@ TEST_F(MagicShotStrikeTest, ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrik
 	ASSERT_TRUE(magog->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
 	beginCombat();
 	ASSERT_NO_FATAL_FAILURE(convertWithFocusMagic(converted));
-	ASSERT_NO_FATAL_FAILURE(checkDefenses(magog, first, false, true, false));
+	ASSERT_NO_FATAL_FAILURE(checkDefenses(magog, first, true, true, false));
 	ASSERT_NO_FATAL_FAILURE(checkDefenses(converted, second, true, false, true));
 	EXPECT_EQ(newHorizonsFocusMagic::charges(*converted), 2);
 }

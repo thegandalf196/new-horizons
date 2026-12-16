@@ -24,9 +24,9 @@ constexpr std::string_view LUCKY_RECOVERY_PERK_ID = "new-horizons:luck.luckyReco
 /// A bearer shoots magically in every game, even under Focus Magic. Its melee stays physical.
 DLL_LINKAGE bool isMagicShot(const battle::Unit * attacker, bool shooting);
 DLL_LINKAGE bool bearsMagicShot(const battle::Unit * unit);
-DLL_LINKAGE bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike = false);
-/// Reuse the Magic Shot classification already computed for this attack.
-DLL_LINKAGE bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike, bool magicShot);
+/// A blow or a shot is physical unless it is a Magic Shot. A spell-like area
+/// (the Magog's fireball, the Lich's cloud) does not change the kind of the shot.
+DLL_LINKAGE bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting);
 DLL_LINKAGE bool hasLuckyRecovery(const CGHeroInstance * hero);
 /// Independent generic/Sylvan 10% contributions, floored once after summing.
 DLL_LINKAGE int64_t luckyRecoveryAmount(int64_t actualDamage, bool genericRecovery, bool sylvanRecovery);

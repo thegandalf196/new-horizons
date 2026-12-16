@@ -102,8 +102,7 @@ TEST(MagicShotPredicateTest, NoCombinationOfFlagsMakesAMagicShotPhysical)
 			const BattleAttackInfo attack(&unit, nullptr, 0, shooting);
 			EXPECT_EQ(attack.magicShot, shooting);
 			EXPECT_EQ(attack.physicalDamage, !shooting);
-			for(const bool spellLike : {false, true})
-				EXPECT_EQ(newHorizonsCombatSkills::isPhysicalAttackDamage(&unit, shooting, spellLike), !shooting && !spellLike);
+			EXPECT_EQ(newHorizonsCombatSkills::isPhysicalAttackDamage(&unit, shooting), !shooting);
 		}
 	}
 	EXPECT_FALSE(newHorizonsCombatSkills::bearsMagicShot(nullptr));
@@ -135,14 +134,16 @@ TEST(PerfectFortuneMarkerTest, ALichsConsumedPerfectFortunePacketValidates)
 	EXPECT_THROW(packet.validatePerfectFortuneMarker(), std::runtime_error);
 }
 
-TEST(MagicShotPredicateTest, OnlyABearerAddsArcheryToASpellLikeShot)
+TEST(MagicShotPredicateTest, ASpellLikeShotIsAnOrdinaryRangedShotUnlessItIsAMagicShot)
 {
 	testing::NiceMock<MagicShotUnit> unit;
 	unit.grant(BonusType::SPELL_LIKE_ATTACK);
 	EXPECT_FALSE(newHorizonsCombatSkills::bearsMagicShot(&unit));
-	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&unit, false));
-	EXPECT_FALSE(newHorizonsArchery::isOrdinaryPhysicalShooter(&unit));
+	EXPECT_TRUE(newHorizonsCombatSkills::isPhysicalAttackDamage(&unit, true));
+	EXPECT_TRUE(BattleAttackInfo(&unit, nullptr, 0, true).physicalDamage);
+	EXPECT_TRUE(newHorizonsArchery::isOrdinaryPhysicalShooter(&unit));
 	unit.grant(BonusType::MAGIC_SHOT);
+	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalAttackDamage(&unit, true));
 	EXPECT_TRUE(newHorizonsArchery::isOrdinaryPhysicalShooter(&unit));
 	ON_CALL(unit, unitSlot()).WillByDefault(testing::Return(SlotID(SlotID::WAR_MACHINES_SLOT)));
 	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(&unit, false));

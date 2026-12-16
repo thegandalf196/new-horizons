@@ -3045,10 +3045,8 @@ BattleActionProcessor::MovementResult BattleActionProcessor::moveStack(const CBa
 
 void BattleActionProcessor::rollAttackFlags(const CBattleInfoCallback & battle, const CStack * attacker, const CStack * defender, BattleAttack & bat, bool perfectMoment) const
 {
-	// Match BattleAttackInfo: any ranged SPELL_LIKE_ATTACK is nonphysical even
-	// before the attack-hit flags are marked. A melee blow remains physical when
-	// it deals physical damage, even if the creature has a spell-like bonus.
-	const bool physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, bat.shot(), bat.spellLike());
+	// Match BattleAttackInfo: only a Magic Shot is magical.
+	const bool physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, bat.shot());
 	const bool physicalCreatureLuckAttack = newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(
 		attacker, physicalDamage);
 	const int attackerLuck = battle.battleGetAttackLuck(attacker, defender, bat.shot());
@@ -3377,7 +3375,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	std::vector<MetaString> combatFeedbackLogLines;
 	const auto appendArcheryFeedback = [&](const DamageEstimation & estimation, const battle::Unit * target)
 	{
-		if(!target || !attack.ranged || (bat.spellLike() && !newHorizonsCombatSkills::bearsMagicShot(attacker)))
+		if(!target || !attack.ranged)
 			return;
 		if(estimation.archeryDeadeye)
 		{
@@ -3473,7 +3471,6 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		&& attack.preemptiveDamagePercent <= 0 && !attacker->isGhost() && !attacker->isTurret()
 		&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-		&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(attacker))
 		&& !defender->isGhost() && !defender->isTurret()
 		&& !defender->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		&& defender->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
@@ -3629,13 +3626,12 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	const auto currentActivationSerial = battle.getBattle()->getActivationSerial();
 	const int currentRound = battle.battleGetRound();
 	const auto * attackerHero = battle.battleGetOwnerHero(attacker);
-	const bool creatureStrike = !bat.spellLike() || newHorizonsCombatSkills::isMagicShot(attacker, attack.ranged);
-	if(bat.lucky() && creatureStrike && !attack.counter && !attack.retaliation
+	if(bat.lucky() && !attack.counter && !attack.retaliation
 		&& !attack.archeryCounterfire && !attack.battlecraftOverwatch && !attack.brace
 		&& !attack.bulwarkPreemptive && battle.battleActiveUnit() == attacker
 		&& newHorizonsOpportunist::hasPerk(battle, attacker))
 		attackerState->luckyOwnAttackSequence = true;
-	const bool ordinaryArcheryShot = attack.ranged && !attack.brace && !attack.cleaveFollowup && creatureStrike
+	const bool ordinaryArcheryShot = attack.ranged && !attack.brace && !attack.cleaveFollowup
 		&& newHorizonsArchery::isOrdinaryPhysicalShooter(attacker);
 	if(ordinaryArcheryShot && attackerHero && newHorizonsArchery::hasDeadeye(attackerHero)
 		&& attackerState->archeryDeadeyeRound != currentRound)
@@ -3685,7 +3681,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		payload, *attackerState, attack.ranged);
 
 	// Battlecraft's Wait bonus survives every magical shot, including return fire.
-	const bool physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, attack.ranged, bat.spellLike());
+	const bool physicalDamage = newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, attack.ranged);
 	const bool soulHarvestGrowth = battleCreatureKillRewards::finishStrike(
 		battle, *attackerState, bat.bsa, attack.ranged, normalCounter, physicalDamage);
 	if(attack.aerialExcursion && attackerState->creatureId() == CreatureID(CreatureID::decode("core:griffin")))
@@ -3777,7 +3773,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				continue;
 			auto line = orderDamageLogLine(battle, attacker, target, *hit, cause.attacker, cause.defender);
 			const auto * hero = battle.battleGetOwnerHero(attacker);
-			if(vstd::contains(cause.attacker, HeroCommand::FOCUS_FIRE) && attack.ranged && creatureStrike
+			if(vstd::contains(cause.attacker, HeroCommand::FOCUS_FIRE) && attack.ranged
 				&& newHorizonsArchery::hasTargetCaller(hero))
 				line.appendRawString(" Target Caller adds +5 percentage points and ignores all obstacle penalties.");
 			orderDamageLogLines.push_back(std::move(line));
@@ -3829,7 +3825,6 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		if(primaryHit != bat.bsa.end())
 		{
 			BattleAttackInfo shroudAttack(attacker, defender, attack.distance, attack.ranged);
-			shroudAttack.physicalDamage = shroudAttack.physicalDamage && !bat.spellLike();
 			shroudAttack.retaliation = counterAttack;
 			const bool flankingAttack = battle.battleIsShroudFlankingAttack(shroudAttack);
 			const auto * attackingHero = battle.battleGetOwnerHero(attacker);
@@ -3855,13 +3850,13 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	const FrozenAttackContext frozenContext{battle, attacker, defender, attack.distance, attack.ranged, counterAttack};
 	auto frozenResolution = prepareFrozenAttack(frozenContext, bat);
 	const auto manaLeech = newHorizonsManaLeeches::prepare(battle, attacker, defender, attack.ranged,
-		!bat.spellLike(), attack.cleaveFollowup || attack.brace || attack.bulwarkPreemptive
+		newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, attack.ranged), attack.cleaveFollowup || attack.brace || attack.bulwarkPreemptive
 			|| attack.preemptiveDamagePercent > 0,
 		bat.bsa,
 		attack.manaLeechSequenceSpent && *attack.manaLeechSequenceSpent);
 	const auto primaryEffects = preparePrimaryStrikeAftermath(battle, attacker, defender, attack, bat);
 	const auto judgment = battleConsecratedArms::prepareJudgment(battle, *attacker,
-		creatureStrike && !attack.brace && attack.preemptiveDamagePercent <= 0, bat.bsa, consecrated);
+		!attack.brace && attack.preemptiveDamagePercent <= 0, bat.bsa, consecrated);
 	battleCreatureKillRewards::recordHostileKills(battle, *attacker, bat.bsa, attack.hostileCreatureKills);
 	battleFocusMagic::capturePresentation(bat, *attacker);
 	consecrated.redemption.record(battle, bat.bsa);
@@ -4048,7 +4043,6 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	noQuarterAttack.bracePreemptive = attack.brace;
 	noQuarterAttack.preemptiveDamagePercent = attack.preemptiveDamagePercent;
 	noQuarterAttack.cleaveDamagePercent = attack.cleaveDamagePercent;
-	noQuarterAttack.physicalDamage = noQuarterAttack.physicalDamage && !bat.spellLike();
 	noQuarterAftermath::apply(*gameHandler, battle, noQuarterAttack, bat.bsa);
 
 	// Bulwark reflects a share of the physical health loss that actually landed,
@@ -4173,7 +4167,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				line.appendRawString("Skirmisher lets the shooter move and fire at 75% normal damage.");
 				blm.lines.push_back(std::move(line));
 			}
-			if(attack.ranged && creatureStrike && defender
+			if(attack.ranged && defender
 				&& newHorizonsArchery::hasPointBlankShot(battle.battleGetOwnerHero(attacker)))
 			{
 				const auto adjacent = battle.battleAdjacentUnits(attacker);
@@ -4368,9 +4362,6 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	if(attack.aerialExcursion)
 		bai.aerialCounterDamagePercent = newHorizonsHeroes::aerialCounterDamagePercent(
 			battle.battleGetFightingHero(attackerState->unitSide()));
-	// Preserve BattleAttackInfo's ranged SPELL_LIKE_ATTACK classification even
-	// when the presentation flag has not yet been marked on the attack packet.
-	bai.physicalDamage = bai.physicalDamage && !bat.spellLike();
 	bai.deathBlow = bat.deathBlow();
 	bai.doubleDamage = bat.ballistaDoubleDmg();
 	// SoD: lucky strike only affects creature that was directly attacked; HotA: affects every target of a multi-target attack

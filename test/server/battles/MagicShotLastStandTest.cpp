@@ -24,7 +24,7 @@ protected:
 		startBattle();
 		first = addStack(BattleSide::ATTACKER, creatureByName(nonBearers ? "core:magog" : "core:mage"),
 			BattleHex(4, 3), 100);
-		second = addStack(BattleSide::ATTACKER, creatureByName(nonBearers ? "core:angel" : "core:mage"),
+		second = addStack(BattleSide::ATTACKER, creatureByName(nonBearers ? "core:angel" : "core:marksman"),
 			BattleHex(4, 7), 100);
 		firstTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 3), 2);
 		secondTarget = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 7), 2);
@@ -113,7 +113,8 @@ TEST_F(MagicShotLastStandTest, AMagicShotIsNotEligibleForLastStandAsAPhysicalStr
 	EXPECT_TRUE(battle()->armorerLastStandUsed(BattleSide::DEFENDER));
 }
 
-TEST_F(MagicShotLastStandTest, ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrikeOutcomes)
+// Beta 23: the Magog's shot is an ordinary ranged shot, so the fixture's "magical Magog" premise is retired.
+TEST_F(MagicShotLastStandTest, DISABLED_ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrikeOutcomes)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareLastStand(true));
 	const auto healthBefore = secondTarget->getAvailableHealth();

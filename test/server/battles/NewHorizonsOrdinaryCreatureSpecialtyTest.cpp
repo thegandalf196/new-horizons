@@ -162,7 +162,6 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, CurrentCaptureTargetsBothFormsO
 		{
 			EXPECT_EQ(stack->hasBonusOfType(BonusType::SHOOTER), slot < 2);
 			EXPECT_EQ(stack->valOfBonuses(BonusType::SHOTS), slot < 2 ? 12 : 0);
-			EXPECT_EQ(stack->hasBonusOfType(BonusType::NO_MELEE_PENALTY), slot < 2);
 		}
 	}
 	const auto before = attackerSideHero->getExportedBonusList().size();
@@ -240,7 +239,7 @@ TEST_P(NewHorizonsOrdinaryCreatureSpecialtyTest, ExistingConsumersUseCapturedBon
 	if(std::string_view(hero) == "core:thunar")
 	{
 		EXPECT_TRUE(unit->isShooter()); EXPECT_EQ(unit->shots.total(), 12);
-		EXPECT_TRUE(unit->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+		EXPECT_EQ(unit->getAttack(false), unit->getAttack(true));
 		EXPECT_FALSE(unit->hasBonusOfType(BonusType::NO_DISTANCE_PENALTY));
 		EXPECT_EQ(unit->valOfBonuses(Selector::type()(BonusType::DEFENSIVE_STANCE)
 			.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 0);
@@ -568,18 +567,17 @@ TEST_F(StonecallerLoadRepairTest, CapturedBundleMissingFromSaveIsRestoredOnceOnL
 	CGameState restored;
 	const auto * hero = loadWithoutCapabilityRows(restored);
 	ASSERT_NE(hero, nullptr);
-	EXPECT_EQ(capabilityRows(*hero), 3);
+	EXPECT_EQ(capabilityRows(*hero), 2);
 	for(int slot = 0; slot < 3; ++slot)
 	{
 		const auto * stack = hero->getStackPtr(SlotID(slot));
 		EXPECT_EQ(stack->hasBonusOfType(BonusType::SHOOTER), slot < 2);
 		EXPECT_EQ(stack->valOfBonuses(BonusType::SHOTS), slot < 2 ? 12 : 0);
-		EXPECT_EQ(stack->hasBonusOfType(BonusType::NO_MELEE_PENALTY), slot < 2);
 	}
 	CGameState again;
 	again.preInit(LIBRARY);
 	again.loadFromMemory(restored.saveToMemory());
-	EXPECT_EQ(capabilityRows(*again.getHero(hero->id)), 3);
+	EXPECT_EQ(capabilityRows(*again.getHero(hero->id)), 2);
 }
 TEST_F(StonecallerLoadRepairTest, HistoricalCaptureDoesNotGainTheBundleOnLoad)
 {
@@ -598,7 +596,7 @@ TEST_F(StonecallerLoadRepairTest, RecruitedTavernHeroRegainsMissingBundle)
 	const HeroTypeID thunar(HeroTypeID::decode("core:thunar"));
 	auto * pooled = map()->tryGetFromHeroPool(thunar);
 	ASSERT_NE(pooled, nullptr);
-	EXPECT_EQ(capabilityRows(*pooled), 3);
+	EXPECT_EQ(capabilityRows(*pooled), 2);
 	pooled->removeBonuses(CSelector([](const Bonus * bonus)
 	{ return bonus && bonus->stacking.starts_with("new-horizons:ordinary-capability:"); }));
 	ASSERT_EQ(capabilityRows(*pooled), 0);
@@ -609,7 +607,7 @@ TEST_F(StonecallerLoadRepairTest, RecruitedTavernHeroRegainsMissingBundle)
 	gameHandler->sendAndApply(recruited);
 	const auto * hero = gameState()->getMap().getHero(thunar);
 	ASSERT_NE(hero, nullptr);
-	EXPECT_EQ(capabilityRows(*hero), 3);
+	EXPECT_EQ(capabilityRows(*hero), 2);
 }
 
 class PiquedramDefendSpecialtyTest : public NewHorizonsOrdinaryCreatureSpecialtyTest {};

@@ -632,7 +632,7 @@ bool CBattleInfoCallback::battleCanUsePerfectFortune(const battle::Unit * attack
 	(void)target;
 	if(!getBattle() || battleTacticDist() || !attacker || !attacker->alive() || attacker->isGhost()
 		|| !newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(attacker,
-			!(shooting && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)))
+			newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting))
 		|| attacker->hasBonusOfType(BonusType::NO_LUCK)
 		|| (attacker->hasBonusOfType(BonusType::MAXIMUM_LUCK)
 			&& attacker->valOfBonuses(BonusType::MAXIMUM_LUCK) <= 0))
@@ -767,7 +767,6 @@ int CBattleInfoCallback::battleGetRelentlessAssaultDamagePercent(const battle::U
 		|| primaryTarget->hasBonusOfType(BonusType::SIEGE_WEAPON)
 		|| attacker->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
 		|| primaryTarget->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-		|| (attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsCombatSkills::bearsMagicShot(attacker))
 		|| battleGetOwner(attacker) == battleGetOwner(primaryTarget))
 		return 0;
 	const auto side = playerToSide(battleGetOwner(attacker));
@@ -817,19 +816,13 @@ double CBattleInfoCallback::battleDeepFlankDamagePercent(const BattleAttackInfo 
 		|| attack.defender->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
 		|| battleGetOwner(attack.attacker) == battleGetOwner(attack.defender))
 		return 0.0;
-	const auto & rules = getBattle()->getMagicRules();
 	const bool physicalShot = attack.physicalDamage
 		&& newHorizonsArchery::isOrdinaryPhysicalShooter(attack.attacker);
-	// Ordinary Magic Shots qualify in any ruleset. Other elemental shots need current Shroud rules.
-	const bool ordinaryMagical = !attack.physicalDamage
+	// Ordinary Magic Shots qualify as well.
+	const bool magicShot = !attack.physicalDamage && attack.magicShot
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
 		&& attack.attacker->unitSlot() != SlotID::WAR_MACHINES_SLOT;
-	const bool magicShot = ordinaryMagical && attack.magicShot;
-	const bool elementalShot = ordinaryMagical && attack.attacker->isShooter()
-		&& attack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
-		&& newHorizonsMagic::rulesActive(rules)
-		&& rules["rulesetVersion"].Integer() == newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
-	if(!physicalShot && !elementalShot && !magicShot)
+	if(!physicalShot && !magicShot)
 		return 0.0;
 	const auto * hero = battleGetOwnerHero(attack.attacker);
 	if(!newHorizonsShroud::hasDeepFlank(hero))
@@ -2262,7 +2255,6 @@ bool CBattleInfoCallback::battleCanOverwatch(const battle::Unit * shooter, const
 	// lookup. This also makes the predicate usable by detached path forecasts.
 	const bool adjacent = isMeleeAttackPossible(shooter, target.get());
 	const bool pointBlank = adjacent && shooter->canShoot()
-		&& (!shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(shooter))
 		&& newHorizonsArchery::hasPointBlankShot(battleGetOwnerHero(shooter));
 	if(!battleCanShoot(shooter) && !pointBlank)
 		return false;
@@ -2312,7 +2304,6 @@ bool CBattleInfoCallback::battleCanShoot(const battle::Unit * attacker, const Ba
 	{
 		const bool pointBlankAdjacentShot = defender && attacker->isShooter() && attacker->canShoot()
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-			&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(attacker))
 			&& newHorizonsArchery::hasPointBlankShot(battleGetOwnerHero(attacker))
 			&& battleMatchOwner(attacker, defender)
 			&& isMeleeAttackPossible(attacker, defender);
@@ -2376,7 +2367,6 @@ bool CBattleInfoCallback::battleCanShootActionWithoutCounterBatteryRestriction(
 	{
 		const bool pointBlankAdjacentShot = defender && attacker->isShooter() && attacker->canShoot()
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-			&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(attacker))
 			&& newHorizonsArchery::hasPointBlankShot(battleGetOwnerHero(attacker))
 			&& battleMatchActionController(attacker, defender, false)
 			&& isMeleeAttackPossible(attacker, defender);

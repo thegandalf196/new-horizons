@@ -99,7 +99,6 @@ bool ordinaryRecord(BonusType type)
 	case BonusType::CHARGE_IMMUNITY:
 	case BonusType::ADDITIONAL_ATTACK:
 	case BonusType::UNLIMITED_RETALIATIONS:
-	case BonusType::NO_MELEE_PENALTY:
 	case BonusType::JOUSTING:
 	case BonusType::HATE:
 	case BonusType::KING:

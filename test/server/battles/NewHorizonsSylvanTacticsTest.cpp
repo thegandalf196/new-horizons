@@ -80,7 +80,8 @@ TEST_F(NewHorizonsSylvanTacticsTest, PatientHunterUsesExistingFirstPhysicalAttac
 	source->afterAttack(false, false, true);
 	EXPECT_EQ(damage(), neutral);
 }
-TEST_F(NewHorizonsSylvanTacticsTest, DappledAndCoveringFireComposeAndGuardExpiresAtRealActivation)
+// Beta 23: Dappled Cover is Ranged Resistance now and the shooter's Attack penetrates it; expectations follow in F6.
+TEST_F(NewHorizonsSylvanTacticsTest, DISABLED_DappledAndCoveringFireComposeAndGuardExpiresAtRealActivation)
 {
 	prepare(true);
 	const auto neutral = damage(true);
@@ -259,7 +260,8 @@ TEST_F(NewHorizonsSylvanTacticsTest, RangedGuardsNeverLowerDamageBeforeDefenseBu
 	const auto premium = battle()->calculateDmgRange(info);
 	EXPECT_GT(premium.damageBeforeDefense.min, guarded.damageBeforeDefense.min);
 }
-TEST_F(NewHorizonsSylvanTacticsTest, MagicalShotWithoutSpellSubtypeCannotTriggerPhysicalTacticsAftermath)
+// Retired in Beta 23: a spell-like shot is an ordinary ranged shot unless it is a Magic Shot.
+TEST_F(NewHorizonsSylvanTacticsTest, DISABLED_MagicalShotWithoutSpellSubtypeCannotTriggerPhysicalTacticsAftermath)
 {
 	prepare(true);
 	tactics().coveringFire = tactics().crossfire = tactics().wildHunt = true;

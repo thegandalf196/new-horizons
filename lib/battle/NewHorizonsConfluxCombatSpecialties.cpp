@@ -37,13 +37,15 @@ int grown(int base, int percent, int level)
 		static_cast<int64_t>(base) * (100 + static_cast<int64_t>(std::max(1, level) - 1) * percent) / 100));
 }
 void familyBonus(std::vector<std::shared_ptr<Bonus>> & result, const CGHeroInstance & hero,
-	const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {})
+	const char * key, bool upgrades, BonusType type, int value, const char * name, BonusSubtypeID subtype = {},
+	BonusLimitEffect range = BonusLimitEffect::NO_LIMIT)
 {
 	const CreatureID creature(CreatureID::decode(key));
 	if(!creature.hasValue() || !creature.toCreature()) throw std::runtime_error("Missing Conflux specialty family");
 	Bonus bonus(BonusDuration::PERMANENT, type, BonusSource::HERO_SPECIAL, value, BonusSourceID(hero.getHeroTypeID()), subtype);
 	bonus.stacking = std::string("new-horizons:conflux:") + hero.getHeroType()->getJsonKey() + ":" + name;
 	bonus.limiter = std::make_shared<CCreatureTypeLimiter>(*creature.toCreature(), upgrades);
+	bonus.effectRange = range;
 	result.push_back(nativeRules::prepareFamilySpecialtyBonus(bonus));
 }
 }
@@ -72,15 +74,18 @@ std::vector<std::shared_ptr<Bonus>> passiveBonuses(const CGHeroInstance & hero)
 	if(const auto * rows = newHorizonsHeroes::confluxRules(&hero, "core:aenain"); rows && rows->stormHerald
 		&& rows->stormHerald->shots > 0)
 	{
-		// Historical Storm Herald made Air Elementals shooters without a melee
-		// penalty. Air Elementals now shoot natively with the same 12 shots, so
-		// the capture keeps only the waived melee penalty and any extra shots.
+		// Historical Storm Herald made Air Elementals shooters that fight as
+		// well in melee. Air Elementals now shoot natively with the same 12
+		// shots, so the capture keeps any extra shots and raises their Melee
+		// Attack to their Ranged Attack.
 		const auto * air = CreatureID(CreatureID::AIR_ELEMENTAL).toCreature();
 		const int nativeShots = air ? air->valOfBonuses(BonusType::SHOTS) : 0;
 		if(rows->stormHerald->shots > nativeShots)
 			familyBonus(result, hero, "core:airElemental", false, BonusType::SHOTS,
 				rows->stormHerald->shots - nativeShots, "airAmmo");
-		familyBonus(result, hero, "core:airElemental", false, BonusType::NO_MELEE_PENALTY, 1, "airMelee");
+		if(const int gap = air ? air->getBaseRangedAttack() - air->getBaseMeleeAttack() : 0; gap > 0)
+			familyBonus(result, hero, "core:airElemental", false, BonusType::PRIMARY_SKILL, gap, "airMelee",
+				BonusSubtypeID(PrimarySkill::ATTACK), BonusLimitEffect::ONLY_MELEE_FIGHT);
 	}
 	if(const auto * rows = newHorizonsHeroes::confluxRules(&hero, "core:erdamon"); rows && rows->earthshaper)
 		familyBonus(result, hero, "core:earthElemental", true, BonusType::PHYSICAL_DEFENSE,

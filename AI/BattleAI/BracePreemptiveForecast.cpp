@@ -71,7 +71,7 @@ heroOrderValue::BracePrimaryHit forecastPrimary(const CBattleInfoCallback & batt
 	const bool validSide = side == BattleSide::ATTACKER || side == BattleSide::DEFENDER;
 	auto victimState = victim.acquireState();
 	const auto * hero = validSide ? battle.battleGetFightingHero(side) : nullptr;
-	const bool eligible = validSide && newHorizonsArmorer::isEligiblePhysicalAttack(&attacker, true, false)
+	const bool eligible = validSide && newHorizonsArmorer::isEligiblePhysicalAttack(&attacker, true)
 		&& newHorizonsArmorer::canTriggerLastStand(hero, &victim);
 	const auto lastStand = newHorizonsArmorer::resolveLastStandDamage(requested,
 		victimState->guardianSpiritHitPoints, victimState->guardianSpiritRoundsRemaining,

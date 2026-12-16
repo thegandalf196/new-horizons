@@ -64,7 +64,7 @@ TEST_F(NativeCreatureCapabilityAITest, ExhaustedStonecallerRetainsMeleeAndStable
 	source->shots.use(source->shots.available());
 	ASSERT_TRUE(newHorizonsCreatureSpecialtyCapabilities::stonecallerRanged(*source));
 	EXPECT_FALSE(source->canShoot());
-	EXPECT_TRUE(source->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(source->getAttack(false), source->getAttack(true));
 	DamageCache cache;
 	PotentialTargets targets(source.get(), cache, child);
 	EXPECT_FALSE(std::ranges::any_of(targets.possibleAttacks, [](const auto & candidate) { return candidate.attack.shooting; }));

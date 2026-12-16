@@ -36,7 +36,7 @@ int CBattleInfoCallback::battleGetAttackLuck(const battle::Unit * attacker, cons
 		return 0;
 	if(getBattle()->getRawFinalDirectPhysicalLuckPolicy()
 		&& !newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(attacker,
-			!(shooting && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))))
+			newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting)))
 		return 0;
 	const auto rules = battleLuckRules(*getBattle());
 	const int maximum = static_cast<int>(rules.goodChance.size());
@@ -68,7 +68,7 @@ int CBattleInfoCallback::battleGetAttackLuck(const battle::Unit * attacker, cons
 		&& getBattle()->getLuckSerendipityState(controllerSide).availableAt(battleGetRound())
 		&& !battleTacticDist() && attacker->alive()
 		&& newHorizonsCombatSkills::isPhysicalCreatureLuckAttack(attacker,
-			!(shooting && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))))
+			newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, shooting)))
 		luck += 2;
 	if(!includeChanceOnlySerendipity && fortune.serendipity
 		&& !fortune.positiveLuckUnits.contains(attacker->unitId()))

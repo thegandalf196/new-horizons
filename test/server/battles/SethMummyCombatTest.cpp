@@ -152,7 +152,7 @@ TEST_F(SethMummyCombatTest, LoadedUpgradePreservesOrdinaryMummyStatsAndCanonical
 	EXPECT_EQ(royal->getBaseShots(), 12);
 	EXPECT_FALSE(base->hasBonusOfType(BonusType::SHOOTER));
 	EXPECT_TRUE(royal->hasBonusOfType(BonusType::SHOOTER));
-	EXPECT_TRUE(royal->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(royal->getAttack(false), royal->getAttack(true));
 	for(const auto * unit : {base, royal})
 	{
 		EXPECT_TRUE(unit->hasBonusOfType(BonusType::UNDEAD));

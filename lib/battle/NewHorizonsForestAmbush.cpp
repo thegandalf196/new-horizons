@@ -4,6 +4,7 @@
 #include "NewHorizonsSylvanAmbush.h"
 #include "CUnitState.h"
 #include "CBattleInfoCallback.h"
+#include "NewHorizonsCombatSkills.h"
 #include "../entities/hero/NewHorizonsForestAmbush.h"
 #include "../CCreatureHandler.h"
 namespace newHorizonsForestAmbush
@@ -41,7 +42,7 @@ int shotLuck(const CBattleInfoCallback & battle, const battle::Unit * unit, bool
 {
 	const auto * state = dynamic_cast<const battle::CUnitState *>(unit);
 	if(!shooting || !state || !entitled(battle, unit)
-		|| unit->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
+		|| newHorizonsCombatSkills::isMagicShot(unit, shooting))
 		return 0;
 	const auto * active = battle.battleActiveUnit();
 	const bool ready = state->forestAmbush.concealed || (state->forestAmbush.shotPending

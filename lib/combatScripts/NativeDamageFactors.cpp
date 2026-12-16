@@ -129,7 +129,8 @@ double rangeFactor(const DamageAttackInfo & info, const Facts & facts)
 			return info.targetedRangedCommand || info.archeryHighArc ? -0.25 : -0.5;
 		return 0;
 	}
-	return !facts.attacker.has(BonusType::NO_MELEE_PENALTY) && facts.attacker.shooter ? -0.5 : 0;
+	// A shooter in melee strikes with its Melee Attack; there is no fixed penalty.
+	return 0;
 }
 }
 

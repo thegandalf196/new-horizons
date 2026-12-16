@@ -1,0 +1,45 @@
+{
+	// Melee Attack and Ranged Attack of every creature that can shoot. A
+	// creature without an entry here uses its Attack for both. Hero Attack adds
+	// to both values. There is no fixed melee penalty for shooters: a dedicated
+	// shooter is weak in melee through its Melee Attack instead.
+
+	// Dedicated shooters.
+	"core:archer": {"meleeAttack": 0, "rangedAttack": 6},
+	"core:marksman": {"meleeAttack": 0, "rangedAttack": 6},
+	"core:lizardman": {"meleeAttack": 0, "rangedAttack": 5},
+	"core:lizardWarrior": {"meleeAttack": 0, "rangedAttack": 6},
+	"core:gog": {"meleeAttack": 0, "rangedAttack": 6},
+	"core:magog": {"meleeAttack": 0, "rangedAttack": 7},
+	"core:halfling": {"meleeAttack": 0, "rangedAttack": 4},
+	"core:woodElf": {"meleeAttack": 0, "rangedAttack": 9},
+	"core:grandElf": {"meleeAttack": 0, "rangedAttack": 9},
+	"core:gremlin": {"meleeAttack": 0, "rangedAttack": 3},
+	"core:masterGremlin": {"meleeAttack": 0, "rangedAttack": 4},
+	"core:sharpshooter": {"meleeAttack": 1, "rangedAttack": 12},
+	"core:airElemental": {"meleeAttack": 2, "rangedAttack": 12},
+	"core:stormElemental": {"meleeAttack": 3, "rangedAttack": 13},
+
+	// Shooters that can brawl.
+	"core:orc": {"meleeAttack": 4, "rangedAttack": 8},
+	"core:orcChieftain": {"meleeAttack": 6, "rangedAttack": 8},
+	"core:cyclop": {"meleeAttack": 11, "rangedAttack": 15},
+	"core:cyclopKing": {"meleeAttack": 13, "rangedAttack": 17},
+
+	// Equally good both ways.
+	"core:beholder": {"meleeAttack": 9, "rangedAttack": 9},
+	"core:evilEye": {"meleeAttack": 10, "rangedAttack": 10},
+	"core:medusa": {"meleeAttack": 9, "rangedAttack": 9},
+	"core:medusaQueen": {"meleeAttack": 10, "rangedAttack": 10},
+	"core:enchanter": {"meleeAttack": 17, "rangedAttack": 17},
+	"core:titan": {"meleeAttack": 24, "rangedAttack": 24},
+
+	// Magic Shot: the shot is struck against a fixed Defense, so the Lich line's
+	// Ranged Attack rises to 15. In melee all six are poor.
+	"core:monk": {"meleeAttack": 1, "rangedAttack": 12},
+	"core:zealot": {"meleeAttack": 1, "rangedAttack": 12},
+	"core:mage": {"meleeAttack": 1, "rangedAttack": 13},
+	"core:archMage": {"meleeAttack": 4, "rangedAttack": 15},
+	"core:lich": {"meleeAttack": 1, "rangedAttack": 15},
+	"core:powerLich": {"meleeAttack": 1, "rangedAttack": 15}
+}

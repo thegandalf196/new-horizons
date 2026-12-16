@@ -43,7 +43,7 @@ DLL_LINKAGE bool hasLastStand(const CGHeroInstance * hero);
 DLL_LINKAGE bool canTriggerLastStand(const CGHeroInstance * hero, const battle::Unit * target);
 /// Identifies an ordinary physical creature-attack event. Call only from the
 /// actual attack resolution path; source provenance alone is not sufficient.
-DLL_LINKAGE bool isEligiblePhysicalAttack(const battle::Unit * attacker, bool physicalDamage, bool spellLike);
+DLL_LINKAGE bool isEligiblePhysicalAttack(const battle::Unit * attacker, bool physicalDamage);
 /// Builds the shared passive/voluntary Defend bonus payload and explicit
 /// melee/ranged provenance values from the live stack's existing bonuses.
 /// `holdFastApplies` is the caller's canonical-rules/perk eligibility result.

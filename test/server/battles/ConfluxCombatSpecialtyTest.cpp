@@ -117,8 +117,8 @@ TEST_F(ConfluxCombatSpecialtyTest, AirElementalsShootNativelyAndAenainKeepsOnlyT
 	EXPECT_TRUE(air->isShooter());
 	EXPECT_EQ(air->shots.total(), 12);
 	EXPECT_EQ(storm->shots.total(), 16);
-	// Elemental Tides: the shooter clause left Storm Herald; Air Elementals keep the melee penalty like Storm.
-	EXPECT_FALSE(air->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	// Elemental Tides: the shooter clause left Storm Herald; Air Elementals fight in melee with their Melee Attack.
+	EXPECT_LT(air->getAttack(false), air->getAttack(true));
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 3);
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *storm), 3);
 	attackerSideHero->level = 1;
@@ -135,7 +135,7 @@ TEST_F(ConfluxCombatSpecialtyTest, AirElementalsShootWithoutAnySpecialty)
 	EXPECT_EQ(air->shots.total(), 12);
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 0);
 }
-TEST_F(ConfluxCombatSpecialtyTest, HistoricalStormHeraldCaptureKeepsTwelveShotsAndNoMeleePenalty)
+TEST_F(ConfluxCombatSpecialtyTest, HistoricalStormHeraldCaptureKeepsTwelveShotsAndFullMeleeAttack)
 {
 	restored["stormHerald"]["shots"].Integer() = 12;
 	restored["stormHerald"]["jumps"].Integer() = 1;
@@ -148,7 +148,8 @@ TEST_F(ConfluxCombatSpecialtyTest, HistoricalStormHeraldCaptureKeepsTwelveShotsA
 	ASSERT_TRUE(air);
 	EXPECT_TRUE(air->isShooter());
 	EXPECT_EQ(air->shots.total(), 12); // the native 12, not 24
-	EXPECT_TRUE(air->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	// The waived melee penalty of that capture is now a Melee Attack equal to the Ranged Attack.
+	EXPECT_EQ(air->getAttack(false), air->getAttack(true));
 	EXPECT_EQ(newHorizonsConfluxCombat::stormHeraldJumps(*battle(), *air), 3);
 }
 TEST_F(ConfluxCombatSpecialtyTest, RetainedElementalRulesUseThresholdAndLevelGrowth)

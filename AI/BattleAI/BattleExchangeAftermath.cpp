@@ -113,8 +113,7 @@ std::optional<uint32_t> relentlessAssaultPrimaryTargetId(const CBattleInfoCallba
 	const auto * defender = attack.defender;
 	if(!attacker || !defender || (!attack.physicalDamage && !attack.magicShot) || attack.retaliation
 		|| attack.secondaryAttack || attack.bracePreemptive || attack.preemptiveDamagePercent > 0
-		|| attack.cleaveDamagePercent > 0
-		|| (attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsCombatSkills::bearsMagicShot(attacker)))
+		|| attack.cleaveDamagePercent > 0)
 		return {};
 	const auto side = attacker->unitSide();
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)

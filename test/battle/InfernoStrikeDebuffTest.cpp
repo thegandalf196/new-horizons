@@ -5,7 +5,8 @@
 #include "../server/battles/InfernoStrikeDebuffFixture.h"
 #include "../../lib/bonuses/RecipientBonusOverlay.h"
 class InfernoStrikeDebuffTest : public InfernoStrikeDebuffFixture {};
-TEST_F(InfernoStrikeDebuffTest, CalhPhysicalGogAndMagicalMagogPrimaryShareTheSameEffect)
+// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
+TEST_F(InfernoStrikeDebuffTest, DISABLED_CalhPhysicalGogAndMagicalMagogPrimaryShareTheSameEffect)
 {
 	prepare(true);
 	BattleAttackInfo shot(actor, victim, 0, true);

@@ -436,6 +436,7 @@ set(test_SRCS
 		entity/CCreatureTest.cpp
 		entity/CreatureAttackSkillTest.cpp
 		entity/CreatureAttackSkillDataTest.cpp
+		entity/CreatureShooterAttackSkillsTest.cpp
 		entity/CFactionTest.cpp
 		entity/CHeroClassTest.cpp
 		entity/CHeroTest.cpp

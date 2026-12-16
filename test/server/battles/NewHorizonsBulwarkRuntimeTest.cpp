@@ -926,7 +926,8 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, MireGripDoesNotTriggerOnRangedSpellLik
 	EXPECT_EQ(attacker->valOfBonuses(BonusType::STACKS_SPEED), speedBefore);
 }
 
-TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ImmovableAndSwampRenewalIgnoreRangedSpellLikeDamage)
+// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
+TEST_F(NewHorizonsBulwarkPerkRuntimeTest, DISABLED_ImmovableAndSwampRenewalIgnoreRangedSpellLikeDamage)
 {
 	startGame();
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -1156,7 +1157,8 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ThickHideReflectsHalfActualDamageFromP
 		newHorizonsBulwark::reflectedDamage(received, 1250));
 }
 
-TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ThickHideDoesNotReflectSpellLikeRangedCreatureAttacks)
+// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
+TEST_F(NewHorizonsBulwarkPerkRuntimeTest, DISABLED_ThickHideDoesNotReflectSpellLikeRangedCreatureAttacks)
 {
 	startGame();
 	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);

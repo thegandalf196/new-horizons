@@ -266,8 +266,11 @@ TEST_F(PassiveSpecialtyTest, OrcConversionAndRageUseOwnCurrentCasualtiesIncludin
 	prepare("core:jabarkas", "core:orcChieftain");
 	EXPECT_FALSE(actor->isShooter());
 	EXPECT_FALSE(actor->canShoot());
+	// +2 Attack, plus a melee-only bonus that lifts the Melee Attack to the Ranged Attack.
+	const int gap = actor->unitType()->getBaseRangedAttack() - actor->unitType()->getBaseMeleeAttack();
 	EXPECT_EQ(actor->valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL, PrimarySkill::ATTACK)
-		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 2);
+		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 2 + gap);
+	EXPECT_EQ(actor->getAttack(false), actor->getAttack(true));
 	EXPECT_EQ(actor->valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL, PrimarySkill::DEFENSE)
 		.And(Selector::sourceTypeSel(BonusSource::HERO_SPECIAL))), 2);
 	EXPECT_EQ(actor->valOfBonuses(Selector::typeSubtype(BonusType::CREATURE_DAMAGE, BonusCustomSubtype::creatureDamageBoth)

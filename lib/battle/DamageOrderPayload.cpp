@@ -94,7 +94,6 @@ void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & i
 		{
 		case HeroCommand::FOCUS_FIRE:
 			if(eligibleDamageOrderUnit(info.attacker) && info.attacker->isMeleeAttacker()
-				&& (!info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsCombatSkills::bearsMagicShot(info.attacker))
 				&& info.physicalDamage && !info.shooting && !info.secondaryAttack
 				&& info.defender->alive() && p.readAttackerOwner(*this, info) != p.readDefenderOwner(*this, info)
 				&& attackerState.primaryTargetUnitId == info.defender->unitId()

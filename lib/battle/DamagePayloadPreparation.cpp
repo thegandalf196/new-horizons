@@ -210,19 +210,11 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 			}
 		}
 	}
-	// Bloodrage scales Magic Shots and ordinary primary elemental shots as well as physical
-	// attacks. Actual casts use spell mechanics, never this attack payload.
-	// Preserve historical pre-v3/absent contexts and existing physical paths.
-	const auto & bloodrageRules = getBattle()->getMagicRules();
+	// Bloodrage scales Magic Shots as well as physical attacks. Actual casts use
+	// spell mechanics, never this attack payload.
 	const bool ordinaryCreatureAttack = (info.physicalDamage || info.magicShot || (info.shooting && !info.secondaryAttack))
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.attacker);
-	const bool elementalBloodrageAttack = !info.secondaryAttack && info.shooting && ordinaryCreatureAttack
-		&& info.attacker->unitSlot() != SlotID::WAR_MACHINES_SLOT
-		&& info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)
-		&& newHorizonsMagic::rulesActive(bloodrageRules)
-		&& bloodrageRules["rulesetVersion"].Integer()
-			== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
-	if(info.physicalDamage || info.magicShot || elementalBloodrageAttack)
+	if(info.physicalDamage || info.magicShot)
 		p.payload.bloodrageDamagePercent = battleGetBloodrageDamagePercent(info.attacker, info.defender);
 	if(info.shooting && (info.physicalDamage || info.magicShot) && ordinaryCreatureAttack)
 		p.payload.newHorizonsArcheryDamagePercent = newHorizonsCombatSkills::archeryDamagePercent(
@@ -283,7 +275,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 		}
 		if(info.defender && p.defenderDefended(info) && ordinaryCreatureAttack
 			&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(info.defender)
-			&& (!info.shooting || !info.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)))
+			&& !info.magicShot)
 		{
 			const auto reductionForHero = [this](const CGHeroInstance * hero)
 			{

@@ -259,8 +259,6 @@ AttackPossibility AttackPossibility::evaluate(
 			&& !attacker->isGhost() && !attacker->isTurret()
 			&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
 			&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-			&& (!attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) || newHorizonsFocusMagic::converted(*attacker)
-				|| newHorizonsCombatSkills::bearsMagicShot(attacker))
 			&& !raPrimaryTarget->isGhost() && !raPrimaryTarget->isTurret()
 			&& !raPrimaryTarget->hasBonusOfType(BonusType::SIEGE_WEAPON)
 			&& raPrimaryTarget->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
@@ -338,17 +336,13 @@ AttackPossibility AttackPossibility::evaluate(
 		};
 		const bool physicalCreatureAttack = newHorizonsCombatSkills::isPhysicalCreatureAttack(
 			attacker, attackInfo.physicalDamage);
-		const bool eligibleForLastStandMainAttack = newHorizonsArmorer::isEligiblePhysicalAttack(
-			attacker, attackInfo.physicalDamage,
-			attackInfo.shooting && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*attacker));
+		const bool eligibleForLastStandMainAttack = newHorizonsArmorer::isEligiblePhysicalAttack(attacker, attackInfo.physicalDamage);
 		const bool projectsBastionOnAttack = physicalCreatureAttack
 			&& (hasBastionTarget(defenderUnits)
 				|| (projectsProtect && hasBastionTarget(requestedDefenderUnits)));
 		const bool physicalCreatureRetaliation = newHorizonsCombatSkills::isPhysicalCreatureAttack(
 			defender, potentialRetaliation.physicalDamage);
-		const bool eligibleForLastStandRetaliation = newHorizonsArmorer::isEligiblePhysicalAttack(
-			defender, potentialRetaliation.physicalDamage,
-			potentialRetaliation.shooting && defender->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*defender));
+		const bool eligibleForLastStandRetaliation = newHorizonsArmorer::isEligiblePhysicalAttack(defender, potentialRetaliation.physicalDamage);
 		const bool projectsBastionOnRetaliation = physicalCreatureRetaliation
 			&& hasBastionTarget(retaliatedUnits);
 		const bool projectsBastionOnCounterfire = attackInfo.shooting && allowsCounterfire
@@ -939,10 +933,7 @@ AttackPossibility AttackPossibility::evaluate(
 					retaliation->retaliation = true;
 					BattleAttackInfo retaliationAttack(retaliatorState.get(), ap.attackerState.get(), 0, false);
 					retaliationAttack.retaliation = true;
-					retaliation->eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(
-						retaliationAttack.attacker, retaliationAttack.physicalDamage,
-						retaliationAttack.shooting
-							&& retaliationAttack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*retaliationAttack.attacker));
+					retaliation->eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(retaliationAttack.attacker, retaliationAttack.physicalDamage);
 					retaliation->damageProvenance = battleAIDamageProvenance(
 						retaliatorState.get(), retaliationAttack.physicalDamage);
 					retaliation->attackIndex = 0;
@@ -1206,10 +1197,7 @@ AttackPossibility AttackPossibility::evaluate(
 						counterfireStrike.shooting = true;
 						counterfireStrike.retaliation = true;
 						counterfireStrike.damageProvenance = counterfireProvenance;
-						counterfireStrike.eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(
-							counterfire.attacker, counterfire.physicalDamage,
-							counterfire.shooting
-								&& counterfire.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*counterfire.attacker));
+						counterfireStrike.eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(counterfire.attacker, counterfire.physicalDamage);
 						counterfireStrike.hits.emplace_back(ap.attackerState->unitId(), requestedCounterfireDamage);
 						counterfireStrike.resolvedHits.emplace_back(ap.attackerState->unitId(), counterfireDamage);
 						tactics.finish(counterShooter->unitId());
@@ -1355,10 +1343,7 @@ AttackPossibility AttackPossibility::evaluate(
 					cleave->perfectFortuneSide = cleavePerfectFortuneSide;
 					cleave->attackerId = ap.attackerState->unitId();
 					cleave->defenderId = targetState->unitId();
-					cleave->eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(
-						cleaveAttack.attacker, cleaveAttack.physicalDamage,
-						cleaveAttack.shooting
-							&& cleaveAttack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsFocusMagic::converted(*cleaveAttack.attacker));
+					cleave->eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(cleaveAttack.attacker, cleaveAttack.physicalDamage);
 					cleave->damageProvenance = cleaveProvenance;
 					cleave->attackIndex = 0;
 					cleave->cleaveDamagePercent = newHorizonsOffense::CLEAVE_DAMAGE_PERCENT;

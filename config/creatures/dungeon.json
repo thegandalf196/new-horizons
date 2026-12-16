@@ -148,10 +148,6 @@
 			"shooter" :
 			{
 				"type" : "SHOOTER"
-			},
-			"noMeleePenalty" :
-			{
-				"type" : "NO_MELEE_PENALTY"
 			}
 		},
 		"graphics" :
@@ -192,10 +188,6 @@
 			"shooter" :
 			{
 				"type" : "SHOOTER"
-			},
-			"noMeleePenalty" :
-			{
-				"type" : "NO_MELEE_PENALTY"
 			}
 		},
 		"graphics" :
@@ -238,10 +230,6 @@
 			{
 				"type" : "SHOOTER"
 			},
-			"noMeleePenalty" :
-			{
-				"type" : "NO_MELEE_PENALTY"
-			},
 			"petrification" :
 			{
 				"type" : "SPELL_AFTER_ATTACK",
@@ -283,10 +271,6 @@
 			"shooter" :
 			{
 				"type" : "SHOOTER"
-			},
-			"noMeleePenalty" :
-			{
-				"type" : "NO_MELEE_PENALTY"
 			},
 			"petrification" :
 			{

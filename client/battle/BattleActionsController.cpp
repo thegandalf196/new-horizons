@@ -3078,7 +3078,7 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		if(targetStack->defended() && !shooter->isTurret()
 			&& !shooter->hasBonusOfType(BonusType::SIEGE_WEAPON)
 			&& shooter->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-			&& !shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK) && !newHorizonsCombatSkills::bearsMagicShot(shooter)
+			&& !newHorizonsCombatSkills::bearsMagicShot(shooter)
 			&& newHorizonsCombatSkills::paviseReductionPercent(battle.battleGetOwnerHero(targetStack)) > 0)
 			result += "\nPavise: 25% independent ranged physical reduction (included above; combined cap applies).";
 

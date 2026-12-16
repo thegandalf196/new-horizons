@@ -72,10 +72,7 @@ newHorizonsArmorer::ArmorerLastStandDamageResult AttackPreviewHitContext::resolv
 	const auto side = fortunePreview->playerToSide(fortunePreview->battleGetOwner(target));
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		return result;
-	const bool eligible = newHorizonsArmorer::isEligiblePhysicalAttack(
-		projectedAttack.attacker, projectedAttack.physicalDamage,
-		projectedAttack.shooting && projectedAttack.attacker
-			&& projectedAttack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
+	const bool eligible = newHorizonsArmorer::isEligiblePhysicalAttack(projectedAttack.attacker, projectedAttack.physicalDamage)
 		&& newHorizonsArmorer::canTriggerLastStand(
 			fortunePreview->battleGetOwnerHero(target), target);
 	result = newHorizonsArmorer::resolveLastStandDamage(incomingDamage,
@@ -191,9 +188,7 @@ AttackPreviewHitContext::resolveUnspentLastStand(const CBattleInfoCallback & sta
 	if(!validSide)
 		return std::pair{newHorizonsArmorer::ArmorerLastStandDamageResult{incomingDamage, false}, side};
 
-	const bool eligible = newHorizonsArmorer::isEligiblePhysicalAttack(attack.attacker,
-		attack.physicalDamage, attack.shooting && attack.attacker
-			&& attack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK))
+	const bool eligible = newHorizonsArmorer::isEligiblePhysicalAttack(attack.attacker, attack.physicalDamage)
 		&& newHorizonsArmorer::canTriggerLastStand(state.battleGetOwnerHero(target), target);
 	const auto result = newHorizonsArmorer::resolveLastStandDamage(incomingDamage,
 		target->getGuardianSpiritHitPoints(), target->getGuardianSpiritRoundsRemaining(),
@@ -254,9 +249,7 @@ FortuneStrikeProjection AttackPreviewHitContext::capturePreemptiveStrike(const B
 	strike.retaliation = attack.retaliation;
 	strike.bracePreemptive = brace;
 	strike.preemptiveDamagePercent = attack.preemptiveDamagePercent;
-	strike.eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(
-		attack.attacker, attack.physicalDamage,
-		attack.shooting && attack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+	strike.eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(attack.attacker, attack.physicalDamage);
 	strike.damageProvenance = provenance;
 	strike.hits.emplace_back(strike.defenderId, requestedDamage);
 	strike.resolvedHits.emplace_back(strike.defenderId, appliedDamage);
@@ -302,9 +295,7 @@ void AttackPreviewHitContext::classifyPrimaryStrike(FortuneStrikeProjection & re
 	receipt.aerialExcursion = aerial;
 	receipt.dreadCavalryDamagePercent = attack.dreadCavalryDamagePercent;
 	receipt.damageProvenance = battleAIDamageProvenance(attack.attacker, attack.physicalDamage);
-	receipt.eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(
-		attack.attacker, attack.physicalDamage,
-		attack.shooting && attack.attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+	receipt.eligibleForLastStand = newHorizonsArmorer::isEligiblePhysicalAttack(attack.attacker, attack.physicalDamage);
 	receipt.perfectMoment = perfectMoment;
 	// A Master Gunner continuation remains the second shot in its activation.
 	receipt.attackIndex = attackIndex;

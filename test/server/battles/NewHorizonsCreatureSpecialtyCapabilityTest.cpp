@@ -128,10 +128,10 @@ TEST_F(CreatureSpecialtyCapabilityTest, StonecallerUsesCurrentScopedFamilyAndBas
 	EXPECT_EQ(actor->shots.total(), 17);
 	EXPECT_TRUE(stonecallerRanged(*actor));
 }
-TEST_F(CreatureSpecialtyCapabilityTest, StonecallerKeepsOrdinaryRangeBlockingAndNoMeleePenalty)
+TEST_F(CreatureSpecialtyCapabilityTest, StonecallerKeepsOrdinaryRangeBlockingAndOneAttack)
 {
 	prepare("core:thunar", "core:magmaElemental");
-	EXPECT_TRUE(actor->hasBonusOfType(BonusType::NO_MELEE_PENALTY));
+	EXPECT_EQ(actor->getAttack(false), actor->getAttack(true));
 	EXPECT_FALSE(actor->hasBonusOfType(BonusType::FREE_SHOOTING));
 	EXPECT_FALSE(actor->hasBonusOfType(BonusType::NO_DISTANCE_PENALTY));
 	EXPECT_FALSE(actor->hasBonusOfType(BonusType::NO_WALL_PENALTY));

@@ -172,9 +172,7 @@ std::vector<const CStack *> TacticsHandler::findVIPs() const
 		// growth > 0 excludes ballistas, commanders, etc.
 		if(stack->unitType()->getGrowth() > 0 && stack->isShooter())
 		{
-			bool noMelee = stack->hasBonusOfType(BonusType::NO_MELEE_PENALTY);
-			auto mult = noMelee ? 0.7 : 1.0;
-			auto score = static_cast<int>(value * mult);
+			const auto score = value;
 			vipdatas.emplace_back(VipData{.stack = stack, .score = score});
 		}
 	}

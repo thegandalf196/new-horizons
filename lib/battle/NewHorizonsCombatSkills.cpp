@@ -113,18 +113,9 @@ bool bearsMagicShot(const battle::Unit * unit)
 	return isMagicShot(unit, true);
 }
 
-bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike)
+bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting)
 {
-	return isPhysicalAttackDamage(attacker, shooting, spellLike, isMagicShot(attacker, shooting));
-}
-
-bool isPhysicalAttackDamage(const battle::Unit * attacker, bool shooting, bool spellLike, bool magicShot)
-{
-	if(magicShot)
-		return false;
-	if(shooting && attacker && newHorizonsFocusMagic::converted(*attacker))
-		return true;
-	return !spellLike && !(shooting && attacker && attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
+	return !isMagicShot(attacker, shooting);
 }
 
 bool isPhysicalCreatureAttack(const battle::Unit * attacker, bool physicalDamage)

@@ -25,7 +25,8 @@ protected:
 		ASSERT_EQ(ordinary.min, ordinary.max);
 		ASSERT_GT(ordinary.min, 0);
 		const auto forecast = battle()->battleExpectedLuckDamage(attack);
-		EXPECT_EQ(forecast, 2 * ordinary.max);
+		// Luck doubles before rounding, so the doubled shot may differ from twice the rounded one by one.
+		EXPECT_LE(std::abs(forecast - 2 * ordinary.max), 1);
 		const auto before = victim->getAvailableHealth();
 		ASSERT_NO_FATAL_FAILURE(shootOnce());
 		const auto & packet = server.attacks.back();

@@ -37,7 +37,7 @@ void finish(CGameHandler & game, const CBattleInfoCallback & battle, const CStac
 {
 	if(!bat.fortuneState) return;
 	newHorizonsSylvanTactics::finishStrike(battle, attacker, defender, bat.bsa,
-	 ranged, newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, ranged, bat.spellLike()),
+	 ranged, newHorizonsCombatSkills::isPhysicalAttackDamage(attacker, ranged),
 		bat.fortuneState->tactics);
 	if(!bat.lucky() || bat.fortuneState->tactics.enabled) return;
 	int64_t actualDamage = 0;

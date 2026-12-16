@@ -28,7 +28,7 @@ bool numeric(BonusType type)
 	case BonusType::MAGIC_SHOT: case BonusType::SPELL_GROUNDING:
 	case BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS: case BonusType::ADDITIONAL_RETALIATION:
 	case BonusType::DEFENSIVE_STANCE: case BonusType::BLOCKS_RETALIATION:
-	case BonusType::NO_MELEE_PENALTY: case BonusType::NO_DISTANCE_PENALTY:
+	case BonusType::NO_DISTANCE_PENALTY:
 	case BonusType::NO_WALL_PENALTY: case BonusType::SPELL_IMMUNITY:
 	case BonusType::LEVEL_SPELL_IMMUNITY: case BonusType::MIND_IMMUNITY:
 		return true;

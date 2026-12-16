@@ -43,11 +43,11 @@ Bundle stonecaller(const CGHeroInstance & hero)
 	family->add(std::make_shared<CCreatureTypeLimiter>(*earth.toCreature(), false));
 	family->add(std::make_shared<CCreatureTypeLimiter>(*magma.toCreature(), false));
 	Bundle result;
-	for(const auto & row : {std::pair{BonusType::SHOOTER, 1}, {BonusType::SHOTS, STONECALLER_BASE_AMMUNITION},
-		{BonusType::NO_MELEE_PENALTY, 1}})
+	// Earth Elementals have no separate Ranged Attack, so they shoot with their Attack.
+	for(const auto & row : {std::pair{BonusType::SHOOTER, 1}, {BonusType::SHOTS, STONECALLER_BASE_AMMUNITION}})
 	{
 		auto bonus = familyBonus(hero, earth, row.first, row.second,
-			row.first == BonusType::SHOOTER ? "stonecallerShooter" : row.first == BonusType::SHOTS ? "stonecallerAmmo" : "stonecallerMelee");
+			row.first == BonusType::SHOOTER ? "stonecallerShooter" : "stonecallerAmmo");
 		bonus->limiter = family;
 		bonus->subtype = subtype;
 		if(row.first == BonusType::SHOOTER)

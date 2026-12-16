@@ -56,9 +56,6 @@
 			},
 			"shooter": {
 				"type": "SHOOTER"
-			},
-			"noMeleePenalty": {
-				"type": "NO_MELEE_PENALTY"
 			}
 		},
 		"sound": {

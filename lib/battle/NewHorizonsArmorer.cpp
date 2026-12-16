@@ -37,9 +37,9 @@ bool canTriggerLastStand(const CGHeroInstance * hero, const battle::Unit * targe
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(target);
 }
 
-bool isEligiblePhysicalAttack(const battle::Unit * attacker, bool physicalDamage, bool spellLike)
+bool isEligiblePhysicalAttack(const battle::Unit * attacker, bool physicalDamage)
 {
-	return physicalDamage && !spellLike
+	return physicalDamage
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
 		&& attacker->unitSlot() != SlotID::WAR_MACHINES_SLOT;
 }

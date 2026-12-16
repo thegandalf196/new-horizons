@@ -167,7 +167,6 @@ void captureOrdinaryFactors(const CBattleInfoCallback & battle, const DamageAtta
 	}
 	if(info.shooting && !info.archeryAdjacentRangedTarget)
 		facts.distancePenalty = battle.battleHasDistancePenalty(&attacker, info.attackerHex, info.defenderHex);
-	if(!info.shooting && !facts.attacker.has(BonusType::NO_MELEE_PENALTY)) facts.attacker.shooter = attacker.isShooter();
 	if(info.shooting && !info.archeryIgnoreObstaclePenalty && !info.archeryHighArc)
 		facts.wallPenalty = battle.battleHasWallPenalty(&attacker, info.attackerHex, info.defenderHex);
 	facts.attackerAttackReduction = rangedValue(attacker, facts.attacker, BonusType::GENERAL_ATTACK_REDUCTION, info.shooting);
