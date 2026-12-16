@@ -4,6 +4,9 @@
 
 #include "../../../lib/spells/MirrorScales.h"
 #include "../../../lib/spells/RunicReturn.h"
+#include "../../../lib/spells/SpellHitNotes.h"
+#include "../../../lib/spells/effects/Effect.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
 
 // The two roll-free reflections of the Resistance rules: Mirror Scales turn
 // the first hostile single-target hero spell of a battle onto the nearest
@@ -174,4 +177,43 @@ TEST_F(MirrorScalesWithoutTheRulesTest, NothingIsTurnedOrReturned)
 	const auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&cast);
 	EXPECT_EQ(newHorizonsMirrorScales::turnedTo(*mechanics, *bearer), nullptr);
 	EXPECT_FALSE(newHorizonsRunicReturn::prepare(*mechanics, *bearer, 100).has_value());
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, TheTurnIsForecastOnTheReceiverAndLogged)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	place("core:fairieDragon", 5);
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	// The attacker's own view: the receiver is known before the cast.
+	const auto player = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
+	spells::BattleCast cast(player.get(), attackerSideHero, spells::Mode::HERO, arrow);
+	const auto * receiver = newHorizonsMirrorScales::turnedTo(*arrow->battleMechanics(&cast), *player->battleGetUnitByID(bearer->unitId()));
+	ASSERT_NE(receiver, nullptr);
+	EXPECT_EQ(receiver->unitId(), neighbour->unitId());
+	const auto forecast = player->getSpellEffectValue(arrow, attackerSideHero, spells::Mode::MAGIC_MIRROR, neighbour->getPosition());
+	const auto health = neighbour->getAvailableHealth();
+
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_EQ(neighbour->getAvailableHealth() - health, forecast->hpDelta);
+	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
+	{
+		return line.find("Mirror Scales of the") != std::string::npos && line.find("Magic Arrow") != std::string::npos
+			&& line.find("Pikemen") != std::string::npos;
+	}));
+}
+
+TEST_F(MirrorScalesAndRunicReturnTest, GroundingThatStopsTheDamageIsNamedInHoverAndLog)
+{
+	prepare(SpellID::MAGIC_ARROW, 0);
+	place("core:pikeman", 100);
+	bearer->addNewBonus(scalesTestBonus(BonusType::SPELL_GROUNDING, 2));
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, arrow);
+	const auto reason = spellHitNotes::zeroDamage(*arrow->battleMechanics(&cast), *bearer);
+	EXPECT_EQ(spellHitNotes::hoverNote(reason), "no damage: Spell Grounding 2");
+	ASSERT_TRUE(castAgain(SpellID::MAGIC_ARROW, bearer));
+	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
+	{
+		return line.find("Spell Grounding of the Pikemen stopped the damage (Spell Grounding 2)") != std::string::npos;
+	}));
 }

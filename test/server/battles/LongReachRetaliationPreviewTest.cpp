@@ -3,6 +3,7 @@
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/BattleMeleeApproachQueries.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../../lib/callback/GameRandomizer.h"
 
@@ -145,4 +146,33 @@ TEST_F(LongReachRetaliationPreviewTest, ProjectedLongWeaponTargetDoesNotEraseAno
 	EXPECT_FALSE(battleMeleeApproach::isLongWeaponAttack(*battle(), actor, queriedVictim.get(), actor->getPosition(), BattleHex(6, 5)));
 	EXPECT_EQ(battle()->battleGetUnitByPos(blocker->getPosition(), true)->unitId(), blocker->unitId());
 	EXPECT_EQ(blocker->getPosition(), BattleHex(5, 5));
+}
+
+TEST_F(LongReachRetaliationPreviewTest, PlayerForecastIncludesEnemyLeadershipEfficiencyInRetaliation)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:ivor", 1, false));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	auto * actor = place(BattleSide::ATTACKER, "core:swordsman", BattleHex(6, 5), 20, 1000);
+	auto * victim = place(BattleSide::DEFENDER, "core:stoneGolem", BattleHex(7, 5), 300, 100);
+	ASSERT_TRUE(actor && victim);
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(actor));
+	const double efficiency = battle()->battleLeadershipReadout(victim).efficiency;
+	ASSERT_LT(efficiency, 1.0);
+	// The attacking player cannot inspect the enemy hero, but the enemy stack
+	// really retaliates at this efficiency, so the forecast must use it.
+	const auto player = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
+	ASSERT_EQ(player->battleGetFightingHero(BattleSide::DEFENDER), nullptr);
+	EXPECT_DOUBLE_EQ(player->battleLeadershipReadout(victim).efficiency, efficiency);
+	DamageEstimation retaliation;
+	BattleAttackInfo attack(actor, victim, 0, false);
+	attack.attackerPos = actor->getPosition();
+	player->battleEstimateDamage(attack, &retaliation);
+	const auto previous = server.attacks.size();
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(actor, victim->getPosition(), actor->getPosition(), false)));
+	const auto counter = std::find_if(server.attacks.begin() + static_cast<std::ptrdiff_t>(previous), server.attacks.end(),
+		[&](const BattleAttack & packet) { return packet.counter() && packet.stackAttacking == victim->unitId(); });
+	ASSERT_NE(counter, server.attacks.end());
+	EXPECT_GE(counter->bsa.front().damageAmount, retaliation.damage.min);
+	EXPECT_LE(counter->bsa.front().damageAmount, retaliation.damage.max);
 }

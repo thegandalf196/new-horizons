@@ -67,6 +67,8 @@
 #include "../../lib/spells/Problem.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/NewHorizonsFriendlyFire.h"
+#include "../../lib/spells/MirrorScales.h"
+#include "BattleSpellHitPreview.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
@@ -100,6 +102,8 @@ struct FriendlyFirePreview
 	std::vector<const CStack *> recipients;
 	std::string pandemoniumText;
 	std::vector<std::tuple<uint32_t, int64_t, size_t, int64_t>> pandemoniumState;
+	/// The stack Mirror Scales turn the cast onto, when they do.
+	const CStack * mirrored = nullptr;
 };
 
 std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & owner,
@@ -149,6 +153,10 @@ std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & ow
 	result.snapshot.round = battleState->getRound();
 	result.snapshot.castingSession = castingSession;
 	result.recipients = newHorizonsFriendlyFire::potentialFriendlyDamageTargets(*mechanics, target);
+	if(!target.empty() && target.front().unitValue)
+		if(const auto * turned = newHorizonsMirrorScales::turnedTo(*mechanics, *target.front().unitValue))
+			if((result.mirrored = battle->battleGetStackByID(turned->unitId())))
+				result.recipients = {result.mirrored};
 	result.snapshot.friendlyUnitIDs.reserve(result.recipients.size());
 	for(const auto * stack : result.recipients)
 		if(stack)
@@ -650,7 +658,10 @@ bool BattleActionsController::submitHeroSpellAction(const BattleAction & action)
 	}
 
 	const auto snapshot = preview->snapshot;
-	const auto message = preview->pandemoniumText.empty()
+	const auto aim = action.getTarget(owner.getBattle().get());
+	const auto * aimed = preview->mirrored && !aim.empty() ? dynamic_cast<const CStack *>(aim.front().unitValue) : nullptr;
+	const auto message = preview->mirrored && aimed ? mirrorScalesStatusText(action.spell.toSpell(), *aimed, *preview->mirrored, false)
+		+ "\n\nCast anyway?" : preview->pandemoniumText.empty()
 		? friendlyFireConfirmationText(action.spell.toSpell(), preview->recipients) : preview->pandemoniumText;
 	auto gate = std::make_shared<newHorizonsFriendlyFire::ConfirmationGate>(snapshot);
 	std::weak_ptr<int> weakLifetime = friendlyFireCallbackLifetime;
@@ -3062,6 +3073,9 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 	DamageEstimation retaliation;
 	BattleAttackInfo attackInfo(shooter, targetStack, 0, true );
 	DamageEstimation estimation = owner.getBattle()->battleEstimateDamage(attackInfo, &retaliation);
+	// Every shot of the volley counts, not only the first.
+	estimation = battleSpellHitPreview::volleyEstimate(*targetStack, estimation,
+		battleSpellHitPreview::volleyShots(*owner.getBattle(), *shooter));
 	estimation.kills.max = std::min<int64_t>(estimation.kills.max, targetStack->getCount());
 	estimation.kills.min = std::min<int64_t>(estimation.kills.min, targetStack->getCount());
 	auto result = formatRangedAttack(estimation, targetStack->getName(),
@@ -3120,6 +3134,9 @@ std::string BattleActionsController::aimedSpellStatusMessage(const PossiblePlaye
 		}
 	}
 
+	if(const auto * receiver = battleSpellHitPreview::mirrorScalesReceiver(*owner.getBattle(), *spell,
+		getCurrentSpellcaster(), getCurrentCastMode(), *targetStack))
+		return mirrorScalesStatusText(spell, *targetStack, *receiver, true);
 	auto spellEffectValue =
 		owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(), getCurrentCastMode(), targetHex);
 	if(isPhantomArmySpell(spell))
@@ -3142,7 +3159,26 @@ std::string BattleActionsController::aimedSpellStatusMessage(const PossiblePlaye
 			targetStack ? targetStack->getName() : "", getVerdantPrisonTargetHexes(spell, targetHex).size());
 
 	// "Cast %s on %s" plus dmg and kills info or how many units are risen/summoned
-	return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack->getName());
+	const auto note = spellEffectValue->hpDelta == 0 ? battleSpellHitPreview::zeroDamageNote(*owner.getBattle(),
+		*spell, getCurrentSpellcaster(), getCurrentCastMode(), *targetStack) : std::string();
+	return prepareSpellEffectText(27, *spellEffectValue, spell->getNameTranslated(), targetStack->getName())
+		+ (note.empty() ? note : " (" + note + ")");
+}
+
+std::string BattleActionsController::mirrorScalesStatusText(const CSpell * spell, const CStack & bearer, const CStack & receiver,
+	bool brief)
+{
+	// The forecast is the turned cast on the stack it lands on.
+	const auto turned = owner.getBattle()->getSpellEffectValue(spell, getCurrentSpellcaster(),
+		spells::Mode::MAGIC_MIRROR, receiver.getPosition());
+	const auto aimed = prepareSpellEffectText(27, {}, spell->getNameTranslated(), bearer.getName());
+	const auto landing = prepareSpellEffectText(27, *turned, spell->getNameTranslated(), receiver.getName());
+	const auto marker = landing.find(" (");
+	const auto forecast = marker == std::string::npos ? std::string() : landing.substr(marker);
+	// The status bar holds two lines: name the spell and the receiver only.
+	if(brief)
+		return "Cast " + spell->getNameTranslated() + ": " + battleSpellHitPreview::mirrorScalesShortNote(receiver) + forecast;
+	return aimed + ". " + battleSpellHitPreview::mirrorScalesNote(bearer, receiver) + forecast;
 }
 
 std::string BattleActionsController::catapultStatusMessage(const BattleHex & targetHex)

@@ -41,5 +41,8 @@ private:
 	void specialty(const Mechanics *, const battle::Unit *, JsonMap &, double * preparedValue = nullptr) const;
 	void recipientPower(const Mechanics *, const battle::Unit *, const std::string &, JsonMap &) const;
 	void describe(const nativeEvents::Context &, const battle::Unit *, const std::string &, const JsonMap &) const;
+	/// The descriptors with the value and rounds the stack holds after they were
+	/// applied, so the log states what Magic Resistance left of them.
+	static JsonMap applied(const nativeEvents::Context &, const Mechanics &, const battle::Unit &, JsonMap);
 };
 }

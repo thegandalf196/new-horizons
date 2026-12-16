@@ -94,8 +94,12 @@ void SingleStatus::applyDoom(const nativeEvents::Context & context, const Mechan
 		MetaString message;
 		message.appendTextID(refreshed ? "new-horizons.combat.doom.refreshed" : "new-horizons.combat.doom.applied");
 		message.replaceTextID(nativeEvents::creatureName(&unit, unit.getCount()));
-		message.replaceNumber(duration);
-		message.replaceNumber(penalty);
+		// The rounds and the penalty the stack holds, after its Magic Resistance.
+		const auto * live = context.battle.battleGetUnitByID(unit.unitId());
+		const auto held = live ? status::previous(*live, BonusType::GENERAL_ATTACK_REDUCTION, key) : BonusList();
+		const bool known = !held.empty() && held.front();
+		message.replaceNumber(known ? held.front()->turnsRemain : duration);
+		message.replaceNumber(known ? held.front()->val : penalty);
 		nativeEvents::log(context, message);
 	}
 }

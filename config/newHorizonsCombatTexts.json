@@ -528,7 +528,7 @@
 	"new-horizons.combat.stat.meleeAttack": "Melee Attack",
 	"new-horizons.combat.stat.meleeAttack.help": "Used when this creature attacks or retaliates in melee. Each point above the target's Defense adds 5% damage; each point below removes 2.5%.",
 	"new-horizons.combat.stat.rangedAttack": "Ranged Attack",
-	"new-horizons.combat.stat.rangedAttack.help": "Used when this creature shoots. A dash means the creature cannot shoot.",
+	"new-horizons.combat.stat.rangedAttack.help": "Used when this creature shoots. Each point above the target's Defense adds 5% damage; each point below removes 2.5%. A creature that cannot shoot has no Ranged Attack row.",
 	"new-horizons.combat.stat.meleeResistance": "Melee Resistance",
 	"new-horizons.combat.stat.meleeResistance.help": "Reduces damage from melee attacks by this percentage. All sources add together. Each Resistance is capped at 50%.",
 	"new-horizons.combat.stat.rangedResistance": "Ranged Resistance",

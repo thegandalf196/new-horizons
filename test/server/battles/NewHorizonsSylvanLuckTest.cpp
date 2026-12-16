@@ -925,6 +925,10 @@ TEST_F(NewHorizonsSylvanLuckTest, RetaliationIncludesItsOwnLuckyStrike)
 	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 3);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 4);
 	luck(target, 1);
+	// The player view reads the enemy's Leadership efficiency as it really is;
+	// give the defending hero room so only Luck scales the retaliation.
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
 	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
 	SylvanEnvironment environment(gameState());
 	auto model = std::make_shared<HypotheticBattle>(&environment, callback);

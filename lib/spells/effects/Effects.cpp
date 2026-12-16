@@ -481,6 +481,21 @@ protected:
 	}
 };
 
+/// The value and rounds of the effect of this spell the stack holds now, after
+/// the packet that placed it; the log states these, not the cast's own numbers.
+std::optional<std::pair<int32_t, int32_t>> appliedSpellEffect(const CBattleInfoCallback & battle,
+	const battle::Unit & stack, SpellID family, BonusType type)
+{
+	const auto * live = battle.battleGetUnitByID(stack.unitId());
+	if(!live)
+		return std::nullopt;
+	const auto held = live->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(family))
+		.And(Selector::type()(type)));
+	if(!held || held->empty() || !held->front())
+		return std::nullopt;
+	return std::pair<int32_t, int32_t>{held->front()->val, held->front()->turnsRemain};
+}
+
 class NewHorizonsCurseEffect final : public Effect
 {
 	std::shared_ptr<Effect> legacyEffect;
@@ -576,9 +591,12 @@ public:
 			BattleLogMessage message;
 			message.battleID = mechanics->getBattleID();
 			MetaString line;
+			// The rounds the stack really holds, after its Magic Resistance shortened them.
+			const auto rounds = appliedSpellEffect(*battle, *stack, family, BonusType::ALWAYS_MINIMUM_DAMAGE)
+				.value_or(std::pair<int32_t, int32_t>{0, *duration}).second;
 			line.appendRawString("Curse forces %s to roll minimum creature damage for ");
-			line.appendNumber(*duration);
-			line.appendRawString(*duration == 1 ? " round." : " rounds.");
+			line.appendNumber(rounds);
+			line.appendRawString(rounds == 1 ? " round." : " rounds.");
 			stack->addNameReplacement(line, stack->getCount());
 			message.lines.push_back(std::move(line));
 			server->apply(message);
@@ -702,11 +720,14 @@ public:
 			BattleLogMessage message;
 			message.battleID = mechanics->getBattleID();
 			MetaString line;
+			// The value and the rounds the stack really holds, after its Magic Resistance.
+			const auto [shrunk, rounds] = appliedSpellEffect(*battle, *stack, family, BonusType::MORALE)
+				.value_or(std::pair<int32_t, int32_t>{-*penalty, *duration});
 			line.appendRawString("Sorrow reduces %s Morale by ");
-			line.appendNumber(*penalty);
+			line.appendNumber(-shrunk);
 			line.appendRawString(" for ");
-			line.appendNumber(*duration);
-			line.appendRawString(*duration == 1 ? " round." : " rounds.");
+			line.appendNumber(rounds);
+			line.appendRawString(rounds == 1 ? " round." : " rounds.");
 			stack->addNameReplacement(line, stack->getCount());
 			message.lines.push_back(std::move(line));
 			server->apply(message);

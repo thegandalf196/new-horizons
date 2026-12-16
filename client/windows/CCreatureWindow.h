@@ -164,6 +164,7 @@ class CStackWindow : public CWindowObject
 		std::shared_ptr<LRClickableAreaWText> defenseArea;
 		std::shared_ptr<LRClickableAreaWText> damageArea;
 		std::array<std::shared_ptr<LRClickableAreaWText>, 4> supplementalAreas;
+		std::array<std::shared_ptr<LRClickableAreaWText>, 2> attackAreas;
 		std::optional<int> leadershipEfficiencyPercent;
 
 		std::vector<std::shared_ptr<CLabel>> stats;
@@ -193,11 +194,17 @@ class CStackWindow : public CWindowObject
 		void addHardLeadershipReadout(int rowY, const CGHeroInstance & hero, CreatureID creature, int64_t count);
 		void drawLeadershipBadge(Canvas & canvas);
 		size_t statRow(EStat index) const;
+		int statIconY(EStat index) const;
+		/// Row of each stat in the New Horizons layout; NO_ROW for one the creature does not use.
+		std::array<size_t, creatureStatLayout::STAT_COUNT> rows{};
+		static std::array<bool, creatureStatLayout::STAT_COUNT> usedStats(const CStackWindow * owner, bool showRank,
+			bool showLeadershipRows);
+		static int extraStatRows(const CStackWindow * owner, bool showNewHorizonsStats, bool showRank, bool showLeadershipRows);
 
 		void initializePortrait();
 		void initializeExperience(bool showExp, bool showArt);
 		static ImagePath getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
-			bool showLeadershipRows);
+			bool showLeadershipRows, int extraRows);
 
 		std::array<std::string, creatureStatLayout::STAT_COUNT> statNames;
 		std::array<std::string, creatureStatLayout::STAT_COUNT> statFormats;

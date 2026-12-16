@@ -33,6 +33,14 @@ void AssetGenerator::registerCreaturePanelAssets()
 		for(const bool rank : {false, true})
 			imageFiles[ImagePath::builtin("stackWindow/info-panel-nh-noleadership-" + std::string(rank ? "rank-" : "")
 				+ std::to_string(boxes) + ".png")] = [this, boxes, rank](){ return createCreatureInfoPanel(boxes + 2, true, rank, false);};
+	// One row taller, for a creature that uses more rows than the panel holds:
+	// Melee and Ranged Attack, Shots, Casts and Health Left together.
+	for(int boxes = 0; boxes < 3; ++boxes)
+		for(const bool rank : {false, true})
+			for(const bool leadership : {false, true})
+				imageFiles[ImagePath::builtin(std::string("stackWindow/info-panel-nh-") + (leadership ? "" : "noleadership-")
+					+ (rank ? "rank-" : "") + "tall-" + std::to_string(boxes) + ".png")]
+					= [this, boxes, rank, leadership](){ return createCreatureInfoPanel(boxes + 2, true, rank, leadership, 1);};
 	imageFiles[ImagePath::builtin("stackWindow/iconInitiative.png")] = [this](){ return createCreatureInitiativeIcon(); };
 	imageFiles[ImagePath::builtin("stackWindow/iconRetaliations.png")] = [this](){ return createCreatureStatIcon(CreatureStatGlyph::RETALIATIONS); };
 	imageFiles[ImagePath::builtin("stackWindow/iconPhysicalResistance.png")] = [this](){ return createCreatureStatIcon(CreatureStatGlyph::PHYSICAL_RESISTANCE); };
@@ -101,12 +109,13 @@ AssetGenerator::CanvasPtr AssetGenerator::createCreatureStatIcon(CreatureStatGly
 	return image;
 }
 
-AssetGenerator::CanvasPtr AssetGenerator::createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats, bool showRank, bool showLeadership) const
+AssetGenerator::CanvasPtr AssetGenerator::createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats, bool showRank,
+	bool showLeadership, int extraRows) const
 {
 	// The shared row layout preserves the legacy footprint and adds the four
 	// NH-only statistics without stretching the native panel or its portrait.
-	const int statRows = creatureStatLayout::panelRows(showNewHorizonsStats, showRank, showLeadership);
-	Point size(438, creatureStatLayout::panelHeight(showNewHorizonsStats, showRank, showLeadership));
+	const int statRows = creatureStatLayout::panelRows(showNewHorizonsStats, showRank, showLeadership, extraRows);
+	Point size(438, creatureStatLayout::panelHeight(showNewHorizonsStats, showRank, showLeadership, extraRows));
 
 	auto image = ENGINE->renderHandler().createImage(size, CanvasScalingPolicy::IGNORE);
 	Canvas canvas = image->getCanvas();

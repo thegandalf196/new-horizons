@@ -146,7 +146,7 @@ private:
 	CanvasPtr createSupportTentPortrait(const std::string & faction) const;
 	CanvasPtr createSupportTentIcon(const std::string & faction, bool small) const;
 	CanvasPtr createCreatureInfoPanel(int boxesAmount, bool showNewHorizonsStats = false, bool showRank = false,
-		bool showLeadership = true) const;
+		bool showLeadership = true, int extraRows = 0) const;
 	CanvasPtr createCreatureInitiativeIcon() const;
 	enum class CreatureStatGlyph { RETALIATIONS, PHYSICAL_RESISTANCE, MAGICAL_RESISTANCE };
 	CanvasPtr createCreatureStatIcon(CreatureStatGlyph glyph) const;

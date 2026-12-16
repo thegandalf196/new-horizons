@@ -565,7 +565,8 @@ void CStackWindow::MainSection::initializeExperience(bool showExp, bool showArt)
 
 CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
 	bool showLeadershipRows)
-	: CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows), yOffset),
+	: CWindowSection(owner, getBackgroundName(showExp, showArt, showNewHorizonsStats, showRank, showLeadershipRows,
+		extraStatRows(owner, showNewHorizonsStats, showRank, showLeadershipRows)), yOffset),
 	  showNewHorizonsStats(showNewHorizonsStats), showLeadershipRows(showLeadershipRows || !showNewHorizonsStats)
 {
 	OBJECT_CONSTRUCTION;
@@ -574,6 +575,8 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 
 	const CStack* battleStack = parent->info->stack;
 	applyResistanceRules(battleStack, parent->info->owner);
+	if(showNewHorizonsStats)
+		rows = creatureStatLayout::newHorizonsRows(usedStats(owner, showRank, this->showLeadershipRows));
 
 	int dmgMultiply = 1;
 	if (battleStack != nullptr && battleStack->hasBonusOfType(BonusType::SIEGE_WEAPON))
@@ -598,7 +601,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 		addSupplementalStats(*parent->info->stackNode, battleStack, parent->info->owner);
 
 	if(showLeadership)
-		addLeadershipReadout(creatureStatLayout::iconY(EStat::LEADERSHIP, showNewHorizonsStats), parent->info->owner,
+		addLeadershipReadout(statIconY(EStat::LEADERSHIP), parent->info->owner,
 			parent->info->stack, parent->info->creature->getId(),
 			parent->info->stackNode ? parent->info->stackNode->getCount() : std::max(1u, parent->info->creatureCount));
 
@@ -609,7 +612,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 		const auto description = GAME->translator().translate(category.descriptionTextId);
 		addStatLabel(EStat::RANK, nameText);
 		rankArea = std::make_shared<LRClickableAreaWText>(
-			Rect(114, creatureStatLayout::iconY(EStat::RANK, showNewHorizonsStats, this->showLeadershipRows), 194, 20),
+			Rect(114, statIconY(EStat::RANK), 194, 20),
 			"Rank: " + nameText,
 			"{" + nameText + "}\n\n" + description);
 	}
@@ -645,11 +648,11 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 
 
 ImagePath CStackWindow::MainSection::getBackgroundName(bool showExp, bool showArt, bool showNewHorizonsStats, bool showRank,
-	bool showLeadershipRows)
+	bool showLeadershipRows, int extraRows)
 {
 	const std::string prefix = !showNewHorizonsStats ? "stackWindow/info-panel-"
 		: showLeadershipRows ? "stackWindow/info-panel-nh-" : "stackWindow/info-panel-nh-noleadership-";
-	const auto rankPrefix = prefix + (showRank ? "rank-" : "");
+	const auto rankPrefix = prefix + (showRank ? "rank-" : "") + (extraRows > 0 ? "tall-" : "");
 	if(showExp && showArt)
 		return ImagePath::builtin(rankPrefix + "2");
 	else if(showExp || showArt)

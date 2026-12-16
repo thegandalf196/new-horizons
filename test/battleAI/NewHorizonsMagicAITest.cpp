@@ -1026,6 +1026,10 @@ TEST_F(NewHorizonsMagicAITest, PhantomArmyValuesTemporaryCombatPowerAndChoosesTh
 	ASSERT_GE(sorcery, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(sorcery), 3, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
+	// The AI reads the enemy's Leadership efficiency as it really is; give the
+	// defending hero room for its stacks so only the tested rule decides.
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
 
 	ASSERT_NO_FATAL_FAILURE(startBattle());
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
@@ -4702,6 +4706,11 @@ TEST_F(NewHorizonsMagicAITest, CanonicalShadowSorrowAIUsesProjectedRankedMoraleT
 	ASSERT_NE(lowMoraleThreat, nullptr);
 	setMorale(highMoraleThreat, 3);
 	setMorale(lowMoraleThreat, 1);
+	// The AI reads the ogres' Leadership efficiency as it really is: give their
+	// hero room for both stacks, so only Morale tells them apart.
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
+	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(highMoraleThreat).efficiency, 1.0);
 
 	const std::set<uint32_t> keepIds{active->unitId(), highMoraleThreat->unitId(), lowMoraleThreat->unitId()};
 	BattleUnitsChanged remove;

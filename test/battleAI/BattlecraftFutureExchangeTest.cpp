@@ -54,8 +54,8 @@ protected:
 	}
 	void matchActorEfficiency()
 	{
-		// The defender sees the incoming stack but not its hero's Leadership.
-		// Keep that perspective and support the entire stack on the server.
+		// The defender reads the incoming stack's real Leadership efficiency.
+		// Support the entire stack on the server so both sides read 100%.
 		const auto known = battle()->battleLeadershipReadout(incoming);
 		ASSERT_TRUE(known.active);
 		ASSERT_GT(known.requirement, 0);
@@ -66,9 +66,9 @@ protected:
 		ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(incoming).efficiency, 1.0);
 		const auto view = simulation();
 		ASSERT_EQ(view->battleGetMySide(), BattleSide::DEFENDER);
-		const auto hidden = view->battleLeadershipReadout(view->battleGetUnitByID(incoming->unitId()));
-		ASSERT_FALSE(hidden.active);
-		ASSERT_DOUBLE_EQ(hidden.efficiency, 1.0);
+		const auto seen = view->battleLeadershipReadout(view->battleGetUnitByID(incoming->unitId()));
+		ASSERT_TRUE(seen.active);
+		ASSERT_DOUBLE_EQ(seen.efficiency, 1.0);
 	}
 	void prepareFuture(bool withOpening)
 	{

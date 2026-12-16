@@ -101,9 +101,10 @@ TEST_F(NewHorizonsElementalConvergenceTest, LegalSelectedPositionUsesCapturedTer
 	EXPECT_EQ(output->getAvailableHealth(), 455);
 	EXPECT_EQ(output->getCount(), forecast->unitsDelta);
 	EXPECT_EQ(output->getMaxHealth(), effectiveHP);
-	EXPECT_GT(ordinary->getAllBonuses(Selector::type()(BonusType::SPELL_IMMUNITY))->size(), 0u);
-	EXPECT_EQ(output->getAllBonuses(Selector::type()(BonusType::SPELL_IMMUNITY))->size(),
-		ordinary->getAllBonuses(Selector::type()(BonusType::SPELL_IMMUNITY))->size());
+	// The summoned elementals carry the same element immunity as ordinary ones.
+	EXPECT_GT(ordinary->getAllBonuses(Selector::type()(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED))->size(), 0u);
+	EXPECT_EQ(output->getAllBonuses(Selector::type()(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED))->size(),
+		ordinary->getAllBonuses(Selector::type()(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED))->size());
 	EXPECT_EQ(output->getInitiative(), ordinary->getInitiative());
 	EXPECT_EQ(output->getRebirthOriginalAggregateHP(), 0);
 	EXPECT_EQ(attackerSideHero->Slots().size(), armySizeBefore);

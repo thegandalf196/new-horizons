@@ -37,6 +37,7 @@ set(vcmiclientcommon_SRCS
 	battle/LifeDrainPresentation.cpp
 	battle/BattleSpellManaPreview.cpp
 	battle/BattleMovementPreview.cpp
+	battle/BattleSpellHitPreview.cpp
 	battle/BattleAnimationClasses.cpp
 	battle/BattleConsole.cpp
 	battle/BattleEffectsController.cpp
@@ -455,6 +456,7 @@ set(vcmiclientcommon_HEADERS
 	battle/BattleActionPreviews.h
 	battle/BattlePointBlankPresentation.h
 	battle/BattleMovementPreview.h
+	battle/BattleSpellHitPreview.h
 	battle/BattleAnimationClasses.h
 	battle/BattleConsole.h
 	battle/BattleEffectsController.h

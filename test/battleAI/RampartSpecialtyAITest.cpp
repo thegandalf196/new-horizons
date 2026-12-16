@@ -142,6 +142,10 @@ TEST_F(RampartSpecialtyAITest, GemCastsHerFreeFirstSpellWithoutMana)
 	ASSERT_NO_FATAL_FAILURE(specialist("core:gem", 5));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::ICE_BOLT, "new-horizons:havocMagic"));
 	setTestSpellPointTotal(attackerSideHero, 0);
+	// The AI reads the enemy's Leadership efficiency as it really is; give the
+	// defending hero room for its stacks so only the tested rule decides.
+	defenderSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+		BonusType::LEADERSHIP, BonusSource::OTHER, 100'000, BonusSourceID()));
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	active = place(ATTACKER, "core:pikeman", BattleHex(1, 5), 1, 1000);
 	actor = place(ATTACKER, "core:crusader", BattleHex(7, 5), 40, 800);

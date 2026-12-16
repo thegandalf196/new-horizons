@@ -41,6 +41,8 @@ struct MagicArrowOverchargeValues
 	bool affordable = false;
 	std::string targetDescription;
 	std::string unavailableReason;
+	/// Where the arrow really lands, when that is not the target: Mirror Scales.
+	std::string landingNote;
 };
 
 /// Context for one target-selection -> overcharge -> confirmation sequence.

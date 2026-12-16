@@ -150,7 +150,7 @@ void MagicArrowOverchargeWindow::refresh()
 		: !values.legal ? "Target or hero unavailable. Cancel and choose again."
 		: !values.affordable ? "Not enough Mana."
 		: !values.previewAvailable ? "Forecast unavailable."
-		: "";
+		: values.landingNote;
 	if(stateLabel->getText() != state)
 		stateLabel->setText(state);
 

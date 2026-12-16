@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CCreatureWindow.h"
+#include "CreatureUnitView.h"
 #include "LeadershipEfficiencyRow.h"
 #include "../CPlayerInterface.h"
 #include "../GameInstance.h"
@@ -54,7 +55,7 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 	const auto row = leadershipEfficiencyRow::describe(readout.count, readout.capacity, readout.efficiency, readout.bypassed);
 	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, row.value);
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
-		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20),
+		Rect(114, statIconY(EStat::LEADERSHIP_EFFICIENCY), 194, 20),
 		"Leadership Efficiency: " + row.value, row.help);
 }
 
@@ -86,13 +87,15 @@ void CStackWindow::MainSection::addHardLeadershipReadout(int rowY, const CGHeroI
 	const bool over = count > maximum;
 	statNames.at(static_cast<size_t>(EStat::LEADERSHIP_EFFICIENCY)) = over
 		? translate("new-horizons.leadership.hard.overLimit.label") : translate("new-horizons.leadership.hard.maximum.row");
-	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, over ? std::to_string(count) + "/" + std::to_string(maximum) : std::to_string(maximum));
+	// A real army stack shows its count of the maximum; a recruit view has none.
+	const bool hasStack = parent->info->stackNode && parent->info->stackNode != parent->fakeNode.get();
+	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, leadershipEfficiencyRow::hardMaximumText(count, maximum, hasStack || over));
 	const auto hover = over ? translate("new-horizons.leadership.hard.overLimit.label")
 		: replaceAll(translate("new-horizons.leadership.hard.maximum.label"));
 	const auto help = over ? hard::overLimitDetail({SlotID(), creature, count, maximum}).toString(LIBRARY->generaltexth.get())
 		: detail;
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
-		Rect(114, creatureStatLayout::iconY(EStat::LEADERSHIP_EFFICIENCY, showNewHorizonsStats), 194, 20), hover, help);
+		Rect(114, statIconY(EStat::LEADERSHIP_EFFICIENCY), 194, 20), hover, help);
 }
 
 void CStackWindow::MainSection::show(Canvas & canvas)

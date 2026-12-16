@@ -13,6 +13,7 @@
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../networkPacks/PacksForClientBattle.h"
 #include "../../../texts/MetaString.h"
+#include "../../SpellHitNotes.h"
 #include "../../../texts/CGeneralTextHandler.h"
 #include "../../../texts/Languages.h"
 #include "../../../GameLibrary.h"
@@ -173,6 +174,9 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 		const auto extra = parameters["handOfFate"].Bool() && !mechanics->isRunicReflectionShare()
 			? collateral(context, mechanics, unit, damage) : std::pair<int64_t, int64_t>{};
 		if(!describeChanges) continue;
+		if(damage == 0 && extra.first == 0)
+			if(const auto reason = spellHitNotes::zeroDamage(*mechanics, *unit); reason.any())
+				nativeEvents::log(context, spellHitNotes::logLine(reason, *unit));
 		if(daggers)
 		{
 			MetaString message;

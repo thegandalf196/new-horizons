@@ -3,6 +3,8 @@
 #include "../../Global.h"
 
 class CBattleInfoCallback;
+class CSpell;
+class MetaString;
 class ServerCallback;
 namespace battle { class Unit; }
 namespace spells { class Mechanics; }
@@ -27,4 +29,9 @@ DLL_LINKAGE const battle::Unit * nearestEnemy(const CBattleInfoCallback & battle
 DLL_LINKAGE const battle::Unit * turnedTo(const spells::Mechanics & cast, const battle::Unit & target);
 /// Writes the battle-long marker through the server, before the turned cast resolves.
 DLL_LINKAGE void spend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & bearer);
+/// "The Mirror Scales of the <bearer> turn <spell> onto the <receiver>."
+DLL_LINKAGE MetaString turnedLine(const battle::Unit & bearer, const battle::Unit & receiver, const CSpell & spell);
+/// Writes that line to the battle log when the scales turn a cast.
+DLL_LINKAGE void announce(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & bearer,
+	const battle::Unit & receiver, const CSpell & spell);
 }

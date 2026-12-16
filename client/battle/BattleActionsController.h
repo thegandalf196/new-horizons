@@ -229,6 +229,7 @@ class BattleActionsController
 		const CStack * stack, const CStack * targetStack);
 	bool shotIsLegal(const BattleHex & targetHex, const CStack * targetStack);
 	std::string shotStatusMessage(const BattleHex & targetHex, const CStack * targetStack);
+	std::string mirrorScalesStatusText(const CSpell * spell, const CStack & bearer, const CStack & receiver, bool brief);
 	std::string aimedSpellStatusMessage(const PossiblePlayerBattleAction & action,
 		const BattleHex & targetHex, const CStack * targetStack);
 	std::string catapultStatusMessage(const BattleHex & targetHex);

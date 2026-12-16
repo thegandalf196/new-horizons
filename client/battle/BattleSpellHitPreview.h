@@ -1,0 +1,38 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+
+#include "../../lib/battle/BattleHex.h"
+#include "../../lib/battle/IBattleInfoCallback.h"
+
+VCMI_LIB_NAMESPACE_BEGIN
+class CBattleInfoCallback;
+class CSpell;
+class CStack;
+namespace battle { class Unit; }
+namespace spells { class Caster; enum class Mode; }
+VCMI_LIB_NAMESPACE_END
+
+/// What the forecast of a hero spell or a shot must say beyond the plain
+/// numbers: a cast that Mirror Scales turn onto another stack, a stack that
+/// takes no damage and why, and the shots a stack fires in one volley.
+namespace battleSpellHitPreview
+{
+/// The stack Mirror Scales would turn this cast onto, or null when it lands as aimed.
+const CStack * mirrorScalesReceiver(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target);
+/// "Mirror Scales of the <bearer> will turn this spell onto the <receiver>."
+std::string mirrorScalesNote(const battle::Unit & bearer, const CStack & receiver);
+/// The short form for the status bar and the Overcharge window: "Mirror Scales turn it onto the <receiver>".
+std::string mirrorScalesShortNote(const CStack & receiver);
+/// "no damage: Spell Grounding 2" when this damage spell deals nothing to the target; else empty.
+std::string zeroDamageNote(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target);
+/// For a cast aimed at a hex: one sentence per affected stack that takes no damage.
+std::string zeroDamageNotesAt(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Caster * caster, spells::Mode mode, const BattleHex & hex);
+/// The shots the shooter fires at once at this target: its ranged attacks and
+/// its hero's extra shots, limited by the shots it has left.
+int volleyShots(const CBattleInfoCallback & battle, const CStack & shooter);
+/// One shot's forecast summed over the volley, with the kills of the total damage.
+DamageEstimation volleyEstimate(const battle::Unit & target, const DamageEstimation & oneShot, int shots);
+}

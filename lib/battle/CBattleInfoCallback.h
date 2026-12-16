@@ -134,7 +134,8 @@ class DLL_LINKAGE CBattleInfoCallback : public virtual CBattleInfoEssentials
 {
 public:
 	/// Shared live/projected Leadership readout; original-army composition is frozen.
-	newHorizonsHeroes::LeadershipStackReadout battleLeadershipReadout(const battle::Unit * unit) const;
+	/// An enemy stack's efficiency is readable: it is part of the damage it deals.
+	virtual newHorizonsHeroes::LeadershipStackReadout battleLeadershipReadout(const battle::Unit * unit) const;
 
 	/// Empty for invalid, absent or hidden sides. Provider dispatch occurs only
 	/// after visibility admission; projected providers must not use native values.

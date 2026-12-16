@@ -80,12 +80,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementEarth",
 				"val" : -100,
-				"description" : "Immune to Earth damage."
-			},
-			"meteorShowerImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "meteorShower"
+				"description" : "{Earth Immunity}\nImmune to Earth damage."
 			},
 			"lightingVulnerablity" :
 			{
@@ -176,12 +171,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementEarth",
 				"val" : -100,
-				"description" : "Immune to Earth damage."
-			},
-			"meteorShowerImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "meteorShower"
+				"description" : "{Earth Immunity}\nImmune to Earth damage."
 			},
 			"lightingVulnerablity" :
 			{
@@ -256,17 +246,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementWater",
 				"val" : -100,
-				"description" : "Immune to Water damage."
-			},
-			"immuneToIceBolt" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "iceBolt"
-			},
-			"immuneToFrostRing" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "frostRing"
+				"description" : "{Water Immunity}\nImmune to Water damage."
 			},
 			"fireballVulnerablity" :
 			{
@@ -369,17 +349,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementWater",
 				"val" : -100,
-				"description" : "Immune to Water damage."
-			},
-			"immuneToIceBolt" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "iceBolt"
-			},
-			"immuneToFrostRing" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "frostRing"
+				"description" : "{Water Immunity}\nImmune to Water damage."
 			},
 			"fireballVulnerablity" :
 			{
@@ -474,22 +444,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementFire",
 				"val" : -100,
-				"description" : "Immune to Fire damage."
-			},
-			"fireballImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "fireball"
-			},
-			"infernoImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "inferno"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
 			},
 			"flameBody" :
 			{
@@ -585,22 +540,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementFire",
 				"val" : -100,
-				"description" : "Immune to Fire damage."
-			},
-			"fireballImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "fireball"
-			},
-			"infernoImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "inferno"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
 			},
 			"flameBody" :
 			{
@@ -670,22 +610,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementAir",
 				"val" : -100,
-				"description" : "Immune to Air damage."
-			},
-			"lightingImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "lightningBolt"
-			},
-			"chainLightingImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "chainLightning"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Air Immunity}\nImmune to Air damage."
 			},
 			"meteorShowerVulnerability" :
 			{
@@ -758,22 +683,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementAir",
 				"val" : -100,
-				"description" : "Immune to Air damage."
-			},
-			"lightingImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "lightningBolt"
-			},
-			"chainLightingImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "chainLightning"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Air Immunity}\nImmune to Air damage."
 			},
 			"meteorShowerVulnerability" :
 			{
@@ -913,22 +823,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementFire",
 				"val" : -100,
-				"description" : "Immune to Fire damage."
-			},
-			"fireballImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "fireball"
-			},
-			"infernoImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "inferno"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
 			},
 			"flameBody" :
 			{
@@ -990,22 +885,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementFire",
 				"val" : -100,
-				"description" : "Immune to Fire damage."
-			},
-			"fireballImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "fireball"
-			},
-			"infernoImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "inferno"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
 			},
 			"flameBody" :
 			{

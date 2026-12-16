@@ -88,12 +88,9 @@ void Timed::apply(ServerCallback * server, const Mechanics * mechanics, const Ta
 			"type_" + std::to_string(static_cast<int>(BonusType::MORALE)));
 		auto plan = prepareRecipient(mechanics, unit, cast);
 		auto & buffer = plan.buffer;
-		if(server->describeChanges())
-		{
-			const bool once = key == "new-horizons:crusade" || key == "new-horizons:shieldOfChaos";
-			if(!once || !described) describe(context, unit, key, buffer);
-			if(once) described = true;
-		}
+		const bool once = key == "new-horizons:crusade" || key == "new-horizons:shieldOfChaos";
+		const bool describeThis = server->describeChanges() && (!once || !described);
+		if(once && server->describeChanges()) described = true;
 		refresh(context, *mechanics, *unit, key);
 		if(key == "core:poison")
 		{
@@ -104,6 +101,7 @@ void Timed::apply(ServerCallback * server, const Mechanics * mechanics, const Ta
 			for(const auto & bonus : plan.remove) removed.push_back(std::make_shared<Bonus>(bonus));
 			if(!removed.empty()) nativeEvents::removeBonuses(context, *unit, removed);
 			for(const auto & bonus : plan.add) nativeEvents::addBonus(context, *unit, bonus, false);
+			if(describeThis) describe(context, unit, key, buffer);
 			continue;
 		}
 		// Fixed shipped Timed families replay in canonical JsonMap key order.
@@ -113,6 +111,8 @@ void Timed::apply(ServerCallback * server, const Mechanics * mechanics, const Ta
 		// while preserving existing saved stamps, values, lifetimes and outcomes.
 		// This equivalence does not extend to arbitrary authored sibling bundles.
 		applyBundle(context, *unit, buffer, std::move(plan.prepared), plan.preparedKey, parameters["cumulative"].Bool());
+		// Described after it is applied: the line states what Magic Resistance left of it.
+		if(describeThis) describe(context, unit, key, applied(context, *mechanics, *unit, buffer));
 	}
 }
 }

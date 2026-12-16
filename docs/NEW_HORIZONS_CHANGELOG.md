@@ -11,9 +11,39 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **Efreets join the Fire family.** Efreets and Efreet Sultans are immune to
   Fire damage only, like Fire Elementals, Firebirds and Phoenixes, and hold 15
-  Magic Resistance. Fireball, Inferno and Armageddon still cannot target them,
-  burns and Fire Shield still pass them by, and other hostile Fire effects
-  such as Curse and Blind reach them, weakened by their Magic Resistance.
+  Magic Resistance. Burns and Fire Shield still pass them by, and other
+  hostile Fire effects such as Curse and Blind reach them, weakened by their
+  Magic Resistance.
+- **No leftover spell immunities on the elementals.** The Fire, Air, Water and
+  Earth families, Firebirds, Phoenixes and Efreets no longer refuse single
+  spells such as Fireball, Armageddon or Meteor Shower. A spell of their
+  immune element can be cast on them and deals nothing; Armageddon, which has
+  no element, now hurts them like any stack, reduced by Magic Resistance.
+  Their element card has a title again.
+- **Enemy Leadership efficiency is read as it is.** Forecasts and the creature
+  window now use an enemy stack's real Leadership efficiency instead of 100%,
+  so the "Will retaliate" range of an over-limit enemy covers the damage it
+  deals. The AI judges enemy stacks the same way.
+- **Mirror Scales speak up.** When a hostile spell aimed at a stack would be
+  turned by its Mirror Scales, the hover, the friendly-fire confirm and the
+  Magic Arrow Overcharge window say so and forecast the damage on the stack it
+  lands on. The battle log names the bearer and the receiver when it happens.
+- **Why a spell deals nothing.** The hover and the battle log say when Spell
+  Grounding or an element immunity stops a damage spell, for example
+  "no damage: Spell Grounding 2".
+- **Shrunk effects are logged as applied.** Curse, Sorrow, Doom and the other
+  timed effects state the value and rounds left after Magic Resistance.
+- **Melee Attack and Ranged Attack rows.** The creature window shows Melee
+  Attack and, for a shooter, Ranged Attack on its own row, each as base
+  (current) when a bonus changes it. Rows a creature does not use, such as
+  Shots or Casts, are no longer left blank.
+- **Hard Leadership.** The Maximum Stack row shows the stack's count of its
+  maximum again, for example "5/8".
+- **Shooters that fire twice.** The shot forecast now adds up every shot of
+  the volley, so Marksmen show the damage and kills of both arrows.
+- **Smaller fixes.** An invalid target for an area spell shows that it is
+  invalid instead of an old status line, and the Heavenly Gale badge shows a
+  whole percentage.
 - **Heavenly Gale in the spellbook.** Its effect line shows the Ranged
   Resistance it grants again; in Beta 23 the row showed "!" because the text
   did not fit.

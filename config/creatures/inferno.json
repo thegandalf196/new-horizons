@@ -293,22 +293,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementFire",
 				"val" : -100,
-				"description" : "Immune to Fire damage."
-			},
-			"fireballImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "fireball"
-			},
-			"infernoImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "inferno"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
 			},
 			"flameBody" :
 			{
@@ -371,22 +356,7 @@
 				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
 				"subtype" : "spellElementFire",
 				"val" : -100,
-				"description" : "Immune to Fire damage."
-			},
-			"fireballImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "fireball"
-			},
-			"infernoImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "inferno"
-			},
-			"armageddonImmunity" :
-			{
-				"type" : "SPELL_IMMUNITY",
-				"subtype" : "armageddon"
+				"description" : "{Fire Immunity}\nImmune to Fire damage."
 			},
 			"flameBody" :
 			{

@@ -30,6 +30,7 @@
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"
 
+#include "BattleSpellHitPreview.h"
 #include <algorithm>
 #include <cassert>
 
@@ -265,7 +266,9 @@ std::string BattleActionsController::actionGetStatusMessage(PossiblePlayerBattle
 				return prepareTransfigureMatterText(spell, *spellEffectValue);
 			if(isSummonTrollsSpell(spell))
 				return prepareSummonTrollsText(spell, *spellEffectValue);
-			return prepareSpellEffectText(26, *spellEffectValue, spell->getNameTranslated(), "");
+			return prepareSpellEffectText(26, *spellEffectValue, spell->getNameTranslated(), "")
+				+ battleSpellHitPreview::zeroDamageNotesAt(*owner.getBattle(), *spell, getCurrentSpellcaster(),
+					getCurrentCastMode(), targetHex);
 		}
 
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
@@ -370,6 +373,7 @@ std::string BattleActionsController::actionGetStatusMessageBlocked(PossiblePlaye
 		case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
 		case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
 		case PossiblePlayerBattleAction::LIFE_DRAIN:
+		case PossiblePlayerBattleAction::ANY_LOCATION:
 			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
 				&& isPhantomArmySpell(action.spell().toSpell()) && targetHex.isValid())
 			{
@@ -422,7 +426,6 @@ std::string BattleActionsController::actionGetStatusMessageBlocked(PossiblePlaye
 		case PossiblePlayerBattleAction::CATAPULT:
 		case PossiblePlayerBattleAction::WALK_AND_SPELLCAST:
 		case PossiblePlayerBattleAction::NO_LOCATION:
-		case PossiblePlayerBattleAction::ANY_LOCATION:
 		case PossiblePlayerBattleAction::OBSTACLE:
 		case PossiblePlayerBattleAction::SKIRMISHER_ATTACK:
 			break;

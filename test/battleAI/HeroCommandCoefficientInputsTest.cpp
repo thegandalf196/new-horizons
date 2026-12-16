@@ -131,8 +131,8 @@ TEST_F(HeroCommandCoefficientInputsTest, RawPlayerDamageAuthorityAndHiddenProxyR
 	ASSERT_TRUE(raw.battleGetOwnerHero(braced));
 	ASSERT_FALSE(raw.battleGetFightingHero(BattleSide::ATTACKER));
 	EXPECT_TRUE(raw.battleGetHeroBonuses(BattleSide::ATTACKER, Selector::all)->empty());
-	// A hidden attacker gets neutral Leadership efficiency. Give the actual
-	// stack full capacity too, keeping the player's hidden inputs hidden.
+	// The player reads the hidden attacker's real Leadership efficiency but no
+	// other hero input. Give the stack full capacity so both read 100%.
 	const auto visible = battle()->battleLeadershipReadout(braced);
 	ASSERT_TRUE(visible.active);
 	ASSERT_GT(visible.requirement, 0);
@@ -141,7 +141,8 @@ TEST_F(HeroCommandCoefficientInputsTest, RawPlayerDamageAuthorityAndHiddenProxyR
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::LEADERSHIP, BonusSource::OTHER, static_cast<int>(visible.requirement * visible.count), BonusSourceID()));
 	ASSERT_DOUBLE_EQ(battle()->battleLeadershipReadout(braced).efficiency, 1.0);
-	ASSERT_FALSE(raw.battleLeadershipReadout(braced).active);
+	ASSERT_TRUE(raw.battleLeadershipReadout(braced).active);
+	ASSERT_DOUBLE_EQ(raw.battleLeadershipReadout(braced).efficiency, 1.0);
 	EXPECT_TRUE(raw.battleGetHeroBonuses(BattleSide::ATTACKER, Selector::all)->empty());
 	const auto native = battle()->calculateDmgRange(braceStrike(*battle()));
 	const auto player = raw.calculateDmgRange(braceStrike(raw));

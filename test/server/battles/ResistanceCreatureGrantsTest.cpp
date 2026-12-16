@@ -21,6 +21,8 @@
 #include "../../../lib/spells/IncomingMagicalDamage.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/SpellBonusProvenance.h"
+#include "../../../lib/spells/effects/Effect.h"
+#include "../../../lib/spells/CSpell.h"
 
 // The natural Resistances of creatures and artifacts as the shipped data grants
 // them under the Resistance rules: each value is the final one of the balance
@@ -150,9 +152,13 @@ TEST_F(ResistanceCreatureGrantsTest, TheFireFamilyIsImmuneToFireDamageOnlyAndHol
 		ASSERT_NE(unit, nullptr) << creature;
 		EXPECT_FALSE(unit->hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY)) << creature;
 		EXPECT_EQ(resistance::shownMagicResistance(*battle(), *unit), std::optional<int32_t>(1500)) << creature;
-		// Fire damage spells stay untargetable, so nobody wastes a cast on them.
+		// No per-spell immunity is left: the Fire damage spells reach them and
+		// their element deals nothing, while Armageddon, which carries no element,
+		// deals its damage reduced by Magic Resistance.
 		for(const auto spell : {SpellID::FIREBALL, SpellID::INFERNO, SpellID::ARMAGEDDON})
-			EXPECT_FALSE(receptive(SpellID(spell), *unit)) << creature << " " << SpellID(spell).toSpell()->getJsonKey();
+			EXPECT_TRUE(receptive(SpellID(spell), *unit)) << creature << " " << SpellID(spell).toSpell()->getJsonKey();
+		EXPECT_TRUE(spells::immuneToElementDamage(*unit, SpellID(SpellID::FIREBALL).toSpell()->getDamageElement())) << creature;
+		EXPECT_FALSE(spells::immuneToElementDamage(*unit, SpellID(SpellID::ARMAGEDDON).toSpell()->getDamageElement())) << creature;
 		// Hostile effects of the Fire school reach them like anyone else.
 		EXPECT_TRUE(receptive(SpellID(SpellID::CURSE), *unit)) << creature;
 		// Burn, Hellforge and the other Fire abilities still pass them by.
@@ -191,4 +197,32 @@ TEST_F(ResistanceCreatureGrantsTest, BrittleShrinksWithTheMagicResistanceOfItsTa
 	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *gilded, owner, "brittle", 150), 75);
 	// A friendly mark is not a hostile effect.
 	EXPECT_EQ(spells::resistedMarkPercent(*battle(), *gilded, battle()->battleGetOwner(gilded), "brittle", 150), 150);
+}
+
+TEST_F(ResistanceCreatureGrantsTest, NoElementalFamilyKeepsAPerSpellImmunity)
+{
+	for(const auto * creature : {"core:airElemental", "core:stormElemental", "core:waterElemental", "core:iceElemental",
+		"core:fireElemental", "core:energyElemental", "core:earthElemental", "core:magmaElemental",
+		"core:firebird", "core:phoenix", "core:efreet", "core:efreetSultan"})
+	{
+		const auto * unit = place(creature);
+		ASSERT_NE(unit, nullptr) << creature;
+		EXPECT_FALSE(unit->hasBonusOfType(BonusType::SPELL_IMMUNITY)) << creature;
+	}
+	EXPECT_TRUE(receptive(SpellID(SpellID::METEOR_SHOWER), *place("core:stormElemental")));
+	EXPECT_TRUE(receptive(SpellID(SpellID::LIGHTNING_BOLT), *place("core:magmaElemental")));
+	EXPECT_TRUE(receptive(SpellID(SpellID::FROST_RING), *place("core:iceElemental")));
+}
+
+TEST_F(ResistanceCreatureGrantsTest, FireballOnAFireElementalDealsNothingToItButHurtsItsNeighbours)
+{
+	const int centre = 6 * GameConstants::BFIELD_WIDTH + 8;
+	const auto * elemental = addStack(BattleSide::DEFENDER, creatureByName("core:fireElemental"), BattleHex(centre), 10);
+	ASSERT_NE(elemental, nullptr);
+	const auto * fireball = SpellID(SpellID::FIREBALL).toSpell();
+	// Alone under the blast: the projection the AI and the hover read is zero.
+	EXPECT_EQ(battle()->getSpellEffectValue(fireball, attackerSideHero, spells::Mode::HERO, BattleHex(centre))->hpDelta, 0);
+	const auto * pikemen = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(centre + 1), 10);
+	ASSERT_NE(pikemen, nullptr);
+	EXPECT_LT(battle()->getSpellEffectValue(fireball, attackerSideHero, spells::Mode::HERO, BattleHex(centre))->hpDelta, 0);
 }

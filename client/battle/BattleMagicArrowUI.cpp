@@ -3,6 +3,7 @@
 #include "BattleInterface.h"
 #include "BattleActionsController.h"
 #include "MagicArrowOverchargeWindow.h"
+#include "BattleSpellHitPreview.h"
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
 #include "../../lib/CStack.h"
@@ -23,9 +24,9 @@ namespace
 {
 std::optional<spells::effects::SpellEffectValue> previewArrowChange(
 	const CBattleInfoCallback & battle, const CGHeroInstance & hero, const CSpell & spell,
-	const battle::Unit & target, int selectedOvercharge)
+	const battle::Unit & target, int selectedOvercharge, spells::Mode mode = spells::Mode::HERO)
 {
-	spells::BattleCast preview(&battle, &hero, spells::Mode::HERO, &spell);
+	spells::BattleCast preview(&battle, &hero, mode, &spell);
 	preview.setOvercharge(selectedOvercharge);
 	auto mechanics = spell.battleMechanics(&preview);
 	if(!mechanics)
@@ -130,15 +131,23 @@ struct ArrowSelection
 		values.unavailableReason = !values.affordable ? "Not enough Mana."
 			: !values.legal ? "Casting is no longer available. Cancel and choose again." : "";
 
-		const auto baseChange = previewArrowChange(*callback, *hero, *spell, *target, 0);
-		const auto selectedChange = previewArrowChange(*callback, *hero, *spell, *target, overcharge);
+		// Mirror Scales turn the arrow: the forecast is for the stack it lands on.
+		const auto * turned = battleSpellHitPreview::mirrorScalesReceiver(*callback, *spell, hero, spells::Mode::HERO, *target);
+		const auto & landing = turned ? static_cast<const battle::Unit &>(*turned) : *target;
+		const auto mode = turned ? spells::Mode::MAGIC_MIRROR : spells::Mode::HERO;
+		if(turned)
+			values.landingNote = battleSpellHitPreview::mirrorScalesShortNote(*turned) + ".";
+		else
+			values.landingNote = battleSpellHitPreview::zeroDamageNote(*callback, *spell, hero, spells::Mode::HERO, *target);
+		const auto baseChange = previewArrowChange(*callback, *hero, *spell, landing, 0, mode);
+		const auto selectedChange = previewArrowChange(*callback, *hero, *spell, landing, overcharge, mode);
 		if(!baseChange || !selectedChange)
 			return values;
 		values.previewAvailable = true;
 		values.baseDamage = std::max<int64_t>(0, -baseChange->hpDelta);
 		values.projectedDamage = std::max<int64_t>(0, -selectedChange->hpDelta);
-		values.baseKills = static_cast<int>(std::clamp<int64_t>(-baseChange->unitsDelta, 0, target->getCount()));
-		values.projectedKills = static_cast<int>(std::clamp<int64_t>(-selectedChange->unitsDelta, 0, target->getCount()));
+		values.baseKills = static_cast<int>(std::clamp<int64_t>(-baseChange->unitsDelta, 0, landing.getCount()));
+		values.projectedKills = static_cast<int>(std::clamp<int64_t>(-selectedChange->unitsDelta, 0, landing.getCount()));
 		return values;
 	}
 

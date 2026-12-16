@@ -262,7 +262,10 @@ bool BattleSpellMechanics::prepareCompoundMirror(ServerCallback * server, Battle
 			if(!redirected)
 				continue; // A machine-only opposing army leaves this reflection blocked.
 			if(scales)
+			{
 				newHorizonsMirrorScales::spend(*server, *battle(), *original);
+				newHorizonsMirrorScales::announce(*server, *battle(), *original, *scales, *owner);
+			}
 			mode = Mode::MAGIC_MIRROR;
 			aim = {Destination(redirected), Destination(original)};
 			sc.tile = redirected->getPosition();
@@ -358,7 +361,10 @@ void BattleSpellMechanics::reflect(ServerCallback * server, BattleSpellCast & sc
 		throw std::runtime_error("Failed to find random unit to reflect spell!");
 	// Spent before the turned cast resolves, so nothing in it can turn it again.
 	if(scales)
+	{
 		newHorizonsMirrorScales::spend(*server, *battle(), *unit);
+		newHorizonsMirrorScales::announce(*server, *battle(), *unit, *scales, *owner);
+	}
 	auto reflectedTo = newTarget->getPosition();
 
 	mode = Mode::MAGIC_MIRROR;

@@ -11,6 +11,8 @@
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
 #include "../networkPacks/SetStackEffect.h"
+#include "../networkPacks/PacksForClientBattle.h"
+#include "../texts/MetaString.h"
 #include <vcmi/ServerCallback.h>
 
 namespace newHorizonsMirrorScales
@@ -68,5 +70,24 @@ void spend(ServerCallback & server, const CBattleInfoCallback & battle, const ba
 	spent.battleID = battle.getBattle()->getBattleID();
 	spent.toUpdate.emplace_back(bearer.unitId(), std::vector<Bonus>{marker});
 	server.apply(spent);
+}
+
+MetaString turnedLine(const battle::Unit & bearer, const battle::Unit & receiver, const CSpell & spell)
+{
+	MetaString line;
+	line.appendRawString("The Mirror Scales of the %s turn %s onto the %s.");
+	bearer.addNameReplacement(line, bearer.getCount());
+	line.replaceName(spell.getId());
+	receiver.addNameReplacement(line, receiver.getCount());
+	return line;
+}
+
+void announce(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & bearer,
+	const battle::Unit & receiver, const CSpell & spell)
+{
+	BattleLogMessage message;
+	message.battleID = battle.getBattle()->getBattleID();
+	message.lines.push_back(turnedLine(bearer, receiver, spell));
+	server.apply(message);
 }
 }

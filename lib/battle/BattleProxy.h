@@ -42,6 +42,8 @@ public:
 	PlayerColor getSidePlayer(BattleSide side) const override;
 	const CArmedInstance * getSideArmy(BattleSide side) const override;
 	const CGHeroInstance * getSideHero(BattleSide side) const override;
+	/// A hidden side's stack is read through the subject, which this view's hero access would not allow.
+	newHorizonsHeroes::LeadershipStackReadout battleLeadershipReadout(const battle::Unit * unit) const override;
 	int64_t getResidualLifeDamage(BattleSide side) const override { return subject->getBattle()->getResidualLifeDamage(side); }
 	int32_t getTemporaryBufferRemaining(BattleSide side) const override
 	{

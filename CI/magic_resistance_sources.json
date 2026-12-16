@@ -697,6 +697,16 @@
 					"status": "notYet",
 					"missing": "Grants the bonus. It turns spells by a roll also under the Resistance rules (rolls.isReflected) until the mirror has its form without a roll."
 				},
+				"client/battle/BattleActionsController.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of the forecast for the stack Mirror Scales turn a spell onto, not the bonus."
+				},
+				"client/battle/BattleMagicArrowUI.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of the forecast for the stack Mirror Scales turn a spell onto, not the bonus."
+				},
 				"lib/battle/CBattleInfoCallback.cpp": {
 					"count": 2,
 					"status": "outside",
@@ -1208,6 +1218,7 @@
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/ResistanceManaRefund.cpp": 1,
+				"lib/spells/SpellHitNotes.cpp": 1,
 				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
 		},

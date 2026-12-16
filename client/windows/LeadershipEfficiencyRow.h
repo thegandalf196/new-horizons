@@ -61,4 +61,12 @@ inline Row describe(int64_t count, int64_t capacity, double efficiency, bool byp
 		"{Result:} " + oneDecimal(total) + " creatures' worth of damage. {" + percent + " efficiency} compares that with what all "
 		+ std::to_string(count) + " would deal at full strength. Adding creatures still increases total damage and health."};
 }
+
+/// The value of the Hard Leadership "Maximum Stack" row: the stack's count of
+/// its maximum, "5/8", also over the limit; the bare maximum when the window
+/// shows a creature without an army stack, such as a recruit view.
+inline std::string hardMaximumText(int64_t count, int64_t maximum, bool hasStack)
+{
+	return hasStack ? std::to_string(count) + "/" + std::to_string(maximum) : std::to_string(maximum);
+}
 }

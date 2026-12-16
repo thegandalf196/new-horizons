@@ -40,3 +40,12 @@ TEST(LeadershipEfficiencyRow, BypassedOverCapacityStackExplainsFullDamage)
 	EXPECT_NE(row.help.find("Leadership bypass is enabled."), std::string::npos);
 	EXPECT_EQ(row.help.find("within capacity"), std::string::npos);
 }
+
+TEST(LeadershipEfficiencyRow, HardMaximumShowsTheCountOfAStack)
+{
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(5, 8, true), "5/8");
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(120, 250, true), "120/250");
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(20, 14, true), "20/14");
+	// A creature seen without an army stack has no count to show.
+	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(1, 8, false), "8");
+}

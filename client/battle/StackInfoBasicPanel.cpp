@@ -788,7 +788,7 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 				: guardianSpirit
 					? TextOperations::formatMetric(displayedStatus.guardianSpirit.remainingHitPoints, 4)
 				: heavenlyGale && galeStatus.active()
-					? newHorizonsBattleStatus::formatBasisPoints(galeStatus.reductionBasisPoints)
+					? std::to_string((galeStatus.reductionBasisPoints + 50) / 100) + "%"
 				: chosen ? std::to_string(chosenEffect.remainingRounds)
 				: crusade && crusadeEffect.active()
 					? std::to_string(crusadeEffect.remainingRounds)

@@ -29,7 +29,7 @@ TEST_F(BattlecraftFutureMultiattackExchangeTest, ProductionOuterLoopDoesNotRepea
 		cache.buildDamageCache(parent, BattleSide::DEFENDER);
 		const auto * shooter = parent->battleGetUnitByID(opening->unitId());
 		const auto * incoming = parent->battleGetUnitByID(actor->unitId());
-		ASSERT_FALSE(parent->battleLeadershipReadout(incoming).active);
+		ASSERT_TRUE(parent->battleLeadershipReadout(incoming).active);
 		ASSERT_DOUBLE_EQ(parent->battleLeadershipReadout(incoming).efficiency, 1.0);
 		ASSERT_TRUE(parent->battleCanShootAction(shooter, incoming->getPosition()));
 		const auto openingAttack = AttackPossibility::evaluate(

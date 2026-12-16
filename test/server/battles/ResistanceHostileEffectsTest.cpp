@@ -39,6 +39,13 @@ TEST_F(ResistanceHostileEffectsTest, AnOnOffEffectShortensWithMagicResistanceAnd
 	// Three rounds at Magic Resistance 34 keep ceil(3 x 0.66) = 2.
 	EXPECT_EQ(shrunk->turnsRemain, 2);
 	logGlobal->info("Curse under Magic Resistance 34: %d -> %d rounds", whole->turnsRemain, shrunk->turnsRemain);
+	// The battle log states the rounds each stack really holds.
+	const auto said = [this](const std::string & text)
+	{
+		return std::ranges::any_of(server.battleLogLines, [&text](const std::string & line) { return line.find(text) != std::string::npos; });
+	};
+	EXPECT_TRUE(said("minimum creature damage for 3 rounds."));
+	EXPECT_TRUE(said("minimum creature damage for 2 rounds."));
 	// Nothing recomputes the rounds when the effect is read back.
 	CMemorySerializer wire;
 	auto saved = *shrunk;

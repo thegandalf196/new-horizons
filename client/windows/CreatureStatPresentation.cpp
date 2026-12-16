@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CCreatureWindow.h"
+#include "CreatureUnitView.h"
 #include "CreatureDefensePresentation.h"
 #include "CreatureDamagePresentation.h"
 #include "CreatureSupplementalStats.h"
@@ -26,6 +27,8 @@ void CStackWindow::MainSection::addStatLabel(EStat index, int64_t value1, int64_
 {
 	const auto title = statNames.at(static_cast<size_t>(index));
 	const auto row = statRow(index);
+	if(row == creatureStatLayout::NO_ROW)
+		return;
 	stats.push_back(std::make_shared<CLabel>(145, 32 + static_cast<int>(row) * 19, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, title));
 
 	const bool useRange = value1 != value2;
@@ -47,6 +50,8 @@ void CStackWindow::MainSection::addStatLabel(EStat index, const std::string & va
 {
 	const auto title = statNames.at(static_cast<size_t>(index));
 	const auto row = statRow(index);
+	if(row == creatureStatLayout::NO_ROW)
+		return;
 	stats.push_back(std::make_shared<CLabel>(145, 32 + static_cast<int>(row) * 19, FONT_SMALL,
 		ETextAlignment::TOPLEFT, Colors::WHITE, title));
 	stats.push_back(std::make_shared<CLabel>(307, 48 + static_cast<int>(row) * 19, FONT_SMALL,
@@ -82,6 +87,7 @@ void CStackWindow::MainSection::applyResistanceRules(const CStack * battleStack,
 	// The three protection rows become Melee, Ranged and Magic Resistance.
 	for(const auto & [stat, textId] : resistanceRows)
 		statNames[static_cast<size_t>(stat)] = LIBRARY->generaltexth->translate(textId);
+	statNames[static_cast<size_t>(EStat::ATTACK)] = LIBRARY->generaltexth->translate("new-horizons.combat.stat.meleeAttack");
 }
 
 void CStackWindow::MainSection::addAttackReadout(const CCreature & creature, const AFactionMember & subject, bool shooter)
@@ -91,14 +97,61 @@ void CStackWindow::MainSection::addAttackReadout(const CCreature & creature, con
 		addStatLabel(EStat::ATTACK, creature.getAttack(shooter), subject.getAttack(shooter));
 		return;
 	}
-	// Melee Attack / Ranged Attack; a dash for a creature that cannot shoot.
-	addStatLabel(EStat::ATTACK, std::to_string(subject.getAttack(false)) + " / "
-		+ (shooter ? std::to_string(subject.getAttack(true)) : std::string("-")));
+	// Melee Attack, and Ranged Attack below it for a creature that shoots.
+	const auto translate = [](const std::string & id) { return LIBRARY->generaltexth->translate(id); };
+	addStatLabel(EStat::ATTACK, creature.getAttack(false), subject.getAttack(false));
+	attackAreas[0] = std::make_shared<LRClickableAreaWText>(Rect(114, statIconY(EStat::ATTACK) - 1, 194, 20),
+		statNames[static_cast<size_t>(EStat::ATTACK)], translate("new-horizons.combat.stat.meleeAttack.help"));
+	if(!shooter)
+		return;
+	addStatLabel(EStat::RANGED_ATTACK, creature.getAttack(true), subject.getAttack(true));
+	attackAreas[1] = std::make_shared<LRClickableAreaWText>(Rect(114, statIconY(EStat::RANGED_ATTACK) - 1, 194, 20),
+		statNames[static_cast<size_t>(EStat::RANGED_ATTACK)], translate("new-horizons.combat.stat.rangedAttack.help"));
 }
 
 size_t CStackWindow::MainSection::statRow(EStat index) const
 {
-	return creatureStatLayout::row(index, showNewHorizonsStats, showLeadershipRows);
+	return showNewHorizonsStats ? rows[static_cast<size_t>(index)]
+		: creatureStatLayout::row(index, showNewHorizonsStats, showLeadershipRows);
+}
+
+int CStackWindow::MainSection::statIconY(EStat index) const
+{
+	if(!showNewHorizonsStats)
+		return creatureStatLayout::iconY(index, false, showLeadershipRows);
+	const auto row = statRow(index);
+	return row == creatureStatLayout::NO_ROW ? 0 : creatureStatLayout::rowIconY(row);
+}
+
+std::array<bool, creatureStatLayout::STAT_COUNT> CStackWindow::MainSection::usedStats(const CStackWindow * owner,
+	bool showRank, bool showLeadershipRows)
+{
+	std::array<bool, creatureStatLayout::STAT_COUNT> used{};
+	used.fill(true);
+	const auto * battleStack = owner->info->stack;
+	const auto * armyStack = owner->info->stackNode;
+	const bool shooter = battleStack ? battleStack->isShooter()
+		: armyStack && armyStack->hasBonusOfType(BonusType::SHOOTER) && armyStack->valOfBonuses(BonusType::SHOTS);
+	const bool caster = battleStack ? battleStack->isCaster() : armyStack && armyStack->valOfBonuses(BonusType::CASTS);
+	const auto set = [&used](EStat stat, bool value) { used[static_cast<size_t>(stat)] = value; };
+	set(EStat::RANGED_ATTACK, shooter && resistance::rulesActive(statMagicRules(battleStack, owner->info->owner)));
+	set(EStat::SHOTS, shooter);
+	set(EStat::MANA, caster);
+	set(EStat::HEALTH_LEFT, battleStack != nullptr);
+	set(EStat::LEADERSHIP, showLeadershipRows);
+	set(EStat::LEADERSHIP_EFFICIENCY, showLeadershipRows);
+	set(EStat::RANK, showRank);
+	return used;
+}
+
+int CStackWindow::MainSection::extraStatRows(const CStackWindow * owner, bool showNewHorizonsStats, bool showRank,
+	bool showLeadershipRows)
+{
+	if(!showNewHorizonsStats)
+		return 0;
+	const auto used = usedStats(owner, showRank, showLeadershipRows);
+	const auto count = static_cast<int>(std::count(used.begin(), used.end(), true));
+	return std::max(0, count - creatureStatLayout::panelRows(true, showRank, showLeadershipRows));
 }
 
 void CStackWindow::MainSection::addDefenseReadout(const AFactionMember & creature,
@@ -156,7 +209,8 @@ void CStackWindow::MainSection::initializeStatMetadata()
 		showNewHorizonsStats ? std::string("Casts") : LIBRARY->generaltexth->allTexts[399],//MANA: creature spell casts
 		"Leadership Cost",
 		"Leadership Efficiency",
-		"Rank"
+		"Rank",
+		LIBRARY->generaltexth->translate("new-horizons.combat.stat.rangedAttack")
 	};
 
 	statFormats =
@@ -177,7 +231,8 @@ void CStackWindow::MainSection::initializeStatMetadata()
 		"%d (%d)",
 		"%s",
 		"%s",
-		"%s"
+		"%s",
+		"%d (%d)"
 	};
 }
 
@@ -187,8 +242,14 @@ void CStackWindow::MainSection::initializeStatIcons(bool showLeadership, bool sh
 		"stackWindow/iconAttack", "stackWindow/iconDefense", "stackWindow/iconShots", "stackWindow/iconDamage",
 		"stackWindow/iconHealth", "stackWindow/iconHealthLeft", "stackWindow/iconSpeed"
 	};
+	const auto shown = [this](EStat stat) { return statRow(stat) != creatureStatLayout::NO_ROW; };
 	for(size_t i = 0; i < baseIconNames.size(); i++)
-		statIcons[i] = std::make_shared<CPicture>(ImagePath::builtin(baseIconNames[i]), 117, creatureStatLayout::iconY(static_cast<EStat>(i), showNewHorizonsStats));
+		if(shown(static_cast<EStat>(i)))
+			statIcons[i] = std::make_shared<CPicture>(ImagePath::builtin(baseIconNames[i]), 117, statIconY(static_cast<EStat>(i)));
+	// Ranged Attack shares the Attack icon.
+	if(showNewHorizonsStats && shown(EStat::RANGED_ATTACK))
+		statIcons[static_cast<size_t>(EStat::RANGED_ATTACK)] = std::make_shared<CPicture>(
+			ImagePath::builtin(baseIconNames[0]), 117, statIconY(EStat::RANGED_ATTACK));
 
 
 	if(showNewHorizonsStats)
@@ -203,20 +264,21 @@ void CStackWindow::MainSection::initializeStatIcons(bool showLeadership, bool sh
 		}};
 		for(const auto & [stat, path] : additionalIcons)
 			statIcons[static_cast<size_t>(stat)] = std::make_shared<CPicture>(
-				ImagePath::builtin(path), 117, creatureStatLayout::iconY(stat, true));
+				ImagePath::builtin(path), 117, statIconY(stat));
 	}
-	statIcons[static_cast<size_t>(EStat::MANA)] = std::make_shared<CPicture>(
-		ImagePath::builtin("stackWindow/iconMana"), 117, creatureStatLayout::iconY(EStat::MANA, showNewHorizonsStats));
+	if(shown(EStat::MANA))
+		statIcons[static_cast<size_t>(EStat::MANA)] = std::make_shared<CPicture>(
+			ImagePath::builtin("stackWindow/iconMana"), 117, statIconY(EStat::MANA));
 
 	if(showLeadership)
 		statIcons[static_cast<size_t>(EStat::LEADERSHIP)] = std::make_shared<CAnimImage>(
 			AnimationPath::builtin("NH_creature_leadership_20"), 0,
-			Rect(116, creatureStatLayout::iconY(EStat::LEADERSHIP, showNewHorizonsStats), 20, 20));
+			Rect(116, statIconY(EStat::LEADERSHIP), 20, 20));
 
 	if(showRank)
 		statIcons[static_cast<size_t>(EStat::RANK)] = std::make_shared<CAnimImage>(
 			AnimationPath::builtin("NH_creature_rank_20"), 0,
-			Rect(116, creatureStatLayout::iconY(EStat::RANK, showNewHorizonsStats, showLeadershipRows), 20, 20));
+			Rect(116, statIconY(EStat::RANK), 20, 20));
 }
 
 void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const CStackInstance & armyStack,
