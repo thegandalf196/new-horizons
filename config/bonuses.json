@@ -831,7 +831,7 @@
 		"description" : "{Magical Damage Reduction}\n${val.basisPoints} Magical Damage Reduction. Non-damaging magical effects still apply."
 	},
 	"PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS" : {
-		"description" : "Physical resistance: ${val.basisPoints} less physical damage."
+		"description" : "{Melee and Ranged Resistance}\n${val.basisPoints} Melee and Ranged Resistance."
 	},
 	"MAGICAL_DAMAGE_IMMUNITY": {
 		"description": "{Magical Damage Immunity}\nThis unit is immune to magical damage. Non-damaging magical effects remain applicable unless another ability prevents them."

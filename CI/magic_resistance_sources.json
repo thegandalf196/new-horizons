@@ -1013,6 +1013,11 @@
 				"AI/BattleAI/RunicReflectionValue.cpp": 1,
 				"AI/BattleAI/SpellTargetsEvaluator.cpp": 4,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
+				"client/windows/CreatureStatPresentation.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The text identifier of the Magic Resistance row title, not the chance."
+				},
 				"client/windows/CreatureSupplementalStats.cpp": 1,
 				"lib/BasicTypes.cpp": 1,
 				"lib/CStack.cpp": 2,
@@ -1244,6 +1249,7 @@
 			"files": {
 				"AI/BattleAI/LightSpellProtectionValue.cpp": 2,
 				"client/battle/BattleMagicArrowUI.cpp": 1,
+				"client/windows/CreatureSupplementalStats.cpp": 2,
 				"lib/spells/MagicHitForCast.cpp": 2,
 				"lib/spells/MagicHitForCast.h": 2,
 				"lib/spells/MagicalDamageReduction.cpp": 2,

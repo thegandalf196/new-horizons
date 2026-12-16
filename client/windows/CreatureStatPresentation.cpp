@@ -16,6 +16,7 @@
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../render/EFont.h"
 #include "../widgets/TextControls.h"
@@ -50,6 +51,49 @@ void CStackWindow::MainSection::addStatLabel(EStat index, const std::string & va
 		ETextAlignment::TOPLEFT, Colors::WHITE, title));
 	stats.push_back(std::make_shared<CLabel>(307, 48 + static_cast<int>(row) * 19, FONT_SMALL,
 		ETextAlignment::BOTTOMRIGHT, Colors::WHITE, value));
+}
+
+namespace
+{
+/// The captured magic rules the window reads: the battle's, else the hero's, else the game's.
+const JsonNode & statMagicRules(const CStack * battleStack, const CGHeroInstance * hero)
+{
+	static const JsonNode noRules;
+	if(battleStack && battleStack->getBattle())
+		return battleStack->getBattle()->getMagicRules();
+	if(hero)
+		return hero->getMagicRules();
+	const auto * callback = GAME->interface() ? GAME->interface()->cb.get() : nullptr;
+	return callback ? callback->getMagicRules() : noRules;
+}
+
+constexpr std::array<std::pair<creatureStatLayout::Stat, const char *>, 3> resistanceRows{{
+	{creatureStatLayout::Stat::PHYSICAL_PROTECTION, "new-horizons.combat.stat.meleeResistance"},
+	{creatureStatLayout::Stat::MAGICAL_PROTECTION, "new-horizons.combat.stat.rangedResistance"},
+	{creatureStatLayout::Stat::MAGICAL_RESISTANCE, "new-horizons.combat.stat.magicResistance"}
+}};
+}
+
+void CStackWindow::MainSection::applyResistanceRules(const CStack * battleStack, const CGHeroInstance * hero)
+{
+	resistanceRules = showNewHorizonsStats && resistance::rulesActive(statMagicRules(battleStack, hero));
+	if(!resistanceRules)
+		return;
+	// The three protection rows become Melee, Ranged and Magic Resistance.
+	for(const auto & [stat, textId] : resistanceRows)
+		statNames[static_cast<size_t>(stat)] = LIBRARY->generaltexth->translate(textId);
+}
+
+void CStackWindow::MainSection::addAttackReadout(const CCreature & creature, const AFactionMember & subject, bool shooter)
+{
+	if(!resistanceRules)
+	{
+		addStatLabel(EStat::ATTACK, creature.getAttack(shooter), subject.getAttack(shooter));
+		return;
+	}
+	// Melee Attack / Ranged Attack; a dash for a creature that cannot shoot.
+	addStatLabel(EStat::ATTACK, std::to_string(subject.getAttack(false)) + " / "
+		+ (shooter ? std::to_string(subject.getAttack(true)) : std::string("-")));
 }
 
 size_t CStackWindow::MainSection::statRow(EStat index) const
@@ -153,7 +197,8 @@ void CStackWindow::MainSection::initializeStatIcons(bool showLeadership, bool sh
 			{EStat::INITIATIVE, "stackWindow/iconInitiative"},
 			{EStat::RETALIATIONS, "stackWindow/iconRetaliations"},
 			{EStat::PHYSICAL_PROTECTION, "stackWindow/iconPhysicalResistance"},
-			{EStat::MAGICAL_PROTECTION, "stackWindow/iconMagicalResistance"},
+			// Ranged Resistance under the Resistance rules shares the physical icon.
+			{EStat::MAGICAL_PROTECTION, resistanceRules ? "stackWindow/iconPhysicalResistance" : "stackWindow/iconMagicalResistance"},
 			{EStat::MAGICAL_RESISTANCE, "stackWindow/iconMagicalResistance"}
 		}};
 		for(const auto & [stat, path] : additionalIcons)
@@ -179,7 +224,7 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 {
 	if(battleStack != nullptr) // in battle
 	{
-		addStatLabel(EStat::ATTACK, creature.getAttack(battleStack->isShooter()), battleStack->getAttack(battleStack->isShooter()));
+		addAttackReadout(creature, *battleStack, battleStack->isShooter());
 		addDefenseReadout(creature, *battleStack, battleStack->isShooter());
 		addDamageReadout(armyStack.getMinDamage(battleStack->isShooter()) * damageMultiplier,
 			battleStack->getMaxDamage(battleStack->isShooter()) * damageMultiplier, *battleStack);
@@ -219,7 +264,7 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 		const bool shooter = armyStack.hasBonusOfType(BonusType::SHOOTER) && armyStack.valOfBonuses(BonusType::SHOTS);
 		const bool caster = armyStack.valOfBonuses(BonusType::CASTS);
 
-		addStatLabel(EStat::ATTACK, creature.getAttack(shooter), armyStack.getAttack(shooter));
+		addAttackReadout(creature, armyStack, shooter);
 		addDefenseReadout(creature, armyStack, shooter);
 		addStatLabel(EStat::DAMAGE, armyStack.getMinDamage(shooter), armyStack.getMaxDamage(shooter));
 		addStatLabel(EStat::HEALTH, creature.getMaxHealth(), armyStack.getMaxHealth());
@@ -241,14 +286,26 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 void CStackWindow::MainSection::addSupplementalStats(const CStackInstance & armyStack,
 	const CStack * battleStack, const CGHeroInstance * hero)
 {
-	const JsonNode noRules;
-	const auto * callback = GAME->interface() ? GAME->interface()->cb.get() : nullptr;
-	const auto & rules = battleStack && battleStack->getBattle() ? battleStack->getBattle()->getMagicRules()
-		: (hero ? hero->getMagicRules() : (callback ? callback->getMagicRules() : noRules));
-	const auto readout = creatureSupplementalStats::query(armyStack, battleStack, hero, rules);
+	const auto readout = creatureSupplementalStats::query(armyStack, battleStack, hero, statMagicRules(battleStack, hero));
 	addStatLabel(EStat::RETALIATIONS, readout.retaliations.unlimited
 		? LIBRARY->generaltexth->translate("new-horizons.creature.stat.retaliations.unlimited")
 		: creatureSupplementalStats::retaliationText(readout.retaliations));
+	if(resistanceRules && readout.resistanceBasisPoints)
+	{
+		supplementalAreas[0] = std::make_shared<LRClickableAreaWText>(
+			Rect(114, 30 + static_cast<int>(statRow(EStat::RETALIATIONS)) * creatureStatLayout::ROW_HEIGHT, 194, 20),
+			statNames[static_cast<size_t>(EStat::RETALIATIONS)],
+			LIBRARY->generaltexth->translate("new-horizons.creature.stat.retaliations.help"));
+		for(size_t i = 0; i < resistanceRows.size(); ++i)
+		{
+			const auto & [stat, textId] = resistanceRows[i];
+			addStatLabel(stat, creatureSupplementalStats::percentageText((*readout.resistanceBasisPoints)[i]));
+			supplementalAreas[i + 1] = std::make_shared<LRClickableAreaWText>(
+				Rect(114, 30 + static_cast<int>(statRow(stat)) * creatureStatLayout::ROW_HEIGHT, 194, 20),
+				statNames[static_cast<size_t>(stat)], LIBRARY->generaltexth->translate(std::string(textId) + ".help"));
+		}
+		return;
+	}
 	addStatLabel(EStat::PHYSICAL_PROTECTION, readout.physicalReductionBasisPoints
 		? creatureSupplementalStats::percentageText(*readout.physicalReductionBasisPoints) : "--");
 	addStatLabel(EStat::MAGICAL_PROTECTION, creatureSupplementalStats::magicalProtectionText(readout));

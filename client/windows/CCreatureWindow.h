@@ -174,8 +174,12 @@ class CStackWindow : public CWindowObject
 		bool showNewHorizonsStats = false;
 		/// False in No Leadership matches: the Leadership rows are omitted, not blanked.
 		bool showLeadershipRows = true;
+		/// The Resistance rules apply: Melee / Ranged Attack and three Resistance rows.
+		bool resistanceRules = false;
 
 		void initializeStatMetadata();
+		void applyResistanceRules(const CStack * battleStack, const CGHeroInstance * hero);
+		void addAttackReadout(const CCreature & creature, const AFactionMember & subject, bool shooter);
 		void initializeStatIcons(bool showLeadership, bool showRank);
 		void addUnitStats(const CCreature & creature, const CStackInstance & armyStack, const CStack * battleStack, int damageMultiplier);
 		void addSupplementalStats(const CStackInstance & armyStack, const CStack * battleStack, const CGHeroInstance * hero);

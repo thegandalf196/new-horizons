@@ -573,6 +573,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 	initializePortrait();
 
 	const CStack* battleStack = parent->info->stack;
+	applyResistanceRules(battleStack, parent->info->owner);
 
 	int dmgMultiply = 1;
 	if (battleStack != nullptr && battleStack->hasBonusOfType(BonusType::SIEGE_WEAPON))

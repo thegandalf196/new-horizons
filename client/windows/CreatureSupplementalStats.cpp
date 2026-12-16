@@ -8,6 +8,9 @@
 #include "../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
 #include "../../lib/battle/UnitMagicResistanceQuery.h"
+#include "../../lib/battle/resistance/ResistanceAttack.h"
+#include "../../lib/battle/resistance/ResistanceBonusBridge.h"
+#include "../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../lib/combatScripts/IDamageCalculatorScript.h"
 #include "../../lib/combatScripts/NativePhysicalProtection.h"
 #include "../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
@@ -15,6 +18,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/MagicalDamageReduction.h"
+#include "../../lib/spells/MagicHitForCast.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -37,17 +41,12 @@ Retaliations retaliationAllowance(const CStackInstance & armyStack, const CStack
 	return {bounded, bounded, armyStack.hasBonusOfType(BonusType::UNLIMITED_RETALIATIONS)};
 }
 
-std::optional<int> physicalReduction(const CStackInstance & armyStack, const CStack * battleStack,
-	const CGHeroInstance * hero, const JsonNode & rules)
+/// The hero- and stack-borne protection inputs every attack on the stack
+/// carries; no attacker, attack admission, projection or battlefield state.
+DamageAttackInfo universalProtectionInputs(const CStackInstance & armyStack, const CStack * battleStack,
+	const CGHeroInstance * hero)
 {
-	const int cap = newHorizonsMagic::physicalDamageReductionCapPercent(rules);
-	if(cap < 0)
-		return std::nullopt;
-	const IBonusBearer & bearer = battleStack ? *battleStack->getBonusBearer() : *armyStack.getBonusBearer();
-	// The canonical pure fold reads only these scalar inputs and detached facts;
-	// no attacker, attack admission, projection or battlefield state is created.
 	DamageAttackInfo inputs;
-	inputs.physicalDamageReductionCapPercent = cap;
 	inputs.newHorizonsArmorerReductionPercent = newHorizonsCombatSkills::armorerReductionPercent(hero);
 	inputs.unyieldingBonesReductionBasisPoints = 10 * newHorizonsHeroes::unyieldingBonesPermille(hero);
 	inputs.intrinsicPhysicalDamageReductionPercent = battleStack
@@ -59,6 +58,20 @@ std::optional<int> physicalReduction(const CStackInstance & armyStack, const CSt
 	if(battleStack && battleStack->getBattle())
 		inputs.arcaneBulwarkReductionPercent = arcaneInspiration::physicalReductionPercent(
 			*battleStack, battleStack->getBattle()->battleGetOwner(battleStack));
+	inputs.resistanceFacts.defenderHeroLevel = hero ? static_cast<int16_t>(std::min<uint32_t>(hero->level, 1000)) : 0;
+	return inputs;
+}
+
+std::optional<int> physicalReduction(const CStackInstance & armyStack, const CStack * battleStack,
+	const CGHeroInstance * hero, const JsonNode & rules)
+{
+	const int cap = newHorizonsMagic::physicalDamageReductionCapPercent(rules);
+	if(cap < 0)
+		return std::nullopt;
+	const IBonusBearer & bearer = battleStack ? *battleStack->getBonusBearer() : *armyStack.getBonusBearer();
+	// The canonical pure fold reads only these scalar inputs and detached facts.
+	auto inputs = universalProtectionInputs(armyStack, battleStack, hero);
+	inputs.physicalDamageReductionCapPercent = cap;
 	const auto facts = nativeDamage::captureUniversalPhysicalProtection(bearer);
 	const double remaining = nativeDamage::physicalDamageReductionFactor(inputs, facts);
 	constexpr int64_t precision = 100'000'000;
@@ -66,6 +79,25 @@ std::optional<int> physicalReduction(const CStackInstance & armyStack, const CSt
 	if(battleStack && battleStack->getBattle())
 		damage = newHorizonsCommand::mitigateIncomingDamage(*battleStack->getBattle(), battleStack, damage);
 	return static_cast<int>(std::llround((precision - damage) * 10000.0 / precision));
+}
+
+std::array<int32_t, 3> shownResistances(const CStackInstance & armyStack, const CStack * battleStack,
+	const CGHeroInstance * hero, const JsonNode & rules)
+{
+	const IBonusBearer & bearer = battleStack ? *battleStack->getBonusBearer() : *armyStack.getBonusBearer();
+	const auto inputs = universalProtectionInputs(armyStack, battleStack, hero);
+	std::array<int32_t, 3> result{};
+	for(const auto kind : {resistance::Kind::MELEE, resistance::Kind::RANGED})
+	{
+		auto sources = resistance::attackSources(inputs, kind);
+		resistance::appendBridgedSources(bearer, kind, sources, inputs.resistanceFacts.defenderHeroLevel);
+		result[static_cast<size_t>(kind)] = resistance::resolveFor(bearer, kind, {}, std::move(sources)).effectiveBasisPoints;
+	}
+	const auto magic = battleStack && battleStack->getBattle()
+		? resistance::shownMagicResistance(*battleStack->getBattle(), *battleStack)
+		: resistance::shownMagicResistance(rules, bearer);
+	result[static_cast<size_t>(resistance::Kind::MAGIC)] = magic.value_or(0);
+	return result;
 }
 }
 
@@ -88,6 +120,8 @@ Readout query(const CStackInstance & armyStack, const CStack * battleStack,
 		: battle::combinedMagicResistance(armyStack.valOfBonuses(BonusType::MAGIC_RESISTANCE),
 			newHorizonsNecromancy::bonewardMagicResistancePercent(hero, armyStack.getCreatureID()), 0,
 			newHorizonsMagic::rulesActive(magicRules));
+	if(resistance::rulesActive(magicRules))
+		result.resistanceBasisPoints = shownResistances(armyStack, battleStack, hero, magicRules);
 	return result;
 }
 

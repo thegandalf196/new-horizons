@@ -121,9 +121,9 @@ TEST(BuiltinBonusIdentityTest, PhysicalResistanceDisplayUsesActualBasisPointValu
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto bonus = std::make_shared<Bonus>(input(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS));
 	bonus->val = 7500;
-	EXPECT_EQ(LIBRARY->bth->bonusToString(bonus), "Physical resistance: 75% less physical damage.");
+	EXPECT_EQ(LIBRARY->bth->bonusToString(bonus), "{Melee and Ranged Resistance}\n75% Melee and Ranged Resistance.");
 	bonus->val = 1250;
-	EXPECT_EQ(LIBRARY->bth->bonusToString(bonus), "Physical resistance: 12.5% less physical damage.");
+	EXPECT_EQ(LIBRARY->bth->bonusToString(bonus), "{Melee and Ranged Resistance}\n12.5% Melee and Ranged Resistance.");
 }
 
 TEST(BuiltinBonusIdentityTest, MagicalDamageReductionCardUsesCanonicalName)

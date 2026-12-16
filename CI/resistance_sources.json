@@ -610,8 +610,8 @@
 			"name": "creatureWindow",
 			"file": "client/windows/CreatureSupplementalStats.cpp",
 			"token": "physicalDamageReductionCapPercent",
-			"status": "notYet",
-			"missing": "The creature window still computes the older factor; it must show the Resistance breakdown."
+			"status": "migrated",
+			"note": "Under the Resistance rules the window shows Melee, Ranged and Magic Resistance (capped, no penetration, no per-attack sources); the older factor is read only without the rules."
 		},
 		{
 			"name": "physicalDamageOutsideAttacks",
@@ -680,8 +680,8 @@
 			"name": "levelScaling.display",
 			"file": "lib/battle/resistance/ResistanceBonusBridge.cpp",
 			"token": "int heroLevel",
-			"status": "notYet",
-			"missing": "Flip: the hero level reaches the bridge only through the attack facts. A window that reads the bridge outside an attack would show Sorsha 10 and Marius 8 while damage uses up to 25 and 20; nothing reads it there today."
+			"status": "migrated",
+			"note": "The creature window passes the hero's level to the bridge outside an attack, so Sorsha and Marius show their grown value."
 		},
 		{
 			"name": "battlecraft.masteryDefense.display",
