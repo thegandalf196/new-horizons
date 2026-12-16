@@ -91,14 +91,15 @@ TEST_F(NewHorizonsIncomingElementDamageTest, ElementDescriptionsUseLoadedValuesA
 		{SpellDamageElement::FIRE, "Fire", -50},
 		{SpellDamageElement::WATER, "Water/Frost", 25}
 	};
-	// Beta 23 removed the Cabirs' partial element modifiers, the only ones the
-	// shipped data carried without a description of their own; the generated
-	// text is checked on the same modifiers built here.
+	// The Cabirs carry these values with named cards; the generated text,
+	// used where a modifier has no card text, is checked on the same values.
 	for(const char * creatureKey : {"core:gremlin", "core:masterGremlin"})
 	{
 		const auto * creature = CreatureID(CreatureID::decode(creatureKey)).toCreature();
 		ASSERT_NE(creature, nullptr);
-		EXPECT_FALSE(creature->hasBonusOfType(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED)) << creatureKey;
+		for(const auto & element : cases)
+			EXPECT_EQ(creature->valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED,
+				BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element.element)))), element.authoredValue) << creatureKey;
 	}
 	{
 		for(const auto & element : cases)

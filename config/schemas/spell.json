@@ -386,6 +386,16 @@
 			"default" : "none",
 			"description" : "Actual elemental damage theme, independent of Magic School membership"
 		},
+		"magicPenetration" : {
+			"type" : "number",
+			"minimum" : 0,
+			"maximum" : 100,
+			"description" : "Magic Penetration the spell itself carries, in percent, beyond the cap on what a hero adds"
+		},
+		"piercesImmunities" : {
+			"type" : "boolean",
+			"description" : "The spell reaches and fully damages stacks immune to it: spell and spell-level immunities, Spell Grounding and element immunity"
+		},
 		"level" : {
 			"type" : "number",
 			"description" : "Spell level",

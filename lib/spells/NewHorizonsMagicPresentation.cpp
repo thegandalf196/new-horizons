@@ -330,6 +330,33 @@ void applyBaseDescription(std::string & result, const CGHeroInstance * hero, con
 
 namespace newHorizonsMagic
 {
+namespace presentation
+{
+void appendSpellTraits(std::string & result, const spells::Spell * spell)
+{
+	const auto * own = dynamic_cast<const CSpell *>(spell);
+	if(!own || (own->getMagicPenetration() <= 0 && !own->piercesImmunities()))
+		return;
+	const auto text = [](const char * key) { return LIBRARY->generaltexth->translate(key); };
+	std::string traits;
+	std::string help;
+	if(own->getMagicPenetration() > 0)
+	{
+		traits = text("new-horizons.spellBook.magicPenetration");
+		boost::replace_first(traits, "%VALUE%", std::to_string(own->getMagicPenetration()));
+		help = text("new-horizons.spellBook.magicPenetration.help");
+	}
+	if(own->piercesImmunities())
+	{
+		traits += (traits.empty() ? "" : " ") + text("new-horizons.spellBook.piercesImmunities");
+		help += (help.empty() ? "" : "\n") + text("new-horizons.spellBook.piercesImmunities.help");
+	}
+	// The traits open the text, where a popup that cannot scroll still shows
+	// them; their explanation closes it.
+	result = traits + (result.empty() ? "" : "\n\n" + result) + "\n\n" + help;
+}
+}
+
 namespace
 {
 // Effect summaries only. Values, duration calculations and exceptions stay in

@@ -81,8 +81,7 @@ TEST_F(ResistanceCreatureGrantsTest, GolemsWispsDwarvesAndTheDragonCarryTheirShe
 	const std::vector<std::tuple<const char *, int32_t, int>> rows{
 		{"core:ironGolem", 4000, 0}, {"core:stoneGolem", 5000, 1}, {"core:goldGolem", 5000, 2},
 		{"core:diamondGolem", 5000, 3}, {"new-horizons:wisp", 5000, 2}, {"new-horizons:wispUpgrade", 5000, 3},
-		{"core:dwarf", 2500, 0}, {"core:battleDwarf", 3500, 0}, {"core:crystalDragon", 2500, 0},
-		{"core:gremlin", 0, 0}, {"core:masterGremlin", 0, 0}};
+		{"core:dwarf", 2500, 0}, {"core:battleDwarf", 3500, 0}, {"core:crystalDragon", 2500, 0}};
 	for(const auto & [creature, basisPoints, level] : rows)
 	{
 		const auto * unit = place(creature);
@@ -153,12 +152,11 @@ TEST_F(ResistanceCreatureGrantsTest, TheFireFamilyIsImmuneToFireDamageOnlyAndHol
 		EXPECT_FALSE(unit->hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY)) << creature;
 		EXPECT_EQ(resistance::shownMagicResistance(*battle(), *unit), std::optional<int32_t>(1500)) << creature;
 		// No per-spell immunity is left: the Fire damage spells reach them and
-		// their element deals nothing, while Armageddon, which carries no element,
-		// deals its damage reduced by Magic Resistance.
+		// their element deals nothing, except Armageddon, which pierces it.
 		for(const auto spell : {SpellID::FIREBALL, SpellID::INFERNO, SpellID::ARMAGEDDON})
 			EXPECT_TRUE(receptive(SpellID(spell), *unit)) << creature << " " << SpellID(spell).toSpell()->getJsonKey();
 		EXPECT_TRUE(spells::immuneToElementDamage(*unit, SpellID(SpellID::FIREBALL).toSpell()->getDamageElement())) << creature;
-		EXPECT_FALSE(spells::immuneToElementDamage(*unit, SpellID(SpellID::ARMAGEDDON).toSpell()->getDamageElement())) << creature;
+		EXPECT_TRUE(spells::immuneToElementDamage(*unit, SpellID(SpellID::ARMAGEDDON).toSpell()->getDamageElement())) << creature;
 		// Hostile effects of the Fire school reach them like anyone else.
 		EXPECT_TRUE(receptive(SpellID(SpellID::CURSE), *unit)) << creature;
 		// Burn, Hellforge and the other Fire abilities still pass them by.

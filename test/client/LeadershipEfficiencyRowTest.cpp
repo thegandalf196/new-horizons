@@ -49,3 +49,11 @@ TEST(LeadershipEfficiencyRow, HardMaximumShowsTheCountOfAStack)
 	// A creature seen without an army stack has no count to show.
 	EXPECT_EQ(leadershipEfficiencyRow::hardMaximumText(1, 8, false), "8");
 }
+
+TEST(LeadershipEfficiencyRow, WholePercentDropsTheDecimalAndNeverReadsFull)
+{
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(0.604), "60%");
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(0.9996), "99%");
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(1.0), "100%");
+	EXPECT_EQ(leadershipEfficiencyRow::wholePercentText(0.0), "0%");
+}

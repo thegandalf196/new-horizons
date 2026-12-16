@@ -3,6 +3,7 @@
 
 #include "ResistanceCollect.h"
 #include "../../constants/EntityIdentifiers.h"
+#include "../../constants/Enumerations.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -47,12 +48,27 @@ struct MagicHit
 	int32_t spellLevel = 0;
 	/// Points only this hit has: cast perks, a captured value, a mark on the target.
 	int64_t penetrationOfTheHitBasisPoints = 0;
+	/// Penetration the spell itself carries. It is not limited by the cap on
+	/// what a dealer adds, and a target that refuses penetration keeps its
+	/// Magic Resistance against it as against any other.
+	int64_t spellPenetrationBasisPoints = 0;
+	/// The spell pierces immunities. A target immune to it (by spell level,
+	/// by Spell Grounding or by the element of its damage) is treated as
+	/// holding the highest Magic Resistance instead, whatever its own: the
+	/// cap, less the penetration.
+	bool piercesImmunities = false;
 	/// The hit ignores Magic Resistance altogether, whatever the penetration cap.
 	bool bypassesResistance = false;
 	/// Spell Grounding does not stop the hit either: a named full bypass.
 	bool passesGrounding = false;
 	/// Magic Resistance the battlefield adds for this hit: rows computed from the battle.
 	int64_t situationalBasisPoints = 0;
+	/// The element of the damage. The target's protection against it (an
+	/// ELEMENTAL_SPELL_DAMAGE_RECEIVED total between -100% and 0, limited to
+	/// the cap) is a resistance of its own for this hit: of it and the Magic
+	/// Resistance only the highest counts, then penetration. A hit that
+	/// bypasses Resistance still meets this protection.
+	SpellDamageElement element = SpellDamageElement::NONE;
 };
 
 struct MagicHitRecord
@@ -73,13 +89,23 @@ struct MagicHitRecord
 /// as well.
 DLL_LINKAGE bool groundsMagicHit(const MagicHit & hit);
 
-/// The Magic Resistance the hit meets: sum, cap, then penetration clamped to
-/// the captured cap. A target that ignores penetration loses none; a hit that
-/// bypasses Resistance meets none.
+/// True when the hit pierces immunities and the target is immune to it: by
+/// spell level, by Spell Grounding or by the element of its damage.
+DLL_LINKAGE bool piercesAnImmunity(const MagicHit & hit);
+
+/// The Magic Resistance the hit meets: the highest of the Magic Resistance
+/// (sum, cap), the protection against the element of the hit, and the cap for
+/// a pierced immunity; then penetration clamped to the captured cap. A target
+/// that ignores penetration loses none; a hit that bypasses Resistance meets
+/// only the protection against its element.
 DLL_LINKAGE int32_t usedForMagicHit(const Rules & rules, const MagicHit & hit);
 
 /// Empty when the captured rules do not opt in to the Resistance rules.
 DLL_LINKAGE std::optional<int32_t> usedForMagicHit(const JsonNode & magicRules, const MagicHit & hit);
+
+/// The resolved hit already counted the target's protection against this
+/// element in its Magic Resistance, so the damage must not be cut again.
+DLL_LINKAGE bool countsElementProtection(const MagicHitRecord & record, SpellDamageElement element);
 
 /// The same resolution with its named sources, for the interface and the log.
 DLL_LINKAGE std::optional<Breakdown> forMagicHit(const JsonNode & magicRules, const MagicHit & hit);

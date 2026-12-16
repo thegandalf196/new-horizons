@@ -16,10 +16,32 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Magic Resistance.
 - **No leftover spell immunities on the elementals.** The Fire, Air, Water and
   Earth families, Firebirds, Phoenixes and Efreets no longer refuse single
-  spells such as Fireball, Armageddon or Meteor Shower. A spell of their
-  immune element can be cast on them and deals nothing; Armageddon, which has
-  no element, now hurts them like any stack, reduced by Magic Resistance.
-  Their element card has a title again.
+  spells such as Fireball or Meteor Shower. A spell of their
+  immune element can be cast on them and deals nothing. Their element card
+  has a title again.
+- **No army is safe from Armageddon.** Armageddon deals Fire damage and
+  Pierces Immunities: a stack immune to it (by spell level, Spell Grounding or
+  Fire immunity) is treated as having the highest Magic Resistance instead, so
+  Black, Gold and Red Dragons, Golems, the Fire family and Efreets take half.
+  Every other stack meets its own Magic Resistance, creatures weak to Fire
+  take more, and hero penetration applies as for any spell. Armageddon's Blade
+  still protects its bearer's army. Fire specialties and Fire damage bonuses count
+  it. The spellbook shows what it would do to each side before you cast it,
+  and the AI counts its own losses before casting it. Spells can carry Pierces
+  Immunities and their own Magic Penetration in their data.
+- **Elemental Resistances.** A protection against an element is a Magic
+  Resistance against that element's damage alone, up to the 50% cap. If more
+  than one resistance applies to a hit, only the highest counts, so a Cabir
+  with 15 Magic Resistance still takes half of Fire damage. An immunity still
+  blocks it all and a weakness still adds damage. Cabirs and Cabir Masters
+  again hold Fire Protection (50% Magic Resistance against Fire) and Water
+  Weakness (25% more Water damage). Every immunity a spell can pierce says on
+  its card that a pierced immunity still resists with 50% Magic Resistance. The creature window shows
+  a new Elemental Resistances panel with Water, Fire, Air and Earth under the
+  morale and luck boxes. The icons are provisional.
+- **Leadership rows fit.** When the name and the value would touch, Leadership
+  Efficiency drops its decimal and Leadership Cost shows the Requirement alone;
+  the hover and help keep the full figures.
 - **Enemy Leadership efficiency is read as it is.** Forecasts and the creature
   window now use an enemy stack's real Leadership efficiency instead of 100%,
   so the "Will retaliate" range of an over-limit enemy covers the damage it

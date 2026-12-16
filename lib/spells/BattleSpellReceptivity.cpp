@@ -20,6 +20,11 @@ namespace spells
 bool BattleSpellMechanics::isReceptive(const battle::Unit * target) const
 {
 	if(target && target->alive() && !target->isInvincible() && infernoSpellSpecialties::bloodfireProtects(*this, *target)) return true;
+	// A spell that pierces immunities reaches every living stack it aims at,
+	// except one protected against this very spell by name (Armageddon's Blade).
+	if(owner->piercesImmunities())
+		return target && target->alive() && target->isValidTarget(false) && !target->isInvincible()
+			&& !target->hasBonusOfType(BonusType::SPELL_IMMUNITY, BonusSubtypeID(owner->getId()));
 	if(owner->getJsonKey() == newHorizonsSorcerySpells::FORCE_LANCE)
 		return target && target->alive() && target->isValidTarget(false) && !target->isInvincible() && ownerMatches(target);
 	if(target && (newHorizonsMetamagic::empoweredDamage(*this)

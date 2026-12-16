@@ -138,6 +138,13 @@ public:
 
 	/// Actual damage theme used by elemental bonuses; independent of Magic Schools.
 	SpellDamageElement getDamageElement() const { return damageElement; }
+	/// Magic Penetration the spell itself carries, in percent: not limited by
+	/// the cap on what a hero adds. A target that refuses penetration keeps
+	/// its Magic Resistance.
+	int32_t getMagicPenetration() const { return magicPenetration; }
+	/// The spell reaches stacks that are immune to it (spell-level and spell
+	/// immunities, Spell Grounding, element immunity) and damages them fully.
+	bool piercesImmunities() const { return immunityPiercing; }
 
 	CSpell();
 	~CSpell();
@@ -255,7 +262,8 @@ private:
 		int magicalDamageReductionBasisPoints, int perkMagicalDamageReductionBasisPoints,
 		bool useFractionalMagicalDamageReduction) const;
 	int64_t applyElementalDamageBonus(const spells::Caster * caster, int64_t damage) const;
-	int64_t applyIncomingElementalDamageBonus(const battle::Unit * affectedCreature, int64_t damage) const;
+	int64_t applyIncomingElementalDamageBonus(const battle::Unit * affectedCreature, int64_t damage,
+		bool protectionInResistance = false) const;
 	int64_t applyIncomingMagicalDamageBonus(const battle::Unit * affectedCreature, int64_t damage) const;
 	void setIsOffensive(const bool val);
 	void setIsRising(const bool val);
@@ -275,6 +283,8 @@ private:
 	bool nonMagical; //For creature abilities like bind
 	bool persistent;
 	SpellDamageElement damageElement = SpellDamageElement::NONE;
+	int32_t magicPenetration = 0;
+	bool immunityPiercing = false;
 
 	std::string attributes; //reference only attributes //todo: remove or include in configuration format, currently unused
 

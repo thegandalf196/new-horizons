@@ -6744,3 +6744,71 @@ TEST_F(NewHorizonsMagicAITest, NativeSpellGenerationExhaustionKeepsCompleteAimsW
 	EXPECT_EQ(snapshot(*gameHandler->randomizer), serverRng);
 	EXPECT_EQ(snapshot(CRandomGenerator::getDefault()), aiRng);
 }
+
+/// Armageddon deals Fire damage: the AI's projection of it on a hero's own
+/// army of Fire creatures loses nothing, so it is cast; over an army that is
+/// not immune the same projection costs too much and it is not.
+class ArmageddonFireArmyAITest : public NewHorizonsMagicAITest
+{
+protected:
+	SpellID choiceOver(const char * own, int ownCount, const char * enemy, int enemyCount)
+	{
+		neutralizeCommandEffects = true;
+		startGame();
+		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+		for(const auto id : attackerSideHero->getSpellsInSpellbook())
+			attackerSideHero->removeSpellFromSpellbook(id);
+		attackerSideHero->addSpellToSpellbook(SpellID::ARMAGEDDON);
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:havocMagic")), 3,
+			ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+		setTestSpellPointTotal(attackerSideHero, 1000);
+		startBattle();
+		beginCombat();
+		auto * active = addStack(BattleSide::ATTACKER, creatureByName(own), BattleHex(3, 5), ownCount);
+		auto * target = addStack(BattleSide::DEFENDER, creatureByName(enemy), BattleHex(12, 5), enemyCount);
+		BattleUnitsChanged remove;
+		remove.battleID = BattleID(0);
+		for(const auto * unit : battle()->battleGetAllUnits(false))
+			if(unit != active && unit != target)
+				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(remove);
+		BattleSetActiveStack activate;
+		activate.battleID = BattleID(0);
+		activate.stack = active->unitId();
+		activate.reason = BattleUnitTurnReason::TURN_QUEUE;
+		gameHandler->sendAndApply(activate);
+
+		auto environment = std::make_shared<MagicEnvironment>(gameState());
+		auto callback = std::make_shared<MagicCallback>();
+		callback->onBattleStarted(battle());
+		auto model = std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
+		const auto * spell = SpellID(SpellID::ARMAGEDDON).toSpell();
+		spells::BattleCast cast(model.get(), attackerSideHero, spells::Mode::HERO, spell);
+		cast.castEval(model->getServerCallback(), spells::Target{spells::Destination(target)});
+		// The projection the AI scores: Armageddon spares nobody, its own army included.
+		EXPECT_LT(model->battleGetUnitByID(active->unitId())->getAvailableHealth(), active->getAvailableHealth());
+		EXPECT_LT(model->battleGetUnitByID(target->unitId())->getAvailableHealth(), target->getAvailableHealth());
+
+		BattleEvaluator evaluator(environment, callback, active, PlayerColor(0), BattleID(0), BattleSide::ATTACKER, 1.0f, 2);
+		evaluator.selectStackAction(active);
+		if(!evaluator.attemptCastingSpell(active) || callback->submitted.empty())
+			return SpellID::NONE;
+		return callback->submitted.front().spell;
+	}
+};
+
+TEST_F(ArmageddonFireArmyAITest, NotCastOverAnOwnFireArmy)
+{
+	EXPECT_NE(choiceOver("core:efreet", 30, "core:pikeman", 60), SpellID::ARMAGEDDON);
+}
+
+TEST_F(ArmageddonFireArmyAITest, NotCastOverOwnBlackDragons)
+{
+	EXPECT_NE(choiceOver("core:blackDragon", 10, "core:pikeman", 60), SpellID::ARMAGEDDON);
+}
+
+TEST_F(ArmageddonFireArmyAITest, CastWhenTheEnemyLosesFarMore)
+{
+	EXPECT_EQ(choiceOver("core:efreet", 30, "core:archangel", 40), SpellID::ARMAGEDDON);
+}

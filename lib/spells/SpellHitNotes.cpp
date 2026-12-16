@@ -45,7 +45,7 @@ ZeroDamage zeroDamage(const spells::Mechanics & cast, const battle::Unit & targe
 	if(!spell || !battle || !spell->isDamage())
 		return result;
 	const auto element = spell->getDamageElement();
-	if(spells::immuneToElementDamage(target, element))
+	if(!spell->piercesImmunities() && spells::immuneToElementDamage(target, element))
 	{
 		result.kind = ZeroDamage::Kind::ELEMENT;
 		result.element = element;

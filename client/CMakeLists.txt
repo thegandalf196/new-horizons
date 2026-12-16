@@ -326,6 +326,7 @@ set(vcmiclientcommon_SRCS
 	windows/CLevelWindowChoices.cpp
 	windows/LevelUpChoiceCards.cpp
 	windows/CreatureLeadershipPresentation.cpp
+	windows/CreatureElementalResistancePanel.cpp
 	windows/CreatureStatPresentation.cpp
 	windows/CreatureActiveEffectsSection.cpp
 	windows/CreatureSupplementalStats.cpp
@@ -722,6 +723,7 @@ set(vcmiclientcommon_HEADERS
 	windows/TentStatusPresentation.h
 	windows/CreatureDefensePresentation.h
 	windows/CreatureStatLayout.h
+	windows/CreatureElementalResistancePanel.h
 	windows/CreatureSupplementalStats.h
 	windows/NewHorizonsPerkAvailability.h
 	windows/NewHorizonsBuildingVisitHelp.h

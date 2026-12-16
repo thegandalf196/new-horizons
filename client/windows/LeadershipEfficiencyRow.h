@@ -30,6 +30,15 @@ inline std::string percentText(double efficiency)
 	return oneDecimal(percent) + "%";
 }
 
+/// The same percentage without its decimal, for a row too narrow for it;
+/// rounded down, so a value below full efficiency still never reads 100%.
+inline std::string wholePercentText(double efficiency)
+{
+	if(efficiency >= 1.0)
+		return "100%";
+	return std::to_string(std::clamp(static_cast<int>(std::floor(efficiency * 100.0)), 0, 99)) + "%";
+}
+
 struct Row
 {
 	std::string value;

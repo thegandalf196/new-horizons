@@ -21,6 +21,9 @@ namespace newHorizonsMagic::presentation
 bool describeSorcerySpell(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);
 void applyBaseDescription(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);
 void applyContextualOverrides(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);
+/// The spell's own traits from its data ("Magic Penetration (N). Pierces
+/// Immunities.") open the description; what they mean closes it.
+void appendSpellTraits(std::string & result, const spells::Spell * spell);
 std::string percentFromBasisPoints(int basisPoints);
 std::string fixedPointFromScaledValue(int64_t scaledValue, int decimalPlaces);
 }

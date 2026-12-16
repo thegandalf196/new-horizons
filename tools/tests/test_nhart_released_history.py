@@ -40,6 +40,7 @@ LATER_ADDITIONS = {
     'elementalistPortraitArtwork': (8,), 'chargeAbilityArtwork': (1,), 'elandrisAncientTomesSpecialty': (4,),
     'elementalTideArtwork': (29,), 'beta19SupportAndQuartermasterArtwork': (60,),
     'reportedPresentationFixes': (6,), 'elementalTideOrbMotion': (4,), 'resistanceAbilityArtwork': (2,),
+    'elementResistanceArtwork': (16,),
 }
 
 

@@ -171,6 +171,8 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 	bool canUseSpellForCurrentDivineMandateFollowup(SpellID spell) const;
 	std::string currentDivineMandateFollowupText() const;
 	std::string spellActionOpportunityText(SpellID spell) const;
+	/// In battle, what a damage spell with no target (Armageddon) would do to each side.
+	std::string massSpellForecastText(SpellID spell) const;
 	/// Double Cast: the open follow-up offer cannot repeat its first spell.
 	bool repeatsDoubleCastSpell(SpellID spell) const;
 	/// Why the current follow-up cannot pay for this spell; empty when it can.

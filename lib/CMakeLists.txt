@@ -1142,6 +1142,8 @@ set(lib_MAIN_SRCS
 	spells/RunicCreatureCaster.cpp
 	spells/BonusCaster.cpp
 	spells/IncomingSpellDamage.cpp
+	spells/ElementalResistanceRows.cpp
+	spells/MassSpellForecast.cpp
 	spells/CSpell.cpp
 	spells/CSpellHandler.cpp
 	spells/NewHorizonsBlink.cpp
@@ -2322,6 +2324,8 @@ set(lib_MAIN_HEADERS
 	spells/MagicalDamageReduction.h
 	spells/MagicalPenetrationReaders.h
 	spells/IncomingMagicalDamage.h
+	spells/ElementalResistanceRows.h
+	spells/MassSpellForecast.h
 	spells/NewHorizonsSorceryRevision.h
 	spells/NewHorizonsMetamagicResolution.h
 	spells/NewHorizonsMetamagicDoubleCast.h

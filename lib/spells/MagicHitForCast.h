@@ -74,8 +74,10 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitForFullBypass(const CBattleInf
 /// ability, a burn, an ignition, the fire of a gate. Nobody cast it, so nothing
 /// grounds it and no cast adds penetration; what is stored on the target and
 /// the rows of the battlefield count. Empty when the captured rules do not opt
-/// in; the caller then takes its older reduction.
-DLL_LINKAGE std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target);
+/// in; the caller then takes its older reduction. A burn names its element,
+/// so the target's protection against it counts.
+DLL_LINKAGE std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target,
+	SpellDamageElement element = SpellDamageElement::NONE);
 
 /// The Magic Resistance a magical creature attack meets: a shot or a blow that
 /// is not physical, and the magical half of a split shot. The attacker's own

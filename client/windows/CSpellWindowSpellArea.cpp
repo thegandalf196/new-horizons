@@ -193,6 +193,8 @@ void CSpellWindow::SpellArea::hover(bool on)
 				: owner->spellActionOpportunityText(mySpell->id);
 			if(!followup.empty())
 				statusText += " — " + followup;
+			if(const auto forecast = owner->massSpellForecastText(mySpell->id); !forecast.empty())
+				statusText += " — " + forecast;
 			owner->statusBar->write(statusText);
 		}
 		else

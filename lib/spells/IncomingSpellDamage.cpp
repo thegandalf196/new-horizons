@@ -56,34 +56,48 @@ int64_t scaleIncomingDamage(int64_t damage, int64_t totalPercent)
 }
 }
 
-int64_t CSpell::applyIncomingElementalDamageBonus(const battle::Unit * affectedCreature, const int64_t damage) const
+int64_t CSpell::applyIncomingElementalDamageBonus(const battle::Unit * affectedCreature, const int64_t damage,
+	bool protectionInResistance) const
 {
 	if(!affectedCreature || !isMagical() || !isDamage()
 		|| damageElement == SpellDamageElement::NONE || damage <= 0)
 		return damage;
+	// Its element still finds weaknesses; immunity to it does not stop it.
+	if(immunityPiercing && spells::immuneToElementDamage(*affectedCreature, damageElement))
+		return damage;
 
-	return spells::applyIncomingElementalDamageModifier(*affectedCreature, damageElement, damage);
+	return spells::applyIncomingElementalDamageModifier(*affectedCreature, damageElement, damage, protectionInResistance);
 }
 
-int64_t spells::applyIncomingElementalDamageModifier(const battle::Unit & target, SpellDamageElement element, int64_t damage)
+int64_t spells::incomingElementPercent(const IBonusBearer & target, SpellDamageElement element)
+{
+	if(element == SpellDamageElement::NONE)
+		return 0;
+	const auto bonuses = target.getBonusesOfType(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element))));
+	return bonuses->empty() ? 0 : totalIncomingPercent(*bonuses);
+}
+
+int32_t spells::elementProtectionBasisPoints(const IBonusBearer & target, SpellDamageElement element)
+{
+	const auto percent = incomingElementPercent(target, element);
+	return percent < 0 && percent > -100 ? static_cast<int32_t>(-percent * 100) : 0;
+}
+
+int64_t spells::applyIncomingElementalDamageModifier(const battle::Unit & target, SpellDamageElement element, int64_t damage,
+	bool protectionInResistance)
 {
 	if(element == SpellDamageElement::NONE || damage <= 0)
 		return damage;
-	const auto bonuses = target.getBonusesOfType(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED,
-		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element))));
-	if(bonuses->empty())
+	const auto percent = incomingElementPercent(target, element);
+	if(percent == 0 || (protectionInResistance && percent < 0 && percent > -100))
 		return damage;
-
-	return scaleIncomingDamage(damage, totalIncomingPercent(*bonuses));
+	return scaleIncomingDamage(damage, percent);
 }
 
 bool spells::immuneToElementDamage(const battle::Unit & target, SpellDamageElement element)
 {
-	if(element == SpellDamageElement::NONE)
-		return false;
-	const auto bonuses = target.getBonusesOfType(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED,
-		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element))));
-	return !bonuses->empty() && totalIncomingPercent(*bonuses) <= -100;
+	return incomingElementPercent(target, element) <= -100;
 }
 
 int64_t CSpell::applyIncomingMagicalDamageBonus(const battle::Unit * unit, int64_t damage) const

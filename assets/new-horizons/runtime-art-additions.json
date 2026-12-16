@@ -27658,6 +27658,83 @@
         "SPRITES/NH_ability_spell_grounding.png"
       ],
       "statuses": []
+    },
+    {
+      "approval": "Coordinator-accepted 2026-12-16 (attempt 2 of the monochrome gold set); provisional, owner approval pending; rendered check recorded separately",
+      "baselineArchiveSha256": "ea2f13774fae6adb721dd56ba0ea4d90704c8b13a2bf0bdd262dd179dc0e5d49",
+      "baselineCount": 7366,
+      "baselineEntriesSha256": "ddcbd22125943d2146d6f400834cb9fe64031aec3072d7d17984506eebf30a3e",
+      "baselineHeaderSha256": "cb470ac85bafada9e251f251320e10af63181ee30ba6287821f00241aec16ee9",
+      "baselineManifestSha256": "922abd2cd4bb44de21716158b1e87945404e045ce0bc2349f19b78028692ced6",
+      "elementResistanceArtwork": [
+        {
+          "id": "WATER",
+          "resources": [
+            "SPRITES/stackWindow/NH_iconElementWater.png",
+            "SPRITES2X/stackWindow/NH_iconElementWater.png",
+            "SPRITES3X/stackWindow/NH_iconElementWater.png",
+            "SPRITES4X/stackWindow/NH_iconElementWater.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "9d148cc5e753a538b972319e838558bc4653fc5c507b8f699c3947fbefa9418d"
+        },
+        {
+          "id": "FIRE",
+          "resources": [
+            "SPRITES/stackWindow/NH_iconElementFire.png",
+            "SPRITES2X/stackWindow/NH_iconElementFire.png",
+            "SPRITES3X/stackWindow/NH_iconElementFire.png",
+            "SPRITES4X/stackWindow/NH_iconElementFire.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "9d148cc5e753a538b972319e838558bc4653fc5c507b8f699c3947fbefa9418d"
+        },
+        {
+          "id": "AIR",
+          "resources": [
+            "SPRITES/stackWindow/NH_iconElementAir.png",
+            "SPRITES2X/stackWindow/NH_iconElementAir.png",
+            "SPRITES3X/stackWindow/NH_iconElementAir.png",
+            "SPRITES4X/stackWindow/NH_iconElementAir.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "9d148cc5e753a538b972319e838558bc4653fc5c507b8f699c3947fbefa9418d"
+        },
+        {
+          "id": "EARTH",
+          "resources": [
+            "SPRITES/stackWindow/NH_iconElementEarth.png",
+            "SPRITES2X/stackWindow/NH_iconElementEarth.png",
+            "SPRITES3X/stackWindow/NH_iconElementEarth.png",
+            "SPRITES4X/stackWindow/NH_iconElementEarth.png"
+          ],
+          "family": "builtin-skills-perks-orders-and-ui",
+          "selectionRecordSha256": "9d148cc5e753a538b972319e838558bc4653fc5c507b8f699c3947fbefa9418d"
+        }
+      ],
+      "entryCount": 7382,
+      "newArchiveSha256": "d24f35b7e4ebcea9b652aa626d9b37abbe73d80906da35e8a9b292f1c9ea733a",
+      "perks": [],
+      "replacedEntries": [],
+      "resources": [
+        "SPRITES/stackWindow/NH_iconElementWater.png",
+        "SPRITES/stackWindow/NH_iconElementFire.png",
+        "SPRITES/stackWindow/NH_iconElementAir.png",
+        "SPRITES/stackWindow/NH_iconElementEarth.png",
+        "SPRITES2X/stackWindow/NH_iconElementWater.png",
+        "SPRITES2X/stackWindow/NH_iconElementFire.png",
+        "SPRITES2X/stackWindow/NH_iconElementAir.png",
+        "SPRITES2X/stackWindow/NH_iconElementEarth.png",
+        "SPRITES3X/stackWindow/NH_iconElementWater.png",
+        "SPRITES3X/stackWindow/NH_iconElementFire.png",
+        "SPRITES3X/stackWindow/NH_iconElementAir.png",
+        "SPRITES3X/stackWindow/NH_iconElementEarth.png",
+        "SPRITES4X/stackWindow/NH_iconElementWater.png",
+        "SPRITES4X/stackWindow/NH_iconElementFire.png",
+        "SPRITES4X/stackWindow/NH_iconElementAir.png",
+        "SPRITES4X/stackWindow/NH_iconElementEarth.png"
+      ],
+      "statuses": []
     }
   ]
 }

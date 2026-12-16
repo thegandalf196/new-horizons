@@ -50,6 +50,12 @@ std::optional<MagicHit> magicHitBasisOf(const CBattleInfoCallback & battle, cons
 	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
 	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
 	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(target);
+	// Only damage has an element; the other effects of the spell meet the plain Magic Resistance.
+	if(spell.isDamage())
+		hit.element = spell.getDamageElement();
+	hit.spellPenetrationBasisPoints = int64_t{spell.getMagicPenetration()} * 100;
+	hit.piercesImmunities = spell.piercesImmunities();
+	hit.passesGrounding = spell.piercesImmunities();
 	return hit;
 }
 }
@@ -175,7 +181,8 @@ std::optional<MagicHitRecord> magicHitForFullBypass(const CBattleInfoCallback & 
 	return resolveMagicHit(battle.getBattle()->getMagicRules(), *hit);
 }
 
-std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target)
+std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & battle, const battle::Unit & target,
+	SpellDamageElement element)
 {
 	const auto * state = battle.getBattle();
 	if(!state || !rulesActive(state->getMagicRules()))
@@ -183,6 +190,7 @@ std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & bat
 	MagicHit hit;
 	hit.target = &target;
 	hit.origin = MagicOrigin::CREATURE_ABILITY;
+	hit.element = element;
 	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
 	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
 	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(target);

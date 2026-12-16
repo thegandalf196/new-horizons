@@ -158,6 +158,7 @@ class CStackWindow : public CWindowObject
 		std::shared_ptr<CPicture> icons;
 		std::shared_ptr<MoraleLuckBox> morale;
 		std::shared_ptr<MoraleLuckBox> luck;
+		std::shared_ptr<CIntObject> elementalResistances;
 		std::shared_ptr<LRClickableAreaWText> rankArea;
 		std::shared_ptr<LRClickableAreaWText> leadershipArea;
 		std::shared_ptr<LRClickableAreaWText> leadershipEfficiencyArea;
@@ -187,6 +188,8 @@ class CStackWindow : public CWindowObject
 		void addStatLabel(EStat index, int64_t value1, int64_t value2);
 		void addStatLabel(EStat index, int64_t value);
 		void addStatLabel(EStat index, const std::string & value);
+		/// The row's name and this value fit side by side with a clear gap.
+		bool statValueFits(EStat index, const std::string & value) const;
 		void addDamageReadout(int64_t minimum, int64_t maximum, const CStack & battleStack);
 		void addDefenseReadout(const AFactionMember & creature, const AFactionMember & subject, bool ranged);
 		void addLeadershipReadout(int rowY, const CGHeroInstance * hero,

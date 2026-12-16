@@ -810,6 +810,7 @@ std::string spellDescriptionForHero(const CGHeroInstance * hero, const spells::S
 	std::string result = spell->getDescriptionTranslated(schoolLevel);
 	presentation::applyBaseDescription(result, hero, spell);
 	presentation::applyContextualOverrides(result, hero, spell);
+	presentation::appendSpellTraits(result, spell);
 	return result;
 }
 

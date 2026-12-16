@@ -58,7 +58,7 @@ std::array<int, 4> fireBasis(const CBattleInfoCallback & battle, const battle::U
 	return {battle.battleUsesNewHorizonsMultiplicativeMDR(),
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target),
 		battle.battleGetPerkMagicalReductionBasisPoints(&target),
-		resistance::magicResistanceForAbility(battle, target).value_or(-1)};
+		resistance::magicResistanceForAbility(battle, target, SpellDamageElement::FIRE).value_or(-1)};
 }
 void validateFrame(const std::shared_ptr<const battle::OwnedUnitBonusFrame> & current,
 	const std::shared_ptr<const battle::OwnedUnitBonusFrame> & original,

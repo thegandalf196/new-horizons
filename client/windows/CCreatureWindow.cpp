@@ -44,6 +44,7 @@
 #include "../battle/BattleInterface.h"
 #include "../battle/NewHorizonsBattleStatus.h"
 #include "../battle/FrozenStatusPresentation.h"
+#include "CreatureElementalResistancePanel.h"
 
 #include "../../lib/CBonusTypeHandler.h"
 #include "../../lib/CStack.h"
@@ -618,6 +619,9 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 	}
 
 	initializeExperience(showExp, showArt);
+	if(showNewHorizonsStats) // under the morale and luck boxes, below the experience and artifact boxes when shown
+		elementalResistances = std::make_shared<CreatureElementalResistancePanel>(Point(319, showExp || showArt ? 178 : 80),
+			battleStack ? *battleStack->getBonusBearer() : static_cast<const IBonusBearer &>(*parent->info->stackNode));
 
 	if(showArt)
 	{

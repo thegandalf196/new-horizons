@@ -12,6 +12,7 @@
 #include "../../bonuses/BonusSelector.h"
 #include "../../bonuses/IBonusBearer.h"
 #include "../../json/JsonNode.h"
+#include "../../spells/IncomingMagicalDamage.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -28,6 +29,32 @@ int64_t magicHitPenetration(const Rules & rules, const MagicHit & hit)
 	if(!dealerPierces && hit.penetrationOfTheHitBasisPoints <= 0)
 		return 0;
 	return penetrationBasisPointsOf(dealerPierces ? hit.dealer : nullptr, Kind::MAGIC, rules, hit.penetrationOfTheHitBasisPoints);
+}
+
+std::string magicHitElementName(SpellDamageElement element)
+{
+	switch(element)
+	{
+		case SpellDamageElement::AIR: return "Air";
+		case SpellDamageElement::FIRE: return "Fire";
+		case SpellDamageElement::WATER: return "Water";
+		case SpellDamageElement::EARTH: return "Earth";
+		default: return "";
+	}
+}
+
+/// The target's protection against the element of the hit, limited to the cap.
+int32_t elementProtectionOf(const MagicHit & hit)
+{
+	return hit.target ? effectiveBasisPoints(spells::elementProtectionBasisPoints(*hit.target, hit.element)) : 0;
+}
+
+/// What remains after the spell's own penetration, which no cap limits.
+int32_t afterSpellPenetration(const MagicHit & hit, int32_t used)
+{
+	if(hit.spellPenetrationBasisPoints <= 0 || (hit.target && ignoresPenetration(*hit.target)))
+		return used;
+	return static_cast<int32_t>(std::max<int64_t>(0, used - hit.spellPenetrationBasisPoints));
 }
 
 int64_t magicHitRaw(const MagicHit & hit)
@@ -56,12 +83,47 @@ bool groundsMagicHit(const MagicHit & hit)
 	return hit.spellLevel <= level;
 }
 
+bool piercesAnImmunity(const MagicHit & hit)
+{
+	if(!hit.piercesImmunities || !hit.target)
+		return false;
+	if(hit.element != SpellDamageElement::NONE && spells::incomingElementPercent(*hit.target, hit.element) <= -100)
+		return true;
+	if(hit.spellLevel > 0 && hit.target->mayHaveBonusType(BonusType::LEVEL_SPELL_IMMUNITY))
+	{
+		const auto levels = hit.target->getBonusesOfType(BonusType::LEVEL_SPELL_IMMUNITY);
+		if(!levels->empty() && levels->totalValue() >= hit.spellLevel)
+			return true;
+	}
+	auto unpierced = hit;
+	unpierced.passesGrounding = false;
+	return groundsMagicHit(unpierced);
+}
+
+namespace
+{
+/// Of the resistances that apply to the hit only the highest counts: the
+/// Magic Resistance (its sources add up under the cap), the protection
+/// against the element, and the cap for a pierced immunity. A hit that
+/// bypasses Resistance meets only the element protection.
+int32_t highestForMagicHit(const MagicHit & hit)
+{
+	const int32_t element = elementProtectionOf(hit);
+	if(hit.bypassesResistance)
+		return element;
+	// A pierced immunity falls to the highest Magic Resistance, not to nothing.
+	if(piercesAnImmunity(hit))
+		return EFFECTIVE_CAP_BASIS_POINTS;
+	return std::max(element, effectiveBasisPoints(magicHitRaw(hit)));
+}
+}
+
 int32_t usedForMagicHit(const Rules & rules, const MagicHit & hit)
 {
-	if(hit.bypassesResistance)
+	const int32_t highest = highestForMagicHit(hit);
+	if(highest <= 0)
 		return 0;
-	const int32_t effective = effectiveBasisPoints(magicHitRaw(hit));
-	return effective > 0 ? usedBasisPoints(effective, magicHitPenetration(rules, hit)) : 0;
+	return afterSpellPenetration(hit, usedBasisPoints(highest, hit.bypassesResistance ? 0 : magicHitPenetration(rules, hit)));
 }
 
 std::optional<int32_t> usedForMagicHit(const JsonNode & magicRules, const MagicHit & hit)
@@ -89,12 +151,31 @@ std::optional<Breakdown> forMagicHit(const JsonNode & magicRules, const MagicHit
 		sources.push_back(std::move(battlefield));
 	}
 	auto breakdown = resolve(Kind::MAGIC, std::move(sources), hit.bypassesResistance ? 0 : magicHitPenetration(Rules::fromCapturedRules(magicRules), hit));
-	if(hit.bypassesResistance)
+	// When the element protection or a pierced immunity is the highest, it
+	// replaces the Magic Resistance for this hit; it is named as its source.
+	const int32_t highest = highestForMagicHit(hit);
+	if(highest != breakdown.effectiveBasisPoints)
 	{
-		breakdown.penetrationBasisPoints = breakdown.effectiveBasisPoints;
-		breakdown.usedBasisPoints = 0;
+		if(highest > 0)
+		{
+			Source replaced;
+			replaced.basisPoints = highest;
+			replaced.label = piercesAnImmunity(hit) && !hit.bypassesResistance ? std::string("Pierced immunity")
+				: magicHitElementName(hit.element) + " protection";
+			replaced.situational = true;
+			breakdown.sources.push_back(std::move(replaced));
+		}
+		breakdown.effectiveBasisPoints = highest;
 	}
+	breakdown.usedBasisPoints = highest > 0
+		? afterSpellPenetration(hit, usedBasisPoints(highest, breakdown.penetrationBasisPoints)) : 0;
+	breakdown.penetrationBasisPoints = breakdown.effectiveBasisPoints - breakdown.usedBasisPoints;
 	return breakdown;
+}
+
+bool countsElementProtection(const MagicHitRecord & record, SpellDamageElement element)
+{
+	return record.usedBasisPoints >= 0 && element != SpellDamageElement::NONE && record.hit.element == element;
 }
 
 std::optional<MagicHitRecord> resolveMagicHit(const JsonNode & magicRules, const MagicHit & hit)

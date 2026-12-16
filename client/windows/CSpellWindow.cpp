@@ -60,6 +60,8 @@
 #include "../../lib/texts/TextOperations.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/spells/MassSpellForecast.h"
+#include <boost/algorithm/string/replace.hpp>
 
 namespace
 {
@@ -468,6 +470,24 @@ std::string CSpellWindow::spellActionOpportunityText(SpellID spell) const
 	{
 		return {};
 	}
+}
+
+std::string CSpellWindow::massSpellForecastText(SpellID spell) const
+{
+	if(!battleSpellsOnly || !myInt->battleInt || !myHero)
+		return {};
+	const auto battleCallback = myInt->battleInt->getBattle();
+	const auto side = battleCallback ? battleCallback->battleGetMySide() : BattleSide::NONE;
+	const auto forecast = side == BattleSide::NONE ? std::nullopt
+		: massSpellForecast(*battleCallback, *spell.toSpell(), *myHero, spells::Mode::HERO, side);
+	if(!forecast)
+		return {};
+	auto text = LIBRARY->generaltexth->translate("new-horizons.spellBook.massForecast");
+	boost::replace_all(text, "%ENEMY%", std::to_string(forecast->enemyDamage));
+	boost::replace_all(text, "%ENEMY_PERISH%", std::to_string(forecast->enemyPerished));
+	boost::replace_all(text, "%OWN%", std::to_string(forecast->ownDamage));
+	boost::replace_all(text, "%OWN_PERISH%", std::to_string(forecast->ownPerished));
+	return text;
 }
 
 void CSpellWindow::searchInput()

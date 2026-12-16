@@ -513,7 +513,9 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	}
 	if(applyCasterBonuses)
 		ret = applyElementalDamageBonus(caster, ret);
-	ret = applyIncomingElementalDamageBonus(affectedCreature, ret);
+	// A resolved hit counted the element protection in its Magic Resistance.
+	ret = applyIncomingElementalDamageBonus(affectedCreature, ret,
+		hit && isMagical() && resistance::countsElementProtection(*hit, damageElement));
 	ret = applyIncomingMagicalDamageBonus(affectedCreature, ret);
 
 	//cap damage received per single creature (e.g. HotA war machines), same rule as melee/ranged damage

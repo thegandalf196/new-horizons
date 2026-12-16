@@ -356,7 +356,7 @@ public:
 	}
 	std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
 	{
-		return resistance::magicResistanceForAbility(callback, unit);
+		return resistance::magicResistanceForAbility(callback, unit, SpellDamageElement::FIRE);
 	}
 };
 }

@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "icons": {
+    "Water": "stackWindow/NH_iconElementWater",
+    "Fire": "stackWindow/NH_iconElementFire",
+    "Air": "stackWindow/NH_iconElementAir",
+    "Earth": "stackWindow/NH_iconElementEarth"
+  },
+  "selection": "Elemental Resistances panel icons, attempt 2: monochrome gold glyphs (water drop, flame, wind swirl, mountain) in the drawing style, size and gold of the stock stackWindow stat icons, accepted by the coordinator on 2026-12-16",
+  "approval": "Coordinator-accepted 2026-12-16 (attempt 2 of the monochrome gold set); provisional, owner approval pending; rendered check recorded separately",
+  "origin": "Glyph masks drawn by a local script at 16 times the 1x size and reduced to 17x19 (1x) and to 2x, 3x and 4x, filled in the gold of the stock stackWindow stat icons; no generated painting, no key colours",
+  "binding": "client/windows/CreatureElementalResistancePanel.cpp loads stackWindow/NH_iconElement{Water,Fire,Air,Earth}; the renderer picks the 2x, 3x and 4x drawings from SPRITES2X, SPRITES3X and SPRITES4X at those scales.",
+  "renderedCheck": "Recorded separately after the push.",
+  "alternatives": "Attempt 1 (outlined glyphs) was reviewed and not selected; it stays in private art storage.",
+  "entries": [
+    {
+      "resource": "SPRITES/stackWindow/NH_iconElementWater.png",
+      "sha256": "46d24a1a591a985e99582be69deae76ffaede37b85073bfadb2b0da2ad625635",
+      "size": 437,
+      "dimensions": [
+        17,
+        19
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES/stackWindow/NH_iconElementFire.png",
+      "sha256": "4bb23cd58316ed42b7a0d5268a14ea860d8773bb431687ddc5430a7d2fc19c51",
+      "size": 472,
+      "dimensions": [
+        17,
+        19
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES/stackWindow/NH_iconElementAir.png",
+      "sha256": "39ddd6fecd4d0855357bb89d13b83fc0125ee246343de006a0a9646aa35490ed",
+      "size": 424,
+      "dimensions": [
+        17,
+        19
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES/stackWindow/NH_iconElementEarth.png",
+      "sha256": "584dd6f5d80d1a2debc1ba26e3f5649e9f2dabaa5d077eecd90494e60b40e629",
+      "size": 394,
+      "dimensions": [
+        17,
+        19
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES2X/stackWindow/NH_iconElementWater.png",
+      "sha256": "e726c6e198a75a263dda509bcd5071e4578e592838e6cbf39218f0bf50a4e700",
+      "size": 878,
+      "dimensions": [
+        34,
+        38
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES2X/stackWindow/NH_iconElementFire.png",
+      "sha256": "a11e1e0a46e55fc211210e57c386a77b97156b6d0b4fa00e26e0f2e23681480e",
+      "size": 1077,
+      "dimensions": [
+        34,
+        38
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES2X/stackWindow/NH_iconElementAir.png",
+      "sha256": "db962f66c1d5669a116fec763b03ee9b164733db393320f4ac868a3fd179eedb",
+      "size": 845,
+      "dimensions": [
+        34,
+        38
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES2X/stackWindow/NH_iconElementEarth.png",
+      "sha256": "aed21df7120267303c95d382e28ea62c938095cec543c6208adbff1b715fd6be",
+      "size": 841,
+      "dimensions": [
+        34,
+        38
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES3X/stackWindow/NH_iconElementWater.png",
+      "sha256": "7c8506b704c3d2922941e011cd8663e7b367fe4e71e139a1fa4af054189be305",
+      "size": 1344,
+      "dimensions": [
+        51,
+        57
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES3X/stackWindow/NH_iconElementFire.png",
+      "sha256": "b25e3fff10870f34a409dd1329f2181f00ec7b2652ef14e1e601bbdfb6ad3640",
+      "size": 1699,
+      "dimensions": [
+        51,
+        57
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES3X/stackWindow/NH_iconElementAir.png",
+      "sha256": "7ca2a48d80ad8c546b89fdea3cec467a6de0b80373d92b5503c0357fb1a9dd26",
+      "size": 1282,
+      "dimensions": [
+        51,
+        57
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES3X/stackWindow/NH_iconElementEarth.png",
+      "sha256": "1325aa02e21f5493395a02dcab3de75f0f858d3038f65265046793c452c2da05",
+      "size": 1310,
+      "dimensions": [
+        51,
+        57
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES4X/stackWindow/NH_iconElementWater.png",
+      "sha256": "4bfda9ba5b159460467ba1146ccaa0cd31ead133d1faf52da4230f132b1898f6",
+      "size": 1795,
+      "dimensions": [
+        68,
+        76
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES4X/stackWindow/NH_iconElementFire.png",
+      "sha256": "e8bd07502c9fe9bc8d2a03350f8dfd8f86171dfd8d8c469615b5e72aec36ecf3",
+      "size": 2112,
+      "dimensions": [
+        68,
+        76
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES4X/stackWindow/NH_iconElementAir.png",
+      "sha256": "9cf5cd7fb0e370bef2580ff715bcb96f18c5ed19d5633d03ed2ae3e0f3765954",
+      "size": 1758,
+      "dimensions": [
+        68,
+        76
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "resource": "SPRITES4X/stackWindow/NH_iconElementEarth.png",
+      "sha256": "73b8661013aac82937f42880b52046b352d169f56c822a3e47c214367e6f6d36",
+      "size": 1682,
+      "dimensions": [
+        68,
+        76
+      ],
+      "mode": "RGBA"
+    }
+  ]
+}

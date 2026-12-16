@@ -17,6 +17,9 @@
 	"core:inferno": {
 		"damageElement": "fire"
 	},
+	"core:armageddon": {
+		"damageElement": "fire"
+	},
 	"core:iceBolt": {
 		"damageElement": "water"
 	},

@@ -8,6 +8,7 @@
 #include <cstdint>
 
 namespace battle { class Unit; }
+class IBonusBearer;
 struct BattleAttackInfo;
 struct DamageEstimation;
 enum class SpellDamageElement : int8_t;
@@ -22,7 +23,17 @@ DLL_LINKAGE int64_t scaleIncomingMagicalDamage(int64_t damage, int64_t percent);
 /// Physical callers must not use this function.
 DLL_LINKAGE int64_t applyIncomingMagicalDamageModifier(const battle::Unit & target, int64_t damage);
 /// Target elemental vulnerability, without spell/caster identity or all-magical scaling.
-DLL_LINKAGE int64_t applyIncomingElementalDamageModifier(const battle::Unit & target, SpellDamageElement element, int64_t damage);
+/// With protectionInResistance an element protection (a total between -100%
+/// and 0) is left to Magic Resistance, which counts it for this element's
+/// damage; immunity and weakness still apply here.
+DLL_LINKAGE int64_t applyIncomingElementalDamageModifier(const battle::Unit & target, SpellDamageElement element, int64_t damage,
+	bool protectionInResistance = false);
+/// The summed ELEMENTAL_SPELL_DAMAGE_RECEIVED of this element: -50 protects by
+/// half, +25 is a weakness, -100 or less is immunity. 0 for no element.
+DLL_LINKAGE int64_t incomingElementPercent(const IBonusBearer & target, SpellDamageElement element);
+/// The protection against this element as Magic Resistance basis points: the
+/// element value alone, 0 for immunity, a weakness or no element.
+DLL_LINKAGE int32_t elementProtectionBasisPoints(const IBonusBearer & target, SpellDamageElement element);
 /// The unit takes no damage of this element (its modifiers add up to -100% or less).
 DLL_LINKAGE bool immuneToElementDamage(const battle::Unit & target, SpellDamageElement element);
 /// Intrinsic magical reduction and incoming vulnerability for otherwise raw abilities.

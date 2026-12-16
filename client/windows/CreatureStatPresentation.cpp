@@ -5,7 +5,10 @@
 #include "CreatureDefensePresentation.h"
 #include "CreatureDamagePresentation.h"
 #include "CreatureSupplementalStats.h"
+#include "../GameEngine.h"
 #include "../GameInstance.h"
+#include "../render/IFont.h"
+#include "../render/IRenderHandler.h"
 #include "../CPlayerInterface.h"
 #include "../widgets/Images.h"
 #include "../../lib/CStack.h"
@@ -56,6 +59,17 @@ void CStackWindow::MainSection::addStatLabel(EStat index, const std::string & va
 		ETextAlignment::TOPLEFT, Colors::WHITE, title));
 	stats.push_back(std::make_shared<CLabel>(307, 48 + static_cast<int>(row) * 19, FONT_SMALL,
 		ETextAlignment::BOTTOMRIGHT, Colors::WHITE, value));
+}
+
+bool CStackWindow::MainSection::statValueFits(EStat index, const std::string & value) const
+{
+	constexpr int nameLeft = 145;
+	constexpr int valueRight = 307;
+	constexpr int gap = 8;
+	const auto font = ENGINE->renderHandler().loadFont(FONT_SMALL);
+	const auto & name = statNames.at(static_cast<size_t>(index));
+	return nameLeft + static_cast<int>(font->getStringWidth(name)) + gap
+		<= valueRight - static_cast<int>(font->getStringWidth(value));
 }
 
 namespace

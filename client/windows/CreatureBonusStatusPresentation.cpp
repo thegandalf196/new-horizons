@@ -9,6 +9,7 @@
 #include "CreatureAbilityGrouping.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/spells/CSpellHandler.h"
+#include "../../lib/spells/ElementalResistanceRows.h"
 #include "../battle/ArcaneInspirationPresentation.h"
 #include "../battle/CurrentFactionSkillPresentation.h"
 #include "../../lib/CStack.h"
@@ -134,6 +135,9 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 		}
 		Row row;
 		row.description = describe(bonus);
+		// The right-click help says what a pierced immunity still resists; the card stays short.
+		if(!row.description.empty() && elementalResistance::pierceableImmunity(*bonus))
+			row.tooltip = row.description + "\n\n" + elementalResistance::piercedImmunityNote();
 		row.imagePath = stackNode.bonusToGraphics(bonus);
 		row.bonusSource = bonus->source;
 		if(bonus->type == BonusType::PHYSICAL_DEFENSE && bonus->description.empty())

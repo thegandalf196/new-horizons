@@ -234,13 +234,14 @@ INSTANTIATE_TEST_SUITE_P(AllFourElements, NewHorizonsElementalOrbDamageTest,
 
 TEST_F(NewHorizonsElementalOrbControlTest, TagsMatchTheAuthoredElementAndDoNotInferFromMagicSchool)
 {
-	const std::array<std::pair<const char *, SpellDamageElement>, 12> positiveTags{{
+	const std::array<std::pair<const char *, SpellDamageElement>, 13> positiveTags{{
 		{"core:fireball", SpellDamageElement::FIRE},
 		{"core:landMine", SpellDamageElement::FIRE},
 		{"core:landMineTrigger", SpellDamageElement::FIRE},
 		{"core:fireWall", SpellDamageElement::FIRE},
 		{"core:fireWallTrigger", SpellDamageElement::FIRE},
 		{"core:inferno", SpellDamageElement::FIRE},
+		{"core:armageddon", SpellDamageElement::FIRE},
 		{"core:iceBolt", SpellDamageElement::WATER},
 		{"core:frostRing", SpellDamageElement::WATER},
 		{"core:lightningBolt", SpellDamageElement::AIR},
@@ -255,7 +256,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, TagsMatchTheAuthoredElementAndDoNotIn
 		EXPECT_EQ(spell->getDamageElement(), element) << spellKey;
 	}
 
-	for(const auto * spellKey : {"core:magicArrow", "core:armageddon", "core:implosion",
+	for(const auto * spellKey : {"core:magicArrow", "core:implosion",
 		"new-horizons:disintegrate", "new-horizons:stormOfDaggers"})
 	{
 		const auto * spell = spellFromKey(spellKey).toSpell();

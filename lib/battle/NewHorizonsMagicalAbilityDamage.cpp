@@ -137,7 +137,7 @@ int64_t adjustFireDamage(const FireDamageContext & context, const battle::Unit &
 	if(target.getPhantomIntegrity() > 0)
 		result = result > std::numeric_limits<int64_t>::max() / 2
 			? std::numeric_limits<int64_t>::max() : result * 2;
-	result = spells::applyIncomingElementalDamageModifier(target, SpellDamageElement::FIRE, result);
+	result = spells::applyIncomingElementalDamageModifier(target, SpellDamageElement::FIRE, result, resisted.has_value());
 	result = spells::applyIncomingMagicalDamageModifier(target, result);
 	if(resisted)
 		result = resistance::applyToDamage(result, *resisted);
@@ -165,7 +165,7 @@ int64_t adjustFireDamage(const CBattleInfoCallback & battle, const battle::Unit 
 		}
 		std::optional<int32_t> magicResistanceBasisPoints(const battle::Unit & unit) const override
 		{
-			return resistance::magicResistanceForAbility(callback, unit);
+			return resistance::magicResistanceForAbility(callback, unit, SpellDamageElement::FIRE);
 		}
 	};
 	const CallbackContext context(battle);

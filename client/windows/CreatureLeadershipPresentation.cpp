@@ -40,7 +40,9 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 	boost::replace_all(value, "%REQUIREMENT%", std::to_string(readout.requirement));
 	boost::replace_all(value, "%COUNT%", std::to_string(readout.count));
 	boost::replace_all(value, "%CAPACITY%", std::to_string(readout.capacity));
-	addStatLabel(EStat::LEADERSHIP, readout.active ? value : "--");
+	// A narrow row keeps the Requirement alone; the right-click detail keeps the count and capacity.
+	addStatLabel(EStat::LEADERSHIP, !readout.active ? "--"
+		: statValueFits(EStat::LEADERSHIP, value) ? value : std::to_string(readout.requirement));
 	auto hover = LIBRARY->generaltexth->translate("new-horizons.leadership.readout.label");
 	boost::replace_all(hover, "%REQUIREMENT%", std::to_string(readout.requirement));
 	leadershipArea = std::make_shared<LRClickableAreaWText>(Rect(114, rowY, 194, 20),
@@ -53,7 +55,12 @@ void CStackWindow::MainSection::addLeadershipReadout(int rowY, const CGHeroInsta
 		return;
 	}
 	const auto row = leadershipEfficiencyRow::describe(readout.count, readout.capacity, readout.efficiency, readout.bypassed);
-	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, row.value);
+	// A narrow row drops the decimal, then shortens the name; the hover and help keep both whole.
+	auto shown = row.value == "100%" || statValueFits(EStat::LEADERSHIP_EFFICIENCY, row.value) ? row.value
+		: leadershipEfficiencyRow::wholePercentText(readout.efficiency);
+	if(!statValueFits(EStat::LEADERSHIP_EFFICIENCY, shown))
+		statNames[static_cast<size_t>(EStat::LEADERSHIP_EFFICIENCY)] = "Leadership Eff.";
+	addStatLabel(EStat::LEADERSHIP_EFFICIENCY, shown);
 	leadershipEfficiencyArea = std::make_shared<LRClickableAreaWText>(
 		Rect(114, statIconY(EStat::LEADERSHIP_EFFICIENCY), 194, 20),
 		"Leadership Efficiency: " + row.value, row.help);

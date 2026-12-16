@@ -784,6 +784,7 @@ set(test_SRCS
 		server/battles/MirrorScalesAndRunicReturnTest.cpp
 		server/battles/ResistanceCollectTest.cpp
 		server/battles/ResistanceCreatureGrantsTest.cpp
+		server/battles/ElementalProtectionTest.cpp
 		server/battles/ResistanceEffectTableTest.cpp
 		server/battles/ResistanceHostileEffectsTest.cpp
 		server/battles/ResistanceHostileEffectsFixture.h
