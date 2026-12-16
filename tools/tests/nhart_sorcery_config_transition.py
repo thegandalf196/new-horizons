@@ -39,6 +39,54 @@ REGENERATION = {
 }
 
 
+# Beta 23 gave four spells their Resistance formulas: values and descriptions
+# changed at all four ranks. Pin each successor before restoring its selection-time value.
+RESISTANCE_FORMULAS = (
+    ('holyArmor', ('description',),
+     'Grant one friendly stack Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. Magic Resistance reduces magical damage and weakens hostile spell effects.',
+     'Grant one friendly stack Magical Damage Reduction equal to min(60%, 30% + 0.20% x Spell Power) for 2 rounds. Light rank strengthens only the Spell Power term. This protects against magical damage, not non-damaging spell effects.'),
+    ('holyArmor', ('battleEffects', 'holyArmor', 'bonus', 'magicalDamageReduction', 'val'),
+     25,
+     30),
+    ('heavenlyGale', ('description',),
+     'Friendly stacks gain Ranged Resistance equal to min(35%, 25% + 0.10% x Spell Power) for 2 rounds, against physical ranged attacks including siege shots. Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical shots and explosions are unaffected.',
+     'Shield the entire friendly army for 2 rounds against physical ranged projectiles, including siege shots. Reduce their damage by min(80%, 50% + 0.15% x Spell Power). Light rank strengthens only the Spell Power term; Aegis increases that term by 20%. Melee, spells, magical beams and explosions are unaffected.'),
+    ('shieldOfChaos', ('description',),
+     'Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Its Melee, Ranged and Magic Resistance rise by min(50%, 35% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. A recast refreshes the shield. With Paradox Shield the stack also ignores Resistance penetration.',
+     "Protect one friendly or enemy stack for 2 rounds, but reduce its Morale and Luck by 10. Physical and magical damage reduction = min(80%, 50% + 0.15% x Spell Power); Chaos rank and Spellcraft scale only the Spell Power term. Paradox Shield adds 10 percentage points; total physical reduction remains capped at 80%, while this spell's magical reduction can reach 90%. Protection does not block non-damaging magic."),
+    ('shieldOfChaos', ('battleEffects', 'shieldOfChaos', 'bonus', 'physicalDamageReduction', 'val'),
+     3500,
+     5000),
+    ('shieldOfChaos', ('battleEffects', 'shieldOfChaos', 'bonus', 'magicalDamageReduction', 'val'),
+     3500,
+     5000),
+    ('crusade', ('description',),
+     'Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magic Resistance min(20%, 10% + 0.05% x Spell Power). Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.',
+     'Empower the friendly army for 3 rounds: Attack and Defense min(6, 3 + floor(Spell Power / 75)); flat Initiative min(3, 1 + floor(Spell Power / 100)); Magical Damage Reduction min(25%, 12% + 0.065% x Spell Power), combining multiplicatively with other sources. Negative Morale is treated as 0. Light rank strengthens only the Spell Power terms. Crusader adds 1 round.'),
+    ('crusade', ('battleEffects', 'crusade', 'bonus', 'magicalDamageReduction', 'val'),
+     1000,
+     1200),
+)
+
+
+def restore_resistance_formulas(config):
+    for spell, path, current, historical in RESISTANCE_FORMULAS:
+        levels = config.get(spell, {}).get('levels', {})
+        nodes = []
+        for rank in ('none', 'basic', 'advanced', 'expert'):
+            node = levels.get(rank, {})
+            for key in path[:-1]:
+                node = node.get(key, {})
+            nodes.append(node)
+        values = [node.get(path[-1]) for node in nodes]
+        if all(value == historical for value in values):
+            continue
+        if any(value != current for value in values):
+            raise ValueError('Unrecognized Resistance formula revision')
+        for node in nodes:
+            node[path[-1]] = historical
+
+
 def restore_regeneration(config, spell):
     levels = config.get(spell, {}).get('levels', {})
     ranks = ('none', 'basic', 'advanced', 'expert')
@@ -80,6 +128,7 @@ def before_sorcery(config, path=CONFIG):
             restore_regeneration(result, 'massRegeneration')
         return result
     config = before_presentation(config)
+    restore_resistance_formulas(config)
     restore_regeneration(config, 'regeneration')
     if config.get('plague', {}).get('animation') == {'hit': ['SP05_']}:
         config['plague']['animation'] = {'hit': ['C18SPW0']}

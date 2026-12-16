@@ -764,7 +764,7 @@ class NewHorizonsContentTest(unittest.TestCase):
             self.assertEqual(bonuses['initiative']['type'], 'STACKS_INITIATIVE_FLAT')
             self.assertEqual((bonuses['magicalDamageReduction']['type'],
                               bonuses['magicalDamageReduction']['val']),
-                             ('SPELL_DAMAGE_REDUCTION_BASIS_POINTS', 1200))
+                             ('SPELL_DAMAGE_REDUCTION_BASIS_POINTS', 1000))
             self.assertEqual((bonuses['moraleFloor']['type'], bonuses['moraleFloor']['val']),
                              ('MINIMUM_MORALE', 0))
             self.assertTrue(all(b['duration'] == 'N_TURNS' and b['turns'] == 3
