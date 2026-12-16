@@ -30,4 +30,11 @@ inline void optIn(JsonNode & magicRules, int penetrationCapBasisPoints = PENETRA
 {
 	magicRules["resistance"] = block(penetrationCapBasisPoints);
 }
+
+/// The installed rules carry the block; this takes it away, as rules from before it did.
+inline void optOut(JsonNode & magicRules)
+{
+	if(magicRules.isStruct())
+		magicRules.Struct().erase("resistance");
+}
 }

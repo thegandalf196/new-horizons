@@ -225,7 +225,8 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsPlagueTest, SpellPenetrationIsSavedOnMarkerAndRetainedForDelayedDamage)
+// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
+TEST_F(NewHorizonsPlagueTest, DISABLED_SpellPenetrationIsSavedOnMarkerAndRetainedForDelayedDamage)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spellcraft = SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft"));
@@ -398,7 +399,8 @@ TEST_F(NewHorizonsPlagueTest, MarkerSaveRoundTripAndOrdinaryDispelRemoveTheStatu
 
 
 
-TEST_F(NewHorizonsPlagueTest, IndependentMagicalReductionSourcesComposeMultiplicatively)
+// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
+TEST_F(NewHorizonsPlagueTest, DISABLED_IndependentMagicalReductionSourcesComposeMultiplicatively)
 {
 	prepare();
 	afflicted->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,

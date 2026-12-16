@@ -32,10 +32,11 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		if(!GetParam())
-			return;
 		JsonNode rules = LIBRARY->engineSettings()->getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-		resistanceRulesForTests::optIn(rules);
+		if(GetParam())
+			resistanceRulesForTests::optIn(rules);
+		else
+			resistanceRulesForTests::optOut(rules);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
@@ -117,6 +118,21 @@ TEST_P(ResistanceSpellSeamTest, TheOrbTakesMagicResistanceAway)
 	protectedStack->addNewBonus(seamBonus(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, 0, BonusCustomSubtype::immunityBattleWide));
 	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, protectedStack)->usedBasisPoints, 0);
 	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), open);
+}
+
+TEST_P(ResistanceSpellSeamTest, TheOrbLeavesGroundingInPlace)
+{
+	if(!GetParam())
+		GTEST_SKIP() << "Grounding belongs to the Resistance rules";
+	// The Orb takes natural Magic Resistance away; Grounding is not resistance and stays.
+	auto * groundedStack = battle()->getStack(static_cast<int>(grounded->unitId()));
+	ASSERT_NE(groundedStack, nullptr);
+	groundedStack->addNewBonus(seamBonus(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, 0, BonusCustomSubtype::immunityBattleWide));
+	const auto record = hit(SpellID::MAGIC_ARROW, grounded);
+	ASSERT_TRUE(record.has_value());
+	EXPECT_EQ(record->usedBasisPoints, 0);
+	EXPECT_TRUE(record->grounded);
+	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, grounded), 0);
 }
 
 TEST_P(ResistanceSpellSeamTest, GroundingStopsHeroSpellsUpToItsLevel)

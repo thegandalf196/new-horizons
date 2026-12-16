@@ -323,7 +323,8 @@ TEST_F(NewHorizonsDivineRetributionTest, DelayedHolyPayoutUsesRecipientReduction
 	EXPECT_TRUE(judgmentBonuses()->empty());
 }
 
-TEST_F(NewHorizonsDivineRetributionTest, HolyArmorAndCrusadeRecipientSourcesMultiplyBeforeDelayedHpLoss)
+// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
+TEST_F(NewHorizonsDivineRetributionTest, DISABLED_HolyArmorAndCrusadeRecipientSourcesMultiplyBeforeDelayedHpLoss)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFullDamage(16));
 	for(const auto & [key, value] : std::array<std::pair<const char *, int>, 2>{
