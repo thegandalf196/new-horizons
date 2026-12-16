@@ -926,31 +926,6 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, MireGripDoesNotTriggerOnRangedSpellLik
 	EXPECT_EQ(attacker->valOfBonuses(BonusType::STACKS_SPEED), speedBefore);
 }
 
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsBulwarkPerkRuntimeTest, DISABLED_ImmovableAndSwampRenewalIgnoreRangedSpellLikeDamage)
-{
-	startGame();
-	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	// Choose the intended Advanced perk before filling the Expert tier.
-	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::SWAMP_RENEWAL_ID));
-	ASSERT_TRUE(selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::IMMOVABLE_ID));
-	startBattle();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(70), 10);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(110), 100);
-	ASSERT_TRUE(attacker->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	blockRetaliation(attacker);
-	blockRetaliation(defender);
-	beginCombat();
-	defender->defending = true;
-	defender->bulwarkPreemptiveUsed = true;
-	battle()->activeStack = attacker->unitId();
-
-	BattleAction action = BattleAction::makeShotAttack(attacker, defender);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()), action));
-	EXPECT_EQ(defender->bulwarkImmovableRound, -1);
-	EXPECT_EQ(defender->bulwarkDefendPhysicalDamage, 0);
-}
-
 TEST_F(NewHorizonsBulwarkPerkRuntimeTest, SharedCoverAddsHalfReductionOnlyWhenBothAdjacentStacksDefend)
 {
 	isolateBulwarkDamage = true;
@@ -1155,28 +1130,6 @@ TEST_F(NewHorizonsBulwarkPerkRuntimeTest, ThickHideReflectsHalfActualDamageFromP
 	const int64_t received = std::min<int64_t>(server.attacks.front().bsa.front().damageAmount, defenderHealthBefore);
 	EXPECT_EQ(shooterHealthBefore - shooter->getAvailableHealth(),
 		newHorizonsBulwark::reflectedDamage(received, 1250));
-}
-
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsBulwarkPerkRuntimeTest, DISABLED_ThickHideDoesNotReflectSpellLikeRangedCreatureAttacks)
-{
-	startGame();
-	defenderSideHero->setSecSkillLevel(bulwark(), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	if(!selectBulwarkPerkIfActive(defenderSideHero, newHorizonsBulwark::THICK_HIDE_ID))
-		GTEST_SKIP() << "Thick Hide is not active in the New Horizons perk rules";
-	startBattle();
-	auto * magog = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(3, 5), 100);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(12, 5), 100);
-	ASSERT_TRUE(magog->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	defender->defending = true;
-	const auto magogHealthBefore = magog->getAvailableHealth();
-	battle()->activeStack = magog->unitId();
-	const auto action = BattleAction::makeShotAttack(magog, defender);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
-		battle()->sideToPlayer(magog->unitSide()), action));
-	ASSERT_FALSE(server.attacks.empty());
-	EXPECT_TRUE(server.attacks.front().spellLike());
-	EXPECT_EQ(magogHealthBefore, magog->getAvailableHealth());
 }
 
 TEST_F(NewHorizonsBulwarkPerkRuntimeTest, RangedBulwarkReflectionDoesNotLeakToSiegeWeapons)

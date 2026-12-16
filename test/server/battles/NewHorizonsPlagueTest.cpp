@@ -399,19 +399,6 @@ TEST_F(NewHorizonsPlagueTest, MarkerSaveRoundTripAndOrdinaryDispelRemoveTheStatu
 
 
 
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsPlagueTest, DISABLED_IndependentMagicalReductionSourcesComposeMultiplicatively)
-{
-	prepare();
-	afflicted->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50, BonusSourceID(),
-		BonusSubtypeID(newHorizonsMagic::spellSchools(battle()->getMagicRules(), plagueSpell()).front())));
-	afflicted->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50, BonusSourceID(),
-		BonusSubtypeID(SpellSchool::ANY)));
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, afflicted, 105), 26);
-}
-
 TEST_F(NewHorizonsPlagueTest, ActualConfusionAutomaticAttackCompletesOnePlagueTick)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(true));

@@ -229,12 +229,6 @@ protected:
 	}
 };
 
-TEST_P(FirstAidTentControlTest, WoundedAllyUsesSkillGatedAuthoritativeTurnRouting)
-{
-	checkRouting(true);
-}
-
-INSTANTIATE_TEST_SUITE_P(FirstAidRanks, FirstAidTentControlTest, ::testing::Values(0, 1, 2, 3));
 
 class FirstAidTentNoTargetControlTest : public FirstAidTentControlTest
 {

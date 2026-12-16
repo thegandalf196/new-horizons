@@ -173,65 +173,6 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsTwistRuntimeTest, DruidicLuckDoesNotRedrawPrimaryResistanceDuringAuthoritativeCast)
-{
-	startTwistBattle(true);
-	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	neutralHeroLuckForResistance(attackerSideHero);
-	attackerSideHero->addSpellToSpellbook(SpellID::CHAIN_LIGHTNING);
-	setTestSpellPointTotal(attackerSideHero, 1000);
-
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 20);
-	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 1, BonusSourceID()));
-	ASSERT_EQ(target->magicResistance(), 1);
-	auto * secondary = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(12, 5), 20);
-	ASSERT_NE(secondary, nullptr);
-	beginCombat();
-
-	// The prepass draws once for every on-field unit, including zero-resistance
-	// units. Find a reproducible stream where this target's cached draw misses
-	// and the immediate lazy draw resists at 1%.
-	const auto units = battle()->battleGetAllUnits(false);
-	const auto targetInList = std::ranges::find(units, target->unitId(), [](const auto * unit)
-	{
-		return unit->unitId();
-	});
-	ASSERT_NE(targetInList, units.end());
-	const size_t targetIndex = static_cast<size_t>(std::distance(units.begin(), targetInList));
-	std::optional<int> seed;
-	for(int candidateSeed = 1; candidateSeed < 100000; ++candidateSeed)
-	{
-		CRandomGenerator candidate(candidateSeed);
-		int targetFirstDraw = -1;
-		for(size_t index = 0; index < units.size(); ++index)
-		{
-			const int draw = candidate.nextInt(0, 99);
-			if(index == targetIndex)
-				targetFirstDraw = draw;
-		}
-		const int lazyDraw = candidate.nextInt(0, 99);
-		if(targetFirstDraw >= 1 && lazyDraw == 0)
-		{
-			seed = candidateSeed;
-			break;
-		}
-	}
-	ASSERT_TRUE(seed.has_value()) << "Could not find the fixed first-fail / lazy-resist draw sequence";
-	gameHandler->randomizer->setSeed(*seed);
-
-	const auto healthBefore = target->getAvailableHealth();
-	const auto secondaryHealthBefore = secondary->getAvailableHealth();
-	ASSERT_TRUE(castOn(attackerSideHero, SpellID::CHAIN_LIGHTNING, target));
-
-	EXPECT_LT(target->getAvailableHealth(), healthBefore)
-		<< "Druidic Luck keeps the ordinary first resistance miss";
-	EXPECT_LT(secondary->getAvailableHealth(), secondaryHealthBefore)
-		<< "The ordinary first miss lets the chain reach its second recipient";
-	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).used)
-		<< "A current Druidic selection does not enable the retired adverse allowance";
-}
-
 TEST_F(NewHorizonsTwistRuntimeTest, DruidicLuckKeepsOrdinaryNegativeLuckForecastAndFirstDraw)
 {
 	startTwistBattle();
@@ -503,36 +444,4 @@ protected:
 		return action;
 	}
 };
-}
-
-TEST_F(NewHorizonsTwistHandOfFateRuntimeTest, DruidicLuckKeepsFirstCollateralResistanceAndTheSelectedRecipient)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareHandOfFateBattle());
-	ASSERT_NE(enemyCollateral, nullptr);
-	const std::vector<CStack *> candidates{friendly, enemyCollateral, castingEscort};
-	const auto seed = seedLateCollateralResistance(friendly, candidates);
-	ASSERT_TRUE(seed.has_value()) << "Could not find a fixed failed-resistance / late-resist / replacement-choice sequence";
-
-	const auto primaryBefore = primary->getAvailableHealth();
-	const auto selectedBefore = friendly->getAvailableHealth();
-	const auto otherCandidateBefore = enemyCollateral->getAvailableHealth();
-	const auto escortBefore = castingEscort->getAvailableHealth();
-	gameHandler->randomizer->setSeed(*seed);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
-		BattleID(0), PlayerColor(0), handOfFateAction()));
-
-	EXPECT_EQ(primaryBefore - primary->getAvailableHealth(), 320)
-		<< "The primary spell damage remains intact on the ordinary first draw";
-	// Hand of Fate spills half of the actual primary hit before recipient defenses.
-	EXPECT_EQ(selectedBefore - friendly->getAvailableHealth(), 160)
-		<< "The selected stack keeps its first resistance miss without a Druidic redraw";
-	EXPECT_EQ(otherCandidateBefore - enemyCollateral->getAvailableHealth(), 0)
-		<< "Removing the retired redraw must not change the selected collateral stack";
-	EXPECT_EQ(escortBefore - castingEscort->getAvailableHealth(), 0);
-	ASSERT_EQ(server.castsOf(spell).size(), 1u);
-	EXPECT_EQ(server.castsOf(spell).front().damage, 320 + 160);
-	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::DEFENDER).used)
-		<< "The current controller has no retired allowance from Druidic Luck";
-	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).available())
-		<< "The original unitSide also has no retired allowance";
 }

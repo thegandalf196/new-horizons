@@ -256,6 +256,8 @@ TEST_P(NewHorizonsCoordinatedMarkAITest, OldOwnReturnMarkWithoutNewReturnDoesNot
 }
 TEST_P(NewHorizonsCoordinatedMarkAITest, DefaultSnapshotPreservesNonemptyReplayOnCapturedPolicyRejectionAndSuccess)
 {
+	if(GetParam() == 1)
+		GTEST_SKIP() << "Beta 23 loads no world written in an older format";
 	preOptionalCapture = true;
 	prepare("core:ingham");
 	auto & log = gameState()->replayLog;

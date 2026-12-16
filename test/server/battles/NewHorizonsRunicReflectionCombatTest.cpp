@@ -50,32 +50,6 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, FailedOrdinaryResistanceAppliesTheS
 	EXPECT_EQ(wire(*gameHandler->randomizer), expectedRng);
 }
 
-// Beta 23: the Runic return is rebuilt in R1; this test pins the Dwarves' older rejection chance.
-TEST_F(NewHorizonsRunicReflectionCombatTest, DISABLED_OrdinaryUncappedMagicAllowsTheSameArrowBelowFullResistance)
-{
-	useUncappedMagic = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_EQ(dwarf->magicResistance(), 40);
-	ASSERT_TRUE(castArrow());
-	EXPECT_EQ(server.castsOf(SpellID::MAGIC_ARROW).size(), 1u);
-}
-
-// Beta 23: the Runic return is rebuilt in R1; this test pins the Dwarves' older rejection chance.
-TEST_F(NewHorizonsRunicReflectionCombatTest, DISABLED_OrdinaryFullResistanceStillRejectsTheTargetWithoutPaymentOrRandomDraw)
-{
-	useUncappedMagic = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(60));
-	ASSERT_EQ(dwarf->magicResistance(), 100);
-	const auto before = wire(*gameHandler->randomizer);
-	const auto mana = attackerSideHero->getManaAvailable();
-	const auto allowance = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
-	EXPECT_FALSE(castArrow());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowance);
-	EXPECT_EQ(wire(*gameHandler->randomizer), before);
-	EXPECT_TRUE(server.castsOf(SpellID::MAGIC_ARROW).empty());
-}
-
 TEST_F(NewHorizonsRunicReflectionCombatTest, AreaReflectionReturnsOnlyTheResistedRecipientShare)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

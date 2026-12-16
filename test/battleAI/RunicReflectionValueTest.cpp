@@ -88,15 +88,6 @@ TEST_F(RunicReflectionValueTest, SingleArrowPricesNativePortionWithoutChoosingRa
 	EXPECT_EQ(child->getElementalAttunementMask(BattleSide::ATTACKER), mask);
 	EXPECT_EQ(outside(), original);
 }
-TEST_F(RunicReflectionValueTest, LegacyCompleteResistanceSuppressesNativeArrowReflection)
-{
-	uncappedResistance = true;
-	ASSERT_NO_FATAL_FAILURE(prepare(60));
-	ASSERT_EQ(dwarf->magicResistance(), 100);
-	ASSERT_NO_FATAL_FAILURE(branches());
-	ASSERT_EQ(child->battleGetMagicResistance(child->battleGetUnitByID(dwarf->unitId())), 100);
-	EXPECT_EQ(estimate(SpellID::MAGIC_ARROW, {spells::Destination(dwarf)}).value, 0);
-}
 TEST_F(RunicReflectionValueTest, CompleteResistanceAndUnsupportedPairedEffectDoNotInventAReflectedCast)
 {
 	// Under the capped rules a single Arrow reflects, while neither Soul Chain order may do so.

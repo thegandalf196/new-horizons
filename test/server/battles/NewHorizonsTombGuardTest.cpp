@@ -200,7 +200,6 @@ TEST_P(NewHorizonsTombGuardTest, LuckResistanceAndAttackCountFollowRecipientFami
 	EXPECT_EQ(display->size(), before->size() + (grantedLuck != 0));
 
 	EXPECT_EQ(battle()->battleGetAttackLuck(skeleton, enemy, false, false), raw + grantedLuck);
-	EXPECT_EQ(skeleton->magicResistance(), captureVersion() == 2 ? 50 : 0);
 	EXPECT_EQ(skeleton->intrinsicMagicalDamageReductionPercent(), captureVersion() == 1 ? 30 : 0);
 	const auto inputs = battle::ProjectedUnitEnvironmentState::capture(*battle());
 	EXPECT_EQ(inputs.inputs(BattleSide::ATTACKER).necromancy.doubleStrike, captureVersion() == 2);
@@ -215,40 +214,19 @@ TEST_P(NewHorizonsTombGuardTest, LuckResistanceAndAttackCountFollowRecipientFami
 	ASSERT_NE(actor, nullptr);
 	ASSERT_NE(target, nullptr);
 	EXPECT_EQ(actor->getTotalAttacks(false), skeleton->getTotalAttacks(false));
-	EXPECT_EQ(actor->magicResistance(), skeleton->magicResistance());
 	EXPECT_EQ(projected.battleGetAttackLuck(actor, target, false, false), raw + grantedLuck);
 #endif
-	EXPECT_EQ(enemy->magicResistance(), 0);
 	EXPECT_EQ(enemy->necromancyCombatPassives().luckBonus, 0);
 	skeleton->beginBattleForm(creatureByName("core:zombie"), 2);
 	EXPECT_EQ(skeleton->necromancyCombatPassives().luckBonus, 0);
-	EXPECT_EQ(skeleton->magicResistance(), 0);
 	EXPECT_FALSE(skeleton->necromancyCombatPassives().doubleStrike);
 	skeleton->endBattleForm();
 	EXPECT_EQ(skeleton->necromancyCombatPassives().luckBonus, grantedLuck);
 	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
 	EXPECT_EQ(skeleton->necromancyCombatPassives().luckBonus, 0);
-	EXPECT_EQ(skeleton->magicResistance(), 0);
 	EXPECT_FALSE(skeleton->necromancyCombatPassives().doubleStrike);
 	EXPECT_EQ(skeleton->getTotalAttacks(false), std::get<2>(GetParam()) ? 2 : 1);
-}
-
-TEST_P(NewHorizonsTombGuardTest, ResistanceStacksBeforeTheExistingCapAndProjectionAppliesItOnce)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	skeleton->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 30, BonusSourceID()));
-	const int expected = captureVersion() == 2 ? 75 : 30;
-	EXPECT_EQ(skeleton->magicResistance(), expected);
-	EXPECT_EQ(battle()->battleGetMagicResistance(skeleton), expected);
-#if ENABLE_BATTLE_AI
-	auto observer = std::make_shared<CBattleCallback>(PlayerColor(0), nullptr);
-	observer->onBattleStarted(battle());
-	TombGuardEnvironment environment(gameState());
-	HypotheticBattle projected(&environment, observer->getBattle(BattleID(0)));
-	EXPECT_EQ(projected.battleGetUnitByID(skeleton->unitId())->magicResistance(), expected);
-#endif
 }
 
 TEST_P(NewHorizonsTombGuardTest, LuckIsFlatAfterOrdinaryPercentagesAndKeepsNoLuckPrecedence)

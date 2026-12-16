@@ -420,62 +420,6 @@ TEST_F(NewHorizonsBloodScentLegacySerializationTest, CurrentRoundTripPreservesIn
 	EXPECT_EQ(legacyRestored.getBloodrageLowHealthIncrement(BattleSide::DEFENDER), 0);
 }
 
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsBloodScentTest, DISABLED_OrdinaryMagogShotUsesRankAndStrictHalfPremiumInLiveAndDetachedDamage)
-{
-	startGame();
-	ASSERT_NO_FATAL_FAILURE(selectBloodScent(attackerSideHero));
-	startBattle();
-	auto * source = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(3, 5), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 1000);
-	forceMaximumDamage(source);
-	ASSERT_TRUE(source->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	ASSERT_TRUE(battle()->battleCanShoot(source, target->getPosition()));
-	BattleAttackInfo shot(source, target, 0, true);
-	ASSERT_FALSE(shot.physicalDamage);
-	ASSERT_TRUE(newHorizonsMagic::rulesActive(battle()->getMagicRules()));
-	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
-		newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION);
-	ASSERT_NO_FATAL_FAILURE(setAvailableHealth(target, target->getTotalHealth() / 2));
-	const auto noRage = battle()->calculateDmgRange(shot).damage;
-	battle()->getSide(BattleSide::ATTACKER).bloodrageDamagePercent = 10;
-	const auto rankOnly = battle()->calculateDmgRange(shot).damage;
-	EXPECT_GT(rankOnly.max, noRage.max);
-	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(source, target), 10);
-	ASSERT_NO_FATAL_FAILURE(setAvailableHealth(target, target->getAvailableHealth() - 1));
-	EXPECT_EQ(battle()->battleGetBloodrageDamagePercent(source, target), 15);
-	const auto boosted = battle()->calculateDmgRange(shot).damage;
-	const auto reference = persistentBloodrageReference(shot, BattleSide::ATTACKER);
-	EXPECT_EQ(boosted.min, reference.min);
-	EXPECT_EQ(boosted.max, reference.max);
-	EXPECT_GT(boosted.max, rankOnly.max);
-	ASSERT_LT(boosted.max, target->getAvailableHealth());
-
-	BloodScentEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	auto model = std::make_shared<HypotheticBattle>(&environment, callback);
-	const auto projectedSource = model->getForUpdate(source->unitId());
-	const auto projectedTarget = model->getForUpdate(target->unitId());
-	ASSERT_NE(static_cast<const battle::Unit *>(projectedSource.get()),
-		static_cast<const battle::Unit *>(source));
-	ASSERT_NE(static_cast<const battle::Unit *>(projectedTarget.get()),
-		static_cast<const battle::Unit *>(target));
-	ASSERT_EQ(model->battleGetUnitByID(source->unitId()), projectedSource.get());
-	ASSERT_EQ(model->battleGetUnitByID(target->unitId()), projectedTarget.get());
-	const auto forecast = model->calculateDmgRange(BattleAttackInfo(
-		model->battleGetUnitByID(source->unitId()), model->battleGetUnitByID(target->unitId()), 0, true)).damage;
-	EXPECT_EQ(forecast.min, boosted.min);
-	EXPECT_EQ(forecast.max, boosted.max);
-	const auto targetHealth = target->getAvailableHealth();
-	beginCombat();
-	battle()->activeStack = source->unitId();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(source, target)));
-	EXPECT_EQ(targetHealth - target->getAvailableHealth(), boosted.max);
-	EXPECT_EQ(model->battleGetUnitByID(target->unitId())->getAvailableHealth(), targetHealth);
-	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 10);
-}
-
 TEST_F(NewHorizonsBloodScentTest, ElementalCollateralRetainsHistoricalDamage)
 {
 	startGame();

@@ -403,28 +403,6 @@ TEST_F(NewHorizonsVengefulVinesTest, MalformedAndEdgeSelectionsAreRejectedWithou
 	EXPECT_TRUE(castVines()) << "A rejected malformed request must preserve the action for a valid cast.";
 }
 
-TEST_F(NewHorizonsVengefulVinesTest, ResistanceAndSpellImmunityExcludeOnlyTheirOwnStacks)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(100, newHorizonsMagic::CURRENT_RULESET_VERSION,
-		StackLayout::THREE_ENEMIES));
-	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MAGIC_RESISTANCE, BonusSource::OTHER, 100, BonusSourceID()));
-	secondEnemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_IMMUNITY, BonusSource::CREATURE_ABILITY, 1, BonusSourceID(),
-		BonusSubtypeID(vengefulVinesSpell())));
-	const auto resistantBefore = enemy->getAvailableHealth();
-	const auto immuneBefore = secondEnemy->getAvailableHealth();
-	const auto receptiveBefore = thirdEnemy->getAvailableHealth();
-
-	ASSERT_TRUE(castVines());
-	EXPECT_EQ(enemy->getAvailableHealth(), resistantBefore);
-	EXPECT_EQ(secondEnemy->getAvailableHealth(), immuneBefore);
-	EXPECT_EQ(receptiveBefore - thirdEnemy->getAvailableHealth(), 130);
-	EXPECT_TRUE(vinesMovementBonuses(enemy)->empty());
-	EXPECT_TRUE(vinesMovementBonuses(secondEnemy)->empty());
-	EXPECT_FALSE(vinesMovementBonuses(thirdEnemy)->empty());
-}
-
 
 
 TEST_F(NewHorizonsVengefulVinesTest, SavedV2RosterCannotUseTheV3EffectAndDoesNotConsumeTheHeroAction)

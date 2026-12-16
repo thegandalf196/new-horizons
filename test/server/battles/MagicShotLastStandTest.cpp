@@ -113,26 +113,6 @@ TEST_F(MagicShotLastStandTest, AMagicShotIsNotEligibleForLastStandAsAPhysicalStr
 	EXPECT_TRUE(battle()->armorerLastStandUsed(BattleSide::DEFENDER));
 }
 
-// Beta 23: the Magog's shot is an ordinary ranged shot, so the fixture's "magical Magog" premise is retired.
-TEST_F(MagicShotLastStandTest, DISABLED_ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrikeOutcomes)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareLastStand(true));
-	const auto healthBefore = secondTarget->getAvailableHealth();
-	ASSERT_NO_FATAL_FAILURE(shoot(second, secondTarget));
-	const auto & packet = server.attacks.back();
-	EXPECT_TRUE(packet.focusMagicConverted);
-	EXPECT_FALSE(packet.spellLike());
-	EXPECT_EQ(packet.bsa.front().damageKind, battle::DamageKind::RANGED);
-	const auto & hit = packet.bsa.front();
-	EXPECT_EQ(hit.armorerLastStandSide, BattleSide::DEFENDER);
-	// Veteran can heal at the next activation. Inspect the state committed by this hit.
-	EXPECT_EQ(hit.damageAmount, healthBefore - 1);
-	EXPECT_EQ(hit.newState.data["state"]["health"]["firstHPleft"].Integer(), 1);
-	EXPECT_EQ(hit.newState.data["state"]["health"]["fullUnits"].Integer(), 0);
-	EXPECT_EQ(secondTarget->getCount(), 1);
-	EXPECT_TRUE(battle()->armorerLastStandUsed(BattleSide::DEFENDER));
-}
-
 TEST_F(MagicShotLastStandTest, FocusConversionTakesPriorityOverSpellLikeMetadataForSerendipity)
 {
 	startGame();

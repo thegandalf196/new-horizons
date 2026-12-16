@@ -188,46 +188,6 @@ TEST_F(NewHorizonsMoraleActivationTest, ActualEarnedMoraleAttackUsesReducedOutpu
 			&& server.stackActivations[i].reason == BattleUnitTurnReason::MORALE);
 }
 
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsMoraleActivationTest, DISABLED_NativeMagogSpellLikeShotProjectsAndResolvesReducedEarnedMoraleDamage)
-{
-	prepare("core:magog", BattleHex(14, 5));
-	ASSERT_TRUE(actor->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	ASSERT_TRUE(battle()->battleCanShootAction(actor, target->getPosition()));
-	BattleAttackInfo shot(actor, target, 0, true);
-	ASSERT_FALSE(shot.physicalDamage); // Actual native ability classification, not a manually forged flag.
-	const auto ordinary = battle()->calculateDmgRange(shot).damage;
-	ASSERT_EQ(ordinary.min, ordinary.max);
-	ASSERT_GT(ordinary.max, 0);
-	const auto healthBefore = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(actor, target)));
-	EXPECT_EQ(healthBefore - target->getAvailableHealth(), ordinary.max);
-	ASSERT_EQ(battle()->battleActiveUnit(), actor);
-	ASSERT_TRUE(actor->moraleExtraActivation);
-	const auto reduced = battle()->calculateDmgRange(shot).damage;
-	EXPECT_EQ(battle()->battleGetDirectActivationOutputPercent(shot), 75);
-	EXPECT_EQ(reduced.max, ordinary.max * 75 / 100);
-	EXPECT_EQ(battle()->battleGetActivationOutputPercent(actor), 100); // Healing/effects are not this attack payload.
-#if ENABLE_BATTLE_AI
-	MoraleEnvironment environment(gameState());
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0));
-	HypotheticBattle projected(&environment, callback);
-	auto projectedActor = projected.getForUpdate(actor->unitId());
-	auto projectedTarget = projected.getForUpdate(target->unitId());
-	BattleAttackInfo projectedShot(projectedActor.get(), projectedTarget.get(), 0, true);
-	ASSERT_FALSE(projectedShot.physicalDamage);
-	EXPECT_EQ(projected.calculateDmgRange(projectedShot).damage.max, reduced.max);
-	EXPECT_TRUE(actor->moraleExtraActivation);
-#endif
-	const auto healthBeforeExtra = target->getAvailableHealth();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeShotAttack(actor, target)));
-	EXPECT_EQ(healthBeforeExtra - target->getAvailableHealth(), reduced.max);
-	EXPECT_FALSE(battle()->battleIsMoraleExtraActivation(actor));
-}
-
 TEST_F(NewHorizonsMoraleActivationTest, JsonAdmissionRejectsMalformedWithoutChangingStateAndAbsentDefaultsFalse)
 {
 	prepare(); activate(BattleUnitTurnReason::MORALE);

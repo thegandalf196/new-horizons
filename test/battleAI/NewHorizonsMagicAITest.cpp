@@ -6061,56 +6061,6 @@ TEST_F(NewHorizonsMagicAITest, GuardianSpiritAIChoosesAllyUnderPhysicalCreatureT
 	EXPECT_EQ(projectedAlly->guardianSpiritRoundsRemaining, 2);
 }
 
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsMagicAITest, DISABLED_GuardianSpiritAIDoesNotCastForSpellLikeOnlyThreat)
-{
-	useCommands = false;
-	useCurrentMagicRules = true;
-	ASSERT_NO_FATAL_FAILURE(prepareGuardianSpiritCaster());
-	ASSERT_NO_FATAL_FAILURE(startBattle());
-	ASSERT_NO_FATAL_FAILURE(beginCombat());
-
-	BattleUnitsChanged remove;
-	remove.battleID = BattleID(0);
-	for(const auto * unit : battle()->battleGetAllUnits(false))
-		remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
-	gameHandler->sendAndApply(remove);
-
-	auto * active = addStack(BattleSide::ATTACKER,
-		creatureByName("core:peasant"), BattleHex(1, 1), 1);
-	auto * ally = addStack(BattleSide::ATTACKER,
-		creatureByName("core:pikeman"), BattleHex(3, 5), 100);
-	auto * magicalShooter = addStack(BattleSide::DEFENDER,
-		creatureByName("core:magog"), BattleHex(12, 5), 20);
-	ASSERT_NE(active, nullptr);
-	ASSERT_NE(ally, nullptr);
-	ASSERT_NE(magicalShooter, nullptr);
-	ASSERT_TRUE(magicalShooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
-	ASSERT_TRUE(battle()->battleCanShoot(magicalShooter, ally->getPosition()));
-	Bonus immobilized;
-	immobilized.type = BonusType::STACKS_SPEED;
-	immobilized.duration = BonusDuration::ONE_BATTLE;
-	immobilized.val = -magicalShooter->getMovementRange();
-	magicalShooter->addNewBonus(std::make_shared<Bonus>(immobilized));
-
-	BattleSetActiveStack activate;
-	activate.battleID = BattleID(0);
-	activate.stack = active->unitId();
-	activate.reason = BattleUnitTurnReason::TURN_QUEUE;
-	gameHandler->sendAndApply(activate);
-
-	auto environment = std::make_shared<MagicEnvironment>(gameState());
-	auto callback = std::make_shared<MagicCallback>();
-	callback->onBattleStarted(battle());
-	BattleEvaluator evaluator(environment, callback, active, PlayerColor(0), BattleID(0),
-		BattleSide::ATTACKER, 1.0f, 2);
-	evaluator.selectStackAction(active);
-	EXPECT_FALSE(evaluator.attemptCastingSpell(active))
-		<< describeMagicAIState(*callback, battle()->getMagicRules(), battle()->getHeroCommandRules());
-	EXPECT_TRUE(callback->submitted.empty());
-	EXPECT_EQ(ally->guardianSpiritHitPoints, 0);
-}
-
 TEST_F(NewHorizonsMagicAITest, GuardianSpiritAIDoesNotRefreshFullShieldAgainstCoveredThreat)
 {
 	useCommands = false;

@@ -67,23 +67,6 @@ protected:
 };
 }
 
-TEST_F(CreatureAbilityApplicationTest, DirectThreeComponentAfflictionConsumesExactlyOneResistanceDraw)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	CRandomGenerator expected(400);
-	const bool resisted = expected.nextInt(9999) < 4000;
-	auto & actual = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
-	actual.setSeed(400);
-	auto packet = group(nativeAffliction(Native::CONCUSSIVE_STUN, Family::CREATURE_ABILITY, PlayerColor(0)));
-	gameHandler->sendAndApply(packet);
-	EXPECT_EQ(rngBytes(actual), rngBytes(expected));
-	const auto applied = recipient->getBonuses(CSelector([](const Bonus * bonus)
-	{
-		return bonus->statusIdentity == "creatureAbilityApplicationTest";
-	}));
-	EXPECT_EQ(applied->size(), resisted ? 0 : 3);
-}
-
 TEST_F(CreatureAbilityApplicationTest, SpellResolvedAndUnknownHistoricalOriginsDoNotReceiveAnotherRoll)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

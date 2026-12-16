@@ -107,28 +107,6 @@ TEST_F(NewHorizonsCreatureBurnTest, ExistingHeroAndNonPrimaryAttacksDoNotCreateB
 	attack.secondaryAttack = true;
 	EXPECT_TRUE(burn::plan(*battle(), attack, 100).add.empty());
 }
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsCreatureBurnTest, DISABLED_FireAndAnyMdrUseOneCapWhileGenericDamageStaysUnchanged)
-{
-	setup(); reduction(50, SpellSchool::ANY); reduction(50, SpellSchool::FIRE);
-	ASSERT_TRUE(battle()->battleUsesNewHorizonsMultiplicativeMDR());
-	EXPECT_EQ(fire::adjustDamage(*battle(), *victim, 100), 50);
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 25);
-	reduction(90, SpellSchool::ANY);
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 5);
-}
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsCreatureBurnTest, DISABLED_FireImmunityIsDistinctFromAnySchoolAndCappedAnyMdr)
-{
-	setup(); reduction(1, SpellSchool::ANY, BonusType::SPELL_SCHOOL_IMMUNITY);
-	EXPECT_FALSE(fire::fireImmune(*victim));
-	reduction(100, SpellSchool::ANY);
-	EXPECT_FALSE(fire::fireImmune(*victim));
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 5);
-	reduction(1, SpellSchool::FIRE, BonusType::SPELL_SCHOOL_IMMUNITY);
-	EXPECT_TRUE(fire::fireImmune(*victim));
-	EXPECT_EQ(fire::adjustFireDamage(*battle(), *victim, 100), 0);
-}
 TEST_F(NewHorizonsCreatureBurnTest, NegativeImmunityAndExplicitFireReductionPreventBurnDamage)
 {
 	setup();
@@ -381,70 +359,6 @@ public:
 		return resistance::magicResistanceForAbility(callback, unit);
 	}
 };
-}
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsCreatureBurnTest, DISABLED_CurrentContextTickKeepsReasonWaitAndNoMarkerQueriesCanonical)
-{
-	setup(); const auto identities = burn::captureIdentityFacts(); BurnCurrentContextProbe context(*battle());
-	context.forbidFire = true;
-	EXPECT_FALSE(battle::beginsActivation(context, nullptr, BattleUnitTurnReason::TURN_QUEUE));
-	EXPECT_TRUE(context.calls.empty());
-	EXPECT_TRUE(burn::activationTickCaptured(*victim, BattleUnitTurnReason::TURN_QUEUE, identities, context, context).remove.empty());
-	EXPECT_TRUE(context.calls.empty()); context.forbidFire = false; add(pending());
-	const auto before = victim->save();
-	for(const auto & [reason, expected] : {
-		std::pair{BattleUnitTurnReason::TURN_QUEUE, 20}, {BattleUnitTurnReason::MORALE, 20},
-		{BattleUnitTurnReason::AUTOMATIC_ACTION, 20}, {BattleUnitTurnReason::REDUCED_EXTRA_ACTIVATION, 20},
-		{BattleUnitTurnReason::HERO_COMMAND, 0}, {BattleUnitTurnReason::ACTION_REJECTED, 0},
-		{BattleUnitTurnReason::MASTER_GATE_CONTINUATION, 0}, {BattleUnitTurnReason::PURSUIT_CONTINUATION, 0},
-		{BattleUnitTurnReason::DREAD_CAVALRY_CONTINUATION, 0}, {BattleUnitTurnReason::RANGED_ATTACK_CONTINUATION, 0},
-		{BattleUnitTurnReason::HERO_SPELLCAST, 0}, {BattleUnitTurnReason::UNIT_SPELLCAST, 0},
-		{BattleUnitTurnReason::CRISIS_ORDER, 0}, {BattleUnitTurnReason::CRISIS_RESUME, 0}})
-	{
-		context.calls.clear();
-		const auto result = burn::activationTickCaptured(*victim, reason, identities, context, context);
-		const auto native = burn::activationTickCaptured(*battle(), *victim, reason, identities);
-		EXPECT_EQ(result.damage, expected); EXPECT_EQ(result.damage, native.damage); EXPECT_EQ(result.source, native.source);
-		ASSERT_EQ(result.remove.size(), native.remove.size()); EXPECT_EQ(result.remove.size(), expected ? 1u : 0u);
-		if(expected) { EXPECT_EQ(result.remove.front().toJsonNode(), native.remove.front().toJsonNode());
-			EXPECT_THAT(context.calls, ::testing::ElementsAre("mode", "hold", "perk")); }
-		else if(reason == BattleUnitTurnReason::HERO_COMMAND)
-			EXPECT_THAT(context.calls, ::testing::ElementsAre("controller", "secondWind"));
-		else EXPECT_TRUE(context.calls.empty());
-	}
-	victim->waiting = true; context.calls.clear(); context.forbidFire = true;
-	for(const auto reason : {BattleUnitTurnReason::TURN_QUEUE, BattleUnitTurnReason::AUTOMATIC_ACTION})
-		EXPECT_TRUE(burn::activationTickCaptured(*victim, reason, identities, context, context).remove.empty());
-	EXPECT_TRUE(context.calls.empty()); context.forbidFire = false;
-	EXPECT_EQ(burn::activationTickCaptured(*victim, BattleUnitTurnReason::MORALE, identities, context, context).damage, 20);
-	victim->waiting = false;
-	EXPECT_EQ(victim->save(), before); EXPECT_TRUE(hasBurn(*victim));
-}
-// Beta 23: magical damage meets one Magic Resistance in place of the older reductions; rewrite pending.
-TEST_F(NewHorizonsCreatureBurnTest, DISABLED_CurrentContextHeroCommandReevaluatesSecondWindAndHypnotizedController)
-{
-	setup(); beginCombat(); add(pending());
-	const auto identities = burn::captureIdentityFacts(); BurnCurrentContextProbe context(*battle());
-	HeroOrderState order; order.command = HeroCommand::SECOND_WIND; order.issuedRound = battle()->getRound();
-	order.primaryTargetUnitId = victim->unitId(); order.secondWindActive = true;
-	battle()->setHeroOrderState(BattleSide::DEFENDER, order);
-	const auto check = [&](int expected)
-	{
-		context.calls.clear();
-		const auto result = burn::activationTickCaptured(*victim, BattleUnitTurnReason::HERO_COMMAND, identities, context, context);
-		EXPECT_EQ(result.damage, expected);
-		EXPECT_EQ(result.damage, burn::activationTickCaptured(*battle(), *victim, BattleUnitTurnReason::HERO_COMMAND, identities).damage);
-		if(expected) EXPECT_THAT(context.calls, ::testing::ElementsAre("controller", "secondWind", "mode", "hold", "perk"));
-		else EXPECT_THAT(context.calls, ::testing::ElementsAre("controller", "secondWind"));
-	};
-	check(20);
-	order.secondWindActive = false; battle()->setHeroOrderState(BattleSide::DEFENDER, order); check(0);
-	order.secondWindActive = true; order.primaryTargetUnitId = actor->unitId();
-	battle()->setHeroOrderState(BattleSide::DEFENDER, order); check(0);
-	order.primaryTargetUnitId = victim->unitId(); battle()->setHeroOrderState(BattleSide::DEFENDER, order); check(20);
-	add(Bonus(BonusDuration::ONE_BATTLE, BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID()));
-	check(0); battle()->setHeroOrderState(BattleSide::ATTACKER, order); check(20);
-	EXPECT_TRUE(hasBurn(*victim));
 }
 
 TEST_F(NewHorizonsCreatureBurnTest, SharedFireBasisKeepsHistoricalModeAndZeroDamageWithoutInstalledFallback)

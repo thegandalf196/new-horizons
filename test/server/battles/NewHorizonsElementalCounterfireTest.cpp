@@ -380,12 +380,6 @@ protected:
 	}
 };
 
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsCrossfireReplayTest, DISABLED_ElementalPrimaryKeepsPhysicalCounterfireHistoryAcrossExchangeReplay)
-{
-	ASSERT_NO_FATAL_FAILURE(checkReplay("core:magog", true));
-}
-
 TEST_F(NewHorizonsCrossfireReplayTest, PhysicalPrimaryKeepsCounterfireHistoryAcrossExchangeReplay)
 {
 	ASSERT_NO_FATAL_FAILURE(checkReplay("core:archer", false));

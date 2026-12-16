@@ -227,14 +227,6 @@ TEST_F(NewHorizonsHeavenlyGaleAITest, DoesNotCastWhenVisibleThreatIsMeleeOnly)
 	EXPECT_TRUE(callback->submitted.empty());
 }
 
-// Beta 23: the Magog's shot is an ordinary ranged attack now (only Magic Shot is magical); rewrite pending.
-TEST_F(NewHorizonsHeavenlyGaleAITest, DISABLED_DoesNotCastAgainstSpellLikeProjectileThreat)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare(ThreatKind::SPELL_LIKE_SHOOTER));
-	EXPECT_FALSE(attemptHeavenlyGale());
-	EXPECT_TRUE(callback->submitted.empty());
-}
-
 TEST_F(NewHorizonsHeavenlyGaleAITest, IncludesPhysicalSiegeWeaponShots)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(ThreatKind::SIEGE_SHOOTER));

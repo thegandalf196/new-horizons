@@ -144,26 +144,6 @@ TEST_F(ConsecratedArmsBurnMarkTest, DISABLED_ActualBurnApplicationIsPreventedOnc
 	EXPECT_EQ(recipient->getAvailableHealth(), afterHit);
 }
 
-// Beta 23: no rejection or prevention roll under the Resistance rules, so this random stream changes; rewrite pending.
-TEST_F(ConsecratedArmsBurnMarkTest, DISABLED_AdmittedBurnTicksWithoutAnotherPreventionRoll)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	const int64_t loss = physicalHit(100);
-	const auto plan = burn::plan(*battle(), BattleAttackInfo(source, recipient, 0, false), loss);
-	ASSERT_EQ(plan.add.size(), 1);
-	EXPECT_FALSE(publish(plan, 30000));
-	ASSERT_TRUE(recipient->hasBonus(CSelector(burn::isBurn)));
-	const auto tick = burn::activationTick(*battle(), *recipient, BattleUnitTurnReason::TURN_QUEUE);
-	ASSERT_GT(tick.damage, 0);
-	const auto beforeHealth = recipient->getAvailableHealth();
-	auto & random = dynamic_cast<CRandomGenerator &>(gameHandler->getRandomGenerator());
-	const auto beforeRandom = randomBytes(random);
-	ASSERT_TRUE(battleCreatureBurn::onActivation(*gameHandler, *battle(), *recipient, BattleUnitTurnReason::TURN_QUEUE));
-	EXPECT_EQ(randomBytes(random), beforeRandom);
-	EXPECT_EQ(recipient->getAvailableHealth(), beforeHealth - tick.damage);
-	EXPECT_FALSE(recipient->hasBonus(CSelector(burn::isBurn)));
-}
-
 TEST_F(ConsecratedArmsBurnMarkTest, BurnWithoutUnshakableRetainsItsApplicationWithoutAnExtraDraw)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:ignissa", "core:fireElemental", false));
@@ -175,53 +155,6 @@ TEST_F(ConsecratedArmsBurnMarkTest, BurnWithoutUnshakableRetainsItsApplicationWi
 	battlePrimaryStrikeAftermath::applyOrdinaryEffect(*gameHandler, *battle(), plan);
 	EXPECT_EQ(randomBytes(random), before);
 	EXPECT_TRUE(recipient->hasBonus(CSelector(burn::isBurn)));
-}
-
-// Beta 23: no rejection or prevention roll under the Resistance rules, so this random stream changes; rewrite pending.
-TEST_F(ConsecratedArmsBurnMarkTest, DISABLED_ResistedStrongerBurnPreservesAnExistingDifferentSupplierAndItsSource)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto previous = burn::marker(HeroTypeID(HeroTypeID::decode("core:rashka")), 999999, 1);
-	previous.abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::ORDINARY_BURN,
-		creatureAbility::Family::CREATURE_ABILITY, PlayerColor(0));
-	// The saved source may already be absent. Loading an existing status is not
-	// a fresh application and does not repeat its original resistance check.
-	recipient->addNewBonus(std::make_shared<Bonus>(previous));
-	const int64_t loss = physicalHit(100);
-	const auto plan = burn::plan(*battle(), BattleAttackInfo(source, recipient, 0, false), loss);
-	ASSERT_EQ(plan.add.size(), 1);
-	ASSERT_EQ(plan.remove.size(), 1);
-	ASSERT_NE(plan.add.front().sid, previous.sid);
-	ASSERT_GT(plan.add.front().val, previous.val);
-	EXPECT_TRUE(publish(plan, 400));
-	const auto preserved = recipient->getUnstackedBonuses(CSelector(burn::isBurn));
-	ASSERT_EQ(preserved->size(), 1);
-	EXPECT_EQ(preserved->front()->toJsonNode(), previous.toJsonNode());
-}
-
-// Beta 23: no rejection or prevention roll under the Resistance rules, so this random stream changes; rewrite pending.
-TEST_F(ConsecratedArmsBurnMarkTest, DISABLED_RevisedFeatheredFeintWithoutOldCoefficientRemainsPreventable)
-{
-	specialtiesEnabled = false;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:lorelei", "core:harpy"));
-	const auto & rules = attackerSideHero->getPrimaryGrowthRules();
-	ASSERT_TRUE(rules["revisedSpecialties"].Struct().contains("featheredFeint"));
-	ASSERT_FALSE(rules["additionalSpecialties"]["ordinaryCreatureSpecialties"].Struct()
-		.contains("featheredFeintPhysicalReductionIgnorePercent"));
-	ASSERT_GT(physicalHit(100), 0);
-	const auto healthAfterHit = recipient->getAvailableHealth();
-	const auto plan = marks::completedReturn(*battle(), *source, *recipient, true);
-	ASSERT_EQ(plan.add.size(), 1u);
-	EXPECT_EQ(plan.add.front().statusIdentity, "featheredFeintDenial");
-	EXPECT_EQ(plan.add.front().val, 1);
-	ASSERT_TRUE(plan.add.front().abilityDescriptor);
-	EXPECT_TRUE(plan.add.front().abilityDescriptor->interactions & creatureAbility::PREVENTABLE);
-	EXPECT_TRUE(publish(plan, 400));
-	EXPECT_FALSE(marks::hasMark(*recipient));
-	EXPECT_EQ(recipient->getAvailableHealth(), healthAfterHit);
-	EXPECT_FALSE(publish(plan, 30000));
-	EXPECT_TRUE(marks::hasMark(*recipient));
-	EXPECT_EQ(recipient->getAvailableHealth(), healthAfterHit);
 }
 
 
@@ -253,39 +186,5 @@ TEST_P(ConsecratedArmsCoordinatedMarkTest, MissingCapturedCoefficientProducesNoM
 	EXPECT_TRUE(plan.remove.empty());
 }
 
-// Beta 23: no rejection or prevention roll under the Resistance rules, so this random stream changes; rewrite pending.
-TEST_P(ConsecratedArmsCoordinatedMarkTest, DISABLED_RealMarkProducerHasOnePreventionCheckAndLeavesInitialDamageIntact)
-{
-	ASSERT_NO_FATAL_FAILURE(setupMark());
-	ASSERT_GT(physicalHit(100), 0);
-	const auto afterHit = recipient->getAvailableHealth();
-	const auto plan = mark();
-	ASSERT_EQ(plan.add.size(), 1);
-	const auto & descriptor = plan.add.front().abilityDescriptor;
-	ASSERT_TRUE(descriptor);
-	EXPECT_TRUE(descriptor->interactions & creatureAbility::PREVENTABLE);
-	EXPECT_EQ(descriptor->sourceOwner, PlayerColor(0));
-	EXPECT_TRUE(publish(plan, 400));
-	EXPECT_FALSE(marks::hasMark(*recipient));
-	EXPECT_EQ(recipient->getAvailableHealth(), afterHit);
-}
-
-// Beta 23: no rejection or prevention roll under the Resistance rules, so this random stream changes; rewrite pending.
-TEST_P(ConsecratedArmsCoordinatedMarkTest, DISABLED_ResistedReplacementPreservesTheExistingMark)
-{
-	ASSERT_NO_FATAL_FAILURE(setupMark());
-	const auto initial = mark();
-	ASSERT_EQ(initial.add.size(), 1);
-	EXPECT_FALSE(publish(initial, 30000));
-	const auto before = recipient->getUnstackedBonuses(CSelector(marks::isMark));
-	ASSERT_EQ(before->size(), 1);
-	const auto original = before->front()->toJsonNode();
-	const auto replacement = mark();
-	ASSERT_EQ(replacement.add.size(), 1);
-	EXPECT_TRUE(publish(replacement, 400));
-	const auto after = recipient->getUnstackedBonuses(CSelector(marks::isMark));
-	ASSERT_EQ(after->size(), 1);
-	EXPECT_EQ(after->front()->toJsonNode(), original);
-}
 INSTANTIATE_TEST_SUITE_P(ConsecratedTargetAndFeatheredFeint, ConsecratedArmsCoordinatedMarkTest, ::testing::Bool());
 }

@@ -494,36 +494,3 @@ TEST_F(NewHorizonsMagicResistanceTest, PositiveSpellRemainsReceptiveToAnArtifact
 	EXPECT_TRUE(protectedStack->hasBonusFrom(BonusSource::SPELL_EFFECT,
 		BonusSourceID(SpellID(SpellID::HASTE))));
 }
-
-// Beta 23: the Battle Dwarf and the three artifacts grant Magic Resistance, which the older rejection rules this test pins do not read; rewrite pending.
-TEST_F(NewHorizonsMagicResistanceTest, DISABLED_LegacyRulesKeepTheUncappedAuraCompositionAndRawHundredBlocksHostileTargeting)
-{
-	enableNewHorizonsRules = false;
-	prepareBattle(BattleSide::DEFENDER, SpellID::MAGIC_ARROW);
-	ASSERT_NE(protectedStack, nullptr);
-	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 70);
-	auto callback = std::make_shared<CPlayerBattleCallback>(battle(), attackerSideHero->getOwner());
-	EXPECT_EQ(protectedStack->magicResistance(), 76)
-		<< "Legacy resistance retains its pre-existing aura composition without the New Horizons cap";
-	EXPECT_EQ(callback->battleGetMagicResistance(protectedStack), 76);
-
-	const Bonus additionalResistance(BonusDuration::PERMANENT, BonusType::MAGIC_RESISTANCE,
-		BonusSource::OTHER, 30, BonusSourceID());
-	protectedStack->addNewBonus(std::make_shared<Bonus>(additionalResistance));
-	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
-	EXPECT_EQ(protectedStack->magicResistance(), 100);
-	EXPECT_EQ(callback->battleGetMagicResistance(protectedStack), 100);
-
-	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	ASSERT_NE(spell, nullptr);
-	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	const auto mechanics = spell->battleMechanics(&cast);
-	EXPECT_FALSE(mechanics->isReceptive(protectedStack));
-	spells::detail::ProblemImpl problem;
-	EXPECT_FALSE(mechanics->canBeCastAt(spells::Target{spells::Destination(protectedStack)}, problem));
-	ASSERT_TRUE(activateHeroActionSide(BattleSide::ATTACKER));
-	const auto manaBefore = attackerSideHero->getManaAvailable();
-	EXPECT_FALSE(castHeroSpell(SpellID::MAGIC_ARROW, protectedStack));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore)
-		<< "Legacy 100% Magic Resistance still prevents the authoritative cast before spending mana";
-}

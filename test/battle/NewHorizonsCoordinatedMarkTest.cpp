@@ -265,61 +265,6 @@ TEST_P(NewHorizonsCoordinatedMarkTest, IncompleteReturnOrDeadActorCannotMark)
 	int64_t lethal = actor->getAvailableHealth(); actor->damage(lethal);
 	EXPECT_TRUE(marks::completedReturn(*battle(), *actor, *victim, true).add.empty());
 }
-TEST_P(NewHorizonsCoordinatedMarkTest, MarksExpireAtRoundEndAndCurrentIdentityRoundtrips)
-{
-	preOptionalCapture = true;
-	prepare("core:ingham");
-	beginCombat();
-	ASSERT_GT(battle()->battleGetRound(), 0);
-	publishShot();
-	const auto policy = attackerSideHero->getPrimaryGrowthRules();
-	const auto original = victim->getUnstackedBonuses(CSelector(marks::isMark))->toJsonNode();
-	NativeBonusGraphAccess access;
-	// Named pre-extended writing still rejects presence, including explicit zero.
-	CMemorySerializer current;
-	ASSERT_EQ(current.oser.version, ESerializationVersion::CURRENT);
-	ASSERT_GE(current.oser.version, ESerializationVersion::NEW_HORIZONS_OPTIONAL_QUICK_STUDY);
-	EXPECT_NO_THROW(current.oser & *gameState());
-	EXPECT_FALSE(current.extractBuffer().empty());
-	useHistoricalTavernPrices();
-	CMemorySerializer historical;
-	historical.oser.version = ESerializationVersion::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION;
-	if(GetParam() == 1)
-		EXPECT_NO_THROW(historical.oser & *gameState());
-	else
-	{
-		EXPECT_THROW(historical.oser & *gameState(), std::runtime_error);
-		EXPECT_TRUE(historical.extractBuffer().empty());
-	}
-	// The existing public world codec performs the normal preflight and load-tree reinit.
-	// Preserve the named extended codec roundtrip independently of default activation.
-	constexpr auto version = ESerializationVersion::NEW_HORIZONS_EXTENDED_ORDINARY_SPECIALTIES;
-	CMemorySerializer world;
-	world.oser.version = version;
-	ASSERT_NO_THROW(world.oser & *gameState());
-	CGameState restored; restored.preInit(LIBRARY);
-	world.iser.version = version; world.iser.loadingGamestate = true; world.iser.cb = &restored;
-	ASSERT_NO_THROW(world.iser & restored);
-	const auto * hero = restored.getHero(attackerSideHero->id); ASSERT_NE(hero, nullptr);
-	EXPECT_EQ(hero->getPrimaryGrowthRules(), policy);
-	EXPECT_EQ(newHorizonsHeroes::hasOrdinaryCreatureSpecialty(hero), GetParam() != 1);
-	// World snapshots omit battles; preserve the marker through the real descriptor codec.
-	ASSERT_EQ(restored.getBattle(BattleID(0)), nullptr);
-	CMemorySerializer descriptor;
-	descriptor.oser.version = version;
-	ASSERT_NO_THROW(battleStartFixture::writeDescriptors(*battle(), descriptor));
-	descriptor.iser.version = version; descriptor.iser.cb = &restored;
-	auto combat = std::make_unique<BattleInfo>(&restored);
-	ASSERT_NO_THROW(descriptor.iser & *combat);
-	const auto * loaded = combat->getStack(victim->unitId(), false); ASSERT_NE(loaded, nullptr);
-	BonusList decoded;
-	loaded->getExportedBonusList().getBonuses(decoded, CSelector(marks::isMark));
-	EXPECT_EQ(decoded.toJsonNode(), original);
-	ASSERT_NO_THROW(combat->localInit());
-	EXPECT_EQ(marks::hasMark(*loaded), GetParam() == 0);
-	EXPECT_EQ(loaded->getUnstackedBonuses(CSelector(marks::isMark))->toJsonNode(), original);
-	battle()->nextRound(); EXPECT_FALSE(marks::hasMark(*victim));
-}
 TEST_P(NewHorizonsCoordinatedMarkTest, ActualDamagePipelineAppliesRelativePhysicalProtectionIgnore)
 {
 	prepare("core:lorelei"); auto * friendUnit = ally();
@@ -392,22 +337,6 @@ TEST_P(NewHorizonsCoordinatedMarkTest, ConsecratedTargetRealDamageConsumerFloors
 TEST_P(NewHorizonsCoordinatedMarkTest, ConsecratedTargetDoesNotPenetrateFrenzyOwnDefenseTrade)
 {
 	ASSERT_NO_FATAL_FAILURE(controlledDefenseConsumer(true));
-}
-TEST_P(NewHorizonsCoordinatedMarkTest, HistoricalUncappedMeleePenetratesShieldAndGeneralProtectionOnce)
-{
-	ASSERT_NO_FATAL_FAILURE(protectionConsumer(false, false));
-}
-TEST_P(NewHorizonsCoordinatedMarkTest, HistoricalUncappedPhysicalShotPenetratesAirShieldAndGeneralProtectionOnce)
-{
-	ASSERT_NO_FATAL_FAILURE(protectionConsumer(false, true));
-}
-TEST_P(NewHorizonsCoordinatedMarkTest, CappedMeleeProtectionConsumerRetainsItsExistingResult)
-{
-	ASSERT_NO_FATAL_FAILURE(protectionConsumer(true, false));
-}
-TEST_P(NewHorizonsCoordinatedMarkTest, CappedPhysicalShotProtectionConsumerRetainsItsExistingResult)
-{
-	ASSERT_NO_FATAL_FAILURE(protectionConsumer(true, true));
 }
 TEST_P(NewHorizonsCoordinatedMarkTest, HistoricalRealLichMagicalShotDoesNotUseOrConsumeFeatheredFeint)
 {

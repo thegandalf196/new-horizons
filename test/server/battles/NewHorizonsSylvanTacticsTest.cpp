@@ -260,39 +260,6 @@ TEST_F(NewHorizonsSylvanTacticsTest, RangedGuardsNeverLowerDamageBeforeDefenseBu
 	const auto premium = battle()->calculateDmgRange(info);
 	EXPECT_GT(premium.damageBeforeDefense.min, guarded.damageBeforeDefense.min);
 }
-// Retired in Beta 23: a spell-like shot is an ordinary ranged shot unless it is a Magic Shot.
-TEST_F(NewHorizonsSylvanTacticsTest, DISABLED_MagicalShotWithoutSpellSubtypeCannotTriggerPhysicalTacticsAftermath)
-{
-	prepare(true);
-	tactics().coveringFire = tactics().crossfire = tactics().wildHunt = true;
-	auto * neighbor = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex - 1), 1);
-	auto spellLike = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::SPELL_LIKE_ATTACK, BonusSource::OTHER, 1, BonusSourceID());
-	source->addNewBonus(spellLike); // absent spell subtype is the reviewed trigger
-	EXPECT_FALSE(newHorizonsCombatSkills::isPhysicalAttackDamage(source, true));
-	EXPECT_TRUE(newHorizonsCombatSkills::isPhysicalAttackDamage(source, false));
-	EXPECT_FALSE(BattleAttackInfo(source, victim, 0, true).physicalDamage);
-	int64_t wound = victim->getAvailableHealth() - 1;
-	victim->damage(wound);
-	battle()->activeStack = source->unitId();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0),
-		battle()->sideToPlayer(source->unitSide()), BattleAction::makeShotAttack(source, victim)));
-	ASSERT_FALSE(server.attacks.empty());
-	const auto & packet = server.attacks.front();
-	EXPECT_FALSE(packet.spellLike());
-	const auto primary = std::ranges::find_if(packet.bsa, [this](const BattleStackAttacked & hit)
-	{
-		return hit.stackAttacked == victim->unitId();
-	});
-	ASSERT_NE(primary, packet.bsa.end());
-	EXPECT_GT(primary->damageAmount, 0);
-	EXPECT_TRUE(primary->killed());
-	EXPECT_FALSE(primary->willRebirth());
-	ASSERT_TRUE(packet.fortuneState);
-	EXPECT_FALSE(packet.fortuneState->tactics.covered.contains(neighbor->unitId()));
-	EXPECT_TRUE(packet.fortuneState->tactics.shootersByTarget.empty());
-	EXPECT_FALSE(packet.fortuneState->tactics.huntTriggered);
-}
 
 TEST_F(NewHorizonsSylvanTacticsTest, RankInitiativeExcludesDynamicSiegeMarkersWithoutRecursiveCacheQueries)
 {
