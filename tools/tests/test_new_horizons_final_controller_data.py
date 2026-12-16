@@ -63,8 +63,9 @@ class FinalControllerDataTest(unittest.TestCase):
             self.assertEqual([(bonus["type"], bonus["subtype"], bonus["val"]) for bonus in resistance],
                              [("RESISTANCE", "resistanceMagic", basis_points)])
         metadata = load("config/bonuses.json")["NATIVE_RESISTANCE_REFLECTION"]
-        self.assertIn("ordinary resistance roll", metadata["description"])
-        self.assertIn("adds no Magic Resistance or independent chance", metadata["description"])
+        # Runic Endurance returns kept-out damage; no roll is described.
+        self.assertIn("keeps out is returned", metadata["description"])
+        self.assertNotIn("roll", metadata["description"])
 
 
 if __name__ == "__main__":

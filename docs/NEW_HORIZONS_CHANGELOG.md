@@ -7,6 +7,69 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.23
+
+**Saves from earlier betas cannot be loaded; start a new game.** Beta 23
+writes and reads only save format 1209.
+
+Combat statistics are rebuilt around three Resistances. The creature window,
+spell previews, battle forecasts and the battle log all show the values the
+battle uses.
+
+- **Melee Attack and Ranged Attack.** Every creature has both. A shooter uses
+  Ranged Attack when it shoots and Melee Attack in melee, and no shooter loses
+  half its damage in melee any more. Dedicated shooters such as Archers and
+  Gogs strike at Melee 0; Orcs and Cyclopes keep a smaller gap; Beholders,
+  Medusas, Enchanters, Royal Mummies and Titans fight equally well both ways.
+  The creature window shows Attack as "melee / ranged".
+- **Melee, Ranged and Magic Resistance.** Each reduces damage of its kind by a
+  percentage. All sources of one Resistance add up and the total is capped at
+  50%. Penetration then removes up to 25 points from the capped value. The
+  creature window has a row for each of the three.
+- **No spell is resisted outright.** Nothing rolls to reject a spell. Magic
+  Resistance reduces spell damage and weakens hostile effects instead: a
+  penalty such as Slow or Weakness keeps the share Magic Resistance lets
+  through, and an effect such as Blind or Stone Gaze loses that share of its
+  duration, never below 1 round. Spell previews state their figures before
+  Magic Resistance.
+- **Magic Shot.** Monks, Zealots, Magi, Arch Magi, Liches and Archliches shoot
+  magic: the shot treats every target's Defense as 12 and only Magic
+  Resistance reduces it. The Magog's fireball is an ordinary ranged shot again.
+  The Power Lich is renamed Archlich.
+- **Spell Grounding.** Iron Golems (1), Gold Golems and Wisps (2), Diamond
+  Golems and Greater Wisps (3) take no damage from hero spells of that level or
+  lower. The other effects of the spell still apply.
+- **Creature Resistances.** Stone Golem 40 and every other Golem 50 Magic
+  Resistance; Wisps 50; Dwarf 25, Battle Dwarf 35, Crystal Dragon 25; Fire and
+  Energy Elementals, Firebirds and Phoenixes 15. Living Armor has 50 Melee and
+  Ranged Resistance and twice its former Health; a Phantom has twice its former
+  Integrity. Fire creatures are no longer immune to the whole Fire school:
+  Fireball, Inferno and Armageddon still cannot target them, and other hostile
+  Fire effects reach them, weakened by their Magic Resistance.
+- **Protective spells.** Holy Armor grants Magic Resistance up to 40, Heavenly
+  Gale Ranged Resistance up to 35, Shield of Chaos all three Resistances up to
+  50, each rising with Spell Power. Misfortune lasts long enough that a target
+  with Magic Resistance still loses its Luck for more than a round. Ice Bolt
+  no longer slows movement.
+- **Equipment and skills.** Garniture of Interference gives the hero's army 5
+  Magic Resistance, Surcoat of Counterpoise 10 and Boots of Polarity 15.
+  Armorer, Steadfast Soul, Perfect Mount, Avlee's Gift, Treantmoot and the
+  Unicorn aura give Resistance in the same way. The Badge of Courage gives
+  +1 Morale and nothing else.
+- **Former chances, now certain.** A Faerie Dragon's Mirror Scales turn the
+  first hostile single-target hero spell cast on it in each battle onto its
+  nearest enemy stack. Ufretin's Dwarves return the spell damage their Magic
+  Resistance keeps out to their nearest enemy stack. Unshakable Faith wards
+  off the first hostile creature affliction after each Steadfast Soul prayer.
+- **Battle AI.** The computer values Resistance equipment on the adventure
+  map, projects every spell through Magic Resistance and Spell Grounding, and
+  does not waste a single-target spell on a Faerie Dragon whose Mirror Scales
+  are still unused.
+- **Recruitment growth.** The New Horizons options offer weekly creature
+  growth of 50, 75 or 100 percent; a map's own rule applies when no choice is
+  made.
+- The Rampart Might class is named Warden.
+
 ## 0.94.0-beta.22
 
 **Saves from Beta 18 and earlier load again.** Betas 19 to 21 refused them

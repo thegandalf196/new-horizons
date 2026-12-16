@@ -179,7 +179,8 @@ TEST_F(NewHorizonsLivingArmorAITest, BoundedLegalPlacementsProjectExactPoolAndEx
 	const auto id = summons.front()->unitId();
 	const int64_t expectedPool = 40 + attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)
 		/ attackerSideHero->getEffectPowerDivisor(spell);
-	EXPECT_EQ(summons.front()->getAvailableHealth(), expectedPool);
+	// Under the Resistance rules each Living Armor has double Health; the number stays the same.
+	EXPECT_EQ(summons.front()->getAvailableHealth(), 2 * expectedPool);
 	EXPECT_EQ(summons.front()->getCount(), (expectedPool + 9) / 10);
 	EXPECT_EQ(summons.front()->getPosition(), candidates.front().front().hexValue);
 	EXPECT_EQ(summons.front()->acquireState()->summonRoundsRemaining, 3);
@@ -217,9 +218,9 @@ TEST_F(NewHorizonsLivingArmorAITest, SelectsSummonAndSubmitsSharedLegalDestinati
 	const auto summoned = armorSummons(*battle());
 	ASSERT_EQ(summoned.size(), 1u);
 	EXPECT_EQ(summoned.front()->getPosition(), target.front().hexValue);
-	EXPECT_EQ(summoned.front()->getAvailableHealth(),
-		40 + attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)
-			/ attackerSideHero->getEffectPowerDivisor(summonArmorSpell().toSpell()));
+	EXPECT_EQ(summoned.front()->getAvailableHealth(), 2 * // double Health under the Resistance rules
+		(40 + attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)
+			/ attackerSideHero->getEffectPowerDivisor(summonArmorSpell().toSpell())));
 	EXPECT_EQ(summoned.front()->acquireState()->summonRoundsRemaining, 3);
 }
 

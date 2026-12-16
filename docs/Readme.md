@@ -90,6 +90,7 @@ Engine documentation: (NOTE: may be outdated)
 - [Code Structure](developers/Code_Structure.md)
 - [Logging API](developers/Logging_API.md)
 - [Fixed native rules](developers/Native_Rules.md)
+- [Resistance rules](developers/Resistance.md)
 - [Serialization](developers/Serialization.md)
 
 ## Documentation and guidelines for maintainers

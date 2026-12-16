@@ -1,5 +1,9 @@
 # New Horizons magical damage reduction
 
+This is the older protection fold. Since 0.94.0-beta.23 every new game uses the
+[Resistance rules](Resistance.md); this fold applies only to a battle whose
+captured magic rules carry no `resistance` block.
+
 The defensive taxonomy and Experimental Values sections of
 the private design library's `canon/game-design.md` define this rule. This document records
 the integration contract; it is not a claim that every path below is implemented.

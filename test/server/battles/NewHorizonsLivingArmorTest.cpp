@@ -96,7 +96,7 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 	const auto preview = battle()->getSpellEffectValue(summonSpell().toSpell(), attackerSideHero,
 		spells::Mode::HERO, destination);
 	ASSERT_NE(preview, nullptr);
-	EXPECT_EQ(preview->hpDelta, 42);
+	EXPECT_EQ(preview->hpDelta, 84); // double Health under the Resistance rules
 	EXPECT_EQ(preview->unitsDelta, 5);
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast(destination));
@@ -104,7 +104,7 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 	auto * unit = summoned();
 	ASSERT_NE(unit, nullptr);
 	EXPECT_EQ(unit->getPosition(), destination);
-	EXPECT_EQ(unit->getAvailableHealth(), 42);
+	EXPECT_EQ(unit->getAvailableHealth(), 84);
 	EXPECT_EQ(unit->getCount(), 5);
 	EXPECT_EQ(unit->summonRoundsRemaining, 3);
 	EXPECT_FALSE(unit->natureSummoned);

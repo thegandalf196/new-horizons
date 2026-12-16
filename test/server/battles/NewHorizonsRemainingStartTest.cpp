@@ -221,7 +221,7 @@ protected:
 			EXPECT_EQ(bonus->turnsRemain, 3);
 			if(bonus->type == BonusType::PRIMARY_SKILL) EXPECT_EQ(bonus->val, 4);
 			else if(bonus->type == BonusType::STACKS_INITIATIVE_FLAT) EXPECT_EQ(bonus->val, 2);
-			else if(bonus->type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS) EXPECT_EQ(bonus->val, 1980);
+			else if(bonus->type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS) EXPECT_EQ(bonus->val, 1600); // 1000 + 5 x 100 SP x 1.2
 			else EXPECT_EQ(bonus->type, BonusType::MINIMUM_MORALE);
 		}
 	}
