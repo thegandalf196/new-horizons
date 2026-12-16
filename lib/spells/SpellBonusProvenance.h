@@ -16,7 +16,13 @@ class Mechanics;
 /// effect and, under the Resistance rules, shrinks the hostile ones with the
 /// recipient's Magic Resistance (resistAppliedEffects below).
 DLL_LINKAGE void stampSpellEffectOrigins(const Mechanics &, const CBattleInfoCallback &,
-	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect &);
+	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect &,
+	const std::map<uint32_t, int32_t> * resistanceAtCastStart = nullptr);
+/// Adds the Magic Resistance each recipient of the packet holds now, for those
+/// not listed yet: a cast that lands its bonuses one packet at a time keeps the
+/// value from before its first bonus, so the cast never shrinks its own effects.
+DLL_LINKAGE void noteResistanceAtCastStart(const CBattleInfoCallback &, const SetStackEffect &,
+	std::map<uint32_t, int32_t> & resistanceAtCastStart);
 /// Current accepted effect ownership, shared by packets and numeric previews.
 DLL_LINKAGE void stampSpellBonusProvenance(Bonus &, SpellID cast, SpellID effect,
 	PlayerColor caster, PlayerColor recipient);
@@ -38,6 +44,8 @@ struct EffectCast
 	int32_t penetrationBasisPoints = 0;
 	/// Insistent Formula: the share of an effect that is always kept; 0 for none.
 	int32_t floorPercent = 0;
+	/// Magic Resistance a recipient held when the cast began; one not listed is read now.
+	const std::map<uint32_t, int32_t> * resistanceAtCastStart = nullptr;
 };
 
 struct EffectReport
@@ -65,7 +73,8 @@ DLL_LINKAGE EffectCast effectCastFor(const Mechanics &, const CBattleInfoCallbac
 DLL_LINKAGE EffectReport resistAppliedEffects(const CBattleInfoCallback &, const EffectCast &, SetStackEffect &);
 /// The same for a mechanics' cast; reads nothing more when the rules are absent.
 DLL_LINKAGE EffectReport resistAppliedEffects(const Mechanics &, const CBattleInfoCallback &,
-	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect &);
+	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect &,
+	const std::map<uint32_t, int32_t> * resistanceAtCastStart = nullptr);
 /// A magnitude or a number of rounds the producer of a hostile effect resolves
 /// itself (Frailty's addition, Polymorph's rounds, a preview's rounds), shrunk
 /// by the target's Magic Resistance as the row of rowKey says and with the

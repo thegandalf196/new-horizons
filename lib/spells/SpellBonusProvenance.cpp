@@ -25,7 +25,8 @@
 namespace spells
 {
 void stampSpellEffectOrigins(const Mechanics & mechanics, const CBattleInfoCallback & battle,
-	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect & packet)
+	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect & packet,
+	const std::map<uint32_t, int32_t> * resistanceAtCastStart)
 {
 	// A caster that cannot be named stamps nothing, but its hostile effects
 	// still meet Magic Resistance, as caster-less damage does.
@@ -50,7 +51,20 @@ void stampSpellEffectOrigins(const Mechanics & mechanics, const CBattleInfoCallb
 		stamp(packet.toAdd);
 		stamp(packet.toUpdate);
 	}
-	resistAppliedEffects(mechanics, battle, caster, cast, effect, packet);
+	resistAppliedEffects(mechanics, battle, caster, cast, effect, packet, resistanceAtCastStart);
+}
+
+void noteResistanceAtCastStart(const CBattleInfoCallback & battle, const SetStackEffect & packet,
+	std::map<uint32_t, int32_t> & resistanceAtCastStart)
+{
+	const auto * state = battle.getBattle();
+	if(!state || !resistance::rulesActive(state->getMagicRules()))
+		return;
+	for(const auto * changes : {&packet.toAdd, &packet.toUpdate})
+		for(const auto & [unitId, bonuses] : *changes)
+			if(!resistanceAtCastStart.contains(unitId))
+				if(const auto * unit = battle.battleGetUnitByID(unitId))
+					resistanceAtCastStart[unitId] = resistance::shownMagicResistance(battle, *unit).value_or(0);
 }
 
 void stampSpellBonusProvenance(Bonus & bonus, SpellID cast, SpellID effect,
@@ -209,8 +223,11 @@ EffectReport resistAppliedEffects(const CBattleInfoCallback & battle, const Effe
 			// Without a caster that can be named every recipient is met as an enemy.
 			if(!recipient || (cast.casterOwner != PlayerColor::CANNOT_DETERMINE && battle.battleGetOwner(recipient) == cast.casterOwner))
 				continue;
-			// Read before any bonus of this packet lands, so an effect cannot shrink itself.
-			const auto shown = resistance::shownMagicResistance(battle, *recipient).value_or(0);
+			// Read before any bonus of this packet, or of this cast when the cast
+			// lists it, lands: an effect cannot shrink itself.
+			const auto * atStart = cast.resistanceAtCastStart;
+			const auto shown = atStart && atStart->contains(unitId) ? atStart->at(unitId)
+				: resistance::shownMagicResistance(battle, *recipient).value_or(0);
 			const auto basisPoints = resistance::effectBasisPoints(shown, cast.penetrationBasisPoints, cast.floorPercent);
 			for(auto & bonus : bonuses)
 			{
@@ -236,12 +253,15 @@ EffectReport resistAppliedEffects(const CBattleInfoCallback & battle, const Effe
 }
 
 EffectReport resistAppliedEffects(const Mechanics & mechanics, const CBattleInfoCallback & battle,
-	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect & packet)
+	PlayerColor caster, SpellID cast, SpellID effect, SetStackEffect & packet,
+	const std::map<uint32_t, int32_t> * resistanceAtCastStart)
 {
 	const auto * state = battle.getBattle();
 	if(!state || !resistance::rulesActive(state->getMagicRules()))
 		return {};
-	return resistAppliedEffects(battle, effectCastFor(mechanics, battle, caster, cast, effect), packet);
+	auto terms = effectCastFor(mechanics, battle, caster, cast, effect);
+	terms.resistanceAtCastStart = resistanceAtCastStart;
+	return resistAppliedEffects(battle, terms, packet);
 }
 
 int64_t resistedCastMagnitude(const Mechanics & mechanics, const CBattleInfoCallback & battle,

@@ -427,6 +427,7 @@ private:
 	std::vector<std::pair<uint32_t, std::vector<EffectState>>> initialEffectStates;
 	bool effectChangesFinalized = false;
 	bool stackEffectsTouched = false;
+	std::map<uint32_t, int32_t> resistanceAtCastStart;
 	bool captureArmyChanges;
 	bool captureResolvedRecipients;
 	std::set<uint32_t> preexistingRecipientIds;
@@ -737,7 +738,8 @@ private:
 			for(const auto & endpoint : pack.exchange->endpoints)
 				recordResolvedSpellRecipient(endpoint.id);
 		captureHypnotizeCeiling(pack);
-		stampSpellEffectOrigins(mechanics, battle, casterOwner, castSpellId, effectSpellId, pack);
+		noteResistanceAtCastStart(battle, pack, resistanceAtCastStart);
+		stampSpellEffectOrigins(mechanics, battle, casterOwner, castSpellId, effectSpellId, pack, &resistanceAtCastStart);
 		if(mechanics.isGenuineHeroCast())
 			newHorizonsMetamagic::enchantmentCapabilities(mechanics.getHeroCaster(), battle, castSpellId, effectSpellId, pack);
 		newHorizonsMetamagic::filterNewBonuses(battle, pack);
