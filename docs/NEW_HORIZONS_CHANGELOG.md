@@ -7,6 +7,14 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## 0.94.0-beta.24 — Unreleased
+
+- **Efreets join the Fire family.** Efreets and Efreet Sultans are immune to
+  Fire damage only, like Fire Elementals, Firebirds and Phoenixes, and hold 15
+  Magic Resistance. Fireball, Inferno and Armageddon still cannot target them,
+  burns and Fire Shield still pass them by, and other hostile Fire effects
+  such as Curse and Blind reach them, weakened by their Magic Resistance.
+
 ## 0.94.0-beta.23
 
 **Saves from earlier betas cannot be loaded; start a new game.** Beta 23

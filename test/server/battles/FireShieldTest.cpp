@@ -224,13 +224,11 @@ INSTANTIATE_TEST_SUITE_P(Scenarios, FireShieldTest, ::testing::Values(
 	// deals 10000 * 1.30. In both cases, truncate 20% and double it.
 	FireShieldCase{"vulnerableWaterElemental", pikeman, waterElemental, noSkill, 0, noArtifact, 3218, true, 5200},
 
-	// an efreet sultan already burns its attackers; the spell it is immune to adds nothing,
-	// so expert mastery still reflects only the creature's own 20%
-	FireShieldCase{"efreetSultanDoesNotStack", efreetSultan, pikeman, fireMagic, expert, noArtifact, 600, false},
-
-	// with the Orb of Vulnerability the sultan loses that immunity and does accept the spell, so
-	// both shields sit on the same unit. They share a stacking group, so only the stronger one is
-	// active: the creature's own 20% until expert mastery makes the spell's 30% win
+	// Since Beta 24 an efreet sultan is immune to Fire damage only, so it accepts the friendly
+	// spell as well, with or without the Orb of Vulnerability. Both shields sit on the same unit
+	// and share a stacking group, so only the stronger one is active: the creature's own 20%
+	// until expert mastery makes the spell's 30% win
+	FireShieldCase{"efreetSultanTakesTheStrongerShield", efreetSultan, pikeman, fireMagic, expert, noArtifact, 900},
 	FireShieldCase{"efreetSultanVulnerable",       efreetSultan, pikeman, noSkill,   0,      orbOfVulnerability, 600},
 	FireShieldCase{"efreetSultanVulnerableExpert", efreetSultan, pikeman, fireMagic, expert, orbOfVulnerability, 900}
 ),

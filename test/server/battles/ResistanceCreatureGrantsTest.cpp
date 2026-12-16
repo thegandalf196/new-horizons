@@ -126,6 +126,7 @@ TEST_F(ResistanceCreatureGrantsTest, EachElementalFamilyTakesNoDamageOfItsElemen
 		{"core:waterElemental", SpellDamageElement::WATER}, {"core:iceElemental", SpellDamageElement::WATER},
 		{"core:fireElemental", SpellDamageElement::FIRE}, {"core:energyElemental", SpellDamageElement::FIRE},
 		{"core:firebird", SpellDamageElement::FIRE}, {"core:phoenix", SpellDamageElement::FIRE},
+		{"core:efreet", SpellDamageElement::FIRE}, {"core:efreetSultan", SpellDamageElement::FIRE},
 		{"core:earthElemental", SpellDamageElement::AIR}, {"core:magmaElemental", SpellDamageElement::AIR},
 		{"core:airElemental", SpellDamageElement::EARTH}, {"core:stormElemental", SpellDamageElement::EARTH}};
 	for(const auto & [creature, element] : rows)
@@ -142,7 +143,8 @@ TEST_F(ResistanceCreatureGrantsTest, EachElementalFamilyTakesNoDamageOfItsElemen
 
 TEST_F(ResistanceCreatureGrantsTest, TheFireFamilyIsImmuneToFireDamageOnlyAndHoldsFifteenMagicResistance)
 {
-	for(const auto * creature : {"core:fireElemental", "core:energyElemental", "core:firebird", "core:phoenix"})
+	for(const auto * creature : {"core:fireElemental", "core:energyElemental", "core:firebird", "core:phoenix",
+		"core:efreet", "core:efreetSultan"})
 	{
 		const auto * unit = place(creature);
 		ASSERT_NE(unit, nullptr) << creature;
