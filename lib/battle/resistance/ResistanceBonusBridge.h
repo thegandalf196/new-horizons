@@ -52,6 +52,9 @@ DLL_LINKAGE void appendBridgedSources(const IBonusBearer & bearer, Kind kind, st
 /// Earth tide bonus it finds there, in a battle whose captured rules use
 /// Resistance; does nothing in any other battle.
 DLL_LINKAGE void appendEarthTideDefense(const JsonNode & magicRules, std::vector<Bonus> & tideBonuses);
+/// The two halves of an older Earth tide value, for texts: its Resistance and its Defense.
+DLL_LINKAGE int32_t earthTideResistanceBasisPoints(int32_t olderBasisPoints);
+DLL_LINKAGE int32_t earthTideDefense(int32_t olderBasisPoints);
 
 /// Paradox Shield makes a shielded stack ignore penetration, of every kind:
 /// true when the bearer holds a Shield of Chaos bonus cast with it.

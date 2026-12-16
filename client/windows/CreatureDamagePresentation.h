@@ -41,7 +41,7 @@ inline Readout attuned(int64_t minimum, int64_t maximum, int percent, bool range
 	result.help = "Damage per creature: " + base + ".\n"
 		"Elemental Attunement: +" + std::to_string(percent) + "% " + (ranged ? "ranged" : "melee")
 		+ " attack damage, so each creature deals " + boosted + ".\n\n"
-		"These are per-creature amounts before the target's Defense, protection and other modifiers."
+		"These are per-creature amounts before the target's Defense, Resistance and other modifiers."
 		" The attack preview shows the full result against a specific target.";
 	return result;
 }

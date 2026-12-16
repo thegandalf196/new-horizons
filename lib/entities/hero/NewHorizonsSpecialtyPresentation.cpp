@@ -204,14 +204,11 @@ bool resolveIndividualPresentation(const CHero & hero,
 		&& magic["spells"].Struct().contains("new-horizons:holyArmor"))
 	{
 		result.name = "Master Spellward";
-		result.summary = "Strengthen active Spellward's protection against magical damage as the hero gains levels.";
+		result.summary = "Spellward grants +15% Magic Resistance instead of +10%.";
 		result.artwork = "newHorizons/heroSpecialties/ThorgrimMasterSpellward";
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:warcasting"));
-		result.description = "While Spellward is active, its magical-damage reduction contribution increases by "
-			+ std::to_string(ward->percentPerLevel) + "% per hero level, up to +"
-			+ std::to_string(ward->maximumExtraPercent)
-			+ "% of its ordinary value. This strengthens one Spellward source, not spell resistance."
-			+ " Other magical defenses and the ordinary total reduction cap still apply.";
+		result.description = "While Spellward is active, it grants this hero's stacks +15% Magic Resistance instead of +10%."
+			" Each Resistance is still capped at 50%.";
 		return true;
 	}
 	if(const auto bottomless = bottomlessMindSpecialtyRules(development);
@@ -435,7 +432,7 @@ SpecialtyPresentation resolveSpecialtyPresentation(const CHero & hero,
 				else if(target.toSpell()->getJsonKey() == "new-horizons:guardianSpirit")
 					description.appendRawString("% to its Spell Power-derived protective HP component. Its fixed term and duration are unchanged.");
 				else if(target.toSpell()->getJsonKey() == "new-horizons:crusade")
-					description.appendRawString("% to its Spell Power-derived Attack, Defense, Initiative and Magical Damage Reduction components. Its fixed terms, caps and duration are unchanged.");
+					description.appendRawString("% to its Spell Power-derived Attack, Defense, Initiative and Magic Resistance components. Its fixed terms, caps and duration are unchanged.");
 				else
 					description.appendRawString("% to its Spell Power-derived healing component.");
 				result.spell = target;

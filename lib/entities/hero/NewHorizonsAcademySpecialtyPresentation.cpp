@@ -40,11 +40,11 @@ bool academyCombatPresentation(const std::string & key, const AcademySpecialtyRu
 		result.name = "Hardened";
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:armorer"));
 		result.artwork = detail::resolvedSpecialtyArtwork(key, Family::Skill, "core:armorer");
-		result.summary = "Each time one of her stacks is hit, it takes " + academyPermilleText(hardened.hitPermille)
-			+ " less damage from later hits until it next acts, up to " + total + ".";
-		result.description = "Each creature attack that hits one of this hero's stacks makes it take "
-			+ academyPermilleText(hardened.hitPermille) + " less damage from later creature attacks until its next "
-			"activation. The reduction adds up to at most " + total + academyGrowthText(hardened.totalPermille, true)
+		result.summary = "Each time one of her stacks is hit, it gains +" + academyPermilleText(hardened.hitPermille)
+			+ " Melee and Ranged Resistance until it next acts, up to " + total + ".";
+		result.description = "Each creature attack that hits one of this hero's stacks gives it +"
+			+ academyPermilleText(hardened.hitPermille) + " Melee and Ranged Resistance against later creature attacks until its next "
+			"activation. The Resistance adds up to at most " + total + academyGrowthText(hardened.totalPermille, true)
 			+ " and ends when the stack acts.";
 		return true;
 	}

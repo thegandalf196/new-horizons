@@ -14,6 +14,7 @@
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/spells/MagicHitForCast.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/Problem.h"
 #include "../../lib/spells/effects/Effect.h"
@@ -103,7 +104,9 @@ struct ArrowSelection
 		values.availableMana = hero->getManaAvailable();
 		values.targetDescription = "Target: " + std::to_string(target->getCount()) + " "
 			+ target->unitType()->getNamePluralTranslated();
-		values.magicResistancePercent = std::clamp(target->magicResistance(), 0, 100);
+		// The Magic Resistance the Resistance rules use; the older chance where they do not apply.
+		const auto shown = resistance::shownMagicResistance(*callback, *target);
+		values.magicResistancePercent = shown ? *shown / 100 : std::clamp(target->magicResistance(), 0, 100);
 		if(overcharge < 0 || overcharge > values.maximumOvercharge)
 		{
 			values.unavailableReason = "This Overcharge level is no longer legal.";

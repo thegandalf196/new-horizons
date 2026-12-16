@@ -75,7 +75,7 @@ class WisdomDataTest(unittest.TestCase):
                             'floor(10%', 'capped at maximum'),
             'manaConservation': ('actually spent', 'floor(20%', '20 Mana', 'maximum'),
             'arcaneInsight': ('each distinct combat spell', '25%', 'reset at the start'),
-            'archmage': ('Every Level 4 or Level 5', '20%', '10 percentage points'),
+            'archmage': ('Every Level 4 or Level 5', '20%', '5 percentage points'),
             'sage': ('effective Knowledge once', 'Base Knowledge does not change'),
         }
         for name, phrases in expected.items():

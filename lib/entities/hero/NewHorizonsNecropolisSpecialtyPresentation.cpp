@@ -67,8 +67,8 @@ bool necropolisCombatPresentation(const std::string & key, const NecropolisComba
 	{
 		const auto & row = *rules.unyieldingBones;
 		result.name = "Unyielding Bones";
-		result.description = "Xsi's army takes " + necropolisPermilleText(row.at(level))
-			+ " less physical damage, combining with Armorer. Starts at " + necropolisPermilleText(row.base)
+		result.description = "Xsi's army gains +" + necropolisPermilleText(row.at(level))
+			+ " Melee and Ranged Resistance, adding to Armorer. Starts at " + necropolisPermilleText(row.base)
 			+ " at hero level 1, plus " + necropolisPermilleText(row.perLevel) + " per further level, up to "
 			+ necropolisPermilleText(row.maximum) + ".";
 	}

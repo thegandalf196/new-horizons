@@ -43,7 +43,7 @@ void markHardenedHits(CGameHandler & handler, const CBattleInfoCallback & battle
 			effect.toRemove.emplace_back(unit->unitId(), std::move(earlier));
 		effect.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{*marker});
 		marked.push_back(unit->unitId());
-		logGlobal->debug("Hardened: %s now takes %d permille less damage", unit->getDescription(), marker->val);
+		logGlobal->debug("Hardened: %s now has %d permille Melee and Ranged Resistance", unit->getDescription(), marker->val);
 	}
 	if(!effect.toAdd.empty())
 		handler.sendAndApply(effect);

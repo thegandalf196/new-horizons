@@ -50,6 +50,8 @@ DLL_LINKAGE int reflectionPercent(int rank);
 DLL_LINKAGE int reflectionBasisPoints(int rank, bool ranged, bool thickHide);
 DLL_LINKAGE int reflectionBasisPoints(int rank, bool ranged, bool thickHide, bool vengefulMire);
 DLL_LINKAGE int sharedCoverBasisPoints(int reductionBasisPoints);
+/// Bulwark under the Resistance rules: the rank formula up to 10 / 15 / 20 by rank, without Mireborn.
+DLL_LINKAGE int resistanceBasisPoints(int rank, int heroDefense);
 /// Consume accumulated Defend damage and heal only the surviving unit's current HP.
 DLL_LINKAGE int64_t applySwampRenewal(battle::CUnitState * stack, const CGHeroInstance * hero);
 DLL_LINKAGE int64_t reflectedDamage(int64_t actualHealthLoss, int reflectionBasisPoints);

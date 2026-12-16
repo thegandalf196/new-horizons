@@ -51,10 +51,10 @@ bool combatPresentation(const std::string & key, const RampartSpecialtyRules & r
 		result.name = "Use the Ground";
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:armorer"));
 		result.artwork = artwork(key, Family::Skill, "core:armorer");
-		result.summary = "Her stacks next to an obstacle or a castle wall take " + amountText(value.at(level), Unit::Permille)
-			+ " less physical damage.";
-		result.description = "This hero's stacks take " + amountText(value.at(level), Unit::Permille)
-			+ " less physical damage" + growthText(value, Unit::Permille) + " while they stand next to a battlefield "
+		result.summary = "Her stacks next to an obstacle or a castle wall gain +" + amountText(value.at(level), Unit::Permille)
+			+ " Melee and Ranged Resistance.";
+		result.description = "This hero's stacks gain +" + amountText(value.at(level), Unit::Permille)
+			+ " Melee and Ranged Resistance" + growthText(value, Unit::Permille) + " while they stand next to a battlefield "
 			"obstacle or a standing castle wall. Each blow checks the position when it lands.";
 		return true;
 	}

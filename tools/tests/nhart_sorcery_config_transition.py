@@ -87,6 +87,37 @@ def restore_resistance_formulas(config):
             node[path[-1]] = historical
 
 
+
+# Beta 23 player texts: three more descriptions now speak of Resistance. Pin each
+# successor before restoring its selection-time text.
+RESISTANCE_TEXTS = (
+    ('realityWarp', ('base',),
+     "Select one friendly and one enemy stack. Exchange all transferable temporary magical buffs and debuffs, preserving captured strength and remaining duration. Effects illegal for their recipient stay where they are. Orders, intrinsic or permanent effects, equipment, terrain, summoned identity, transformations and explicitly non-transferable effects do not move. Reality Breaker permits any two legal stacks. If the hostile endpoint is immune to the spell, neither stack exchanges effects.",
+     "Select one friendly and one enemy stack. Exchange all transferable temporary magical buffs and debuffs, preserving captured strength and remaining duration. Effects illegal for their recipient stay where they are. Orders, intrinsic or permanent effects, equipment, terrain, summoned identity, transformations and explicitly non-transferable effects do not move. Reality Breaker permits any two legal stacks. If a hostile endpoint resists, neither stack exchanges effects."),
+    ('phantomArmy', ('none', 'basic', 'advanced', 'expert'),
+     "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to twice the current source health x min(40%, 20% + 0.15% x Spell Power), gains +50% Melee and Ranged Resistance, takes 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
+     "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to current source health x min(40%, 20% + 0.15% x Spell Power), takes 25% physical damage and 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term."),
+    ('forceLance', ('none', 'basic', 'advanced', 'expert'),
+     "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
+     "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack, bypassing magical protection, resistance, immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains."),
+)
+
+
+def restore_resistance_texts(config):
+    for spell, ranks, current, historical in RESISTANCE_TEXTS:
+        # Configs older than the spell do not hold it.
+        if spell not in config:
+            continue
+        levels = config[spell].get('levels', {})
+        values = [levels.get(rank, {}).get('description') for rank in ranks]
+        if all(value == historical for value in values):
+            continue
+        if any(value != current for value in values):
+            raise ValueError('Unrecognized Resistance text revision')
+        for rank in ranks:
+            levels[rank]['description'] = historical
+
+
 def restore_regeneration(config, spell):
     levels = config.get(spell, {}).get('levels', {})
     ranks = ('none', 'basic', 'advanced', 'expert')
@@ -127,6 +158,9 @@ def before_sorcery(config, path=CONFIG):
         if path == MASS:
             restore_regeneration(result, 'massRegeneration')
         return result
+    # The newest revision first: these texts were rewritten after the presentation revision.
+    config = copy.deepcopy(config)
+    restore_resistance_texts(config)
     config = before_presentation(config)
     restore_resistance_formulas(config)
     restore_regeneration(config, 'regeneration')

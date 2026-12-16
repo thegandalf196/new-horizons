@@ -69,7 +69,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Physical creature attacks and retaliations against the hero's army deal 5% less damage.",
+			"description": "Your creatures gain +5% Melee and Ranged Resistance.",
 			"images": {
 				"small": "SECSK32:0:72",
 				"medium": "SECSKILL:0:72",
@@ -85,7 +85,7 @@
 			}
 		},
 		"advanced": {
-			"description": "Physical creature-attack reduction increases to 10%.",
+			"description": "Your creatures gain +10% Melee and Ranged Resistance.",
 			"images": {
 				"small": "SECSK32:0:73",
 				"medium": "SECSKILL:0:73",
@@ -101,7 +101,7 @@
 			}
 		},
 		"expert": {
-			"description": "Physical creature-attack reduction increases to 15%.",
+			"description": "Your creatures gain +15% Melee and Ranged Resistance.",
 			"images": {
 				"small": "SECSK32:0:74",
 				"medium": "SECSKILL:0:74",
@@ -187,7 +187,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Waiting grants +5% physical damage on your next attack this round; Defending grants 5% extra physical protection until your next activation.",
+			"description": "Waiting grants +5% physical damage on your next attack this round; a Defending stack gains +5% Melee and Ranged Resistance until your next activation.",
 			"images": {
 				"small": "NH_battlecraft_rankart_v2_basic_small.png",
 				"medium": "NH_battlecraft_rankart_v2_basic_medium.png",
@@ -203,7 +203,7 @@
 			}
 		},
 		"advanced": {
-			"description": "Waiting grants +10% physical damage on your next attack this round; Defending grants 10% extra physical protection until your next activation.",
+			"description": "Waiting grants +10% physical damage on your next attack this round; a Defending stack gains +10% Melee and Ranged Resistance until your next activation.",
 			"images": {
 				"small": "NH_battlecraft_rankart_v2_advanced_small.png",
 				"medium": "NH_battlecraft_rankart_v2_advanced_medium.png",
@@ -219,7 +219,7 @@
 			}
 		},
 		"expert": {
-			"description": "Waiting grants +15% physical damage on your next attack this round; Defending grants 15% extra physical protection until your next activation.",
+			"description": "Waiting grants +15% physical damage on your next attack this round; a Defending stack gains +15% Melee and Ranged Resistance until your next activation.",
 			"images": {
 				"small": "NH_battlecraft_rankart_v2_expert_small.png",
 				"medium": "NH_battlecraft_rankart_v2_expert_medium.png",
@@ -1772,7 +1772,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 50% damage.",
+			"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
 			"images": {
 				"small": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png",
 				"medium": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png",
@@ -1788,7 +1788,7 @@
 			}
 		},
 		"advanced": {
-			"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+			"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
 			"images": {
 				"small": "NH_bulwarkOfTheMire_rankart_v2_advanced_small.png",
 				"medium": "NH_bulwarkOfTheMire_rankart_v2_advanced_medium.png",
@@ -1804,7 +1804,7 @@
 			}
 		},
 		"expert": {
-			"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+			"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
 			"images": {
 				"small": "NH_bulwarkOfTheMire_rankart_v2_expert_small.png",
 				"medium": "NH_bulwarkOfTheMire_rankart_v2_expert_medium.png",
@@ -1831,7 +1831,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation.",
+			"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation.",
 			"images": {
 				"small": "NH_elementalRebirth_rankart_v2_basic_small.png",
 				"medium": "NH_elementalRebirth_rankart_v2_basic_medium.png",
@@ -1847,7 +1847,7 @@
 			}
 		},
 		"advanced": {
-			"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation.",
+			"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation.",
 			"images": {
 				"small": "NH_elementalRebirth_rankart_v2_advanced_small.png",
 				"medium": "NH_elementalRebirth_rankart_v2_advanced_medium.png",
@@ -1863,7 +1863,7 @@
 			}
 		},
 		"expert": {
-			"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation.",
+			"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation.",
 			"images": {
 				"small": "NH_elementalRebirth_rankart_v2_expert_small.png",
 				"medium": "NH_elementalRebirth_rankart_v2_expert_medium.png",

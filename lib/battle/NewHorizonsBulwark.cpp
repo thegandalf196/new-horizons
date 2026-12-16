@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsBulwark.h"
+#include <array>
 
 #include "CUnitState.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -96,6 +97,12 @@ int reductionBasisPoints(int value, int heroDefense, bool mireTerrain)
 	}
 	result += mireTerrain ? 500 : 0;
 	return static_cast<int>(std::min<int64_t>(result, std::numeric_limits<int>::max()));
+}
+
+int resistanceBasisPoints(int value, int heroDefense)
+{
+	static constexpr std::array<int, 4> ceilings{0, 1000, 1500, 2000};
+	return value >= 1 && value <= 3 ? std::min(ceilings[value], reductionBasisPoints(value, heroDefense, false)) : 0;
 }
 
 int preemptivePercent(int value)

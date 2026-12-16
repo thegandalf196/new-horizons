@@ -128,8 +128,8 @@ void MagicArrowOverchargeWindow::refresh()
 	const int selected = slider ? slider->getValue() : context.initial.overcharge;
 	const auto values = valuesFor(selected);
 
-	const std::string targetSummary = values.targetDescription + "\nMagic resistance: "
-		+ std::to_string(values.magicResistancePercent) + "% (forecast assumes a hit)";
+	const std::string targetSummary = values.targetDescription + "\nMagic Resistance: "
+		+ std::to_string(values.magicResistancePercent) + "%";
 	if(targetLabel->getText() != targetSummary)
 		targetLabel->setText(targetSummary);
 	overchargeLabel->setText("Overcharge " + std::to_string(values.overcharge) + " / " + std::to_string(values.maximumOvercharge));

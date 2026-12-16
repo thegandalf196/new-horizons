@@ -62,7 +62,7 @@ inline std::vector<std::string> formatCurrentRows(
 {
 	std::vector<std::string> result;
 	for(const auto & [name, percent] : observedProtection)
-		result.push_back(name + ": " + std::to_string(percent) + "% ranged creature-damage protection (current).");
+		result.push_back(name + ": +" + std::to_string(percent) + "% Ranged Resistance (current).");
 	if(ownerPerksVisible)
 		for(const auto & [name, speed] : ownerSpeed)
 			result.push_back(name + ": +" + std::to_string(speed)

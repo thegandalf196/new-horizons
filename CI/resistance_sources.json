@@ -459,9 +459,10 @@
 			"reason": "Reads the type only (Shield of Chaos magnitude under Metamagic)."
 		},
 		"lib/spells/RecipientTimedSpellEffectPreview.cpp": {
-			"status": "notYet",
+			"status": "migrated",
 			"count": 1,
-			"missing": "The spell preview still shows Shield of Chaos with the older formula; it must show the Resistance value when texts flip."
+			"via": "texts",
+			"note": "The spellbook preview shows the Resistance formulas of Holy Armor, Heavenly Gale and Shield of Chaos under Resistance labels."
 		},
 		"AI/BattleAI/ForecastEffectState.cpp": {
 			"status": "outside",
@@ -486,9 +487,10 @@
 			"reason": "Reads the type only."
 		},
 		"client/battle/ElementalTidePresentation.cpp": {
-			"status": "notYet",
+			"status": "migrated",
 			"count": 1,
-			"missing": "Presentation text of the Earth tide shows the older percentage; flips with the texts."
+			"via": "bridge",
+			"note": "The Earth tide text and the tide readout show the bridged Resistance and Defense (resistance::earthTideResistanceBasisPoints, earthTideDefense, bridgedValue)."
 		}
 	},
 	"stringSites": {
@@ -669,9 +671,10 @@
 		{
 			"name": "divineMandate.dauntlessAssault.text",
 			"file": "client/battle/CurrentFactionSkillPresentation.h",
-			"token": "prayerPercent(value.retaliationReductionBP)",
-			"status": "notYet",
-			"missing": "Flip: the prayer text prints up to 60% while damage uses at most 50 under the Resistance rules; the function has no battle to ask."
+			"token": "prayerPercent(std::min(5000, value.retaliationReductionBP))",
+			"status": "migrated",
+			"source": "weakened retaliation",
+			"note": "The prayer text prints at most 50%, the ceiling of weakened retaliation."
 		},
 		{
 			"name": "levelScaling.display",
@@ -684,15 +687,17 @@
 			"name": "battlecraft.masteryDefense.display",
 			"file": "lib/battle/resistance/ResistanceAttackPreparation.cpp",
 			"token": "facts.masteryDefense = MASTERY_DEFENSE",
-			"status": "notYet",
-			"missing": "Flip: the +4 Defense of a doubled Defend exists only inside the calculation, so the Defense shown on the stack does not include it. Make it a bonus granted with the Defend or state the exception in the text."
+			"status": "migrated",
+			"source": "battlecraft.masteryDefense",
+			"note": "The +4 Defense exists only inside the calculation; the Battlefield Mastery details state that the stack's shown Defense does not include it."
 		},
 		{
 			"name": "texts.movedValues",
 			"file": "lib/spells/effects/native/NativeTimedSummons.cpp",
 			"token": "healthFactor(mechanics)",
-			"status": "notYet",
-			"missing": "Flip: texts of the values that moved under the Resistance rules: the Shield of Chaos description (Paradox adds 10 points), the Living Armor ability card (75%), the summon and Phantom Health texts, Hardened, Startle and the level-grown specialties."
+			"status": "migrated",
+			"source": "texts",
+			"note": "Shield of Chaos, the Living Armor card, the Living Armor and Phantom Army Health and Integrity texts, Hardened and the level-grown specialties state the Resistance values; Startle keeps its 50%, the ceiling of weakened retaliation."
 		}
 	]
 }

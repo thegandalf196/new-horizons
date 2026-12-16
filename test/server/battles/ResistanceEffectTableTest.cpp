@@ -63,7 +63,7 @@ std::vector<std::string> effectTableNumericSpellRows()
 	// Read without the library: the list is needed when the tests are registered.
 	static const std::array rows = {"core:slow", "new-horizons:massSlow", "core:sorrow", "new-horizons:massSorrow", "new-horizons:shieldOfChaos",
 		"core:weakness", "core:disease", "core:disruptingRay", "new-horizons:frailty", "new-horizons:turnOfFate", "core:age", "new-horizons:doom",
-		"new-horizons:vengefulVines", "core:iceBolt"};
+		"new-horizons:vengefulVines"};
 	for(const char * row : rows)
 		result.emplace_back(row);
 	return result;

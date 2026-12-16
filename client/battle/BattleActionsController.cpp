@@ -1011,7 +1011,7 @@ void BattleActionsController::updateStormOfDaggersSelectionStatus(const BattleHe
 		+ "/" + std::to_string(preview.maximumTargetCount) + " targets";
 	if(preview.poolAvailable)
 		message += ", pool " + std::to_string(preview.totalDamagePool)
-			+ " (" + std::to_string(preview.rawDamagePerTarget) + " each before resistance)";
+			+ " (" + std::to_string(preview.rawDamagePerTarget) + " each before Magic Resistance)";
 
 	if(!preview.status.empty())
 		message += ". " + preview.status;

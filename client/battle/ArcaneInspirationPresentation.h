@@ -45,13 +45,13 @@ inline Readout forStack(const CStack & stack, const CBattleInfoCallback * battle
 		if(active.riders & arcaneInspiration::FOCUS)
 			append("Battle Focus: +15 percentage points to retaliation damage while active.");
 		if(active.riders & arcaneInspiration::BULWARK)
-			append("Arcane Bulwark: 10% less physical damage taken while active.");
+			append("Arcane Bulwark: +10% Melee and Ranged Resistance while active.");
 		if(active.riders & arcaneInspiration::WEAPONS)
 			append("Enchanted Weapons: attacks ignore 15% of enemy Defense while active.");
 		if(active.riders & arcaneInspiration::REPRISAL)
 			append("Arcane Reprisal: reflects 10% of attack damage as magical damage, without triggering another reflection.");
 		if(active.riders & arcaneInspiration::SUPREMACY)
-			append("Arcane Supremacy: attacks ignore 20% of applicable damage reduction while active.");
+			append("Arcane Supremacy: attacks ignore 10 percentage points of the target's Resistance while active.");
 	}
 	if(retained > 0)
 	{
@@ -64,7 +64,7 @@ inline Readout forStack(const CStack & stack, const CBattleInfoCallback * battle
 	{
 		if(result.compact.empty())
 			result.compact = "-10%";
-		append("Spellshock: attacks and retaliations deal 10% less damage until the beginning of the next combat round.");
+		append("Spellshock: attacks and retaliations deal up to 10% less damage, less against high Magic Resistance, until the beginning of the next combat round.");
 	}
 	return result;
 }

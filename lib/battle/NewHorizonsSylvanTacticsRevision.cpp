@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsSylvanTacticsRevision.h"
+#include "resistance/ResistanceAttackPreparation.h"
 #include "NewHorizonsSylvanTactics.h"
 #include "NewHorizonsSylvanTacticsV2.h"
 #include "BattleAttackInfo.h"
@@ -149,8 +150,8 @@ std::vector<std::string> statusRows(const battle::Unit * unit)
 	if(!newHorizonsSylvanTactics::ordinary(unit))
 		return result;
 	if(const int percent = dappledCoverPercent(unit))
-		result.push_back("Dappled Cover: " + std::to_string(percent)
-			+ "% ranged creature-damage protection until this stack's next activation.");
+		result.push_back("Dappled Cover: +" + std::to_string(resistance::rangedCoverBasisPoints(false, percent) / 100)
+			+ "% Ranged Resistance until this stack's next activation.");
 	if(const int initiative = quickRedeploymentInitiative(unit))
 		result.push_back("Quick Redeployment: +" + std::to_string(initiative)
 			+ " Initiative until this stack's next activation.");

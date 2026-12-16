@@ -192,6 +192,16 @@ void appendBridgedSources(const IBonusBearer & bearer, Kind kind, std::vector<So
 		sources.push_back(std::move(*largest));
 }
 
+int32_t earthTideResistanceBasisPoints(int32_t olderBasisPoints)
+{
+	return bridgeEarthTide(olderBasisPoints, 0);
+}
+
+int32_t earthTideDefense(int32_t olderBasisPoints)
+{
+	return bridgeEarthTideDefense(olderBasisPoints);
+}
+
 void appendEarthTideDefense(const JsonNode & magicRules, std::vector<Bonus> & tideBonuses)
 {
 	if(tideBonuses.empty() || !rulesActive(magicRules))

@@ -1203,6 +1203,7 @@
 			"status": "migrated",
 			"files": {
 				"AI/BattleAI/LightSpellProtectionValue.cpp": 2,
+				"client/battle/BattleMagicArrowUI.cpp": 1,
 				"lib/spells/MagicHitForCast.cpp": 2,
 				"lib/spells/MagicHitForCast.h": 2,
 				"lib/spells/MagicalDamageReduction.cpp": 2,

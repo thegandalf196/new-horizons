@@ -249,7 +249,7 @@ std::string BattleTargetSelectionPanel::stormPreviewLog(const StormOfDaggersSele
 		+ std::to_string(preview.maximumTargetCount) + " targets.";
 	if(preview.poolAvailable)
 		message += " Pool " + std::to_string(preview.totalDamagePool) + "; "
-			+ std::to_string(preview.rawDamagePerTarget) + " per target before resistance.";
+			+ std::to_string(preview.rawDamagePerTarget) + " per target before Magic Resistance.";
 	for(size_t index = 0; index < preview.targets.size(); ++index)
 	{
 		const auto & target = preview.targets[index];

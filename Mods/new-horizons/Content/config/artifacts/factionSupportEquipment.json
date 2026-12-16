@@ -112,7 +112,7 @@
 		"manufacturedBy": "core:tower",
 		"text": {
 			"name": "Arcane Capacitor",
-			"description": "Each landed Mage or Arch Mage shot lowers the target's Magical Damage Reduction by 5 + 0.10 percentage points per Supply, down to zero. The reductions stack and last until combat ends, even after the Capacitor is destroyed, which stops further reductions. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Each landed Mage or Arch Mage shot lets later magical hits ignore 5 + 0.10 percentage points per Supply of the target's Magic Resistance, up to 15 points in total. The charges stack and last until combat ends, even after the Capacitor is destroyed, which stops further reductions. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {
@@ -237,7 +237,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Embalmer's Pavilion",
-			"description": "Releases toxic fumes in a radius of one hex affecting both sides. Restores Undead stacks for 20 + 0.75 HP per Supply (wounds first, then permanent casualties) and deals 20 + 0.75 HP per Supply of fixed damage to living stacks, ignoring Defense, Physical Damage Reduction and Magic Resistance. Constructs, Elementals and machines are unaffected. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Releases toxic fumes in a radius of one hex affecting both sides. Restores Undead stacks for 20 + 0.75 HP per Supply (wounds first, then permanent casualties) and deals 20 + 0.75 HP per Supply of fixed damage to living stacks, ignoring Defense and every Resistance. Constructs, Elementals and machines are unaffected. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {

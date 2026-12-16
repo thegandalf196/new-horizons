@@ -33,14 +33,14 @@ TEST(HeroMetamagicPresentation, ReconstitutingAndCascadeDescribeTheirOwnSelected
 	const auto & rules = owner->metamagic();
 	const int rank = 3;
 	const auto status = metamagicText({rank, rules.overflowPercent(rank), 100,
-		rules.debuffRetryPercent(rank), std::nullopt, rules.removalChance(rank, HeroTypeID::NONE), true});
+		85, std::nullopt, rules.removalChance(rank, HeroTypeID::NONE), true});
 	ASSERT_TRUE(status);
 	EXPECT_EQ(status->value, "60%");
 	EXPECT_NE(status->details.find("Reconstituting Magic: 40% chance"), std::string::npos);
 	EXPECT_EQ(status->details.find("Unraveling Magic"), std::string::npos);
 	EXPECT_NE(status->details.find("two nearest other distinct enemies"), std::string::npos);
 	EXPECT_NE(status->details.find("0% damage to friendly creatures"), std::string::npos);
-	EXPECT_NE(status->details.find("retry the normal resistance check once. Immunity is not bypassed."), std::string::npos);
+	EXPECT_NE(status->details.find("Insistent Formula: Magic Resistance cannot reduce"), std::string::npos);
 	EXPECT_EQ(status->details.find("activates upon reaching"), std::string::npos);
 }
 

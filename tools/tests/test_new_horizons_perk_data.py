@@ -470,10 +470,10 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             ('offense', 'encirclement', 'Spearhead', 'basic',
              'Charge! grants an additional +5 percentage points of damage.'),
             ('armorer', 'shieldMaster', 'Shield Master', 'basic',
-             'Hold the Line! grants an additional +5 percentage points of physical damage reduction.'),
+             'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.'),
             ('command', 'combinedArms', 'Combined Arms', 'advanced',
              'Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. '
-             'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to its final 60% cap.'),
+             'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%.'),
             ('lightMagic', 'crusader', 'Exalted Champion', 'expert',
              'The Chosen lasts 1 additional round, added after its nominal duration cap.'),
         )
@@ -494,12 +494,12 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         perks = {p['id'].split('.', 1)[1]: p for p in skill['perks']}
         expected = (
             ('graveKnowledge', 'Grave Knowledge', 'basic', "restore 35% of this hero's own eligible fallen"),
-            ('darkConversion', 'Boneward', 'basic', '50% Magic Resistance'),
+            ('darkConversion', 'Boneward', 'basic', '+30% Magic Resistance'),
             ('blackHarvest', 'Soul Drinker', 'basic', 'recover 1 Mana for each new Skeleton or Skeleton Warrior'),
             ('corpsePreservation', 'Death March', 'basic', '+2 Speed. Initiative is unchanged.'),
             ('masterOfBones', 'Bone and Steel', 'advanced', 'upgraded form'),
             ('boneCollector', 'Bone Collector', 'advanced', '25% more new Skeletons and Skeleton Warriors'),
-            ('deathLord', 'Graveplate', 'advanced', '20% less physical damage'),
+            ('deathLord', 'Graveplate', 'advanced', '+20% Melee and Ranged Resistance'),
             ('ossuary', "Dead Man's Luck", 'advanced', '+3 Luck'),
             ('soulHarvester', 'Tomb Guard', 'expert', 'strike twice'),
             ('lordOfTheDead', 'Lord of the Dead', 'expert', '90% total Leadership Requirement reduction'),
@@ -513,7 +513,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
                 self.assertEqual(perk['effect'], {
                     'status': 'active', 'description': perk['description'],
                     **({'parameters': {'skeletonRequirementDiscountPercent': 90}} if identity == 'lordOfTheDead' else {})})
-        self.assertIn('not damage reduction', perks['darkConversion']['details'])
+        self.assertIn('never rejects a spell', perks['darkConversion']['details'])
         self.assertIn('Retaliations are unchanged', perks['soulHarvester']['details'])
         self.assertIn('Multiple Double Strike effects do not add more strikes', perks['soulHarvester']['details'])
         self.assertIn('up to 30 Mana per battle', perks['blackHarvest']['details'])

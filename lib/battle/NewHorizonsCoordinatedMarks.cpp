@@ -73,7 +73,8 @@ std::shared_ptr<Bonus> marker(const CBattleInfoCallback & battle, const battle::
 	}
 	result->description.appendRawString(shot
 		? "Consecrated Target: the next allied primary melee strike ignores " + std::to_string(value) + "% Creature Defense this round."
-		: "Feathered Feint: the next different allied primary physical attacker ignores " + std::to_string(value) + "% of physical protection this round.");
+		: "Feathered Feint: the next different allied primary physical attacker ignores " + std::to_string(std::min(15, value / 2))
+			+ " percentage points of Melee and Ranged Resistance this round.");
 	return result;
 }
 bool applies(const CBattleInfoCallback & battle, const BattleAttackInfo & attack, const Bonus & bonus)

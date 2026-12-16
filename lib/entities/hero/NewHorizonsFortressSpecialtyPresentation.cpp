@@ -29,11 +29,11 @@ bool fortressCombatPresentation(const std::string & key, const FortressSpecialty
 {
 	if(key == "core:tazar" && rules.holdout)
 	{
-		const int bonus = *rules.holdout * (100 + 3 * (level - 1)) / 100;
+		const int bonus = std::min(10, 5 + std::max(1, level) / 4);
 		result.name = "Holdout";
-		result.description = "Bulwark of the Mire's protection for Tazar's Defending stacks increases by "
-			+ fortressBasisPointText(bonus * 10) + ". Starts at 20%, growing by 3% of that level-1 bonus per further hero level. "
-			"Total physical protection remains capped at 75%. Pre-emptive strikes and reflection retain their ordinary values.";
+		result.description = "Bulwark of the Mire grants Tazar's Defending stacks an additional +" + std::to_string(bonus)
+			+ "% Melee and Ranged Resistance. Starts at 5%, plus 1% per 4 hero levels, up to 10%. "
+			"Pre-emptive strikes and reflection retain their ordinary values.";
 	}
 	else if(key == "core:alkin" && rules.stoneGaze)
 	{

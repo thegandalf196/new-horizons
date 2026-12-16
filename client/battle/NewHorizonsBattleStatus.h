@@ -289,7 +289,7 @@ inline std::string heavenlyGaleTooltip(std::string_view spellDescription, const 
 	std::string result(spellDescription);
 	if(!status.active())
 		return result;
-	result += "\n\nPhysical ranged projectile damage reduction: ";
+	result += "\n\nRanged Resistance: +";
 	result += formatBasisPoints(status.reductionBasisPoints);
 	result += ". Remaining: " + std::to_string(status.remainingRounds) + " rounds.";
 	result += "\nIncludes physical siege shots; excludes melee, spells, magical beams, and explosions.";
@@ -381,7 +381,7 @@ inline std::string crusadeTooltip(std::string_view spellDescription, const Crusa
 	result += "\nAttack: +" + std::to_string(status.attackBonus) + ".";
 	result += "\nDefense: +" + std::to_string(status.defenseBonus) + ".";
 	result += "\nInitiative: +" + std::to_string(status.initiativeBonus) + " flat points.";
-	result += "\nCrusade's independent Magical Damage Reduction: ";
+	result += "\nMagic Resistance: +";
 	result += formatBasisPoints(status.magicalDamageReductionBasisPoints) + ".";
 	if(status.protectsMoraleFromNegative)
 		result += "\nMorale cannot fall below 0 while Crusade is active.";
@@ -785,11 +785,11 @@ inline std::optional<BulwarkStatus> makeBulwarkStatus(int rank, int heroDefense,
 	if(rank < 1 || rank > 3)
 		return std::nullopt;
 
-	const int baseReduction = newHorizonsBulwark::reductionBasisPoints(rank, heroDefense, mirebornTerrain);
-	const bool applySharedCover = sharedCoverApplies && baseReduction > 0;
-	const int effectiveReduction = applySharedCover
-		? std::min(10000, baseReduction + newHorizonsBulwark::sharedCoverBasisPoints(baseReduction))
-		: baseReduction;
+	// The values the Resistance rules use: Bulwark by rank, +5 from Mireborn, half of Bulwark (at most 10) from Shared Cover.
+	const int bulwarkResistance = newHorizonsBulwark::resistanceBasisPoints(rank, heroDefense);
+	const int baseReduction = bulwarkResistance + (mirebornTerrain ? 500 : 0);
+	const bool applySharedCover = sharedCoverApplies && bulwarkResistance > 0;
+	const int effectiveReduction = applySharedCover ? baseReduction + std::min(1000, bulwarkResistance / 2) : baseReduction;
 	const int baseMeleeReflection = newHorizonsBulwark::reflectionBasisPoints(rank, false, thickHide, false);
 	const int effectiveMeleeReflection = newHorizonsBulwark::reflectionBasisPoints(rank, false, thickHide, vengefulMire);
 
@@ -1040,26 +1040,23 @@ inline std::string defendStatusTooltip(const DefendStatus & status)
 	result += "This stack remains Defending until its next normal Creature Activation.";
 	if(status.battlecraftReductionPercent > 0)
 	{
-		result += "\nBattlecraft physical creature-damage reduction: "
+		result += "\nBattlecraft: +"
 			+ std::to_string(status.battlecraftReductionPercent)
-			+ "% until this stack's next normal Creature Activation. It applies only to physical creature damage and contributes to the shared Physical Damage Reduction cap.";
+			+ "% Melee and Ranged Resistance until this stack's next normal Creature Activation.";
 	}
 
 	if(!status.bulwark)
 		return result;
 
 	const auto & bulwark = *status.bulwark;
-	result += "\nPhysical creature damage reduction: " + formatBasisPoints(bulwark.damageReductionBasisPoints) + ".";
+	result += "\nMelee and Ranged Resistance from Bulwark: +" + formatBasisPoints(bulwark.damageReductionBasisPoints) + ".";
 	if(bulwark.mirebornTerrainBonus)
-		result += " Includes Mireborn's +5 percentage points on swamp or rough terrain.";
+		result += " Includes Mireborn's +5% on swamp or rough terrain.";
 	if(bulwark.sharedCoverApplied)
 	{
 		if(bulwark.sharedCoverAdjustmentBasisPoints > 0)
 			result += "\nShared Cover adds +" + formatPercentagePoints(bulwark.sharedCoverAdjustmentBasisPoints)
-				+ " (half the base Bulwark reduction, capped at 100%) while an adjacent friendly creature stack is also Defending.";
-		else
-			result += "\nShared Cover reaches its 100% Bulwark reduction cap while an "
-				"adjacent friendly creature stack is also Defending.";
+				+ " (half of Bulwark, up to 10%) while an adjacent friendly creature stack is also Defending.";
 	}
 	result += "\nPre-emptive strike: " + std::to_string(bulwark.preemptiveDamagePercent)
 		+ "% normal damage against the first qualifying melee attacker; ";

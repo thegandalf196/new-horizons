@@ -1117,7 +1117,7 @@ TEST_F(HeroCommandTest, RiposteBoostsOnlyRetaliationDamage)
 	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
 	ASSERT_EQ(server.battleLogLines.size(), 1);
 	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Riposte!"));
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("take less melee damage"));
+	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("gain Melee Resistance"));
 	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("retaliate more fiercely"));
 	ordinary.retaliation = true;
 	const auto retaliation = battle()->calculateDmgRange(ordinary);

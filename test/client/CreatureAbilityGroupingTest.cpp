@@ -38,7 +38,7 @@ TEST(CreatureAbilityGrouping, OnHitEffectsShareOneCardAndKeepDistinctChances)
 
 TEST(SylvanStatusArt, RowsGetPerkIconAndTimingHelp)
 {
-	const auto art = sylvanStatusArt::forRow("Dappled Cover: 20% ranged creature-damage protection (current).");
+	const auto art = sylvanStatusArt::forRow("Dappled Cover: +15% Ranged Resistance (current).");
 	EXPECT_EQ(art.image, "NH_perk_sylvan_tactics_dappled_cover.png");
 	EXPECT_NE(art.help.find("ends when it leaves that state"), std::string::npos);
 	EXPECT_EQ(sylvanStatusArt::forRow("Disruptive Strike: -15% Initiative until this stack's next activation.").image,
@@ -47,7 +47,7 @@ TEST(SylvanStatusArt, RowsGetPerkIconAndTimingHelp)
 	const auto pack = sylvanStatusArt::forRow("Hunting Pack: +15% damage through the end of the next round.");
 	EXPECT_EQ(pack.image, "NH_perk_sylvan_tactics_wild_hunt.png");
 	EXPECT_NE(pack.help.find("ambusher's side"), std::string::npos);
-	const auto waitingCover = sylvanStatusArt::forRow("Dappled Cover: 25% ranged creature-damage protection (current).");
+	const auto waitingCover = sylvanStatusArt::forRow("Dappled Cover: +20% Ranged Resistance (current).");
 	EXPECT_NE(waitingCover.help.find("not Concealed"), std::string::npos);
 	const auto waited = sylvanStatusArt::forRow("Fleetfoot: +1 Speed after Waiting, until this stack's resumed activation ends.");
 	EXPECT_EQ(waited.image, "NH_perk_sylvan_tactics_fleetfoot.png");

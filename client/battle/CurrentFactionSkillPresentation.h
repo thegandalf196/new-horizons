@@ -25,7 +25,8 @@ struct MetamagicReadout
 	int rank = 0;
 	int overflowPercent = 0;
 	int friendlyReductionPercent = 0;
-	int retryPercent = 0;
+	/// Insistent Formula: Magic Resistance cannot take the hero's hostile spells below this share.
+	int insistentFloorPercent = 0;
 	std::optional<int> unravelChance;
 	std::optional<int> reconstituteChance;
 	bool arcaneCascade = false;
@@ -40,9 +41,10 @@ inline std::optional<SkillStatusText> metamagicText(const MetamagicReadout & inp
 		+ (input.arcaneCascade ? "to each of the two nearest other distinct enemies" : "to the nearest other enemy")
 		+ ", subject to each recipient's magical defenses."
 		"\nOwn area, chain and global spells deal " + std::to_string(100 - input.friendlyReductionPercent)
-		+ "% damage to friendly creatures."
-		"\nA resisted single-target debuff has a " + std::to_string(input.retryPercent)
-		+ "% chance to retry the normal resistance check once. Immunity is not bypassed.";
+		+ "% damage to friendly creatures.";
+	if(input.insistentFloorPercent > 0)
+		details += "\nInsistent Formula: Magic Resistance cannot reduce the magnitude or duration of your hostile spells below "
+			+ std::to_string(input.insistentFloorPercent) + "% of their full value. Immunity is not bypassed.";
 	if(input.unravelChance)
 		details += "\nUnraveling Magic: " + std::to_string(*input.unravelChance)
 			+ "% chance to remove each eligible beneficial magical effect from the enemy recipient.";
@@ -88,7 +90,7 @@ inline const char * prayerSummary(consecratedArms::Prayer prayer)
 	static constexpr std::array<const char *, 6> summaries = {
 		"Raises Morale, Luck and Speed.",
 		"Reduces damage from provoked retaliation.",
-		"Resists hostile non-damaging spells.",
+		"Grants Magic Resistance.",
 		"Turns casualties into a protective shield.",
 		"Limits casualties from a single hit.",
 		"Adds magical damage to attacks and retaliations."};
@@ -120,11 +122,11 @@ inline std::string prayerEffect(const consecratedArms::ActivePrayer & prayer, in
 				+ std::to_string(value.attributes) + ". Ordinary eligibility and attribute caps apply.";
 		case Prayer::DAUNTLESS_ASSAULT:
 			return "Damage from retaliation provoked by this stack's melee attack: -"
-				+ prayerPercent(value.retaliationReductionBP) + "."
+				// Weakened retaliation takes its strongest source only, at most 50%.
+				+ prayerPercent(std::min(5000, value.retaliationReductionBP)) + "."
 				+ (prayer.policy.has(Perk::FEARLESS_ADVANCE) ? " Also has a 20% chance to provoke no retaliation." : "");
 		case Prayer::STEADFAST_SOUL:
-			return "Additional resistance against hostile non-damaging spells: " + prayerPercent(value.resistanceBP)
-				+ ". Uses the normal resistance check."
+			return "Magic Resistance: +" + prayerPercent(value.resistanceBP) + "."
 				+ (prayer.policy.has(Perk::UNSHAKABLE_FAITH) ? " Also protects against qualifying creature afflictions." : "");
 		case Prayer::VICARIOUS_REDEMPTION:
 			return "After damage, " + prayerPercent(value.redemptionConversionBP)

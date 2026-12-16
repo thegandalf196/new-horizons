@@ -81,7 +81,7 @@ class WarcastingDataTest(unittest.TestCase):
             'spellshock': ('actually damaged', '10%', 'refresh without stacking',
                            'Creature abilities and damage over time are not weakened'),
             'battleFocus': ('15 percentage points', 'retaliations only'),
-            'arcaneBulwark': ('10% less physical damage',),
+            'arcaneBulwark': ('+10% Melee and Ranged Resistance',),
             'enchantedWeapons': ('15% of the target’s Defense',),
             'lingeringInspiration': ('one nonstacking retained charge', 'including Grand Inspiration',
                                     'first accepted attack strike, including a retaliation',
@@ -94,8 +94,8 @@ class WarcastingDataTest(unittest.TestCase):
                               'before casualties', 'a lethal hit still qualifies',
                               'cannot trigger itself', 'grants no extra action'),
             'grandInspiration': ('10 percentage points', '+15%, +20% and +25%'),
-            'arcaneSupremacy': ('20%', 'Physical Damage Reduction',
-                               'Magical Damage Reduction', 'does not ignore Defense',
+            'arcaneSupremacy': ('10 percentage points', 'whichever Resistance',
+                               'Magic Shots included', 'does not ignore Defense',
                                'or improve hero spells'),
         }
         for name, phrases in expected.items():

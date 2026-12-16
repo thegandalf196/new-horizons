@@ -7,6 +7,7 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/Unit.h"
+#include "../../lib/battle/resistance/ResistanceBonusBridge.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/filesystem/Filesystem.h"
@@ -135,10 +136,10 @@ void describeTideBonus(const Bonus & bonus, UnitReadout & readout)
 				+ (bonus.subtype == BonusSubtypeID(PrimarySkill::ATTACK) ? " Attack" : " Defense"));
 			break;
 		case BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS:
-			readout.effects.push_back(tidePercent(value / 100) + " less physical damage" + (ebb ? " (Ebb)" : ""));
+			readout.effects.push_back("+" + tidePercent(resistance::bridgedValue(bonus) / 100) + " Melee and Ranged Resistance" + (ebb ? " (Ebb)" : ""));
 			break;
 		case BonusType::SPELL_DAMAGE_REDUCTION:
-			readout.effects.push_back(tidePercent(value) + " less spell damage" + (ebb ? " (Ebb)" : ""));
+			readout.effects.push_back("+" + tidePercent(value) + " Magic Resistance" + (ebb ? " (Ebb)" : ""));
 			break;
 		case BonusType::ADDITIONAL_RETALIATION:
 			readout.effects.push_back(tideSigned(value) + " retaliation this round");
@@ -230,8 +231,10 @@ std::string effectText(Tide tide, int rank)
 				+ " Defense, and their attacks slow the target's Speed and Initiative by "
 				+ tidePercent(C::waterSlowPercent[rank]) + " until its next activation.";
 		case Tide::EARTH:
-			return "Earth and Magma Elementals take " + tidePercent(C::earthPhysicalReductionBasisPoints[rank] / 100)
-				+ " less physical damage and gain one additional retaliation.";
+			return "Earth and Magma Elementals gain +"
+				+ tidePercent(resistance::earthTideResistanceBasisPoints(C::earthPhysicalReductionBasisPoints[rank]) / 100)
+				+ " Melee and Ranged Resistance, +" + std::to_string(resistance::earthTideDefense(C::earthPhysicalReductionBasisPoints[rank]))
+				+ " Defense and one additional retaliation.";
 	}
 	return {};
 }

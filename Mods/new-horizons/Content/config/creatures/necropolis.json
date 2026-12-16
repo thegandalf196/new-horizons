@@ -1,0 +1,9 @@
+{
+	// The upgraded Lich is shown as the Archlich; its identifier stays core:powerLich.
+	"core:powerLich": {
+		"name": {
+			"singular": "Archlich",
+			"plural": "Archliches"
+		}
+	}
+}

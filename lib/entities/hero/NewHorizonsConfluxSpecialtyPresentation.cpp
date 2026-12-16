@@ -90,7 +90,7 @@ bool confluxRetainedPresentation(const CHero & hero, const JsonNode & developmen
 		const auto & row = *rules.stonecallerGrowth;
 		result.name = "Stonecaller";
 		result.creature = CreatureID(CreatureID::decode("core:earthElemental"));
-		result.description = "Earth and Magma Elementals become shooters with 12 shots and no melee penalty. Their ranged damage gains +"
+		result.description = "Earth and Magma Elementals become shooters with 12 shots; their Ranged Attack equals their Melee Attack. Their ranged damage gains +"
 			+ std::to_string(std::min(row.maximumDamagePercent, level * row.damagePercentPerLevel))
 			+ "%, growing by " + std::to_string(row.damagePercentPerLevel) + "% per hero level, capped at +"
 			+ std::to_string(row.maximumDamagePercent) + "%.";

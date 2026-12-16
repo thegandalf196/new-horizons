@@ -33,7 +33,6 @@
 		"core:age": {"kind": "numeric", "magnitude": ["STACK_HEALTH"], "rounding": "nearest"},
 		"new-horizons:doom": {"kind": "numeric", "magnitude": ["GENERAL_ATTACK_REDUCTION", "STACKS_SPEED", "STACKS_INITIATIVE", "MORALE"], "rounding": "nearest"},
 		"new-horizons:vengefulVines": {"kind": "numeric", "magnitude": ["STACKS_MOVEMENT_RANGE"], "rounding": "nearestMinimumOne"},
-		// The movement rider of Ice Bolt is deleted when content flips; the row goes with it.
 		"status:frostMantleChill": {"kind": "numeric", "magnitude": ["STACKS_INITIATIVE"], "rounding": "nearest"},
 		"status:spellshock": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
 		"status:exposedWeakness": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},

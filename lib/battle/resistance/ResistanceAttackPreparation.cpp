@@ -88,8 +88,7 @@ void resistanceBulwarkFacts(const CBattleInfoCallback & battle, const CGHeroInst
 	const int defense = hero->getPrimSkillLevel(PrimarySkill::DEFENSE);
 	const auto terrain = battle.getBattle()->getTerrainType();
 	const bool mire = newHorizonsBulwark::hasMireborn(hero) && (terrain == TerrainId::SWAMP || terrain == TerrainId::ROUGH);
-	static constexpr std::array<int, 4> ceilings{0, 1000, 1500, 2000};
-	const int bulwark = std::min(ceilings[rank], newHorizonsBulwark::reductionBasisPoints(rank, defense, false));
+	const int bulwark = newHorizonsBulwark::resistanceBasisPoints(rank, defense);
 	facts.bulwarkBasisPoints = static_cast<int16_t>(bulwark);
 	facts.mirebornBasisPoints = mire ? 500 : 0;
 	const int older = newHorizonsBulwark::reductionBasisPoints(rank, defense, mire);
@@ -203,10 +202,18 @@ void recordRangedCover(AttackFacts & facts, bool coveringFire, int olderPercent)
 {
 	if(!facts.prepared || olderPercent <= 0)
 		return;
+	const auto value = static_cast<int16_t>(rangedCoverBasisPoints(coveringFire, olderPercent));
 	if(coveringFire)
-		facts.coveringFireBasisPoints = 1500;
+		facts.coveringFireBasisPoints = value;
 	else
-		facts.dappledCoverBasisPoints = std::max<int16_t>(facts.dappledCoverBasisPoints, olderPercent >= 25 ? 2000 : 1500);
+		facts.dappledCoverBasisPoints = std::max<int16_t>(facts.dappledCoverBasisPoints, value);
+}
+
+int32_t rangedCoverBasisPoints(bool coveringFire, int olderPercent)
+{
+	if(olderPercent <= 0)
+		return 0;
+	return coveringFire || olderPercent < 25 ? 1500 : 2000;
 }
 }
 

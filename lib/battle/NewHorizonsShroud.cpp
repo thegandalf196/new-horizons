@@ -212,7 +212,7 @@ Bonus evasiveShroudProtection()
 		BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS, BonusSource::SECONDARY_SKILL,
 		EVASIVE_SHROUD_REDUCTION_BASIS_POINTS, shroudSkillSource());
 	bonus.stacking = std::string(EVASIVE_SHROUD_STACKING_KEY);
-	bonus.description.appendRawString("Evasive Shroud: 15% physical damage reduction until the next Creature Activation");
+	bonus.description.appendRawString("Evasive Shroud: +15% Melee and Ranged Resistance until the next Creature Activation");
 	return bonus;
 }
 

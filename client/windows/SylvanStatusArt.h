@@ -32,21 +32,21 @@ inline Art forRow(std::string_view row)
 			"Each Wait grants +1 Speed through the end of the activation it resumes, or until the round ends. "
 			"Every Wait renews the bonus; it does not stack.", "after Waiting"},
 		{"Dappled Cover", "NH_perk_sylvan_tactics_dappled_cover.png",
-			"A Waiting stack that is not Concealed takes 25% less ranged attack damage until its delayed activation. "
-			"Melee attacks and spells are unaffected.", "25%"},
+			"A Waiting stack that is not Concealed gains +20% Ranged Resistance until its delayed activation. "
+			"Melee attacks and spells are unaffected.", "20%"},
 		{"Dappled Cover", "NH_perk_sylvan_tactics_dappled_cover.png",
-			"A creature that voluntarily moved at least 3 hexes during its activation takes 20% less ranged attack "
-			"damage until its next activation. Teleports and forced movement do not count. It does not reduce melee "
+			"A creature that voluntarily moved at least 3 hexes during its activation gains +15% Ranged Resistance "
+			"until its next activation. Teleports and forced movement do not count. It does not protect against melee "
 			"attacks or spell damage.", "until this stack's next activation"},
 		{"Quick Redeployment", "NH_perk_sylvan_tactics_quick_redeployment.png",
 			"After a creature retaliates, it gains +2 Initiative until its next activation. Repeated retaliations "
 			"refresh the bonus without stacking it.", "Initiative"},
 		{"Dappled Cover", "NH_perk_sylvan_tactics_dappled_cover.png",
-			"Waiting creatures take 20% less ranged attack damage. The protection applies while the creature is Waiting "
-			"and ends when it leaves that state. It does not reduce melee attacks or spell damage."},
+			"Waiting creatures gain +15% Ranged Resistance. The Resistance applies while the creature is Waiting "
+			"and ends when it leaves that state. It does not protect against melee attacks or spell damage."},
 		{"Covering Fire", "NH_perk_sylvan_tactics_covering_fire.png",
-			"After a friendly damaging physical ranged strike, adjacent friendly creatures gain 15% protection against "
-			"physical ranged damage until their next activation."},
+			"After a friendly damaging physical ranged strike, adjacent friendly creatures gain +15% Ranged Resistance "
+			"until their next activation."},
 		{"Fleetfoot", "NH_perk_sylvan_tactics_fleetfoot.png",
 			"Friendly creatures gain +1 Speed during their first activation of combat. Waiting, Defending and later "
 			"activations do not renew it."},

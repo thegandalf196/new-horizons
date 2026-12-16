@@ -7751,10 +7751,10 @@
 								"id": "new-horizons:offense.breakthrough",
 								"name": "Breakthrough",
 								"requires": "advanced",
-								"description": "Melee attacks ignore 50% of damage reduction granted by Defend and other explicitly mundane defensive states.",
+								"description": "Melee attacks against a Defending stack ignore 15 percentage points of its Melee Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Melee attacks ignore 50% of damage reduction granted by Defend and other explicitly mundane defensive states."
+									"description": "Melee attacks against a Defending stack ignore 15 percentage points of its Melee Resistance."
 								}
 							},
 							{
@@ -7809,24 +7809,24 @@
 						"description": "Reduce physical damage from creature attacks.",
 						"ranks": {
 							"basic": {
-								"description": "Physical creature attacks and retaliations against the hero's army deal 5% less damage.",
+								"description": "Your creatures gain +5% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Physical creature attacks and retaliations against the hero's army deal 5% less damage."
+									"description": "Your creatures gain +5% Melee and Ranged Resistance."
 								}
 							},
 							"advanced": {
-								"description": "Physical creature-attack reduction increases to 10%.",
+								"description": "Your creatures gain +10% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Physical creature-attack reduction increases to 10%."
+									"description": "Your creatures gain +10% Melee and Ranged Resistance."
 								}
 							},
 							"expert": {
-								"description": "Physical creature-attack reduction increases to 15%.",
+								"description": "Your creatures gain +15% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Physical creature-attack reduction increases to 15%."
+									"description": "Your creatures gain +15% Melee and Ranged Resistance."
 								}
 							}
 						},
@@ -7835,20 +7835,20 @@
 								"id": "new-horizons:armorer.shieldMaster",
 								"name": "Shield Master",
 								"requires": "basic",
-								"description": "Hold the Line! grants an additional +5 percentage points of physical damage reduction.",
+								"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.",
 								"effect": {
 									"status": "active",
-									"description": "Hold the Line! grants an additional +5 percentage points of physical damage reduction."
+									"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%."
 								}
 							},
 							{
 								"id": "new-horizons:armorer.ironDiscipline",
 								"name": "Iron Discipline",
 								"requires": "basic",
-								"description": "Hold the Line! also reduces magical damage by half of its current physical damage-reduction value.",
+								"description": "Hold the Line! also grants Magic Resistance equal to half of its Melee and Ranged Resistance, up to 10%.",
 								"effect": {
 									"status": "active",
-									"description": "Hold the Line! also reduces magical damage by half of its current physical damage-reduction value."
+									"description": "Hold the Line! also grants Magic Resistance equal to half of its Melee and Ranged Resistance, up to 10%."
 								}
 							},
 							{
@@ -7865,20 +7865,20 @@
 								"id": "new-horizons:armorer.pavise",
 								"name": "Pavise",
 								"requires": "basic",
-								"description": "When a friendly stack Defends, ranged physical creature damage against it is reduced by an additional 25%.",
+								"description": "A friendly stack that Defends gains +15% Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "When a friendly stack Defends, ranged physical creature damage against it is reduced by an additional 25%."
+									"description": "A friendly stack that Defends gains +15% Ranged Resistance."
 								}
 							},
 							{
 								"id": "new-horizons:armorer.formationFighting",
 								"name": "Formation Fighting",
 								"requires": "advanced",
-								"description": "A stack adjacent to at least one friendly stack cannot be flanked and receives an additional 10% physical damage reduction.",
+								"description": "A stack adjacent to at least one friendly stack cannot be flanked and gains +5% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "A stack adjacent to at least one friendly stack cannot be flanked and receives an additional 10% physical damage reduction."
+									"description": "A stack adjacent to at least one friendly stack cannot be flanked and gains +5% Melee and Ranged Resistance."
 								}
 							},
 							{
@@ -7926,10 +7926,10 @@
 								"id": "new-horizons:armorer.bastion",
 								"name": "Bastion",
 								"requires": "expert",
-								"description": "While Defending or under Hold the Line!, the first physical creature attack received each round deals 30% less final damage.",
+								"description": "While Defending or under Hold the Line!, a stack gains +15% Melee and Ranged Resistance against the first creature attack it receives each round.",
 								"effect": {
 									"status": "active",
-									"description": "While Defending or under Hold the Line!, the first physical creature attack received each round deals 30% less final damage."
+									"description": "While Defending or under Hold the Line!, a stack gains +15% Melee and Ranged Resistance against the first creature attack it receives each round."
 								}
 							}
 						]
@@ -8076,28 +8076,28 @@
 						"description": "Improve Waiting, Defending, deployment and movement through friendly formations.",
 						"ranks": {
 							"basic": {
-								"description": "Waiting grants +5% physical damage on your next attack this round; Defending grants 5% extra physical protection until your next activation.",
+								"description": "Waiting grants +5% physical damage on your next attack this round; a Defending stack gains +5% Melee and Ranged Resistance until your next activation.",
 								"effect": {
 									"status": "active",
-									"description": "Waiting grants +5% physical damage on your next attack this round; Defending grants 5% extra physical protection until your next activation."
+									"description": "Waiting grants +5% physical damage on your next attack this round; a Defending stack gains +5% Melee and Ranged Resistance until your next activation."
 								},
-								"details": "After a friendly stack Waits, its next attack or retaliation before the end of the round deals +5% physical damage. A stack that Defends gains an additional 5% physical creature-damage reduction until its next activation."
+								"details": "After a friendly stack Waits, its next attack or retaliation before the end of the round deals +5% physical damage. A stack that Defends gains +5% Melee and Ranged Resistance until its next activation."
 							},
 							"advanced": {
-								"description": "Waiting grants +10% physical damage on your next attack this round; Defending grants 10% extra physical protection until your next activation.",
+								"description": "Waiting grants +10% physical damage on your next attack this round; a Defending stack gains +10% Melee and Ranged Resistance until your next activation.",
 								"effect": {
 									"status": "active",
-									"description": "Waiting grants +10% physical damage on your next attack this round; Defending grants 10% extra physical protection until your next activation."
+									"description": "Waiting grants +10% physical damage on your next attack this round; a Defending stack gains +10% Melee and Ranged Resistance until your next activation."
 								},
-								"details": "The conditional Wait damage bonus and Defend reduction become 10%."
+								"details": "The conditional Wait damage bonus and Defend Resistance become 10%."
 							},
 							"expert": {
-								"description": "Waiting grants +15% physical damage on your next attack this round; Defending grants 15% extra physical protection until your next activation.",
+								"description": "Waiting grants +15% physical damage on your next attack this round; a Defending stack gains +15% Melee and Ranged Resistance until your next activation.",
 								"effect": {
 									"status": "active",
-									"description": "Waiting grants +15% physical damage on your next attack this round; Defending grants 15% extra physical protection until your next activation."
+									"description": "Waiting grants +15% physical damage on your next attack this round; a Defending stack gains +15% Melee and Ranged Resistance until your next activation."
 								},
-								"details": "The conditional Wait damage bonus and Defend reduction become 15%."
+								"details": "The conditional Wait damage bonus and Defend Resistance become 15%."
 							}
 						},
 						"perks": [
@@ -8125,10 +8125,10 @@
 								"id": "new-horizons:battlecraft.entrench",
 								"name": "Entrench",
 								"requires": "basic",
-								"description": "The additional physical damage reduction granted by Battlecraft when Defending increases by +5 percentage points.",
+								"description": "The Melee and Ranged Resistance that Battlecraft grants to Defending stacks increases by 5%.",
 								"effect": {
 									"status": "active",
-									"description": "The additional physical damage reduction granted by Battlecraft when Defending increases by +5 percentage points."
+									"description": "The Melee and Ranged Resistance that Battlecraft grants to Defending stacks increases by 5%."
 								}
 							},
 							{
@@ -8199,12 +8199,12 @@
 								"id": "new-horizons:battlecraft.battlefieldMastery",
 								"name": "Battlefield Mastery",
 								"requires": "expert",
-								"description": "Each round, the first eligible friendly stack to Wait or Defend doubles its Battlecraft rank bonus; War Machines and other perk bonuses are excluded.",
+								"description": "Each round, the first eligible friendly stack to Wait or Defend gains +4 Defense until its next activation; War Machines are excluded.",
 								"effect": {
 									"status": "active",
-									"description": "Each round, the first eligible friendly stack to Wait or Defend doubles its Battlecraft rank bonus; War Machines and other perk bonuses are excluded."
+									"description": "Each round, the first eligible friendly stack to Wait or Defend gains +4 Defense until its next activation; War Machines are excluded."
 								},
-								"details": "The first eligible ordinary friendly stack each round to Wait or Defend receives double the normal Battlecraft rank bonus for that action. An ineligible War Machine neither receives nor consumes this opportunity. Other perk contributions are not doubled."
+								"details": "The first eligible ordinary friendly stack each round to Wait or Defend gains +4 Defense until its next activation. The bonus counts in damage but is not added to the Defense shown on the stack. An ineligible War Machine neither receives nor consumes this opportunity."
 							}
 						]
 					},
@@ -8321,7 +8321,7 @@
 									"status": "active",
 									"description": "Half of each Ballista shot's damage becomes Magic damage that ignores Creature Defense."
 								},
-								"details": "Half of each Ballista shot's damage is dealt as a separate Magic damage packet. That packet ignores Creature Defense and is reduced by Magic Resistance and Magical Damage Reduction; the other half stays physical."
+								"details": "Half of each Ballista shot's damage is dealt as a separate Magic damage packet. That packet ignores Creature Defense and is reduced by Magic Resistance; the other half stays physical."
 							},
 							{
 								"id": "new-horizons:warMachines.counterBattery",
@@ -8776,17 +8776,17 @@
 								"id": "new-horizons:command.combinedArms",
 								"name": "Combined Arms",
 								"requires": "advanced",
-								"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, capped at 60%.",
+								"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, up to 50%.",
 								"effect": {
 									"status": "active",
-									"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, capped at 60%.",
+									"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, up to 50%.",
 									"parameters": {
 										"focusFireMeleeBonusPercent": 50,
 										"feintReductionBonusPP": 5,
 										"feintReductionCapPercent": 60
 									}
 								},
-								"details": "Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. Feint! grants an additional +5 percentage points of retaliation damage reduction, up to its final 60% cap."
+								"details": "Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%."
 							},
 							{
 								"id": "new-horizons:command.commandingPresence",
@@ -8803,16 +8803,16 @@
 								"id": "new-horizons:command.crisisCommand",
 								"name": "Unbroken Ranks",
 								"requires": "advanced",
-								"description": "Friendly stacks currently benefiting from your Orders take 20% less damage from attacks and spells.",
+								"description": "Friendly stacks currently benefiting from your Orders gain +10% to all three Resistances.",
 								"effect": {
 									"status": "active",
-									"description": "Friendly stacks currently benefiting from your Orders take 20% less damage from attacks and spells.",
+									"description": "Friendly stacks currently benefiting from your Orders gain +10% to all three Resistances.",
 									"parameters": {
 										"attackAndSpellReductionPercent": 20,
 										"requiresActiveOrder": true
 									}
 								},
-								"details": "Applies once while at least one actual Order benefit remains active on the recipient. It ends when the last benefit expires, is consumed or is broken. Independent mitigation combines multiplicatively; an Order record alone is insufficient."
+								"details": "Applies once while at least one actual Order benefit remains active on the recipient. It ends when the last benefit expires, is consumed or is broken. The Resistance adds to the stack's other sources; an Order record alone is insufficient."
 							},
 							{
 								"id": "new-horizons:command.doubleCommand",
@@ -9109,10 +9109,10 @@
 								"id": "new-horizons:lightMagic.aegis",
 								"name": "Aegis",
 								"requires": "advanced",
-								"description": "Holy Armor and Heavenly Gale receive +20% to their Spell Power-derived protection component.",
+								"description": "Holy Armor and Heavenly Gale receive +20% to the Spell Power part of the Resistance they grant.",
 								"effect": {
 									"status": "active",
-									"description": "Holy Armor and Heavenly Gale receive +20% to their Spell Power-derived protection component."
+									"description": "Holy Armor and Heavenly Gale receive +20% to the Spell Power part of the Resistance they grant."
 								}
 							},
 							{
@@ -9565,10 +9565,10 @@
 								"id": "new-horizons:havocMagic.annihilator",
 								"name": "Annihilator",
 								"requires": "expert",
-								"description": "Disintegrate ignores 20% of the target's Magical Damage Reduction; casualties it destroys remain unusable remains as normal.",
+								"description": "Disintegrate ignores 10 percentage points of the target's Magic Resistance; casualties it destroys remain unusable remains as normal.",
 								"effect": {
 									"status": "active",
-									"description": "Disintegrate ignores 20% of the target's Magical Damage Reduction; casualties it destroys remain unusable remains as normal."
+									"description": "Disintegrate ignores 10 percentage points of the target's Magic Resistance; casualties it destroys remain unusable remains as normal."
 								}
 							}
 						]
@@ -9850,10 +9850,10 @@
 								"id": "new-horizons:chaosMagic.paradoxShield",
 								"name": "Paradox Shield",
 								"requires": "expert",
-								"description": "A stack under your Shield of Chaos ignores Resistance penetration; the -10 Morale and -10 Luck penalties are unchanged.",
+								"description": "A stack under your Shield of Chaos ignores Resistance penetration: its Resistances cannot be lowered by enemy perks or abilities.",
 								"effect": {
 									"status": "active",
-									"description": "A stack under your Shield of Chaos ignores Resistance penetration; the -10 Morale and -10 Luck penalties are unchanged."
+									"description": "A stack under your Shield of Chaos ignores Resistance penetration: its Resistances cannot be lowered by enemy perks or abilities."
 								}
 							}
 						]
@@ -9900,16 +9900,16 @@
 									"status": "active",
 									"description": "After casting a spell, your next spell this round or next gains +10% Spell Power contribution if both have schools and share none."
 								},
-								"details": "After your hero casts a combat spell, their next combat spell this round or next gains +10% to the part of its effect determined by Spell Power. Both spells must belong to at least one magic school and have no school in common. The comparison always uses your hero's last combat spell, even if it was countered or resisted."
+								"details": "After your hero casts a combat spell, their next combat spell this round or next gains +10% to the part of its effect determined by Spell Power. Both spells must belong to at least one magic school and have no school in common. The comparison always uses your hero's last combat spell, even if it was countered."
 							},
 							{
 								"id": "new-horizons:spellcraft.spellPenetration",
 								"name": "Spell Penetration",
 								"requires": "basic",
-								"description": "Hostile spells ignore 20% of the target's Magical Damage Reduction.",
+								"description": "Your hostile damaging spells ignore 10 percentage points of the target's Magic Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Hostile spells ignore 20% of the target's Magical Damage Reduction."
+									"description": "Your hostile damaging spells ignore 10 percentage points of the target's Magic Resistance."
 								}
 							},
 							{
@@ -9921,7 +9921,7 @@
 									"status": "active",
 									"description": "Single-target spells gain +15% to the part of their effect determined by Spell Power."
 								},
-								"details": "Strengthen combat spells that target just one creature stack.\n\nThe part of the effect that scales with Spell Power gains +15%. Targets still count if they resist or would be chosen at random."
+								"details": "Strengthen combat spells that target just one creature stack.\n\nThe part of the effect that scales with Spell Power gains +15%. Targets still count if they would be chosen at random."
 							},
 							{
 								"id": "new-horizons:spellcraft.arcaneFocus",
@@ -9948,12 +9948,12 @@
 								"id": "new-horizons:spellcraft.preciseCasting",
 								"name": "Precise Casting",
 								"requires": "advanced",
-								"description": "Your hostile spells halve the target's chance to resist them.",
+								"description": "Your hostile spells ignore 20 percentage points of the target's Magic Resistance when it would weaken or shorten their effects. Damage is not affected.",
 								"effect": {
 									"status": "active",
-									"description": "Your hostile spells halve the target's chance to resist them."
+									"description": "Your hostile spells ignore 20 percentage points of the target's Magic Resistance when it would weaken or shorten their effects. Damage is not affected."
 								},
-								"details": "Halves the total chance of an enemy stack to resist your hostile spells, including native Magic Resistance, resistance auras and prayers. Spell immunities are unaffected, and Magic Mirror reflection keeps its own chance."
+								"details": "Applies to the magnitude of numeric effects and to the duration of on/off effects. Immunities are unaffected."
 							},
 							{
 								"id": "new-horizons:spellcraft.empowerSpell",
@@ -9990,12 +9990,12 @@
 								"id": "new-horizons:spellcraft.overwhelmingFormula",
 								"name": "Overwhelming Formula",
 								"requires": "expert",
-								"description": "Your first hostile damaging spell each combat ignores 50% of affected targets’ Magical Damage Reduction.",
+								"description": "Your first hostile damaging spell each combat ignores 15 additional percentage points of each target's Magic Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Your first hostile damaging spell each combat ignores 50% of affected targets’ Magical Damage Reduction."
+									"description": "Your first hostile damaging spell each combat ignores 15 additional percentage points of each target's Magic Resistance."
 								},
-								"details": "The first hostile spell each combat that deals magical damage to one or more stacks with Magical Damage Reduction ignores 50% of each affected target's current Magical Damage Reduction."
+								"details": "The first hostile spell each combat that deals magical damage to one or more stacks with Magic Resistance ignores 15 additional percentage points of each affected target's Magic Resistance. Penetration from all sources is capped at 25 points per hit."
 							}
 						]
 					},
@@ -10121,12 +10121,12 @@
 								"id": "new-horizons:wisdom.archmage",
 								"name": "Archmage",
 								"requires": "expert",
-								"description": "Level 4 and 5 spells gain 20% effectiveness and 10% Spell Penetration.",
+								"description": "Level 4 and 5 spells gain 20% effectiveness and ignore 5 percentage points of the target's Magic Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Level 4 and 5 spells gain 20% effectiveness and 10% Spell Penetration."
+									"description": "Level 4 and 5 spells gain 20% effectiveness and ignore 5 percentage points of the target's Magic Resistance."
 								},
-								"details": "Every Level 4 or Level 5 spell cast gains 20% spell effectiveness and 10 percentage points of Spell Penetration. This perk does not reduce Mana costs."
+								"details": "Every Level 4 or Level 5 spell cast gains 20% spell effectiveness and ignores 5 percentage points of the target's Magic Resistance. This perk does not reduce Mana costs."
 							},
 							{
 								"id": "new-horizons:wisdom.sage",
@@ -10178,12 +10178,12 @@
 								"id": "new-horizons:warcasting.spellward",
 								"name": "Spellward",
 								"requires": "basic",
-								"description": "Friendly stacks take 10% less magical damage.",
+								"description": "Friendly stacks gain +10% Magic Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Friendly stacks take 10% less magical damage."
+									"description": "Friendly stacks gain +10% Magic Resistance."
 								},
-								"details": "This passive 10% magical damage reduction applies whether or not Arcane Inspiration is active. Preserve the existing magical damage reduction and immunity rules."
+								"details": "This passive +10% Magic Resistance applies whether or not Arcane Inspiration is active. Immunities are unchanged."
 							},
 							{
 								"id": "new-horizons:warcasting.arcaneValor",
@@ -10205,7 +10205,7 @@
 									"status": "active",
 									"description": "Enemies damaged by hero combat spells deal 10% less damage until the next round."
 								},
-								"details": "Enemy stacks actually damaged by a successful hero combat spell deal 10% less outgoing attack and retaliation damage until the start of the next combat round. A resisted or negated spell that deals no damage does not apply Spellshock; refresh without stacking. Creature abilities and damage over time are not weakened."
+								"details": "Enemy stacks actually damaged by a successful hero combat spell deal 10% less outgoing attack and retaliation damage until the start of the next combat round. A spell that deals no damage (for example to a stack with Spell Grounding) does not apply Spellshock; refresh without stacking. The target's Magic Resistance weakens Spellshock like any other numeric effect. Creature abilities and damage over time are not weakened."
 							},
 							{
 								"id": "new-horizons:warcasting.battleFocus",
@@ -10222,12 +10222,12 @@
 								"id": "new-horizons:warcasting.arcaneBulwark",
 								"name": "Arcane Bulwark",
 								"requires": "advanced",
-								"description": "Inspired friendly stacks take 10% less physical damage.",
+								"description": "Inspired friendly stacks gain +10% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Inspired friendly stacks take 10% less physical damage."
+									"description": "Inspired friendly stacks gain +10% Melee and Ranged Resistance."
 								},
-								"details": "While Arcane Inspiration is active, friendly stacks receive 10% less physical damage through the existing physical damage reduction rules. Lingering Inspiration does not retain this protection."
+								"details": "While Arcane Inspiration is active, friendly stacks gain +10% Melee and Ranged Resistance. Lingering Inspiration does not retain this protection."
 							},
 							{
 								"id": "new-horizons:warcasting.enchantedWeapons",
@@ -10277,12 +10277,12 @@
 								"id": "new-horizons:warcasting.arcaneSupremacy",
 								"name": "Arcane Supremacy",
 								"requires": "expert",
-								"description": "Inspired friendly attacks ignore 20% of applicable physical and magical damage reduction.",
+								"description": "Attacks of Inspired friendly stacks ignore 10 percentage points of the target's Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Inspired friendly attacks ignore 20% of applicable physical and magical damage reduction."
+									"description": "Attacks of Inspired friendly stacks ignore 10 percentage points of the target's Resistance."
 								},
-								"details": "While Arcane Inspiration is active, friendly attacks and retaliations ignore 20% of applicable Physical Damage Reduction and Magical Damage Reduction through their existing independent mitigation stages. This does not ignore Defense or improve hero spells. Lingering Inspiration does not retain this perk."
+								"details": "While Arcane Inspiration is active, friendly attacks and retaliations ignore 10 percentage points of whichever Resistance the target meets them with, Magic Shots included. This does not ignore Defense or improve hero spells. Lingering Inspiration does not retain this perk."
 							}
 						],
 						"details": "After a successful hero combat spell, friendly stacks gain Arcane Inspiration until the start of the next combat round. Refresh the effect without stacking. It improves attacks and retaliations, not creature abilities or damage over time. Arcane Inspiration is not a hero spell buff and grants no additional Hero Action. The ordinary shared Spell-or-Order action limit and explicit faction exceptions remain unchanged. Successful automatic hero spells also trigger it; Echo repetitions are not spell casts. Capture friendly stacks after the triggering spell’s effects, including friendly stacks summoned by that spell; later arrivals receive inspiration only after another successful hero spell refreshes it. Rejected, canceled or explicitly negated casts do not trigger inspiration."
@@ -11036,7 +11036,7 @@
 									"status": "active",
 									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
 								},
-								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							},
 							"advanced": {
 								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
@@ -11044,7 +11044,7 @@
 									"status": "active",
 									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
 								},
-								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							},
 							"expert": {
 								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
@@ -11052,7 +11052,7 @@
 									"status": "active",
 									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
 								},
-								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							}
 						},
 						"perks": [
@@ -11239,12 +11239,12 @@
 								"id": "new-horizons:sylvanLuck.luckyRecovery",
 								"name": "Dappled Cover",
 								"requires": "basic",
-								"description": "A Waiting creature that is not Concealed takes 25% less ranged attack damage until its delayed activation.",
+								"description": "A Waiting creature that is not Concealed gains +20% Ranged Resistance until its delayed activation.",
 								"effect": {
 									"status": "active",
-									"description": "A Waiting creature that is not Concealed takes 25% less ranged attack damage until its delayed activation."
+									"description": "A Waiting creature that is not Concealed gains +20% Ranged Resistance until its delayed activation."
 								},
-								"details": "It covers the rounds in which a stack cannot hide or finds no free Concealment. It does not reduce melee attacks or spell damage."
+								"details": "It covers the rounds in which a stack cannot hide or finds no free Concealment. It does not protect against melee attacks or spell damage."
 							},
 							{
 								"id": "new-horizons:sylvanLuck.sharedFortune",
@@ -11519,7 +11519,7 @@
 									"status": "active",
 									"description": "Your hero deals +15% spell damage to flanked enemies."
 								},
-								"details": "Your hero gains +15% spell damage against each enemy that is currently flanked. Count the condition once, regardless of how many friendly stacks flank the target."
+								"details": "Your hero gains +15% spell damage against each enemy that is currently flanked. Count the condition once, regardless of how many friendly stacks flank the target. The target's Magic Resistance weakens the mark."
 							},
 							{
 								"id": "new-horizons:shroudOfMalassa.shadowAssault",
@@ -11545,10 +11545,10 @@
 								"id": "new-horizons:shroudOfMalassa.evasiveShroud",
 								"name": "Evasive Shroud",
 								"requires": "advanced",
-								"description": "After making a flanking attack, the attacker receives 15% physical damage reduction until its next activation.",
+								"description": "After making a flanking attack, the attacker gains +15% Melee and Ranged Resistance until its next activation.",
 								"effect": {
 									"status": "active",
-									"description": "After making a flanking attack, the attacker receives 15% physical damage reduction until its next activation."
+									"description": "After making a flanking attack, the attacker gains +15% Melee and Ranged Resistance until its next activation."
 								}
 							},
 							{
@@ -11570,7 +11570,7 @@
 									"status": "active",
 									"description": "Flanking melee hits make enemies take +20% damage from your hero’s spells until their next activation; this adds to Shadow Hex."
 								},
-								"details": "A flanking melee hit makes its target take 20 additional percentage points of damage from this hero’s spells until the target’s next activation. Reapplication refreshes the duration rather than stacking. Add this bonus to Shadow Hex when both apply."
+								"details": "A flanking melee hit makes its target take 20 additional percentage points of damage from this hero’s spells until the target’s next activation. Reapplication refreshes the duration rather than stacking. Add this bonus to Shadow Hex when both apply. The target's Magic Resistance weakens the mark."
 							},
 							{
 								"id": "new-horizons:shroudOfMalassa.encircledDoom",
@@ -11778,12 +11778,12 @@
 								"id": "new-horizons:necromancy.darkConversion",
 								"name": "Boneward",
 								"requires": "basic",
-								"description": "Your Skeletons and Skeleton Warriors gain a 50% chance to resist eligible hostile spells.",
+								"description": "Your Skeletons and Skeleton Warriors gain +30% Magic Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Your Skeletons and Skeleton Warriors gain a 50% chance to resist eligible hostile spells."
+									"description": "Your Skeletons and Skeleton Warriors gain +30% Magic Resistance."
 								},
-								"details": "Skeletons and Skeleton Warriors commanded by this hero gain 50% Magic Resistance against eligible hostile spells. This is a chance to resist the spell, not damage reduction."
+								"details": "Skeletons and Skeleton Warriors commanded by this hero gain +30% Magic Resistance. It reduces magical damage and weakens or shortens hostile effects; it never rejects a spell."
 							},
 							{
 								"id": "new-horizons:necromancy.blackHarvest",
@@ -11830,10 +11830,10 @@
 								"id": "new-horizons:necromancy.deathLord",
 								"name": "Graveplate",
 								"requires": "advanced",
-								"description": "Skeletons and Skeleton Warriors commanded by this hero take 20% less physical damage.",
+								"description": "Skeletons and Skeleton Warriors commanded by this hero gain +20% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "Skeletons and Skeleton Warriors commanded by this hero take 20% less physical damage."
+									"description": "Skeletons and Skeleton Warriors commanded by this hero gain +20% Melee and Ranged Resistance."
 								}
 							},
 							{
@@ -12013,28 +12013,28 @@
 						"description": "Defending stacks use your hero’s Defense to gain protection, pre-emptive retaliation and damage reflection.",
 						"ranks": {
 							"basic": {
-								"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 50% damage.",
+								"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
 								"effect": {
 									"status": "active",
-									"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 50% damage."
+									"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage."
 								},
-								"details": "While a friendly stack Defends, it gains additional physical damage reduction equal to 5% + 0.10% × Hero Defense until its next activation. The first melee attacker is struck pre-emptively for 50% normal damage."
+								"details": "While a friendly stack Defends, it gains Melee and Ranged Resistance equal to 5% + 0.10% × Hero Defense, at most 10%, until its next activation. The first melee attacker is struck pre-emptively for 50% normal damage."
 							},
 							"advanced": {
-								"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+								"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
 								"effect": {
 									"status": "active",
-									"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received."
+									"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received."
 								},
-								"details": "Bulwark reduction becomes 7.5% + 0.15% × Hero Defense; pre-emptive damage becomes 75%; the stack reflects 25% of actual melee physical damage received after reductions."
+								"details": "Bulwark Resistance becomes 7.5% + 0.15% × Hero Defense, at most 15%; pre-emptive damage becomes 75%; the stack reflects 25% of actual melee physical damage received after reductions."
 							},
 							"expert": {
-								"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+								"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
 								"effect": {
 									"status": "active",
-									"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received."
+									"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received."
 								},
-								"details": "Bulwark reduction becomes 10% + 0.20% × Hero Defense; pre-emptive damage becomes 100%; melee reflection becomes 50%."
+								"details": "Bulwark Resistance becomes 10% + 0.20% × Hero Defense, at most 20%; pre-emptive damage becomes 100%; melee reflection becomes 50%."
 							}
 						},
 						"perks": [
@@ -12042,10 +12042,10 @@
 								"id": "new-horizons:bulwarkOfTheMire.mireborn",
 								"name": "Mireborn",
 								"requires": "basic",
-								"description": "On swamp or rough terrain, Bulwark grants an additional 5 percentage points of physical damage reduction.",
+								"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "On swamp or rough terrain, Bulwark grants an additional 5 percentage points of physical damage reduction."
+									"description": "On swamp or rough terrain, Bulwark grants an additional +5% Melee and Ranged Resistance."
 								}
 							},
 							{
@@ -12114,20 +12114,20 @@
 								"id": "new-horizons:bulwarkOfTheMire.sharedCover",
 								"name": "Shared Cover",
 								"requires": "advanced",
-								"description": "Adjacent friendly stacks that are also Defending receive half of this hero's Bulwark damage-reduction bonus.",
+								"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%.",
 								"effect": {
 									"status": "active",
-									"description": "Adjacent friendly stacks that are also Defending receive half of this hero's Bulwark damage-reduction bonus."
+									"description": "Adjacent friendly stacks that are also Defending gain half of this hero's Bulwark Resistance, up to 10%."
 								}
 							},
 							{
 								"id": "new-horizons:bulwarkOfTheMire.immovable",
 								"name": "Immovable",
 								"requires": "expert",
-								"description": "While Defending, the first physical creature attack against each Bulwark stack each round deals an additional 25% less final damage.",
+								"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round.",
 								"effect": {
 									"status": "active",
-									"description": "While Defending, the first physical creature attack against each Bulwark stack each round deals an additional 25% less final damage."
+									"description": "While Defending, each Bulwark stack gains +10% Melee and Ranged Resistance against the first creature attack it receives each round."
 								}
 							},
 							{
@@ -12150,26 +12150,26 @@
 						"description": "Each combat round brings one tide, cycling Fire, Air, Water and Earth. Your matching Elementals gain that tide's bonuses for the round.",
 						"ranks": {
 							"basic": {
-								"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation.",
+								"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation.",
 								"effect": {
 									"status": "active",
-									"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation."
+									"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation."
 								},
 								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 15% until the target's next activation."
 							},
 							"advanced": {
-								"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation.",
+								"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation.",
 								"effect": {
 									"status": "active",
-									"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation."
+									"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation."
 								},
 								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 20% until the target's next activation."
 							},
 							"expert": {
-								"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation.",
+								"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation.",
 								"effect": {
 									"status": "active",
-									"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation."
+									"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation."
 								},
 								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 25% until the target's next activation."
 							}
@@ -12210,10 +12210,10 @@
 								"id": "new-horizons:elementalRebirth.bedrock",
 								"name": "Bedrock",
 								"requires": "basic",
-								"description": "During the Earth tide, friendly stacks next to a matching Elemental take 10% less physical damage.",
+								"description": "During the Earth tide, friendly stacks next to a matching Elemental gain +10% Melee and Ranged Resistance.",
 								"effect": {
 									"status": "active",
-									"description": "During the Earth tide, friendly stacks next to a matching Elemental take 10% less physical damage."
+									"description": "During the Earth tide, friendly stacks next to a matching Elemental gain +10% Melee and Ranged Resistance."
 								}
 							},
 							{
@@ -12240,12 +12240,12 @@
 								"id": "new-horizons:elementalRebirth.ebb",
 								"name": "Ebb",
 								"requires": "advanced",
-								"description": "Elementals outside the current tide take 10% less damage.",
+								"description": "Elementals outside the current tide gain +10% to all three Resistances.",
 								"effect": {
 									"status": "active",
-									"description": "Elementals outside the current tide take 10% less damage."
+									"description": "Elementals outside the current tide gain +10% to all three Resistances."
 								},
-								"details": "Applies to physical damage and to spell damage."
+								"details": "Melee, Ranged and Magic Resistance."
 							},
 							{
 								"id": "new-horizons:elementalRebirth.swell",
@@ -12384,12 +12384,12 @@
 								"id": "new-horizons:warcast.wardedRanks",
 								"name": "Warded Ranks",
 								"requires": "advanced",
-								"description": "Warcast stacks take 15% less magical damage while their Order lasts.",
+								"description": "Warcast stacks gain +10% Magic Resistance while their Order lasts.",
 								"effect": {
 									"status": "active",
-									"description": "Warcast stacks take 15% less magical damage while their Order lasts."
+									"description": "Warcast stacks gain +10% Magic Resistance while their Order lasts."
 								},
-								"details": "While an Order lasts on a stack it warcast, that stack takes 15% less magical damage. This adds to Spellward and follows the usual magical damage reduction rules."
+								"details": "While an Order lasts on a stack it warcast, that stack gains +10% Magic Resistance. This adds to Spellward."
 							},
 							{
 								"id": "new-horizons:warcast.enchantedSteel",
@@ -13227,7 +13227,8 @@
 		"config/creatures/mummies.json",
 		"config/creatures/conflux.json",
 		"config/creatures/experimentalValues.json",
-		"config/creatures/attackSkills.json"
+		"config/creatures/attackSkills.json",
+		"config/creatures/necropolis.json"
 	],
 	"heroClasses": [
 		"config/heroClasses/names.json"
@@ -13389,7 +13390,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Physical creature attacks and retaliations against the hero's army deal 5% less damage.",
+				"description": "Your creatures gain +5% Melee and Ranged Resistance.",
 				"images": {
 					"small": "SECSK32:0:72",
 					"medium": "SECSKILL:0:72",
@@ -13405,7 +13406,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Physical creature-attack reduction increases to 10%.",
+				"description": "Your creatures gain +10% Melee and Ranged Resistance.",
 				"images": {
 					"small": "SECSK32:0:73",
 					"medium": "SECSKILL:0:73",
@@ -13421,7 +13422,7 @@
 				}
 			},
 			"expert": {
-				"description": "Physical creature-attack reduction increases to 15%.",
+				"description": "Your creatures gain +15% Melee and Ranged Resistance.",
 				"images": {
 					"small": "SECSK32:0:74",
 					"medium": "SECSKILL:0:74",
@@ -13507,7 +13508,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Waiting grants +5% physical damage on your next attack this round; Defending grants 5% extra physical protection until your next activation.",
+				"description": "Waiting grants +5% physical damage on your next attack this round; a Defending stack gains +5% Melee and Ranged Resistance until your next activation.",
 				"images": {
 					"small": "NH_battlecraft_rankart_v2_basic_small.png",
 					"medium": "NH_battlecraft_rankart_v2_basic_medium.png",
@@ -13523,7 +13524,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Waiting grants +10% physical damage on your next attack this round; Defending grants 10% extra physical protection until your next activation.",
+				"description": "Waiting grants +10% physical damage on your next attack this round; a Defending stack gains +10% Melee and Ranged Resistance until your next activation.",
 				"images": {
 					"small": "NH_battlecraft_rankart_v2_advanced_small.png",
 					"medium": "NH_battlecraft_rankart_v2_advanced_medium.png",
@@ -13539,7 +13540,7 @@
 				}
 			},
 			"expert": {
-				"description": "Waiting grants +15% physical damage on your next attack this round; Defending grants 15% extra physical protection until your next activation.",
+				"description": "Waiting grants +15% physical damage on your next attack this round; a Defending stack gains +15% Melee and Ranged Resistance until your next activation.",
 				"images": {
 					"small": "NH_battlecraft_rankart_v2_expert_small.png",
 					"medium": "NH_battlecraft_rankart_v2_expert_medium.png",
@@ -15092,7 +15093,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 50% damage.",
+				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 10%, and strike the first melee attacker for 50% damage.",
 				"images": {
 					"small": "NH_bulwarkOfTheMire_rankart_v2_basic_small.png",
 					"medium": "NH_bulwarkOfTheMire_rankart_v2_basic_medium.png",
@@ -15108,7 +15109,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
+				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 15%, and strike the first melee attacker for 75% damage while reflecting 25% of melee damage received.",
 				"images": {
 					"small": "NH_bulwarkOfTheMire_rankart_v2_advanced_small.png",
 					"medium": "NH_bulwarkOfTheMire_rankart_v2_advanced_medium.png",
@@ -15124,7 +15125,7 @@
 				}
 			},
 			"expert": {
-				"description": "Defending stacks gain physical protection based on your hero’s Defense and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
+				"description": "Defending stacks gain Melee and Ranged Resistance based on your hero’s Defense, up to 20%, and strike the first melee attacker for 100% damage while reflecting 50% of melee damage received.",
 				"images": {
 					"small": "NH_bulwarkOfTheMire_rankart_v2_expert_small.png",
 					"medium": "NH_bulwarkOfTheMire_rankart_v2_expert_medium.png",
@@ -15151,7 +15152,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth 15% less physical damage, +1 retaliation.",
+				"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation.",
 				"images": {
 					"small": "NH_elementalRebirth_rankart_v2_basic_small.png",
 					"medium": "NH_elementalRebirth_rankart_v2_basic_medium.png",
@@ -15167,7 +15168,7 @@
 				}
 			},
 			"advanced": {
-				"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth 25% less physical damage, +1 retaliation.",
+				"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation.",
 				"images": {
 					"small": "NH_elementalRebirth_rankart_v2_advanced_small.png",
 					"medium": "NH_elementalRebirth_rankart_v2_advanced_medium.png",
@@ -15183,7 +15184,7 @@
 				}
 			},
 			"expert": {
-				"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth 35% less physical damage, +1 retaliation.",
+				"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation.",
 				"images": {
 					"small": "NH_elementalRebirth_rankart_v2_expert_small.png",
 					"medium": "NH_elementalRebirth_rankart_v2_expert_medium.png",
@@ -15388,7 +15389,7 @@
 		"new-horizons.command.slot.illegalTier": "%CREATURE% cannot occupy %SLOT%: this slot permits %TIERS%.",
 		"new-horizons.command.slot.permissionExceptions": "Assimilation bypasses tier permission, never a locked slot. Creature specialties may provide an explicit tier-permission exception.",
 		"new-horizons.command.slot.bonusSource": "Bonuses follow the occupied army slot, not the creature's actual tier or battlefield position.",
-		"new-horizons.command.slot.limits": "Contributions are subject to creature eligibility and final Luck, Morale and magical-reduction limits.",
+		"new-horizons.command.slot.limits": "Contributions are subject to creature eligibility and final Luck, Morale and Resistance limits.",
 		"new-horizons.command.modifier.separator": ", ",
 		"new-horizons.command.modifier.flat": "+%VALUE% %STAT%",
 		"new-horizons.command.modifier.percent": "+%VALUE%% %STAT%",
@@ -15401,7 +15402,7 @@
 		"new-horizons.command.stat.luck": "Luck",
 		"new-horizons.command.stat.morale": "Morale",
 		"new-horizons.command.stat.maximumHealth": "maximum creature HP",
-		"new-horizons.command.stat.magicalReduction": "magical damage reduction",
+		"new-horizons.command.stat.magicalReduction": "Magic Resistance",
 		"new-horizons.command.stat.directAttackDamage": "direct creature-attack damage",
 		"new-horizons.command.enhancement.name.readiness": "Readiness",
 		"new-horizons.command.enhancement.name.mobility": "Mobility",
@@ -15561,10 +15562,10 @@
 		"new-horizons.spellCost.modifier.arcaneEconomy": "Arcane Economy follow-up",
 		"new-horizons.spellCost.modifier.spellstorm": "Spellstorm",
 		"new-horizons.spellCost.modifier.sorceressOfEnroth": "Sorceress of Enroth",
-		"new-horizons.combat.chainLightning.previewHeader": "%SPELL: damage/kills (no resistance assumed)",
-		"new-horizons.combat.naturesWrath.previewHeader": "%SPELL: damage/kills or +HP healing (no resistance assumed)",
+		"new-horizons.combat.chainLightning.previewHeader": "%SPELL: damage/kills (before Magic Resistance)",
+		"new-horizons.combat.naturesWrath.previewHeader": "%SPELL: damage/kills or +HP healing (before Magic Resistance)",
 		"new-horizons.combat.naturesWrath.healed": "Nature's Wrath restores %d health to %s.",
-		"new-horizons.combat.pandemonium.previewHeader": "%SPELL: counted debuffs and damage/kills (no resistance assumed)",
+		"new-horizons.combat.pandemonium.previewHeader": "%SPELL: counted debuffs and damage/kills (before Magic Resistance)",
 		"new-horizons.combat.pandemonium.previewRecipient": "%SIDE %STACK: D=%DEBUFFS, %DAMAGE/%KILLS",
 		"new-horizons.combat.pandemonium.friendly": "Friendly",
 		"new-horizons.combat.pandemonium.enemy": "Enemy",
@@ -15641,9 +15642,9 @@
 		"new-horizons.spellbook.effect.blink.short": "Radius %s",
 		"new-horizons.spellbook.effect.sanctuary": "Until it acts",
 		"new-horizons.spellbook.effect.dispel": "Remove magic",
-		"new-horizons.spellbook.effect.holyArmor": "Magical damage -%s%",
-		"new-horizons.spellbook.effect.holyArmor.short": "Magic dmg -%s%",
-		"new-horizons.spellbook.holyArmorRecipient": "Current caster potential before any recipient-specific Crown and Altar bonus. The configured fixed reduction is not scaled.",
+		"new-horizons.spellbook.effect.holyArmor": "Magic Resistance +%s%",
+		"new-horizons.spellbook.effect.holyArmor.short": "Magic Res +%s%",
+		"new-horizons.spellbook.holyArmorRecipient": "Current caster potential before any recipient-specific Crown and Altar bonus. The fixed part is not scaled.",
 		"new-horizons.spellbook.effect.forgetfulness": "No shots for %s rounds",
 		"new-horizons.spellbook.effect.forgetfulness.short": "%s rounds",
 		"new-horizons.spellbook.effect.hex": "Per hit: %s damage + %s%",
@@ -15676,7 +15677,7 @@
 		"new-horizons.spellbook.effect.vampirism.short": "Steals %s%",
 		"new-horizons.spellbook.effect.doom": "Attack damage and Speed -%s%",
 		"new-horizons.spellbook.effect.doom.short": "Damage -%s%",
-		"new-horizons.spellbook.doomRecipient": "Reduces physical attack damage and Speed by the shown amount. Initiative changes only for a recipient with an explicit Initiative base; unknown target protections are not assumed.",
+		"new-horizons.spellbook.doomRecipient": "Reduces physical attack damage and Speed by the shown amount. Initiative changes only for a recipient with an explicit Initiative base; the target's Magic Resistance, which weakens it, is not included.",
 		"new-horizons.spellbook.effect.slow": "Initiative %s%",
 		"new-horizons.spellbook.effect.slow.short": "Initiative %s%",
 		"new-horizons.spellbook.effect.slowDual": "Speed and Initiative %s%",
@@ -15700,9 +15701,9 @@
 		"new-horizons.spellbook.restorationRecipient": "Current hero restoration pool before recipient-specific bonuses. Actual restored HP and casualties depend on the selected stack, its wounds, and spell-specific restoration rules.",
 		"new-horizons.spellbook.effect.bless": "Maximum creature damage for %s rounds",
 		"new-horizons.spellbook.effect.bless.short": "Max dmg %s rounds",
-		"new-horizons.spellbook.effect.heavenlyGale": "Ranged damage -%s%",
-		"new-horizons.spellbook.effect.heavenlyGale.short": "Ranged dmg -%s%",
-		"new-horizons.spellbook.heavenlyGaleRecipient": "Current hero reduction of incoming physical projectile damage before recipient-specific Crown and Altar. Actual damage also depends on penetration, other defenses and the aggregate physical reduction cap; melee damage is unaffected.",
+		"new-horizons.spellbook.effect.heavenlyGale": "Ranged Resistance +%s%",
+		"new-horizons.spellbook.effect.heavenlyGale.short": "Ranged Res +%s%",
+		"new-horizons.spellbook.heavenlyGaleRecipient": "Current Ranged Resistance from the hero before recipient-specific Crown and Altar. Each Resistance is capped at 50%; melee damage is unaffected.",
 		"new-horizons.spellbook.effect.implosion": "Damage: %s% current HP",
 		"new-horizons.spellbook.effect.implosion.short": "%s% current HP",
 		"new-horizons.spellbook.effect.shadowGift": "Damage bonus: %s-%s% by tier",
@@ -15745,15 +15746,15 @@
 		"new-horizons.spellbook.effect.frailty.short": "Defense -%s%",
 		"new-horizons.spellbook.effect.hydra": "Maximum HP +%s%",
 		"new-horizons.spellbook.effect.hydra.short": "Max HP +%s%",
-		"new-horizons.spellbook.effect.chaosShield": "Magic damage -%s%",
-		"new-horizons.spellbook.effect.chaosShield.short": "Magic dmg -%s%",
+		"new-horizons.spellbook.effect.chaosShield": "All Resistances +%s%",
+		"new-horizons.spellbook.effect.chaosShield.short": "All Res +%s%",
 		"new-horizons.spellbook.effect.divineReflection": "Reflect up to %s damage",
 		"new-horizons.spellbook.effect.divineReflection.short": "Reflect up to %s",
 		"new-horizons.spellbook.effect.entangle": "Root for %s rounds",
 		"new-horizons.spellbook.effect.entangle.short": "Root %s rounds",
 		"new-horizons.spellbook.effect.misfortune": "Ability chance x%s% for %s rounds",
 		"new-horizons.spellbook.effect.misfortune.short": "%s%/%s rounds",
-		"new-horizons.spellbook.chaosShieldCap": "Current stored magic reduction. The spell also protects against physical damage, whose aggregate reduction cap may limit its benefit; attacker penetration and other sources are resolved against the chosen recipient.",
+		"new-horizons.spellbook.chaosShieldCap": "Melee, Ranged and Magic Resistance it grants. Each Resistance is capped at 50%; penetration and other sources are resolved against the chosen recipient.",
 		"new-horizons.spellbook.divineReflectionDamage": "Maximum end-of-round reflection before unknown recipient-specific Crown and Altar. The shared payout uses 30% of actual HP damage taken, caps that amount, then applies Retributionist. Actual incoming damage, recipient bonuses and defenses remain unknown.",
 		"new-horizons.spellbook.misfortuneChance": "Multiplier on explicitly affected favorable random creature abilities, relative to their ordinary chance. Caster enchantment overrides are included; unknown recipient-tier specialty adjustments are not assumed. No ability or random outcome is predicted. Luck penalties and other effects remain in the full description.",
 		"new-horizons.spellbook.effect.verdant": "Dendroid HP pool: %s",
@@ -15772,7 +15773,7 @@
 		"new-horizons.spellbook.earthquakeMode": "Outdoor damage before recipient defenses, with conditional siege section count. In a fortified battle the row switches to structural damage per section. No targets, structures or Luck outcomes are predicted.",
 		"new-horizons.spellbook.vinesShape": "Damage per intersected enemy stack before recipient defenses, plus the loaded movement Speed modifier. Each stack is hit once; actual recipients depend on the selected connected hexes. Initiative is unchanged.",
 		"new-horizons.spellbook.effect.blink.short.narrow": "Radius %s",
-		"new-horizons.spellbook.effect.holyArmor.short.narrow": "Magic dmg -%s%",
+		"new-horizons.spellbook.effect.holyArmor.short.narrow": "Magic Res +%s%",
 		"new-horizons.spellbook.effect.forgetfulness.short.narrow": "%s rounds",
 		"new-horizons.spellbook.effect.hex.short.narrow": "%s+%s%/hit",
 		"new-horizons.spellbook.effect.plague.short.narrow": "%s dmg/tick",
@@ -15795,7 +15796,7 @@
 		"new-horizons.spellbook.effect.soulChain.short.narrow": "%s% damage echo",
 		"new-horizons.spellbook.effect.restorationPool.short.narrow": "%s HP pool",
 		"new-horizons.spellbook.effect.bless.short.narrow": "Max dmg %s rnds",
-		"new-horizons.spellbook.effect.heavenlyGale.short.narrow": "Ranged dmg -%s%",
+		"new-horizons.spellbook.effect.heavenlyGale.short.narrow": "Ranged Res +%s%",
 		"new-horizons.spellbook.effect.implosion.short.narrow": "%s% current HP",
 		"new-horizons.spellbook.effect.shadowGift.short.narrow": "+%s-%s%D",
 		"new-horizons.spellbook.effect.naturesWrath.short.narrow": "D%s/H%s",
@@ -15813,7 +15814,7 @@
 		"new-horizons.spellbook.effect.polymorph.short.narrow": "Form %s rounds",
 		"new-horizons.spellbook.effect.frailty.short.narrow": "Defense -%s%",
 		"new-horizons.spellbook.effect.hydra.short.narrow": "Max HP +%s%",
-		"new-horizons.spellbook.effect.chaosShield.short.narrow": "Magic dmg -%s%",
+		"new-horizons.spellbook.effect.chaosShield.short.narrow": "All Res +%s%",
 		"new-horizons.spellbook.effect.divineReflection.short.narrow": "Reflect up to %s",
 		"new-horizons.spellbook.effect.entangle.short.narrow": "Root %s rounds",
 		"new-horizons.spellbook.effect.misfortune.short.narrow": "%s%/%s rounds",
@@ -15883,6 +15884,20 @@
 		"core.bonus.CHARGE_IMMUNITY.description": "{Charge Immunity}\nThis unit takes no extra damage from creature Charge.",
 		"new-horizons.creature.stat.magicalResistance.name": "Magical Resistance",
 		"new-horizons.creature.stat.magicalResistance.help": "Chance to reject an eligible hostile spell. Battle auras are included during combat; no battlefield adjacency is assumed outside combat. Caster-specific effects may change the chance. Immunity and magical damage reduction are separate.",
+		"new-horizons.combat.stat.meleeAttack": "Melee Attack",
+		"new-horizons.combat.stat.meleeAttack.help": "Used when this creature attacks or retaliates in melee. Each point above the target's Defense adds 5% damage; each point below removes 2.5%.",
+		"new-horizons.combat.stat.rangedAttack": "Ranged Attack",
+		"new-horizons.combat.stat.rangedAttack.help": "Used when this creature shoots. A dash means the creature cannot shoot.",
+		"new-horizons.combat.stat.meleeResistance": "Melee Resistance",
+		"new-horizons.combat.stat.meleeResistance.help": "Reduces damage from melee attacks by this percentage. All sources add together. Each Resistance is capped at 50%.",
+		"new-horizons.combat.stat.rangedResistance": "Ranged Resistance",
+		"new-horizons.combat.stat.rangedResistance.help": "Reduces damage from ranged attacks by this percentage. All sources add together. Each Resistance is capped at 50%.",
+		"new-horizons.combat.stat.magicResistance": "Magic Resistance",
+		"new-horizons.combat.stat.magicResistance.help": "Reduces magical damage by this percentage. It also weakens hostile effects that have a number and shortens those that do not; an effect always lasts at least 1 round. No spell is ever rejected outright. All sources add together. Each Resistance is capped at 50%.",
+		"new-horizons.combat.stat.resistanceCapped": "Capped at 50% (sources total %TOTAL%).",
+		"new-horizons.combat.rule.penetration": "Penetration removes percentage points from the target's Resistance after the cap, up to 25 points per hit.",
+		"new-horizons.combat.rule.magicShot": "This creature's ranged attack is magic. It ignores the target's Defense: every target is struck as if its Defense were 12, whatever its real Defense, its stance or any bonus to its Defense. The damage is magical, so Melee and Ranged Resistance do nothing against it and Magic Resistance reduces it.",
+		"new-horizons.combat.rule.spellGrounding": "Spell Grounding %N%: takes no damage from hero spells of level %N% or lower. Their other effects still apply.",
 		"new-horizons.spellbook.effect.focusConverted": "Gain ranged attacks with %s charges",
 		"new-horizons.spellbook.effect.focusConverted.short": "%s ranged charges",
 		"new-horizons.spellbook.effect.focusConverted.short.narrow": "%s shots",

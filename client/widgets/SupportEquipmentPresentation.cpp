@@ -30,8 +30,8 @@ std::string cart(FactionID faction, int siege)
 			+ formatBasisPoints(forceArrowChanceBasisPoints(siege))
 			+ " chance to push the surviving target up to 3 hexes away and stun it, costing its next Creature Activation, including Morale or Second Wind.";
 	if(faction == FactionID::TOWER)
-		return "While the Capacitor stands, each landed Mage or Arch Mage shot removes " + formatBasisPoints(capacitorShredBasisPoints(siege))
-			+ " Magical Damage Reduction from its target until combat ends, down to zero.";
+		return "While the Capacitor stands, each landed Mage or Arch Mage shot lets later magical hits ignore " + formatBasisPoints(capacitorShredBasisPoints(siege))
+			+ " of its target's Magic Resistance until combat ends, up to 15 percentage points in total.";
 	if(faction == FactionID::INFERNO)
 		return "While the Hellforge stands, Gog and Magog shots ignite the primary target's hex. If that stack ends its next turn on the burning hex, it takes "
 			+ formatBasisPoints(hellforgeBasisPoints(siege)) + " of the HP removed by the shot as Fire damage.";
@@ -81,7 +81,7 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 	case Kind::EMBALMERS_PAVILION:
 		result = "Releases toxic fumes in a 1-hex radius affecting both sides: restores Undead for "
 			+ hp(embalmerFumes(siege)) + " HP and deals " + std::to_string(embalmerFumes(siege))
-			+ " fixed damage to living stacks, ignoring Defense, PDR and Magic Resistance.";
+			+ " fixed damage to living stacks, ignoring Defense and every Resistance.";
 		if(embalmer)
 			result += " Includes Embalmer +" + std::to_string(embalmer) + "% on Undead recovery.";
 		break;

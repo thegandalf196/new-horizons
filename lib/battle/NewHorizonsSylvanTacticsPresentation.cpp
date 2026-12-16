@@ -89,7 +89,9 @@ std::vector<std::pair<std::string, int>> rangedProtectionContributions(const CBa
 	const battle::Unit * unit)
 {
 	std::vector<std::pair<std::string, int>> result;
-	sylvanVisitRangedCover(battle, unit, [&result](const char * name, int percent, bool) { result.emplace_back(name, percent); });
+	// The Ranged Resistance each cover gives, as the Resistance rules count it.
+	sylvanVisitRangedCover(battle, unit, [&result](const char * name, int percent, bool coveringFire)
+		{ result.emplace_back(name, resistance::rangedCoverBasisPoints(coveringFire, percent) / 100); });
 	return result;
 }
 std::vector<int> rangedProtection(const CBattleInfoCallback & battle, const battle::Unit * unit)

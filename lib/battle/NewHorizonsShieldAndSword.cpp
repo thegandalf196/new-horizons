@@ -66,8 +66,8 @@ newHorizonsOrdinaryStrike::EffectPlan completion(const CBattleInfoCallback & bat
 	protection.stacking = identity;
 	protection.statusIdentity = "shieldAndSword";
 	protection.statusTags = {BonusStatusTag::NON_TRANSFERABLE};
-	protection.description.appendRawString("Sword and Shield: " + std::to_string(percent)
-		+ "% less physical damage until the next Creature Activation");
+	protection.description.appendRawString("Sword and Shield: Melee and Ranged Resistance (10% plus half the hero's level, "
+		"up to 25%) until the next Creature Activation");
 	result.target = actor.unitId();
 	result.add.push_back(std::move(protection));
 	return result;

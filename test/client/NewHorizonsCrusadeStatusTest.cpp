@@ -69,7 +69,7 @@ TEST_F(NewHorizonsCrusadeStatusTest, ReadsAllFiveTimedBonusesAndFormatsFractiona
 	EXPECT_NE(tooltip.find("Attack: +4."), std::string::npos);
 	EXPECT_NE(tooltip.find("Defense: +3."), std::string::npos);
 	EXPECT_NE(tooltip.find("Initiative: +2 flat points."), std::string::npos);
-	EXPECT_NE(tooltip.find("independent Magical Damage Reduction: 12.25%."), std::string::npos);
+	EXPECT_NE(tooltip.find("Magic Resistance: +12.25%."), std::string::npos);
 	EXPECT_NE(tooltip.find("Morale cannot fall below 0"), std::string::npos);
 	EXPECT_NE(tooltip.find("3 rounds remaining"), std::string::npos);
 }

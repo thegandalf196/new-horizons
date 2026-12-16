@@ -32,7 +32,7 @@ bool describeLivingArmor(std::string & result, const CGHeroInstance * hero, cons
 	result = "Summon Living Armor on an empty hex. Current pool: " + std::to_string(pool)
 		+ " HP. Lifetime: " + std::to_string(profile["duration"].Integer())
 		+ " rounds, including this round, before eligible Extend Spell, Spellbinder and Wisdom duration modifiers. "
-		"75% physical damage reduction; takes double magical damage. "
+		"Each creature has twice its listed Health and +50% Melee and Ranged Resistance; takes double magical damage. "
 		"Disappears after combat.";
 	return true;
 }

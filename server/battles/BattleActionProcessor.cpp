@@ -3943,9 +3943,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		BattleLogMessage message;
 		message.battleID = battle.getBattle()->getBattleID();
 		MetaString line;
-		line.appendRawString(refreshing ? "Evasive Shroud refreshes %s with " : "Evasive Shroud grants %s ");
+		line.appendRawString(refreshing ? "Evasive Shroud refreshes %s with +" : "Evasive Shroud grants %s +");
 		line.appendNumber(newHorizonsShroud::EVASIVE_SHROUD_REDUCTION_BASIS_POINTS / 100);
-		line.appendRawString("% physical damage reduction until its next activation.");
+		line.appendRawString("% Melee and Ranged Resistance until its next activation.");
 		attacker->addNameReplacement(line, attacker->getCount());
 		message.lines.push_back(std::move(line));
 		gameHandler->sendAndApply(message);

@@ -437,7 +437,10 @@ bool resolveOrdinaryCreatureSpecialtyPresentation(const CHero & hero, const Json
 		if(scaling && displayedLevel > 1 && displayed != captured)
 			result.description += " The level-1 value is " + std::to_string(captured) + ".";
 	}
-	if(scaling)
+	// The Resistance rules give these from the hero's level by a formula their text states.
+	constexpr std::array<std::string_view, 3> textStatesTheFormula{
+		"shieldAndSwordPhysicalReductionPercent", "stoneSentinelReductionPercent", "demonicSolidarityReductionPercent"};
+	if(scaling && !vstd::contains(textStatesTheFormula, std::string_view(row->coefficient)))
 		if(const auto rule = levelScalingDescription(*scaling, row->coefficient); !rule.empty())
 		{
 			result.description += " " + rule;

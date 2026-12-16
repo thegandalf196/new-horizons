@@ -46,6 +46,9 @@ DLL_LINKAGE void finishAttackFacts(const BattleAttackInfo & attack, AttackFacts 
 /// older rules become 15 / 20. Called by the Sylvan finalisation with each
 /// cover it applies; records nothing unless the facts are prepared.
 DLL_LINKAGE void recordRangedCover(AttackFacts & facts, bool coveringFire, int olderPercent);
+/// The Ranged Resistance of one Sylvan cover: Covering Fire 15; Dappled Cover 20 for
+/// its stronger variant (older 25), 15 otherwise; 0 without cover.
+DLL_LINKAGE int32_t rangedCoverBasisPoints(bool coveringFire, int olderPercent);
 }
 
 VCMI_LIB_NAMESPACE_END

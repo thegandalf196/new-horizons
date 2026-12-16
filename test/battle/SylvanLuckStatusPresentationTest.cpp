@@ -190,7 +190,7 @@ TEST(SylvanLuckStatusPresentationTest, ObservedGuardSurvivesNonTacticsOwnerWitho
 	// Current owner lacks visible Tactics policy; observed protection still acts.
 	const auto protectedRecipient = formatCurrentRows(observedGuard, privateSpeed, false, 0);
 	ASSERT_EQ(protectedRecipient.size(), 1u);
-	EXPECT_NE(protectedRecipient.front().find("Covering Fire: 15%"), std::string::npos);
+	EXPECT_NE(protectedRecipient.front().find("Covering Fire: +15% Ranged Resistance"), std::string::npos);
 	EXPECT_EQ(protectedRecipient.front().find("Fleetfoot"), std::string::npos);
 	EXPECT_TRUE(formatCurrentRows({}, privateSpeed, false, 0).empty());
 	const auto knownOwner = formatCurrentRows({}, privateSpeed, true, 0);

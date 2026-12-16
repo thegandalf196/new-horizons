@@ -41,7 +41,7 @@ inline std::string tooltip(const Readout & status)
 		"\nMelee attacks and retaliations: +" + std::to_string(status.meleePercent) + "% damage."
 		"\nRanged attacks: +" + std::to_string(status.rangedPercent) + "% damage.";
 	if(status.spellReductionBasisPoints > 0)
-		result += "\nWater Veil: 20% less spell damage.";
+		result += "\nWater Veil: +15% Magic Resistance.";
 	if(status.additionalRetaliations > 0)
 		result += "\nPrimal Vigilance: one additional retaliation per round. Recasting does not replenish spent retaliations.";
 	return result;
