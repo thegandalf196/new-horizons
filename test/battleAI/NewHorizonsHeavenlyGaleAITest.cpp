@@ -21,7 +21,7 @@
 namespace
 {
 constexpr auto heavenlyGaleKey = "new-horizons:heavenlyGale";
-constexpr int heavenlyGaleReductionBasisPoints = 6500;
+constexpr int heavenlyGaleReductionBasisPoints = 3500; // min(35, 25 + 0.10 x 100 Spell Power)
 
 SpellID heavenlyGaleSpell()
 {

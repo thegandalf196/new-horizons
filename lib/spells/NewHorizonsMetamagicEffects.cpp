@@ -104,8 +104,6 @@ CastProfile captureHeroCastProfile(const CGHeroInstance * hero, const IBattleInf
 			result.factionSpellDamageBonus = newHorizonsElementalAttunement::spellDamageBonusPercent(
 				battle->getElementalAttunementProfile(side), battle->getMagicRules(), spell);
 			result.perks.wisdomEffectivenessBonus = newHorizonsWisdom::effectivenessBonusPercent(hero, *battle, side, spell);
-			result.chaosShieldLimitBasisPoints = hero->hasActivePerk("new-horizons:chaosMagic",
-				"new-horizons:chaosMagic.paradoxShield") ? 9000 : 8000;
 			result.heroSide = side;
 			break;
 		}
@@ -172,7 +170,7 @@ void adjustAppliedBonuses(const CastProfile * cast, const CBattleInfoCallback & 
 					|| (bonus.sid != BonusSourceID(acceptedSpell) && bonus.sid != BonusSourceID(effectSpell)))
 					continue;
 				if(isChaosShieldMagnitude(bonus, acceptedSpell, effectSpell))
-					bonus.val = chaosShieldMagnitude(bonus.val, cast->perks, cast->chaosShieldLimitBasisPoints);
+					bonus.val = chaosShieldMagnitude(bonus.val, cast->perks, newHorizonsMagic::SHIELD_OF_CHAOS_MAXIMUM_BASIS_POINTS);
 				else if(isMisfortuneChanceFactor(bonus, acceptedSpell, effectSpell))
 					bonus.val = misfortuneChanceFactor(bonus.val, cast->perks);
 				else if(const auto limit = lightReductionLimit(bonus, acceptedSpell, effectSpell))

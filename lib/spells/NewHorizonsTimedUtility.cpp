@@ -221,12 +221,12 @@ int64_t aegisPowerTerm(int64_t numerator, int32_t divisor, int32_t coefficient, 
 int64_t holyArmorReduction(int32_t configuredBase, int32_t power, int32_t coefficient, int32_t empower, bool aegis, int32_t crownAndAltar)
 {
 	return std::min<int64_t>(HOLY_ARMOR_MAXIMUM_REDUCTION, static_cast<int64_t>(configuredBase)
-		+ aegisPowerTerm(power, 5, coefficient, empower, aegis, crownAndAltar));
+		+ aegisPowerTerm(3LL * power, 20, coefficient, empower, aegis, crownAndAltar));
 }
 int64_t heavenlyGaleReductionBasisPoints(int32_t power, int32_t coefficient, int32_t empower, bool aegis, int32_t crownAndAltar)
 {
-	return std::min<int64_t>(HEAVENLY_GALE_MAXIMUM_REDUCTION_BASIS_POINTS, 5000
-		+ aegisPowerTerm(15LL * power, 1, coefficient, empower, aegis, crownAndAltar));
+	return std::min<int64_t>(HEAVENLY_GALE_MAXIMUM_REDUCTION_BASIS_POINTS, 2500
+		+ aegisPowerTerm(10LL * power, 1, coefficient, empower, aegis, crownAndAltar));
 }
 
 int32_t forgetfulnessBaseDuration(int32_t power, int32_t coefficient, int32_t empower)

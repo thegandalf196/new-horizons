@@ -214,20 +214,20 @@ TEST_F(ResistanceMigratedSourcesTest, ShieldOfChaosIsRecognisedByItsSpellAndPara
 		bonus->valType = BonusValueType::INDEPENDENT_MAX;
 		return bonus;
 	};
-	// A "largest only" 30% of another spell is 30 points; read as Chaos it would be 15.
+	// A "largest only" 30% of another spell is 30 points.
 	const auto other = largestOnly(3000, SpellID(SpellID::SHIELD));
 	to->addNewBonus(other);
 	EXPECT_EQ(estimate().resistanceUsedBasisPoints, 3000);
 	to->removeBonus(other);
-	// Spell Power 50: 57.5% today, 42.5 points under the rules.
-	const auto chaos = largestOnly(5750, *chaosSpell);
+	// Spell Power 50: the spell carries its final 42.5 points.
+	const auto chaos = largestOnly(4250, *chaosSpell);
 	to->addNewBonus(chaos);
 	EXPECT_TRUE(resistance::isShieldOfChaos(*chaos));
 	EXPECT_EQ(estimate().resistanceUsedBasisPoints, 4250);
 	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base.damage.min, 4250));
 	to->removeBonus(chaos);
-	// A cast that Metamagic halved (25% today) keeps half of the new floor of 35.
-	const auto reduced = largestOnly(2500, *chaosSpell);
+	// A cast that Metamagic reduced keeps the number it carries.
+	const auto reduced = largestOnly(1750, *chaosSpell);
 	to->addNewBonus(reduced);
 	EXPECT_EQ(estimate().resistanceUsedBasisPoints, 1750);
 	to->removeBonus(reduced);
@@ -238,7 +238,7 @@ TEST_F(ResistanceMigratedSourcesTest, ShieldOfChaosIsRecognisedByItsSpellAndPara
 	EXPECT_FALSE(resistance::ignoresPenetration(*to));
 	EXPECT_EQ(estimate().resistanceUsedBasisPoints, 3250);
 	to->removeBonus(chaos);
-	const auto paradox = largestOnly(5750, *chaosSpell);
+	const auto paradox = largestOnly(4250, *chaosSpell);
 	paradox->stacking = std::string(resistance::PARADOX_SHIELD_STACKING);
 	to->addNewBonus(paradox);
 	EXPECT_TRUE(resistance::ignoresPenetration(*to));

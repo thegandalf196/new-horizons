@@ -9850,10 +9850,10 @@
 								"id": "new-horizons:chaosMagic.paradoxShield",
 								"name": "Paradox Shield",
 								"requires": "expert",
-								"description": "Shield of Chaos gains +10 percentage points to both damage resistances, without changing the -10 Morale and -10 Luck penalties.",
+								"description": "A stack under your Shield of Chaos ignores Resistance penetration; the -10 Morale and -10 Luck penalties are unchanged.",
 								"effect": {
 									"status": "active",
-									"description": "Shield of Chaos gains +10 percentage points to both damage resistances, without changing the -10 Morale and -10 Luck penalties."
+									"description": "A stack under your Shield of Chaos ignores Resistance penetration; the -10 Morale and -10 Luck penalties are unchanged."
 								}
 							}
 						]

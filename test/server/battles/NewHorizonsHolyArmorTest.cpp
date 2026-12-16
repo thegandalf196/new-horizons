@@ -114,7 +114,8 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	const int coefficientBasisPoints = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		battle()->getMagicRules(), attackerSideHero, spell);
-	const int expectedReduction = 30 + std::min(30, 50 * coefficientBasisPoints / 50000);
+	// Magic Resistance min(40, 25 + 0.15 x Spell Power) at Spell Power 50.
+	const int expectedReduction = 25 + std::min(15, 3 * 50 * coefficientBasisPoints / 200000);
 	const auto beforeMana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
@@ -126,13 +127,13 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 	EXPECT_EQ(applied->front()->type, BonusType::SPELL_DAMAGE_REDUCTION);
 	EXPECT_EQ(applied->front()->subtype, BonusSubtypeID(SpellSchool::ANY));
 	EXPECT_EQ(applied->front()->val, expectedReduction)
-		<< "School rank modifies only the Spell Power-derived term; the fixed 30% remains unchanged";
+		<< "School rank modifies only the Spell Power-derived term; the fixed 25% remains unchanged";
 	EXPECT_EQ(applied->front()->turnsRemain, 2);
 	EXPECT_TRUE(holyArmorBonuses(otherFriendly)->empty())
 		<< "A single-target cast must leave the other friendly stack unaffected";
 }
 
-TEST_F(NewHorizonsHolyArmorTest, ReductionIsCappedAtSixtyPercent)
+TEST_F(NewHorizonsHolyArmorTest, MagicResistanceIsCappedAtFortyPercent)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(150));
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
@@ -143,7 +144,7 @@ TEST_F(NewHorizonsHolyArmorTest, ReductionIsCappedAtSixtyPercent)
 		BattleID(0), PlayerColor(0), holyArmorAction(friendly)));
 	const auto applied = holyArmorBonuses(friendly);
 	ASSERT_EQ(applied->size(), 1u);
-	EXPECT_EQ(applied->front()->val, 60);
+	EXPECT_EQ(applied->front()->val, 40);
 }
 
 TEST_F(NewHorizonsHolyArmorTest, PositiveSmartTargetRejectsAnEnemyWithoutSpendingMana)

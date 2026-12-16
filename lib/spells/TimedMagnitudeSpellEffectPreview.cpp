@@ -32,8 +32,7 @@ std::optional<SpellEffectPreview> timedMagnitudeSpellEffectPreview(const CGHeroI
 		return quantity("hydra", hydraCapacityMillionths(power, coefficient, empower, specialty), 1000000);
 	if(spell.getJsonKey() == "new-horizons:shieldOfChaos")
 	{
-		auto result = quantity("chaosShield", shieldOfChaosReduction(power, coefficient, empower,
-			hero.hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.paradoxShield")), 100);
+		auto result = quantity("chaosShield", shieldOfChaosReduction(power, coefficient, empower), 100);
 		result.qualificationKey = "new-horizons.spellbook.chaosShieldCap";
 		return result;
 	}

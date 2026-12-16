@@ -140,15 +140,10 @@ bool chaosShieldIgnoresPenetrationForCast(const spells::Mechanics & m)
 	return hero && state && hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.paradoxShield")
 		&& resistance::rulesActive(state->getMagicRules());
 }
-int32_t chaosShieldReductionForCast(const spells::Mechanics & m, bool physicalRow)
+int32_t chaosShieldReductionForCast(const spells::Mechanics & m)
 {
-	const auto * hero = m.getHeroCaster();
-	// Under the Resistance rules Paradox Shield adds no points against physical
-	// damage: the shielded stack ignores penetration instead. Spell damage still
-	// runs on the older rules, so that row keeps its points until it does not.
-	return newHorizonsMagic::shieldOfChaosReduction(m.getEffectPower(), m.getSpellPowerCoefficientBasisPoints(), m.getEmpowerSpellBonusPercent(),
-		hero && hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.paradoxShield")
-			&& !(physicalRow && chaosShieldIgnoresPenetrationForCast(m)));
+	return newHorizonsMagic::shieldOfChaosReduction(m.getEffectPower(), m.getSpellPowerCoefficientBasisPoints(),
+		m.getEmpowerSpellBonusPercent());
 }
 int64_t heavenlyGaleReductionForRecipient(const spells::Mechanics & m, const battle::Unit & unit)
 {

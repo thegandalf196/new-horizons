@@ -1650,10 +1650,6 @@
 			"missing": "An all-school reduction of 100% bridges to the 50-point cap (pinned by a test). No shipped data has one (largest: Wisps, 95%); under today's rules such a bonus is capped at 95% and is not an immunity. Decide whether it should be one before a caller uses the resolver."
 		},
 		{
-			"name": "bridge.shieldOfChaos",
-			"missing": "The spell-damage bonus of Shield of Chaos is bridged at its older value up to the cap; give it the sheet's Magic Resistance formula, and Paradox Shield its magical rule, when spells call the resolver."
-		},
-		{
 			"name": "resolver.orb",
 			"missing": "The helpers of lib/spells/MagicHitForCast set the bypass from the Orb's battle-wide row for spells, for ability damage and for magical creature attacks. Force Lance is the one named full bypass (magicHitForFullBypass): no Magic Resistance whatever the cap and no Spell Grounding. Its description text changes with the texts."
 		},
@@ -1667,7 +1663,7 @@
 		},
 		{
 			"name": "bridge.finalValues",
-			"missing": "The bridge passes each older bonus at its older number: Dwarf 20 and Battle Dwarf 40 (sheet 25 and 35), Perfect Mount 43% + 3% per level capped at 50 (sheet min(40, 20 + level)), Holy Armor, Crusade, Ebb, Command warding, and the hero's Resistance skill (BASE_NUMBER) is counted. It needs the sheet's final value per source, keyed as the physical bridge keys its rules. Also: Stone Golem (core:ironGolem, older 50) gives 50 where the sheet has 40, and Crystal Dragon gives 20 where the sheet has 25."
+			"missing": "The bridge passes each older bonus at its older number: Perfect Mount 43% + 3% per level capped at 50 (sheet min(40, 20 + level)), Ebb, Command warding, and the hero's Resistance skill (BASE_NUMBER) is counted. It needs the sheet's final value per source, keyed as the physical bridge keys its rules. Holy Armor, Crusade and Shield of Chaos carry their final formulas (Beta 23 F5); the creatures carry RESISTANCE grants (F4)."
 		},
 		{
 			"name": "bridge.tableDoubleCount",

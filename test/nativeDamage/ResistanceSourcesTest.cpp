@@ -186,12 +186,13 @@ TEST(ResistanceSources, EverySourceGivesItsFinalValueToTheKindsItProtectsAgainst
 TEST(ResistanceSources, CeilingsAndFormulasOfTheBalanceSheet)
 {
 	auto payload = resistanceSourcePayload(true);
-	// Heavenly Gale: min(80, 50 + 0.15 SP) today, min(35, 25 + 0.10 SP) under the rules.
-	EXPECT_EQ(resistance::heavenlyGaleBasisPoints(0), 0);
-	EXPECT_EQ(resistance::heavenlyGaleBasisPoints(5000), 2500);
-	EXPECT_EQ(resistance::heavenlyGaleBasisPoints(5750), 3000);
-	EXPECT_EQ(resistance::heavenlyGaleBasisPoints(6500), 3500);
-	EXPECT_EQ(resistance::heavenlyGaleBasisPoints(8000), 3500);
+	// Heavenly Gale carries its final min(35, 25 + 0.10 SP); the row only holds the ceiling.
+	for(const auto & [carried, expected] : {std::pair{2500, 2500}, std::pair{2900, 2900}, std::pair{3500, 3500}, std::pair{6500, 3500}})
+	{
+		auto gale = resistanceSourcePayload(true);
+		gale.heavenlyGaleDamageReductionBasisPoints = carried;
+		EXPECT_EQ(resistanceOf(gale, resistance::Kind::RANGED), expected);
+	}
 	// Hold the Line!: ceiling 15, 20 with Shield Master.
 	payload.resistanceFacts.holdTheLinePercent = 21;
 	EXPECT_EQ(resistanceOf(payload, resistance::Kind::RANGED), 1500);

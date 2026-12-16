@@ -230,7 +230,7 @@ protected:
 			else if(bonus->type == BonusType::STACKS_INITIATIVE_FLAT)
 				EXPECT_EQ(bonus->val, std::min(3, 1 + power * 120 / (100 * 100)));
 			else if(bonus->type == BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS)
-				EXPECT_EQ(bonus->val, std::min(2500, 1200 + 13 * power * 120 / (2 * 100)));
+				EXPECT_EQ(bonus->val, std::min(2000, 1000 + 5 * power * 120 / 100));
 			else
 				EXPECT_EQ(bonus->type, BonusType::MINIMUM_MORALE);
 		}

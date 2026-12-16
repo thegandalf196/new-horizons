@@ -98,7 +98,7 @@ bool describeMisfortune(std::string & result, const CGHeroInstance * hero, const
 		result = "Target one enemy stack. Positive Luck cannot trigger; negative Luck is unchanged. "
 			"Favorable random creature abilities use max(25%, 75% - 0.25% x scaled Spell Power) "
 			"of their normal probability. Deterministic abilities remain deterministic. "
-			"Ordinary duration is min(4, 2 + floor(scaled Spell Power / 80)) rounds, "
+			"Ordinary duration is min(4, 3 + floor(scaled Spell Power / 80)) rounds, "
 			"before eligible cast-specific duration extensions. School rank and Spellcraft scale "
 			"only the Spell Power terms, not the fixed base or the 25% floor.";
 		if(hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.misfortuneWeaver"))

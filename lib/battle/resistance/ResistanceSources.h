@@ -124,12 +124,6 @@ DLL_LINKAGE int weakenedRetaliationBasisPoints(const DamageAttackInfo & attack);
 /// attack meets no Resistance.
 inline constexpr int STARTLE_OLDER_RETALIATION_PERCENT = 50;
 DLL_LINKAGE int32_t levelGrownBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ceilingBasisPoints);
-
-/// Heavenly Gale's Ranged Resistance from the value the spell carries today,
-/// min(80%, 50% + 0.15% x Spell Power) in basis points: min(35, 25 + 0.10 x
-/// Spell Power). The spell's own data takes the final formula when content
-/// flips; until then the Spell Power is read back from the older value.
-DLL_LINKAGE int32_t heavenlyGaleBasisPoints(int32_t olderBasisPoints);
 }
 
 VCMI_LIB_NAMESPACE_END

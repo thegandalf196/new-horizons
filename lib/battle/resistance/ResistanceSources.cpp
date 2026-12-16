@@ -94,7 +94,7 @@ void resistanceVisitSources(const DamageAttackInfo & attack, Kind kind, SourceRo
 	give(CRISIS_COMMAND, attack.commandBeneficiaryDamageMultiplierPercent < 100 ? 1000 : 0);
 	give(STONEBOUND, upTo(1000, attack.stoneboundPhysicalReductionBasisPoints));
 	give(BEDROCK, upTo(1000, resistanceSourcePercent(facts.bedrockPercent)));
-	give(HEAVENLY_GALE, heavenlyGaleBasisPoints(attack.heavenlyGaleDamageReductionBasisPoints));
+	give(HEAVENLY_GALE, upTo(3500, attack.heavenlyGaleDamageReductionBasisPoints));
 	give(UNYIELDING_BONES, upTo(1500, attack.unyieldingBonesReductionBasisPoints));
 	give(USE_THE_GROUND, upTo(1500, attack.useTheGroundReductionBasisPoints));
 	give(GRAVEPLATE, upTo(2000, resistanceSourcePercent(facts.graveplatePercent)));
@@ -165,14 +165,6 @@ int32_t levelGrownBasisPoints(int32_t baseBasisPoints, int heroLevel, int32_t ce
 	return std::min(ceilingBasisPoints, baseBasisPoints + 100 * (std::max(0, heroLevel) / 2));
 }
 
-int32_t heavenlyGaleBasisPoints(int32_t olderBasisPoints)
-{
-	if(olderBasisPoints <= 0)
-		return 0;
-	// older = 5000 + 15 x Spell Power, final = 2500 + 10 x Spell Power.
-	const int64_t spellPower = std::max<int64_t>(0, (int64_t{olderBasisPoints} - 5000) / 15);
-	return static_cast<int32_t>(std::min<int64_t>(3500, 2500 + 10 * spellPower));
-}
 }
 
 VCMI_LIB_NAMESPACE_END

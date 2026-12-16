@@ -80,7 +80,8 @@ void Timed::recipientPower(const Mechanics * mechanics, const battle::Unit * uni
 			&& (type == "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS" || type == "SPELL_DAMAGE_REDUCTION_BASIS_POINTS"))
 		{
 			const bool physicalRow = type != "SPELL_DAMAGE_REDUCTION_BASIS_POINTS";
-			bonus["val"].Integer() = newHorizonsMagic::chaosShieldReductionForCast(*mechanics, physicalRow);
+			bonus["val"].Integer() = newHorizonsMagic::chaosShieldReductionForCast(*mechanics);
+			// The marker on the physical row makes the bearer ignore every kind of penetration.
 			if(physicalRow && newHorizonsMagic::chaosShieldIgnoresPenetrationForCast(*mechanics))
 				bonus["stacking"].String() = std::string(resistance::PARADOX_SHIELD_STACKING);
 		}
@@ -105,7 +106,8 @@ void Timed::recipientPower(const Mechanics * mechanics, const battle::Unit * uni
 		const auto power = std::max(0, mechanics->getEffectPower());
 		const auto attributes = std::min<int64_t>(6, 3 + mechanics->scaleRecipientSpellPowerComponent(power, 75, unit));
 		const auto initiative = std::min<int64_t>(3, 1 + mechanics->scaleRecipientSpellPowerComponent(power, 100, unit));
-		const auto reduction = std::min<int64_t>(2500, 1200 + mechanics->scaleRecipientSpellPowerComponent(13LL * power, 2, unit));
+		// Magic Resistance min(20, 10 + 0.05 x Spell Power), in basis points.
+		const auto reduction = std::min<int64_t>(2000, 1000 + mechanics->scaleRecipientSpellPowerComponent(5LL * power, 1, unit));
 		for(auto & [name, bonus] : buffer)
 		{
 			const auto type = bonus["type"].String();

@@ -82,16 +82,6 @@ bool bridgeOlderType(BonusType type)
 	return type == BonusType::GENERAL_DAMAGE_REDUCTION || type == BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS;
 }
 
-/// Shield of Chaos carries min(80%, 50% + 0.15% x Spell Power): its final value
-/// is min(50, 35 + 0.15 x Spell Power). A cast that Metamagic reduced below the
-/// spell's own floor of 50% keeps the same share of the new floor of 35.
-int32_t bridgeShieldOfChaos(int32_t older)
-{
-	if(older < 5000)
-		return older * 7 / 10;
-	return std::min(3500 + (older - 5000), EFFECTIVE_CAP_BASIS_POINTS);
-}
-
 template<typename Each>
 void bridgeVisit(const IBonusBearer & bearer, Kind kind, Each && each)
 {
@@ -159,9 +149,6 @@ int32_t bridgedValue(const Bonus & bonus, int heroLevel)
 	if(bonus.valType != BonusValueType::ADDITIVE_VALUE && bonus.valType != BonusValueType::BASE_NUMBER
 		&& bonus.valType != BonusValueType::INDEPENDENT_MAX)
 		return 0;
-	// The spell is recognised by its source, never by the way its value stacks.
-	if(isShieldOfChaos(bonus))
-		return bridgeShieldOfChaos(older);
 	for(const auto & rule : RESISTANCE_BRIDGE_RULES)
 	{
 		const bool prefix = rule.stacking.ends_with('*');

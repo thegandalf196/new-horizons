@@ -418,15 +418,14 @@ TEST_F(ResistancePhysicalDamageTest, OlderProtectionBonusesAreBridgedIntoTheCapA
 {
 	stacks("core:angel");
 	const auto base = estimate().damage.min;
-	// Shield of Chaos at Spell Power 50: "largest only" 57.5% today, 42.5 under the rules.
-	// The formula belongs to the spell: the same bonus from any other source would be read as 50.
+	// Shield of Chaos at Spell Power 50 carries its final 42.5 points.
 	SpellID chaosSpell = SpellID::NONE;
 	for(const auto & spell : LIBRARY->spellh->objects)
 		if(spell && spell->getJsonKey() == "new-horizons:shieldOfChaos")
 			chaosSpell = spell->getId();
 	ASSERT_NE(chaosSpell, SpellID(SpellID::NONE));
 	const auto chaos = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSource::SPELL_EFFECT, 5750, BonusSourceID(chaosSpell));
+		BonusSource::SPELL_EFFECT, 4250, BonusSourceID(chaosSpell));
 	chaos->valType = BonusValueType::INDEPENDENT_MAX;
 	to->addNewBonus(chaos);
 	EXPECT_EQ(estimate().damage.min, resistance::applyToDamage(base, 4250));

@@ -54,7 +54,7 @@ class HolyArmorContentTest(unittest.TestCase):
                 self.assertEqual(level["range"], "0")
                 self.assertEqual(level["cost"], 8)
                 self.assertEqual(level["targetModifier"], {"smart": True})
-                self.assertIn("min(60%, 30% + 0.20% x Spell Power)", level["description"])
+                self.assertIn("Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power)", level["description"])
                 self.assertIn("for 2 rounds", level["description"])
                 self.assertIn("magical damage", level["description"])
 
@@ -63,7 +63,7 @@ class HolyArmorContentTest(unittest.TestCase):
                 self.assertEqual(effects["holyArmor"]["type"], "timed")
                 reduction = effects["holyArmor"]["bonus"]["magicalDamageReduction"]
                 self.assertEqual(reduction, {
-                    "val": 30,
+                    "val": 25,
                     "type": "SPELL_DAMAGE_REDUCTION",
                     "subtype": "any",
                     "duration": "N_TURNS",

@@ -14,10 +14,17 @@ TEST(TimedMagnitudes, FrailtyPerkFollowsBaseCapAndHydraKeepsFixedCapacity)
 TEST(TimedMagnitudes, DurationCapsAndChanceFloorRetainPerkOrdering)
 {
 	EXPECT_EQ(newHorizonsMagic::entangleBaseDuration(10000,10000,0,true),3);
+	EXPECT_EQ(newHorizonsMagic::misfortuneBaseDuration(0,10000,0),3);
+	EXPECT_EQ(newHorizonsMagic::misfortuneBaseDuration(79,10000,0),3);
+	EXPECT_EQ(newHorizonsMagic::misfortuneBaseDuration(80,10000,0),4);
 	EXPECT_EQ(newHorizonsMagic::misfortuneBaseDuration(10000,10000,0),4);
 	EXPECT_EQ(newHorizonsMagic::misfortuneChanceMultiplier(0,10000,0,true),6500);
 	EXPECT_EQ(newHorizonsMagic::misfortuneChanceMultiplier(10000,10000,0,true),2500);
-	EXPECT_EQ(newHorizonsMagic::shieldOfChaosReduction(10000,10000,0,true),9000);
+	// All three Resistances min(50, 35 + 0.15 x Spell Power); Paradox Shield adds no points.
+	EXPECT_EQ(newHorizonsMagic::shieldOfChaosReduction(0,10000,0),3500);
+	EXPECT_EQ(newHorizonsMagic::shieldOfChaosReduction(40,10000,0),4100);
+	EXPECT_EQ(newHorizonsMagic::shieldOfChaosReduction(100,10000,0),5000);
+	EXPECT_EQ(newHorizonsMagic::shieldOfChaosReduction(10000,10000,0),5000);
 }
 TEST(TimedMagnitudes, ReflectionKeepsRecipientPowerBeforeFloorAndRetributionistAfterCap)
 {

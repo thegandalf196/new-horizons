@@ -139,7 +139,7 @@ TEST_F(ResistanceRealCastTest, AnOrdinaryShieldOfChaosIsMeleeResistanceThatPenet
 	ASSERT_TRUE(castShield(enemy));
 	const auto physical = shieldBonus(enemy, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	ASSERT_NE(physical, nullptr);
-	EXPECT_EQ(physical->val, 5750);
+	EXPECT_EQ(physical->val, 4250);
 	EXPECT_NE(physical->stacking, resistance::PARADOX_SHIELD_STACKING);
 	EXPECT_FALSE(resistance::ignoresPenetration(*enemy));
 	// Spell Power 50: 35 + 0.15 x 50 = 42.5 points.
@@ -168,12 +168,10 @@ TEST_F(ResistanceRealCastTest, AParadoxShieldMarksThePhysicalBonusAddsNoPointsTo
 	const auto magical = shieldBonus(enemy, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS, BonusSubtypeID(SpellSchool::ANY));
 	ASSERT_NE(physical, nullptr);
 	ASSERT_NE(magical, nullptr);
-	// The physical bonus: the spell's own 80%, no +10, and the marker.
-	EXPECT_EQ(physical->val, 8000);
+	// Both bonuses: the spell's own 50 at Spell Power 200, no points from the perk; the marker on the physical one.
+	EXPECT_EQ(physical->val, 5000);
 	EXPECT_EQ(physical->stacking, resistance::PARADOX_SHIELD_STACKING);
-	// The spell-damage bonus keeps the older number with the perk's points; a
-	// hero's spell reads it as one Magic Resistance source, at most the cap.
-	EXPECT_EQ(magical->val, 9000);
+	EXPECT_EQ(magical->val, 5000);
 	EXPECT_NE(magical->stacking, resistance::PARADOX_SHIELD_STACKING);
 	EXPECT_EQ(holyWrathDamage(enemy), resistance::applyToDamage(magicalBefore, 5000));
 	EXPECT_TRUE(resistance::ignoresPenetration(*enemy));

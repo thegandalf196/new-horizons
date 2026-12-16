@@ -668,10 +668,10 @@
 		},
 		{
 			"name": "spell.shieldOfChaos.paradoxShield.magic",
-			"file": "lib/spells/NewHorizonsTimedStatusPlan.cpp",
-			"token": "physicalRow && chaosShieldIgnoresPenetrationForCast(m)",
-			"status": "notYet",
-			"missing": "Magical cutover: against spell damage a Paradox Shield still adds its 10 points to the spell-damage bonus and nothing ignores Magic penetration. When spells meet Magic Resistance the points go and ignoresPenetration is asked for the Magic kind (the marker must then be on what the Magic bridge reads)."
+			"file": "lib/battle/resistance/ResistanceMagic.cpp",
+			"token": "hit.target && ignoresPenetration(*hit.target)",
+			"status": "migrated",
+			"note": "Paradox Shield adds no points to either row; the marker on the physical row makes a magical hit on the bearer ignore Magic penetration too."
 		},
 		{
 			"name": "divineMandate.dauntlessAssault.text",

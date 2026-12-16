@@ -202,8 +202,8 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualOrderThenHolyArmorScalesPowerButPrese
 	spells::BattleCast query(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&query);
 	ASSERT_EQ(mechanics->getCrownAndAltarBonusPercent(friendly), 20);
-	const auto expected = std::min<int64_t>(60, 30
-		+ mechanics->scaleRecipientSpellPowerComponent(mechanics->getEffectPower(), 5, friendly));
+	const auto expected = std::min<int64_t>(40, 25
+		+ mechanics->scaleRecipientSpellPowerComponent(3LL * mechanics->getEffectPower(), 20, friendly));
 	ASSERT_TRUE(cast("new-horizons:holyArmor", friendly));
 	EXPECT_EQ(friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), expected);
 }
@@ -318,7 +318,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualProtectThenArmySpellBoostsOnlyInterse
 	EXPECT_EQ(mechanics->getCrownAndAltarBonusPercent(shooter), 0);
 	const auto expected = [&](const CStack * unit)
 	{
-		return std::min<int64_t>(8000, 5000 + mechanics->scaleRecipientSpellPowerComponent(15LL * mechanics->getEffectPower(), 1, unit));
+		return std::min<int64_t>(3500, 2500 + mechanics->scaleRecipientSpellPowerComponent(10LL * mechanics->getEffectPower(), 1, unit));
 	};
 	const auto matched = expected(friendly);
 	const auto unmatched = expected(shooter);
