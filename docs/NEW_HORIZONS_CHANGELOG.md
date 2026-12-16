@@ -14,6 +14,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Magic Resistance. Fireball, Inferno and Armageddon still cannot target them,
   burns and Fire Shield still pass them by, and other hostile Fire effects
   such as Curse and Blind reach them, weakened by their Magic Resistance.
+- **Heavenly Gale in the spellbook.** Its effect line shows the Ranged
+  Resistance it grants again; in Beta 23 the row showed "!" because the text
+  did not fit.
 
 ## 0.94.0-beta.23
 
