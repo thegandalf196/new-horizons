@@ -158,7 +158,7 @@ def legacy_rules(rules):
         result.pop('physicalDamageReductionCapPercent', None)
         result.pop('schoolRankPowerCoefficientPercent', None)
         result.pop('spellcraftEfficiencyPercent', None)
-        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
+        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
             result.pop(key, None)
         for name in ('core:waterWalk', 'core:fly'):
             result.get('adventureSpells', {}).get(name, {}).pop('requireLegalDayEnd', None)
@@ -845,10 +845,10 @@ class NewHorizonsContentTest(unittest.TestCase):
                 self.assertIn('base faction is Inferno', level['description'])
 
     def test_new_horizons_expert_mass_is_saved_ruleset_scoped_not_global_content(self):
-        overlay = load('Mods/new-horizons/Content/config/spells/iceBolt.json')
         spell_overlays = {}
         for path in sorted((ROOT / 'Mods/new-horizons/Content/config/spells').glob('*.json')):
             spell_overlays.update(load(str(path.relative_to(ROOT))))
+        overlay = {}  # Beta 23 removed the Ice Bolt overlay, the only expert patch this test watched.
         core = {}
         for filename in ('adventure', 'offensive', 'other', 'timed'):
             core.update({f'core:{spell}': definition
@@ -895,9 +895,8 @@ class NewHorizonsContentTest(unittest.TestCase):
 
         self.assertNotIn('core:bless', spell_overlays)
         self.assertNotIn('core:curse', spell_overlays)
-        self.assertEqual(
-            overlay['core:iceBolt']['levels']['base']['battleEffects']['speedDebuff']
-            ['bonus']['stacksMovementRange']['val'], -2)
+        # Beta 23: Ice Bolt lost its movement rider; only its element tag remains.
+        self.assertEqual(spell_overlays['core:iceBolt'], {'damageElement': 'water'})
         for spell_id, effect_name in (
                 ('core:bless', 'alwaysMaximumDamage'),
                 ('core:curse', 'alwaysMinimumDamage')):

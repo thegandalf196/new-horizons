@@ -44,7 +44,7 @@ def magic_v2_rules(current):
     rules.pop('schoolRankPowerCoefficientPercent')
     rules.pop('spellcraftEfficiencyPercent')
     # v2 is an earlier captured profile, not current v3 with a new version.
-    for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
+    for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
         rules.pop(key, None)
     rules['adventureSpells']['core:waterWalk'].pop('requireLegalDayEnd', None)
     rules['adventureSpells']['core:fly'].pop('requireLegalDayEnd', None)
@@ -554,7 +554,7 @@ class MagicV2DataTest(unittest.TestCase):
         self.validator.validate(self.rules)
         self.assertEqual(current, self.v3_rules)
         for historical, validator in ((old, self.old_validator), (self.rules, self.validator)):
-            for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale'):
+            for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
                 with self.subTest(version=historical['rulesetVersion'], key=key):
                     self.assertNotIn(key, historical)
                     invalid = copy.deepcopy(historical)

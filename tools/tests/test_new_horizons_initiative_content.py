@@ -115,10 +115,10 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
         master_genie = copy.deepcopy(base["masterGenie"])
         merge_objects(master_genie, patch["core:masterGenie"])
 
-        # JsonUtils::merge clears null-patched nodes; CCreatureHandler then
-        # ignores those null ability entries when constructing the creature.
-        self.assertIsNone(patch["core:mage"]["abilities"]["noMeleePenalty"])
-        self.assertIsNone(patch["core:archMage"]["abilities"]["noMeleePenalty"])
+        # Beta 23 retired the shooter melee penalty and its exemption, so
+        # neither the base entries nor the patch name it any more.
+        for key in ("core:mage", "core:archMage"):
+            self.assertNotIn("noMeleePenalty", patch[key].get("abilities", {}))
         mage_abilities = {
             name: ability for name, ability in mage["abilities"].items()
             if ability is not None
@@ -134,6 +134,7 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
                 "shooter": "SHOOTER",
                 "reduceSpellCost": "CHANGES_SPELL_COST_FOR_ALLY",
                 "noDistancePenalty": "NO_DISTANCE_PENALTY",
+                "magicShot": "MAGIC_SHOT",
             },
         )
         self.assertNotIn("noMeleePenalty", mage_abilities)
@@ -145,6 +146,7 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
                 "noWallPenalty": "NO_WALL_PENALTY",
                 "reduceSpellCost": "CHANGES_SPELL_COST_FOR_ALLY",
                 "noDistancePenalty": "NO_DISTANCE_PENALTY",
+                "magicShot": "MAGIC_SHOT",
             },
         )
         self.assertNotIn("noMeleePenalty", arch_mage_abilities)
@@ -223,7 +225,8 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
         self.assertEqual(manifest["version"], load("config/newHorizonsVersion.json")["version"].split("-", 1)[0])
         self.assertIn("config/creatures/tower.json", manifest["creatures"])
         self.assertIn("config/factions/towerCreatureRanks.json", manifest["factions"])
-        self.assertIn("config/spells/iceBolt.json", manifest["spells"])
+        # Beta 23 removed the Ice Bolt movement rider and its patch file.
+        self.assertNotIn("config/spells/iceBolt.json", manifest["spells"])
 
 
 if __name__ == "__main__":
