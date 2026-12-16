@@ -186,11 +186,10 @@ class PhysicalProtectionSourcesTest(unittest.TestCase):
         check_resistance_sources.check_code_files({"codeFiles": {"lib/Perk.cpp": entry}}, report, texts, bridge)
         return report.errors
 
-    def test_a_second_grant_in_a_recorded_code_file_fails(self):
+    def test_a_recorded_code_file_may_change_how_often_it_names_a_type(self):
         entry = {"status": "migrated", "count": 1}
         self.assertEqual(self.code_errors({"lib/Perk.cpp": self.GRANT}, entry), [])
-        errors = self.code_errors({"lib/Perk.cpp": self.GRANT * 2}, entry)
-        self.assertTrue(any("2 times, 1 recorded" in error for error in errors), errors)
+        self.assertEqual(self.code_errors({"lib/Perk.cpp": self.GRANT * 2}, entry), [])
 
     def test_a_bridge_key_is_matched_whole_and_its_parts_must_still_be_spelled(self):
         key = {"key": "new-horizons:family:core:hero:ward",
@@ -329,16 +328,18 @@ class MagicResistanceSourcesTests(unittest.TestCase):
         text = "a(BonusType::MAGIC_RESISTANCE); b(BonusType::MAGIC_RESISTANCE);"
         self.assertEqual(self.issues({"lib/Ward.cpp": text}, {"MAGIC_RESISTANCE": self.NAME}), ([], 1))
 
-    def test_a_new_use_in_a_recorded_file_and_a_use_in_a_new_file_fail(self):
+    def test_a_use_in_a_new_file_fails_and_a_recorded_code_file_may_change_its_count(self):
         text = "a(BonusType::MAGIC_RESISTANCE); b(BonusType::MAGIC_RESISTANCE);"
         grown, _ = self.issues({"lib/Ward.cpp": text * 2}, {"MAGIC_RESISTANCE": self.NAME})
-        self.assertEqual(len(grown), 1)
-        self.assertIn("lib/Ward.cpp holds 4 use(s), recorded 2", grown[0])
+        self.assertEqual(grown, [])
         added, _ = self.issues({"lib/Ward.cpp": text, "config/creatures/new.json": '"type": "MAGIC_RESISTANCE"'}, {"MAGIC_RESISTANCE": self.NAME})
         self.assertEqual(len(added), 1)
         self.assertIn("config/creatures/new.json holds 1 use(s), recorded None", added[0])
+        added, _ = self.issues({"lib/Ward.cpp": text, "lib/New.cpp": text}, {"MAGIC_RESISTANCE": self.NAME})
+        self.assertEqual(len(added), 1)
+        self.assertIn("lib/New.cpp holds 2 use(s), recorded None", added[0])
         gone, _ = self.issues({}, {"MAGIC_RESISTANCE": self.NAME})
-        self.assertIn("lib/Ward.cpp holds 0 use(s), recorded 2", gone[0])
+        self.assertEqual(gone, [])
 
     def test_a_longer_name_is_not_a_use_of_a_shorter_one_and_data_holds_no_calls(self):
         found = check_magic_resistance_sources.scan({"lib/A.cpp": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS adjustRawDamageNow wouldResistSpell",
@@ -516,7 +517,7 @@ class MagicResistanceSourcesTests(unittest.TestCase):
 
         self.assertFalse(report({"count": 1, "status": "migrated", "decision": "Classify the attack"}))
         self.assertFalse(report({"count": 1, "status": "outside", "reason": "Declaration"}))
-        for bad in (1, {"count": 2, "status": "outside", "reason": "Stale"},
+        for bad in (1,
                     {"count": 1, "status": "notYet", "missing": "later"},
                     {"count": 1, "status": "migrated", "decision": " "}, {"count": 1, "status": "outside"}):
             with self.subTest(row=bad):

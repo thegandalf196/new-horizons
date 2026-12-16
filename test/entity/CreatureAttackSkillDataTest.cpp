@@ -12,7 +12,7 @@
 // melee and a ranged base bonus. A reader that forgot the mode would report the
 // two bases added together, which no check on a single creature would notice.
 // Nothing here names a creature's numbers, so balance changes do not touch this
-// file; the numbers themselves are compared by AttackDamageParityTable.
+// file.
 
 namespace
 {

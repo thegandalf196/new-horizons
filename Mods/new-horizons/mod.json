@@ -549,6 +549,20 @@
 					130
 				],
 				"physicalDamageReductionCapPercent": 80,
+				"resistance": {
+					"rulesetVersion": 1,
+					"penetrationCapBasisPoints": 2500,
+					"magicShotReferenceDefense": 12,
+					"effectPenetrationBasisPoints": 2000,
+					"insistentFloorPercentByRank": [
+						0,
+						65,
+						75,
+						85
+					],
+					"refundDivisor": 200,
+					"effects": {}
+				},
 				"spellPoints": {
 					"rulesetVersion": 1,
 					"intelligenceMaximumPercent": 130
@@ -13259,7 +13273,6 @@
 	"spells": [
 		"config/spells/newHorizons.json",
 		"config/spells/summonLivingArmor.json",
-		"config/spells/iceBolt.json",
 		"config/spells/massVariants.json",
 		"config/spells/elementalDamageTags.json",
 		"config/spells/cabirRepair.json",

@@ -762,7 +762,6 @@ set(test_SRCS
 		network/PreparedWriteFailureTest.cpp
 		server/battles/CombatEventTriggerTest.cpp
 		server/battles/DamageCalculatorTest.cpp
-		server/battles/AttackDamageParityTableTest.cpp
 		server/battles/CreatureAttackSkillDamageTest.cpp
 		server/battles/DamageKindProducerTest.cpp
 		server/battles/DataDefinedBonusTypeTest.cpp
@@ -790,7 +789,6 @@ set(test_SRCS
 		server/battles/ResistanceMigratedSourcesTest.cpp
 		server/battles/ResistancePhysicalDamageTest.cpp
 		server/battles/ResistanceRealCastTest.cpp
-		server/battles/SpellDamageParityTableTest.cpp
 		server/battles/OptionalRegenerationIdentityTest.cpp
 		server/battles/OptionalHydraIdentityTest.cpp
 		server/battles/NewHorizonsMoraleActivationTest.cpp

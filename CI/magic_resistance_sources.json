@@ -1667,10 +1667,6 @@
 			"missing": "Every spell caller of CSpell::adjustRawDamage that has a target passes a record resolved by a helper of lib/spells/MagicHitForCast: the hero path, the recipient path, Nature's Wrath, Pandemonium and the Metamagic overflow (from the mechanics of the cast, so the overflow carries the points of its cast), the Plague tick, the delayed judgment of Divine Retribution and the damage of stored statuses (Hex of Pain, Shadow Gift, the Fire Shield and Frost Mantle returns), the Metamagic discharge, and the Soul Chain share. Force Lance applies the record of a named full bypass itself (forceLanceDamage with a target, magicHitForFullBypass): nothing is used and nothing grounds it, also in the overflow of its cast. The AI's completion value calls the server's own discharge function, and the AI's Holy Armor value counts the Magic Resistance the cast adds. The ability folds and magical creature attacks ask their own helpers (see the folds group). Open inputs: delayed damage carries only the penetration stored on the target (see magicPenetration); who left it is read from the effect's captured node (see seam.delayedOrigin); a no-caster early return meets no Resistance (see seam.noCasterReturns). The overflow has no test of its own: its damage function is private to the overflow pipeline and is reached only through a lethal real cast."
 		},
 		{
-			"name": "bonus.magicShot",
-			"missing": "MAGIC_SHOT makes a bearer's shot magical in every game. CI requires the shipped resistance object whenever shipped content grants the bonus. In both attack parity tables the four vcmi-test:testMagicShooter mirror rows take the adjacent-shot penalty, because the mirror pair stands on adjacent hexes (no block 100 -> 50 and 114 -> 57, with the block 95 -> 47 and 135 -> 67). The accepted references are 8c2dd21f0a80c832 without the block and 90c73810989adbc5 with it. Close this entry at the content flip."
-		},
-		{
 			"name": "bonus.spellGrounding",
 			"missing": "SPELL_GROUNDING is read only by the resolver (resistance::groundsMagicHit), which the spell helpers of lib/spells/MagicHitForCast call for a hero's spell. Nothing shipped grants it; a test creature does."
 		},
@@ -1681,10 +1677,6 @@
 		{
 			"name": "bridge.tableDoubleCount",
 			"missing": "A row computed from the battle beside the same source's bridged older bonus would count twice (Perfect Mount, Hold the Line, Water Veil). Each such row must take its source out of the bridge."
-		},
-		{
-			"name": "effects.iceBoltRider",
-			"missing": "Flip: the owner decided to delete Ice Bolt's hidden movement rider; delete the rider from the spell data and its row from the effect table together."
 		},
 		{
 			"name": "rolls.unshakableFaith",

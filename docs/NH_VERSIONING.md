@@ -5,10 +5,9 @@ The single product/module authoring value is [config/newHorizonsVersion.json](..
 Current source metadata targets **0.94.0-beta.22**. Each release tag
 identifies its own source revision.
 
-The current writer is **1207** and the minimum accepted save format remains **1164**. Existing
-supported saves retain their captured rules. Starting spellbooks and perks apply to fresh
-heroes. Earlier save formats are rejected without conversion
-or modification. See the
+The current writer is **1209**, which is also the minimum accepted save format: Beta 23
+turns the Resistance rules on and cannot continue a game saved by an earlier beta.
+Earlier save formats are rejected without conversion or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
 [changelog](NEW_HORIZONS_CHANGELOG.md#0940-beta22).
 

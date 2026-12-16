@@ -1,8 +1,7 @@
 {
 	// How Magic Resistance treats each hostile timed effect under the Resistance
 	// rules. A game copies this table into the `resistance` block of the magic
-	// rules it captures; no shipped rules hold that block yet, so nothing reads
-	// this file in play.
+	// rules it captures when a new game starts.
 	//
 	// kind numeric: the listed bonus values shrink, the duration is kept.
 	// kind onOff: the duration shrinks, the values are kept.
@@ -34,7 +33,6 @@
 		"new-horizons:doom": {"kind": "numeric", "magnitude": ["GENERAL_ATTACK_REDUCTION", "STACKS_SPEED", "STACKS_INITIATIVE", "MORALE"], "rounding": "nearest"},
 		"new-horizons:vengefulVines": {"kind": "numeric", "magnitude": ["STACKS_MOVEMENT_RANGE"], "rounding": "nearestMinimumOne"},
 		// The movement rider of Ice Bolt is deleted when content flips; the row goes with it.
-		"core:iceBolt": {"kind": "numeric", "magnitude": ["STACKS_MOVEMENT_RANGE"], "rounding": "nearestMinimumOne"},
 		"status:frostMantleChill": {"kind": "numeric", "magnitude": ["STACKS_INITIATIVE"], "rounding": "nearest"},
 		"status:spellshock": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},
 		"status:exposedWeakness": {"kind": "numeric", "magnitude": ["NONE"], "rounding": "nearest"},

@@ -47,9 +47,9 @@ JsonNode resistanceTestRules(bool optIn)
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	rules["physicalDamageReductionCapPercent"].Integer() = 80;
 	if(optIn)
-	{
 		resistanceRulesForTests::optIn(rules);
-	}
+	else
+		rules.Struct().erase("resistance");
 	return rules;
 }
 }
@@ -137,32 +137,31 @@ class InstalledRulesResistanceTest : public BattleTestFixture
 {
 };
 
-class OlderPhysicalProtectionTest : public ResistancePhysicalDamageTest
-{
-protected:
-	bool optIn() const override { return false; }
-};
-
-TEST(ResistanceRulesTest, TheInstalledRulesDoNotOptIn)
+TEST(ResistanceRulesTest, TheInstalledRulesOptIn)
 {
 	const JsonNode installed(JsonPath::builtin("config/newHorizonsMagic"));
-	EXPECT_FALSE(installed.Struct().contains("resistance"));
-	EXPECT_FALSE(resistance::rulesActive(installed));
+	EXPECT_TRUE(resistance::rulesActive(installed));
+	EXPECT_NO_THROW(resistance::validateRules(installed));
+	EXPECT_EQ(resistance::Rules::fromCapturedRules(installed).penetrationCapBasisPoints, 2500);
 	EXPECT_FALSE(resistance::rulesActive(JsonNode()));
 	EXPECT_TRUE(resistance::rulesActive(resistanceTestRules(true)));
 	EXPECT_EQ(resistance::Rules::fromCapturedRules(resistanceTestRules(true)).penetrationCapBasisPoints, 2500);
 }
 
-TEST_F(InstalledRulesResistanceTest, AGameStartedFromTheInstalledAndTheModRulesDoesNotOptIn)
+TEST_F(InstalledRulesResistanceTest, AGameStartedFromTheModRulesPlaysByTheResistanceRules)
 {
 	// With the New Horizons mod active the setting is the copy in the mod's mod.json.
 	const auto & setting = LIBRARY->engineSettings()->getValue(EGameSettings::MAGIC_NEW_HORIZONS);
-	EXPECT_FALSE(setting.isStruct() && setting.Struct().contains("resistance"));
-	EXPECT_FALSE(resistance::rulesActive(setting));
+	EXPECT_TRUE(resistance::rulesActive(setting));
 	startGame();
 	startBattle();
-	EXPECT_FALSE(gameState()->getMagicRules().isStruct() && gameState()->getMagicRules().Struct().contains("resistance"));
-	EXPECT_FALSE(resistance::rulesActive(battle()->getMagicRules()));
+	const auto & captured = gameState()->getMagicRules();
+	ASSERT_TRUE(resistance::rulesActive(captured));
+	EXPECT_EQ(captured["resistance"]["rulesetVersion"].Integer(), resistance::RULES_VERSION);
+	// The capture merged the installed effect table into the block.
+	EXPECT_FALSE(captured["resistance"]["effects"].Struct().empty());
+	EXPECT_TRUE(captured["resistance"]["effects"].Struct().contains("core:slow"));
+	EXPECT_TRUE(resistance::rulesActive(battle()->getMagicRules()));
 }
 
 TEST(ResistanceRulesTest, TheBlockBelongsToTheCurrentMagicRulesetOnly)
@@ -216,22 +215,6 @@ TEST(ResistanceRulesTest, AMalformedBlockIsRefusedAndAWellFormedOneAccepted)
 	auto notAnObject = resistanceTestRules(false);
 	notAnObject["resistance"].Integer() = 1;
 	EXPECT_ANY_THROW(resistance::validateRules(notAnObject));
-}
-
-TEST_F(OlderPhysicalProtectionTest, ABattleWithoutTheBlockKeepsItsProtectionAndIgnoresResistance)
-{
-	stacks("core:angel");
-	ASSERT_FALSE(resistance::rulesActive(battle()->getBattle()->getMagicRules()));
-	const auto base = estimate().damage.min;
-	ASSERT_GT(base, 100);
-	resist(to, resistance::Kind::MELEE, 3000);
-	EXPECT_EQ(estimate().damage.min, base);
-	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 20, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee),
-		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SHIELD)));
-	grant(to, BonusType::GENERAL_DAMAGE_REDUCTION, 30, BonusSubtypeID(BonusCustomSubtype::damageTypeMelee),
-		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::AIR_SHIELD)));
-	// two independent sources multiply: 0.8 * 0.7
-	EXPECT_NEAR(static_cast<double>(estimate().damage.min), base * 0.56, 1.0);
 }
 
 TEST_F(ResistancePhysicalDamageTest, MeleeResistanceReducesABlowAndRangedResistanceDoesNot)

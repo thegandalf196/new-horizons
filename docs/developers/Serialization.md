@@ -2,7 +2,10 @@
 
 ## Current save boundary
 
-The current writer uses format **1208**, `NEW_HORIZONS_CLEAVE_STATE`. A binary
+The current writer uses format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, and it
+is also the minimum accepted format. Every new game captures the Resistance block
+of the magic rules, so no save written before it loads: the loader refuses it and
+asks for a new game. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
 stack descriptor carries the unit's Cleave use of its current activation; read
 from an older format it is unused, and an older writer refuses a unit that has
 used Cleave. Format 1207, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`, admitted the
@@ -14,8 +17,7 @@ and in-process owned copies use the matching `magicShotAndGrounding` or
 kind named by its producer; read from an older format it is unclassified, and
 a value that names no kind is refused. `lib/bonuses/BonusTypeFormats.h` lists
 the first format of every bonus type added after the oldest supported one; the
-single guard in `Bonus::serialize` reads it, so a new type adds one line there. No
-existing field changed, so saves from 1164 on load as before.
+single guard in `Bonus::serialize` reads it, so a new type adds one line there.
 
 Format 1205 is `NEW_HORIZONS_REINFORCED_MACHINES`. Heroes captured from the installed perk
 rules carry `supportMachinePolicy` 2 (doubled Cart and Tent hit markers, two
@@ -280,12 +282,12 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support formats 1164 through 1174 and 1176 through 1187. Format 1175
-identifies the separate equipment preview layout and is rejected before save,
-replay-payload or connection decoding.
+Public readers support format 1209 only. Format 1175 identified the separate
+equipment preview layout and is rejected before save, replay-payload or
+connection decoding. The version checks for formats older than 1209 remain in
+the code until the post-release cleanup and are no longer reachable from a save.
 
-Consecrated Arms and the replacement Metamagic profile require a new game. The
-minimum accepted format is **1164**, `NEW_HORIZONS_CONSECRATED_ARMS`. Format
+Historical notes on earlier formats follow. Format
 **1174**, `NEW_HORIZONS_CONFLUX_SPECIALTIES`, captures the Conflux
 revised hero rules and starting books, Brissa's awarded Battle-Tested progression,
 spell-learning Gold rewards and Storm Herald's ranged-chain origin metadata.

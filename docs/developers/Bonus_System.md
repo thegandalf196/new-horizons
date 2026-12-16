@@ -40,8 +40,10 @@ types.
 A battle consults Resistance only when its captured magic rules are ruleset 3
 and carry a `resistance` block (`rulesetVersion` 1 and
 `penetrationCapBasisPoints`); the block is refused in an older ruleset. The
-installed rules do not define it, and a saved game keeps the rules it captured,
-so both keep the multiplicative physical protection and its cap. With the block,
+installed rules define it, so every new game plays by it, and no save from
+before it loads (format 1209 is the minimum). Rules without the block still
+reach the older multiplicative physical protection and its cap; only tests build
+them. With the block,
 `lib/battle/resistance/ResistanceAttack.h` resolves the Melee or Ranged
 Resistance of an ordinary physical attack once per damage calculation. The kind
 is the one the attack was given (`battle::damageKind`), carried on the payload.

@@ -147,10 +147,11 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 	EXPECT_EQ(pool.document(id, CapturedRuleKind::Mastery), before);
 }
 
-TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
+TEST(CapturedRulePool, ResistanceRulesMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1208);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1209);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE), 1208);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING), 1207);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_RESISTANCE), 1206);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REINFORCED_MACHINES), 1205);
@@ -177,10 +178,10 @@ TEST(CapturedRulePool, ConsecratedArmsMinimumAndWriterRejectEarlierFormats)
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_SYLVAN_AMBUSH), 1167);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REVISED_SPECIALTIES), 1166);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_DOUBLE_CAST_CHOSEN_PRAYERS), 1165);
-	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::MINIMAL), 1164);
-	EXPECT_LT(ESerializationVersion::NEW_HORIZONS_SHARED_CAPTURED_RULES, ESerializationVersion::MINIMAL);
-	EXPECT_LT(ESerializationVersion::NEW_HORIZONS_SORCERY_RETIREMENT, ESerializationVersion::MINIMAL);
+	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
+	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::CURRENT);
+	EXPECT_LT(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE, ESerializationVersion::MINIMAL);
+	EXPECT_LT(ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS, ESerializationVersion::MINIMAL);
 }
 
 namespace

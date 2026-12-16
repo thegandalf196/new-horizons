@@ -340,7 +340,6 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_DUNGEON_SPECIALTIES = 1171, // Running Start snapshot and Dungeon specialty combat receipts
 	NEW_HORIZONS_NECROPOLIS_SPECIALTIES = 1170, // Residual Life and Eternal Servitude provenance
 	NEW_HORIZONS_STRONGHOLD_SPECIALTIES = 1172, // Staffbreaker and Stronghold specialty state
-	MINIMAL = NEW_HORIZONS_CONSECRATED_ARMS,
 	NEW_HORIZONS_FORTRESS_SPECIALTIES = 1173, // captured Fortress specialties and varied Poison/Cripple status policy
 
 	NEW_HORIZONS_CONFLUX_SPECIALTIES = 1174, // ranged chain origins and Conflux specialty state
@@ -378,7 +377,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_RESISTANCE = 1206, // RESISTANCE and RESISTANCE_PENETRATION bonus types, damage kind on BattleStackAttacked
 	NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING = 1207, // MAGIC_SHOT and SPELL_GROUNDING bonus types
 	NEW_HORIZONS_CLEAVE_STATE = 1208, // per-unit Cleave use of the current activation in binary stack descriptors
-	CURRENT = NEW_HORIZONS_CLEAVE_STATE,
+	NEW_HORIZONS_RESISTANCE_RULES = 1209, // Resistance rules live in shipped content; earlier saves are refused
+	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
+	CURRENT = NEW_HORIZONS_RESISTANCE_RULES,
 };
 
 static_assert(ESerializationVersion::NEW_HORIZONS_TOWN_SPECIALIZATIONS > ESerializationVersion::NEW_HORIZONS_FIRST_TAVERN_HIRE,

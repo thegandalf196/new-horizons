@@ -145,7 +145,8 @@ TEST(OwnedBonusCaptureCodecTest, ExplicitKnownWireEpochsSelectConcreteBonusProfi
 		|| Version::CURRENT == Version::NEW_HORIZONS_RESISTANCE
 		|| Version::CURRENT == Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::CURRENT);
-	else if(Version::CURRENT == Version::NEW_HORIZONS_CLEAVE_STATE)
+	else if(Version::CURRENT == Version::NEW_HORIZONS_CLEAVE_STATE
+		|| Version::CURRENT == Version::NEW_HORIZONS_RESISTANCE_RULES)
 		EXPECT_EQ(OwnedBonusCaptureCodec::current().version(), Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING);
 	else if(Version::CURRENT == Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION
 		|| Version::CURRENT == Version::NEW_HORIZONS_ESTATES

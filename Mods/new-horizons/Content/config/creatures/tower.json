@@ -196,6 +196,9 @@
 			"noMeleePenalty": null,
 			"noDistancePenalty": {
 				"type": "NO_DISTANCE_PENALTY"
+			},
+			"magicShot": {
+				"type": "MAGIC_SHOT"
 			}
 		}
 	},
@@ -301,6 +304,9 @@
 			"noMeleePenalty": null,
 			"noDistancePenalty": {
 				"type": "NO_DISTANCE_PENALTY"
+			},
+			"magicShot": {
+				"type": "MAGIC_SHOT"
 			}
 		}
 	},

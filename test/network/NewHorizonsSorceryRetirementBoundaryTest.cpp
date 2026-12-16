@@ -51,7 +51,9 @@ TEST(NewHorizonsSorceryRetirementBoundary, UnsupportedProtocolCannotAppendEvenAP
 	EXPECT_EQ(bytes, original);
 }
 
-TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreservesFile)
+namespace
+{
+void expectSaveRefusedAndPreserved(ESerializationVersion oldVersion)
 {
 	const auto path = boost::filesystem::temp_directory_path() / boost::filesystem::unique_path("nh-retirement-%%%%-%%%%.sav");
 	struct Cleanup
@@ -59,7 +61,6 @@ TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreserv
 		boost::filesystem::path path;
 		~Cleanup() { boost::system::error_code ignored; boost::filesystem::remove(path, ignored); }
 	} cleanup{path};
-	const auto oldVersion = ESerializationVersion::NEW_HORIZONS_SHARED_CAPTURED_RULES;
 	std::string bytes("VCMI");
 	bytes.append(reinterpret_cast<const char *>(&oldVersion), sizeof(oldVersion));
 	bytes.append("invalid retired payload");
@@ -79,4 +80,17 @@ TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreserv
 	std::ifstream input(path.string(), std::ios::binary);
 	const std::string preserved((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
 	EXPECT_EQ(preserved, bytes);
+}
+}
+
+TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreservesFile)
+{
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_SHARED_CAPTURED_RULES);
+}
+
+// Beta 23 turns the Resistance rules on: a save of the last format before them is refused.
+TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheResistanceRulesIsRefused)
+{
+	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
 }

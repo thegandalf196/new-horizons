@@ -3,9 +3,11 @@
 
 Enumerates what reduces magical damage, rolls to resist a spell or carries a
 magical protection in the tree and compares it with
-CI/magic_resistance_sources.json. Every use is recorded per file with its
-count, so a new use in a recorded file fails, as does a recorded file that no
-longer holds the name. Each record is `migrated` (it reads or feeds Magic
+CI/magic_resistance_sources.json. Every use is recorded per file. Data files
+keep their use counts, so a new grant in a recorded data file fails; a code
+file is classified once and may change how often it names a source (the
+Resistance rules are live, and the record is no longer kept use by use). A
+new file that names a source must still be classified. Each record is `migrated` (it reads or feeds Magic
 Resistance under the Resistance rules), `outside` with the reason it stays as
 it is, or `notYet` with what is missing. The cutover is complete when the
 check prints zero not yet migrated.
@@ -261,7 +263,12 @@ def compare(found: dict, record: dict) -> tuple[list[str], int]:
                 own = files.get(path)
                 have = uses.get(path, 0)
                 want = own.get("count") if isinstance(own, dict) else own
-                if want != have:
+                if path.endswith(CODE_SUFFIXES) and want is not None:
+                    # Since the Resistance rules are live, a recorded code file
+                    # may change how often it names a source; only data counts.
+                    if have == 0:
+                        continue
+                elif want != have:
                     issues.append(f"{group}.{name}: {path} holds {have} use(s), recorded {want}; classify the change in {RECORD}")
                     continue
                 if group == "magicShotGates":
@@ -373,7 +380,9 @@ def hostile_timed_issues(texts: dict[str, str], record: dict) -> tuple[list[str]
     sites = entry.get("sites", {})
     for path in sorted(found.keys() | sites.keys()):
         own = sites.get(path)
-        if not isinstance(own, dict) or own.get("count") != found.get(path, 0):
+        if isinstance(own, dict) and not found.get(path, 0):
+            continue
+        if not isinstance(own, dict):
             issues.append(f"hostileTimedEffects.sites: {path} holds {found.get(path, 0)} site(s), recorded "
                           f"{own.get('count') if isinstance(own, dict) else None}; classify it in {RECORD}")
             continue

@@ -9,6 +9,8 @@
 inline JsonNode historicalCrusadeRules(JsonNode rules, int version = 3)
 {
 	rules.Struct().erase("pointBlankPreservesAdjacentExemption");
+	// Captures of that time predate the Resistance rules.
+	rules.Struct().erase("resistance");
 	// A loaded pre-revision game keeps Crusade and never acquires The Chosen.
 	rules["spells"].Struct().erase("new-horizons:theChosen");
 	rules["spells"]["new-horizons:crusade"].Struct().erase("active");

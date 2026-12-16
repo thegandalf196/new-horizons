@@ -214,7 +214,6 @@ def base_metadata(settings, schools, skills, module_version):
         'spells': [
             'config/spells/newHorizons.json',
             'config/spells/summonLivingArmor.json',
-            'config/spells/iceBolt.json',
             'config/spells/massVariants.json',
             'config/spells/elementalDamageTags.json',
             'config/spells/cabirRepair.json',

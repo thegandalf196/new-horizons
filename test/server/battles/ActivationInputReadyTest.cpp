@@ -99,7 +99,7 @@ TEST(ActivationInputReadyProtocolTest, FileConnectionAndReplayRejectReservedEqui
 {
 	auto endpoint = std::make_shared<Endpoint>();
 	GameConnection connection(endpoint);
-	for(const int value : {1163, 1175, static_cast<int>(ESerializationVersion::CURRENT) + 1})
+	for(const int value : {1163, 1164, 1175, 1208, static_cast<int>(ESerializationVersion::CURRENT) + 1})
 	{
 		const auto version = static_cast<ESerializationVersion>(value);
 		EXPECT_FALSE(isSupportedNewHorizonsVersion(version));
@@ -118,7 +118,7 @@ TEST(ActivationInputReadyProtocolTest, FileConnectionAndReplayRejectReservedEqui
 		EXPECT_THROW((CLoadFile(file, nullptr)), std::runtime_error);
 		boost::filesystem::remove(file);
 	}
-	for(const int value : {1164, 1173, 1174, 1176})
+	for(const int value : {static_cast<int>(ESerializationVersion::CURRENT)})
 	{
 		const auto version = static_cast<ESerializationVersion>(value);
 		EXPECT_TRUE(isSupportedNewHorizonsVersion(version));

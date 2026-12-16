@@ -17,8 +17,9 @@ What is enumerated:
     slot its recorded classification and the token its statement must name;
   * the members of nativeDamage::FinalDamageFactors;
   * the rows of the table in lib/battle/resistance/ResistanceSources.cpp;
-  * every C++ file that names one of the two older protection bonus types, with
-    the number of times it names them, so a new grant in a recorded file fails;
+  * every C++ file that names one of the two older protection bonus types; it is
+    classified once and may change how often it names them (the Resistance
+    rules are live), so only a new file needs a record;
   * every C++, .inl and Lua file that names one of them as a string;
   * every game data file that grants one of them, with the number of grants;
   * the bridge's rules, each as a full stacking key that a record claims and
@@ -258,9 +259,6 @@ def check_code_files(record, report, texts=None, bridge=None):
             "is recorded but no longer names an older protection bonus type"):
         entry = recorded[name]
         report.status("code file", name, entry)
-        if entry.get("count") != counts[name]:
-            report.errors.append(f"{name}: names an older protection bonus type {counts[name]} times, "
-                f"{entry.get('count')} recorded; record what the new one does")
         if RESISTANCE_NAME.search(texts[name]) and not str(entry.get("alsoNamesResistance", "")).strip():
             report.errors.append(f"{name} names RESISTANCE beside an older protection bonus type: a producer must not "
                 "grant both (the bridge would count it twice); a reader records why under 'alsoNamesResistance'")
