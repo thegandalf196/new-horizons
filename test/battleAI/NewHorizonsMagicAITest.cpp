@@ -2215,6 +2215,59 @@ TEST_F(NewHorizonsMagicAITest, V3MagicArrowAIProjectionAndAuthoritativeCastUseSc
 		<< "Battle AI projection and authoritative cast must share the v3 ranked formula";
 }
 
+// The AI projects a hero damage spell through the cast resolver, so a
+// grounded stack takes nothing in the projection and draws no cast.
+TEST_F(NewHorizonsMagicAITest, GroundedStackTakesNoProjectedSpellDamageAndDrawsNoCast)
+{
+	useCommands = true;
+	neutralizeCommandEffects = true;
+	useCurrentMagicRules = true;
+	useRealHeroScale = true;
+	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
+	for(const auto spell : attackerSideHero->getSpellsInSpellbook())
+		attackerSideHero->removeSpellFromSpellbook(spell);
+	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	setTestSpellPointTotal(attackerSideHero, 1000);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
+		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
+
+	auto * active = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 10);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:ogre"), BattleHex(12, 5), 10);
+	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL_GROUNDING,
+		BonusSource::OTHER, 5, BonusSourceID()));
+	BattleUnitsChanged remove;
+	remove.battleID = BattleID(0);
+	for(const auto * unit : battle()->battleGetAllUnits(false))
+		if(unit != active && unit != enemy)
+			remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
+	gameHandler->sendAndApply(remove);
+	BattleSetActiveStack activate;
+	activate.battleID = BattleID(0);
+	activate.stack = active->unitId();
+	activate.reason = BattleUnitTurnReason::TURN_QUEUE;
+	gameHandler->sendAndApply(activate);
+
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	auto environment = std::make_shared<MagicEnvironment>(gameState());
+	auto callback = std::make_shared<MagicCallback>();
+	callback->onBattleStarted(battle());
+	const auto healthBefore = enemy->getAvailableHealth();
+	auto projected = std::make_shared<HypotheticBattle>(environment.get(), callback->getBattle(BattleID(0)));
+	spells::BattleCast preview(projected.get(), attackerSideHero, spells::Mode::HERO, arrow);
+	spells::Target previewTarget;
+	previewTarget.emplace_back(projected->battleGetUnitByID(enemy->unitId()));
+	preview.castEval(projected->getServerCallback(), previewTarget);
+	EXPECT_EQ(projected->battleGetUnitByID(enemy->unitId())->getAvailableHealth(), healthBefore);
+
+	BattleEvaluator evaluator(environment, callback, active, PlayerColor(0), BattleID(0),
+		BattleSide::ATTACKER, 1.0f, 2);
+	evaluator.selectStackAction(active);
+	evaluator.attemptCastingSpell(active);
+	EXPECT_TRUE(callback->submitted.empty());
+}
+
 TEST_F(NewHorizonsMagicAITest, V3NaturePoisonAIValuesRankScaledMarginalTicksAgainstLegalEnemies)
 {
 	useCommands = true;

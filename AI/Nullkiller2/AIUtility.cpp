@@ -489,6 +489,8 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 			return bonus->val * 200;
 		case BonusType::MAGIC_RESISTANCE:
 			return bonus->val * 400;
+		case BonusType::RESISTANCE: // basis points: the same worth per point as the older percentage
+			return bonus->val * 4;
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
 			if (bonus->subtype == BonusCustomSubtype::damageTypeRanged)
 				return bonus->val * 200;
