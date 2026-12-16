@@ -19,8 +19,7 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 	{
 		pack.extraOptionsInfo.validateNeutralArmySize();
 		pack.extraOptionsInfo.validateRecruitmentGrowth();
-		pack.extraOptionsInfo.validateLeadershipModeSerialization(true);
-		pack.extraOptionsInfo.validateGovernorsSerialization(true);
+		pack.extraOptionsInfo.validateLeadershipMode();
 	}
 	catch(const std::exception &)
 	{

@@ -27,8 +27,6 @@
 
 namespace
 {
-using Version = ESerializationVersion;
-constexpr auto PREVIOUS = Version::NEW_HORIZONS_LEADERSHIP_MODES;
 const PlayerColor matchOwner(0);
 const PlayerColor matchOpponent(1);
 
@@ -36,7 +34,6 @@ class GovernorsMatchFixture : public TinyMapGameTest
 {
 protected:
 	std::optional<bool> request;
-	bool preExpansionRules = false; ///< Captures the installed Governor rules without the 1193 project expansion.
 	/// Released captures (Estates policy 2, Lord of the Crypts) predate format 1197.
 	bool releasedCaptures = false;
 	/// False models a map that disabled Governors before the Off request existed.
@@ -58,13 +55,10 @@ protected:
 		if(releasedCaptures)
 		{
 			testReleasedCaptures::useReleasedEstatesAndSpecialties(*loaded);
-			if(!preExpansionRules)
-			{
-				// The released match checks use a real specialization catalogue.
-				auto specs = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["specializations"];
-				specs.setOverrideFlag(true);
-				loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, std::move(specs));
-			}
+			// The released match checks use a real specialization catalogue.
+			auto specs = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["specializations"];
+			specs.setOverrideFlag(true);
+			loaded->overrideGameSetting(EGameSettings::TOWNS_SPECIALIZATIONS, std::move(specs));
 		}
 		else
 		{
@@ -72,13 +66,6 @@ protected:
 				JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
-		}
-		if(preExpansionRules)
-		{
-			auto rules = JsonNode(JsonPath::builtin("config/gameConfig"))["settings"]["towns"]["governorRules"];
-			std::erase_if(rules.Struct(), [](const auto & rule) { return governors::projectExpansionRule(rule.first); });
-			rules.setOverrideFlag(true);
-			loaded->overrideGameSetting(EGameSettings::TOWNS_GOVERNOR_RULES, rules);
 		}
 	}
 	void startGame()
@@ -149,35 +136,6 @@ TEST_P(GovernorsStartOptionTest, FreshCaptureMatchesRequestAndSurvivesSaveAndRel
 	reread.preInit(LIBRARY);
 	ASSERT_NO_THROW(reread.loadFromMemory(loaded.saveToMemory()));
 	EXPECT_EQ(reread.areGovernorsEnabled(), expected());
-}
-
-TEST_P(GovernorsStartOptionTest, OlderWriterRefusesOffBeforePrefixAndOlderReaderKeepsTheCapturedRule)
-{
-	// The older writer predates the project expansion, so the world must not capture it.
-	preExpansionRules = true;
-	releasedCaptures = true; // Only the Governors request may stop the older writer here.
-	ASSERT_NO_FATAL_FAILURE(startGame());
-	CMemorySerializer old;
-	old.oser.version = PREVIOUS;
-	if(!expected())
-	{
-		EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
-		EXPECT_TRUE(old.extractBuffer().empty());
-		LobbyStartGame begin;
-		begin.initializedStartInfo = std::make_shared<StartInfo>(*gameState()->getStartInfo());
-		begin.initializedGameState = gameState();
-		CMemorySerializer lobbyWire;
-		lobbyWire.oser.version = PREVIOUS;
-		EXPECT_THROW(begin.serialize(lobbyWire.oser), std::runtime_error);
-		EXPECT_TRUE(lobbyWire.extractBuffer().empty());
-		return;
-	}
-	ASSERT_NO_THROW(gameState()->serialize(old.oser));
-	CGameState historic;
-	historic.preInit(LIBRARY);
-	ASSERT_NO_THROW(historic.loadReplaySnapshot(ReplayPayload{old.extractBuffer(), PREVIOUS}));
-	EXPECT_TRUE(historic.areGovernorsEnabled()) << "Older saves keep their captured Governors setting";
-	EXPECT_FALSE(historic.getStartInfo()->extraOptionsInfo.governors);
 }
 
 INSTANTIATE_TEST_SUITE_P(AllRequests, GovernorsStartOptionTest,
@@ -320,7 +278,7 @@ TEST_F(GovernorsMatchFixture, ReleasedCapturesKeepSpecializationsAndTheInactiveC
 	EXPECT_EQ(town->dailyIncome()[EGameResID::GOLD], withoutSpecialty + 150);
 }
 
-TEST(GovernorsOptionSerialization, RequestRoundTripsOlderPacketsDropItAndUnknownValuesAreRejected)
+TEST(GovernorsOptionSerialization, RequestRoundTripsAndUnknownValuesAreRejected)
 {
 	for(const auto value : {std::optional<bool>{}, std::optional(true), std::optional(false)})
 	{
@@ -332,29 +290,6 @@ TEST(GovernorsOptionSerialization, RequestRoundTripsOlderPacketsDropItAndUnknown
 		target.serialize(wire.iser);
 		EXPECT_EQ(target.governors, value);
 	}
-	ExtraOptionsInfo on;
-	on.governors = true;
-	CMemorySerializer older;
-	older.oser.version = older.iser.version = PREVIOUS;
-	ASSERT_NO_THROW(on.serialize(older.oser)) << "On is the meaning of an absent older field";
-	ExtraOptionsInfo target;
-	target.governors = false;
-	target.serialize(older.iser);
-	EXPECT_FALSE(target.governors);
-
-	StartInfo start;
-	start.mode = EStartMode::NEW_GAME;
-	start.extraOptionsInfo.governors = false;
-	CMemorySerializer startWire;
-	startWire.oser.version = PREVIOUS;
-	EXPECT_THROW(start.serialize(startWire.oser), std::runtime_error);
-	EXPECT_TRUE(startWire.extractBuffer().empty());
-	LobbyState lobby;
-	lobby.si->extraOptionsInfo.governors = false;
-	CMemorySerializer lobbyWire;
-	lobbyWire.oser.version = PREVIOUS;
-	EXPECT_THROW(lobby.serialize(lobbyWire.oser), std::runtime_error);
-	EXPECT_TRUE(lobbyWire.extractBuffer().empty());
 
 	CMemorySerializer forged;
 	bool cheats = true, replay = false, record = false;

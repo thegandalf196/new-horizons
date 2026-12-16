@@ -88,19 +88,4 @@ void validateOverrides(const JsonNode & settings, bool supported)
 			throw std::runtime_error("Reduced recruitment growth requires its captured save format");
 	}
 }
-void validateSerialization(const IGameSettings & settings, bool supported)
-{
-	if(percentage(settings) != 100 && !supported)
-		throw std::runtime_error("Reduced recruitment growth requires its captured save format");
-}
-}
-void CGameState::validateRecruitmentGrowthSerialization(bool supported) const
-{
-	if(map)
-		newHorizonsRecruitmentGrowth::validateSerialization(map->getSettings(), supported);
-}
-void LobbyStartGame::validateRecruitmentGrowthSerialization(bool supported) const
-{
-	if(initializedGameState)
-		initializedGameState->validateRecruitmentGrowthSerialization(supported);
 }

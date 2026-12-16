@@ -63,23 +63,12 @@ void CGameState::serializeWorldOptions(Handler & h)
 	h & initialOpts;
 	h & actingPlayers;
 	h & day;
-	if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
-		h & leadershipBypass;
-	else if(!h.saving)
-		leadershipBypass = false;
-	if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES))
-	{
-		int32_t wire = leadershipModes::toWire(leadershipMode);
-		h & wire;
-		if(!h.saving)
-			leadershipMode = leadershipModes::fromWire(wire);
-	}
-	else if(!h.saving)
-		leadershipMode = leadershipModes::DEFAULT;
-	if(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION))
-		h & daysMarchEnabled;
-	else if(!h.saving)
-		daysMarchEnabled = true;
+	h & leadershipBypass;
+	int32_t leadershipWire = leadershipModes::toWire(leadershipMode);
+	h & leadershipWire;
+	if(!h.saving)
+		leadershipMode = leadershipModes::fromWire(leadershipWire);
+	h & daysMarchEnabled;
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 		h & nextAstrologyWeek;
 	else if(h.saving && nextAstrologyWeek.known())

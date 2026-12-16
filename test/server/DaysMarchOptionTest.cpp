@@ -27,8 +27,6 @@ namespace dm = newHorizonsMarchLeft;
 
 namespace
 {
-using Version = ESerializationVersion;
-constexpr auto PREVIOUS = Version::NEW_HORIZONS_GOVERNORS_OPTION;
 
 /// Parameter: the new-game Day's March request (absent, on or off).
 class DaysMarchOptionTest : public TinyMapGameTest, public ::testing::WithParamInterface<std::optional<bool>>
@@ -203,7 +201,7 @@ TEST_P(DaysMarchOptionTest, FreshCaptureSurvivesSaveAndReloadAndIgnoresTheLobby)
 INSTANTIATE_TEST_SUITE_P(AllRequests, DaysMarchOptionTest,
 	::testing::Values(std::nullopt, true, false), requestName);
 
-TEST(DaysMarchOptionSerialization, RequestRoundTripsAndOlderPacketsDropIt)
+TEST(DaysMarchOptionSerialization, RequestRoundTrips)
 {
 	for(const auto request : {std::optional<bool>{}, std::optional(true), std::optional(false)})
 	{
@@ -215,33 +213,6 @@ TEST(DaysMarchOptionSerialization, RequestRoundTripsAndOlderPacketsDropIt)
 		target.serialize(wire.iser);
 		EXPECT_EQ(target.daysMarch, request);
 	}
-	ExtraOptionsInfo on;
-	on.daysMarch = true;
-	CMemorySerializer older;
-	older.oser.version = older.iser.version = PREVIOUS;
-	ASSERT_NO_THROW(on.serialize(older.oser)) << "On is the meaning of an absent older field";
-	ExtraOptionsInfo target;
-	target.daysMarch = false;
-	target.serialize(older.iser);
-	EXPECT_FALSE(target.daysMarch);
-	EXPECT_TRUE(target.requestedDaysMarch());
-}
-
-TEST(DaysMarchOptionSerialization, OlderWriterRefusesOffRequestBeforePrefix)
-{
-	StartInfo start;
-	start.mode = EStartMode::NEW_GAME;
-	start.extraOptionsInfo.daysMarch = false;
-	CMemorySerializer wire;
-	wire.oser.version = PREVIOUS;
-	EXPECT_THROW(start.serialize(wire.oser), std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-	LobbyState lobby;
-	lobby.si->extraOptionsInfo.daysMarch = false;
-	CMemorySerializer lobbyWire;
-	lobbyWire.oser.version = PREVIOUS;
-	EXPECT_THROW(lobby.serialize(lobbyWire.oser), std::runtime_error);
-	EXPECT_TRUE(lobbyWire.extractBuffer().empty());
 }
 
 TEST(DaysMarchOptionSerialization, InvalidBooleanRequestIsRejected)

@@ -101,8 +101,6 @@ protected:
 		EXPECT_FALSE(newHorizonsHeroes::usesSylvanTactics(world.getHeroPerkRules()));
 		EXPECT_NO_THROW(world.validateSylvanTacticsSerialization(false));
 		EXPECT_NO_THROW(world.validateCanonicalSpellClausesSerialization(true, false));
-		EXPECT_NO_THROW(world.validateNeutralArmySizeSerialization(false));
-		EXPECT_NO_THROW(world.validateRecruitmentGrowthSerialization(false));
 		EXPECT_TRUE(world.currentBattles.empty());
 	}
 	LobbyStartGame packet()

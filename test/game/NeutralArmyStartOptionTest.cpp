@@ -80,23 +80,6 @@ TEST_P(NeutralArmyStartOptionTest, FreshCaptureScalesOnceAndLoadIgnoresAnotherLo
 	EXPECT_EQ(reread.getMap().getObjects<CGCreature>().front()->getStackCount(SlotID(0)), count);
 	EXPECT_EQ(reread.getStartInfo()->extraOptionsInfo.neutralArmySizePercent, request);
 
-	for(const auto epoch : {static_cast<ESerializationVersion>(1144), static_cast<ESerializationVersion>(1145), static_cast<ESerializationVersion>(1146)})
-	{
-		CMemorySerializer old;
-		old.oser.version = epoch;
-		if(request)
-		{
-			EXPECT_THROW(gameState()->serialize(old.oser), std::runtime_error);
-			EXPECT_TRUE(old.extractBuffer().empty());
-		}
-		else
-		{
-			// A current default world also carries later state (passive faction
-			// Skills, Caravans, ...) that refuses these formats on its own. Only
-			// the absent request itself must not block an older writer.
-			EXPECT_NO_THROW(gameState()->validateNeutralArmyStartOptionSerialization(false));
-		}
-	}
 	if(request)
 	{
 		// Isolate the saved initial-options owner using the existing mutable

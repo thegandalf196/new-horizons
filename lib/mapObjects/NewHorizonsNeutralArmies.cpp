@@ -267,23 +267,6 @@ void validateOverrides(const JsonNode & settings, bool supported)
 	}
 }
 
-void validateSerialization(const IGameSettings & settings, bool supported)
-{
-	if(percentage(settings) != 100 && !supported)
-		throw std::runtime_error("Reduced neutral army size requires the new save format");
-}
-}
-
-void CGameState::validateNeutralArmySizeSerialization(bool supported) const
-{
-	if(map)
-		newHorizonsNeutralArmies::validateSerialization(map->getSettings(), supported);
-}
-
-void LobbyStartGame::validateNeutralArmySizeSerialization(bool supported) const
-{
-	if(initializedGameState)
-		initializedGameState->validateNeutralArmySizeSerialization(supported);
 }
 
 void CGameState::validateNeutralLeadershipCalibrationSerialization(bool supported) const

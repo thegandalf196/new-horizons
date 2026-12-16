@@ -17,8 +17,6 @@
 
 namespace
 {
-using Version = ESerializationVersion;
-constexpr auto PREVIOUS = Version::NEW_HORIZONS_DAYS_MARCH_OPTION;
 
 /// Parameter: the new-game Caravans request (absent, on or off).
 class CaravansMatchOptionTest : public caravanTest::CaravanTest, public ::testing::WithParamInterface<std::optional<bool>>
@@ -107,7 +105,7 @@ TEST_P(CaravansMatchOptionTest, CaptureSurvivesSaveAndReloadAndIgnoresTheLobby)
 INSTANTIATE_TEST_SUITE_P(AllRequests, CaravansMatchOptionTest,
 	::testing::Values(std::nullopt, true, false), requestName);
 
-TEST(CaravansMatchOptionSerialization, RequestRoundTripsAndOlderPacketsDropIt)
+TEST(CaravansMatchOptionSerialization, RequestRoundTrips)
 {
 	for(const auto request : {std::optional<bool>{}, std::optional(true), std::optional(false)})
 	{
@@ -119,37 +117,4 @@ TEST(CaravansMatchOptionSerialization, RequestRoundTripsAndOlderPacketsDropIt)
 		target.serialize(wire.iser);
 		EXPECT_EQ(target.caravans, request);
 	}
-	ExtraOptionsInfo on;
-	on.caravans = true;
-	CMemorySerializer older;
-	older.oser.version = older.iser.version = PREVIOUS;
-	ASSERT_NO_THROW(on.serialize(older.oser)) << "On is the meaning of an absent older field";
-	ExtraOptionsInfo target;
-	target.caravans = false;
-	target.serialize(older.iser);
-	EXPECT_FALSE(target.caravans);
-	EXPECT_TRUE(target.requestedCaravans());
-}
-
-TEST(CaravansMatchOptionSerialization, OlderWriterRefusesOffRequestBeforePrefix)
-{
-	StartInfo start;
-	start.mode = EStartMode::NEW_GAME;
-	start.extraOptionsInfo.caravans = false;
-	CMemorySerializer wire;
-	wire.oser.version = PREVIOUS;
-	EXPECT_THROW(start.serialize(wire.oser), std::runtime_error);
-	EXPECT_TRUE(wire.extractBuffer().empty());
-	LobbyState lobby;
-	lobby.si->extraOptionsInfo.caravans = false;
-	CMemorySerializer lobbyWire;
-	lobbyWire.oser.version = PREVIOUS;
-	EXPECT_THROW(lobby.serialize(lobbyWire.oser), std::runtime_error);
-	EXPECT_TRUE(lobbyWire.extractBuffer().empty());
-	CMapInfo info;
-	info.scenarioOptionsOfSave = std::make_unique<StartInfo>(start);
-	CMemorySerializer infoWire;
-	infoWire.oser.version = PREVIOUS;
-	EXPECT_THROW(info.serialize(infoWire.oser), std::runtime_error);
-	EXPECT_TRUE(infoWire.extractBuffer().empty());
 }

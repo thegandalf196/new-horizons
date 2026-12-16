@@ -52,11 +52,7 @@ void CMap::validateMapRulesWriteCompatibility(Handler & h) const
 			h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_EFFICIENCY),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FOUR_OFFER_PROGRESSION), h.hasFeature(Handler::Version::NEW_HORIZONS_ESTATES));
 	if(h.saving)
-		newHorizonsNeutralArmies::validateSerialization(getSettings(), h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
-	if(h.saving)
 		newHorizonsNeutralArmies::calibration::validateSerialization(getSettings(), h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
-	if(h.saving)
-		newHorizonsRecruitmentGrowth::validateSerialization(getSettings(), h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_GROWTH));
 	if(h.saving)
 		validateCombatScalarSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_FINAL_LUCK),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_MORALE_EXTRA_DAMAGE));

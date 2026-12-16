@@ -42,42 +42,10 @@ std::string descriptionTextId(LeadershipMode mode)
 }
 }
 
-void ExtraOptionsInfo::validateLeadershipModeSerialization(bool supported) const
+void ExtraOptionsInfo::validateLeadershipMode() const
 {
 	if(leadershipMode)
 		leadershipModes::fromWire(leadershipModes::toWire(*leadershipMode));
-	// Absence is Soft, so only a different request needs the new field.
-	if(!supported && requestedLeadershipMode() != leadershipModes::DEFAULT)
-		throw std::runtime_error("Leadership mode request requires format 1189");
-}
-
-void CMapInfo::validateLeadershipModeSerialization(bool supported) const
-{
-	if(scenarioOptionsOfSave)
-		scenarioOptionsOfSave->extraOptionsInfo.validateLeadershipModeSerialization(supported);
-}
-
-void LobbyState::validateLeadershipModeSerialization(bool supported) const
-{
-	if(si) si->extraOptionsInfo.validateLeadershipModeSerialization(supported);
-	if(mi) mi->validateLeadershipModeSerialization(supported);
-}
-
-void CGameState::validateLeadershipModeSerialization(bool supported) const
-{
-	leadershipModes::fromWire(leadershipModes::toWire(leadershipMode));
-	if(!supported && leadershipMode != leadershipModes::DEFAULT)
-		throw std::runtime_error("Cannot write a Leadership mode other than Soft to an older save format");
-	if(scenarioOps) scenarioOps->extraOptionsInfo.validateLeadershipModeSerialization(supported);
-	if(initialOpts) initialOpts->extraOptionsInfo.validateLeadershipModeSerialization(supported);
-}
-
-void LobbyStartGame::validateLeadershipModeSerialization(bool supported) const
-{
-	if(initializedStartInfo)
-		initializedStartInfo->extraOptionsInfo.validateLeadershipModeSerialization(supported);
-	if(initializedGameState)
-		initializedGameState->validateLeadershipModeSerialization(supported);
 }
 
 void CGameState::captureLeadershipMode()

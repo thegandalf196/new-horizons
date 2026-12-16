@@ -900,7 +900,6 @@ set(lib_MAIN_SRCS
 	gameState/LeadershipModeStartOption.cpp
 	gameState/GovernorsStartOption.cpp
 	gameState/DaysMarchStartOption.cpp
-	gameState/CaravansStartOption.cpp
 	mapObjects/NewHorizonsRecruitmentGrowth.cpp
 	mapObjects/CGHeroInstance.cpp
 	mapObjects/CGHeroCreatureSpecialties.cpp

@@ -50,23 +50,6 @@ auto bytes(const Value & value)
 	return memory.extractBuffer();
 }
 
-template<typename Value>
-void rejectsOldPrefix(const Value & value)
-{
-	CMemorySerializer memory;
-	memory.oser.version = ESerializationVersion::NEW_HORIZONS_SORCERY_REVISION;
-	try
-	{
-		memory.oser & value;
-		FAIL() << "Expected neutral-size compatibility rejection";
-	}
-	catch(const std::runtime_error & error)
-	{
-		EXPECT_NE(std::string(error.what()).find("Reduced neutral army size"), std::string::npos);
-	}
-	EXPECT_TRUE(memory.extractBuffer().empty());
-}
-
 std::shared_ptr<CGameState> restoredWorld(std::vector<std::byte> saved)
 {
 	auto result = std::make_shared<CGameState>();
@@ -205,16 +188,10 @@ TEST_F(NewHorizonsNeutralArmyWorldTest, InitialTaxonomyPreservesPlayerPrisonerRe
 	EXPECT_EQ(bytes(dynamic_cast<CRandomGenerator &>(*getRNG())), rngBefore);
 }
 
-TEST_F(NewHorizonsNeutralArmyWorldTest, SaveReloadResaveDoesNotHalveAgainAndOldEnvelopesRejectBeforePrefix)
+TEST_F(NewHorizonsNeutralArmyWorldTest, SaveReloadResaveDoesNotHalveAgain)
 {
-	historicalWorld = true; // Unrelated later policies must not mask the neutral-size guard.
+	historicalWorld = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	rejectsOldPrefix(dynamic_cast<const GameSettings &>(map()->getSettings()));
-	rejectsOldPrefix(*map());
-	rejectsOldPrefix(*gameState());
-	LobbyStartGame start;
-	start.initializedGameState = gameState();
-	rejectsOldPrefix(start);
 	auto restored = restoredWorld(gameState()->saveToMemory());
 	EXPECT_EQ(newHorizonsNeutralArmies::percentage(restored->getSettings()), 50);
 	const auto * monster = restored->getMap().getObjects<CGCreature>().front();
@@ -243,7 +220,6 @@ TEST_F(NewHorizonsNeutralArmySerialization, DefaultWorldAndUninitializedLobbyWri
 			ASSERT_FALSE(state.getCaravanSettings().enabled);
 		};
 		CGameState empty;
-		EXPECT_NO_THROW(empty.validateNeutralArmySizeSerialization(false));
 		if(version < ESerializationVersion::NEW_HORIZONS_CARAVANS)
 		{
 			ASSERT_TRUE(empty.getCaravanSettings().enabled);
@@ -273,7 +249,6 @@ TEST_F(NewHorizonsNeutralArmySerialization, DefaultWorldAndUninitializedLobbyWri
 
 		LobbyStartGame uninitialized;
 		uninitialized.initializedGameState = std::make_shared<CGameState>();
-		EXPECT_NO_THROW(uninitialized.validateNeutralArmySizeSerialization(false));
 		if(version < ESerializationVersion::NEW_HORIZONS_CARAVANS)
 			ASSERT_NO_FATAL_FAILURE(readMissingCaravans(*uninitialized.initializedGameState));
 		CMemorySerializer lobbyBytes;

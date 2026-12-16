@@ -43,18 +43,11 @@ struct DLL_LINKAGE ExtraOptionsInfo
 
 	void validateNeutralArmySize() const;
 	void validateRecruitmentGrowth() const;
-	void validateNeutralArmySizeSerialization(bool supported) const;
-	/// An older format cannot carry a non-default request; refuse before any prefix.
-	void validateLeadershipModeSerialization(bool supported) const;
+	/// Refuses a Leadership mode outside the known set.
+	void validateLeadershipMode() const;
 	LeadershipMode requestedLeadershipMode() const { return leadershipMode.value_or(leadershipModes::DEFAULT); }
-	/// An older format cannot carry a Governors-off request; refuse before any prefix.
-	void validateGovernorsSerialization(bool supported) const;
 	static bool governorsFromWire(int32_t value);
-	/// An older format cannot carry Day's March off; refuse before any prefix.
-	void validateDaysMarchSerialization(bool supported) const;
 	bool requestedDaysMarch() const { return daysMarch.value_or(true); }
-	/// An older format cannot carry a Caravans-off request; refuse before any prefix.
-	void validateCaravansSerialization(bool supported) const;
 	bool requestedCaravans() const { return caravans.value_or(true); }
 
 	bool operator == (const ExtraOptionsInfo & other) const = default;
@@ -63,59 +56,30 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	void serialize(Handler &h)
 	{
 		if(h.saving)
-			validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
-		if(h.saving)
-			validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
-		if(h.saving)
-			validateGovernorsSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
-		if(h.saving)
-			validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
-		if(h.saving)
-			validateCaravansSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION));
+		{
+			validateNeutralArmySize();
+			validateLeadershipMode();
+		}
 		if(!h.saving)
 			recruitmentGrowthPercent.reset();
 		h & cheatsAllowed;
 		h & unlimitedReplay;
-		if(h.hasFeature(Handler::Version::GAME_REPLAY_RECORDING))
-			h & recordGame;
-		else
-			recordGame = false;
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION))
-		{
-			h & neutralArmySizePercent;
-			if(!h.saving) validateNeutralArmySize();
-		}
-		else if(!h.saving)
-			neutralArmySizePercent.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES))
-		{
-			std::optional<int32_t> wire;
-			if(h.saving && leadershipMode)
-				wire = leadershipModes::toWire(*leadershipMode);
-			h & wire;
-			if(!h.saving)
-				leadershipMode = wire ? std::optional(leadershipModes::fromWire(*wire)) : std::nullopt;
-		}
-		else if(!h.saving)
-			leadershipMode.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION))
-		{
-			std::optional<int32_t> wire;
-			if(h.saving && governors)
-				wire = *governors ? 1 : 0;
-			h & wire;
-			if(!h.saving)
-				governors = wire ? std::optional(governorsFromWire(*wire)) : std::nullopt;
-		}
-		else if(!h.saving)
-			governors.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION))
-			h & daysMarch;
-		else if(!h.saving)
-			daysMarch.reset();
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION))
-			h & caravans;
-		else if(!h.saving)
-			caravans.reset();
+		h & recordGame;
+		h & neutralArmySizePercent;
+		if(!h.saving) validateNeutralArmySize();
+		std::optional<int32_t> leadershipWire;
+		if(h.saving && leadershipMode)
+			leadershipWire = leadershipModes::toWire(*leadershipMode);
+		h & leadershipWire;
+		if(!h.saving)
+			leadershipMode = leadershipWire ? std::optional(leadershipModes::fromWire(*leadershipWire)) : std::nullopt;
+		std::optional<int32_t> governorsWire;
+		if(h.saving && governors)
+			governorsWire = *governors ? 1 : 0;
+		h & governorsWire;
+		if(!h.saving)
+			governors = governorsWire ? std::optional(governorsFromWire(*governorsWire)) : std::nullopt;
+		h & daysMarch;
+		h & caravans;
 	}
 };

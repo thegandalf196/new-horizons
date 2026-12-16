@@ -37,27 +37,11 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 template <typename Handler>
 void CGameState::validateMatchOptionsWriteCompatibility(Handler & h) const
 {
-	if(h.saving && leadershipBypass && !h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_BYPASS))
-		throw std::runtime_error("Cannot write Leadership bypass to an older save format");
-	if(h.saving)
-		validateLeadershipModeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_MODES));
-	if(h.saving)
-		validateGovernorsOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNORS_OPTION));
-	if(h.saving)
-		validateDaysMarchSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_DAYS_MARCH_OPTION));
-	if(h.saving)
-		validateCaravansOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS_OPTION));
 	if(h.saving)
 		validateCaravanSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_CARAVANS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_GOVERNOR_PROJECT_TRACKS));
 	if(h.saving)
-		validateNeutralArmyStartOptionSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_START_OPTION));
-	if(h.saving)
-		validateNeutralArmySizeSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_NEUTRAL_ARMY_SIZE));
-	if(h.saving)
 		validateNeutralLeadershipCalibrationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_LEADERSHIP_NEUTRAL_CALIBRATION));
-	if(h.saving)
-		validateRecruitmentGrowthSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_RECRUITMENT_GROWTH));
 	if(h.saving)
 		replayLog.validateSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REPLAY_PAYLOAD_VERSIONS),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES));

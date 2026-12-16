@@ -331,18 +331,11 @@ public:
 	void validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported, bool flySupported) const;
 	void validateCanonicalSpellClausesSerialization(bool supported, bool sorcerySupported = false) const;
 	void validateCombatScalarSerialization(bool finalLuckSupported, bool moraleSupported) const;
-	void validateNeutralArmySizeSerialization(bool supported) const;
 	void validateNeutralLeadershipCalibrationSerialization(bool supported) const;
-	void validateNeutralArmyStartOptionSerialization(bool supported) const;
-	void validateLeadershipModeSerialization(bool supported) const;
 	/// Admits the new-game Leadership request into the world (host initialization only).
 	void captureLeadershipMode();
-	void validateGovernorsOptionSerialization(bool supported) const;
-	void validateDaysMarchSerialization(bool supported) const;
-	void validateCaravansOptionSerialization(bool supported) const;
 	/// Admits the new-game Day's March request into the world (host initialization only).
 	void captureDaysMarch();
-	void validateRecruitmentGrowthSerialization(bool supported) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
 	void validateCrisisCommandSerialization(bool supported) const;

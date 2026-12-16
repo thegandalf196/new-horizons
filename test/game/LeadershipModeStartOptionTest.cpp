@@ -16,8 +16,6 @@
 
 namespace
 {
-using Version = ESerializationVersion;
-constexpr auto PREVIOUS = Version::NEW_HORIZONS_LEADERSHIP_BYPASS;
 
 class LeadershipModeStartOptionTest : public TinyMapGameTest,
 	public ::testing::WithParamInterface<std::optional<LeadershipMode>>
@@ -111,7 +109,7 @@ TEST(LeadershipModePolicy, NamedOutcomesSeparateEfficiencyContentAndAdmission)
 	EXPECT_FALSE(developsWithAdministrativeLeadership(LeadershipMode::NO));
 }
 
-TEST(LeadershipModeSerialization, RequestRoundTripsAndOlderPacketsDropIt)
+TEST(LeadershipModeSerialization, RequestRoundTrips)
 {
 	for(const auto request : {std::optional<LeadershipMode>{}, std::optional(LeadershipMode::NO),
 		std::optional(LeadershipMode::SOFT), std::optional(LeadershipMode::HARD)})
@@ -123,35 +121,6 @@ TEST(LeadershipModeSerialization, RequestRoundTripsAndOlderPacketsDropIt)
 		ExtraOptionsInfo target;
 		target.serialize(wire.iser);
 		EXPECT_EQ(target.leadershipMode, request);
-	}
-	ExtraOptionsInfo soft;
-	soft.leadershipMode = LeadershipMode::SOFT;
-	CMemorySerializer older;
-	older.oser.version = older.iser.version = PREVIOUS;
-	ASSERT_NO_THROW(soft.serialize(older.oser)) << "Soft is the meaning of an absent older field";
-	ExtraOptionsInfo target;
-	target.leadershipMode = LeadershipMode::HARD;
-	target.serialize(older.iser);
-	EXPECT_FALSE(target.leadershipMode);
-}
-
-TEST(LeadershipModeSerialization, OlderWriterRefusesNonDefaultRequestBeforePrefix)
-{
-	for(const auto mode : {LeadershipMode::NO, LeadershipMode::HARD})
-	{
-		StartInfo start;
-		start.mode = EStartMode::NEW_GAME;
-		start.extraOptionsInfo.leadershipMode = mode;
-		CMemorySerializer wire;
-		wire.oser.version = PREVIOUS;
-		EXPECT_THROW(start.serialize(wire.oser), std::runtime_error);
-		EXPECT_TRUE(wire.extractBuffer().empty());
-		LobbyState lobby;
-		lobby.si->extraOptionsInfo.leadershipMode = mode;
-		CMemorySerializer lobbyWire;
-		lobbyWire.oser.version = PREVIOUS;
-		EXPECT_THROW(lobby.serialize(lobbyWire.oser), std::runtime_error);
-		EXPECT_TRUE(lobbyWire.extractBuffer().empty());
 	}
 }
 
