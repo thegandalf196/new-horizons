@@ -7,6 +7,8 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/CSpell.h"
 #include "../spells/ISpellMechanics.h"
+#include "../spells/SpellBonusProvenance.h"
+#include "../networkPacks/SetStackEffect.h"
 #include "CBattleInfoCallback.h"
 #include "Unit.h"
 
@@ -46,6 +48,21 @@ std::optional<Bonus> chill(const CGHeroInstance * hero)
 	result.customIconPath = ImagePath::builtin(CHILL_ICON);
 	result.description.appendRawString("Frost Mantle chill");
 	return result;
+}
+
+std::optional<Bonus> chillFor(const CBattleInfoCallback & battle, const CGHeroInstance * hero, const battle::Unit & target)
+{
+	auto result = chill(hero);
+	if(!result)
+		return result;
+	// PROVISIONAL: the caster's Precise Casting and Insistent floor do not reach the chill.
+	spells::EffectCast terms;
+	terms.casterOwner = hero->getOwner();
+	terms.castSpell = terms.effectSpell = SpellID(SpellID::FROST_RING);
+	SetStackEffect packet;
+	packet.toAdd.emplace_back(target.unitId(), std::vector<Bonus>{*result});
+	spells::resistAppliedEffects(battle, terms, packet);
+	return packet.toAdd.front().second.front();
 }
 
 bool chills(const spells::Mechanics & mechanics, const battle::Unit & centre)

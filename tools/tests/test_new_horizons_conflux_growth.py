@@ -155,8 +155,11 @@ class ConfluxGrowthDataTest(unittest.TestCase):
                 abilities = creature['abilities']
                 self.assertEqual(abilities['passThrough']['type'], 'PASS_THROUGH')
                 self.assertEqual(abilities['longReach'], {'type': 'LONG_REACH', 'val': 5})
-                self.assertEqual(abilities['magicProtection'], {
-                    'type': 'SPELL_DAMAGE_REDUCTION_BASIS_POINTS', 'subtype': 'any', 'val': 9500})
+                # Beta 23: Body of Light, Magic Resistance 50 and Spell Grounding 2 or 3.
+                magic = abilities['magicProtection']
+                self.assertEqual((magic['type'], magic['subtype'], magic['val']), ('RESISTANCE', 'resistanceMagic', 5000))
+                self.assertEqual(abilities['spellGrounding']['type'], 'SPELL_GROUNDING')
+                self.assertEqual(abilities['spellGrounding']['val'], 2 if key == 'wisp' else 3)
                 self.assertEqual(abilities['noRetaliation']['type'], 'BLOCKS_RETALIATION')
                 self.assertNotIn('shooter', abilities)
                 self.assertNotIn('canFly', abilities)

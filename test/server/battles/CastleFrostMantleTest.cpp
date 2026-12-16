@@ -4,6 +4,7 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/IBonusTypeHandler.h"
 #include "../../../lib/battle/NewHorizonsFrostMantle.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -91,6 +92,31 @@ TEST_F(CastleFrostMantleTest, FrostMantleOnlyChillsAnEnemyCentre)
 	ASSERT_TRUE(chilled);
 	EXPECT_EQ(chilled->customIconPath, ImagePath::builtin("NH_status_frost_mantle_chill"));
 	EXPECT_EQ(LIBRARY->getBth()->bonusToGraphics(std::const_pointer_cast<Bonus>(chilled)), ImagePath::builtin("NH_status_frost_mantle_chill"));
+}
+
+TEST_F(CastleFrostMantleTest, TheCentreChillShrinksWithTheEnemysMagicResistance)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:adelaide"));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::FROST_RING, "new-horizons:havocMagic"));
+	ASSERT_NO_FATAL_FAILURE(arena());
+	// Half Magic Resistance halves the -20% Initiative.
+	immune(enemy, BonusType::RESISTANCE, 5000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	ASSERT_TRUE(submit(spellAtHex(ATTACKER, SpellID::FROST_RING, enemy->getPosition())));
+	EXPECT_EQ(chill(*enemy), -10);
+}
+
+TEST_F(CastleFrostMantleTest, TheChillOfAStruckCloakShrinksWithTheAttackersMagicResistance)
+{
+	ASSERT_NO_FATAL_FAILURE(specialist("core:adelaide", 10));
+	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::FROST_RING, "new-horizons:havocMagic"));
+	ASSERT_NO_FATAL_FAILURE(arena());
+	immune(enemy, BonusType::RESISTANCE, 5000, resistance::subtypeFor(resistance::Kind::MAGIC));
+	ASSERT_TRUE(submit(spellAtHex(ATTACKER, SpellID::FROST_RING, actor->getPosition())));
+	ASSERT_TRUE(cloaked(*actor));
+	blockRetaliation(enemy);
+	ASSERT_NO_FATAL_FAILURE(activate(enemy));
+	ASSERT_TRUE(submit(BattleAction::makeMeleeAttack(enemy, actor, enemy->getPosition()), PlayerColor(1)));
+	EXPECT_EQ(chill(*enemy), -10);
 }
 
 TEST_F(CastleFrostMantleTest, HistoricalAdelaideCastsAnOrdinaryFrostRing)

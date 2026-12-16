@@ -23,6 +23,8 @@ DLL_LINKAGE int64_t scaleIncomingMagicalDamage(int64_t damage, int64_t percent);
 DLL_LINKAGE int64_t applyIncomingMagicalDamageModifier(const battle::Unit & target, int64_t damage);
 /// Target elemental vulnerability, without spell/caster identity or all-magical scaling.
 DLL_LINKAGE int64_t applyIncomingElementalDamageModifier(const battle::Unit & target, SpellDamageElement element, int64_t damage);
+/// The unit takes no damage of this element (its modifiers add up to -100% or less).
+DLL_LINKAGE bool immuneToElementDamage(const battle::Unit & target, SpellDamageElement element);
 /// Intrinsic magical reduction and incoming vulnerability for otherwise raw abilities.
 DLL_LINKAGE int64_t adjustUnmitigatedMagicalDamage(const battle::Unit & target, int64_t damage);
 /// Final post-calculator magical creature stage; preserves physical results and damage caps.

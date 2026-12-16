@@ -25,6 +25,10 @@ inline constexpr const char * CHILL_ICON = "NH_status_frost_mantle_chill";
 DLL_LINKAGE std::optional<Bonus> cloak(const CGHeroInstance * hero);
 /// The chill: -X% Initiative for the captured number of rounds.
 DLL_LINKAGE std::optional<Bonus> chill(const CGHeroInstance * hero);
+/// The chill as it lands on this enemy: a hostile effect of the hero, so under
+/// the Resistance rules its Initiative penalty shrinks with the target's Magic
+/// Resistance (row status:frostMantleChill), like an effect of a cast.
+DLL_LINKAGE std::optional<Bonus> chillFor(const CBattleInfoCallback & battle, const CGHeroInstance * hero, const battle::Unit & target);
 /// The chill reaches an enemy centre only if Frost Ring's ordinary receptivity
 /// admits it (spell, level and school immunity, as for any ring target).
 DLL_LINKAGE bool chills(const spells::Mechanics & mechanics, const battle::Unit & centre);

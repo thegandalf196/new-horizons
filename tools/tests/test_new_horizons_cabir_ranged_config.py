@@ -140,15 +140,12 @@ class CabirRangedConfigTest(unittest.TestCase):
                     self.assert_packed_frames(battle, groups[group])
 
     def test_cabir_elemental_defenses_and_master_repair_are_preserved(self):
-        expected_resistances = {
-            "cabirFireResistance": {"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED", "subtype": "spellElementFire", "val": -50},
-            "cabirWaterWeakness": {"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED", "subtype": "spellElementWater", "val": 25},
-        }
+        # Beta 23 removed the Fire protection and the Water weakness together.
         for creature_id, creature in self.creatures.items():
             with self.subTest(creature=creature_id):
                 abilities = creature["abilities"]
-                for name, expected in expected_resistances.items():
-                    self.assertEqual(abilities[name], expected)
+                self.assertFalse(any(ability.get("type") == "ELEMENTAL_SPELL_DAMAGE_RECEIVED"
+                                     for ability in abilities.values()))
 
         master_abilities = self.creatures["core:masterGremlin"]["abilities"]
         self.assertEqual(master_abilities["cabirRepair"]["subtype"], "new-horizons:cabirRepair")

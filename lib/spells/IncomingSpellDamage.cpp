@@ -77,6 +77,15 @@ int64_t spells::applyIncomingElementalDamageModifier(const battle::Unit & target
 	return scaleIncomingDamage(damage, totalIncomingPercent(*bonuses));
 }
 
+bool spells::immuneToElementDamage(const battle::Unit & target, SpellDamageElement element)
+{
+	if(element == SpellDamageElement::NONE)
+		return false;
+	const auto bonuses = target.getBonusesOfType(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element))));
+	return !bonuses->empty() && totalIncomingPercent(*bonuses) <= -100;
+}
+
 int64_t CSpell::applyIncomingMagicalDamageBonus(const battle::Unit * unit, int64_t damage) const
 {
 	// An omitted subtype is the all-magical modifier. Exact spell subtypes retain

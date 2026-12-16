@@ -86,7 +86,8 @@ int64_t adjustIntrinsicOnlyDamage(const CBattleInfoCallback & battle, const batt
 bool fireImmune(const battle::Unit & target)
 {
 	const BonusSubtypeID fire(SpellSchool::FIRE);
-	if(target.hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY, fire)
+	if(spells::immuneToElementDamage(target, SpellDamageElement::FIRE)
+		|| target.hasBonusOfType(BonusType::SPELL_SCHOOL_IMMUNITY, fire)
 		|| target.hasBonusOfType(BonusType::NEGATIVE_EFFECTS_IMMUNITY, fire)
 		|| target.hasBonusOfType(BonusType::NEGATIVE_EFFECTS_IMMUNITY, BonusSubtypeID(SpellSchool::ANY)))
 		return true;

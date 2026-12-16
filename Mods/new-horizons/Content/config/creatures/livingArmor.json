@@ -28,8 +28,19 @@
 				"icon": "newHorizons/heroSpecialties/JosephineGolemLine/icon-44.png"
 			},
 			"physicalResistance": {
-				"type": "PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS",
-				"val": 7500,
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 5000,
+				"valueType": "ADDITIVE_VALUE",
+				"description": "{Hollow Plate}\n+50% Melee and Ranged Resistance.",
+				"icon": "NH_spell_holy_armor_44.png"
+			},
+			"rangedResistance": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 5000,
+				"valueType": "ADDITIVE_VALUE",
+				"description": "{Hollow Plate}\n+50% Melee and Ranged Resistance.",
 				"icon": "NH_spell_holy_armor_44.png"
 			},
 			"magicalVulnerability": {

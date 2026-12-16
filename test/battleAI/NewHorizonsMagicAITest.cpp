@@ -2398,9 +2398,10 @@ TEST_F(NewHorizonsMagicAITest, V3PlagueAIValuesRawSpellPowerSpreadFriendlyFireAn
 		}
 	ASSERT_TRUE(adjacentHex.isValid());
 
-	// A nonliving Diamond Golem remains a legal target and spread recipient;
-	// Plague is magical corruption, not biological Poison.
-	const auto diamondGolem = creatureByName("core:diamondGolem");
+	// A nonliving Gold Golem remains a legal target and spread recipient;
+	// Plague is magical corruption, not biological Poison. (Beta 23: not the
+	// Diamond Golem, whose Spell Grounding 3 takes no damage from level 3 Plague.)
+	const auto diamondGolem = creatureByName("core:goldGolem");
 	const auto * diamondGolemCreature = diamondGolem.toCreature();
 	ASSERT_NE(diamondGolemCreature, nullptr);
 	EXPECT_FALSE(diamondGolemCreature->isLiving());

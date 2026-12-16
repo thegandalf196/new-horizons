@@ -132,9 +132,11 @@
 			},
 			"magicResistance" :
 			{
-				"type" : "SPELL_DAMAGE_REDUCTION",
-				"subtype" : "any",
-				"val" : 50
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 4000,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Stone Shell}\n+40% Magic Resistance."
 			}
 		},
 		"upgrades": ["stoneGolem"],
@@ -166,9 +168,17 @@
 			},
 			"magicResistance" :
 			{
-				"type" : "SPELL_DAMAGE_REDUCTION",
-				"subtype" : "any",
-				"val" : 75
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 5000,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Tempered Shell}\n+50% Magic Resistance."
+			},
+			"spellGrounding" :
+			{
+				"type" : "SPELL_GROUNDING",
+				"val" : 1,
+				"description" : "{Spell Grounding 1}\nTakes no damage from hero spells of level 1. Their other effects still apply."
 			}
 		},
 		"graphics" :

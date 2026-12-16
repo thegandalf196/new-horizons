@@ -292,7 +292,8 @@ TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusElevenTenthsOfSpe
 	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 130);
 	EXPECT_EQ(secondEnemy->getAvailableHealth(), secondEnemyBefore)
 		<< "A hostile stack outside the selected locations is not affected.";
-	EXPECT_EQ(doubleWideBefore - doubleWideEnemy->getAvailableHealth(), 130);
+	// The Phoenix holds Magic Resistance 15 (Flame Body): 130 x 0.85, rounded down.
+	EXPECT_EQ(doubleWideBefore - doubleWideEnemy->getAvailableHealth(), 110);
 	EXPECT_EQ(friendly->getAvailableHealth(), friendlyBefore);
 	EXPECT_EQ(enemy->getMovementRange(), movementBefore - 2);
 	EXPECT_EQ(enemy->getInitiative(), initiativeBefore);

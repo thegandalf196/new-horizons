@@ -13,9 +13,17 @@
 			},
 			"magicResistance" :
 			{
-				"type" : "SPELL_DAMAGE_REDUCTION",
-				"subtype" : "any",
-				"val" : 85
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 5000,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Gilded Wards}\n+50% Magic Resistance."
+			},
+			"spellGrounding" :
+			{
+				"type" : "SPELL_GROUNDING",
+				"val" : 2,
+				"description" : "{Spell Grounding 2}\nTakes no damage from hero spells of level 2 or lower. Their other effects still apply."
 			}
 		},
 		"graphics" :
@@ -46,9 +54,17 @@
 			},
 			"magicResistance" :
 			{
-				"type" : "SPELL_DAMAGE_REDUCTION",
-				"subtype" : "any",
-				"val" : 95
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 5000,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Diamond Lattice}\n+50% Magic Resistance."
+			},
+			"spellGrounding" :
+			{
+				"type" : "SPELL_GROUNDING",
+				"val" : 3,
+				"description" : "{Spell Grounding 3}\nTakes no damage from hero spells of level 3 or lower. Their other effects still apply."
 			}
 		},
 		"graphics" :
@@ -165,8 +181,11 @@
 			},
 			"magicResistance" :
 			{
-				"type" : "MAGIC_RESISTANCE",
-				"val" : 20
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 2500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Crystal Scales}\n+25% Magic Resistance."
 			},
 			"KING_1" : // Will be affected by Slayer with no expertise
 			{

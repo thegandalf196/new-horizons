@@ -173,13 +173,10 @@ namespace
 {
 // creatures
 constexpr int pikeman = 0;
-constexpr int stoneGolem = 33;
 constexpr int efreet = 52;
 constexpr int efreetSultan = 53;
 constexpr int fireElemental = 114;
 constexpr int hornedDemon = 49;
-constexpr int goldGolem = 116;
-constexpr int diamondGolem = 117;
 
 // what the casting hero may be given
 constexpr int noSkill = -1;
@@ -219,10 +216,9 @@ INSTANTIATE_TEST_SUITE_P(Scenarios, FireShieldTest, ::testing::Values(
 	FireShieldCase{"immuneEfreet",       pikeman, efreet,        noSkill, 0, noArtifact, 0},
 	FireShieldCase{"immuneElemental",    pikeman, fireElemental, noSkill, 0, noArtifact, 0},
 
-	// golems reduce magic damage, so they take a fraction of what they reflect back
-	FireShieldCase{"resistantStoneGolem",   pikeman, stoneGolem,   noSkill, 0, noArtifact, 300},
-	FireShieldCase{"resistantGoldGolem",    pikeman, goldGolem,    noSkill, 0, noArtifact, 390},
-	FireShieldCase{"resistantDiamondGolem", pikeman, diamondGolem, noSkill, 0, noArtifact, 196},
+	// Beta 23: golems hold Magic Resistance, which only the Resistance rules
+	// read; this fixture runs without New Horizons magic rules, so the golem
+	// rows left with their older reduction.
 
 	// The original blow truncates 7000 * 1.15 to 8049. The replacement
 	// deals 10000 * 1.30. In both cases, truncate 20% and double it.

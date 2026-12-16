@@ -91,20 +91,20 @@ TEST_F(NewHorizonsIncomingElementDamageTest, ElementDescriptionsUseLoadedValuesA
 		{SpellDamageElement::FIRE, "Fire", -50},
 		{SpellDamageElement::WATER, "Water/Frost", 25}
 	};
+	// Beta 23 removed the Cabirs' partial element modifiers, the only ones the
+	// shipped data carried without a description of their own; the generated
+	// text is checked on the same modifiers built here.
 	for(const char * creatureKey : {"core:gremlin", "core:masterGremlin"})
 	{
-		SCOPED_TRACE(creatureKey);
 		const auto * creature = CreatureID(CreatureID::decode(creatureKey)).toCreature();
 		ASSERT_NE(creature, nullptr);
+		EXPECT_FALSE(creature->hasBonusOfType(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED)) << creatureKey;
+	}
+	{
 		for(const auto & element : cases)
 		{
 			SCOPED_TRACE(element.label);
-			const auto subtype = BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element.element)));
-			const auto authored = creature->getFirstBonus(
-				Selector::typeSubtype(BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED, subtype));
-			ASSERT_NE(authored, nullptr);
-			EXPECT_EQ(authored->val, element.authoredValue);
-			auto bonus = std::make_shared<Bonus>(*authored);
+			auto bonus = incomingElementDamage(element.authoredValue, element.element);
 			const auto expected = [&element](int value)
 			{
 				return std::string("Incoming ") + element.label + " spell damage modifier: "

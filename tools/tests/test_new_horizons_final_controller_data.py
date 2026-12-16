@@ -56,10 +56,12 @@ class FinalControllerDataTest(unittest.TestCase):
 
     def test_reflection_does_not_add_or_remove_native_resistance(self):
         creatures = load("config/creatures/rampart.json")
-        for key, chance in (("dwarf", 20), ("battleDwarf", 40)):
+        # Beta 23: the Dwarves hold a certain Magic Resistance, not a chance.
+        for key, basis_points in (("dwarf", 2500), ("battleDwarf", 3500)):
             resistance = [bonus for bonus in creatures[key]["abilities"].values()
-                          if bonus["type"] == "MAGIC_RESISTANCE"]
-            self.assertEqual(resistance, [{"type": "MAGIC_RESISTANCE", "val": chance}])
+                          if bonus["type"] in ("MAGIC_RESISTANCE", "RESISTANCE")]
+            self.assertEqual([(bonus["type"], bonus["subtype"], bonus["val"]) for bonus in resistance],
+                             [("RESISTANCE", "resistanceMagic", basis_points)])
         metadata = load("config/bonuses.json")["NATIVE_RESISTANCE_REFLECTION"]
         self.assertIn("ordinary resistance roll", metadata["description"])
         self.assertIn("adds no Magic Resistance or independent chance", metadata["description"])

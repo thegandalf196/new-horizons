@@ -540,12 +540,6 @@
 			"via": "bridge",
 			"note": "Shield (Melee) and Air Shield (Ranged), spells without hero access."
 		},
-		"Mods/new-horizons/Content/config/creatures/livingArmor.json": {
-			"count": 1,
-			"status": "migrated",
-			"via": "bridge",
-			"note": "75 becomes 50."
-		},
 		"Mods/new-horizons/Content/config/spells/newHorizons.json": {
 			"count": 4,
 			"status": "migrated",

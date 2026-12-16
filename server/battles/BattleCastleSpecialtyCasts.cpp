@@ -109,7 +109,7 @@ void BattleActionProcessor::completeCastleSpecialtyCast(const CBattleInfoCallbac
 		const auto * centre = battle.battleGetUnitByID(*context.centre);
 		const auto effect = !centre || !centre->alive() ? std::nullopt
 			: centre->unitSide() == side ? newHorizonsFrostMantle::cloak(&hero)
-			: newHorizonsFrostMantle::chills(battle, hero, *centre) ? newHorizonsFrostMantle::chill(&hero) : std::nullopt;
+			: newHorizonsFrostMantle::chills(battle, hero, *centre) ? newHorizonsFrostMantle::chillFor(battle, &hero, *centre) : std::nullopt;
 		if(effect)
 		{
 			SetStackEffect update;

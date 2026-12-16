@@ -4,6 +4,7 @@
 #include "../../bonuses/BonusFilter.h"
 #include "../../bonuses/BonusList.h"
 #include "../../spells/CSpell.h"
+#include "../../spells/IncomingMagicalDamage.h"
 #include "../../battle/NewHorizonsFrostMantle.h"
 #include "../../battle/CUnitState.h"
 #include "../../battle/BodyHealthLoss.h"
@@ -19,6 +20,8 @@ namespace
 {
 bool fireImmune(const battle::Unit & actor)
 {
+	if(spells::immuneToElementDamage(actor, SpellDamageElement::FIRE))
+		return true;
 	static const auto filters = []
 	{
 		std::array<std::pair<CSelector, std::string>, 3> values;
@@ -109,7 +112,7 @@ void frostMantle(const Context & context)
 		spellDamageLog(context, *sourceSpell, attacker, result.first, result.second);
 	}
 	if(!attacker->alive()) return;
-	if(const auto chill = newHorizonsFrostMantle::chill(context.battle.battleGetFightingHero(bearer.unitSide())))
+	if(const auto chill = newHorizonsFrostMantle::chillFor(context.battle, context.battle.battleGetFightingHero(bearer.unitSide()), *attacker))
 		addBonus(context, *attacker, *chill, false); // Refreshes an existing chill instead of stacking.
 }
 

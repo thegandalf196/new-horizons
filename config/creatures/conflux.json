@@ -75,6 +75,13 @@
 			{
 				"type" : "MIND_IMMUNITY"
 			},
+			"earthDamageImmunity" :
+			{
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementEarth",
+				"val" : -100,
+				"description" : "Immune to Earth damage."
+			},
 			"meteorShowerImmunity" :
 			{
 				"type" : "SPELL_IMMUNITY",
@@ -164,6 +171,13 @@
 			{
 				"type" : "MIND_IMMUNITY"
 			},
+			"earthDamageImmunity" :
+			{
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementEarth",
+				"val" : -100,
+				"description" : "Immune to Earth damage."
+			},
 			"meteorShowerImmunity" :
 			{
 				"type" : "SPELL_IMMUNITY",
@@ -236,6 +250,13 @@
 			"immuneToMind" :
 			{
 				"type" : "MIND_IMMUNITY"
+			},
+			"waterDamageImmunity" :
+			{
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementWater",
+				"val" : -100,
+				"description" : "Immune to Water damage."
 			},
 			"immuneToIceBolt" :
 			{
@@ -343,6 +364,13 @@
 			{
 				"type" : "MIND_IMMUNITY"
 			},
+			"waterDamageImmunity" :
+			{
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementWater",
+				"val" : -100,
+				"description" : "Immune to Water damage."
+			},
 			"immuneToIceBolt" :
 			{
 				"type" : "SPELL_IMMUNITY",
@@ -441,10 +469,35 @@
 			{
 				"type" : "MIND_IMMUNITY"
 			},
-			"immuneToFire" :
+			"fireDamageImmunity" :
 			{
-				"type" : "SPELL_SCHOOL_IMMUNITY",
-				"subtype" : "fire"
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementFire",
+				"val" : -100,
+				"description" : "Immune to Fire damage."
+			},
+			"fireballImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "fireball"
+			},
+			"infernoImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "inferno"
+			},
+			"armageddonImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "armageddon"
+			},
+			"flameBody" :
+			{
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Flame Body}\n+15% Magic Resistance."
 			},
 			"iceBoltVulnerablity" :
 			{
@@ -527,10 +580,35 @@
 			{
 				"type" : "MIND_IMMUNITY"
 			},
-			"immuneToFire" :
+			"fireDamageImmunity" :
 			{
-				"type" : "SPELL_SCHOOL_IMMUNITY",
-				"subtype" : "fire"
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementFire",
+				"val" : -100,
+				"description" : "Immune to Fire damage."
+			},
+			"fireballImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "fireball"
+			},
+			"infernoImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "inferno"
+			},
+			"armageddonImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "armageddon"
+			},
+			"flameBody" :
+			{
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Flame Body}\n+15% Magic Resistance."
 			},
 			"iceBoltVulnerablity" :
 			{
@@ -586,6 +664,13 @@
 			"immuneToMind" :
 			{
 				"type" : "MIND_IMMUNITY"
+			},
+			"airDamageImmunity" :
+			{
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementAir",
+				"val" : -100,
+				"description" : "Immune to Air damage."
 			},
 			"lightingImmunity" :
 			{
@@ -667,6 +752,13 @@
 			"immuneToMind" :
 			{
 				"type" : "MIND_IMMUNITY"
+			},
+			"airDamageImmunity" :
+			{
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementAir",
+				"val" : -100,
+				"description" : "Immune to Air damage."
 			},
 			"lightingImmunity" :
 			{
@@ -816,10 +908,35 @@
 			{
 				"type" : "TWO_HEX_ATTACK_BREATH"
 			},
-			"immuneToFire" :
+			"fireDamageImmunity" :
 			{
-				"type" : "SPELL_SCHOOL_IMMUNITY",
-				"subtype" : "fire"
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementFire",
+				"val" : -100,
+				"description" : "Immune to Fire damage."
+			},
+			"fireballImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "fireball"
+			},
+			"infernoImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "inferno"
+			},
+			"armageddonImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "armageddon"
+			},
+			"flameBody" :
+			{
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Flame Body}\n+15% Magic Resistance."
 			},
 			"KING_1" : // Will be affected by Slayer with no expertise
 			{
@@ -868,10 +985,35 @@
 				"type" : "REBIRTH",
 				"val" : 20
 			},
-			"immuneToFire" :
+			"fireDamageImmunity" :
 			{
-				"type" : "SPELL_SCHOOL_IMMUNITY",
-				"subtype" : "fire"
+				"type" : "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype" : "spellElementFire",
+				"val" : -100,
+				"description" : "Immune to Fire damage."
+			},
+			"fireballImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "fireball"
+			},
+			"infernoImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "inferno"
+			},
+			"armageddonImmunity" :
+			{
+				"type" : "SPELL_IMMUNITY",
+				"subtype" : "armageddon"
+			},
+			"flameBody" :
+			{
+				"type" : "RESISTANCE",
+				"subtype" : "resistanceMagic",
+				"val" : 1500,
+				"valueType" : "ADDITIVE_VALUE",
+				"description" : "{Flame Body}\n+15% Magic Resistance."
 			},
 			"KING_1" : // Will be affected by Slayer with no expertise
 			{

@@ -221,7 +221,10 @@
 		"abilities": {
 			"passThrough": {"type": "PASS_THROUGH"},
 			"longReach": {"type": "LONG_REACH", "val": 5},
-			"magicProtection": {"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS", "subtype": "any", "val": 9500},
+			"magicProtection": {"type": "RESISTANCE", "subtype": "resistanceMagic", "val": 5000, "valueType": "ADDITIVE_VALUE",
+				"description": "{Body of Light}\n+50% Magic Resistance."},
+			"spellGrounding": {"type": "SPELL_GROUNDING", "val": 2,
+				"description": "{Spell Grounding 2}\nTakes no damage from hero spells of level 2 or lower. Their other effects still apply."},
 			"noRetaliation": {"type": "BLOCKS_RETALIATION"}
 		},
 		"graphics": {
@@ -260,7 +263,10 @@
 		"abilities": {
 			"passThrough": {"type": "PASS_THROUGH"},
 			"longReach": {"type": "LONG_REACH", "val": 5},
-			"magicProtection": {"type": "SPELL_DAMAGE_REDUCTION_BASIS_POINTS", "subtype": "any", "val": 9500},
+			"magicProtection": {"type": "RESISTANCE", "subtype": "resistanceMagic", "val": 5000, "valueType": "ADDITIVE_VALUE",
+				"description": "{Body of Light}\n+50% Magic Resistance."},
+			"spellGrounding": {"type": "SPELL_GROUNDING", "val": 3,
+				"description": "{Spell Grounding 3}\nTakes no damage from hero spells of level 3 or lower. Their other effects still apply."},
 			"noRetaliation": {"type": "BLOCKS_RETALIATION"}
 		},
 		"graphics": {

@@ -782,6 +782,7 @@ set(test_SRCS
 		server/battles/ResistanceProducersTest.cpp
 		server/battles/ResistanceSpellSeamTest.cpp
 		server/battles/ResistanceCollectTest.cpp
+		server/battles/ResistanceCreatureGrantsTest.cpp
 		server/battles/ResistanceEffectTableTest.cpp
 		server/battles/ResistanceHostileEffectsTest.cpp
 		server/battles/ResistanceHostileEffectsFixture.h

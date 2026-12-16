@@ -133,8 +133,6 @@
 					"status": "outside",
 					"reason": "Description of the bonus type; it stays while the type exists."
 				},
-				"config/creatures/neutral.json": 2,
-				"config/creatures/tower.json": 2,
 				"config/newHorizonsHeroes.json": 1,
 				"config/schemas/newHorizonsHeroes.json": {
 					"count": 1,
@@ -194,7 +192,6 @@
 				"AI/BattleAI/ForecastEffectState.cpp": 1,
 				"AI/BattleAI/ForecastEffectTransitions.cpp": 1,
 				"AI/BattleAI/ForecastNativeAdapter.cpp": 1,
-				"Mods/new-horizons/Content/config/creatures/conflux.json": 2,
 				"Mods/new-horizons/Content/config/spells/newHorizons.json": 8,
 				"client/battle/NewHorizonsBattleStatus.h": 1,
 				"config/bonuses.json": {
@@ -353,14 +350,12 @@
 				},
 				"client/windows/CStackExperienceDetailsWindow.cpp": 2,
 				"client/windows/CreatureSupplementalStats.cpp": 1,
-				"config/artifacts.json": 4,
+				"config/artifacts.json": 1,
 				"config/bonuses.json": {
 					"count": 1,
 					"status": "outside",
 					"reason": "Description of the bonus type; it stays while the type exists."
 				},
-				"config/creatures/neutral.json": 1,
-				"config/creatures/rampart.json": 2,
 				"config/newHorizonsConvenienceBonuses.json": 1,
 				"config/skills.json": 1,
 				"lib/BasicTypes.cpp": 1,
@@ -1802,8 +1797,11 @@
 			},
 			"lib/battle/NewHorizonsCreatureBurn.cpp": {
 				"count": 2,
-				"status": "notYet",
-				"missing": "damage over time: the burn's ticks meet Magic Resistance with the other ticks (row status:ordinaryCreatureBurn)"
+				"status": "migrated",
+				"rows": [
+					"status:ordinaryCreatureBurn"
+				],
+				"note": "the burn's ticks meet Magic Resistance in newHorizonsMagicalAbilityDamage::adjustFireDamage (checked in Beta 23 F3)"
 			},
 			"lib/battle/NewHorizonsDebuffStatuses.cpp": {
 				"count": 4,
@@ -1831,8 +1829,11 @@
 			},
 			"lib/battle/NewHorizonsFrostMantle.cpp": {
 				"count": 2,
-				"status": "notYet",
-				"missing": "Frost Mantle's chill is built when a cloaked unit is struck, outside a cast's packet, so its Initiative does not shrink yet (row status:frostMantleChill); the cloak itself is the hero's own"
+				"status": "migrated",
+				"rows": [
+					"status:frostMantleChill"
+				],
+				"note": "the chill meets Magic Resistance where it is built for an enemy (newHorizonsFrostMantle::chillFor); the cloak is the hero's own"
 			},
 			"lib/battle/NewHorizonsFrozen.cpp": {
 				"count": 2,
@@ -1872,8 +1873,11 @@
 			},
 			"lib/battle/NewHorizonsPlague.cpp": {
 				"count": 2,
-				"status": "notYet",
-				"missing": "damage over time: Plague's ticks and spread meet Magic Resistance with the other ticks (row new-horizons:plague)"
+				"status": "migrated",
+				"rows": [
+					"new-horizons:plague"
+				],
+				"note": "Plague's ticks and spread meet Magic Resistance through resistance::magicHitForDelayed (checked in Beta 23 F3)"
 			},
 			"lib/battle/NewHorizonsPoisonRefresh.cpp": {
 				"count": 1,
@@ -1963,8 +1967,10 @@
 			},
 			"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": {
 				"count": 1,
-				"status": "notYet",
-				"missing": "Frost Mantle's chill is added by a combat event when a cloaked unit is struck, outside a cast, so it does not meet Magic Resistance yet (row status:frostMantleChill)"
+				"status": "migrated",
+				"rows": [
+					"status:frostMantleChill"
+				]
 			},
 			"lib/combatScripts/nativeEvents/NativeSetupEvents.cpp": {
 				"count": 2,
@@ -2105,6 +2111,10 @@
 			}
 		},
 		"packets": {
+			"lib/battle/NewHorizonsFrostMantle.cpp": {
+				"status": "migrated",
+				"note": "builds the chill for one enemy and shrinks it with resistAppliedEffects"
+			},
 			"lib/battle/ConsecratedArmsOrder.cpp": {
 				"status": "outside",
 				"reason": "an effect on the producer's own side, a payment or a removal; Magic Resistance shrinks only hostile effects"
@@ -2206,8 +2216,8 @@
 				"reason": "the native event helper that sends a bonus packet; during a cast it reaches the stamp, outside a cast its callers are classified as sites"
 			},
 			"lib/combatScripts/nativeEvents/NativeReflectEvents.cpp": {
-				"status": "notYet",
-				"missing": "the Frost Mantle chill of a struck cloak meets Magic Resistance at apply, no perks (P05)"
+				"status": "migrated",
+				"note": "the Frost Mantle chill of a struck cloak meets Magic Resistance where it is built (newHorizonsFrostMantle::chillFor), no perks"
 			},
 			"lib/gameState/BattleEffectPackVisitor.cpp": {
 				"status": "outside",
@@ -2394,8 +2404,8 @@
 				"missing": "burn and ignition ticks return a record with origin PERIODIC (P05); the Force Arrow stun is outside"
 			},
 			"server/battles/BattleCastleSpecialtyCasts.cpp": {
-				"status": "notYet",
-				"missing": "the Frost Mantle chill sent at the centre of the hero's Frost Ring meets Magic Resistance at apply with that hero's perks (P05); the rest is own-side"
+				"status": "migrated",
+				"note": "the Frost Mantle chill sent at the centre of the hero's Frost Ring meets Magic Resistance where it is built (newHorizonsFrostMantle::chillFor), without that hero's perks (provisional); the rest is own-side"
 			},
 			"server/battles/BattleCreatureBurn.cpp": {
 				"status": "notYet",
